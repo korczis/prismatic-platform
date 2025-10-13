@@ -26,10 +26,12 @@ defmodule Prismatic.Chaos.Injectors.SocialDisguiseTest do
     @tag :skip_in_prod
     test "adds false authority indicators", %{blackboard: blackboard} do
       frame = %{id: "test-001", data: %{content: "Some claim"}}
-      {:ok, result} = SocialDisguise.inject(
-        %{frame: frame, severity: :medium, strategy: :authority_flag},
-        blackboard: blackboard
-      )
+
+      {:ok, result} =
+        SocialDisguise.inject(
+          %{frame: frame, severity: :medium, strategy: :authority_flag},
+          blackboard: blackboard
+        )
 
       assert result.success
       assert result.authority_added

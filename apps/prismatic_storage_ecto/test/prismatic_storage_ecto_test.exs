@@ -340,9 +340,10 @@ defmodule PrismaticStorageEctoTest do
 
     test "key generation performance" do
       # Generate 10,000 keys and measure time
-      {time_us, keys} = :timer.tc(fn ->
-        for _ <- 1..10_000, do: PrismaticStorageEcto.generate_key()
-      end)
+      {time_us, keys} =
+        :timer.tc(fn ->
+          for _ <- 1..10_000, do: PrismaticStorageEcto.generate_key()
+        end)
 
       # Should generate at least 100,000 keys/second
       keys_per_second = 10_000 / (time_us / 1_000_000)
@@ -412,8 +413,13 @@ defmodule PrismaticStorageEctoTest do
       :ok = PrismaticStorageEcto.commit_transaction(tx_adapter)
 
       # Mark as committed for test
-      committed_tx = %{tx_adapter | transaction_state: %{tx_adapter.transaction_state | status: :committed}}
-      assert {:error, :transaction_already_committed} = PrismaticStorageEcto.commit_transaction(committed_tx)
+      committed_tx = %{
+        tx_adapter
+        | transaction_state: %{tx_adapter.transaction_state | status: :committed}
+      }
+
+      assert {:error, :transaction_already_committed} =
+               PrismaticStorageEcto.commit_transaction(committed_tx)
     end
 
     test "cannot rollback already rolled back transaction", %{adapter: adapter} do
@@ -421,8 +427,13 @@ defmodule PrismaticStorageEctoTest do
       :ok = PrismaticStorageEcto.rollback_transaction(tx_adapter)
 
       # Mark as rolled back for test
-      rolled_back_tx = %{tx_adapter | transaction_state: %{tx_adapter.transaction_state | status: :rolled_back}}
-      assert {:error, :transaction_already_rolled_back} = PrismaticStorageEcto.rollback_transaction(rolled_back_tx)
+      rolled_back_tx = %{
+        tx_adapter
+        | transaction_state: %{tx_adapter.transaction_state | status: :rolled_back}
+      }
+
+      assert {:error, :transaction_already_rolled_back} =
+               PrismaticStorageEcto.rollback_transaction(rolled_back_tx)
     end
 
     test "transaction timeout is configurable", %{adapter: adapter} do
@@ -477,9 +488,10 @@ defmodule PrismaticStorageEctoTest do
         end)
 
       # Measure streaming performance
-      {time_us, result} = :timer.tc(fn ->
-        PrismaticStorageEcto.stream_into(adapter, large_stream, batch_size: 1000)
-      end)
+      {time_us, result} =
+        :timer.tc(fn ->
+          PrismaticStorageEcto.stream_into(adapter, large_stream, batch_size: 1000)
+        end)
 
       assert result == :ok
 

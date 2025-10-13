@@ -53,15 +53,19 @@ defmodule PrismaticStorageMeilisearchTest do
     end
 
     test "concurrent key generation produces unique keys" do
-      tasks = for _ <- 1..100, do: Task.async(fn -> PrismaticStorageMeilisearch.generate_key() end)
+      tasks =
+        for _ <- 1..100, do: Task.async(fn -> PrismaticStorageMeilisearch.generate_key() end)
+
       keys = Enum.map(tasks, &Task.await/1)
       assert length(keys) == length(Enum.uniq(keys))
     end
 
     test "key generation performance" do
-      {time_us, keys} = :timer.tc(fn ->
-        for _ <- 1..10_000, do: PrismaticStorageMeilisearch.generate_key()
-      end)
+      {time_us, keys} =
+        :timer.tc(fn ->
+          for _ <- 1..10_000, do: PrismaticStorageMeilisearch.generate_key()
+        end)
+
       keys_per_second = 10_000 / (time_us / 1_000_000)
       assert keys_per_second > 100_000
       uuid_regex = ~r/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
@@ -73,7 +77,9 @@ defmodule PrismaticStorageMeilisearchTest do
     setup do
       # Note: These tests require Meilisearch running
       # Skip if Meilisearch not available
-      adapter = PrismaticStorageMeilisearch.new(index_name: "test_stream_#{:rand.uniform(1_000_000)}")
+      adapter =
+        PrismaticStorageMeilisearch.new(index_name: "test_stream_#{:rand.uniform(1_000_000)}")
+
       {:ok, adapter: adapter}
     end
 
@@ -93,7 +99,8 @@ defmodule PrismaticStorageMeilisearchTest do
 
       # If success, verify items (would need Meilisearch running)
       if result == :ok do
-        Process.sleep(1000)  # Wait for indexing
+        # Wait for indexing
+        Process.sleep(1000)
         assert {:ok, _} = PrismaticStorageMeilisearch.get(adapter, "stream_key_1")
       end
     end
@@ -106,9 +113,10 @@ defmodule PrismaticStorageMeilisearchTest do
         end)
 
       # Measure streaming performance
-      {time_us, result} = :timer.tc(fn ->
-        PrismaticStorageMeilisearch.stream_into(adapter, large_stream, batch_size: 1000)
-      end)
+      {time_us, result} =
+        :timer.tc(fn ->
+          PrismaticStorageMeilisearch.stream_into(adapter, large_stream, batch_size: 1000)
+        end)
 
       # May fail without Meilisearch, but structure is correct
       assert result == :ok or match?({:error, _}, result)
@@ -136,7 +144,8 @@ defmodule PrismaticStorageMeilisearchTest do
         {"string_key", %{id: "string_key", value: "string_value", type: "string"}},
         {"integer_key", %{id: "integer_key", value: 42, type: "integer"}},
         {"float_key", %{id: "float_key", value: 3.14159, type: "float"}},
-        {"map_key", %{id: "map_key", value: %{nested: "structure", with: ["list", "items"]}, type: "map"}},
+        {"map_key",
+         %{id: "map_key", value: %{nested: "structure", with: ["list", "items"]}, type: "map"}},
         {"list_key", %{id: "list_key", value: [1, 2, 3, 4, 5], type: "list"}}
       ]
 
@@ -147,7 +156,8 @@ defmodule PrismaticStorageMeilisearchTest do
 
       # If success, verify data integrity (would need Meilisearch running)
       if result == :ok do
-        Process.sleep(1000)  # Wait for indexing
+        # Wait for indexing
+        Process.sleep(1000)
         {:ok, doc} = PrismaticStorageMeilisearch.get(adapter, "string_key")
         assert doc["value"] == "string_value"
       end
@@ -169,7 +179,8 @@ defmodule PrismaticStorageMeilisearchTest do
 
       # If success, verify all items were stored (would need Meilisearch running)
       if result == :ok do
-        Process.sleep(2000)  # Wait for indexing to complete
+        # Wait for indexing to complete
+        Process.sleep(2000)
         {:ok, stats} = PrismaticStorageMeilisearch.get_stats(adapter)
         assert stats["numberOfDocuments"] == 250
       end

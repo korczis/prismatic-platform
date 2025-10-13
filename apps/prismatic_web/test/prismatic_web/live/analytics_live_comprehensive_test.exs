@@ -12,6 +12,7 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   describe "F004: Performance Analytics Dashboard" do
@@ -104,7 +105,7 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
       {:ok, view, _html} = live(conn, "/analytics/operations")
 
       avg_ops = view.assigns.metrics[:average_value]
-      assert avg_ops != nil
+      assert avg_ops
 
       html = render(view)
       assert html =~ "Average Ops/sec" or html =~ "#{avg_ops}"
@@ -153,7 +154,7 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
         # First adapter should have details
         first = List.first(top_adapters)
-        assert first.name != nil
+        assert first.name
         assert first.operations > 0
         assert first.percentage > 0
       end
@@ -206,7 +207,7 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
       {:ok, view, _html} = live(conn, "/analytics/latency")
 
       avg_latency = view.assigns.metrics[:average_value]
-      assert avg_latency != nil
+      assert avg_latency
 
       html = render(view)
       assert html =~ "Average Latency" or html =~ "#{avg_latency}ms"
@@ -252,7 +253,7 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
         # First adapter should have status badge
         first = List.first(adapter_latencies)
-        assert first.name != nil
+        assert first.name
         assert first.latency >= 0
         assert first.status in ["excellent", "good", "normal", "slow"]
       end
@@ -268,7 +269,7 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
         # Color-coded badges based on status
         assert html =~ "bg-green-100" or html =~ "bg-blue-100" or
-               html =~ "bg-yellow-100" or html =~ "bg-orange-100"
+                 html =~ "bg-yellow-100" or html =~ "bg-orange-100"
       end
     end
 
@@ -549,7 +550,7 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
       # Change time range (if implemented)
       # This would require actual UI event handling
-      assert initial_range != nil
+      assert initial_range
     end
 
     test "handles concurrent analytics updates", %{conn: conn} do
@@ -587,10 +588,15 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
       # Large numbers should be formatted (e.g., "1.2M")
       html = render(view)
 
-      if total >= 1_000_000 do
-        assert html =~ "M"
-      elsif total >= 1_000 do
-        assert html =~ "K"
+      cond do
+        total >= 1_000_000 ->
+          assert html =~ "M"
+
+        total >= 1_000 ->
+          assert html =~ "K"
+
+        true ->
+          :ok
       end
     end
   end

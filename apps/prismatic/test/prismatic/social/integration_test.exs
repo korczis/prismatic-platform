@@ -20,7 +20,8 @@ defmodule Prismatic.Social.IntegrationTest do
       Repo.delete_all(Trait)
 
       # Start loader
-      {:ok, loader} = start_supervised({TraitsLoader, name: :e2e_traits_loader, load_on_start: false})
+      {:ok, loader} =
+        start_supervised({TraitsLoader, name: :e2e_traits_loader, load_on_start: false})
 
       %{loader: loader}
     end
@@ -94,6 +95,7 @@ defmodule Prismatic.Social.IntegrationTest do
       # Modify a trait in DB
       trait = Repo.all(Trait) |> List.first()
       new_description = "MODIFIED: #{trait.description}"
+
       trait
       |> Ecto.Changeset.change(description: new_description)
       |> Repo.update!()
@@ -156,7 +158,8 @@ defmodule Prismatic.Social.IntegrationTest do
       Repo.delete_all(Modality)
 
       # Start loader
-      {:ok, loader} = start_supervised({ModalitiesLoader, name: :e2e_modalities_loader, load_on_start: false})
+      {:ok, loader} =
+        start_supervised({ModalitiesLoader, name: :e2e_modalities_loader, load_on_start: false})
 
       %{loader: loader}
     end
@@ -231,8 +234,11 @@ defmodule Prismatic.Social.IntegrationTest do
       Repo.delete_all(Trait)
       Repo.delete_all(Modality)
 
-      {:ok, traits_loader} = start_supervised({TraitsLoader, name: :cross_traits, load_on_start: false})
-      {:ok, modalities_loader} = start_supervised({ModalitiesLoader, name: :cross_modalities, load_on_start: false})
+      {:ok, traits_loader} =
+        start_supervised({TraitsLoader, name: :cross_traits, load_on_start: false})
+
+      {:ok, modalities_loader} =
+        start_supervised({ModalitiesLoader, name: :cross_modalities, load_on_start: false})
 
       %{traits_loader: traits_loader, modalities_loader: modalities_loader}
     end
@@ -257,7 +263,10 @@ defmodule Prismatic.Social.IntegrationTest do
       assert modality_count == modality_stats.inserted
     end
 
-    test "search works for both traits and modalities", %{traits_loader: _t, modalities_loader: _m} do
+    test "search works for both traits and modalities", %{
+      traits_loader: _t,
+      modalities_loader: _m
+    } do
       # Load both
       {:ok, _} = TraitsLoader.reload_traits(:cross_traits)
       {:ok, _} = ModalitiesLoader.reload_modalities(:cross_modalities)
@@ -325,13 +334,15 @@ defmodule Prismatic.Social.IntegrationTest do
         version: 1,
         changed_by: "test"
       }
+
       {:ok, _} = Repo.insert(orphan)
 
       # Second load should detect orphan but still work
-      log = capture_log(fn ->
-        {:ok, stats2} = TraitsLoader.reload_traits(:orphan_test)
-        assert stats2.orphaned >= 1
-      end)
+      log =
+        capture_log(fn ->
+          {:ok, stats2} = TraitsLoader.reload_traits(:orphan_test)
+          assert stats2.orphaned >= 1
+        end)
 
       assert log =~ "orphaned"
 
@@ -344,7 +355,10 @@ defmodule Prismatic.Social.IntegrationTest do
   describe "data consistency" do
     setup do
       Repo.delete_all(Trait)
-      {:ok, _loader} = start_supervised({TraitsLoader, name: :consistency_test, load_on_start: false})
+
+      {:ok, _loader} =
+        start_supervised({TraitsLoader, name: :consistency_test, load_on_start: false})
+
       :ok
     end
 
@@ -394,6 +408,7 @@ defmodule Prismatic.Social.IntegrationTest do
     Enum.flat_map(registry_map, fn
       {_category, traits_map} when is_map(traits_map) ->
         Map.keys(traits_map) |> Enum.map(&Atom.to_string/1)
+
       _ ->
         []
     end)

@@ -48,21 +48,24 @@ defmodule Prismatic.MCP.Client.WorkerTest do
     end
 
     test "returns error for invalid URL", %{worker: worker} do
-      result = Worker.request(worker, :get, "http://invalid-domain-that-does-not-exist-12345.com", %{})
+      result =
+        Worker.request(worker, :get, "http://invalid-domain-that-does-not-exist-12345.com", %{})
 
       assert {:error, :connection_failed, _reason} = result
     end
 
     @tag :integration
     test "returns error for 404 status", %{worker: worker} do
-      result = Worker.request(worker, :get, "https://httpbin.org/status/404", %{}, timeout: 10_000)
+      result =
+        Worker.request(worker, :get, "https://httpbin.org/status/404", %{}, timeout: 10_000)
 
       assert {:error, :http_error, %{status: 404}} = result
     end
 
     @tag :integration
     test "returns error for 500 status", %{worker: worker} do
-      result = Worker.request(worker, :post, "https://httpbin.org/status/500", %{}, timeout: 10_000)
+      result =
+        Worker.request(worker, :post, "https://httpbin.org/status/500", %{}, timeout: 10_000)
 
       assert {:error, :http_error, %{status: 500}} = result
     end

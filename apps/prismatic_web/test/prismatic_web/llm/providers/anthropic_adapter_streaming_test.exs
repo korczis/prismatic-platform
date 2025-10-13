@@ -260,6 +260,7 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapterStreamingTest do
   describe "parameter handling" do
     test "accepts temperature parameter" do
       messages = [%{role: :user, content: "test"}]
+
       opts = %{
         model: "claude-3-haiku-20240307",
         stream?: true,
@@ -280,6 +281,7 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapterStreamingTest do
 
     test "accepts max_tokens parameter" do
       messages = [%{role: :user, content: "test"}]
+
       opts = %{
         model: "claude-3-haiku-20240307",
         stream?: true,

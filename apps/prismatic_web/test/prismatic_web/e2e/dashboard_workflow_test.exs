@@ -1,12 +1,13 @@
 defmodule PrismaticWeb.E2E.DashboardWorkflowTest do
-  use PrismaticWeb.ConnCase, async: false
-  import Phoenix.LiveViewTest
-
   @moduledoc """
   STEP 7 - End-to-end integration tests
 
   Tests complete user workflows across multiple LiveView interactions.
   """
+
+  use PrismaticWeb.ConnCase, async: false
+
+  import Phoenix.LiveViewTest
 
   describe "dashboard navigation workflow" do
     test "user can navigate from landing page to dashboard to adapters" do

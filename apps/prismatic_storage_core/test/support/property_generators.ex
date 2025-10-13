@@ -9,12 +9,20 @@ defmodule PrismaticTest.PropertyGenerators do
   def storage_key do
     frequency([
       {3, string(:alphanumeric, min_length: 1, max_length: 50)},
-      {2, bind(list_of(string(:alphanumeric, min_length: 1, max_length: 20), min_length: 2, max_length: 3), fn parts ->
-        constant(Enum.join(parts, ":"))
-      end)},
-      {1, bind(integer(1..999_999), fn id ->
-        constant("id_#{id}")
-      end)}
+      {2,
+       bind(
+         list_of(string(:alphanumeric, min_length: 1, max_length: 20),
+           min_length: 2,
+           max_length: 3
+         ),
+         fn parts ->
+           constant(Enum.join(parts, ":"))
+         end
+       )},
+      {1,
+       bind(integer(1..999_999), fn id ->
+         constant("id_#{id}")
+       end)}
     ])
   end
 

@@ -1,9 +1,13 @@
 defmodule PrismaticWeb.LLM.ChatSessionStreamingTest do
   use PrismaticWeb.DataCase, async: false
 
+  alias PrismaticWeb.Accounts.User
   alias PrismaticWeb.LLM.ChatSession
-  alias PrismaticWeb.Schemas.{LlmConversations, LlmThreads, LlmTurns, LlmRuns}
   alias PrismaticWeb.Repo
+  alias PrismaticWeb.Schemas.LlmConversations
+  alias PrismaticWeb.Schemas.LlmRuns
+  alias PrismaticWeb.Schemas.LlmThreads
+  alias PrismaticWeb.Schemas.LlmTurns
 
   setup do
     # Create test user
@@ -41,6 +45,7 @@ defmodule PrismaticWeb.LLM.ChatSessionStreamingTest do
 
       # Collect tokens via callback
       test_pid = self()
+
       callback = fn
         {:token, token} ->
           send(test_pid, {:token_received, token})
@@ -64,6 +69,7 @@ defmodule PrismaticWeb.LLM.ChatSessionStreamingTest do
       {:ok, _pid} = start_supervised({ChatSession, conversation_id: conversation.id})
 
       test_pid = self()
+
       callback = fn
         {:done, _final} -> send(test_pid, :completion_received)
         _ -> :ok
@@ -79,6 +85,7 @@ defmodule PrismaticWeb.LLM.ChatSessionStreamingTest do
       {:ok, _pid} = start_supervised({ChatSession, conversation_id: conversation.id})
 
       test_pid = self()
+
       callback = fn
         {:error, reason} -> send(test_pid, {:error_callback, reason})
         _ -> :ok
@@ -101,7 +108,7 @@ defmodule PrismaticWeb.LLM.ChatSessionStreamingTest do
       _result = ChatSession.send_message_stream(conversation.id, "Hello", fn _ -> :ok end)
 
       # Check that no run was created due to error
-      runs = Repo.all(from r in LlmRuns, where: r.conversation_id == ^conversation.id)
+      runs = Repo.all(from(r in LlmRuns, where: r.conversation_id == ^conversation.id))
       assert runs == []
     end
 
@@ -171,7 +178,7 @@ defmodule PrismaticWeb.LLM.ChatSessionStreamingTest do
       turns = Repo.all(LlmTurns)
       assert turns == []
 
-      runs = Repo.all(from r in LlmRuns, where: r.conversation_id == ^conversation.id)
+      runs = Repo.all(from(r in LlmRuns, where: r.conversation_id == ^conversation.id))
       assert runs == []
     end
   end
@@ -225,8 +232,8 @@ defmodule PrismaticWeb.LLM.ChatSessionStreamingTest do
 
   # Helper functions
   defp insert_user do
-    %PrismaticWeb.Accounts.User{}
-    |> PrismaticWeb.Accounts.User.registration_changeset(%{
+    %User{}
+    |> User.registration_changeset(%{
       email: "test@example.com",
       password: "password123456",
       username: "testuser"

@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.Accounts.UserCacheTest do
   use ExUnit.Case, async: false
+
   alias PrismaticWeb.Accounts.UserCache
 
   setup do

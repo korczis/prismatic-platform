@@ -1,11 +1,12 @@
 defmodule PrismaticWeb.Accounts.AccountLockoutLoadTest do
   use PrismaticWeb.DataCase, async: false
 
-  alias PrismaticWeb.Accounts
-  alias PrismaticWeb.Accounts.{AccountLockout, User}
-  alias PrismaticWeb.Repo
-
   import PrismaticWeb.AccountsFixtures
+
+  alias PrismaticWeb.Accounts
+  alias PrismaticWeb.Accounts.AccountLockout
+  alias PrismaticWeb.Accounts.User
+  alias PrismaticWeb.Repo
 
   @moduletag :load_test
   @moduletag timeout: 300_000
@@ -38,8 +39,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutLoadTest do
 
       # Analyze results
       error_counts =
-        Enum.reduce(results, %{invalid_credentials: 0, account_locked: 0}, fn {result, _time},
-                                                                               acc ->
+        Enum.reduce(results, %{invalid_credentials: 0, account_locked: 0}, fn {result, _time}, acc ->
           case result do
             {:error, :invalid_credentials} -> %{acc | invalid_credentials: acc.invalid_credentials + 1}
             {:error, :account_locked} -> %{acc | account_locked: acc.account_locked + 1}
@@ -156,8 +156,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutLoadTest do
 
       # Process in batches to avoid overwhelming system
       results =
-        1..(total_requests / requests_per_batch)
-        |> Enum.flat_map(fn batch_num ->
+        Enum.flat_map(1..(total_requests / requests_per_batch), fn batch_num ->
           batch_start = System.monotonic_time(:millisecond)
 
           tasks =
@@ -172,7 +171,6 @@ defmodule PrismaticWeb.Accounts.AccountLockoutLoadTest do
 
           batch_results = Enum.map(tasks, &Task.await(&1, 10_000))
           batch_duration = System.monotonic_time(:millisecond) - batch_start
-
           # Throttle if too fast
           if batch_duration < 1000 do
             Process.sleep(1000 - batch_duration)
@@ -236,9 +234,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutLoadTest do
       # Time 1000 lockout checks
       start_time = System.monotonic_time(:millisecond)
 
-      results =
-        users
-        |> Enum.map(&AccountLockout.account_locked?/1)
+      results = Enum.map(users, &AccountLockout.account_locked?/1)
 
       end_time = System.monotonic_time(:millisecond)
       duration_ms = end_time - start_time
@@ -270,8 +266,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutLoadTest do
       start_time = System.monotonic_time(:millisecond)
 
       final_users =
-        users
-        |> Enum.flat_map(fn user ->
+        Enum.flat_map(users, fn user ->
           Enum.map(1..5, fn _ ->
             user = Repo.get!(User, user.id)
             {:ok, updated} = AccountLockout.record_failed_login(user)

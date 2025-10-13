@@ -16,7 +16,8 @@ defmodule PrismaticWeb.MirrorChannelTest do
   describe "join/3" do
     test "joins successfully with default chaos config" do
       assert {:ok, reply, socket} =
-               socket(PrismaticWeb.UserSocket, "user_id", %{})
+               PrismaticWeb.UserSocket
+               |> socket("user_id", %{})
                |> subscribe_and_join(MirrorChannel, "mirror:test-123", %{})
 
       assert reply.session_id == "test-123"
@@ -32,7 +33,8 @@ defmodule PrismaticWeb.MirrorChannelTest do
 
     test "joins with custom chaos parameters" do
       assert {:ok, reply, socket} =
-               socket(PrismaticWeb.UserSocket, "user_id", %{})
+               PrismaticWeb.UserSocket
+               |> socket("user_id", %{})
                |> subscribe_and_join(MirrorChannel, "mirror:chaos-test", %{
                  "chaos_delay_ms" => "500",
                  "chaos_jitter_ms" => "100",
@@ -46,7 +48,8 @@ defmodule PrismaticWeb.MirrorChannelTest do
 
     test "clamps chaos parameters to valid ranges" do
       assert {:ok, reply, _socket} =
-               socket(PrismaticWeb.UserSocket, "user_id", %{})
+               PrismaticWeb.UserSocket
+               |> socket("user_id", %{})
                |> subscribe_and_join(MirrorChannel, "mirror:clamp-test", %{
                  "chaos_delay_ms" => "99999",
                  "chaos_jitter_ms" => "99999",
@@ -63,9 +66,7 @@ defmodule PrismaticWeb.MirrorChannelTest do
       PubSub.subscribe(Prismatic.PubSub, "mirror:sessions")
 
       # Join new channel
-      assert {:ok, _reply, _new_socket} =
-               socket
-               |> subscribe_and_join(MirrorChannel, "mirror:pubsub-test", %{})
+      assert {:ok, _reply, _new_socket} = subscribe_and_join(socket, MirrorChannel, "mirror:pubsub-test", %{})
 
       # Assert broadcast received
       assert_receive {:session_joined, session_info}, 1000
@@ -121,7 +122,8 @@ defmodule PrismaticWeb.MirrorChannelTest do
 
     test "applies chaos delay when configured" do
       {:ok, _, socket} =
-        socket(PrismaticWeb.UserSocket, "user_id", %{})
+        PrismaticWeb.UserSocket
+        |> socket("user_id", %{})
         |> subscribe_and_join(MirrorChannel, "mirror:delay-test", %{
           "chaos_delay_ms" => "100"
         })
@@ -137,7 +139,8 @@ defmodule PrismaticWeb.MirrorChannelTest do
 
     test "drops messages based on chaos drop rate" do
       {:ok, _, socket} =
-        socket(PrismaticWeb.UserSocket, "user_id", %{})
+        PrismaticWeb.UserSocket
+        |> socket("user_id", %{})
         |> subscribe_and_join(MirrorChannel, "mirror:drop-test", %{
           "chaos_drop_rate" => "1.0"
         })

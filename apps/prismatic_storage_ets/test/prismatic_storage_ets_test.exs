@@ -240,9 +240,10 @@ defmodule PrismaticStorageEtsTest do
 
     test "key generation performance" do
       # Generate 10,000 keys and measure time
-      {time_us, keys} = :timer.tc(fn ->
-        for _ <- 1..10_000, do: PrismaticStorageEts.generate_key()
-      end)
+      {time_us, keys} =
+        :timer.tc(fn ->
+          for _ <- 1..10_000, do: PrismaticStorageEts.generate_key()
+        end)
 
       # Should generate at least 100,000 keys/second
       keys_per_second = 10_000 / (time_us / 1_000_000)
@@ -296,9 +297,10 @@ defmodule PrismaticStorageEtsTest do
         end)
 
       # Measure streaming performance
-      {time_us, result} = :timer.tc(fn ->
-        PrismaticStorageEts.stream_into(adapter, large_stream, batch_size: 1000)
-      end)
+      {time_us, result} =
+        :timer.tc(fn ->
+          PrismaticStorageEts.stream_into(adapter, large_stream, batch_size: 1000)
+        end)
 
       assert result == :ok
 

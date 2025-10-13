@@ -74,10 +74,11 @@ defmodule Prismatic.MCP.DiscoveryTest do
 
   describe "get_instance/1" do
     test "returns instance by ID" do
-      {:ok, instance_id} = Discovery.register_instance(%{
-        url: "http://localhost:5000/mcp",
-        capabilities: ["tools"]
-      })
+      {:ok, instance_id} =
+        Discovery.register_instance(%{
+          url: "http://localhost:5000/mcp",
+          capabilities: ["tools"]
+        })
 
       assert {:ok, instance} = Discovery.get_instance(instance_id)
       assert instance.id == instance_id
@@ -103,8 +104,11 @@ defmodule Prismatic.MCP.DiscoveryTest do
     end
 
     test "implements round-robin selection" do
-      {:ok, _id1} = Discovery.register_instance(%{id: "instance-1", url: "http://localhost:5000/mcp"})
-      {:ok, _id2} = Discovery.register_instance(%{id: "instance-2", url: "http://localhost:5001/mcp"})
+      {:ok, _id1} =
+        Discovery.register_instance(%{id: "instance-1", url: "http://localhost:5000/mcp"})
+
+      {:ok, _id2} =
+        Discovery.register_instance(%{id: "instance-2", url: "http://localhost:5001/mcp"})
 
       # Get first two instances
       assert {:ok, first} = Discovery.next_instance()
@@ -118,10 +122,12 @@ defmodule Prismatic.MCP.DiscoveryTest do
       assert third.id in [first.id, second.id]
 
       # Verify both instances are returned over multiple calls
-      ids = for _ <- 1..6 do
-        {:ok, instance} = Discovery.next_instance()
-        instance.id
-      end
+      ids =
+        for _ <- 1..6 do
+          {:ok, instance} = Discovery.next_instance()
+          instance.id
+        end
+
       assert "instance-1" in ids
       assert "instance-2" in ids
     end
@@ -136,19 +142,21 @@ defmodule Prismatic.MCP.DiscoveryTest do
     test "stores instance metadata correctly" do
       metadata = %{region: "us-west", environment: "production"}
 
-      {:ok, instance_id} = Discovery.register_instance(%{
-        url: "http://localhost:5000/mcp",
-        metadata: metadata
-      })
+      {:ok, instance_id} =
+        Discovery.register_instance(%{
+          url: "http://localhost:5000/mcp",
+          metadata: metadata
+        })
 
       {:ok, instance} = Discovery.get_instance(instance_id)
       assert instance.metadata == metadata
     end
 
     test "stores last_seen timestamp" do
-      {:ok, instance_id} = Discovery.register_instance(%{
-        url: "http://localhost:5000/mcp"
-      })
+      {:ok, instance_id} =
+        Discovery.register_instance(%{
+          url: "http://localhost:5000/mcp"
+        })
 
       {:ok, instance} = Discovery.get_instance(instance_id)
       assert %DateTime{} = instance.last_seen
@@ -157,22 +165,25 @@ defmodule Prismatic.MCP.DiscoveryTest do
 
   describe "health checks" do
     test "updates instance status based on health check result" do
-      {:ok, instance_id} = Discovery.register_instance(%{
-        url: "http://localhost:5000/mcp"
-      })
+      {:ok, instance_id} =
+        Discovery.register_instance(%{
+          url: "http://localhost:5000/mcp"
+        })
 
       # Simulate successful health check
       send(Discovery, {:health_check_result, instance_id, :ok})
-      Process.sleep(100)  # Give time for message processing
+      # Give time for message processing
+      Process.sleep(100)
 
       {:ok, instance} = Discovery.get_instance(instance_id)
       assert instance.status == :online
     end
 
     test "marks instance as offline after failed health check" do
-      {:ok, instance_id} = Discovery.register_instance(%{
-        url: "http://localhost:5000/mcp"
-      })
+      {:ok, instance_id} =
+        Discovery.register_instance(%{
+          url: "http://localhost:5000/mcp"
+        })
 
       # Simulate failed health check
       send(Discovery, {:health_check_result, instance_id, {:error, "timeout"}})
@@ -183,9 +194,10 @@ defmodule Prismatic.MCP.DiscoveryTest do
     end
 
     test "updates last_health_check timestamp" do
-      {:ok, instance_id} = Discovery.register_instance(%{
-        url: "http://localhost:5000/mcp"
-      })
+      {:ok, instance_id} =
+        Discovery.register_instance(%{
+          url: "http://localhost:5000/mcp"
+        })
 
       # Get initial timestamp
       {:ok, before} = Discovery.get_instance(instance_id)
@@ -203,9 +215,10 @@ defmodule Prismatic.MCP.DiscoveryTest do
     end
 
     test "increments health_check_failures counter on failure" do
-      {:ok, instance_id} = Discovery.register_instance(%{
-        url: "http://localhost:5000/mcp"
-      })
+      {:ok, instance_id} =
+        Discovery.register_instance(%{
+          url: "http://localhost:5000/mcp"
+        })
 
       # Simulate multiple failed health checks
       send(Discovery, {:health_check_result, instance_id, {:error, "connection refused"}})
@@ -216,9 +229,10 @@ defmodule Prismatic.MCP.DiscoveryTest do
     end
 
     test "resets health_check_failures counter on successful check" do
-      {:ok, instance_id} = Discovery.register_instance(%{
-        url: "http://localhost:5000/mcp"
-      })
+      {:ok, instance_id} =
+        Discovery.register_instance(%{
+          url: "http://localhost:5000/mcp"
+        })
 
       # Simulate failure followed by success
       send(Discovery, {:health_check_result, instance_id, {:error, "timeout"}})
@@ -236,7 +250,9 @@ defmodule Prismatic.MCP.DiscoveryTest do
 
     test "excludes offline instances from next_instance/0" do
       {:ok, id1} = Discovery.register_instance(%{id: "healthy", url: "http://localhost:5000/mcp"})
-      {:ok, id2} = Discovery.register_instance(%{id: "unhealthy", url: "http://localhost:5001/mcp"})
+
+      {:ok, id2} =
+        Discovery.register_instance(%{id: "unhealthy", url: "http://localhost:5001/mcp"})
 
       # Mark second instance as offline
       send(Discovery, {:health_check_result, id2, {:error, "down"}})
@@ -262,9 +278,10 @@ defmodule Prismatic.MCP.DiscoveryTest do
     end
 
     test "telemetry event is emitted on health check" do
-      {:ok, instance_id} = Discovery.register_instance(%{
-        url: "http://localhost:5000/mcp"
-      })
+      {:ok, instance_id} =
+        Discovery.register_instance(%{
+          url: "http://localhost:5000/mcp"
+        })
 
       # Attach telemetry handler
       test_pid = self()

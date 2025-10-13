@@ -18,13 +18,14 @@ defmodule Prismatic.Chaos.Injectors.ProcessKillTest do
     {:ok, blackboard} = Blackboard.start_link()
 
     # Create test process under supervision
-    {:ok, supervisor} = Supervisor.start_link(
-      [
-        {Agent, fn -> %{count: 0, alive: true} end}
-      ],
-      strategy: :one_for_one,
-      name: TestSupervisor
-    )
+    {:ok, supervisor} =
+      Supervisor.start_link(
+        [
+          {Agent, fn -> %{count: 0, alive: true} end}
+        ],
+        strategy: :one_for_one,
+        name: TestSupervisor
+      )
 
     on_exit(fn ->
       if Process.alive?(blackboard), do: GenServer.stop(blackboard)
@@ -123,7 +124,8 @@ defmodule Prismatic.Chaos.Injectors.ProcessKillTest do
 
       # Assert
       assert result.mttd_ms > 0
-      assert result.mttd_ms < 1000  # Should detect within 1 second
+      # Should detect within 1 second
+      assert result.mttd_ms < 1000
 
       # Verify detection time is reasonable
       actual_time = System.monotonic_time(:millisecond) - start_time
@@ -146,7 +148,8 @@ defmodule Prismatic.Chaos.Injectors.ProcessKillTest do
 
       # Assert
       assert result.mttr_ms > 0
-      assert result.mttr_ms < 5000  # Should recover within 5 seconds
+      # Should recover within 5 seconds
+      assert result.mttr_ms < 5000
       assert result.recovered
     end
 
@@ -178,18 +181,23 @@ defmodule Prismatic.Chaos.Injectors.ProcessKillTest do
       {:ok, target_pid} = start_test_process()
 
       # Act & Assert - Low severity (graceful)
-      {:ok, low_result} = ProcessKill.inject(
-        %{target: target_pid, severity: :low, strategy: :graceful_shutdown},
-        blackboard: blackboard
-      )
+      {:ok, low_result} =
+        ProcessKill.inject(
+          %{target: target_pid, severity: :low, strategy: :graceful_shutdown},
+          blackboard: blackboard
+        )
+
       assert low_result.method == :graceful_shutdown
 
       # High severity (forceful)
       {:ok, new_target} = start_test_process()
-      {:ok, high_result} = ProcessKill.inject(
-        %{target: new_target, severity: :high, strategy: :kill_9},
-        blackboard: blackboard
-      )
+
+      {:ok, high_result} =
+        ProcessKill.inject(
+          %{target: new_target, severity: :high, strategy: :kill_9},
+          blackboard: blackboard
+        )
+
       assert high_result.method == :kill_9
     end
 
@@ -334,6 +342,7 @@ defmodule Prismatic.Chaos.Injectors.ProcessKillTest do
       {:ok, target_pid} = start_test_process()
 
       test_pid = self()
+
       :telemetry.attach(
         "test-process-kill",
         [:prismatic, :chaos, :process_kill, :inject],

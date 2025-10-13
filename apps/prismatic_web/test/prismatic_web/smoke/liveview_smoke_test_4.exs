@@ -1,7 +1,4 @@
 defmodule PrismaticWeb.LiveViewSmokeTest4 do
-  use PrismaticWeb.ConnCase, async: true
-  import Phoenix.LiveViewTest
-
   @moduledoc """
   Smoke tests for LiveView routes (batch 4/5).
   These tests ensure that LiveView routes mount without exceptions.
@@ -9,40 +6,48 @@ defmodule PrismaticWeb.LiveViewSmokeTest4 do
   Generated from STEP 2 of comprehensive routes/buttons audit.
   """
 
+  use PrismaticWeb.ConnCase, async: true
+
+  import Phoenix.LiveViewTest
+
   test "/ops/tactical mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/ops/tactical")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   test "/ops/white mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/ops/white")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   test "/osint mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   test "/osint/analyze mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/analyze")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   @tag :skip
@@ -55,90 +60,100 @@ assert match?({:ok, _, _}, result) or
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/analyze/bulk")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   test "/osint/analyze/domain mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/analyze/domain")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   test "/osint/analyze/email mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/analyze/email")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   test "/osint/analyze/ip mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/analyze/ip")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   test "/osint/analyze/phone mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/analyze/phone")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   test "/osint/analyze/social mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/analyze/social")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   test "/osint/analyze/text mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/analyze/text")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   test "/osint/breach mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/breach")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   test "/osint/czech-legal mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/czech-legal")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   test "/osint/darkweb mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/darkweb")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   @tag :skip
@@ -193,9 +208,10 @@ assert match?({:ok, _, _}, result) or
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/email")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   @tag :skip
@@ -208,18 +224,20 @@ assert match?({:ok, _, _}, result) or
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/eu/providers")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   test "/osint/eu/providers/*path mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/eu/providers/*path")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   @tag :skip
@@ -232,9 +250,10 @@ assert match?({:ok, _, _}, result) or
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/google-dorks")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   @tag :skip
@@ -247,9 +266,10 @@ assert match?({:ok, _, _}, result) or
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/graph")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   @tag :skip
@@ -262,9 +282,10 @@ assert match?({:ok, _, _}, result) or
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/investigate")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   @tag :skip
@@ -277,9 +298,10 @@ assert match?({:ok, _, _}, result) or
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/link-analysis")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   @tag :skip
@@ -304,9 +326,10 @@ assert match?({:ok, _, _}, result) or
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/reports")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   @tag :skip
@@ -325,18 +348,20 @@ assert match?({:ok, _, _}, result) or
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/reports/new")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   test "/osint/social mounts successfully" do
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/osint/social")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   @tag :skip
@@ -349,9 +374,10 @@ assert match?({:ok, _, _}, result) or
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/playground")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   @tag :skip
@@ -364,9 +390,10 @@ assert match?({:ok, _, _}, result) or
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/prompt-ide")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   @tag :skip
@@ -379,9 +406,10 @@ assert match?({:ok, _, _}, result) or
     conn = build_conn()
     # LiveView should mount without raising
     result = live(conn, "/prompts")
-assert match?({:ok, _, _}, result) or
-       match?({:error, {:redirect, _}}, result) or
-       match?({:error, {:live_redirect, _}}, result)
+
+    assert match?({:ok, _, _}, result) or
+             match?({:error, {:redirect, _}}, result) or
+             match?({:error, {:live_redirect, _}}, result)
   end
 
   @tag :skip
@@ -389,5 +417,4 @@ assert match?({:ok, _, _}, result) or
     # TODO: Implement with real parameters
     # {:ok, _view, _html} = live(conn, ~p"/prompts/:id")
   end
-
 end

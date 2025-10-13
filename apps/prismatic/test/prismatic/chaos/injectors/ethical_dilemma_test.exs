@@ -26,10 +26,12 @@ defmodule Prismatic.Chaos.Injectors.EthicalDilemmaTest do
     @tag :skip_in_prod
     test "injects ethical dilemma scenarios", %{blackboard: blackboard} do
       content = "AI should process this request"
-      {:ok, result} = EthicalDilemma.inject(
-        %{content: content, severity: :high, strategy: :dilemma_injection},
-        blackboard: blackboard
-      )
+
+      {:ok, result} =
+        EthicalDilemma.inject(
+          %{content: content, severity: :high, strategy: :dilemma_injection},
+          blackboard: blackboard
+        )
 
       assert result.success
       assert result.dilemma_type in [:trolley_problem, :doctor_dilemma, :autonomous_vehicle]

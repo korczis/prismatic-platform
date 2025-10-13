@@ -20,7 +20,7 @@ defmodule PrismaticWeb.AudioChannelTest do
 
   test "processes audio chunks", %{socket: socket} do
     # Send a base64-encoded audio chunk
-    audio_data = :crypto.strong_rand_bytes(1024) |> Base.encode64()
+    audio_data = 1024 |> :crypto.strong_rand_bytes() |> Base.encode64()
 
     ref = push(socket, "audio_chunk", %{"data" => audio_data})
     assert_reply ref, :ok

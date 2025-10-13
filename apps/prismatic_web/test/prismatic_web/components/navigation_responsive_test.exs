@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.Components.NavigationResponsiveTest do
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   describe "Mobile Navigation Drawer" do
@@ -85,8 +86,10 @@ defmodule PrismaticWeb.Components.NavigationResponsiveTest do
       assert html =~ "Dashboard"
 
       # Verify responsive classes exist
-      assert html =~ "lg:hidden"  # Mobile-only elements
-      assert html =~ "lg:flex"    # Desktop-only elements
+      # Mobile-only elements
+      assert html =~ "lg:hidden"
+      # Desktop-only elements
+      assert html =~ "lg:flex"
     end
   end
 
@@ -109,7 +112,8 @@ defmodule PrismaticWeb.Components.NavigationResponsiveTest do
 
       # Links should be standard <a> or LiveView links (keyboard accessible)
       # Count navigation links in mobile drawer
-      link_count = html
+      link_count =
+        html
         |> String.split(~s(class="flex items-center))
         |> length()
 

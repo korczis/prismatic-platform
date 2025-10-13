@@ -83,7 +83,11 @@ defmodule Prismatic.Validation.Adapters.ReferenceNablaAdapterTest do
 
       assert result.status == :failed
       assert result.details.belief_justified == false
-      assert Enum.any?(result.details.errors, &String.contains?(&1, "requires proper justification"))
+
+      assert Enum.any?(
+               result.details.errors,
+               &String.contains?(&1, "requires proper justification")
+             )
     end
   end
 

@@ -254,6 +254,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapterStreamingTest do
   describe "parameter handling" do
     test "accepts temperature parameter" do
       messages = [%{role: :user, content: "test"}]
+
       opts = %{
         model: "llama2",
         stream?: true,
@@ -274,6 +275,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapterStreamingTest do
 
     test "accepts top_p parameter" do
       messages = [%{role: :user, content: "test"}]
+
       opts = %{
         model: "llama2",
         stream?: true,

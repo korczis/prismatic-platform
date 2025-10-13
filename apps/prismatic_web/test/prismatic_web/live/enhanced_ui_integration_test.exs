@@ -11,6 +11,7 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   describe "Dashboard Live with Cross-Domain Navigation" do
@@ -292,8 +293,10 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
         assert html =~ "<nav" || html =~ "<main" || html =~ "<section"
 
         # Check accessibility features
-        assert html =~ "sr-only" # Screen reader only content
-        refute html =~ "tabindex=\"-1\"" # No negative tab indexes
+        # Screen reader only content
+        assert html =~ "sr-only"
+        # No negative tab indexes
+        refute html =~ "tabindex=\"-1\""
       end
     end
 
@@ -301,25 +304,33 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
       {:ok, view, html} = live(conn, ~p"/dashboard")
 
       # Check for keyboard navigation support
-      assert html =~ "focus:ring" # Focus indicators
-      assert html =~ "focus:outline" # Focus management
+      # Focus indicators
+      assert html =~ "focus:ring"
+      # Focus management
+      assert html =~ "focus:outline"
 
       # Check for proper button/link semantics
       assert html =~ "<button" || html =~ "role=\"button\""
-      assert html =~ "href=" # Proper links
+      # Proper links
+      assert html =~ "href="
     end
 
     test "responsive design elements are present", %{conn: conn} do
       {:ok, view, html} = live(conn, ~p"/dashboard")
 
       # Check responsive classes
-      assert html =~ "sm:" # Small screens
-      assert html =~ "md:" # Medium screens
-      assert html =~ "lg:" # Large screens
-      assert html =~ "xl:" || html =~ "2xl:" # Extra large screens
+      # Small screens
+      assert html =~ "sm:"
+      # Medium screens
+      assert html =~ "md:"
+      # Large screens
+      assert html =~ "lg:"
+      # Extra large screens
+      assert html =~ "xl:" || html =~ "2xl:"
 
       # Check mobile-friendly navigation
-      assert html =~ "lg:ml-80" # Sidebar offset for large screens
+      # Sidebar offset for large screens
+      assert html =~ "lg:ml-80"
     end
   end
 
@@ -331,11 +342,14 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
       assert html =~ "phx-click=\"refresh\""
       assert html =~ "Real-time"
       assert html =~ "Live data"
-      assert html =~ "transition-" # Smooth animations
+      # Smooth animations
+      assert html =~ "transition-"
 
       # Check extensible design
-      assert html =~ "grid grid-cols" # Flexible grid layouts
-      assert html =~ "space-" # Consistent spacing
+      # Flexible grid layouts
+      assert html =~ "grid grid-cols"
+      # Consistent spacing
+      assert html =~ "space-"
     end
 
     test "agent registry supports multiple interaction modes", %{conn: conn} do
@@ -437,7 +451,8 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
       {:ok, view, html} = live(conn, ~p"/dashboard")
 
       # Should handle missing metrics
-      assert html =~ "0" # Default values
+      # Default values
+      assert html =~ "0"
       refute html =~ "undefined"
       refute html =~ "nil"
     end

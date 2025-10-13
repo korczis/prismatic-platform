@@ -105,19 +105,20 @@ defmodule PrismaticStorageCore.HealthTest do
       target_adapter = PrismaticStorageEts.new()
 
       assert {:ok, ^target_adapter} =
-        Health.trigger_failover(
-          PrismaticStorageEts,
-          PrismaticStorageEts,
-          target_adapter
-        )
+               Health.trigger_failover(
+                 PrismaticStorageEts,
+                 PrismaticStorageEts,
+                 target_adapter
+               )
     end
 
     test "rejects failover to unhealthy target" do
-      result = Health.trigger_failover(
-        PrismaticStorageEts,
-        PrismaticStorageEts,
-        :invalid_adapter
-      )
+      result =
+        Health.trigger_failover(
+          PrismaticStorageEts,
+          PrismaticStorageEts,
+          :invalid_adapter
+        )
 
       assert {:error, {:failover_target_unhealthy, _}} = result
     end

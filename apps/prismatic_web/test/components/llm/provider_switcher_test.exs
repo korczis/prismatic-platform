@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.Components.LLM.ProviderSwitcherTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.Components.LLM.ProviderSwitcher
@@ -27,7 +28,7 @@ defmodule PrismaticWeb.Components.LLM.ProviderSwitcherTest do
       assert html =~ "data-provider=\"mistral\""
     end
 
-    test "selected provider has aria-current", do
+    test "selected provider has aria-current" do
       assigns = %{
         providers: [
           %{id: "openai", name: "OpenAI", icon: "cpu-chip"},

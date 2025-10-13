@@ -217,7 +217,12 @@ defmodule Prismatic.Validation.OrchestratorTest do
         inputs: %{
           prolog: %{"facts" => ["test(1)"]},
           lean: %{"theorem" => "theorem t (x : Nat) : x = x", "proof" => "by refl"},
-          nabla: %{"claim" => "Alice knows that P", "evidence" => ["e1", "e2", "e3"], "belief_strength" => 0.95, "justification" => "strong"}
+          nabla: %{
+            "claim" => "Alice knows that P",
+            "evidence" => ["e1", "e2", "e3"],
+            "belief_strength" => 0.95,
+            "justification" => "strong"
+          }
         },
         options: []
       }
@@ -265,7 +270,12 @@ defmodule Prismatic.Validation.OrchestratorTest do
         inputs: %{
           prolog: %{"facts" => ["test(1)"]},
           lean: %{"theorem" => "theorem t (x : Nat) : x = x", "proof" => "by refl"},
-          nabla: %{"claim" => "Alice knows that P", "evidence" => ["e1"], "belief_strength" => 0.9, "justification" => "strong"}
+          nabla: %{
+            "claim" => "Alice knows that P",
+            "evidence" => ["e1"],
+            "belief_strength" => 0.9,
+            "justification" => "strong"
+          }
         },
         options: []
       }
@@ -275,7 +285,8 @@ defmodule Prismatic.Validation.OrchestratorTest do
 
       # Execution time should be recorded (>= 0 for sub-millisecond operations)
       assert result.metadata.execution_time_ms >= 0
-      assert result.metadata.execution_time_ms < 5000  # Should complete quickly
+      # Should complete quickly
+      assert result.metadata.execution_time_ms < 5000
     end
   end
 
@@ -287,7 +298,11 @@ defmodule Prismatic.Validation.OrchestratorTest do
         inputs: %{
           prolog: %{"facts" => ["a(1)", "b(2)", "c(3)"], "rules" => []},
           lean: %{"theorem" => "theorem t (x : Nat) : x = x", "proof" => "by refl"},
-          nabla: %{"claim" => "Bob believes that Q", "evidence" => ["e1", "e2"], "belief_strength" => 0.7}
+          nabla: %{
+            "claim" => "Bob believes that Q",
+            "evidence" => ["e1", "e2"],
+            "belief_strength" => 0.7
+          }
         },
         options: []
       }
@@ -310,9 +325,17 @@ defmodule Prismatic.Validation.OrchestratorTest do
         investigation_id: "inv-test-012",
         validation_type: :tri_modal,
         inputs: %{
-          prolog: %{"facts" => ["test(1)"]},  # Valid
-          lean: %{"theorem" => "invalid!!!", "proof" => "by refl"},  # Invalid
-          nabla: %{"claim" => "Alice knows that P", "evidence" => ["e1", "e2", "e3"], "belief_strength" => 0.95, "justification" => "strong"}  # Valid
+          # Valid
+          prolog: %{"facts" => ["test(1)"]},
+          # Invalid
+          lean: %{"theorem" => "invalid!!!", "proof" => "by refl"},
+          # Valid
+          nabla: %{
+            "claim" => "Alice knows that P",
+            "evidence" => ["e1", "e2", "e3"],
+            "belief_strength" => 0.95,
+            "justification" => "strong"
+          }
         },
         options: []
       }

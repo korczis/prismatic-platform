@@ -81,9 +81,10 @@ defmodule PrismaticStorageRedisTest do
 
     test "key generation performance" do
       # Generate 10,000 keys and measure time
-      {time_us, keys} = :timer.tc(fn ->
-        for _ <- 1..10_000, do: PrismaticStorageRedis.generate_key()
-      end)
+      {time_us, keys} =
+        :timer.tc(fn ->
+          for _ <- 1..10_000, do: PrismaticStorageRedis.generate_key()
+        end)
 
       # Should generate at least 100,000 keys/second
       keys_per_second = 10_000 / (time_us / 1_000_000)
@@ -126,9 +127,10 @@ defmodule PrismaticStorageRedisTest do
         end)
 
       # Measure streaming performance
-      {time_us, result} = :timer.tc(fn ->
-        PrismaticStorageRedis.stream_into(adapter, large_stream, batch_size: 1000)
-      end)
+      {time_us, result} =
+        :timer.tc(fn ->
+          PrismaticStorageRedis.stream_into(adapter, large_stream, batch_size: 1000)
+        end)
 
       assert result == :ok
 
@@ -210,7 +212,8 @@ defmodule PrismaticStorageRedisTest do
 
     @tag :skip
     test "subscribe returns subscription handle", %{adapter: adapter} do
-      {:ok, subscription} = PrismaticStorageRedis.subscribe(adapter, "test:channel", fn _msg -> :ok end)
+      {:ok, subscription} =
+        PrismaticStorageRedis.subscribe(adapter, "test:channel", fn _msg -> :ok end)
 
       assert is_map(subscription)
       assert is_pid(subscription.pubsub)
@@ -240,7 +243,8 @@ defmodule PrismaticStorageRedisTest do
 
     @tag :skip
     test "unsubscribe cleans up resources", %{adapter: adapter} do
-      {:ok, subscription} = PrismaticStorageRedis.subscribe(adapter, "test:channel", fn _msg -> :ok end)
+      {:ok, subscription} =
+        PrismaticStorageRedis.subscribe(adapter, "test:channel", fn _msg -> :ok end)
 
       # Verify processes are alive
       assert Process.alive?(subscription.pubsub)
@@ -273,7 +277,8 @@ defmodule PrismaticStorageRedisTest do
 
     @tag :skip
     test "unsubscribe is idempotent", %{adapter: adapter} do
-      {:ok, subscription} = PrismaticStorageRedis.subscribe(adapter, "test:channel", fn _msg -> :ok end)
+      {:ok, subscription} =
+        PrismaticStorageRedis.subscribe(adapter, "test:channel", fn _msg -> :ok end)
 
       # First unsubscribe
       assert :ok = PrismaticStorageRedis.unsubscribe(adapter, subscription)
@@ -304,9 +309,10 @@ defmodule PrismaticStorageRedisTest do
     test "subscribe and receive messages", %{adapter: adapter} do
       test_pid = self()
 
-      {:ok, subscription} = PrismaticStorageRedis.subscribe(adapter, "test:events", fn msg ->
-        send(test_pid, {:received, msg})
-      end)
+      {:ok, subscription} =
+        PrismaticStorageRedis.subscribe(adapter, "test:events", fn msg ->
+          send(test_pid, {:received, msg})
+        end)
 
       # Small delay for subscription to establish
       Process.sleep(100)
@@ -325,9 +331,10 @@ defmodule PrismaticStorageRedisTest do
     test "unsubscribe stops receiving messages", %{adapter: adapter} do
       test_pid = self()
 
-      {:ok, subscription} = PrismaticStorageRedis.subscribe(adapter, "test:events", fn msg ->
-        send(test_pid, {:received, msg})
-      end)
+      {:ok, subscription} =
+        PrismaticStorageRedis.subscribe(adapter, "test:events", fn msg ->
+          send(test_pid, {:received, msg})
+        end)
 
       # Small delay for subscription to establish
       Process.sleep(100)

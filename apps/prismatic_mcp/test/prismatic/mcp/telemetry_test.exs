@@ -148,13 +148,15 @@ defmodule Prismatic.MCP.TelemetryTest do
       # Execute multiple operations with different durations
       :telemetry.execute(
         [:mcp, :client, :execute_tool, :stop],
-        %{duration: 100_000_000},  # 100ms in native time
+        # 100ms in native time
+        %{duration: 100_000_000},
         %{result: :success}
       )
 
       :telemetry.execute(
         [:mcp, :client, :execute_tool, :stop],
-        %{duration: 200_000_000},  # 200ms in native time
+        # 200ms in native time
+        %{duration: 200_000_000},
         %{result: :success}
       )
 
@@ -164,7 +166,7 @@ defmodule Prismatic.MCP.TelemetryTest do
 
       # Average should be calculated
       assert is_float(metrics.client.execute_tool.avg_duration_ms) or
-             is_integer(metrics.client.execute_tool.avg_duration_ms)
+               is_integer(metrics.client.execute_tool.avg_duration_ms)
     end
   end
 

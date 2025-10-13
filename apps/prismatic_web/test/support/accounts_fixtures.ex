@@ -42,12 +42,12 @@ defmodule PrismaticWeb.AccountsFixtures do
     {:ok, user} = Accounts.register_user(user_attrs)
 
     # Confirm user if not explicitly set to unconfirmed
-    if !Map.has_key?(attrs, :confirmed_at) do
+    if Map.has_key?(attrs, :confirmed_at) do
+      user
+    else
       user
       |> User.confirm_changeset()
       |> PrismaticWeb.Repo.update!()
-    else
-      user
     end
   end
 
@@ -70,7 +70,7 @@ defmodule PrismaticWeb.AccountsFixtures do
   """
   def locked_user_fixture(attrs \\ %{}) do
     duration_minutes = Map.get(attrs, :duration_minutes, 60)
-    user_attrs = Map.drop(attrs, [:duration_minutes])
+    user_attrs = Map.delete(attrs, :duration_minutes)
 
     user = user_fixture(user_attrs)
     {:ok, locked_user} = Accounts.lock_account(user, duration_minutes)
@@ -96,7 +96,7 @@ defmodule PrismaticWeb.AccountsFixtures do
   """
   def user_with_failed_attempts_fixture(attrs \\ %{}) do
     attempts = Map.get(attrs, :attempts, 3)
-    user_attrs = Map.drop(attrs, [:attempts])
+    user_attrs = Map.delete(attrs, :attempts)
 
     user = user_fixture(user_attrs)
 

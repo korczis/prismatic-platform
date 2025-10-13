@@ -20,11 +20,11 @@ defmodule Integration.SelfHealingTest do
 
   use ExUnit.Case, async: false
 
-  alias PrismaticKernel.Health.Monitor
-  alias PrismaticKernel.Operations.Manager
-  alias PrismaticKernel.Decision.Engine
-  alias PrismaticKernel.Fix.Generator
-  alias PrismaticKernel.Rollback.Manager, as: RollbackManager
+  alias Prismatic.Kernel.Health.Monitor
+  alias Prismatic.Kernel.Operations.Manager
+  alias Prismatic.Kernel.Decision.Engine
+  alias Prismatic.Kernel.Fix.Generator
+  alias Prismatic.Kernel.Rollback.Manager, as: RollbackManager
 
   @moduletag :integration
   @moduletag :self_healing
@@ -36,9 +36,9 @@ defmodule Integration.SelfHealingTest do
     Application.put_env(:prismatic_kernel, :test_mode, true)
 
     # Start kernel supervisor if not running
-    case Process.whereis(PrismaticKernel.Supervisor) do
+    case Process.whereis(Prismatic.Kernel.Supervisor) do
       nil ->
-        {:ok, _} = PrismaticKernel.Supervisor.start_link([])
+        {:ok, _} = Prismatic.Kernel.Supervisor.start_link([])
       _pid ->
         :ok
     end
@@ -73,22 +73,22 @@ defmodule Integration.SelfHealingTest do
     @tag :slow
     test "AUTO mode is configurable" do
       # Verify mode can be set
-      assert PrismaticKernel.mode() == :auto
+      assert Prismatic.Kernel.mode() == :auto
 
       # Switch to assist mode
       Application.put_env(:prismatic_kernel, :mode, :assist)
-      assert PrismaticKernel.mode() == :assist
+      assert Prismatic.Kernel.mode() == :assist
 
       # Switch back to AUTO
       Application.put_env(:prismatic_kernel, :mode, :auto)
-      assert PrismaticKernel.mode() == :auto
+      assert Prismatic.Kernel.mode() == :auto
     end
 
     test "auto_fix_enabled flag works" do
-      assert PrismaticKernel.auto_fix_enabled?() == true
+      assert Prismatic.Kernel.auto_fix_enabled?() == true
 
       Application.put_env(:prismatic_kernel, :auto_fix_enabled, false)
-      assert PrismaticKernel.auto_fix_enabled?() == false
+      assert Prismatic.Kernel.auto_fix_enabled?() == false
     end
   end
 

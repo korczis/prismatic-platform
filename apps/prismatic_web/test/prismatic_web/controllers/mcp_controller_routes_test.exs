@@ -148,28 +148,34 @@ defmodule PrismaticWeb.McpControllerRoutesTest do
       # by checking response times are fast (no Mix task spawning)
 
       # routes_snapshot
-      {time1, _} = :timer.tc(fn ->
-        post(conn, ~p"/mcp/diag/routes_snapshot")
-      end)
+      {time1, _} =
+        :timer.tc(fn ->
+          post(conn, ~p"/mcp/diag/routes_snapshot")
+        end)
 
       # Should be < 500ms (previously timed out at 10s)
-      assert time1 < 500_000 # microseconds
+      # microseconds
+      assert time1 < 500_000
 
       # routes_coverage
-      {time2, _} = :timer.tc(fn ->
-        post(conn, ~p"/mcp/diag/routes_coverage")
-      end)
+      {time2, _} =
+        :timer.tc(fn ->
+          post(conn, ~p"/mcp/diag/routes_coverage")
+        end)
 
       # Should be < 2s (filesystem analysis included)
-      assert time2 < 2_000_000 # microseconds
+      # microseconds
+      assert time2 < 2_000_000
 
       # routes_scaffold
-      {time3, _} = :timer.tc(fn ->
-        post(conn, ~p"/mcp/diag/routes_scaffold")
-      end)
+      {time3, _} =
+        :timer.tc(fn ->
+          post(conn, ~p"/mcp/diag/routes_scaffold")
+        end)
 
       # Should be < 2s
-      assert time3 < 2_000_000 # microseconds
+      # microseconds
+      assert time3 < 2_000_000
     end
   end
 

@@ -33,7 +33,13 @@ defmodule Prismatic.MCP.CapabilityTest do
 
     test "updates existing capability with same name" do
       cap_v1 = %{name: "tools", version: "1.0.0", features: ["execute"], requirements: %{}}
-      cap_v2 = %{name: "tools", version: "1.1.0", features: ["execute", "list"], requirements: %{}}
+
+      cap_v2 = %{
+        name: "tools",
+        version: "1.1.0",
+        features: ["execute", "list"],
+        requirements: %{}
+      }
 
       Capability.register("instance-1", cap_v1)
       Capability.register("instance-1", cap_v2)
@@ -51,7 +57,9 @@ defmodule Prismatic.MCP.CapabilityTest do
       assert {:error, :missing_version} = Capability.register("instance-1", invalid_no_version)
 
       invalid_version_format = %{name: "tools", version: "1.0", features: []}
-      assert {:error, :invalid_version} = Capability.register("instance-1", invalid_version_format)
+
+      assert {:error, :invalid_version} =
+               Capability.register("instance-1", invalid_version_format)
     end
   end
 
@@ -118,7 +126,8 @@ defmodule Prismatic.MCP.CapabilityTest do
       assert length(instances) == 2
       assert "instance-1" in instances
       assert "instance-2" in instances
-      refute "instance-3" in instances  # version 2.0.0
+      # version 2.0.0
+      refute "instance-3" in instances
     end
 
     test "finds instances with version constraint >=" do
@@ -126,7 +135,8 @@ defmodule Prismatic.MCP.CapabilityTest do
       assert length(instances) == 2
       assert "instance-2" in instances
       assert "instance-3" in instances
-      refute "instance-1" in instances  # version 1.0.0
+      # version 1.0.0
+      refute "instance-1" in instances
     end
 
     test "finds instances with exact version" do
@@ -143,10 +153,11 @@ defmodule Prismatic.MCP.CapabilityTest do
     end
 
     test "finds instances with version and features" do
-      instances = Capability.find_instances("tools",
-        version: "~> 1.0",
-        features: ["execute", "list"]
-      )
+      instances =
+        Capability.find_instances("tools",
+          version: "~> 1.0",
+          features: ["execute", "list"]
+        )
 
       assert length(instances) == 2
       assert "instance-1" in instances
@@ -316,9 +327,26 @@ defmodule Prismatic.MCP.CapabilityTest do
     end
 
     test "handles >= constraint correctly" do
-      Capability.register("instance-1", %{name: "tools", version: "1.5.0", features: [], requirements: %{}})
-      Capability.register("instance-2", %{name: "tools", version: "2.0.0", features: [], requirements: %{}})
-      Capability.register("instance-3", %{name: "tools", version: "0.9.0", features: [], requirements: %{}})
+      Capability.register("instance-1", %{
+        name: "tools",
+        version: "1.5.0",
+        features: [],
+        requirements: %{}
+      })
+
+      Capability.register("instance-2", %{
+        name: "tools",
+        version: "2.0.0",
+        features: [],
+        requirements: %{}
+      })
+
+      Capability.register("instance-3", %{
+        name: "tools",
+        version: "0.9.0",
+        features: [],
+        requirements: %{}
+      })
 
       instances = Capability.find_instances("tools", version: ">= 1.0.0")
       assert length(instances) == 2
@@ -328,8 +356,19 @@ defmodule Prismatic.MCP.CapabilityTest do
     end
 
     test "handles > constraint correctly" do
-      Capability.register("instance-1", %{name: "tools", version: "1.0.0", features: [], requirements: %{}})
-      Capability.register("instance-2", %{name: "tools", version: "1.0.1", features: [], requirements: %{}})
+      Capability.register("instance-1", %{
+        name: "tools",
+        version: "1.0.0",
+        features: [],
+        requirements: %{}
+      })
+
+      Capability.register("instance-2", %{
+        name: "tools",
+        version: "1.0.1",
+        features: [],
+        requirements: %{}
+      })
 
       instances = Capability.find_instances("tools", version: "> 1.0.0")
       assert instances == ["instance-2"]

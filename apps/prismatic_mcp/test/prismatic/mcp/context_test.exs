@@ -108,10 +108,11 @@ defmodule Prismatic.MCP.ContextTest do
 
   describe "update/3" do
     test "creates new value if not exists" do
-      result = Context.update("counter", fn
-        nil -> 1
-        count -> count + 1
-      end)
+      result =
+        Context.update("counter", fn
+          nil -> 1
+          count -> count + 1
+        end)
 
       assert {:ok, 1} = result
       assert {:ok, 1} = Context.get("counter")
@@ -120,10 +121,11 @@ defmodule Prismatic.MCP.ContextTest do
     test "updates existing value" do
       Context.put("counter", 5)
 
-      result = Context.update("counter", fn
-        nil -> 1
-        count -> count + 1
-      end)
+      result =
+        Context.update("counter", fn
+          nil -> 1
+          count -> count + 1
+        end)
 
       assert {:ok, 6} = result
       assert {:ok, 6} = Context.get("counter")
@@ -133,14 +135,15 @@ defmodule Prismatic.MCP.ContextTest do
       Context.put("counter", 0)
 
       # Simulate 10 concurrent increments
-      tasks = for _ <- 1..10 do
-        Task.async(fn ->
-          Context.update("counter", fn
-            nil -> 1
-            count -> count + 1
+      tasks =
+        for _ <- 1..10 do
+          Task.async(fn ->
+            Context.update("counter", fn
+              nil -> 1
+              count -> count + 1
+            end)
           end)
-        end)
-      end
+        end
 
       Task.await_many(tasks)
 
@@ -150,10 +153,14 @@ defmodule Prismatic.MCP.ContextTest do
     test "update with custom namespace" do
       Context.put("task:1", %{count: 0}, namespace: "task")
 
-      Context.update("task:1", fn
-        nil -> %{count: 1}
-        %{count: c} -> %{count: c + 1}
-      end, namespace: "task")
+      Context.update(
+        "task:1",
+        fn
+          nil -> %{count: 1}
+          %{count: c} -> %{count: c + 1}
+        end,
+        namespace: "task"
+      )
 
       assert {:ok, %{count: 1}} = Context.get("task:1", namespace: "task")
     end
@@ -162,10 +169,11 @@ defmodule Prismatic.MCP.ContextTest do
       Context.put("temp", 5, ttl: 1)
       Process.sleep(1100)
 
-      result = Context.update("temp", fn
-        nil -> 1
-        count -> count + 1
-      end)
+      result =
+        Context.update("temp", fn
+          nil -> 1
+          count -> count + 1
+        end)
 
       assert {:ok, 1} = result
     end
@@ -338,20 +346,21 @@ defmodule Prismatic.MCP.ContextTest do
 
   describe "concurrent access" do
     test "handles concurrent writes to different keys" do
-      tasks = for i <- 1..50 do
-        Task.async(fn ->
-          Context.put("key#{i}", "value#{i}")
-          Context.get("key#{i}")
-        end)
-      end
+      tasks =
+        for i <- 1..50 do
+          Task.async(fn ->
+            Context.put("key#{i}", "value#{i}")
+            Context.get("key#{i}")
+          end)
+        end
 
       results = Task.await_many(tasks)
 
       # All should succeed
       assert Enum.all?(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+               {:ok, _} -> true
+               _ -> false
+             end)
 
       stats = Context.stats()
       assert stats.total_entries == 50
@@ -360,14 +369,15 @@ defmodule Prismatic.MCP.ContextTest do
     test "handles concurrent updates to same key" do
       Context.put("shared", 0)
 
-      tasks = for _ <- 1..20 do
-        Task.async(fn ->
-          Context.update("shared", fn
-            nil -> 1
-            count -> count + 1
+      tasks =
+        for _ <- 1..20 do
+          Task.async(fn ->
+            Context.update("shared", fn
+              nil -> 1
+              count -> count + 1
+            end)
           end)
-        end)
-      end
+        end
 
       Task.await_many(tasks)
 

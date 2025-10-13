@@ -1,11 +1,11 @@
-defmodule PrismaticKernel.IntegrationTest do
+defmodule Prismatic.Kernel.IntegrationTest do
   use ExUnit.Case, async: false
   use PrismaticWeb.ConnCase
 
   import Phoenix.LiveViewTest
   import LazyHTML
 
-  alias PrismaticKernel.{
+  alias Prismatic.Kernel.{
     HealthMonitor,
     DiagnosticEngine,
     HealingController,
@@ -17,9 +17,9 @@ defmodule PrismaticKernel.IntegrationTest do
   describe "Kernel System Integration" do
     test "kernel starts with main application" do
       # Verify kernel application is running
-      assert Process.whereis(PrismaticKernel.Supervisor) != nil
-      assert Process.whereis(PrismaticKernel.HealthMonitor) != nil
-      assert Process.whereis(PrismaticKernel.OperationsManager) != nil
+      assert Process.whereis(Prismatic.Kernel.Supervisor) != nil
+      assert Process.whereis(Prismatic.Kernel.HealthMonitor) != nil
+      assert Process.whereis(Prismatic.Kernel.OperationsManager) != nil
     end
 
     test "health monitoring runs automatically" do
@@ -218,7 +218,7 @@ defmodule PrismaticKernel.IntegrationTest do
   describe "Error Handling and Recovery" do
     test "system handles component failures gracefully" do
       # Simulate component failure by stopping a process
-      pid = Process.whereis(PrismaticKernel.HealthMonitor)
+      pid = Process.whereis(Prismatic.Kernel.HealthMonitor)
       if pid do
         Process.exit(pid, :kill)
         Process.sleep(100)
@@ -226,7 +226,7 @@ defmodule PrismaticKernel.IntegrationTest do
 
       # System should restart the component
       Process.sleep(1000)
-      new_pid = Process.whereis(PrismaticKernel.HealthMonitor)
+      new_pid = Process.whereis(Prismatic.Kernel.HealthMonitor)
       assert new_pid != nil
       assert new_pid != pid
     end

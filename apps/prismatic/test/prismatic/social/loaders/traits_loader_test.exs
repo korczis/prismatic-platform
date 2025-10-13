@@ -10,7 +10,9 @@ defmodule Prismatic.Social.Loaders.TraitsLoaderTest do
   describe "start_link/1" do
     test "starts the loader GenServer successfully" do
       # Use unique name to avoid conflicts with other tests
-      {:ok, pid} = start_supervised({TraitsLoader, name: :test_start_link_loader, load_on_start: false})
+      {:ok, pid} =
+        start_supervised({TraitsLoader, name: :test_start_link_loader, load_on_start: false})
+
       assert Process.alive?(pid)
       assert Process.whereis(:test_start_link_loader) == pid
     end
@@ -79,6 +81,7 @@ defmodule Prismatic.Social.Loaders.TraitsLoaderTest do
 
       # Get a trait and manually modify it to simulate outdated DB
       trait = Repo.all(Trait) |> List.first()
+
       trait
       |> Ecto.Changeset.change(description: "Outdated description")
       |> Repo.update!()
@@ -104,13 +107,15 @@ defmodule Prismatic.Social.Loaders.TraitsLoaderTest do
         version: 1,
         changed_by: "test"
       }
+
       {:ok, _orphan} = Repo.insert(orphan)
 
       # Reload - should detect orphan
-      log = capture_log(fn ->
-        {:ok, stats} = TraitsLoader.reload_traits(:test_loader)
-        assert stats.orphaned >= 1
-      end)
+      log =
+        capture_log(fn ->
+          {:ok, stats} = TraitsLoader.reload_traits(:test_loader)
+          assert stats.orphaned >= 1
+        end)
 
       assert log =~ "orphaned traits in DB"
     end
@@ -137,6 +142,7 @@ defmodule Prismatic.Social.Loaders.TraitsLoaderTest do
 
       # Modify a trait to force update on next load
       trait = Repo.all(Trait) |> List.first()
+
       trait
       |> Ecto.Changeset.change(description: "Modified")
       |> Repo.update!()
@@ -155,7 +161,9 @@ defmodule Prismatic.Social.Loaders.TraitsLoaderTest do
 
   describe "stats/1" do
     setup do
-      {:ok, pid} = start_supervised({TraitsLoader, name: :test_loader_stats, load_on_start: false})
+      {:ok, pid} =
+        start_supervised({TraitsLoader, name: :test_loader_stats, load_on_start: false})
+
       %{loader: pid}
     end
 
@@ -184,7 +192,9 @@ defmodule Prismatic.Social.Loaders.TraitsLoaderTest do
 
   describe "version tracking" do
     setup do
-      {:ok, _pid} = start_supervised({TraitsLoader, name: :test_version_loader, load_on_start: false})
+      {:ok, _pid} =
+        start_supervised({TraitsLoader, name: :test_version_loader, load_on_start: false})
+
       :ok
     end
 
@@ -234,10 +244,12 @@ defmodule Prismatic.Social.Loaders.TraitsLoaderTest do
 
   describe "telemetry events" do
     setup do
-      {:ok, _pid} = start_supervised({TraitsLoader, name: :test_telemetry_loader, load_on_start: false})
+      {:ok, _pid} =
+        start_supervised({TraitsLoader, name: :test_telemetry_loader, load_on_start: false})
 
       # Attach telemetry handler
       test_pid = self()
+
       :telemetry.attach(
         "test-traits-loader",
         [:prismatic, :traits_loader, :stop],
@@ -269,7 +281,8 @@ defmodule Prismatic.Social.Loaders.TraitsLoaderTest do
     test "handles database errors gracefully" do
       # This test would require mocking Repo to simulate errors
       # For now, just verify the loader can handle empty registry
-      {:ok, _pid} = start_supervised({TraitsLoader, name: :test_error_loader, load_on_start: false})
+      {:ok, _pid} =
+        start_supervised({TraitsLoader, name: :test_error_loader, load_on_start: false})
 
       # Even with issues, should return error tuple, not crash
       result = TraitsLoader.reload_traits(:test_error_loader)
@@ -279,7 +292,9 @@ defmodule Prismatic.Social.Loaders.TraitsLoaderTest do
 
   describe "data integrity" do
     setup do
-      {:ok, _pid} = start_supervised({TraitsLoader, name: :test_integrity_loader, load_on_start: false})
+      {:ok, _pid} =
+        start_supervised({TraitsLoader, name: :test_integrity_loader, load_on_start: false})
+
       Repo.delete_all(Trait)
       :ok
     end

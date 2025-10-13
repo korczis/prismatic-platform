@@ -267,6 +267,7 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapterStreamingTest do
   describe "parameter handling" do
     test "accepts temperature parameter" do
       messages = [%{role: :user, content: "test"}]
+
       opts = %{
         model: "local-model",
         stream?: true,
@@ -287,6 +288,7 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapterStreamingTest do
 
     test "accepts max_tokens parameter" do
       messages = [%{role: :user, content: "test"}]
+
       opts = %{
         model: "local-model",
         stream?: true,
@@ -307,6 +309,7 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapterStreamingTest do
 
     test "accepts presence_penalty parameter" do
       messages = [%{role: :user, content: "test"}]
+
       opts = %{
         model: "local-model",
         stream?: true,

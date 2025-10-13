@@ -92,7 +92,10 @@ defmodule Prismatic.Chaos.Injectors.DataCorruptTest do
       assert is_binary(corrupted.data.employees) or is_nil(corrupted.data.employees)
     end
 
-    test "structure_damage corrupts nested structures", %{blackboard: blackboard, test_frame: frame} do
+    test "structure_damage corrupts nested structures", %{
+      blackboard: blackboard,
+      test_frame: frame
+    } do
       # Arrange
       request = %{
         frame_id: frame.id,
@@ -148,7 +151,10 @@ defmodule Prismatic.Chaos.Injectors.DataCorruptTest do
       assert is_nil(corrupted.data.parent_id) or is_binary(corrupted.data.parent_id)
     end
 
-    test "encoding_corruption damages string encoding", %{blackboard: blackboard, test_frame: frame} do
+    test "encoding_corruption damages string encoding", %{
+      blackboard: blackboard,
+      test_frame: frame
+    } do
       # Arrange
       request = %{
         frame_id: frame.id,
@@ -212,29 +218,36 @@ defmodule Prismatic.Chaos.Injectors.DataCorruptTest do
 
     test "respects severity levels", %{blackboard: blackboard, test_frame: frame} do
       # Low severity - single field
-      {:ok, low_result} = DataCorrupt.inject(
-        %{frame_id: frame.id, severity: :low, strategy: :field_mutation},
-        blackboard: blackboard
-      )
+      {:ok, low_result} =
+        DataCorrupt.inject(
+          %{frame_id: frame.id, severity: :low, strategy: :field_mutation},
+          blackboard: blackboard
+        )
+
       assert length(low_result.fields_mutated) == 1
 
       # Restore
       DataCorrupt.rollback(low_result.snapshot_id, blackboard: blackboard)
 
       # Medium severity - 2 fields
-      {:ok, med_result} = DataCorrupt.inject(
-        %{frame_id: frame.id, severity: :medium, strategy: :field_mutation},
-        blackboard: blackboard
-      )
+      {:ok, med_result} =
+        DataCorrupt.inject(
+          %{frame_id: frame.id, severity: :medium, strategy: :field_mutation},
+          blackboard: blackboard
+        )
+
       assert length(med_result.fields_mutated) == 2
 
       # Restore
       DataCorrupt.rollback(med_result.snapshot_id, blackboard: blackboard)
 
       # High severity - 3 fields
-      {:ok, high_result} = DataCorrupt.inject(
-        %{frame_id: frame.id, severity: :high, strategy: :field_mutation},
-        blackboard: blackboard)
+      {:ok, high_result} =
+        DataCorrupt.inject(
+          %{frame_id: frame.id, severity: :high, strategy: :field_mutation},
+          blackboard: blackboard
+        )
+
       assert length(high_result.fields_mutated) == 3
     end
 
@@ -373,7 +386,7 @@ defmodule Prismatic.Chaos.Injectors.DataCorruptTest do
 
       # Lists might be shuffled, truncated, or have wrong types
       refute corrupted.data.items == list_frame.data.items or
-             corrupted.data.numbers == list_frame.data.numbers
+               corrupted.data.numbers == list_frame.data.numbers
     end
 
     test "handles datetime corruption", %{blackboard: blackboard} do
@@ -442,6 +455,7 @@ defmodule Prismatic.Chaos.Injectors.DataCorruptTest do
     test "emits corruption events", %{blackboard: blackboard, test_frame: frame} do
       # Arrange
       test_pid = self()
+
       :telemetry.attach(
         "test-data-corrupt",
         [:prismatic, :chaos, :data_corrupt, :inject],

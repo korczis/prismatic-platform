@@ -9,7 +9,7 @@ defmodule PrismaticWeb.SocietyCoordinatorIntegrationTest do
   use PrismaticWeb.ConnCase
   import Phoenix.LiveViewTest
 
-  alias PrismaticKernel.AiPlatform.SocietyCoordinator
+  alias Prismatic.Kernel.AiPlatform.SocietyCoordinator
   alias PrismaticWeb.Schemas.{
     LlmSocieties,
     LlmAgents,

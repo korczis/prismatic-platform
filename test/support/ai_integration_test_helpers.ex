@@ -13,7 +13,7 @@ defmodule PrismaticWeb.AiIntegrationTestHelpers do
   import ExUnit.Assertions
   import Phoenix.LiveViewTest
 
-  alias PrismaticKernel.AiPlatform
+  alias Prismatic.Kernel.AiPlatform
   alias PrismaticWeb.Schemas.{LlmAgents, LlmSocieties, LlmConversations}
   alias Prismatic.Blackboard
 

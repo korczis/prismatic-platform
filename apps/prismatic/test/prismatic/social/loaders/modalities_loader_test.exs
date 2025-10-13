@@ -10,13 +10,21 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoaderTest do
   describe "start_link/1" do
     test "starts the loader GenServer successfully" do
       # Use unique name to avoid conflicts with other tests
-      {:ok, pid} = start_supervised({ModalitiesLoader, name: :test_start_link_modalities_loader, load_on_start: false})
+      {:ok, pid} =
+        start_supervised(
+          {ModalitiesLoader, name: :test_start_link_modalities_loader, load_on_start: false}
+        )
+
       assert Process.alive?(pid)
       assert Process.whereis(:test_start_link_modalities_loader) == pid
     end
 
     test "starts with custom name" do
-      {:ok, pid} = start_supervised({ModalitiesLoader, name: :custom_modalities_loader, load_on_start: false})
+      {:ok, pid} =
+        start_supervised(
+          {ModalitiesLoader, name: :custom_modalities_loader, load_on_start: false}
+        )
+
       assert Process.alive?(pid)
       assert Process.whereis(:custom_modalities_loader) == pid
     end
@@ -25,7 +33,8 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoaderTest do
       # Clear existing modalities
       Repo.delete_all(Modality)
 
-      {:ok, _pid} = start_supervised({ModalitiesLoader, name: :test_modalities_auto, load_on_start: true})
+      {:ok, _pid} =
+        start_supervised({ModalitiesLoader, name: :test_modalities_auto, load_on_start: true})
 
       # Wait for async load to complete
       :timer.sleep(500)
@@ -39,7 +48,9 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoaderTest do
   describe "reload_modalities/1" do
     setup do
       # Start a loader for testing
-      {:ok, pid} = start_supervised({ModalitiesLoader, name: :test_modalities, load_on_start: false})
+      {:ok, pid} =
+        start_supervised({ModalitiesLoader, name: :test_modalities, load_on_start: false})
+
       %{loader: pid}
     end
 
@@ -79,6 +90,7 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoaderTest do
 
       # Get a modality and manually modify it to simulate outdated DB
       modality = Repo.all(Modality) |> List.first()
+
       modality
       |> Ecto.Changeset.change(description: "Outdated description")
       |> Repo.update!()
@@ -104,13 +116,15 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoaderTest do
         version: 1,
         changed_by: "test"
       }
+
       {:ok, _orphan} = Repo.insert(orphan)
 
       # Reload - should detect orphan
-      log = capture_log(fn ->
-        {:ok, stats} = ModalitiesLoader.reload_modalities(:test_modalities)
-        assert stats.orphaned >= 1
-      end)
+      log =
+        capture_log(fn ->
+          {:ok, stats} = ModalitiesLoader.reload_modalities(:test_modalities)
+          assert stats.orphaned >= 1
+        end)
 
       assert log =~ "orphaned modalities in DB"
     end
@@ -137,6 +151,7 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoaderTest do
 
       # Modify a modality to force update on next load
       modality = Repo.all(Modality) |> List.first()
+
       modality
       |> Ecto.Changeset.change(description: "Modified")
       |> Repo.update!()
@@ -155,7 +170,9 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoaderTest do
 
   describe "stats/1" do
     setup do
-      {:ok, pid} = start_supervised({ModalitiesLoader, name: :test_mod_stats, load_on_start: false})
+      {:ok, pid} =
+        start_supervised({ModalitiesLoader, name: :test_mod_stats, load_on_start: false})
+
       %{loader: pid}
     end
 
@@ -184,7 +201,9 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoaderTest do
 
   describe "version tracking" do
     setup do
-      {:ok, _pid} = start_supervised({ModalitiesLoader, name: :test_mod_version, load_on_start: false})
+      {:ok, _pid} =
+        start_supervised({ModalitiesLoader, name: :test_mod_version, load_on_start: false})
+
       :ok
     end
 
@@ -234,10 +253,12 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoaderTest do
 
   describe "telemetry events" do
     setup do
-      {:ok, _pid} = start_supervised({ModalitiesLoader, name: :test_mod_telemetry, load_on_start: false})
+      {:ok, _pid} =
+        start_supervised({ModalitiesLoader, name: :test_mod_telemetry, load_on_start: false})
 
       # Attach telemetry handler
       test_pid = self()
+
       :telemetry.attach(
         "test-modalities-loader",
         [:prismatic, :modalities_loader, :stop],
@@ -269,7 +290,8 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoaderTest do
     test "handles database errors gracefully" do
       # This test would require mocking Repo to simulate errors
       # For now, just verify the loader can handle empty registry
-      {:ok, _pid} = start_supervised({ModalitiesLoader, name: :test_mod_error, load_on_start: false})
+      {:ok, _pid} =
+        start_supervised({ModalitiesLoader, name: :test_mod_error, load_on_start: false})
 
       # Even with issues, should return error tuple, not crash
       result = ModalitiesLoader.reload_modalities(:test_mod_error)
@@ -279,7 +301,8 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoaderTest do
     test "transaction rollback on critical errors" do
       # The loader is configured to rollback on first error
       # This ensures all-or-nothing loading
-      {:ok, _pid} = start_supervised({ModalitiesLoader, name: :test_mod_rollback, load_on_start: false})
+      {:ok, _pid} =
+        start_supervised({ModalitiesLoader, name: :test_mod_rollback, load_on_start: false})
 
       # Normal load should succeed
       result = ModalitiesLoader.reload_modalities(:test_mod_rollback)
@@ -289,7 +312,9 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoaderTest do
 
   describe "data integrity" do
     setup do
-      {:ok, _pid} = start_supervised({ModalitiesLoader, name: :test_mod_integrity, load_on_start: false})
+      {:ok, _pid} =
+        start_supervised({ModalitiesLoader, name: :test_mod_integrity, load_on_start: false})
+
       Repo.delete_all(Modality)
       :ok
     end
@@ -355,8 +380,15 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoaderTest do
   describe "concurrent loading" do
     test "multiple loaders can run concurrently" do
       # Start multiple loaders with unique IDs
-      {:ok, _pid1} = start_supervised({ModalitiesLoader, name: :concurrent_mod_1, load_on_start: false}, id: :concurrent_1)
-      {:ok, _pid2} = start_supervised({ModalitiesLoader, name: :concurrent_mod_2, load_on_start: false}, id: :concurrent_2)
+      {:ok, _pid1} =
+        start_supervised({ModalitiesLoader, name: :concurrent_mod_1, load_on_start: false},
+          id: :concurrent_1
+        )
+
+      {:ok, _pid2} =
+        start_supervised({ModalitiesLoader, name: :concurrent_mod_2, load_on_start: false},
+          id: :concurrent_2
+        )
 
       Repo.delete_all(Modality)
 

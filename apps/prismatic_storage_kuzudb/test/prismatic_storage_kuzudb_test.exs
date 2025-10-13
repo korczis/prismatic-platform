@@ -59,9 +59,11 @@ defmodule PrismaticStorageKuzudbTest do
     end
 
     test "key generation performance" do
-      {time_us, keys} = :timer.tc(fn ->
-        for _ <- 1..10_000, do: PrismaticStorageKuzudb.generate_key()
-      end)
+      {time_us, keys} =
+        :timer.tc(fn ->
+          for _ <- 1..10_000, do: PrismaticStorageKuzudb.generate_key()
+        end)
+
       keys_per_second = 10_000 / (time_us / 1_000_000)
       assert keys_per_second > 100_000
       uuid_regex = ~r/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
@@ -103,7 +105,8 @@ defmodule PrismaticStorageKuzudbTest do
     end
 
     test "rollback_transaction fails with no active transaction", %{adapter: adapter} do
-      assert {:error, :no_active_transaction} = PrismaticStorageKuzudb.rollback_transaction(adapter)
+      assert {:error, :no_active_transaction} =
+               PrismaticStorageKuzudb.rollback_transaction(adapter)
     end
 
     @tag :skip

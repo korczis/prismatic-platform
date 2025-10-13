@@ -510,7 +510,7 @@ defmodule PrismaticWeb.LLM.PropertyTest do
 
         # All should succeed or fail gracefully
         Enum.each(results, fn result ->
-          assert {:ok, _} = result or {:error, _} = result
+          assert match?({:ok, _}, result) or match?({:error, _}, result)
           refute result == {:error, :timeout}
         end)
       end

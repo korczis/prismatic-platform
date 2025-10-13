@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.McpLiveHelpersTest do
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.McpLive
@@ -47,7 +48,7 @@ defmodule PrismaticWeb.McpLiveHelpersTest do
 
     test "formats complex uptime" do
       # 1 day, 2 hours, 30 minutes, 45 seconds
-      uptime_ms = (1 * 86_400_000) + (2 * 3_600_000) + (30 * 60_000) + (45 * 1_000)
+      uptime_ms = 1 * 86_400_000 + 2 * 3_600_000 + 30 * 60_000 + 45 * 1_000
       result = McpLive.format_uptime(uptime_ms)
 
       assert String.contains?(result, "1d")
@@ -198,8 +199,8 @@ defmodule PrismaticWeb.McpLiveHelpersTest do
 
       # Check for overview content
       assert has_element?(view, "[data-tab='overview']") or
-             render(view) =~ "System Overview" or
-             render(view) =~ "Active Instances"
+               render(view) =~ "System Overview" or
+               render(view) =~ "Active Instances"
     end
 
     @tag :skip

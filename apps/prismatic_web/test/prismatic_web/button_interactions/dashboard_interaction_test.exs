@@ -1,13 +1,14 @@
 defmodule PrismaticWeb.ButtonInteraction.DashboardTest do
-  use PrismaticWeb.ConnCase, async: true
-  import Phoenix.LiveViewTest
-
   @moduledoc """
   STEP 3 - Button interaction tests for route: /dashboard
 
   Tests generated from button inventory analysis.
   These tests ensure interactive elements don't crash when clicked.
   """
+
+  use PrismaticWeb.ConnCase, async: true
+
+  import Phoenix.LiveViewTest
 
   test "clicking 'Refresh Metrics' button" do
     {:ok, view, _html} = live(build_conn(), "/dashboard")
@@ -31,5 +32,4 @@ defmodule PrismaticWeb.ButtonInteraction.DashboardTest do
     result = render_click(view, "navigate")
     assert is_binary(result) or is_map(result)
   end
-
 end

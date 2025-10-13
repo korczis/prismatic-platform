@@ -1,11 +1,11 @@
 defmodule PrismaticWeb.Unit.AdapterHealthTest do
-  use ExUnit.Case, async: true
-
   @moduledoc """
   STEP 5 - Unit tests for business logic modules
 
   Tests adapter health check functionality isolated from LiveView layer.
   """
+
+  use ExUnit.Case, async: true
 
   describe "adapter health checks" do
     test "healthy adapter returns ok status" do

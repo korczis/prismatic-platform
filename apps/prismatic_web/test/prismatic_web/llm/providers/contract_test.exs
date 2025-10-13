@@ -202,7 +202,7 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
         Enum.each(invalid_messages, fn messages ->
           result = @module.chat(messages, @demo_config)
           # Should either handle gracefully or return error
-          assert {:ok, _} = result or {:error, _} = result
+          assert match?({:ok, _}, result) or match?({:error, _}, result)
         end)
       end
 
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
         assert time_microseconds < 30_000_000
 
         # Should return valid result
-        assert {:ok, _} = result or {:error, _} = result
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
 
       test "token_estimate/2 is fast" do
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
         # Token estimation should be very fast (under 1 second)
         assert time_microseconds < 1_000_000
 
-        assert {:ok, _} = result or {:error, _} = result
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
 
       # Thread safety tests (if applicable)
@@ -293,7 +293,7 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
         results = Enum.map(tasks, &Task.await(&1, 10_000))
 
         Enum.each(results, fn result ->
-          assert {:ok, _} = result or {:error, _} = result
+          assert match?({:ok, _}, result) or match?({:error, _}, result)
         end)
       end
     end
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
         Enum.each(@providers, fn {module, _name, config} ->
           result = module.chat(messages, config)
           # Should handle unicode gracefully
-          assert {:ok, _} = result or {:error, _} = result
+          assert match?({:ok, _}, result) or match?({:error, _}, result)
         end)
       end
     end
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
         Enum.each(@providers, fn {module, _name, config} ->
           result = module.chat(messages, config)
           # Should either handle large sets or return meaningful error
-          assert {:ok, _} = result or {:error, _} = result
+          assert match?({:ok, _}, result) or match?({:error, _}, result)
         end)
       end
     end
@@ -406,11 +406,11 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
       Enum.each(@providers, fn {module, _name, config} ->
         result = module.chat(messages, config)
         # Should either handle or return appropriate error
-        assert {:ok, _} = result or {:error, _} = result
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
 
         # Token estimation should work for long content
         token_result = module.token_estimate(messages, config)
-        assert {:ok, tokens} = token_result or {:error, _} = token_result
+        assert match?({:ok, _tokens}, token_result) or match?({:error, _}, token_result)
 
         if match?({:ok, _}, token_result) do
           {:ok, tokens} = token_result

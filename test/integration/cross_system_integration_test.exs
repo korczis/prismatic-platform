@@ -13,7 +13,7 @@ defmodule PrismaticWeb.CrossSystemIntegrationTest do
   import Phoenix.LiveViewTest
   import PrismaticWeb.AiIntegrationTestHelpers
 
-  alias PrismaticKernel.AiPlatform
+  alias Prismatic.Kernel.AiPlatform
   alias PrismaticWeb.{LLM.Orchestrator, SSEConsumer, Prompts.Renderer}
   alias PrismaticWeb.Schemas.{LlmAgents, LlmSocieties, SocietyTask, SocietyWorkflow}
   alias Prismatic.Blackboard

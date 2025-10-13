@@ -98,8 +98,8 @@ defmodule PrismaticWeb.MirrorControllerTest do
       session_id = "test-session-#{System.unique_integer()}"
 
       conn
-        |> put_req_header("content-type", "application/json")
-        |> post("/api/mirror/echo?session_id=#{session_id}", %{"test" => "history"})
+      |> put_req_header("content-type", "application/json")
+      |> post("/api/mirror/echo?session_id=#{session_id}", %{"test" => "history"})
 
       # Verify stored in ETS
       case :ets.lookup(:mirror_history, session_id) do
@@ -116,8 +116,8 @@ defmodule PrismaticWeb.MirrorControllerTest do
       session_id = "test-session-#{System.unique_integer()}"
 
       conn
-        |> put_req_header("content-type", "application/json")
-        |> post("/api/mirror/echo?session_id=#{session_id}&ttl_seconds=600", %{"test" => "ttl"})
+      |> put_req_header("content-type", "application/json")
+      |> post("/api/mirror/echo?session_id=#{session_id}&ttl_seconds=600", %{"test" => "ttl"})
 
       case :ets.lookup(:mirror_history, session_id) do
         [{^session_id, entry}] ->
@@ -148,7 +148,8 @@ defmodule PrismaticWeb.MirrorControllerTest do
       conn =
         conn
         |> put_req_header("content-type", "application/json")
-        |> post("/api/mirror/echo?chaos_delay_ms=9999&chaos_jitter_ms=9999&chaos_drop_rate=2.0",
+        |> post(
+          "/api/mirror/echo?chaos_delay_ms=9999&chaos_jitter_ms=9999&chaos_drop_rate=2.0",
           %{}
         )
 

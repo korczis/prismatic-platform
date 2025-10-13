@@ -62,17 +62,23 @@ defmodule Prismatic.MCP.ExecTest do
       end
 
       # First page
-      {:ok, result} = Exec.execute("blackboard.list", %{"topic" => "paginated", "limit" => 10, "offset" => 0})
+      {:ok, result} =
+        Exec.execute("blackboard.list", %{"topic" => "paginated", "limit" => 10, "offset" => 0})
+
       assert length(result.data.messages) == 10
       assert result.data.has_more == true
 
       # Second page
-      {:ok, result} = Exec.execute("blackboard.list", %{"topic" => "paginated", "limit" => 10, "offset" => 10})
+      {:ok, result} =
+        Exec.execute("blackboard.list", %{"topic" => "paginated", "limit" => 10, "offset" => 10})
+
       assert length(result.data.messages) == 10
       assert result.data.has_more == true
 
       # Third page (partial)
-      {:ok, result} = Exec.execute("blackboard.list", %{"topic" => "paginated", "limit" => 10, "offset" => 20})
+      {:ok, result} =
+        Exec.execute("blackboard.list", %{"topic" => "paginated", "limit" => 10, "offset" => 20})
+
       assert length(result.data.messages) == 5
       assert result.data.has_more == false
     end
@@ -91,7 +97,8 @@ defmodule Prismatic.MCP.ExecTest do
     test "retrieves message by ID" do
       {:ok, message_id} = Blackboard.post("test", %{data: "important"}, %{priority: "high"})
 
-      {:ok, result} = Exec.execute("blackboard.get", %{"topic" => "test", "message_id" => message_id})
+      {:ok, result} =
+        Exec.execute("blackboard.get", %{"topic" => "test", "message_id" => message_id})
 
       message = result.data
       assert message.message_id == message_id
@@ -100,7 +107,8 @@ defmodule Prismatic.MCP.ExecTest do
     end
 
     test "returns error for non-existent message" do
-      {:error, reason} = Exec.execute("blackboard.get", %{"topic" => "test", "message_id" => "nonexistent"})
+      {:error, reason} =
+        Exec.execute("blackboard.get", %{"topic" => "test", "message_id" => "nonexistent"})
 
       assert reason == :not_found
     end
@@ -108,7 +116,8 @@ defmodule Prismatic.MCP.ExecTest do
     test "returns error when topic doesn't match" do
       {:ok, message_id} = Blackboard.post("correct_topic", %{data: 1}, %{})
 
-      {:error, reason} = Exec.execute("blackboard.get", %{"topic" => "wrong_topic", "message_id" => message_id})
+      {:error, reason} =
+        Exec.execute("blackboard.get", %{"topic" => "wrong_topic", "message_id" => message_id})
 
       assert reason == :not_found
     end
@@ -116,11 +125,12 @@ defmodule Prismatic.MCP.ExecTest do
 
   describe "Blackboard Tools - blackboard.post" do
     test "posts message to topic" do
-      {:ok, result} = Exec.execute("blackboard.post", %{
-        "topic" => "agents",
-        "content" => %{"status" => "ready"},
-        "metadata" => %{"author" => "agent_001"}
-      })
+      {:ok, result} =
+        Exec.execute("blackboard.post", %{
+          "topic" => "agents",
+          "content" => %{"status" => "ready"},
+          "metadata" => %{"author" => "agent_001"}
+        })
 
       data = result.data
       assert is_binary(data.message_id)
@@ -132,20 +142,22 @@ defmodule Prismatic.MCP.ExecTest do
     test "broadcasts message via PubSub" do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:broadcast_test")
 
-      {:ok, result} = Exec.execute("blackboard.post", %{
-        "topic" => "broadcast_test",
-        "content" => %{"data" => "test"}
-      })
+      {:ok, result} =
+        Exec.execute("blackboard.post", %{
+          "topic" => "broadcast_test",
+          "content" => %{"data" => "test"}
+        })
 
       assert_receive {:blackboard_message, "broadcast_test", message}, 1000
       assert message.message_id == result.data.message_id
     end
 
     test "defaults metadata to empty map when not provided" do
-      {:ok, result} = Exec.execute("blackboard.post", %{
-        "topic" => "test",
-        "content" => %{"data" => 1}
-      })
+      {:ok, result} =
+        Exec.execute("blackboard.post", %{
+          "topic" => "test",
+          "content" => %{"data" => 1}
+        })
 
       {:ok, message} = Blackboard.get_message("test", result.data.message_id)
       assert message.metadata == %{}
@@ -205,10 +217,11 @@ defmodule Prismatic.MCP.ExecTest do
 
     test "respects timeout parameter for valid agent ID format" do
       # Using a plausible agent ID format
-      result = Exec.execute("agent.ping", %{
-        "agent_id" => "test_agent_123",
-        "timeout_ms" => 1000
-      })
+      result =
+        Exec.execute("agent.ping", %{
+          "agent_id" => "test_agent_123",
+          "timeout_ms" => 1000
+        })
 
       # Should return either success or expected error
       assert match?({:ok, _}, result) or match?({:error, :not_found}, result)
@@ -237,10 +250,11 @@ defmodule Prismatic.MCP.ExecTest do
       # If not, it will skip gracefully
       case AgentRegistry.list_agents(limit: 1) do
         [agent | _] ->
-          {:ok, result} = Exec.execute("agent.status", %{
-            "agent_id" => agent.id,
-            "include_metrics" => true
-          })
+          {:ok, result} =
+            Exec.execute("agent.status", %{
+              "agent_id" => agent.id,
+              "include_metrics" => true
+            })
 
           data = result.data
           # Should include metrics field when requested
@@ -281,20 +295,22 @@ defmodule Prismatic.MCP.ExecTest do
       {:error, _reason} = Exec.execute("blackboard.get", %{})
     end
 
-    @tag :skip  # Skip concurrency test - implementation may not enforce strict limit
+    # Skip concurrency test - implementation may not enforce strict limit
+    @tag :skip
     test "enforces concurrency limit" do
       # Start max concurrent executions
       max_concurrent = 4
       parent = self()
 
-      tasks = for i <- 1..max_concurrent do
-        Task.async(fn ->
-          # Slow operation to hold execution slot
-          send(parent, {:started, i})
-          Process.sleep(100)
-          Exec.execute("blackboard.list", %{})
-        end)
-      end
+      tasks =
+        for i <- 1..max_concurrent do
+          Task.async(fn ->
+            # Slow operation to hold execution slot
+            send(parent, {:started, i})
+            Process.sleep(100)
+            Exec.execute("blackboard.list", %{})
+          end)
+        end
 
       # Wait for all to start
       for i <- 1..max_concurrent do
@@ -387,11 +403,13 @@ defmodule Prismatic.MCP.ExecTest do
       initial_count = Exec.concurrent_executions()
 
       parent = self()
-      task = Task.async(fn ->
-        send(parent, :started)
-        Process.sleep(100)
-        Exec.execute("blackboard.list", %{})
-      end)
+
+      task =
+        Task.async(fn ->
+          send(parent, :started)
+          Process.sleep(100)
+          Exec.execute("blackboard.list", %{})
+        end)
 
       assert_receive :started, 1000
 
@@ -410,11 +428,12 @@ defmodule Prismatic.MCP.ExecTest do
   describe "Integration Tests" do
     test "complete workflow: post → list → get" do
       # Step 1: Post message
-      {:ok, post_result} = Exec.execute("blackboard.post", %{
-        "topic" => "workflow_test",
-        "content" => %{"step" => 1},
-        "metadata" => %{"test" => true}
-      })
+      {:ok, post_result} =
+        Exec.execute("blackboard.post", %{
+          "topic" => "workflow_test",
+          "content" => %{"step" => 1},
+          "metadata" => %{"test" => true}
+        })
 
       message_id = post_result.data.message_id
 
@@ -425,10 +444,11 @@ defmodule Prismatic.MCP.ExecTest do
       assert hd(list_result.data.messages).message_id == message_id
 
       # Step 3: Get specific message
-      {:ok, get_result} = Exec.execute("blackboard.get", %{
-        "topic" => "workflow_test",
-        "message_id" => message_id
-      })
+      {:ok, get_result} =
+        Exec.execute("blackboard.get", %{
+          "topic" => "workflow_test",
+          "message_id" => message_id
+        })
 
       message = get_result.data
       # Content is a map with string keys

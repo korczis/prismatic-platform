@@ -1,11 +1,13 @@
 defmodule PrismaticWeb.Accounts.AccountLockoutTest do
   use PrismaticWeb.DataCase, async: true
 
-  alias PrismaticWeb.Accounts
-  alias PrismaticWeb.Accounts.{AccountLockout, User}
-  alias PrismaticWeb.Repo
-
   import PrismaticWeb.AccountsFixtures
+
+  alias PrismaticWeb.Accounts
+  alias PrismaticWeb.Accounts.AccountLockout
+  alias PrismaticWeb.Accounts.AuditEvent
+  alias PrismaticWeb.Accounts.User
+  alias PrismaticWeb.Repo
 
   describe "record_failed_login/1" do
     test "increments failed login counter" do
@@ -13,25 +15,26 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
 
       {:ok, updated_user} = AccountLockout.record_failed_login(user)
       assert updated_user.failed_login_attempts == 1
-      refute is_nil(updated_user.last_failed_login_at)
+      assert updated_user.last_failed_login_at
     end
 
     test "locks account after 5 failed attempts" do
       user = user_fixture()
 
       # Attempt 1-4
-      user = Enum.reduce(1..4, user, fn _, acc_user ->
-        {:ok, updated_user} = AccountLockout.record_failed_login(acc_user)
-        refute AccountLockout.account_locked?(updated_user)
-        updated_user
-      end)
+      user =
+        Enum.reduce(1..4, user, fn _, acc_user ->
+          {:ok, updated_user} = AccountLockout.record_failed_login(acc_user)
+          refute AccountLockout.account_locked?(updated_user)
+          updated_user
+        end)
 
       # 5th attempt triggers lockout
       {:ok, locked_user} = AccountLockout.record_failed_login(user)
       assert locked_user.failed_login_attempts == 5
       assert AccountLockout.account_locked?(locked_user)
-      refute is_nil(locked_user.locked_at)
-      refute is_nil(locked_user.locked_until)
+      assert locked_user.locked_at
+      assert locked_user.locked_until
     end
 
     test "resets counter after 24 hour window expires" do
@@ -44,7 +47,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
       assert user.failed_login_attempts == 3
 
       # Simulate 25 hours passing
-      twenty_five_hours_ago = DateTime.add(DateTime.utc_now(), -25 * 3600, :second) |> DateTime.truncate(:second)
+      twenty_five_hours_ago = DateTime.utc_now() |> DateTime.add(-25 * 3600, :second) |> DateTime.truncate(:second)
 
       user
       |> Ecto.Changeset.change(%{last_failed_login_at: twenty_five_hours_ago})
@@ -68,7 +71,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
       # This test is skipped but documents expected behavior in production
       # Verify audit event was created
       audit_events =
-        PrismaticWeb.Accounts.AuditEvent
+        AuditEvent
         |> Repo.all()
         |> Enum.filter(&(&1.actor_id == user.id))
 
@@ -83,14 +86,15 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
       # Note: Audit logging is disabled in test environment for performance
       # This test is skipped but documents expected behavior in production
       # Trigger lockout
-      user = Enum.reduce(1..5, user, fn _, acc_user ->
-        {:ok, updated_user} = AccountLockout.record_failed_login(acc_user)
-        updated_user
-      end)
+      user =
+        Enum.reduce(1..5, user, fn _, acc_user ->
+          {:ok, updated_user} = AccountLockout.record_failed_login(acc_user)
+          updated_user
+        end)
 
       # Verify lockout audit event
       audit_events =
-        PrismaticWeb.Accounts.AuditEvent
+        AuditEvent
         |> Repo.all()
         |> Enum.filter(&(&1.actor_id == user.id and &1.event_type == "account_locked"))
 
@@ -123,7 +127,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
       {:ok, _cleared_user} = AccountLockout.clear_failed_logins(user)
 
       audit_events =
-        PrismaticWeb.Accounts.AuditEvent
+        AuditEvent
         |> Repo.all()
         |> Enum.filter(&(&1.actor_id == user.id and &1.event_type == "login_attempts_cleared"))
 
@@ -138,8 +142,8 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
       {:ok, locked_user} = AccountLockout.lock_account(user, 60)
 
       assert AccountLockout.account_locked?(locked_user)
-      refute is_nil(locked_user.locked_at)
-      refute is_nil(locked_user.locked_until)
+      assert locked_user.locked_at
+      assert locked_user.locked_until
 
       # Verify duration is approximately 60 minutes
       duration_seconds = DateTime.diff(locked_user.locked_until, locked_user.locked_at)
@@ -157,7 +161,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
         AccountLockout.lock_account(user, 120, admin_id: admin_id, reason: "Suspicious activity")
 
       audit_events =
-        PrismaticWeb.Accounts.AuditEvent
+        AuditEvent
         |> Repo.all()
         |> Enum.filter(&(&1.actor_id == user.id and &1.event_type == "account_locked_manually"))
 
@@ -195,7 +199,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
       {:ok, _unlocked_user} = AccountLockout.unlock_account(locked_user)
 
       audit_events =
-        PrismaticWeb.Accounts.AuditEvent
+        AuditEvent
         |> Repo.all()
         |> Enum.filter(&(&1.actor_id == user.id and &1.event_type == "account_unlocked"))
 
@@ -219,9 +223,9 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
       user = user_fixture()
 
       # Lock account with expired timestamp
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
-      one_hour_ago = DateTime.add(now, -3600, :second) |> DateTime.truncate(:second)
-      two_hours_ago = DateTime.add(now, -7200, :second) |> DateTime.truncate(:second)
+      now = DateTime.truncate(DateTime.utc_now(), :second)
+      one_hour_ago = now |> DateTime.add(-3600, :second) |> DateTime.truncate(:second)
+      two_hours_ago = now |> DateTime.add(-7200, :second) |> DateTime.truncate(:second)
 
       user
       |> Ecto.Changeset.change(%{
@@ -270,7 +274,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
       user = user_fixture()
 
       # Set expired lockout
-      one_hour_ago = DateTime.add(DateTime.utc_now(), -3600, :second) |> DateTime.truncate(:second)
+      one_hour_ago = DateTime.utc_now() |> DateTime.add(-3600, :second) |> DateTime.truncate(:second)
 
       user
       |> Ecto.Changeset.change(%{locked_until: one_hour_ago})
@@ -384,10 +388,11 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
       user = user_fixture(%{password: "ValidPassword123!"})
 
       # Trigger lockout
-      _locked_user = Enum.reduce(1..5, user, fn _, acc_user ->
-        {:ok, updated_user} = AccountLockout.record_failed_login(acc_user)
-        updated_user
-      end)
+      _locked_user =
+        Enum.reduce(1..5, user, fn _, acc_user ->
+          {:ok, updated_user} = AccountLockout.record_failed_login(acc_user)
+          updated_user
+        end)
 
       # Try to login with correct password
       {:error, :account_locked} =
@@ -442,6 +447,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
 
       # Allow 50% variance
       variance_ratio = (max_time - min_time) / min_time
+
       assert variance_ratio < 0.5,
              "Timing variance too high: #{variance_ratio} (locked: #{time_locked}, invalid: #{time_invalid}, valid: #{time_valid})"
     end
@@ -502,8 +508,8 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
       user = user_fixture()
 
       # Lock with negative duration (edge case)
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
-      past = DateTime.add(now, -3600, :second) |> DateTime.truncate(:second)
+      now = DateTime.truncate(DateTime.utc_now(), :second)
+      past = now |> DateTime.add(-3600, :second) |> DateTime.truncate(:second)
 
       user
       |> Ecto.Changeset.change(%{

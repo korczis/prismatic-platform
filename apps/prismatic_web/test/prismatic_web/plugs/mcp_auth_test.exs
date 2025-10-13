@@ -13,14 +13,17 @@ defmodule PrismaticWeb.Plugs.McpAuthTest do
       # Reset env vars after test
       on_exit(fn ->
         if original_api_key, do: System.put_env("MCP_API_KEY", original_api_key), else: System.delete_env("MCP_API_KEY")
-        if original_bypass, do: System.put_env("MCP_AUTH_BYPASS", original_bypass), else: System.delete_env("MCP_AUTH_BYPASS")
+
+        if original_bypass,
+          do: System.put_env("MCP_AUTH_BYPASS", original_bypass),
+          else: System.delete_env("MCP_AUTH_BYPASS")
 
         if original_bypass_dev,
           do: System.put_env("MCP_AUTH_BYPASS_DEV", original_bypass_dev),
           else: System.delete_env("MCP_AUTH_BYPASS_DEV")
       end)
 
-      %{test_api_key: "test-api-key-" <> :crypto.strong_rand_bytes(16) |> Base.encode64(padding: false)}
+      %{test_api_key: Base.encode64("test-api-key-" <> :crypto.strong_rand_bytes(16), padding: false)}
     end
 
     test "allows localhost in development mode with bypass enabled", %{conn: conn} do
@@ -96,10 +99,14 @@ defmodule PrismaticWeb.Plugs.McpAuthTest do
 
       # Test multiple similar keys (should take similar time)
       similar_keys = [
-        "secure-api-key-123456789012",  # Valid
-        "secure-api-key-123456789013",  # Off by one
-        "secure-api-key-000000000000",  # Different
-        "aaaaaaaaaaaaaaaaaaaaaaaaaa"    # Completely different
+        # Valid
+        "secure-api-key-123456789012",
+        # Off by one
+        "secure-api-key-123456789013",
+        # Different
+        "secure-api-key-000000000000",
+        # Completely different
+        "aaaaaaaaaaaaaaaaaaaaaaaaaa"
       ]
 
       # All should be rejected or accepted in constant time

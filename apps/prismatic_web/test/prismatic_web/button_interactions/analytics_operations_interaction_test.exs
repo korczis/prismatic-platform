@@ -1,13 +1,14 @@
 defmodule PrismaticWeb.ButtonInteraction.AnalyticsOperationsTest do
-  use PrismaticWeb.ConnCase, async: true
-  import Phoenix.LiveViewTest
-
   @moduledoc """
   STEP 3 - Button interaction tests for route: /analytics/operations
 
   Tests generated from button inventory analysis.
   These tests ensure interactive elements don't crash when clicked.
   """
+
+  use PrismaticWeb.ConnCase, async: true
+
+  import Phoenix.LiveViewTest
 
   test "clicking 'Refresh Chart' button" do
     {:ok, view, _html} = live(build_conn(), "/analytics/operations")
@@ -24,5 +25,4 @@ defmodule PrismaticWeb.ButtonInteraction.AnalyticsOperationsTest do
     # Assert view didn't crash
     assert is_binary(result) or is_map(result)
   end
-
 end

@@ -2,10 +2,11 @@ defmodule PrismaticWeb.Accounts.AccountLockoutPropertyTest do
   use PrismaticWeb.DataCase, async: true
   use ExUnitProperties
 
-  alias PrismaticWeb.Accounts.{AccountLockout, User}
-  alias PrismaticWeb.Repo
-
   import PrismaticWeb.AccountsFixtures
+
+  alias PrismaticWeb.Accounts.AccountLockout
+  alias PrismaticWeb.Accounts.User
+  alias PrismaticWeb.Repo
 
   @max_attempts 5
 
@@ -72,7 +73,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutPropertyTest do
 
         {:ok, locked_user} = AccountLockout.lock_account(user, duration_minutes)
 
-        assert DateTime.compare(locked_user.locked_until, locked_user.locked_at) == :gt
+        assert DateTime.after?(locked_user.locked_until, locked_user.locked_at)
 
         # Cleanup
         Repo.delete(locked_user)
@@ -128,7 +129,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutPropertyTest do
             ) do
         user = user_fixture()
 
-        now = DateTime.utc_now() |> DateTime.truncate(:second)
+        now = DateTime.truncate(DateTime.utc_now(), :second)
 
         locked_until =
           if is_future do
@@ -298,7 +299,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutPropertyTest do
       check all(duration_seconds <- integer(10..3600), max_runs: 20) do
         user = user_fixture()
 
-        now = DateTime.utc_now() |> DateTime.truncate(:second)
+        now = DateTime.truncate(DateTime.utc_now(), :second)
         locked_until = DateTime.add(now, duration_seconds, :second)
 
         user

@@ -1,4 +1,4 @@
-defmodule PrismaticKernel.AiPlatformIntegrationTest do
+defmodule Prismatic.Kernel.AiPlatformIntegrationTest do
   @moduledoc """
   Core AI Platform integration testing for the Prismatic AI Interface System.
 
@@ -9,8 +9,8 @@ defmodule PrismaticKernel.AiPlatformIntegrationTest do
   use ExUnit.Case, async: false
   use PrismaticWeb.ConnCase
 
-  alias PrismaticKernel.AiPlatform
-  alias PrismaticKernel.AiPlatform.{
+  alias Prismatic.Kernel.AiPlatform
+  alias Prismatic.Kernel.AiPlatform.{
     PromptGenerator,
     AgentDeployer,
     BlackboardSync,
@@ -24,10 +24,10 @@ defmodule PrismaticKernel.AiPlatformIntegrationTest do
 
   setup_all do
     # Ensure AI Platform is running
-    {:ok, _} = start_supervised(PrismaticKernel.AiPlatform)
+    {:ok, _} = start_supervised(Prismatic.Kernel.AiPlatform)
 
     # Subscribe to AI Platform events
-    Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "ai_platform:*")
+    Phoenix.PubSub.subscribe(Prismatic.Kernel.PubSub, "ai_platform:*")
 
     :ok
   end

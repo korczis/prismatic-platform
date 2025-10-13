@@ -14,10 +14,11 @@ defmodule Prismatic.MCP.PerformanceTest do
 
   setup do
     # Register a test instance for performance testing
-    {:ok, instance_id} = Discovery.register_instance(%{
-      id: "perf-test-instance",
-      url: "http://localhost:5000/mcp"
-    })
+    {:ok, instance_id} =
+      Discovery.register_instance(%{
+        id: "perf-test-instance",
+        url: "http://localhost:5000/mcp"
+      })
 
     # Mark instance as online
     send(Discovery, {:health_check_result, instance_id, :ok})
@@ -32,7 +33,8 @@ defmodule Prismatic.MCP.PerformanceTest do
   end
 
   describe "throughput performance" do
-    @tag :skip  # Skip by default, run with: mix test --only performance
+    # Skip by default, run with: mix test --only performance
+    @tag :skip
     test "achieves 100+ requests per second (cached)" do
       # Warm up cache
       Cache.put_tool_result("perf-test-instance", "echo", %{msg: "test"}, %{result: "ok"})
@@ -42,10 +44,11 @@ defmodule Prismatic.MCP.PerformanceTest do
       start_time = System.monotonic_time(:millisecond)
       end_time = start_time + duration_ms
 
-      request_count = perform_requests_until(end_time, fn ->
-        # Use cached requests for maximum throughput
-        Cache.get_tool_result("perf-test-instance", "echo", %{msg: "test"})
-      end)
+      request_count =
+        perform_requests_until(end_time, fn ->
+          # Use cached requests for maximum throughput
+          Cache.get_tool_result("perf-test-instance", "echo", %{msg: "test"})
+        end)
 
       elapsed_seconds = duration_ms / 1000
       rps = request_count / elapsed_seconds
@@ -65,12 +68,13 @@ defmodule Prismatic.MCP.PerformanceTest do
       Cache.put_tool_result("perf-test-instance", "echo", %{msg: "test"}, %{result: "ok"})
 
       # Measure cache hit latency (1000 requests)
-      durations = for _ <- 1..1000 do
-        start = System.monotonic_time(:microsecond)
-        Cache.get_tool_result("perf-test-instance", "echo", %{msg: "test"})
-        finish = System.monotonic_time(:microsecond)
-        finish - start
-      end
+      durations =
+        for _ <- 1..1000 do
+          start = System.monotonic_time(:microsecond)
+          Cache.get_tool_result("perf-test-instance", "echo", %{msg: "test"})
+          finish = System.monotonic_time(:microsecond)
+          finish - start
+        end
 
       avg_microseconds = Enum.sum(durations) / length(durations)
       avg_milliseconds = avg_microseconds / 1000
@@ -86,27 +90,30 @@ defmodule Prismatic.MCP.PerformanceTest do
       IO.puts("  P99: #{Float.round(p99, 3)}ms")
 
       # Cache hits should be very fast
-      assert avg_milliseconds < 1.0, "Expected <1ms avg, got #{Float.round(avg_milliseconds, 3)}ms"
+      assert avg_milliseconds < 1.0,
+             "Expected <1ms avg, got #{Float.round(avg_milliseconds, 3)}ms"
     end
 
     @tag :skip
     test "telemetry overhead is minimal" do
       # Measure operations with telemetry
-      with_telemetry = measure_operation_time(1000, fn ->
-        :telemetry.execute(
-          [:mcp, :client, :execute_tool, :stop],
-          %{duration: 1_000_000},
-          %{result: :success}
-        )
-      end)
+      with_telemetry =
+        measure_operation_time(1000, fn ->
+          :telemetry.execute(
+            [:mcp, :client, :execute_tool, :stop],
+            %{duration: 1_000_000},
+            %{result: :success}
+          )
+        end)
 
       # Measure operations without telemetry (baseline)
-      without_telemetry = measure_operation_time(1000, fn ->
-        # Just a simple counter update
-        :persistent_term.put({:test_counter}, :persistent_term.get({:test_counter}, 0) + 1)
-      end)
+      without_telemetry =
+        measure_operation_time(1000, fn ->
+          # Just a simple counter update
+          :persistent_term.put({:test_counter}, :persistent_term.get({:test_counter}, 0) + 1)
+        end)
 
-      overhead_percent = ((with_telemetry - without_telemetry) / without_telemetry) * 100
+      overhead_percent = (with_telemetry - without_telemetry) / without_telemetry * 100
 
       IO.puts("\nTelemetry Overhead:")
       IO.puts("  With telemetry: #{Float.round(with_telemetry, 3)}ms")
@@ -114,34 +121,38 @@ defmodule Prismatic.MCP.PerformanceTest do
       IO.puts("  Overhead: #{Float.round(overhead_percent, 1)}%")
 
       # Telemetry should add minimal overhead
-      assert overhead_percent < 50, "Telemetry overhead too high: #{Float.round(overhead_percent, 1)}%"
+      assert overhead_percent < 50,
+             "Telemetry overhead too high: #{Float.round(overhead_percent, 1)}%"
     end
 
     @tag :skip
     test "discovery next_instance scales linearly" do
       # Register multiple instances
       for i <- 1..10 do
-        {:ok, _} = Discovery.register_instance(%{
-          id: "perf-instance-#{i}",
-          url: "http://localhost:#{5000 + i}/mcp"
-        })
+        {:ok, _} =
+          Discovery.register_instance(%{
+            id: "perf-instance-#{i}",
+            url: "http://localhost:#{5000 + i}/mcp"
+          })
       end
 
       Process.sleep(100)
 
       # Measure round-robin performance
-      duration = measure_operation_time(10_000, fn ->
-        Discovery.next_instance()
-      end)
+      duration =
+        measure_operation_time(10_000, fn ->
+          Discovery.next_instance()
+        end)
 
-      avg_microseconds = (duration * 1000) / 10_000
+      avg_microseconds = duration * 1000 / 10_000
 
       IO.puts("\nDiscovery Performance:")
       IO.puts("  10,000 next_instance() calls: #{Float.round(duration, 3)}ms")
       IO.puts("  Average per call: #{Float.round(avg_microseconds, 3)}µs")
 
       # Should be very fast (< 10µs per call)
-      assert avg_microseconds < 10, "next_instance too slow: #{Float.round(avg_microseconds, 3)}µs"
+      assert avg_microseconds < 10,
+             "next_instance too slow: #{Float.round(avg_microseconds, 3)}µs"
     end
   end
 
@@ -152,15 +163,17 @@ defmodule Prismatic.MCP.PerformanceTest do
       Cache.put_tool_result("perf-test-instance", "echo", %{msg: "test"}, %{result: "ok"})
 
       # Spawn 100 concurrent processes
-      tasks = for i <- 1..100 do
-        Task.async(fn ->
-          # Each task performs 100 cache reads
-          for _ <- 1..100 do
-            Cache.get_tool_result("perf-test-instance", "echo", %{msg: "test"})
-          end
-          i
-        end)
-      end
+      tasks =
+        for i <- 1..100 do
+          Task.async(fn ->
+            # Each task performs 100 cache reads
+            for _ <- 1..100 do
+              Cache.get_tool_result("perf-test-instance", "echo", %{msg: "test"})
+            end
+
+            i
+          end)
+        end
 
       start = System.monotonic_time(:millisecond)
       results = Task.await_many(tasks, 30_000)
@@ -204,7 +217,8 @@ defmodule Prismatic.MCP.PerformanceTest do
     end
 
     finish = System.monotonic_time(:microsecond)
-    (finish - start) / 1000  # Convert to milliseconds
+    # Convert to milliseconds
+    (finish - start) / 1000
   end
 
   defp percentile(list, p) do

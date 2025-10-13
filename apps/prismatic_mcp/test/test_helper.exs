@@ -19,6 +19,7 @@ case Application.ensure_all_started(:prismatic_mcp) do
 
         Application started: #{inspect(Application.started_applications() |> Enum.map(&elem(&1, 0)))}
         """
+
       pid ->
         IO.puts("✓ MCP Context GenServer started: #{inspect(pid)}")
     end

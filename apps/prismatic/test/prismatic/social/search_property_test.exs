@@ -21,7 +21,7 @@ defmodule Prismatic.Social.SearchPropertyTest do
 
   describe "search_traits/2 properties" do
     property "always returns {:ok, list}" do
-      check all query <- string(:alphanumeric, min_length: 1, max_length: 20) do
+      check all(query <- string(:alphanumeric, min_length: 1, max_length: 20)) do
         assert {:ok, results} = Search.search_traits(query)
         assert is_list(results)
       end
@@ -29,16 +29,16 @@ defmodule Prismatic.Social.SearchPropertyTest do
 
     property "results are limited by :limit option" do
       check all(
-        query <- string(:alphanumeric, min_length: 1, max_length: 10),
-        limit <- integer(1..10)
-      ) do
+              query <- string(:alphanumeric, min_length: 1, max_length: 10),
+              limit <- integer(1..10)
+            ) do
         {:ok, results} = Search.search_traits(query, limit: limit)
         assert length(results) <= limit
       end
     end
 
     property "pagination with offset skips correct number of results" do
-      check all offset <- integer(0..5) do
+      check all(offset <- integer(0..5)) do
         {:ok, all_results} = Search.search_traits("", limit: 100, offset: 0)
 
         if length(all_results) > offset do
@@ -52,7 +52,7 @@ defmodule Prismatic.Social.SearchPropertyTest do
     end
 
     property "fuzzy search returns superset or equal set of exact search" do
-      check all query <- string(:alphanumeric, min_length: 3, max_length: 10) do
+      check all(query <- string(:alphanumeric, min_length: 3, max_length: 10)) do
         {:ok, exact_results} = Search.search_traits(query, fuzzy: false, limit: 100)
         {:ok, fuzzy_results} = Search.search_traits(query, fuzzy: true, limit: 100)
 
@@ -62,7 +62,7 @@ defmodule Prismatic.Social.SearchPropertyTest do
     end
 
     property "all results match the query term (case-insensitive)" do
-      check all query <- string(:alphanumeric, min_length: 2, max_length: 10) do
+      check all(query <- string(:alphanumeric, min_length: 2, max_length: 10)) do
         {:ok, results} = Search.search_traits(query, limit: 20)
 
         query_lower = String.downcase(query)
@@ -81,7 +81,15 @@ defmodule Prismatic.Social.SearchPropertyTest do
     end
 
     property "filtering by category narrows results" do
-      check all category <- member_of(["social_dynamics", "cognitive_patterns", "personality", "communication"]) do
+      check all(
+              category <-
+                member_of([
+                  "social_dynamics",
+                  "cognitive_patterns",
+                  "personality",
+                  "communication"
+                ])
+            ) do
         {:ok, all_results} = Search.search_traits("", limit: 100)
         {:ok, filtered_results} = Search.search_traits("", category: category, limit: 100)
 
@@ -96,16 +104,17 @@ defmodule Prismatic.Social.SearchPropertyTest do
     end
 
     property "sorting by name produces alphabetical order" do
-      check all order <- member_of([:asc, :desc]) do
+      check all(order <- member_of([:asc, :desc])) do
         {:ok, results} = Search.search_traits("", sort_by: :name, order: order, limit: 50)
 
         if length(results) > 1 do
           names = Enum.map(results, & &1.name)
 
-          sorted_names = case order do
-            :asc -> Enum.sort(names)
-            :desc -> Enum.sort(names, :desc)
-          end
+          sorted_names =
+            case order do
+              :asc -> Enum.sort(names)
+              :desc -> Enum.sort(names, :desc)
+            end
 
           assert names == sorted_names
         end
@@ -115,7 +124,7 @@ defmodule Prismatic.Social.SearchPropertyTest do
 
   describe "search_modalities/2 properties" do
     property "always returns {:ok, list}" do
-      check all query <- string(:alphanumeric, min_length: 1, max_length: 20) do
+      check all(query <- string(:alphanumeric, min_length: 1, max_length: 20)) do
         assert {:ok, results} = Search.search_modalities(query)
         assert is_list(results)
       end
@@ -123,16 +132,16 @@ defmodule Prismatic.Social.SearchPropertyTest do
 
     property "results are limited by :limit option" do
       check all(
-        query <- string(:alphanumeric, min_length: 1, max_length: 10),
-        limit <- integer(1..10)
-      ) do
+              query <- string(:alphanumeric, min_length: 1, max_length: 10),
+              limit <- integer(1..10)
+            ) do
         {:ok, results} = Search.search_modalities(query, limit: limit)
         assert length(results) <= limit
       end
     end
 
     property "fuzzy search returns superset or equal set of exact search" do
-      check all query <- string(:alphanumeric, min_length: 3, max_length: 10) do
+      check all(query <- string(:alphanumeric, min_length: 3, max_length: 10)) do
         {:ok, exact_results} = Search.search_modalities(query, fuzzy: false, limit: 100)
         {:ok, fuzzy_results} = Search.search_modalities(query, fuzzy: true, limit: 100)
 
@@ -142,7 +151,10 @@ defmodule Prismatic.Social.SearchPropertyTest do
     end
 
     property "filtering by dimension narrows results" do
-      check all dimension <- member_of(["epistemic", "communicative", "organizational", "technical"]) do
+      check all(
+              dimension <-
+                member_of(["epistemic", "communicative", "organizational", "technical"])
+            ) do
         {:ok, all_results} = Search.search_modalities("", limit: 100)
         {:ok, filtered_results} = Search.search_modalities("", dimension: dimension, limit: 100)
 
@@ -157,16 +169,17 @@ defmodule Prismatic.Social.SearchPropertyTest do
     end
 
     property "sorting by name produces alphabetical order" do
-      check all order <- member_of([:asc, :desc]) do
+      check all(order <- member_of([:asc, :desc])) do
         {:ok, results} = Search.search_modalities("", sort_by: :name, order: order, limit: 50)
 
         if length(results) > 1 do
           names = Enum.map(results, & &1.name)
 
-          sorted_names = case order do
-            :asc -> Enum.sort(names)
-            :desc -> Enum.sort(names, :desc)
-          end
+          sorted_names =
+            case order do
+              :asc -> Enum.sort(names)
+              :desc -> Enum.sort(names, :desc)
+            end
 
           assert names == sorted_names
         end
@@ -176,10 +189,11 @@ defmodule Prismatic.Social.SearchPropertyTest do
 
   describe "trait_stats/0 properties" do
     property "total count equals sum of category counts" do
-      check all _iteration <- integer(1..5) do
+      check all(_iteration <- integer(1..5)) do
         {:ok, stats} = Search.trait_stats()
 
-        category_sum = stats.by_category
+        category_sum =
+          stats.by_category
           |> Map.values()
           |> Enum.sum()
 
@@ -188,7 +202,7 @@ defmodule Prismatic.Social.SearchPropertyTest do
     end
 
     property "all category counts are non-negative" do
-      check all _iteration <- integer(1..5) do
+      check all(_iteration <- integer(1..5)) do
         {:ok, stats} = Search.trait_stats()
 
         Enum.each(stats.by_category, fn {_category, count} ->
@@ -200,10 +214,11 @@ defmodule Prismatic.Social.SearchPropertyTest do
 
   describe "modality_stats/0 properties" do
     property "total count equals sum of dimension counts" do
-      check all _iteration <- integer(1..5) do
+      check all(_iteration <- integer(1..5)) do
         {:ok, stats} = Search.modality_stats()
 
-        dimension_sum = stats.by_dimension
+        dimension_sum =
+          stats.by_dimension
           |> Map.values()
           |> Enum.sum()
 
@@ -212,7 +227,7 @@ defmodule Prismatic.Social.SearchPropertyTest do
     end
 
     property "all dimension counts are non-negative" do
-      check all _iteration <- integer(1..5) do
+      check all(_iteration <- integer(1..5)) do
         {:ok, stats} = Search.modality_stats()
 
         Enum.each(stats.by_dimension, fn {_dimension, count} ->
@@ -224,7 +239,7 @@ defmodule Prismatic.Social.SearchPropertyTest do
 
   describe "search invariants" do
     property "searching for empty string returns all items (up to limit)" do
-      check all limit <- integer(10..100) do
+      check all(limit <- integer(10..100)) do
         {:ok, trait_results} = Search.search_traits("", limit: limit)
         {:ok, modality_results} = Search.search_modalities("", limit: limit)
 
@@ -234,7 +249,7 @@ defmodule Prismatic.Social.SearchPropertyTest do
     end
 
     property "searching with limit 0 returns empty list" do
-      check all query <- string(:alphanumeric, min_length: 1, max_length: 10) do
+      check all(query <- string(:alphanumeric, min_length: 1, max_length: 10)) do
         {:ok, trait_results} = Search.search_traits(query, limit: 0)
         {:ok, modality_results} = Search.search_modalities(query, limit: 0)
 
@@ -245,9 +260,9 @@ defmodule Prismatic.Social.SearchPropertyTest do
 
     property "all returned items are valid structs" do
       check all(
-        query <- string(:alphanumeric, min_length: 1, max_length: 10),
-        limit <- integer(1..20)
-      ) do
+              query <- string(:alphanumeric, min_length: 1, max_length: 10),
+              limit <- integer(1..20)
+            ) do
         {:ok, traits} = Search.search_traits(query, limit: limit)
         {:ok, modalities} = Search.search_modalities(query, limit: limit)
 
@@ -273,19 +288,20 @@ defmodule Prismatic.Social.SearchPropertyTest do
   defp seed_traits do
     categories = ["social_dynamics", "cognitive_patterns", "personality", "communication"]
 
-    traits = for i <- 1..50 do
-      %Trait{
-        code_id: "test_trait_#{i}",
-        name: "Test Trait #{i}",
-        category: Enum.random(categories),
-        description: "Test description for trait #{i} with searchable content",
-        version: 1,
-        changed_by: "test",
-        use_cases: ["test case #{i}"],
-        interactions: [],
-        specification: %{}
-      }
-    end
+    traits =
+      for i <- 1..50 do
+        %Trait{
+          code_id: "test_trait_#{i}",
+          name: "Test Trait #{i}",
+          category: Enum.random(categories),
+          description: "Test description for trait #{i} with searchable content",
+          version: 1,
+          changed_by: "test",
+          use_cases: ["test case #{i}"],
+          interactions: [],
+          specification: %{}
+        }
+      end
 
     Enum.each(traits, &Repo.insert!/1)
     traits
@@ -294,19 +310,20 @@ defmodule Prismatic.Social.SearchPropertyTest do
   defp seed_modalities do
     dimensions = ["epistemic", "communicative", "organizational", "technical"]
 
-    modalities = for i <- 1..40 do
-      %Modality{
-        code_id: "test_modality_#{i}",
-        name: "Test Modality #{i}",
-        dimension: Enum.random(dimensions),
-        sub_dimension: "test_sub_#{rem(i, 5)}",
-        description: "Test description for modality #{i} with searchable content",
-        version: 1,
-        changed_by: "test",
-        use_cases: ["test case #{i}"],
-        related_modalities: []
-      }
-    end
+    modalities =
+      for i <- 1..40 do
+        %Modality{
+          code_id: "test_modality_#{i}",
+          name: "Test Modality #{i}",
+          dimension: Enum.random(dimensions),
+          sub_dimension: "test_sub_#{rem(i, 5)}",
+          description: "Test description for modality #{i} with searchable content",
+          version: 1,
+          changed_by: "test",
+          use_cases: ["test case #{i}"],
+          related_modalities: []
+        }
+      end
 
     Enum.each(modalities, &Repo.insert!/1)
     modalities

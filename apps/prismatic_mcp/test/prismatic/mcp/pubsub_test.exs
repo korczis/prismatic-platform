@@ -153,7 +153,9 @@ defmodule Prismatic.MCP.PubSubTest do
 
     test "returns correct success count" do
       event = %{type: :test, data: %{}}
-      assert {:ok, 3} = PubSub.broadcast_multi(["mcp:system", "mcp:coordination", "mcp:tools"], event)
+
+      assert {:ok, 3} =
+               PubSub.broadcast_multi(["mcp:system", "mcp:coordination", "mcp:tools"], event)
     end
   end
 
@@ -221,19 +223,21 @@ defmodule Prismatic.MCP.PubSubTest do
   describe "multiple subscribers" do
     test "all subscribers receive the same event" do
       # Spawn 3 test processes that subscribe
-      test_pids = for _ <- 1..3 do
-        parent = self()
-        spawn(fn ->
-          PubSub.subscribe("mcp:system")
-          send(parent, :ready)
+      test_pids =
+        for _ <- 1..3 do
+          parent = self()
 
-          receive do
-            {:mcp_event, event} -> send(parent, {:received, self(), event})
-          after
-            1000 -> send(parent, {:timeout, self()})
-          end
-        end)
-      end
+          spawn(fn ->
+            PubSub.subscribe("mcp:system")
+            send(parent, :ready)
+
+            receive do
+              {:mcp_event, event} -> send(parent, {:received, self(), event})
+            after
+              1000 -> send(parent, {:timeout, self()})
+            end
+          end)
+        end
 
       # Wait for all to subscribe
       for _ <- 1..3, do: assert_receive(:ready, 1000)

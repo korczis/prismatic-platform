@@ -137,9 +137,9 @@ defmodule PrismaticWeb.VoiceTestLiveTest do
 
       # Simulate session stats
       render_hook(view, "session_stats", %{
-        "uptime_ms" => 65000,
+        "uptime_ms" => 65_000,
         "total_chunks" => 130,
-        "buffer_size" => 256000
+        "buffer_size" => 256_000
       })
 
       html = render(view)
@@ -196,18 +196,18 @@ defmodule PrismaticWeb.VoiceTestLiveTest do
 
       # Test seconds only
       render_hook(view, "session_stats", %{
-        "uptime_ms" => 45000,
+        "uptime_ms" => 45_000,
         "total_chunks" => 90,
-        "buffer_size" => 128000
+        "buffer_size" => 128_000
       })
 
       assert render(view) =~ "45s"
 
       # Test minutes and seconds
       render_hook(view, "session_stats", %{
-        "uptime_ms" => 125000,
+        "uptime_ms" => 125_000,
         "total_chunks" => 250,
-        "buffer_size" => 512000
+        "buffer_size" => 512_000
       })
 
       assert render(view) =~ "2m 5s"
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.VoiceTestLiveTest do
 
       # Test bytes
       render_hook(view, "session_stats", %{
-        "uptime_ms" => 10000,
+        "uptime_ms" => 10_000,
         "total_chunks" => 20,
         "buffer_size" => 512
       })
@@ -227,7 +227,7 @@ defmodule PrismaticWeb.VoiceTestLiveTest do
 
       # Test kilobytes
       render_hook(view, "session_stats", %{
-        "uptime_ms" => 10000,
+        "uptime_ms" => 10_000,
         "total_chunks" => 20,
         "buffer_size" => 5120
       })
@@ -236,9 +236,9 @@ defmodule PrismaticWeb.VoiceTestLiveTest do
 
       # Test megabytes
       render_hook(view, "session_stats", %{
-        "uptime_ms" => 10000,
+        "uptime_ms" => 10_000,
         "total_chunks" => 20,
-        "buffer_size" => 5242880
+        "buffer_size" => 5_242_880
       })
 
       assert render(view) =~ "5.24 MB"

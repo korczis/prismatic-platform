@@ -1,7 +1,4 @@
 defmodule PrismaticWeb.ButtonExtractorTest do
-  use PrismaticWeb.ConnCase, async: false
-  import Phoenix.LiveViewTest
-
   @moduledoc """
   STEP 3 - UI Button Inventory Extractor
 
@@ -12,6 +9,10 @@ defmodule PrismaticWeb.ButtonExtractorTest do
   - Dropdowns with data-dropdown-toggle
   """
 
+  use PrismaticWeb.ConnCase, async: false
+
+  import Phoenix.LiveViewTest
+
   @routes_file "tmp/contracts/routes_categorized.json"
   @output_file "tmp/ui/buttons.json"
 
@@ -20,17 +21,20 @@ defmodule PrismaticWeb.ButtonExtractorTest do
     {:ok, data} = Jason.decode(content)
 
     # Get LiveView routes without parameters
-    liveview_routes = data["liveview"]
-    |> Enum.reject(fn r -> String.contains?(r["path"], ":") end)
-    |> Enum.take(20) # Test with first 20 routes
+    liveview_routes =
+      data["liveview"]
+      |> Enum.reject(fn r -> String.contains?(r["path"], ":") end)
+      # Test with first 20 routes
+      |> Enum.take(20)
 
     IO.puts("\n=== Extracting buttons from #{length(liveview_routes)} LiveView routes ===\n")
 
-    inventory = liveview_routes
-    |> Enum.map(fn route ->
-      extract_from_route(route["path"])
-    end)
-    |> Enum.reject(&is_nil/1)
+    inventory =
+      liveview_routes
+      |> Enum.map(fn route ->
+        extract_from_route(route["path"])
+      end)
+      |> Enum.reject(&is_nil/1)
 
     # Save to JSON
     File.mkdir_p!("tmp/ui")
@@ -40,10 +44,11 @@ defmodule PrismaticWeb.ButtonExtractorTest do
     IO.puts("\n✅ Button inventory saved to #{@output_file}")
     IO.puts("Total routes analyzed: #{length(inventory)}")
 
-    total_buttons = Enum.reduce(inventory, 0, fn item, acc ->
-      acc + length(item["buttons"]) + length(item["links_with_phx_click"]) +
-            length(item["forms"]) + length(item["dropdowns"])
-    end)
+    total_buttons =
+      Enum.reduce(inventory, 0, fn item, acc ->
+        acc + length(item["buttons"]) + length(item["links_with_phx_click"]) +
+          length(item["forms"]) + length(item["dropdowns"])
+      end)
 
     IO.puts("Total interactive elements: #{total_buttons}")
 
@@ -85,47 +90,56 @@ defmodule PrismaticWeb.ButtonExtractorTest do
   defp parse_html_for_interactive_elements(html) do
     {:ok, document} = Floki.parse_document(html)
 
-    buttons = Floki.find(document, "button")
-    |> Enum.map(fn element ->
-      %{
-        "text" => Floki.text(element) |> String.trim() |> String.slice(0..50),
-        "phx_click" => Floki.attribute(element, "phx-click") |> List.first(),
-        "phx_value" => extract_phx_values(element),
-        "data_test" => Floki.attribute(element, "data-test") |> List.first(),
-        "type" => Floki.attribute(element, "type") |> List.first() || "button"
-      }
-    end)
-    |> Enum.reject(fn btn -> is_nil(btn["phx_click"]) end) # Only buttons with phx-click
+    buttons =
+      document
+      |> Floki.find("button")
+      |> Enum.map(fn element ->
+        %{
+          "text" => element |> Floki.text() |> String.trim() |> String.slice(0..50),
+          "phx_click" => element |> Floki.attribute("phx-click") |> List.first(),
+          "phx_value" => extract_phx_values(element),
+          "data_test" => element |> Floki.attribute("data-test") |> List.first(),
+          "type" => element |> Floki.attribute("type") |> List.first() || "button"
+        }
+      end)
+      # Only buttons with phx-click
+      |> Enum.reject(fn btn -> is_nil(btn["phx_click"]) end)
 
-    links = Floki.find(document, "a[phx-click]")
-    |> Enum.map(fn element ->
-      %{
-        "text" => Floki.text(element) |> String.trim() |> String.slice(0..50),
-        "phx_click" => Floki.attribute(element, "phx-click") |> List.first(),
-        "phx_value" => extract_phx_values(element),
-        "href" => Floki.attribute(element, "href") |> List.first()
-      }
-    end)
+    links =
+      document
+      |> Floki.find("a[phx-click]")
+      |> Enum.map(fn element ->
+        %{
+          "text" => element |> Floki.text() |> String.trim() |> String.slice(0..50),
+          "phx_click" => element |> Floki.attribute("phx-click") |> List.first(),
+          "phx_value" => extract_phx_values(element),
+          "href" => element |> Floki.attribute("href") |> List.first()
+        }
+      end)
 
-    forms = Floki.find(document, "form")
-    |> Enum.map(fn element ->
-      %{
-        "phx_submit" => Floki.attribute(element, "phx-submit") |> List.first(),
-        "phx_change" => Floki.attribute(element, "phx-change") |> List.first(),
-        "action" => Floki.attribute(element, "action") |> List.first(),
-        "inputs" => Floki.find(element, "input") |> length()
-      }
-    end)
-    |> Enum.reject(fn form -> is_nil(form["phx_submit"]) and is_nil(form["phx_change"]) end)
+    forms =
+      document
+      |> Floki.find("form")
+      |> Enum.map(fn element ->
+        %{
+          "phx_submit" => element |> Floki.attribute("phx-submit") |> List.first(),
+          "phx_change" => element |> Floki.attribute("phx-change") |> List.first(),
+          "action" => element |> Floki.attribute("action") |> List.first(),
+          "inputs" => element |> Floki.find("input") |> length()
+        }
+      end)
+      |> Enum.reject(fn form -> is_nil(form["phx_submit"]) and is_nil(form["phx_change"]) end)
 
-    dropdowns = Floki.find(document, "[data-dropdown-toggle]")
-    |> Enum.map(fn element ->
-      %{
-        "text" => Floki.text(element) |> String.trim() |> String.slice(0..50),
-        "toggle_id" => Floki.attribute(element, "data-dropdown-toggle") |> List.first(),
-        "phx_click" => Floki.attribute(element, "phx-click") |> List.first()
-      }
-    end)
+    dropdowns =
+      document
+      |> Floki.find("[data-dropdown-toggle]")
+      |> Enum.map(fn element ->
+        %{
+          "text" => element |> Floki.text() |> String.trim() |> String.slice(0..50),
+          "toggle_id" => element |> Floki.attribute("data-dropdown-toggle") |> List.first(),
+          "phx_click" => element |> Floki.attribute("phx-click") |> List.first()
+        }
+      end)
 
     %{
       buttons: buttons,
@@ -139,11 +153,10 @@ defmodule PrismaticWeb.ButtonExtractorTest do
   defp extract_phx_values(element) do
     element
     |> Floki.attribute(~r/^phx-value-/)
-    |> Enum.map(fn {attr, value} ->
+    |> Map.new(fn {attr, value} ->
       key = String.replace(attr, "phx-value-", "")
       {key, value}
     end)
-    |> Map.new()
   end
 
   test "extract buttons from all LiveView routes" do

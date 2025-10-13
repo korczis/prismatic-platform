@@ -576,5 +576,4 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
       end
     end
   end
-
 end

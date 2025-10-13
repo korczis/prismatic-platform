@@ -28,6 +28,7 @@ defmodule PrismaticWeb.Plugs.RequireAuthenticatedUserTest do
 
       assert conn.halted
       assert redirected_to(conn) == "/login"
+
       assert Phoenix.Flash.get(conn.assigns.flash, :error) =~
                "You must be logged in"
     end
@@ -38,9 +39,7 @@ defmodule PrismaticWeb.Plugs.RequireAuthenticatedUserTest do
         |> Plug.Test.init_test_session(%{})
         |> Phoenix.Controller.fetch_flash()
         |> assign(:current_user, nil)
-        |> RequireAuthenticatedUser.call(
-          RequireAuthenticatedUser.init(redirect_to: "/auth/signin")
-        )
+        |> RequireAuthenticatedUser.call(RequireAuthenticatedUser.init(redirect_to: "/auth/signin"))
 
       assert conn.halted
       assert redirected_to(conn) == "/auth/signin"
@@ -50,9 +49,7 @@ defmodule PrismaticWeb.Plugs.RequireAuthenticatedUserTest do
       conn =
         conn
         |> assign(:current_user, nil)
-        |> RequireAuthenticatedUser.call(
-          RequireAuthenticatedUser.init(halt_on_missing: false)
-        )
+        |> RequireAuthenticatedUser.call(RequireAuthenticatedUser.init(halt_on_missing: false))
 
       refute conn.halted
       assert conn.status == 401

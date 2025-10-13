@@ -4,7 +4,8 @@ defmodule PrismaticWeb.Accounts.TokenCleanupTest do
   import ExUnit.CaptureLog
 
   alias PrismaticWeb.Accounts
-  alias PrismaticWeb.Accounts.{TokenCleanup, UserToken}
+  alias PrismaticWeb.Accounts.TokenCleanup
+  alias PrismaticWeb.Accounts.UserToken
   alias PrismaticWeb.Repo
 
   setup do
@@ -361,7 +362,7 @@ defmodule PrismaticWeb.Accounts.TokenCleanupTest do
 
   defp insert_expired_token(user, context, opts) do
     days_ago = Keyword.fetch!(opts, :days_ago)
-    inserted_at = DateTime.utc_now() |> DateTime.add(-days_ago * 24 * 60 * 60, :second)
+    inserted_at = DateTime.add(DateTime.utc_now(), -days_ago * 24 * 60 * 60, :second)
 
     # Generate appropriate token based on context
     token_value =
@@ -388,24 +389,19 @@ defmodule PrismaticWeb.Accounts.TokenCleanupTest do
   defp get_token_count(context, token) do
     import Ecto.Query
 
-    from(t in UserToken,
-      where: t.context == ^context and t.token == ^token
-    )
-    |> Repo.aggregate(:count)
+    Repo.aggregate(from(t in UserToken, where: t.context == ^context and t.token == ^token), :count)
   end
 
   defp get_email_token_count(context) do
     import Ecto.Query
 
-    from(t in UserToken, where: t.context == ^context)
-    |> Repo.aggregate(:count)
+    Repo.aggregate(from(t in UserToken, where: t.context == ^context), :count)
   end
 
   defp get_email_token_count_like(pattern) do
     import Ecto.Query
 
-    from(t in UserToken, where: like(t.context, ^"#{pattern}%"))
-    |> Repo.aggregate(:count)
+    Repo.aggregate(from(t in UserToken, where: like(t.context, ^"#{pattern}%")), :count)
   end
 
   defp get_token_by_hash(token_hash) do

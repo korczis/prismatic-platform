@@ -4,6 +4,9 @@ ExUnit.start()
 # Configure Ecto Sandbox for concurrent test isolation
 Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, :manual)
 
+# Start Embeddings Cache for Vector Memory tests
+{:ok, _} = Prismatic.Embeddings.Cache.start_link()
+
 # Load test support modules
 Code.require_file("test/support/llm_test_config.exs", File.cwd!())
 

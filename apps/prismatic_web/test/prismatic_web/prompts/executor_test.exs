@@ -11,7 +11,8 @@ defmodule PrismaticWeb.Prompts.ExecutorTest do
       assert is_binary(id1)
       assert is_binary(id2)
       assert id1 != id2
-      assert String.length(id1) == 32  # 16 bytes encoded as hex
+      # 16 bytes encoded as hex
+      assert String.length(id1) == 32
     end
   end
 
@@ -77,7 +78,6 @@ defmodule PrismaticWeb.Prompts.ExecutorTest do
       assert error.reason == :timeout
       assert error.message == "Request timed out"
       assert error.details == %{duration: 30_000}
-    end
     end
   end
 

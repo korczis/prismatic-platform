@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.MirrorLiveTest do
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   alias Phoenix.PubSub
@@ -133,7 +134,8 @@ defmodule PrismaticWeb.MirrorLiveTest do
       }
 
       send(view.pid, {:mirror_event, event})
-      :timer.sleep(50)  # Give time for message processing
+      # Give time for message processing
+      :timer.sleep(50)
 
       assert length(view.assigns.recent_events) > 0
 

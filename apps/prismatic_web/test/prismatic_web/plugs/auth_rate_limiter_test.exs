@@ -108,8 +108,8 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiterTest do
       end
 
       status = AuthRateLimiter.get_status(@test_ip, @test_email)
-      assert status.ip.locked_until != nil
-      assert DateTime.compare(status.ip.locked_until, DateTime.utc_now()) == :gt
+      assert status.ip.locked_until
+      assert DateTime.after?(status.ip.locked_until, DateTime.utc_now())
     end
   end
 
@@ -204,12 +204,13 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiterTest do
   describe "concurrent requests" do
     test "handles concurrent rate limit checks correctly" do
       # Simulate concurrent requests
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          email = "concurrent#{rem(i, 3)}@example.com"
-          AuthRateLimiter.check_rate_limit(@test_ip, email)
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            email = "concurrent#{rem(i, 3)}@example.com"
+            AuthRateLimiter.check_rate_limit(@test_ip, email)
+          end)
+        end
 
       results = Enum.map(tasks, &Task.await/1)
 
@@ -218,18 +219,19 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiterTest do
     end
 
     test "handles concurrent failed attempts correctly" do
-      tasks = for _ <- 1..20 do
-        Task.async(fn ->
-          AuthRateLimiter.record_failed_attempt(@test_ip, @test_email)
-        end)
-      end
+      tasks =
+        for _ <- 1..20 do
+          Task.async(fn ->
+            AuthRateLimiter.record_failed_attempt(@test_ip, @test_email)
+          end)
+        end
 
       Enum.each(tasks, &Task.await/1)
 
       # Status should reflect accumulated attempts
       status = AuthRateLimiter.get_status(@test_ip, @test_email)
       assert status.ip.attempts >= 5
-      assert status.ip.locked_until != nil
+      assert status.ip.locked_until
     end
   end
 
@@ -246,8 +248,8 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiterTest do
       status = AuthRateLimiter.get_status(@test_ip, @test_email)
       assert status.ip.attempts == 1
       assert status.email.attempts == 1
-      assert status.ip.first_attempt_at != nil
-      assert status.email.first_attempt_at != nil
+      assert status.ip.first_attempt_at
+      assert status.email.first_attempt_at
     end
   end
 
@@ -332,7 +334,7 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiterTest do
 
       # Verify entry exists
       status = AuthRateLimiter.get_status(@test_ip, @test_email)
-      assert status.ip != nil
+      assert status.ip
 
       # In real usage, after sufficient time passes, cleanup would remove this
       assert true

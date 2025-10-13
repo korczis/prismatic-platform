@@ -10,6 +10,7 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
     case Process.whereis(Analytics) do
       nil ->
         {:ok, _pid} = start_supervised({Analytics, []})
+
       _pid ->
         :ok
     end
@@ -20,7 +21,8 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
   describe "process_telemetry_event/4 with :stop event and adapter" do
     test "records operation metrics when adapter present in metadata" do
       # Simulate telemetry event WITH adapter key
-      measurements = %{duration: 1_500_000}  # 1.5ms in native units
+      # 1.5ms in native units
+      measurements = %{duration: 1_500_000}
 
       metadata = %{
         adapter: :ets,
@@ -69,14 +71,16 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
     test "gracefully handles missing adapter key in metadata" do
       # Simulate telemetry event WITHOUT adapter key (pre-resolution failure)
       measurements = %{duration: 100_000}
-      metadata = %{operation: :get}  # No :adapter key
+      # No :adapter key
+      metadata = %{operation: :get}
 
       # Should not crash
-      assert :ok == :telemetry.execute(
-        [:prismatic_storage, :operation, :stop],
-        measurements,
-        metadata
-      )
+      assert :ok ==
+               :telemetry.execute(
+                 [:prismatic_storage, :operation, :stop],
+                 measurements,
+                 metadata
+               )
 
       Process.sleep(50)
 
@@ -86,13 +90,15 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
 
     test "handles empty metadata gracefully" do
       measurements = %{duration: 50_000}
-      metadata = %{}  # Empty metadata
+      # Empty metadata
+      metadata = %{}
 
-      assert :ok == :telemetry.execute(
-        [:prismatic_storage, :operation, :stop],
-        measurements,
-        metadata
-      )
+      assert :ok ==
+               :telemetry.execute(
+                 [:prismatic_storage, :operation, :stop],
+                 measurements,
+                 metadata
+               )
 
       Process.sleep(50)
       assert Process.alive?(Process.whereis(Analytics))
@@ -177,11 +183,12 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
       }
 
       # Should not crash
-      assert :ok == :telemetry.execute(
-        [:prismatic_storage, :operation, :exception],
-        measurements,
-        metadata
-      )
+      assert :ok ==
+               :telemetry.execute(
+                 [:prismatic_storage, :operation, :exception],
+                 measurements,
+                 metadata
+               )
 
       Process.sleep(50)
       assert Process.alive?(Process.whereis(Analytics))
@@ -191,11 +198,12 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
       measurements = %{duration: 100_000}
       metadata = %{kind: :error}
 
-      assert :ok == :telemetry.execute(
-        [:prismatic_storage, :operation, :exception],
-        measurements,
-        metadata
-      )
+      assert :ok ==
+               :telemetry.execute(
+                 [:prismatic_storage, :operation, :exception],
+                 measurements,
+                 metadata
+               )
 
       Process.sleep(50)
       assert Process.alive?(Process.whereis(Analytics))
@@ -241,17 +249,20 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
       # Some with adapter, some without
       1..100
       |> Enum.each(fn i ->
-        metadata = if rem(i, 2) == 0 do
-          %{adapter: :ets, operation: :get}
-        else
-          %{operation: :get}  # No adapter
-        end
+        metadata =
+          if rem(i, 2) == 0 do
+            %{adapter: :ets, operation: :get}
+          else
+            # No adapter
+            %{operation: :get}
+          end
 
-        event_type = if rem(i, 3) == 0 do
-          :exception
-        else
-          :stop
-        end
+        event_type =
+          if rem(i, 3) == 0 do
+            :exception
+          else
+            :stop
+          end
 
         :telemetry.execute(
           [:prismatic_storage, :operation, event_type],

@@ -1,4 +1,3 @@
-
 defmodule PrismaticWeb.LLM.StreamParserTest do
   use ExUnit.Case, async: true
 
@@ -300,7 +299,7 @@ defmodule PrismaticWeb.LLM.StreamParserTest do
 
   describe "parse_buffer/2 for SSE (OpenAI, Anthropic, LMStudio)" do
     test "parses buffer with complete SSE chunks" do
-      buffer = "data: {\"test\":\"1\"}\n\ndata: {\"test\":\"2\"}\n\n"
+      buffer = ~s(data: {"test":"1"}\n\ndata: {"test":"2"}\n\n)
 
       {chunks, remaining} = StreamParser.parse_buffer(buffer, :openai)
 
@@ -309,7 +308,7 @@ defmodule PrismaticWeb.LLM.StreamParserTest do
     end
 
     test "parses buffer with partial SSE chunk" do
-      buffer = "data: {\"test\":\"1\"}\n\ndata: {\"test\":"
+      buffer = ~s(data: {"test":"1"}\n\ndata: {"test":)
 
       {chunks, remaining} = StreamParser.parse_buffer(buffer, :openai)
 
@@ -371,7 +370,7 @@ defmodule PrismaticWeb.LLM.StreamParserTest do
 
   describe "parse_buffer/2 for NDJSON (Ollama)" do
     test "parses buffer with complete NDJSON lines" do
-      buffer = "{\"msg\":\"1\"}\n{\"msg\":\"2\"}\n"
+      buffer = ~s({"msg":"1"}\n{"msg":"2"}\n)
 
       {chunks, remaining} = StreamParser.parse_buffer(buffer, :ollama)
 
@@ -380,7 +379,7 @@ defmodule PrismaticWeb.LLM.StreamParserTest do
     end
 
     test "parses buffer with partial NDJSON line" do
-      buffer = "{\"msg\":\"1\"}\n{\"msg\":"
+      buffer = ~s({"msg":"1"}\n{"msg":)
 
       {chunks, remaining} = StreamParser.parse_buffer(buffer, :ollama)
 
@@ -389,7 +388,7 @@ defmodule PrismaticWeb.LLM.StreamParserTest do
     end
 
     test "filters empty lines" do
-      buffer = "{\"msg\":\"1\"}\n\n{\"msg\":\"2\"}\n"
+      buffer = ~s({"msg":"1"}\n\n{"msg":"2"}\n)
 
       {chunks, remaining} = StreamParser.parse_buffer(buffer, :ollama)
 
@@ -398,12 +397,12 @@ defmodule PrismaticWeb.LLM.StreamParserTest do
     end
 
     test "handles buffer without trailing newline" do
-      buffer = "{\"msg\":\"1\"}\n{\"msg\":\"2\"}"
+      buffer = ~s({"msg":"1"}\n{"msg":"2"})
 
       {chunks, remaining} = StreamParser.parse_buffer(buffer, :ollama)
 
       assert length(chunks) == 1
-      assert remaining == "{\"msg\":\"2\"}"
+      assert remaining == ~s({"msg":"2"})
     end
 
     test "handles single incomplete line" do
