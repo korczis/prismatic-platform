@@ -27,7 +27,7 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
       tasks =
         Enum.map(batch, fn {key, value} ->
           Task.async(fn ->
-            PrismaticStorageCore.Storable.put(adapter, key, value)
+            PrismaticStorageEts.put(adapter, key, value)
           end)
         end)
 
@@ -36,12 +36,12 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
 
       # All values should be retrievable
       Enum.each(batch, fn {key, value} ->
-        assert {:ok, ^value} = PrismaticStorageCore.Storable.get(adapter, key)
+        assert {:ok, ^value} = PrismaticStorageEts.get(adapter, key)
       end)
 
       # Cleanup
       keys = Enum.map(batch, fn {key, _} -> key end)
-      PrismaticStorageCore.Storable.delete_batch(adapter, keys)
+      PrismaticStorageEts.delete_batch(adapter, keys)
     end
   end
 
@@ -52,13 +52,13 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
             max_runs: 50
           ) do
       # Put initial value
-      PrismaticStorageCore.Storable.put(adapter, key, value)
+      PrismaticStorageEts.put(adapter, key, value)
 
       # Perform 10 concurrent reads
       tasks =
         Enum.map(1..10, fn _ ->
           Task.async(fn ->
-            PrismaticStorageCore.Storable.get(adapter, key)
+            PrismaticStorageEts.get(adapter, key)
           end)
         end)
 
@@ -67,7 +67,7 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
       assert Enum.all?(results, fn result -> result == {:ok, value} end)
 
       # Cleanup
-      PrismaticStorageCore.Storable.delete(adapter, key)
+      PrismaticStorageEts.delete(adapter, key)
     end
   end
 
@@ -81,8 +81,8 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
       tasks =
         Enum.flat_map(values, fn value ->
           [
-            Task.async(fn -> PrismaticStorageCore.Storable.put(adapter, key, value) end),
-            Task.async(fn -> PrismaticStorageCore.Storable.get(adapter, key) end)
+            Task.async(fn -> PrismaticStorageEts.put(adapter, key, value) end),
+            Task.async(fn -> PrismaticStorageEts.get(adapter, key) end)
           ]
         end)
 
@@ -94,7 +94,7 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
       assert Enum.any?(results, fn r -> match?({:ok, _}, r) or match?({:error, _}, r) end)
 
       # Cleanup
-      PrismaticStorageCore.Storable.delete(adapter, key)
+      PrismaticStorageEts.delete(adapter, key)
     end
   end
 
@@ -104,19 +104,19 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
             max_runs: 20
           ) do
       # Put large batch
-      PrismaticStorageCore.Storable.put_batch(adapter, batch)
+      PrismaticStorageEts.put_batch(adapter, batch)
 
       # Sample random keys and verify
       sample_keys = batch |> Enum.take_random(10) |> Enum.map(fn {k, _} -> k end)
 
       Enum.each(sample_keys, fn key ->
-        expected_value = Enum.find_value(batch, fn {k, v} -> if k == key, do: v end)
-        assert {:ok, ^expected_value} = PrismaticStorageCore.Storable.get(adapter, key)
+        {^key, expected_value} = Enum.find(batch, fn {k, _v} -> k == key end)
+        assert {:ok, ^expected_value} = PrismaticStorageEts.get(adapter, key)
       end)
 
       # Cleanup
       keys = Enum.map(batch, fn {key, _} -> key end)
-      PrismaticStorageCore.Storable.delete_batch(adapter, keys)
+      PrismaticStorageEts.delete_batch(adapter, keys)
     end
   end
 
@@ -127,9 +127,9 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
           ) do
       key = ""
 
-      assert :ok = PrismaticStorageCore.Storable.put(adapter, key, value)
-      assert {:ok, ^value} = PrismaticStorageCore.Storable.get(adapter, key)
-      assert :ok = PrismaticStorageCore.Storable.delete(adapter, key)
+      assert :ok = PrismaticStorageEts.put(adapter, key, value)
+      assert {:ok, ^value} = PrismaticStorageEts.get(adapter, key)
+      assert :ok = PrismaticStorageEts.delete(adapter, key)
     end
   end
 
@@ -147,9 +147,9 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
       ]
 
       Enum.each(unicode_keys, fn key ->
-        assert :ok = PrismaticStorageCore.Storable.put(adapter, key, value)
-        assert {:ok, ^value} = PrismaticStorageCore.Storable.get(adapter, key)
-        assert :ok = PrismaticStorageCore.Storable.delete(adapter, key)
+        assert :ok = PrismaticStorageEts.put(adapter, key, value)
+        assert {:ok, ^value} = PrismaticStorageEts.get(adapter, key)
+        assert :ok = PrismaticStorageEts.delete(adapter, key)
       end)
     end
   end
@@ -164,9 +164,9 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
 
       Enum.each(key_lengths, fn length ->
         key = String.duplicate("a", length)
-        assert :ok = PrismaticStorageCore.Storable.put(adapter, key, value)
-        assert {:ok, ^value} = PrismaticStorageCore.Storable.get(adapter, key)
-        assert :ok = PrismaticStorageCore.Storable.delete(adapter, key)
+        assert :ok = PrismaticStorageEts.put(adapter, key, value)
+        assert {:ok, ^value} = PrismaticStorageEts.get(adapter, key)
+        assert :ok = PrismaticStorageEts.delete(adapter, key)
       end)
     end
   end
@@ -188,9 +188,9 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
       ]
 
       Enum.each(special_keys, fn key ->
-        assert :ok = PrismaticStorageCore.Storable.put(adapter, key, value)
-        assert {:ok, ^value} = PrismaticStorageCore.Storable.get(adapter, key)
-        assert :ok = PrismaticStorageCore.Storable.delete(adapter, key)
+        assert :ok = PrismaticStorageEts.put(adapter, key, value)
+        assert {:ok, ^value} = PrismaticStorageEts.get(adapter, key)
+        assert :ok = PrismaticStorageEts.delete(adapter, key)
       end)
     end
   end
@@ -220,15 +220,15 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
         }
       }
 
-      assert :ok = PrismaticStorageCore.Storable.put(adapter, key, value)
-      assert {:ok, retrieved} = PrismaticStorageCore.Storable.get(adapter, key)
+      assert :ok = PrismaticStorageEts.put(adapter, key, value)
+      assert {:ok, retrieved} = PrismaticStorageEts.get(adapter, key)
 
       # Verify deep structure preserved
       assert get_in(retrieved, [:level1, :level2, :level3, :level4, :data]) == "deep value"
       assert get_in(retrieved, [:level1, :level2, :level3, :level4, :list]) == [1, 2, 3]
       assert get_in(retrieved, [:parallel, :branch, :leaf]) == "value"
 
-      PrismaticStorageCore.Storable.delete(adapter, key)
+      PrismaticStorageEts.delete(adapter, key)
     end
   end
 
@@ -242,10 +242,10 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
 
       Enum.each(sizes, fn size ->
         value = String.duplicate("x", size)
-        assert :ok = PrismaticStorageCore.Storable.put(adapter, key, value)
-        assert {:ok, ^value} = PrismaticStorageCore.Storable.get(adapter, key)
+        assert :ok = PrismaticStorageEts.put(adapter, key, value)
+        assert {:ok, ^value} = PrismaticStorageEts.get(adapter, key)
         assert byte_size(value) == size
-        PrismaticStorageCore.Storable.delete(adapter, key)
+        PrismaticStorageEts.delete(adapter, key)
       end)
     end
   end

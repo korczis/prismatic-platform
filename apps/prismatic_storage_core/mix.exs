@@ -30,6 +30,9 @@ defmodule PrismaticStorageCore.MixProject do
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.2"},
 
+      # Testing dependencies
+      {:stream_data, "~> 1.1", only: [:test, :dev]},
+
       # Documentation generation
       {:ex_doc, "~> 0.31", only: :dev, runtime: false}
     ]

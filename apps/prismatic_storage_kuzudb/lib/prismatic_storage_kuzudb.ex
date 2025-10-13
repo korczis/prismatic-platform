@@ -63,14 +63,22 @@ defmodule PrismaticStorageKuzudb do
     :adapter_id,
     :client,
     :config,
-    :metrics
+    :metrics,
+    :transaction_state
   ]
+
+  @type transaction_state :: %{
+          task: Task.t() | nil,
+          tx_pid: pid() | nil,
+          status: :active | :committed | :rolled_back | nil
+        }
 
   @type t :: %__MODULE__{
           adapter_id: String.t(),
           client: map(),
           config: map(),
-          metrics: map()
+          metrics: map(),
+          transaction_state: transaction_state() | nil
         }
 
   @type key :: String.t()
@@ -132,7 +140,8 @@ defmodule PrismaticStorageKuzudb do
         nodes_created: 0,
         relationships_created: 0,
         errors: 0
-      }
+      },
+      transaction_state: nil
     }
   end
 
@@ -320,6 +329,48 @@ defmodule PrismaticStorageKuzudb do
   def normalize_key(key), do: key |> to_string() |> String.downcase()
 
   @doc """
+  Generates a unique key for storage.
+
+  Uses UUID v4 for globally unique key generation, suitable for distributed
+  graph database deployments with complex node and relationship structures.
+
+  ## Examples
+
+      iex> key1 = PrismaticStorageKuzudb.generate_key()
+      iex> key2 = PrismaticStorageKuzudb.generate_key()
+      iex> key1 != key2
+      true
+
+      iex> key = PrismaticStorageKuzudb.generate_key()
+      iex> is_binary(key)
+      true
+
+      iex> key = PrismaticStorageKuzudb.generate_key()
+      iex> String.length(key)
+      36
+
+  """
+  @spec generate_key() :: String.t()
+  def generate_key do
+    <<u0::32, u1::16, _::4, u2::12, _::2, u3::14, u4::48>> = :crypto.strong_rand_bytes(16)
+
+    # Set version 4 (random) and variant 2 (RFC 4122)
+    <<u0::32, u1::16, 4::4, u2::12, 2::2, u3::14, u4::48>>
+    |> uuid_to_string()
+  end
+
+  defp uuid_to_string(<<u0::32, u1::16, u2::16, u3::16, u4::48>>) do
+    [
+      Base.encode16(<<u0::32>>, case: :lower),
+      Base.encode16(<<u1::16>>, case: :lower),
+      Base.encode16(<<u2::16>>, case: :lower),
+      Base.encode16(<<u3::16>>, case: :lower),
+      Base.encode16(<<u4::48>>, case: :lower)
+    ]
+    |> Enum.join("-")
+  end
+
+  @doc """
   Executes Cypher queries against the KuzuDB graph database.
 
   ## Query Types
@@ -487,6 +538,104 @@ defmodule PrismaticStorageKuzudb do
   end
 
   @doc """
+  Streams data into KuzuDB graph database with batching for efficiency.
+
+  Consumes a stream of {key, value} tuples and creates nodes/relationships in KuzuDB
+  in batches using Cypher UNWIND for optimal performance.
+
+  ## Options
+
+  - `:batch_size` - Number of graph elements to create per batch (default: 100)
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageKuzudb.new()
+      iex> node_stream = Stream.map(1..100, fn idx ->
+      ...>   {"user:\#{idx}", %{type: "node", labels: ["User"], properties: %{name: "User \#{idx}"}}}
+      ...> end)
+      iex> PrismaticStorageKuzudb.stream_into(adapter, node_stream)
+      :ok
+
+      iex> # With options
+      iex> PrismaticStorageKuzudb.stream_into(adapter, node_stream, batch_size: 50)
+      :ok
+
+  """
+  @spec stream_into(t(), Enumerable.t(), opts()) :: :ok | {:error, term()}
+  def stream_into(%__MODULE__{client: client, config: config} = adapter, stream, opts \\ []) do
+    batch_size = Keyword.get(opts, :batch_size, 100)
+
+    try do
+      stream
+      |> Stream.chunk_every(batch_size)
+      |> Enum.each(fn batch ->
+        # Group by type (nodes vs relationships)
+        {nodes, relationships} =
+          Enum.split_with(batch, fn {_key, value} ->
+            Map.get(value, :type) == "node"
+          end)
+
+        # Batch create nodes if any
+        unless Enum.empty?(nodes) do
+          node_data =
+            Enum.map(nodes, fn {key, %{labels: _labels, properties: properties}} ->
+              Map.put(properties, :_key, key)
+            end)
+
+          # Use UNWIND for batch node creation
+          first_node = hd(nodes)
+          {_key, %{labels: labels}} = first_node
+          labels_str = Enum.join(labels, ":")
+
+          cypher = """
+          UNWIND $nodes as node_data
+          CREATE (n:#{labels_str})
+          SET n = node_data
+          """
+
+          case execute_query(client, config, cypher, %{nodes: node_data}) do
+            {:ok, _} -> :ok
+            {:error, error} -> throw({:node_creation_error, error})
+          end
+        end
+
+        # Batch create relationships if any
+        unless Enum.empty?(relationships) do
+          Enum.each(relationships, fn {_key,
+                                        %{
+                                          relationship_type: rel_type,
+                                          from: from_key,
+                                          to: to_key,
+                                          properties: properties
+                                        }} ->
+            cypher = """
+            MATCH (from {_key: $from_key})
+            MATCH (to {_key: $to_key})
+            CREATE (from)-[r:#{rel_type}]->(to)
+            SET r = $properties
+            """
+
+            params = %{from_key: from_key, to_key: to_key, properties: properties}
+
+            case execute_query(client, config, cypher, params) do
+              {:ok, _} -> :ok
+              {:error, error} -> throw({:relationship_creation_error, error})
+            end
+          end)
+        end
+
+        update_metrics(adapter, :operation)
+      end)
+
+      :ok
+    catch
+      {:node_creation_error, error} -> {:error, {:node_creation, error}}
+      {:relationship_creation_error, error} -> {:error, {:relationship_creation, error}}
+      error -> {:error, error}
+    end
+  end
+
+  @doc """
   Executes a function within a KuzuDB transaction.
 
   ## Examples
@@ -529,6 +678,194 @@ defmodule PrismaticStorageKuzudb do
 
       {:error, error} ->
         update_metrics(adapter, :error)
+        {:error, error}
+    end
+  end
+
+  @doc """
+  Begins a new transaction.
+
+  Returns an adapter with active transaction state. All operations performed
+  with this adapter will be within the transaction scope until commit or rollback.
+
+  ## Options
+
+  - `:timeout` - Transaction timeout in milliseconds (default: config timeout)
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageKuzudb.new()
+      iex> {:ok, tx_adapter} = PrismaticStorageKuzudb.begin_transaction(adapter)
+      iex> tx_adapter.transaction_state.status
+      :active
+
+  """
+  @spec begin_transaction(t(), opts()) :: {:ok, t()} | {:error, term()}
+  def begin_transaction(%__MODULE__{client: client, config: config} = adapter, opts \\ []) do
+    _timeout = Keyword.get(opts, :timeout, config.timeout)
+
+    try do
+      parent = self()
+
+      task =
+        Task.async(fn ->
+          case execute_query(client, config, "BEGIN;", %{}) do
+            {:ok, _} ->
+              send(parent, {:transaction_started, self()})
+
+              receive do
+                :commit ->
+                  case execute_query(client, config, "COMMIT;", %{}) do
+                    {:ok, _} -> :ok
+                    {:error, error} -> {:error, error}
+                  end
+
+                :rollback ->
+                  case execute_query(client, config, "ROLLBACK;", %{}) do
+                    {:ok, _} -> :rollback_success
+                    {:error, error} -> {:error, error}
+                  end
+              end
+
+            {:error, error} ->
+              send(parent, {:transaction_error, error})
+              {:error, error}
+          end
+        end)
+
+      receive do
+        {:transaction_started, tx_pid} ->
+          tx_adapter = %{
+            adapter
+            | transaction_state: %{
+                task: task,
+                tx_pid: tx_pid,
+                status: :active
+              }
+          }
+
+          update_metrics(adapter, :transaction)
+          {:ok, tx_adapter}
+
+        {:transaction_error, error} ->
+          {:error, error}
+      after
+        5000 -> {:error, :transaction_start_timeout}
+      end
+    rescue
+      error ->
+        update_metrics(adapter, :error)
+        {:error, error}
+    end
+  end
+
+  @doc """
+  Commits an active transaction.
+
+  Makes all changes within the transaction permanent and releases the
+  transaction resources.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageKuzudb.new()
+      iex> {:ok, tx} = PrismaticStorageKuzudb.begin_transaction(adapter)
+      iex> PrismaticStorageKuzudb.commit_transaction(tx)
+      :ok
+
+  """
+  @spec commit_transaction(t()) :: :ok | {:error, term()}
+  def commit_transaction(%__MODULE__{transaction_state: nil}) do
+    {:error, :no_active_transaction}
+  end
+
+  def commit_transaction(%__MODULE__{transaction_state: %{status: :committed}}) do
+    {:error, :transaction_already_committed}
+  end
+
+  def commit_transaction(%__MODULE__{transaction_state: %{status: :rolled_back}}) do
+    {:error, :transaction_already_rolled_back}
+  end
+
+  def commit_transaction(%__MODULE__{transaction_state: %{status: :active, task: task}} = tx) do
+    try do
+      case Process.info(task.pid) do
+        nil ->
+          {:error, :transaction_process_died}
+
+        _ ->
+          tx_pid = tx.transaction_state.tx_pid
+          send(tx_pid, :commit)
+
+          case Task.await(task, 5000) do
+            :ok ->
+              update_metrics(tx, :transaction)
+              :ok
+
+            {:error, _} = error ->
+              update_metrics(tx, :error)
+              error
+          end
+      end
+    rescue
+      error ->
+        update_metrics(tx, :error)
+        {:error, error}
+    end
+  end
+
+  @doc """
+  Rolls back an active transaction.
+
+  Discards all changes made within the transaction and releases the
+  transaction resources.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageKuzudb.new()
+      iex> {:ok, tx} = PrismaticStorageKuzudb.begin_transaction(adapter)
+      iex> PrismaticStorageKuzudb.rollback_transaction(tx)
+      :ok
+
+  """
+  @spec rollback_transaction(t()) :: :ok | {:error, term()}
+  def rollback_transaction(%__MODULE__{transaction_state: nil}) do
+    {:error, :no_active_transaction}
+  end
+
+  def rollback_transaction(%__MODULE__{transaction_state: %{status: :committed}}) do
+    {:error, :transaction_already_committed}
+  end
+
+  def rollback_transaction(%__MODULE__{transaction_state: %{status: :rolled_back}}) do
+    {:error, :transaction_already_rolled_back}
+  end
+
+  def rollback_transaction(%__MODULE__{transaction_state: %{status: :active, task: task}} = tx) do
+    try do
+      case Process.info(task.pid) do
+        nil ->
+          {:error, :transaction_process_died}
+
+        _ ->
+          tx_pid = tx.transaction_state.tx_pid
+          send(tx_pid, :rollback)
+
+          case Task.await(task, 5000) do
+            :rollback_success ->
+              update_metrics(tx, :transaction)
+              :ok
+
+            {:error, _} = error ->
+              update_metrics(tx, :error)
+              error
+
+            :ok ->
+              {:error, :rollback_failed}
+          end
+      end
+    rescue
+      error ->
+        update_metrics(tx, :error)
         {:error, error}
     end
   end

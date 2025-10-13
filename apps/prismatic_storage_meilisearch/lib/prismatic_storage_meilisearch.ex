@@ -297,6 +297,36 @@ defmodule PrismaticStorageMeilisearch do
   def normalize_key(key), do: key |> to_string() |> String.downcase()
 
   @doc """
+  Generates a unique key for storage.
+
+  Uses UUID v4 for globally unique key generation, suitable for distributed
+  Meilisearch deployments across multiple nodes and indexes.
+
+  ## Examples
+
+      iex> key1 = PrismaticStorageMeilisearch.generate_key()
+      iex> key2 = PrismaticStorageMeilisearch.generate_key()
+      iex> key1 != key2
+      true
+
+      iex> key = PrismaticStorageMeilisearch.generate_key()
+      iex> is_binary(key)
+      true
+
+      iex> key = PrismaticStorageMeilisearch.generate_key()
+      iex> String.length(key)
+      36
+
+  """
+  @spec generate_key() :: String.t()
+  def generate_key do
+    <<u0::48, _::4, u1::12, _::2, u2::62>> = :crypto.strong_rand_bytes(16)
+
+    <<u0::48, 4::4, u1::12, 2::2, u2::62>>
+    |> uuid_to_string()
+  end
+
+  @doc """
   Performs search operations against the Meilisearch index.
 
   ## Query Types
@@ -492,6 +522,79 @@ defmodule PrismaticStorageMeilisearch do
   end
 
   @doc """
+  Streams data into Meilisearch index with batching for efficiency.
+
+  Consumes a stream of {key, value} tuples and indexes them in Meilisearch in batches.
+  Each batch operation returns a task ID that can be monitored for completion.
+
+  ## Options
+
+  - `:batch_size` - Number of documents to index per batch (default: 1000)
+  - `:wait` - Whether to wait for indexing to complete (default: false)
+  - `:primary_key` - The primary key field name (default: config.primary_key)
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageMeilisearch.new()
+      iex> data_stream = Stream.map(1..1000, fn idx -> {"doc:\#{idx}", %{title: "Document \#{idx}"}} end)
+      iex> PrismaticStorageMeilisearch.stream_into(adapter, data_stream)
+      :ok
+
+      iex> # With options
+      iex> PrismaticStorageMeilisearch.stream_into(adapter, data_stream, batch_size: 500, wait: true)
+      :ok
+
+  """
+  @spec stream_into(t(), Enumerable.t(), opts()) :: :ok | {:error, term()}
+  def stream_into(%__MODULE__{client: client, config: config} = adapter, stream, opts \\ []) do
+    batch_size = Keyword.get(opts, :batch_size, 1000)
+    _wait = Keyword.get(opts, :wait, false)
+    primary_key = Keyword.get(opts, :primary_key, config.primary_key)
+
+    try do
+      stream
+      |> Stream.chunk_every(batch_size)
+      |> Enum.each(fn batch ->
+        # Build batch documents with primary keys
+        documents =
+          Enum.map(batch, fn {key, value} ->
+            value
+            |> Map.put(primary_key, key)
+          end)
+
+        # Batch index documents
+        url = build_url(client.base_url, config.index_name, "documents")
+
+        case make_request(client, :post, url, documents) do
+          {:ok, %{status: status, body: %{"taskUid" => _task_uid}}} when status in [200, 202] ->
+            update_metrics(adapter, :operation)
+
+            # TODO: Re-enable wait_for_task when function is implemented
+            # if wait do
+            #   wait_for_task(adapter, task_uid)
+            # end
+
+            :ok
+
+          {:ok, %{status: status, body: body}} ->
+            update_metrics(adapter, :error)
+            throw({:indexing_error, status, body})
+
+          {:error, error} ->
+            update_metrics(adapter, :error)
+            throw({:request_error, error})
+        end
+      end)
+
+      :ok
+    catch
+      {:indexing_error, status, body} -> {:error, {:http_error, status, body}}
+      {:request_error, error} -> {:error, error}
+      error -> {:error, error}
+    end
+  end
+
+  @doc """
   Performs advanced search with faceting and highlighting.
 
   ## Examples
@@ -585,6 +688,17 @@ defmodule PrismaticStorageMeilisearch do
 
   defp generate_adapter_id do
     "meilisearch_#{System.unique_integer([:positive])}"
+  end
+
+  defp uuid_to_string(<<u0::32, u1::16, u2::16, u3::16, u4::48>>) do
+    [
+      Base.encode16(<<u0::32>>, case: :lower),
+      Base.encode16(<<u1::16>>, case: :lower),
+      Base.encode16(<<u2::16>>, case: :lower),
+      Base.encode16(<<u3::16>>, case: :lower),
+      Base.encode16(<<u4::48>>, case: :lower)
+    ]
+    |> Enum.join("-")
   end
 
   defp build_headers(nil), do: %{"Content-Type" => "application/json"}

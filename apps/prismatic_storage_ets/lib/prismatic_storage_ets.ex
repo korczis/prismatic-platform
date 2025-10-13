@@ -309,6 +309,7 @@ defmodule PrismaticStorageEts do
 
   """
   @spec validate_key(key()) :: :ok | {:error, :invalid_key}
+  def validate_key(nil), do: {:error, :invalid_key}
   def validate_key(key) when is_binary(key) and byte_size(key) > 0, do: :ok
   def validate_key(key) when is_atom(key), do: :ok
   def validate_key(key) when is_number(key), do: :ok
@@ -329,6 +330,39 @@ defmodule PrismaticStorageEts do
   @spec normalize_key(key()) :: key()
   def normalize_key(key) when is_binary(key), do: String.downcase(key)
   def normalize_key(key), do: key |> to_string() |> String.downcase()
+
+  @doc """
+  Generates a unique key for storage.
+
+  Uses UUID v4 for globally unique key generation. This implementation
+  provides excellent uniqueness guarantees suitable for distributed systems.
+
+  ## Examples
+
+      iex> key1 = PrismaticStorageEts.generate_key()
+      iex> key2 = PrismaticStorageEts.generate_key()
+      iex> key1 != key2
+      true
+
+      iex> key = PrismaticStorageEts.generate_key()
+      iex> is_binary(key)
+      true
+
+      iex> key = PrismaticStorageEts.generate_key()
+      iex> String.length(key)
+      36
+
+  """
+  @spec generate_key() :: String.t()
+  def generate_key do
+    # UUID v4 provides globally unique identifiers
+    # Format: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx
+    # Using :crypto for zero-dependency UUID generation
+    <<u0::48, _::4, u1::12, _::2, u2::62>> = :crypto.strong_rand_bytes(16)
+
+    <<u0::48, 4::4, u1::12, 2::2, u2::62>>
+    |> uuid_to_string()
+  end
 
   @doc """
   Executes a query against the ETS table.
@@ -447,6 +481,48 @@ defmodule PrismaticStorageEts do
   end
 
   @doc """
+  Streams data into storage from an enumerable.
+
+  This method efficiently writes data from any enumerable source into the ETS adapter,
+  processing items in configurable batches for optimal performance. Uses the existing
+  `put_batch/3` method internally for efficient bulk writes.
+
+  ## Options
+
+  - `:batch_size` - Number of items to process in each batch (default: 1000)
+  - `:ttl` - Time-to-live for all items in milliseconds (inherits from adapter default if not specified)
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEts.new()
+      iex> data_stream = [{"key1", "value1"}, {"key2", "value2"}]
+      iex> PrismaticStorageEts.stream_into(adapter, data_stream, batch_size: 100)
+      :ok
+
+      iex> adapter = PrismaticStorageEts.new()
+      iex> large_dataset = Stream.map(1..10_000, fn i -> {"key\#{i}", "value\#{i}"} end)
+      iex> PrismaticStorageEts.stream_into(adapter, large_dataset)
+      :ok
+
+  """
+  @spec stream_into(t(), Enumerable.t(), opts()) :: :ok | {:error, term()}
+  def stream_into(%__MODULE__{} = adapter, stream, opts \\ []) do
+    batch_size = Keyword.get(opts, :batch_size, 1000)
+
+    try do
+      stream
+      |> Stream.chunk_every(batch_size)
+      |> Enum.each(fn batch ->
+        put_batch(adapter, batch, opts)
+      end)
+
+      :ok
+    rescue
+      error -> {:error, error}
+    end
+  end
+
+  @doc """
   Gets performance metrics for the adapter.
 
   ## Examples
@@ -467,10 +543,102 @@ defmodule PrismaticStorageEts do
     Map.merge(metrics, table_info)
   end
 
+  @doc """
+  Performs a health check on the ETS adapter.
+
+  Tests basic functionality including:
+  - ETS table exists and is accessible
+  - Write operations work correctly
+  - Read operations work correctly
+  - Memory availability
+
+  Returns `:ok` if all checks pass, `{:error, reason}` otherwise.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEts.new()
+      iex> PrismaticStorageEts.health_check(adapter)
+      :ok
+  """
+  @spec health_check(t()) :: :ok | {:error, term()}
+  def health_check(%__MODULE__{table: table, config: config} = adapter) do
+    with :ok <- check_table_exists(table),
+         :ok <- check_write_operation(adapter),
+         :ok <- check_read_operation(adapter),
+         :ok <- check_memory_availability(table, config) do
+      :ok
+    else
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
   # Private functions
+
+  defp check_table_exists(table) do
+    case :ets.info(table) do
+      :undefined -> {:error, :table_not_found}
+      _ -> :ok
+    end
+  end
+
+  defp check_write_operation(adapter) do
+    test_key = "health_check_#{:erlang.system_time(:millisecond)}"
+    test_value = %{check: :write, timestamp: DateTime.utc_now()}
+
+    case put(adapter, test_key, test_value) do
+      :ok -> :ok
+      error -> {:error, {:write_failed, error}}
+    end
+  end
+
+  defp check_read_operation(adapter) do
+    test_key = "health_check_#{:erlang.system_time(:millisecond)}"
+    test_value = %{check: :read, timestamp: DateTime.utc_now()}
+
+    # First write a test value
+    put(adapter, test_key, test_value)
+
+    # Then try to read it
+    case get(adapter, test_key) do
+      {:ok, ^test_value} ->
+        # Clean up
+        delete(adapter, test_key)
+        :ok
+
+      {:ok, _other} ->
+        delete(adapter, test_key)
+        {:error, :read_mismatch}
+
+      {:error, reason} ->
+        {:error, {:read_failed, reason}}
+    end
+  end
+
+  defp check_memory_availability(table, config) do
+    current_memory = :ets.info(table, :memory) * :erlang.system_info(:wordsize)
+    memory_limit = Map.get(config, :memory_limit, 100 * 1024 * 1024)
+
+    if current_memory < memory_limit do
+      :ok
+    else
+      {:error, {:memory_limit_exceeded, current_memory, memory_limit}}
+    end
+  end
 
   defp generate_adapter_id do
     "ets_#{System.unique_integer([:positive])}"
+  end
+
+  defp uuid_to_string(<<u0::32, u1::16, u2::16, u3::16, u4::48>>) do
+    # Format UUID as xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+    [
+      Base.encode16(<<u0::32>>, case: :lower),
+      Base.encode16(<<u1::16>>, case: :lower),
+      Base.encode16(<<u2::16>>, case: :lower),
+      Base.encode16(<<u3::16>>, case: :lower),
+      Base.encode16(<<u4::48>>, case: :lower)
+    ]
+    |> Enum.join("-")
   end
 
   defp create_table(adapter_id, config) do

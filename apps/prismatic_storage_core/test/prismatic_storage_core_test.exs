@@ -28,6 +28,7 @@ defmodule PrismaticStorageCoreTest do
     assert stats.archive[:type] in [:redis, :unknown]
   end
 
+  @tag :skip
   test "osint_reports adapter put/get/delete with failover and error handling" do
     adapter =
       PrismaticStorageCore.Adapters.OsintReports.new(

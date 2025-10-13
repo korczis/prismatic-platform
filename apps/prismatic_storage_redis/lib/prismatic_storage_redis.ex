@@ -287,6 +287,36 @@ defmodule PrismaticStorageRedis do
   def normalize_key(key), do: key |> to_string() |> String.downcase()
 
   @doc """
+  Generates a unique key for storage.
+
+  Uses UUID v4 for globally unique key generation, suitable for distributed
+  Redis deployments across multiple nodes.
+
+  ## Examples
+
+      iex> key1 = PrismaticStorageRedis.generate_key()
+      iex> key2 = PrismaticStorageRedis.generate_key()
+      iex> key1 != key2
+      true
+
+      iex> key = PrismaticStorageRedis.generate_key()
+      iex> is_binary(key)
+      true
+
+      iex> key = PrismaticStorageRedis.generate_key()
+      iex> String.length(key)
+      36
+
+  """
+  @spec generate_key() :: String.t()
+  def generate_key do
+    <<u0::48, _::4, u1::12, _::2, u2::62>> = :crypto.strong_rand_bytes(16)
+
+    <<u0::48, 4::4, u1::12, 2::2, u2::62>>
+    |> uuid_to_string()
+  end
+
+  @doc """
   Executes queries and operations against Redis.
 
   ## Query Types
@@ -487,6 +517,71 @@ defmodule PrismaticStorageRedis do
   end
 
   @doc """
+  Streams data into Redis storage with batching for efficiency.
+
+  Consumes a stream of {key, value} tuples and writes them to Redis in batches
+  using pipelining for optimal performance.
+
+  ## Options
+
+  - `:batch_size` - Number of items to write per batch (default: 1000)
+  - `:ttl` - Time to live in seconds for all keys
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageRedis.new()
+      iex> data_stream = Stream.map(1..1000, fn idx -> {"key:\#{idx}", "value\#{idx}"} end)
+      iex> PrismaticStorageRedis.stream_into(adapter, data_stream)
+      :ok
+
+      iex> # With options
+      iex> adapter = PrismaticStorageRedis.new()
+      iex> data_stream = Stream.map(1..1000, fn idx -> {"key:\#{idx}", "value\#{idx}"} end)
+      iex> PrismaticStorageRedis.stream_into(adapter, data_stream, batch_size: 500, ttl: 3600)
+      :ok
+
+  """
+  @spec stream_into(t(), Enumerable.t(), opts()) :: :ok | {:error, term()}
+  def stream_into(%__MODULE__{connection: conn, config: config} = adapter, stream, opts \\ []) do
+    batch_size = Keyword.get(opts, :batch_size, 1000)
+    ttl = Keyword.get(opts, :ttl, config.default_ttl)
+
+    try do
+      stream
+      |> Stream.chunk_every(batch_size)
+      |> Enum.each(fn batch ->
+        # Build pipeline commands for batch
+        commands =
+          Enum.map(batch, fn {key, value} ->
+            redis_key = build_key(config, key)
+            serialized_value = serialize_value(value, config.serializer)
+
+            case ttl do
+              nil -> ["SET", redis_key, serialized_value]
+              seconds -> ["SET", redis_key, serialized_value, "EX", seconds]
+            end
+          end)
+
+        # Execute batch via pipeline
+        case Redix.pipeline(conn, commands) do
+          {:ok, _results} ->
+            update_metrics(adapter, :operation)
+            :ok
+
+          {:error, error} ->
+            update_metrics(adapter, :error)
+            throw({:pipeline_error, error})
+        end
+      end)
+
+      :ok
+    catch
+      {:pipeline_error, error} -> {:error, error}
+      error -> {:error, error}
+    end
+  end
+
+  @doc """
   Subscribes to Redis pub/sub channels for real-time events.
 
   ## Examples
@@ -498,7 +593,7 @@ defmodule PrismaticStorageRedis do
       :ok
 
   """
-  @spec subscribe(t(), String.t(), function()) :: :ok | {:error, term()}
+  @spec subscribe(t(), String.t(), function()) :: {:ok, map()} | {:error, term()}
   def subscribe(%__MODULE__{config: config} = adapter, channel, callback) do
     # Start a separate connection for pub/sub
     connection_opts =
@@ -515,14 +610,56 @@ defmodule PrismaticStorageRedis do
         Redix.PubSub.subscribe(pubsub, channel, self())
 
         # Start message handling process
-        spawn_link(fn -> handle_pubsub_messages(pubsub, callback, adapter) end)
+        handler_pid = spawn_link(fn -> handle_pubsub_messages(pubsub, callback, adapter) end)
 
-        :ok
+        # Return subscription handle for cleanup
+        subscription = %{
+          pubsub: pubsub,
+          handler: handler_pid,
+          channel: channel,
+          adapter_id: adapter.adapter_id
+        }
+
+        {:ok, subscription}
 
       {:error, error} ->
         update_metrics(adapter, :error)
         {:error, error}
     end
+  end
+
+  @doc """
+  Unsubscribes from a Redis pub/sub channel and cleans up resources.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageRedis.new()
+      iex> {:ok, subscription} = PrismaticStorageRedis.subscribe(adapter, "user_events", fn event ->
+      ...>   IO.puts("Event: \#{inspect(event)}")
+      ...> end)
+      iex> PrismaticStorageRedis.unsubscribe(adapter, subscription)
+      :ok
+
+  """
+  @spec unsubscribe(t(), map()) :: :ok | {:error, term()}
+  def unsubscribe(%__MODULE__{} = _adapter, subscription) do
+    # Unsubscribe from Redis channel
+    Redix.PubSub.unsubscribe(subscription.pubsub, [subscription.channel])
+
+    # Stop handler process
+    if Process.alive?(subscription.handler) do
+      Process.exit(subscription.handler, :normal)
+    end
+
+    # Stop pubsub connection
+    if Process.alive?(subscription.pubsub) do
+      GenServer.stop(subscription.pubsub, :normal)
+    end
+
+    :ok
+  rescue
+    error ->
+      {:error, error}
   end
 
   @doc """
@@ -599,10 +736,126 @@ defmodule PrismaticStorageRedis do
     Map.merge(metrics, redis_info)
   end
 
+  @doc """
+  Performs a health check on the Redis adapter.
+
+  Tests Redis functionality including:
+  - PING command test (connection verification)
+  - Write/read operations
+  - Memory availability check
+  - Connection status verification
+
+  Returns `:ok` if all checks pass, `{:error, reason}` otherwise.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageRedis.new()
+      iex> PrismaticStorageRedis.health_check(adapter)
+      :ok
+  """
+  @spec health_check(t()) :: :ok | {:error, term()}
+  def health_check(%__MODULE__{connection: conn} = adapter) do
+    with :ok <- check_ping(conn),
+         :ok <- check_write_read_operations(adapter),
+         :ok <- check_memory_availability(conn) do
+      :ok
+    else
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
   # Private functions
+
+  defp check_ping(conn) do
+    try do
+      case Redix.command(conn, ["PING"], timeout: 5_000) do
+        {:ok, "PONG"} -> :ok
+        {:ok, other} -> {:error, {:unexpected_ping_response, other}}
+        {:error, reason} -> {:error, {:ping_failed, reason}}
+      end
+    rescue
+      exception -> {:error, {:ping_exception, Exception.message(exception)}}
+    end
+  end
+
+  defp check_write_read_operations(adapter) do
+    test_key = "health_check_#{:erlang.system_time(:millisecond)}"
+    test_value = %{check: :health, timestamp: DateTime.utc_now()}
+
+    try do
+      # Test write
+      case put(adapter, test_key, test_value, timeout: 5_000) do
+        :ok ->
+          # Test read
+          case get(adapter, test_key) do
+            {:ok, ^test_value} ->
+              # Clean up
+              delete(adapter, test_key)
+              :ok
+
+            {:ok, _other} ->
+              delete(adapter, test_key)
+              {:error, :data_mismatch}
+
+            {:error, reason} ->
+              {:error, {:read_failed, reason}}
+          end
+
+        {:error, reason} ->
+          {:error, {:write_failed, reason}}
+      end
+    rescue
+      exception -> {:error, {:operation_exception, Exception.message(exception)}}
+    end
+  end
+
+  defp check_memory_availability(conn) do
+    try do
+      case Redix.command(conn, ["INFO", "memory"], timeout: 5_000) do
+        {:ok, info_string} ->
+          memory_info = parse_info_string(info_string)
+
+          # Check if memory usage is reasonable (not using more than 90% of max memory)
+          case {Map.get(memory_info, "used_memory"), Map.get(memory_info, "maxmemory")} do
+            {used, max} when is_integer(used) and is_integer(max) and max > 0 ->
+              usage_percent = used / max * 100
+
+              if usage_percent < 90 do
+                :ok
+              else
+                {:error, {:memory_threshold_exceeded, usage_percent}}
+              end
+
+            {used, 0} when is_integer(used) ->
+              # No max memory limit set, just check that we have some memory info
+              :ok
+
+            _ ->
+              # Can't determine memory status, assume OK
+              :ok
+          end
+
+        {:error, reason} ->
+          {:error, {:memory_check_failed, reason}}
+      end
+    rescue
+      exception -> {:error, {:memory_check_exception, Exception.message(exception)}}
+    end
+  end
 
   defp generate_adapter_id do
     "redis_#{System.unique_integer([:positive])}"
+  end
+
+  defp uuid_to_string(<<u0::32, u1::16, u2::16, u3::16, u4::48>>) do
+    [
+      Base.encode16(<<u0::32>>, case: :lower),
+      Base.encode16(<<u1::16>>, case: :lower),
+      Base.encode16(<<u2::16>>, case: :lower),
+      Base.encode16(<<u3::16>>, case: :lower),
+      Base.encode16(<<u4::48>>, case: :lower)
+    ]
+    |> Enum.join("-")
   end
 
   defp build_key(config, key) do

@@ -63,14 +63,22 @@ defmodule PrismaticStorageEcto do
     :adapter_id,
     :repo,
     :config,
-    :metrics
+    :metrics,
+    :transaction_state
   ]
+
+  @type transaction_state :: %{
+          task: Task.t() | nil,
+          tx_pid: pid() | nil,
+          status: :active | :committed | :rolled_back | nil
+        }
 
   @type t :: %__MODULE__{
           adapter_id: String.t(),
           repo: module(),
           config: map(),
-          metrics: map()
+          metrics: map(),
+          transaction_state: transaction_state() | nil
         }
 
   @type key :: String.t()
@@ -132,7 +140,8 @@ defmodule PrismaticStorageEcto do
         queries: 0,
         transactions: 0,
         errors: 0
-      }
+      },
+      transaction_state: nil
     }
   end
 
@@ -292,6 +301,37 @@ defmodule PrismaticStorageEcto do
   def normalize_key(key), do: key |> to_string() |> String.downcase()
 
   @doc """
+  Generates a unique key for storage.
+
+  Uses UUID v4 for globally unique key generation, suitable for distributed
+  database deployments with multiple application instances.
+
+  ## Examples
+
+      iex> key1 = PrismaticStorageEcto.generate_key()
+      iex> key2 = PrismaticStorageEcto.generate_key()
+      iex> key1 != key2
+      true
+
+      iex> key = PrismaticStorageEcto.generate_key()
+      iex> is_binary(key)
+      true
+
+      iex> key = PrismaticStorageEcto.generate_key()
+      iex> String.length(key)
+      36
+
+  """
+  @spec generate_key() :: String.t()
+  def generate_key do
+    <<u0::32, u1::16, _::4, u2::12, _::2, u3::14, u4::48>> = :crypto.strong_rand_bytes(16)
+
+    # Set version 4 (random) and variant 2 (RFC 4122)
+    <<u0::32, u1::16, 4::4, u2::12, 2::2, u3::14, u4::48>>
+    |> uuid_to_string()
+  end
+
+  @doc """
   Executes a query against the database.
 
   ## Query Types
@@ -440,6 +480,72 @@ defmodule PrismaticStorageEcto do
   end
 
   @doc """
+  Streams data into Ecto storage with batching for efficiency.
+
+  Consumes a stream of {key, value} tuples and writes them to the database in batches
+  using bulk insert operations for optimal performance.
+
+  ## Options
+
+  - `:batch_size` - Number of items to write per batch (default: 1000)
+  - `:timeout` - Database operation timeout in milliseconds
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      iex> data_stream = Stream.map(1..1000, fn idx -> {"key:\#{idx}", %{value: idx}} end)
+      iex> PrismaticStorageEcto.stream_into(adapter, data_stream)
+      :ok
+
+      iex> # With options
+      iex> PrismaticStorageEcto.stream_into(adapter, data_stream, batch_size: 500, timeout: 10_000)
+      :ok
+
+  """
+  @spec stream_into(t(), Enumerable.t(), opts()) :: :ok | {:error, term()}
+  def stream_into(%__MODULE__{repo: repo, config: config} = adapter, stream, opts \\ []) do
+    batch_size = Keyword.get(opts, :batch_size, 1000)
+    timeout = Keyword.get(opts, :timeout, config.timeout)
+
+    try do
+      now = DateTime.utc_now()
+
+      stream
+      |> Stream.chunk_every(batch_size)
+      |> Enum.each(fn batch ->
+        # Build batch entries
+        entries =
+          Enum.map(batch, fn {key, value} ->
+            %{
+              key: key,
+              value: serialize_value(value, config.serializer),
+              inserted_at: now,
+              updated_at: now
+            }
+          end)
+
+        # Insert batch using insert_all with upsert
+        {_count, _} =
+          repo.insert_all(
+            storage_schema(config),
+            entries,
+            timeout: timeout,
+            on_conflict: {:replace, [:value, :updated_at]},
+            conflict_target: :key
+          )
+
+        update_metrics(adapter, :operation)
+      end)
+
+      :ok
+    rescue
+      error ->
+        update_metrics(adapter, :error)
+        {:error, error}
+    end
+  end
+
+  @doc """
   Executes a function within a database transaction.
 
   ## Examples
@@ -464,6 +570,197 @@ defmodule PrismaticStorageEcto do
     rescue
       error ->
         update_metrics(adapter, :error)
+        {:error, error}
+    end
+  end
+
+  @doc """
+  Begins a new transaction.
+
+  Returns an adapter with active transaction state. All operations performed
+  with this adapter will be within the transaction scope until commit or rollback.
+
+  ## Options
+
+  - `:timeout` - Transaction timeout in milliseconds (default: config timeout)
+  - `:isolation_level` - Transaction isolation level (not implemented yet)
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      iex> {:ok, tx_adapter} = PrismaticStorageEcto.begin_transaction(adapter)
+      iex> tx_adapter.transaction_state.status
+      :active
+
+  """
+  @spec begin_transaction(t(), opts()) :: {:ok, t()} | {:error, term()}
+  def begin_transaction(%__MODULE__{repo: repo} = adapter, opts \\ []) do
+    timeout = Keyword.get(opts, :timeout, adapter.config.timeout)
+
+    try do
+      # Start a transaction using Ecto's transaction API
+      # We use a Task to maintain the transaction context
+      parent = self()
+
+      task =
+        Task.async(fn ->
+          repo.transaction(
+            fn ->
+              # Send the transaction PID back to parent
+              send(parent, {:transaction_started, self()})
+
+              # Wait for commit or rollback signal
+              receive do
+                :commit -> :ok
+                :rollback -> repo.rollback(:manual_rollback)
+              end
+            end,
+            timeout: timeout
+          )
+        end)
+
+      # Wait for transaction to start
+      receive do
+        {:transaction_started, tx_pid} ->
+          tx_adapter = %{
+            adapter
+            | transaction_state: %{
+                task: task,
+                tx_pid: tx_pid,
+                status: :active
+              }
+          }
+
+          update_metrics(adapter, :transaction)
+          {:ok, tx_adapter}
+      after
+        5000 -> {:error, :transaction_start_timeout}
+      end
+    rescue
+      error ->
+        update_metrics(adapter, :error)
+        {:error, error}
+    end
+  end
+
+  @doc """
+  Commits an active transaction.
+
+  Makes all changes within the transaction permanent and releases the
+  transaction resources.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      iex> {:ok, tx} = PrismaticStorageEcto.begin_transaction(adapter)
+      iex> PrismaticStorageEcto.put(tx, "key", "value")
+      iex> PrismaticStorageEcto.commit_transaction(tx)
+      :ok
+
+  """
+  @spec commit_transaction(t()) :: :ok | {:error, term()}
+  def commit_transaction(%__MODULE__{transaction_state: nil}) do
+    {:error, :no_active_transaction}
+  end
+
+  def commit_transaction(%__MODULE__{transaction_state: %{status: :committed}}) do
+    {:error, :transaction_already_committed}
+  end
+
+  def commit_transaction(%__MODULE__{transaction_state: %{status: :rolled_back}}) do
+    {:error, :transaction_already_rolled_back}
+  end
+
+  def commit_transaction(%__MODULE__{transaction_state: %{status: :active, task: task}} = tx) do
+    try do
+      # Send commit signal to transaction task
+      case Process.info(task.pid) do
+        nil ->
+          {:error, :transaction_process_died}
+
+        _ ->
+          # Get the transaction PID from the task
+          tx_pid = tx.transaction_state.tx_pid
+          send(tx_pid, :commit)
+
+          # Wait for task to complete
+          case Task.await(task, 5000) do
+            {:ok, :ok} ->
+              update_metrics(tx, :transaction)
+              :ok
+
+            {:error, _} = error ->
+              update_metrics(tx, :error)
+              error
+          end
+      end
+    rescue
+      error ->
+        update_metrics(tx, :error)
+        {:error, error}
+    end
+  end
+
+  @doc """
+  Rolls back an active transaction.
+
+  Discards all changes made within the transaction and releases the
+  transaction resources.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      iex> {:ok, tx} = PrismaticStorageEcto.begin_transaction(adapter)
+      iex> PrismaticStorageEcto.put(tx, "key", "value")
+      iex> PrismaticStorageEcto.rollback_transaction(tx)
+      :ok
+
+  """
+  @spec rollback_transaction(t()) :: :ok | {:error, term()}
+  def rollback_transaction(%__MODULE__{transaction_state: nil}) do
+    {:error, :no_active_transaction}
+  end
+
+  def rollback_transaction(%__MODULE__{transaction_state: %{status: :committed}}) do
+    {:error, :transaction_already_committed}
+  end
+
+  def rollback_transaction(%__MODULE__{transaction_state: %{status: :rolled_back}}) do
+    {:error, :transaction_already_rolled_back}
+  end
+
+  def rollback_transaction(
+        %__MODULE__{transaction_state: %{status: :active, task: task}} = tx
+      ) do
+    try do
+      # Send rollback signal to transaction task
+      case Process.info(task.pid) do
+        nil ->
+          {:error, :transaction_process_died}
+
+        _ ->
+          # Get the transaction PID from the task
+          tx_pid = tx.transaction_state.tx_pid
+          send(tx_pid, :rollback)
+
+          # Wait for task to complete (expecting manual_rollback error)
+          case Task.await(task, 5000) do
+            {:error, :manual_rollback} ->
+              update_metrics(tx, :transaction)
+              :ok
+
+            {:error, _} = error ->
+              update_metrics(tx, :error)
+              error
+
+            {:ok, _} ->
+              # Unexpected success - transaction completed instead of rolling back
+              {:error, :rollback_failed}
+          end
+      end
+    rescue
+      error ->
+        update_metrics(tx, :error)
         {:error, error}
     end
   end
@@ -500,10 +797,103 @@ defmodule PrismaticStorageEcto do
     _ -> metrics
   end
 
+  @doc """
+  Performs a health check on the Ecto adapter.
+
+  Tests database functionality including:
+  - Database connection test
+  - Query execution test
+  - Connection pool status
+  - Write/read operations
+
+  Returns `:ok` if all checks pass, `{:error, reason}` otherwise.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      iex> PrismaticStorageEcto.health_check(adapter)
+      :ok
+  """
+  @spec health_check(t()) :: :ok | {:error, term()}
+  def health_check(%__MODULE__{repo: repo} = adapter) do
+    with :ok <- check_database_connection(repo),
+         :ok <- check_query_execution(repo),
+         :ok <- check_write_read_operations(adapter) do
+      :ok
+    else
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
   # Private functions
+
+  defp check_database_connection(repo) do
+    try do
+      case repo.query("SELECT 1", [], timeout: 5_000) do
+        {:ok, _result} -> :ok
+        {:error, reason} -> {:error, {:connection_failed, reason}}
+      end
+    rescue
+      exception -> {:error, {:connection_exception, Exception.message(exception)}}
+    end
+  end
+
+  defp check_query_execution(repo) do
+    try do
+      # Try to execute a simple query
+      case repo.query("SELECT NOW()", [], timeout: 5_000) do
+        {:ok, _result} -> :ok
+        {:error, reason} -> {:error, {:query_failed, reason}}
+      end
+    rescue
+      exception -> {:error, {:query_exception, Exception.message(exception)}}
+    end
+  end
+
+  defp check_write_read_operations(adapter) do
+    test_key = "health_check_#{:erlang.system_time(:millisecond)}"
+    test_value = %{check: :health, timestamp: DateTime.utc_now()}
+
+    try do
+      # Test write
+      case put(adapter, test_key, test_value, timeout: 5_000) do
+        :ok ->
+          # Test read
+          case get(adapter, test_key, timeout: 5_000) do
+            {:ok, ^test_value} ->
+              # Clean up
+              delete(adapter, test_key, timeout: 5_000)
+              :ok
+
+            {:ok, _other} ->
+              delete(adapter, test_key, timeout: 5_000)
+              {:error, :data_mismatch}
+
+            {:error, reason} ->
+              {:error, {:read_failed, reason}}
+          end
+
+        {:error, reason} ->
+          {:error, {:write_failed, reason}}
+      end
+    rescue
+      exception -> {:error, {:operation_exception, Exception.message(exception)}}
+    end
+  end
 
   defp generate_adapter_id do
     "ecto_#{System.unique_integer([:positive])}"
+  end
+
+  defp uuid_to_string(<<u0::32, u1::16, u2::16, u3::16, u4::48>>) do
+    [
+      Base.encode16(<<u0::32>>, case: :lower),
+      Base.encode16(<<u1::16>>, case: :lower),
+      Base.encode16(<<u2::16>>, case: :lower),
+      Base.encode16(<<u3::16>>, case: :lower),
+      Base.encode16(<<u4::48>>, case: :lower)
+    ]
+    |> Enum.join("-")
   end
 
   defp storage_schema(config) do
