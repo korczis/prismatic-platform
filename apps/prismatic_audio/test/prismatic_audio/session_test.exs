@@ -6,11 +6,10 @@ defmodule PrismaticAudio.SessionTest do
   setup do
     session_id = "test_session_#{:rand.uniform(1000)}"
 
-    {:ok, pid} = start_supervised({Session,
-      session_id: session_id,
-      user_id: "test_user",
-      channel_pid: self()
-    })
+    {:ok, pid} =
+      start_supervised(
+        {Session, session_id: session_id, user_id: "test_user", channel_pid: self()}
+      )
 
     {:ok, session_id: session_id, pid: pid}
   end

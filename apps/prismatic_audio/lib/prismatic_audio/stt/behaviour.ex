@@ -44,7 +44,7 @@ defmodule PrismaticAudio.STT.Behaviour do
   `{:ok, transcription}` or `{:error, reason}`
   """
   @callback transcribe(audio_data :: binary(), config :: audio_config(), opts :: keyword()) ::
-    {:ok, transcription()} | {:error, term()}
+              {:ok, transcription()} | {:error, term()}
 
   @doc """
   Checks provider health status.

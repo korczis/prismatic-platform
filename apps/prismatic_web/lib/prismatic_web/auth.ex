@@ -43,8 +43,11 @@ defmodule PrismaticWeb.Auth do
         session_ttl: 86400  # 24 hours
   """
 
+  alias PrismaticWeb.Auth.JWT
+  alias PrismaticWeb.Auth.Session
+  alias PrismaticWeb.Auth.User
+
   require Logger
-  alias PrismaticWeb.Auth.{JWT, Session, User}
 
   @type role :: :admin | :agent | :viewer
   @type permission :: :read | :write | :delete | :admin
@@ -211,7 +214,7 @@ defmodule PrismaticWeb.Auth do
   """
   @spec generate_secret() :: String.t()
   def generate_secret do
-    :crypto.strong_rand_bytes(64) |> Base.encode64()
+    64 |> :crypto.strong_rand_bytes() |> Base.encode64()
   end
 
   # Private functions

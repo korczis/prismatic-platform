@@ -19,7 +19,8 @@ defmodule PrismaticAudio.STT.Providers.Deepgram do
   require Logger
 
   @api_url "https://api.deepgram.com/v1/listen"
-  @cost_per_minute 0.0048  # $0.0048 per minute
+  # $0.0048 per minute
+  @cost_per_minute 0.0048
 
   @impl true
   def transcribe(audio_data, config, _opts \\ []) do
@@ -35,12 +36,12 @@ defmodule PrismaticAudio.STT.Providers.Deepgram do
 
       # Make HTTP request with audio data
       case Req.post(url,
-        headers: [
-          {"Authorization", "Token #{api_key}"},
-          {"Content-Type", "audio/#{config[:encoding] || :opus}"}
-        ],
-        body: audio_data
-      ) do
+             headers: [
+               {"Authorization", "Token #{api_key}"},
+               {"Content-Type", "audio/#{config[:encoding] || :opus}"}
+             ],
+             body: audio_data
+           ) do
         {:ok, %{status: 200, body: response}} ->
           latency = System.monotonic_time(:millisecond) - start_time
           parse_response(response, latency)
@@ -65,8 +66,8 @@ defmodule PrismaticAudio.STT.Providers.Deepgram do
     else
       # Simple health check - verify API key is valid
       case Req.get("https://api.deepgram.com/v1/projects",
-        headers: [{"Authorization", "Token #{api_key}"}]
-      ) do
+             headers: [{"Authorization", "Token #{api_key}"}]
+           ) do
         {:ok, %{status: 200}} -> {:ok, :healthy}
         {:ok, %{status: 401}} -> {:ok, :unhealthy}
         {:ok, %{status: _}} -> {:ok, :degraded}
@@ -82,7 +83,7 @@ defmodule PrismaticAudio.STT.Providers.Deepgram do
 
   defp get_api_key do
     System.get_env("DEEPGRAM_API_KEY") ||
-    Application.get_env(:prismatic_audio, :deepgram_api_key)
+      Application.get_env(:prismatic_audio, :deepgram_api_key)
   end
 
   defp build_params(config) do
@@ -104,7 +105,6 @@ defmodule PrismaticAudio.STT.Providers.Deepgram do
          [channel | _] <- channels,
          {:ok, alternatives} <- Map.fetch(channel, "alternatives"),
          [alternative | _] <- alternatives do
-
       transcription = %{
         text: alternative["transcript"] || "",
         confidence: alternative["confidence"] || 0.0,

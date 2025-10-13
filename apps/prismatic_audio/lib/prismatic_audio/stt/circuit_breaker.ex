@@ -62,6 +62,7 @@ defmodule PrismaticAudio.STT.CircuitBreaker do
       opened_at: nil,
       consecutive_successes: 0
     }
+
     {:ok, state}
   end
 
@@ -147,12 +148,14 @@ defmodule PrismaticAudio.STT.CircuitBreaker do
         %{provider: state.provider}
       )
 
-      new_state = %{state |
-        state: :open,
-        failures: new_failures,
-        last_failure_time: now,
-        opened_at: now
+      new_state = %{
+        state
+        | state: :open,
+          failures: new_failures,
+          last_failure_time: now,
+          opened_at: now
       }
+
       {:reply, {:error, error}, new_state}
     else
       {:reply, {:error, error}, %{state | failures: new_failures, last_failure_time: now}}

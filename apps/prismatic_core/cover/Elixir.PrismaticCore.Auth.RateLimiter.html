@@ -140,7 +140,7 @@ td.source {
 </head>
 <body>
 <h1><code>cover/Elixir.PrismaticCore.Auth.RateLimiter.html</code></h1>
-<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/auth/rate_limiter.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-09 at 02:19:50</p></footer>
+<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/auth/rate_limiter.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-13 at 17:28:05</p></footer>
 <table>
 <tbody>
 <tr>
@@ -730,12 +730,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L118"><a href="#L118">118</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    name = Keyword.get(opts, :name, __MODULE__)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L119"><a href="#L119">119</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    config = Keyword.get(opts, :config, load_config())</code></td>
 </tr>
 <tr>
@@ -745,12 +745,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L121"><a href="#L121">121</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    Logger.info("Starting RateLimiter with config: #{inspect(config)}")</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L122"><a href="#L122">122</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    GenServer.start_link(__MODULE__, config, name: name)</code></td>
 </tr>
 <tr>
@@ -1465,12 +1465,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L265"><a href="#L265">265</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    config_map = Map.merge(@default_config, config)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L266"><a href="#L266">266</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    init_with_map(config_map)</code></td>
 </tr>
 <tr>
@@ -1495,7 +1495,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L271"><a href="#L271">271</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    Logger.info("Initializing RateLimiter with config: #{inspect(config_map)}")</code></td>
 </tr>
 <tr>
@@ -1510,12 +1510,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L274"><a href="#L274">274</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    rate_limit_table = create_rate_limit_table()</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L275"><a href="#L275">275</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    cleanup_table = create_cleanup_table()</code></td>
 </tr>
 <tr>
@@ -1530,7 +1530,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L278"><a href="#L278">278</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    cleanup_timer_ref = schedule_cleanup(Map.get(config_map, :cleanup_interval_ms))</code></td>
 </tr>
 <tr>
@@ -1540,7 +1540,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L280"><a href="#L280">280</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    state = %__MODULE__{</code></td>
 </tr>
 <tr>
@@ -1575,7 +1575,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L287"><a href="#L287">287</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    Logger.info("RateLimiter initialized successfully")</code></td>
 </tr>
 <tr>
@@ -2170,7 +2170,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L406"><a href="#L406">406</a></td>
-<td class="hits">2</td>
+<td class="hits">1</td>
 <td class="source"><code>    current_time = System.system_time(:millisecond)</code></td>
 </tr>
 <tr>
@@ -2185,7 +2185,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L409"><a href="#L409">409</a></td>
-<td class="hits">2</td>
+<td class="hits">1</td>
 <td class="source"><code>    expired_entries = :ets.select(state.cleanup_table, [</code></td>
 </tr>
 <tr>
@@ -2210,7 +2210,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L414"><a href="#L414">414</a></td>
-<td class="hits">2</td>
+<td class="hits">1</td>
 <td class="source"><code>    Enum.each(expired_entries, fn key -&gt;</code></td>
 </tr>
 <tr class="hit">
@@ -2235,7 +2235,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L419"><a href="#L419">419</a></td>
-<td class="hits">2</td>
+<td class="hits">1</td>
 <td class="source"><code>    if length(expired_entries) &gt; 0 do</code></td>
 </tr>
 <tr class="hit">
@@ -2260,7 +2260,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L424"><a href="#L424">424</a></td>
-<td class="hits">2</td>
+<td class="hits">1</td>
 <td class="source"><code>    cleanup_timer_ref = schedule_cleanup(state.config.cleanup_interval_ms)</code></td>
 </tr>
 <tr>
@@ -2515,7 +2515,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L475"><a href="#L475">475</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    app_config = Application.get_env(:prismatic_core, :rate_limiter, %{})</code></td>
 </tr>
 <tr>
@@ -2525,12 +2525,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L477"><a href="#L477">477</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    app_config_map = if is_list(app_config), do: Enum.into(app_config, %{}), else: app_config</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L478"><a href="#L478">478</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    Map.merge(@default_config, app_config_map)</code></td>
 </tr>
 <tr>
@@ -2565,7 +2565,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L485"><a href="#L485">485</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    :ets.new(@rate_limit_table, [</code></td>
 </tr>
 <tr>
@@ -2625,7 +2625,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L497"><a href="#L497">497</a></td>
-<td class="hits">64</td>
+<td class="hits">65</td>
 <td class="source"><code>    :ets.new(@cleanup_table, [</code></td>
 </tr>
 <tr>

@@ -340,40 +340,36 @@ defmodule PrismaticWeb.Accounts do
     try do
       # Delete expired session tokens (> 60 days)
       {session_count, _} =
-        from(t in UserToken,
-          where: t.context == "session",
-          where: t.inserted_at < ago(60, "day"),
-          limit: ^batch_size
+        Repo.delete_all(
+          from(t in UserToken, where: t.context == "session", where: t.inserted_at < ago(60, "day"), limit: ^batch_size)
         )
-        |> Repo.delete_all()
 
       # Delete expired reset password tokens (> 1 day)
       {reset_count, _} =
-        from(t in UserToken,
-          where: t.context == "reset_password",
-          where: t.inserted_at < ago(1, "day"),
-          limit: ^batch_size
+        Repo.delete_all(
+          from(t in UserToken,
+            where: t.context == "reset_password",
+            where: t.inserted_at < ago(1, "day"),
+            limit: ^batch_size
+          )
         )
-        |> Repo.delete_all()
 
       # Delete expired confirmation tokens (> 7 days)
       {confirm_count, _} =
-        from(t in UserToken,
-          where: t.context == "confirm",
-          where: t.inserted_at < ago(7, "day"),
-          limit: ^batch_size
+        Repo.delete_all(
+          from(t in UserToken, where: t.context == "confirm", where: t.inserted_at < ago(7, "day"), limit: ^batch_size)
         )
-        |> Repo.delete_all()
 
       # Delete expired email change tokens (> 7 days)
       # These have context like "change:old@email.com"
       {change_count, _} =
-        from(t in UserToken,
-          where: like(t.context, "change:%"),
-          where: t.inserted_at < ago(7, "day"),
-          limit: ^batch_size
+        Repo.delete_all(
+          from(t in UserToken,
+            where: like(t.context, "change:%"),
+            where: t.inserted_at < ago(7, "day"),
+            limit: ^batch_size
+          )
         )
-        |> Repo.delete_all()
 
       total_count = session_count + reset_count + confirm_count + change_count
 

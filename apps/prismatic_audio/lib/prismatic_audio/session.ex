@@ -19,8 +19,10 @@ defmodule PrismaticAudio.Session do
   alias PrismaticAudio.STT.Router
 
   @chunk_duration_ms 512
-  @max_buffer_size 10_000  # ~10s of audio
-  @idle_timeout 30_000  # 30s
+  # ~10s of audio
+  @max_buffer_size 10_000
+  # 30s
+  @idle_timeout 30_000
 
   defstruct [
     :session_id,
@@ -80,7 +82,8 @@ defmodule PrismaticAudio.Session do
     config = %{
       sample_rate: 16000,
       encoding: :opus,
-      language: "cs"  # Czech by default
+      # Czech by default
+      language: "cs"
     }
 
     state = %__MODULE__{
@@ -122,19 +125,18 @@ defmodule PrismaticAudio.Session do
       # Send chunk for transcription
       spawn(fn -> transcribe_chunk(chunk, state) end)
 
-      new_state = %{state |
-        buffer: remainder,
-        last_activity: System.monotonic_time(:millisecond),
-        total_chunks: state.total_chunks + 1
+      new_state = %{
+        state
+        | buffer: remainder,
+          last_activity: System.monotonic_time(:millisecond),
+          total_chunks: state.total_chunks + 1
       }
 
       {:noreply, new_state}
     else
       # Keep buffering
-      {:noreply, %{state |
-        buffer: new_buffer,
-        last_activity: System.monotonic_time(:millisecond)
-      }}
+      {:noreply,
+       %{state | buffer: new_buffer, last_activity: System.monotonic_time(:millisecond)}}
     end
   end
 

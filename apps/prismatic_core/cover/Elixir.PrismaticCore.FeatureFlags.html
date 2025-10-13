@@ -140,7 +140,7 @@ td.source {
 </head>
 <body>
 <h1><code>cover/Elixir.PrismaticCore.FeatureFlags.html</code></h1>
-<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/feature_flags.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-09 at 02:19:50</p></footer>
+<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/feature_flags.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-13 at 17:28:05</p></footer>
 <table>
 <tbody>
 <tr>
@@ -580,12 +580,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L88"><a href="#L88">88</a></td>
-<td class="hits">2</td>
+<td class="hits">3</td>
 <td class="source"><code>    name = Keyword.get(opts, :name, __MODULE__)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L89"><a href="#L89">89</a></td>
-<td class="hits">2</td>
+<td class="hits">3</td>
 <td class="source"><code>    GenServer.start_link(__MODULE__, opts, name: name)</code></td>
 </tr>
 <tr>
@@ -1220,7 +1220,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L216"><a href="#L216">216</a></td>
-<td class="hits">2</td>
+<td class="hits">3</td>
 <td class="source"><code>    ets_table = Keyword.get(opts, :ets_table, :feature_flags)</code></td>
 </tr>
 <tr>
@@ -1235,7 +1235,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L219"><a href="#L219">219</a></td>
-<td class="hits">2</td>
+<td class="hits">3</td>
 <td class="source"><code>    ^ets_table = :ets.new(ets_table, [:named_table, :set, :protected, read_concurrency: true])</code></td>
 </tr>
 <tr>
@@ -1250,7 +1250,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L222"><a href="#L222">222</a></td>
-<td class="hits">2</td>
+<td class="hits">3</td>
 <td class="source"><code>    state = %{</code></td>
 </tr>
 <tr>
@@ -1285,7 +1285,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L229"><a href="#L229">229</a></td>
-<td class="hits">2</td>
+<td class="hits">3</td>
 <td class="source"><code>    initialize_features(state)</code></td>
 </tr>
 <tr>
@@ -1295,7 +1295,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L231"><a href="#L231">231</a></td>
-<td class="hits">2</td>
+<td class="hits">3</td>
 <td class="source"><code>    Logger.info("FeatureFlags initialized with master toggle: #{state.master_enabled}")</code></td>
 </tr>
 <tr>
@@ -1685,7 +1685,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L309"><a href="#L309">309</a></td>
-<td class="hits">2</td>
+<td class="hits">3</td>
 <td class="source"><code>    %{</code></td>
 </tr>
 <tr>
@@ -1730,17 +1730,17 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L318"><a href="#L318">318</a></td>
-<td class="hits">213</td>
+<td class="hits">214</td>
 <td class="source"><code>    default_config = %{</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L319"><a href="#L319">319</a></td>
-<td class="hits">213</td>
+<td class="hits">214</td>
 <td class="source"><code>      enabled: state.master_enabled,</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L320"><a href="#L320">320</a></td>
-<td class="hits">213</td>
+<td class="hits">214</td>
 <td class="source"><code>      rollout_percentage: if(state.master_enabled, do: 100, else: 0),</code></td>
 </tr>
 <tr>
@@ -1765,7 +1765,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L325"><a href="#L325">325</a></td>
-<td class="hits">213</td>
+<td class="hits">214</td>
 <td class="source"><code>    all_features = get_all_features(state.hierarchy)</code></td>
 </tr>
 <tr>
@@ -1775,12 +1775,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L327"><a href="#L327">327</a></td>
-<td class="hits">213</td>
+<td class="hits">214</td>
 <td class="source"><code>    Enum.each(all_features, fn feature -&gt;</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L328"><a href="#L328">328</a></td>
-<td class="hits">2556</td>
+<td class="hits">2568</td>
 <td class="source"><code>      :ets.insert(state.ets_table, {feature, default_config})</code></td>
 </tr>
 <tr>
@@ -1815,7 +1815,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L335"><a href="#L335">335</a></td>
-<td class="hits">639</td>
+<td class="hits">642</td>
 <td class="source"><code>    |&gt; Enum.flat_map(fn {parent, children} -&gt;</code></td>
 </tr>
 <tr>
@@ -1830,7 +1830,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L338"><a href="#L338">338</a></td>
-<td class="hits">213</td>
+<td class="hits">214</td>
 <td class="source"><code>    |&gt; Enum.uniq()</code></td>
 </tr>
 <tr>

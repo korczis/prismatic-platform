@@ -10,14 +10,15 @@ defmodule PrismaticAudio.TelemetryTest do
 
   test "dispatches health metrics" do
     # Attach test handler
-    :ok = :telemetry.attach(
-      "test-health",
-      [:prismatic_audio, :health],
-      fn event, measurements, metadata, _config ->
-        send(self(), {:telemetry_event, event, measurements, metadata})
-      end,
-      nil
-    )
+    :ok =
+      :telemetry.attach(
+        "test-health",
+        [:prismatic_audio, :health],
+        fn event, measurements, metadata, _config ->
+          send(self(), {:telemetry_event, event, measurements, metadata})
+        end,
+        nil
+      )
 
     PrismaticAudio.Telemetry.dispatch_health_metrics()
 

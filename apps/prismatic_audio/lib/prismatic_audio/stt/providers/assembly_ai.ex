@@ -18,7 +18,8 @@ defmodule PrismaticAudio.STT.Providers.AssemblyAI do
   require Logger
 
   @api_url "https://api.assemblyai.com/v2/transcript"
-  @cost_per_minute 0.0063  # $0.0063 per minute
+  # $0.0063 per minute
+  @cost_per_minute 0.0063
 
   @impl true
   def transcribe(audio_data, config, _opts \\ []) do
@@ -35,7 +36,6 @@ defmodule PrismaticAudio.STT.Providers.AssemblyAI do
       with {:ok, upload_url} <- upload_audio(audio_data, api_key),
            {:ok, transcript_id} <- submit_transcription(upload_url, config, api_key),
            {:ok, result} <- poll_transcription(transcript_id, api_key) do
-
         latency = System.monotonic_time(:millisecond) - start_time
         parse_response(result, latency)
       else
@@ -53,9 +53,9 @@ defmodule PrismaticAudio.STT.Providers.AssemblyAI do
     else
       # Health check - verify API key
       case Req.get("https://api.assemblyai.com/v2/transcript",
-        headers: [{"authorization", api_key}],
-        params: [limit: 1]
-      ) do
+             headers: [{"authorization", api_key}],
+             params: [limit: 1]
+           ) do
         {:ok, %{status: 200}} -> {:ok, :healthy}
         {:ok, %{status: 401}} -> {:ok, :unhealthy}
         {:ok, %{status: _}} -> {:ok, :degraded}
@@ -71,17 +71,17 @@ defmodule PrismaticAudio.STT.Providers.AssemblyAI do
 
   defp get_api_key do
     System.get_env("ASSEMBLYAI_API_KEY") ||
-    Application.get_env(:prismatic_audio, :assemblyai_api_key)
+      Application.get_env(:prismatic_audio, :assemblyai_api_key)
   end
 
   defp upload_audio(audio_data, api_key) do
     case Req.post("https://api.assemblyai.com/v2/upload",
-      headers: [
-        {"authorization", api_key},
-        {"Content-Type", "application/octet-stream"}
-      ],
-      body: audio_data
-    ) do
+           headers: [
+             {"authorization", api_key},
+             {"Content-Type", "application/octet-stream"}
+           ],
+           body: audio_data
+         ) do
       {:ok, %{status: 200, body: %{"upload_url" => url}}} ->
         {:ok, url}
 
@@ -103,12 +103,12 @@ defmodule PrismaticAudio.STT.Providers.AssemblyAI do
     }
 
     case Req.post(@api_url,
-      headers: [
-        {"authorization", api_key},
-        {"Content-Type", "application/json"}
-      ],
-      json: params
-    ) do
+           headers: [
+             {"authorization", api_key},
+             {"Content-Type", "application/json"}
+           ],
+           json: params
+         ) do
       {:ok, %{status: 200, body: %{"id" => id}}} ->
         {:ok, id}
 
@@ -140,7 +140,8 @@ defmodule PrismaticAudio.STT.Providers.AssemblyAI do
       {:ok, %{status: 200, body: %{"status" => "error"} = result}} ->
         {:error, {:transcription_error, result["error"]}}
 
-      {:ok, %{status: 200, body: %{"status" => status}}} when status in ["queued", "processing"] ->
+      {:ok, %{status: 200, body: %{"status" => status}}}
+      when status in ["queued", "processing"] ->
         Process.sleep(1000)
         poll_with_retry(url, api_key, retries_left - 1)
 

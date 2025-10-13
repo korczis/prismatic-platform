@@ -64,7 +64,9 @@ defmodule PrismaticAudio.STT.RouterTest do
     test "returns error when no providers available" do
       start_supervised!({Router, providers: [], policy: :latency})
 
-      result = Router.transcribe(<<1, 2, 3>>, %{sample_rate: 16000, encoding: :pcm16, language: "en"})
+      result =
+        Router.transcribe(<<1, 2, 3>>, %{sample_rate: 16000, encoding: :pcm16, language: "en"})
+
       assert {:error, :no_healthy_providers} = result
     end
   end
@@ -79,19 +81,28 @@ defmodule PrismaticAudio.STT.RouterTest do
 
   describe "provider ranking" do
     test "latency policy prefers faster providers" do
-      start_supervised!({Router, providers: [:deepgram, :assembly_ai, :whisper_local], policy: :latency})
+      start_supervised!(
+        {Router, providers: [:deepgram, :assembly_ai, :whisper_local], policy: :latency}
+      )
+
       # Latency-based ranking should work
       assert Process.alive?(Process.whereis(Router))
     end
 
     test "cost policy prefers cheaper providers" do
-      start_supervised!({Router, providers: [:deepgram, :assembly_ai, :whisper_local], policy: :cost})
+      start_supervised!(
+        {Router, providers: [:deepgram, :assembly_ai, :whisper_local], policy: :cost}
+      )
+
       # Cost-based ranking should work
       assert Process.alive?(Process.whereis(Router))
     end
 
     test "privacy policy prefers local providers" do
-      start_supervised!({Router, providers: [:deepgram, :assembly_ai, :whisper_local], policy: :privacy})
+      start_supervised!(
+        {Router, providers: [:deepgram, :assembly_ai, :whisper_local], policy: :privacy}
+      )
+
       # Privacy-based ranking should prefer whisper_local
       assert Process.alive?(Process.whereis(Router))
     end

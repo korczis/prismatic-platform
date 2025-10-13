@@ -140,7 +140,7 @@ td.source {
 </head>
 <body>
 <h1><code>cover/Elixir.PrismaticCore.Auth.RBAC.html</code></h1>
-<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/auth/rbac.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-09 at 02:19:50</p></footer>
+<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/auth/rbac.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-13 at 17:28:05</p></footer>
 <table>
 <tbody>
 <tr>
@@ -645,12 +645,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L101"><a href="#L101">101</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    name = Keyword.get(opts, :name, __MODULE__)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L102"><a href="#L102">102</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    GenServer.start_link(__MODULE__, opts, name: name)</code></td>
 </tr>
 <tr>
@@ -1615,7 +1615,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L295"><a href="#L295">295</a></td>
-<td class="hits">3</td>
+<td class="hits">6</td>
 <td class="source"><code>    case :ets.whereis(table_name) do</code></td>
 </tr>
 <tr class="hit">
@@ -1623,9 +1623,9 @@ td.source {
 <td class="hits">3</td>
 <td class="source"><code>      :undefined -&gt; :ok</code></td>
 </tr>
-<tr class="miss">
+<tr class="hit">
 <td class="line" id="L297"><a href="#L297">297</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="hits">3</td>
 <td class="source"><code>      _tid -&gt; :ets.delete(table_name)</code></td>
 </tr>
 <tr>
@@ -1655,7 +1655,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L303"><a href="#L303">303</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    ets_table = Keyword.get(opts, :ets_table, :rbac_data)</code></td>
 </tr>
 <tr>
@@ -1670,27 +1670,27 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L306"><a href="#L306">306</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    cleanup_existing_table(ets_table)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L307"><a href="#L307">307</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    user_roles_table = :"#{ets_table}_user_roles"</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L308"><a href="#L308">308</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    cleanup_existing_table(user_roles_table)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L309"><a href="#L309">309</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    user_permissions_table = :"#{ets_table}_user_permissions"</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L310"><a href="#L310">310</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    cleanup_existing_table(user_permissions_table)</code></td>
 </tr>
 <tr>
@@ -1705,17 +1705,17 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L313"><a href="#L313">313</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    ^ets_table = :ets.new(ets_table, [:named_table, :set, :protected, read_concurrency: true])</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L314"><a href="#L314">314</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    ^user_roles_table = :ets.new(user_roles_table, [:named_table, :bag, :protected, read_concurrency: true])</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L315"><a href="#L315">315</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    ^user_permissions_table = :ets.new(user_permissions_table, [:named_table, :bag, :protected, read_concurrency: true])</code></td>
 </tr>
 <tr>
@@ -1725,7 +1725,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L317"><a href="#L317">317</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    state = %{</code></td>
 </tr>
 <tr>
@@ -1765,7 +1765,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L325"><a href="#L325">325</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    initialize_default_roles(state)</code></td>
 </tr>
 <tr>
@@ -1775,7 +1775,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L327"><a href="#L327">327</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    Logger.info("RBAC initialized with default roles and permissions")</code></td>
 </tr>
 <tr>
@@ -2475,7 +2475,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L467"><a href="#L467">467</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    config = Application.get_env(:prismatic_core, :rbac, [])</code></td>
 </tr>
 <tr>
@@ -2485,7 +2485,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L469"><a href="#L469">469</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    %{</code></td>
 </tr>
 <tr>
@@ -2530,7 +2530,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L478"><a href="#L478">478</a></td>
-<td class="hits">38</td>
+<td class="hits">39</td>
 <td class="source"><code>    default_roles = [</code></td>
 </tr>
 <tr>
@@ -2880,12 +2880,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L548"><a href="#L548">548</a></td>
-<td class="hits">38</td>
+<td class="hits">39</td>
 <td class="source"><code>    Enum.each(default_roles, fn {role, config} -&gt;</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L549"><a href="#L549">549</a></td>
-<td class="hits">342</td>
+<td class="hits">351</td>
 <td class="source"><code>      :ets.insert(state.ets_table, {role, config})</code></td>
 </tr>
 <tr>
@@ -3523,24 +3523,24 @@ td.source {
 <td class="hits"></td>
 <td class="source"><code>  def init_rbac_tables do</code></td>
 </tr>
-<tr class="miss">
+<tr class="hit">
 <td class="line" id="L677"><a href="#L677">677</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="hits">1</td>
 <td class="source"><code>    try do</code></td>
 </tr>
-<tr class="miss">
+<tr class="hit">
 <td class="line" id="L678"><a href="#L678">678</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="hits">1</td>
 <td class="source"><code>      :ets.new(:rbac_data, [:named_table, :set, :public, read_concurrency: true])</code></td>
 </tr>
-<tr class="miss">
+<tr class="hit">
 <td class="line" id="L679"><a href="#L679">679</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="hits">1</td>
 <td class="source"><code>      :ets.new(:rbac_data_user_roles, [:named_table, :bag, :public, read_concurrency: true])</code></td>
 </tr>
-<tr class="miss">
+<tr class="hit">
 <td class="line" id="L680"><a href="#L680">680</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="hits">1</td>
 <td class="source"><code>      :ets.new(:rbac_data_user_permissions, [:named_table, :bag, :public, read_concurrency: true])</code></td>
 </tr>
 <tr>

@@ -10,9 +10,9 @@ defmodule PrismaticWeb.Billing do
   """
 
   import Ecto.Query, warn: false
-  alias PrismaticWeb.Repo
+
   alias PrismaticWeb.Billing.Subscription
-  alias PrismaticWeb.Accounts.User
+  alias PrismaticWeb.Repo
 
   @doc """
   Gets a subscription by user ID.
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.Billing do
   Returns subscriptions with trial ending in the next `days` days.
   """
   def list_expiring_trials(days \\ 3) do
-    cutoff_date = DateTime.utc_now() |> DateTime.add(days * 24 * 3600, :second)
+    cutoff_date = DateTime.add(DateTime.utc_now(), days * 24 * 3600, :second)
     now = DateTime.utc_now()
 
     Subscription
@@ -178,10 +178,11 @@ defmodule PrismaticWeb.Billing do
   Cancels a subscription at period end.
   """
   def cancel_subscription_at_period_end(%Subscription{} = subscription) do
-    with {:ok, stripe_sub} <- Stripe.Subscription.update(
-           subscription.stripe_subscription_id,
-           %{cancel_at_period_end: true}
-         ) do
+    with {:ok, _stripe_sub} <-
+           Stripe.Subscription.update(
+             subscription.stripe_subscription_id,
+             %{cancel_at_period_end: true}
+           ) do
       update_subscription(subscription, %{
         metadata: Map.put(subscription.metadata || %{}, "cancel_at_period_end", true)
       })

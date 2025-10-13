@@ -19,8 +19,10 @@ defmodule PrismaticAudio.STT.Router do
 
   alias PrismaticAudio.STT.{Behaviour, CircuitBreaker}
 
-  @health_check_interval 30_000  # 30 seconds
-  @latency_window 100  # Track last 100 requests
+  # 30 seconds
+  @health_check_interval 30_000
+  # Track last 100 requests
+  @latency_window 100
 
   defstruct [
     :policy,
@@ -132,7 +134,9 @@ defmodule PrismaticAudio.STT.Router do
             %{state: :half_open} -> true
             _ -> false
           end
-        _ -> false
+
+        _ ->
+          false
       end
     end)
   end
@@ -148,7 +152,8 @@ defmodule PrismaticAudio.STT.Router do
     provider_costs = %{
       deepgram: 0.0048,
       assembly_ai: 0.0063,
-      whisper_local: 0.0001  # Essentially free (CPU cost only)
+      # Essentially free (CPU cost only)
+      whisper_local: 0.0001
     }
 
     Enum.sort_by(providers, fn provider ->
@@ -178,10 +183,11 @@ defmodule PrismaticAudio.STT.Router do
   defp try_providers([provider | rest], audio_data, config, opts) do
     Logger.debug("Trying provider: #{provider}")
 
-    result = CircuitBreaker.call(provider, fn ->
-      provider_module = provider_module(provider)
-      provider_module.transcribe(audio_data, config, opts)
-    end)
+    result =
+      CircuitBreaker.call(provider, fn ->
+        provider_module = provider_module(provider)
+        provider_module.transcribe(audio_data, config, opts)
+      end)
 
     case result do
       {:ok, transcription} ->
@@ -198,10 +204,11 @@ defmodule PrismaticAudio.STT.Router do
   end
 
   defp perform_health_checks(state) do
-    new_health = Enum.reduce(state.providers, %{}, fn provider, acc ->
-      health = check_provider_health(provider)
-      Map.put(acc, provider, health)
-    end)
+    new_health =
+      Enum.reduce(state.providers, %{}, fn provider, acc ->
+        health = check_provider_health(provider)
+        Map.put(acc, provider, health)
+      end)
 
     %{state | health_status: new_health, last_health_check: System.monotonic_time(:millisecond)}
   end
@@ -247,5 +254,5 @@ defmodule PrismaticAudio.STT.Router do
   defp provider_module(:deepgram), do: PrismaticAudio.STT.Providers.Deepgram
   defp provider_module(:assembly_ai), do: PrismaticAudio.STT.Providers.AssemblyAI
   defp provider_module(:whisper_local), do: PrismaticAudio.STT.Providers.WhisperLocal
-  defp provider_module(provider), do: raise "Unknown provider: #{provider}"
+  defp provider_module(provider), do: raise("Unknown provider: #{provider}")
 end

@@ -85,7 +85,8 @@ defmodule PrismaticAudio.STT.CircuitBreakerTest do
 
       status = CircuitBreaker.status(:test_provider)
       assert status.failures == 3
-      assert status.state == :closed  # Not enough to open
+      # Not enough to open
+      assert status.state == :closed
     end
 
     test "expires old failures outside window" do
@@ -109,7 +110,8 @@ defmodule PrismaticAudio.STT.CircuitBreakerTest do
 
       CircuitBreaker.call(:test_provider, fn -> {:ok, "result"} end)
 
-      assert_receive {:telemetry, [:prismatic_audio, :stt, :request], %{latency_ms: _}, %{result: :success}}
+      assert_receive {:telemetry, [:prismatic_audio, :stt, :request], %{latency_ms: _},
+                      %{result: :success}}
 
       :telemetry.detach("test-success")
     end
@@ -126,7 +128,8 @@ defmodule PrismaticAudio.STT.CircuitBreakerTest do
 
       CircuitBreaker.call(:test_provider, fn -> raise "error" end)
 
-      assert_receive {:telemetry, [:prismatic_audio, :stt, :request], %{latency_ms: _}, %{result: :error}}
+      assert_receive {:telemetry, [:prismatic_audio, :stt, :request], %{latency_ms: _},
+                      %{result: :error}}
 
       :telemetry.detach("test-error")
     end
@@ -146,7 +149,8 @@ defmodule PrismaticAudio.STT.CircuitBreakerTest do
         CircuitBreaker.call(:test_provider, fn -> raise "error" end)
       end
 
-      assert_receive {:telemetry, [:prismatic_audio, :circuit_breaker, :opened], %{failures: 5}, %{provider: :test_provider}}
+      assert_receive {:telemetry, [:prismatic_audio, :circuit_breaker, :opened], %{failures: 5},
+                      %{provider: :test_provider}}
 
       :telemetry.detach("test-opened")
     end
