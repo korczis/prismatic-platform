@@ -53,7 +53,18 @@ Where **K** represents a cognitive system and **∇ⁿ** denotes the n-th iterat
 
 ## 📚 Documentation Structure
 
-This documentation is organized into four main sections:
+This documentation is organized into sections covering both theoretical foundations and practical implementation:
+
+### 🎯 Practical Implementation Guides
+
+**Quick access to implementation documentation:**
+
+- [**Architecture Overview**](../NABLA_INFINITY_ARCHITECTURE.md) - Complete system architecture and design
+- [**Quickstart Guide**](./QUICKSTART.md) - Get started in 5 minutes
+- [**Examples**](./EXAMPLES.md) - Comprehensive usage examples
+- [**FAQ**](./FAQ.md) - Frequently asked questions
+
+### 📚 Theoretical Foundations
 
 ### 🧠 [Theory](theory/)
 **Comprehensive academic and theoretical foundations**

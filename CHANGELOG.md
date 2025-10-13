@@ -5,7 +5,62 @@ All notable changes to the Prismatic Platform will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [Unreleased] - 2025-10-12
+
+### Added - LLM Subsystem Completion
+
+#### Provider Adapters
+- **Ollama Adapter** (586 lines) - Complete with NDJSON streaming, retry logic, health checks
+  - Exponential backoff with jitter (3 attempts)
+  - Zero-cost calculation for local models
+  - Telemetry events for streaming lifecycle
+  - Configuration via `OLLAMA_BASE_URL` environment variable
+  
+- **LM Studio Adapter** (573 lines) - OpenAI-compatible with SSE streaming
+  - Optional API key support for authenticated instances
+  - Dynamic model discovery from local server
+  - Proper error handling and retry mechanisms
+  - Configuration via `LMSTUDIO_BASE_URL` and `LMSTUDIO_API_KEY`
+
+#### Core Infrastructure
+- **ProviderManager** (429 lines) - Centralized provider coordination
+  - Unified interface for all 4 providers (OpenAI, Anthropic, Ollama, LM Studio)
+  - Dynamic cost calculation based on provider/model
+  - Configuration merging from multiple sources
+  - Health check validation for connectivity
+  - Comprehensive error handling
+
+#### Integration & Fixes
+- **ChatSession Integration** - Refactored to use ProviderManager
+  - Removed duplicate adapter routing code
+  - Integrated dynamic cost calculation
+  - Proper streaming callback support
+  - Per-turn persistence to database
+
+- **Schema Alignment** - Fixed critical mismatches
+  - Updated `LlmRuns` schema to match migration (conversation_id, status, timestamps)
+  - Added `started_at` and `finished_at` to `LlmTurns` schema
+  - Replaced `agent_id`/`society_id` with `agent_ref` in `LlmConversations`
+  - Added `status` and `order_idx` to `LlmThreads` schema
+
+#### Configuration
+- **Runtime Configuration** - Production-ready LLM setup
+  - Environment-based provider configuration
+  - Sensible defaults for local servers
+  - Health check interval (30s)
+  - Documented in `.env.example` with setup links
+
+### Technical Details
+- **Retry Logic**: Exponential backoff (1s, 2s, 4s) with 0-500ms jitter
+- **Telemetry**: Comprehensive events for start/chunk/complete/error across all providers
+- **Cost Tracking**: Provider-specific pricing with zero cost for local models
+- **Streaming**: Real-time SSE/NDJSON parsing with proper buffering
+- **Error Handling**: Distinct retry strategies for transient vs permanent errors
+
+### Documentation
+- Added LLM provider setup instructions to `.env.example`
+- Links to API key registration (OpenAI, Anthropic)
+- Links to local server downloads (Ollama, LM Studio)
 
 ## [0.2.1] - 2025-10-11
 

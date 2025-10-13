@@ -1389,6 +1389,127 @@ The Prismatic Platform provides **Model Context Protocol (MCP)** infrastructure 
 
 See [MCP Usage Guide](.claude/mcp/MCP-USAGE-GUIDE.md) for complete documentation.
 
+### Auto-Start MCP Coordination
+
+**CRITICAL: Automatic MCP coordination between Claude instances is MANDATORY for all development work.**
+
+The Prismatic Platform automatically establishes MCP coordination between all active Claude Code instances:
+
+```bash
+# Auto-discovery and registration (runs on startup)
+./scripts/dev/mcp-auto-coordinator.sh start
+
+# Manual coordination check
+curl http://localhost:4000/api/mcp/describe
+
+# Instance coordination status
+curl http://localhost:4000/api/mcp/state
+```
+
+**Multi-Instance Development Workflow**:
+1. **Instance 1** (Coordinator): Orchestrates tasks via `/orchestrate` or `/archer-supreme`
+2. **Instance 2+** (Workers): Auto-register and accept distributed tasks
+3. **Coordination**: Automatic via MCP PubSub (`mcp:coordination` topic)
+4. **Results**: Shared via MCP Blackboard (`mcp:artifacts` frame)
+
+See [Multi-Instance Development Guide](.claude/workflows/SELF_DEVELOPMENT_WORKFLOW.md) for complete setup.
+
+## Production Infrastructure
+
+**CRITICAL: All infrastructure uses GitLab CI/CD and Fly.io deployment. NO GitHub references.**
+
+### GitLab CI/CD Pipeline
+
+The Prismatic Platform uses **GitLab CI/CD** for all continuous integration and deployment:
+
+**Pipeline Configuration**: `.gitlab-ci.yml`
+```yaml
+stages:
+  - test
+  - build
+  - deploy
+
+test:
+  script:
+    - mix deps.get
+    - MIX_ENV=test mix test --cover
+    - MIX_ENV=test mix coveralls.json
+  coverage: '/\[TOTAL\]\s+(\d+\.\d+)%/'
+
+build:
+  script:
+    - docker build -t prismatic-platform .
+    - docker tag prismatic-platform registry.gitlab.com/project/prismatic-platform:$CI_COMMIT_SHA
+
+deploy_staging:
+  script:
+    - flyctl deploy --config fly.staging.toml
+  environment:
+    name: staging
+    url: https://prismatic-staging.fly.dev
+
+deploy_production:
+  script:
+    - flyctl deploy --config fly.production.toml
+  environment:
+    name: production
+    url: https://prismatic.fly.dev
+  when: manual
+```
+
+### Fly.io Deployment
+
+**Production Deployment Platform**: Fly.io
+
+**Configuration Files**:
+- `fly.production.toml` - Production environment
+- `fly.staging.toml` - Staging environment
+- `Dockerfile.production` - Multi-stage production build
+
+**Deployment Commands**:
+```bash
+# Deploy to staging
+fly deploy --config fly.staging.toml
+
+# Deploy to production
+fly deploy --config fly.production.toml
+
+# Monitor deployment
+fly logs --app prismatic-production
+
+# Scale application
+fly scale count 3 --app prismatic-production
+```
+
+**Infrastructure Stack**:
+- **CI/CD**: GitLab CI/CD (NOT GitHub Actions)
+- **Container Registry**: GitLab Container Registry
+- **Deployment**: Fly.io (global edge deployment)
+- **Database**: PostgreSQL on Fly.io
+- **Cache**: Redis on Fly.io
+- **Search**: Meilisearch on Fly.io
+- **Monitoring**: Fly.io metrics + custom telemetry
+
+**Key Infrastructure Principles**:
+1. **GitLab-First**: All code, issues, CI/CD, container registry on GitLab
+2. **Fly.io Edge**: Global deployment with edge locations
+3. **Zero-Downtime**: Rolling deployments with health checks
+4. **Multi-Environment**: Staging and production isolation
+5. **Infrastructure as Code**: All configuration in version control
+
+### Environment Configuration
+
+**Staging Environment**:
+- **URL**: https://prismatic-staging.fly.dev
+- **Purpose**: Pre-production testing and validation
+- **Deployment**: Automatic on merge to `develop` branch
+
+**Production Environment**:
+- **URL**: https://prismatic.fly.dev
+- **Purpose**: Live production system
+- **Deployment**: Manual trigger from `main` branch
+- **High Availability**: Multi-region deployment
+
 ## Additional Documentation
 
 For comprehensive project documentation, see:
