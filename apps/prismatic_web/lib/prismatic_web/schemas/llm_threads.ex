@@ -13,11 +13,14 @@ defmodule PrismaticWeb.Schemas.LlmThreads do
   alias PrismaticWeb.Schemas.LlmConversations
   alias PrismaticWeb.Schemas.LlmTurns
 
+  @type status :: :active | :archived
   @type t :: %__MODULE__{
           id: String.t(),
           conversation_id: String.t(),
           topic: String.t(),
           summary: String.t() | nil,
+          status: status(),
+          order_idx: integer(),
           conversation: LlmConversations.t(),
           turns: [LlmTurns.t()],
           inserted_at: NaiveDateTime.t(),
@@ -31,6 +34,8 @@ defmodule PrismaticWeb.Schemas.LlmThreads do
   schema "llm_threads" do
     field(:topic, :string)
     field(:summary, :string)
+    field(:status, Ecto.Enum, values: [:active, :archived], default: :active)
+    field(:order_idx, :integer, default: 0)
 
     belongs_to(:conversation, LlmConversations)
     has_many(:turns, LlmTurns, foreign_key: :thread_id)
@@ -44,10 +49,11 @@ defmodule PrismaticWeb.Schemas.LlmThreads do
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
   def changeset(thread, attrs) do
     thread
-    |> cast(attrs, [:conversation_id, :topic, :summary])
+    |> cast(attrs, [:conversation_id, :topic, :summary, :status, :order_idx])
     |> validate_required([:conversation_id, :topic])
     |> validate_length(:topic, min: 1, max: 255)
     |> validate_length(:summary, max: 2000)
+    |> validate_number(:order_idx, greater_than_or_equal_to: 0)
     |> foreign_key_constraint(:conversation_id)
   end
 

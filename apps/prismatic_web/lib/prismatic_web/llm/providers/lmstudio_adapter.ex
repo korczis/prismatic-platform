@@ -231,8 +231,8 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
 
     base_url =
       app_config[:base_url] ||
-      System.get_env("LMSTUDIO_BASE_URL") ||
-      @default_base_url
+        System.get_env("LMSTUDIO_BASE_URL") ||
+        @default_base_url
 
     # Optional API key support (LM Studio doesn't require it by default)
     api_key = app_config[:api_key] || System.get_env("LMSTUDIO_API_KEY")
@@ -290,19 +290,26 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
     case make_streaming_request(url, payload, config, opts.model) do
       {:ok, chunk_stream} ->
         # Wrap stream to add telemetry on completion
-        telemetry_stream = Stream.transform(chunk_stream, {start_time, 0}, fn chunk, {start_t, tokens} ->
-          # Count tokens (rough estimate)
-          chunk_tokens = div(byte_size(chunk), 4)
-          {[chunk], {start_t, tokens + chunk_tokens}}
-        end, fn {start_t, total_tokens} ->
-          # Telemetry: Stream complete
-          duration_ms = System.monotonic_time(:millisecond) - start_t
-          :telemetry.execute(
-            [:prismatic, :llm, :lmstudio, :stream, :complete],
-            %{duration_ms: duration_ms, tokens: total_tokens},
-            %{model: opts.model}
+        telemetry_stream =
+          Stream.transform(
+            chunk_stream,
+            {start_time, 0},
+            fn chunk, {start_t, tokens} ->
+              # Count tokens (rough estimate)
+              chunk_tokens = div(byte_size(chunk), 4)
+              {[chunk], {start_t, tokens + chunk_tokens}}
+            end,
+            fn {start_t, total_tokens} ->
+              # Telemetry: Stream complete
+              duration_ms = System.monotonic_time(:millisecond) - start_t
+
+              :telemetry.execute(
+                [:prismatic, :llm, :lmstudio, :stream, :complete],
+                %{duration_ms: duration_ms, tokens: total_tokens},
+                %{model: opts.model}
+              )
+            end
           )
-        end)
 
         {:ok,
          %{
@@ -320,6 +327,7 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
           %{},
           %{model: opts.model, error: inspect(reason)}
         )
+
         {:error, reason}
     end
   end

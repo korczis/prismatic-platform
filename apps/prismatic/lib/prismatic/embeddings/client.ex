@@ -198,12 +198,13 @@ defmodule Prismatic.Embeddings.Client do
 
     start_time = System.monotonic_time(:millisecond)
 
-    result = case provider do
-      :openai -> generate_openai_embedding(text, timeout)
-      :anthropic -> generate_anthropic_embedding(text, timeout)
-      :rest_embedder -> generate_rest_embedder_embedding(text, timeout)
-      _ -> {:error, :unsupported_provider}
-    end
+    result =
+      case provider do
+        :openai -> generate_openai_embedding(text, timeout)
+        :anthropic -> generate_anthropic_embedding(text, timeout)
+        :rest_embedder -> generate_rest_embedder_embedding(text, timeout)
+        _ -> {:error, :unsupported_provider}
+      end
 
     duration = System.monotonic_time(:millisecond) - start_time
 
@@ -215,6 +216,7 @@ defmodule Prismatic.Embeddings.Client do
           text_length: String.length(text),
           embedding_dim: length(embedding)
         })
+
         {:ok, embedding}
 
       {:error, reason} ->
@@ -223,6 +225,7 @@ defmodule Prismatic.Embeddings.Client do
           duration_ms: duration,
           reason: reason
         })
+
         {:error, reason}
     end
   end
@@ -233,12 +236,13 @@ defmodule Prismatic.Embeddings.Client do
 
     start_time = System.monotonic_time(:millisecond)
 
-    result = case provider do
-      :openai -> generate_openai_batch(texts, timeout)
-      :anthropic -> generate_anthropic_batch(texts, timeout)
-      :rest_embedder -> generate_rest_embedder_batch(texts, timeout)
-      _ -> {:error, :unsupported_provider}
-    end
+    result =
+      case provider do
+        :openai -> generate_openai_batch(texts, timeout)
+        :anthropic -> generate_anthropic_batch(texts, timeout)
+        :rest_embedder -> generate_rest_embedder_batch(texts, timeout)
+        _ -> {:error, :unsupported_provider}
+      end
 
     duration = System.monotonic_time(:millisecond) - start_time
 
@@ -250,6 +254,7 @@ defmodule Prismatic.Embeddings.Client do
           batch_size: length(texts),
           total_chars: Enum.sum(Enum.map(texts, &String.length/1))
         })
+
         {:ok, embeddings}
 
       {:error, reason} ->
@@ -259,6 +264,7 @@ defmodule Prismatic.Embeddings.Client do
           batch_size: length(texts),
           reason: reason
         })
+
         {:error, reason}
     end
   end
@@ -269,18 +275,18 @@ defmodule Prismatic.Embeddings.Client do
     config = get_provider_config(:openai)
 
     case Req.post(
-      "#{config.base_url}/embeddings",
-      json: %{
-        input: text,
-        model: config.model,
-        dimensions: config.dimensions
-      },
-      headers: [
-        {"Authorization", "Bearer #{config.api_key}"},
-        {"Content-Type", "application/json"}
-      ],
-      receive_timeout: timeout
-    ) do
+           "#{config.base_url}/embeddings",
+           json: %{
+             input: text,
+             model: config.model,
+             dimensions: config.dimensions
+           },
+           headers: [
+             {"Authorization", "Bearer #{config.api_key}"},
+             {"Content-Type", "application/json"}
+           ],
+           receive_timeout: timeout
+         ) do
       {:ok, %{status: 200, body: body}} ->
         embedding = get_in(body, ["data", Access.at(0), "embedding"])
         {:ok, embedding}
@@ -299,22 +305,24 @@ defmodule Prismatic.Embeddings.Client do
     config = get_provider_config(:openai)
 
     case Req.post(
-      "#{config.base_url}/embeddings",
-      json: %{
-        input: texts,
-        model: config.model,
-        dimensions: config.dimensions
-      },
-      headers: [
-        {"Authorization", "Bearer #{config.api_key}"},
-        {"Content-Type", "application/json"}
-      ],
-      receive_timeout: timeout
-    ) do
+           "#{config.base_url}/embeddings",
+           json: %{
+             input: texts,
+             model: config.model,
+             dimensions: config.dimensions
+           },
+           headers: [
+             {"Authorization", "Bearer #{config.api_key}"},
+             {"Content-Type", "application/json"}
+           ],
+           receive_timeout: timeout
+         ) do
       {:ok, %{status: 200, body: body}} ->
-        embeddings = body["data"]
-        |> Enum.sort_by(& &1["index"])
-        |> Enum.map(& &1["embedding"])
+        embeddings =
+          body["data"]
+          |> Enum.sort_by(& &1["index"])
+          |> Enum.map(& &1["embedding"])
+
         {:ok, embeddings}
 
       {:ok, %{status: status, body: body}} ->
@@ -330,7 +338,10 @@ defmodule Prismatic.Embeddings.Client do
   # Anthropic Provider (placeholder - implement when available)
 
   defp generate_anthropic_embedding(_text, _timeout) do
-    Logger.warning("[Embeddings.Client] Anthropic embeddings not yet implemented, falling back to OpenAI")
+    Logger.warning(
+      "[Embeddings.Client] Anthropic embeddings not yet implemented, falling back to OpenAI"
+    )
+
     {:error, :not_implemented}
   end
 
@@ -344,12 +355,12 @@ defmodule Prismatic.Embeddings.Client do
     config = get_provider_config(:rest_embedder)
 
     case Req.post(
-      "#{config.base_url}/embeddings",
-      json: %{input: text},
-      receive_timeout: timeout,
-      retry: :transient,
-      max_retries: config.max_retries
-    ) do
+           "#{config.base_url}/embeddings",
+           json: %{input: text},
+           receive_timeout: timeout,
+           retry: :transient,
+           max_retries: config.max_retries
+         ) do
       {:ok, %{status: 200, body: body}} ->
         {:ok, body["embedding"]}
 
@@ -367,17 +378,20 @@ defmodule Prismatic.Embeddings.Client do
     config = get_provider_config(:rest_embedder)
 
     case Req.post(
-      "#{config.base_url}/embeddings/batch",
-      json: %{inputs: texts},
-      receive_timeout: timeout,
-      retry: :transient,
-      max_retries: config.max_retries
-    ) do
+           "#{config.base_url}/embeddings/batch",
+           json: %{inputs: texts},
+           receive_timeout: timeout,
+           retry: :transient,
+           max_retries: config.max_retries
+         ) do
       {:ok, %{status: 200, body: body}} ->
         {:ok, body["embeddings"]}
 
       {:ok, %{status: status, body: body}} ->
-        Logger.error("[Embeddings.Client] REST Embedder batch error: #{status} - #{inspect(body)}")
+        Logger.error(
+          "[Embeddings.Client] REST Embedder batch error: #{status} - #{inspect(body)}"
+        )
+
         {:error, :api_error}
 
       {:error, reason} ->

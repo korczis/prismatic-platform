@@ -29,6 +29,8 @@ defmodule PrismaticWeb.Schemas.LlmTurns do
           cost: Decimal.t() | nil,
           currency: String.t() | nil,
           error: String.t() | nil,
+          started_at: DateTime.t() | nil,
+          finished_at: DateTime.t() | nil,
           thread: LlmThreads.t(),
           costs: [LlmCosts.t()],
           telemetry_events: [LlmTelemetryEvents.t()],
@@ -52,6 +54,8 @@ defmodule PrismaticWeb.Schemas.LlmTurns do
     field(:cost, :decimal)
     field(:currency, :string)
     field(:error, :string)
+    field(:started_at, :utc_datetime)
+    field(:finished_at, :utc_datetime)
 
     belongs_to(:thread, LlmThreads)
     has_many(:costs, LlmCosts, foreign_key: :turn_id)
@@ -78,7 +82,9 @@ defmodule PrismaticWeb.Schemas.LlmTurns do
       :latency_ms,
       :cost,
       :currency,
-      :error
+      :error,
+      :started_at,
+      :finished_at
     ])
     |> validate_required([:thread_id, :role, :content])
     |> validate_length(:content, min: 1, max: 100_000)

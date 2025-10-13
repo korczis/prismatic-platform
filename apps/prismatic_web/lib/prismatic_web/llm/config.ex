@@ -30,27 +30,33 @@ defmodule PrismaticWeb.LLM.Config do
 
     # Validate streaming_enabled
     streaming_enabled = Keyword.get(config, :streaming_enabled, true)
-    unless is_boolean(streaming_enabled) do
+
+    if !is_boolean(streaming_enabled) do
       raise ArgumentError, "LLM :streaming_enabled must be a boolean, got: #{inspect(streaming_enabled)}"
     end
 
     # Validate streaming_timeout
     streaming_timeout = Keyword.get(config, :streaming_timeout, 60_000)
-    unless is_integer(streaming_timeout) and streaming_timeout > 0 do
-      raise ArgumentError, "LLM :streaming_timeout must be a positive integer (milliseconds), got: #{inspect(streaming_timeout)}"
+
+    if !(is_integer(streaming_timeout) and streaming_timeout > 0) do
+      raise ArgumentError,
+            "LLM :streaming_timeout must be a positive integer (milliseconds), got: #{inspect(streaming_timeout)}"
     end
 
     # Validate max_retries
     max_retries = Keyword.get(config, :max_retries, 3)
-    unless is_integer(max_retries) and max_retries >= 0 do
+
+    if !(is_integer(max_retries) and max_retries >= 0) do
       raise ArgumentError, "LLM :max_retries must be a non-negative integer, got: #{inspect(max_retries)}"
     end
 
     # Validate default_provider
     default_provider = Keyword.get(config, :default_provider, "openai")
     valid_providers = ["openai", "anthropic", "ollama", "lmstudio"]
-    unless default_provider in valid_providers do
-      raise ArgumentError, "LLM :default_provider must be one of #{inspect(valid_providers)}, got: #{inspect(default_provider)}"
+
+    if default_provider not in valid_providers do
+      raise ArgumentError,
+            "LLM :default_provider must be one of #{inspect(valid_providers)}, got: #{inspect(default_provider)}"
     end
 
     Logger.info("LLM streaming configuration validated successfully")
@@ -66,7 +72,8 @@ defmodule PrismaticWeb.LLM.Config do
       true
   """
   def streaming_enabled? do
-    Application.get_env(:prismatic_web, :llm, [])
+    :prismatic_web
+    |> Application.get_env(:llm, [])
     |> Keyword.get(:streaming_enabled, true)
   end
 
@@ -79,7 +86,8 @@ defmodule PrismaticWeb.LLM.Config do
       60000
   """
   def streaming_timeout do
-    Application.get_env(:prismatic_web, :llm, [])
+    :prismatic_web
+    |> Application.get_env(:llm, [])
     |> Keyword.get(:streaming_timeout, 60_000)
   end
 
@@ -92,7 +100,8 @@ defmodule PrismaticWeb.LLM.Config do
       3
   """
   def max_retries do
-    Application.get_env(:prismatic_web, :llm, [])
+    :prismatic_web
+    |> Application.get_env(:llm, [])
     |> Keyword.get(:max_retries, 3)
   end
 
@@ -105,7 +114,8 @@ defmodule PrismaticWeb.LLM.Config do
       "openai"
   """
   def default_provider do
-    Application.get_env(:prismatic_web, :llm, [])
+    :prismatic_web
+    |> Application.get_env(:llm, [])
     |> Keyword.get(:default_provider, "openai")
   end
 end

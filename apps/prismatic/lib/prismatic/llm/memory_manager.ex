@@ -37,17 +37,20 @@ defmodule Prismatic.LLM.MemoryManager do
          {:ok, memory} <- get_memory_by_id(memory_id),
          {:ok, updated_memory} <- update_memory_in_database(memory, score),
          :ok <- trigger_consolidation_if_needed(updated_memory) do
-      {:ok, %{
-        memory_id: updated_memory.id,
-        score: updated_memory.score,
-        updated_at: updated_memory.updated_at,
-        consolidation_triggered: score >= @consolidation_threshold
-      }}
+      {:ok,
+       %{
+         memory_id: updated_memory.id,
+         score: updated_memory.score,
+         updated_at: updated_memory.updated_at,
+         consolidation_triggered: score >= @consolidation_threshold
+       }}
     else
       {:error, :invalid_score} ->
         {:error, "Score must be between 0.0 and 1.0"}
+
       {:error, :not_found} ->
         {:error, "Memory with ID #{memory_id} not found"}
+
       {:error, reason} ->
         Logger.error("Failed to update memory score: #{inspect(reason)}")
         {:error, reason}
@@ -117,11 +120,12 @@ defmodule Prismatic.LLM.MemoryManager do
         {:ok, format_memory(memory)}
 
       {:error, changeset} ->
-        errors = Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
-          Enum.reduce(opts, msg, fn {key, value}, acc ->
-            String.replace(acc, "%{#{key}}", to_string(value))
+        errors =
+          Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
+            Enum.reduce(opts, msg, fn {key, value}, acc ->
+              String.replace(acc, "%{#{key}}", to_string(value))
+            end)
           end)
-        end)
 
         Logger.error("Failed to store memory: #{inspect(errors)}")
         {:error, {:validation_failed, errors}}
@@ -186,7 +190,8 @@ defmodule Prismatic.LLM.MemoryManager do
   end
 
   @spec trigger_consolidation_if_needed(Memory.t()) :: :ok
-  defp trigger_consolidation_if_needed(%Memory{score: score}) when score >= @consolidation_threshold do
+  defp trigger_consolidation_if_needed(%Memory{score: score})
+       when score >= @consolidation_threshold do
     # In a full implementation, this would trigger background consolidation
     Logger.info("High-score memory detected (#{score}), consolidation triggered")
     :ok
@@ -222,25 +227,32 @@ defmodule Prismatic.LLM.MemoryManager do
   end
 
   @spec determine_memory_type(map()) :: atom()
-  defp determine_memory_type(%{type: type}) when type in [:short, :long, :vector, :episodic], do: type
+  defp determine_memory_type(%{type: type}) when type in [:short, :long, :vector, :episodic],
+    do: type
+
   defp determine_memory_type(%{session_id: session_id}) when not is_nil(session_id), do: :short
   defp determine_memory_type(%{embedding: embedding}) when is_list(embedding), do: :vector
   defp determine_memory_type(_), do: :long
 
   @spec calculate_initial_score(String.t(), map()) :: float()
   defp calculate_initial_score(content, metadata) do
-    base_score = case String.length(content) do
-      len when len > 500 -> 0.8  # Long content is more valuable
-      len when len > 100 -> 0.6  # Medium content
-      _ -> 0.4                   # Short content
-    end
+    base_score =
+      case String.length(content) do
+        # Long content is more valuable
+        len when len > 500 -> 0.8
+        # Medium content
+        len when len > 100 -> 0.6
+        # Short content
+        _ -> 0.4
+      end
 
     # Adjust based on metadata
-    priority_boost = case Map.get(metadata, :priority, :normal) do
-      :high -> 0.2
-      :critical -> 0.3
-      _ -> 0.0
-    end
+    priority_boost =
+      case Map.get(metadata, :priority, :normal) do
+        :high -> 0.2
+        :critical -> 0.3
+        _ -> 0.0
+      end
 
     min(1.0, base_score + priority_boost)
   end

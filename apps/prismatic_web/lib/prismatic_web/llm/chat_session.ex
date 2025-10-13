@@ -12,8 +12,11 @@ defmodule PrismaticWeb.LLM.ChatSession do
   """
   use GenServer
 
-  alias PrismaticWeb.LLM.Providers.{OpenAIAdapter, AnthropicAdapter, OllamaAdapter, LMStudioAdapter}
   alias PrismaticWeb.LLM.ProviderManager
+  alias PrismaticWeb.LLM.Providers.AnthropicAdapter
+  alias PrismaticWeb.LLM.Providers.LMStudioAdapter
+  alias PrismaticWeb.LLM.Providers.OllamaAdapter
+  alias PrismaticWeb.LLM.Providers.OpenAIAdapter
   alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.LlmConversations
   alias PrismaticWeb.Schemas.LlmCosts
@@ -402,6 +405,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
 
       # Build options
       model = agent.model || "gpt-4o"
+
       stream_opts = [
         stream?: true,
         temperature: agent.params["temperature"] || 0.7
@@ -409,6 +413,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
 
       # Start telemetry
       start_time = System.monotonic_time(:millisecond)
+
       :telemetry.execute(
         [:prismatic, :llm, :stream, :start],
         %{timestamp: System.system_time(:millisecond)},
@@ -801,15 +806,16 @@ defmodule PrismaticWeb.LLM.ChatSession do
         output_tokens = usage[:output_tokens] || 0
 
         # Calculate cost using ProviderManager
-        {:ok, total_price} = ProviderManager.calculate_cost(
-          agent.provider,
-          agent.model || "gpt-4o",
-          %{
-            "input_tokens" => input_tokens,
-            "output_tokens" => output_tokens,
-            "total_tokens" => input_tokens + output_tokens
-          }
-        )
+        {:ok, total_price} =
+          ProviderManager.calculate_cost(
+            agent.provider,
+            agent.model || "gpt-4o",
+            %{
+              "input_tokens" => input_tokens,
+              "output_tokens" => output_tokens,
+              "total_tokens" => input_tokens + output_tokens
+            }
+          )
 
         cost_data = %{
           turn_id: turn_id,

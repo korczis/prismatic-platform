@@ -181,17 +181,24 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
     case make_streaming_request(url, payload, config) do
       {:ok, chunk_stream} ->
         # Wrap stream to add telemetry on completion
-        telemetry_stream = Stream.transform(chunk_stream, start_time, fn chunk, start_t ->
-          {[chunk], start_t}
-        end, fn start_t ->
-          # Telemetry: Stream complete
-          duration = System.monotonic_time(:millisecond) - start_t
-          :telemetry.execute(
-            [:prismatic, :llm, :anthropic, :stream, :complete],
-            %{duration: duration},
-            %{model: opts.model}
+        telemetry_stream =
+          Stream.transform(
+            chunk_stream,
+            start_time,
+            fn chunk, start_t ->
+              {[chunk], start_t}
+            end,
+            fn start_t ->
+              # Telemetry: Stream complete
+              duration = System.monotonic_time(:millisecond) - start_t
+
+              :telemetry.execute(
+                [:prismatic, :llm, :anthropic, :stream, :complete],
+                %{duration: duration},
+                %{model: opts.model}
+              )
+            end
           )
-        end)
 
         {:ok,
          %{
@@ -209,6 +216,7 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
           %{timestamp: System.system_time(:millisecond)},
           %{model: opts.model, error: inspect(reason)}
         )
+
         {:error, reason}
     end
   end
@@ -220,9 +228,7 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
     {system_messages, user_messages} = split_system_messages(messages)
 
     # Build system prompt from system messages
-    system_prompt =
-      system_messages
-      |> Enum.map_join("\n", & &1.content)
+    system_prompt = Enum.map_join(system_messages, "\n", & &1.content)
 
     base_payload = %{
       model: opts.model,
@@ -233,10 +239,10 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
 
     # Add system prompt if present
     base_payload =
-      if system_prompt != "" do
-        Map.put(base_payload, :system, system_prompt)
-      else
+      if system_prompt == "" do
         base_payload
+      else
+        Map.put(base_payload, :system, system_prompt)
       end
 
     # Merge with user params
@@ -316,9 +322,7 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
         # Other error
         error_info = parse_error_response(body, status)
 
-        Behaviour.error_response(:api_error, "Anthropic API error: #{error_info.message}",
-          error_info
-        )
+        Behaviour.error_response(:api_error, "Anthropic API error: #{error_info.message}", error_info)
 
       {:error, %Mint.TransportError{reason: :timeout}} ->
         Behaviour.error_response(:timeout, "Request timed out after #{config.timeout}ms")

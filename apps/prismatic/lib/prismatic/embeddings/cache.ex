@@ -187,7 +187,9 @@ defmodule Prismatic.Embeddings.Cache do
     size = :ets.info(@table_name, :size)
 
     total_requests = hits + misses
-    hit_rate = if total_requests > 0, do: (hits / total_requests * 100) |> Float.round(2), else: 0.0
+
+    hit_rate =
+      if total_requests > 0, do: (hits / total_requests * 100) |> Float.round(2), else: 0.0
 
     stats = %{
       size: size,
@@ -242,6 +244,7 @@ defmodule Prismatic.Embeddings.Cache do
     case :ets.lookup(@table_name, fingerprint) do
       [{^fingerprint, embedding, expires_at, _old_inserted_at}] ->
         :ets.insert(@table_name, {fingerprint, embedding, expires_at, DateTime.utc_now()})
+
       [] ->
         :ok
     end
@@ -252,17 +255,18 @@ defmodule Prismatic.Embeddings.Cache do
 
     if current_size >= @max_cache_size do
       # Find oldest entry (LRU)
-      oldest = :ets.foldl(
-        fn {fingerprint, _embedding, _expires_at, inserted_at}, acc ->
-          if acc == nil or DateTime.compare(inserted_at, elem(acc, 1)) == :lt do
-            {fingerprint, inserted_at}
-          else
-            acc
-          end
-        end,
-        nil,
-        @table_name
-      )
+      oldest =
+        :ets.foldl(
+          fn {fingerprint, _embedding, _expires_at, inserted_at}, acc ->
+            if acc == nil or DateTime.compare(inserted_at, elem(acc, 1)) == :lt do
+              {fingerprint, inserted_at}
+            else
+              acc
+            end
+          end,
+          nil,
+          @table_name
+        )
 
       case oldest do
         {fingerprint, _inserted_at} ->
@@ -279,17 +283,18 @@ defmodule Prismatic.Embeddings.Cache do
   defp cleanup_expired do
     now = DateTime.utc_now()
 
-    expired = :ets.foldl(
-      fn {fingerprint, _embedding, expires_at, _inserted_at}, acc ->
-        if DateTime.compare(now, expires_at) == :gt do
-          [fingerprint | acc]
-        else
-          acc
-        end
-      end,
-      [],
-      @table_name
-    )
+    expired =
+      :ets.foldl(
+        fn {fingerprint, _embedding, expires_at, _inserted_at}, acc ->
+          if DateTime.compare(now, expires_at) == :gt do
+            [fingerprint | acc]
+          else
+            acc
+          end
+        end,
+        [],
+        @table_name
+      )
 
     Enum.each(expired, fn fingerprint ->
       :ets.delete(@table_name, fingerprint)

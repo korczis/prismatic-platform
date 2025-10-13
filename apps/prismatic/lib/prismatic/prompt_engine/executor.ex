@@ -58,10 +58,11 @@ defmodule Prismatic.PromptEngine.Executor do
 
   require Logger
 
-  alias Prismatic.LLM.Client.OpenAI
-  alias Prismatic.LLM.Client.Anthropic
-  alias Prismatic.LLM.Client.Ollama
-  alias Prismatic.LLM.Client.LMStudio
+  # Modern LLM providers with streaming support
+  alias PrismaticWeb.LLM.Providers.OpenAIAdapter, as: OpenAI
+  alias PrismaticWeb.LLM.Providers.AnthropicAdapter, as: Anthropic
+  alias PrismaticWeb.LLM.Providers.OllamaAdapter, as: Ollama
+  alias PrismaticWeb.LLM.Providers.LMStudioAdapter, as: LMStudio
 
   @default_provider :anthropic
   @default_model %{

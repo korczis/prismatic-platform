@@ -27,14 +27,12 @@ defmodule PrismaticWeb.LLM.ProviderManager do
       :ok = ProviderManager.test_provider_connection("anthropic", config)
   """
 
-  require Logger
+  alias PrismaticWeb.LLM.Providers.AnthropicAdapter
+  alias PrismaticWeb.LLM.Providers.LMStudioAdapter
+  alias PrismaticWeb.LLM.Providers.OllamaAdapter
+  alias PrismaticWeb.LLM.Providers.OpenAIAdapter
 
-  alias PrismaticWeb.LLM.Providers.{
-    OpenAIAdapter,
-    AnthropicAdapter,
-    OllamaAdapter,
-    LMStudioAdapter
-  }
+  require Logger
 
   @type provider :: String.t()
   @type model :: String.t()
@@ -44,13 +42,13 @@ defmodule PrismaticWeb.LLM.ProviderManager do
   @type opts :: keyword()
 
   @type provider_info :: %{
-    name: String.t(),
-    type: atom(),
-    models: list(String.t()),
-    supports_streaming: boolean(),
-    supports_functions: boolean(),
-    base_url: String.t() | nil
-  }
+          name: String.t(),
+          type: atom(),
+          models: list(String.t()),
+          supports_streaming: boolean(),
+          supports_functions: boolean(),
+          base_url: String.t() | nil
+        }
 
   @providers %{
     "openai" => OpenAIAdapter,
@@ -101,7 +99,6 @@ defmodule PrismaticWeb.LLM.ProviderManager do
   def chat(provider, model, messages, config \\ %{}, opts \\ []) do
     with {:ok, adapter} <- get_adapter(provider),
          {:ok, merged_config} <- merge_config(provider, config) do
-
       # Add model and merged config to opts
       opts = Keyword.merge(opts, model: model, config: merged_config)
 
@@ -119,6 +116,7 @@ defmodule PrismaticWeb.LLM.ProviderManager do
             model: model,
             tokens: get_in(response, ["usage", "total_tokens"])
           )
+
           success
 
         {:error, reason} = error ->
@@ -127,6 +125,7 @@ defmodule PrismaticWeb.LLM.ProviderManager do
             model: model,
             error: inspect(reason)
           )
+
           error
       end
     end
@@ -166,6 +165,7 @@ defmodule PrismaticWeb.LLM.ProviderManager do
             model: model,
             cost: Decimal.to_string(cost)
           )
+
           success
 
         {:error, reason} = error ->
@@ -174,6 +174,7 @@ defmodule PrismaticWeb.LLM.ProviderManager do
             model: model,
             error: inspect(reason)
           )
+
           error
       end
     end
@@ -207,7 +208,6 @@ defmodule PrismaticWeb.LLM.ProviderManager do
   def validate_provider_config(provider, config) do
     with {:ok, adapter} <- get_adapter(provider),
          {:ok, merged_config} <- merge_config(provider, config) do
-
       Logger.debug("Validating provider configuration", provider: provider)
 
       case adapter.validate_config(merged_config) do
@@ -220,6 +220,7 @@ defmodule PrismaticWeb.LLM.ProviderManager do
             provider: provider,
             error: inspect(reason)
           )
+
           error
       end
     end
@@ -311,6 +312,7 @@ defmodule PrismaticWeb.LLM.ProviderManager do
             provider: provider,
             count: length(models)
           )
+
           success
 
         {:error, reason} = error ->
@@ -318,6 +320,7 @@ defmodule PrismaticWeb.LLM.ProviderManager do
             provider: provider,
             error: inspect(reason)
           )
+
           error
       end
     end
@@ -410,6 +413,7 @@ defmodule PrismaticWeb.LLM.ProviderManager do
           provider: provider,
           available: Map.keys(@providers)
         )
+
         {:error, :unknown_provider}
     end
   end
@@ -433,7 +437,7 @@ defmodule PrismaticWeb.LLM.ProviderManager do
 
   @doc false
   @spec normalize_config(config) :: map()
-  defp normalize_config(config) when is_list(config), do: Enum.into(config, %{})
+  defp normalize_config(config) when is_list(config), do: Map.new(config)
   defp normalize_config(config) when is_map(config), do: config
   defp normalize_config(_), do: %{}
 end

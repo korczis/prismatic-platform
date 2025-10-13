@@ -122,7 +122,9 @@ defmodule Prismatic.Embeddings.Batch do
       demand: 0
     }
 
-    Logger.info("[Embeddings.Batch] Pipeline started with batch_size=#{batch_size}, max_concurrency=#{max_concurrency}")
+    Logger.info(
+      "[Embeddings.Batch] Pipeline started with batch_size=#{batch_size}, max_concurrency=#{max_concurrency}"
+    )
 
     {:producer, state}
   end
@@ -130,9 +132,10 @@ defmodule Prismatic.Embeddings.Batch do
   @impl true
   def handle_cast({:enqueue, documents}, state) do
     # Add documents to queue
-    new_queue = Enum.reduce(documents, state.queue, fn doc, queue ->
-      :queue.in(doc, queue)
-    end)
+    new_queue =
+      Enum.reduce(documents, state.queue, fn doc, queue ->
+        :queue.in(doc, queue)
+      end)
 
     new_stats = update_in(state.stats.enqueued, &(&1 + length(documents)))
 
@@ -147,27 +150,30 @@ defmodule Prismatic.Embeddings.Batch do
   @impl true
   def handle_cast(:retry_failed, state) do
     # Move dead letters back to queue
-    new_queue = Enum.reduce(state.dead_letters, state.queue, fn doc, queue ->
-      :queue.in(doc, queue)
-    end)
+    new_queue =
+      Enum.reduce(state.dead_letters, state.queue, fn doc, queue ->
+        :queue.in(doc, queue)
+      end)
 
     retry_count = length(state.dead_letters)
     new_stats = update_in(state.stats.retries, &(&1 + retry_count))
 
     Logger.info("[Embeddings.Batch] Retrying #{retry_count} failed documents")
 
-    {events, new_state} = dispatch_events(%{state | queue: new_queue, dead_letters: [], stats: new_stats}, [])
+    {events, new_state} =
+      dispatch_events(%{state | queue: new_queue, dead_letters: [], stats: new_stats}, [])
 
     {:noreply, events, new_state}
   end
 
   @impl true
   def handle_call(:stats, _from, state) do
-    stats = Map.merge(state.stats, %{
-      queue_size: :queue.len(state.queue),
-      dead_letter_count: length(state.dead_letters),
-      pending_count: length(state.pending)
-    })
+    stats =
+      Map.merge(state.stats, %{
+        queue_size: :queue.len(state.queue),
+        dead_letter_count: length(state.dead_letters),
+        pending_count: length(state.pending)
+      })
 
     {:reply, stats, [], state}
   end
@@ -192,9 +198,10 @@ defmodule Prismatic.Embeddings.Batch do
     {successful, failed} = partition_results(results)
 
     # Update stats
-    new_stats = state.stats
-    |> update_in([:processed], &(&1 + length(successful)))
-    |> update_in([:failed], &(&1 + length(failed)))
+    new_stats =
+      state.stats
+      |> update_in([:processed], &(&1 + length(successful)))
+      |> update_in([:failed], &(&1 + length(failed)))
 
     # Add failed items to dead letter queue
     new_dead_letters = state.dead_letters ++ failed
@@ -210,10 +217,13 @@ defmodule Prismatic.Embeddings.Batch do
     })
 
     if length(failed) > 0 do
-      Logger.warning("[Embeddings.Batch] Batch #{batch_id} completed with #{length(failed)} failures")
+      Logger.warning(
+        "[Embeddings.Batch] Batch #{batch_id} completed with #{length(failed)} failures"
+      )
     end
 
-    {:noreply, [], %{state | stats: new_stats, dead_letters: new_dead_letters, pending: new_pending}}
+    {:noreply, [],
+     %{state | stats: new_stats, dead_letters: new_dead_letters, pending: new_pending}}
   end
 
   # Private Functions
@@ -278,14 +288,17 @@ defmodule Prismatic.Embeddings.Batch.Consumer do
     producer = Keyword.get(opts, :producer, Prismatic.Embeddings.Batch)
 
     # Subscribe to producer
-    {:consumer, %{batch_size: batch_size}, subscribe_to: [{producer, max_demand: batch_size, min_demand: 1}]}
+    {:consumer, %{batch_size: batch_size},
+     subscribe_to: [{producer, max_demand: batch_size, min_demand: 1}]}
   end
 
   @impl true
   def handle_events(documents, _from, state) do
     batch_id = generate_batch_id()
 
-    Logger.debug("[Embeddings.Batch.Consumer] Processing batch #{batch_id} with #{length(documents)} documents")
+    Logger.debug(
+      "[Embeddings.Batch.Consumer] Processing batch #{batch_id} with #{length(documents)} documents"
+    )
 
     start_time = System.monotonic_time(:millisecond)
 
@@ -315,11 +328,12 @@ defmodule Prismatic.Embeddings.Batch.Consumer do
     case Client.embed_batch(texts) do
       {:ok, embeddings} ->
         # Combine documents with their embeddings
-        results = documents
-        |> Enum.zip(embeddings)
-        |> Enum.map(fn {doc, embedding} ->
-          {:ok, Map.put(doc, :embedding, embedding)}
-        end)
+        results =
+          documents
+          |> Enum.zip(embeddings)
+          |> Enum.map(fn {doc, embedding} ->
+            {:ok, Map.put(doc, :embedding, embedding)}
+          end)
 
         # Send results back to producer
         send(Prismatic.Embeddings.Batch, {:process_result, batch_id, results})
@@ -330,9 +344,10 @@ defmodule Prismatic.Embeddings.Batch.Consumer do
         Logger.error("[Embeddings.Batch.Consumer] Batch #{batch_id} failed: #{inspect(reason)}")
 
         # Mark all documents as failed
-        results = Enum.map(documents, fn doc ->
-          {:error, doc, reason}
-        end)
+        results =
+          Enum.map(documents, fn doc ->
+            {:error, doc, reason}
+          end)
 
         send(Prismatic.Embeddings.Batch, {:process_result, batch_id, results})
 

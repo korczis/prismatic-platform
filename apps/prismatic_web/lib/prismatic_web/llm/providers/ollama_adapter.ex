@@ -66,7 +66,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
     # Convert keyword list to map and ensure stream? is true
     opts_map =
       opts
-      |> Enum.into(%{})
+      |> Map.new()
       |> Map.put(:stream?, true)
 
     case chat(messages, opts_map) do
@@ -75,7 +75,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
 
       {:ok, %{stream?: false, content: content}} ->
         # Should not happen, but handle gracefully
-        {:ok, Stream.iterate(content, fn _ -> :halt end) |> Stream.take(1)}
+        {:ok, content |> Stream.iterate(fn _ -> :halt end) |> Stream.take(1)}
 
       {:error, reason} ->
         {:error, reason}
@@ -299,17 +299,24 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
     case make_streaming_request(url, payload, config) do
       {:ok, chunk_stream} ->
         # Wrap stream to add telemetry on completion
-        telemetry_stream = Stream.transform(chunk_stream, start_time, fn chunk, start_t ->
-          {[chunk], start_t}
-        end, fn start_t ->
-          # Telemetry: Stream complete
-          duration = System.monotonic_time(:millisecond) - start_t
-          :telemetry.execute(
-            [:prismatic, :llm, :ollama, :stream, :complete],
-            %{duration: duration},
-            %{model: opts.model}
+        telemetry_stream =
+          Stream.transform(
+            chunk_stream,
+            start_time,
+            fn chunk, start_t ->
+              {[chunk], start_t}
+            end,
+            fn start_t ->
+              # Telemetry: Stream complete
+              duration = System.monotonic_time(:millisecond) - start_t
+
+              :telemetry.execute(
+                [:prismatic, :llm, :ollama, :stream, :complete],
+                %{duration: duration},
+                %{model: opts.model}
+              )
+            end
           )
-        end)
 
         {:ok,
          %{
@@ -327,6 +334,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
           %{timestamp: System.system_time(:millisecond)},
           %{model: opts.model, error: inspect(reason)}
         )
+
         {:error, reason}
     end
   end

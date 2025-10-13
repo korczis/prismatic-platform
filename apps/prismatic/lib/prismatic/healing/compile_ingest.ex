@@ -48,25 +48,29 @@ defmodule Prismatic.Healing.CompileIngest do
   ]
 
   @type error_category ::
-    :syntax_error | :behavior_conflict | :type_violation |
-    :arity_mismatch | :module_issue | :unknown
+          :syntax_error
+          | :behavior_conflict
+          | :type_violation
+          | :arity_mismatch
+          | :module_issue
+          | :unknown
 
   @type healing_entry :: %{
-    id: String.t(),
-    category: error_category(),
-    file: String.t(),
-    line: integer() | nil,
-    error_text: String.t(),
-    severity: :critical | :high | :medium | :low,
-    pattern: String.t(),
-    first_seen: DateTime.t(),
-    last_seen: DateTime.t(),
-    occurrence_count: integer(),
-    fix_attempts: integer(),
-    successful_fixes: integer(),
-    proposed_fix: String.t() | nil,
-    fix_confidence: float()
-  }
+          id: String.t(),
+          category: error_category(),
+          file: String.t(),
+          line: integer() | nil,
+          error_text: String.t(),
+          severity: :critical | :high | :medium | :low,
+          pattern: String.t(),
+          first_seen: DateTime.t(),
+          last_seen: DateTime.t(),
+          occurrence_count: integer(),
+          fix_attempts: integer(),
+          successful_fixes: integer(),
+          proposed_fix: String.t() | nil,
+          fix_confidence: float()
+        }
 
   ## Client API
 
@@ -128,11 +132,14 @@ defmodule Prismatic.Healing.CompileIngest do
 
   @impl true
   def init(opts) do
-    ets_table = :ets.new(:healing_memory, [
-      :set, :public, :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    ets_table =
+      :ets.new(:healing_memory, [
+        :set,
+        :public,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
     state = %__MODULE__{
       ets_table: ets_table,
@@ -163,11 +170,12 @@ defmodule Prismatic.Healing.CompileIngest do
     fix_proposals = generate_fix_proposals(analyzed_errors)
 
     # Auto-heal if enabled
-    {auto_fixes, final_state} = if updated_state.auto_heal_enabled do
-      apply_auto_fixes(updated_state, fix_proposals)
-    else
-      {[], updated_state}
-    end
+    {auto_fixes, final_state} =
+      if updated_state.auto_heal_enabled do
+        apply_auto_fixes(updated_state, fix_proposals)
+      else
+        {[], updated_state}
+      end
 
     end_time = System.monotonic_time(:millisecond)
     processing_time = end_time - start_time
@@ -197,25 +205,33 @@ defmodule Prismatic.Healing.CompileIngest do
       memory_entries: :ets.info(state.ets_table, :size),
       last_compile_time: state.last_compile_time
     }
+
     {:reply, safe_state, state}
   end
 
   @impl true
   def handle_call(:get_errors_by_category, _from, state) do
-    categories = :ets.foldl(fn {_id, entry}, acc ->
-      category = entry.category
-      Map.update(acc, category, [entry], fn existing -> [entry | existing] end)
-    end, %{}, state.ets_table)
+    categories =
+      :ets.foldl(
+        fn {_id, entry}, acc ->
+          category = entry.category
+          Map.update(acc, category, [entry], fn existing -> [entry | existing] end)
+        end,
+        %{},
+        state.ets_table
+      )
 
     {:reply, categories, state}
   end
 
   @impl true
   def handle_call({:get_fix_proposals, error_pattern}, _from, state) do
-    proposals = case Map.get(state.pattern_db, error_pattern) do
-      nil -> []
-      pattern_data -> generate_fix_proposals_for_pattern(pattern_data)
-    end
+    proposals =
+      case Map.get(state.pattern_db, error_pattern) do
+        nil -> []
+        pattern_data -> generate_fix_proposals_for_pattern(pattern_data)
+      end
+
     {:reply, proposals, state}
   end
 
@@ -242,12 +258,13 @@ defmodule Prismatic.Healing.CompileIngest do
 
   def code_change("1.1.0", old_state, _extra) do
     # Add pattern confidence tracking
-    updated_pattern_db = old_state.pattern_db
-    |> Enum.map(fn {pattern, data} ->
-      enhanced_data = Map.put_new(data, :confidence, 0.5)
-      {pattern, enhanced_data}
-    end)
-    |> Enum.into(%{})
+    updated_pattern_db =
+      old_state.pattern_db
+      |> Enum.map(fn {pattern, data} ->
+        enhanced_data = Map.put_new(data, :confidence, 0.5)
+        {pattern, enhanced_data}
+      end)
+      |> Enum.into(%{})
 
     updated_state = %{old_state | pattern_db: updated_pattern_db}
     Logger.info("Healing system upgraded to v1.1.0 - added pattern confidence")
@@ -266,8 +283,8 @@ defmodule Prismatic.Healing.CompileIngest do
 
   defp contains_error?(line) do
     String.contains?(line, "error:") or
-    String.contains?(line, "warning:") or
-    String.contains?(line, "** (")
+      String.contains?(line, "warning:") or
+      String.contains?(line, "** (")
   end
 
   defp extract_error_info(line) do
@@ -283,7 +300,9 @@ defmodule Prismatic.Healing.CompileIngest do
               message: String.trim(message),
               raw_line: line
             }
-          _ -> nil
+
+          _ ->
+            nil
         end
 
       # Match ** (ExceptionType) message format
@@ -297,10 +316,13 @@ defmodule Prismatic.Healing.CompileIngest do
               message: "#{exception_type}: #{String.trim(message)}",
               raw_line: line
             }
-          _ -> nil
+
+          _ ->
+            nil
         end
 
-      true -> nil
+      true ->
+        nil
     end
   end
 
@@ -333,23 +355,23 @@ defmodule Prismatic.Healing.CompileIngest do
   defp categorize_error(message) do
     cond do
       String.contains?(message, "unexpected end") or
-      String.contains?(message, "missing terminator") or
-      String.contains?(message, "unmatched") ->
+        String.contains?(message, "missing terminator") or
+          String.contains?(message, "unmatched") ->
         :syntax_error
 
       String.contains?(message, "conflicting behaviours") ->
         :behavior_conflict
 
       String.contains?(message, "the following clause will never match") or
-      String.contains?(message, "undefined function") ->
+          String.contains?(message, "undefined function") ->
         :type_violation
 
       String.contains?(message, "wrong number of arguments") or
-      Regex.match?(~r/expected \d+ arguments?, got \d+/, message) ->
+          Regex.match?(~r/expected \d+ arguments?, got \d+/, message) ->
         :arity_mismatch
 
       String.contains?(message, "module") and
-      (String.contains?(message, "not loaded") or String.contains?(message, "undefined")) ->
+          (String.contains?(message, "not loaded") or String.contains?(message, "undefined")) ->
         :module_issue
 
       true ->
@@ -368,18 +390,19 @@ defmodule Prismatic.Healing.CompileIngest do
   end
 
   defp calculate_severity(category, message) do
-    base_severity = case category do
-      :syntax_error -> :critical
-      :behavior_conflict -> :high
-      :type_violation -> :high
-      :arity_mismatch -> :medium
-      :module_issue -> :medium
-      :unknown -> :low
-    end
+    base_severity =
+      case category do
+        :syntax_error -> :critical
+        :behavior_conflict -> :high
+        :type_violation -> :high
+        :arity_mismatch -> :medium
+        :module_issue -> :medium
+        :unknown -> :low
+      end
 
     # Upgrade severity for certain keywords
     if String.contains?(message, "CompileError") or
-       String.contains?(message, "SyntaxError") do
+         String.contains?(message, "SyntaxError") do
       :critical
     else
       base_severity
@@ -397,25 +420,33 @@ defmodule Prismatic.Healing.CompileIngest do
       :ets.insert(acc_state.ets_table, {error.id, error})
 
       # Update pattern database
-      pattern_db = Map.update(acc_state.pattern_db, error.pattern, %{
-        pattern: error.pattern,
-        category: error.category,
-        occurrences: 1,
-        files: MapSet.new([error.file]),
-        severity: error.severity,
-        last_seen: error.last_seen
-      }, fn existing ->
-        %{existing |
-          occurrences: existing.occurrences + 1,
-          files: MapSet.put(existing.files, error.file),
-          last_seen: error.last_seen
-        }
-      end)
+      pattern_db =
+        Map.update(
+          acc_state.pattern_db,
+          error.pattern,
+          %{
+            pattern: error.pattern,
+            category: error.category,
+            occurrences: 1,
+            files: MapSet.new([error.file]),
+            severity: error.severity,
+            last_seen: error.last_seen
+          },
+          fn existing ->
+            %{
+              existing
+              | occurrences: existing.occurrences + 1,
+                files: MapSet.put(existing.files, error.file),
+                last_seen: error.last_seen
+            }
+          end
+        )
 
-      %{acc_state |
-        pattern_db: pattern_db,
-        errors_seen: acc_state.errors_seen + 1,
-        last_compile_time: DateTime.utc_now()
+      %{
+        acc_state
+        | pattern_db: pattern_db,
+          errors_seen: acc_state.errors_seen + 1,
+          last_compile_time: DateTime.utc_now()
       }
     end)
   end
@@ -431,14 +462,19 @@ defmodule Prismatic.Healing.CompileIngest do
     case error.category do
       :syntax_error ->
         generate_syntax_fix(error)
+
       :arity_mismatch ->
         generate_arity_fix(error)
+
       :type_violation ->
         generate_type_fix(error)
+
       :behavior_conflict ->
         generate_behavior_fix(error)
+
       :module_issue ->
         generate_module_fix(error)
+
       _ ->
         nil
     end
@@ -460,10 +496,13 @@ defmodule Prismatic.Healing.CompileIngest do
     cond do
       String.contains?(error_text, "unexpected end") ->
         "Remove extra 'end' keyword"
+
       String.contains?(error_text, "missing terminator") ->
         "Add missing 'end' keyword"
+
       String.contains?(error_text, "unmatched") ->
         "Balance brackets/parentheses"
+
       true ->
         "Fix syntax structure"
     end
@@ -497,8 +536,10 @@ defmodule Prismatic.Healing.CompileIngest do
     cond do
       String.contains?(error_text, "undefined function") ->
         "Define missing function or fix import"
+
       String.contains?(error_text, "never match") ->
         "Align pattern matching types"
+
       true ->
         "Fix type inconsistency"
     end
@@ -530,21 +571,23 @@ defmodule Prismatic.Healing.CompileIngest do
 
   defp apply_auto_fixes(state, fix_proposals) do
     # Only apply high-confidence fixes automatically
-    high_confidence_fixes = Enum.filter(fix_proposals, fn proposal ->
-      proposal.confidence >= 0.8
-    end)
+    high_confidence_fixes =
+      Enum.filter(fix_proposals, fn proposal ->
+        proposal.confidence >= 0.8
+      end)
 
-    applied_fixes = Enum.map(high_confidence_fixes, fn proposal ->
-      {:ok, result} = attempt_auto_fix(proposal)
+    applied_fixes =
+      Enum.map(high_confidence_fixes, fn proposal ->
+        {:ok, result} = attempt_auto_fix(proposal)
 
-      Logger.info("Auto-fix applied successfully",
-        error_id: proposal.error_id,
-        fix_type: proposal.fix_type
-      )
+        Logger.info("Auto-fix applied successfully",
+          error_id: proposal.error_id,
+          fix_type: proposal.fix_type
+        )
 
-      result
-    end)
-    |> Enum.reject(&is_nil/1)
+        result
+      end)
+      |> Enum.reject(&is_nil/1)
 
     updated_state = %{state | fixes_applied: state.fixes_applied + length(applied_fixes)}
     {applied_fixes, updated_state}
@@ -571,7 +614,7 @@ defmodule Prismatic.Healing.CompileIngest do
     %{
       total_errors_seen: total_errors,
       total_fixes_applied: total_fixes,
-      success_rate: (if total_errors > 0, do: total_fixes / total_errors, else: 0.0),
+      success_rate: if(total_errors > 0, do: total_fixes / total_errors, else: 0.0),
       pattern_recognition: map_size(state.pattern_db),
       self_awareness_level: calculate_awareness_level(state)
     }
@@ -580,7 +623,9 @@ defmodule Prismatic.Healing.CompileIngest do
   defp calculate_awareness_level(state) do
     # Simple heuristic for system self-awareness
     pattern_count = map_size(state.pattern_db)
-    success_rate = if state.errors_seen > 0, do: state.fixes_applied / state.errors_seen, else: 0.0
+
+    success_rate =
+      if state.errors_seen > 0, do: state.fixes_applied / state.errors_seen, else: 0.0
 
     cond do
       pattern_count > 50 and success_rate > 0.8 -> :advanced
@@ -608,11 +653,14 @@ defmodule Prismatic.Healing.CompileIngest do
   defp record_fix_attempt(state, error_id, success) do
     case :ets.lookup(state.ets_table, error_id) do
       [{^error_id, entry}] ->
-        updated_entry = %{entry |
-          fix_attempts: entry.fix_attempts + 1,
-          successful_fixes: entry.successful_fixes + (if success, do: 1, else: 0)
+        updated_entry = %{
+          entry
+          | fix_attempts: entry.fix_attempts + 1,
+            successful_fixes: entry.successful_fixes + if(success, do: 1, else: 0)
         }
+
         :ets.insert(state.ets_table, {error_id, updated_entry})
+
       [] ->
         Logger.warning("Attempted to record fix for unknown error", error_id: error_id)
     end

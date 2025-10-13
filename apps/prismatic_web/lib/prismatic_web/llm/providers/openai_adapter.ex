@@ -177,17 +177,24 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
     case make_streaming_request(url, payload, config) do
       {:ok, chunk_stream} ->
         # Wrap stream to add telemetry on completion
-        telemetry_stream = Stream.transform(chunk_stream, start_time, fn chunk, start_t ->
-          {[chunk], start_t}
-        end, fn start_t ->
-          # Telemetry: Stream complete
-          duration = System.monotonic_time(:millisecond) - start_t
-          :telemetry.execute(
-            [:prismatic, :llm, :openai, :stream, :complete],
-            %{duration: duration},
-            %{model: opts.model}
+        telemetry_stream =
+          Stream.transform(
+            chunk_stream,
+            start_time,
+            fn chunk, start_t ->
+              {[chunk], start_t}
+            end,
+            fn start_t ->
+              # Telemetry: Stream complete
+              duration = System.monotonic_time(:millisecond) - start_t
+
+              :telemetry.execute(
+                [:prismatic, :llm, :openai, :stream, :complete],
+                %{duration: duration},
+                %{model: opts.model}
+              )
+            end
           )
-        end)
 
         {:ok,
          %{
@@ -205,6 +212,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
           %{timestamp: System.system_time(:millisecond)},
           %{model: opts.model, error: inspect(reason)}
         )
+
         {:error, reason}
     end
   end
@@ -467,11 +475,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
 
       model = opts[:model] || "text-embedding-3-small"
 
-      payload = %{
-        model: model,
-        input: input
-      }
-      |> Jason.encode!()
+      payload = Jason.encode!(%{model: model, input: input})
 
       url = "#{config.base_url}/embeddings"
 
@@ -560,7 +564,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
         parsed =
           models
           |> Enum.map(&parse_model_info/1)
-          |> Enum.filter(& &1 != nil)
+          |> Enum.filter(&(&1 != nil))
           |> Enum.sort_by(& &1.id)
 
         {:ok, parsed}
@@ -586,6 +590,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
       owned_by: model["owned_by"]
     }
   end
+
   defp parse_model_info(_), do: nil
 
   defp guess_context_window("gpt-4-turbo" <> _), do: 128_000

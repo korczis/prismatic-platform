@@ -180,8 +180,7 @@ defmodule PrismaticWeb.LLM.StreamParser do
   end
 
   defp find_line_value(lines, prefix) do
-    lines
-    |> Enum.find_value(fn line ->
+    Enum.find_value(lines, fn line ->
       if String.starts_with?(line, prefix) do
         String.trim_leading(line, prefix)
       end
