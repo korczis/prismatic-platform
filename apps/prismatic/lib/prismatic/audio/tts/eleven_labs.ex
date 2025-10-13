@@ -48,10 +48,35 @@ defmodule Prismatic.Audio.TTS.ElevenLabs do
   def supported_languages do
     # ElevenLabs multilingual v2 supports 29 languages
     [
-      "en", "cs", "de", "fr", "es", "it", "pl", "pt",
-      "hi", "ar", "zh", "ja", "ko", "nl", "tr", "sv",
-      "id", "fil", "uk", "el", "ms", "ro", "da", "bg",
-      "sk", "hr", "fi", "ta", "vi"
+      "en",
+      "cs",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pl",
+      "pt",
+      "hi",
+      "ar",
+      "zh",
+      "ja",
+      "ko",
+      "nl",
+      "tr",
+      "sv",
+      "id",
+      "fil",
+      "uk",
+      "el",
+      "ms",
+      "ro",
+      "da",
+      "bg",
+      "sk",
+      "hr",
+      "fi",
+      "ta",
+      "vi"
     ]
   end
 end

@@ -41,8 +41,22 @@ defmodule Prismatic.Audio.STT.AzureSTT do
   @impl true
   def supported_languages do
     [
-      "en", "cs", "de", "fr", "es", "it", "pl", "ru",
-      "zh", "ja", "ko", "ar", "hi", "pt", "nl", "sv"
+      "en",
+      "cs",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pl",
+      "ru",
+      "zh",
+      "ja",
+      "ko",
+      "ar",
+      "hi",
+      "pt",
+      "nl",
+      "sv"
     ]
   end
 end

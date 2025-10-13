@@ -47,8 +47,22 @@ defmodule Prismatic.Audio.TTS.PiperLocal do
   @impl true
   def supported_languages do
     [
-      "en", "cs", "de", "fr", "es", "it", "pl", "ru",
-      "pt", "nl", "sv", "da", "fi", "no", "uk", "el"
+      "en",
+      "cs",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pl",
+      "ru",
+      "pt",
+      "nl",
+      "sv",
+      "da",
+      "fi",
+      "no",
+      "uk",
+      "el"
     ]
   end
 end

@@ -41,9 +41,30 @@ defmodule Prismatic.Audio.STT.GoogleSTT do
   @impl true
   def supported_languages do
     [
-      "en", "cs", "de", "fr", "es", "it", "pl", "ru",
-      "zh", "ja", "ko", "ar", "hi", "pt", "nl", "sv",
-      "tr", "vi", "th", "id", "uk", "ro", "el", "he"
+      "en",
+      "cs",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pl",
+      "ru",
+      "zh",
+      "ja",
+      "ko",
+      "ar",
+      "hi",
+      "pt",
+      "nl",
+      "sv",
+      "tr",
+      "vi",
+      "th",
+      "id",
+      "uk",
+      "ro",
+      "el",
+      "he"
     ]
   end
 end

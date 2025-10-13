@@ -46,10 +46,35 @@ defmodule Prismatic.Audio.TTS.GoogleTTS do
   @impl true
   def supported_languages do
     [
-      "en", "cs", "de", "fr", "es", "it", "pl", "ru",
-      "zh", "ja", "ko", "ar", "hi", "pt", "nl", "sv",
-      "tr", "vi", "th", "id", "uk", "ro", "el", "he",
-      "da", "fi", "no", "hu", "sk"
+      "en",
+      "cs",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pl",
+      "ru",
+      "zh",
+      "ja",
+      "ko",
+      "ar",
+      "hi",
+      "pt",
+      "nl",
+      "sv",
+      "tr",
+      "vi",
+      "th",
+      "id",
+      "uk",
+      "ro",
+      "el",
+      "he",
+      "da",
+      "fi",
+      "no",
+      "hu",
+      "sk"
     ]
   end
 end

@@ -16,7 +16,9 @@ defmodule PrismaticAudio do
   Returns the application health status.
   """
   def health do
-    started_at = Application.get_env(:prismatic_audio, :started_at, System.monotonic_time(:millisecond))
+    started_at =
+      Application.get_env(:prismatic_audio, :started_at, System.monotonic_time(:millisecond))
+
     uptime_ms = System.monotonic_time(:millisecond) - started_at
 
     %{

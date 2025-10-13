@@ -22,7 +22,8 @@ defmodule PrismaticAudio.Application do
       {Registry, keys: :unique, name: PrismaticAudio.Session.Registry},
 
       # Circuit breakers for each provider
-      {DynamicSupervisor, name: PrismaticAudio.STT.CircuitBreakerSupervisor, strategy: :one_for_one},
+      {DynamicSupervisor,
+       name: PrismaticAudio.STT.CircuitBreakerSupervisor, strategy: :one_for_one},
 
       # Session supervisor
       {DynamicSupervisor, name: PrismaticAudio.Session.Supervisor, strategy: :one_for_one},
@@ -38,6 +39,7 @@ defmodule PrismaticAudio.Application do
         # Start circuit breakers for each provider
         start_circuit_breakers(providers)
         result
+
       error ->
         error
     end
