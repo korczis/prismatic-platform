@@ -329,7 +329,9 @@ defmodule Prismatic.Umbrella.MixProject do
           prismatic_agents: :permanent,
           prismatic_kernel: :permanent
         ],
-        version: "0.1.0"
+        version: "0.1.0",
+        steps: [:assemble, :tar],
+        overlays: ["rel/overlays"]
       ]
     ]
   end
