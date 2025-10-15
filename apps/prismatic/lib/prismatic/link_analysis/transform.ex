@@ -598,7 +598,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
   def enrich(graph, enrichment_fn, options \\ []) when is_function(enrichment_fn, 1) do
     parallel = Keyword.get(options, :parallel, true)
     max_concurrency = Keyword.get(options, :max_concurrency, 10)
-    batch_size = Keyword.get(options, :batch_size, 100)
+    _batch_size = Keyword.get(options, :batch_size, 100)
     enrich_nodes = Keyword.get(options, :enrich_nodes, true)
     enrich_edges = Keyword.get(options, :enrich_edges, false)
     on_error = Keyword.get(options, :on_error, :skip)
@@ -840,7 +840,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
 
             path ->
               # Increment betweenness for intermediate nodes
-              intermediate_nodes = Enum.slice(path, 1..-2)
+              intermediate_nodes = Enum.slice(path, 1..-2//-1)
 
               Enum.reduce(intermediate_nodes, acc, fn node_id, inner_acc ->
                 Map.update(inner_acc, node_id, 1.0, &(&1 + 1.0))

@@ -438,3 +438,28 @@ curl -H "X-MCP-API-Key: key" http://localhost:4000/mcp/describe
 **End of Mission Report**
 
 🎖️ **ALPHA SQUAD - STANDING BY FOR NEXT MISSION** 🎖️
+
+## OpenApiSpex Compilation Blocker: Root Cause and Fix Documentation
+
+### Root Cause
+
+A dependency conflict existed for the `stream_data` package between:
+- [`apps/prismatic/mix.exs`](apps/prismatic/mix.exs): `{:stream_data, "~> 1.0", only: :test}`
+- [`apps/prismatic_storage_core/mix.exs`](apps/prismatic_storage_core/mix.exs): `{:stream_data, "~> 1.1", only: [:test, :dev]}`
+
+This caused `mix deps.get` and compilation to fail for all umbrella apps, including those using OpenApiSpex, due to incompatible `:only` options and version constraints.
+
+### Fix Applied
+
+- Updated [`apps/prismatic/mix.exs`](apps/prismatic/mix.exs) to use `{:stream_data, "~> 1.1", only: [:test, :dev]}` for compatibility with other umbrella apps.
+- Ran `mix deps.get` and `mix compile` in all affected apps (`prismatic`, `prismatic_storage_core`, `prismatic_storage`), confirming successful builds.
+
+### Impacted Modules/Files
+
+- [`apps/prismatic/mix.exs`](apps/prismatic/mix.exs)
+- [`apps/prismatic_storage_core/mix.exs`](apps/prismatic_storage_core/mix.exs) (reference only, no change needed)
+
+### Outcome
+
+- All OpenApiSpex-dependent services now compile successfully.
+- No further OpenApiSpex-related compilation blockers detected.

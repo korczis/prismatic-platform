@@ -1,0 +1,38 @@
+<Layouts.app flash={@flash}>
+  <div class="max-w-md mx-auto mt-12 p-8 bg-white dark:bg-gray-900 rounded-lg shadow-md">
+    <h1 class="text-2xl font-bold mb-6 text-center">Register</h1>
+    <form method="post" action="#">
+      <.input
+        field={{:user, :email}}
+        type="email"
+        label="Email"
+        required
+        class="mb-4"
+      />
+      <.input
+        field={{:user, :password}}
+        type="password"
+        label="Password"
+        required
+        class="mb-4"
+      />
+      <.input
+        field={{:user, :password_confirmation}}
+        type="password"
+        label="Confirm Password"
+        required
+        class="mb-6"
+      />
+      <button
+        type="submit"
+        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded transition-colors duration-200"
+      >
+        Create Account
+      </button>
+    </form>
+    <div class="mt-4 text-center">
+      <span class="text-gray-600 dark:text-gray-400">Already have an account?</span>
+      <a href="/login" class="text-blue-600 hover:underline ml-1">Log in</a>
+    </div>
+  </div>
+</Layouts.app>

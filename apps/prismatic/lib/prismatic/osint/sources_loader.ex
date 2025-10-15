@@ -464,8 +464,42 @@ defmodule Prismatic.OSINT.SourcesLoader do
 
             %{acc | indexed: indexed}
 
-          {:error, reason} ->
-            Logger.error("[OSINT Sources] Failed to index batch #{batch_num}: #{inspect(reason)}")
+          {:partial, successes, failures} ->
+            indexed = acc.indexed + length(successes)
+            failed = acc.failed + length(failures)
+
+            if show_progress do
+              progress = Float.round(indexed / total * 100, 1)
+              Logger.warning(
+                "[OSINT Sources] Partial batch index: #{indexed}/#{total} (#{progress}%) - Batch #{batch_num} | " <>
+                  "❌ #{length(failures)} failed, #{length(successes)} succeeded"
+              )
+              Enum.each(failures, fn {:error, {src, reason}} ->
+                Logger.error("""
+                [OSINT Sources] Failed to index source in batch #{batch_num}:
+                  id: #{inspect(src.id)}
+                  readable_id: #{inspect(Map.get(src, :readable_id, nil))}
+                  file_path: #{inspect(Map.get(src, :file_path, nil))}
+                  error: #{inspect(reason)}
+                  source: #{inspect(src)}
+                """)
+              end)
+            end
+
+            %{acc | indexed: indexed, failed: failed}
+
+          {:error, {:batch_index_failed, failed_sources}} ->
+            Logger.error("[OSINT Sources] Failed to index entire batch #{batch_num}: All sources failed")
+            Enum.each(failed_sources, fn %{source: src, error: reason} ->
+              Logger.error("""
+              [OSINT Sources] Failed to index source in batch #{batch_num}:
+                id: #{inspect(src.id)}
+                readable_id: #{inspect(Map.get(src, :readable_id, nil))}
+                file_path: #{inspect(Map.get(src, :file_path, nil))}
+                error: #{inspect(reason)}
+                source: #{inspect(src)}
+              """)
+            end)
             %{acc | failed: acc.failed + length(batch)}
         end
       end)
@@ -476,13 +510,45 @@ defmodule Prismatic.OSINT.SourcesLoader do
   defp index_batch(adapter, sources) do
     results =
       Enum.map(sources, fn source ->
-        PrismaticStorageMeilisearch.put(adapter, source.id, source)
+        case PrismaticStorageMeilisearch.put(adapter, source.id, source) do
+          :ok ->
+            {:ok, source}
+
+          {:error, reason} = _err ->
+            Logger.error("""
+            [OSINT Sources] Failed to index source:
+              id: #{inspect(source.id)}
+              readable_id: #{inspect(Map.get(source, :readable_id, nil))}
+              file_path: #{inspect(Map.get(source, :file_path, nil))}
+              error: #{inspect(reason)}
+              source: #{inspect(source)}
+            """)
+            {:error, {source, reason}}
+        end
       end)
 
-    if Enum.all?(results, &(&1 == :ok)) do
-      :ok
-    else
-      {:error, :batch_index_failed}
+    successes = Enum.filter(results, fn
+      {:ok, _} -> true
+      _ -> false
+    end)
+
+    failures = Enum.filter(results, fn
+      {:error, _} -> true
+      _ -> false
+    end)
+
+    cond do
+      length(successes) == 0 ->
+        # All failed, batch is a total failure
+        {:error, {:batch_index_failed, Enum.map(failures, fn {:error, {src, reason}} -> %{source: src, error: reason} end)}}
+
+      length(failures) == 0 ->
+        # All succeeded
+        :ok
+
+      true ->
+        # Partial success: return both
+        {:partial, successes, failures}
     end
   end
 

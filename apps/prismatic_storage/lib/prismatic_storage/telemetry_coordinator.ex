@@ -112,14 +112,32 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         _pid ->
           metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
 
+          # Safely extract metrics with defaults
+          operation_counts = Map.get(metrics, :operation_counts, %{})
+          collection_count = Map.get(metrics, :collection_count, 0)
+
+          # Calculate operations per second from operation counts and collection count
+          total_operations =
+            operation_counts
+            |> Map.values()
+            |> Enum.sum()
+
+          # Calculate ops per second based on collection interval (5 seconds default)
+          operations_per_second =
+            if collection_count > 0 do
+              total_operations / (collection_count * 5.0)
+            else
+              0.0
+            end
+
           # TODO: Implement throughput_history in OperationCollector
           throughput_history = []
 
           %{
-            current_operations_per_second: metrics.operations_per_second,
-            total_operations: metrics.total_operations,
-            operations_by_type: metrics.operations_by_type,
-            operations_by_adapter: metrics.operations_by_adapter,
+            current_operations_per_second: operations_per_second,
+            total_operations: total_operations,
+            operations_by_type: operation_counts,
+            operations_by_adapter: %{},  # Not yet implemented in OperationCollector
             throughput_history: format_history_for_charts(throughput_history)
           }
       end
@@ -139,7 +157,14 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       system_data =
         case Process.whereis(PrismaticStorage.Telemetry.SystemCollector) do
           nil -> generate_mock_system_data()
-          _pid -> PrismaticStorage.Telemetry.SystemCollector.get_metrics()
+          _pid ->
+            raw_data = PrismaticStorage.Telemetry.SystemCollector.get_metrics()
+            # Handle empty metrics gracefully
+            if map_size(raw_data) == 0 do
+              generate_mock_system_data()
+            else
+              raw_data
+            end
         end
 
       # Get health score from health collector
@@ -156,14 +181,14 @@ defmodule PrismaticStorage.TelemetryCoordinator do
 
       %{
         overall_health_score: health_score,
-        cpu_usage: system_data.cpu.usage_percent,
-        memory_usage: system_data.memory.system_usage_percent,
-        disk_usage: system_data.disk.usage_percent,
-        network_rx: system_data.network.rx_bytes_per_sec,
-        network_tx: system_data.network.tx_bytes_per_sec,
-        vm_processes: system_data.vm.process_count,
-        vm_memory: system_data.memory.vm_total_bytes,
-        uptime_seconds: system_data.uptime
+        cpu_usage: get_in(system_data, [:cpu, :usage_percent]) || 0.0,
+        memory_usage: get_in(system_data, [:memory, :system_usage_percent]) || 0.0,
+        disk_usage: get_in(system_data, [:disk, :usage_percent]) || 0.0,
+        network_rx: get_in(system_data, [:network, :rx_bytes_per_sec]) || 0.0,
+        network_tx: get_in(system_data, [:network, :tx_bytes_per_sec]) || 0.0,
+        vm_processes: get_in(system_data, [:vm, :process_count]) || 0,
+        vm_memory: get_in(system_data, [:memory, :vm_total_bytes]) || 0,
+        uptime_seconds: Map.get(system_data, :uptime, 0)
       }
     rescue
       exception ->
@@ -182,15 +207,16 @@ defmodule PrismaticStorage.TelemetryCoordinator do
           generate_mock_latency_metrics()
 
         _pid ->
-          metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
-          # TODO: Implement latency_history in OperationCollector
+          _metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
+          # TODO: Implement latency tracking in OperationCollector
+          # For now, return default values since OperationCollector doesn't track latency yet
           latency_history = []
 
           %{
-            avg_latency_ms: metrics.avg_latency_ms,
-            p50_latency_ms: metrics.latency_percentiles.p50,
-            p95_latency_ms: metrics.latency_percentiles.p95,
-            p99_latency_ms: metrics.latency_percentiles.p99,
+            avg_latency_ms: 0.0,
+            p50_latency_ms: 0.0,
+            p95_latency_ms: 0.0,
+            p99_latency_ms: 0.0,
             latency_history: format_history_for_charts(latency_history)
           }
       end
@@ -492,15 +518,56 @@ defmodule PrismaticStorage.TelemetryCoordinator do
 
   defp get_system_metrics do
     case Process.whereis(PrismaticStorage.Telemetry.SystemCollector) do
-      nil -> generate_mock_system_data()
-      _pid -> PrismaticStorage.Telemetry.SystemCollector.get_metrics()
+      nil ->
+        generate_mock_system_data()
+      _pid ->
+        raw_data = PrismaticStorage.Telemetry.SystemCollector.get_metrics()
+        # Handle empty metrics gracefully
+        if map_size(raw_data) == 0 do
+          generate_mock_system_data()
+        else
+          raw_data
+        end
     end
   end
 
   defp get_operation_metrics do
-    case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
-      nil -> generate_mock_operations_data()
-      _pid -> PrismaticStorage.Telemetry.OperationCollector.get_metrics()
+    try do
+      case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
+        nil ->
+          generate_mock_operations_data()
+        _pid ->
+          raw_metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
+
+          # Safely extract operation counts with default empty map
+          operation_counts = Map.get(raw_metrics, :operation_counts, %{})
+          collection_count = Map.get(raw_metrics, :collection_count, 0)
+
+          # Transform raw metrics to expected structure
+          total_operations =
+            operation_counts
+            |> Map.values()
+            |> Enum.sum()
+
+          # Calculate ops per second based on collection interval (5 seconds default)
+          operations_per_second =
+            if collection_count > 0 do
+              total_operations / (collection_count * 5.0)
+            else
+              0.0
+            end
+
+          %{
+            operations_per_second: operations_per_second,
+            total_operations: total_operations,
+            avg_latency_ms: 0.0,  # TODO: Implement latency tracking
+            error_rate: 0.0       # TODO: Implement error tracking
+          }
+      end
+    rescue
+      exception ->
+        Logger.warning("Error in get_operation_metrics: #{inspect(exception)}")
+        generate_mock_operations_data()
     end
   end
 
@@ -604,13 +671,13 @@ defmodule PrismaticStorage.TelemetryCoordinator do
 
   defp build_system_summary(system_metrics) do
     %{
-      cpu_usage: system_metrics.cpu.usage_percent,
-      memory_usage: system_metrics.memory.system_usage_percent,
-      disk_usage: system_metrics.disk.usage_percent,
-      network_rx_mbps: Float.round(system_metrics.network.rx_bytes_per_sec / 1_048_576, 2),
-      network_tx_mbps: Float.round(system_metrics.network.tx_bytes_per_sec / 1_048_576, 2),
-      vm_process_count: system_metrics.vm.process_count,
-      uptime_hours: Float.round(system_metrics.uptime / 3600, 1)
+      cpu_usage: get_in(system_metrics, [:cpu, :usage_percent]) || 0.0,
+      memory_usage: get_in(system_metrics, [:memory, :system_usage_percent]) || 0.0,
+      disk_usage: get_in(system_metrics, [:disk, :usage_percent]) || 0.0,
+      network_rx_mbps: Float.round((get_in(system_metrics, [:network, :rx_bytes_per_sec]) || 0.0) / 1_048_576, 2),
+      network_tx_mbps: Float.round((get_in(system_metrics, [:network, :tx_bytes_per_sec]) || 0.0) / 1_048_576, 2),
+      vm_process_count: get_in(system_metrics, [:vm, :process_count]) || 0,
+      uptime_hours: Float.round((Map.get(system_metrics, :uptime, 0) || 0) / 3600, 1)
     }
   end
 

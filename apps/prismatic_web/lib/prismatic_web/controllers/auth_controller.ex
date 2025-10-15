@@ -6,6 +6,13 @@ defmodule PrismaticWeb.AuthController do
 
   use PrismaticWeb, :controller
 
+  @doc """
+  Renders the user registration page.
+  """
+  def register(conn, _params) do
+    render(conn, "register.html")
+  end
+
   alias PrismaticWeb.Accounts
   alias PrismaticWeb.Accounts.MFA
   alias PrismaticWeb.Plugs.RequireMfa

@@ -36,6 +36,7 @@ defmodule PrismaticAgents.MixProject do
 
   defp deps do
     [
+      {:prismatic_core, in_umbrella: true},
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.0"},
       {:telemetry_metrics, "~> 1.0"},
@@ -49,7 +50,8 @@ defmodule PrismaticAgents.MixProject do
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:excoveralls, "~> 0.18", only: :test},
-      {:stream_data, "~> 1.0", only: :test}
+      {:stream_data, "~> 1.0", only: :test},
+      {:meck, "~> 0.9.2", only: :test}
     ]
   end
 

@@ -78,7 +78,7 @@ defmodule Prismatic.MixProject do
 
       # Development and testing
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},
-      {:stream_data, "~> 1.0", only: :test}
+      {:stream_data, "~> 1.1", only: [:test, :dev]}
     ]
   end
 

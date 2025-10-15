@@ -59,6 +59,56 @@ Welcome to the Prismatic project documentation. This system combines a working P
 - [`psychological-warfare/`](psychological-warfare/) - Advanced analysis and countermeasures
 - [`reasoning/`](reasoning/) - Logic engines and formal reasoning integration
 
+---
+
+## 📊 Throughput Threshold Tuning & Alerting
+
+### Overview
+
+The metrics collector monitors system throughput and triggers alerts if throughput falls below a configurable threshold. To reduce noise, alerts are only triggered if the threshold is violated for a sustained period (N consecutive intervals).
+
+### How It Works
+
+- **Throughput is measured** as the total number of requests/events per second, averaged over a 60-second window.
+- **Thresholds** are defined in the collector and can be configured via application environment variables:
+  - `:low_throughput` threshold (default: 1.0 requests/sec)
+  - `:throughput_consecutive_required` (default: 3 intervals)
+  - `:throughput_history_length` (default: 5 intervals)
+- **Sustained violation logic:** An alert is only triggered if the throughput is below the threshold for N consecutive checks (e.g., 3 times in a row).
+- **Alert context:** When an alert is triggered, the log includes:
+  - The current throughput value
+  - The threshold value
+  - The recent throughput history
+  - The required and actual number of consecutive violations
+
+### Example Alert Log
+
+```
+[ALERT] Threshold violation detected: throughput
+  - Current value: 0.0
+  - Threshold: 1.0
+  - Recent history: [0.0, 0.0, 0.0]
+  - Required consecutive violations: 3
+  - Actual consecutive violations: 3
+  - Additional context: %{}
+```
+
+### Tuning Recommendations
+
+- **Set the threshold** to match your expected minimum traffic. For low-traffic environments, consider lowering the threshold to avoid false positives.
+- **Adjust the consecutive violation count** to control alert sensitivity. Higher values reduce noise but may delay detection.
+- **Monitor the alert logs** for context on recent traffic and adjust settings as needed.
+
+### Configuration
+
+Set these in your `config.exs` or runtime environment:
+
+```elixir
+config :prismatic_web,
+  throughput_consecutive_required: 3,
+  throughput_history_length: 5
+```
+
 ### 🌐 Infrastructure & Operations
 - [`api/`](api/) - REST/GraphQL API documentation and patterns
 - [`operations/`](operations/) - Deployment, monitoring, and maintenance
@@ -340,6 +390,49 @@ mix version.bump minor
 
 ## 📊 **Documentation Metrics**
 
+---
+
+## 🛡️ OSINT Source Indexing: Timeout, Retry, and Error Handling
+
+### Timeout & Retry Strategy
+
+- All HTTP requests to Meilisearch (and other OSINT sources) use a configurable timeout (default: 5s, can be increased in config).
+- Transient timeouts (e.g., `%Req.TransportError{reason: :timeout}`) are automatically retried up to 4 times with exponential backoff (1s, 2s, 4s, 8s).
+- Persistent timeouts (after all retries) are logged as errors, including the request details and source URL for operator review.
+
+### Error Logging
+
+- All failed source indexing attempts (including timeouts and HTTP errors) are logged with:
+  - Source ID and readable ID
+  - File path and source URL (if available)
+  - Error details (including full `%Req.TransportError{}` struct)
+- Operators can review logs for persistent failures and take corrective action.
+
+### Parallelization & Rate Limiting
+
+- Source indexing is performed in batches (default: 100 per batch).
+- For external OSINT sources, rate limiting and parallelization are handled at the batch and request level to avoid overloading external services.
+- Rate limiting and concurrency settings can be tuned in the loader and client modules.
+
+### Configuration
+
+- Timeout, retry, and batch size are configurable in the application environment or via loader options.
+- Example (in `config.exs`):
+
+  ```elixir
+  config :prismatic_storage_meilisearch,
+    timeout: 10_000, # 10 seconds
+    max_results: 1000
+  ```
+
+### Operator Guidance
+
+- Review logs for `[Meilisearch] Persistent timeout` and `[OSINT Sources] Failed to index source` for actionable errors.
+- Adjust timeout and retry settings as needed for slow or unreliable sources.
+- For persistent failures, verify source availability and network connectivity.
+
+---
+
 | Metric                 | Current | Target | Evidence                   |
 | ---------------------- | ------- | ------ | -------------------------- |
 | ADR Compliance         | 100%    | 100%   | `ci:adr:validation`        |
@@ -396,6 +489,35 @@ mix version.bump minor
 4. Ensure cross-references: `mix adr.cross_ref`
 5. Commit with validation: Pre-commit hooks enforce quality
 
+---
+
+## 🛡️ Documentation Scan List Maintenance & Missing Files
+
+### Maintaining the Documentation Scan List
+
+- The documentation scanner automatically discovers all Markdown files (`.md`, `.markdown`) under the `docs/` directory.
+- To add new documentation to the scan, place your file in the appropriate subdirectory under `docs/`.
+- To remove a file from scanning, delete it from the `docs/` directory or move it outside the documentation tree.
+- If you rename or move files, update all links and references to avoid broken or missing file warnings.
+
+### Handling Missing Files
+
+- If the scanner encounters missing files (e.g., referenced in links but not present), it will **skip them gracefully** and log a summary at the end of the scan.
+- The scan summary will include a list of all missing files for operator review.
+- **No excessive warnings** will be logged for each missing file; only a summary is provided.
+- To resolve missing file warnings:
+  1. Restore or create the missing file in the correct location, **or**
+  2. Update or remove links/references to the missing file in your documentation.
+
+### Pre-Scan Validation
+
+- The scanner performs a pre-scan check for file existence before attempting to read or analyze each file.
+- This ensures that only valid, present files are processed, and missing files are reported in the summary.
+
+**Best Practice:**  
+Run `mix docs.validate` or trigger a documentation health check after making changes to ensure all files are present and all links are valid.
+
+---
 ### **For Architecture Decisions**
 
 1. Start with concept: Create IDEA document

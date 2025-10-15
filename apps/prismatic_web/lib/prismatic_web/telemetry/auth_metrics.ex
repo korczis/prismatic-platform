@@ -417,12 +417,16 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
 
     %{
       total_runs: runs,
-      last_run_at: last_run_at && DateTime.from_unix!(last_run_at),
+      last_run_at: safe_from_unix(last_run_at),
       last_run_deleted: last_deleted,
       deleted_by_type: deleted_by_type,
       total_deleted: Enum.sum(Map.values(deleted_by_type))
     }
   end
+
+  defp safe_from_unix(nil), do: nil
+  defp safe_from_unix(ts) when is_integer(ts) and ts > 0, do: DateTime.from_unix!(ts)
+  defp safe_from_unix(_), do: nil
 
   defp get_rate_limit_stats do
     [{:rate_limit_blocks, total_blocks}] = :ets.lookup(@table, :rate_limit_blocks)

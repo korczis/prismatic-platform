@@ -12,10 +12,11 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
     user = socket.assigns.current_user
 
     if is_nil(user) do
-      {:ok,
-       socket
-       |> put_flash(:error, "You must be logged in to access this page.")
-       |> redirect(to: "/login")}
+      {
+        :ok,
+        redirect(socket, to: "/login")
+        # |> put_flash(:error, "You must be logged in to access this page.")
+      }
     else
       {:ok,
        socket

@@ -141,6 +141,8 @@ defmodule PrismaticWeb.Router do
   scope "/", PrismaticWeb do
     pipe_through :secure_browser
 
+    # Registration page
+    get "/register", AuthController, :register
     live "/login", Auth.LoginLive, :index
     delete "/logout", AuthController, :logout
 
@@ -999,4 +1001,6 @@ defmodule PrismaticWeb.Router do
       live "/mirror", PrismaticWeb.MirrorLive, :index
     end
   end
+  # Catch-all route for unmatched paths (404)
+  match :*, "/*path", PrismaticWeb.ErrorController, :not_found
 end

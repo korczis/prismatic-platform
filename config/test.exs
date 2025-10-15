@@ -42,7 +42,7 @@ config :prismatic, Prismatic.Repo,
   hostname: "localhost",
   database: "prismatic_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Sandbox,
-  pool_size: System.schedulers_online() * 2
+  pool_size: 15
 
 config :prismatic, :chaos,
   # Enabled for automated testing
@@ -147,7 +147,7 @@ config :prismatic_web, PrismaticWeb.Repo,
   hostname: "localhost",
   database: "prismatic_web_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Sandbox,
-  pool_size: System.schedulers_online() * 2
+  pool_size: 15
 
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false

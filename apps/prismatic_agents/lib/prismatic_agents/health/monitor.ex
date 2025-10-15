@@ -54,6 +54,21 @@ defmodule PrismaticAgents.Health.Monitor do
   end
 
   @doc """
+  Exposes a /healthz endpoint for external monitoring.
+  Returns a summary of system health, including status, unhealthy agents, and degraded agents.
+  """
+  def healthz_summary do
+    {:ok, health} = system_health()
+    %{
+      status: health[:overall_status],
+      unhealthy_agents: health[:unhealthy_agent_ids],
+      degraded_agents: Map.get(health[:log_context], :degraded_agents, []),
+      last_health_check: health[:last_health_check],
+      timestamp: DateTime.utc_now()
+    }
+  end
+
+  @doc """
   Gets system-wide health status.
 
   ## Examples
@@ -198,34 +213,112 @@ defmodule PrismaticAgents.Health.Monitor do
 
   defp perform_health_check(state) do
     {:ok, all_agents} = Registry.list_all_agents()
-
     now = DateTime.utc_now()
     unhealthy = MapSet.new()
     stale = MapSet.new()
 
+    # Use Task.async_stream for concurrent health checks with timeout and back-pressure
+    timeout_ms = 5_000
+    max_concurrency = 10
+
+    results =
+      Task.async_stream(
+        all_agents,
+        fn agent ->
+          try do
+            {:ok, check_agent_health(agent)}
+          rescue
+            e ->
+              {:error, {:exception, e, __STACKTRACE__}}
+          catch
+            :exit, reason ->
+              {:error, {:exit, reason}}
+          end
+        end,
+        timeout: timeout_ms,
+        max_concurrency: max_concurrency,
+        on_timeout: :kill_task
+      )
+      |> Enum.zip(all_agents)
+      |> Enum.map(fn
+        {{:ok, {:ok, health_status}}, agent} ->
+          {agent, health_status}
+        {{:exit, _}, agent} ->
+          # Timeout or abnormal exit
+          {agent, {:error, :timeout}}
+        {{:ok, {:error, reason}}, agent} ->
+          {agent, {:error, reason}}
+      end)
+
     {unhealthy, stale} =
-      Enum.reduce(all_agents, {unhealthy, stale}, fn agent, {unh, st} ->
-        health_status = check_agent_health(agent)
+      Enum.reduce(results, {unhealthy, stale}, fn
+        {agent, {:error, :timeout}}, {unh, st} ->
+          # Mark as unhealthy, log timeout, and emit telemetry
+          Logger.error(
+            "[HealthCheckTimeout] GenServer timeout in #{inspect(__MODULE__)}.perform_health_check/1 for agent=#{inspect(agent.id)}"
+          )
+          :telemetry.execute(
+            [:prismatic_agents, :health_check, :timeout],
+            %{agent_id: agent.id, module: __MODULE__, function: "perform_health_check", args: [agent.id]},
+            %{timestamp: now, process_state: Process.info(self())}
+          )
+          unh = MapSet.put(unh, agent.id)
+          {unh, st}
 
-        unh =
-          if health_status.status == :unhealthy do
-            MapSet.put(unh, agent.id)
-          else
-            unh
-          end
+        {agent, {:error, {:exception, e, stacktrace}}}, {unh, st} ->
+          Logger.error(
+            "[HealthCheckException] Exception in #{inspect(__MODULE__)}.perform_health_check/1 for agent=#{inspect(agent.id)}: #{Exception.message(e)}\n#{Exception.format_stacktrace(stacktrace)}"
+          )
+          :telemetry.execute(
+            [:prismatic_agents, :health_check, :exception],
+            %{agent_id: agent.id, module: __MODULE__, function: "perform_health_check", args: [agent.id], exception: Exception.message(e)},
+            %{timestamp: now, stacktrace: stacktrace, process_state: Process.info(self())}
+          )
+          unh = MapSet.put(unh, agent.id)
+          {unh, st}
 
-        # Check if agent is stale (no heartbeat in configured threshold)
-        seconds_since_heartbeat = DateTime.diff(now, agent.last_heartbeat)
+        {agent, {:error, {:exit, reason}}}, {unh, st} ->
+          Logger.error(
+            "[HealthCheckExit] Exit in #{inspect(__MODULE__)}.perform_health_check/1 for agent=#{inspect(agent.id)}: #{inspect(reason)}"
+          )
+          :telemetry.execute(
+            [:prismatic_agents, :health_check, :exit],
+            %{agent_id: agent.id, module: __MODULE__, function: "perform_health_check", args: [agent.id], exit_reason: inspect(reason)},
+            %{timestamp: now, process_state: Process.info(self())}
+          )
+          unh = MapSet.put(unh, agent.id)
+          {unh, st}
 
-        st =
-          if seconds_since_heartbeat > div(@stale_threshold, 1000) do
-            Logger.warning("Stale agent detected: #{agent.id} (#{seconds_since_heartbeat}s)")
-            MapSet.put(st, agent.id)
-          else
-            st
-          end
+        {agent, {:error, reason}}, {unh, st} ->
+          # Log all failed health checks with full context, including dependency status and error details
+          Logger.error("""
+            [HealthCheckFailure] Health check failed for agent=#{inspect(agent.id)}
+            Reason: #{inspect(reason)}
+            Dependency status: #{inspect(agent.type)}
+            Agent metadata: #{inspect(agent)}
+          """)
+          unh = MapSet.put(unh, agent.id)
+          {unh, st}
 
-        {unh, st}
+        {agent, health_status}, {unh, st} when is_map(health_status) ->
+          unh =
+            if health_status.status == :unhealthy do
+              MapSet.put(unh, agent.id)
+            else
+              unh
+            end
+
+          seconds_since_heartbeat = DateTime.diff(now, agent.last_heartbeat)
+
+          st =
+            if seconds_since_heartbeat > div(@stale_threshold, 1000) do
+              Logger.warning("Stale agent detected: #{agent.id} (#{seconds_since_heartbeat}s)")
+              MapSet.put(st, agent.id)
+            else
+              st
+            end
+
+          {unh, st}
       end)
 
     %{
@@ -240,12 +333,16 @@ defmodule PrismaticAgents.Health.Monitor do
     now = DateTime.utc_now()
     seconds_since_heartbeat = DateTime.diff(now, metadata.last_heartbeat)
 
-    status =
+    {status, error_details} =
       cond do
-        seconds_since_heartbeat > div(@stale_threshold, 1000) -> :stale
-        metadata.status == :error -> :unhealthy
-        metadata.task_count > 0 and calculate_success_rate(metadata) < 50.0 -> :degraded
-        true -> :healthy
+        seconds_since_heartbeat > div(@stale_threshold, 1000) ->
+          {:stale, %{reason: "No heartbeat", seconds_since_heartbeat: seconds_since_heartbeat}}
+        metadata.status == :error ->
+          {:unhealthy, %{reason: "Agent reported error status"}}
+        metadata.task_count > 0 and calculate_success_rate(metadata) < 50.0 ->
+          {:degraded, %{reason: "Low success rate", success_rate: calculate_success_rate(metadata)}}
+        true ->
+          {:healthy, %{}}
       end
 
     %{
@@ -255,8 +352,26 @@ defmodule PrismaticAgents.Health.Monitor do
       last_heartbeat: metadata.last_heartbeat,
       seconds_since_heartbeat: seconds_since_heartbeat,
       task_count: metadata.task_count,
-      current_status: metadata.status
+      current_status: metadata.status,
+      error_details: error_details
     }
+  rescue
+    e in RuntimeError ->
+      Logger.error(
+        "[HealthCheckException] Exception in #{inspect(__MODULE__)}.check_agent_health/1 for agent=#{inspect(metadata.id)}: #{Exception.message(e)}"
+      )
+      {:error, %{type: :exception, message: Exception.message(e), stacktrace: __STACKTRACE__}}
+    e ->
+      Logger.error(
+        "[HealthCheckException] Exception in #{inspect(__MODULE__)}.check_agent_health/1 for agent=#{inspect(metadata.id)}: #{inspect(e)}"
+      )
+      {:error, %{type: :exception, message: inspect(e), stacktrace: __STACKTRACE__}}
+  catch
+    :exit, reason ->
+      Logger.error(
+        "[HealthCheckExit] Exit in #{inspect(__MODULE__)}.check_agent_health/1 for agent=#{inspect(metadata.id)}: #{inspect(reason)}"
+      )
+      {:error, %{type: :timeout, reason: inspect(reason)}}
   end
 
   defp calculate_success_rate(_metadata) do
@@ -284,7 +399,10 @@ defmodule PrismaticAgents.Health.Monitor do
       overall_status: determine_overall_status(agent_statuses),
       last_health_check: state.last_health_check,
       unhealthy_agent_ids: MapSet.to_list(state.unhealthy_agents),
-      stale_agent_ids: MapSet.to_list(state.stale_agents)
+      stale_agent_ids: MapSet.to_list(state.stale_agents),
+      log_context: %{
+        timestamp: DateTime.utc_now()
+      }
     }
   end
 

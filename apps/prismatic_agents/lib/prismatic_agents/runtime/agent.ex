@@ -263,8 +263,18 @@ defmodule PrismaticAgents.Runtime.Agent do
 
   @impl true
   def handle_call(:health_check, _from, state) do
+    {status, error_details} =
+      cond do
+        state.status == :error ->
+          {:unhealthy, %{reason: "Agent process in error state"}}
+        state.error_count > 0 and calculate_success_rate(state) < 50.0 ->
+          {:degraded, %{reason: "Low success rate", success_rate: calculate_success_rate(state)}}
+        true ->
+          {:healthy, %{}}
+      end
+
     health = %{
-      status: get_health_status(state),
+      status: status,
       agent_id: state.id,
       type: state.type,
       uptime: DateTime.diff(DateTime.utc_now(), state.started_at),
@@ -272,7 +282,8 @@ defmodule PrismaticAgents.Runtime.Agent do
       success_rate: calculate_success_rate(state),
       average_duration: calculate_average_duration(state),
       current_status: state.status,
-      last_task_at: state.last_task_at
+      last_task_at: state.last_task_at,
+      error_details: error_details
     }
 
     {:reply, {:ok, health}, state}
@@ -374,13 +385,6 @@ defmodule PrismaticAgents.Runtime.Agent do
      }}
   end
 
-  defp get_health_status(state) do
-    cond do
-      state.status == :error -> :unhealthy
-      state.error_count > 0 and calculate_success_rate(state) < 50.0 -> :degraded
-      true -> :healthy
-    end
-  end
 
   defp calculate_success_rate(state) do
     if state.task_count > 0 do

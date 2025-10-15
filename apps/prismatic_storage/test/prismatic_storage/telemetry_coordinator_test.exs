@@ -36,20 +36,42 @@ defmodule PrismaticStorage.TelemetryCoordinatorTest do
       assert length(stats) >= 0
     end
 
-    test "get_operations_metrics returns operation metrics" do
+    test "get_operations_metrics returns operation metrics with correct structure" do
       metrics = TelemetryCoordinator.get_operations_metrics()
 
       assert is_map(metrics)
-      # Operations metrics should be available
-      assert map_size(metrics) >= 0
+      # Operations metrics should have expected keys
+      assert Map.has_key?(metrics, :current_operations_per_second)
+      assert Map.has_key?(metrics, :total_operations)
+      assert Map.has_key?(metrics, :operations_by_type)
+      assert Map.has_key?(metrics, :operations_by_adapter)
+      assert Map.has_key?(metrics, :throughput_history)
+
+      # Values should be the correct types
+      assert is_number(metrics.current_operations_per_second)
+      assert is_number(metrics.total_operations)
+      assert is_map(metrics.operations_by_type)
+      assert is_map(metrics.operations_by_adapter)
+      assert is_list(metrics.throughput_history)
     end
 
-    test "get_latency_metrics returns latency data" do
+    test "get_latency_metrics returns latency data with correct structure" do
       metrics = TelemetryCoordinator.get_latency_metrics()
 
       assert is_map(metrics)
-      # Latency metrics should be available
-      assert map_size(metrics) >= 0
+      # Latency metrics should have expected keys
+      assert Map.has_key?(metrics, :avg_latency_ms)
+      assert Map.has_key?(metrics, :p50_latency_ms)
+      assert Map.has_key?(metrics, :p95_latency_ms)
+      assert Map.has_key?(metrics, :p99_latency_ms)
+      assert Map.has_key?(metrics, :latency_history)
+
+      # Values should be the correct types
+      assert is_number(metrics.avg_latency_ms)
+      assert is_number(metrics.p50_latency_ms)
+      assert is_number(metrics.p95_latency_ms)
+      assert is_number(metrics.p99_latency_ms)
+      assert is_list(metrics.latency_history)
     end
 
     test "get_error_metrics returns error data" do
@@ -99,6 +121,42 @@ defmodule PrismaticStorage.TelemetryCoordinatorTest do
 
       assert is_map(health)
       # Empty map is valid (no adapters registered)
+    end
+
+    test "handles empty operation counts without KeyError" do
+      # This tests the original KeyError bug that was fixed
+      # Should not raise KeyError when operation_counts is empty
+      metrics = TelemetryCoordinator.get_operations_metrics()
+
+      assert is_map(metrics)
+      assert is_number(metrics.current_operations_per_second)
+      assert is_number(metrics.total_operations)
+      # Should handle empty maps gracefully
+      assert metrics.current_operations_per_second >= 0
+      assert metrics.total_operations >= 0
+    end
+
+    test "handles missing latency data without KeyError" do
+      # Should not raise KeyError when latency data is missing
+      metrics = TelemetryCoordinator.get_latency_metrics()
+
+      assert is_map(metrics)
+      assert is_number(metrics.avg_latency_ms)
+      # Should return sensible defaults when data not available
+      assert metrics.avg_latency_ms >= 0
+    end
+
+    test "dashboard data is safe with empty collectors" do
+      # Should build dashboard data even when collectors return empty data
+      dashboard = TelemetryCoordinator.get_dashboard_data()
+
+      assert is_map(dashboard)
+      assert Map.has_key?(dashboard, :timestamp)
+      assert Map.has_key?(dashboard, :overall_health)
+      assert Map.has_key?(dashboard, :performance)
+      assert Map.has_key?(dashboard, :system_resources)
+      assert Map.has_key?(dashboard, :adapters)
+      assert Map.has_key?(dashboard, :alerts)
     end
 
     test "concurrent metric requests are handled safely" do

@@ -482,12 +482,24 @@ defmodule PrismaticStorage.Analytics do
   end
 
   # Handle operations without adapter (e.g., adapter_not_found errors)
+  # Handle operations where adapter was not found (avoid KeyError)
   defp process_telemetry_event(
          state,
          [:prismatic_storage, :operation, :stop],
          _measurements,
-         _metadata
+         %{error: {:adapter_not_found, _}} = _metadata
        ) do
+    # Silently ignore - operation failed before adapter resolution
+    state
+  end
+
+  # Fallback for other cases with missing adapter (legacy support)
+  defp process_telemetry_event(
+         state,
+         [:prismatic_storage, :operation, :stop],
+         _measurements,
+         metadata
+       ) when not is_map_key(metadata, :adapter) do
     # Silently ignore - operation failed before adapter resolution
     state
   end
@@ -508,12 +520,24 @@ defmodule PrismaticStorage.Analytics do
   end
 
   # Handle exceptions without adapter (e.g., adapter_not_found errors)
+  # Handle exceptions where adapter was not found (avoid KeyError)
   defp process_telemetry_event(
          state,
          [:prismatic_storage, :operation, :exception],
          _measurements,
-         _metadata
+         %{error: {:adapter_not_found, _}} = _metadata
        ) do
+    # Silently ignore - exception occurred before adapter resolution
+    state
+  end
+
+  # Fallback for other cases with missing adapter (legacy support)
+  defp process_telemetry_event(
+         state,
+         [:prismatic_storage, :operation, :exception],
+         _measurements,
+         metadata
+       ) when not is_map_key(metadata, :adapter) do
     # Silently ignore - exception occurred before adapter resolution
     state
   end

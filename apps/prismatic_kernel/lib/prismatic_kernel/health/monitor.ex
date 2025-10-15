@@ -2,6 +2,16 @@ defmodule PrismaticKernel.Health.Monitor do
   @moduledoc """
   Health Monitor for the Prismatic Self-Healing Kernel.
 
+  ## Error Handling and Timeout Strategy (v1.8+)
+
+  - **Per-check timeouts:** Each health check is executed in its own Task with a 10s timeout. If a check exceeds this, it is logged and reported as an error result, but does not affect other checks.
+  - **Slow check logging:** Any check taking longer than 5s is logged as "slow" for further investigation.
+  - **Global timeout:** The GenServer call timeout for `run_health_check/0` is increased to 60s to accommodate slow/parallel checks.
+  - **Error isolation:** A single slow or failing check cannot crash the monitor or block all results. All errors and timeouts are logged and returned in the check results.
+  - **Documentation:** This strategy ensures robust, observable, and fault-tolerant health monitoring.
+
+  See `run_diagnostic_checks/1` for implementation details.
+
   This GenServer continuously monitors the health of the entire Prismatic platform,
   running diagnostic checks across all apps and components. It detects issues,
   broadcasts health status updates via PubSub, and triggers kernel operations
@@ -82,7 +92,8 @@ defmodule PrismaticKernel.Health.Monitor do
   """
   @spec run_health_check() :: {:ok, health_result()} | {:error, term()}
   def run_health_check do
-    GenServer.call(__MODULE__, :run_health_check, 30_000)
+    # Increased to 60s to allow for per-check timeouts and slow checks
+    GenServer.call(__MODULE__, :run_health_check, 60_000)
   end
 
   @doc """
@@ -276,18 +287,34 @@ defmodule PrismaticKernel.Health.Monitor do
     end
   end
 
+  @per_check_timeout 10_000
+  @slow_check_threshold 5_000
+
+
   defp run_diagnostic_checks(enabled_checks) do
     enabled_checks
-    |> Task.async_stream(
-      fn check_type ->
-        run_single_diagnostic(check_type)
-      end,
-      timeout: 30_000,
-      max_concurrency: 3
-    )
-    |> Enum.map(fn
-      {:ok, result} -> result
-      {:exit, reason} -> create_error_result(:timeout, "Check timed out: #{inspect(reason)}")
+    |> Enum.map(fn check_type ->
+      task = Task.async(fn -> run_single_diagnostic(check_type) end)
+      start_time = System.monotonic_time(:millisecond)
+
+      result =
+        try do
+          Task.await(task, @per_check_timeout)
+        catch
+          :exit, {:timeout, _} ->
+            Logger.warning("Health check #{inspect(check_type)} timed out after #{@per_check_timeout}ms")
+            create_error_result(check_type, "Check timed out after #{@per_check_timeout}ms", @per_check_timeout)
+          type, reason ->
+            Logger.error("Health check #{inspect(check_type)} failed: #{inspect({type, reason})}")
+            create_error_result(check_type, "Check failed: #{inspect({type, reason})}", System.monotonic_time(:millisecond) - start_time)
+        end
+
+      duration = Map.get(result, :duration_ms, System.monotonic_time(:millisecond) - start_time)
+      if duration > @slow_check_threshold do
+        Logger.warning("Health check #{inspect(check_type)} is slow (#{duration}ms)")
+      end
+
+      result
     end)
   end
 
@@ -320,7 +347,7 @@ defmodule PrismaticKernel.Health.Monitor do
     end
   end
 
-  defp create_error_result(check_type, message, duration_ms \\ 0) do
+  defp create_error_result(check_type, message, duration_ms) do
     %{
       diagnostic_type: to_string(check_type),
       component: "system",

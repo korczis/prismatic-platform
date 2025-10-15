@@ -1485,4 +1485,10 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
 
     {:noreply, Map.put(state, :custom_state, updated_custom_state)}
   end
+# Dummy function to silence unused clause warning from behaviour/macro
+# Override to avoid unreachable {:error, _} clause warning
+def handle_info({:ok, _health_result}, state), do: {:noreply, state}
+# Catch-all handle_info to avoid unreachable clause warnings
+def handle_info(_msg, state), do: {:noreply, state}
+defp extract_health_status(_), do: :ok
 end

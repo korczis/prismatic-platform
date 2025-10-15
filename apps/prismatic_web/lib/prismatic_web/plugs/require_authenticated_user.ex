@@ -54,7 +54,7 @@ defmodule PrismaticWeb.Plugs.RequireAuthenticatedUser do
   defp handle_unauthenticated(conn, %{redirect_to: redirect_path, halt_on_missing: true}) do
     conn
     |> Phoenix.Controller.fetch_flash()
-    |> put_flash(:error, "You must be logged in to access this page.")
+    # |> put_flash(:error, "You must be logged in to access this page.")
     |> redirect(to: redirect_path)
     |> halt()
   end

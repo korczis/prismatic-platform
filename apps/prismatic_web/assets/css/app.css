@@ -1394,6 +1394,7 @@ button[data-theme-toggle]:focus-visible {
 
 .neural-activity:hover::after {
   opacity: 1;
+}
 
 /* 💬 Streaming Response Component Styles */
 .streaming-response-container {
@@ -1406,8 +1407,8 @@ button[data-theme-toggle]:focus-visible {
 }
 
 .markdown-content {
-  @apply prose prose-sm max-w-none;
-  @apply dark:prose-invert;
+  @apply max-w-none text-sm leading-relaxed;
+  @apply text-gray-800 dark:text-gray-200;
 }
 
 .typing-indicator {
@@ -1444,5 +1445,4 @@ button[data-theme-toggle]:focus-visible {
 
 .stream-controls {
   @apply flex justify-end;
-}
 }

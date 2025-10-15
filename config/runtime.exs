@@ -32,6 +32,17 @@ if config_env() == :prod do
   # Session Secret - REQUIRED for web sessions
   config :prismatic_web, PrismaticWeb.Endpoint, secret_key_base: System.fetch_env!("SECRET_KEY_BASE")
 
+  # Database configuration - REQUIRED for production
+  database_url = System.fetch_env!("DATABASE_URL")
+
+  config :prismatic, Prismatic.Repo,
+    url: database_url,
+    pool_size: String.to_integer(System.get_env("DB_POOL_SIZE") || "15")
+
+  config :prismatic_web, PrismaticWeb.Repo,
+    url: database_url,
+    pool_size: String.to_integer(System.get_env("DB_POOL_SIZE") || "15")
+
   # ============================================================================
   # LLM PROVIDER CONFIGURATION
   # ============================================================================

@@ -36,7 +36,11 @@ defmodule PrismaticWeb.Metrics.Collector do
     :circuit_breaker_status,
     :alert_rules,
     :metric_history,
-    :last_alert_check
+    :last_alert_check,
+    :throughput_violation_count,
+    :throughput_history,
+    :throughput_consecutive_required,
+    :throughput_history_length
   ]
 
   ## Client API
@@ -119,6 +123,9 @@ defmodule PrismaticWeb.Metrics.Collector do
     :timer.send_interval(@update_interval, self(), :update_metrics)
     :timer.send_interval(@alert_check_interval, self(), :check_alerts)
 
+    throughput_consecutive_required = Application.get_env(:prismatic_web, :throughput_consecutive_required, 3)
+    throughput_history_length = Application.get_env(:prismatic_web, :throughput_history_length, 5)
+
     state = %__MODULE__{
       latency_metrics: %{},
       throughput_metrics: %{},
@@ -126,7 +133,11 @@ defmodule PrismaticWeb.Metrics.Collector do
       circuit_breaker_status: %{},
       alert_rules: load_alert_rules(),
       metric_history: %{},
-      last_alert_check: DateTime.utc_now()
+      last_alert_check: DateTime.utc_now(),
+      throughput_violation_count: 0,
+      throughput_history: [],
+      throughput_consecutive_required: throughput_consecutive_required,
+      throughput_history_length: throughput_history_length
     }
 
     Logger.info("Metrics collector started")
@@ -271,14 +282,22 @@ defmodule PrismaticWeb.Metrics.Collector do
   @impl true
   def handle_info(:check_alerts, state) do
     # Check alert thresholds and trigger alerts if needed
-    check_alert_thresholds(state)
+    {state, _alerts} = check_alert_thresholds(state)
     {:noreply, %{state | last_alert_check: DateTime.utc_now()}}
   end
 
   @impl true
-  def handle_info({:threshold_violation, metric_name, threshold, actual_value, _metadata}, state) do
+  def handle_info({:threshold_violation, metric_name, threshold, actual_value, context}, state) do
     # Handle threshold violation messages from telemetry events
-    Logger.warning("Threshold violation detected: #{metric_name} - #{actual_value} vs threshold #{threshold}")
+    Logger.warning("""
+    [ALERT] Threshold violation detected: #{metric_name}
+      - Current value: #{actual_value}
+      - Threshold: #{threshold}
+      - Recent history: #{inspect(context[:recent_history] || context[:history] || [])}
+      - Required consecutive violations: #{context[:required_consecutive] || "N/A"}
+      - Actual consecutive violations: #{context[:actual_consecutive] || "N/A"}
+      - Additional context: #{inspect(Map.drop(context, [:recent_history, :history, :required_consecutive, :actual_consecutive]))}
+    """)
     {:noreply, state}
   end
 
@@ -337,8 +356,10 @@ defmodule PrismaticWeb.Metrics.Collector do
     recent_cutoff = DateTime.add(now, -60, :second)
 
     all_recent_measurements =
-      Enum.flat_map(latency_metrics, fn {_operation, measurements} ->
-        Enum.filter(measurements, &(DateTime.compare(&1.timestamp, recent_cutoff) != :lt))
+      Enum.flat_map(latency_metrics, fn
+        {_operation, measurements} when is_list(measurements) ->
+          Enum.filter(measurements, &(DateTime.compare(&1.timestamp, recent_cutoff) != :lt))
+        _ -> []
       end)
 
     if Enum.empty?(all_recent_measurements) do
@@ -362,6 +383,9 @@ defmodule PrismaticWeb.Metrics.Collector do
       }
     end
   end
+
+  defp safe_metric_value(map, key, default) when is_map(map), do: Map.get(map, key, default)
+  defp safe_metric_value(_, _, default), do: default
 
   defp calculate_throughput_summary(throughput_metrics) do
     now = DateTime.utc_now()
@@ -476,12 +500,15 @@ defmodule PrismaticWeb.Metrics.Collector do
       errors: calculate_error_summary(state.error_metrics)
     }
 
+    alerts = []
+
     # Check latency threshold
     if current_metrics.latency.avg > state.alert_rules["high_latency"].threshold do
       Observability.emit_threshold_violation(
         "average_latency",
         state.alert_rules["high_latency"].threshold,
-        current_metrics.latency.avg
+        current_metrics.latency.avg,
+        %{history: current_metrics.latency.history}
       )
     end
 
@@ -490,17 +517,48 @@ defmodule PrismaticWeb.Metrics.Collector do
       Observability.emit_threshold_violation(
         "error_rate",
         state.alert_rules["high_error_rate"].threshold,
-        current_metrics.errors.rate
+        current_metrics.errors.rate,
+        %{breakdown: current_metrics.errors.breakdown}
       )
     end
 
-    # Check throughput threshold
-    if current_metrics.throughput.current < state.alert_rules["low_throughput"].threshold do
+    # Check throughput threshold with sustained violation logic
+    throughput_threshold = state.alert_rules["low_throughput"].threshold
+    history_length = state.throughput_history_length || 5
+    consecutive_required = state.throughput_consecutive_required || 3
+
+    # Update throughput history (keep only last N)
+    new_history =
+      ([current_metrics.throughput.current | (state.throughput_history || [])]
+      |> Enum.take(history_length))
+
+    is_violation = current_metrics.throughput.current < throughput_threshold
+    new_violation_count =
+      if is_violation do
+        state.throughput_violation_count + 1
+      else
+        0
+      end
+
+    if new_violation_count >= consecutive_required do
       Observability.emit_threshold_violation(
         "throughput",
-        state.alert_rules["low_throughput"].threshold,
-        current_metrics.throughput.current
+        throughput_threshold,
+        current_metrics.throughput.current,
+        %{
+          recent_history: Enum.reverse(new_history),
+          required_consecutive: consecutive_required,
+          actual_consecutive: new_violation_count
+        }
       )
     end
+
+    {
+      %{state |
+        throughput_history: new_history,
+        throughput_violation_count: new_violation_count
+      },
+      alerts
+    }
   end
 end

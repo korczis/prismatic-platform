@@ -116,6 +116,14 @@ defmodule PrismaticAgents.Registry do
         {:ok, pid}
 
       [] ->
+        PrismaticCore.Utils.Logging.error("Adapter lookup failed: adapter_not_found", %{
+          adapter_id: agent_id
+        })
+        :telemetry.execute(
+          [:prismatic_agents, :adapter, :not_found],
+          %{count: 1},
+          %{adapter_id: agent_id}
+        )
         {:error, :not_found}
     end
   end
@@ -139,6 +147,14 @@ defmodule PrismaticAgents.Registry do
         {:ok, metadata}
 
       [] ->
+        PrismaticCore.Utils.Logging.error("Adapter metadata lookup failed: adapter_not_found", %{
+          adapter_id: agent_id
+        })
+        :telemetry.execute(
+          [:prismatic_agents, :adapter, :metadata_not_found],
+          %{count: 1},
+          %{adapter_id: agent_id}
+        )
         {:error, :not_found}
     end
   end
@@ -428,7 +444,7 @@ defmodule PrismaticAgents.Registry do
 
     # First check if agent metadata exists (agent was registered at some point)
     case get_agent_metadata(agent_id) do
-      {:ok, _metadata} ->
+      {:ok, metadata} ->
         # Agent was registered, now check if process is still alive
         case lookup_agent(agent_id) do
           {:ok, pid} ->
@@ -446,25 +462,30 @@ defmodule PrismaticAgents.Registry do
                    agent_id: agent_id,
                    status: "online",
                    response_time_ms: response_time_ms / 1.0,
-                   timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+                   timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+                   details: %{
+                     type: metadata.type,
+                     capabilities: metadata.capabilities,
+                     last_heartbeat: metadata.last_heartbeat
+                   }
                  }}
               catch
                 :exit, {:timeout, _} ->
-                  {:error, :timeout}
+                  {:error, %{type: :timeout, reason: "Ping timed out"}}
               end
             else
               # PID exists but process is not alive
-              {:error, :not_alive}
+              {:error, %{type: :not_alive, reason: "Agent process not alive"}}
             end
 
           {:error, :not_found} ->
             # Agent was registered (metadata exists) but not in Registry (process died)
-            {:error, :not_alive}
+            {:error, %{type: :not_alive, reason: "Agent process not found"}}
         end
 
       {:error, :not_found} ->
         # Agent was never registered
-        {:error, :not_found}
+        {:error, %{type: :not_found, reason: "Agent not registered"}}
     end
   end
 
@@ -538,6 +559,12 @@ defmodule PrismaticAgents.Registry do
   defp ensure_metadata_table do
     case :ets.whereis(@metadata_table) do
       :undefined ->
+        PrismaticCore.Utils.Logging.warn("Agent metadata ETS table missing at startup, creating new table", %{})
+        :telemetry.execute(
+          [:prismatic_agents, :adapter, :metadata_table_created],
+          %{count: 1},
+          %{}
+        )
         :ets.new(@metadata_table, [:set, :public, :named_table, read_concurrency: true])
 
       _ref ->

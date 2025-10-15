@@ -47,6 +47,19 @@ log_info "Environment: ${MIX_ENV:-production}"
 log_info "Timestamp: $(date -u +"%Y-%m-%d %H:%M:%S UTC")"
 echo "========================================================================"
 
+# Function to create database if it doesn't exist
+create_database() {
+    log_info "Creating prismatic database and enabling extensions..."
+
+    # Run database setup task
+    if ./bin/prismatic eval "Mix.Tasks.Prismatic.Db.Setup.run([])" 2>&1; then
+        log_success "Database created and extensions enabled"
+        return 0
+    else
+        error_exit "Database creation failed"
+    fi
+}
+
 # Function to wait for database with timeout
 wait_for_database() {
     local max_attempts=60  # 2 minutes total (60 * 2 seconds)
@@ -226,10 +239,13 @@ verify_migrations() {
 main() {
     log_info "Starting migration process..."
 
+    # Step 0: Create database (must happen before waiting for connection)
+    create_database
+
     # Step 1: Wait for database
     wait_for_database
 
-    # Step 2: Enable PostgreSQL extensions
+    # Step 2: Enable PostgreSQL extensions (already done in create_database, but keeping for safety)
     enable_extensions
 
     # Step 3: Run Prismatic migrations

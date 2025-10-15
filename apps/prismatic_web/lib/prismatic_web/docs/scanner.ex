@@ -63,16 +63,25 @@ defmodule PrismaticWeb.Docs.Scanner do
 
     try do
       with {:ok, file_paths} <- discover_files(root_path, recursive),
-           {:ok, documents} <- analyze_files(file_paths),
+           {:ok, documents, missing_files} <- analyze_files(file_paths),
            {:ok, cross_references} <- analyze_cross_references(documents),
            {:ok, orphans} <- detect_orphaned_files(documents, cross_references) do
         summary = generate_summary(documents, orphans)
+
+        if missing_files != [] do
+          Logger.warning("""
+          Documentation scan summary: #{length(missing_files)} files were missing and skipped.
+          Missing files:
+          #{Enum.map_join(missing_files, "\n", &("- " <> &1))}
+          """)
+        end
 
         result = %{
           documents: documents,
           cross_references: cross_references,
           orphans: orphans,
           summary: summary,
+          missing_files: missing_files,
           scanned_at: DateTime.utc_now()
         }
 
@@ -91,29 +100,40 @@ defmodule PrismaticWeb.Docs.Scanner do
   """
   @spec scan_file(String.t()) :: {:ok, t()} | {:error, term()}
   def scan_file(file_path) do
-    with {:ok, content} <- File.read(file_path),
-         {:ok, file_stat} <- File.stat(file_path) do
-      document = %__MODULE__{
-        path: file_path,
-        type: determine_file_type(file_path),
-        title: extract_title(content),
-        content: content,
-        links: extract_links(content),
-        images: extract_images(content),
-        anchors: extract_anchors(content),
-        metadata: extract_metadata(content),
-        last_modified: DateTime.from_unix!(file_stat.mtime),
-        size: file_stat.size,
-        status: :valid
-      }
+    cond do
+      File.exists?(file_path) ->
+        with {:ok, content} <- File.read(file_path),
+             {:ok, file_stat} <- File.stat(file_path) do
+          document = %__MODULE__{
+            path: file_path,
+            type: determine_file_type(file_path),
+            title: extract_title(content),
+            content: content,
+            links: extract_links(content),
+            images: extract_images(content),
+            anchors: extract_anchors(content),
+            metadata: extract_metadata(content),
+            last_modified: safe_from_unix(file_stat.mtime),
+            size: file_stat.size,
+            status: :valid
+          }
 
-      {:ok, document}
+          {:ok, document}
+        end
+
+      true ->
+        # Do not log a warning for every missing file; collect for summary instead
+        {:error, {:file_scan_failed, :enoent, file_path}}
     end
   rescue
     error ->
       Logger.error("Failed to scan file #{file_path}: #{inspect(error)}")
-      {:error, {:file_scan_failed, error}}
+      {:error, {:file_scan_failed, error, file_path}}
   end
+
+  defp safe_from_unix(nil), do: DateTime.utc_now()
+  defp safe_from_unix(ts) when is_integer(ts) and ts > 0, do: DateTime.from_unix!(ts)
+  defp safe_from_unix(_), do: DateTime.utc_now()
 
   @doc """
   Discover all documentation files in the specified directory.
@@ -143,20 +163,28 @@ defmodule PrismaticWeb.Docs.Scanner do
   # Private functions
 
   defp analyze_files(file_paths) do
-    documents =
+    {documents, missing_files} =
       file_paths
       |> Enum.map(&scan_file/1)
-      |> Enum.reduce([], fn
-        {:ok, document}, acc ->
-          [document | acc]
+      |> Enum.reduce({[], []}, fn
+        {:ok, document}, {docs, missing} ->
+          {[document | docs], missing}
 
-        {:error, reason}, acc ->
-          Logger.warning("Skipping file due to error: #{inspect(reason)}")
-          acc
+        {:error, {:file_scan_failed, :enoent, file_path}}, {docs, missing} ->
+          {docs, [file_path | missing]}
+
+        {:error, {:file_scan_failed, _reason, file_path}}, {docs, missing} ->
+          {docs, [file_path | missing]}
+
+        {:error, _reason}, {docs, missing} ->
+          {docs, missing}
       end)
-      |> Enum.reverse()
 
-    {:ok, documents}
+    if missing_files != [] do
+      Logger.info("Documentation scan: #{length(missing_files)} files were missing and skipped.")
+    end
+
+    {:ok, Enum.reverse(documents), Enum.reverse(missing_files)}
   end
 
   defp analyze_cross_references(documents) do

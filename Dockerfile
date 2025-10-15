@@ -111,6 +111,11 @@ RUN rm -rf apps/prismatic_property_intelligence
 # Copy compiled assets from assets stage
 COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/static
 
+# Ensure all dependencies are available for compilation
+RUN --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
+    --mount=type=cache,id=hex-cache,sharing=locked,target=/root/.hex \
+    mix deps.get --only $MIX_ENV
+
 # Compile application
 RUN mix compile
 

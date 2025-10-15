@@ -1,4 +1,5 @@
 defmodule PrismaticStorageMeilisearch do
+  require Logger
   @moduledoc """
   Meilisearch full-text search adapter for Prismatic Storage system.
 
@@ -734,9 +735,31 @@ defmodule PrismaticStorageMeilisearch do
     request_opts =
       if params != %{}, do: Keyword.put(request_opts, :params, params), else: request_opts
 
+    max_attempts = 4
+    base_delay = 1000
+
+    do_request_with_retry(request_opts, 1, max_attempts, base_delay)
+  end
+
+  defp do_request_with_retry(request_opts, attempt, max_attempts, base_delay) do
     case Req.request(request_opts) do
       {:ok, response} ->
         {:ok, response}
+
+      {:error, %Req.TransportError{reason: :timeout} = error} ->
+        if attempt < max_attempts do
+          wait_time = trunc(:math.pow(2, attempt - 1) * base_delay)
+          Logger.warning(
+            "[Meilisearch] Timeout (attempt #{attempt}/#{max_attempts}), retrying in #{wait_time}ms: #{inspect(error)}"
+          )
+          Process.sleep(wait_time)
+          do_request_with_retry(request_opts, attempt + 1, max_attempts, base_delay)
+        else
+          Logger.error(
+            "[Meilisearch] Persistent timeout after #{max_attempts} attempts: #{inspect(error)} | Request: #{inspect(request_opts)}"
+          )
+          {:error, error}
+        end
 
       {:error, error} ->
         {:error, error}

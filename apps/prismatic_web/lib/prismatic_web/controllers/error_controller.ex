@@ -1,0 +1,45 @@
+defmodule PrismaticWeb.ErrorController do
+  use PrismaticWeb, :controller
+  require Logger
+
+  @doc """
+  Handles all unmatched routes and returns a user-friendly 404 page.
+  Logs request path, method, and user/session info for observability.
+  Emits telemetry for 404 errors.
+  """
+  def not_found(conn, _params) do
+    user_id = get_session(conn, :user_id)
+    Logger.warning("[404] Route not found",
+      method: conn.method,
+      path: conn.request_path,
+      user_id: user_id,
+      remote_ip: to_string(:inet_parse.ntoa(conn.remote_ip))
+    )
+
+    :telemetry.execute(
+      [:prismatic_web, :router, :not_found],
+      %{count: 1},
+      %{
+        method: conn.method,
+        path: conn.request_path,
+        user_id: user_id,
+        remote_ip: to_string(:inet_parse.ntoa(conn.remote_ip))
+      }
+    )
+
+    accepts = get_req_header(conn, "accept") |> List.first() || ""
+    cond do
+      String.contains?(accepts, "application/json") ->
+        conn
+        |> put_status(:not_found)
+        |> put_view(PrismaticWeb.ErrorJSON)
+        |> render("404.json")
+
+      true ->
+        conn
+        |> put_status(:not_found)
+        |> put_view(PrismaticWeb.ErrorHTML)
+        |> render("404.html")
+    end
+  end
+end
