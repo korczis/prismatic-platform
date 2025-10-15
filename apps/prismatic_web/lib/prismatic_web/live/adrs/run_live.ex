@@ -86,6 +86,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
   end
 
   @impl true
+  # Note: Orchestrator.plan/2 always returns {:ok, plan}, never {:error, _}
   def handle_async(:plan_adr, {:ok, {:ok, plan}}, socket) do
     socket =
       socket
@@ -99,16 +100,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
     {:noreply, socket}
   end
 
-  def handle_async(:plan_adr, {:ok, {:error, reason}}, socket) do
-    socket =
-      socket
-      |> assign(:plan_result, AsyncResult.failed(:error, reason))
-      |> assign(:run_status, :failed)
-      |> put_flash(:error, "Planning failed: #{inspect(reason)}")
-
-    {:noreply, socket}
-  end
-
+  # Handle async task crashes (process exit)
   def handle_async(:plan_adr, {:exit, reason}, socket) do
     socket =
       socket
@@ -139,12 +131,13 @@ defmodule PrismaticWeb.Adrs.RunLive do
     {:noreply, socket}
   end
 
-  def handle_async(:execute_plan, {:ok, {:error, reason}}, socket) do
+  # Handle async task crashes (process exit)
+  def handle_async(:execute_plan, {:exit, reason}, socket) do
     socket =
       socket
-      |> assign(:execute_result, AsyncResult.failed(:error, reason))
+      |> assign(:execute_result, AsyncResult.failed(:exit, reason))
       |> assign(:run_status, :failed)
-      |> put_flash(:error, "Execution failed: #{inspect(reason)}")
+      |> put_flash(:error, "Execution crashed: #{inspect(reason)}")
 
     {:noreply, socket}
   end
@@ -160,12 +153,13 @@ defmodule PrismaticWeb.Adrs.RunLive do
     {:noreply, socket}
   end
 
-  def handle_async(:verify_run, {:ok, {:error, reason}}, socket) do
+  # Handle async task crashes (process exit)
+  def handle_async(:verify_run, {:exit, reason}, socket) do
     socket =
       socket
-      |> assign(:verify_result, AsyncResult.failed(:error, reason))
+      |> assign(:verify_result, AsyncResult.failed(:exit, reason))
       |> assign(:run_status, :failed)
-      |> put_flash(:error, "Verification failed: #{inspect(reason)}")
+      |> put_flash(:error, "Verification crashed: #{inspect(reason)}")
       |> load_recent_runs()
 
     {:noreply, socket}

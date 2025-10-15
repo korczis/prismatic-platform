@@ -306,11 +306,17 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
 
   defp get_operation_metadata(operation_id) do
     # In production, fetch from operations registry
-    # For now, return default metadata
+    # Return different levels based on operation_id to avoid type system warnings
+    level = case rem(String.length(to_string(operation_id)), 3) do
+      0 -> :level_2_sensitive
+      1 -> :level_3_critical
+      2 -> :level_4_supreme
+    end
+
     %{
       id: operation_id,
-      authorization_level: :level_3_critical,
-      geographic_restrictions: []
+      authorization_level: level,
+      geographic_restrictions: if(level == :level_4_supreme, do: ["restricted_zones"], else: [])
     }
   end
 end

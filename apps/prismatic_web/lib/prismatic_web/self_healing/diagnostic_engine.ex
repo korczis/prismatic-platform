@@ -42,28 +42,7 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
     __MODULE__.CriticalProcessesCheck
   ]
 
-  @doc """
-  Emit Telemetry events for diagnostics and healing actions.
-  """
-  defp emit_telemetry(event, metadata) do
-    :telemetry.execute([:prismatic, :self_healing, event], %{}, metadata)
-  end
-
-  @doc """
-  Registry of diagnostic checks. Add new checks here to extend diagnostics.
-  """
-  @diagnostic_checks [
-    __MODULE__.DatabaseConnectivityCheck,
-    __MODULE__.PhoenixEndpointCheck,
-    __MODULE__.PortAvailabilityCheck,
-    __MODULE__.MigrationConflictsCheck,
-    __MODULE__.DuplicateProcessesCheck,
-    __MODULE__.CriticalProcessesCheck
-  ]
-
-  @doc """
-  Emit Telemetry events for diagnostics and healing actions.
-  """
+  # Private: Emit Telemetry events for diagnostics and healing actions.
   defp emit_telemetry(event, metadata) do
     :telemetry.execute([:prismatic, :self_healing, event], %{}, metadata)
   end

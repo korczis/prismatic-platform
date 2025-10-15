@@ -59,15 +59,11 @@ defmodule PrismaticPropertyIntelligence.MarketData do
 
       _ ->
         # Fetch from source
-        case fetch_transactions(filters) do
-          {:ok, transactions} ->
-            # Cache for 1 hour
-            Storage.put(cache_key, transactions, ttl: :timer.hours(1))
-            {:ok, transactions}
-
-          {:error, reason} ->
-            {:error, reason}
-        end
+        # Note: fetch_transactions/1 always returns {:ok, _}
+        {:ok, transactions} = fetch_transactions(filters)
+        # Cache for 1 hour
+        Storage.put(cache_key, transactions, ttl: :timer.hours(1))
+        {:ok, transactions}
     end
   end
 
