@@ -358,3 +358,4 @@ bench_results/
 # Error logs (automatically generated)
 logs/*.log
 logs/**/*.log
+apps/*/cover/
