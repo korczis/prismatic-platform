@@ -552,8 +552,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
     broadcast_adapter_updates(dashboard_data.adapters)
 
     # Broadcast consolidated dashboard metrics
-    Phoenix.PubSub.broadcast(
-      Prismatic.PubSub,
+    safe_broadcast(
       "metrics:dashboard",
       {:update_dashboard_metrics, dashboard_data.consolidated}
     )
@@ -590,43 +589,49 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
   end
 
   defp broadcast_operations_update(operations_data) do
-    Phoenix.PubSub.broadcast(
-      Prismatic.PubSub,
+    safe_broadcast(
       "metrics:operations",
       {:update_operations, operations_data.current_ops_per_sec}
     )
   end
 
   defp broadcast_latency_update(latency_data) do
-    Phoenix.PubSub.broadcast(
-      Prismatic.PubSub,
+    safe_broadcast(
       "metrics:latency",
       {:update_latency, latency_data.current_latency}
     )
   end
 
   defp broadcast_error_rate_update(error_data) do
-    Phoenix.PubSub.broadcast(
-      Prismatic.PubSub,
+    safe_broadcast(
       "metrics:errors",
       {:update_error_rate, error_data.current_error_rate}
     )
   end
 
   defp broadcast_system_health_update(system_data) do
-    Phoenix.PubSub.broadcast(
-      Prismatic.PubSub,
+    safe_broadcast(
       "metrics:system",
       {:update_system_health, system_data}
     )
   end
 
   defp broadcast_adapter_updates(adapter_data) do
-    Phoenix.PubSub.broadcast(
-      Prismatic.PubSub,
+    safe_broadcast(
       "metrics:adapters",
       {:update_adapters, adapter_data}
     )
+  end
+
+  defp safe_broadcast(topic, message) do
+    case Process.whereis(Prismatic.PubSub) do
+      nil ->
+        # PubSub not available (e.g., in tests), skip broadcast
+        :ok
+
+      _pid ->
+        Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, message)
+    end
   end
 
   ## Private Functions - Data Extraction

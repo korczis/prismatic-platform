@@ -113,22 +113,93 @@ defmodule PrismaticStorage.RetryHelper do
     config = get_config(opts)
     start_time = System.monotonic_time(:microsecond)
 
-    retry with:
-            DelayStreams.exponential_backoff(config.base_delay_ms)
-            |> DelayStreams.randomize()
-            |> DelayStreams.cap(config.max_delay_ms)
-            |> Stream.take(config.max_attempts - 1),
-          atoms: config.retryable_errors do
-      execute_with_telemetry(fun, config, start_time)
-    after
-      result ->
-        emit_success_telemetry(result, start_time)
-        result
-    else
-      error ->
-        emit_failure_telemetry(error, start_time, config.max_attempts)
-        {:error, :max_retries_exceeded}
+    # Generate delay sequence: [0, delay1, delay2, ...]
+    delays =
+      [0] ++
+        (DelayStreams.exponential_backoff(config.base_delay_ms)
+         |> DelayStreams.randomize()
+         |> DelayStreams.cap(config.max_delay_ms)
+         |> Enum.take(config.max_attempts - 1))
+
+    try do
+      do_retry(fun, config, delays, 1, start_time)
+    rescue
+      # Catch exceptions (non-retryable errors) and convert to error tuple
+      exception ->
+        Logger.error("""
+        Exception during retry attempt:
+        Exception: #{inspect(exception)}
+        Stacktrace: #{Exception.format_stacktrace(__STACKTRACE__)}
+        """)
+
+        emit_failure_telemetry(exception, start_time, config.max_attempts)
+        {:error, {:exception, exception}}
+    catch
+      # Catch thrown atoms and check if retryable
+      :throw, atom when is_atom(atom) ->
+        if atom in config.retryable_errors do
+          # Thrown retryable atom - convert to error tuple and let retry logic handle it
+          do_retry(
+            fn -> throw(atom) end,
+            config,
+            tl(delays),
+            2,
+            start_time
+          )
+        else
+          # Non-retryable thrown atom
+          emit_failure_telemetry(atom, start_time, config.max_attempts)
+          {:error, atom}
+        end
     end
+  end
+
+  defp do_retry(fun, config, [delay | rest], attempt, start_time) do
+    # Apply delay before attempt (skip for first attempt)
+    if delay > 0, do: Process.sleep(delay)
+
+    result =
+      try do
+        execute_with_telemetry(fun, config, start_time)
+      catch
+        # Catch thrown retryable atoms during retry attempts
+        :throw, atom when is_atom(atom) ->
+          if atom in config.retryable_errors do
+            {:error, atom}
+          else
+            # Non-retryable - re-throw
+            throw(atom)
+          end
+      end
+
+    case result do
+      {:ok, _} = success ->
+        emit_success_telemetry(success, start_time)
+        success
+
+      {:error, reason} when is_atom(reason) ->
+        if reason in config.retryable_errors and rest != [] do
+          # Retry on retryable error
+          do_retry(fun, config, rest, attempt + 1, start_time)
+        else
+          # Either non-retryable or max attempts reached
+          if reason in config.retryable_errors do
+            emit_failure_telemetry(reason, start_time, config.max_attempts)
+            {:error, :max_retries_exceeded}
+          else
+            {:error, reason}
+          end
+        end
+
+      other ->
+        # Non-error result (unexpected)
+        other
+    end
+  end
+
+  defp do_retry(_fun, config, [], _attempt, start_time) do
+    emit_failure_telemetry(:max_attempts, start_time, config.max_attempts)
+    {:error, :max_retries_exceeded}
   end
 
   @doc """
@@ -237,65 +308,11 @@ defmodule PrismaticStorage.RetryHelper do
 
   # Private Functions
 
-  defp execute_with_telemetry(fun, config, start_time) do
-    attempt = System.monotonic_time(:microsecond) - start_time
-
-    # Execute function and handle results
-    result =
-      try do
-        fun.()
-      rescue
-        # Catch exceptions and convert to error tuples
-        exception ->
-          Logger.error("""
-          Exception during retry attempt:
-          Exception: #{inspect(exception)}
-          Stacktrace: #{Exception.format_stacktrace(__STACKTRACE__)}
-          """)
-
-          :telemetry.execute(
-            [:prismatic_storage, :retry, :exception],
-            %{attempt_duration_us: attempt},
-            %{exception: exception}
-          )
-
-          {:error, {:exception, exception}}
-      catch
-        # Catch thrown atoms and convert to error tuples for Retry library
-        # Retry library's atoms: option matches on RETURN VALUES, not thrown values
-        thrown_atom when is_atom(thrown_atom) ->
-          {:error, thrown_atom}
-      end
-
-    # Check if error is retryable and emit telemetry
-    case result do
-      {:ok, _value} = success ->
-        success
-
-      {:error, reason} ->
-        if reason in config.retryable_errors do
-          Logger.debug("Retryable error encountered: #{inspect(reason)}")
-
-          :telemetry.execute(
-            [:prismatic_storage, :retry, :attempt],
-            %{attempt_duration_us: attempt},
-            %{error: reason, retryable: true}
-          )
-
-          # Return just the atom so Retry library can match it against atoms list
-          reason
-        else
-          Logger.warning("Non-retryable error encountered: #{inspect(reason)}")
-
-          :telemetry.execute(
-            [:prismatic_storage, :retry, :attempt],
-            %{attempt_duration_us: attempt},
-            %{error: reason, retryable: false}
-          )
-
-          {:error, reason}
-        end
-    end
+  defp execute_with_telemetry(fun, _config, _start_time) do
+    # Execute function directly and let everything pass through
+    # The Retry library will catch throws of atoms in the retryable list
+    # Exceptions will be caught by the outer try/catch in retry_op/2
+    fun.()
   end
 
   defp emit_success_telemetry(result, start_time) do

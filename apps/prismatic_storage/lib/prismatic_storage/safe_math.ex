@@ -72,7 +72,7 @@ defmodule PrismaticStorage.SafeMath do
         "#{safe_round(num / 1_000, 1)}K"
 
       true ->
-        "#{safe_round(num, 0)}"
+        "#{trunc(num)}"
     end
   end
 

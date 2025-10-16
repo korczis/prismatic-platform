@@ -135,7 +135,12 @@ defmodule PrismaticStorage.DistributedSupervisor do
 
   """
   def start_child(child_spec) do
-    Horde.DynamicSupervisor.start_child(@supervisor_name, child_spec)
+    try do
+      Horde.DynamicSupervisor.start_child(@supervisor_name, child_spec)
+    rescue
+      ArgumentError -> {:error, :invalid_child_spec}
+      error -> {:error, error}
+    end
   end
 
   @doc """
@@ -148,7 +153,15 @@ defmodule PrismaticStorage.DistributedSupervisor do
 
   """
   def terminate_child(pid) when is_pid(pid) do
-    Horde.DynamicSupervisor.terminate_child(@supervisor_name, pid)
+    case Horde.DynamicSupervisor.terminate_child(@supervisor_name, pid) do
+      :ok -> :ok
+      {:error, :not_found} -> {:error, :not_found}
+      error -> error
+    end
+  end
+
+  def terminate_child(_invalid) do
+    {:error, :invalid_pid}
   end
 
   @doc """

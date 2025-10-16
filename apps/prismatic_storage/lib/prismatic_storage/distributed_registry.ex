@@ -125,7 +125,11 @@ defmodule PrismaticStorage.DistributedRegistry do
   def register(name, adapter) do
     # Register the adapter value directly with Horde.Registry
     # We use the calling process as the owner
-    Horde.Registry.register(@registry_name, name, adapter)
+    case Horde.Registry.register(@registry_name, name, adapter) do
+      {:ok, _pid} = result -> result
+      {:error, {:already_registered, _pid}} -> {:error, :already_registered}
+      {:error, reason} -> {:error, reason}
+    end
   end
 
   @doc """
@@ -165,9 +169,17 @@ defmodule PrismaticStorage.DistributedRegistry do
       {:error, :adapter_not_found}
 
   """
-  @spec unregister(adapter_name()) :: :ok
+  @spec unregister(adapter_name()) :: :ok | {:error, :adapter_not_found}
   def unregister(name) do
-    Horde.Registry.unregister(@registry_name, name)
+    # Check if the adapter exists before unregistering
+    case get_adapter(name) do
+      {:ok, _adapter} ->
+        Horde.Registry.unregister(@registry_name, name)
+        :ok
+
+      {:error, :adapter_not_found} ->
+        {:error, :adapter_not_found}
+    end
   end
 
   @doc """

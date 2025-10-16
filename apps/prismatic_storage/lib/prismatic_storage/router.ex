@@ -196,8 +196,8 @@ defmodule PrismaticStorage.Router do
       {:ok, adapter_name} ->
         case Registry.get_adapter(adapter_name) do
           {:ok, adapter} ->
-            result = apply(adapter.__struct__, operation, [adapter | args])
-            {:ok, result}
+            # Apply operation and return result as-is (it's already in {:ok, _} or {:error, _} format)
+            apply(adapter.__struct__, operation, [adapter | args])
 
           error ->
             error

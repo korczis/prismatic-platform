@@ -349,14 +349,26 @@ defmodule PrismaticStorage.Migration do
   """
   @spec rollback_migration(adapter(), migration_opts()) :: :ok | {:error, term()}
   def rollback_migration(target_adapter, _opts) do
-    Logger.info("Rolling back migration on adapter: #{inspect(target_adapter.__struct__)}")
+    # Handle case where adapter might not be a proper struct
+    adapter_module =
+      case target_adapter do
+        %{__struct__: module} -> module
+        _ -> nil
+      end
 
-    # This is a simplified rollback - in production you might want to track
-    # what was migrated and only remove those items
-    if function_exported?(target_adapter.__struct__, :clear, 1) do
-      target_adapter.__struct__.clear(target_adapter)
+    if adapter_module do
+      Logger.info("Rolling back migration on adapter: #{inspect(adapter_module)}")
+
+      # This is a simplified rollback - in production you might want to track
+      # what was migrated and only remove those items
+      if function_exported?(adapter_module, :clear, 1) do
+        adapter_module.clear(target_adapter)
+      else
+        Logger.warning("Rollback not fully supported - adapter does not implement clear/1")
+        :ok
+      end
     else
-      Logger.warning("Rollback not fully supported - adapter does not implement clear/1")
+      Logger.warning("Rollback attempted on non-adapter struct")
       :ok
     end
   end

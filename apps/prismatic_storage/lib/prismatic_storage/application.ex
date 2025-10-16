@@ -26,11 +26,17 @@ defmodule PrismaticStorage.Application do
       # Built-in Registry for storing adapters (renamed to avoid conflict with our GenServer)
       {Registry, keys: :unique, name: PrismaticStorage.AdapterRegistry},
       # Our custom registry GenServer (will be deprecated in favor of DistributedRegistry)
-      PrismaticStorage.Registry
+      PrismaticStorage.Registry,
+
+      # 5. Metrics collection service
+      PrismaticStorage.MetricsCollector
     ]
 
     # Attach telemetry handlers
     PrismaticStorage.Telemetry.attach_default_handlers()
+
+    # Install circuit breakers for external services
+    install_circuit_breakers()
 
     # Log cluster node information
     Logger.info("Starting Prismatic Storage on node: #{node()}")
@@ -40,5 +46,30 @@ defmodule PrismaticStorage.Application do
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: PrismaticStorage.Supervisor]
     Supervisor.start_link(children, opts)
+  end
+
+  # Private functions
+
+  defp install_circuit_breakers do
+    # Install circuit breakers for external services
+    PrismaticStorage.CircuitBreaker.install(:meilisearch,
+      failure_threshold: 5,
+      failure_window: 60_000,
+      reset_timeout: 30_000
+    )
+
+    PrismaticStorage.CircuitBreaker.install(:kuzudb,
+      failure_threshold: 5,
+      failure_window: 60_000,
+      reset_timeout: 30_000
+    )
+
+    PrismaticStorage.CircuitBreaker.install(:external_api,
+      failure_threshold: 3,
+      failure_window: 30_000,
+      reset_timeout: 60_000
+    )
+
+    Logger.info("Circuit breakers installed: [:meilisearch, :kuzudb, :external_api]")
   end
 end
