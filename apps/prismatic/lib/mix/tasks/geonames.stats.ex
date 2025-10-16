@@ -30,7 +30,7 @@ defmodule Mix.Tasks.GeoNames.Stats do
   use Mix.Task
   require Logger
 
-  alias Prismatic.{Repo, NGAGeoname}
+  alias Prismatic.{NGAGeoname, Repo}
   import Ecto.Query
 
   @shortdoc "Display NGA GeoNames statistics"

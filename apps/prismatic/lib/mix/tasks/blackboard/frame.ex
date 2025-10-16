@@ -1045,7 +1045,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
           Jason.encode!(frames, pretty: true)
 
         "jsonl" ->
-          Enum.map(frames, &Jason.encode!/1) |> Enum.join("\n")
+          Enum.map_join(frames, "\n", &Jason.encode!/1)
 
         "csv" ->
           export_frames_to_csv(frames)

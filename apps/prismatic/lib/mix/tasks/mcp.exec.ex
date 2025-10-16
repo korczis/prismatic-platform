@@ -116,12 +116,14 @@ defmodule Mix.Tasks.Mcp.Exec do
       IO.puts("  Est. Duration:   #{result.estimated_duration_ms}ms")
       IO.puts("")
       IO.puts("Arguments:")
+      # credo:disable-for-next-line Credo.Check.Warning.IoInspect
       IO.inspect(result.args, pretty: true, width: 80)
     else
       IO.puts("Execution Time:  #{result.execution_time_ms}ms")
       IO.puts("Execution ID:    #{result.execution_id}")
       IO.puts("")
       IO.puts(IO.ANSI.yellow() <> "Result:" <> IO.ANSI.reset())
+      # credo:disable-for-next-line Credo.Check.Warning.IoInspect
       IO.inspect(result.data, pretty: true, width: 80, limit: :infinity)
     end
 

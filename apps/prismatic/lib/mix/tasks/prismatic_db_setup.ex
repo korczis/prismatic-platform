@@ -38,10 +38,10 @@ defmodule Mix.Tasks.Prismatic.Db.Setup do
         Logger.info("Creating prismatic database...")
         Postgrex.query!(conn, "CREATE DATABASE prismatic", [])
         Logger.info("Database created successfully")
-      
+
       {:ok, _} ->
         Logger.info("Database 'prismatic' already exists")
-      
+
       {:error, error} ->
         Logger.error("Failed to check database: #{inspect(error)}")
         System.halt(1)
@@ -70,7 +70,7 @@ defmodule Mix.Tasks.Prismatic.Db.Setup do
       Logger.info("Enabling #{name} extension...")
       case Postgrex.query(prismatic_conn, "CREATE EXTENSION IF NOT EXISTS \"#{ext}\" CASCADE", []) do
         {:ok, _} -> Logger.info("Extension #{name} enabled")
-        {:error, error} -> Logger.warn("Could not enable #{name}: #{inspect(error)}")
+        {:error, error} -> Logger.warning("Could not enable #{name}: #{inspect(error)}")
       end
     end)
 
