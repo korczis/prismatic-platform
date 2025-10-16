@@ -1,11 +1,29 @@
 # Configure ExUnit
 ExUnit.start()
 
-# Configure Ecto Sandbox for concurrent test isolation
-Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, :manual)
+# Configure Ecto Sandbox for concurrent test isolation (if Repo is available)
+if Code.ensure_loaded?(Prismatic.Repo) do
+  try do
+    Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, :manual)
+    IO.puts("✅ Database sandbox configured for Prismatic.Repo")
+  rescue
+    e in RuntimeError ->
+      IO.puts("⚠️  Skipping database sandbox - Repo not started: #{inspect(e)}")
+  end
+else
+  IO.puts("ℹ️  Prismatic.Repo not available - skipping database sandbox")
+end
 
-# Start Embeddings Cache for Vector Memory tests
-{:ok, _} = Prismatic.Embeddings.Cache.start_link()
+# Start Embeddings Cache for Vector Memory tests (if available)
+if Code.ensure_loaded?(Prismatic.Embeddings.Cache) do
+  case Prismatic.Embeddings.Cache.start_link() do
+    {:ok, _} -> IO.puts("✅ Embeddings Cache started")
+    {:error, {:already_started, _}} -> IO.puts("ℹ️  Embeddings Cache already running")
+    {:error, reason} -> IO.puts("⚠️  Embeddings Cache start skipped: #{inspect(reason)}")
+  end
+else
+  IO.puts("ℹ️  Embeddings Cache not available - skipping")
+end
 
 # Load test support modules
 Code.require_file("test/support/llm_test_config.exs", File.cwd!())

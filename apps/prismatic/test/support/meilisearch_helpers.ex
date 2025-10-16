@@ -312,7 +312,7 @@ defmodule PrismaticTest.MeilisearchHelpers do
     "test_key_#{System.unique_integer([:positive, :monotonic])}"
   end
 
-  defp ensure_index_exists(%PrismaticStorageMeilisearch{client: client, config: config}) do
+  defp ensure_index_exists(%{client: client, config: config}) do
     url = "#{client.base_url}/indexes"
 
     body = %{

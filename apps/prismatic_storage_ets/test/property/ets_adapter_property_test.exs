@@ -9,7 +9,7 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  use PrismaticTest.AdapterPropertyTest,
+  use PrismaticStorageCore.AdapterPropertyTest,
     adapter_module: PrismaticStorageEts,
     adapter_config: [table_name: :ets_property_test, table_opts: [:set, :public]],
     iterations: 100

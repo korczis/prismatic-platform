@@ -405,7 +405,7 @@ defmodule PrismaticTest.KuzudbHelpers do
   @spec assert_node_exists(map(), String.t(), map()) :: :ok
   def assert_node_exists(conn, label, properties) do
     case find_nodes_by_properties(conn, label, properties) do
-      {:ok, nodes} when length(nodes) > 0 ->
+      {:ok, [_ | _]} ->
         :ok
 
       {:ok, []} ->

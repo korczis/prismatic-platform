@@ -21,7 +21,7 @@ defmodule PrismaticStorageCore.Traits.StorablePropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  import PrismaticTest.PropertyGenerators
+  import PrismaticStorageCore.PropertyGenerators
 
   # Test with ETS adapter as reference implementation
   alias PrismaticStorageEts

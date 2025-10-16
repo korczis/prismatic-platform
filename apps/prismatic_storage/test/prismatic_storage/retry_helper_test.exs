@@ -50,7 +50,8 @@ defmodule PrismaticStorage.RetryHelperTest do
       result =
         RetryHelper.retry_op(
           fn ->
-            count = :counters.add(attempt_count, 1, 1)
+            :counters.add(attempt_count, 1, 1)
+            count = :counters.get(attempt_count, 1)
 
             if count < 3 do
               throw(:timeout)
@@ -253,7 +254,8 @@ defmodule PrismaticStorage.RetryHelperTest do
         RetryHelper.retry_with_circuit_breaker(
           circuit_name,
           fn ->
-            count = :counters.add(attempt_count, 1, 1)
+            :counters.add(attempt_count, 1, 1)
+            count = :counters.get(attempt_count, 1)
 
             if count < 3 do
               throw(:timeout)
@@ -299,7 +301,8 @@ defmodule PrismaticStorage.RetryHelperTest do
         RetryHelper.retry_with_circuit_breaker(
           :non_existent_circuit,
           fn ->
-            count = :counters.add(attempt_count, 1, 1)
+            :counters.add(attempt_count, 1, 1)
+            count = :counters.get(attempt_count, 1)
 
             if count < 2 do
               throw(:timeout)
@@ -387,7 +390,8 @@ defmodule PrismaticStorage.RetryHelperTest do
       result =
         RetryHelper.retry_op(
           fn ->
-            count = :counters.add(connection_attempts, 1, 1)
+            :counters.add(connection_attempts, 1, 1)
+            count = :counters.get(connection_attempts, 1)
 
             cond do
               count < 3 ->
@@ -428,7 +432,8 @@ defmodule PrismaticStorage.RetryHelperTest do
         RetryHelper.retry_with_circuit_breaker(
           circuit_name,
           fn ->
-            count = :counters.add(api_calls, 1, 1)
+            :counters.add(api_calls, 1, 1)
+            count = :counters.get(api_calls, 1)
 
             if count < 2 do
               throw(:connection_refused)

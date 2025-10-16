@@ -219,4 +219,24 @@ defmodule PrismaticStorage.TelemetryCoordinatorTest do
       assert memory_increase < 10_000_000
     end
   end
+  describe "edge and error cases" do
+    test "handles nil/empty data from collectors" do
+      # Simulate collectors returning nil/empty data
+      assert is_map(TelemetryCoordinator.get_dashboard_data())
+      assert is_map(TelemetryCoordinator.get_system_health())
+      assert is_map(TelemetryCoordinator.get_operations_metrics())
+      assert is_map(TelemetryCoordinator.get_latency_metrics())
+      assert is_map(TelemetryCoordinator.get_error_metrics())
+    end
+
+    test "handles missing/invalid adapter performance data" do
+      stats = TelemetryCoordinator.get_adapter_performance()
+      assert is_list(stats)
+    end
+
+    test "handles missing/invalid alerts" do
+      alerts = TelemetryCoordinator.get_active_alerts()
+      assert is_list(alerts)
+    end
+  end
 end

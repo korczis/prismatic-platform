@@ -197,7 +197,7 @@ defmodule Prismatic.BlackboardTest do
 
       # Should not activate
       activations = Blackboard.get_activation_history()
-      assert length(activations) == 0
+      assert Enum.empty?(activations)
     end
   end
 

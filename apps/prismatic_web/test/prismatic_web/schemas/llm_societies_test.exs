@@ -3,13 +3,14 @@ defmodule PrismaticWeb.LlmSocietiesTest do
 
   alias PrismaticWeb.Schemas.LlmSocieties
 
+  @valid_attrs %{
+    name: "Test Society",
+    description: "A test society for LLM agents",
+    tags: ["test", "development"],
+    settings: %{"max_agents" => 10, "auto_approve" => true}
+  }
+
   describe "changeset/2" do
-    @valid_attrs %{
-      name: "Test Society",
-      description: "A test society for LLM agents",
-      tags: ["test", "development"],
-      settings: %{"max_agents" => 10, "auto_approve" => true}
-    }
 
     test "changeset with valid attributes" do
       changeset = LlmSocieties.changeset(%LlmSocieties{}, @valid_attrs)
