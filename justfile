@@ -220,6 +220,79 @@ release-run:
     @echo "🚀 Running production release..."
     _build/prod/rel/prismatic/bin/prismatic start
 
+# Fly.io deployment commands
+deploy-canary:
+    @echo "🚀 Deploying canary to Fly.io..."
+    @echo "📋 Step 1/5: Validating fly.toml..."
+    @flyctl config validate || (echo "❌ fly.toml validation failed" && exit 1)
+    @echo "📋 Step 2/5: Building Docker image..."
+    @flyctl deploy --build-only --remote-only
+    @echo "📋 Step 3/5: Deploying canary instance..."
+    @flyctl deploy --remote-only --ha=false --strategy immediate --wait-timeout 300s
+    @echo "📋 Step 4/5: Scaling to 1 instance in fra region..."
+    @flyctl scale count 1 --region fra
+    @echo "📋 Step 5/5: Running health checks..."
+    @sleep 10
+    @flyctl checks list
+    @curl -f https://prismatic.fly.dev/health && echo "✅ Canary health check passed" || (echo "❌ Canary health check failed" && exit 1)
+    @echo "✅ Canary deployment complete!"
+    @echo "💡 Monitor metrics for 10 minutes before promoting"
+    @echo "💡 Run 'just promote-canary' to complete rollout"
+    @echo "💡 Run 'just rollback' if issues detected"
+
+promote-canary:
+    @echo "🚀 Promoting canary to full deployment..."
+    @echo "📋 Step 1/3: Checking canary health..."
+    @flyctl checks list
+    @curl -f https://prismatic.fly.dev/health && echo "✅ Canary healthy" || (echo "❌ Canary unhealthy, aborting promotion" && exit 1)
+    @echo "📋 Step 2/3: Scaling to full capacity..."
+    @flyctl scale count 2 --region fra
+    @echo "📋 Step 3/3: Verifying all instances..."
+    @sleep 15
+    @flyctl checks list
+    @flyctl status
+    @echo "✅ Canary promoted to full deployment!"
+
+rollback:
+    @echo "⏪ Rolling back Fly.io deployment..."
+    @echo "📋 Step 1/4: Listing recent releases..."
+    @flyctl releases
+    @echo ""
+    @read -p "Enter release version to rollback to (e.g., v42): " version; \
+    [ -n "$$version" ] || (echo "❌ No version specified" && exit 1); \
+    echo "📋 Step 2/4: Rolling back to $$version..."; \
+    flyctl releases rollback $$version --yes
+    @echo "📋 Step 3/4: Waiting for rollback to complete..."
+    @sleep 20
+    @echo "📋 Step 4/4: Verifying rollback..."
+    @flyctl status
+    @flyctl checks list
+    @curl -f https://prismatic.fly.dev/health && echo "✅ Rollback successful" || echo "❌ Rollback health check failed"
+
+fly-status:
+    @echo "📊 Checking Fly.io deployment status..."
+    @flyctl status
+    @echo ""
+    @flyctl checks list
+    @echo ""
+    @flyctl releases | head -10
+
+fly-logs:
+    @echo "📄 Streaming Fly.io logs..."
+    @flyctl logs
+
+fly-ssh:
+    @echo "🔧 Opening SSH console to Fly.io..."
+    @flyctl ssh console
+
+fly-scale instances:
+    @echo "📊 Scaling to {{instances}} instances..."
+    @flyctl scale count {{instances}}
+
+fly-regions:
+    @echo "🌍 Current regions:"
+    @flyctl regions list
+
 # Health and monitoring
 health:
     @echo "❤️ Checking application health..."
@@ -241,6 +314,95 @@ remote-console:
 observer:
     @echo "🔍 Starting Observer..."
     iex -S mix run -e ":observer.start()"
+
+# DX quality-of-life commands
+doctor:
+    @echo "🩺 Running development environment health check..."
+    @echo "Checking Elixir/OTP versions..."
+    @elixir --version | head -1
+    @echo "Checking Mix environment..."
+    @echo "MIX_ENV: ${MIX_ENV:-dev}"
+    @echo "Checking asdf toolchain..."
+    @if command -v asdf >/dev/null 2>&1; then \
+        echo "✅ asdf found"; \
+        asdf current; \
+    else \
+        echo "⚠️  asdf not found"; \
+    fi
+    @echo "Checking database connectivity..."
+    @if mix ecto.create --quiet 2>/dev/null; then \
+        echo "✅ Database accessible"; \
+    else \
+        echo "⚠️  Database connection issues"; \
+    fi
+    @echo "Checking required ports..."
+    @if lsof -i :4000 >/dev/null 2>&1; then \
+        echo "⚠️  Port 4000 already in use"; \
+    else \
+        echo "✅ Port 4000 available"; \
+    fi
+    @if lsof -i :5432 >/dev/null 2>&1; then \
+        echo "✅ PostgreSQL running on 5432"; \
+    else \
+        echo "⚠️  PostgreSQL not running on 5432"; \
+    fi
+    @echo "Checking dependencies..."
+    @if mix deps.get --only dev >/dev/null 2>&1; then \
+        echo "✅ Dependencies resolved"; \
+    else \
+        echo "⚠️  Dependency issues"; \
+    fi
+    @echo "🏥 Health check complete!"
+
+ci-local:
+    @echo "🏭 Running full CI pipeline locally..."
+    @echo "Step 1: Dependencies and compilation..."
+    mix deps.get
+    mix deps.compile
+    @echo "Step 2: Code formatting check..."
+    mix format --check-formatted
+    @echo "Step 3: Static analysis..."
+    mix credo --strict
+    @echo "Step 4: Compilation warnings check..."
+    mix compile --warnings-as-errors
+    @echo "Step 5: Dialyzer type checking..."
+    mix dialyzer --quiet
+    @echo "Step 6: Security audit..."
+    mix deps.audit
+    @echo "Step 7: Running test suite..."
+    MIX_ENV=test mix test --cover
+    @echo "Step 8: Building production assets..."
+    mix assets.deploy
+    @echo "Step 9: Production release build..."
+    MIX_ENV=prod mix release --overwrite
+    @echo "✅ Local CI pipeline completed successfully!"
+
+deploy-canary:
+    @echo "🚀 Deploying canary to Fly.io..."
+    @echo "Building and pushing Docker image..."
+    fly deploy --remote-only --ha=false --strategy immediate
+    @echo "Scaling canary to single instance..."
+    fly scale count 1
+    @echo "⏳ Waiting for deployment health check..."
+    sleep 30
+    @fly status
+    @echo "🧪 Canary deployment complete! Monitor at: https://prismatic.fly.dev"
+    @echo "Run 'just promote-canary' after validating or 'just rollback' to revert"
+
+promote-canary:
+    @echo "📈 Promoting canary to full production..."
+    fly scale count 3
+    @echo "✅ Canary promoted to full production"
+
+rollback:
+    @echo "🔄 Rolling back to previous deployment..."
+    @PREVIOUS_VERSION=$$(fly releases list --json | jq -r '.[1].version'); \
+    echo "Rolling back to version: $$PREVIOUS_VERSION"; \
+    fly releases rollback $$PREVIOUS_VERSION --yes
+    @echo "⏳ Waiting for rollback to complete..."
+    sleep 20
+    @fly status
+    @echo "✅ Rollback completed successfully"
 
 # Documentation
 docs:
@@ -277,6 +439,57 @@ ci-build:
     mix assets.deploy
     mix phx.digest
     mix release
+
+ci-local:
+    @echo "🏭 Running CI pipeline locally..."
+    @echo "📋 Step 1/6: Checking format..."
+    mix format --check-formatted
+    @echo "📋 Step 2/6: Running Credo..."
+    mix credo --strict
+    @echo "📋 Step 3/6: Compiling with warnings as errors..."
+    env MIX_ENV=test mix compile --warnings-as-errors
+    @echo "📋 Step 4/6: Running unit tests..."
+    env MIX_ENV=test mix test --only unit --cover
+    @echo "📋 Step 5/6: Running integration tests..."
+    env MIX_ENV=test mix test --only integration --cover
+    @echo "📋 Step 6/6: Building production release..."
+    env MIX_ENV=prod mix release
+    @echo "✅ CI pipeline completed successfully!"
+
+# Environment health check
+doctor:
+    @echo "🏥 Running Prismatic Platform health diagnostics..."
+    @echo ""
+    @echo "=== Toolchain Versions ==="
+    @elixir --version 2>/dev/null || echo "❌ Elixir not found"
+    @echo "Node.js: $(node --version 2>/dev/null || echo '❌ Not found')"
+    @echo "npm: $(npm --version 2>/dev/null || echo '❌ Not found')"
+    @echo "Docker: $(docker --version 2>/dev/null || echo '❌ Not found')"
+    @echo "flyctl: $(flyctl version 2>/dev/null || echo '❌ Not found')"
+    @echo ""
+    @echo "=== Environment Variables ==="
+    @echo "MIX_ENV: ${MIX_ENV:-not set (defaulting to dev)}"
+    @echo "DATABASE_URL: $([ -n \"$$DATABASE_URL\" ] && echo '✅ Set' || echo '⚠️  Not set')"
+    @echo "SECRET_KEY_BASE: $([ -n \"$$SECRET_KEY_BASE\" ] && echo '✅ Set' || echo '⚠️  Not set')"
+    @echo "REDIS_URL: $([ -n \"$$REDIS_URL\" ] && echo '✅ Set' || echo '⚠️  Not set')"
+    @echo ""
+    @echo "=== Port Availability ==="
+    @lsof -i :4000 >/dev/null 2>&1 && echo "Port 4000: ⚠️  In use" || echo "Port 4000: ✅ Available"
+    @lsof -i :5432 >/dev/null 2>&1 && echo "Port 5432 (PostgreSQL): ✅ In use" || echo "Port 5432 (PostgreSQL): ⚠️  Not running"
+    @lsof -i :6379 >/dev/null 2>&1 && echo "Port 6379 (Redis): ✅ In use" || echo "Port 6379 (Redis): ⚠️  Not running"
+    @lsof -i :7700 >/dev/null 2>&1 && echo "Port 7700 (Meilisearch): ✅ In use" || echo "Port 7700 (Meilisearch): ⚠️  Not running"
+    @echo ""
+    @echo "=== Database Connectivity ==="
+    @psql $$DATABASE_URL -c "SELECT version();" >/dev/null 2>&1 && echo "PostgreSQL: ✅ Connected" || echo "PostgreSQL: ❌ Connection failed"
+    @echo ""
+    @echo "=== Mix Dependencies ==="
+    @[ -d "deps" ] && echo "deps/: ✅ Present" || echo "deps/: ⚠️  Missing (run 'just deps-get')"
+    @[ -d "_build" ] && echo "_build/: ✅ Present" || echo "_build/: ⚠️  Missing (run 'mix compile')"
+    @echo ""
+    @echo "=== Asset Dependencies ==="
+    @[ -d "apps/prismatic_web/assets/node_modules" ] && echo "node_modules/: ✅ Present" || echo "node_modules/: ⚠️  Missing (run 'just setup')"
+    @echo ""
+    @echo "💡 Tip: If any checks failed, run the suggested commands to fix them"
 
 # Performance testing
 perf-test:

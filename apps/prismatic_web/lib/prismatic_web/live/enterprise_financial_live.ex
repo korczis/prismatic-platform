@@ -184,41 +184,46 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
               {if @loading, do: "Refreshing...", else: "Refresh"}
             </button>
 
-            <div class="relative" x-data="{ open: false }">
+            <div class="relative">
               <button
-                @click="open = !open"
-                class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg"
+                id="dropdownExportButton"
+                data-dropdown-toggle="dropdownExport"
+                type="button"
+                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
               >
-                <.icon name="document-arrow-down" class="w-4 h-4 mr-2" /> Export Report
+                <.icon name="document-arrow-down" class="w-4 h-4 mr-2" />
+                Export Report
                 <.icon name="chevron-down" class="w-4 h-4 ml-2" />
               </button>
 
               <div
-                x-show="open"
-                @click.away="open = false"
-                class="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-700 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-10"
+                id="dropdownExport"
+                class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-56 dark:bg-gray-700 dark:divide-gray-600"
               >
-                <div class="py-1">
+                <div class="py-2">
                   <button
                     phx-click="export_financial_report"
                     phx-value-format="pdf"
-                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600"
+                    class="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
                   >
-                    <.icon name="document" class="w-4 h-4 mr-2 inline" /> Financial PDF Report
+                    <.icon name="document" class="w-4 h-4 mr-3" />
+                    Financial PDF Report
                   </button>
                   <button
                     phx-click="export_financial_report"
                     phx-value-format="excel"
-                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600"
+                    class="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
                   >
-                    <.icon name="chart-bar-square" class="w-4 h-4 mr-2 inline" /> Excel Workbook
+                    <.icon name="chart-bar-square" class="w-4 h-4 mr-3" />
+                    Excel Workbook
                   </button>
                   <button
                     phx-click="export_financial_report"
                     phx-value-format="csv"
-                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600"
+                    class="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
                   >
-                    <.icon name="table-cells" class="w-4 h-4 mr-2 inline" /> CSV Data Export
+                    <.icon name="table-cells" class="w-4 h-4 mr-3" />
+                    CSV Data Export
                   </button>
                 </div>
               </div>
@@ -230,15 +235,18 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     <!-- Tab Navigation -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-          <nav class="flex space-x-8 -mb-px" aria-label="Financial Analytics Tabs">
+          <nav class="flex space-x-4 sm:space-x-8 -mb-px overflow-x-auto" role="tablist" aria-label="Financial Analytics Tabs">
             <button
               type="button"
+              role="tab"
               phx-click="switch_tab"
               phx-value-tab="overview"
+              aria-selected={@selected_tab == "overview"}
+              aria-controls="overview-panel"
               class={[
-                "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
+                "border-b-2 py-3 px-2 sm:px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "overview",
-                  do: "border-green-600 text-green-600 dark:border-green-400 dark:text-green-400",
+                  do: "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400",
                   else:
                     "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
@@ -249,12 +257,15 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
 
             <button
               type="button"
+              role="tab"
               phx-click="switch_tab"
               phx-value-tab="revenue"
+              aria-selected={@selected_tab == "revenue"}
+              aria-controls="revenue-panel"
               class={[
-                "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
+                "border-b-2 py-3 px-2 sm:px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "revenue",
-                  do: "border-green-600 text-green-600 dark:border-green-400 dark:text-green-400",
+                  do: "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400",
                   else:
                     "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
@@ -265,12 +276,15 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
 
             <button
               type="button"
+              role="tab"
               phx-click="switch_tab"
               phx-value-tab="costs"
+              aria-selected={@selected_tab == "costs"}
+              aria-controls="costs-panel"
               class={[
-                "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
+                "border-b-2 py-3 px-2 sm:px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "costs",
-                  do: "border-green-600 text-green-600 dark:border-green-400 dark:text-green-400",
+                  do: "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400",
                   else:
                     "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
@@ -281,12 +295,15 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
 
             <button
               type="button"
+              role="tab"
               phx-click="switch_tab"
               phx-value-tab="cash_flow"
+              aria-selected={@selected_tab == "cash_flow"}
+              aria-controls="cash-flow-panel"
               class={[
-                "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
+                "border-b-2 py-3 px-2 sm:px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "cash_flow",
-                  do: "border-green-600 text-green-600 dark:border-green-400 dark:text-green-400",
+                  do: "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400",
                   else:
                     "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
@@ -297,12 +314,15 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
 
             <button
               type="button"
+              role="tab"
               phx-click="switch_tab"
               phx-value-tab="ratios"
+              aria-selected={@selected_tab == "ratios"}
+              aria-controls="ratios-panel"
               class={[
-                "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
+                "border-b-2 py-3 px-2 sm:px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "ratios",
-                  do: "border-green-600 text-green-600 dark:border-green-400 dark:text-green-400",
+                  do: "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400",
                   else:
                     "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
@@ -313,12 +333,15 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
 
             <button
               type="button"
+              role="tab"
               phx-click="switch_tab"
               phx-value-tab="forecasting"
+              aria-selected={@selected_tab == "forecasting"}
+              aria-controls="forecasting-panel"
               class={[
-                "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
+                "border-b-2 py-3 px-2 sm:px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "forecasting",
-                  do: "border-green-600 text-green-600 dark:border-green-400 dark:text-green-400",
+                  do: "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400",
                   else:
                     "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
@@ -333,27 +356,39 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= if @selected_tab == "overview" do %>
-          <.render_overview_tab {assigns} />
+          <div id="overview-panel" role="tabpanel" aria-labelledby="overview-tab">
+            <.render_overview_tab {assigns} />
+          </div>
         <% end %>
 
         <%= if @selected_tab == "revenue" do %>
-          <.render_revenue_tab {assigns} />
+          <div id="revenue-panel" role="tabpanel" aria-labelledby="revenue-tab">
+            <.render_revenue_tab {assigns} />
+          </div>
         <% end %>
 
         <%= if @selected_tab == "costs" do %>
-          <.render_costs_tab {assigns} />
+          <div id="costs-panel" role="tabpanel" aria-labelledby="costs-tab">
+            <.render_costs_tab {assigns} />
+          </div>
         <% end %>
 
         <%= if @selected_tab == "cash_flow" do %>
-          <.render_cash_flow_tab {assigns} />
+          <div id="cash-flow-panel" role="tabpanel" aria-labelledby="cash-flow-tab">
+            <.render_cash_flow_tab {assigns} />
+          </div>
         <% end %>
 
         <%= if @selected_tab == "ratios" do %>
-          <.render_ratios_tab {assigns} />
+          <div id="ratios-panel" role="tabpanel" aria-labelledby="ratios-tab">
+            <.render_ratios_tab {assigns} />
+          </div>
         <% end %>
 
         <%= if @selected_tab == "forecasting" do %>
-          <.render_forecasting_tab {assigns} />
+          <div id="forecasting-panel" role="tabpanel" aria-labelledby="forecasting-tab">
+            <.render_forecasting_tab {assigns} />
+          </div>
         <% end %>
       </div>
     </div>
@@ -539,7 +574,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 class={[
                   "px-3 py-1 text-xs font-medium rounded-md",
                   if(@selected_timeframe == "monthly",
-                    do: "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400",
+                    do: "bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400",
                     else: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
                   )
                 ]}
@@ -552,7 +587,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 class={[
                   "px-3 py-1 text-xs font-medium rounded-md",
                   if(@selected_timeframe == "quarterly",
-                    do: "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400",
+                    do: "bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400",
                     else: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
                   )
                 ]}

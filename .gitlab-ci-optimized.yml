@@ -1,0 +1,761 @@
+# =============================================================================
+# OPTIMIZED GitLab CI/CD Pipeline for Prismatic Platform
+# =============================================================================
+# Performance Optimizations:
+# - Aggressive caching (deps, _build, PLT, Docker layers)
+# - Test parallelization with smart partitioning
+# - Selective pipeline execution based on path changes
+# - Canary deployments with health gates
+# - Auto-rollback on failure
+# =============================================================================
+
+stages:
+  - cache-warmup
+  - quality
+  - test-parallel
+  - build
+  - migration-validate
+  - deploy-canary
+  - migration-execute
+  - promote
+  - health-monitor
+  - rollback
+  - migration-rollback
+
+variables:
+  MIX_ENV: "test"
+  DOCKER_BUILDKIT: "1"
+  DOCKER_DRIVER: overlay2
+  CACHE_COMPRESSION_LEVEL: "fast"
+  # Fixed paths for consistent caching
+  MIX_BUILD_ROOT: "${CI_PROJECT_DIR}/_build"
+  MIX_DEPS_PATH: "${CI_PROJECT_DIR}/deps"
+  # Parallelization settings
+  PARALLEL_TEST_WORKERS: "4"
+  CACHE_VERSION: "v3" # Increment to invalidate all caches
+
+# =============================================================================
+# Cache Templates for Maximum Reuse
+# =============================================================================
+
+.elixir_cache: &elixir_cache
+  cache:
+    key:
+      files:
+        - mix.lock
+        - "apps/*/mix.exs"
+      prefix: "${CACHE_VERSION}-elixir-${ELIXIR_VERSION}-otp-${OTP_VERSION}-${MIX_ENV}"
+    paths:
+      - deps/
+      - _build/
+      - apps/*/deps/
+      - apps/*/_build/
+    policy: pull-push
+
+.plt_cache: &plt_cache
+  cache:
+    key:
+      files:
+        - mix.lock
+      prefix: "${CACHE_VERSION}-plt-${ELIXIR_VERSION}-otp-${OTP_VERSION}"
+    paths:
+      - priv/plts/
+    policy: pull-push
+
+.docker_cache: &docker_cache
+  cache:
+    key:
+      files:
+        - Dockerfile
+        - mix.lock
+        - "apps/prismatic_web/assets/package-lock.json"
+      prefix: "${CACHE_VERSION}-docker"
+    paths:
+      - .docker-cache/
+    policy: pull-push
+
+.assets_cache: &assets_cache
+  cache:
+    key:
+      files:
+        - "apps/prismatic_web/assets/package-lock.json"
+      prefix: "${CACHE_VERSION}-assets"
+    paths:
+      - apps/prismatic_web/assets/node_modules/
+    policy: pull-push
+
+# =============================================================================
+# Job Templates
+# =============================================================================
+
+.elixir_job: &elixir_job
+  image: elixir:1.17-alpine
+  variables:
+    ELIXIR_VERSION: "1.17"
+    OTP_VERSION: "27"
+  before_script:
+    - apk add --no-cache git build-base postgresql-client
+    - mix local.hex --force
+    - mix local.rebar --force
+    - export MIX_BUILD_ROOT="${CI_PROJECT_DIR}/_build"
+    - export MIX_DEPS_PATH="${CI_PROJECT_DIR}/deps"
+
+.test_database: &test_database
+  services:
+    - postgres:17-alpine
+  variables:
+    POSTGRES_DB: prismatic_test
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    DATABASE_URL: "ecto://postgres:postgres@postgres/prismatic_test"
+
+# =============================================================================
+# Stage 1: Cache Warmup (Run on Schedule)
+# =============================================================================
+
+warmup:deps:
+  stage: cache-warmup
+  <<: *elixir_job
+  <<: *elixir_cache
+  script:
+    - mix deps.get --only $MIX_ENV
+    - mix deps.compile
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - mix.lock
+        - "apps/*/mix.exs"
+
+warmup:plt:
+  stage: cache-warmup
+  <<: *elixir_job
+  <<: *plt_cache
+  script:
+    - mkdir -p priv/plts
+    - mix dialyzer --plt
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - mix.lock
+        - "apps/*/mix.exs"
+
+# =============================================================================
+# Stage 2: Quality Checks (Fast Fail)
+# =============================================================================
+
+preflight:compile:
+  stage: quality
+  <<: *elixir_job
+  <<: *elixir_cache
+  script:
+    - mix deps.get --only $MIX_ENV
+    - mix compile --warnings-as-errors
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+format:check:
+  stage: quality
+  <<: *elixir_job
+  <<: *elixir_cache
+  script:
+    - mix deps.get --only dev
+    - mix format --check-formatted
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+lint:credo:
+  stage: quality
+  <<: *elixir_job
+  <<: *elixir_cache
+  script:
+    - mix deps.get --only dev
+    - mix credo --strict --format=oneline
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+# Parallel Dialyzer (non-blocking)
+dialyzer:
+  stage: quality
+  <<: *elixir_job
+  <<: *elixir_cache
+  <<: *plt_cache
+  script:
+    - mix deps.get --only dev
+    - mkdir -p priv/plts
+    - mix dialyzer --format dialyxir
+  allow_failure: true  # Don't block merge on Dialyzer warnings
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+# =============================================================================
+# Stage 3: Parallel Test Execution
+# =============================================================================
+
+.test_template: &test_template
+  stage: test-parallel
+  <<: *elixir_job
+  <<: *test_database
+  <<: *elixir_cache
+  before_script:
+    - apk add --no-cache git build-base postgresql-client
+    - mix local.hex --force
+    - mix local.rebar --force
+    - export MIX_BUILD_ROOT="${CI_PROJECT_DIR}/_build"
+    - export MIX_DEPS_PATH="${CI_PROJECT_DIR}/deps"
+    - mix deps.get --only $MIX_ENV
+    - mix ecto.create
+    - mix ecto.migrate
+  artifacts:
+    reports:
+      junit: _build/test/lib/*/test-results.xml
+    paths:
+      - _build/test/lib/
+      - cover/
+    expire_in: 1 week
+    when: always
+
+# Unit tests (fast, always run)
+test:unit:1:
+  <<: *test_template
+  script:
+    - mix test --only unit --seed 0 --max-failures 10 --partition-workers 4 --partition 1
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+test:unit:2:
+  <<: *test_template
+  script:
+    - mix test --only unit --seed 0 --max-failures 10 --partition-workers 4 --partition 2
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+test:unit:3:
+  <<: *test_template
+  script:
+    - mix test --only unit --seed 0 --max-failures 10 --partition-workers 4 --partition 3
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+test:unit:4:
+  <<: *test_template
+  script:
+    - mix test --only unit --seed 0 --max-failures 10 --partition-workers 4 --partition 4
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+# Integration tests (slower, selective)
+test:integration:
+  <<: *test_template
+  script:
+    - mix test --only integration --trace
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "apps/prismatic*/lib/**/*.ex"
+        - "apps/prismatic*/test/**/*.exs"
+        - "test/**/*.exs"
+
+# Contract tests (API boundaries)
+test:contract:
+  <<: *test_template
+  script:
+    - mix test --only contract --trace
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "apps/*/lib/**/behaviour*.ex"
+        - "apps/*/lib/**/schema*.ex"
+
+# UI tests (slowest, most selective)
+test:ui:
+  <<: *test_template
+  script:
+    - mix test --only ui --max-failures 3
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "apps/prismatic_web/**/*.ex"
+        - "apps/prismatic_web/assets/**/*"
+
+# Stale tests for PR workflows
+test:stale:
+  <<: *test_template
+  script:
+    - mix test --stale --max-failures 5
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+# =============================================================================
+# Stage 4: Optimized Build
+# =============================================================================
+
+build:docker:
+  stage: build
+  image: docker:24-dind
+  services:
+    - docker:24-dind
+  <<: *docker_cache
+  variables:
+    DOCKER_REGISTRY_CACHE: "${CI_REGISTRY_IMAGE}/cache"
+  before_script:
+    - docker info
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+    - mkdir -p .docker-cache
+  script:
+    - |
+      # Multi-stage cache strategy
+      docker buildx create --use
+      docker buildx build \
+        --cache-from type=registry,ref=${DOCKER_REGISTRY_CACHE}:deps \
+        --cache-from type=registry,ref=${DOCKER_REGISTRY_CACHE}:assets \
+        --cache-from type=registry,ref=${DOCKER_REGISTRY_CACHE}:app \
+        --cache-from type=registry,ref=${CI_REGISTRY_IMAGE}:latest \
+        --cache-to type=registry,ref=${DOCKER_REGISTRY_CACHE}:latest,mode=max \
+        --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA \
+        --tag $CI_REGISTRY_IMAGE:latest \
+        --push \
+        .
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: manual
+
+# =============================================================================
+# Stage 5: Migration Validation
+# =============================================================================
+
+migration:validate:
+  stage: migration-validate
+  <<: *elixir_job
+  <<: *test_database
+  <<: *elixir_cache
+  variables:
+    MIX_ENV: "prod"
+  before_script:
+    - apk add --no-cache git build-base postgresql-client
+    - mix local.hex --force
+    - mix local.rebar --force
+    - export MIX_BUILD_ROOT="${CI_PROJECT_DIR}/_build"
+    - export MIX_DEPS_PATH="${CI_PROJECT_DIR}/deps"
+    - mix deps.get --only prod
+  script:
+    - echo "🔍 Validating migration safety..."
+    - |
+      # Create migration backup point
+      MIGRATION_BACKUP="migration_backup_$(date +%s)"
+      echo "MIGRATION_BACKUP=${MIGRATION_BACKUP}" > migration.env
+
+      # Get current migration status
+      CURRENT_MIGRATIONS=$(mix ecto.migrations | grep "up" | wc -l)
+      echo "CURRENT_MIGRATION_COUNT=${CURRENT_MIGRATIONS}" >> migration.env
+
+      # Validate migrations can be applied
+      echo "Testing migration safety in isolated environment..."
+
+      # Check for destructive operations
+      NEW_MIGRATIONS=$(find priv/repo/migrations -name "*.exs" -newer $(find priv/repo/migrations -name "*.exs" | head -1) 2>/dev/null || echo "")
+
+      if [ -n "$NEW_MIGRATIONS" ]; then
+        echo "Found new migrations to validate:"
+        echo "$NEW_MIGRATIONS"
+
+        # Check for potentially destructive operations
+        if grep -r "drop_table\|remove_column\|drop_column" $NEW_MIGRATIONS; then
+          echo "⚠️  WARNING: Destructive migrations detected"
+          echo "DESTRUCTIVE_MIGRATIONS=true" >> migration.env
+        else
+          echo "✅ No destructive operations found"
+          echo "DESTRUCTIVE_MIGRATIONS=false" >> migration.env
+        fi
+
+        # Dry-run validation
+        mix ecto.migrate --check
+
+        echo "✅ Migration validation passed"
+      else
+        echo "ℹ️  No new migrations to validate"
+        echo "DESTRUCTIVE_MIGRATIONS=false" >> migration.env
+      fi
+  artifacts:
+    reports:
+      dotenv: migration.env
+    expire_in: 2 hours
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - "priv/repo/migrations/*.exs"
+        - "apps/*/priv/repo/migrations/*.exs"
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "priv/repo/migrations/*.exs"
+        - "apps/*/priv/repo/migrations/*.exs"
+
+# =============================================================================
+# Stage 6: Canary Deployment
+# =============================================================================
+
+deploy:canary:
+  stage: deploy-canary
+  image: flyio/flyctl:latest
+  variables:
+    CANARY_PERCENTAGE: "10"
+    HEALTH_CHECK_TIMEOUT: "300"
+  before_script:
+    - flyctl version
+    - apk add --no-cache curl jq
+  script:
+    - echo "🐦 Deploying canary with ${CANARY_PERCENTAGE}% traffic..."
+    - |
+      # Deploy single instance for canary
+      flyctl deploy \
+        --remote-only \
+        --ha=false \
+        --strategy immediate \
+        --wait-timeout 300s
+
+      # Scale to canary configuration
+      flyctl scale count 1 --region fra
+
+      # Health check with timeout
+      echo "Waiting for canary health..."
+      for i in $(seq 1 30); do
+        if curl -f --max-time 10 https://prismatic.fly.dev/health; then
+          echo "✅ Canary healthy after ${i}0 seconds"
+          break
+        fi
+        echo "⏳ Health check ${i}/30..."
+        sleep 10
+      done
+
+      # Metrics collection for canary
+      CANARY_START_TIME=$(date +%s)
+      echo "CANARY_START_TIME=${CANARY_START_TIME}" > canary.env
+      echo "CANARY_VERSION=${CI_COMMIT_SHA}" >> canary.env
+  environment:
+    name: canary
+    url: https://prismatic.fly.dev
+  artifacts:
+    reports:
+      dotenv: canary.env
+    expire_in: 1 hour
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+
+# =============================================================================
+# Stage 7: Migration Execution
+# =============================================================================
+
+migration:execute:
+  stage: migration-execute
+  image: flyio/flyctl:latest
+  variables:
+    MIGRATION_TIMEOUT: "600"  # 10 minutes
+  before_script:
+    - flyctl version
+    - apk add --no-cache curl jq postgresql-client
+  script:
+    - echo "🚀 Executing database migrations..."
+    - |
+      # Check if migrations are needed
+      if [ "${DESTRUCTIVE_MIGRATIONS}" = "true" ]; then
+        echo "⚠️  Destructive migrations detected - manual approval required"
+        exit 1
+      fi
+
+      # Create database backup before migration
+      echo "Creating pre-migration backup..."
+      flyctl postgres backup create --app prismatic-db || {
+        echo "❌ Backup creation failed - aborting migration"
+        exit 1
+      }
+
+      BACKUP_ID=$(flyctl postgres backup list --app prismatic-db --json | jq -r '.[0].id')
+      echo "BACKUP_ID=${BACKUP_ID}" > migration-execute.env
+      echo "✅ Backup created: ${BACKUP_ID}"
+
+      # Execute migrations with timeout
+      echo "Executing migrations..."
+      timeout ${MIGRATION_TIMEOUT} flyctl ssh console --command "/app/bin/migrate" || {
+        echo "❌ Migration execution failed or timed out"
+        echo "MIGRATION_FAILED=true" >> migration-execute.env
+        exit 1
+      }
+
+      # Verify migration success
+      echo "Verifying migration completion..."
+      MIGRATION_STATUS=$(flyctl ssh console --command "bin/prismatic eval 'Ecto.Migrator.migrations(Prismatic.Repo) |> length()'" | tr -d '\r\n')
+
+      if [ "${MIGRATION_STATUS}" -gt "${CURRENT_MIGRATION_COUNT}" ]; then
+        echo "✅ Migrations executed successfully"
+        echo "NEW_MIGRATION_COUNT=${MIGRATION_STATUS}" >> migration-execute.env
+        echo "MIGRATION_FAILED=false" >> migration-execute.env
+      else
+        echo "❌ Migration verification failed"
+        echo "MIGRATION_FAILED=true" >> migration-execute.env
+        exit 1
+      fi
+
+  artifacts:
+    reports:
+      dotenv: migration-execute.env
+    expire_in: 2 hours
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - "priv/repo/migrations/*.exs"
+        - "apps/*/priv/repo/migrations/*.exs"
+  needs: ["deploy:canary", "migration:validate"]
+
+# =============================================================================
+# Stage 8: Health-Gated Promotion
+# =============================================================================
+
+promote:production:
+  stage: promote
+  image: flyio/flyctl:latest
+  before_script:
+    - flyctl version
+    - apk add --no-cache curl jq bc
+  script:
+    - echo "📊 Monitoring canary metrics for promotion..."
+    - |
+      # Monitor canary for promotion criteria
+      MONITOR_DURATION=300  # 5 minutes
+      PROMOTION_THRESHOLD_P95=500  # 500ms
+      PROMOTION_THRESHOLD_ERROR_RATE=2  # 2%
+
+      echo "Monitoring canary for ${MONITOR_DURATION}s..."
+
+      for i in $(seq 1 30); do
+        # Check basic health
+        if ! curl -f --max-time 10 https://prismatic.fly.dev/health; then
+          echo "❌ Health check failed - aborting promotion"
+          exit 1
+        fi
+
+        # Check metrics (simplified - would integrate with real monitoring)
+        CURRENT_P95=$(curl -s https://prismatic.fly.dev/metrics | jq -r '.response_time_p95 // 0')
+        CURRENT_ERROR_RATE=$(curl -s https://prismatic.fly.dev/metrics | jq -r '.error_rate // 0')
+
+        echo "P95: ${CURRENT_P95}ms, Error Rate: ${CURRENT_ERROR_RATE}%"
+
+        if (( $(echo "$CURRENT_P95 > $PROMOTION_THRESHOLD_P95" | bc -l) )); then
+          echo "❌ P95 latency too high: ${CURRENT_P95}ms > ${PROMOTION_THRESHOLD_P95}ms"
+          exit 1
+        fi
+
+        if (( $(echo "$CURRENT_ERROR_RATE > $PROMOTION_THRESHOLD_ERROR_RATE" | bc -l) )); then
+          echo "❌ Error rate too high: ${CURRENT_ERROR_RATE}% > ${PROMOTION_THRESHOLD_ERROR_RATE}%"
+          exit 1
+        fi
+
+        sleep 10
+      done
+
+      echo "✅ Canary metrics healthy - promoting to full production"
+
+      # Scale to full production
+      flyctl scale count 2 --region fra
+      flyctl scale count 1 --region lhr  # Add second region
+
+      echo "🚀 Production deployment complete"
+  environment:
+    name: production
+    url: https://prismatic.fly.dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+  needs: ["deploy:canary"]
+
+# =============================================================================
+# Stage 7: Continuous Health Monitoring
+# =============================================================================
+
+monitor:health:
+  stage: health-monitor
+  image: curlimages/curl:latest
+  script:
+    - echo "💓 Continuous health monitoring..."
+    - |
+      # Extended health monitoring post-deployment
+      for i in $(seq 1 60); do  # 10 minutes
+        if ! curl -f --max-time 30 https://prismatic.fly.dev/health; then
+          echo "❌ Health check failed after promotion - triggering rollback"
+          exit 1
+        fi
+
+        echo "✅ Health check $i/60 passed"
+        sleep 10
+      done
+
+      echo "🎉 Deployment fully stable - monitoring complete"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+  needs: ["promote:production"]
+
+# =============================================================================
+# Stage 8: Auto-Rollback
+# =============================================================================
+
+rollback:auto:
+  stage: rollback
+  image: flyio/flyctl:latest
+  before_script:
+    - flyctl version
+    - apk add --no-cache curl jq
+  script:
+    - echo "🚨 Auto-rollback triggered due to health check failure"
+    - |
+      # Get previous stable version
+      PREVIOUS_VERSION=$(flyctl releases list --json | jq -r '.[1].version // "unknown"')
+      echo "Rolling back to previous version: $PREVIOUS_VERSION"
+
+      # Execute rollback
+      flyctl releases rollback $PREVIOUS_VERSION --yes
+
+      # Wait for rollback to complete
+      sleep 60
+
+      # Verify rollback success
+      for i in $(seq 1 30); do
+        if curl -f --max-time 30 https://prismatic.fly.dev/health; then
+          echo "✅ Rollback successful - system restored"
+          exit 0
+        fi
+        echo "⏳ Verifying rollback ${i}/30..."
+        sleep 10
+      done
+
+      echo "❌ Rollback verification failed - manual intervention required"
+      exit 1
+  environment:
+    name: production
+    url: https://prismatic.fly.dev
+    action: rollback
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_failure
+  needs: ["deploy:canary", "promote:production", "monitor:health"]
+  allow_failure: false
+
+# =============================================================================
+# Stage 10: Migration Rollback
+# =============================================================================
+
+migration:rollback:
+  stage: migration-rollback
+  image: flyio/flyctl:latest
+  variables:
+    ROLLBACK_TIMEOUT: "300"  # 5 minutes
+  before_script:
+    - flyctl version
+    - apk add --no-cache curl jq postgresql-client
+  script:
+    - echo "🔄 Rolling back failed migrations..."
+    - |
+      # Check if rollback is needed
+      if [ "${MIGRATION_FAILED}" != "true" ]; then
+        echo "ℹ️  No migration rollback needed"
+        exit 0
+      fi
+
+      echo "⚠️  Migration failure detected - initiating rollback"
+
+      # Restore from backup if available
+      if [ -n "${BACKUP_ID}" ]; then
+        echo "Restoring database from backup: ${BACKUP_ID}"
+
+        # Stop application to prevent writes during restore
+        flyctl scale count 0
+        sleep 30
+
+        # Restore from backup
+        timeout ${ROLLBACK_TIMEOUT} flyctl postgres backup restore ${BACKUP_ID} --app prismatic-db || {
+          echo "❌ Database backup restore failed"
+          echo "Manual intervention required - backup ID: ${BACKUP_ID}"
+          exit 1
+        }
+
+        # Restart application
+        flyctl scale count 1
+        sleep 60
+
+        # Verify application health after rollback
+        for i in $(seq 1 30); do
+          if curl -f --max-time 30 https://prismatic.fly.dev/health; then
+            echo "✅ Migration rollback successful - application restored"
+            exit 0
+          fi
+          echo "⏳ Verifying application health ${i}/30..."
+          sleep 10
+        done
+
+        echo "❌ Application health check failed after migration rollback"
+        exit 1
+
+      else
+        echo "❌ No backup available for migration rollback"
+        echo "Manual database restoration required"
+        exit 1
+      fi
+
+  environment:
+    name: production
+    url: https://prismatic.fly.dev
+    action: rollback
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_failure
+      changes:
+        - "priv/repo/migrations/*.exs"
+        - "apps/*/priv/repo/migrations/*.exs"
+  needs: ["migration:execute"]
+  allow_failure: false
+
+# =============================================================================
+# Performance Metrics Collection
+# =============================================================================
+
+metrics:collect:
+  stage: .post
+  image: curlimages/curl:latest
+  script:
+    - |
+      # Collect deployment metrics
+      PIPELINE_END_TIME=$(date +%s)
+      PIPELINE_START_TIME=${CI_PIPELINE_CREATED_AT}
+      LEAD_TIME=$((PIPELINE_END_TIME - $(date -d "$PIPELINE_START_TIME" +%s)))
+
+      echo "📊 Deployment Metrics:"
+      echo "Lead Time: ${LEAD_TIME}s"
+      echo "Pipeline ID: $CI_PIPELINE_ID"
+      echo "Commit SHA: $CI_COMMIT_SHA"
+
+      # Send metrics to monitoring (would integrate with real monitoring)
+      curl -X POST "https://prismatic.fly.dev/api/admin/metrics/deployment" \
+        -H "Content-Type: application/json" \
+        -d "{
+          \"pipeline_id\": \"$CI_PIPELINE_ID\",
+          \"commit_sha\": \"$CI_COMMIT_SHA\",
+          \"lead_time_seconds\": $LEAD_TIME,
+          \"status\": \"$CI_JOB_STATUS\",
+          \"timestamp\": \"$(date -Iseconds)\"
+        }" || true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: true
