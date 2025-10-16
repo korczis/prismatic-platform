@@ -239,12 +239,12 @@ defmodule Prismatic.OSINT.SourcesLoader do
     {:ok, adapter}
   end
 
-  defp maybe_create_index(_adapter, _force_reload = true) do
+  defp maybe_create_index(_adapter, true = _force_reload) do
     Logger.info("[OSINT Sources] Force reload requested - recreating index")
     {:ok, :index_ready}
   end
 
-  defp maybe_create_index(adapter, _force_reload = false) do
+  defp maybe_create_index(adapter, false = _force_reload) do
     case PrismaticStorageMeilisearch.count(adapter, :all) do
       {:ok, count} when count > 0 ->
         Logger.info("[OSINT Sources] Index exists with #{count} documents - skipping reload")
@@ -538,11 +538,11 @@ defmodule Prismatic.OSINT.SourcesLoader do
     end)
 
     cond do
-      length(successes) == 0 ->
+      Enum.empty?(successes) ->
         # All failed, batch is a total failure
         {:error, {:batch_index_failed, Enum.map(failures, fn {:error, {src, reason}} -> %{source: src, error: reason} end)}}
 
-      length(failures) == 0 ->
+      Enum.empty?(failures) ->
         # All succeeded
         :ok
 

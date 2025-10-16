@@ -64,6 +64,8 @@ defmodule Prismatic.Blackboard do
   use GenServer
   require Logger
 
+  alias Prismatic.Blackboard.Persistence
+
   # Valid frame types
   @valid_frame_types [:hypothesis, :data, :goal, :plan, :result, :event, :task, :trigger_event]
 
@@ -636,6 +638,16 @@ defmodule Prismatic.Blackboard do
     # Create messaging tables
     ensure_messaging_tables()
 
+    # Initialize persistence layer (ADR-0010 implementation)
+    persistence_opts = Keyword.get(opts, :persistence, [])
+    case Persistence.init(persistence_opts) do
+      {:ok, _config} ->
+        Logger.info("Blackboard persistence layer initialized successfully")
+      {:error, reason} ->
+        Logger.warning("Blackboard persistence initialization failed", reason: reason)
+        Logger.info("Continuing with ETS-only mode (volatile)")
+    end
+
     control_strategy = Keyword.get(opts, :control_strategy, :priority)
 
     state = %{
@@ -664,11 +676,22 @@ defmodule Prismatic.Blackboard do
           |> Map.put_new(:metadata, %{})
           |> Map.put_new(:annotations, [])
 
-        # Store frame
+        # Store frame in ETS (immediate hot cache - always first)
         :ets.insert(@frames_table, {frame.id, enriched_frame})
 
         # Initialize history
         :ets.insert(@history_table, {frame.id, [enriched_frame]})
+
+        # Persist to storage adapters (async cascading writes per ADR-0010)
+        # This happens in parallel without blocking the blackboard
+        Task.Supervisor.start_child(Blackboard.TaskSupervisor, fn ->
+          case Persistence.persist_frame(enriched_frame) do
+            {:ok, _results} ->
+              Logger.debug("Frame persisted to storage adapters", frame_id: enriched_frame.id)
+            {:error, reason} ->
+              Logger.error("Frame persistence failed", frame_id: enriched_frame.id, reason: reason)
+          end
+        end)
 
         # Emit telemetry
         :telemetry.execute(
@@ -699,6 +722,7 @@ defmodule Prismatic.Blackboard do
           |> Map.merge(updates)
           |> Map.put(:updated_at, DateTime.utc_now())
 
+        # Update in ETS (immediate hot cache)
         :ets.insert(@frames_table, {frame_id, updated_frame})
 
         # Append to history
@@ -709,6 +733,16 @@ defmodule Prismatic.Blackboard do
           [] ->
             :ets.insert(@history_table, {frame_id, [updated_frame]})
         end
+
+        # Persist update to storage adapters (async)
+        Task.Supervisor.start_child(Blackboard.TaskSupervisor, fn ->
+          case Persistence.persist_frame(updated_frame) do
+            {:ok, _results} ->
+              Logger.debug("Frame update persisted", frame_id: frame_id)
+            {:error, reason} ->
+              Logger.error("Frame update persistence failed", frame_id: frame_id, reason: reason)
+          end
+        end)
 
         # Emit telemetry
         :telemetry.execute(
@@ -726,10 +760,21 @@ defmodule Prismatic.Blackboard do
 
   @impl true
   def handle_call({:delete_frame, frame_id}, _from, state) do
+    # Delete from ETS (immediate)
     :ets.delete(@frames_table, frame_id)
     :ets.delete(@history_table, frame_id)
     :ets.delete(@metadata_table, frame_id)
     :ets.delete(@dependencies_table, frame_id)
+
+    # Delete from storage adapters (async cascading deletes)
+    Task.Supervisor.start_child(Blackboard.TaskSupervisor, fn ->
+      case Persistence.delete_frame(frame_id) do
+        :ok ->
+          Logger.debug("Frame deleted from storage adapters", frame_id: frame_id)
+        {:error, reason} ->
+          Logger.error("Frame deletion from storage failed", frame_id: frame_id, reason: reason)
+      end
+    end)
 
     # Emit telemetry
     :telemetry.execute(

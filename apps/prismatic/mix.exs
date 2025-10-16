@@ -39,6 +39,9 @@ defmodule Prismatic.MixProject do
       # Core shared functionality
       {:prismatic_core, in_umbrella: true},
 
+      # Kernel and Web dependencies (required for EventStore, ValidationSession, etc.)
+      {:prismatic_kernel, in_umbrella: true},
+
       # Storage system
       {:prismatic_storage, in_umbrella: true},
       {:prismatic_storage_meilisearch, in_umbrella: true},

@@ -546,7 +546,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
       default_task_timeout: Keyword.get(opts, :default_task_timeout, 30_000),
       default_workflow_timeout: Keyword.get(opts, :default_workflow_timeout, 300_000),
       retry_attempts: Keyword.get(opts, :retry_attempts, 3),
-      cleanup_interval: Keyword.get(opts, :cleanup_interval, 3600_000)
+      cleanup_interval: Keyword.get(opts, :cleanup_interval, 3_600_000)
     }
   end
 

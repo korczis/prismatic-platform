@@ -37,7 +37,7 @@ defmodule Prismatic.Societies.Schema.SocietyMember do
           updated_at: DateTime.t()
         }
 
-  schema "society_members" do
+  schema "society_agents" do
     belongs_to :society, Prismatic.Societies.Schema.Society
 
     field :agent_id, :string

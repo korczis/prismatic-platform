@@ -77,12 +77,13 @@ defmodule Prismatic.LLM.ProviderRegistry do
 
   # Provider modules mapping (modern providers with streaming support)
   @providers %{
-    openai: PrismaticWeb.LLM.Providers.OpenAIAdapter,
-    anthropic: PrismaticWeb.LLM.Providers.AnthropicAdapter,
+    openai: Prismatic.LLM.Adapters.OpenAIAdapter,
+    anthropic: Prismatic.LLM.Adapters.ClaudeAdapter,
+    claude: Prismatic.LLM.Adapters.ClaudeAdapter,
+    ollama: Prismatic.LLM.Adapters.OllamaAdapter
     # gemini: TODO - Not yet implemented in modern providers
     # mistral: TODO - Not yet implemented in modern providers
-    ollama: PrismaticWeb.LLM.Providers.OllamaAdapter,
-    lm_studio: PrismaticWeb.LLM.Providers.LMStudioAdapter
+    # lm_studio: TODO - Not yet implemented in modern providers
     # mock: TODO - Not yet implemented in modern providers
   }
 
@@ -104,16 +105,16 @@ defmodule Prismatic.LLM.ProviderRegistry do
       requires_api_key: true,
       env_var: "ANTHROPIC_API_KEY"
     },
+    claude: %{
+      name: "Claude (Anthropic)",
+      type: :cloud,
+      cost_tier: :premium,
+      latency: :low,
+      requires_api_key: true,
+      env_var: "ANTHROPIC_API_KEY"
+    },
     ollama: %{
       name: "Ollama",
-      type: :local,
-      cost_tier: :free,
-      latency: :variable,
-      requires_api_key: false,
-      env_var: nil
-    },
-    lm_studio: %{
-      name: "LM Studio",
       type: :local,
       cost_tier: :free,
       latency: :variable,
@@ -122,6 +123,7 @@ defmodule Prismatic.LLM.ProviderRegistry do
     }
     # gemini: TODO - Not yet implemented
     # mistral: TODO - Not yet implemented
+    # lm_studio: TODO - Not yet implemented
     # mock: TODO - Not yet implemented
   }
 

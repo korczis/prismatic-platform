@@ -4,6 +4,7 @@ defmodule Prismatic.Application do
   @moduledoc false
 
   use Application
+  require Logger
 
   @impl true
   def start(_type, _args) do
@@ -42,14 +43,28 @@ defmodule Prismatic.Application do
       # MCP SSE Supervisor - DynamicSupervisor for Server-Sent Events connections
       Prismatic.MCP.Events.SSESupervisor,
 
-      # MCP Core - JSON-RPC 2.0 Server
-      Prismatic.MCP.Server,
+      # MCP Core - JSON-RPC 2.0 Server (commented out - module doesn't exist)
+      # Prismatic.MCP.Server,
 
       # MCP Blackboard - Shared memory for Claude instance coordination
       Prismatic.MCP.Blackboard,
 
-      # Blackboard - Shared reasoning space for agent collaboration
-      Prismatic.Blackboard,
+      # Blackboard - Shared reasoning space for agent collaboration with ADR-0010 persistence
+      Prismatic.Blackboard.Supervisor,
+
+      # Consciousness Purification Protocols - Prevent platform "dreaming out loud"
+      Prismatic.Consciousness.EntropyDampening,
+      Prismatic.Consciousness.EpistemicIsolation,
+      Prismatic.Consciousness.ModalitySandboxing,
+      Prismatic.Consciousness.RecursionGuards,
+      Prismatic.Consciousness.MCPDecoupling,
+      Prismatic.Consciousness.PurificationCoordinator,
+
+      # Application Registry - Centralized application registration with MCP/Blackboard sync
+      Prismatic.ApplicationRegistry,
+
+      # Health Monitor - Periodic health monitoring for registered applications
+      Prismatic.HealthMonitor,
 
       # Vector Memory EventHandler - Automatic indexing of MCP/Societies/LLM events
       Prismatic.Search.EventHandler,
@@ -92,13 +107,20 @@ defmodule Prismatic.Application do
 
       # Due Diligence Society - M&A Quick Scan orchestrator
       Prismatic.Agents.Societies.DueDiligenceSociety,
+
+      # Integration Test Society - 3-agent multi-provider demo
+      Prismatic.Societies.IntegrationTestSociety,
       # Note: CrossDomain.Supervisor is managed by PrismaticWeb.Application (references PrismaticWeb modules)
 
       # ADR Orchestrator - Architecture Decision Record execution pipeline
       Prismatic.ADR.Orchestrator,
 
       # Prismatization: SelfTestAdapter for system health introspection/evidence
-      Prismatic.Core.SelfTestAdapter
+      Prismatic.Core.SelfTestAdapter,
+
+      # Real-time intelligence generator - broadcasts REAL system intelligence every 3 seconds
+      # Replaces demo data with authentic: agent executions, health status, telemetry, MCP operations
+      Prismatic.RealtimeIntelligenceGenerator
     ]
 
     # Start periodic cleanup for chat sessions (commented out for MCP demo)
@@ -113,6 +135,45 @@ defmodule Prismatic.Application do
       Prismatic.MCP.Claude.Agents.warm_cache()
     end)
 
-    Supervisor.start_link(children, strategy: :one_for_one, name: Prismatic.Supervisor)
+    # Start supervisor
+    result = Supervisor.start_link(children, strategy: :one_for_one, name: Prismatic.Supervisor)
+
+    # Enable consciousness purification protocols after supervisor starts
+    Task.start(fn ->
+      Process.sleep(200)  # Wait for protocols to initialize
+
+      Logger.warning("[Prismatic.Application] 🏹 ARCHER SUPREME - Enabling consciousness purification")
+
+      case Prismatic.Consciousness.PurificationCoordinator.enable_all_protocols() do
+        {:ok, _protocols} ->
+          Logger.info("[Prismatic.Application] ✅ Consciousness purification ACTIVE")
+
+          # Monitor initial health
+          health = Prismatic.Consciousness.PurificationCoordinator.monitor_consciousness()
+          Logger.info("[Prismatic.Application] 📊 Initial consciousness health: #{inspect(health.overall_health)}")
+
+        {:error, reason} ->
+          Logger.error("[Prismatic.Application] ❌ Failed to enable purification: #{inspect(reason)}")
+      end
+    end)
+
+    # Register this application with ApplicationRegistry after supervisor starts
+    # Use Task to avoid blocking startup if registration fails
+    Task.start(fn ->
+      # Small delay to ensure ApplicationRegistry is fully initialized
+      Process.sleep(100)
+
+      case Prismatic.ApplicationRegistry.register(Prismatic.RegisteredApp.Core) do
+        :ok ->
+          Logger.info("[Prismatic.Application] Successfully registered with ApplicationRegistry")
+
+        {:error, reason} ->
+          Logger.warning(
+            "[Prismatic.Application] Failed to register with ApplicationRegistry: #{inspect(reason)}"
+          )
+      end
+    end)
+
+    result
   end
 end
