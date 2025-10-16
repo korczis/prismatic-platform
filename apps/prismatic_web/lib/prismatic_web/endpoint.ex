@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.Endpoint do
+
   use Phoenix.Endpoint, otp_app: :prismatic_web
 
   # Performance-optimized session configuration for enterprise scale
@@ -9,7 +10,7 @@ defmodule PrismaticWeb.Endpoint do
     same_site: "Lax",
     # 24 hours
     max_age: 24 * 60 * 60,
-    secure: Mix.env() != :dev,
+    secure: System.get_env("MIX_ENV") != "dev",
     http_only: true
   ]
 
@@ -36,6 +37,9 @@ defmodule PrismaticWeb.Endpoint do
       window_ms: 10_000,
       pubsub_timeout_ms: 2_000
     ]
+
+  # Log all 406 responses for debugging SSE/content negotiation issues
+  plug PrismaticWeb.Plugs.Log406
 
   # High-performance static file serving with enterprise optimizations
   plug Plug.Static,

@@ -260,9 +260,34 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
           :missing
         end
 
+      :together ->
+        if Application.get_env(:prismatic_web, :together)[:api_key] do
+          :configured
+        else
+          :missing
+        end
+
+      :groq ->
+        if Application.get_env(:prismatic_web, :groq)[:api_key] do
+          :configured
+        else
+          :missing
+        end
+
+      :mistral ->
+        if Application.get_env(:prismatic_web, :mistral)[:api_key] do
+          :configured
+        else
+          :missing
+        end
+
       _ ->
-        # For other backends, assume missing unless explicitly configured
-        :missing
+        # For unknown backends, check if config exists
+        if Application.get_env(:prismatic_web, backend_name) do
+          :configured
+        else
+          :missing
+        end
     end
   rescue
     _ -> :invalid
@@ -307,7 +332,10 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
         :anthropic -> check_anthropic_config()
         :ollama -> check_ollama_health()
         :gemini -> check_gemini_config()
-        _ -> {:error, :not_implemented}
+        :together -> check_together_config()
+        :groq -> check_groq_config()
+        :mistral -> check_mistral_config()
+        _ -> {:error, :unsupported_backend}
       end
 
     end_time = :erlang.monotonic_time(:millisecond)
@@ -377,17 +405,17 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
 
   defp ping_together do
     # Check if Together AI client is available and configured
-    {:error, :not_implemented}
+    check_together_config()
   end
 
   defp ping_groq do
     # Check if Groq client is available and configured
-    {:error, :not_implemented}
+    check_groq_config()
   end
 
   defp ping_mistral do
     # Check if Mistral client is available and configured
-    {:error, :not_implemented}
+    check_mistral_config()
   end
 
   # Configuration check functions
@@ -440,6 +468,48 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
 
   defp check_gemini_config do
     case Application.get_env(:prismatic_web, :gemini) do
+      nil ->
+        {:error, :not_configured}
+
+      config ->
+        if Keyword.get(config, :api_key) do
+          :ok
+        else
+          {:error, :missing_api_key}
+        end
+    end
+  end
+
+  defp check_together_config do
+    case Application.get_env(:prismatic_web, :together) do
+      nil ->
+        {:error, :not_configured}
+
+      config ->
+        if Keyword.get(config, :api_key) do
+          :ok
+        else
+          {:error, :missing_api_key}
+        end
+    end
+  end
+
+  defp check_groq_config do
+    case Application.get_env(:prismatic_web, :groq) do
+      nil ->
+        {:error, :not_configured}
+
+      config ->
+        if Keyword.get(config, :api_key) do
+          :ok
+        else
+          {:error, :missing_api_key}
+        end
+    end
+  end
+
+  defp check_mistral_config do
+    case Application.get_env(:prismatic_web, :mistral) do
       nil ->
         {:error, :not_configured}
 

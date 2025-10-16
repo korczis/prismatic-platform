@@ -8,7 +8,7 @@ defmodule PrismaticWeb.Application do
   @impl true
   def start(_type, _args) do
     # Validate critical secrets are configured in production
-    if Mix.env() == :prod do
+    if prod_env?() do
       validate_secrets!()
     end
 
@@ -87,6 +87,14 @@ defmodule PrismaticWeb.Application do
       _ref ->
         # Table already exists, reuse it
         table_name
+    end
+  end
+
+  # Safe environment check for production (works in releases)
+  defp prod_env? do
+    case System.get_env("MIX_ENV") do
+      "prod" -> true
+      _ -> false
     end
   end
 

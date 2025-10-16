@@ -11,7 +11,8 @@ defmodule PrismaticWeb.Plugs.RBAC do
 
   def call(conn, opts) do
     # Bypass RBAC in test/dev environment when MCP auth is disabled
-    if Mix.env() in [:test, :dev] and Application.get_env(:prismatic, :mcp)[:require_auth] == false do
+    env = System.get_env("MIX_ENV") || "dev"
+    if env in ["test", "dev"] and Application.get_env(:prismatic, :mcp)[:require_auth] == false do
       conn
     else
       enforce_rbac(conn, opts)

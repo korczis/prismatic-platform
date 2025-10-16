@@ -251,7 +251,7 @@ defmodule PrismaticWeb.SSEConsumer do
 
   defp broadcast_event(%{type: "heartbeat"} = event) do
     Phoenix.PubSub.broadcast(
-      Prismatic.PubSub,
+      PrismaticWeb.PubSub,
       "mcp:events",
       {:sse_heartbeat, event.timestamp}
     )
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.SSEConsumer do
 
   defp broadcast_event(event) do
     Phoenix.PubSub.broadcast(
-      Prismatic.PubSub,
+      PrismaticWeb.PubSub,
       "mcp:events",
       {:sse_event, event}
     )
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.SSEConsumer do
 
   defp broadcast_error(reason) do
     Phoenix.PubSub.broadcast(
-      Prismatic.PubSub,
+      PrismaticWeb.PubSub,
       "mcp:events",
       {:sse_error, inspect(reason)}
     )

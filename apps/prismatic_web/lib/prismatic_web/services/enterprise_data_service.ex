@@ -204,7 +204,9 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
 
   defp format_revenue_summary(nil), do: %{total: "$0", growth: "0%"}
 
-  defp format_revenue_summary(%{total_revenue: total, transaction_count: count}) do
+  defp format_revenue_summary(%{total_revenue: total, transaction_count: count} = data) do
+    growth_rate = calculate_growth_rate(data)
+
     %{
       total: format_currency(total),
       transactions: count || 0,
@@ -213,10 +215,26 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
           do: format_currency(Decimal.div(total, count)),
           else: "$0"
         ),
-      # TODO: Calculate actual growth
-      growth: "+8.5%"
+      growth: format_growth_rate(growth_rate)
     }
   end
+
+  defp calculate_growth_rate(%{total_revenue: current, previous_revenue: previous}) when not is_nil(previous) do
+    if Decimal.gt?(previous, 0) do
+      current_val = Decimal.to_float(current || Decimal.new(0))
+      previous_val = Decimal.to_float(previous)
+      growth = (current_val - previous_val) / previous_val * 100
+      Float.round(growth, 1)
+    else
+      0.0
+    end
+  end
+
+  defp calculate_growth_rate(_), do: 0.0
+
+  defp format_growth_rate(rate) when rate > 0, do: "+#{rate}%"
+  defp format_growth_rate(rate) when rate < 0, do: "#{rate}%"
+  defp format_growth_rate(_), do: "0.0%"
 
   defp format_revenue_trends(trends) when is_list(trends) do
     Enum.map(trends, fn %{period: period, total_revenue: revenue} ->

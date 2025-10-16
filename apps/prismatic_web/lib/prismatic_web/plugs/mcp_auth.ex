@@ -48,6 +48,8 @@ defmodule PrismaticWeb.Plugs.McpAuth do
   def call(conn, _opts) do
     config = Application.get_env(:prismatic_web, __MODULE__, [])
 
+    env = System.get_env("MIX_ENV") || "dev"
+
     cond do
       # Emergency bypass (DANGEROUS - only for debugging)
       System.get_env("MCP_AUTH_BYPASS") == "true" ->
@@ -55,7 +57,7 @@ defmodule PrismaticWeb.Plugs.McpAuth do
         conn
 
       # Development mode bypass for localhost
-      config[:bypass_in_dev] && Mix.env() == :dev && localhost?(conn) ->
+      config[:bypass_in_dev] && env == "dev" && localhost?(conn) ->
         Logger.debug("[McpAuth] Development mode - Localhost allowed")
         conn
 

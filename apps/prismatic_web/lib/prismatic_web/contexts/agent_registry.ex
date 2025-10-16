@@ -11,10 +11,10 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
 
   alias __MODULE__.Agent
 
-  @agents_directory Path.expand("../../../../.claude/agents", __DIR__)
-  @coordinators_directory Path.expand("../../../../.claude/coordinators", __DIR__)
-  @squads_directory Path.expand("../../../../.claude/squads", __DIR__)
-  @osint_providers_directory Path.expand("../../../../.claude/osint_providers", __DIR__)
+  @agents_directory Path.expand("../../../../../.claude/agents", __DIR__)
+  @coordinators_directory Path.expand("../../../../../.claude/coordinators", __DIR__)
+  @squads_directory Path.expand("../../../../../.claude/squads", __DIR__)
+  @osint_providers_directory Path.expand("../../../../../.claude/osint_providers", __DIR__)
 
   # OSINT Categories with 1000+ sources
   @osint_categories %{

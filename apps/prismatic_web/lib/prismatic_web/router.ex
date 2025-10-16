@@ -273,6 +273,7 @@ defmodule PrismaticWeb.Router do
     live "/kernel/blackboard", KernelBlackboardLive, :index
     live "/kernel/agents", KernelAgentsLive, :index
     live "/kernel/llm", KernelLlmLive, :index
+    live "/kernel/llm/:backend", KernelLlmDetailLive, :show
     live "/kernel/system", KernelSystemLive, :index
 
     # Routes Diagnostics - BEAM introspection powered

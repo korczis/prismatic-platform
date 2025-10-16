@@ -8,7 +8,14 @@ defmodule PrismaticWeb.ErrorController do
   Emits telemetry for 404 errors.
   """
   def not_found(conn, _params) do
-    user_id = get_session(conn, :user_id)
+    # Safely get user_id from session if available
+    user_id =
+      try do
+        get_session(conn, :user_id)
+      rescue
+        ArgumentError -> nil
+      end
+
     Logger.warning("[404] Route not found",
       method: conn.method,
       path: conn.request_path,

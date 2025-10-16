@@ -698,32 +698,15 @@ defmodule PrismaticWeb.McpController do
       # (API pipeline already parsed JSON, but MCP.Server expects JSON string)
       body_json = Jason.encode!(params)
 
-      # Pass JSON string to MCP.Server
-      case Server.handle_message(body_json) do
-        {:ok, response_json} ->
-          duration = System.monotonic_time() - start_time
-          emit_telemetry(:jsonrpc, :stop, %{duration: duration}, %{})
+      # Pass JSON string to MCP.Server - returns JSON response string directly
+      response_json = Server.handle_request(body_json)
 
-          conn
-          |> put_resp_content_type("application/json")
-          |> send_resp(200, response_json)
+      duration = System.monotonic_time() - start_time
+      emit_telemetry(:jsonrpc, :stop, %{duration: duration}, %{})
 
-        {:error, reason} ->
-          duration = System.monotonic_time() - start_time
-          emit_telemetry(:jsonrpc, :exception, %{duration: duration}, %{error: reason})
-
-          Logger.error("MCP JSON-RPC failed: #{inspect(reason)}")
-
-          conn
-          |> put_status(:bad_request)
-          |> json(%{
-            error: %{
-              type: "jsonrpc_error",
-              message: "Failed to process JSON-RPC request",
-              reason: inspect(reason)
-            }
-          })
-      end
+      conn
+      |> put_resp_content_type("application/json")
+      |> send_resp(200, response_json)
     rescue
       error ->
         duration = System.monotonic_time() - start_time
@@ -870,7 +853,7 @@ defmodule PrismaticWeb.McpController do
     with {:ok, topic} <- validate_topic(params["topic"]),
          {:ok, event} <- build_pubsub_event(params) do
       # Broadcast to PubSub
-      Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, {:pubsub_event, event[:event_type], event})
+      Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, topic, {:pubsub_event, event[:event_type], event})
 
       duration = System.monotonic_time() - start_time
       emit_telemetry(:pub, :stop, %{duration: duration, topic: topic}, %{})
@@ -1049,7 +1032,8 @@ defmodule PrismaticWeb.McpController do
 
   defp rate_limit_mcp(conn, _opts) do
     # Bypass rate limiting in test environment when configured
-    if Mix.env() == :test and Application.get_env(:prismatic, :mcp)[:require_auth] == false do
+    env = System.get_env("MIX_ENV") || "dev"
+    if env == "test" and Application.get_env(:prismatic, :mcp)[:require_auth] == false do
       conn
     else
       apply_mcp_rate_limiting(conn)
@@ -1070,37 +1054,37 @@ defmodule PrismaticWeb.McpController do
            max_requests: max_requests,
            window_ms: 60_000,
            user_multiplier: 1.0,
-           ip_multiplier: 0.3,
-           on_rate_limit: fn conn, _category, retry_after_ms ->
-             # Log rate limit event
-             Audit.log_rate_limit(%{
-               user: conn.assigns[:mcp_user],
-               endpoint: conn.request_path,
-               limit_hit: true,
-               retry_after_ms: retry_after_ms
-             })
-
-             # Return custom error response
-             conn
-             |> put_resp_header("retry-after", to_string(div(retry_after_ms, 1000)))
-             |> put_resp_header("x-ratelimit-reset", to_string(System.system_time(:second) + div(retry_after_ms, 1000)))
-             |> put_status(:too_many_requests)
-             |> json(%{
-               error: %{
-                 type: "rate_limit_exceeded",
-                 message: "Rate limit exceeded. Please retry after #{div(retry_after_ms, 1000)} seconds.",
-                 retry_after_ms: retry_after_ms
-               }
-             })
-             |> halt()
-           end
+           ip_multiplier: 0.3
          ) do
       :ok ->
         conn
 
-      conn_with_error ->
-        # Error response already set by on_rate_limit callback
-        conn_with_error
+      {:error, :rate_limited, retry_after_ms} ->
+        # Log rate limit event
+        Audit.log_rate_limit(%{
+          user: conn.assigns[:mcp_user],
+          endpoint: conn.request_path,
+          limit_hit: true,
+          retry_after_ms: retry_after_ms
+        })
+
+        # Return custom error response with proper Plug.Conn
+        conn
+        |> put_resp_header("retry-after", to_string(div(retry_after_ms, 1000)))
+        |> put_resp_header("x-ratelimit-reset", to_string(System.system_time(:second) + div(retry_after_ms, 1000)))
+        |> put_status(:too_many_requests)
+        |> json(%{
+          error: %{
+            type: "rate_limit_exceeded",
+            message: "Rate limit exceeded. Please retry after #{div(retry_after_ms, 1000)} seconds.",
+            retry_after_ms: retry_after_ms
+          }
+        })
+        |> halt()
+
+      {:error, :disabled} ->
+        # Rate limiting is disabled, allow request
+        conn
     end
   end
 
@@ -1938,14 +1922,14 @@ defmodule PrismaticWeb.McpController do
       {:ok, _stored_message} ->
         # Broadcast to PubSub for real-time UI updates
         Phoenix.PubSub.broadcast(
-          Prismatic.PubSub,
+          PrismaticWeb.PubSub,
           channel,
           {:chat_message, message_data}
         )
 
         # Also broadcast to general mcp:chat topic
         Phoenix.PubSub.broadcast(
-          Prismatic.PubSub,
+          PrismaticWeb.PubSub,
           "mcp:chat",
           {:chat_message, message_data}
         )

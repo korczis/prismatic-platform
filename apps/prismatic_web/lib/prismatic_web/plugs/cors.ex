@@ -166,13 +166,14 @@ defmodule PrismaticWeb.Plugs.CORS do
   end
 
   defp get_default_origins do
-    case Mix.env() do
-      :prod ->
+    env = System.get_env("MIX_ENV") || "dev"
+    case env do
+      "prod" ->
         # Production should have explicitly configured origins
         Logger.warning("CORS origins not configured for production. Using restrictive defaults.")
         []
 
-      :test ->
+      "test" ->
         ["http://localhost:4002", "http://127.0.0.1:4002"]
 
       _ ->

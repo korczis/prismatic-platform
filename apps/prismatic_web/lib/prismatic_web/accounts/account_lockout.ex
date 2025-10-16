@@ -419,7 +419,8 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
 
   defp log_audit_event(%User{} = user, event_type, opts \\ []) do
     # Skip audit logging in test environment until schema migration is complete
-    if Mix.env() == :test do
+    env = System.get_env("MIX_ENV") || "dev"
+    if env == "test" do
       Logger.debug("Skipping audit log in test environment: #{event_type}")
       :ok
     else
@@ -453,7 +454,8 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
   # Reserved for future optimization - currently using individual log_audit_event/3 calls
   defp _log_audit_events_batch(%User{} = user, event_types, opts \\ []) do
     # Skip audit logging in test environment
-    if Mix.env() == :test do
+    env = System.get_env("MIX_ENV") || "dev"
+    if env == "test" do
       Logger.debug("Skipping batch audit log in test environment: #{inspect(event_types)}")
       :ok
     else

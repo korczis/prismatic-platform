@@ -328,10 +328,43 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
   # Security and rate limiting plugs
 
   defp rate_limit(conn, _opts) do
-    # Implement rate limiting logic here
-    # For now, just pass through
-    # TODO: Add proper rate limiting with :hammer or similar
-    conn
+    # Rate limiting implementation using PrismaticCore.Auth.RateLimiter
+    client_id = get_client_identifier(conn)
+
+    case PrismaticCore.Auth.RateLimiter.check_rate_limit(client_id, "eu_osint_api", 100, 60_000) do
+      {:ok, _remaining} ->
+        conn
+
+      {:error, :rate_limited} ->
+        conn
+        |> put_status(:too_many_requests)
+        |> json(%{
+          error: "Rate limit exceeded",
+          message: "Too many requests. Please wait before trying again.",
+          retry_after: 60
+        })
+        |> halt()
+    end
+  end
+
+  defp get_client_identifier(conn) do
+    # Try multiple sources for client identification
+    cond do
+      api_key = get_req_header(conn, "x-api-key") |> List.first() ->
+        "api_key:#{api_key}"
+
+      auth_header = get_req_header(conn, "authorization") |> List.first() ->
+        "auth:#{String.slice(auth_header, 0, 20)}"
+
+      true ->
+        # Fallback to IP address
+        case get_peer_data(conn) do
+          %{address: {ip1, ip2, ip3, ip4}} ->
+            "ip:#{ip1}.#{ip2}.#{ip3}.#{ip4}"
+          _ ->
+            "unknown:#{System.unique_integer()}"
+        end
+    end
   end
 
   defp validate_api_access(conn, _opts) do
