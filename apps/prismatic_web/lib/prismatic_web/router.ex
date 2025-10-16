@@ -688,6 +688,19 @@ defmodule PrismaticWeb.Router do
     get "/health", ApiController, :health
     get "/metrics", ApiController, :metrics
 
+    # CI/CD Metrics API - Performance tracking and monitoring
+    scope "/ci" do
+      get "/metrics", CIMetricsController, :index
+      get "/metrics/lead_time", CIMetricsController, :lead_time
+      get "/metrics/mttr", CIMetricsController, :mttr
+      get "/metrics/cache", CIMetricsController, :cache
+      get "/metrics/flaky_tests", CIMetricsController, :flaky_tests
+      get "/metrics/deployment_success", CIMetricsController, :deployment_success
+      get "/metrics/change_failure", CIMetricsController, :change_failure
+      get "/metrics/health", CIMetricsController, :health
+      post "/deployments", CIMetricsController, :record_deployment
+    end
+
     # Mirror diagnostic endpoints - HTTP/SSE/WS echo with chaos engineering
     match :*, "/mirror/echo", MirrorController, :echo
     get "/mirror/stream", MirrorController, :stream
