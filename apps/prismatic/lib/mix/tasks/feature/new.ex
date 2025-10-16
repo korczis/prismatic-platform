@@ -83,8 +83,7 @@ defmodule Mix.Tasks.Feature.New do
     module_name =
       slug
       |> String.split("-")
-      |> Enum.map(&String.capitalize/1)
-      |> Enum.join("")
+      |> Enum.map_join("", &String.capitalize/1)
 
     file_name = "#{String.replace(slug, "-", "_")}_live.ex"
     test_file_name = "#{String.replace(slug, "-", "_")}_live_test.exs"

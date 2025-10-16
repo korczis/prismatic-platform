@@ -1,3 +1,51 @@
+defmodule Prismatic.Societies.IntegrationTestSocietyAgentAdditionTest do
+  use Prismatic.DataCase, async: false
+
+  alias Prismatic.Societies
+  alias Prismatic.Societies.IntegrationTestSociety
+
+  setup do
+    # Ensure the Integration Test Society exists and is fresh for each test
+    {:ok, society} = IntegrationTestSociety.ensure_society()
+    %{society: society}
+  end
+
+  describe "IntegrationTestSociety agent addition workflow" do
+    test "adding an agent with a valid role succeeds", %{society: society} do
+      agent_id = "valid-agent-1"
+      assert {:ok, member} = Societies.add_member(society, agent_id, :leader)
+      assert member.agent_id == agent_id
+      assert member.role == :leader
+    end
+
+    test "adding an agent with an invalid role fails with a clear error", %{society: society} do
+      agent_id = "invalid-role-agent"
+      result = Societies.add_member(society, agent_id, :not_a_real_role)
+      assert {:error, msg} = result
+      assert String.contains?(msg, "Invalid role")
+      assert String.contains?(msg, "Allowed roles")
+    end
+
+    test "adding the same agent to the same society twice is prevented with a clear error", %{society: society} do
+      agent_id = "duplicate-agent"
+      assert {:ok, _member} = Societies.add_member(society, agent_id, :specialist)
+      result = Societies.add_member(society, agent_id, :specialist)
+      assert {:error, msg} = result
+      assert String.contains?(msg, "already a member")
+    end
+
+    test "valid, non-duplicate agent additions succeed", %{society: society} do
+      agent_id1 = "unique-agent-1"
+      agent_id2 = "unique-agent-2"
+      assert {:ok, member1} = Societies.add_member(society, agent_id1, :worker)
+      assert member1.agent_id == agent_id1
+      assert member1.role == :worker
+      assert {:ok, member2} = Societies.add_member(society, agent_id2, :advisor)
+      assert member2.agent_id == agent_id2
+      assert member2.role == :advisor
+    end
+  end
+end
 defmodule Prismatic.Societies.IntegrationTest do
   @moduledoc """
   Integration test for societies system.

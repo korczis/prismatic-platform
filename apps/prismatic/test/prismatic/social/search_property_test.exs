@@ -46,7 +46,7 @@ defmodule Prismatic.Social.SearchPropertyTest do
           assert length(offset_results) == max(0, length(all_results) - offset)
         else
           {:ok, offset_results} = Search.search_traits("", limit: 100, offset: offset)
-          assert length(offset_results) == 0
+          assert Enum.empty?(offset_results)
         end
       end
     end

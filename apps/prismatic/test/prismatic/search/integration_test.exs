@@ -416,7 +416,7 @@ defmodule Prismatic.Search.IntegrationTest do
           Map.get(r.document, "user_id") == user_context.user_id
         end)
 
-      assert length(user1_results) == 0
+      assert Enum.empty?(user1_results)
     end
 
     @tag :external_api

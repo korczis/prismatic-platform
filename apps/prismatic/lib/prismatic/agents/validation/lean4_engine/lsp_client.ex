@@ -881,9 +881,9 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
     %{
       valid_count: max(0, valid_count),
       invalid_count: length(errors),
-      overall_status: if(length(errors) == 0, do: :compliant, else: :non_compliant),
+      overall_status: if(Enum.empty?(errors), do: :compliant, else: :non_compliant),
       violations: Enum.map(errors, fn error -> error["message"] end),
-      confidence: if(length(errors) == 0, do: 1.0, else: valid_count / length(assertions))
+      confidence: if(Enum.empty?(errors), do: 1.0, else: valid_count / length(assertions))
     }
   end
 

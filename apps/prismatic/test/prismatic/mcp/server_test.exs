@@ -119,7 +119,7 @@ defmodule Prismatic.MCP.ServerTest do
     end
   end
 
-  describe "handle_message/2" do
+  describe "handle_request/1" do
     test "handles valid JSON-RPC 2.0 request" do
       json =
         Jason.encode!(%{
@@ -129,7 +129,7 @@ defmodule Prismatic.MCP.ServerTest do
           "params" => %{}
         })
 
-      {:ok, response_json} = Server.handle_message(json)
+      response_json = Server.handle_request(json)
 
       response = Jason.decode!(response_json)
       assert response["jsonrpc"] == "2.0"
@@ -150,7 +150,7 @@ defmodule Prismatic.MCP.ServerTest do
           }
         })
 
-      {:ok, response_json} = Server.handle_message(json)
+      response_json = Server.handle_request(json)
 
       response = Jason.decode!(response_json)
       assert response["jsonrpc"] == "2.0"
@@ -167,7 +167,7 @@ defmodule Prismatic.MCP.ServerTest do
           "params" => %{}
         })
 
-      {:ok, response_json} = Server.handle_message(json)
+      response_json = Server.handle_request(json)
 
       response = Jason.decode!(response_json)
       assert response["jsonrpc"] == "2.0"
@@ -179,10 +179,10 @@ defmodule Prismatic.MCP.ServerTest do
     test "returns error for invalid JSON" do
       invalid_json = "{invalid json"
 
-      result = Server.handle_message(invalid_json)
+      response_json = Server.handle_request(invalid_json)
 
-      assert match?({:ok, _error_response}, result)
-      {:ok, response_json} = result
+      # Should return JSON-RPC error response for parse error
+      assert is_binary(response_json)
       response = Jason.decode!(response_json)
       assert Map.has_key?(response, "error")
     end
@@ -195,7 +195,7 @@ defmodule Prismatic.MCP.ServerTest do
           "params" => %{}
         })
 
-      {:ok, response_json} = Server.handle_message(json)
+      response_json = Server.handle_request(json)
 
       response = Jason.decode!(response_json)
       assert Map.has_key?(response, "error")
@@ -211,7 +211,7 @@ defmodule Prismatic.MCP.ServerTest do
           "params" => %{}
         })
 
-      {:ok, response_json} = Server.handle_message(json)
+      response_json = Server.handle_request(json)
 
       response = Jason.decode!(response_json)
       assert Map.has_key?(response, "error")
@@ -276,15 +276,22 @@ defmodule Prismatic.MCP.ServerTest do
 
   describe "error handling" do
     test "handles malformed JSON gracefully" do
-      result = Server.handle_message("{not valid json")
+      response_json = Server.handle_request("{not valid json")
 
-      assert match?({:ok, _}, result)
+      # Should return JSON-RPC error response
+      assert is_binary(response_json)
+      response = Jason.decode!(response_json)
+      assert Map.has_key?(response, "error")
+      assert response["error"]["code"] == -32700  # Parse error
     end
 
     test "handles empty message" do
-      result = Server.handle_message("")
+      response_json = Server.handle_request("")
 
-      assert match?({:ok, _}, result)
+      # Should return JSON-RPC error response
+      assert is_binary(response_json)
+      response = Jason.decode!(response_json)
+      assert Map.has_key?(response, "error")
     end
 
     test "handles nil params" do
@@ -296,10 +303,13 @@ defmodule Prismatic.MCP.ServerTest do
           "params" => nil
         })
 
-      result = Server.handle_message(json)
+      response_json = Server.handle_request(json)
 
-      # Should handle gracefully
-      assert match?({:ok, _}, result)
+      # Should handle gracefully and return valid JSON response
+      assert is_binary(response_json)
+      response = Jason.decode!(response_json)
+      # Either success or error response is valid
+      assert Map.has_key?(response, "result") or Map.has_key?(response, "error")
     end
   end
 
@@ -313,7 +323,7 @@ defmodule Prismatic.MCP.ServerTest do
           "params" => %{}
         })
 
-      {:ok, response_json} = Server.handle_message(json)
+      response_json = Server.handle_request(json)
 
       response = Jason.decode!(response_json)
       assert response["jsonrpc"] == "2.0"
@@ -328,7 +338,7 @@ defmodule Prismatic.MCP.ServerTest do
           "params" => %{}
         })
 
-      {:ok, response_json} = Server.handle_message(json)
+      response_json = Server.handle_request(json)
 
       response = Jason.decode!(response_json)
       assert response["id"] == 7
@@ -343,7 +353,7 @@ defmodule Prismatic.MCP.ServerTest do
           "params" => %{}
         })
 
-      {:ok, response_json} = Server.handle_message(json)
+      response_json = Server.handle_request(json)
 
       response = Jason.decode!(response_json)
       has_result = Map.has_key?(response, "result")
