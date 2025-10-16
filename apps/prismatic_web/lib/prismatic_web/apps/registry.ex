@@ -54,7 +54,6 @@ defmodule PrismaticWeb.Apps.Registry do
 
   # 5 minutes
   @cache_ttl_ms 5 * 60 * 1000
-  @warming_batch_size 100
 
   # Client API
 

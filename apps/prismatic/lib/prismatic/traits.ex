@@ -311,9 +311,6 @@ defmodule Prismatic.Traits do
   def detach_trait(entity_type, entity_id, trait_id) do
     # INTEGRATION_SEAM: Find and delete actual entity_trait record
     case find_entity_trait(entity_type, entity_id, trait_id) do
-      nil ->
-        {:error, :not_found}
-
       attachment ->
         trait = get_trait!(trait_id)
 

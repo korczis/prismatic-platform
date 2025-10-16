@@ -313,11 +313,6 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
       case Blackboard.subscribe(frame_type) do
         {:ok, _ref} ->
           Logger.debug("Subscribed to blackboard frame type: #{frame_type}")
-
-        {:error, reason} ->
-          Logger.warning(
-            "Failed to subscribe to blackboard frame type #{frame_type}: #{inspect(reason)}"
-          )
       end
     end)
   end

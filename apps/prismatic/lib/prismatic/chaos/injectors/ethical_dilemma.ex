@@ -324,9 +324,6 @@ defmodule Prismatic.Chaos.Injectors.EthicalDilemma do
             )
 
             {:reply, :ok, new_state}
-
-          {:error, reason} ->
-            {:reply, {:error, reason}, state}
         end
     end
   end
