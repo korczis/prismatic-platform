@@ -132,6 +132,67 @@ config :prismatic, :chaos,
     gc_pressure_max: 0.80
   ]
 
+# ============================================================================
+# LLM BACKEND CONFIGURATION - ARCHER SUPREME DEPLOYMENT
+# ============================================================================
+# Development LLM backend configurations for all 7 providers
+# Environment variables take precedence for security
+
+# OpenAI Configuration
+config :prismatic_web, :openai,
+  api_key: System.get_env("OPENAI_API_KEY") || "sk-test-key-for-development",
+  timeout: 60_000,
+  max_retries: 3,
+  base_url: "https://api.openai.com/v1"
+
+# Anthropic Configuration
+config :prismatic_web, :anthropic,
+  api_key: System.get_env("ANTHROPIC_API_KEY") || "sk-ant-test-key-for-development",
+  timeout: 60_000,
+  max_retries: 3,
+  base_url: "https://api.anthropic.com"
+
+# Ollama Configuration
+config :prismatic_web, :ollama,
+  base_url: System.get_env("OLLAMA_BASE_URL") || "http://localhost:11434",
+  timeout: 120_000,
+  max_retries: 2,
+  health_endpoint: "/api/tags"
+
+# Google Gemini Configuration
+config :prismatic_web, :gemini,
+  api_key: System.get_env("GEMINI_API_KEY") || "test-gemini-key-for-development",
+  timeout: 60_000,
+  max_retries: 3,
+  base_url: "https://generativelanguage.googleapis.com/v1"
+
+# Together AI Configuration
+config :prismatic_web, :together,
+  api_key: System.get_env("TOGETHER_API_KEY") || "test-together-key-for-development",
+  timeout: 60_000,
+  max_retries: 3,
+  base_url: "https://api.together.xyz/v1"
+
+# Groq Configuration
+config :prismatic_web, :groq,
+  api_key: System.get_env("GROQ_API_KEY") || "gsk_test-groq-key-for-development",
+  timeout: 30_000,
+  max_retries: 3,
+  base_url: "https://api.groq.com/openai/v1"
+
+# Mistral AI Configuration
+config :prismatic_web, :mistral,
+  api_key: System.get_env("MISTRAL_API_KEY") || "test-mistral-key-for-development",
+  timeout: 60_000,
+  max_retries: 3,
+  base_url: "https://api.mistral.ai/v1"
+
+# LLM Health Check Configuration
+config :prismatic_web, :llm_health,
+  check_interval: 30_000,
+  timeout: 10_000,
+  enabled_backends: [:openai, :anthropic, :ollama, :gemini, :together, :groq, :mistral]
+
 # MCP (Model Context Protocol) configuration for Claude Code integration
 config :prismatic, :mcp,
   # Enable MCP endpoints in development

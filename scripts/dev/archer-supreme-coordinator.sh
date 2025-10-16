@@ -207,4 +207,20 @@ main() {
     fi
 }
 
+# --- Archer Supreme CLI Bridge Integration ---
+# Usage example:
+#   ./archer-supreme-coordinator.sh log strategic title="Mission Alpha" summary="All objectives met" actions="[Deploy,Secure,Report]"
+archer_supreme_log() {
+    local type="$1"
+    shift
+    local params=("$@")
+    local param_str=""
+    for p in "${params[@]}"; do
+        param_str="${param_str} ${p}"
+    done
+    elixir -e "PrismaticCore.ArcherSupreme.CliBridge.main([\"log\", \"${type}\"${param_str}])"
+}
+
+# Example: Log a strategic report
+# archer_supreme_log strategic title="Mission Alpha" summary="All objectives met" actions="[Deploy,Secure,Report]"
 main "$@"
