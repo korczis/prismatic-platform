@@ -204,7 +204,7 @@ defmodule Prismatic.MCP.Server do
       {:ok, tool} ->
         # Validate arguments against schema
         case Schema.validate_tool_input(tool, args) do
-          :ok ->
+          {:ok, _validated_args} ->
             # Execute tool
             execute_tool(tool, args, state)
 
@@ -251,7 +251,7 @@ defmodule Prismatic.MCP.Server do
      }}
   end
 
-  defp execute_tool(tool, _args, _state) do
+  defp execute_tool(tool, _args, state) do
     # This is where we'd actually execute the tool
     # For now, we'll implement specific built-in tools
     case tool.name do
@@ -262,7 +262,15 @@ defmodule Prismatic.MCP.Server do
         {:ok, %{version: @version, capabilities: capabilities()}}
 
       "health" ->
-        {:ok, health()}
+        # Build health status directly (can't call health() from within GenServer)
+        {:ok,
+         %{
+           status: :healthy,
+           version: @version,
+           uptime_seconds: DateTime.diff(DateTime.utc_now(), state.stats.start_time),
+           stats: state.stats,
+           tools_count: ToolRegistry.count(state.registry)
+         }}
 
       _ ->
         # Delegate to tool implementation module

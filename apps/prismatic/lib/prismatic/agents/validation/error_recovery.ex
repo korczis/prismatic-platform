@@ -534,7 +534,7 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
     recent_errors = get_recent_errors(recovery_manager.error_history, 10)
 
     cond do
-      length(recent_errors) == 0 ->
+      Enum.empty?(recent_errors) ->
         :closed
 
       should_open_circuit_breaker?(recovery_manager) ->

@@ -684,6 +684,8 @@ defmodule Prismatic.LLM.Agent do
 
   # UUID generation helper (will use proper UUID library in production)
   defmodule UUID do
+    @moduledoc false
+
     def uuid4 do
       :crypto.strong_rand_bytes(16)
       |> Base.encode16(case: :lower)

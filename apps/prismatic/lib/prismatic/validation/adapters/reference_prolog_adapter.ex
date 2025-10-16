@@ -122,10 +122,10 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter do
       # Determine status
       status =
         cond do
-          length(contradictions) > 0 -> :failed
+          not Enum.empty?(contradictions) -> :failed
           query && query_result == false -> :failed
           query && query_result == true -> :validated
-          is_nil(query) && length(contradictions) == 0 -> :validated
+          is_nil(query) && Enum.empty?(contradictions) -> :validated
           true -> :inconclusive
         end
 
@@ -136,7 +136,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter do
         confidence: confidence,
         execution_time_ms: execution_time_ms,
         details: %{
-          logical_consistency: length(contradictions) == 0,
+          logical_consistency: Enum.empty?(contradictions),
           contradictions: Enum.map(contradictions, &format_contradiction/1),
           inferred_facts: format_facts(inferred_state.facts -- state.facts),
           query_result: query_result,

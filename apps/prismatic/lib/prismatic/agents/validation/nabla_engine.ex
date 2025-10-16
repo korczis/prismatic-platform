@@ -357,27 +357,21 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
   def handle_call({:quantify_uncertainty, findings, opts}, _from, state) do
     start_time = System.monotonic_time(:millisecond)
 
-    case execute_uncertainty_quantification(findings, opts, state) do
-      {:ok, result} ->
-        computation_time = System.monotonic_time(:millisecond) - start_time
+    {:ok, result} = execute_uncertainty_quantification(findings, opts, state)
+    computation_time = System.monotonic_time(:millisecond) - start_time
 
-        new_stats =
-          update_performance_stats(state.performance_stats, :uncertainty, computation_time)
+    new_stats =
+      update_performance_stats(state.performance_stats, :uncertainty, computation_time)
 
-        new_state = %{
-          state
-          | uncertainty_count: state.uncertainty_count + 1,
-            computation_count: state.computation_count + 1,
-            performance_stats: new_stats
-        }
+    new_state = %{
+      state
+      | uncertainty_count: state.uncertainty_count + 1,
+        computation_count: state.computation_count + 1,
+        performance_stats: new_stats
+    }
 
-        result_with_timing = Map.put(result, :computation_time_ms, computation_time)
-        {:reply, {:ok, result_with_timing}, new_state}
-
-      {:error, reason} ->
-        Logger.error("Uncertainty quantification failed: #{inspect(reason)}")
-        {:reply, {:error, reason}, state}
-    end
+    result_with_timing = Map.put(result, :computation_time_ms, computation_time)
+    {:reply, {:ok, result_with_timing}, new_state}
   end
 
   @impl true
@@ -411,54 +405,42 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
   def handle_call({:meta_analysis, confidence_scores, opts}, _from, state) do
     start_time = System.monotonic_time(:millisecond)
 
-    case execute_meta_analysis(confidence_scores, opts, state) do
-      {:ok, result} ->
-        computation_time = System.monotonic_time(:millisecond) - start_time
+    {:ok, result} = execute_meta_analysis(confidence_scores, opts, state)
+    computation_time = System.monotonic_time(:millisecond) - start_time
 
-        new_stats =
-          update_performance_stats(state.performance_stats, :meta_analysis, computation_time)
+    new_stats =
+      update_performance_stats(state.performance_stats, :meta_analysis, computation_time)
 
-        new_state = %{
-          state
-          | meta_analysis_count: state.meta_analysis_count + 1,
-            computation_count: state.computation_count + 1,
-            performance_stats: new_stats
-        }
+    new_state = %{
+      state
+      | meta_analysis_count: state.meta_analysis_count + 1,
+        computation_count: state.computation_count + 1,
+        performance_stats: new_stats
+    }
 
-        result_with_timing = Map.put(result, :computation_time_ms, computation_time)
-        {:reply, {:ok, result_with_timing}, new_state}
-
-      {:error, reason} ->
-        Logger.error("Meta-analysis failed: #{inspect(reason)}")
-        {:reply, {:error, reason}, state}
-    end
+    result_with_timing = Map.put(result, :computation_time_ms, computation_time)
+    {:reply, {:ok, result_with_timing}, new_state}
   end
 
-  @impl true
-  def handle_call({:aggregate_confidence, confidence_sources, opts}, _from, state) do
-    start_time = System.monotonic_time(:millisecond)
+@impl true
+def handle_call({:aggregate_confidence, confidence_sources, opts}, _from, state) do
+  start_time = System.monotonic_time(:millisecond)
 
-    case execute_confidence_aggregation(confidence_sources, opts, state) do
-      {:ok, result} ->
-        computation_time = System.monotonic_time(:millisecond) - start_time
+  {:ok, result} = execute_confidence_aggregation(confidence_sources, opts, state)
+  computation_time = System.monotonic_time(:millisecond) - start_time
 
-        new_stats =
-          update_performance_stats(state.performance_stats, :aggregation, computation_time)
+  new_stats =
+    update_performance_stats(state.performance_stats, :aggregation, computation_time)
 
-        new_state = %{
-          state
-          | computation_count: state.computation_count + 1,
-            performance_stats: new_stats
-        }
+  new_state = %{
+    state
+    | computation_count: state.computation_count + 1,
+      performance_stats: new_stats
+  }
 
-        result_with_timing = Map.put(result, :computation_time_ms, computation_time)
-        {:reply, {:ok, result_with_timing}, new_state}
-
-      {:error, reason} ->
-        Logger.error("Confidence aggregation failed: #{inspect(reason)}")
-        {:reply, {:error, reason}, state}
-    end
-  end
+  result_with_timing = Map.put(result, :computation_time_ms, computation_time)
+  {:reply, {:ok, result_with_timing}, new_state}
+end
 
   @impl true
   def handle_call(:get_stats, _from, state) do

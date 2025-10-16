@@ -53,6 +53,7 @@ if Mix.env() == :dev do
       config = Application.get_env(:prismatic, :mcp, [])
 
       IO.puts("\n#{IO.ANSI.cyan()}MCP Configuration#{IO.ANSI.reset()}")
+      # credo:disable-for-next-line Credo.Check.Warning.IoInspect
       IO.inspect(config, pretty: true, width: 80)
       IO.puts("")
     end
@@ -64,6 +65,7 @@ if Mix.env() == :dev do
       manifest = Manifest.generate()
 
       IO.puts("\n#{IO.ANSI.cyan()}System Manifest#{IO.ANSI.reset()}")
+      # credo:disable-for-next-line Credo.Check.Warning.IoInspect
       IO.inspect(manifest, pretty: true, width: 80, limit: :infinity)
       IO.puts("")
 
@@ -77,6 +79,7 @@ if Mix.env() == :dev do
       case State.snapshot() do
         {:ok, state} ->
           IO.puts("\n#{IO.ANSI.cyan()}Runtime State#{IO.ANSI.reset()}")
+          # credo:disable-for-next-line Credo.Check.Warning.IoInspect
           IO.inspect(state, pretty: true, width: 80, limit: :infinity)
           IO.puts("")
           state
@@ -108,6 +111,7 @@ if Mix.env() == :dev do
       case State.snapshot(scope: scope) do
         {:ok, state} ->
           IO.puts("\n#{IO.ANSI.cyan()}Runtime State (#{scope})#{IO.ANSI.reset()}")
+          # credo:disable-for-next-line Credo.Check.Warning.IoInspect
           IO.inspect(state, pretty: true, width: 80, limit: :infinity)
           IO.puts("")
           state
@@ -156,6 +160,7 @@ if Mix.env() == :dev do
       case Tools.get_tool(tool_name) do
         {:ok, tool} ->
           IO.puts("\n#{IO.ANSI.cyan()}Tool: #{tool_name}#{IO.ANSI.reset()}")
+          # credo:disable-for-next-line Credo.Check.Warning.IoInspect
           IO.inspect(tool, pretty: true, width: 80, limit: :infinity)
           IO.puts("")
           tool
@@ -185,6 +190,7 @@ if Mix.env() == :dev do
           IO.puts("Execution Time: #{result.execution_time_ms}ms")
           IO.puts("Execution ID: #{result.execution_id}\n")
           IO.puts("Result:")
+          # credo:disable-for-next-line Credo.Check.Warning.IoInspect
           IO.inspect(result.data, pretty: true, width: 80, limit: :infinity)
           IO.puts("")
           result
@@ -209,6 +215,7 @@ if Mix.env() == :dev do
       case Exec.execute(tool_name, args, dry_run: true) do
         {:ok, plan} ->
           IO.puts("#{IO.ANSI.yellow()}Execution Plan:#{IO.ANSI.reset()}")
+          # credo:disable-for-next-line Credo.Check.Warning.IoInspect
           IO.inspect(plan, pretty: true, width: 80, limit: :infinity)
           IO.puts("")
           plan
@@ -253,6 +260,7 @@ if Mix.env() == :dev do
           stats = RateLimiter.get_stats()
 
           IO.puts("\n#{IO.ANSI.cyan()}Rate Limiter Statistics#{IO.ANSI.reset()}")
+          # credo:disable-for-next-line Credo.Check.Warning.IoInspect
           IO.inspect(stats, pretty: true, width: 80)
           IO.puts("")
 

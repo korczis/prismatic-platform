@@ -746,7 +746,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
           Logger.error("Enrichment crashed for item #{id}: #{inspect(error)}")
 
           if on_error == :fail do
-            raise error
+            reraise error, __STACKTRACE__
           else
             # Use original item
             {id, item}

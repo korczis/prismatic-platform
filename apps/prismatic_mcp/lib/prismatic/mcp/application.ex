@@ -3,7 +3,10 @@ defmodule Prismatic.MCP.Application do
   MCP Gateway Application - Phase 2 (with Circuit Breaker).
 
   Supervises:
-  - Fuse Supervisor: Circuit breaker for fault tolerance
+  - MCP Server: JSON-RPC 2.0 endpoint for agent coordination
+  - Cache: ETS-based response caching
+  - Context Manager: Shared state storage
+  - Capability Registry: Feature discovery
   - Discovery Service: Instance registry with ETS backend
   - Connection Pool: Poolboy for external MCP endpoint connections
   """
@@ -20,6 +23,9 @@ defmodule Prismatic.MCP.Application do
     Prismatic.MCP.Telemetry.attach_handlers()
 
     children = [
+      # MCP Server - JSON-RPC 2.0 endpoint for agent coordination
+      {Prismatic.MCP.Server, []},
+
       # Cache - ETS-based response caching
       {Prismatic.MCP.Cache, []},
 

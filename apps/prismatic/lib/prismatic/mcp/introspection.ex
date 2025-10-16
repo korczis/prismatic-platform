@@ -433,23 +433,25 @@ defmodule Prismatic.MCP.Introspection do
   end
 
   defp do_analyze_module(module) do
-    with {:module, ^module} <- Code.ensure_loaded(module) do
-      info = %{
-        module: module,
-        path: get_module_path(module),
-        functions: get_module_functions(module),
-        types: get_module_types(module),
-        behaviours: get_module_behaviours(module),
-        attributes: get_module_attributes(module),
-        docs: get_module_docs(module),
-        compilation_info: get_compilation_info(module),
-        version: get_module_version(module),
-        size: get_module_size(module)
-      }
+    case Code.ensure_loaded(module) do
+      {:module, ^module} ->
+        info = %{
+          module: module,
+          path: get_module_path(module),
+          functions: get_module_functions(module),
+          types: get_module_types(module),
+          behaviours: get_module_behaviours(module),
+          attributes: get_module_attributes(module),
+          docs: get_module_docs(module),
+          compilation_info: get_compilation_info(module),
+          version: get_module_version(module),
+          size: get_module_size(module)
+        }
 
-      {:ok, info}
-    else
-      {:error, reason} -> {:error, {:module_load_failed, reason}}
+        {:ok, info}
+
+      {:error, reason} ->
+        {:error, {:module_load_failed, reason}}
     end
   rescue
     error -> {:error, error}
@@ -520,21 +522,23 @@ defmodule Prismatic.MCP.Introspection do
   end
 
   defp do_module_dependencies(module) do
-    with {:module, ^module} <- Code.ensure_loaded(module) do
-      # Get all function calls in module
-      deps =
-        module.module_info(:attributes)
-        |> Keyword.get(:vsn, [])
-        |> then(fn _ ->
-          # Extract dependencies from module's functions
-          extract_module_calls(module)
-        end)
-        |> Enum.uniq()
-        |> Enum.sort()
+    case Code.ensure_loaded(module) do
+      {:module, ^module} ->
+        # Get all function calls in module
+        deps =
+          module.module_info(:attributes)
+          |> Keyword.get(:vsn, [])
+          |> then(fn _ ->
+            # Extract dependencies from module's functions
+            extract_module_calls(module)
+          end)
+          |> Enum.uniq()
+          |> Enum.sort()
 
-      {:ok, deps}
-    else
-      {:error, reason} -> {:error, reason}
+        {:ok, deps}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   rescue
     error -> {:error, error}

@@ -33,7 +33,7 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
 
   require Logger
 
-  alias PrismaticWeb.Schemas.{
+  alias PrismaticCore.Schema.{
     ValidationSession,
     ValidationRequest,
     ValidationResult,

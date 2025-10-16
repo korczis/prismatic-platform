@@ -944,7 +944,7 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
   end
 
   defp calculate_variance(values) do
-    if length(values) == 0 do
+    if Enum.empty?(values) do
       0.0
     else
       mean = Enum.sum(values) / length(values)

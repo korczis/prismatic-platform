@@ -249,7 +249,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
       result = %{
         contradictions_found: length(contradictions),
         contradictions: contradictions,
-        consistency_status: if(length(contradictions) == 0, do: :consistent, else: :inconsistent)
+        consistency_status: if(Enum.empty?(contradictions), do: :consistent, else: :inconsistent)
       }
 
       {:ok, result, Map.put(state, :custom_state, updated_custom_state)}
@@ -525,7 +525,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
         calculate_validation_confidence(consistency_result, contradictions, min_confidence)
 
       status =
-        if confidence >= min_confidence and length(contradictions) == 0 do
+        if confidence >= min_confidence and Enum.empty?(contradictions) do
           :valid
         else
           :invalid
