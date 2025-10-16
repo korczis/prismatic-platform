@@ -29,13 +29,13 @@ defmodule PrismaticWeb.McpLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to all MCP PubSub topics
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:broadcast")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:system")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:blackboard")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:agents")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:chat")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:coordination")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:artifacts")
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:broadcast")
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:system")
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:blackboard")
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:agents")
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:chat")
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:coordination")
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:artifacts")
 
       # Schedule periodic refresh for metrics
       :timer.send_interval(2_000, self(), :refresh_stats)
@@ -309,8 +309,10 @@ defmodule PrismaticWeb.McpLive do
 
   # Flowbite Tab Component
   defp flowbite_tab(assigns) do
-    active = assigns.tab == assigns.active_tab
-    count = Map.get(assigns, :count, nil)
+    assigns =
+      assigns
+      |> assign(:active, assigns.tab == assigns.active_tab)
+      |> assign(:count, Map.get(assigns, :count, nil))
 
     ~H"""
     <button
@@ -319,7 +321,7 @@ defmodule PrismaticWeb.McpLive do
       phx-value-tab={@tab}
       class={[
         "inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-colors",
-        if(active,
+        if(@active,
           do: "bg-indigo-600 text-white",
           else:
             "text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
@@ -329,15 +331,15 @@ defmodule PrismaticWeb.McpLive do
     >
       <span class="mr-2">{@icon}</span>
       {@label}
-      <%= if count do %>
+      <%= if @count do %>
         <span class={[
           "ml-2 px-2 py-0.5 text-xs font-semibold rounded-full",
-          if(active,
+          if(@active,
             do: "bg-indigo-500 text-white",
             else: "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
           )
         ]}>
-          {count}
+          {@count}
         </span>
       <% end %>
     </button>

@@ -33,6 +33,7 @@ defmodule PrismaticWeb.KernelLlmLive do
       |> assign(:error, nil)
       |> assign(:status_filter, nil)
       |> assign(:config_filter, nil)
+      |> assign(:pinging, %{})
       |> load_llm_data()
 
     {:ok, socket}
@@ -41,6 +42,30 @@ defmodule PrismaticWeb.KernelLlmLive do
   @impl true
   def handle_info(:update_metrics, socket) do
     {:noreply, load_llm_data(socket)}
+  end
+
+  @impl true
+  def handle_info({:ping_result, backend, result}, socket) do
+    # Remove pinging state
+    socket = update(socket, :pinging, &Map.delete(&1, backend))
+
+    # Show toast notification
+    socket =
+      case result do
+        {:ok, %{response_time_ms: time, status: :healthy}} ->
+          put_flash(socket, :info, "#{backend}: Ping successful (#{time}ms)")
+
+        {:ok, %{response_time_ms: time, status: :unhealthy, error: error}} ->
+          put_flash(socket, :error, "#{backend}: Ping failed - #{inspect(error)} (#{time}ms)")
+
+        {:error, reason} ->
+          put_flash(socket, :error, "#{backend}: Ping error - #{inspect(reason)}")
+      end
+
+    # Reload metrics to show updated status
+    socket = load_llm_data(socket)
+
+    {:noreply, socket}
   end
 
   @impl true
@@ -82,16 +107,15 @@ defmodule PrismaticWeb.KernelLlmLive do
   def handle_event("ping_backend", %{"backend" => backend}, socket) do
     backend_atom = String.to_atom(backend)
 
-    # Start async ping (don't block UI)
-    Task.start(fn ->
-      case LLMProvider.ping_backend(backend_atom) do
-        {:ok, _result} ->
-          # Could send update via PubSub, but for now just let regular refresh handle it
-          :ok
+    # Mark backend as pinging
+    socket = update(socket, :pinging, &Map.put(&1, backend_atom, true))
 
-        {:error, _reason} ->
-          :ok
-      end
+    # Start async ping task
+    pid = self()
+
+    Task.start(fn ->
+      result = LLMProvider.ping_backend(backend_atom)
+      send(pid, {:ping_result, backend_atom, result})
     end)
 
     {:noreply, socket}
@@ -297,9 +321,12 @@ defmodule PrismaticWeb.KernelLlmLive do
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div class="flex items-center">
                         <div>
-                          <div class="text-sm font-medium text-gray-900 dark:text-white">
+                          <.link
+                            navigate={"/kernel/llm/#{backend.name}"}
+                            class="text-sm font-medium text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300"
+                          >
                             {backend.display_name}
-                          </div>
+                          </.link>
                           <div class="text-sm text-gray-500 dark:text-gray-400">
                             {backend.name}
                           </div>
@@ -336,10 +363,35 @@ defmodule PrismaticWeb.KernelLlmLive do
                       <button
                         phx-click="ping_backend"
                         phx-value-backend={backend.name}
-                        class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300"
+                        disabled={Map.get(@pinging, backend.name, false)}
+                        class={"inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded #{if Map.get(@pinging, backend.name, false), do: "bg-gray-300 text-gray-500 cursor-not-allowed", else: "text-blue-600 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900 dark:text-blue-300 dark:hover:bg-blue-800"}"}
                         title="Ping backend"
                       >
-                        Ping
+                        <span :if={Map.get(@pinging, backend.name, false)} class="mr-2">
+                          <svg
+                            class="animate-spin h-3 w-3"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <circle
+                              class="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              stroke-width="4"
+                            >
+                            </circle>
+                            <path
+                              class="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                            >
+                            </path>
+                          </svg>
+                        </span>
+                        {if Map.get(@pinging, backend.name, false), do: "Pinging...", else: "Ping"}
                       </button>
                     </td>
                   </tr>

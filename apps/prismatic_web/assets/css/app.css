@@ -6,8 +6,8 @@
 @import './link-analysis.css';
 @import './landing-animations.css';
 
-/* 🎨 Professional Typography - Inter for world-class readability */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+/* 🎨 Professional Typography - System font stack for world-class readability */
+/* All Google Fonts removed for CSP compliance. Uses system font stack via Tailwind config. */
 
 /* 🎯 MANDATORY FLOWBITE COLOR SYSTEM - Perfect Indigo Primary Palette */
 :root {

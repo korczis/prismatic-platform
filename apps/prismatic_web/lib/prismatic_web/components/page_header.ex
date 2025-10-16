@@ -48,7 +48,10 @@ defmodule PrismaticWeb.Components.PageHeader do
   attr :class, :string, default: "mb-8", doc: "additional CSS classes for the container"
   attr :rest, :global, doc: "additional HTML attributes"
 
+  # WARNING: Only declared slots should be passed to this component.
+  # Passing undeclared slots will result in runtime errors (e.g., Phoenix.HTML.Safe.List).
   slot :title_content, doc: "optional slot for title with HEEx markup (overrides title attribute)"
+  slot :actions, doc: "optional slot for right-aligned header actions (buttons, links, etc.)"
 
   def page_header(assigns) do
     ~H"""
@@ -73,13 +76,18 @@ defmodule PrismaticWeb.Components.PageHeader do
           </.body_text>
         </div>
 
-        <.sync_button
-          :if={@show_sync}
-          syncing={@syncing}
-          progress={@sync_progress}
-          on_click="start_sync"
-          class="ml-4"
-        />
+        <div class="flex items-center gap-2">
+          <%= if @actions != [] do %>
+            <%= render_slot(@actions) %>
+          <% end %>
+          <.sync_button
+            :if={@show_sync}
+            syncing={@syncing}
+            progress={@sync_progress}
+            on_click="start_sync"
+            class="ml-4"
+          />
+        </div>
       </div>
     </div>
     """

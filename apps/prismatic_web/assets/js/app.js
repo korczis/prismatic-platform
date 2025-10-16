@@ -1,6 +1,7 @@
 // Include phoenix_html to handle method=PUT/DELETE in forms and buttons.
 import 'phoenix_html';
 import 'flowbite';
+import Chart from 'chart.js/auto';
 // Establish Phoenix Socket and LiveView configuration.
 import { Socket } from 'phoenix';
 import { LiveSocket } from 'phoenix_live_view';
@@ -42,32 +43,123 @@ window.Phoenix = {Socket}; // Expose Phoenix.Socket for WebSocket testing
 // Navigation dropdowns are now handled entirely by LiveView JS commands via phx-click={toggle_dropdown(@id)}
 // See apps/prismatic_web/lib/prismatic_web/components/navigation.ex for the LiveView implementation
 
-// Close dropdowns when clicking outside - FIXED to work with LiveView phx-click
+// Enhanced dropdown management with improved functionality
 document.addEventListener('click', (e) => {
-  // IMPORTANT: Use setTimeout to let LiveView phx-click handlers run first
-  // This prevents race conditions where we close the dropdown immediately after LiveView opens it
-  setTimeout(() => {
-    const clickedDropdownButton = e.target.closest('[data-dropdown-toggle]');
-    const clickedDropdownMenu = e.target.closest('[id$="-dropdown"], [id*="dropdown"]');
+  // Handle dropdown button clicks
+  const clickedDropdownButton = e.target.closest('[data-dropdown-toggle]');
 
-    // Only close dropdowns if clicking completely outside any dropdown UI
-    if (!clickedDropdownButton && !clickedDropdownMenu) {
-      // Find only OPEN dropdowns (not hidden)
-      document
-        .querySelectorAll('[id$="-dropdown"]:not(.hidden), [id*="dropdown"]:not(.hidden)')
-        .forEach((dropdown) => {
-          dropdown.classList.add('hidden');
-          dropdown.classList.add('pointer-events-none');
-          dropdown.classList.add('opacity-0');
-          dropdown.classList.add('scale-95');
+  if (clickedDropdownButton) {
+    e.preventDefault();
+    const targetId = clickedDropdownButton.getAttribute('data-dropdown-toggle');
+    const targetDropdown = document.getElementById(targetId);
 
-          const button = document.querySelector(`[data-dropdown-toggle="${dropdown.id}"]`);
-          if (button) {
-            button.setAttribute('aria-expanded', 'false');
-          }
-        });
+    if (targetDropdown) {
+      const isOpen = !targetDropdown.classList.contains('hidden');
+
+      // Close all other dropdowns first
+      closeAllDropdowns();
+
+      // Toggle the clicked dropdown
+      if (!isOpen) {
+        openDropdown(targetDropdown, clickedDropdownButton);
+      }
     }
-  }, 10); // 10ms delay ensures LiveView handlers complete first
+    return;
+  }
+
+  // Close dropdowns when clicking outside
+  const clickedInsideDropdown = e.target.closest('[id$="-menu"], [id*="dropdown"]');
+  if (!clickedInsideDropdown) {
+    closeAllDropdowns();
+  }
+});
+
+// Enhanced dropdown functions with animations and accessibility
+function openDropdown(dropdown, button) {
+  dropdown.classList.remove('hidden', 'opacity-0', 'scale-95', 'pointer-events-none');
+  dropdown.classList.add('opacity-100', 'scale-100');
+
+  if (button) {
+    button.setAttribute('aria-expanded', 'true');
+  }
+
+  // Focus first menu item for keyboard navigation
+  setTimeout(() => {
+    const firstMenuItem = dropdown.querySelector('[role="menuitem"]');
+    if (firstMenuItem) {
+      firstMenuItem.setAttribute('tabindex', '0');
+    }
+  }, 100);
+}
+
+function closeAllDropdowns() {
+  document.querySelectorAll('[id$="-menu"], [id*="dropdown"]').forEach((dropdown) => {
+    if (!dropdown.classList.contains('hidden')) {
+      dropdown.classList.add('hidden', 'opacity-0', 'scale-95', 'pointer-events-none');
+      dropdown.classList.remove('opacity-100', 'scale-100');
+
+      const button = document.querySelector(`[data-dropdown-toggle="${dropdown.id}"]`);
+      if (button) {
+        button.setAttribute('aria-expanded', 'false');
+      }
+
+      // Reset menu item tabindex
+      dropdown.querySelectorAll('[role="menuitem"]').forEach((item) => {
+        item.setAttribute('tabindex', '-1');
+      });
+    }
+  });
+}
+
+// Enhanced keyboard navigation for dropdowns
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeAllDropdowns();
+    return;
+  }
+
+  // Handle keyboard navigation in open dropdowns
+  const openDropdown = document.querySelector('[id$="-menu"]:not(.hidden), [id*="dropdown"]:not(.hidden)');
+  if (!openDropdown) return;
+
+  const menuItems = Array.from(openDropdown.querySelectorAll('[role="menuitem"]'));
+  const currentFocusIndex = menuItems.findIndex(item => item.getAttribute('tabindex') === '0');
+
+  let nextIndex = currentFocusIndex;
+
+  switch (e.key) {
+    case 'ArrowDown':
+      e.preventDefault();
+      nextIndex = (currentFocusIndex + 1) % menuItems.length;
+      break;
+    case 'ArrowUp':
+      e.preventDefault();
+      nextIndex = (currentFocusIndex - 1 + menuItems.length) % menuItems.length;
+      break;
+    case 'Home':
+      e.preventDefault();
+      nextIndex = 0;
+      break;
+    case 'End':
+      e.preventDefault();
+      nextIndex = menuItems.length - 1;
+      break;
+    case 'Enter':
+    case ' ':
+      if (currentFocusIndex >= 0) {
+        e.preventDefault();
+        menuItems[currentFocusIndex].click();
+      }
+      return;
+  }
+
+  // Update focus
+  if (nextIndex !== currentFocusIndex && nextIndex >= 0) {
+    menuItems.forEach((item, index) => {
+      item.setAttribute('tabindex', index === nextIndex ? '0' : '-1');
+    });
+    menuItems[nextIndex].focus();
+  }
 });
 
 // ============================================================================

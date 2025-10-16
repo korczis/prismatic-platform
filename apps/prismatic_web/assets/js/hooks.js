@@ -38,9 +38,68 @@ const {
 } = LLMHooks;
 
 const Hooks = {
-  // REMOVED: NavigationDropdown hook - it was interfering with LiveView phx-click events
-  // Navigation dropdowns are now handled entirely by LiveView JS commands
-  // See apps/prismatic_web/lib/prismatic_web/components/navigation.ex for implementation
+  // NAVIGATION DROPDOWN OPTIMIZATION HOOK
+  // Provides performance optimization and cleanup for navigation dropdowns
+  // Works IN COOPERATION with LiveView phx-click events (not replacement)
+  NavigationDropdownOptimizer: {
+    mounted() {
+      // Close all dropdowns when clicking outside (event delegation pattern)
+      this.handleOutsideClick = (e) => {
+        const dropdowns = document.querySelectorAll('[data-dropdown-container]');
+        dropdowns.forEach(container => {
+          const button = container.querySelector('button');
+          const menu = container.querySelector('[id$="-menu"]');
+          const arrow = container.querySelector('[id$="-arrow"]');
+
+          if (menu && !container.contains(e.target)) {
+            menu.classList.add('hidden');
+            if (arrow) {
+              arrow.classList.remove('rotate-180');
+            }
+            if (button) {
+              button.setAttribute('aria-expanded', 'false');
+            }
+          }
+        });
+      };
+
+      // Close other dropdowns when one opens (prevent multiple open dropdowns)
+      this.handleDropdownToggle = (e) => {
+        const clickedButton = e.target.closest('button[aria-controls]');
+        if (!clickedButton) return;
+
+        const targetMenuId = clickedButton.getAttribute('aria-controls');
+        const dropdowns = document.querySelectorAll('[id$="-menu"]');
+
+        dropdowns.forEach(menu => {
+          if (menu.id !== targetMenuId && !menu.classList.contains('hidden')) {
+            menu.classList.add('hidden');
+            const arrow = document.getElementById(menu.id.replace('-menu', '-arrow'));
+            if (arrow) {
+              arrow.classList.remove('rotate-180');
+            }
+            const button = document.querySelector(`[aria-controls="${menu.id}"]`);
+            if (button) {
+              button.setAttribute('aria-expanded', 'false');
+            }
+          }
+        });
+      };
+
+      // Attach optimized event listeners (single document listener vs 136 individual listeners)
+      document.addEventListener('click', this.handleOutsideClick);
+      document.addEventListener('click', this.handleDropdownToggle);
+
+      console.log('🎯 ARCHER Navigation Optimizer: Dropdown performance optimization active');
+    },
+
+    destroyed() {
+      // Critical cleanup to prevent memory leaks
+      document.removeEventListener('click', this.handleOutsideClick);
+      document.removeEventListener('click', this.handleDropdownToggle);
+      console.log('🎯 ARCHER Navigation Optimizer: Cleanup complete');
+    }
+  },
 
   // Relationship Graph Visualization Hook
   RelationshipGraph: {
@@ -2669,6 +2728,278 @@ window.addEventListener('prismatic:copy-text', (e) => {
     document.body.removeChild(textarea);
   }
 });
+
+// ============================================================================
+// REAL-TIME CHART.JS HOOKS FOR DASHBOARD ANALYTICS
+// ============================================================================
+
+// Operations Chart Hook - Real-time operations per second visualization
+Hooks.OperationsChart = {
+  mounted() {
+    console.log('🚀 Mounting OperationsChart with real-time updates');
+    this.initializeChart();
+
+    // Listen for real-time updates from LiveView
+    this.handleEvent('update_operations', (data) => {
+      this.updateOperationsData(data.operations);
+    });
+  },
+
+  initializeChart() {
+    const ctx = this.el.querySelector('canvas') || this.createCanvas();
+
+    // Configure Chart.js for real-time operations display
+    this.chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: this.generateTimeLabels(),
+        datasets: [{
+          label: 'Operations/sec',
+          data: new Array(30).fill(0), // Start with 30 data points
+          borderColor: '#3B82F6',
+          backgroundColor: 'rgba(59, 130, 246, 0.1)',
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 0,
+          pointHoverRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          intersect: false,
+          mode: 'index'
+        },
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            titleColor: '#fff',
+            bodyColor: '#fff',
+            borderColor: '#3B82F6',
+            borderWidth: 1,
+            cornerRadius: 8,
+            displayColors: false,
+            callbacks: {
+              label: function(context) {
+                return `${context.parsed.y.toLocaleString()} ops/sec`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            display: false,
+            grid: { display: false }
+          },
+          y: {
+            beginAtZero: true,
+            display: false,
+            grid: { display: false }
+          }
+        },
+        elements: {
+          point: {
+            hoverRadius: 8
+          }
+        },
+        animation: {
+          duration: 750,
+          easing: 'easeInOutQuart'
+        }
+      }
+    });
+  },
+
+  createCanvas() {
+    const canvas = document.createElement('canvas');
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    this.el.appendChild(canvas);
+    return canvas;
+  },
+
+  generateTimeLabels() {
+    const labels = [];
+    const now = new Date();
+    for (let i = 29; i >= 0; i--) {
+      const time = new Date(now.getTime() - i * 2000); // 2-second intervals
+      labels.push(time.toLocaleTimeString());
+    }
+    return labels;
+  },
+
+  updateOperationsData(newValue) {
+    if (!this.chart) return;
+
+    const data = this.chart.data.datasets[0].data;
+    const labels = this.chart.data.labels;
+
+    // Shift data and add new value
+    data.shift();
+    data.push(newValue);
+
+    // Update time labels
+    labels.shift();
+    labels.push(new Date().toLocaleTimeString());
+
+    // Update the chart
+    this.chart.update('none'); // Smooth update without animation
+
+    console.log(`📊 Operations updated: ${newValue} ops/sec`);
+  },
+
+  destroyed() {
+    if (this.chart) {
+      this.chart.destroy();
+    }
+  }
+};
+
+// Latency Chart Hook - Real-time latency visualization
+Hooks.LatencyChart = {
+  mounted() {
+    console.log('⏱️ Mounting LatencyChart with real-time updates');
+    this.initializeChart();
+
+    // Listen for real-time updates from LiveView
+    this.handleEvent('update_latency', (data) => {
+      this.updateLatencyData(data.latency);
+    });
+  },
+
+  initializeChart() {
+    const ctx = this.el.querySelector('canvas') || this.createCanvas();
+
+    // Configure Chart.js for real-time latency display
+    this.chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: this.generateTimeLabels(),
+        datasets: [{
+          label: 'Latency (ms)',
+          data: new Array(30).fill(20), // Start with baseline 20ms
+          borderColor: '#10B981',
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 0,
+          pointHoverRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          intersect: false,
+          mode: 'index'
+        },
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            titleColor: '#fff',
+            bodyColor: '#fff',
+            borderColor: '#10B981',
+            borderWidth: 1,
+            cornerRadius: 8,
+            displayColors: false,
+            callbacks: {
+              label: function(context) {
+                return `${context.parsed.y}ms latency`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            display: false,
+            grid: { display: false }
+          },
+          y: {
+            beginAtZero: true,
+            display: false,
+            grid: { display: false },
+            suggestedMax: 100
+          }
+        },
+        elements: {
+          point: {
+            hoverRadius: 8
+          }
+        },
+        animation: {
+          duration: 750,
+          easing: 'easeInOutQuart'
+        }
+      }
+    });
+  },
+
+  createCanvas() {
+    const canvas = document.createElement('canvas');
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    this.el.appendChild(canvas);
+    return canvas;
+  },
+
+  generateTimeLabels() {
+    const labels = [];
+    const now = new Date();
+    for (let i = 29; i >= 0; i--) {
+      const time = new Date(now.getTime() - i * 2000); // 2-second intervals
+      labels.push(time.toLocaleTimeString());
+    }
+    return labels;
+  },
+
+  updateLatencyData(newValue) {
+    if (!this.chart) return;
+
+    const data = this.chart.data.datasets[0].data;
+    const labels = this.chart.data.labels;
+
+    // Shift data and add new value
+    data.shift();
+    data.push(newValue);
+
+    // Update time labels
+    labels.shift();
+    labels.push(new Date().toLocaleTimeString());
+
+    // Update chart colors based on latency level
+    const dataset = this.chart.data.datasets[0];
+    if (newValue > 80) {
+      dataset.borderColor = '#EF4444'; // Red for high latency
+      dataset.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+    } else if (newValue > 40) {
+      dataset.borderColor = '#F59E0B'; // Yellow for medium latency
+      dataset.backgroundColor = 'rgba(245, 158, 11, 0.1)';
+    } else {
+      dataset.borderColor = '#10B981'; // Green for good latency
+      dataset.backgroundColor = 'rgba(16, 185, 129, 0.1)';
+    }
+
+    // Update the chart
+    this.chart.update('none'); // Smooth update without animation
+
+    console.log(`⏱️ Latency updated: ${newValue}ms`);
+  },
+
+  destroyed() {
+    if (this.chart) {
+      this.chart.destroy();
+    }
+  }
+};
 
 // Merge MCP Hooks into main Hooks object
 Object.assign(Hooks, MCPHooks);
