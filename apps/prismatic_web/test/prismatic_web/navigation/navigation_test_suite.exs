@@ -265,16 +265,17 @@ defmodule PrismaticWeb.Navigation.NavigationTestSuite do
       ]
 
       Enum.each(dropdown_menus, fn dropdown ->
-        dropdown_tested = Enum.any?(test_files, fn test_file ->
-          case File.read(test_file) do
-            {:ok, content} -> content =~ dropdown
-            {:error, _} -> false
-          end
-        end)
+        dropdown_tested =
+          Enum.any?(test_files, fn test_file ->
+            case File.read(test_file) do
+              {:ok, content} -> content =~ dropdown
+              {:error, _} -> false
+            end
+          end)
 
         assert dropdown_tested,
                "Dropdown #{dropdown} should be tested"
-      end
+      end)
     end
 
     test "mobile navigation coverage is complete" do
