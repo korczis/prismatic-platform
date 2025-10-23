@@ -53,7 +53,7 @@ defmodule PrismaticWeb.API.AuthController do
 
         # Generate refresh token (longer TTL)
         {:ok, refresh_token, _claims} =
-          Guardian.encode_and_sign(user, %{typ: "refresh"}, ttl: {7, :day})
+          Guardian.encode_and_sign(user, %{"typ" => "refresh"}, ttl: {7, :day})
 
         Logger.info("API login successful for user: #{user.id}")
 

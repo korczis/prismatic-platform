@@ -707,8 +707,10 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       # Should format large numbers with K/M suffix
       if predictions_today >= 1_000_000 do
         assert html =~ "M"
-      elsif predictions_today >= 1_000 do
-        assert html =~ "K"
+      else
+        if predictions_today >= 1_000 do
+          assert html =~ "K"
+        end
       end
     end
   end
