@@ -10,7 +10,9 @@ defmodule PrismaticWeb.CatchLive do
 
   alias Phoenix.PubSub
   alias Prismatic.Catch
-  alias PrismaticWeb.LandingAI.{SessionManager, Telemetry}
+  alias PrismaticWeb.LandingAI.RateLimiter
+  alias PrismaticWeb.LandingAI.SessionManager
+  alias PrismaticWeb.LandingAI.Telemetry
 
   require Logger
 
@@ -22,7 +24,7 @@ defmodule PrismaticWeb.CatchLive do
     demo_case_id = "demo-case-#{:erlang.unique_integer([:positive])}"
 
     # Generate or retrieve AI session ID for enhanced functionality
-    {ai_session_id, socket} = PrismaticWeb.LandingAI.SessionManager.get_or_create_session_id(socket)
+    {ai_session_id, socket} = SessionManager.get_or_create_session_id(socket)
 
     # Subscribe to real-time trust score updates
     if connected?(socket) do
@@ -109,7 +111,7 @@ defmodule PrismaticWeb.CatchLive do
         )
 
         # Publish to blackboard for cross-module awareness
-        Phoenix.PubSub.broadcast(
+        PubSub.broadcast(
           Prismatic.PubSub,
           @blackboard_topic,
           %{event: "demo_activated", payload: %{demo_case_id: demo_case.id}}
@@ -161,7 +163,7 @@ defmodule PrismaticWeb.CatchLive do
         )
 
         # Publish to blackboard
-        Phoenix.PubSub.broadcast(
+        PubSub.broadcast(
           Prismatic.PubSub,
           @blackboard_topic,
           %{
@@ -274,7 +276,7 @@ defmodule PrismaticWeb.CatchLive do
     session_id = socket.assigns.ai_session_id
 
     # Rate limiting check
-    case PrismaticWeb.LandingAI.RateLimiter.check_rate_limit(socket, session_id) do
+    case RateLimiter.check_rate_limit(socket, session_id) do
       {:ok, socket} ->
         # Input validation
         cond do
@@ -286,7 +288,7 @@ defmodule PrismaticWeb.CatchLive do
 
           true ->
             # Check session message limit
-            case PrismaticWeb.LandingAI.SessionManager.check_message_limit(session_id) do
+            case SessionManager.check_message_limit(session_id) do
               {:ok, :within_limit} ->
                 process_ai_message(socket, trimmed_message)
 
@@ -307,7 +309,7 @@ defmodule PrismaticWeb.CatchLive do
 
       {:error, :rate_limited, retry_after_ms, socket} ->
         # Handle rate limiting
-        retry_message = PrismaticWeb.LandingAI.RateLimiter.format_rate_limit_message(retry_after_ms, :guest)
+        retry_message = RateLimiter.format_rate_limit_message(retry_after_ms, :guest)
 
         socket =
           socket
@@ -397,23 +399,6 @@ defmodule PrismaticWeb.CatchLive do
   end
 
   @impl true
-  def handle_info({:ai_response_success, response_content}, socket) do
-    # Add AI response to messages
-    ai_message = %{
-      role: :assistant,
-      content: response_content,
-      timestamp: NaiveDateTime.utc_now()
-    }
-
-    socket =
-      socket
-      |> update(:ai_messages, &(&1 ++ [ai_message]))
-      |> assign(:ai_processing, false)
-
-    {:noreply, socket}
-  end
-
-  @impl true
   def handle_info({:ai_response_error, reason}, socket) do
     # Add error message
     error_message = %{
@@ -441,7 +426,8 @@ defmodule PrismaticWeb.CatchLive do
       timestamp: NaiveDateTime.utc_now()
     }
 
-    socket = socket
+    socket =
+      socket
       |> update(:ai_messages, &(&1 ++ [user_msg]))
       |> assign(:ai_processing, true)
 
@@ -451,12 +437,13 @@ defmodule PrismaticWeb.CatchLive do
 
     # Spawn async task to call AI
     parent = self()
+
     Task.start(fn ->
       case call_openai_chat(messages) do
         {:ok, response} ->
           # Record conversation turn for analytics
           if session_id do
-            PrismaticWeb.LandingAI.SessionManager.record_conversation_turn(
+            SessionManager.record_conversation_turn(
               session_id,
               user_message,
               response
