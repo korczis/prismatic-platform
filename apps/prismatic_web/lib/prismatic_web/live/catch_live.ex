@@ -416,6 +416,13 @@ defmodule PrismaticWeb.CatchLive do
     {:noreply, socket}
   end
 
+  # Catch-all for unknown messages (error resilience)
+  @impl true
+  def handle_info(msg, socket) do
+    Logger.debug("CatchLive: Ignoring unknown message: #{inspect(msg)}")
+    {:noreply, socket}
+  end
+
   # Helper Functions
 
   defp process_ai_message(socket, user_message) do
