@@ -4,12 +4,13 @@ defmodule PrismaticWeb.Accounts.Session do
 
   import Ecto.Changeset
 
+  @foreign_key_type :binary_id
   schema "sessions" do
     field(:token, :string)
     field(:data, :map, default: %{})
     field(:expires_at, :naive_datetime)
 
-    belongs_to(:user, PrismaticWeb.Accounts.User)
+    belongs_to(:user, PrismaticWeb.Accounts.User, type: :binary_id)
 
     timestamps(type: :utc_datetime)
   end

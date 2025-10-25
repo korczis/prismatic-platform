@@ -9,24 +9,38 @@ defmodule PrismaticWeb.InvestigationLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias Prismatic.Accounts
+  alias PrismaticWeb.Accounts
+  alias PrismaticWeb.Accounts.Sessions
 
-  setup %{conn: conn} do
-    # Create and authenticate a test user
+  defp register_and_log_in_user(%{conn: conn}) do
+    # Create a test user with PrismaticWeb.Accounts
     {:ok, user} =
       Accounts.register_user(%{
         name: "Test User",
-        email: "test@example.com",
+        email: "test_investigation_#{System.unique_integer([:positive])}@example.com",
         password: "SecurePass123!"
       })
 
-    # Assign current_user to bypass authentication
-    conn = Plug.Conn.assign(conn, :current_user, user)
+    # Create a proper session token for the user
+    {:ok, session} = Sessions.create_session(user)
+
+    # Set up authenticated connection with session token
+    conn =
+      conn
+      |> Plug.Test.init_test_session(%{user_token: session.token})
+      |> Plug.Conn.assign(:current_user, user)
 
     %{conn: conn, user: user}
   end
 
+  setup [:register_and_log_in_user]
+
   describe "Investigation Index Page" do
+    test "authentication setup works", %{conn: conn, user: user} do
+      # Debug: Check if current_user is set
+      assert conn.assigns[:current_user] == user
+    end
+
     test "renders investigation platform title", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/investigations")
 

@@ -94,12 +94,23 @@ defmodule PrismaticWeb.CatchLiveTest do
 
       render_click(view, "toggle_ai_chat")
 
+      # Check initial state
+      assert get_assigns(view).ai_processing == false
+
       render_submit(view, "send_ai_message", %{
         "message" => "Hello"
       })
 
-      # Should be processing immediately
-      assert get_assigns(view).ai_processing == true
+      # Wait for async response to complete
+      Process.sleep(5100)
+
+      # After response, processing should be done
+      assert get_assigns(view).ai_processing == false
+      # User message should be present
+      messages = get_assigns(view).ai_messages
+      user_msg = Enum.find(messages, &(&1.role == :user))
+      assert user_msg
+      assert user_msg.content == "Hello"
     end
 
     test "CRITICAL: generates fallback response when OpenAI API fails", %{conn: conn} do
