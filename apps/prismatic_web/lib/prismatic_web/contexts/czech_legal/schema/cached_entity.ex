@@ -1,12 +1,6 @@
 defmodule PrismaticWeb.CzechLegal.Schema.CachedEntity do
   @moduledoc """
-  Database schema for L3 (cold) cache storage.
-
-  Stores 150,000 Czech Legal OSINT entity records with:
-  - Full entity data (JSONB for flexibility)
-  - Cache priority management
-  - Access frequency tracking
-  - Full-text search optimization
+  Ecto schema for cached legal entities.
   """
 
   use Ecto.Schema
@@ -16,92 +10,45 @@ defmodule PrismaticWeb.CzechLegal.Schema.CachedEntity do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
-  schema "czech_legal_cached_entities" do
-    # Format: "czech_legal:type:id"
+  schema "cached_entities" do
     field(:cache_key, :string)
-    # IČO, name, or identifier
-    field(:entity_id, :string)
-    # company, person, property
     field(:entity_type, :string)
-
-    # Source data (JSONB for 150 sources)
+    field(:entity_data, :map)
     field(:data, :map)
-
-    # Consolidated profile
-    field(:consolidated_profile, :map)
-
-    # Cache management
-    # hot, warm, cold
-    field(:priority, :string)
     field(:access_count, :integer, default: 0)
     field(:last_accessed, :utc_datetime)
-
-    # Data quality
-    # 0.0 - 100.0
-    field(:data_completeness, :float)
-    # How many of 150 sources responded
-    field(:source_count, :integer)
-    # Cross-validation score
-    field(:verification_score, :float)
-
-    # Search optimization
-    # PostgreSQL tsvector
-    field(:search_vector, :string, virtual: true)
-
-    # Metadata
-    # Link to full investigation
-    field(:investigation_id, :binary_id)
-    field(:expires_at, :utc_datetime)
+    field(:ttl, :integer)
+    field(:priority, :integer, default: 0)
 
     timestamps()
   end
 
   @doc false
-  def changeset(cached_entity, attrs) do
-    cached_entity
-    |> cast(attrs, [
-      :cache_key,
-      :entity_id,
-      :entity_type,
-      :data,
-      :consolidated_profile,
-      :priority,
-      :access_count,
-      :last_accessed,
-      :data_completeness,
-      :source_count,
-      :verification_score,
-      :investigation_id,
-      :expires_at
-    ])
-    |> validate_required([:cache_key, :data])
-    |> validate_inclusion(:entity_type, ["company", "person", "property", "unknown"])
-    |> validate_inclusion(:priority, ["hot", "warm", "cold"])
-    |> validate_number(:data_completeness, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 100.0)
-    |> validate_number(:source_count, greater_than_or_equal_to: 0, less_than_or_equal_to: 150)
+  def create_changeset(entity, attrs) do
+    entity
+    |> cast(attrs, [:cache_key, :entity_type, :entity_data, :data, :access_count, :last_accessed, :ttl, :priority])
+    |> validate_required([:cache_key, :entity_type, :entity_data])
     |> unique_constraint(:cache_key)
-    |> maybe_calculate_search_vector()
   end
 
-  defp maybe_calculate_search_vector(changeset) do
-    case get_change(changeset, :data) do
-      nil ->
-        changeset
+  @doc false
+  def update_changeset(entity, attrs) do
+    entity
+    |> cast(attrs, [:entity_data, :access_count, :last_accessed, :priority])
+    |> validate_required([:entity_data])
+  end
 
-      data ->
-        # Extract searchable fields from data
-        searchable_text =
-          [
-            get_in(data, [:ares_data, :company_name]),
-            get_in(data, [:ares_data, :ico]),
-            get_in(data, [:commercial_register, :name]),
-            get_in(data, [:person, :first_name]),
-            get_in(data, [:person, :last_name])
-          ]
-          |> Enum.filter(&(&1 != nil))
-          |> Enum.join(" ")
+  @doc false
+  def access_changeset(entity, attrs) do
+    entity
+    |> cast(attrs, [:access_count, :last_accessed])
+    |> validate_required([:access_count, :last_accessed])
+  end
 
-        put_change(changeset, :search_vector, searchable_text)
-    end
+  @doc false
+  def promote_priority_changeset(entity, attrs) do
+    entity
+    |> cast(attrs, [:priority])
+    |> validate_required([:priority])
   end
 end

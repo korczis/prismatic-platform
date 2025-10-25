@@ -150,11 +150,9 @@ defmodule Prismatic.Catch.RAG do
     else
       context = build_context(retrieved_docs)
       prompt = build_prompt(query, context)
-
-      case call_llm_client(prompt, model) do
-        {:ok, answer} -> {:ok, answer}
-        {:error, reason} -> {:error, {:llm_error, reason}}
-      end
+      # call_llm_client/2 currently always returns {:ok, binary()} (mock implementation)
+      # Error handling will be added when integrating with real Prismatic LLM client (CATCH-2)
+      call_llm_client(prompt, model)
     end
   end
 
