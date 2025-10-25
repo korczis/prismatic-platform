@@ -359,3 +359,14 @@ bench_results/
 logs/*.log
 logs/**/*.log
 apps/*/cover/
+# Ignore BEAM crash dumps
+erl_crash.dump
+**/erl_crash.dump
+*.dump
+
+# Keep crash archive directory structure but ignore dumps
+.crash_archive/**/*.dump
+
+# BEAM crash dumps
+erl_crash.dump
+**/erl_crash.dump

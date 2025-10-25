@@ -8,6 +8,11 @@ defmodule Prismatic.Application do
 
   @impl true
   def start(_type, _args) do
+    # CRITICAL FIX: Handle broken pipe (EPIPE) errors that crash BEAM runtime
+    # See: erl_crash.dump analysis - ArgumentError on standard_error writes
+    # Root cause: stdout/stderr disconnected during tests/compilation
+    configure_safe_io()
+
     children = [
       # Core Infrastructure
       Prismatic.Repo,
@@ -184,5 +189,52 @@ defmodule Prismatic.Application do
     end)
 
     result
+  end
+
+  # Private Functions
+
+  # Configure safe IO handling to prevent EPIPE crashes.
+  #
+  # Problem: BEAM runtime crashes with broken pipe (epipe) on standard_error
+  # Solution: Pre-flight check, redirect to Logger if stdout/stderr broken
+  # See: test/prismatic/io_resilience_test.exs, erl_crash.dump files
+  defp configure_safe_io do
+    # Test if standard_error is writable
+    case :io.put_chars(:standard_error, "") do
+      :ok ->
+        # stdout/stderr working normally
+        :ok
+
+      {:error, :enotconn} ->
+        # Not connected - redirect to logger
+        redirect_to_logger(:enotconn)
+
+      {:error, :ebadf} ->
+        # Bad file descriptor - redirect to logger
+        redirect_to_logger(:ebadf)
+
+      {:error, :epipe} ->
+        # Broken pipe - redirect to logger
+        redirect_to_logger(:epipe)
+    end
+  rescue
+    ArgumentError ->
+      # Device doesn't exist - redirect to logger
+      redirect_to_logger(:badarg)
+  end
+
+  defp redirect_to_logger(reason) do
+    Logger.warning(
+      "[Prismatic.Application] stdout/stderr unavailable (#{reason}) - using Logger fallback"
+    )
+
+    # Configure Logger to handle all OTP/SASL reports
+    # This ensures warnings/errors reach somewhere even if stdout broken
+    Logger.configure(
+      handle_otp_reports: true,
+      handle_sasl_reports: true
+    )
+
+    :ok
   end
 end

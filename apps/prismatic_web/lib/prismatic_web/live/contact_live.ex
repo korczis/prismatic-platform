@@ -1,6 +1,13 @@
 defmodule PrismaticWeb.ContactLive do
   @moduledoc """
   LiveView for contact form submissions and enterprise inquiries.
+
+  Provides a clean, Flowbite-compliant contact form for collecting user inquiries
+  with support for multiple inquiry types (general, enterprise, demo, support, etc.).
+
+  ## Alpine-Mycelial Integration
+  - **Telemetry**: 3 events (mount, inquiry_submitted, inquiry_error) for observability
+  - **PubSub**: Subscribe/broadcast contact events for cross-module awareness
   """
 
   use PrismaticWeb, :live_view
@@ -8,8 +15,25 @@ defmodule PrismaticWeb.ContactLive do
   alias Prismatic.Contact
   alias Prismatic.Contact.Inquiry
 
+  @blackboard_topic "prismatic:contact"
+
   @impl true
-  def mount(_params, _session, socket) do
+  def mount(_params, session, socket) do
+    # Alpine-Mycelial: Subscribe to blackboard topic for cross-module coordination
+    if connected?(socket) do
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, @blackboard_topic)
+    end
+
+    # Alpine-Mycelial: Telemetry event for contact page mount
+    :telemetry.execute(
+      [:prismatic_web, :contact, :mount],
+      %{count: 1},
+      %{
+        connected: connected?(socket),
+        session_id: Map.get(session, "session_id", "anonymous")
+      }
+    )
+
     changeset = Contact.change_inquiry(%Inquiry{})
 
     {:ok,
@@ -32,8 +56,36 @@ defmodule PrismaticWeb.ContactLive do
 
   @impl true
   def handle_event("save", %{"inquiry" => inquiry_params}, socket) do
+    start_time = System.monotonic_time(:millisecond)
+
     case Contact.create_inquiry(inquiry_params) do
       {:ok, inquiry} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        # Alpine-Mycelial: Telemetry event for successful inquiry submission
+        :telemetry.execute(
+          [:prismatic_web, :contact, :inquiry_submitted],
+          %{count: 1, duration: duration},
+          %{
+            inquiry_id: inquiry.id,
+            inquiry_type: inquiry.inquiry_type,
+            email_domain: extract_email_domain(inquiry.email)
+          }
+        )
+
+        # Alpine-Mycelial: Broadcast inquiry submitted event for cross-module awareness
+        Phoenix.PubSub.broadcast(
+          PrismaticWeb.PubSub,
+          @blackboard_topic,
+          {:inquiry_submitted,
+           %{
+             inquiry_id: inquiry.id,
+             inquiry_type: inquiry.inquiry_type,
+             email: inquiry.email,
+             timestamp: DateTime.utc_now()
+           }}
+        )
+
         # Send notification email
         send_inquiry_notification(inquiry)
 
@@ -43,6 +95,32 @@ defmodule PrismaticWeb.ContactLive do
          |> put_flash(:info, "Děkujeme za vaši zprávu! Ozveme se vám co nejdříve.")}
 
       {:error, %Ecto.Changeset{} = changeset} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+        error_fields = Enum.map(changeset.errors, fn {field, _} -> field end)
+
+        # Alpine-Mycelial: Telemetry event for inquiry validation errors
+        :telemetry.execute(
+          [:prismatic_web, :contact, :inquiry_error],
+          %{count: 1, duration: duration},
+          %{
+            error_type: "validation_failed",
+            error_fields: error_fields,
+            email_domain: extract_email_domain(Ecto.Changeset.get_field(changeset, :email, "unknown"))
+          }
+        )
+
+        # Alpine-Mycelial: Broadcast inquiry error event (for analytics)
+        Phoenix.PubSub.broadcast(
+          PrismaticWeb.PubSub,
+          @blackboard_topic,
+          {:inquiry_failed,
+           %{
+             reason: :validation_error,
+             error_fields: error_fields,
+             timestamp: DateTime.utc_now()
+           }}
+        )
+
         {:noreply, assign(socket, changeset: changeset, check_errors: true)}
     end
   end
@@ -92,6 +170,7 @@ defmodule PrismaticWeb.ContactLive do
 
               <form
                 :if={!@submitted}
+                id="contact_form"
                 phx-submit="save"
                 phx-change="validate"
                 class="space-y-4 md:space-y-6"
@@ -249,6 +328,7 @@ defmodule PrismaticWeb.ContactLive do
     <!-- Submit Button -->
                 <button
                   type="submit"
+                  phx-disable-with="Odesílám..."
                   class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
                 >
                   Odeslat zprávu
@@ -268,6 +348,19 @@ defmodule PrismaticWeb.ContactLive do
     </div>
     """
   end
+
+  # Alpine-Mycelial: Helper function to extract email domain for telemetry metadata
+  defp extract_email_domain(email) when is_binary(email) do
+    email
+    |> String.split("@")
+    |> List.last()
+    |> case do
+      nil -> "unknown"
+      domain -> domain
+    end
+  end
+
+  defp extract_email_domain(_), do: "unknown"
 
   defp send_inquiry_notification(inquiry) do
     # Send notification to admin
