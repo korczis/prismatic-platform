@@ -30,6 +30,7 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
   """
 
   alias Phoenix.LiveView.Socket
+  alias PrismaticWeb.LandingAI.Telemetry
 
   require Logger
 
@@ -103,6 +104,12 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
             # Create new session
             session_id = generate_guest_session_id()
             socket = Phoenix.Component.assign(socket, :ai_session_id, session_id)
+
+            # Emit telemetry for new session
+            Telemetry.session_created(session_id, %{
+              session_type: :guest,
+              connected: Phoenix.LiveView.connected?(socket)
+            })
 
             Logger.info("Landing AI: Created new guest session", session_id: session_id)
             {session_id, socket}
@@ -362,11 +369,20 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
 
     case get_session_context(session_id) do
       {:ok, context} ->
+        updated_count = context.message_count + 2
+        updated_features = Enum.uniq(context.features_discussed ++ features_discussed)
+
         updates = %{
-          message_count: context.message_count + 2,
-          features_discussed: Enum.uniq(context.features_discussed ++ features_discussed),
+          message_count: updated_count,
+          features_discussed: updated_features,
           first_message_at: context.first_message_at || DateTime.utc_now()
         }
+
+        # Emit telemetry for conversation activity
+        Telemetry.session_activity(session_id, %{
+          message_count: updated_count,
+          features_discussed: updated_features
+        })
 
         update_session_activity(session_id, updates)
 

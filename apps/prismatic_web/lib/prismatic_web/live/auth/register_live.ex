@@ -4,6 +4,10 @@ defmodule PrismaticWeb.Auth.RegisterLive do
 
   Provides a Flowbite-compliant registration form with real-time validation,
   password strength checking, and email verification flow.
+
+  ## Alpine-Mycelial Integration
+  - **Telemetry**: 3 events (mount, success, error) for observability
+  - **PubSub**: Subscribe/broadcast registration events for cross-module awareness
   """
 
   use PrismaticWeb, :live_view
@@ -11,8 +15,25 @@ defmodule PrismaticWeb.Auth.RegisterLive do
   alias Prismatic.Accounts
   alias Prismatic.Accounts.User
 
+  @blackboard_topic "prismatic:auth:register"
+
   @impl true
-  def mount(_params, _session, socket) do
+  def mount(_params, session, socket) do
+    # Alpine-Mycelial: Subscribe to blackboard topic for cross-module coordination
+    if connected?(socket) do
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, @blackboard_topic)
+    end
+
+    # Alpine-Mycelial: Telemetry event for registration page mount
+    :telemetry.execute(
+      [:prismatic_web, :auth, :register_mount],
+      %{count: 1},
+      %{
+        connected: connected?(socket),
+        session_id: Map.get(session, "session_id", "anonymous")
+      }
+    )
+
     changeset = Accounts.change_user_registration(%User{})
 
     socket = assign(socket, page_title: "Registrace - Prismatic Catch", changeset: changeset, check_errors: false)
@@ -22,6 +43,8 @@ defmodule PrismaticWeb.Auth.RegisterLive do
 
   @impl true
   def handle_event("save", %{"user" => user_params}, socket) do
+    start_time = System.monotonic_time(:millisecond)
+
     case Accounts.register_user(user_params) do
       {:ok, user} ->
         {:ok, _} =
@@ -29,6 +52,25 @@ defmodule PrismaticWeb.Auth.RegisterLive do
             user,
             &url(~p"/users/confirm/#{&1}")
           )
+
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        # Alpine-Mycelial: Telemetry event for successful registration
+        :telemetry.execute(
+          [:prismatic_web, :auth, :registration_success],
+          %{count: 1, duration: duration},
+          %{
+            user_id: user.id,
+            email_domain: extract_email_domain(user.email)
+          }
+        )
+
+        # Alpine-Mycelial: Broadcast registration event for cross-module awareness
+        Phoenix.PubSub.broadcast(
+          PrismaticWeb.PubSub,
+          @blackboard_topic,
+          {:user_registered, %{user_id: user.id, email: user.email, name: user.name}}
+        )
 
         changeset = Accounts.change_user_registration(user)
 
@@ -39,6 +81,19 @@ defmodule PrismaticWeb.Auth.RegisterLive do
          |> redirect(to: ~p"/")}
 
       {:error, %Ecto.Changeset{} = changeset} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+        error_fields = changeset.errors |> Keyword.keys() |> Enum.map(&to_string/1)
+
+        # Alpine-Mycelial: Telemetry event for registration error
+        :telemetry.execute(
+          [:prismatic_web, :auth, :registration_error],
+          %{count: 1, duration: duration},
+          %{
+            error_type: "validation_failed",
+            error_fields: error_fields
+          }
+        )
+
         {:noreply, assign(socket, check_errors: true, changeset: changeset)}
     end
   end
@@ -52,6 +107,19 @@ defmodule PrismaticWeb.Auth.RegisterLive do
 
     {:noreply, assign(socket, changeset: changeset, check_errors: false)}
   end
+
+  # Alpine-Mycelial: Helper function to extract email domain for telemetry metadata
+  defp extract_email_domain(email) when is_binary(email) do
+    email
+    |> String.split("@")
+    |> List.last()
+    |> case do
+      nil -> "unknown"
+      domain -> domain
+    end
+  end
+
+  defp extract_email_domain(_), do: "unknown"
 
   @impl true
   def render(assigns) do
@@ -79,7 +147,12 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                 Vytvořit účet
               </h1>
 
-              <form phx-submit="save" phx-change="validate" class="space-y-4 md:space-y-6">
+              <form
+                id="registration_form"
+                phx-submit="save"
+                phx-change="validate"
+                class="space-y-4 md:space-y-6"
+              >
                 <!-- Error Messages -->
                 <div
                   :if={@check_errors and @changeset.errors != []}
@@ -190,6 +263,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
     <!-- Submit Button -->
                 <button
                   type="submit"
+                  phx-disable-with="Vytvářím účet..."
                   class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
                 >
                   Vytvořit účet

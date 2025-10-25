@@ -4,6 +4,8 @@ defmodule PrismaticWeb.DashboardLive do
 
   alias Prismatic.Adapters
 
+  require Logger
+
   # Automatically set social meta tags
   on_mount PrismaticWeb.SocialMetaHook
 
@@ -13,11 +15,28 @@ defmodule PrismaticWeb.DashboardLive do
       # Subscribe to real-time updates
       try do
         Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "storage_metrics")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:system")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:adapters")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "quality:gates")
+
+        Logger.debug("Dashboard mounted with real-time subscriptions",
+          topics: ["storage_metrics", "metrics:system", "metrics:adapters", "quality:gates"]
+        )
+
         Process.send_after(self(), :update_metrics, 1000)
       rescue
         # PubSub not available in test environment
-        ArgumentError -> :ok
+        error ->
+          Logger.warning("Dashboard PubSub subscription failed", error: inspect(error))
+          :ok
       end
+
+      # Emit telemetry for mount event
+      :telemetry.execute(
+        [:prismatic_web, :dashboard, :mount],
+        %{count: 1, system_time: System.system_time()},
+        %{connected: true, timestamp: DateTime.utc_now()}
+      )
     end
 
     {:ok,
@@ -54,6 +73,41 @@ defmodule PrismaticWeb.DashboardLive do
   @impl true
   def handle_info({:metrics_update, metrics}, socket) do
     {:noreply, assign(socket, :metrics, metrics)}
+  end
+
+  @impl true
+  def handle_info(%{event: "system_metrics", payload: system_data}, socket) do
+    Logger.debug("Dashboard received system metrics update", data: inspect(system_data))
+
+    socket =
+      socket
+      |> update(:system_health, fn health -> Map.merge(health, system_data) end)
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info(%{event: "adapter_metrics", payload: adapter_data}, socket) do
+    Logger.debug("Dashboard received adapter metrics update", adapter_id: adapter_data[:adapter_id])
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info(%{event: "quality_gate_check", payload: gate_data}, socket) do
+    Logger.debug("Dashboard received quality gate update",
+      gate: gate_data[:gate_name],
+      status: gate_data[:status]
+    )
+
+    {:noreply, socket}
+  end
+
+  # Catch-all for other PubSub messages
+  @impl true
+  def handle_info(msg, socket) when is_map(msg) do
+    Logger.debug("Dashboard received unknown message", message: inspect(msg))
+    {:noreply, socket}
   end
 
   @impl true

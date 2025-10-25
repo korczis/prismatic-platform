@@ -10,8 +10,11 @@ defmodule PrismaticWeb.CatchLive do
 
   alias Phoenix.PubSub
   alias Prismatic.Catch
+  alias PrismaticWeb.LandingAI.{SessionManager, Telemetry}
 
   require Logger
+
+  @blackboard_topic "prismatic:catch_landing"
 
   @impl true
   def mount(_params, _session, socket) do
@@ -26,11 +29,34 @@ defmodule PrismaticWeb.CatchLive do
       PubSub.subscribe(Prismatic.PubSub, "catch:demo:#{demo_case_id}")
       Logger.info("Subscribed to demo case updates: #{demo_case_id}")
 
+      # Subscribe to blackboard events for cross-module communication
+      PrismaticWeb.Endpoint.subscribe(@blackboard_topic)
+
+      # Subscribe to AI session events
+      PrismaticWeb.Endpoint.subscribe("landing_ai:sessions:#{ai_session_id}")
+
       # Create AI session context in Blackboard for persistence
-      PrismaticWeb.LandingAI.SessionManager.create_session_context(ai_session_id, %{
+      SessionManager.create_session_context(ai_session_id, %{
         page_context: "catch_landing",
         demo_case_id: demo_case_id
       })
+
+      # Emit telemetry for mount event
+      :telemetry.execute(
+        [:prismatic_web, :catch_landing, :mount],
+        %{system_time: System.system_time()},
+        %{
+          demo_case_id: demo_case_id,
+          ai_session_id: ai_session_id,
+          connected: true
+        }
+      )
+
+      Logger.debug("Catch landing mounted",
+        demo_case_id: demo_case_id,
+        ai_session_id: ai_session_id,
+        blackboard_topic: @blackboard_topic
+      )
     end
 
     # Initialize with demo data + enhanced AI state
@@ -75,6 +101,20 @@ defmodule PrismaticWeb.CatchLive do
       {:ok, demo_case} ->
         Logger.info("Created demo case with ID: #{demo_case.id}")
 
+        # Emit telemetry for demo activation
+        :telemetry.execute(
+          [:prismatic_web, :catch_landing, :demo_activated],
+          %{count: 1, timestamp: System.system_time()},
+          %{demo_case_id: demo_case.id, ai_session_id: socket.assigns.ai_session_id}
+        )
+
+        # Publish to blackboard for cross-module awareness
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          @blackboard_topic,
+          %{event: "demo_activated", payload: %{demo_case_id: demo_case.id}}
+        )
+
         socket =
           socket
           |> assign(:demo_mode, :live)
@@ -108,6 +148,30 @@ defmodule PrismaticWeb.CatchLive do
       {:ok, evidence} ->
         # Add evidence to list
         updated_evidence = [evidence | socket.assigns.demo_evidence]
+
+        # Emit telemetry for evidence addition
+        :telemetry.execute(
+          [:prismatic_web, :catch_landing, :evidence_added],
+          %{count: 1},
+          %{
+            demo_case_id: socket.assigns.demo_case_id,
+            evidence_type: evidence_params["evidence_type"],
+            source_count: length(updated_evidence)
+          }
+        )
+
+        # Publish to blackboard
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          @blackboard_topic,
+          %{
+            event: "evidence_added",
+            payload: %{
+              demo_case_id: socket.assigns.demo_case_id,
+              evidence_count: length(updated_evidence)
+            }
+          }
+        )
 
         # Trigger async trust analysis
         send(self(), {:analyze_trust, socket.assigns.demo_case_id})
@@ -368,6 +432,46 @@ defmodule PrismaticWeb.CatchLive do
   end
 
   # Helper Functions
+
+  defp process_ai_message(socket, user_message) do
+    # Add user message to conversation
+    user_msg = %{
+      role: :user,
+      content: user_message,
+      timestamp: NaiveDateTime.utc_now()
+    }
+
+    socket = socket
+      |> update(:ai_messages, &(&1 ++ [user_msg]))
+      |> assign(:ai_processing, true)
+
+    # Get session ID for telemetry
+    session_id = socket.assigns[:ai_session_id]
+    messages = socket.assigns.ai_messages
+
+    # Spawn async task to call AI
+    parent = self()
+    Task.start(fn ->
+      case call_openai_chat(messages) do
+        {:ok, response} ->
+          # Record conversation turn for analytics
+          if session_id do
+            PrismaticWeb.LandingAI.SessionManager.record_conversation_turn(
+              session_id,
+              user_message,
+              response
+            )
+          end
+
+          send(parent, {:ai_response_success, response})
+
+        {:error, reason} ->
+          send(parent, {:ai_response_error, reason})
+      end
+    end)
+
+    {:noreply, socket}
+  end
 
   defp call_openai_chat(messages) do
     # Convert messages to OpenAI format

@@ -26,6 +26,21 @@ defmodule PrismaticWeb.AgentMonitoringLive do
       # Subscribe to real-time updates
       Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:updates")
 
+      # Subscribe to MCP events
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:agents")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:coordination")
+
+      Logger.debug("Agent Monitoring mounted with subscriptions",
+        topics: ["agent:updates", "mcp:agents", "mcp:coordination"]
+      )
+
+      # Emit telemetry for mount
+      :telemetry.execute(
+        [:prismatic_web, :agent_monitoring, :mount],
+        %{count: 1, system_time: System.system_time()},
+        %{connected: true, timestamp: DateTime.utc_now()}
+      )
+
       # Schedule periodic refresh
       schedule_refresh()
     end
@@ -92,6 +107,51 @@ defmodule PrismaticWeb.AgentMonitoringLive do
   def handle_info({:agent_update, _data}, socket) do
     # Handle real-time agent updates from PubSub
     {:noreply, load_dashboard_data(socket)}
+  end
+
+  @impl true
+  def handle_info(%{event: "agent_registered", payload: agent_data}, socket) do
+    Logger.info("Agent Monitoring: Agent registered",
+      agent_id: agent_data[:agent_id],
+      agent_type: agent_data[:agent_type]
+    )
+
+    # Emit telemetry for agent registration
+    :telemetry.execute(
+      [:prismatic_web, :agent_monitoring, :agent_registered],
+      %{count: 1},
+      agent_data
+    )
+
+    {:noreply, load_dashboard_data(socket)}
+  end
+
+  @impl true
+  def handle_info(%{event: "agent_status_change", payload: status_data}, socket) do
+    Logger.debug("Agent Monitoring: Agent status changed",
+      agent_id: status_data[:agent_id],
+      old_status: status_data[:old_status],
+      new_status: status_data[:new_status]
+    )
+
+    {:noreply, load_dashboard_data(socket)}
+  end
+
+  @impl true
+  def handle_info(%{event: "coordination_event", payload: coord_data}, socket) do
+    Logger.debug("Agent Monitoring: Coordination event",
+      event_type: coord_data[:event_type],
+      participants: length(coord_data[:participants] || [])
+    )
+
+    {:noreply, socket}
+  end
+
+  # Catch-all for other MCP messages
+  @impl true
+  def handle_info(msg, socket) when is_map(msg) do
+    Logger.debug("Agent Monitoring: Unknown message received", message: inspect(msg))
+    {:noreply, socket}
   end
 
   ## Private Functions

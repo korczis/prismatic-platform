@@ -11,10 +11,28 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
   """
   use PrismaticWeb, :live_view
 
+  require Logger
+
+  @blackboard_topic "quality:gates"
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
       :timer.send_interval(30_000, self(), :refresh_metrics)
+
+      # Subscribe to quality gate events
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, @blackboard_topic)
+
+      Logger.debug("Quality Gates dashboard mounted",
+        blackboard_topic: @blackboard_topic
+      )
+
+      # Emit telemetry for mount
+      :telemetry.execute(
+        [:prismatic_web, :quality_gates, :mount],
+        %{count: 1, system_time: System.system_time()},
+        %{connected: true, timestamp: DateTime.utc_now()}
+      )
     end
 
     {:ok,
@@ -36,7 +54,50 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
 
   @impl true
   def handle_info(:refresh_metrics, socket) do
+    Logger.debug("Quality Gates: Refreshing metrics")
+
+    # Emit telemetry for gate check
+    :telemetry.execute(
+      [:prismatic_web, :quality_gates, :check],
+      %{count: 1, system_time: System.system_time()},
+      %{trigger: :periodic, interval_ms: 30_000}
+    )
+
     {:noreply, socket |> load_metrics() |> load_gate_status()}
+  end
+
+  @impl true
+  def handle_info(%{event: "gate_check", payload: gate_data}, socket) do
+    Logger.info("Quality Gates: Gate check received",
+      gate: gate_data[:gate_name],
+      status: gate_data[:status],
+      score: gate_data[:score]
+    )
+
+    socket =
+      socket
+      |> load_metrics()
+      |> load_gate_status()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info(%{event: "violation_detected", payload: violation_data}, socket) do
+    Logger.warning("Quality Gates: Violation detected",
+      type: violation_data[:violation_type],
+      file: violation_data[:file],
+      line: violation_data[:line]
+    )
+
+    {:noreply, load_metrics(socket)}
+  end
+
+  # Catch-all for other messages
+  @impl true
+  def handle_info(msg, socket) when is_map(msg) do
+    Logger.debug("Quality Gates: Unknown message received", message: inspect(msg))
+    {:noreply, socket}
   end
 
   ## Private Functions
