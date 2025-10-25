@@ -5,35 +5,35 @@ defmodule PrismaticWeb.InvestigationLiveTest do
   Tests investigation creation, phase execution, findings stream,
   anomaly detection, evidence package generation, and real-time updates.
   """
-  use PrismaticWeb.ConnCase
+  use PrismaticWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
 
-  alias PrismaticWeb.Accounts
-  alias PrismaticWeb.Accounts.Sessions
-
-  defp register_and_log_in_user(%{conn: conn}) do
-    # Create a test user with PrismaticWeb.Accounts
-    {:ok, user} =
-      Accounts.register_user(%{
-        name: "Test User",
-        email: "test_investigation_#{System.unique_integer([:positive])}@example.com",
-        password: "SecurePass123!"
-      })
-
-    # Create a proper session token for the user
-    {:ok, session} = Sessions.create_session(user)
-
-    # Set up authenticated connection with session token
-    conn =
-      conn
-      |> Plug.Test.init_test_session(%{user_token: session.token})
-      |> Plug.Conn.assign(:current_user, user)
-
-    %{conn: conn, user: user}
-  end
-
+  # Use shared test authentication helper from ConnCase
   setup [:register_and_log_in_user]
+
+  # Setup InvestigationPlatform mock module for tests
+  # The investigation_live.ex references InvestigationPlatform module which doesn't exist yet
+  # This mock provides stub implementations to allow tests to run
+  setup do
+    # Create the module alias at runtime for tests
+    :code.purge(InvestigationPlatform)
+    :code.delete(InvestigationPlatform)
+
+    {:module, _, _, _} =
+      Module.create(
+        InvestigationPlatform,
+        quote do
+          def get_findings(_investigation_id), do: []
+          def create_investigation_society(_name, _opts), do: {:ok, "test-society-id", %{}}
+          def execute_phase(_investigation_id, _phase), do: {:ok, "test-task-id"}
+          def create_evidence_package(_investigation_id), do: {:ok, %{package_id: "test-package-id"}}
+        end,
+        Macro.Env.location(__ENV__)
+      )
+
+    :ok
+  end
 
   describe "Investigation Index Page" do
     test "authentication setup works", %{conn: conn, user: user} do
@@ -44,14 +44,14 @@ defmodule PrismaticWeb.InvestigationLiveTest do
     test "renders investigation platform title", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/investigations")
 
-      assert html =~ "Investigation Platform"
-      assert html =~ "Corporate network analysis & anomaly detection"
+      assert html =~ "🔍 Investigation Platform"
+      assert html =~ "Corporate network analysis &amp; anomaly detection"
     end
 
     test "displays create investigation button", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/investigations")
 
-      assert html =~ "New Investigation"
+      assert html =~ "+ New Investigation"
     end
 
     test "shows empty state when no investigation selected", %{conn: conn} do
@@ -69,7 +69,7 @@ defmodule PrismaticWeb.InvestigationLiveTest do
       refute html =~ "Create New Investigation"
 
       # Toggle form open
-      html = view |> element("button", "New Investigation") |> render_click()
+      html = view |> element("button", "+ New Investigation") |> render_click()
 
       assert html =~ "Create New Investigation"
       assert html =~ "Investigation Name"
@@ -79,7 +79,7 @@ defmodule PrismaticWeb.InvestigationLiveTest do
     test "displays form fields when creating", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/investigations")
 
-      html = view |> element("button", "New Investigation") |> render_click()
+      html = view |> element("button", "+ New Investigation") |> render_click()
 
       assert html =~ "name=\"name\""
       assert html =~ "name=\"subject\""
@@ -91,7 +91,7 @@ defmodule PrismaticWeb.InvestigationLiveTest do
       {:ok, view, _html} = live(conn, ~p"/investigations")
 
       # Open form
-      view |> element("button", "New Investigation") |> render_click()
+      view |> element("button", "+ New Investigation") |> render_click()
 
       # Cancel form
       html = view |> element("button", "Cancel") |> render_click()
@@ -105,10 +105,10 @@ defmodule PrismaticWeb.InvestigationLiveTest do
       # Mock investigation detail view with active investigation
       {:ok, _view, html} = live(conn, ~p"/investigations/test-investigation-id")
 
-      assert html =~ "Initialization"
-      assert html =~ "Ingest & Normalize"
-      assert html =~ "Network Analysis"
-      assert html =~ "Anomaly Detection"
+      assert html =~ "1️⃣ Initialization"
+      assert html =~ "2️⃣ Ingest &amp; Normalize"
+      assert html =~ "3️⃣ Network Analysis"
+      assert html =~ "4️⃣ Anomaly Detection"
     end
 
     test "phase buttons have correct phx-value-phase attributes", %{conn: conn} do
@@ -125,7 +125,8 @@ defmodule PrismaticWeb.InvestigationLiveTest do
     test "displays investigation ID in header", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/investigations/test-investigation-id")
 
-      assert html =~ "Investigation: test-investigation-id"
+      assert html =~ "Investigation:"
+      assert html =~ "test-investigation-id"
     end
 
     test "displays findings and anomalies count", %{conn: conn} do
@@ -138,7 +139,7 @@ defmodule PrismaticWeb.InvestigationLiveTest do
     test "displays evidence package button", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/investigations/test-investigation-id")
 
-      assert html =~ "Create Evidence Package"
+      assert html =~ "📦 Create Evidence Package"
     end
 
     test "displays investigation phases section", %{conn: conn} do
@@ -150,7 +151,7 @@ defmodule PrismaticWeb.InvestigationLiveTest do
     test "displays findings stream section", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/investigations/test-investigation-id")
 
-      assert html =~ "Investigation Findings Stream"
+      assert html =~ "📊 Investigation Findings Stream"
     end
   end
 
@@ -169,7 +170,7 @@ defmodule PrismaticWeb.InvestigationLiveTest do
       # Initially no anomalies
       html = render(view)
 
-      refute html =~ "Detected Anomalies"
+      refute html =~ "🚨 Detected Anomalies"
     end
   end
 
@@ -260,7 +261,7 @@ defmodule PrismaticWeb.InvestigationLiveTest do
     test "form inputs have labels", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/investigations")
 
-      view |> element("button", "New Investigation") |> render_click()
+      view |> element("button", "+ New Investigation") |> render_click()
 
       html = render(view)
 
@@ -273,7 +274,7 @@ defmodule PrismaticWeb.InvestigationLiveTest do
       {:ok, _view, html} = live(conn, ~p"/investigations/test-id")
 
       assert html =~ "Initialization"
-      assert html =~ "Ingest & Normalize"
+      assert html =~ "Ingest &amp; Normalize"
       assert html =~ "Network Analysis"
       assert html =~ "Anomaly Detection"
     end

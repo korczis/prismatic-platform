@@ -28,6 +28,12 @@ defmodule PrismaticWeb.InvestigationLive do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:investigations")
     end
 
+    # Alpine-Mycelial Integration: Telemetry event for mount
+    :telemetry.execute([:prismatic_web, :investigation, :mount], %{timestamp: System.system_time()}, %{
+      user_id: socket.assigns[:current_user][:id],
+      source: "investigation_live"
+    })
+
     socket =
       socket
       |> assign(:investigations, [])
@@ -36,6 +42,9 @@ defmodule PrismaticWeb.InvestigationLive do
       |> assign(:anomalies, [])
       |> assign(:agents_status, %{})
       |> assign(:creating, false)
+      |> assign(:creating_loading, false)
+      |> assign(:phase_loading, %{})
+      |> assign(:evidence_loading, false)
 
     {:ok, socket}
   end
@@ -61,18 +70,59 @@ defmodule PrismaticWeb.InvestigationLive do
 
   @impl true
   def handle_event("create_investigation", %{"name" => name, "subject" => subject}, socket) do
+    # Set loading state
+    socket = assign(socket, :creating_loading, true)
+
     # Create new investigation society
     case InvestigationPlatform.create_investigation_society(name, %{ico: subject}) do
       {:ok, society_id, _config} ->
+        # Alpine-Mycelial Integration: Telemetry event for investigation created
+        :telemetry.execute(
+          [:prismatic_web, :investigation, :created],
+          %{
+            timestamp: System.system_time(),
+            investigation_id: society_id
+          },
+          %{
+            user_id: socket.assigns[:current_user][:id],
+            name: name,
+            subject: subject
+          }
+        )
+
+        # PubSub broadcast for real-time updates
+        Phoenix.PubSub.broadcast(Prismatic.PubSub, "investigations:global", {
+          :investigation_created,
+          %{id: society_id, name: name, subject: subject, user_id: socket.assigns[:current_user][:id]}
+        })
+
         socket =
           socket
           |> assign(:creating, false)
+          |> assign(:creating_loading, false)
           |> push_navigate(to: ~p"/investigations/#{society_id}")
 
         {:noreply, socket}
 
       {:error, reason} ->
-        socket = put_flash(socket, :error, "Failed to create investigation: #{inspect(reason)}")
+        # Alpine-Mycelial Integration: Telemetry event for error
+        :telemetry.execute(
+          [:prismatic_web, :investigation, :error],
+          %{
+            timestamp: System.system_time()
+          },
+          %{
+            user_id: socket.assigns[:current_user][:id],
+            error: reason,
+            action: "create_investigation"
+          }
+        )
+
+        socket =
+          socket
+          |> assign(:creating_loading, false)
+          |> put_flash(:error, "Failed to create investigation: #{inspect(reason)}")
+
         {:noreply, socket}
     end
   end
@@ -84,17 +134,134 @@ defmodule PrismaticWeb.InvestigationLive do
   def handle_event("execute_phase", %{"phase" => phase}, socket) do
     investigation_id = socket.assigns.active_investigation
 
+    # Set loading state for specific phase
+    phase_loading = Map.put(socket.assigns.phase_loading, phase, true)
+    socket = assign(socket, :phase_loading, phase_loading)
+
     with {:ok, phase_atom} <- validate_phase(phase),
          {:ok, task_id} <- InvestigationPlatform.execute_phase(investigation_id, phase_atom) do
-      socket = put_flash(socket, :info, "Phase #{phase} started (task: #{task_id})")
+      # Alpine-Mycelial Integration: Telemetry event for phase execution
+      :telemetry.execute(
+        [:prismatic_web, :investigation, :phase_executed],
+        %{
+          timestamp: System.system_time(),
+          investigation_id: investigation_id,
+          phase: phase,
+          task_id: task_id
+        },
+        %{
+          user_id: socket.assigns[:current_user][:id],
+          phase_atom: phase_atom
+        }
+      )
+
+      # PubSub broadcast for real-time updates
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, "investigations:#{investigation_id}", {
+        :phase_executed,
+        %{phase: phase, task_id: task_id, investigation_id: investigation_id}
+      })
+
+      # Clear loading state
+      phase_loading = Map.delete(socket.assigns.phase_loading, phase)
+
+      socket =
+        socket
+        |> assign(:phase_loading, phase_loading)
+        |> put_flash(:info, "Phase #{phase} started (task: #{task_id})")
+
       {:noreply, socket}
     else
       {:error, :invalid_phase} ->
-        socket = put_flash(socket, :error, "Invalid phase: #{phase}")
+        # Clear loading state
+        phase_loading = Map.delete(socket.assigns.phase_loading, phase)
+
+        socket =
+          socket
+          |> assign(:phase_loading, phase_loading)
+          |> put_flash(:error, "Invalid phase: #{phase}")
+
         {:noreply, socket}
 
       {:error, reason} ->
-        socket = put_flash(socket, :error, "Failed to execute phase: #{inspect(reason)}")
+        # Alpine-Mycelial Integration: Telemetry event for error
+        :telemetry.execute(
+          [:prismatic_web, :investigation, :error],
+          %{
+            timestamp: System.system_time()
+          },
+          %{
+            user_id: socket.assigns[:current_user][:id],
+            error: reason,
+            action: "execute_phase",
+            phase: phase
+          }
+        )
+
+        # Clear loading state
+        phase_loading = Map.delete(socket.assigns.phase_loading, phase)
+
+        socket =
+          socket
+          |> assign(:phase_loading, phase_loading)
+          |> put_flash(:error, "Failed to execute phase: #{inspect(reason)}")
+
+        {:noreply, socket}
+    end
+  end
+
+  def handle_event("create_evidence_package", _params, socket) do
+    investigation_id = socket.assigns.active_investigation
+
+    # Set loading state
+    socket = assign(socket, :evidence_loading, true)
+
+    case InvestigationPlatform.create_evidence_package(investigation_id) do
+      {:ok, package} ->
+        # Alpine-Mycelial Integration: Telemetry event for evidence package created
+        :telemetry.execute(
+          [:prismatic_web, :investigation, :evidence_package_created],
+          %{
+            timestamp: System.system_time(),
+            investigation_id: investigation_id,
+            package_id: package.package_id
+          },
+          %{
+            user_id: socket.assigns[:current_user][:id]
+          }
+        )
+
+        # PubSub broadcast for real-time updates
+        Phoenix.PubSub.broadcast(Prismatic.PubSub, "investigations:#{investigation_id}", {
+          :evidence_package_created,
+          %{package_id: package.package_id, investigation_id: investigation_id}
+        })
+
+        socket =
+          socket
+          |> assign(:evidence_loading, false)
+          |> put_flash(:success, "Evidence package created: #{package.package_id}")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        # Alpine-Mycelial Integration: Telemetry event for error
+        :telemetry.execute(
+          [:prismatic_web, :investigation, :error],
+          %{
+            timestamp: System.system_time()
+          },
+          %{
+            user_id: socket.assigns[:current_user][:id],
+            error: reason,
+            action: "create_evidence_package"
+          }
+        )
+
+        socket =
+          socket
+          |> assign(:evidence_loading, false)
+          |> put_flash(:error, "Failed to create package: #{inspect(reason)}")
+
         {:noreply, socket}
     end
   end
@@ -106,20 +273,6 @@ defmodule PrismaticWeb.InvestigationLive do
   end
 
   defp validate_phase(_phase), do: {:error, :invalid_phase}
-
-  def handle_event("create_evidence_package", _params, socket) do
-    investigation_id = socket.assigns.active_investigation
-
-    case InvestigationPlatform.create_evidence_package(investigation_id) do
-      {:ok, package} ->
-        socket = put_flash(socket, :success, "Evidence package created: #{package.package_id}")
-        {:noreply, socket}
-
-      {:error, reason} ->
-        socket = put_flash(socket, :error, "Failed to create package: #{inspect(reason)}")
-        {:noreply, socket}
-    end
-  end
 
   @impl true
   def handle_info({:investigation_started, config}, socket) do
@@ -134,6 +287,35 @@ defmodule PrismaticWeb.InvestigationLive do
 
       if Map.get(content, :society_id) == socket.assigns.active_investigation do
         findings = [message | socket.assigns.findings]
+
+        # Alpine-Mycelial Integration: Telemetry event for anomaly detection
+        if message.type == :anomaly do
+          :telemetry.execute(
+            [:prismatic_web, :investigation, :anomaly_detected],
+            %{
+              timestamp: System.system_time(),
+              investigation_id: socket.assigns.active_investigation,
+              anomaly_id: message.id
+            },
+            %{
+              user_id: socket.assigns[:current_user][:id],
+              severity: get_in(message, [:content, :anomaly, :severity]),
+              type: get_in(message, [:content, :anomaly, :type])
+            }
+          )
+
+          # PubSub broadcast for real-time anomaly updates
+          Phoenix.PubSub.broadcast(Prismatic.PubSub, "investigations:#{socket.assigns.active_investigation}", {
+            :anomaly_detected,
+            %{
+              anomaly_id: message.id,
+              investigation_id: socket.assigns.active_investigation,
+              severity: get_in(message, [:content, :anomaly, :severity]),
+              type: get_in(message, [:content, :anomaly, :type])
+            }
+          })
+        end
+
         {:noreply, assign(socket, :findings, findings)}
       else
         {:noreply, socket}
@@ -180,12 +362,13 @@ defmodule PrismaticWeb.InvestigationLive do
               Create New Investigation
             </h2>
 
-            <form phx-submit="create_investigation" class="space-y-4">
+            <form id="create-investigation-form" phx-submit="create_investigation" class="space-y-4">
               <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Investigation Name
                 </label>
                 <input
+                  id="investigation-name-input"
                   type="text"
                   name="name"
                   required
@@ -199,6 +382,7 @@ defmodule PrismaticWeb.InvestigationLive do
                   Primary Subject (IČO)
                 </label>
                 <input
+                  id="investigation-subject-input"
                   type="text"
                   name="subject"
                   required
@@ -209,12 +393,45 @@ defmodule PrismaticWeb.InvestigationLive do
 
               <div class="flex gap-3">
                 <button
+                  id="create-investigation-submit"
                   type="submit"
-                  class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                  disabled={@creating_loading}
+                  class={[
+                    "px-4 py-2 rounded-lg text-white transition-colors",
+                    if(@creating_loading,
+                      do: "bg-gray-400 cursor-not-allowed",
+                      else: "bg-green-600 hover:bg-green-700"
+                    )
+                  ]}
                 >
-                  Create Investigation
+                  <%= if @creating_loading do %>
+                    <span class="flex items-center gap-2">
+                      <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                        <circle
+                          class="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          stroke-width="4"
+                          fill="none"
+                        >
+                        </circle>
+                        <path
+                          class="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        >
+                        </path>
+                      </svg>
+                      Creating...
+                    </span>
+                  <% else %>
+                    Create Investigation
+                  <% end %>
                 </button>
                 <button
+                  id="create-investigation-cancel"
                   type="button"
                   phx-click="toggle_create_form"
                   class="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400"
@@ -241,10 +458,42 @@ defmodule PrismaticWeb.InvestigationLive do
               </div>
 
               <button
+                id="create-evidence-package-button"
                 phx-click="create_evidence_package"
-                class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+                disabled={@evidence_loading}
+                class={[
+                  "px-4 py-2 rounded-lg text-white transition-colors",
+                  if(@evidence_loading,
+                    do: "bg-gray-400 cursor-not-allowed",
+                    else: "bg-purple-600 hover:bg-purple-700"
+                  )
+                ]}
               >
-                📦 Create Evidence Package
+                <%= if @evidence_loading do %>
+                  <span class="flex items-center gap-2">
+                    <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                      <circle
+                        class="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="4"
+                        fill="none"
+                      >
+                      </circle>
+                      <path
+                        class="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      >
+                      </path>
+                    </svg>
+                    Creating Package...
+                  </span>
+                <% else %>
+                  📦 Create Evidence Package
+                <% end %>
               </button>
             </div>
           </div>
@@ -256,35 +505,167 @@ defmodule PrismaticWeb.InvestigationLive do
 
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
               <button
+                id="phase-initialization-button"
                 phx-click="execute_phase"
                 phx-value-phase="initialization"
-                class="px-4 py-3 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors text-sm font-medium"
+                disabled={Map.get(@phase_loading, "initialization", false)}
+                class={[
+                  "px-4 py-3 rounded-lg transition-colors text-sm font-medium",
+                  if(Map.get(@phase_loading, "initialization", false),
+                    do: "bg-gray-100 dark:bg-gray-700 text-gray-400 cursor-not-allowed",
+                    else:
+                      "bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-800"
+                  )
+                ]}
               >
-                1️⃣ Initialization
+                <%= if Map.get(@phase_loading, "initialization", false) do %>
+                  <span class="flex items-center justify-center gap-2">
+                    <svg class="animate-spin h-3 w-3" viewBox="0 0 24 24">
+                      <circle
+                        class="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="4"
+                        fill="none"
+                      >
+                      </circle>
+                      <path
+                        class="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      >
+                      </path>
+                    </svg>
+                    Running...
+                  </span>
+                <% else %>
+                  1️⃣ Initialization
+                <% end %>
               </button>
 
               <button
+                id="phase-ingest-normalization-button"
                 phx-click="execute_phase"
                 phx-value-phase="ingest_normalization"
-                class="px-4 py-3 bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded-lg hover:bg-green-200 dark:hover:bg-green-800 transition-colors text-sm font-medium"
+                disabled={Map.get(@phase_loading, "ingest_normalization", false)}
+                class={[
+                  "px-4 py-3 rounded-lg transition-colors text-sm font-medium",
+                  if(Map.get(@phase_loading, "ingest_normalization", false),
+                    do: "bg-gray-100 dark:bg-gray-700 text-gray-400 cursor-not-allowed",
+                    else:
+                      "bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-800"
+                  )
+                ]}
               >
-                2️⃣ Ingest & Normalize
+                <%= if Map.get(@phase_loading, "ingest_normalization", false) do %>
+                  <span class="flex items-center justify-center gap-2">
+                    <svg class="animate-spin h-3 w-3" viewBox="0 0 24 24">
+                      <circle
+                        class="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="4"
+                        fill="none"
+                      >
+                      </circle>
+                      <path
+                        class="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      >
+                      </path>
+                    </svg>
+                    Running...
+                  </span>
+                <% else %>
+                  2️⃣ Ingest & Normalize
+                <% end %>
               </button>
 
               <button
+                id="phase-linkage-analysis-button"
                 phx-click="execute_phase"
                 phx-value-phase="linkage_analysis"
-                class="px-4 py-3 bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300 rounded-lg hover:bg-yellow-200 dark:hover:bg-yellow-800 transition-colors text-sm font-medium"
+                disabled={Map.get(@phase_loading, "linkage_analysis", false)}
+                class={[
+                  "px-4 py-3 rounded-lg transition-colors text-sm font-medium",
+                  if(Map.get(@phase_loading, "linkage_analysis", false),
+                    do: "bg-gray-100 dark:bg-gray-700 text-gray-400 cursor-not-allowed",
+                    else:
+                      "bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300 hover:bg-yellow-200 dark:hover:bg-yellow-800"
+                  )
+                ]}
               >
-                3️⃣ Network Analysis
+                <%= if Map.get(@phase_loading, "linkage_analysis", false) do %>
+                  <span class="flex items-center justify-center gap-2">
+                    <svg class="animate-spin h-3 w-3" viewBox="0 0 24 24">
+                      <circle
+                        class="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="4"
+                        fill="none"
+                      >
+                      </circle>
+                      <path
+                        class="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      >
+                      </path>
+                    </svg>
+                    Running...
+                  </span>
+                <% else %>
+                  3️⃣ Network Analysis
+                <% end %>
               </button>
 
               <button
+                id="phase-anomaly-detection-button"
                 phx-click="execute_phase"
                 phx-value-phase="anomaly_detection"
-                class="px-4 py-3 bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded-lg hover:bg-red-200 dark:hover:bg-red-800 transition-colors text-sm font-medium"
+                disabled={Map.get(@phase_loading, "anomaly_detection", false)}
+                class={[
+                  "px-4 py-3 rounded-lg transition-colors text-sm font-medium",
+                  if(Map.get(@phase_loading, "anomaly_detection", false),
+                    do: "bg-gray-100 dark:bg-gray-700 text-gray-400 cursor-not-allowed",
+                    else:
+                      "bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-800"
+                  )
+                ]}
               >
-                4️⃣ Anomaly Detection
+                <%= if Map.get(@phase_loading, "anomaly_detection", false) do %>
+                  <span class="flex items-center justify-center gap-2">
+                    <svg class="animate-spin h-3 w-3" viewBox="0 0 24 24">
+                      <circle
+                        class="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="4"
+                        fill="none"
+                      >
+                      </circle>
+                      <path
+                        class="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      >
+                      </path>
+                    </svg>
+                    Running...
+                  </span>
+                <% else %>
+                  4️⃣ Anomaly Detection
+                <% end %>
               </button>
             </div>
           </div>
