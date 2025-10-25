@@ -38,6 +38,9 @@ defmodule Prismatic.MCP.Application do
       # Discovery Service - Instance registry (GenServer + ETS)
       {Prismatic.MCP.Discovery, []},
 
+      # Cooperation Framework - Multi-agent coordination protocol
+      {PrismaticMcp.Cooperation, []},
+
       # Connection Pool - HTTP client pool for external MCP servers
       connection_pool_spec()
     ]

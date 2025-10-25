@@ -155,7 +155,8 @@ defmodule PrismaticWeb.ObservabilityLive do
     cond do
       num >= 1_000_000 -> "#{Float.round(num / 1_000_000, 1)}M"
       num >= 1_000 -> "#{Float.round(num / 1_000, 1)}K"
-      true -> "#{Float.round(num, 1)}"
+      is_float(num) -> "#{Float.round(num, 1)}"
+      true -> "#{num}"
     end
   end
 

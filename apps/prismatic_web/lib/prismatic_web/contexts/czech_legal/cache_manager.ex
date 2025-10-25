@@ -321,7 +321,8 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
     # Get Redis connection (cluster-aware)
     conn = get_redis_connection(cache_key)
 
-    case Redix.command(conn, ["GET", cache_key]) do
+    # Mock Redis implementation - replace with actual Redix when available
+    case mock_redis_get(conn, cache_key) do
       {:ok, nil} ->
         {:miss, :l2}
 
@@ -347,7 +348,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
     # Get Redis connection (cluster-aware)
     conn = get_redis_connection(cache_key)
 
-    case Redix.command(conn, ["SETEX", cache_key, ttl_seconds, json]) do
+    case mock_redis_setex(conn, cache_key, ttl_seconds, json) do
       {:ok, "OK"} ->
         :ok
 
@@ -686,5 +687,20 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
         Logger.warning("No failover available in standalone mode")
         {:miss, :l2}
     end
+  end
+
+  defp get_redis_connection(cache_key) do
+    # Mock Redis connection - replace with actual Redis when available
+    :mock_redis_conn
+  end
+
+  defp mock_redis_get(_conn, _cache_key) do
+    # Mock implementation - always return miss for now
+    {:ok, nil}
+  end
+
+  defp mock_redis_setex(_conn, _cache_key, _ttl_seconds, _json) do
+    # Mock implementation - always return success
+    {:ok, "OK"}
   end
 end

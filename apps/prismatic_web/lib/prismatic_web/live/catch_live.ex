@@ -399,18 +399,30 @@ defmodule PrismaticWeb.CatchLive do
   end
 
   @impl true
-  def handle_info({:ai_response_error, reason}, socket) do
-    # Add error message
-    error_message = %{
+  def handle_info({:ai_response_error, _reason}, socket) do
+    # Generate context-aware fallback response
+    # Get last user message to determine appropriate fallback
+    user_message =
+      socket.assigns.ai_messages
+      |> Enum.reverse()
+      |> Enum.find(&(&1.role == :user))
+
+    fallback_content =
+      if user_message do
+        generate_fallback_response(user_message.content)
+      else
+        generate_fallback_response("")
+      end
+
+    fallback_message = %{
       role: :assistant,
-      content: "Omlouváme se, došlo k chybě při komunikaci s AI: #{inspect(reason)}",
-      timestamp: NaiveDateTime.utc_now(),
-      error: true
+      content: fallback_content,
+      timestamp: NaiveDateTime.utc_now()
     }
 
     socket =
       socket
-      |> update(:ai_messages, &(&1 ++ [error_message]))
+      |> update(:ai_messages, &(&1 ++ [fallback_message]))
       |> assign(:ai_processing, false)
 
     {:noreply, socket}

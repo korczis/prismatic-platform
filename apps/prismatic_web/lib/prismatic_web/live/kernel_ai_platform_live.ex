@@ -912,15 +912,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
               _ -> "hero-question-mark-circle"
             end
           }
-          class={[
-            "w-6 h-6",
-            case @status do
-              :healthy -> "text-green-600 dark:text-green-400"
-              :warning -> "text-yellow-600 dark:text-yellow-400"
-              :critical -> "text-red-600 dark:text-red-400"
-              _ -> "text-gray-600 dark:text-gray-400"
-            end
-          ]}
+          class={["w-6 h-6", get_status_icon_class(@status)]}
         />
       </div>
       <p class="text-sm font-medium text-gray-900 dark:text-white">{@name}</p>
@@ -1049,16 +1041,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
         <div class="flex-shrink-0">
           <.icon
             name={@icon}
-            class={[
-              "w-8 h-8",
-              case @color do
-                "green" -> "text-green-600 dark:text-green-400"
-                "blue" -> "text-blue-600 dark:text-blue-400"
-                "purple" -> "text-purple-600 dark:text-purple-400"
-                "orange" -> "text-orange-600 dark:text-orange-400"
-                _ -> "text-gray-600 dark:text-gray-400"
-              end
-            ]}
+            class={["w-8 h-8", get_color_class(@color)]}
           />
         </div>
         <div class="ml-4">
@@ -1267,6 +1250,25 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"
       _ -> "#{div(DateTime.diff(DateTime.utc_now(), timestamp, :second), 86_400)}d ago"
+    end
+  end
+
+  defp get_color_class(color) do
+    case color do
+      "green" -> "text-green-600 dark:text-green-400"
+      "blue" -> "text-blue-600 dark:text-blue-400"
+      "purple" -> "text-purple-600 dark:text-purple-400"
+      "orange" -> "text-orange-600 dark:text-orange-400"
+      _ -> "text-gray-600 dark:text-gray-400"
+    end
+  end
+
+  defp get_status_icon_class(status) do
+    case status do
+      :healthy -> "text-green-600 dark:text-green-400"
+      :warning -> "text-yellow-600 dark:text-yellow-400"
+      :critical -> "text-red-600 dark:text-red-400"
+      _ -> "text-gray-600 dark:text-gray-400"
     end
   end
 end

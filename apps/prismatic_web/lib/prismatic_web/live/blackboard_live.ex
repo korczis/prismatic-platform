@@ -35,6 +35,16 @@ defmodule PrismaticWeb.BlackboardLive do
 
   @impl true
   def mount(_params, _session, socket) do
+    # Emit telemetry event for mount
+    :telemetry.execute(
+      [:prismatic_web, :blackboard, :mount],
+      %{timestamp: System.system_time()},
+      %{
+        user_id: socket.assigns[:current_user][:id],
+        source: "blackboard_live"
+      }
+    )
+
     if connected?(socket) do
       # Subscribe to blackboard events
       Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:frames")
@@ -76,6 +86,24 @@ defmodule PrismaticWeb.BlackboardLive do
 
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
+    # Emit telemetry event for tab switch
+    :telemetry.execute(
+      [:prismatic_web, :blackboard, :tab_switched],
+      %{timestamp: System.system_time()},
+      %{
+        user_id: socket.assigns[:current_user][:id],
+        from_tab: socket.assigns.active_tab,
+        to_tab: tab
+      }
+    )
+
+    # Broadcast tab switch event for coordination
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "blackboard:navigation",
+      {:tab_switched, %{tab: tab, user_id: socket.assigns[:current_user][:id]}}
+    )
+
     # Navigate to the appropriate route based on the tab
     route =
       case tab do
@@ -100,6 +128,24 @@ defmodule PrismaticWeb.BlackboardLive do
   def handle_event("create_frame", %{"frame" => frame_params}, socket) do
     {:ok, frame} = create_test_frame(frame_params)
 
+    # Emit telemetry event for frame creation
+    :telemetry.execute(
+      [:prismatic_web, :blackboard, :frame_created],
+      %{timestamp: System.system_time()},
+      %{
+        user_id: socket.assigns[:current_user][:id],
+        frame_id: frame.id,
+        frame_type: Map.get(frame_params, "type", "unknown")
+      }
+    )
+
+    # Broadcast frame creation event
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "blackboard:frames",
+      {:frame_created, %{frame_id: frame.id, user_id: socket.assigns[:current_user][:id]}}
+    )
+
     socket =
       socket
       |> put_flash(:info, "Frame created successfully: #{frame.id}")
@@ -117,6 +163,23 @@ defmodule PrismaticWeb.BlackboardLive do
 
         case Blackboard.register_ks(module) do
           {:ok, _registration_info} ->
+            # Emit telemetry event for KS registration
+            :telemetry.execute(
+              [:prismatic_web, :blackboard, :ks_registered],
+              %{timestamp: System.system_time()},
+              %{
+                user_id: socket.assigns[:current_user][:id],
+                module_name: module_name
+              }
+            )
+
+            # Broadcast KS registration event
+            Phoenix.PubSub.broadcast(
+              Prismatic.PubSub,
+              "blackboard:system",
+              {:ks_registered, %{module_name: module_name, user_id: socket.assigns[:current_user][:id]}}
+            )
+
             socket =
               socket
               |> put_flash(:info, "Knowledge Source registered: #{module_name}")
@@ -125,13 +188,47 @@ defmodule PrismaticWeb.BlackboardLive do
             {:noreply, socket}
 
           {:error, reason} ->
+            # Emit telemetry event for KS registration error
+            :telemetry.execute(
+              [:prismatic_web, :blackboard, :error],
+              %{timestamp: System.system_time()},
+              %{
+                user_id: socket.assigns[:current_user][:id],
+                error: reason,
+                action: "register_ks"
+              }
+            )
+
             {:noreply, put_flash(socket, :error, "Failed to register KS: #{inspect(reason)}")}
         end
       rescue
         ArgumentError ->
+          # Emit telemetry event for invalid module error
+          :telemetry.execute(
+            [:prismatic_web, :blackboard, :error],
+            %{timestamp: System.system_time()},
+            %{
+              user_id: socket.assigns[:current_user][:id],
+              error: :invalid_module,
+              action: "register_ks"
+            }
+          )
+
           {:noreply, put_flash(socket, :error, "Invalid module name: #{module_name}")}
       end
     else
+      # Emit telemetry event for whitelist violation
+      :telemetry.execute(
+        [:prismatic_web, :blackboard, :error],
+        %{timestamp: System.system_time()},
+        %{
+          user_id: socket.assigns[:current_user][:id],
+          error: :module_not_whitelisted,
+          action: "register_ks",
+          attempted_module: module_name
+        }
+      )
+
       {:noreply, put_flash(socket, :error, "Module not in allowed whitelist: #{module_name}")}
     end
   end

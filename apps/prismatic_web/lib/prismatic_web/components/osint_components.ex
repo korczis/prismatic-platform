@@ -217,4 +217,118 @@ defmodule PrismaticWeb.OSINTComponents do
         Calendar.strftime(datetime, "%b %d, %Y")
     end
   end
+
+  @doc """
+  Render a tier badge for OSINT sources.
+
+  ## Examples
+
+      <.tier_badge tier="premium" />
+      <.tier_badge tier="free" />
+  """
+  def tier_badge(assigns) do
+    ~H"""
+    <span class={[
+      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+      case @tier do
+        "premium" -> "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+        "free" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+        "enterprise" -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+      end
+    ]}>
+      {String.capitalize(@tier)}
+    </span>
+    """
+  end
+
+  @doc """
+  Render a health indicator for system status.
+
+  ## Examples
+
+      <.health_indicator status="healthy" />
+      <.health_indicator status="warning" />
+  """
+  def health_indicator(assigns) do
+    ~H"""
+    <div class="flex items-center space-x-2">
+      <div class={[
+        "w-2 h-2 rounded-full",
+        case @status do
+          "healthy" -> "bg-green-500"
+          "warning" -> "bg-yellow-500"
+          "error" -> "bg-red-500"
+          _ -> "bg-gray-500"
+        end
+      ]}>
+      </div>
+      <span class="text-sm text-gray-600 dark:text-gray-400">
+        {String.capitalize(@status)}
+      </span>
+    </div>
+    """
+  end
+
+  @doc """
+  Render a category chip for OSINT categories.
+
+  ## Examples
+
+      <.category_chip category="legal" />
+      <.category_chip category="social" />
+  """
+  def category_chip(assigns) do
+    ~H"""
+    <span class={[
+      "inline-flex items-center px-2 py-1 rounded-md text-xs font-medium",
+      case @category do
+        "legal" -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+        "social" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+        "financial" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+        "technical" -> "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+      end
+    ]}>
+      {String.capitalize(@category)}
+    </span>
+    """
+  end
+
+  @doc """
+  Render a test panel for OSINT source testing.
+
+  ## Examples
+
+      <.test_panel source="justice_cz" />
+  """
+  def test_panel(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+      <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+        Test {@source}
+      </h3>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            Test Query
+          </label>
+          <input
+            type="text"
+            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+            placeholder="Enter test query..."
+          />
+        </div>
+
+        <button
+          type="button"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition-colors duration-200"
+        >
+          Run Test
+        </button>
+      </div>
+    </div>
+    """
+  end
 end

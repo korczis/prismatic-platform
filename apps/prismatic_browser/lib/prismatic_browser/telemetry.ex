@@ -84,4 +84,76 @@ defmodule PrismaticBrowser.Telemetry do
   defp handle_event([:evidence, :screenshot, :saved], _measurements, metadata, _config) do
     Logger.info("Screenshot saved: #{metadata.path}")
   end
+
+  @doc """
+  Emit a start event for an operation.
+
+  ## Examples
+
+      Telemetry.emit_start(:search, %{source: :justice_cz})
+  """
+  def emit_start(operation, metadata \\ %{}) do
+    execute([:browser_pool, :execute, :start], %{}, Map.put(metadata, :operation, operation))
+  end
+
+  @doc """
+  Emit a stop event for an operation with duration.
+
+  ## Examples
+
+      start_time = System.monotonic_time()
+      # ... do work ...
+      Telemetry.emit_stop(:search, start_time, %{source: :justice_cz, result: :ok})
+  """
+  def emit_stop(operation, start_time, metadata \\ %{}) do
+    duration = System.monotonic_time() - start_time
+    execute([:browser_pool, :execute, :stop], %{duration: duration}, Map.put(metadata, :operation, operation))
+  end
+
+  @doc """
+  Emit an exception event for an operation.
+
+  ## Examples
+
+      start_time = System.monotonic_time()
+      try do
+        # ... do work ...
+      rescue
+        error ->
+          Telemetry.emit_exception(:search, start_time, %{reason: error, stacktrace: __STACKTRACE__})
+      end
+  """
+  def emit_exception(operation, start_time, metadata \\ %{}) do
+    duration = System.monotonic_time() - start_time
+    execute([:browser_pool, :execute, :exception], %{duration: duration}, Map.put(metadata, :operation, operation))
+  end
+
+  @doc """
+  Wrap a function execution with telemetry span.
+
+  ## Examples
+
+      result = Telemetry.span(:test_operation, %{test: true}, fn ->
+        # ... do work ...
+        :ok
+      end)
+  """
+  def span(operation, metadata, fun) when is_function(fun, 0) do
+    start_time = System.monotonic_time()
+    emit_start(operation, metadata)
+    
+    try do
+      result = fun.()
+      emit_stop(operation, start_time, Map.put(metadata, :result, :ok))
+      result
+    rescue
+      error ->
+        emit_exception(operation, start_time, metadata |> Map.put(:reason, error) |> Map.put(:stacktrace, __STACKTRACE__) |> Map.put(:kind, :error))
+        reraise error, __STACKTRACE__
+    catch
+      kind, reason ->
+        emit_exception(operation, start_time, metadata |> Map.put(:reason, reason) |> Map.put(:stacktrace, __STACKTRACE__) |> Map.put(:kind, kind))
+        :erlang.raise(kind, reason, __STACKTRACE__)
+    end
+  end
 end
