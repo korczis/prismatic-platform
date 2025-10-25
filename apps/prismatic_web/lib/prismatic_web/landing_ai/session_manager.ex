@@ -208,10 +208,24 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
         Logger.warning("Landing AI: Session context not found", session_id: session_id)
         {:error, :session_not_found}
 
-      frame when is_map(frame) ->
-        # Frame found, extract context
-        context = struct(__MODULE__.SessionContext, frame.content)
+      %{content: nil} ->
+        # Frame found but content is nil (corrupted frame)
+        Logger.warning("Landing AI: Session context has nil content", session_id: session_id)
+        {:error, :invalid_session_content}
+
+      %{content: content} = _frame when is_map(content) ->
+        # Frame found with valid content, extract context
+        context = struct(__MODULE__.SessionContext, content)
         {:ok, context}
+
+      frame ->
+        # Unexpected frame structure
+        Logger.error("Landing AI: Unexpected frame structure",
+          session_id: session_id,
+          frame: inspect(frame)
+        )
+
+        {:error, :invalid_frame_structure}
     end
   end
 
@@ -322,6 +336,19 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
         # New session, within limit
         {:ok, :within_limit}
 
+      {:error, :invalid_session_content} ->
+        # Corrupted session - initialize new session context
+        Logger.info("Landing AI: Reinitializing corrupted session", session_id: session_id)
+        {:ok, :within_limit}
+
+      {:error, :invalid_frame_structure} ->
+        # Unexpected structure - log and allow (defensive)
+        Logger.warning("Landing AI: Invalid frame structure on limit check",
+          session_id: session_id
+        )
+
+        {:ok, :within_limit}
+
       {:error, _reason} ->
         # Conservative approach: allow if we can't check
         {:ok, :within_limit}
@@ -373,6 +400,30 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
 
       {:error, :session_not_found} ->
         # Create new session context
+        create_session_context(session_id, %{
+          message_count: 2,
+          features_discussed: features_discussed,
+          first_message_at: DateTime.utc_now()
+        })
+
+      {:error, :invalid_session_content} ->
+        # Reinitialize corrupted session
+        Logger.info("Landing AI: Reinitializing corrupted session during conversation turn",
+          session_id: session_id
+        )
+
+        create_session_context(session_id, %{
+          message_count: 2,
+          features_discussed: features_discussed,
+          first_message_at: DateTime.utc_now()
+        })
+
+      {:error, :invalid_frame_structure} ->
+        # Recreate session on invalid structure
+        Logger.warning("Landing AI: Recreating session with invalid frame structure",
+          session_id: session_id
+        )
+
         create_session_context(session_id, %{
           message_count: 2,
           features_discussed: features_discussed,
