@@ -18,13 +18,22 @@ defmodule PrismaticWeb.CatchLive do
     # Generate unique demo case ID for this session
     demo_case_id = "demo-case-#{:erlang.unique_integer([:positive])}"
 
+    # Generate or retrieve AI session ID for enhanced functionality
+    {ai_session_id, socket} = PrismaticWeb.LandingAI.SessionManager.get_or_create_session_id(socket)
+
     # Subscribe to real-time trust score updates
     if connected?(socket) do
       PubSub.subscribe(Prismatic.PubSub, "catch:demo:#{demo_case_id}")
       Logger.info("Subscribed to demo case updates: #{demo_case_id}")
+
+      # Create AI session context in Blackboard for persistence
+      PrismaticWeb.LandingAI.SessionManager.create_session_context(ai_session_id, %{
+        page_context: "catch_landing",
+        demo_case_id: demo_case_id
+      })
     end
 
-    # Initialize with demo data
+    # Initialize with demo data + enhanced AI state
     socket =
       socket
       |> assign(:page_title, "Prismatic Catch - Digital Due Diligence")
@@ -37,9 +46,21 @@ defmodule PrismaticWeb.CatchLive do
       |> assign(:demo_evidence, [])
       |> assign(:demo_analyzing, false)
       |> assign(:demo_error, nil)
+      # Enhanced AI Assistant state
+      |> assign(:ai_session_id, ai_session_id)
       |> assign(:ai_chat_open, false)
       |> assign(:ai_messages, [])
       |> assign(:ai_processing, false)
+      |> assign(:ai_stream_pid, nil)
+      |> assign(:ai_error, nil)
+      |> assign(:ai_context, %{
+        session_type: :guest,
+        context_type: :landing_page,
+        features_discussed: [],
+        message_count: 0,
+        first_message_at: nil,
+        last_activity_at: DateTime.utc_now()
+      })
       |> assign_new(:demo_changeset, fn -> new_evidence_changeset() end)
 
     {:ok, socket}
@@ -185,52 +206,56 @@ defmodule PrismaticWeb.CatchLive do
 
   @impl true
   def handle_event("send_ai_message", %{"message" => message}, socket) when byte_size(message) > 0 do
-    # Add user message
-    user_message = %{
-      role: :user,
-      content: String.trim(message),
-      timestamp: NaiveDateTime.utc_now()
-    }
+    trimmed_message = String.trim(message)
+    session_id = socket.assigns.ai_session_id
 
-    socket =
-      socket
-      |> update(:ai_messages, &(&1 ++ [user_message]))
-      |> assign(:ai_processing, true)
+    # Rate limiting check
+    case PrismaticWeb.LandingAI.RateLimiter.check_rate_limit(socket, session_id) do
+      {:ok, socket} ->
+        # Input validation
+        cond do
+          String.length(trimmed_message) < 1 ->
+            {:noreply, put_flash(socket, :error, "Zpráva nesmí být prázdná")}
 
-    # Capture LiveView PID for async messaging
-    liveview_pid = self()
+          String.length(trimmed_message) > 2000 ->
+            {:noreply, put_flash(socket, :error, "Zpráva je příliš dlouhá (max 2000 znaků)")}
 
-    # Call actual OpenAI API asynchronously with proper error handling
-    Task.start(fn ->
-      try do
-        response_content =
-          case call_openai_chat(socket.assigns.ai_messages ++ [user_message]) do
-            {:ok, content} when is_binary(content) ->
-              content
+          true ->
+            # Check session message limit
+            case PrismaticWeb.LandingAI.SessionManager.check_message_limit(session_id) do
+              {:ok, :within_limit} ->
+                process_ai_message(socket, trimmed_message)
 
-            {:ok, %{content: content}} when is_binary(content) ->
-              content
+              {:error, :limit_exceeded} ->
+                error_message = """
+                Dosáhli jste limitu zpráv pro toto sezení.
+                Registrujte se zdarma pro neomezené využití AI asistenta.
+                """
 
-            {:error, reason} ->
-              Logger.warning("OpenAI API unavailable (#{inspect(reason)}), using fallback response")
-              # Fallback to canned response
-              generate_fallback_response(String.trim(message))
+                socket =
+                  socket
+                  |> assign(:ai_error, error_message)
+                  |> put_flash(:error, "Limit zpráv dosažen")
 
-            _ ->
-              generate_fallback_response(String.trim(message))
-          end
+                {:noreply, socket}
+            end
+        end
 
-        send(liveview_pid, {:ai_response_success, response_content})
-      rescue
-        error ->
-          Logger.error("AI chat error: #{inspect(error)}")
-          # Send fallback response on any error
-          fallback = generate_fallback_response(String.trim(message))
-          send(liveview_pid, {:ai_response_success, fallback})
-      end
-    end)
+      {:error, :rate_limited, retry_after_ms, socket} ->
+        # Handle rate limiting
+        retry_message = PrismaticWeb.LandingAI.RateLimiter.format_rate_limit_message(retry_after_ms, :guest)
 
-    {:noreply, socket}
+        socket =
+          socket
+          |> assign(:ai_error, retry_message)
+          |> put_flash(:error, "Příliš mnoho požadavků")
+
+        {:noreply, socket}
+
+      {:error, :disabled, socket} ->
+        # Rate limiting disabled, proceed
+        process_ai_message(socket, trimmed_message)
+    end
   end
 
   # Handle empty messages
@@ -1394,7 +1419,6 @@ defmodule PrismaticWeb.CatchLive do
           <div
             id="chat-messages"
             class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 dark:bg-gray-900"
-            phx-update="append"
           >
             <%= for message <- @messages do %>
               <div class={[
