@@ -321,7 +321,10 @@ defmodule Prismatic.Search.Service do
       |> Task.async_stream(
         fn index ->
           search_fn.(index, query_text, user_context, Keyword.put(opts, :limit, limit_per_index))
-        end, max_concurrency: 5, timeout: 10_000)
+        end,
+        max_concurrency: 5,
+        timeout: 10_000
+      )
       |> Enum.reduce([], fn
         {:ok, {:ok, index_results}}, acc -> acc ++ index_results
         {:ok, {:error, _reason}}, acc -> acc

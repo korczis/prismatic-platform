@@ -3,7 +3,13 @@ defmodule PrismaticWeb.MCPProtocolControllerTest do
 
   import Mox
 
-  alias Prismatic.MCP.{Manifest, State, Tools, Exec, Events, Server, Audit}
+  alias Prismatic.MCP.Audit
+  alias Prismatic.MCP.Events
+  alias Prismatic.MCP.Exec
+  alias Prismatic.MCP.Manifest
+  alias Prismatic.MCP.Server
+  alias Prismatic.MCP.State
+  alias Prismatic.MCP.Tools
 
   setup :verify_on_exit!
 
@@ -27,7 +33,7 @@ defmodule PrismaticWeb.MCPProtocolControllerTest do
           system: %{version: "1.0.0", environment: "test"},
           agents: %{count: 180, categories: ["osint", "legal"]},
           storage: %{adapters: ["ets", "ecto", "meilisearch"]},
-          osint: %{sources_count: 27000}
+          osint: %{sources_count: 27_000}
         }
       end)
 
@@ -577,7 +583,7 @@ defmodule PrismaticWeb.MCPProtocolControllerTest do
           "jsonrpc" => "2.0",
           "id" => 1,
           "error" => %{
-            "code" => -32601,
+            "code" => -32_601,
             "message" => "Method not found"
           }
         })
@@ -589,7 +595,7 @@ defmodule PrismaticWeb.MCPProtocolControllerTest do
       conn = post(conn, ~p"/api/mcp/jsonrpc", request_body)
 
       response = Jason.decode!(conn.resp_body)
-      assert response["error"]["code"] == -32601
+      assert response["error"]["code"] == -32_601
       assert response["error"]["message"] == "Method not found"
     end
 
@@ -812,7 +818,7 @@ defmodule PrismaticWeb.MCPProtocolControllerTest do
         Jason.encode!(%{
           "jsonrpc" => "2.0",
           "error" => %{
-            "code" => -32700,
+            "code" => -32_700,
             "message" => "Parse error"
           }
         })
@@ -826,7 +832,7 @@ defmodule PrismaticWeb.MCPProtocolControllerTest do
       conn = post(conn, ~p"/api/mcp/jsonrpc", request_body)
 
       response = Jason.decode!(conn.resp_body)
-      assert response["error"]["code"] == -32700
+      assert response["error"]["code"] == -32_700
     end
 
     test "handles very long timeout values in exec", %{conn: conn} do

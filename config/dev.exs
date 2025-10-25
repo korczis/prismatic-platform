@@ -461,8 +461,6 @@ config :stripity_stripe,
   # These are placeholder test keys - replace with actual Stripe test keys from:
   webhook_secret: System.get_env("STRIPE_WEBHOOK_SECRET") || "whsec_YOUR_WEBHOOK_SECRET"
 
-config :swoosh, :api_client, false
-
 # Disable swoosh api client as it is only required for production adapters.
 # https://dashboard.stripe.com/test/apikeys
 

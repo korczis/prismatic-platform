@@ -213,8 +213,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                   <p class="text-sm font-medium text-gray-600">Active Instances</p>
                   <p class="text-2xl font-bold text-gray-900">{length(@instances)}</p>
                   <p class="text-xs font-medium text-green-600 flex items-center">
-                    <.icon name="hero-arrow-trending-up" class="w-3 h-3 mr-1" />
-                    All healthy
+                    <.icon name="hero-arrow-trending-up" class="w-3 h-3 mr-1" /> All healthy
                   </p>
                 </div>
               </div>
@@ -231,8 +230,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                   <p class="text-sm font-medium text-gray-600">Available Tools</p>
                   <p class="text-2xl font-bold text-gray-900">{length(@tools)}</p>
                   <p class="text-xs font-medium text-gray-500 flex items-center">
-                    <.icon name="hero-check-circle" class="w-3 h-3 mr-1" />
-                    Ready to execute
+                    <.icon name="hero-check-circle" class="w-3 h-3 mr-1" /> Ready to execute
                   </p>
                 </div>
               </div>
@@ -251,8 +249,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                     {@metrics[:executions_per_min] || 0}
                   </p>
                   <p class="text-xs font-medium text-green-600 flex items-center">
-                    <.icon name="hero-arrow-trending-up" class="w-3 h-3 mr-1" />
-                    +8% from last hour
+                    <.icon name="hero-arrow-trending-up" class="w-3 h-3 mr-1" /> +8% from last hour
                   </p>
                 </div>
               </div>
@@ -269,8 +266,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                   <p class="text-sm font-medium text-gray-600">Events/sec</p>
                   <p class="text-2xl font-bold text-gray-900">{@metrics[:events_per_sec] || 0}</p>
                   <p class="text-xs font-medium text-gray-500 flex items-center">
-                    <.icon name="hero-minus" class="w-3 h-3 mr-1" />
-                    stable
+                    <.icon name="hero-minus" class="w-3 h-3 mr-1" /> stable
                   </p>
                 </div>
               </div>
@@ -308,8 +304,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                   </div>
                   <div class="text-center">
                     <div class="text-lg font-semibold text-green-600 flex items-center justify-center">
-                      <.icon name="hero-arrow-trending-up" class="w-4 h-4 mr-1" />
-                      +8%
+                      <.icon name="hero-arrow-trending-up" class="w-4 h-4 mr-1" /> +8%
                     </div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">vs Last Hour</div>
                   </div>
@@ -381,8 +376,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                   </div>
                   <div class="text-center">
                     <div class="text-lg font-semibold text-gray-600 flex items-center justify-center">
-                      <.icon name="hero-minus" class="w-4 h-4 mr-1" />
-                      0%
+                      <.icon name="hero-minus" class="w-4 h-4 mr-1" /> 0%
                     </div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">vs Last Hour</div>
                   </div>
@@ -456,7 +450,10 @@ defmodule PrismaticWeb.MCPMonitoringLive do
               <div class="p-4">
                 <%= if Enum.empty?(@tools) do %>
                   <div class="text-center py-8 text-gray-500">
-                    <.icon name="hero-wrench-screwdriver" class="w-12 h-12 mx-auto mb-2 text-gray-400" />
+                    <.icon
+                      name="hero-wrench-screwdriver"
+                      class="w-12 h-12 mx-auto mb-2 text-gray-400"
+                    />
                     <p class="text-sm">No tools registered</p>
                   </div>
                 <% else %>
@@ -603,7 +600,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
       executions_per_min: generate_realistic_executions(),
       events_per_sec: generate_realistic_events(),
       peak_executions_today: :rand.uniform(50) + 30,
-      total_events: :rand.uniform(10000) + 1000
+      total_events: :rand.uniform(10_000) + 1000
     }
 
     assign(socket, :metrics, metrics)
@@ -644,7 +641,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
       timestamp: DateTime.utc_now()
     }
 
-    recent_events = [new_event | socket.assigns.recent_events] |> Enum.take(50)
+    recent_events = Enum.take([new_event | socket.assigns.recent_events], 50)
     assign(socket, :recent_events, recent_events)
   end
 
@@ -669,28 +666,26 @@ defmodule PrismaticWeb.MCPMonitoringLive do
     {:ok, %{status: "success"}}
   end
 
+  # Fetch from :mcp_instances ETS table
   defp get_active_instances do
-    # Fetch from :mcp_instances ETS table
-    try do
-      :ets.tab2list(:mcp_instances)
-      |> Enum.map(fn {instance_id, data} ->
-        Map.put(data, :instance_id, instance_id)
-      end)
-    rescue
-      _ -> []
-    end
+    :mcp_instances
+    |> :ets.tab2list()
+    |> Enum.map(fn {instance_id, data} ->
+      Map.put(data, :instance_id, instance_id)
+    end)
+  rescue
+    _ -> []
   end
 
+  # Fetch from :mcp_subscriptions ETS table
   defp get_active_subscriptions do
-    # Fetch from :mcp_subscriptions ETS table
-    try do
-      :ets.tab2list(:mcp_subscriptions)
-      |> Enum.map(fn {{instance_id, topic}, data} ->
-        Map.merge(data, %{instance_id: instance_id, topic: topic})
-      end)
-    rescue
-      _ -> []
-    end
+    :mcp_subscriptions
+    |> :ets.tab2list()
+    |> Enum.map(fn {{instance_id, topic}, data} ->
+      Map.merge(data, %{instance_id: instance_id, topic: topic})
+    end)
+  rescue
+    _ -> []
   end
 
   defp get_recent_mcp_events do
@@ -714,12 +709,11 @@ defmodule PrismaticWeb.MCPMonitoringLive do
 
   defp format_event_data(data) when is_map(data) do
     data
-    |> Enum.map(fn {k, v} -> "#{k}: #{inspect(v)}" end)
-    |> Enum.join(", ")
+    |> Enum.map_join(", ", fn {k, v} -> "#{k}: #{inspect(v)}" end)
     |> String.slice(0, 100)
   end
 
-  defp format_event_data(data), do: inspect(data) |> String.slice(0, 100)
+  defp format_event_data(data), do: data |> inspect() |> String.slice(0, 100)
 
   defp format_relative_time(nil), do: "Never"
 
@@ -730,8 +724,8 @@ defmodule PrismaticWeb.MCPMonitoringLive do
     cond do
       diff < 60 -> "#{diff}s ago"
       diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff < 86400 -> "#{div(diff, 3600)}h ago"
-      true -> "#{div(diff, 86400)}d ago"
+      diff < 86_400 -> "#{div(diff, 3600)}h ago"
+      true -> "#{div(diff, 86_400)}d ago"
     end
   end
 end

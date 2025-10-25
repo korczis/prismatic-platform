@@ -189,7 +189,9 @@ defmodule Prismatic.LLM.Adapters.OllamaAdapter do
                 {:status, _status}, acc -> {:cont, acc}
                 {:headers, _headers}, acc -> {:cont, acc}
                 {:data, data}, acc -> {:cont, [data | acc]}
-              end, receive_timeout: timeout)
+              end,
+              receive_timeout: timeout
+            )
 
           {conn, []}
         end,

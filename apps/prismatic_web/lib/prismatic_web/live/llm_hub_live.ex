@@ -1015,7 +1015,9 @@ defmodule PrismaticWeb.LlmHubLive do
         where: th.conversation_id == ^conversation_id and t.role == :assistant,
         order_by: [desc: t.inserted_at],
         limit: 1
-      ), set: [status: :cancelled, updated_at: DateTime.utc_now()])
+      ),
+      set: [status: :cancelled, updated_at: DateTime.utc_now()]
+    )
 
     :ok
   rescue

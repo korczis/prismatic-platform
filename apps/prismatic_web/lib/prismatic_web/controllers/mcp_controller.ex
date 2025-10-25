@@ -59,6 +59,7 @@ defmodule PrismaticWeb.McpController do
   alias Prismatic.MCP.State
   alias Prismatic.MCP.Tools
   alias PrismaticCore.Auth.RateLimiterHelpers
+
   require Logger
 
   # Valid priority levels for MCP operations (memory safety)

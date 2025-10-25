@@ -172,14 +172,53 @@ def process(%Decimal{sign: -1}), do: {:error, :negative_amount}
 # FIXME(PLAT-789): Race condition in concurrent updates [priority:critical, correctness]
 ```
 
-**Verification Workflow**:
-1. Make code changes
-2. Run `mix compile --warnings-as-errors --force`
-3. Run `mix credo --strict`
-4. Run `mix quality.gates` (static analysis)
-5. Fix any warnings/violations immediately
-6. Re-verify until all commands succeed
-7. Only then mark task as complete
+**MANDATORY VERIFICATION WORKFLOW (STRICTLY ENFORCED)**:
+
+**🚨 CRITICAL: After EVERY code change, BEFORE marking ANY task as complete:**
+
+```bash
+# Step 1: Clean compilation with ZERO warnings (MANDATORY)
+mix compile --warnings-as-errors --force
+
+# Step 2: Credo strict mode - ALL checks must pass (MANDATORY)
+mix credo --strict
+
+# Step 3: Static analysis gates - must pass (MANDATORY)
+mix quality.gates
+
+# Step 4: Test compilation - ZERO warnings in test environment (MANDATORY)
+MIX_ENV=test mix compile --warnings-as-errors
+
+# Step 5: Production compilation - ZERO warnings in prod environment (MANDATORY)
+MIX_ENV=prod mix compile --warnings-as-errors
+
+# Step 6: Run ALL tests - must pass (MANDATORY)
+mix test
+
+# Step 7: Verify server starts without errors (MANDATORY)
+mix phx.server  # Manually verify - check for startup errors
+```
+
+**🔒 NON-NEGOTIABLE RULES**:
+1. **ZERO warnings** in any compilation mode (dev/test/prod)
+2. **ALL tests pass** - no failures, no pending tests
+3. **Zero Credo violations** in strict mode
+4. **All quality gates pass** - no static analysis violations
+5. **Server must start** successfully without runtime errors
+6. **NO EXCEPTIONS** - if any check fails, task is NOT complete
+
+**Verification Frequency**:
+- **After EACH code modification** (even single-line changes)
+- **Before EACH git commit** (pre-commit hook enforces this)
+- **Before marking ANY task as complete** (mandatory)
+- **Before ANY code review request** (blocking requirement)
+
+**Failure Response**:
+1. ❌ Any check fails → STOP immediately
+2. 🔧 Fix the violation before proceeding
+3. ✅ Re-run ALL checks from step 1
+4. ✅ Only proceed when ALL checks pass
+5. ✅ Document any exceptions in commit message (rare, requires justification)
 
 **Static Analysis Whitelist Locations**:
 - `String.to_atom/1`: `config/`, test setup helpers, migration scripts
@@ -195,9 +234,34 @@ def process(%Decimal{sign: -1}), do: {:error, :negative_amount}
 - **NEVER** duplicate navigation between layouts
 - **ALWAYS** test after changes: `mix phx.server` → test all dropdowns
 
-### 6. Testing Rule
+### 6. Testing Rule (MANDATORY AFTER EVERY STEP)
 
-**After each TODO**: `mix clean && mix deps.get && mix compile --warnings-as-errors && mix credo --strict && mix test` → fix failures → verify `mix phx.server` starts
+**CRITICAL: After EVERY code change, run the complete verification workflow from Section 4**
+
+**Quick Verification Command** (runs all checks in sequence):
+```bash
+# All-in-one verification (exits on first failure)
+mix clean && \
+  mix deps.get && \
+  mix compile --warnings-as-errors --force && \
+  MIX_ENV=test mix compile --warnings-as-errors && \
+  MIX_ENV=prod mix compile --warnings-as-errors && \
+  mix credo --strict && \
+  mix quality.gates && \
+  mix test && \
+  echo "✅ ALL QUALITY GATES PASSED - Safe to mark task as complete"
+```
+
+**Mandatory Checks** (all must pass):
+1. ✅ `mix compile --warnings-as-errors --force` - Zero warnings in dev mode
+2. ✅ `MIX_ENV=test mix compile --warnings-as-errors` - Zero warnings in test mode
+3. ✅ `MIX_ENV=prod mix compile --warnings-as-errors` - Zero warnings in prod mode
+4. ✅ `mix credo --strict` - All Credo checks pass
+5. ✅ `mix quality.gates` - All static analysis gates pass
+6. ✅ `mix test` - All tests pass
+7. ✅ `mix phx.server` - Server starts without errors (manual verification)
+
+**Enforcement**: Pre-commit hook blocks commits if any check fails. CI/CD pipeline blocks merges if violations detected.
 
 ### 7. TODO Tracking
 

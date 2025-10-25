@@ -184,7 +184,7 @@ defmodule PrismaticWeb.CatchLive do
   end
 
   @impl true
-  def handle_event("send_ai_message", %{"message" => message}, socket) do
+  def handle_event("send_ai_message", %{"message" => message}, socket) when byte_size(message) > 0 do
     # Add user message
     user_message = %{
       role: :user,
@@ -197,9 +197,23 @@ defmodule PrismaticWeb.CatchLive do
       |> update(:ai_messages, &(&1 ++ [user_message]))
       |> assign(:ai_processing, true)
 
-    # Simulate AI processing (in production, call actual LLM API)
-    Process.send_after(self(), {:ai_response, message}, 800)
+    # Call actual OpenAI API asynchronously
+    Task.start(fn ->
+      case call_openai_chat(socket.assigns.ai_messages ++ [user_message]) do
+        {:ok, response_content} ->
+          send(self(), {:ai_response_success, response_content})
 
+        {:error, reason} ->
+          Logger.error("OpenAI API error: #{inspect(reason)}")
+          send(self(), {:ai_response_error, reason})
+      end
+    end)
+
+    {:noreply, socket}
+  end
+
+  # Handle empty messages
+  def handle_event("send_ai_message", _params, socket) do
     {:noreply, socket}
   end
 
@@ -256,10 +270,8 @@ defmodule PrismaticWeb.CatchLive do
   end
 
   @impl true
-  def handle_info({:ai_response, user_message}, socket) do
-    # Generate contextual response based on user message
-    response_content = generate_ai_response(user_message)
-
+  def handle_info({:ai_response_success, response_content}, socket) do
+    # Add AI response to messages
     ai_message = %{
       role: :assistant,
       content: response_content,
@@ -274,7 +286,73 @@ defmodule PrismaticWeb.CatchLive do
     {:noreply, socket}
   end
 
+  @impl true
+  def handle_info({:ai_response_error, reason}, socket) do
+    # Add error message
+    error_message = %{
+      role: :assistant,
+      content: "Omlouváme se, došlo k chybě při komunikaci s AI: #{inspect(reason)}",
+      timestamp: NaiveDateTime.utc_now(),
+      error: true
+    }
+
+    socket =
+      socket
+      |> update(:ai_messages, &(&1 ++ [error_message]))
+      |> assign(:ai_processing, false)
+
+    {:noreply, socket}
+  end
+
   # Helper Functions
+
+  defp call_openai_chat(messages) do
+    # Convert messages to OpenAI format
+    openai_messages =
+      Enum.map(messages, fn msg ->
+        %{
+          role: to_string(msg.role),
+          content: msg.content
+        }
+      end)
+
+    # Add system message for context
+    system_message = %{
+      role: "system",
+      content: """
+      Jsi AI asistent pro Prismatic Catch - platformu pro digitální due diligence a analýzu důvěry.
+      Odpovídej profesionálně, stručně a v češtině.
+      Zaměř se na funkce platformy: analýzu důkazů, detekci rozporů a vyhodnocení důvěryhodnosti vztahů.
+      """
+    }
+
+    all_messages = [system_message | openai_messages]
+
+    # Call OpenAI API
+    opts = %{
+      # Fast and cost-effective model
+      model: "gpt-4o-mini",
+      temperature: 0.7,
+      max_tokens: 500,
+      stream?: false
+    }
+
+    case PrismaticWeb.LLM.Providers.OpenAIAdapter.chat(all_messages, opts) do
+      {:ok, %{content: content}} when is_binary(content) ->
+        {:ok, content}
+
+      {:ok, _response} ->
+        {:error, :invalid_response}
+
+      {:error, reason} ->
+        Logger.error("OpenAI API error: #{inspect(reason)}")
+        {:error, reason}
+    end
+  rescue
+    error ->
+      Logger.error("AI chat error: #{inspect(error)}")
+      {:error, :ai_unavailable}
+  end
 
   defp generate_ai_response(user_message) do
     message_lower = String.downcase(user_message)
@@ -438,10 +516,11 @@ defmodule PrismaticWeb.CatchLive do
             Digital Due Diligence & Relationship Insights
           </p>
 
-          <p class="mb-8 text-lg font-normal text-gray-500 lg:text-xl sm:px-16 xl:px-48 dark:text-gray-400">
-            Epistemická analýza konzistence výpovědí. Měříme důvěru, ne drby.
-            Nástroj pro ověření pravdy, ne pro sledování.
-          </p>
+          <div class="mb-8 text-lg font-normal text-gray-500 lg:text-xl sm:px-16 xl:px-48 dark:text-gray-400 text-center space-y-2">
+            <p>Epistemická analýza konzistence výpovědí.</p>
+            <p>Měříme důvěru, ne drby.</p>
+            <p>Nástroj pro ověření pravdy, ne pro sledování.</p>
+          </div>
           
     <!-- CTA Buttons - Flowbite Style -->
           <div class="flex flex-col mb-8 lg:mb-16 space-y-4 sm:flex-row sm:justify-center sm:space-y-0 sm:space-x-4">
@@ -810,14 +889,14 @@ defmodule PrismaticWeb.CatchLive do
 
   defp feature_card(assigns) do
     ~H"""
-    <div>
-      <div class="flex justify-center items-center mb-4 w-10 h-10 rounded-full bg-blue-100 lg:h-12 lg:w-12 dark:bg-blue-900">
-        <.icon name={@icon} class="w-5 h-5 text-blue-600 lg:w-6 lg:h-6 dark:text-blue-300" />
+    <div class="rounded-xl bg-white dark:bg-gray-800 p-6 shadow-md ring-1 ring-gray-200 dark:ring-gray-700 hover:shadow-lg hover:ring-blue-500 dark:hover:ring-blue-400 transition-all duration-300">
+      <div class="flex justify-center items-center mb-4 w-12 h-12 rounded-full bg-gradient-to-br from-blue-100 to-indigo-100 dark:from-blue-900 dark:to-indigo-900">
+        <.icon name={@icon} class="w-6 h-6 text-blue-600 dark:text-blue-300" />
       </div>
-      <h3 class="mb-2 text-xl font-bold dark:text-white">
+      <h3 class="mb-3 text-xl font-bold text-gray-900 dark:text-white">
         {@title}
       </h3>
-      <p class="text-gray-500 dark:text-gray-400">
+      <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
         {@description}
       </p>
     </div>
@@ -836,16 +915,16 @@ defmodule PrismaticWeb.CatchLive do
     assigns = assign(assigns, :severity_colors, severity_colors)
 
     ~H"""
-    <div class="rounded-xl bg-white dark:bg-gray-800 p-6 shadow-md ring-1 ring-gray-200 dark:ring-gray-700">
-      <div class="flex items-center justify-between">
+    <div class="rounded-xl bg-white dark:bg-gray-800 p-6 shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-xl hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-300 hover:-translate-y-1 cursor-default">
+      <div class="flex items-center justify-between mb-3">
         <h4 class="text-lg font-semibold text-gray-900 dark:text-white">
           {@type}
         </h4>
-        <span class={"rounded-full px-3 py-1 text-xs font-medium #{@severity_colors}"}>
+        <span class={"rounded-full px-3 py-1 text-xs font-semibold shadow-sm #{@severity_colors}"}>
           {String.upcase(@severity)}
         </span>
       </div>
-      <p class="mt-3 text-sm text-gray-600 dark:text-gray-300">
+      <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
         {@description}
       </p>
     </div>
@@ -971,10 +1050,12 @@ defmodule PrismaticWeb.CatchLive do
   defp pricing_card(assigns) do
     ~H"""
     <div class={[
-      "flex flex-col p-6 mx-auto max-w-lg text-center rounded-lg border shadow xl:p-8",
+      "flex flex-col p-6 mx-auto max-w-lg text-center rounded-xl shadow-md ring-1 xl:p-8 hover:shadow-xl transition-all duration-300",
       if(@highlighted,
-        do: "border-blue-600 bg-blue-50 dark:border-blue-500 dark:bg-gray-800",
-        else: "border-gray-200 bg-white dark:border-gray-600 dark:bg-gray-800"
+        do:
+          "ring-2 ring-blue-600 bg-blue-50 dark:ring-blue-500 dark:bg-gray-800 hover:ring-blue-500 hover:shadow-blue-500/20",
+        else:
+          "ring-gray-200 bg-white dark:ring-gray-600 dark:bg-gray-800 hover:ring-blue-400 dark:hover:ring-blue-500"
       )
     ]}>
       <%= if @highlighted do %>
@@ -1298,9 +1379,9 @@ defmodule PrismaticWeb.CatchLive do
 
               <button
                 type="submit"
-                disabled={@processing}
+                disabled={@ai_processing}
                 aria-label="Odeslat zprávu AI asistentovi"
-                aria-disabled={@processing}
+                aria-disabled={@ai_processing}
                 class="flex-shrink-0 inline-flex items-center justify-center h-10 w-10 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg hover:shadow-blue-500/50 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
               >
                 <.icon name="hero-paper-airplane" class="h-5 w-5" aria-hidden="true" />
