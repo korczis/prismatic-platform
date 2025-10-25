@@ -64,8 +64,10 @@ defmodule PrismaticWeb.DashboardLiveTest do
       assert html =~ "Top Performers" or html =~ "Performance" or html =~ "Adapters"
 
       # Check for some adapter names or metrics (may be different)
-      has_adapters = html =~ "ETS" or html =~ "PostgreSQL" or html =~ "Cache" or
-                     html =~ "Database" or html =~ "Meilisearch" or html =~ "Storage"
+      has_adapters =
+        html =~ "ETS" or html =~ "PostgreSQL" or html =~ "Cache" or
+          html =~ "Database" or html =~ "Meilisearch" or html =~ "Storage"
+
       has_metrics = html =~ "ops" or html =~ "/s" or html =~ "ms" or html =~ "%"
 
       assert has_adapters or has_metrics
@@ -79,11 +81,11 @@ defmodule PrismaticWeb.DashboardLiveTest do
 
       # Check for activity section (may have different naming)
       assert html =~ "Recent Activity" or html =~ "Activity" or html =~ "Recent" or
-             html =~ "Events" or html =~ "Log" or html =~ "Updates"
+               html =~ "Events" or html =~ "Log" or html =~ "Updates"
 
       # Check for some activity indicators or timestamps
       assert html =~ "ago" or html =~ ":" or html =~ "minutes" or html =~ "hours" or
-             html =~ "completed" or html =~ "started" or html =~ "connected"
+               html =~ "completed" or html =~ "started" or html =~ "connected"
     end
 
     test "automatically updates metrics with real-time data", %{conn: conn} do
