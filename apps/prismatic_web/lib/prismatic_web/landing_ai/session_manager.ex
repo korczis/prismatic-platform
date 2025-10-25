@@ -146,7 +146,7 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
   def create_session_context(session_id, context_attrs \\ %{}) do
     frame = %{
       id: "landing_ai_session_#{session_id}",
-      type: :conversation_session,
+      type: :data,
       content:
         Map.merge(
           %{
@@ -166,7 +166,7 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
     }
 
     case Prismatic.Blackboard.post_frame(frame) do
-      {:ok, _frame} ->
+      :ok ->
         Logger.debug("Landing AI: Created session context", session_id: session_id)
         :ok
 
@@ -203,21 +203,15 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
     frame_id = "landing_ai_session_#{session_id}"
 
     case Prismatic.Blackboard.get_frame(frame_id) do
-      {:ok, frame} ->
-        context = struct(__MODULE__.SessionContext, frame.content)
-        {:ok, context}
-
-      {:error, :not_found} ->
+      nil ->
+        # Blackboard.get_frame/1 returns nil when frame not found
         Logger.warning("Landing AI: Session context not found", session_id: session_id)
         {:error, :session_not_found}
 
-      {:error, reason} = error ->
-        Logger.error("Landing AI: Failed to get session context",
-          session_id: session_id,
-          error: inspect(reason)
-        )
-
-        error
+      frame when is_map(frame) ->
+        # Frame found, extract context
+        context = struct(__MODULE__.SessionContext, frame.content)
+        {:ok, context}
     end
   end
 
@@ -245,7 +239,15 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
     frame_id = "landing_ai_session_#{session_id}"
 
     case Prismatic.Blackboard.get_frame(frame_id) do
-      {:ok, frame} ->
+      nil ->
+        # Session expired or not found, create new context
+        Logger.info("Landing AI: Session context expired, creating new one",
+          session_id: session_id
+        )
+
+        create_session_context(session_id, updates)
+
+      frame when is_map(frame) ->
         updated_content =
           frame.content
           |> Map.merge(updates)
@@ -254,24 +256,13 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
         updated_frame = %{frame | content: updated_content}
 
         case Prismatic.Blackboard.update_frame(frame_id, updated_frame) do
-          {:ok, _frame} ->
+          :ok ->
             # Extend TTL on activity
             extend_session_ttl(session_id)
 
           error ->
             error
         end
-
-      {:error, :not_found} ->
-        # Session expired or not found, create new context
-        Logger.info("Landing AI: Session context expired, creating new one",
-          session_id: session_id
-        )
-
-        create_session_context(session_id, updates)
-
-      error ->
-        error
     end
   end
 
@@ -291,21 +282,15 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
   """
   @spec extend_session_ttl(session_id()) :: :ok | {:error, term()}
   def extend_session_ttl(session_id) do
-    frame_id = "landing_ai_session_#{session_id}"
+    # TODO(PLAT-2025): Implement TTL extension in Blackboard [priority:medium]
+    # Blackboard doesn't currently support TTL extension.
+    # For now, TTL is set when frame is created and cleanup happens via
+    # cleanup_expired_sessions/0 based on last_activity_at timestamp.
+    Logger.debug("Landing AI: Session TTL tracked via last_activity_at",
+      session_id: session_id
+    )
 
-    case Prismatic.Blackboard.extend_frame_ttl(frame_id, minutes: @session_ttl_minutes) do
-      :ok ->
-        Logger.debug("Landing AI: Extended session TTL", session_id: session_id)
-        :ok
-
-      {:error, reason} = error ->
-        Logger.warning("Landing AI: Failed to extend session TTL",
-          session_id: session_id,
-          error: inspect(reason)
-        )
-
-        error
-    end
+    :ok
   end
 
   @doc """
@@ -415,7 +400,7 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
 
     try do
       expired_frames =
-        [type: :conversation_session]
+        [type: :data]
         |> Prismatic.Blackboard.list_frames()
         |> Enum.filter(fn frame ->
           (String.starts_with?(frame.id, "landing_ai_session_") and
