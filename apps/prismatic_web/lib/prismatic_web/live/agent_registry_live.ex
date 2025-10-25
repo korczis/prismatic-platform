@@ -904,8 +904,6 @@ defmodule PrismaticWeb.AgentRegistryLive do
     agents
     |> Enum.drop(start_index)
     |> Enum.take(per_page)
-    |> Enum.with_index(start_index)
-    |> Enum.map(fn {agent, index} -> {to_string(index), agent} end)
   end
 
   defp get_pagination_info(agents, page, per_page) do
