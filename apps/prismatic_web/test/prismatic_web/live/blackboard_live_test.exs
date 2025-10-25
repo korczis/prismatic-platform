@@ -19,6 +19,9 @@ defmodule PrismaticWeb.BlackboardLiveTest do
   @moduletag :e2e
   @moduletag :liveview
 
+  # Use shared test authentication helper from ConnCase for protected route
+  setup [:register_and_log_in_user]
+
   setup do
     # Start blackboard system for testing
     Application.ensure_all_started(:prismatic)

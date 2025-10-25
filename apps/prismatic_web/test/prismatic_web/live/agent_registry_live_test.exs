@@ -6,6 +6,9 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
 
   alias PrismaticWeb.Contexts.AgentRegistry
 
+  # Use shared test authentication helper from ConnCase
+  setup [:register_and_log_in_user]
+
   setup do
     # Mock agents for testing
     test_agents = [

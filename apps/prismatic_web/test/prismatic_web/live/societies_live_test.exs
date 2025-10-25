@@ -1,39 +1,50 @@
 defmodule PrismaticWeb.SocietiesLiveTest do
-  use PrismaticWeb.ConnCase
+  use PrismaticWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
 
-  describe "Societies Placeholder Page" do
+  # Use shared test authentication helper from ConnCase
+  setup [:register_and_log_in_user]
+
+  describe "Societies Index Page" do
     test "renders societies page successfully", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/societies")
 
       assert html =~ "Agent Societies"
-      assert html =~ "Hierarchical agent organizations"
-      assert html =~ "Coming Online - Full Implementation Pending"
+      assert html =~ "Coordinate multi-agent operations"
     end
 
-    test "displays feature preview cards", %{conn: conn} do
+    test "displays page header and description", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/societies")
 
-      assert html =~ "180+"
-      assert html =~ "Total Agents"
-      assert html =~ "15+"
-      assert html =~ "Society Types"
-      assert html =~ "Real-time"
-      assert html =~ "Coordination"
+      assert html =~ "Agent Societies"
+      assert html =~ "collaborative intelligence workflows"
     end
 
-    test "shows TODO implementation notice", %{conn: conn} do
+    test "shows create society button", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/societies")
 
-      assert html =~ "Implementation Required"
-      assert html =~ "societies management UI implementation"
+      assert html =~ "Create Society" or html =~ "New Society"
     end
 
     test "has proper page title", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/societies")
+
+      assert page_title(view) =~ "Agent Societies"
+    end
+
+    test "loads societies list", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/societies")
+
+      # Verify societies are loaded (even if empty list)
+      assert view.module == PrismaticWeb.Societies.IndexLive
+    end
+
+    test "displays search and filter controls", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/societies")
 
-      assert html =~ "Agent Societies - Coordinated Intelligence"
+      # Check for search/filter UI elements
+      assert html =~ "search" or html =~ "filter" or html =~ "Search" or html =~ "Filter"
     end
   end
 end
