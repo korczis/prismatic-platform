@@ -4,14 +4,35 @@ defmodule PrismaticWeb.Auth.LoginLive do
 
   Provides a clean, Flowbite-compliant login form with real-time validation
   and secure authentication using the Accounts context.
+
+  ## Alpine-Mycelial Integration
+  - **Telemetry**: 3 events (mount, success, failure) for observability
+  - **PubSub**: Subscribe/broadcast login events for cross-module awareness
   """
 
   use PrismaticWeb, :live_view
 
   alias Prismatic.Accounts
 
+  @blackboard_topic "prismatic:auth:login"
+
   @impl true
-  def mount(_params, _session, socket) do
+  def mount(_params, session, socket) do
+    # Alpine-Mycelial: Subscribe to blackboard topic for cross-module coordination
+    if connected?(socket) do
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, @blackboard_topic)
+    end
+
+    # Alpine-Mycelial: Telemetry event for login page mount
+    :telemetry.execute(
+      [:prismatic_web, :auth, :login_mount],
+      %{count: 1},
+      %{
+        connected: connected?(socket),
+        session_id: Map.get(session, "session_id", "anonymous")
+      }
+    )
+
     socket =
       assign(socket,
         page_title: "Přihlášení - Prismatic Catch",
@@ -36,8 +57,29 @@ defmodule PrismaticWeb.Auth.LoginLive do
 
   @impl true
   def handle_event("login", %{"email" => email, "password" => password}, socket) do
+    start_time = System.monotonic_time(:millisecond)
+
     case Accounts.authenticate_user(email, password) do
-      {:ok, _user} ->
+      {:ok, user} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        # Alpine-Mycelial: Telemetry event for successful login
+        :telemetry.execute(
+          [:prismatic_web, :auth, :login_success],
+          %{count: 1, duration: duration},
+          %{
+            user_id: user.id,
+            email_domain: extract_email_domain(email)
+          }
+        )
+
+        # Alpine-Mycelial: Broadcast login success event for cross-module awareness
+        Phoenix.PubSub.broadcast(
+          PrismaticWeb.PubSub,
+          @blackboard_topic,
+          {:user_logged_in, %{user_id: user.id, email: email, timestamp: DateTime.utc_now()}}
+        )
+
         # Set credentials in socket and trigger form submission to controller
         {:noreply,
          socket
@@ -45,12 +87,44 @@ defmodule PrismaticWeb.Auth.LoginLive do
          |> put_flash(:info, "Úspěšně jste se přihlásili!")}
 
       {:error, :invalid_credentials} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        # Alpine-Mycelial: Telemetry event for failed login
+        :telemetry.execute(
+          [:prismatic_web, :auth, :login_failure],
+          %{count: 1, duration: duration},
+          %{
+            email_domain: extract_email_domain(email),
+            error_type: "invalid_credentials"
+          }
+        )
+
+        # Alpine-Mycelial: Broadcast login failure event (for security monitoring)
+        Phoenix.PubSub.broadcast(
+          PrismaticWeb.PubSub,
+          @blackboard_topic,
+          {:login_failed, %{email: email, timestamp: DateTime.utc_now(), reason: :invalid_credentials}}
+        )
+
         {:noreply,
          socket
          |> assign(error_message: "Neplatný email nebo heslo")
          |> assign(password: "", trigger_submit: false)}
     end
   end
+
+  # Alpine-Mycelial: Helper function to extract email domain for telemetry metadata
+  defp extract_email_domain(email) when is_binary(email) do
+    email
+    |> String.split("@")
+    |> List.last()
+    |> case do
+      nil -> "unknown"
+      domain -> domain
+    end
+  end
+
+  defp extract_email_domain(_), do: "unknown"
 
   @impl true
   def render(assigns) do
@@ -76,6 +150,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
               </h1>
 
               <form
+                id="login_form"
                 phx-submit="login"
                 phx-change="validate"
                 action={~p"/users/log_in"}
@@ -157,6 +232,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
     <!-- Submit Button -->
                 <button
                   type="submit"
+                  phx-disable-with="Přihlašuji..."
                   class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
                 >
                   Přihlásit se

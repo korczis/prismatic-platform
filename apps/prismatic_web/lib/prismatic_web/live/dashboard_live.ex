@@ -80,8 +80,7 @@ defmodule PrismaticWeb.DashboardLive do
     Logger.debug("Dashboard received system metrics update", data: inspect(system_data))
 
     socket =
-      socket
-      |> update(:system_health, fn health -> Map.merge(health, system_data) end)
+      update(socket, :system_health, fn health -> Map.merge(health, system_data) end)
 
     {:noreply, socket}
   end

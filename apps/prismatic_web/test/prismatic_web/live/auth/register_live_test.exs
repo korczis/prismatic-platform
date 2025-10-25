@@ -46,7 +46,8 @@ defmodule PrismaticWeb.Auth.RegisterLiveTest do
     test "registers user with valid data", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/users/register")
 
-      result =
+      # Submit form - should redirect to home
+      {:error, {:redirect, %{to: "/", flash: flash}}} =
         view
         |> form("#registration_form",
           user: %{
@@ -57,8 +58,9 @@ defmodule PrismaticWeb.Auth.RegisterLiveTest do
         )
         |> render_submit()
 
-      assert result =~ "Registrace byla úspěšná"
-      assert result =~ "Zkontrolujte svůj email pro potvrzení"
+      # Verify flash message contains success text
+      assert flash =~ "Registrace byla úspěšná"
+      assert flash =~ "Zkontrolujte svůj email pro potvrzení"
 
       # Verify user was created
       user = Accounts.get_user_by_email("john@example.com")
@@ -239,15 +241,16 @@ defmodule PrismaticWeb.Auth.RegisterLiveTest do
     test "downcases email address", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/users/register")
 
-      view
-      |> form("#registration_form",
-        user: %{
-          name: "Case User",
-          email: "UPPERCASE@EXAMPLE.COM",
-          password: "SecurePass123!"
-        }
-      )
-      |> render_submit()
+      {:error, {:redirect, _}} =
+        view
+        |> form("#registration_form",
+          user: %{
+            name: "Case User",
+            email: "UPPERCASE@EXAMPLE.COM",
+            password: "SecurePass123!"
+          }
+        )
+        |> render_submit()
 
       user = Accounts.get_user_by_email("uppercase@example.com")
       assert user
@@ -257,15 +260,16 @@ defmodule PrismaticWeb.Auth.RegisterLiveTest do
     test "trims whitespace from email", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/users/register")
 
-      view
-      |> form("#registration_form",
-        user: %{
-          name: "Space User",
-          email: "  spaces@example.com  ",
-          password: "SecurePass123!"
-        }
-      )
-      |> render_submit()
+      {:error, {:redirect, _}} =
+        view
+        |> form("#registration_form",
+          user: %{
+            name: "Space User",
+            email: "  spaces@example.com  ",
+            password: "SecurePass123!"
+          }
+        )
+        |> render_submit()
 
       user = Accounts.get_user_by_email("spaces@example.com")
       assert user

@@ -5,6 +5,12 @@ defmodule PrismaticWeb.CatchLiveTest do
 
   @moduletag :integration
 
+  # Helper to extract LiveView assigns for testing
+  defp get_assigns(view) do
+    state = :sys.get_state(view.pid)
+    state.socket.assigns
+  end
+
   describe "mount/3" do
     test "successfully mounts the Catch landing page", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/")
@@ -16,9 +22,9 @@ defmodule PrismaticWeb.CatchLiveTest do
     test "initializes with empty AI chat state", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/")
 
-      assert view.assigns.ai_chat_open == false
-      assert view.assigns.ai_messages == []
-      assert view.assigns.ai_processing == false
+      assert get_assigns(view).ai_chat_open == false
+      assert get_assigns(view).ai_messages == []
+      assert get_assigns(view).ai_processing == false
     end
   end
 
@@ -28,7 +34,7 @@ defmodule PrismaticWeb.CatchLiveTest do
 
       html = render_click(view, "toggle_ai_chat")
 
-      assert view.assigns.ai_chat_open == true
+      assert get_assigns(view).ai_chat_open == true
       assert html =~ "AI Asistent"
     end
 
@@ -37,11 +43,11 @@ defmodule PrismaticWeb.CatchLiveTest do
 
       # Open chat
       render_click(view, "toggle_ai_chat")
-      assert view.assigns.ai_chat_open == true
+      assert get_assigns(view).ai_chat_open == true
 
       # Close chat
       render_click(view, "toggle_ai_chat")
-      assert view.assigns.ai_chat_open == false
+      assert get_assigns(view).ai_chat_open == false
     end
   end
 
@@ -59,7 +65,7 @@ defmodule PrismaticWeb.CatchLiveTest do
         })
 
       # Verify no crash
-      assert view.assigns.ai_chat_open == true
+      assert get_assigns(view).ai_chat_open == true
       refute html =~ "error"
       refute html =~ "crash"
     end
@@ -77,7 +83,7 @@ defmodule PrismaticWeb.CatchLiveTest do
       Process.sleep(50)
 
       # User message should be in state
-      messages = view.assigns.ai_messages
+      messages = get_assigns(view).ai_messages
       assert length(messages) >= 1
       user_message = Enum.find(messages, &(&1.role == :user))
       assert user_message.content == "Test message"
@@ -93,7 +99,7 @@ defmodule PrismaticWeb.CatchLiveTest do
       })
 
       # Should be processing immediately
-      assert view.assigns.ai_processing == true
+      assert get_assigns(view).ai_processing == true
     end
 
     test "CRITICAL: generates fallback response when OpenAI API fails", %{conn: conn} do
@@ -110,7 +116,7 @@ defmodule PrismaticWeb.CatchLiveTest do
       :timer.sleep(5000)
 
       # Should have AI response (fallback)
-      messages = view.assigns.ai_messages
+      messages = get_assigns(view).ai_messages
       ai_response = Enum.find(messages, &(&1.role == :assistant))
 
       assert ai_response != nil,
@@ -120,7 +126,7 @@ defmodule PrismaticWeb.CatchLiveTest do
              "Fallback response should contain pricing information"
 
       # Processing should be done
-      assert view.assigns.ai_processing == false
+      assert get_assigns(view).ai_processing == false
     end
 
     test "handles multiple messages in sequence without crashing", %{conn: conn} do
@@ -144,7 +150,7 @@ defmodule PrismaticWeb.CatchLiveTest do
       :timer.sleep(6000)
 
       # Should have all messages without crash
-      all_messages = view.assigns.ai_messages
+      all_messages = get_assigns(view).ai_messages
       user_messages = Enum.filter(all_messages, &(&1.role == :user))
       assert length(user_messages) == 3
     end
@@ -154,7 +160,7 @@ defmodule PrismaticWeb.CatchLiveTest do
 
       render_click(view, "toggle_ai_chat")
 
-      initial_count = length(view.assigns.ai_messages)
+      initial_count = length(get_assigns(view).ai_messages)
 
       # Send empty message
       render_submit(view, "send_ai_message", %{"message" => ""})
@@ -163,7 +169,7 @@ defmodule PrismaticWeb.CatchLiveTest do
       Process.sleep(50)
 
       # Message count should not change
-      assert length(view.assigns.ai_messages) == initial_count
+      assert length(get_assigns(view).ai_messages) == initial_count
     end
 
     test "trims whitespace from messages", %{conn: conn} do
@@ -177,7 +183,7 @@ defmodule PrismaticWeb.CatchLiveTest do
 
       Process.sleep(50)
 
-      user_message = Enum.find(view.assigns.ai_messages, &(&1.role == :user))
+      user_message = Enum.find(get_assigns(view).ai_messages, &(&1.role == :user))
       assert user_message.content == "Test with spaces"
     end
   end
@@ -195,12 +201,12 @@ defmodule PrismaticWeb.CatchLiveTest do
       Process.sleep(100)
 
       # AI response should be added to messages
-      messages = view.assigns.ai_messages
+      messages = get_assigns(view).ai_messages
       ai_message = Enum.find(messages, &(&1.role == :assistant))
 
       assert ai_message != nil, "handle_info callback not working - async message not received"
       assert ai_message.content == "Test AI response content"
-      assert view.assigns.ai_processing == false
+      assert get_assigns(view).ai_processing == false
     end
 
     test "multiple async responses are handled correctly", %{conn: conn} do
@@ -217,7 +223,7 @@ defmodule PrismaticWeb.CatchLiveTest do
       Process.sleep(50)
 
       # All responses should be in state
-      messages = view.assigns.ai_messages
+      messages = get_assigns(view).ai_messages
       ai_messages = Enum.filter(messages, &(&1.role == :assistant))
       assert length(ai_messages) == 3
     end
@@ -240,8 +246,8 @@ defmodule PrismaticWeb.CatchLiveTest do
         render_submit(view, "send_ai_message", %{"message" => question})
         :timer.sleep(2000)
 
-        messages = view.assigns.ai_messages
-        latest_response = Enum.reverse(messages) |> Enum.find(&(&1.role == :assistant))
+        messages = get_assigns(view).ai_messages
+        latest_response = messages |> Enum.reverse() |> Enum.find(&(&1.role == :assistant))
 
         assert latest_response.content =~ "Cenové plány",
                "Pricing question '#{question}' should trigger pricing fallback"
@@ -256,8 +262,8 @@ defmodule PrismaticWeb.CatchLiveTest do
       render_submit(view, "send_ai_message", %{"message" => "Jak to funguje?"})
       :timer.sleep(2000)
 
-      messages = view.assigns.ai_messages
-      latest_response = Enum.reverse(messages) |> Enum.find(&(&1.role == :assistant))
+      messages = get_assigns(view).ai_messages
+      latest_response = messages |> Enum.reverse() |> Enum.find(&(&1.role == :assistant))
 
       assert latest_response.content =~ "Jak Prismatic Catch funguje",
              "How-it-works question should trigger functional fallback"
@@ -274,8 +280,8 @@ defmodule PrismaticWeb.CatchLiveTest do
 
       :timer.sleep(2000)
 
-      messages = view.assigns.ai_messages
-      latest_response = Enum.reverse(messages) |> Enum.find(&(&1.role == :assistant))
+      messages = get_assigns(view).ai_messages
+      latest_response = messages |> Enum.reverse() |> Enum.find(&(&1.role == :assistant))
 
       assert latest_response.content =~ "Mohu vám pomoci",
              "Unrecognized question should trigger default fallback"
@@ -312,7 +318,7 @@ defmodule PrismaticWeb.CatchLiveTest do
       :timer.sleep(2000)
 
       # Both user messages should be present
-      messages = view.assigns.ai_messages
+      messages = get_assigns(view).ai_messages
       user_messages = Enum.filter(messages, &(&1.role == :user))
       assert length(user_messages) >= 2
     end
@@ -327,13 +333,13 @@ defmodule PrismaticWeb.CatchLiveTest do
       render_submit(view, "send_ai_message", %{"message" => "Test"})
 
       # Processing should be true initially
-      assert view.assigns.ai_processing == true
+      assert get_assigns(view).ai_processing == true
 
       # Wait for response
       :timer.sleep(5000)
 
       # Processing should be false after response
-      assert view.assigns.ai_processing == false
+      assert get_assigns(view).ai_processing == false
     end
 
     test "maintains chat state when toggling panel", %{conn: conn} do
@@ -344,7 +350,7 @@ defmodule PrismaticWeb.CatchLiveTest do
       render_submit(view, "send_ai_message", %{"message" => "Test message"})
       :timer.sleep(2000)
 
-      initial_messages = view.assigns.ai_messages
+      initial_messages = get_assigns(view).ai_messages
 
       # Close panel
       render_click(view, "toggle_ai_chat")
@@ -353,7 +359,7 @@ defmodule PrismaticWeb.CatchLiveTest do
       render_click(view, "toggle_ai_chat")
 
       # Messages should still be there
-      assert view.assigns.ai_messages == initial_messages
+      assert get_assigns(view).ai_messages == initial_messages
     end
   end
 
@@ -366,10 +372,10 @@ defmodule PrismaticWeb.CatchLiveTest do
       render_submit(view, "send_ai_message", %{"message" => "Test"})
       :timer.sleep(2000)
 
-      messages = view.assigns.ai_messages
+      messages = get_assigns(view).ai_messages
 
       Enum.each(messages, fn msg ->
-        assert msg.timestamp != nil
+        assert msg.timestamp
         assert is_struct(msg.timestamp, NaiveDateTime)
       end)
     end
@@ -382,13 +388,13 @@ defmodule PrismaticWeb.CatchLiveTest do
 
       # 1. Open chat
       render_click(view, "toggle_ai_chat")
-      assert view.assigns.ai_chat_open == true
+      assert get_assigns(view).ai_chat_open == true
 
       # 2. Send pricing question
       render_submit(view, "send_ai_message", %{"message" => "Kolik to stojí?"})
       :timer.sleep(3000)
 
-      messages_after_1 = view.assigns.ai_messages
+      messages_after_1 = get_assigns(view).ai_messages
       assert length(messages_after_1) >= 2
       # User message + AI response
 
@@ -396,7 +402,7 @@ defmodule PrismaticWeb.CatchLiveTest do
       render_submit(view, "send_ai_message", %{"message" => "Jak to funguje?"})
       :timer.sleep(3000)
 
-      messages_after_2 = view.assigns.ai_messages
+      messages_after_2 = get_assigns(view).ai_messages
       assert length(messages_after_2) >= 4
       # Previous 2 + new user message + AI response
 
@@ -404,7 +410,7 @@ defmodule PrismaticWeb.CatchLiveTest do
       render_submit(view, "send_ai_message", %{"message" => "Jak vás kontaktovat?"})
       :timer.sleep(3000)
 
-      messages_after_3 = view.assigns.ai_messages
+      messages_after_3 = get_assigns(view).ai_messages
       assert length(messages_after_3) >= 6
 
       # 5. Verify all user messages present
@@ -416,13 +422,13 @@ defmodule PrismaticWeb.CatchLiveTest do
       assert length(ai_messages) == 3
 
       # 7. Verify processing is done
-      assert view.assigns.ai_processing == false
+      assert get_assigns(view).ai_processing == false
 
       # 8. Close and reopen chat - state persists
       render_click(view, "toggle_ai_chat")
       render_click(view, "toggle_ai_chat")
 
-      assert length(view.assigns.ai_messages) == length(messages_after_3)
+      assert length(get_assigns(view).ai_messages) == length(messages_after_3)
 
       # 9. Render final HTML
       final_html = render(view)

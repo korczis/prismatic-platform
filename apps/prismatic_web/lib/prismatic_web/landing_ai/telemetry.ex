@@ -149,8 +149,8 @@ defmodule PrismaticWeb.LandingAI.Telemetry do
     input_tokens = token_usage[:prompt_tokens] || 0
     output_tokens = token_usage[:completion_tokens] || 0
 
-    input_cost_usd = (input_tokens / 1_000_000) * pricing.input_price_per_1m
-    output_cost_usd = (output_tokens / 1_000_000) * pricing.output_price_per_1m
+    input_cost_usd = input_tokens / 1_000_000 * pricing.input_price_per_1m
+    output_cost_usd = output_tokens / 1_000_000 * pricing.output_price_per_1m
     total_cost_usd = input_cost_usd + output_cost_usd
 
     %{
