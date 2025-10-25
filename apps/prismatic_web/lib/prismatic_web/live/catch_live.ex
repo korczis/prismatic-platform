@@ -238,6 +238,23 @@ defmodule PrismaticWeb.CatchLive do
     {:noreply, socket}
   end
 
+  # Handle AI response success
+  @impl true
+  def handle_info({:ai_response_success, response_content}, socket) do
+    ai_response = %{
+      role: :assistant,
+      content: response_content,
+      timestamp: NaiveDateTime.utc_now()
+    }
+
+    socket =
+      socket
+      |> update(:ai_messages, &(&1 ++ [ai_response]))
+      |> assign(:ai_processing, false)
+
+    {:noreply, socket}
+  end
+
   @impl true
   def handle_info({:analyze_trust, case_id}, socket) do
     Logger.info("Analyzing trust for case: #{case_id}")
