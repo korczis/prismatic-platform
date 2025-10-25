@@ -196,6 +196,39 @@ defmodule Prismatic.Blackboard do
   end
 
   @doc """
+  Lists frames with optional filtering by keyword list.
+
+  ## Parameters
+
+  - `opts` - Keyword list of options:
+    - `:limit` - Maximum number of frames to return (default: all)
+    - `:offset` - Number of frames to skip (default: 0)
+    - `:order` - Sort order, `:asc` or `:desc` (default: `:desc`)
+
+  ## Example
+
+      recent_frames = Blackboard.list_frames(limit: 100)
+      older_frames = Blackboard.list_frames(limit: 50, offset: 100)
+  """
+  @spec list_frames(keyword()) :: [map()]
+  def list_frames(opts \\ []) do
+    limit = Keyword.get(opts, :limit)
+    offset = Keyword.get(opts, :offset, 0)
+    order = Keyword.get(opts, :order, :desc)
+
+    frames =
+      get_all_frames()
+      |> Enum.drop(offset)
+
+    frames = if limit, do: Enum.take(frames, limit), else: frames
+
+    case order do
+      :asc -> Enum.reverse(frames)
+      _ -> frames
+    end
+  end
+
+  @doc """
   Searches frames using a custom search function.
 
   Alias for `filter_frames/1` for semantic clarity.
@@ -640,13 +673,9 @@ defmodule Prismatic.Blackboard do
 
     # Initialize persistence layer (ADR-0010 implementation)
     persistence_opts = Keyword.get(opts, :persistence, [])
-    case Persistence.init(persistence_opts) do
-      {:ok, _config} ->
-        Logger.info("Blackboard persistence layer initialized successfully")
-      {:error, reason} ->
-        Logger.warning("Blackboard persistence initialization failed", reason: reason)
-        Logger.info("Continuing with ETS-only mode (volatile)")
-    end
+    # Persistence.init/1 always returns {:ok, config}
+    {:ok, _config} = Persistence.init(persistence_opts)
+    Logger.info("Blackboard persistence layer initialized successfully")
 
     control_strategy = Keyword.get(opts, :control_strategy, :priority)
 
@@ -684,12 +713,16 @@ defmodule Prismatic.Blackboard do
 
         # Persist to storage adapters (async cascading writes per ADR-0010)
         # This happens in parallel without blocking the blackboard
-        Task.Supervisor.start_child(Blackboard.TaskSupervisor, fn ->
+        Task.Supervisor.start_child(Prismatic.Blackboard.TaskSupervisor, fn ->
           case Persistence.persist_frame(enriched_frame) do
             {:ok, _results} ->
               Logger.debug("Frame persisted to storage adapters", frame_id: enriched_frame.id)
+
             {:error, reason} ->
-              Logger.error("Frame persistence failed", frame_id: enriched_frame.id, reason: reason)
+              Logger.error("Frame persistence failed",
+                frame_id: enriched_frame.id,
+                reason: reason
+              )
           end
         end)
 
@@ -735,10 +768,11 @@ defmodule Prismatic.Blackboard do
         end
 
         # Persist update to storage adapters (async)
-        Task.Supervisor.start_child(Blackboard.TaskSupervisor, fn ->
+        Task.Supervisor.start_child(Prismatic.Blackboard.TaskSupervisor, fn ->
           case Persistence.persist_frame(updated_frame) do
             {:ok, _results} ->
               Logger.debug("Frame update persisted", frame_id: frame_id)
+
             {:error, reason} ->
               Logger.error("Frame update persistence failed", frame_id: frame_id, reason: reason)
           end
@@ -767,13 +801,10 @@ defmodule Prismatic.Blackboard do
     :ets.delete(@dependencies_table, frame_id)
 
     # Delete from storage adapters (async cascading deletes)
-    Task.Supervisor.start_child(Blackboard.TaskSupervisor, fn ->
-      case Persistence.delete_frame(frame_id) do
-        :ok ->
-          Logger.debug("Frame deleted from storage adapters", frame_id: frame_id)
-        {:error, reason} ->
-          Logger.error("Frame deletion from storage failed", frame_id: frame_id, reason: reason)
-      end
+    Task.Supervisor.start_child(Prismatic.Blackboard.TaskSupervisor, fn ->
+      # Persistence.delete_frame/1 always returns :ok
+      :ok = Persistence.delete_frame(frame_id)
+      Logger.debug("Frame deleted from storage adapters", frame_id: frame_id)
     end)
 
     # Emit telemetry

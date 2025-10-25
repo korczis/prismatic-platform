@@ -1,5 +1,6 @@
 defmodule PrismaticStorage.MetricsCollectorTest do
-  use ExUnit.Case, async: false  # Changed to false since MetricsCollector might be a singleton
+  # Changed to false since MetricsCollector might be a singleton
+  use ExUnit.Case, async: false
 
   alias PrismaticStorage.MetricsCollector
 

@@ -25,7 +25,7 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
   Set the `MEILISEARCH_URL` and `MEILISEARCH_MASTER_KEY` environment
   variables to enable real Meilisearch integration.
 
-  ## TODO: Real Integration
+  ## TODO(PLAT-1305): Real Integration [priority:low, misc]
 
   This is a stub implementation with deterministic responses.
   To integrate with real Meilisearch:
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
     Enum.random(templates)
   end
 
-  # TODO: Real implementations (implement when feature flag is enabled)
+  # TODO(PLAT-1306): Real implementations (implement when feature flag is enabled) [priority:high, misc]
 
   defp real_index_turn(%LlmTurns{} = turn) do
     # Real Meilisearch indexing implementation

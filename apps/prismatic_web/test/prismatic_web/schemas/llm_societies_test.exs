@@ -11,7 +11,6 @@ defmodule PrismaticWeb.LlmSocietiesTest do
   }
 
   describe "changeset/2" do
-
     test "changeset with valid attributes" do
       changeset = LlmSocieties.changeset(%LlmSocieties{}, @valid_attrs)
       assert changeset.valid?

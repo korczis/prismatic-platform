@@ -6,18 +6,17 @@ defmodule PrismaticWeb.AuthController do
 
   use PrismaticWeb, :controller
 
+  alias PrismaticWeb.Accounts
+  alias PrismaticWeb.Plugs.RequireMfa
+
+  require Logger
+
   @doc """
   Renders the user registration page.
   """
   def register(conn, _params) do
     render(conn, "register.html")
   end
-
-  alias PrismaticWeb.Accounts
-  alias PrismaticWeb.Accounts.MFA
-  alias PrismaticWeb.Plugs.RequireMfa
-
-  require Logger
 
   plug Ueberauth
 
@@ -98,6 +97,31 @@ defmodule PrismaticWeb.AuthController do
   end
 
   @doc """
+  Handles traditional email/password login.
+  Called from the login LiveView form submission.
+  """
+  def login(conn, %{"email" => email, "password" => password}) do
+    case Accounts.authenticate_user(email, password) do
+      {:ok, user} ->
+        # Generate session token and complete login
+        token = Accounts.generate_user_session_token(user)
+
+        conn
+        |> put_session(:user_token, token)
+        |> put_session(:user_id, user.id)
+        |> put_session(:user_email, user.email)
+        |> configure_session(renew: true)
+        |> put_flash(:info, "Úspěšně jste se přihlásili!")
+        |> redirect(to: ~p"/dashboard")
+
+      {:error, :invalid_credentials} ->
+        conn
+        |> put_flash(:error, "Neplatný email nebo heslo")
+        |> redirect(to: ~p"/users/log_in")
+    end
+  end
+
+  @doc """
   Logs out the user by deleting the session token.
   """
   def logout(conn, _params) do
@@ -170,8 +194,7 @@ defmodule PrismaticWeb.AuthController do
   defp extract_name(%Ueberauth.Auth{info: %{name: name}}) when not is_nil(name), do: name
 
   defp extract_name(%Ueberauth.Auth{info: %{first_name: first, last_name: last}})
-       when not is_nil(first) and not is_nil(last),
-       do: "#{first} #{last}"
+       when not is_nil(first) and not is_nil(last), do: "#{first} #{last}"
 
   defp extract_name(%Ueberauth.Auth{info: %{nickname: nickname}}) when not is_nil(nickname), do: nickname
 

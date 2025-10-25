@@ -102,6 +102,20 @@ defmodule Mix.Tasks.Blackboard.Frame.Create do
 
   @shortdoc "Create new frames"
 
+  # Security: Whitelist of valid frame types (prevents atom exhaustion)
+  @valid_frame_types ~w(user_input text_analysis weather_response sensor_data
+                        nlp_analysis entity_extraction intent_classification
+                        api_response database_query system_event error_frame)a
+
+  # Security: Whitelist of valid frame levels (prevents atom exhaustion)
+  @valid_frame_levels ~w(raw features analysis decisions)a
+
+  # Security: Whitelist of common tags (prevents atom exhaustion)
+  # Tags outside this list will be logged but rejected
+  @valid_tags ~w(weather query prague analysis nlp response sensor temperature
+                 urgent user error debug info warning critical system api
+                 database cache realtime batch streaming)a
+
   @impl Mix.Task
   def run(args) do
     Application.ensure_all_started(:prismatic)
@@ -201,8 +215,13 @@ defmodule Mix.Tasks.Blackboard.Frame.Create do
 
   defp build_frame_params(opts) do
     frame_id = opts[:id] || generate_frame_id()
-    frame_type = String.to_atom(opts[:type])
-    frame_level = if opts[:level], do: String.to_atom(opts[:level]), else: :raw
+    # Use validate_atom! for required type field - loud failure for invalid types
+    frame_type = Support.AtomValidator.validate_atom!(opts[:type], @valid_frame_types)
+    # Use validate_atom with default for optional level field
+    frame_level =
+      if opts[:level],
+        do: Support.AtomValidator.validate_atom(opts[:level], @valid_frame_levels, :raw),
+        else: :raw
 
     slots =
       case opts[:slots] do
@@ -226,10 +245,21 @@ defmodule Mix.Tasks.Blackboard.Frame.Create do
           []
 
         tag_string ->
-          tag_string
-          |> String.split(",")
-          |> Enum.map(&String.trim/1)
-          |> Enum.map(&String.to_atom/1)
+          tag_list =
+            tag_string
+            |> String.split(",")
+            |> Enum.map(&String.trim/1)
+
+          # Validate tags list - filter out invalid tags with warning
+          case Support.AtomValidator.validate_atom_list(tag_list, @valid_tags) do
+            {:ok, valid_tags} ->
+              valid_tags
+
+            {:error, reason} ->
+              Mix.shell().error("Invalid tag: #{reason}")
+              Mix.shell().info("Valid tags: #{inspect(@valid_tags)}")
+              []
+          end
       end
 
     %{
@@ -242,12 +272,27 @@ defmodule Mix.Tasks.Blackboard.Frame.Create do
   end
 
   defp convert_batch_frame(frame_data) do
+    # Use validate_atom! for required type field
+    frame_type = Support.AtomValidator.validate_atom!(frame_data["type"], @valid_frame_types)
+    # Use validate_atom with default for optional level field
+    frame_level =
+      if frame_data["level"],
+        do: Support.AtomValidator.validate_atom(frame_data["level"], @valid_frame_levels, :raw),
+        else: :raw
+
+    # Validate tags list from batch data
+    tags =
+      case Support.AtomValidator.validate_atom_list(frame_data["tags"] || [], @valid_tags) do
+        {:ok, valid_tags} -> valid_tags
+        {:error, _reason} -> []
+      end
+
     %{
       id: frame_data["id"] || generate_frame_id(),
-      type: String.to_atom(frame_data["type"]),
-      level: if(frame_data["level"], do: String.to_atom(frame_data["level"]), else: :raw),
+      type: frame_type,
+      level: frame_level,
       slots: frame_data["slots"] || %{},
-      tags: (frame_data["tags"] || []) |> Enum.map(&String.to_atom/1)
+      tags: tags
     }
   end
 
@@ -325,6 +370,15 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
 
   @shortdoc "List frames with filtering"
 
+  # Reuse whitelists from Create module
+  @valid_frame_types ~w(user_input text_analysis weather_response sensor_data
+                        nlp_analysis entity_extraction intent_classification
+                        api_response database_query system_event error_frame)a
+  @valid_frame_levels ~w(raw features analysis decisions)a
+  @valid_tags ~w(weather query prague analysis nlp response sensor temperature
+                 urgent user error debug info warning critical system api
+                 database cache realtime batch streaming)a
+
   @impl Mix.Task
   def run(args) do
     Application.ensure_all_started(:prismatic)
@@ -375,18 +429,42 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
   defp build_filters(opts) do
     filters = %{}
 
+    # Validate type filter with whitelist
     filters =
-      if opts[:type], do: Map.put(filters, :type, String.to_atom(opts[:type])), else: filters
+      if opts[:type] do
+        case Support.AtomValidator.validate_atom(opts[:type], @valid_frame_types) do
+          {:ok, type_atom} -> Map.put(filters, :type, type_atom)
+          # Ignore invalid type, skip filter
+          {:error, _} -> filters
+        end
+      else
+        filters
+      end
 
+    # Validate level filter with whitelist
     filters =
-      if opts[:level], do: Map.put(filters, :level, String.to_atom(opts[:level])), else: filters
+      if opts[:level] do
+        case Support.AtomValidator.validate_atom(opts[:level], @valid_frame_levels) do
+          {:ok, level_atom} -> Map.put(filters, :level, level_atom)
+          # Ignore invalid level, skip filter
+          {:error, _} -> filters
+        end
+      else
+        filters
+      end
 
     filters = if opts[:search], do: Map.put(filters, :search, opts[:search]), else: filters
     filters = if opts[:limit], do: Map.put(filters, :limit, opts[:limit]), else: filters
 
+    # Validate tags with whitelist
     if opts[:tags] do
-      tags = opts[:tags] |> String.split(",") |> Enum.map(&String.to_atom(String.trim(&1)))
-      Map.put(filters, :tags, tags)
+      tag_list = opts[:tags] |> String.split(",") |> Enum.map(&String.trim/1)
+
+      case Support.AtomValidator.validate_atom_list(tag_list, @valid_tags) do
+        {:ok, valid_tags} -> Map.put(filters, :tags, valid_tags)
+        # Ignore invalid tags, skip filter
+        {:error, _} -> filters
+      end
     else
       filters
     end
@@ -705,6 +783,11 @@ defmodule Mix.Tasks.Blackboard.Frame.Delete do
 
   @shortdoc "Delete frames"
 
+  # Reuse whitelists
+  @valid_frame_types ~w(user_input text_analysis weather_response sensor_data
+                        nlp_analysis entity_extraction intent_classification
+                        api_response database_query system_event error_frame)a
+
   @impl Mix.Task
   def run(args) do
     Application.ensure_all_started(:prismatic)
@@ -770,7 +853,8 @@ defmodule Mix.Tasks.Blackboard.Frame.Delete do
   end
 
   defp delete_frames_by_type(frame_type, opts) do
-    type_atom = String.to_atom(frame_type)
+    # Validate frame type with whitelist
+    type_atom = Support.AtomValidator.validate_atom!(frame_type, @valid_frame_types)
 
     if opts[:dry_run] do
       # Get count of frames that would be deleted
@@ -876,6 +960,15 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
 
   @shortdoc "Export frames to file"
 
+  # Reuse whitelists
+  @valid_frame_types ~w(user_input text_analysis weather_response sensor_data
+                        nlp_analysis entity_extraction intent_classification
+                        api_response database_query system_event error_frame)a
+  @valid_frame_levels ~w(raw features analysis decisions)a
+  @valid_tags ~w(weather query prague analysis nlp response sensor temperature
+                 urgent user error debug info warning critical system api
+                 database cache realtime batch streaming)a
+
   @impl Mix.Task
   def run(args) do
     Application.ensure_all_started(:prismatic)
@@ -918,16 +1011,37 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
   defp build_export_filters(opts) do
     filters = %{}
 
+    # Validate type filter with whitelist
     filters =
-      if opts[:type], do: Map.put(filters, :type, String.to_atom(opts[:type])), else: filters
+      if opts[:type] do
+        case Support.AtomValidator.validate_atom(opts[:type], @valid_frame_types) do
+          {:ok, type_atom} -> Map.put(filters, :type, type_atom)
+          {:error, _} -> filters
+        end
+      else
+        filters
+      end
 
+    # Validate level filter with whitelist
     filters =
-      if opts[:level], do: Map.put(filters, :level, String.to_atom(opts[:level])), else: filters
+      if opts[:level] do
+        case Support.AtomValidator.validate_atom(opts[:level], @valid_frame_levels) do
+          {:ok, level_atom} -> Map.put(filters, :level, level_atom)
+          {:error, _} -> filters
+        end
+      else
+        filters
+      end
 
+    # Validate tags with whitelist
     filters =
       if opts[:tags] do
-        tags = opts[:tags] |> String.split(",") |> Enum.map(&String.to_atom(String.trim(&1)))
-        Map.put(filters, :tags, tags)
+        tag_list = opts[:tags] |> String.split(",") |> Enum.map(&String.trim/1)
+
+        case Support.AtomValidator.validate_atom_list(tag_list, @valid_tags) do
+          {:ok, valid_tags} -> Map.put(filters, :tags, valid_tags)
+          {:error, _} -> filters
+        end
       else
         filters
       end
@@ -1151,6 +1265,15 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
 
   @shortdoc "Search frames with advanced queries"
 
+  # Reuse whitelists
+  @valid_frame_types ~w(user_input text_analysis weather_response sensor_data
+                        nlp_analysis entity_extraction intent_classification
+                        api_response database_query system_event error_frame)a
+  @valid_frame_levels ~w(raw features analysis decisions)a
+  @valid_tags ~w(weather query prague analysis nlp response sensor temperature
+                 urgent user error debug info warning critical system api
+                 database cache realtime batch streaming)a
+
   @impl Mix.Task
   def run(args) do
     Application.ensure_all_started(:prismatic)
@@ -1212,10 +1335,32 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
   end
 
   defp build_search_params(search_terms, opts) do
+    # Validate type with whitelist
+    validated_type =
+      if opts[:type] do
+        case Support.AtomValidator.validate_atom(opts[:type], @valid_frame_types) do
+          {:ok, type_atom} -> type_atom
+          {:error, _} -> nil
+        end
+      else
+        nil
+      end
+
+    # Validate level with whitelist
+    validated_level =
+      if opts[:level] do
+        case Support.AtomValidator.validate_atom(opts[:level], @valid_frame_levels) do
+          {:ok, level_atom} -> level_atom
+          {:error, _} -> nil
+        end
+      else
+        nil
+      end
+
     %{
       terms: search_terms,
-      type: if(opts[:type], do: String.to_atom(opts[:type])),
-      level: if(opts[:level], do: String.to_atom(opts[:level])),
+      type: validated_type,
+      level: validated_level,
       tags: parse_tags(opts[:tags]),
       limit: opts[:limit] || 50,
       sort: parse_sort(opts[:sort] || "relevance")
@@ -1225,10 +1370,16 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
   defp parse_tags(nil), do: nil
 
   defp parse_tags(tags_string) do
-    tags_string
-    |> String.split(",")
-    |> Enum.map(&String.trim/1)
-    |> Enum.map(&String.to_atom/1)
+    tag_list =
+      tags_string
+      |> String.split(",")
+      |> Enum.map(&String.trim/1)
+
+    # Validate tags with whitelist
+    case Support.AtomValidator.validate_atom_list(tag_list, @valid_tags) do
+      {:ok, valid_tags} -> valid_tags
+      {:error, _} -> nil
+    end
   end
 
   defp parse_sort("created_at"), do: :created_at

@@ -1,7 +1,5 @@
 import Config
 
-# Enable for testing
-
 # ✨ Console backend configuration with rich metadata
 config :logger, :default_formatter,
   format: "[$level] $message $metadata\n",
@@ -52,6 +50,13 @@ config :phoenix_live_view,
   signing_salt: "prismatic_live_view_salt",
   # Optimize for real-time performance
   live_socket_id: &"live_socket:#{&1}"
+
+# ============================================================================
+# EMAIL CONFIGURATION (DEVELOPMENT)
+# ============================================================================
+# Swoosh Local adapter for development email testing
+# Emails can be viewed at: http://localhost:4000/dev/mailbox
+config :prismatic, Prismatic.Mailer, adapter: Swoosh.Adapters.Local
 
 # OSINT Sources Initializer (CORE BUSINESS LOGIC - belongs in :prismatic app)
 config :prismatic, Prismatic.OSINT.SourcesInitializer,
@@ -131,67 +136,6 @@ config :prismatic, :chaos,
     latency_p95_max_ms: 1000,
     gc_pressure_max: 0.80
   ]
-
-# ============================================================================
-# LLM BACKEND CONFIGURATION - ARCHER SUPREME DEPLOYMENT
-# ============================================================================
-# Development LLM backend configurations for all 7 providers
-# Environment variables take precedence for security
-
-# OpenAI Configuration
-config :prismatic_web, :openai,
-  api_key: System.get_env("OPENAI_API_KEY") || "sk-test-key-for-development",
-  timeout: 60_000,
-  max_retries: 3,
-  base_url: "https://api.openai.com/v1"
-
-# Anthropic Configuration
-config :prismatic_web, :anthropic,
-  api_key: System.get_env("ANTHROPIC_API_KEY") || "sk-ant-test-key-for-development",
-  timeout: 60_000,
-  max_retries: 3,
-  base_url: "https://api.anthropic.com"
-
-# Ollama Configuration
-config :prismatic_web, :ollama,
-  base_url: System.get_env("OLLAMA_BASE_URL") || "http://localhost:11434",
-  timeout: 120_000,
-  max_retries: 2,
-  health_endpoint: "/api/tags"
-
-# Google Gemini Configuration
-config :prismatic_web, :gemini,
-  api_key: System.get_env("GEMINI_API_KEY") || "test-gemini-key-for-development",
-  timeout: 60_000,
-  max_retries: 3,
-  base_url: "https://generativelanguage.googleapis.com/v1"
-
-# Together AI Configuration
-config :prismatic_web, :together,
-  api_key: System.get_env("TOGETHER_API_KEY") || "test-together-key-for-development",
-  timeout: 60_000,
-  max_retries: 3,
-  base_url: "https://api.together.xyz/v1"
-
-# Groq Configuration
-config :prismatic_web, :groq,
-  api_key: System.get_env("GROQ_API_KEY") || "gsk_test-groq-key-for-development",
-  timeout: 30_000,
-  max_retries: 3,
-  base_url: "https://api.groq.com/openai/v1"
-
-# Mistral AI Configuration
-config :prismatic_web, :mistral,
-  api_key: System.get_env("MISTRAL_API_KEY") || "test-mistral-key-for-development",
-  timeout: 60_000,
-  max_retries: 3,
-  base_url: "https://api.mistral.ai/v1"
-
-# LLM Health Check Configuration
-config :prismatic_web, :llm_health,
-  check_interval: 30_000,
-  timeout: 10_000,
-  enabled_backends: [:openai, :anthropic, :ollama, :gemini, :together, :groq, :mistral]
 
 # MCP (Model Context Protocol) configuration for Claude Code integration
 config :prismatic, :mcp,
@@ -369,6 +313,14 @@ config :prismatic_web, PrismaticWeb.Endpoint,
     ]
   ]
 
+# Enable for testing
+
+# MCP Authentication - Bypass in development for localhost
+config :prismatic_web, PrismaticWeb.Plugs.McpAuth,
+  enabled: true,
+  bypass_in_dev: true,
+  allowed_ips: ["127.0.0.1", "::1"]
+
 # Database configuration for PrismaticWeb app (LLM Hub)
 config :prismatic_web, PrismaticWeb.Repo,
   username: "postgres",
@@ -404,6 +356,60 @@ config :prismatic_web, PrismaticWeb.Repo,
     tcp_keepalives_count: "3"
   ]
 
+# Anthropic Configuration
+config :prismatic_web, :anthropic,
+  api_key: System.get_env("ANTHROPIC_API_KEY") || "sk-ant-test-key-for-development",
+  timeout: 60_000,
+  max_retries: 3,
+  base_url: "https://api.anthropic.com"
+
+# Google Gemini Configuration
+config :prismatic_web, :gemini,
+  api_key: System.get_env("GEMINI_API_KEY") || "test-gemini-key-for-development",
+  timeout: 60_000,
+  max_retries: 3,
+  base_url: "https://generativelanguage.googleapis.com/v1"
+
+# Groq Configuration
+config :prismatic_web, :groq,
+  api_key: System.get_env("GROQ_API_KEY") || "gsk_test-groq-key-for-development",
+  timeout: 30_000,
+  max_retries: 3,
+  base_url: "https://api.groq.com/openai/v1"
+
+# LLM Health Check Configuration
+config :prismatic_web, :llm_health,
+  check_interval: 30_000,
+  timeout: 10_000,
+  enabled_backends: [:openai, :anthropic, :ollama, :gemini, :together, :groq, :mistral]
+
+# Mistral AI Configuration
+config :prismatic_web, :mistral,
+  api_key: System.get_env("MISTRAL_API_KEY") || "test-mistral-key-for-development",
+  timeout: 60_000,
+  max_retries: 3,
+  base_url: "https://api.mistral.ai/v1"
+
+# Ollama Configuration
+config :prismatic_web, :ollama,
+  base_url: System.get_env("OLLAMA_BASE_URL") || "http://localhost:11434",
+  timeout: 120_000,
+  max_retries: 2,
+  health_endpoint: "/api/tags"
+
+# ============================================================================
+# LLM BACKEND CONFIGURATION - ARCHER SUPREME DEPLOYMENT
+# ============================================================================
+# Development LLM backend configurations for all 7 providers
+# Environment variables take precedence for security
+
+# OpenAI Configuration
+config :prismatic_web, :openai,
+  api_key: System.get_env("OPENAI_API_KEY") || "sk-test-key-for-development",
+  timeout: 60_000,
+  max_retries: 3,
+  base_url: "https://api.openai.com/v1"
+
 # Performance monitoring configuration
 config :prismatic_web, :performance_monitoring,
   enabled: true,
@@ -431,6 +437,13 @@ config :prismatic_web, :stripe,
     enterprise_annual: System.get_env("STRIPE_PRICE_ENT_ANNUAL") || "price_ent_annual_test"
   }
 
+# Together AI Configuration
+config :prismatic_web, :together,
+  api_key: System.get_env("TOGETHER_API_KEY") || "test-together-key-for-development",
+  timeout: 60_000,
+  max_retries: 3,
+  base_url: "https://api.together.xyz/v1"
+
 # Enable dev routes for dashboard and mailbox
 config :prismatic_web, dev_routes: true
 
@@ -448,9 +461,12 @@ config :stripity_stripe,
   # These are placeholder test keys - replace with actual Stripe test keys from:
   webhook_secret: System.get_env("STRIPE_WEBHOOK_SECRET") || "whsec_YOUR_WEBHOOK_SECRET"
 
+config :swoosh, :api_client, false
+
 # Disable swoosh api client as it is only required for production adapters.
 # https://dashboard.stripe.com/test/apikeys
 
+# Enable Swoosh mailbox preview in development
 config :swoosh, :api_client, false
 
 # Enterprise-scale telemetry configuration

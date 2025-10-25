@@ -194,14 +194,20 @@ defmodule Prismatic.Societies.IntegrationTestSociety do
                  Prismatic.Societies.Schema.SocietyMember.changeset(member, update_attrs)
                ) do
             {:ok, _updated} ->
-              Logger.info("[IntegrationTestSociety] Added agent: #{agent_config.name} (#{agent_config.llm_provider})")
+              Logger.info(
+                "[IntegrationTestSociety] Added agent: #{agent_config.name} (#{agent_config.llm_provider})"
+              )
 
             {:error, reason} ->
-              Logger.error("[IntegrationTestSociety] Failed to update agent config: #{inspect(reason)}")
+              Logger.error(
+                "[IntegrationTestSociety] Failed to update agent config: #{inspect(reason)}"
+              )
           end
 
         {:error, reason} ->
-          Logger.error("[IntegrationTestSociety] Failed to add agent #{agent_config.code_id}: #{inspect(reason)}")
+          Logger.error(
+            "[IntegrationTestSociety] Failed to add agent #{agent_config.code_id}: #{inspect(reason)}"
+          )
       end
     end)
   end
@@ -213,8 +219,11 @@ defmodule Prismatic.Societies.IntegrationTestSociety do
           @agents
           |> Enum.find(&(&1.code_id == member.agent_id))
           |> case do
-            nil -> nil
-            agent_config -> Map.merge(agent_config, %{member_id: member.id, society_id: society.id})
+            nil ->
+              nil
+
+            agent_config ->
+              Map.merge(agent_config, %{member_id: member.id, society_id: society.id})
           end
         end)
         |> Enum.reject(&is_nil/1)

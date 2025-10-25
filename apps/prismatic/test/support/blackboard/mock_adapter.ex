@@ -257,102 +257,130 @@ defmodule Prismatic.Blackboard.Test.MockAdapter do
 
   def handle_call({:get, key, opts}, _from, state) do
     state = record_operation(state, {:get, key, opts})
-    result = execute_with_mode(state, fn ->
-      case :ets.lookup(state.ets_table, key) do
-        [{^key, value}] -> {:ok, value}
-        [] -> {:error, :not_found}
-      end
-    end)
+
+    result =
+      execute_with_mode(state, fn ->
+        case :ets.lookup(state.ets_table, key) do
+          [{^key, value}] -> {:ok, value}
+          [] -> {:error, :not_found}
+        end
+      end)
+
     {:reply, result, state}
   end
 
   def handle_call({:put, key, value, opts}, _from, state) do
     state = record_operation(state, {:put, key, value, opts})
-    result = execute_with_mode(state, fn ->
-      :ets.insert(state.ets_table, {key, value})
-      :ok
-    end)
+
+    result =
+      execute_with_mode(state, fn ->
+        :ets.insert(state.ets_table, {key, value})
+        :ok
+      end)
+
     {:reply, result, state}
   end
 
   def handle_call({:delete, key, opts}, _from, state) do
     state = record_operation(state, {:delete, key, opts})
-    result = execute_with_mode(state, fn ->
-      :ets.delete(state.ets_table, key)
-      :ok
-    end)
+
+    result =
+      execute_with_mode(state, fn ->
+        :ets.delete(state.ets_table, key)
+        :ok
+      end)
+
     {:reply, result, state}
   end
 
   def handle_call({:get_batch, keys, opts}, _from, state) do
     state = record_operation(state, {:get_batch, keys, opts})
-    result = execute_with_mode(state, fn ->
-      results = Enum.map(keys, fn key ->
-        case :ets.lookup(state.ets_table, key) do
-          [{^key, value}] -> {key, {:ok, value}}
-          [] -> {key, {:error, :not_found}}
-        end
+
+    result =
+      execute_with_mode(state, fn ->
+        results =
+          Enum.map(keys, fn key ->
+            case :ets.lookup(state.ets_table, key) do
+              [{^key, value}] -> {key, {:ok, value}}
+              [] -> {key, {:error, :not_found}}
+            end
+          end)
+
+        {:ok, results}
       end)
-      {:ok, results}
-    end)
+
     {:reply, result, state}
   end
 
   def handle_call({:put_batch, items, opts}, _from, state) do
     state = record_operation(state, {:put_batch, items, opts})
-    result = execute_with_mode(state, fn ->
-      Enum.each(items, fn {key, value} ->
-        :ets.insert(state.ets_table, {key, value})
+
+    result =
+      execute_with_mode(state, fn ->
+        Enum.each(items, fn {key, value} ->
+          :ets.insert(state.ets_table, {key, value})
+        end)
+
+        :ok
       end)
-      :ok
-    end)
+
     {:reply, result, state}
   end
 
   def handle_call({:delete_batch, keys, opts}, _from, state) do
     state = record_operation(state, {:delete_batch, keys, opts})
-    result = execute_with_mode(state, fn ->
-      Enum.each(keys, fn key ->
-        :ets.delete(state.ets_table, key)
+
+    result =
+      execute_with_mode(state, fn ->
+        Enum.each(keys, fn key ->
+          :ets.delete(state.ets_table, key)
+        end)
+
+        :ok
       end)
-      :ok
-    end)
+
     {:reply, result, state}
   end
 
   def handle_call({:exists?, key, opts}, _from, state) do
     state = record_operation(state, {:exists?, key, opts})
-    result = execute_with_mode(state, fn ->
-      :ets.member(state.ets_table, key)
-    end)
+
+    result =
+      execute_with_mode(state, fn ->
+        :ets.member(state.ets_table, key)
+      end)
+
     {:reply, result, state}
   end
 
   def handle_call({:list_keys, opts}, _from, state) do
     state = record_operation(state, {:list_keys, opts})
-    result = execute_with_mode(state, fn ->
-      keys = :ets.foldl(fn {key, _value}, acc -> [key | acc] end, [], state.ets_table)
-      {:ok, keys}
-    end)
+
+    result =
+      execute_with_mode(state, fn ->
+        keys = :ets.foldl(fn {key, _value}, acc -> [key | acc] end, [], state.ets_table)
+        {:ok, keys}
+      end)
+
     {:reply, result, state}
   end
 
   def handle_call({:clear_storage, opts}, _from, state) do
     state = record_operation(state, {:clear_storage, opts})
-    result = execute_with_mode(state, fn ->
-      :ets.delete_all_objects(state.ets_table)
-      :ok
-    end)
+
+    result =
+      execute_with_mode(state, fn ->
+        :ets.delete_all_objects(state.ets_table)
+        :ok
+      end)
+
     {:reply, result, state}
   end
 
   ## Private Helpers
 
   defp record_operation(state, operation) do
-    %{state |
-      operations: [operation | state.operations],
-      call_count: state.call_count + 1
-    }
+    %{state | operations: [operation | state.operations], call_count: state.call_count + 1}
   end
 
   defp execute_with_mode(state, operation_fn) do

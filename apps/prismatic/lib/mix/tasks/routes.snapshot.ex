@@ -49,17 +49,24 @@ defmodule Mix.Tasks.Routes.Snapshot do
   defp get_all_routes do
     router = PrismaticWeb.Router
 
-    Phoenix.Router.routes(router)
-    |> Enum.map(fn route ->
-      %{
-        verb: route.verb |> to_string() |> String.upcase(),
-        path: route.path,
-        controller: route.plug |> inspect(),
-        action: route.plug_opts |> to_string(),
-        helper: route.helper,
-        metadata: route.metadata
-      }
-    end)
-    |> Enum.sort_by(& &1.path)
+    # Phoenix.Router.routes/1 may not be available at compile time in umbrella apps
+    # Use runtime invocation to avoid compilation warnings
+    if function_exported?(Phoenix.Router, :routes, 1) do
+      apply(Phoenix.Router, :routes, [router])
+      |> Enum.map(fn route ->
+        %{
+          verb: route.verb |> to_string() |> String.upcase(),
+          path: route.path,
+          controller: route.plug |> inspect(),
+          action: route.plug_opts |> to_string(),
+          helper: route.helper,
+          metadata: route.metadata
+        }
+      end)
+      |> Enum.sort_by(& &1.path)
+    else
+      Mix.shell().error("Phoenix.Router.routes/1 not available. Ensure Phoenix is loaded.")
+      []
+    end
   end
 end

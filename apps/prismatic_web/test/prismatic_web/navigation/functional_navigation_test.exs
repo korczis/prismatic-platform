@@ -15,6 +15,7 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   # ============================================================================
@@ -38,9 +39,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have dashboard content (not just navigation)
       assert html =~ "System" or
-             html =~ "Analytics" or
-             html =~ "Overview" or
-             html =~ "Metrics"
+               html =~ "Analytics" or
+               html =~ "Overview" or
+               html =~ "Metrics"
 
       # Should not have error states
       refute html =~ "404"
@@ -59,11 +60,12 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
       assert html =~ "nav"
 
       # Should have monitoring content
+      # CPU percentage
       assert html =~ "Usage" or
-             html =~ "Performance" or
-             html =~ "Monitor" or
-             html =~ "Chart" or
-             html =~ "%" # CPU percentage
+               html =~ "Performance" or
+               html =~ "Monitor" or
+               html =~ "Chart" or
+               html =~ "%"
     end
 
     test "system memory monitoring page functional", %{conn: conn} do
@@ -78,10 +80,10 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have memory content
       assert html =~ "Usage" or
-             html =~ "Allocation" or
-             html =~ "MB" or
-             html =~ "GB" or
-             html =~ "%"
+               html =~ "Allocation" or
+               html =~ "MB" or
+               html =~ "GB" or
+               html =~ "%"
     end
 
     test "system storage monitoring page functional", %{conn: conn} do
@@ -96,10 +98,10 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have storage content
       assert html =~ "Usage" or
-             html =~ "Capacity" or
-             html =~ "GB" or
-             html =~ "TB" or
-             html =~ "I/O"
+               html =~ "Capacity" or
+               html =~ "GB" or
+               html =~ "TB" or
+               html =~ "I/O"
     end
 
     test "operations analytics page functional", %{conn: conn} do
@@ -114,10 +116,10 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have analytics content
       assert html =~ "Throughput" or
-             html =~ "Performance" or
-             html =~ "Operations" or
-             html =~ "Chart" or
-             html =~ "Metrics"
+               html =~ "Performance" or
+               html =~ "Operations" or
+               html =~ "Chart" or
+               html =~ "Metrics"
     end
 
     test "latency analytics page functional", %{conn: conn} do
@@ -132,10 +134,10 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have latency content
       assert html =~ "Response" or
-             html =~ "Time" or
-             html =~ "ms" or
-             html =~ "Distribution" or
-             html =~ "Chart"
+               html =~ "Time" or
+               html =~ "ms" or
+               html =~ "Distribution" or
+               html =~ "Chart"
     end
 
     test "blackboard knowledge system functional", %{conn: conn} do
@@ -150,9 +152,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have blackboard content
       assert html =~ "Frame" or
-             html =~ "Data" or
-             html =~ "System" or
-             html =~ "Memory"
+               html =~ "Data" or
+               html =~ "System" or
+               html =~ "Memory"
     end
   end
 
@@ -175,9 +177,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have investigations content
       assert html =~ "Status" or
-             html =~ "Report" or
-             html =~ "Analysis" or
-             html =~ "Intelligence"
+               html =~ "Report" or
+               html =~ "Analysis" or
+               html =~ "Intelligence"
     end
 
     test "due diligence system functional", %{conn: conn} do
@@ -192,9 +194,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have due diligence content
       assert html =~ "Report" or
-             html =~ "Analysis" or
-             html =~ "Intelligence" or
-             html =~ "48-hour"
+               html =~ "Analysis" or
+               html =~ "Intelligence" or
+               html =~ "48-hour"
     end
 
     test "OSINT hub functional", %{conn: conn} do
@@ -209,9 +211,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have OSINT content
       assert html =~ "Intelligence" or
-             html =~ "Source" or
-             html =~ "Analysis" or
-             html =~ "Investigation"
+               html =~ "Source" or
+               html =~ "Analysis" or
+               html =~ "Investigation"
     end
 
     test "OSINT analysis tools functional", %{conn: conn} do
@@ -226,10 +228,10 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have analysis tools
       assert html =~ "Email" or
-             html =~ "Domain" or
-             html =~ "IP" or
-             html =~ "Phone" or
-             html =~ "Social"
+               html =~ "Domain" or
+               html =~ "IP" or
+               html =~ "Phone" or
+               html =~ "Social"
     end
 
     test "OSINT graph visualization functional", %{conn: conn} do
@@ -244,9 +246,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have graph content
       assert html =~ "Node" or
-             html =~ "Entity" or
-             html =~ "Relationship" or
-             html =~ "Visual"
+               html =~ "Entity" or
+               html =~ "Relationship" or
+               html =~ "Visual"
     end
 
     test "EU OSINT providers functional", %{conn: conn} do
@@ -261,9 +263,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have providers content
       assert html =~ "27k" or
-             html =~ "Source" or
-             html =~ "Provider" or
-             html =~ "Intelligence"
+               html =~ "Source" or
+               html =~ "Provider" or
+               html =~ "Intelligence"
     end
 
     test "Google dorks functional", %{conn: conn} do
@@ -278,9 +280,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have dorks content
       assert html =~ "Query" or
-             html =~ "Search" or
-             html =~ "Advanced" or
-             html =~ "Operator"
+               html =~ "Search" or
+               html =~ "Advanced" or
+               html =~ "Operator"
     end
   end
 
@@ -303,10 +305,10 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have financial content
       assert html =~ "Analytics" or
-             html =~ "Report" or
-             html =~ "Revenue" or
-             html =~ "Cost" or
-             html =~ "$"
+               html =~ "Report" or
+               html =~ "Revenue" or
+               html =~ "Cost" or
+               html =~ "$"
     end
 
     test "revenue analytics functional", %{conn: conn} do
@@ -321,10 +323,10 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have revenue content
       assert html =~ "Forecast" or
-             html =~ "Analysis" or
-             html =~ "Growth" or
-             html =~ "Chart" or
-             html =~ "$"
+               html =~ "Analysis" or
+               html =~ "Growth" or
+               html =~ "Chart" or
+               html =~ "$"
     end
 
     test "risk management functional", %{conn: conn} do
@@ -339,10 +341,10 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have risk content
       assert html =~ "Assessment" or
-             html =~ "Mitigation" or
-             html =~ "Analysis" or
-             html =~ "Score" or
-             html =~ "%"
+               html =~ "Mitigation" or
+               html =~ "Analysis" or
+               html =~ "Score" or
+               html =~ "%"
     end
 
     test "market intelligence functional", %{conn: conn} do
@@ -357,9 +359,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have market content
       assert html =~ "Analysis" or
-             html =~ "Positioning" or
-             html =~ "Competitive" or
-             html =~ "Trend"
+               html =~ "Positioning" or
+               html =~ "Competitive" or
+               html =~ "Trend"
     end
   end
 
@@ -382,9 +384,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have singularity content
       assert html =~ "Interface" or
-             html =~ "AI" or
-             html =~ "System" or
-             html =~ "Advanced"
+               html =~ "AI" or
+               html =~ "System" or
+               html =~ "Advanced"
     end
 
     test "LLM hub functional", %{conn: conn} do
@@ -399,10 +401,10 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have LLM content
       assert html =~ "Model" or
-             html =~ "Prompt" or
-             html =~ "Chat" or
-             html =~ "AI" or
-             html =~ "27k"
+               html =~ "Prompt" or
+               html =~ "Chat" or
+               html =~ "AI" or
+               html =~ "27k"
     end
 
     test "prompt IDE functional", %{conn: conn} do
@@ -417,9 +419,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have IDE content
       assert html =~ "Engineering" or
-             html =~ "Execute" or
-             html =~ "Interactive" or
-             html =~ "Template"
+               html =~ "Execute" or
+               html =~ "Interactive" or
+               html =~ "Template"
     end
 
     test "agent registry functional", %{conn: conn} do
@@ -434,9 +436,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have agent content
       assert html =~ "System" or
-             html =~ "Dashboard" or
-             html =~ "Status" or
-             html =~ "AI"
+               html =~ "Dashboard" or
+               html =~ "Status" or
+               html =~ "AI"
     end
 
     test "agent management functional", %{conn: conn} do
@@ -451,9 +453,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have management content
       assert html =~ "Configure" or
-             html =~ "Create" or
-             html =~ "Manage" or
-             html =~ "Control"
+               html =~ "Create" or
+               html =~ "Manage" or
+               html =~ "Control"
     end
 
     test "multi-agent chat functional", %{conn: conn} do
@@ -468,9 +470,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have chat content
       assert html =~ "IRC" or
-             html =~ "Collaborate" or
-             html =~ "Chat" or
-             html =~ "Message"
+               html =~ "Collaborate" or
+               html =~ "Chat" or
+               html =~ "Message"
     end
 
     test "agent societies functional", %{conn: conn} do
@@ -485,9 +487,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have societies content
       assert html =~ "Governance" or
-             html =~ "Society" or
-             html =~ "Coordination" or
-             html =~ "Multi-agent"
+               html =~ "Society" or
+               html =~ "Coordination" or
+               html =~ "Multi-agent"
     end
 
     test "validation orchestrator functional", %{conn: conn} do
@@ -502,10 +504,10 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have validation content
       assert html =~ "Tri-modal" or
-             html =~ "Prolog" or
-             html =~ "Lean4" or
-             html =~ "Nabla" or
-             html =~ "Workflow"
+               html =~ "Prolog" or
+               html =~ "Lean4" or
+               html =~ "Nabla" or
+               html =~ "Workflow"
     end
 
     test "MCP dashboard functional", %{conn: conn} do
@@ -520,9 +522,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have MCP content
       assert html =~ "Protocol" or
-             html =~ "Monitoring" or
-             html =~ "Context" or
-             html =~ "Agent"
+               html =~ "Monitoring" or
+               html =~ "Context" or
+               html =~ "Agent"
     end
 
     test "cognition management functional", %{conn: conn} do
@@ -537,9 +539,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have cognition content
       assert html =~ "System" or
-             html =~ "Management" or
-             html =~ "Trait" or
-             html =~ "Cognitive"
+               html =~ "Management" or
+               html =~ "Trait" or
+               html =~ "Cognitive"
     end
 
     test "system mirror functional", %{conn: conn} do
@@ -554,9 +556,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have mirror content
       assert html =~ "Self" or
-             html =~ "Awareness" or
-             html =~ "System" or
-             html =~ "Reflection"
+               html =~ "Awareness" or
+               html =~ "System" or
+               html =~ "Reflection"
     end
 
     test "concept labs functional", %{conn: conn} do
@@ -571,9 +573,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have labs content
       assert html =~ "Model" or
-             html =~ "Development" or
-             html =~ "Cognitive" or
-             html =~ "Experiment"
+               html =~ "Development" or
+               html =~ "Cognitive" or
+               html =~ "Experiment"
     end
 
     test "concept apps functional", %{conn: conn} do
@@ -588,9 +590,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have apps content
       assert html =~ "Browse" or
-             html =~ "Launch" or
-             html =~ "Production" or
-             html =~ "Cognitive"
+               html =~ "Launch" or
+               html =~ "Production" or
+               html =~ "Cognitive"
     end
   end
 
@@ -613,9 +615,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have operations content
       assert html =~ "Command" or
-             html =~ "Task" or
-             html =~ "Management" or
-             html =~ "Monitor"
+               html =~ "Task" or
+               html =~ "Management" or
+               html =~ "Monitor"
     end
 
     test "white ops functional", %{conn: conn} do
@@ -630,9 +632,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have white ops content
       assert html =~ "Gathering" or
-             html =~ "Operations" or
-             html =~ "Legal" or
-             html =~ "Open"
+               html =~ "Operations" or
+               html =~ "Legal" or
+               html =~ "Open"
     end
 
     test "tactical ops functional", %{conn: conn} do
@@ -647,9 +649,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have tactical content
       assert html =~ "Field" or
-             html =~ "Response" or
-             html =~ "Immediate" or
-             html =~ "Quick"
+               html =~ "Response" or
+               html =~ "Immediate" or
+               html =~ "Quick"
     end
 
     test "strategic ops functional", %{conn: conn} do
@@ -664,9 +666,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have strategic content
       assert html =~ "Planning" or
-             html =~ "Coordination" or
-             html =~ "Long-term" or
-             html =~ "Strategy"
+               html =~ "Coordination" or
+               html =~ "Long-term" or
+               html =~ "Strategy"
     end
   end
 
@@ -689,10 +691,10 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have adapters content
       assert html =~ "ETS" or
-             html =~ "PostgreSQL" or
-             html =~ "Meilisearch" or
-             html =~ "KuzuDB" or
-             html =~ "Manage"
+               html =~ "PostgreSQL" or
+               html =~ "Meilisearch" or
+               html =~ "KuzuDB" or
+               html =~ "Manage"
     end
 
     test "PostgreSQL adapter functional", %{conn: conn} do
@@ -707,9 +709,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have PostgreSQL content
       assert html =~ "Database" or
-             html =~ "Relational" or
-             html =~ "Connection" or
-             html =~ "Table"
+               html =~ "Relational" or
+               html =~ "Connection" or
+               html =~ "Table"
     end
 
     test "MeiliSearch adapter functional", %{conn: conn} do
@@ -724,9 +726,9 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have search content
       assert html =~ "Index" or
-             html =~ "Search" or
-             html =~ "Document" or
-             html =~ "Query"
+               html =~ "Search" or
+               html =~ "Document" or
+               html =~ "Query"
     end
 
     test "operations health functional", %{conn: conn} do
@@ -741,10 +743,10 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should have health content
       assert html =~ "Status" or
-             html =~ "Check" or
-             html =~ "Monitor" or
-             html =~ "OK" or
-             html =~ "Green"
+               html =~ "Check" or
+               html =~ "Monitor" or
+               html =~ "OK" or
+               html =~ "Green"
     end
 
     test "API documentation functional", %{conn: conn} do
@@ -752,9 +754,10 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
 
       # Should load Swagger UI
       assert conn.status == 200
+
       assert conn.resp_body =~ "Swagger" or
-             conn.resp_body =~ "API" or
-             conn.resp_body =~ "OpenAPI"
+               conn.resp_body =~ "API" or
+               conn.resp_body =~ "OpenAPI"
     end
   end
 
@@ -769,12 +772,7 @@ defmodule PrismaticWeb.Navigation.FunctionalNavigationTest do
       role: "user"
     }
 
-    conn = build_conn()
-    |> Plug.Test.init_test_session(%{
-      user_id: user.id,
-      user: user,
-      authenticated: true
-    })
+    conn = Plug.Test.init_test_session(build_conn(), %{user_id: user.id, user: user, authenticated: true})
 
     %{conn: conn, user: user}
   end

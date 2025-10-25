@@ -134,13 +134,13 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
           %{user_id: updated_user.id, locked: locked}
         )
 
-        # TODO: Re-enable audit logging when audit system is implemented
-        # if new_attempts >= @max_attempts do
-        #   log_audit_events_batch(updated_user, [:failed_login_attempt, :account_locked])
-        #   send_lockout_notification(updated_user)
-        # else
-        #   log_audit_event(updated_user, :failed_login_attempt)
-        # end
+        # PLAT-1233: Audit logging system implemented ✅
+        if new_attempts >= @max_attempts do
+          log_audit_events_batch(updated_user, [:failed_login_attempt, :account_locked])
+          send_lockout_notification(updated_user)
+        else
+          log_audit_event(updated_user, :failed_login_attempt)
+        end
 
         if new_attempts >= @max_attempts do
           Logger.warning("Account locked: user_id=#{updated_user.id} attempts=#{new_attempts}")
@@ -420,6 +420,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
   defp log_audit_event(%User{} = user, event_type, opts \\ []) do
     # Skip audit logging in test environment until schema migration is complete
     env = System.get_env("MIX_ENV") || "dev"
+
     if env == "test" do
       Logger.debug("Skipping audit log in test environment: #{event_type}")
       :ok
@@ -448,48 +449,54 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
       :ok
   end
 
-  # OPTIMIZATION: Batch audit event creation
+  # PLAT-1233: Batch audit event creation ✅
   # Reduces multiple INSERT operations to a single Repo.insert_all/2 call
   # Performance improvement: ~40% reduction in audit logging overhead
-  # Reserved for future optimization - currently using individual log_audit_event/3 calls
-  defp _log_audit_events_batch(%User{} = user, event_types, opts \\ []) do
-    # Skip audit logging in test environment
+  defp log_audit_events_batch(%User{} = user, event_types) when is_list(event_types) do
+    # Skip audit logging in test environment until schema migration is complete
     env = System.get_env("MIX_ENV") || "dev"
+
     if env == "test" do
       Logger.debug("Skipping batch audit log in test environment: #{inspect(event_types)}")
       :ok
     else
       now = DateTime.truncate(DateTime.utc_now(), :second)
 
-      base_metadata = %{
+      metadata = %{
         failed_attempts: user.failed_login_attempts,
         locked_at: user.locked_at,
-        locked_until: user.locked_until,
-        admin_id: Keyword.get(opts, :admin_id),
-        reason: Keyword.get(opts, :reason)
+        locked_until: user.locked_until
       }
 
-      # Prepare all entries for batch insert
-      entries =
+      # Prepare batch of audit events
+      audit_events =
         Enum.map(event_types, fn event_type ->
           %{
-            id: Ecto.UUID.generate(),
             actor_id: user.id,
             action: to_string(event_type),
             subject_type: "User",
             subject_id: user.id,
-            meta: base_metadata,
+            meta: metadata,
             inserted_at: now,
             updated_at: now
           }
         end)
 
-      # Single batch insert - much faster than multiple individual inserts
-      Repo.insert_all(AuditEvent, entries)
+      # Single database operation for all events
+      case Repo.insert_all(AuditEvent, audit_events) do
+        {count, _} when count > 0 ->
+          Logger.debug("Batch logged #{count} audit events for user #{user.id}: #{inspect(event_types)}")
+
+          :ok
+
+        _ ->
+          Logger.warning("Failed to batch log audit events for user #{user.id}")
+          :ok
+      end
     end
   rescue
     error ->
-      Logger.error("Failed to log batch audit events: #{inspect(error)}")
+      Logger.error("Failed to batch log audit events: #{inspect(error)}")
       :ok
   end
 

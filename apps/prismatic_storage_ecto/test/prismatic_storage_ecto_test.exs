@@ -264,7 +264,7 @@ defmodule PrismaticStorageEctoTest do
     ]
 
   # NOTE: Doctests skipped - require real PostgreSQL database
-  # TODO: Add integration tests with test database in Phase 2
+  # TODO(PLAT-1229): Add integration tests with test database in Phase 2 [priority:medium, data, testing]
   # doctest PrismaticStorageEcto
 
   # Note: These tests would require a real database connection

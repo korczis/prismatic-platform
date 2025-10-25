@@ -279,13 +279,6 @@ defmodule PrismaticWeb.AgentMonitoringLive do
     Process.send_after(self(), :refresh, @refresh_interval)
   end
 
-  defp status_color(:idle), do: "text-green-600 dark:text-green-400"
-  @doc false
-  defp status_color(:busy), do: "text-blue-600 dark:text-blue-400"
-  defp status_color(:error), do: "text-red-600 dark:text-red-400"
-  defp status_color(:stopped), do: "text-gray-600 dark:text-gray-400"
-  defp status_color(_), do: "text-gray-600 dark:text-gray-400"
-
   defp health_status_color(:healthy), do: "text-green-600 dark:text-green-400"
   defp health_status_color(:degraded), do: "text-yellow-600 dark:text-yellow-400"
   defp health_status_color(:unhealthy), do: "text-red-600 dark:text-red-400"

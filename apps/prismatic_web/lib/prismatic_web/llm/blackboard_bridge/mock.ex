@@ -110,7 +110,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
     focus = Map.get(opts, :focus, "general")
     include_metadata = Map.get(opts, :include_metadata, true)
 
-    # TODO: In real implementation, this would:
+    # TODO(PLAT-316): In real implementation, this would: [priority:low, feature]
     # 1. Fetch thread turns from database
     # 2. Extract key facts and decisions
     # 3. Generate coherent summary
@@ -249,5 +249,57 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
     ]
 
     Enum.take_random(topics, Enum.random(2..4))
+  end
+
+  @impl true
+  def clear_short_term_memory(_agent_id) do
+    # Mock implementation: return success with cleared count
+    {:ok, Enum.random(0..50)}
+  end
+
+  @impl true
+  def consolidate_memory(_agent_id) do
+    # Mock implementation: return success with consolidation result
+    {:ok,
+     %{
+       consolidated_count: Enum.random(10..100),
+       memory_score: :rand.uniform(),
+       timestamp: DateTime.utc_now()
+     }}
+  end
+
+  @impl true
+  def get_agent_memory_timeline(_agent_id) do
+    # Mock implementation: return sample timeline
+    timeline =
+      Enum.map(1..10, fn i ->
+        %{
+          id: "mem-#{i}",
+          type: Enum.random([:short_term, :long_term, :episodic]),
+          content: "Memory entry #{i}",
+          timestamp: DateTime.add(DateTime.utc_now(), -i * 3600, :second),
+          score: :rand.uniform()
+        }
+      end)
+
+    {:ok, timeline}
+  end
+
+  @impl true
+  def search_facts(_query) do
+    # Mock implementation: return sample facts
+    facts =
+      Enum.map(1..5, fn i ->
+        %{
+          id: "fact-#{i}",
+          type: "preference",
+          key: "setting_#{i}",
+          value: "value_#{i}",
+          confidence: :rand.uniform(),
+          source: "user_interaction"
+        }
+      end)
+
+    {:ok, facts}
   end
 end

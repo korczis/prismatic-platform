@@ -262,7 +262,10 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
   end
 
   defp initialize_channels(%Society{} = society) do
-    # Create default channels for the society
+    # Subscribe to society IRC/InteractionLayer channel
+    Prismatic.Societies.InteractionLayer.subscribe_to_society(society.id)
+
+    # Create default channel configurations
     default_channels = [
       %{
         slug: "general",
@@ -284,8 +287,7 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
       }
     ]
 
-    # TODO: Integrate with actual IRC system
-    # For now, return virtual channels
+    Logger.info("Coordinator subscribed to society IRC channels: #{society.id}")
     default_channels
   end
 
@@ -386,9 +388,21 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
     # Handle society status command
     status_message = format_society_status(state.society, state.stats)
 
-    # TODO: Send message back to IRC channel
-    Logger.info("Society status requested by #{author} in #{channel}: #{status_message}")
+    # Send status message back to IRC channel via InteractionLayer
+    Prismatic.Societies.InteractionLayer.send_society_message(
+      state.society.id,
+      "coordinator",
+      %{
+        content: status_message,
+        metadata: %{
+          command: "society.status",
+          requested_by: author,
+          channel: channel
+        }
+      }
+    )
 
+    Logger.info("Society status sent to #{channel} (requested by #{author})")
     state
   end
 
@@ -398,9 +412,21 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
   end
 
   defp route_regular_message(state, channel, author, message) do
-    # Route regular messages to appropriate handlers
-    # TODO: Integrate with actual IRC system
-    Logger.debug("Regular message from #{author} in #{channel}: #{message}")
+    # Route regular messages via InteractionLayer for coordination
+    Prismatic.Societies.InteractionLayer.send_society_message(
+      state.society.id,
+      author,
+      %{
+        content: message,
+        metadata: %{
+          channel: channel,
+          message_type: :regular,
+          timestamp: DateTime.utc_now()
+        }
+      }
+    )
+
+    Logger.debug("Routed message from #{author} in #{channel} to InteractionLayer")
     state
   end
 

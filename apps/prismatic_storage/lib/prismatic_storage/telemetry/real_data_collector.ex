@@ -1,4 +1,12 @@
 defmodule PrismaticStorage.Telemetry.RealDataCollector do
+  @moduledoc """
+  GenServer that periodically collects real-time telemetry data snapshots
+  from Prismatic storage adapters.
+
+  Provides continuous monitoring of storage metrics with configurable
+  collection intervals and pause/resume capabilities.
+  """
+
   use GenServer
   require Logger
 

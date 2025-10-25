@@ -318,12 +318,12 @@ defmodule PrismaticWeb.Ops.NavigationLive do
   end
 
   defp load_favorites do
-    # TODO: Load from user preferences or database
+    # TODO(PLAT-1290): Load from user preferences or database [priority:low, data]
     []
   end
 
   defp save_favorites(_favorites) do
-    # TODO: Save to user preferences or database
+    # TODO(PLAT-1291): Save to user preferences or database [priority:low, data]
     :ok
   end
 
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
   end
 
   defp load_recent_operations do
-    # TODO: Load from execution history
+    # TODO(PLAT-1292): Load from execution history [priority:low, data, operations]
     []
   end
 

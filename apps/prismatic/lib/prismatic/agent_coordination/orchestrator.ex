@@ -559,7 +559,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
       not is_list(workflow_def.tasks) ->
         {:error, :invalid_tasks_format}
 
-      # TODO: Re-enable when has_circular_dependencies? is implemented
+      # TODO(PLAT-1101): Re-enable when has_circular_dependencies? is implemented [priority:high, misc]
       # has_circular_dependencies?(workflow_def.tasks) ->
       #   {:error, :circular_dependencies}
 
@@ -568,7 +568,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     end
   end
 
-  # TODO: Implement cycle detection in task dependency graph
+  # TODO(PLAT-1102): Implement cycle detection in task dependency graph [priority:high, misc]
   # defp has_circular_dependencies?(_tasks) do
   #   # Using depth-first search
   #   false

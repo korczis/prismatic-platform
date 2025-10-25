@@ -14,10 +14,10 @@ defmodule PrismaticCzechCourts.Application do
       # HTTP connection pool
       {Finch, name: PrismaticCzechCourts.Finch}
 
-      # TODO: Add Oban supervisor for crawlers
+      # TODO(PLAT-1222): Add Oban supervisor for crawlers [priority:medium, infrastructure]
       # {Oban, oban_config()}
 
-      # TODO: Add telemetry supervisor
+      # TODO(PLAT-1223): Add telemetry supervisor [priority:medium, infrastructure]
       # PrismaticCzechCourts.Telemetry
     ]
 

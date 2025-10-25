@@ -54,7 +54,7 @@ defmodule PrismaticCzechCourts.MixProject do
       {:ex_machina, "~> 2.7", only: :test},
       {:mox, "~> 1.1", only: :test}
 
-      # TODO: Add meilisearch when httpoison conflict is resolved
+      # TODO(PLAT-1224): Add meilisearch when httpoison conflict is resolved [priority:medium, misc]
       # {:meilisearch, "~> 0.20"},
     ]
   end

@@ -249,11 +249,12 @@ defmodule PrismaticTest.ApplicationRegistryHelpers do
     start_health_monitor = Keyword.get(opts, :start_health_monitor, true)
 
     # Register applications
-    registered_apps = if length(apps) > 0 do
-      register_test_apps(apps)
-    else
-      []
-    end
+    registered_apps =
+      if length(apps) > 0 do
+        register_test_apps(apps)
+      else
+        []
+      end
 
     # Run initial health check if monitor enabled
     if start_health_monitor and length(registered_apps) > 0 do

@@ -21,7 +21,7 @@ defmodule PrismaticWeb.MetricsControllerTest do
     test "returns valid Prometheus content type header", %{conn: conn} do
       conn = get(conn, ~p"/metrics")
 
-      content_type = get_resp_header(conn, "content-type") |> List.first()
+      content_type = conn |> get_resp_header("content-type") |> List.first()
       assert content_type =~ "text/plain"
       assert content_type =~ "version=0.0.4"
       assert content_type =~ "charset=utf-8"
@@ -103,12 +103,13 @@ defmodule PrismaticWeb.MetricsControllerTest do
 
     test "handles concurrent requests correctly", %{conn: _conn} do
       # Test concurrent access to metrics endpoint
-      tasks = for _i <- 1..10 do
-        Task.async(fn ->
-          conn = build_conn()
-          get(conn, ~p"/metrics")
-        end)
-      end
+      tasks =
+        for _i <- 1..10 do
+          Task.async(fn ->
+            conn = build_conn()
+            get(conn, ~p"/metrics")
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
@@ -124,7 +125,7 @@ defmodule PrismaticWeb.MetricsControllerTest do
     test "sets correct Prometheus content type", %{conn: conn} do
       conn = get(conn, ~p"/metrics")
 
-      content_type = get_resp_header(conn, "content-type") |> List.first()
+      content_type = conn |> get_resp_header("content-type") |> List.first()
       expected_content_type = PrometheusExporter.content_type()
 
       assert content_type == expected_content_type
@@ -161,11 +162,13 @@ defmodule PrismaticWeb.MetricsControllerTest do
       assert length(lines) > 1
 
       # Should contain some metric data (lines that don't start with #)
-      metric_lines = Enum.filter(lines, fn line ->
-        String.length(String.trim(line)) > 0 and not String.starts_with?(line, "#")
-      end)
+      metric_lines =
+        Enum.filter(lines, fn line ->
+          String.length(String.trim(line)) > 0 and not String.starts_with?(line, "#")
+        end)
 
-      assert length(metric_lines) >= 0  # May have 0 metrics in test environment
+      # May have 0 metrics in test environment
+      assert length(metric_lines) >= 0
     end
 
     test "HELP comments are properly formatted when included", %{conn: conn} do
@@ -174,14 +177,16 @@ defmodule PrismaticWeb.MetricsControllerTest do
       response_body = response(conn, 200)
 
       # Find HELP lines
-      help_lines = response_body
-      |> String.split("\n")
-      |> Enum.filter(&String.starts_with?(&1, "# HELP"))
+      help_lines =
+        response_body
+        |> String.split("\n")
+        |> Enum.filter(&String.starts_with?(&1, "# HELP"))
 
       # Each HELP line should follow: # HELP metric_name description
       for help_line <- help_lines do
         parts = String.split(help_line, " ", parts: 4)
-        assert length(parts) >= 3  # At minimum: ["#", "HELP", "metric_name"]
+        # At minimum: ["#", "HELP", "metric_name"]
+        assert length(parts) >= 3
         assert Enum.at(parts, 0) == "#"
         assert Enum.at(parts, 1) == "HELP"
       end
@@ -193,14 +198,16 @@ defmodule PrismaticWeb.MetricsControllerTest do
       response_body = response(conn, 200)
 
       # Find TYPE lines
-      type_lines = response_body
-      |> String.split("\n")
-      |> Enum.filter(&String.starts_with?(&1, "# TYPE"))
+      type_lines =
+        response_body
+        |> String.split("\n")
+        |> Enum.filter(&String.starts_with?(&1, "# TYPE"))
 
       # Each TYPE line should follow: # TYPE metric_name type
       for type_line <- type_lines do
         parts = String.split(type_line, " ")
-        assert length(parts) >= 4  # ["#", "TYPE", "metric_name", "type"]
+        # ["#", "TYPE", "metric_name", "type"]
+        assert length(parts) >= 4
         assert Enum.at(parts, 0) == "#"
         assert Enum.at(parts, 1) == "TYPE"
 
@@ -252,9 +259,11 @@ defmodule PrismaticWeb.MetricsControllerTest do
 
     test "handles very long query strings", %{conn: conn} do
       # Create a long query string with many parameters
-      long_params = for i <- 1..100, into: [] do
-        "param#{i}=value#{i}"
-      end
+      long_params =
+        for i <- 1..100, into: [] do
+          "param#{i}=value#{i}"
+        end
+
       query_string = Enum.join(long_params, "&")
 
       conn = get(conn, "/metrics?include_help=true&#{query_string}")
@@ -278,7 +287,7 @@ defmodule PrismaticWeb.MetricsControllerTest do
     test "uses PrometheusExporter.content_type for response", %{conn: conn} do
       conn = get(conn, ~p"/metrics")
 
-      actual_content_type = get_resp_header(conn, "content-type") |> List.first()
+      actual_content_type = conn |> get_resp_header("content-type") |> List.first()
       expected_content_type = PrometheusExporter.content_type()
 
       assert actual_content_type == expected_content_type
@@ -294,7 +303,8 @@ defmodule PrismaticWeb.MetricsControllerTest do
       # Other methods should not be allowed (depending on router configuration)
       # POST should return method not allowed or similar
       post_conn = post(conn, ~p"/metrics", %{})
-      assert post_conn.status in [404, 405]  # Not Found or Method Not Allowed
+      # Not Found or Method Not Allowed
+      assert post_conn.status in [404, 405]
 
       # PUT should return method not allowed or similar
       put_conn = put(conn, ~p"/metrics", %{})
@@ -317,24 +327,26 @@ defmodule PrismaticWeb.MetricsControllerTest do
   describe "load and performance testing" do
     test "handles multiple rapid requests", %{conn: _conn} do
       # Simulate rapid requests
-      tasks = for _i <- 1..5 do
-        Task.async(fn ->
-          conn = build_conn()
-          start_time = System.monotonic_time(:microsecond)
-          response_conn = get(conn, ~p"/metrics")
-          end_time = System.monotonic_time(:microsecond)
+      tasks =
+        for _i <- 1..5 do
+          Task.async(fn ->
+            conn = build_conn()
+            start_time = System.monotonic_time(:microsecond)
+            response_conn = get(conn, ~p"/metrics")
+            end_time = System.monotonic_time(:microsecond)
 
-          response_time = (end_time - start_time) / 1000
-          {response_conn, response_time}
-        end)
-      end
+            response_time = (end_time - start_time) / 1000
+            {response_conn, response_time}
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
       # All should succeed and respond quickly
       for {conn, response_time} <- results do
         assert response(conn, 200)
-        assert response_time < 500  # Under 500ms
+        # Under 500ms
+        assert response_time < 500
       end
     end
 

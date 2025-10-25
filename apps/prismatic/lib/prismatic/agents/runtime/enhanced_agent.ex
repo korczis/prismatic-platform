@@ -187,10 +187,11 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
   @impl GenServer
   def handle_call(:get_state, _from, state) do
     # Get current modalities from Engine
-    modalities = case Engine.get_agent_modalities(state.agent_id) do
-      {:ok, mods} -> mods
-      {:error, _} -> state.modalities
-    end
+    modalities =
+      case Engine.get_agent_modalities(state.agent_id) do
+        {:ok, mods} -> mods
+        {:error, _} -> state.modalities
+      end
 
     enriched_state = %{state | modalities: modalities}
     {:reply, {:ok, enriched_state}, state}
@@ -247,7 +248,9 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
 
   @impl GenServer
   def handle_info({:modality_changed, event}, state) do
-    Logger.debug("Agent #{state.agent_id} modality changed: #{event.modality_id} = #{event.new_value}")
+    Logger.debug(
+      "Agent #{state.agent_id} modality changed: #{event.modality_id} = #{event.new_value}"
+    )
 
     # React to modality changes if needed
     react_to_modality_change(event, state)
@@ -331,7 +334,8 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
         end
 
       {:error, _} ->
-        {:ok, :ready} # No modalities, proceed anyway
+        # No modalities, proceed anyway
+        {:ok, :ready}
     end
   end
 
@@ -340,10 +344,11 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
     prompt = build_task_prompt(task, state)
 
     # Get current modalities for context
-    modalities_context = case Engine.get_agent_modalities(state.agent_id) do
-      {:ok, mods} -> Enum.map(mods, &AgentModality.to_map/1)
-      {:error, _} -> []
-    end
+    modalities_context =
+      case Engine.get_agent_modalities(state.agent_id) do
+        {:ok, mods} -> Enum.map(mods, &AgentModality.to_map/1)
+        {:error, _} -> []
+      end
 
     # Execute with LLM provider
     context = %{
@@ -421,7 +426,9 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
         Logger.info("Agent #{state.agent_id} handling task delegation")
 
       _ ->
-        Logger.debug("Agent #{state.agent_id} received unknown MCP message type: #{message[:type]}")
+        Logger.debug(
+          "Agent #{state.agent_id} received unknown MCP message type: #{message[:type]}"
+        )
     end
   end
 

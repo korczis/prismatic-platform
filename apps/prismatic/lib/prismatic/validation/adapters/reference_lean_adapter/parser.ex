@@ -6,11 +6,29 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
   - Theorems: `theorem add_comm (a b : Nat) : a + b = b + a`
   - Proofs: `by simp [Nat.add_comm]`
   - Types: Nat, Bool, Prop, function types (→)
+
+  ## Security
+
+  Uses atom validation to prevent atom exhaustion from untrusted Lean source code.
   """
 
   @type theorem :: {name :: atom(), args :: [{atom(), type_expr()}], type :: type_expr()}
   @type proof :: {tactic :: atom(), args :: [String.t()]}
   @type type_expr :: atom() | {atom(), type_expr(), type_expr()}
+
+  # Security: Whitelist of valid Lean4 types (prevents atom exhaustion)
+  @valid_lean_types ~w(Nat Bool Prop Int Real String Char List Array Option
+                       Unit Empty True False eq ne lt le gt ge add sub mul div
+                       and or not implies iff forall exists)a
+
+  # Security: Whitelist of valid Lean4 proof tactics (prevents atom exhaustion)
+  @valid_lean_tactics ~w(refl rfl simp rw intro intros apply exact assumption
+                         sorry constructor cases induction split calc by_cases
+                         contradiction exfalso unfold change conv ring field
+                         linarith omega norm_num decide trivial)a
+
+  # Maximum identifier length for user-defined names (prevents memory abuse)
+  @max_identifier_length 64
 
   @doc """
   Parse a theorem declaration.
@@ -30,7 +48,8 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
     # Match: theorem name ...rest
     case Regex.run(~r/^theorem\s+(\w+)\s+(.+)$/, theorem_string) do
       [_, name, rest] ->
-        name_atom = String.to_atom(name)
+        # Validate theorem name (user-defined identifier)
+        name_atom = validate_identifier!(name)
 
         # Find the last ":" that's not inside parentheses
         # This separates args from type
@@ -63,10 +82,13 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
     # Match: by tactic or by tactic [args]
     case Regex.run(~r/^by\s+(\w+)(?:\s*\[(.+)\])?$/, proof_string) do
       [_, tactic] ->
-        {String.to_atom(tactic), []}
+        # Validate tactic against whitelist
+        tactic_atom = Support.AtomValidator.validate_atom!(tactic, @valid_lean_tactics)
+        {tactic_atom, []}
 
       [_, tactic, args_str] ->
-        tactic_atom = String.to_atom(tactic)
+        # Validate tactic against whitelist
+        tactic_atom = Support.AtomValidator.validate_atom!(tactic, @valid_lean_tactics)
         args = String.split(args_str, ",") |> Enum.map(&String.trim/1)
         {tactic_atom, args}
 
@@ -119,13 +141,24 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
     # Parse "a b : Nat" into [{:a, :Nat}, {:b, :Nat}]
     case String.split(group, ":") do
       [vars_str, type_str] ->
-        type_atom = String.trim(type_str) |> String.to_atom()
+        # Validate type name (try whitelist first, then validate as identifier)
+        type_name = String.trim(type_str)
+
+        type_atom =
+          case Support.AtomValidator.validate_atom(type_name, @valid_lean_types) do
+            {:ok, atom} -> atom
+            {:error, _} -> validate_identifier!(type_name)
+          end
 
         vars_str
         |> String.split()
         |> Enum.map(&String.trim/1)
         |> Enum.reject(&(&1 == ""))
-        |> Enum.map(fn var -> {String.to_atom(var), type_atom} end)
+        |> Enum.map(fn var ->
+          # Validate variable name (user-defined identifier)
+          var_atom = validate_identifier!(var)
+          {var_atom, type_atom}
+        end)
 
       _ ->
         []
@@ -174,7 +207,11 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
   end
 
   defp parse_simple_type(type_str) do
-    String.to_atom(type_str)
+    # Validate type name (try whitelist first, then validate as identifier)
+    case Support.AtomValidator.validate_atom(type_str, @valid_lean_types) do
+      {:ok, atom} -> atom
+      {:error, _} -> validate_identifier!(type_str)
+    end
   end
 
   # Parse expressions (for equality)
@@ -189,9 +226,9 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
       String.contains?(expr_str, "*") ->
         parse_binary_op(expr_str, "*", :mul)
 
-      # Variable or constant
+      # Variable or constant - validate identifier
       true ->
-        String.to_atom(expr_str)
+        validate_identifier!(expr_str)
     end
   end
 
@@ -201,7 +238,28 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
         {op_atom, parse_expr(String.trim(left)), parse_expr(String.trim(right))}
 
       _ ->
-        String.to_atom(expr_str)
+        # Validate identifier before converting to atom
+        validate_identifier!(expr_str)
     end
+  end
+
+  # Security: Validate and convert user-defined identifiers to atoms
+  # Ensures identifiers are reasonable and won't exhaust atom table
+  defp validate_identifier!(identifier) when is_binary(identifier) do
+    identifier = String.trim(identifier)
+
+    # Check length
+    if String.length(identifier) > @max_identifier_length do
+      raise ArgumentError,
+            "Identifier too long (max #{@max_identifier_length}): #{String.slice(identifier, 0, 20)}..."
+    end
+
+    # Check format (alphanumeric + underscore only)
+    unless Regex.match?(~r/^[a-zA-Z_][a-zA-Z0-9_]*$/, identifier) do
+      raise ArgumentError, "Invalid identifier format: #{identifier}"
+    end
+
+    # Safe to convert - validated format and length
+    String.to_atom(identifier)
   end
 end

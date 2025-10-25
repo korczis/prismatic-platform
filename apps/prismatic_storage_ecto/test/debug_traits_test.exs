@@ -9,14 +9,14 @@ defmodule DebugTraitsTest do
 
     behaviours = module.module_info(:attributes) |> Keyword.get(:behaviour, [])
     IO.puts("\nBehaviours from module_info:")
-    IO.inspect(behaviours, pretty: true, limit: :infinity)
+    IO.puts("  #{inspect(behaviours)}")
 
     trait = PrismaticStorageCore.Traits.Identifiable
     IO.puts("\nTrait we're looking for:")
-    IO.inspect(trait)
+    IO.puts("  #{inspect(trait)}")
 
     IO.puts("\nIs trait in behaviours list?")
-    IO.inspect(trait in behaviours)
+    IO.puts("  #{inspect(trait in behaviours)}")
 
     IO.puts("\nChecking each behaviour individually:")
 

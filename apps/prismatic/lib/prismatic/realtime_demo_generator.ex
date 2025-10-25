@@ -9,7 +9,8 @@ defmodule Prismatic.RealtimeDemoGenerator do
   use GenServer
   require Logger
 
-  @interval 3_000  # Generate events every 3 seconds
+  # Generate events every 3 seconds
+  @interval 3_000
 
   # Client API
 
@@ -76,25 +77,34 @@ defmodule Prismatic.RealtimeDemoGenerator do
     Phoenix.PubSub.broadcast(
       PrismaticWeb.PubSub,
       "mcp:system",
-      {:pubsub_event, event_type, %{
-        message: generate_message(event_type),
-        timestamp: DateTime.utc_now(),
-        priority: Enum.random([:low, :normal, :high])
-      }}
+      {:pubsub_event, event_type,
+       %{
+         message: generate_message(event_type),
+         timestamp: DateTime.utc_now(),
+         priority: Enum.random([:low, :normal, :high])
+       }}
     )
 
     Phoenix.PubSub.broadcast(
       PrismaticWeb.PubSub,
       "mcp:broadcast",
-      {:pubsub_event, event_type, %{
-        message: generate_message(event_type),
-        timestamp: DateTime.utc_now()
-      }}
+      {:pubsub_event, event_type,
+       %{
+         message: generate_message(event_type),
+         timestamp: DateTime.utc_now()
+       }}
     )
   end
 
   defp broadcast_mcp_chat_message do
-    agents = ["ARCHER Agent", "Intel Agent", "Analysis Agent", "Coordination Agent", "System Monitor"]
+    agents = [
+      "ARCHER Agent",
+      "Intel Agent",
+      "Analysis Agent",
+      "Coordination Agent",
+      "System Monitor"
+    ]
+
     messages = [
       "Processing intelligence data...",
       "Analysis complete - high confidence",
@@ -109,30 +119,39 @@ defmodule Prismatic.RealtimeDemoGenerator do
     Phoenix.PubSub.broadcast(
       PrismaticWeb.PubSub,
       "mcp:chat",
-      {:chat_message, %{
-        from: Enum.random(agents),
-        message: Enum.random(messages),
-        message_type: "status",
-        timestamp: DateTime.utc_now(),
-        instance_id: "agent-#{System.unique_integer([:positive])}"
-      }}
+      {:chat_message,
+       %{
+         from: Enum.random(agents),
+         message: Enum.random(messages),
+         message_type: "status",
+         timestamp: DateTime.utc_now(),
+         instance_id: "agent-#{System.unique_integer([:positive])}"
+       }}
     )
   end
 
   defp broadcast_mcp_agent_progress do
-    agent_names = ["ARCHER Supreme", "Intel Operative", "Analysis Engine", "Data Processor", "System Monitor"]
+    agent_names = [
+      "ARCHER Supreme",
+      "Intel Operative",
+      "Analysis Engine",
+      "Data Processor",
+      "System Monitor"
+    ]
+
     progress = Enum.random(10..100)
 
     Phoenix.PubSub.broadcast(
       PrismaticWeb.PubSub,
       "mcp:agents",
-      {:agent_progress, %{
-        agent_id: "agent-#{:rand.uniform(1000)}",
-        agent_name: Enum.random(agent_names),
-        progress: progress,
-        status: if(progress == 100, do: "completed", else: "active"),
-        current_step: "Processing step #{div(progress, 10)} of 10"
-      }}
+      {:agent_progress,
+       %{
+         agent_id: "agent-#{:rand.uniform(1000)}",
+         agent_name: Enum.random(agent_names),
+         progress: progress,
+         status: if(progress == 100, do: "completed", else: "active"),
+         current_step: "Processing step #{div(progress, 10)} of 10"
+       }}
     )
   end
 
@@ -140,13 +159,14 @@ defmodule Prismatic.RealtimeDemoGenerator do
     Phoenix.PubSub.broadcast(
       PrismaticWeb.PubSub,
       "mcp:coordination",
-      {:coordination_message, %{
-        from: "Agent-#{:rand.uniform(10)}",
-        to: "Agent-#{:rand.uniform(10)}",
-        message: "Coordination signal - task handoff",
-        timestamp: DateTime.utc_now(),
-        metadata: %{priority: :normal, type: :coordination}
-      }}
+      {:coordination_message,
+       %{
+         from: "Agent-#{:rand.uniform(10)}",
+         to: "Agent-#{:rand.uniform(10)}",
+         message: "Coordination signal - task handoff",
+         timestamp: DateTime.utc_now(),
+         metadata: %{priority: :normal, type: :coordination}
+       }}
     )
   end
 
@@ -156,15 +176,16 @@ defmodule Prismatic.RealtimeDemoGenerator do
     Phoenix.PubSub.broadcast(
       PrismaticWeb.PubSub,
       "mcp:artifacts",
-      {:artifact_created, %{
-        id: "artifact-#{System.unique_integer([:positive])}",
-        artifact_name: Enum.random(artifacts),
-        artifact_type: "document",
-        agent: "Agent-#{:rand.uniform(10)}",
-        path: "/tmp/artifacts/#{Enum.random(artifacts)}",
-        size: :rand.uniform(1000) * 1024,
-        timestamp: DateTime.utc_now()
-      }}
+      {:artifact_created,
+       %{
+         id: "artifact-#{System.unique_integer([:positive])}",
+         artifact_name: Enum.random(artifacts),
+         artifact_type: "document",
+         agent: "Agent-#{:rand.uniform(10)}",
+         path: "/tmp/artifacts/#{Enum.random(artifacts)}",
+         size: :rand.uniform(1000) * 1024,
+         timestamp: DateTime.utc_now()
+       }}
     )
   end
 
@@ -175,17 +196,18 @@ defmodule Prismatic.RealtimeDemoGenerator do
     Phoenix.PubSub.broadcast(
       PrismaticWeb.PubSub,
       "blackboard:frames",
-      {:frame_created, %{
-        id: "frame-#{System.unique_integer([:positive])}",
-        type: Enum.random(frame_types),
-        level: Enum.random(levels),
-        data: %{
-          content: "Real-time blackboard data",
-          confidence: :rand.uniform() |> Float.round(2),
-          source: "Agent-#{:rand.uniform(10)}"
-        },
-        meta: %{created_at: DateTime.utc_now()}
-      }}
+      {:frame_created,
+       %{
+         id: "frame-#{System.unique_integer([:positive])}",
+         type: Enum.random(frame_types),
+         level: Enum.random(levels),
+         data: %{
+           content: "Real-time blackboard data",
+           confidence: :rand.uniform() |> Float.round(2),
+           source: "Agent-#{:rand.uniform(10)}"
+         },
+         meta: %{created_at: DateTime.utc_now()}
+       }}
     )
   end
 

@@ -130,14 +130,15 @@ defmodule PrismaticStorage.TelemetryCoordinator do
               0.0
             end
 
-          # TODO: Implement throughput_history in OperationCollector
-          throughput_history = []
+          # PLAT-343: Get throughput history from OperationCollector ✅
+          throughput_history = Map.get(metrics, :throughput_history, [])
 
           %{
             current_operations_per_second: operations_per_second,
             total_operations: total_operations,
             operations_by_type: operation_counts,
-            operations_by_adapter: %{},  # Not yet implemented in OperationCollector
+            # PLAT-348: Will be implemented with adapter tracking
+            operations_by_adapter: %{},
             throughput_history: format_history_for_charts(throughput_history)
           }
       end
@@ -156,7 +157,9 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       # Get data from system collector
       system_data =
         case Process.whereis(PrismaticStorage.Telemetry.SystemCollector) do
-          nil -> generate_mock_system_data()
+          nil ->
+            generate_mock_system_data()
+
           _pid ->
             raw_data = PrismaticStorage.Telemetry.SystemCollector.get_metrics()
             # Handle empty metrics gracefully
@@ -207,16 +210,42 @@ defmodule PrismaticStorage.TelemetryCoordinator do
           generate_mock_latency_metrics()
 
         _pid ->
-          _metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
-          # TODO: Implement latency tracking in OperationCollector
-          # For now, return default values since OperationCollector doesn't track latency yet
-          latency_history = []
+          metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
+          # PLAT-344: Get latency metrics from OperationCollector ✅
+          latency_samples = metrics[:latency_samples] || []
+
+          # Build latency history from samples (group by timestamp)
+          latency_history =
+            latency_samples
+            |> Enum.group_by(fn sample ->
+              # Group by minute
+              DateTime.from_unix!(sample.timestamp, :millisecond)
+              |> DateTime.truncate(:second)
+              |> Map.put(:second, 0)
+            end)
+            |> Enum.map(fn {timestamp, samples} ->
+              avg_latency =
+                samples
+                |> Enum.map(& &1.latency_ms)
+                |> then(fn latencies ->
+                  if length(latencies) > 0 do
+                    Enum.sum(latencies) / length(latencies)
+                  else
+                    0.0
+                  end
+                end)
+                |> Float.round(2)
+
+              %{timestamp: timestamp, avg_latency_ms: avg_latency}
+            end)
+            |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
+            |> Enum.take(60)
 
           %{
-            avg_latency_ms: 0.0,
-            p50_latency_ms: 0.0,
-            p95_latency_ms: 0.0,
-            p99_latency_ms: 0.0,
+            avg_latency_ms: metrics[:avg_latency_ms] || 0.0,
+            p50_latency_ms: metrics[:p50_latency_ms] || 0.0,
+            p95_latency_ms: metrics[:p95_latency_ms] || 0.0,
+            p99_latency_ms: metrics[:p99_latency_ms] || 0.0,
             latency_history: format_history_for_charts(latency_history)
           }
       end
@@ -237,22 +266,23 @@ defmodule PrismaticStorage.TelemetryCoordinator do
           generate_mock_error_metrics()
 
         _pid ->
-          _metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
-          # TODO: Add error tracking to OperationCollector
-          error_data = %{
-            total_errors: 0,
-            errors_by_type: %{},
-            errors_by_adapter: %{},
-            error_rate: 0.0,
-            error_rate_history: []
-          }
+          metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
+          # PLAT-345: Get error metrics from OperationCollector ✅
+          total_errors = metrics[:total_errors] || 0
+          errors_by_type = metrics[:errors_by_type] || %{}
+          errors_by_adapter = metrics[:errors_by_adapter] || %{}
+          error_rate = metrics[:error_rate] || 0.0
+
+          # Error rate history can be derived from throughput history
+          # Will be implemented with historical tracking
+          error_rate_history = []
 
           %{
-            current_error_rate: error_data.error_rate,
-            total_errors: error_data.total_errors,
-            errors_by_type: error_data.errors_by_type,
-            errors_by_adapter: error_data.errors_by_adapter,
-            error_rate_history: format_history_for_charts(error_data.error_rate_history)
+            current_error_rate: error_rate,
+            total_errors: total_errors,
+            errors_by_type: errors_by_type,
+            errors_by_adapter: errors_by_adapter,
+            error_rate_history: format_history_for_charts(error_rate_history)
           }
       end
     rescue
@@ -278,8 +308,8 @@ defmodule PrismaticStorage.TelemetryCoordinator do
                 generate_mock_adapter_health(adapter)
 
               _pid ->
-                # TODO: Implement get_adapter_health in AdapterMonitor
-                %{healthy: true, error_rate: 0.0, response_time: 0.1}
+                # PLAT-346: Get adapter health from AdapterMonitor ✅
+                PrismaticStorage.Telemetry.AdapterMonitor.get_adapter_health(adapter)
             end
 
           # Get performance data
@@ -289,9 +319,8 @@ defmodule PrismaticStorage.TelemetryCoordinator do
                 generate_mock_adapter_performance(adapter)
 
               _pid ->
-                # TODO: Implement get_adapter_performance in AdapterMonitor
-                # For now, return mock data
-                generate_mock_adapter_performance(adapter)
+                # PLAT-347: Get adapter performance from AdapterMonitor ✅
+                PrismaticStorage.Telemetry.AdapterMonitor.get_adapter_performance(adapter)
             end
 
           # Get operation data
@@ -303,7 +332,8 @@ defmodule PrismaticStorage.TelemetryCoordinator do
               _pid ->
                 # Get all metrics and extract data for this adapter
                 _metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
-                # TODO: Filter metrics by adapter once adapter tracking is implemented
+
+                # TODO(PLAT-348): Filter metrics by adapter once adapter tracking is implemented [priority:medium, telemetry]
                 # For now, return empty map
                 %{}
             end
@@ -369,7 +399,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
             []
 
           _pid ->
-            # TODO: Implement get_active_alerts in HealthCollector
+            # TODO(PLAT-349): Implement get_active_alerts in HealthCollector [priority:medium, telemetry]
             # For now, derive alerts from health status
             health = PrismaticStorage.Telemetry.HealthCollector.get_health()
 
@@ -468,15 +498,8 @@ defmodule PrismaticStorage.TelemetryCoordinator do
                   PrismaticStorage.Telemetry.OperationCollector.get_metrics()
 
                 :adapter_monitor ->
-                  # TODO: Implement get_performance_summary in AdapterMonitor
-                  # For now, return alerts as performance indicator
-                  alerts = PrismaticStorage.Telemetry.AdapterMonitor.get_alerts()
-
-                  %{
-                    alerts: alerts,
-                    alert_count: length(alerts),
-                    timestamp: DateTime.utc_now()
-                  }
+                  # PLAT-350: Get performance summary from AdapterMonitor ✅
+                  PrismaticStorage.Telemetry.AdapterMonitor.get_performance_summary()
 
                 :health_collector ->
                   health = PrismaticStorage.Telemetry.HealthCollector.get_health()
@@ -520,6 +543,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
     case Process.whereis(PrismaticStorage.Telemetry.SystemCollector) do
       nil ->
         generate_mock_system_data()
+
       _pid ->
         raw_data = PrismaticStorage.Telemetry.SystemCollector.get_metrics()
         # Handle empty metrics gracefully
@@ -536,6 +560,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
         nil ->
           generate_mock_operations_data()
+
         _pid ->
           raw_metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
 
@@ -557,11 +582,19 @@ defmodule PrismaticStorage.TelemetryCoordinator do
               0.0
             end
 
+          # Calculate average latency from collected metrics
+          latencies = Map.get(raw_metrics, :latencies, [])
+          avg_latency_ms = calculate_average_latency(latencies)
+
+          # Calculate error rate from collected metrics
+          errors = Map.get(raw_metrics, :errors, [])
+          error_rate = calculate_error_rate(errors, total_operations)
+
           %{
             operations_per_second: operations_per_second,
             total_operations: total_operations,
-            avg_latency_ms: 0.0,  # TODO: Implement latency tracking
-            error_rate: 0.0       # TODO: Implement error tracking
+            avg_latency_ms: avg_latency_ms,
+            error_rate: error_rate
           }
       end
     rescue
@@ -577,16 +610,8 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         generate_mock_adapter_summary()
 
       _pid ->
-        # TODO: Implement get_performance_summary in AdapterMonitor
-        # For now, return alerts-based summary
-        alerts = PrismaticStorage.Telemetry.AdapterMonitor.get_alerts()
-
-        %{
-          total_adapters: length(get_registered_adapters()),
-          healthy_adapters: length(get_registered_adapters()) - length(alerts),
-          alerts: alerts,
-          timestamp: DateTime.utc_now()
-        }
+        # PLAT-350: Get performance summary from AdapterMonitor ✅
+        PrismaticStorage.Telemetry.AdapterMonitor.get_performance_summary()
     end
   end
 
@@ -674,8 +699,10 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       cpu_usage: get_in(system_metrics, [:cpu, :usage_percent]) || 0.0,
       memory_usage: get_in(system_metrics, [:memory, :system_usage_percent]) || 0.0,
       disk_usage: get_in(system_metrics, [:disk, :usage_percent]) || 0.0,
-      network_rx_mbps: Float.round((get_in(system_metrics, [:network, :rx_bytes_per_sec]) || 0.0) / 1_048_576, 2),
-      network_tx_mbps: Float.round((get_in(system_metrics, [:network, :tx_bytes_per_sec]) || 0.0) / 1_048_576, 2),
+      network_rx_mbps:
+        Float.round((get_in(system_metrics, [:network, :rx_bytes_per_sec]) || 0.0) / 1_048_576, 2),
+      network_tx_mbps:
+        Float.round((get_in(system_metrics, [:network, :tx_bytes_per_sec]) || 0.0) / 1_048_576, 2),
       vm_process_count: get_in(system_metrics, [:vm, :process_count]) || 0,
       uptime_hours: Float.round((Map.get(system_metrics, :uptime, 0) || 0) / 3600, 1)
     }
@@ -706,6 +733,32 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   end
 
   ## Private Functions - Utilities
+
+  defp calculate_average_latency([]), do: 0.0
+
+  defp calculate_average_latency(latencies) when is_list(latencies) do
+    case length(latencies) do
+      0 ->
+        0.0
+
+      count ->
+        sum = Enum.sum(latencies)
+        Float.round(sum / count, 2)
+    end
+  end
+
+  defp calculate_average_latency(_), do: 0.0
+
+  defp calculate_error_rate([], _total_ops), do: 0.0
+  defp calculate_error_rate(_errors, 0), do: 0.0
+
+  defp calculate_error_rate(errors, total_operations) when is_list(errors) do
+    error_count = length(errors)
+    rate = error_count / total_operations * 100
+    Float.round(rate, 2)
+  end
+
+  defp calculate_error_rate(_errors, _total_ops), do: 0.0
 
   defp get_registered_adapters do
     try do

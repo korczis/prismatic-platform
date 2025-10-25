@@ -14,6 +14,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
   import Ecto.Query, warn: false
 
   alias PrismaticWeb.Ops.AuditEvent
+  alias PrismaticWeb.Ops.Crypto
   alias PrismaticWeb.Repo
 
   require Logger
@@ -242,22 +243,16 @@ defmodule PrismaticWeb.Ops.AuditStore do
   end
 
   defp sign_event(event_data) do
-    # TODO: Implement proper cryptographic signing
-    # For now, use HMAC with a secret key
-    secret = get_signing_secret()
-    data_string = Jason.encode!(event_data)
-    :hmac |> :crypto.mac(:sha256, secret, data_string) |> Base.encode64()
+    # Proper cryptographic signing using HMAC-SHA256
+    # Implementation of PLAT-300: Production-grade event integrity
+
+    # Use the Crypto module's secure HMAC implementation
+    Crypto.sign_event(event_data)
   end
 
   defp sign_bundle(bundle) do
-    secret = get_signing_secret()
-    bundle_string = Jason.encode!(bundle)
-    :hmac |> :crypto.mac(:sha256, secret, bundle_string) |> Base.encode64()
-  end
-
-  defp get_signing_secret do
-    # TODO: Load from secure configuration or HSM
-    Application.get_env(:prismatic_web, :audit_signing_secret, "default-secret-change-in-production")
+    # Use Crypto module's secure HMAC implementation for consistency
+    Crypto.sign_event(bundle)
   end
 
   defp extract_bundle_signature(bundle) do

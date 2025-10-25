@@ -483,7 +483,7 @@ defmodule Prismatic.MCP.Manifest do
   defp get_blackboard_topics do
     try do
       case blackboard_available?() do
-        # TODO: Implement when Blackboard messaging is available
+        # TODO(PLAT-1147): Implement when Blackboard messaging is available [priority:high, misc]
         true -> []
         false -> []
       end
@@ -495,7 +495,7 @@ defmodule Prismatic.MCP.Manifest do
   defp count_blackboard_messages do
     try do
       case blackboard_available?() do
-        # TODO: Implement when Blackboard messaging is available
+        # TODO(PLAT-1148): Implement when Blackboard messaging is available [priority:high, misc]
         true -> 0
         false -> 0
       end

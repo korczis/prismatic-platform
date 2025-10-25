@@ -493,7 +493,7 @@ defmodule Prismatic.LLM.Agent do
 
   defp build_context_messages(conversation, _config) do
     # For now, return all messages in context window
-    # TODO: Implement context window truncation based on token limits
+    # TODO(PLAT-1144): Implement context window truncation based on token limits [priority:high, misc]
     conversation.context_window
   end
 

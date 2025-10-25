@@ -659,7 +659,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp calculate_capability_match(society_capabilities, required_capabilities) do
-    if length(required_capabilities) == 0 do
+    if Enum.empty?(required_capabilities) do
       1.0
     else
       matched = Enum.count(required_capabilities, &(&1 in society_capabilities))

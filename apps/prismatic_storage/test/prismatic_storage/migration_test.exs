@@ -18,6 +18,7 @@ defmodule PrismaticStorage.MigrationTest do
 
     def get(adapter, key, _opts \\ []) do
       data = Process.get({:adapter_data, adapter}, adapter.data)
+
       case Map.fetch(data, key) do
         {:ok, value} -> {:ok, value}
         :error -> {:error, :not_found}
@@ -68,6 +69,7 @@ defmodule PrismaticStorage.MigrationTest do
       assert :ok = Migration.rollback_migration(target, [])
     end
   end
+
   describe "edge and error cases" do
     test "execute/3 with missing traits returns error" do
       source = %{}

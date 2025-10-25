@@ -20,6 +20,7 @@ defmodule PrismaticWeb.Telemetry.ErrorMetrics do
 
   def handle_event([:prismatic_web, :router, :not_found], _measurements, metadata, _config) do
     Logger.info("[Telemetry] 404 error tracked", metadata)
+
     :telemetry.execute(
       [:prismatic_web, :errors, :not_found],
       %{count: 1},
@@ -29,6 +30,7 @@ defmodule PrismaticWeb.Telemetry.ErrorMetrics do
 
   def handle_event([:phoenix, :endpoint, :error_rendered], %{status: 500}, metadata, _config) do
     Logger.info("[Telemetry] 500 error tracked", metadata)
+
     :telemetry.execute(
       [:prismatic_web, :errors, :internal_server_error],
       %{count: 1},

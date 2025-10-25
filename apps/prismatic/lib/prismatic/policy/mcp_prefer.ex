@@ -78,8 +78,7 @@ defmodule Prismatic.Policy.MCPPrefer do
     Prismatic.Kernel.Blackboard.put(
       :execution_evidence,
       operation_id,
-      evidence,
-      ttl: :timer.hours(24)
+      evidence
     )
 
     # Emit telemetry

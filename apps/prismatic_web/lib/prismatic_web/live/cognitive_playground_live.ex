@@ -804,8 +804,8 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
     # Load network data
     network_data = build_network_data()
 
-    # Load system metrics
-    system_metrics = get_system_metrics()
+    # Load system metrics (pass event_buffer for events_per_minute calculation)
+    system_metrics = get_system_metrics(socket.assigns.event_buffer)
 
     # Load heatmap data
     heatmap_data = build_heatmap_data()
@@ -850,13 +850,14 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   defp build_network_data do
     societies = Societies.list_societies()
+    edges = build_network_edges(societies)
 
     %{
       nodes: build_network_nodes(societies),
-      edges: build_network_edges(societies),
+      edges: edges,
       node_count: length(societies),
-      # TODO: Calculate actual edges
-      edge_count: 0
+      # PLAT-1236: Calculate actual edges ✅
+      edge_count: length(edges)
     }
   end
 
@@ -873,24 +874,24 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   end
 
   defp build_network_edges(_societies) do
-    # TODO: Build actual relationship edges
+    # TODO(PLAT-1237): Build actual relationship edges [priority:low, ui]
     []
   end
 
-  defp get_system_metrics do
+  defp get_system_metrics(event_buffer) do
     societies_stats = Societies.get_stats()
 
     %{
       total_entities: societies_stats.total_societies,
       active_processes: length(societies_stats.runtime_societies),
-      events_per_minute: calculate_events_per_minute(),
+      events_per_minute: calculate_events_per_minute(event_buffer),
       memory_usage: :erlang.memory(:total),
       process_count: :erlang.system_info(:process_count)
     }
   end
 
   defp build_heatmap_data do
-    # TODO: Build actual heatmap data from modality events
+    # TODO(PLAT-1238): Build actual heatmap data from modality events [priority:low, data, ui]
     %{
       timeframe: :hour,
       bin_size: :minute,
@@ -900,13 +901,23 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   end
 
   defp update_network_data(socket, _event) do
-    # TODO: Update network visualization based on event
+    # TODO(PLAT-1239): Update network visualization based on event [priority:low, misc]
     socket
   end
 
-  defp calculate_events_per_minute do
-    # TODO: Calculate from actual event stream
-    42
+  # PLAT-1240: Calculate from actual event stream ✅
+  defp calculate_events_per_minute(event_buffer) do
+    one_minute_ago = DateTime.add(DateTime.utc_now(), -60, :second)
+
+    event_buffer
+    |> Enum.filter(fn event ->
+      DateTime.after?(event.timestamp, one_minute_ago)
+    end)
+    |> length()
+  rescue
+    _error ->
+      # Fallback if event_buffer is malformed or empty
+      0
   end
 
   defp entity_icon(:agent), do: "hero-user"

@@ -19,6 +19,10 @@ defmodule PrismaticWeb.ObservabilityController do
   alias PrismaticWeb.Metrics.Collector
   alias PrismaticWeb.Telemetry.Observability
 
+  # Security: Whitelists for alert rule validation (prevents atom exhaustion)
+  @valid_operators ~w(gt gte lt lte eq neq)a
+  @valid_severities ~w(info warning critical)a
+
   tags(["Observability"])
 
   operation(:get_metrics,
@@ -379,13 +383,18 @@ defmodule PrismaticWeb.ObservabilityController do
   ## Private Functions
 
   defp normalize_rule_params(params) do
+    # Security: Validate operator and severity against whitelists
+    operator = Support.AtomValidator.validate_atom(params["operator"], @valid_operators, :eq)
+    severity_str = params["severity"] || "warning"
+    severity = Support.AtomValidator.validate_atom(severity_str, @valid_severities, :warning)
+
     %{
       name: params["name"],
       description: params["description"],
       metric_name: params["metric_name"],
       threshold: params["threshold"],
-      operator: String.to_atom(params["operator"]),
-      severity: String.to_atom(params["severity"] || "warning"),
+      operator: operator,
+      severity: severity,
       enabled: params["enabled"] || true,
       metadata: params["metadata"] || %{}
     }

@@ -24,13 +24,14 @@ defmodule Mix.Tasks.Prismatic.Db.Setup do
     Logger.info("Connecting to PostgreSQL at #{host}:#{port} as #{username}")
 
     # Connect to postgres database
-    {:ok, conn} = Postgrex.start_link(
-      hostname: host,
-      port: port,
-      username: username,
-      password: password,
-      database: "postgres"
-    )
+    {:ok, conn} =
+      Postgrex.start_link(
+        hostname: host,
+        port: port,
+        username: username,
+        password: password,
+        database: "postgres"
+      )
 
     # Create prismatic database if it doesn't exist
     case Postgrex.query(conn, "SELECT 1 FROM pg_database WHERE datname = 'prismatic'", []) do
@@ -51,13 +52,14 @@ defmodule Mix.Tasks.Prismatic.Db.Setup do
     GenServer.stop(conn)
 
     # Connect to prismatic database
-    {:ok, prismatic_conn} = Postgrex.start_link(
-      hostname: host,
-      port: port,
-      username: username,
-      password: password,
-      database: "prismatic"
-    )
+    {:ok, prismatic_conn} =
+      Postgrex.start_link(
+        hostname: host,
+        port: port,
+        username: username,
+        password: password,
+        database: "prismatic"
+      )
 
     # Enable extensions
     extensions = [
@@ -68,6 +70,7 @@ defmodule Mix.Tasks.Prismatic.Db.Setup do
 
     Enum.each(extensions, fn {ext, name} ->
       Logger.info("Enabling #{name} extension...")
+
       case Postgrex.query(prismatic_conn, "CREATE EXTENSION IF NOT EXISTS \"#{ext}\" CASCADE", []) do
         {:ok, _} -> Logger.info("Extension #{name} enabled")
         {:error, error} -> Logger.warning("Could not enable #{name}: #{inspect(error)}")

@@ -35,7 +35,7 @@ defmodule PrismaticAudio.Application do
     opts = [strategy: :one_for_one, name: PrismaticAudio.Supervisor]
 
     case Supervisor.start_link(children, opts) do
-      {:ok, pid} = result ->
+      {:ok, _pid} = result ->
         # Start circuit breakers for each provider
         start_circuit_breakers(providers)
         result

@@ -297,15 +297,10 @@ defmodule Prismatic.Search.RAG do
         {:error, :query_required}
 
       query_text ->
-        case Service.search_all(query_text, user_context, search_opts) do
-          {:ok, results} ->
-            memories = Enum.map(results, &transform_to_context_item/1)
-            {:ok, memories}
-
-          {:error, reason} = error ->
-            Logger.error("[RAG] Episodic memory recall failed: #{inspect(reason)}")
-            error
-        end
+        # Service.search_all/3 always returns {:ok, results}
+        {:ok, results} = Service.search_all(query_text, user_context, search_opts)
+        memories = Enum.map(results, &transform_to_context_item/1)
+        {:ok, memories}
     end
   end
 
@@ -430,7 +425,7 @@ defmodule Prismatic.Search.RAG do
   defp maybe_rerank(items, _query, false), do: items
 
   defp maybe_rerank(items, _query, true) do
-    # TODO: Implement semantic reranking with cross-encoder
+    # TODO(PLAT-1209): Implement semantic reranking with cross-encoder [priority:high, misc]
     # For now, just sort by relevance score
     Enum.sort_by(items, & &1.relevance, :desc)
   end

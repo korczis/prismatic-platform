@@ -127,7 +127,7 @@ defmodule PrismaticWeb.AudioChannel do
   # ============================================================================
 
   @impl true
-  def terminate(reason, socket) do
+  def terminate(_reason, socket) do
     session_id = socket.assigns[:session_id]
 
     if session_id do

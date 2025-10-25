@@ -155,16 +155,12 @@ defmodule Integration.ApplicationRegistryTest do
   setup do
     # Start all components with MCP/Blackboard enabled for integration testing
     start_supervised!(
-      {ApplicationRegistry,
-       enable_mcp_sync: true, enable_blackboard: true, enable_pubsub: true}
+      {ApplicationRegistry, enable_mcp_sync: true, enable_blackboard: true, enable_pubsub: true}
     )
 
     start_supervised!(
       {HealthMonitor,
-       check_interval: 100,
-       failure_threshold: 3,
-       check_timeout: 50,
-       parallel_checks: true}
+       check_interval: 100, failure_threshold: 3, check_timeout: 50, parallel_checks: true}
     )
 
     # Subscribe to all events

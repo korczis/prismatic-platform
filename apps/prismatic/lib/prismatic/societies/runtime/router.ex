@@ -373,10 +373,24 @@ defmodule Prismatic.Societies.Runtime.Router do
   def handle_investigation_event(%{investigation_id: investigation_id} = event) do
     Logger.info("Handling investigation event: #{investigation_id}")
 
-    # TODO: Route to appropriate investigation handler
-    # For now, just log the event
-    Logger.debug("Investigation event: #{inspect(event)}")
-    :ok
+    # Route to OSINT Investigation Orchestrator
+    case event do
+      %{action: :start, params: params} ->
+        Prismatic.OSINT.InvestigationOrchestrator.start_investigation(params)
+
+      %{action: :stop} ->
+        Prismatic.OSINT.InvestigationOrchestrator.stop_investigation(investigation_id)
+
+      %{action: :status} ->
+        Prismatic.OSINT.InvestigationOrchestrator.get_status(investigation_id)
+
+      %{action: :results} ->
+        Prismatic.OSINT.InvestigationOrchestrator.get_results(investigation_id)
+
+      _ ->
+        Logger.debug("Unknown investigation event action: #{inspect(event)}")
+        {:error, :unknown_action}
+    end
   end
 
   ## Command Parsing
@@ -502,27 +516,56 @@ defmodule Prismatic.Societies.Runtime.Router do
   end
 
   defp execute_agent_command(%{action: :list}, _event) do
-    # TODO: Integrate with actual agent registry
-    # For now, return mock data
-    agents = [
-      %{id: "osint-analyst-001", status: :active, society: "OSINT Alpha"},
-      %{id: "data-collector-001", status: :active, society: "OSINT Alpha"},
-      %{id: "threat-analyst-001", status: :idle, society: "Threat Analysis"}
-    ]
+    # Fetch agents from Agent Registry (conditional on module availability)
+    # Using apply/3 to avoid compile-time dependency
+    try do
+      agents = apply(PrismaticWeb.Contexts.AgentRegistry, :list_agents, [])
 
-    {:ok, agents}
+      agent_list =
+        Enum.map(agents, fn agent ->
+          %{
+            id: agent.id,
+            name: agent.name,
+            classification: agent.classification,
+            tier: agent.tier,
+            status: :active
+          }
+        end)
+
+      {:ok, agent_list}
+    rescue
+      UndefinedFunctionError ->
+        Logger.warning("PrismaticWeb.Contexts.AgentRegistry not available, returning empty list")
+        {:ok, []}
+    end
   end
 
   defp execute_agent_command(%{action: :status, agent_id: agent_id}, _event) do
-    # TODO: Integrate with actual agent registry
-    # For now, return mock status
-    status = %{
-      id: agent_id,
-      status: :active,
-      current_task: nil,
-      last_active: DateTime.utc_now()
-    }
+    # Fetch agent status from Agent Registry (conditional on module availability)
+    # Using apply/3 to avoid compile-time dependency
+    try do
+      case apply(PrismaticWeb.Contexts.AgentRegistry, :get_agent, [agent_id]) do
+        nil ->
+          Logger.warning("Agent not found in registry: #{agent_id}")
+          {:error, :agent_not_found}
 
-    {:ok, status}
+        agent ->
+          status = %{
+            id: agent.id,
+            name: agent.name,
+            classification: agent.classification,
+            tier: agent.tier,
+            status: :active,
+            capabilities: agent.primary_domains || [],
+            last_active: DateTime.utc_now()
+          }
+
+          {:ok, status}
+      end
+    rescue
+      UndefinedFunctionError ->
+        Logger.warning("PrismaticWeb.Contexts.AgentRegistry not available")
+        {:error, :registry_unavailable}
+    end
   end
 end

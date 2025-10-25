@@ -57,6 +57,7 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
   defp maybe_add_hsts(conn, config) do
     env = System.get_env("MIX_ENV") || "dev"
     force_ssl = Keyword.get(config, :force_ssl, env == "prod")
+
     if force_ssl do
       max_age = Keyword.get(config, :hsts_max_age, 31_536_000)
       put_resp_header(conn, "strict-transport-security", "max-age=#{max_age}; includeSubDomains")

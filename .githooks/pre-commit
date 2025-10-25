@@ -1,0 +1,217 @@
+#!/bin/bash
+#
+# Pre-commit hook enforcing ARCHER SUPREME zero-warning policy
+#
+# This hook PREVENTS commits that introduce compilation warnings or Credo violations
+# in accordance with the mandatory requirements in CLAUDE.md
+#
+
+set -e
+
+echo "🏹 ARCHER SUPREME PRE-COMMIT ENFORCEMENT"
+echo "=================================================="
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Function to print colored output
+print_status() {
+    echo -e "${BLUE}🔍 $1${NC}"
+}
+
+print_success() {
+    echo -e "${GREEN}✅ $1${NC}"
+}
+
+print_error() {
+    echo -e "${RED}❌ $1${NC}"
+}
+
+print_warning() {
+    echo -e "${YELLOW}⚠️  $1${NC}"
+}
+
+# Check if we're in a Mix project
+if [ ! -f "mix.exs" ]; then
+    print_error "Not in an Elixir Mix project directory"
+    exit 1
+fi
+
+print_status "Fetching dependencies..."
+mix deps.get --quiet
+
+print_status "Checking code formatting..."
+if ! mix format --check-formatted; then
+    print_error "Code is not properly formatted"
+    print_warning "Run 'mix format' to fix formatting issues"
+    exit 1
+fi
+print_success "Code formatting is correct"
+
+print_status "CRITICAL CHECK: Zero warnings compilation (dev)..."
+if ! MIX_ENV=dev mix compile --warnings-as-errors --force 2>/dev/null; then
+    print_error "COMPILATION FAILED with warnings in DEV environment"
+    echo ""
+    print_warning "ARCHER SUPREME POLICY VIOLATION:"
+    print_warning "All code must compile with ZERO warnings"
+    echo ""
+    print_warning "To see the warnings, run:"
+    print_warning "  MIX_ENV=dev mix compile --force"
+    echo ""
+    print_warning "Fix all warnings and try committing again."
+    exit 1
+fi
+print_success "Dev compilation passed with zero warnings"
+
+print_status "CRITICAL CHECK: Zero warnings compilation (test)..."
+if ! MIX_ENV=test mix compile --warnings-as-errors --force 2>/dev/null; then
+    print_error "COMPILATION FAILED with warnings in TEST environment"
+    echo ""
+    print_warning "ARCHER SUPREME POLICY VIOLATION:"
+    print_warning "All code must compile with ZERO warnings"
+    echo ""
+    print_warning "To see the warnings, run:"
+    print_warning "  MIX_ENV=test mix compile --force"
+    echo ""
+    print_warning "Fix all warnings and try committing again."
+    exit 1
+fi
+print_success "Test compilation passed with zero warnings"
+
+print_status "CRITICAL CHECK: Credo strict mode..."
+if ! mix credo --strict 2>/dev/null; then
+    print_error "CREDO STRICT MODE FAILED"
+    echo ""
+    print_warning "ARCHER SUPREME POLICY VIOLATION:"
+    print_warning "All code must pass Credo strict mode checks"
+    echo ""
+    print_warning "To see the issues, run:"
+    print_warning "  mix credo --strict"
+    echo ""
+    print_warning "Fix all Credo violations and try committing again."
+    exit 1
+fi
+print_success "Credo strict mode passed"
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# STATIC ANALYSIS GATES (Based on comprehensive codebase scan)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+print_status "STATIC ANALYSIS: Memory safety (String.to_atom)..."
+ATOM_VIOLATIONS=$(grep -rn "String\.to_atom(" lib/ apps/*/lib/ 2>/dev/null | grep -v "^test/\|^config/\|^priv/repo/migrations/" || true)
+if [ -n "$ATOM_VIOLATIONS" ]; then
+    print_error "MEMORY SAFETY VIOLATION: String.to_atom found in production code"
+    echo ""
+    print_warning "String.to_atom/1 creates unbounded atoms → memory leak vulnerability"
+    echo ""
+    echo "$ATOM_VIOLATIONS"
+    echo ""
+    print_warning "Use String.to_existing_atom/1 with whitelist instead:"
+    print_warning "  @valid_atoms ~w(foo bar baz)a"
+    print_warning "  def process(name) when name in @valid_atoms, do: name"
+    exit 1
+fi
+print_success "Memory safety: No String.to_atom violations"
+
+print_status "STATIC ANALYSIS: Timing patterns (Process.sleep)..."
+SLEEP_VIOLATIONS=$(grep -rn "Process\.sleep\|:timer\.sleep" lib/ apps/*/lib/ 2>/dev/null || true)
+if [ -n "$SLEEP_VIOLATIONS" ]; then
+    print_error "TIMING VIOLATION: Process.sleep found in production code"
+    echo ""
+    print_warning "Process.sleep/1 blocks processes → kills throughput"
+    echo ""
+    echo "$SLEEP_VIOLATIONS"
+    echo ""
+    print_warning "Use non-blocking alternatives:"
+    print_warning "  Process.send_after(self(), :retry, 1000)"
+    print_warning "  # Or use exponential backoff pattern"
+    exit 1
+fi
+print_success "Timing patterns: No Process.sleep violations"
+
+print_status "STATIC ANALYSIS: Guard functions (Decimal.* in guards)..."
+GUARD_VIOLATIONS=$(grep -rn "when.*Decimal\." lib/ apps/*/lib/ 2>/dev/null || true)
+if [ -n "$GUARD_VIOLATIONS" ]; then
+    print_error "GUARD VIOLATION: Decimal.* function call in guard (compilation failure)"
+    echo ""
+    print_warning "Function calls not allowed in guards (except BIFs)"
+    echo ""
+    echo "$GUARD_VIOLATIONS"
+    echo ""
+    print_warning "Extract logic to function body:"
+    print_warning "  def process(amount) do"
+    print_warning "    if Decimal.positive?(amount) do"
+    print_warning "      # implementation"
+    print_warning "    end"
+    print_warning "  end"
+    exit 1
+fi
+print_success "Guard functions: No Decimal.* in guards"
+
+print_status "STATIC ANALYSIS: TODO format (ticket references)..."
+TODO_VIOLATIONS=$(grep -rn "# TODO[^(]" lib/ apps/*/lib/ 2>/dev/null || true)
+if [ -n "$TODO_VIOLATIONS" ]; then
+    print_error "TODO FORMAT VIOLATION: TODO without ticket reference"
+    echo ""
+    print_warning "All TODOs must include ticket reference and priority"
+    echo ""
+    echo "$TODO_VIOLATIONS"
+    echo ""
+    print_warning "Correct format:"
+    print_warning "  # TODO(PLAT-456): Description [priority:high, security]"
+    print_warning "  # FIXME(PLAT-789): Race condition [priority:critical, correctness]"
+    exit 1
+fi
+print_success "TODO format: All TODOs have ticket references"
+
+print_status "STATIC ANALYSIS: TODO count limits..."
+TODO_COUNT=$(grep -r "# TODO\|# FIXME" lib/ apps/*/lib/ 2>/dev/null | wc -l | tr -d ' ')
+TODO_LIMIT=50
+if [ "$TODO_COUNT" -gt "$TODO_LIMIT" ]; then
+    print_warning "TODO COUNT HIGH: $TODO_COUNT TODOs (limit: $TODO_LIMIT)"
+    print_warning "Consider addressing some TODOs before adding new ones"
+    echo ""
+    print_warning "Top files with TODOs:"
+    grep -r "# TODO\|# FIXME" lib/ apps/*/lib/ 2>/dev/null | cut -d: -f1 | sort | uniq -c | sort -rn | head -5
+    echo ""
+    # Warning only, don't block commit
+else
+    print_success "TODO count: $TODO_COUNT/$TODO_LIMIT (within limits)"
+fi
+
+print_status "Running test suite..."
+if ! mix test --quiet; then
+    print_error "TEST SUITE FAILED"
+    echo ""
+    print_warning "ARCHER SUPREME POLICY VIOLATION:"
+    print_warning "All tests must pass before commit"
+    echo ""
+    print_warning "To see the test failures, run:"
+    print_warning "  mix test"
+    echo ""
+    print_warning "Fix all failing tests and try committing again."
+    exit 1
+fi
+print_success "All tests passed"
+
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "🏆 ARCHER SUPREME + STATIC ANALYSIS QUALITY GATES: ALL PASSED"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+print_success "Zero warnings compilation ✅"
+print_success "Credo strict mode compliance ✅"
+print_success "Memory safety (String.to_atom) ✅"
+print_success "Timing patterns (Process.sleep) ✅"
+print_success "Guard functions (Decimal.*) ✅"
+print_success "TODO format & limits ✅"
+print_success "All tests passing ✅"
+print_success "Code formatting correct ✅"
+echo ""
+echo -e "${GREEN}🎯 COMMIT APPROVED - Legendary code quality + production safety${NC}"
+echo ""
+
+exit 0

@@ -238,30 +238,30 @@ defmodule PrismaticWeb.OsintInvestigateLive do
 
   # View helpers
 
-  defp format_status(:active), do: "Active"
-  defp format_status(:completed), do: "Completed"
-  defp format_status(:failed), do: "Failed"
-  defp format_status(:archived), do: "Archived"
-  defp format_status(status), do: status |> to_string() |> String.capitalize()
+  defp _format_status(:active), do: "Active"
+  defp _format_status(:completed), do: "Completed"
+  defp _format_status(:failed), do: "Failed"
+  defp _format_status(:archived), do: "Archived"
+  defp _format_status(status), do: status |> to_string() |> String.capitalize()
 
-  defp status_color(:active), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp status_color(:completed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp status_color(:failed), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp status_color(:archived), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-  defp status_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp _status_color(:active), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp _status_color(:completed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp _status_color(:failed), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp _status_color(:archived), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp _status_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
-  defp verification_status_icon(:verified), do: "✅"
-  defp verification_status_icon(:pending), do: "⚠️"
-  defp verification_status_icon(:failed), do: "❌"
-  defp verification_status_icon(_), do: "⏳"
+  defp _verification_status_icon(:verified), do: "✅"
+  defp _verification_status_icon(:pending), do: "⚠️"
+  defp _verification_status_icon(:failed), do: "❌"
+  defp _verification_status_icon(_), do: "⏳"
 
-  defp format_date(date) when is_nil(date), do: "N/A"
+  defp _format_date(date) when is_nil(date), do: "N/A"
 
-  defp format_date(%DateTime{} = date) do
+  defp _format_date(%DateTime{} = date) do
     Calendar.strftime(date, "%Y-%m-%d %H:%M")
   end
 
-  defp format_date(date), do: to_string(date)
+  defp _format_date(date), do: to_string(date)
 
   # Template
 
@@ -323,16 +323,16 @@ defmodule PrismaticWeb.OsintInvestigateLive do
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= if @live_action == :index do %>
-          {render_investigation_list(assigns)}
+          {_render_investigation_list(assigns)}
         <% else %>
-          {render_investigation_detail(assigns)}
+          {_render_investigation_detail(assigns)}
         <% end %>
       </div>
     </div>
     """
   end
 
-  defp render_investigation_list(assigns) do
+  defp _render_investigation_list(assigns) do
     ~H"""
     <!-- Metrics Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -555,8 +555,8 @@ defmodule PrismaticWeb.OsintInvestigateLive do
                   <div class="flex items-center justify-between">
                     <div class="flex items-center">
                       <div class="flex-shrink-0">
-                        <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{status_color(investigation.status)}"}>
-                          {verification_status_icon(investigation.verification_status)} {format_status(
+                        <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{_status_color(investigation.status)}"}>
+                          {_verification_status_icon(investigation.verification_status)} {_format_status(
                             investigation.status
                           )}
                         </span>
@@ -566,14 +566,14 @@ defmodule PrismaticWeb.OsintInvestigateLive do
                           {investigation.target}
                         </div>
                         <div class="text-sm text-gray-500 dark:text-gray-400">
-                          {investigation.type} • Created {format_date(investigation.created_at)}
+                          {investigation.type} • Created {_format_date(investigation.created_at)}
                         </div>
                       </div>
                     </div>
                     <div class="flex items-center">
                       <div class="text-sm text-gray-500 dark:text-gray-400">
                         <%= if investigation.completed_at do %>
-                          Completed {format_date(investigation.completed_at)}
+                          Completed {_format_date(investigation.completed_at)}
                         <% else %>
                           In progress
                         <% end %>
@@ -602,7 +602,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
     """
   end
 
-  defp render_investigation_detail(assigns) do
+  defp _render_investigation_detail(assigns) do
     ~H"""
     <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg">
       <div class="px-4 py-5 sm:px-6">
@@ -634,8 +634,8 @@ defmodule PrismaticWeb.OsintInvestigateLive do
             <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</dt>
               <dd class="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2">
-                <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{status_color(@investigation.status)}"}>
-                  {verification_status_icon(@investigation.verification_status)} {format_status(
+                <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{_status_color(@investigation.status)}"}>
+                  {_verification_status_icon(@investigation.verification_status)} {_format_status(
                     @investigation.status
                   )}
                 </span>
@@ -645,7 +645,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
             <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Created</dt>
               <dd class="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2">
-                {format_date(@investigation.created_at)}
+                {_format_date(@investigation.created_at)}
               </dd>
             </div>
 
@@ -653,7 +653,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
               <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Completed</dt>
                 <dd class="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2">
-                  {format_date(@investigation.completed_at)}
+                  {_format_date(@investigation.completed_at)}
                 </dd>
               </div>
             <% end %>

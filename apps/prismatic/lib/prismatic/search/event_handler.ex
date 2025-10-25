@@ -218,7 +218,7 @@ defmodule Prismatic.Search.EventHandler do
   ## Private Functions
 
   defp handle_search_event(%{event_type: :document_deleted} = event, state) do
-    # TODO: Implement document deletion from Meilisearch
+    # TODO(PLAT-1208): Implement document deletion from Meilisearch [priority:high, misc]
     Logger.debug("[Search.EventHandler] Document deletion not yet implemented",
       index: event.index,
       document_id: event.document_id

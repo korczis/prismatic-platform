@@ -258,9 +258,14 @@ defmodule PrismaticWeb.Schemas.PromptRun do
   @spec calculate_cost(map()) :: Decimal.t() | nil
   def calculate_cost(usage) when is_map(usage) do
     case Map.get(usage, "cost_usd") do
-      cost when is_number(cost) -> Decimal.new(cost)
-      cost when is_binary(cost) -> Decimal.new(cost)
-      _ -> nil
+      cost when is_number(cost) ->
+        Decimal.new(cost)
+
+      cost when is_binary(cost) ->
+        Decimal.new(cost)
+
+      _ ->
+        nil
     end
   rescue
     _ -> nil

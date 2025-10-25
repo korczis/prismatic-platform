@@ -382,11 +382,11 @@ defmodule PrismaticWeb.Contexts.Prompts do
       total_runs: total_runs,
       successful_runs: successful_runs,
       success_rate: success_rate,
-      # TODO: Calculate from run data
+      # TODO(PLAT-323): Calculate from run data [priority:medium, telemetry]
       avg_latency_ms: 0,
-      # TODO: Calculate from usage data
+      # TODO(PLAT-324): Calculate from usage data [priority:medium, telemetry]
       total_cost_usd: 0.0,
-      # TODO: Implement daily breakdown
+      # TODO(PLAT-325): Implement daily breakdown [priority:low, telemetry]
       runs_by_day: [],
       period_days: days
     }

@@ -11,6 +11,7 @@ defmodule PrismaticWeb.CIMetricsController do
   """
 
   use PrismaticWeb, :controller
+
   alias PrismaticWeb.Telemetry.CIMetrics
 
   @doc """
@@ -75,7 +76,7 @@ defmodule PrismaticWeb.CIMetricsController do
   Returns lead time metrics.
   """
   def lead_time(conn, params) do
-    days = Map.get(params, "days", "7") |> String.to_integer()
+    days = params |> Map.get("days", "7") |> String.to_integer()
     {:ok, avg_lead_time} = CIMetrics.average_lead_time(days)
 
     metrics = %{
@@ -94,7 +95,7 @@ defmodule PrismaticWeb.CIMetricsController do
   Returns MTTR metrics.
   """
   def mttr(conn, params) do
-    days = Map.get(params, "days", "7") |> String.to_integer()
+    days = params |> Map.get("days", "7") |> String.to_integer()
     {:ok, avg_mttr} = CIMetrics.average_mttr(days)
 
     metrics = %{
@@ -122,9 +123,10 @@ defmodule PrismaticWeb.CIMetricsController do
       target: 0.80,
       target_percentage: 80.0,
       meets_target: overall >= 0.80,
-      by_type: rates |> Enum.map(fn {k, v} ->
-        {k, %{rate: v, percentage: Float.round(v * 100, 1)}}
-      end) |> Map.new()
+      by_type:
+        Map.new(rates, fn {k, v} ->
+          {k, %{rate: v, percentage: Float.round(v * 100, 1)}}
+        end)
     }
 
     json(conn, metrics)
@@ -135,7 +137,8 @@ defmodule PrismaticWeb.CIMetricsController do
   """
   def flaky_tests(conn, _params) do
     flaky_tests = CIMetrics.get_flaky_tests()
-    total_tests = 500 # This should come from actual test count
+    # This should come from actual test count
+    total_tests = 500
     rate = length(flaky_tests) / max(1, total_tests)
 
     metrics = %{
@@ -155,7 +158,7 @@ defmodule PrismaticWeb.CIMetricsController do
   Returns deployment success rate.
   """
   def deployment_success(conn, params) do
-    days = Map.get(params, "days", "30") |> String.to_integer()
+    days = params |> Map.get("days", "30") |> String.to_integer()
     {:ok, success_rate} = CIMetrics.get_deployment_success_rate(days)
 
     metrics = %{
@@ -174,7 +177,7 @@ defmodule PrismaticWeb.CIMetricsController do
   Returns change failure rate.
   """
   def change_failure(conn, params) do
-    days = Map.get(params, "days", "30") |> String.to_integer()
+    days = params |> Map.get("days", "30") |> String.to_integer()
     {:ok, failure_rate} = CIMetrics.get_change_failure_rate(days)
 
     metrics = %{
@@ -258,17 +261,18 @@ defmodule PrismaticWeb.CIMetricsController do
       status: metrics.health_status,
       score: score,
       checks: checks,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      timestamp: DateTime.to_iso8601(DateTime.utc_now())
     }
 
     # Set appropriate HTTP status based on health
-    status_code = case metrics.health_status do
-      :excellent -> 200
-      :good -> 200
-      :acceptable -> 200
-      :degraded -> 503
-      :critical -> 503
-    end
+    status_code =
+      case metrics.health_status do
+        :excellent -> 200
+        :good -> 200
+        :acceptable -> 200
+        :degraded -> 503
+        :critical -> 503
+      end
 
     conn
     |> put_status(status_code)
@@ -291,7 +295,6 @@ defmodule PrismaticWeb.CIMetricsController do
   def record_deployment(conn, params) do
     with {:ok, commit_ts} <- parse_timestamp(params["commit_timestamp"]),
          {:ok, deploy_ts} <- parse_timestamp(params["deploy_timestamp"]) do
-
       deployment_params = %{
         commit_sha: params["commit_sha"],
         commit_timestamp: commit_ts,
@@ -318,6 +321,7 @@ defmodule PrismaticWeb.CIMetricsController do
   end
 
   defp parse_timestamp(nil), do: {:error, "missing timestamp"}
+
   defp parse_timestamp(ts_string) do
     case DateTime.from_iso8601(ts_string) do
       {:ok, dt, _offset} -> {:ok, dt}

@@ -37,25 +37,23 @@ defmodule PrismaticWeb.Auth.Guardian do
   Verify and decode a JWT token.
   """
   def decode_and_verify(token, expected_claims \\ %{}) do
-    try do
-      payload = :erlang.binary_to_term(Base.url_decode64!(token))
+    payload = :erlang.binary_to_term(Base.url_decode64!(token))
 
-      # Check expiration
-      now = System.system_time(:second)
+    # Check expiration
+    now = System.system_time(:second)
 
-      if payload["exp"] && payload["exp"] < now do
-        {:error, :token_expired}
+    if payload["exp"] && payload["exp"] < now do
+      {:error, :token_expired}
+    else
+      # Verify expected claims
+      if claims_match?(payload, expected_claims) do
+        {:ok, payload}
       else
-        # Verify expected claims
-        if claims_match?(payload, expected_claims) do
-          {:ok, payload}
-        else
-          {:error, :invalid_claims}
-        end
+        {:error, :invalid_claims}
       end
-    rescue
-      _ -> {:error, :invalid_token}
     end
+  rescue
+    _ -> {:error, :invalid_token}
   end
 
   @doc """
@@ -79,7 +77,7 @@ defmodule PrismaticWeb.Auth.Guardian do
   defp calculate_expiry({value, :second}), do: System.system_time(:second) + value
   defp calculate_expiry({value, :minute}), do: System.system_time(:second) + value * 60
   defp calculate_expiry({value, :hour}), do: System.system_time(:second) + value * 3600
-  defp calculate_expiry({value, :day}), do: System.system_time(:second) + value * 86400
+  defp calculate_expiry({value, :day}), do: System.system_time(:second) + value * 86_400
   defp calculate_expiry({value, :week}), do: System.system_time(:second) + value * 604_800
 
   defp claims_match?(_payload, claims) when map_size(claims) == 0, do: true

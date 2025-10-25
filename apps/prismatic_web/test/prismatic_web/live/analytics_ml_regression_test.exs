@@ -17,6 +17,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   describe "ML Analytics: Core Metrics" do
@@ -32,7 +33,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       {:ok, view, html} = live(conn, "/analytics/ml")
 
       model_accuracy = view.assigns.metrics[:model_accuracy]
-      assert model_accuracy != nil
+      assert model_accuracy
       assert html =~ "Model Accuracy"
       assert html =~ "#{model_accuracy}%"
 
@@ -44,7 +45,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       {:ok, view, html} = live(conn, "/analytics/ml")
 
       training_progress = view.assigns.metrics[:training_progress]
-      assert training_progress != nil
+      assert training_progress
       assert html =~ "Training Progress"
       assert html =~ "#{training_progress}%"
 
@@ -56,7 +57,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       {:ok, view, html} = live(conn, "/analytics/ml")
 
       predictions_today = view.assigns.metrics[:predictions_today]
-      assert predictions_today != nil
+      assert predictions_today
       assert html =~ "Predictions Today"
 
       # Should be a reasonable number of predictions
@@ -67,7 +68,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       {:ok, view, html} = live(conn, "/analytics/ml")
 
       data_quality = view.assigns.metrics[:training_data_quality]
-      assert data_quality != nil
+      assert data_quality
       assert html =~ "Data Quality" or html =~ "#{data_quality}"
 
       # Data quality should be high (94-98%)
@@ -92,8 +93,8 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       feature_importance = view.assigns.metrics[:feature_importance]
       first_feature = List.first(feature_importance)
 
-      assert first_feature.feature != nil
-      assert first_feature.importance != nil
+      assert first_feature.feature
+      assert first_feature.importance
       assert html =~ first_feature.feature
     end
 
@@ -128,7 +129,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       {:ok, view, html} = live(conn, "/analytics/ml")
 
       precision = view.assigns.metrics[:model_performance][:precision]
-      assert precision != nil
+      assert precision
       assert html =~ "Precision"
       assert html =~ "#{precision}"
 
@@ -140,7 +141,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       {:ok, view, html} = live(conn, "/analytics/ml")
 
       recall = view.assigns.metrics[:model_performance][:recall]
-      assert recall != nil
+      assert recall
       assert html =~ "Recall"
       assert html =~ "#{recall}"
 
@@ -152,7 +153,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       {:ok, view, html} = live(conn, "/analytics/ml")
 
       f1_score = view.assigns.metrics[:model_performance][:f1_score]
-      assert f1_score != nil
+      assert f1_score
       assert html =~ "F1 Score"
       assert html =~ "#{f1_score}"
 
@@ -164,7 +165,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       {:ok, view, html} = live(conn, "/analytics/ml")
 
       auc_roc = view.assigns.metrics[:model_performance][:auc_roc]
-      assert auc_roc != nil
+      assert auc_roc
       assert html =~ "AUC-ROC"
 
       # AUC-ROC should be very high
@@ -175,7 +176,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       {:ok, view, html} = live(conn, "/analytics/ml")
 
       matthews = view.assigns.metrics[:model_performance][:matthews_correlation]
-      assert matthews != nil
+      assert matthews
       assert html =~ "Matthews"
 
       # Matthews correlation should be high
@@ -200,10 +201,10 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       model_comparison = view.assigns.metrics[:model_comparison]
       first_model = List.first(model_comparison)
 
-      assert first_model.name != nil
-      assert first_model.accuracy != nil
-      assert first_model.type != nil
-      assert first_model.status != nil
+      assert first_model.name
+      assert first_model.accuracy
+      assert first_model.type
+      assert first_model.status
 
       assert html =~ first_model.name
       assert html =~ "#{first_model.accuracy}%"
@@ -215,7 +216,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       model_comparison = view.assigns.metrics[:model_comparison]
 
       Enum.each(model_comparison, fn model ->
-        assert model.version != nil
+        assert model.version
         assert html =~ model.version
       end)
     end
@@ -257,7 +258,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       {:ok, view, html} = live(conn, "/analytics/ml")
 
       missing_values = view.assigns.metrics[:dataset_quality][:missing_values]
-      assert missing_values != nil
+      assert missing_values
       assert html =~ "Missing Values"
 
       # Missing values should be low
@@ -268,7 +269,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       {:ok, view, html} = live(conn, "/analytics/ml")
 
       drift_score = view.assigns.metrics[:dataset_quality][:data_drift_score]
-      assert drift_score != nil
+      assert drift_score
       assert html =~ "Data Drift"
 
       # Drift score should be reasonable
@@ -279,7 +280,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       {:ok, view, html} = live(conn, "/analytics/ml")
 
       outliers = view.assigns.metrics[:dataset_quality][:outliers_detected]
-      assert outliers != nil
+      assert outliers
       assert html =~ "Outliers"
 
       # Should detect some outliers
@@ -311,7 +312,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       recent_predictions = view.assigns.metrics[:recent_predictions]
       first_prediction = List.first(recent_predictions)
 
-      assert first_prediction.confidence != nil
+      assert first_prediction.confidence
       confidence_pct = Float.round(first_prediction.confidence * 100, 1)
       assert html =~ "#{confidence_pct}%"
 
@@ -369,7 +370,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       {:ok, view, html} = live(conn, "/analytics/ml")
 
       active_requests = view.assigns.metrics[:deployment_status][:active_requests]
-      assert active_requests != nil
+      assert active_requests
       assert html =~ "Active Requests"
 
       # Should be a reasonable number
@@ -380,7 +381,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       {:ok, view, html} = live(conn, "/analytics/ml")
 
       avg_response_time = view.assigns.metrics[:deployment_status][:avg_response_time]
-      assert avg_response_time != nil
+      assert avg_response_time
       assert html =~ "Response Time"
       assert html =~ "#{avg_response_time}ms"
 
@@ -392,7 +393,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       {:ok, view, html} = live(conn, "/analytics/ml")
 
       uptime = view.assigns.metrics[:deployment_status][:uptime_percentage]
-      assert uptime != nil
+      assert uptime
       assert html =~ "Uptime"
       assert html =~ "#{uptime}%"
 
@@ -483,10 +484,14 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       {:ok, _view, html} = live(conn, "/analytics/ml")
 
       # Different cells should have different colors
-      assert html =~ "bg-green-100"  # True positive
-      assert html =~ "bg-red-100"    # False positive
-      assert html =~ "bg-orange-100" # False negative
-      assert html =~ "bg-blue-100"   # True negative
+      # True positive
+      assert html =~ "bg-green-100"
+      # False positive
+      assert html =~ "bg-red-100"
+      # False negative
+      assert html =~ "bg-orange-100"
+      # True negative
+      assert html =~ "bg-blue-100"
     end
 
     test "confusion matrix cells have navigation links", %{conn: conn} do
@@ -576,7 +581,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       feature_analysis = view.assigns.metrics[:feature_analysis]
       first_feature = List.first(feature_analysis)
 
-      assert first_feature.unique_values == 15420
+      assert first_feature.unique_values == 15_420
       assert html =~ "Unique Values:"
     end
 
@@ -600,7 +605,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
 
       # Metrics should be updated
       assert is_map(current_metrics)
-      assert current_metrics[:model_accuracy] != nil
+      assert current_metrics[:model_accuracy]
     end
 
     test "pushes chart update events for ML data", %{conn: conn} do
@@ -663,7 +668,7 @@ defmodule PrismaticWeb.AnalyticsMlRegressionTest do
       assert html =~ "Feature Analysis"
 
       # Verify data is loaded
-      assert view.assigns.metrics[:model_accuracy] != nil
+      assert view.assigns.metrics[:model_accuracy]
       assert view.assigns.metrics[:feature_importance] != []
       assert view.assigns.metrics[:model_comparison] != []
       assert view.assigns.metrics[:recent_predictions] != []

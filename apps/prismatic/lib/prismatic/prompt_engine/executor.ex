@@ -59,10 +59,12 @@ defmodule Prismatic.PromptEngine.Executor do
   require Logger
 
   # Modern LLM providers with streaming support
-  alias PrismaticWeb.LLM.Providers.OpenAIAdapter, as: OpenAI
-  alias PrismaticWeb.LLM.Providers.AnthropicAdapter, as: Anthropic
-  alias PrismaticWeb.LLM.Providers.OllamaAdapter, as: Ollama
-  alias PrismaticWeb.LLM.Providers.LMStudioAdapter, as: LMStudio
+  # These are only available when prismatic_web is running (cross-app dependency)
+  # We use module attributes and apply/3 to avoid compilation warnings in umbrella apps
+  @openai_adapter PrismaticWeb.LLM.Providers.OpenAIAdapter
+  @anthropic_adapter PrismaticWeb.LLM.Providers.AnthropicAdapter
+  @ollama_adapter PrismaticWeb.LLM.Providers.OllamaAdapter
+  @lmstudio_adapter PrismaticWeb.LLM.Providers.LMStudioAdapter
 
   @default_provider :anthropic
   @default_model %{
@@ -101,6 +103,13 @@ defmodule Prismatic.PromptEngine.Executor do
   }
   ```
   """
+  @spec execute(String.t(), map(), keyword()) :: {:ok, map()} | {:error, term()}
+  def execute(prompt_name, params, opts) when is_binary(prompt_name) and is_map(params) do
+    # TODO(PLAT-1195): Load prompt template by name and substitute parameters [priority:low, data, reporting]
+    prompt_text = "#{prompt_name}: #{inspect(params)}"
+    execute(prompt_text, opts)
+  end
+
   @spec execute(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def execute(prompt, opts \\ []) when is_binary(prompt) do
     provider = select_provider(opts)
@@ -182,13 +191,18 @@ defmodule Prismatic.PromptEngine.Executor do
     messages = [%{role: "user", content: prompt}]
     opts = [model: config.model, temperature: config.temperature, max_tokens: config.max_tokens]
 
-    case OpenAI.chat(messages, opts) do
-      {:ok, response} ->
-        normalize_response(response, :openai, config.model)
+    if Code.ensure_loaded?(@openai_adapter) do
+      case apply(@openai_adapter, :chat, [messages, opts]) do
+        {:ok, response} ->
+          normalize_response(response, :openai, config.model)
 
-      {:error, reason} ->
-        Logger.error("OpenAI execution failed: #{inspect(reason)}")
-        {:error, {:provider_error, :openai, reason}}
+        {:error, reason} ->
+          Logger.error("OpenAI execution failed: #{inspect(reason)}")
+          {:error, {:provider_error, :openai, reason}}
+      end
+    else
+      Logger.error("OpenAI adapter not available (cross-app dependency)")
+      {:error, {:provider_not_available, :openai}}
     end
   end
 
@@ -197,13 +211,18 @@ defmodule Prismatic.PromptEngine.Executor do
     messages = [%{role: "user", content: prompt}]
     opts = [model: config.model, temperature: config.temperature, max_tokens: config.max_tokens]
 
-    case Anthropic.chat(messages, opts) do
-      {:ok, response} ->
-        normalize_response(response, :anthropic, config.model)
+    if Code.ensure_loaded?(@anthropic_adapter) do
+      case apply(@anthropic_adapter, :chat, [messages, opts]) do
+        {:ok, response} ->
+          normalize_response(response, :anthropic, config.model)
 
-      {:error, reason} ->
-        Logger.error("Anthropic execution failed: #{inspect(reason)}")
-        {:error, {:provider_error, :anthropic, reason}}
+        {:error, reason} ->
+          Logger.error("Anthropic execution failed: #{inspect(reason)}")
+          {:error, {:provider_error, :anthropic, reason}}
+      end
+    else
+      Logger.error("Anthropic adapter not available (cross-app dependency)")
+      {:error, {:provider_not_available, :anthropic}}
     end
   end
 
@@ -212,13 +231,18 @@ defmodule Prismatic.PromptEngine.Executor do
     messages = [%{role: "user", content: prompt}]
     opts = [model: config.model, temperature: config.temperature]
 
-    case Ollama.chat(messages, opts) do
-      {:ok, response} ->
-        normalize_response(response, :ollama, config.model)
+    if Code.ensure_loaded?(@ollama_adapter) do
+      case apply(@ollama_adapter, :chat, [messages, opts]) do
+        {:ok, response} ->
+          normalize_response(response, :ollama, config.model)
 
-      {:error, reason} ->
-        Logger.error("Ollama execution failed: #{inspect(reason)}")
-        {:error, {:provider_error, :ollama, reason}}
+        {:error, reason} ->
+          Logger.error("Ollama execution failed: #{inspect(reason)}")
+          {:error, {:provider_error, :ollama, reason}}
+      end
+    else
+      Logger.error("Ollama adapter not available (cross-app dependency)")
+      {:error, {:provider_not_available, :ollama}}
     end
   end
 
@@ -227,13 +251,18 @@ defmodule Prismatic.PromptEngine.Executor do
     messages = [%{role: "user", content: prompt}]
     opts = [model: config.model, temperature: config.temperature]
 
-    case LMStudio.chat(messages, opts) do
-      {:ok, response} ->
-        normalize_response(response, :lmstudio, config.model)
+    if Code.ensure_loaded?(@lmstudio_adapter) do
+      case apply(@lmstudio_adapter, :chat, [messages, opts]) do
+        {:ok, response} ->
+          normalize_response(response, :lmstudio, config.model)
 
-      {:error, reason} ->
-        Logger.error("LMStudio execution failed: #{inspect(reason)}")
-        {:error, {:provider_error, :lmstudio, reason}}
+        {:error, reason} ->
+          Logger.error("LMStudio execution failed: #{inspect(reason)}")
+          {:error, {:provider_error, :lmstudio, reason}}
+      end
+    else
+      Logger.error("LMStudio adapter not available (cross-app dependency)")
+      {:error, {:provider_not_available, :lmstudio}}
     end
   end
 

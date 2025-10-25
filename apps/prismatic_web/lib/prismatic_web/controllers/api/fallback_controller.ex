@@ -13,7 +13,14 @@ defmodule PrismaticWeb.API.FallbackController do
   alias PrismaticWeb.API.ErrorJSON
 
   @doc """
-  Handles Ecto changeset errors.
+  Handles various error types and translates them to HTTP responses.
+
+  Supported error types:
+  - Ecto changeset errors (422 unprocessable entity)
+  - Not found errors (404)
+  - Unauthorized errors (401)
+  - Forbidden errors (403)
+  - Generic error messages (400 bad request)
   """
   def call(conn, {:error, %Ecto.Changeset{} = changeset}) do
     conn
@@ -22,9 +29,6 @@ defmodule PrismaticWeb.API.FallbackController do
     |> render(:error, changeset: changeset)
   end
 
-  @doc """
-  Handles not found errors.
-  """
   def call(conn, {:error, :not_found}) do
     conn
     |> put_status(:not_found)
@@ -32,9 +36,6 @@ defmodule PrismaticWeb.API.FallbackController do
     |> render(:"404")
   end
 
-  @doc """
-  Handles unauthorized errors.
-  """
   def call(conn, {:error, :unauthorized}) do
     conn
     |> put_status(:unauthorized)
@@ -42,9 +43,6 @@ defmodule PrismaticWeb.API.FallbackController do
     |> render(:"401")
   end
 
-  @doc """
-  Handles forbidden errors.
-  """
   def call(conn, {:error, :forbidden}) do
     conn
     |> put_status(:forbidden)
@@ -52,9 +50,6 @@ defmodule PrismaticWeb.API.FallbackController do
     |> render(:"403")
   end
 
-  @doc """
-  Handles generic error messages.
-  """
   def call(conn, {:error, message}) when is_binary(message) do
     conn
     |> put_status(:bad_request)

@@ -44,7 +44,7 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
 
   require Logger
 
-  # TODO: Define SourceBehaviour and implement it properly
+  # TODO(PLAT-1192): Define SourceBehaviour and implement it properly [priority:high, misc]
   # @behaviour Prismatic.DataSources.SourceBehaviour
 
   @doc """

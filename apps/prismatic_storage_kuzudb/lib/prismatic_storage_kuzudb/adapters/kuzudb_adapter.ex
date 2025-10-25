@@ -75,8 +75,18 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
   # Storable trait
   @impl true
   def put(adapter, _namespace, key, value) do
+    # Handle both maps and structs - extract map data first
+    value_map =
+      case value do
+        # Struct - convert to map
+        %_{} -> Map.from_struct(value)
+        # Already a map
+        map when is_map(map) -> map
+        _ -> raise ArgumentError, "Value must be a map or struct, got: #{inspect(value)}"
+      end
+
     # Simulate an upsert via Cypher-like query
-    query = "MERGE (n {id: '#{key}'}) SET n += #{Jason.encode!(Map.from_struct(value))} RETURN n"
+    query = "MERGE (n {id: '#{key}'}) SET n += #{Jason.encode!(value_map)} RETURN n"
 
     case kuzu_query(adapter, query) do
       {:ok, [record]} -> {:ok, record}

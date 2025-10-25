@@ -103,23 +103,23 @@ defmodule Prismatic.OSINT.PersonProfile do
     field :created_by, :binary_id
 
     # Associations
-    # TODO: Add person_profile_id to PersonBusinessConnection schema and migration
+    # TODO(PLAT-1183): Add person_profile_id to PersonBusinessConnection schema and migration [priority:medium, misc]
     #     has_many :business_connections, Prismatic.OSINT.PersonBusinessConnection, foreign_key: :person_profile_id
-    # TODO: Add person_profile_id to PersonPropertyOwnership schema and migration
+    # TODO(PLAT-1184): Add person_profile_id to PersonPropertyOwnership schema and migration [priority:medium, misc]
     #     has_many :property_ownerships, Prismatic.OSINT.PersonPropertyOwnership, foreign_key: :person_profile_id
-    # TODO: Add person_profile_id to PersonCourtInvolvement schema and migration
+    # TODO(PLAT-1185): Add person_profile_id to PersonCourtInvolvement schema and migration [priority:medium, misc]
     #     has_many :court_involvements, Prismatic.OSINT.PersonCourtInvolvement, foreign_key: :person_profile_id
-    # TODO: Add person_profile_id to PersonMediaMention schema and migration
+    # TODO(PLAT-1186): Add person_profile_id to PersonMediaMention schema and migration [priority:medium, misc]
     #     has_many :media_mentions, Prismatic.OSINT.PersonMediaMention, foreign_key: :person_profile_id
-    # TODO: Add person_profile_id to PersonPoliticalActivity schema and migration
+    # TODO(PLAT-1187): Add person_profile_id to PersonPoliticalActivity schema and migration [priority:medium, misc]
     #     has_many :political_activities, Prismatic.OSINT.PersonPoliticalActivity, foreign_key: :person_profile_id
-    # TODO: Add person_profile_id to PersonFinancialDeclaration schema and migration
+    # TODO(PLAT-1188): Add person_profile_id to PersonFinancialDeclaration schema and migration [priority:medium, misc]
     #     has_many :financial_declarations, Prismatic.OSINT.PersonFinancialDeclaration, foreign_key: :person_profile_id
-    # TODO: Add person_profile_id to PersonTimelineEvent schema and migration
+    # TODO(PLAT-1189): Add person_profile_id to PersonTimelineEvent schema and migration [priority:medium, misc]
     #     has_many :timeline_events, Prismatic.OSINT.PersonTimelineEvent, foreign_key: :person_profile_id
-    # TODO: Add person_profile_id to PersonInvestigationEvidence schema and migration
+    # TODO(PLAT-1190): Add person_profile_id to PersonInvestigationEvidence schema and migration [priority:medium, misc]
     #     has_many :evidence, Prismatic.OSINT.PersonInvestigationEvidence, foreign_key: :person_profile_id
-    # TODO: Add person_profile_id to PersonMonitoringAlert schema and migration
+    # TODO(PLAT-1191): Add person_profile_id to PersonMonitoringAlert schema and migration [priority:medium, observability]
     #     has_many :alerts, Prismatic.OSINT.PersonMonitoringAlert, foreign_key: :person_profile_id
 
     many_to_many :related_persons, __MODULE__,

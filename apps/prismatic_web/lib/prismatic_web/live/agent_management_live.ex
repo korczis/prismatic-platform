@@ -257,12 +257,6 @@ defmodule PrismaticWeb.AgentManagementLive do
   end
 
   @doc false
-  defp status_color(:idle), do: "text-green-600 dark:text-green-400"
-  defp status_color(:busy), do: "text-blue-600 dark:text-blue-400"
-  defp status_color(:error), do: "text-red-600 dark:text-red-400"
-  defp status_color(:stopped), do: "text-gray-600 dark:text-gray-400"
-  defp status_color(_), do: "text-gray-600 dark:text-gray-400"
-
   defp status_badge_class(:idle),
     do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 text-xs font-medium px-2.5 py-0.5 rounded"
 

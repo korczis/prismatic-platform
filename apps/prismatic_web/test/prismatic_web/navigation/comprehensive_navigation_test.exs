@@ -242,7 +242,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
 
         # Should redirect to login page
         assert redirected_to(conn) =~ "/login" or
-               conn.status == 302,
+                 conn.status == 302,
                "Route #{route} should require authentication"
       end)
     end
@@ -252,17 +252,18 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
       authenticated_conn = register_and_log_in_user(%{}, conn)
 
       # Test all dropdown routes for authenticated access
-      all_routes = @navigation_dropdowns
-      |> Enum.flat_map(& &1.routes)
-      |> Enum.uniq()
+      all_routes =
+        @navigation_dropdowns
+        |> Enum.flat_map(& &1.routes)
+        |> Enum.uniq()
 
       Enum.each(all_routes, fn route ->
         {:ok, _view, html} = live(authenticated_conn, route)
 
         # Should not redirect to login
         assert html =~ "Prismatic" or
-               html =~ "Dashboard" or
-               html =~ "Navigation",
+                 html =~ "Dashboard" or
+                 html =~ "Navigation",
                "Authenticated user should access #{route}"
       end)
     end
@@ -296,9 +297,10 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
         case result do
           {:ok, _view, html} ->
             assert html =~ "Admin" or
-                   html =~ "Settings" or
-                   html =~ "Management",
+                     html =~ "Settings" or
+                     html =~ "Management",
                    "Admin should access #{route}"
+
           {:error, {:redirect, %{to: redirect_path}}} ->
             # Some routes may redirect but should not be access denied
             refute redirect_path =~ "/login",
@@ -319,7 +321,17 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
       {:ok, view, html} = live(conn, "/dashboard")
 
       # Test that all 8 main dropdowns are present
-      expected_dropdowns = ["Dashboard", "Intelligence", "Enterprise", "AI", "Apps", "Operations", "Kernel", "Platform", "Settings"]
+      expected_dropdowns = [
+        "Dashboard",
+        "Intelligence",
+        "Enterprise",
+        "AI",
+        "Apps",
+        "Operations",
+        "Kernel",
+        "Platform",
+        "Settings"
+      ]
 
       Enum.each(expected_dropdowns, fn dropdown ->
         assert html =~ dropdown,
@@ -339,6 +351,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
 
         # Check that dropdown exists
         dropdown_html = html
+
         assert dropdown_html =~ unquote(dropdown.label),
                "Should contain #{unquote(dropdown.label)} dropdown"
 
@@ -351,8 +364,8 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
 
           # Verify the route loads successfully
           assert route_html =~ "Prismatic" or
-                 route_html =~ "Dashboard" or
-                 route_html =~ "Loading",
+                   route_html =~ "Dashboard" or
+                   route_html =~ "Loading",
                  "Route #{route} should load successfully"
 
           # Verify no error states
@@ -375,6 +388,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
         # (Note: JavaScript behavior would be tested in browser tests)
         assert html =~ "phx-click",
                "Dropdown should have click handlers"
+
         assert html =~ "#{dropdown_id}-menu",
                "Dropdown should have menu element"
       end
@@ -414,10 +428,11 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
 
       Enum.each(osint_flow, fn route ->
         {:ok, view, html} = live(conn, route)
+
         assert html =~ "OSINT" or
-               html =~ "Investigation" or
-               html =~ "Analysis" or
-               html =~ "Intelligence"
+                 html =~ "Investigation" or
+                 html =~ "Analysis" or
+                 html =~ "Intelligence"
       end)
     end
 
@@ -432,11 +447,12 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
 
       Enum.each(enterprise_flow, fn route ->
         {:ok, view, html} = live(conn, route)
+
         assert html =~ "Enterprise" or
-               html =~ "Financial" or
-               html =~ "Revenue" or
-               html =~ "Risk" or
-               html =~ "Market"
+                 html =~ "Financial" or
+                 html =~ "Revenue" or
+                 html =~ "Risk" or
+                 html =~ "Market"
       end)
     end
 
@@ -453,13 +469,14 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
 
       Enum.each(ai_flow, fn route ->
         {:ok, view, html} = live(conn, route)
+
         assert html =~ "LLM" or
-               html =~ "Agent" or
-               html =~ "AI" or
-               html =~ "Prompt" or
-               html =~ "Society" or
-               html =~ "Validation" or
-               html =~ "Blackboard"
+                 html =~ "Agent" or
+                 html =~ "AI" or
+                 html =~ "Prompt" or
+                 html =~ "Society" or
+                 html =~ "Validation" or
+                 html =~ "Blackboard"
       end)
     end
 
@@ -474,11 +491,12 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
 
       Enum.each(ops_flow, fn route ->
         {:ok, view, html} = live(conn, route)
+
         assert html =~ "Operations" or
-               html =~ "Ops" or
-               html =~ "Command" or
-               html =~ "Tactical" or
-               html =~ "Strategic"
+                 html =~ "Ops" or
+                 html =~ "Command" or
+                 html =~ "Tactical" or
+                 html =~ "Strategic"
       end)
     end
   end
@@ -514,8 +532,8 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
 
         # Should load successfully on mobile
         assert html =~ "Prismatic" or
-               html =~ "Dashboard" or
-               html =~ "Navigation",
+                 html =~ "Dashboard" or
+                 html =~ "Navigation",
                "Mobile route #{route} should load"
 
         # Should contain mobile navigation
@@ -548,10 +566,22 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
       # Look for quick navigation if it exists on the page
       if html =~ "Quick Navigation" do
         expected_labels = [
-          "Dashboard", "System", "Analytics", "Due Diligence",
-          "Investigations", "OSINT Hub", "AI Hub", "Prompt IDE",
-          "Agents", "Financial", "Risk", "Legal", "Storage",
-          "Kernel", "Knowledge", "Settings"
+          "Dashboard",
+          "System",
+          "Analytics",
+          "Due Diligence",
+          "Investigations",
+          "OSINT Hub",
+          "AI Hub",
+          "Prompt IDE",
+          "Agents",
+          "Financial",
+          "Risk",
+          "Legal",
+          "Storage",
+          "Kernel",
+          "Knowledge",
+          "Settings"
         ]
 
         Enum.each(expected_labels, fn label ->
@@ -569,8 +599,8 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
         {:ok, view, html} = live(conn, route)
 
         assert html =~ "Prismatic" or
-               html =~ "Dashboard" or
-               html =~ "Loading",
+                 html =~ "Dashboard" or
+                 html =~ "Loading",
                "Quick nav route #{route} should be accessible"
       end)
     end
@@ -693,18 +723,20 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
     setup [:register_and_log_in_user]
 
     property "all navigation routes return successful responses", %{conn: conn} do
-      forall route <- oneof(@navigation_dropdowns |> Enum.flat_map(& &1.routes) |> Enum.uniq()) do
+      forall route <- @navigation_dropdowns |> Enum.flat_map(& &1.routes) |> Enum.uniq() |> oneof() do
         result = live(conn, route)
 
         case result do
           {:ok, _view, html} ->
             # Should contain basic navigation elements
             (html =~ "Prismatic" or html =~ "Dashboard") and
-            not (html =~ "404") and
-            not (html =~ "Error")
+              not (html =~ "404") and
+              not (html =~ "Error")
+
           {:error, {:redirect, _}} ->
             # Redirects are acceptable for some routes
             true
+
           _ ->
             false
         end
@@ -716,9 +748,9 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
         {:ok, view, html} = live(conn, "/dashboard")
 
         # Each dropdown should have consistent structure
-        (html =~ dropdown.label) and
-        (html =~ dropdown.id or html =~ "dropdown") and
-        (html =~ "phx-click" or html =~ "data-dropdown")
+        html =~ dropdown.label and
+          (html =~ dropdown.id or html =~ "dropdown") and
+          (html =~ "phx-click" or html =~ "data-dropdown")
       end
     end
 
@@ -758,11 +790,12 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
 
     test "navigation handles concurrent access", %{conn: conn} do
       # Test multiple concurrent navigation requests
-      tasks = Enum.map(1..5, fn _ ->
-        Task.async(fn ->
-          live(conn, "/dashboard")
+      tasks =
+        Enum.map(1..5, fn _ ->
+          Task.async(fn ->
+            live(conn, "/dashboard")
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 10_000)
 
@@ -788,12 +821,12 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
 
     # This would integrate with your authentication system
     # For now, we'll create a simple authenticated connection
-    %{conn: build_conn() |> Plug.Test.init_test_session(%{user_id: 1})}
+    %{conn: Plug.Test.init_test_session(build_conn(), %{user_id: 1})}
   end
 
   defp register_and_log_in_user(attrs, conn) do
     # Create authenticated connection with specific attributes
     attrs = Map.merge(%{email: "test@example.com", role: "user"}, attrs)
-    conn |> Plug.Test.init_test_session(%{user: attrs})
+    Plug.Test.init_test_session(conn, %{user: attrs})
   end
 end

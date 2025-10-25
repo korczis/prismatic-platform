@@ -506,6 +506,156 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
     end
   end
 
+  @doc """
+  Retrieves a document by ID from a Meilisearch index.
+
+  ## Parameters
+  - `index_name` - Name of the index
+  - `document_id` - ID of the document to retrieve
+
+  ## Returns
+  - `{:ok, document}` on success
+  - `{:error, reason}` on failure
+  """
+  @spec get_document(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  def get_document(index_name, document_id) do
+    url = "#{base_url()}/indexes/#{index_name}/documents/#{document_id}"
+
+    case make_request(:get, url) do
+      {:ok, %{status: 200, body: document}} ->
+        {:ok, document}
+
+      {:ok, %{status: 404}} ->
+        {:error, :not_found}
+
+      {:ok, %{status: status}} ->
+        {:error, {:http_error, status}}
+
+      {:error, reason} = error ->
+        Logger.error("[Meilisearch.Adapter] Get document failed: #{inspect(reason)}")
+        error
+    end
+  end
+
+  @doc """
+  Adds or updates documents in a Meilisearch index (batch operation).
+
+  ## Parameters
+  - `index_name` - Name of the index
+  - `documents` - List of documents to add/update
+
+  ## Returns
+  - `{:ok, task_uid}` on success
+  - `{:error, reason}` on failure
+  """
+  @spec add_documents(String.t(), list(map())) :: {:ok, integer()} | {:error, term()}
+  def add_documents(index_name, documents) when is_list(documents) do
+    # Alias for index_documents/2 for consistency
+    index_documents(index_name, documents)
+  end
+
+  @doc """
+  Retrieves statistics for a Meilisearch index.
+
+  ## Parameters
+  - `index_name` - Name of the index
+
+  ## Returns
+  - `{:ok, stats}` - Map containing numberOfDocuments, isIndexing, fieldDistribution
+  - `{:error, reason}` on failure
+  """
+  @spec get_stats(String.t()) :: {:ok, map()} | {:error, term()}
+  def get_stats(index_name) do
+    url = "#{base_url()}/indexes/#{index_name}/stats"
+
+    case make_request(:get, url) do
+      {:ok, %{status: 200, body: stats}} ->
+        {:ok, stats}
+
+      {:ok, %{status: 404}} ->
+        {:error, :index_not_found}
+
+      {:ok, %{status: status}} ->
+        {:error, {:http_error, status}}
+
+      {:error, reason} = error ->
+        Logger.error("[Meilisearch.Adapter] Get stats failed: #{inspect(reason)}")
+        error
+    end
+  end
+
+  @doc """
+  Deletes documents from a Meilisearch index by filter.
+
+  ## Parameters
+  - `index_name` - Name of the index
+  - `opts` - Options including:
+    - `:filter` - Filter expression for documents to delete
+    - `:document_ids` - List of document IDs to delete
+
+  ## Returns
+  - `{:ok, task_uid}` on success
+  - `{:error, reason}` on failure
+  """
+  @spec delete_documents(String.t(), keyword()) :: {:ok, integer()} | {:error, term()}
+  def delete_documents(index_name, opts \\ []) do
+    url = "#{base_url()}/indexes/#{index_name}/documents/delete"
+
+    body =
+      cond do
+        filter = Keyword.get(opts, :filter) ->
+          %{filter: filter}
+
+        ids = Keyword.get(opts, :document_ids) ->
+          ids
+
+        true ->
+          []
+      end
+
+    case make_request(:post, url, body) do
+      {:ok, %{status: status, body: %{"taskUid" => task_uid}}} when status in [200, 202] ->
+        {:ok, task_uid}
+
+      {:ok, %{status: status}} ->
+        {:error, {:http_error, status}}
+
+      {:error, reason} = error ->
+        Logger.error("[Meilisearch.Adapter] Delete documents failed: #{inspect(reason)}")
+        error
+    end
+  end
+
+  @doc """
+  Retrieves current settings for a Meilisearch index.
+
+  ## Parameters
+  - `index_name` - Name of the index
+
+  ## Returns
+  - `{:ok, settings}` - Map containing index settings
+  - `{:error, reason}` on failure
+  """
+  @spec get_settings(String.t()) :: {:ok, map()} | {:error, term()}
+  def get_settings(index_name) do
+    url = "#{base_url()}/indexes/#{index_name}/settings"
+
+    case make_request(:get, url) do
+      {:ok, %{status: 200, body: settings}} ->
+        {:ok, settings}
+
+      {:ok, %{status: 404}} ->
+        {:error, :index_not_found}
+
+      {:ok, %{status: status}} ->
+        {:error, {:http_error, status}}
+
+      {:error, reason} = error ->
+        Logger.error("[Meilisearch.Adapter] Get settings failed: #{inspect(reason)}")
+        error
+    end
+  end
+
   # ============================================================================
   # Private Helper Functions
   # ============================================================================

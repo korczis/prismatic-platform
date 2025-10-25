@@ -65,8 +65,9 @@ config :logger,
   compile_time_purge_matching: [
     [level_lower_than: :debug]
   ]
-  # metadata: [] # Temporarily disabled due to Elixir 1.18 compatibility issue
-  # Metadata should be added at runtime by the code that's logging
+
+# metadata: [] # Temporarily disabled due to Elixir 1.18 compatibility issue
+# Metadata should be added at runtime by the code that's logging
 
 # Register text/event-stream MIME type for SSE endpoints
 config :mime, :types, %{
@@ -248,6 +249,18 @@ config :prismatic, :mcp,
   },
   # Development helpers (IEx functions) - disabled by default
   mcp_dev_helpers: false
+
+# ============================================================================
+# RETRY POLICIES CONFIGURATION
+# ============================================================================
+# Retry policies for external service calls with exponential backoff
+config :prismatic, :retry_policies, %{
+  blackboard: [max_attempts: 3, base_delay: 50, max_delay: 1000],
+  health_monitor: [max_attempts: 5, base_delay: 100, max_delay: 2000],
+  application_registry: [max_attempts: 3, base_delay: 50, max_delay: 1000],
+  telemetry: [max_attempts: 2, base_delay: 100, max_delay: 500],
+  mcp_exec: [max_attempts: 3, base_delay: 100, max_delay: 1000]
+}
 
 # Configure Mix tasks and generators
 config :prismatic,
@@ -596,16 +609,15 @@ config :prismatic_web,
   generators: [context_app: :prismatic, binary_id: true, timestamp_type: :utc_datetime_usec]
 
 config :stripity_stripe,
-  api_key: {:system, "STRIPE_SECRET_KEY"},
-  public_key: {:system, "STRIPE_PUBLIC_KEY"},
+  # Configure tailwind (the version is required)
+  # See apps/prismatic_web/lib/prismatic_web/llm/ for implementation.
   # ============================================================================
   # LLM STREAMING CONFIGURATION
   # ============================================================================
   # Configuration for streaming chat completions from LLM providers.
+  api_key: {:system, "STRIPE_SECRET_KEY"},
+  public_key: {:system, "STRIPE_PUBLIC_KEY"},
   webhook_secret: {:system, "STRIPE_WEBHOOK_SECRET"}
-
-# Configure tailwind (the version is required)
-# See apps/prismatic_web/lib/prismatic_web/llm/ for implementation.
 
 config :tailwind,
   version: "3.4.13",
@@ -642,9 +654,11 @@ config :ueberauth, Ueberauth.Strategy.Google.OAuth,
   client_secret: System.get_env("GOOGLE_CLIENT_SECRET")
 
 config :ueberauth, Ueberauth.Strategy.Microsoft.OAuth,
+  # OPS Panel configuration
   client_id: System.get_env("MICROSOFT_CLIENT_ID"),
   client_secret: System.get_env("MICROSOFT_CLIENT_SECRET")
 
 import_config "reference_data.exs"
+import_config "ops.exs"
 
 import_config "#{config_env()}.exs"

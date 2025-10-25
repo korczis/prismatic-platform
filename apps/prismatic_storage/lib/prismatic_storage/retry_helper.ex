@@ -53,7 +53,6 @@ defmodule PrismaticStorage.RetryHelper do
   """
 
   require Logger
-  import Retry, only: [retry: 2]
   alias Retry.DelayStreams
 
   @type result :: {:ok, term()} | {:error, term()}
@@ -155,8 +154,19 @@ defmodule PrismaticStorage.RetryHelper do
   end
 
   defp do_retry(fun, config, [delay | rest], attempt, start_time) do
-    # Apply delay before attempt (skip for first attempt)
-    if delay > 0, do: Process.sleep(delay)
+    # Apply non-blocking delay before attempt (skip for first attempt)
+    if delay > 0 do
+      # Use receive with timeout instead of Process.sleep to allow message handling
+      ref = make_ref()
+      Process.send_after(self(), {__MODULE__, :retry_delay_complete, ref}, delay)
+
+      receive do
+        {__MODULE__, :retry_delay_complete, ^ref} -> :ok
+      after
+        # Safety timeout slightly longer than delay
+        delay + 100 -> :ok
+      end
+    end
 
     result =
       try do

@@ -43,6 +43,8 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
 
   # 30 seconds
   @timeout 30_000
+  # Rate limit: 10 requests per minute
+  @rate_limit 10
 
   # Client API
 
@@ -142,17 +144,18 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
   def register_with_system do
     agent_id = "executors_agent_#{:erlang.unique_integer([:positive])}"
 
-    # TODO: Integrate with PrismaticAgents.Registry when available
-    # PrismaticAgents.Registry.register_agent(%{
-    #   id: agent_id,
-    #   type: :osint_executor,
-    #   capabilities: [:executor_search, :debt_analysis],
-    #   status: :idle,
-    #   metadata: %{
-    #     source: :exekuce_cz,
-    #     rate_limit: @rate_limit
-    #   }
-    # })
+    agent_spec = %{
+      id: agent_id,
+      type: "osint_executor",
+      capabilities: ["executor_search", "debt_analysis"],
+      metadata: %{
+        source: "exekuce_cz",
+        rate_limit: @rate_limit,
+        description: "Czech executor and enforcement proceedings search agent"
+      }
+    }
+
+    :ok = PrismaticAgents.Registry.register_agent(self(), agent_spec)
 
     {:ok, agent_id}
   end
@@ -162,6 +165,20 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
   @impl true
   def init(_opts) do
     Logger.info("ExecutorsAgent started")
+
+    # Register with PrismaticAgents.Registry
+    agent_spec = %{
+      id: "executors_agent",
+      type: "osint_executor",
+      capabilities: ["executor_search", "debt_analysis"],
+      metadata: %{
+        source: "exekuce_cz",
+        rate_limit: @rate_limit,
+        description: "Czech executor and enforcement proceedings search agent"
+      }
+    }
+
+    :ok = PrismaticAgents.Registry.register_agent(self(), agent_spec)
 
     :telemetry.execute(
       [:prismatic_osint, :agent, :started],

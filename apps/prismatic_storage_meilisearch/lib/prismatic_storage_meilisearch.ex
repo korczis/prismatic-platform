@@ -1,5 +1,6 @@
 defmodule PrismaticStorageMeilisearch do
   require Logger
+
   @moduledoc """
   Meilisearch full-text search adapter for Prismatic Storage system.
 
@@ -570,7 +571,7 @@ defmodule PrismaticStorageMeilisearch do
           {:ok, %{status: status, body: %{"taskUid" => _task_uid}}} when status in [200, 202] ->
             update_metrics(adapter, :operation)
 
-            # TODO: Re-enable wait_for_task when function is implemented
+            # TODO(PLAT-1231): Re-enable wait_for_task when function is implemented [priority:high, misc]
             # if wait do
             #   wait_for_task(adapter, task_uid)
             # end
@@ -749,15 +750,18 @@ defmodule PrismaticStorageMeilisearch do
       {:error, %Req.TransportError{reason: :timeout} = error} ->
         if attempt < max_attempts do
           wait_time = trunc(:math.pow(2, attempt - 1) * base_delay)
+
           Logger.warning(
             "[Meilisearch] Timeout (attempt #{attempt}/#{max_attempts}), retrying in #{wait_time}ms: #{inspect(error)}"
           )
+
           Process.sleep(wait_time)
           do_request_with_retry(request_opts, attempt + 1, max_attempts, base_delay)
         else
           Logger.error(
             "[Meilisearch] Persistent timeout after #{max_attempts} attempts: #{inspect(error)} | Request: #{inspect(request_opts)}"
           )
+
           {:error, error}
         end
 

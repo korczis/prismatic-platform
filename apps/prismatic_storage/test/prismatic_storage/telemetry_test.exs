@@ -6,6 +6,7 @@ defmodule PrismaticStorage.TelemetryTest do
   describe "emit_health_check/4" do
     test "emits telemetry event" do
       handler_id = "test-health-handler-#{System.unique_integer()}"
+
       :telemetry.attach(
         handler_id,
         [:prismatic_storage, :adapter, :health_check],
@@ -17,7 +18,9 @@ defmodule PrismaticStorage.TelemetryTest do
 
       Telemetry.emit_health_check(:test_adapter, :healthy, %{details: true}, 1000)
 
-      assert_receive {:telemetry_event, [:prismatic_storage, :adapter, :health_check], measurements, metadata, :test_config}
+      assert_receive {:telemetry_event, [:prismatic_storage, :adapter, :health_check],
+                      measurements, metadata, :test_config}
+
       assert measurements.duration == 1000
       assert measurements.healthy == true
       assert metadata.adapter == :test_adapter
@@ -31,6 +34,7 @@ defmodule PrismaticStorage.TelemetryTest do
   describe "collect_system_metrics/0" do
     test "emits system metrics event" do
       handler_id = "test-system-handler-#{System.unique_integer()}"
+
       :telemetry.attach(
         handler_id,
         [:prismatic_storage, :system, :metrics],
@@ -42,7 +46,9 @@ defmodule PrismaticStorage.TelemetryTest do
 
       Telemetry.collect_system_metrics()
 
-      assert_receive {:telemetry_event, [:prismatic_storage, :system, :metrics], measurements, metadata, :test_config}
+      assert_receive {:telemetry_event, [:prismatic_storage, :system, :metrics], measurements,
+                      metadata, :test_config}
+
       assert is_integer(measurements.total_adapters)
       assert is_integer(measurements.healthy_adapters)
       assert is_integer(measurements.total_memory)
@@ -57,6 +63,7 @@ defmodule PrismaticStorage.TelemetryTest do
   describe "instrument_operation/4" do
     test "wraps function with telemetry events" do
       handler_id = "test-operation-handler-#{System.unique_integer()}"
+
       :telemetry.attach_many(
         handler_id,
         [
@@ -77,13 +84,17 @@ defmodule PrismaticStorage.TelemetryTest do
 
       assert {:ok, "test_value"} = result
 
-      assert_receive {:telemetry_event, [:prismatic_storage, :operation, :start], start_measurements, start_metadata, :test_config}
+      assert_receive {:telemetry_event, [:prismatic_storage, :operation, :start],
+                      start_measurements, start_metadata, :test_config}
+
       assert is_integer(start_measurements.system_time)
       assert start_metadata.adapter == :test_adapter
       assert start_metadata.operation == :get
       assert start_metadata.key == "test_key"
 
-      assert_receive {:telemetry_event, [:prismatic_storage, :operation, :stop], stop_measurements, stop_metadata, :test_config}
+      assert_receive {:telemetry_event, [:prismatic_storage, :operation, :stop],
+                      stop_measurements, stop_metadata, :test_config}
+
       assert is_integer(stop_measurements.duration)
       assert stop_metadata.result == {:ok, "test_value"}
 
@@ -92,6 +103,7 @@ defmodule PrismaticStorage.TelemetryTest do
 
     test "handles exceptions and emits exception event" do
       handler_id = "test-exception-handler-#{System.unique_integer()}"
+
       :telemetry.attach(
         handler_id,
         [:prismatic_storage, :operation, :exception],
@@ -107,7 +119,9 @@ defmodule PrismaticStorage.TelemetryTest do
         end)
       end
 
-      assert_receive {:telemetry_event, [:prismatic_storage, :operation, :exception], measurements, metadata, :test_config}
+      assert_receive {:telemetry_event, [:prismatic_storage, :operation, :exception],
+                      measurements, metadata, :test_config}
+
       assert is_integer(measurements.duration)
       assert metadata.kind == :error
       assert %RuntimeError{} = metadata.reason

@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   # ============================================================================
@@ -108,7 +109,8 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
 
       # Should have accessibility attributes
       assert html =~ "tabindex" or html =~ "role=\"menu\""
-      assert html =~ "aria-" # Should have ARIA attributes
+      # Should have ARIA attributes
+      assert html =~ "aria-"
     end
   end
 
@@ -159,7 +161,8 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
         assert html =~ "drawer-navigation"
 
         # Should have mobile navigation structure
-        assert html =~ "lg:hidden" # Mobile menu button
+        # Mobile menu button
+        assert html =~ "lg:hidden"
       end)
     end
 
@@ -196,8 +199,10 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
       {:ok, view, html} = live(conn, "/dashboard")
 
       # Should have responsive classes
-      assert html =~ "lg:hidden" # Mobile menu button hidden on large screens
-      assert html =~ "hidden md:flex" # Desktop nav hidden on mobile
+      # Mobile menu button hidden on large screens
+      assert html =~ "lg:hidden"
+      # Desktop nav hidden on mobile
+      assert html =~ "hidden md:flex"
 
       # Mobile drawer should be hidden by default
       assert html =~ "-translate-x-full"
@@ -221,7 +226,8 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
       assert html =~ "mobile-nav-theme-toggle"
 
       # Should have proper theme structure
-      assert html =~ "dark:" # Dark mode classes present
+      # Dark mode classes present
+      assert html =~ "dark:"
     end
 
     test "theme toggle preserves state across navigation", %{conn: conn} do
@@ -232,7 +238,8 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
 
         # Theme toggle should be present on all pages
         assert html =~ "theme-toggle" or html =~ "ThemeToggle"
-        assert html =~ "dark:" # Dark mode support
+        # Dark mode support
+        assert html =~ "dark:"
       end)
     end
 
@@ -261,8 +268,8 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
 
       # Should display user information
       assert html =~ "test@example.com" or
-             html =~ "Authenticated" or
-             html =~ "user"
+               html =~ "Authenticated" or
+               html =~ "user"
     end
 
     test "profile dropdown has logout functionality", %{conn: conn} do
@@ -278,7 +285,7 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
 
       # Should have proper accessibility attributes
       assert html =~ "aria-labelledby=\"user-menu-button\"" or
-             html =~ "role=\"menu\""
+               html =~ "role=\"menu\""
 
       # Should have focus management
       assert html =~ "focus:ring"
@@ -309,9 +316,9 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
       if html =~ "MCP" do
         # May show instance count, agent count, or alerts
         assert html =~ "count" or
-               html =~ "status" or
-               html =~ "coordination" or
-               html =~ "badge"
+                 html =~ "status" or
+                 html =~ "coordination" or
+                 html =~ "badge"
       end
     end
 
@@ -343,8 +350,8 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
 
         # Should have navigation items
         assert html =~ "Dashboard" and
-               html =~ "System" and
-               html =~ "Analytics"
+                 html =~ "System" and
+                 html =~ "Analytics"
       end
     end
 
@@ -363,8 +370,8 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
         if html =~ "Quick Navigation" do
           # Should highlight active page
           assert html =~ "text-indigo-600" or
-                 html =~ "bg-indigo-50" or
-                 html =~ "scale-110",
+                   html =~ "bg-indigo-50" or
+                   html =~ "scale-110",
                  "Quick nav should show active state for #{route}"
         end
       end)
@@ -415,10 +422,10 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
 
         # Should have breadcrumb elements or contextual navigation
         assert html =~ "breadcrumb" or
-               html =~ "nav" or
-               html =~ "aria-label=\"Breadcrumb\"" or
-               html =~ "Home" or
-               html =~ "/"
+                 html =~ "nav" or
+                 html =~ "aria-label=\"Breadcrumb\"" or
+                 html =~ "Home" or
+                 html =~ "/"
       end)
     end
 
@@ -463,11 +470,16 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
     test "navigation state preserved across domain boundaries", %{conn: conn} do
       # Simulate cross-domain navigation flow
       cross_domain_flow = [
-        "/dashboard",      # Monitoring domain
-        "/osint/analyze",  # Intelligence domain
-        "/enterprise/financial", # Business domain
-        "/adapters",       # Platform domain
-        "/agents"          # AI domain
+        # Monitoring domain
+        "/dashboard",
+        # Intelligence domain
+        "/osint/analyze",
+        # Business domain
+        "/enterprise/financial",
+        # Platform domain
+        "/adapters",
+        # AI domain
+        "/agents"
       ]
 
       Enum.reduce(cross_domain_flow, conn, fn route, conn ->
@@ -517,10 +529,11 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
       {:ok, view, html} = live(conn, "/dashboard")
 
       # Should have notification elements
+      # Notification icons
       assert html =~ "notification" or
-             html =~ "alert" or
-             html =~ "bell" or
-             html =~ "svg" # Notification icons
+               html =~ "alert" or
+               html =~ "bell" or
+               html =~ "svg"
     end
   end
 
@@ -554,11 +567,12 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
       # Test multiple concurrent requests
       routes = ["/dashboard", "/system/cpu", "/osint", "/agents"]
 
-      tasks = Enum.map(routes, fn route ->
-        Task.async(fn ->
-          live(conn, route)
+      tasks =
+        Enum.map(routes, fn route ->
+          Task.async(fn ->
+            live(conn, route)
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 10_000)
 
@@ -616,12 +630,7 @@ defmodule PrismaticWeb.Navigation.IntegrationNavigationTest do
       role: "user"
     }
 
-    conn = build_conn()
-    |> Plug.Test.init_test_session(%{
-      user_id: user.id,
-      user: user,
-      authenticated: true
-    })
+    conn = Plug.Test.init_test_session(build_conn(), %{user_id: user.id, user: user, authenticated: true})
 
     %{conn: conn, user: user}
   end

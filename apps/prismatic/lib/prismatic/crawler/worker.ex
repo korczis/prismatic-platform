@@ -252,13 +252,9 @@ defmodule Prismatic.Crawler.Worker do
           })
 
           # Step 2: Crawl articles
-          case IdnerClient.crawl_articles(urls) do
-            {:ok, result} ->
-              send(parent, {:crawl_complete, result})
-
-            {:error, reason} ->
-              send(parent, {:crawl_failed, reason})
-          end
+          # IdnerClient.crawl_articles/1 always returns {:ok, result}
+          {:ok, result} = IdnerClient.crawl_articles(urls)
+          send(parent, {:crawl_complete, result})
 
         {:error, reason} ->
           send(parent, {:crawl_failed, reason})

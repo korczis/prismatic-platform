@@ -1409,9 +1409,9 @@ defmodule PrismaticWeb.DashboardLive do
     metrics = %{
       ops_per_sec: stats.current_ops_per_second,
       avg_latency: "#{stats.average_latency}ms",
-      # TODO: track actual peak
+      # TODO(PLAT-332): track actual peak [priority:low, telemetry]
       peak_ops_today: stats.current_ops_per_second,
-      # TODO: track actual best
+      # TODO(PLAT-333): track actual best [priority:low, telemetry]
       best_latency_today: "#{stats.average_latency}ms",
       total_operations: stats.total_operations,
       total_adapters: stats.total_adapters,
@@ -1420,7 +1420,7 @@ defmodule PrismaticWeb.DashboardLive do
       cpu_usage: generate_cpu_usage(),
       memory_usage: generate_memory_usage(),
       disk_usage: generate_disk_usage(),
-      # TODO: calculate actual trend
+      # TODO(PLAT-334): calculate actual trend [priority:low, telemetry]
       latency_trend: :stable
     }
 

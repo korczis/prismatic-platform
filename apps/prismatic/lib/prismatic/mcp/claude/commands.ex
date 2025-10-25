@@ -152,7 +152,7 @@ defmodule Prismatic.MCP.Claude.Commands do
   """
   @spec execute(map()) :: {:ok, map()} | {:error, term()}
   def execute(%{command: _command} = _params) do
-    # TODO: Implement command execution via MCP exec infrastructure
+    # TODO(PLAT-1146): Implement command execution via MCP exec infrastructure [priority:high, infrastructure, operations]
     # For now, return not implemented error
     {:error, :not_implemented}
   end

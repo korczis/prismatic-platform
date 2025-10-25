@@ -49,7 +49,7 @@ defmodule PrismaticWeb.Ops.CommandBrokerTest do
       {:ok, command} = CommandBroker.prepare_command(command_json, created_by)
       assert command.dry_run == true
 
-      # TODO: Verify dry run was scheduled
+      # TODO(PLAT-307): Verify dry run was scheduled [priority:medium, testing]
     end
   end
 

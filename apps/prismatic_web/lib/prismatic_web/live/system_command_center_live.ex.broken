@@ -1,0 +1,18 @@
+defmodule PrismaticWeb.SystemCommandCenterLive do
+  @moduledoc """
+  Mission-Critical System Command Center Dashboard.
+
+  Features:
+  - Real-time system health monitoring with telemetry integration
+  - Performance metrics visualization with Chart.js
+  - Secure command execution with live output streaming
+  - Resource utilization tracking (CPU, memory, storage, network)
+  - Historical performance trending and analysis
+  - Dark theme Flowbite design system
+  - Mobile-responsive with WCAG 2.1 AA compliance
+  - WebSocket-powered real-time updates
+  """
+
+  use PrismaticWeb, :live_view
+
+  alias PrismaticWeb.SystemOperations

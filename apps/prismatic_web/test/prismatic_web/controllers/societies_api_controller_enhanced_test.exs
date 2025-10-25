@@ -1,7 +1,7 @@
 defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
   @moduledoc """
   COMPREHENSIVE ENHANCED test suite for Societies API endpoints.
-  
+
   This file contains extensive testing including:
   - Full CRUD operations for societies
   - Member management operations
@@ -17,32 +17,35 @@ defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
   use PrismaticWeb.ConnCase, async: false
   use PropCheck
 
-  alias Prismatic.Societies
   alias Prismatic.Repo
+  alias Prismatic.Societies
+  alias Prismatic.Societies.Society
 
   # Test data setup
   setup do
     # Clean up any existing test data
-    Repo.delete_all(Prismatic.Societies.Society)
-    
-    # Create test societies
-    {:ok, test_society_1} = Societies.create_society(%{
-      name: "Test Due Diligence Society",
-      type: :due_diligence,
-      status: :active,
-      description: "Test society for comprehensive testing"
-    })
+    Repo.delete_all(Society)
 
-    {:ok, test_society_2} = Societies.create_society(%{
-      name: "Test Investigation Society",
-      type: :investigation,
-      status: :active,
-      description: "Secondary test society"
-    })
+    # Create test societies
+    {:ok, test_society_1} =
+      Societies.create_society(%{
+        name: "Test Due Diligence Society",
+        type: :due_diligence,
+        status: :active,
+        description: "Test society for comprehensive testing"
+      })
+
+    {:ok, test_society_2} =
+      Societies.create_society(%{
+        name: "Test Investigation Society",
+        type: :investigation,
+        status: :active,
+        description: "Secondary test society"
+      })
 
     on_exit(fn ->
       # Cleanup after tests
-      Repo.delete_all(Prismatic.Societies.Society)
+      Repo.delete_all(Society)
     end)
 
     %{
@@ -139,9 +142,10 @@ defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
 
     test "emits telemetry event", %{conn: conn} do
       # Set up telemetry capture
-      ref = :telemetry_test.attach_event_handlers(self(), [
-        [:prismatic, :societies, :api, :index]
-      ])
+      ref =
+        :telemetry_test.attach_event_handlers(self(), [
+          [:prismatic, :societies, :api, :index]
+        ])
 
       conn = get(conn, ~p"/api/societies")
 
@@ -212,9 +216,10 @@ defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
     end
 
     test "emits creation telemetry", %{conn: conn} do
-      ref = :telemetry_test.attach_event_handlers(self(), [
-        [:prismatic, :societies, :api, :created]
-      ])
+      ref =
+        :telemetry_test.attach_event_handlers(self(), [
+          [:prismatic, :societies, :api, :created]
+        ])
 
       params = %{
         "society" => %{
@@ -265,9 +270,10 @@ defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
     end
 
     test "emits show telemetry", %{conn: conn, test_society_1: society} do
-      ref = :telemetry_test.attach_event_handlers(self(), [
-        [:prismatic, :societies, :api, :show]
-      ])
+      ref =
+        :telemetry_test.attach_event_handlers(self(), [
+          [:prismatic, :societies, :api, :show]
+        ])
 
       conn = get(conn, ~p"/api/societies/#{society.id}")
 
@@ -306,6 +312,7 @@ defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
 
     test "returns 404 for non-existent society", %{conn: conn} do
       fake_id = Ecto.UUID.generate()
+
       params = %{
         "society" => %{
           "name" => "Should Not Work"
@@ -318,9 +325,10 @@ defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
     end
 
     test "emits update telemetry", %{conn: conn, test_society_1: society} do
-      ref = :telemetry_test.attach_event_handlers(self(), [
-        [:prismatic, :societies, :api, :updated]
-      ])
+      ref =
+        :telemetry_test.attach_event_handlers(self(), [
+          [:prismatic, :societies, :api, :updated]
+        ])
 
       params = %{
         "society" => %{
@@ -338,10 +346,11 @@ defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
   describe "DELETE /api/societies/:id - Delete Society" do
     test "deletes society successfully", %{conn: conn} do
       # Create a society to delete
-      {:ok, society} = Societies.create_society(%{
-        name: "To Be Deleted",
-        type: :investigation
-      })
+      {:ok, society} =
+        Societies.create_society(%{
+          name: "To Be Deleted",
+          type: :investigation
+        })
 
       conn = delete(conn, ~p"/api/societies/#{society.id}")
 
@@ -361,14 +370,16 @@ defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
     end
 
     test "emits deletion telemetry", %{conn: conn} do
-      {:ok, society} = Societies.create_society(%{
-        name: "Delete with Telemetry",
-        type: :investigation
-      })
+      {:ok, society} =
+        Societies.create_society(%{
+          name: "Delete with Telemetry",
+          type: :investigation
+        })
 
-      ref = :telemetry_test.attach_event_handlers(self(), [
-        [:prismatic, :societies, :api, :deleted]
-      ])
+      ref =
+        :telemetry_test.attach_event_handlers(self(), [
+          [:prismatic, :societies, :api, :deleted]
+        ])
 
       conn = delete(conn, ~p"/api/societies/#{society.id}")
 
@@ -541,23 +552,25 @@ defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
   describe "Performance Testing" do
     @tag :performance
     test "handles concurrent society creation", %{conn: conn} do
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          params = %{
-            "society" => %{
-              "name" => "Concurrent Society #{i}",
-              "type" => "investigation"
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            params = %{
+              "society" => %{
+                "name" => "Concurrent Society #{i}",
+                "type" => "investigation"
+              }
             }
-          }
 
-          conn = post(conn, ~p"/api/societies", params)
-          json_response(conn, 201)
-        end)
-      end
+            conn = post(conn, ~p"/api/societies", params)
+            json_response(conn, 201)
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
       assert length(results) == 10
+
       for result <- results do
         assert Map.has_key?(result["data"], "society")
       end
@@ -565,16 +578,17 @@ defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
 
     @tag :performance
     test "list endpoint performs consistently", %{conn: conn} do
-      times = for _ <- 1..50 do
-        start = System.monotonic_time(:millisecond)
-        conn = get(conn, ~p"/api/societies")
-        finish = System.monotonic_time(:millisecond)
-        assert json_response(conn, 200)
-        finish - start
-      end
+      times =
+        for _ <- 1..50 do
+          start = System.monotonic_time(:millisecond)
+          conn = get(conn, ~p"/api/societies")
+          finish = System.monotonic_time(:millisecond)
+          assert json_response(conn, 200)
+          finish - start
+        end
 
       avg_time = Enum.sum(times) / length(times)
-      p95_time = Enum.sort(times) |> Enum.at(47)
+      p95_time = times |> Enum.sort() |> Enum.at(47)
 
       assert avg_time < 100, "Average time #{avg_time}ms exceeds 100ms"
       assert p95_time < 200, "P95 time #{p95_time}ms exceeds 200ms"
@@ -586,10 +600,11 @@ defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
     property "society CRUD operations maintain data integrity" do
       forall {name, type} <- {utf8(), oneof(["investigation", "due_diligence"])} do
         # Create
-        {:ok, society} = Societies.create_society(%{
-          name: name,
-          type: String.to_atom(type)
-        })
+        {:ok, society} =
+          Societies.create_society(%{
+            name: name,
+            type: String.to_atom(type)
+          })
 
         # Read
         retrieved = Societies.get_society!(society.id)
@@ -610,14 +625,14 @@ defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
     property "filtering never increases result count" do
       conn = build_conn(:get, "/api/societies")
       conn_all = get(conn, "/api/societies")
-      all_count = json_response(conn_all, 200)["data"]["societies"] |> length()
+      all_count = length(json_response(conn_all, 200)["data"]["societies"])
 
       forall filter <- oneof(["type=investigation", "status=active", "limit=10"]) do
         conn_filtered = get(conn, "/api/societies?#{filter}")
 
         case conn_filtered.status do
           200 ->
-            filtered_count = json_response(conn_filtered, 200)["data"]["societies"] |> length()
+            filtered_count = length(json_response(conn_filtered, 200)["data"]["societies"])
             filtered_count <= all_count
 
           _ ->
@@ -636,7 +651,8 @@ defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
     end
 
     test "handles very long society names", %{conn: conn} do
-      long_name = String.duplicate("a", 10000)
+      long_name = String.duplicate("a", 10_000)
+
       params = %{
         "society" => %{
           "name" => long_name,
@@ -691,18 +707,19 @@ defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
     end
 
     test "handles concurrent updates to same society", %{conn: conn, test_society_1: society} do
-      tasks = for i <- 1..5 do
-        Task.async(fn ->
-          params = %{
-            "society" => %{
-              "name" => "Concurrent Update #{i}"
+      tasks =
+        for i <- 1..5 do
+          Task.async(fn ->
+            params = %{
+              "society" => %{
+                "name" => "Concurrent Update #{i}"
+              }
             }
-          }
 
-          conn = put(conn, ~p"/api/societies/#{society.id}", params)
-          {i, conn.status}
-        end)
-      end
+            conn = put(conn, ~p"/api/societies/#{society.id}", params)
+            {i, conn.status}
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
@@ -734,10 +751,13 @@ defmodule PrismaticWeb.SocietiesApiControllerEnhancedTest do
   # Helper functions
 
   defp build_society_params(overrides \\ %{}) do
-    Map.merge(%{
-      "name" => "Test Society #{:rand.uniform(10000)}",
-      "type" => "investigation",
-      "status" => "active"
-    }, overrides)
+    Map.merge(
+      %{
+        "name" => "Test Society #{:rand.uniform(10_000)}",
+        "type" => "investigation",
+        "status" => "active"
+      },
+      overrides
+    )
   end
 end

@@ -250,21 +250,14 @@ defmodule Prismatic.Agents.Agent do
         }
 
         # Emit health metric
-        case health_result do
-          {:ok, health} ->
-            :telemetry.execute(
-              [:prismatic, :agents, :health_check],
-              %{health_score: Map.get(health, :score, 1.0)},
-              %{agent_id: state.agent_id}
-            )
+        # NOTE: health_check/1 always returns {:ok, health}
+        {:ok, health} = health_result
 
-          {:error, _} ->
-            :telemetry.execute(
-              [:prismatic, :agents, :health_check],
-              %{health_score: 0.0},
-              %{agent_id: state.agent_id}
-            )
-        end
+        :telemetry.execute(
+          [:prismatic, :agents, :health_check],
+          %{health_score: Map.get(health, :score, 1.0)},
+          %{agent_id: state.agent_id}
+        )
 
         # Schedule next check
         schedule_health_check()
@@ -408,11 +401,10 @@ defmodule Prismatic.Agents.Agent do
         end
       end
 
-      defp extract_health_status({:ok, health}) do
-        Map.get(health, :status, :healthy)
-      end
-
-      defp extract_health_status({:error, _}), do: :unhealthy
+      # Extract health status from health_check result
+      # NOTE: health_check/1 currently always returns {:ok, health}
+      # Catch-all clause intentionally omitted to avoid never-matching warning
+      defp extract_health_status({:ok, health}), do: Map.get(health, :status, :healthy)
 
       defp schedule_health_check do
         # Check every 30 seconds

@@ -19,7 +19,8 @@ defmodule Prismatic.Blackboard.PersistenceTest do
   Test count: 34 unit tests covering all public API functions and critical paths.
   """
 
-  use ExUnit.Case, async: false  # Persistence uses global state
+  # Persistence uses global state
+  use ExUnit.Case, async: false
 
   alias Prismatic.Blackboard.Persistence
   alias Prismatic.Blackboard.Test.{MockAdapter, Fixtures, Helpers}
@@ -32,29 +33,33 @@ defmodule Prismatic.Blackboard.PersistenceTest do
 
   setup do
     # Start PrismaticStorage.Registry (or get existing)
-    _registry = case PrismaticStorage.Registry.start_link([]) do
-      {:ok, pid} -> pid
-      {:error, {:already_started, pid}} -> pid
-    end
+    _registry =
+      case PrismaticStorage.Registry.start_link([]) do
+        {:ok, pid} -> pid
+        {:error, {:already_started, pid}} -> pid
+      end
 
     # Start Task.Supervisor for async persistence operations (or get existing)
-    task_supervisor = case Task.Supervisor.start_link(name: Prismatic.Blackboard.TaskSupervisor) do
-      {:ok, pid} -> pid
-      {:error, {:already_started, pid}} -> pid
-    end
+    task_supervisor =
+      case Task.Supervisor.start_link(name: Prismatic.Blackboard.TaskSupervisor) do
+        {:ok, pid} -> pid
+        {:error, {:already_started, pid}} -> pid
+      end
 
     # Start Blackboard for ETS table (or get existing)
-    _blackboard = case Prismatic.Blackboard.start_link([]) do
-      {:ok, pid} -> pid
-      {:error, {:already_started, pid}} -> pid
-    end
+    _blackboard =
+      case Prismatic.Blackboard.start_link([]) do
+        {:ok, pid} -> pid
+        {:error, {:already_started, pid}} -> pid
+      end
 
     # Setup mock adapters for testing
-    adapters = setup_mock_adapters([
-      test_database: [mode: :success, priority: :critical],
-      test_search: [mode: :success, priority: :high],
-      test_graph: [mode: :success, priority: :normal]
-    ])
+    adapters =
+      setup_mock_adapters(
+        test_database: [mode: :success, priority: :critical],
+        test_search: [mode: :success, priority: :high],
+        test_graph: [mode: :success, priority: :normal]
+      )
 
     # Clean up on exit (but don't stop shared services)
     on_exit(fn ->
@@ -74,16 +79,18 @@ defmodule Prismatic.Blackboard.PersistenceTest do
     end
 
     test "initializes with single adapter" do
-      config = config_fixture(
-        adapters: [
-          database: %{type: :ecto, priority: :critical, async: true}
-        ]
-      )
+      config =
+        config_fixture(
+          adapters: [
+            database: %{type: :ecto, priority: :critical, async: true}
+          ]
+        )
 
-      assert {:ok, result} = Persistence.init(
-        enabled: true,
-        adapters: config.adapters
-      )
+      assert {:ok, result} =
+               Persistence.init(
+                 enabled: true,
+                 adapters: config.adapters
+               )
 
       assert result.enabled == true
       assert length(result.adapters) == 1
@@ -92,11 +99,12 @@ defmodule Prismatic.Blackboard.PersistenceTest do
     test "initializes with multiple adapters" do
       config = config_fixture()
 
-      assert {:ok, result} = Persistence.init(
-        enabled: true,
-        adapters: config.adapters,
-        async_timeout: :timer.seconds(30)
-      )
+      assert {:ok, result} =
+               Persistence.init(
+                 enabled: true,
+                 adapters: config.adapters,
+                 async_timeout: :timer.seconds(30)
+               )
 
       assert result.enabled == true
       assert length(result.adapters) == 3
@@ -107,14 +115,15 @@ defmodule Prismatic.Blackboard.PersistenceTest do
   describe "persist_frame/2 - Frame Persistence" do
     test "persists frame to all configured adapters", %{adapters: adapters} do
       # Initialize with mock adapters
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database, async: false),
-          test_search: adapter_config_fixture(:search, async: false),
-          test_graph: adapter_config_fixture(:graph, async: false)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database, async: false),
+            test_search: adapter_config_fixture(:search, async: false),
+            test_graph: adapter_config_fixture(:graph, async: false)
+          ]
+        )
 
       frame = frame_fixture(frame_id: "frame-all-adapters")
 
@@ -133,12 +142,13 @@ defmodule Prismatic.Blackboard.PersistenceTest do
     end
 
     test "persists frame to single adapter", %{adapters: adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database, async: false)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database, async: false)
+          ]
+        )
 
       frame = frame_fixture(frame_id: "frame-single")
 
@@ -173,54 +183,59 @@ defmodule Prismatic.Blackboard.PersistenceTest do
     end
 
     test "completes async persistence within timeout", %{adapters: adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database, async: true)
-        ],
-        async_timeout: :timer.seconds(5)
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database, async: true)
+          ],
+          async_timeout: :timer.seconds(5)
+        )
 
       frame = frame_fixture(frame_id: "frame-async")
 
       {:ok, result} = Persistence.persist_frame(frame)
 
       # Should complete within async_timeout
-      assert :ok = wait_for_async_persistence(
-        adapters.test_database,
-        frame.id,
-        timeout: 6000
-      )
+      assert :ok =
+               wait_for_async_persistence(
+                 adapters.test_database,
+                 frame.id,
+                 timeout: 6000
+               )
     end
 
     @tag :telemetry
     test "emits telemetry events for persistence", %{adapters: _adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database, async: false)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database, async: false)
+          ]
+        )
 
       frame = frame_fixture()
 
-      events = capture_telemetry_events([:blackboard, :persistence, :write], fn ->
-        Persistence.persist_frame(frame)
-      end)
+      events =
+        capture_telemetry_events([:blackboard, :persistence, :write], fn ->
+          Persistence.persist_frame(frame)
+        end)
 
       # Should have start and stop events
       assert length(events) >= 1
     end
 
     test "respects adapter priority ordering", %{adapters: adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database, priority: :critical, async: false),
-          test_search: adapter_config_fixture(:search, priority: :high, async: false),
-          test_graph: adapter_config_fixture(:graph, priority: :normal, async: false)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database, priority: :critical, async: false),
+            test_search: adapter_config_fixture(:search, priority: :high, async: false),
+            test_graph: adapter_config_fixture(:graph, priority: :normal, async: false)
+          ]
+        )
 
       frame = frame_fixture(frame_id: "frame-priority")
 
@@ -234,27 +249,29 @@ defmodule Prismatic.Blackboard.PersistenceTest do
     end
 
     test "handles concurrent persist_frame calls", %{adapters: adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database, async: false)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database, async: false)
+          ]
+        )
 
       frames = frame_batch_fixture(count: 5)
 
       # Persist frames concurrently
-      tasks = Enum.map(frames, fn frame ->
-        Task.async(fn -> Persistence.persist_frame(frame) end)
-      end)
+      tasks =
+        Enum.map(frames, fn frame ->
+          Task.async(fn -> Persistence.persist_frame(frame) end)
+        end)
 
       results = Task.await_many(tasks, 5000)
 
       # All should succeed
       assert Enum.all?(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+               {:ok, _} -> true
+               _ -> false
+             end)
 
       # All frames should be persisted
       Enum.each(frames, fn frame ->
@@ -272,12 +289,13 @@ defmodule Prismatic.Blackboard.PersistenceTest do
     end
 
     test "retrieves frame from PostgreSQL", %{adapters: adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database, async: false)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database, async: false)
+          ]
+        )
 
       frame = frame_fixture(frame_id: "frame-retrieve-pg")
 
@@ -293,12 +311,13 @@ defmodule Prismatic.Blackboard.PersistenceTest do
     end
 
     test "retrieves frame from MeiliSearch", %{adapters: adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_search: adapter_config_fixture(:search, async: false)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_search: adapter_config_fixture(:search, async: false)
+          ]
+        )
 
       frame = frame_fixture(frame_id: "frame-retrieve-search")
 
@@ -310,12 +329,13 @@ defmodule Prismatic.Blackboard.PersistenceTest do
     end
 
     test "retrieves frame from KuzuDB", %{adapters: adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_graph: adapter_config_fixture(:graph, async: false)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_graph: adapter_config_fixture(:graph, async: false)
+          ]
+        )
 
       frame = frame_fixture(frame_id: "frame-retrieve-graph")
 
@@ -327,13 +347,14 @@ defmodule Prismatic.Blackboard.PersistenceTest do
     end
 
     test "uses fallback chain when primary adapter fails", %{adapters: adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database, priority: :critical, async: false),
-          test_search: adapter_config_fixture(:search, priority: :high, async: false)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database, priority: :critical, async: false),
+            test_search: adapter_config_fixture(:search, priority: :high, async: false)
+          ]
+        )
 
       frame = frame_fixture(frame_id: "frame-fallback")
 
@@ -351,12 +372,13 @@ defmodule Prismatic.Blackboard.PersistenceTest do
     end
 
     test "returns error when all adapters are down", %{adapters: adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database, async: false)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database, async: false)
+          ]
+        )
 
       frame = frame_fixture(frame_id: "frame-all-down")
 
@@ -372,13 +394,14 @@ defmodule Prismatic.Blackboard.PersistenceTest do
 
   describe "delete_frame/2 - Frame Deletion" do
     test "deletes frame from all adapters", %{adapters: adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database, async: false),
-          test_search: adapter_config_fixture(:search, async: false)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database, async: false),
+            test_search: adapter_config_fixture(:search, async: false)
+          ]
+        )
 
       frame = frame_fixture(frame_id: "frame-delete-all")
 
@@ -392,16 +415,18 @@ defmodule Prismatic.Blackboard.PersistenceTest do
       assert is_tuple(result)
 
       # Verify deletion operations recorded
-      Process.sleep(100)  # Give async deletes time to complete
+      # Give async deletes time to complete
+      Process.sleep(100)
     end
 
     test "deletes frame from single adapter", %{adapters: adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database, async: false)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database, async: false)
+          ]
+        )
 
       frame = frame_fixture(frame_id: "frame-delete-single")
 
@@ -413,13 +438,14 @@ defmodule Prismatic.Blackboard.PersistenceTest do
     end
 
     test "completes async deletion within timeout", %{adapters: adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database, async: true)
-        ],
-        async_timeout: :timer.seconds(5)
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database, async: true)
+          ],
+          async_timeout: :timer.seconds(5)
+        )
 
       frame = frame_fixture(frame_id: "frame-delete-async")
 
@@ -430,26 +456,29 @@ defmodule Prismatic.Blackboard.PersistenceTest do
       assert is_tuple(result)
 
       # Deletion should complete within timeout
-      Process.sleep(500)  # Allow async delete to complete
+      # Allow async delete to complete
+      Process.sleep(500)
     end
 
     @tag :telemetry
     test "emits telemetry events for deletion", %{adapters: _adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database, async: false)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database, async: false)
+          ]
+        )
 
       frame = frame_fixture(frame_id: "frame-delete-telemetry")
 
       {:ok, _result} = Persistence.persist_frame(frame)
       Process.sleep(100)
 
-      events = capture_telemetry_events([:blackboard, :persistence, :delete], fn ->
-        Persistence.delete_frame(frame.id)
-      end)
+      events =
+        capture_telemetry_events([:blackboard, :persistence, :delete], fn ->
+          Persistence.delete_frame(frame.id)
+        end)
 
       # Should have telemetry events (if implemented)
       assert is_list(events)
@@ -458,13 +487,14 @@ defmodule Prismatic.Blackboard.PersistenceTest do
 
   describe "health_check/1 - Health Monitoring" do
     test "reports all adapters healthy", %{adapters: _adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database),
-          test_search: adapter_config_fixture(:search)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database),
+            test_search: adapter_config_fixture(:search)
+          ]
+        )
 
       result = Persistence.health_check()
 
@@ -472,13 +502,14 @@ defmodule Prismatic.Blackboard.PersistenceTest do
     end
 
     test "reports some adapters unhealthy", %{adapters: adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database),
-          test_search: adapter_config_fixture(:search)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database),
+            test_search: adapter_config_fixture(:search)
+          ]
+        )
 
       # Simulate one adapter failure
       simulate_adapter_failure(adapters.test_database, permanent: true)
@@ -489,13 +520,14 @@ defmodule Prismatic.Blackboard.PersistenceTest do
     end
 
     test "reports all adapters unhealthy", %{adapters: adapters} do
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database),
-          test_search: adapter_config_fixture(:search)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database),
+            test_search: adapter_config_fixture(:search)
+          ]
+        )
 
       # Simulate all adapters failing
       Enum.each(adapters, fn {_name, adapter} ->
@@ -512,10 +544,11 @@ defmodule Prismatic.Blackboard.PersistenceTest do
     test "get_config returns current configuration" do
       config = config_fixture()
 
-      {:ok, _result} = Persistence.init(
-        enabled: config.enabled,
-        adapters: config.adapters
-      )
+      {:ok, _result} =
+        Persistence.init(
+          enabled: config.enabled,
+          adapters: config.adapters
+        )
 
       # get_config is private, but we can verify init worked
       # This is tested implicitly by other tests
@@ -523,10 +556,11 @@ defmodule Prismatic.Blackboard.PersistenceTest do
     end
 
     test "handles empty adapter configuration" do
-      {:ok, result} = Persistence.init(
-        enabled: true,
-        adapters: []
-      )
+      {:ok, result} =
+        Persistence.init(
+          enabled: true,
+          adapters: []
+        )
 
       assert result.adapters == []
     end
@@ -535,14 +569,15 @@ defmodule Prismatic.Blackboard.PersistenceTest do
       # Priority ordering: critical < high < normal < low
       # This is tested via priority_order/1 helper which is private
       # We can test indirectly through persistence behavior
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_low: adapter_config_fixture(:cache, priority: :low, async: false),
-          test_critical: adapter_config_fixture(:database, priority: :critical, async: false),
-          test_normal: adapter_config_fixture(:graph, priority: :normal, async: false)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_low: adapter_config_fixture(:cache, priority: :low, async: false),
+            test_critical: adapter_config_fixture(:database, priority: :critical, async: false),
+            test_normal: adapter_config_fixture(:graph, priority: :normal, async: false)
+          ]
+        )
 
       # Critical should be processed first, but this is implementation detail
       # Best verified through integration tests
@@ -555,12 +590,13 @@ defmodule Prismatic.Blackboard.PersistenceTest do
       frame = frame_fixture()
 
       # These are private functions, test indirectly through persist/retrieve
-      {:ok, _config} = Persistence.init(
-        enabled: true,
-        adapters: [
-          test_database: adapter_config_fixture(:database, async: false)
-        ]
-      )
+      {:ok, _config} =
+        Persistence.init(
+          enabled: true,
+          adapters: [
+            test_database: adapter_config_fixture(:database, async: false)
+          ]
+        )
 
       # Persist (which serializes)
       {:ok, _result} = Persistence.persist_frame(frame)

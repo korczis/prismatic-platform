@@ -209,12 +209,13 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
   defp get_operation_metadata(operation_id) do
     # Mock operation metadata - in production, fetch from operations registry
     # Return different levels based on operation_id to avoid type system warnings
-    level = case rem(String.length(to_string(operation_id)), 4) do
-      0 -> :level_1_routine
-      1 -> :level_2_sensitive
-      2 -> :level_3_critical
-      3 -> :level_4_supreme
-    end
+    level =
+      case rem(String.length(to_string(operation_id)), 4) do
+        0 -> :level_1_routine
+        1 -> :level_2_sensitive
+        2 -> :level_3_critical
+        3 -> :level_4_supreme
+      end
 
     %{
       authorization_level: level,

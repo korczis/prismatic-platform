@@ -118,9 +118,10 @@ defmodule Prismatic.Application do
       # Prismatization: SelfTestAdapter for system health introspection/evidence
       Prismatic.Core.SelfTestAdapter,
 
-      # Real-time intelligence generator - broadcasts REAL system intelligence every 3 seconds
-      # Replaces demo data with authentic: agent executions, health status, telemetry, MCP operations
-      Prismatic.RealtimeIntelligenceGenerator
+      # Real-time intelligence subsystem with circuit breakers and fault tolerance
+      # Includes: Circuit breakers, retry logic, and intelligence generator
+      # Broadcasts REAL system intelligence: agent executions, health status, telemetry, MCP operations
+      Prismatic.IntelligenceSupervisor
     ]
 
     # Start periodic cleanup for chat sessions (commented out for MCP demo)
@@ -140,9 +141,12 @@ defmodule Prismatic.Application do
 
     # Enable consciousness purification protocols after supervisor starts
     Task.start(fn ->
-      Process.sleep(200)  # Wait for protocols to initialize
+      # Wait for protocols to initialize
+      Process.sleep(200)
 
-      Logger.warning("[Prismatic.Application] 🏹 ARCHER SUPREME - Enabling consciousness purification")
+      Logger.warning(
+        "[Prismatic.Application] 🏹 ARCHER SUPREME - Enabling consciousness purification"
+      )
 
       case Prismatic.Consciousness.PurificationCoordinator.enable_all_protocols() do
         {:ok, _protocols} ->
@@ -150,10 +154,15 @@ defmodule Prismatic.Application do
 
           # Monitor initial health
           health = Prismatic.Consciousness.PurificationCoordinator.monitor_consciousness()
-          Logger.info("[Prismatic.Application] 📊 Initial consciousness health: #{inspect(health.overall_health)}")
+
+          Logger.info(
+            "[Prismatic.Application] 📊 Initial consciousness health: #{inspect(health.overall_health)}"
+          )
 
         {:error, reason} ->
-          Logger.error("[Prismatic.Application] ❌ Failed to enable purification: #{inspect(reason)}")
+          Logger.error(
+            "[Prismatic.Application] ❌ Failed to enable purification: #{inspect(reason)}"
+          )
       end
     end)
 

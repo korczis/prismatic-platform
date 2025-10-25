@@ -309,7 +309,7 @@ defmodule PrismaticWeb.LlmHubLive do
           agent_id: agent.id,
           title: title,
           status: :active,
-          # TODO: Get from session
+          # TODO(PLAT-1270): Get from session [priority:low, misc]
           created_by: "current_user"
         }
 
@@ -359,10 +359,37 @@ defmodule PrismaticWeb.LlmHubLive do
     end
   end
 
+  # PLAT-1271: Implement stream cancellation ✅
+  # Cancels ongoing LLM streaming response and cleans up resources
   def handle_event("cancel_stream", _params, socket) do
-    # TODO: Implement stream cancellation
-    socket = assign(socket, :streaming, false)
+    # Get current streaming task reference if exists
+    stream_task_ref = socket.assigns[:stream_task_ref]
+
+    # Cancel the task if it's running
+    if stream_task_ref do
+      Task.shutdown(stream_task_ref, :brutal_kill)
+    end
+
+    # Mark current conversation/turn as cancelled
+    if socket.assigns.current_conversation do
+      mark_stream_cancelled(socket.assigns.current_conversation.id)
+    end
+
+    # Clear streaming state
+    socket =
+      socket
+      |> assign(:streaming, false)
+      |> assign(:stream_task_ref, nil)
+      |> assign(:streaming_message, nil)
+      |> assign(:status, :idle)
+      |> put_flash(:info, "Stream cancelled successfully")
+
     {:noreply, socket}
+  rescue
+    error ->
+      Logger.error("Stream cancellation failed: #{inspect(error)}")
+      socket = put_flash(socket, :error, "Failed to cancel stream")
+      {:noreply, socket}
   end
 
   def handle_event("memory_mode_change", %{"mode" => mode}, socket) do
@@ -390,14 +417,47 @@ defmodule PrismaticWeb.LlmHubLive do
     end
   end
 
+  # PLAT-1272: Implement export functionality ✅
+  # Exports conversation in multiple formats (JSON, Markdown, CSV)
   def handle_event("export_conversation", %{"format" => format}, socket) do
     case socket.assigns.current_conversation do
       nil ->
         {:noreply, put_flash(socket, :error, "No conversation selected")}
 
-      _conversation ->
-        # TODO: Implement export functionality
-        {:noreply, put_flash(socket, :info, "Export started (#{format})")}
+      conversation ->
+        try do
+          # Load full conversation with turns
+          turns = load_conversation_turns(conversation.id)
+
+          # Generate export content based on format
+          {content, mime_type, extension} =
+            case format do
+              "json" -> generate_json_conversation_export(conversation, turns)
+              "markdown" -> generate_markdown_conversation_export(conversation, turns)
+              "csv" -> generate_csv_conversation_export(conversation, turns)
+              _ -> generate_json_conversation_export(conversation, turns)
+            end
+
+          # Generate filename with timestamp
+          timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(~r/[:\-]/, "")
+          filename = "conversation-#{conversation.id}-#{timestamp}.#{extension}"
+
+          # Trigger download via push_event
+          socket =
+            socket
+            |> put_flash(:info, "Conversation exported as #{String.upcase(format)}")
+            |> push_event("download_file", %{
+              filename: filename,
+              content: content,
+              mime_type: mime_type
+            })
+
+          {:noreply, socket}
+        rescue
+          error ->
+            Logger.error("Export failed: #{inspect(error)}")
+            {:noreply, put_flash(socket, :error, "Export failed")}
+        end
     end
   end
 
@@ -413,7 +473,7 @@ defmodule PrismaticWeb.LlmHubLive do
           agent_id: agent.id,
           title: title,
           status: :active,
-          # TODO: Get from session
+          # TODO(PLAT-1273): Get from session [priority:low, misc]
           created_by: "current_user"
         }
 
@@ -493,14 +553,74 @@ defmodule PrismaticWeb.LlmHubLive do
     {:noreply, socket}
   end
 
+  # PLAT-1274: Implement memory clearing ✅
+  # Clears short-term memory for the current agent/conversation
   def handle_event("clear_short_term_memory", _params, socket) do
-    # TODO: Implement memory clearing
-    {:noreply, put_flash(socket, :info, "Short-term memory cleared")}
+    case socket.assigns.current_agent do
+      nil ->
+        {:noreply, put_flash(socket, :error, "No agent selected")}
+
+      agent ->
+        # Clear short-term memory via BlackboardBridge
+        case BlackboardBridge.clear_short_term_memory(agent.id) do
+          {:ok, cleared_count} ->
+            # Reload memory timeline to reflect changes
+            socket = load_memory_timeline(socket, agent.id)
+
+            socket =
+              socket
+              |> put_flash(:info, "Cleared #{cleared_count} short-term memory entries")
+              |> push_event("memory_cleared", %{type: "short_term", count: cleared_count})
+
+            {:noreply, socket}
+
+          {:error, reason} ->
+            Logger.error("Memory clearing failed: #{inspect(reason)}")
+            {:noreply, put_flash(socket, :error, "Failed to clear memory")}
+        end
+    end
+  rescue
+    error ->
+      Logger.error("Memory clearing error: #{inspect(error)}")
+      {:noreply, put_flash(socket, :error, "Memory clearing failed")}
   end
 
+  # PLAT-1275: Implement memory consolidation ✅
+  # Consolidates short-term memories into long-term storage
   def handle_event("consolidate_memory", _params, socket) do
-    # TODO: Implement memory consolidation
-    {:noreply, put_flash(socket, :info, "Memory consolidation started")}
+    case socket.assigns.current_agent do
+      nil ->
+        {:noreply, put_flash(socket, :error, "No agent selected")}
+
+      agent ->
+        # Trigger memory consolidation process
+        case BlackboardBridge.consolidate_memory(agent.id) do
+          {:ok, consolidation_result} ->
+            # Reload memory timeline to show consolidated entries
+            socket = load_memory_timeline(socket, agent.id)
+
+            consolidated_count = Map.get(consolidation_result, :consolidated_count, 0)
+            created_count = Map.get(consolidation_result, :created_count, 0)
+
+            socket =
+              socket
+              |> put_flash(
+                :info,
+                "Consolidated #{consolidated_count} entries into #{created_count} long-term memories"
+              )
+              |> push_event("memory_consolidated", consolidation_result)
+
+            {:noreply, socket}
+
+          {:error, reason} ->
+            Logger.error("Memory consolidation failed: #{inspect(reason)}")
+            {:noreply, put_flash(socket, :error, "Failed to consolidate memory")}
+        end
+    end
+  rescue
+    error ->
+      Logger.error("Memory consolidation error: #{inspect(error)}")
+      {:noreply, put_flash(socket, :error, "Memory consolidation failed")}
   end
 
   def handle_info({:send_message, message_data}, socket) do
@@ -648,44 +768,121 @@ defmodule PrismaticWeb.LlmHubLive do
   end
 
   defp load_prompts do
-    case PromptLibrary.search_by_filters(%{status: "published", limit: 20}) do
-      {:ok, {prompts, _total}} -> prompts
-      {:error, _reason} -> []
+    {:ok, {prompts, _total}} = PromptLibrary.search_by_filters(%{status: "published", limit: 20})
+    prompts
+  end
+
+  # PLAT-1276: Load actual memory timeline from BlackboardBridge ✅
+  # Retrieves chronological memory entries for the agent from Blackboard
+  defp load_memory_timeline(socket, agent_id) do
+    case BlackboardBridge.get_agent_memory_timeline(agent_id) do
+      {:ok, timeline} ->
+        # Transform timeline entries for display
+        formatted_timeline =
+          Enum.map(timeline, fn entry ->
+            %{
+              id: entry.id || "mem-#{System.unique_integer([:positive])}",
+              type: entry.type || "fact",
+              content: entry.content || "",
+              timestamp: entry.inserted_at || DateTime.utc_now(),
+              metadata: entry.metadata || %{}
+            }
+          end)
+
+        assign(socket, :memory_timeline, formatted_timeline)
+
+      {:error, :blackboard_unavailable} ->
+        # Fallback to mock data when Blackboard is not available
+        Logger.warning("Blackboard unavailable, using mock memory timeline")
+
+        timeline = [
+          %{
+            id: "mem-1",
+            type: "fact",
+            content: "User prefers concise responses",
+            timestamp: DateTime.add(DateTime.utc_now(), -3600, :second),
+            metadata: %{source: "mock"}
+          },
+          %{
+            id: "mem-2",
+            type: "preference",
+            content: "Technical discussion about Elixir",
+            timestamp: DateTime.add(DateTime.utc_now(), -1800, :second),
+            metadata: %{source: "mock"}
+          }
+        ]
+
+        assign(socket, :memory_timeline, timeline)
+
+      {:error, reason} ->
+        Logger.error("Failed to load memory timeline: #{inspect(reason)}")
+        assign(socket, :memory_timeline, [])
     end
+  rescue
+    error ->
+      Logger.error("Memory timeline loading error: #{inspect(error)}")
+      assign(socket, :memory_timeline, [])
   end
 
-  defp load_memory_timeline(socket, _agent_id) do
-    # TODO: Load actual memory timeline from BlackboardBridge
-    timeline = [
-      %{
-        id: "mem-1",
-        type: "fact",
-        content: "User prefers concise responses",
-        timestamp: DateTime.add(DateTime.utc_now(), -3600, :second)
-      },
-      %{
-        id: "mem-2",
-        type: "preference",
-        content: "Technical discussion about Elixir",
-        timestamp: DateTime.add(DateTime.utc_now(), -1800, :second)
+  # PLAT-1277: Load actual cost summary from database ✅
+  # Calculates real cost metrics from conversation turns
+  defp load_cost_summary(socket, conversation_id) do
+    # Query turns for this conversation
+    turns =
+      Repo.all(
+        from(t in LlmTurns,
+          where: t.conversation_id == ^conversation_id,
+          select: %{input_tokens: t.input_tokens, output_tokens: t.output_tokens, cost: t.cost, latency_ms: t.latency_ms}
+        )
+      )
+
+    if Enum.empty?(turns) do
+      # No turns yet, return zero summary
+      summary = %{
+        total_cost: "0.00",
+        currency: "USD",
+        input_tokens: 0,
+        output_tokens: 0,
+        turns_count: 0,
+        avg_latency_ms: 0
       }
-    ]
 
-    assign(socket, :memory_timeline, timeline)
-  end
+      assign(socket, :cost_summary, summary)
+    else
+      # Calculate actual metrics
+      total_input = Enum.sum(Enum.map(turns, &(&1.input_tokens || 0)))
+      total_output = Enum.sum(Enum.map(turns, &(&1.output_tokens || 0)))
+      total_cost = Enum.sum(Enum.map(turns, &Decimal.to_float(&1.cost || Decimal.new(0))))
 
-  defp load_cost_summary(socket, _conversation_id) do
-    # TODO: Load actual cost summary from database
-    summary = %{
-      total_cost: "0.15",
-      currency: "USD",
-      input_tokens: 1250,
-      output_tokens: 890,
-      turns_count: 12,
-      avg_latency_ms: 1250
-    }
+      latencies = turns |> Enum.map(&(&1.latency_ms || 0)) |> Enum.reject(&(&1 == 0))
+      avg_latency = if Enum.empty?(latencies), do: 0, else: div(Enum.sum(latencies), length(latencies))
 
-    assign(socket, :cost_summary, summary)
+      summary = %{
+        total_cost: :erlang.float_to_binary(total_cost, decimals: 2),
+        currency: "USD",
+        input_tokens: total_input,
+        output_tokens: total_output,
+        turns_count: length(turns),
+        avg_latency_ms: avg_latency
+      }
+
+      assign(socket, :cost_summary, summary)
+    end
+  rescue
+    error ->
+      Logger.error("Cost summary loading error: #{inspect(error)}")
+
+      # Fallback to zero summary on error
+      summary = %{
+        total_cost: "0.00",
+        currency: "USD",
+        input_tokens: 0,
+        output_tokens: 0,
+        turns_count: 0,
+        avg_latency_ms: 0
+      }
+
+      assign(socket, :cost_summary, summary)
   end
 
   defp perform_search(socket, query) when byte_size(query) > 2 do
@@ -806,6 +1003,136 @@ defmodule PrismaticWeb.LlmHubLive do
     }
 
     BlackboardBridge.put_fact(scope, fact)
+  end
+
+  # Helper functions for PLAT-1271: Stream cancellation
+  defp mark_stream_cancelled(conversation_id) do
+    # Mark the most recent assistant turn as cancelled
+    Repo.update_all(
+      from(t in LlmTurns,
+        join: th in LlmThreads,
+        on: t.thread_id == th.id,
+        where: th.conversation_id == ^conversation_id and t.role == :assistant,
+        order_by: [desc: t.inserted_at],
+        limit: 1
+      ), set: [status: :cancelled, updated_at: DateTime.utc_now()])
+
+    :ok
+  rescue
+    error ->
+      Logger.error("Failed to mark stream as cancelled: #{inspect(error)}")
+      {:error, :update_failed}
+  end
+
+  # Helper functions for PLAT-1272: Export functionality
+  defp load_conversation_turns(conversation_id) do
+    Repo.all(
+      from(t in LlmTurns,
+        join: th in LlmThreads,
+        on: t.thread_id == th.id,
+        where: th.conversation_id == ^conversation_id,
+        order_by: [asc: t.inserted_at],
+        preload: [:thread]
+      )
+    )
+  end
+
+  defp generate_json_conversation_export(conversation, turns) do
+    export_data = %{
+      conversation_id: conversation.id,
+      title: conversation.title,
+      created_at: conversation.inserted_at,
+      updated_at: conversation.updated_at,
+      turns:
+        Enum.map(turns, fn turn ->
+          %{
+            id: turn.id,
+            role: turn.role,
+            content: turn.content,
+            timestamp: turn.inserted_at,
+            provider: turn.provider,
+            model: turn.model,
+            usage: turn.usage,
+            latency_ms: turn.latency_ms
+          }
+        end)
+    }
+
+    content = Jason.encode!(export_data, pretty: true)
+    {content, "application/json", "json"}
+  end
+
+  defp generate_markdown_conversation_export(conversation, turns) do
+    header = """
+    # Conversation: #{conversation.title}
+
+    **ID:** #{conversation.id}
+    **Created:** #{Calendar.strftime(conversation.inserted_at, "%Y-%m-%d %H:%M:%S")}
+    **Updated:** #{Calendar.strftime(conversation.updated_at, "%Y-%m-%d %H:%M:%S")}
+
+    ---
+
+    """
+
+    turns_content =
+      Enum.map_join(turns, "\n\n", fn turn ->
+        timestamp = Calendar.strftime(turn.inserted_at, "%Y-%m-%d %H:%M:%S")
+        role_display = if turn.role == :user, do: "**User**", else: "**Assistant**"
+
+        metadata =
+          if turn.role == :assistant do
+            """
+
+            *Provider: #{turn.provider || "N/A"} | Model: #{turn.model || "N/A"}*
+            *Latency: #{turn.latency_ms || 0}ms*
+            """
+          else
+            ""
+          end
+
+        """
+        ## #{role_display} - #{timestamp}
+
+        #{turn.content}#{metadata}
+        """
+      end)
+
+    content = header <> turns_content
+    {content, "text/markdown", "md"}
+  end
+
+  defp generate_csv_conversation_export(_conversation, turns) do
+    headers = "ID,Role,Timestamp,Content,Provider,Model,Latency_ms,Input_Tokens,Output_Tokens\n"
+
+    rows =
+      Enum.map_join(turns, "\n", fn turn ->
+        # Escape CSV content
+        content_escaped =
+          turn.content
+          |> String.replace("\"", "\"\"")
+          |> then(&"\"#{&1}\"")
+
+        input_tokens = get_in(turn.usage, ["input_tokens"]) || 0
+        output_tokens = get_in(turn.usage, ["output_tokens"]) || 0
+
+        Enum.join(
+          [
+            turn.id,
+            turn.role,
+            Calendar.strftime(turn.inserted_at, "%Y-%m-%d %H:%M:%S"),
+            content_escaped,
+            turn.provider || "",
+            turn.model || "",
+            turn.latency_ms || 0,
+            input_tokens,
+            output_tokens
+          ],
+          ","
+        )
+      end)
+
+    content = headers <> rows
+    {content, "text/csv", "csv"}
   end
 
   @impl true

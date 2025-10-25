@@ -1,4 +1,11 @@
 defmodule PrismaticStorage.Telemetry.HealthCollector do
+  @moduledoc """
+  GenServer that monitors storage adapter health status and circuit breaker states.
+
+  Periodically collects health metrics from all registered adapters and
+  integrates with circuit breaker monitoring for reliability tracking.
+  """
+
   use GenServer
   require Logger
 

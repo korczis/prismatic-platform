@@ -41,15 +41,18 @@ defmodule PrismaticStorage.ConfigTest do
 
   describe "validate_adapter_config/2" do
     test "returns error for invalid adapter name" do
-      assert {:error, :invalid_adapter_name} = Config.validate_adapter_config("not_atom", {Module, []})
+      assert {:error, :invalid_adapter_name} =
+               Config.validate_adapter_config("not_atom", {Module, []})
     end
 
     test "returns error for invalid adapter module" do
-      assert {:error, :invalid_adapter_module} = Config.validate_adapter_config(:cache, {"not_atom", []})
+      assert {:error, :invalid_adapter_module} =
+               Config.validate_adapter_config(:cache, {"not_atom", []})
     end
 
     test "returns error for adapter module not loaded" do
-      assert {:error, :adapter_module_not_found} = Config.validate_adapter_config(:cache, {NonExistentModule, []})
+      assert {:error, :adapter_module_not_found} =
+               Config.validate_adapter_config(:cache, {NonExistentModule, []})
     end
 
     test "returns error for invalid options" do
@@ -61,7 +64,8 @@ defmodule PrismaticStorage.ConfigTest do
     end
 
     test "returns error for invalid config format" do
-      assert {:error, :invalid_adapter_config_format} = Config.validate_adapter_config(:cache, :bad)
+      assert {:error, :invalid_adapter_config_format} =
+               Config.validate_adapter_config(:cache, :bad)
     end
   end
 
@@ -83,7 +87,9 @@ defmodule PrismaticStorage.ConfigTest do
       _config = PrismaticStorage.Config.get_default_config()
       # update_adapter_config returns :ok on success, not a map
       # It requires valid adapter config format {Module, opts}
-      updated = PrismaticStorage.Config.update_adapter_config(:cache, {PrismaticStorageEts, [foo: :bar]})
+      updated =
+        PrismaticStorage.Config.update_adapter_config(:cache, {PrismaticStorageEts, [foo: :bar]})
+
       assert updated == :ok || match?({:error, _}, updated)
 
       # update_config_value returns :ok on success

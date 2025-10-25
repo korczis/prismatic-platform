@@ -40,4 +40,38 @@ defmodule Prismatic.OSINT.Investigation do
     |> validate_required([:investigation_id, :target_name, :investigation_type])
     |> unique_constraint(:investigation_id)
   end
+
+  @doc """
+  Creates an investigation record.
+
+  ## Parameters
+
+  - `attrs` - Map of investigation attributes
+
+  ## Returns
+
+  - `{:ok, investigation}` - Successfully created investigation
+  - `{:error, changeset}` - Validation errors
+  """
+  @spec create_investigation(map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
+  def create_investigation(attrs \\ %{}) do
+    %__MODULE__{}
+    |> changeset(attrs)
+    |> Prismatic.Repo.insert()
+  end
+
+  @type t :: %__MODULE__{
+          id: binary(),
+          investigation_id: String.t(),
+          target_name: String.t(),
+          target_location: String.t() | nil,
+          investigation_type: String.t(),
+          status: String.t(),
+          started_at: DateTime.t() | nil,
+          completed_at: DateTime.t() | nil,
+          error_message: String.t() | nil,
+          metadata: map(),
+          inserted_at: DateTime.t(),
+          updated_at: DateTime.t()
+        }
 end

@@ -22,11 +22,12 @@ defmodule PrismaticWeb.SocietyChatLive do
   """
 
   use PrismaticWeb, :live_view
-  require Logger
 
+  alias Prismatic.Modalities.Engine
   alias Prismatic.Societies
   alias Prismatic.Societies.InteractionLayer
-  alias Prismatic.Modalities.Engine
+
+  require Logger
 
   @impl Phoenix.LiveView
   def mount(%{"society_id" => society_id}, _session, socket) do
@@ -151,17 +152,17 @@ defmodule PrismaticWeb.SocietyChatLive do
               <.link navigate={~p"/societies/#{society.id}/chat"} class="block">
                 <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 hover:shadow-md transition">
                   <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
-                    #<%= society.name %>
+                    #{society.name}
                   </h3>
                   <p class="text-gray-600 dark:text-gray-400 mt-2">
-                    <%= society.description %>
+                    {society.description}
                   </p>
                   <div class="mt-4 flex items-center text-sm text-gray-500 dark:text-gray-400">
                     <span class="flex items-center">
                       <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
+                        <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
                       </svg>
-                      <%= length(society.members || []) %> agents
+                      {length(society.members || [])} agents
                     </span>
                   </div>
                 </div>
@@ -187,10 +188,10 @@ defmodule PrismaticWeb.SocietyChatLive do
     <div class="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700">
       <div class="p-4 border-b border-gray-200 dark:border-gray-700">
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
-          #<%= @society.name %>
+          #{@society.name}
         </h2>
         <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-          <%= length(@members) %> agents
+          {length(@members)} agents
         </p>
       </div>
       <div class="p-4">
@@ -201,10 +202,10 @@ defmodule PrismaticWeb.SocietyChatLive do
           <%= for member <- @members do %>
             <div class="flex items-center space-x-2">
               <div class={"w-2 h-2 rounded-full #{status_color(member.status)}"} />
-              <span class="text-sm text-gray-700 dark:text-gray-300"><%= member.id %></span>
+              <span class="text-sm text-gray-700 dark:text-gray-300">{member.id}</span>
               <%= if member.modalities[:focus] do %>
                 <span class="text-xs text-gray-500" title="Focus">
-                  🎯 <%= Float.round(member.modalities.focus, 2) %>
+                  🎯 {Float.round(member.modalities.focus, 2)}
                 </span>
               <% end %>
             </div>
@@ -221,8 +222,8 @@ defmodule PrismaticWeb.SocietyChatLive do
           <.render_message message={message} />
         <% end %>
       </div>
-
-      <!-- Message Input -->
+      
+    <!-- Message Input -->
       <div class="border-t border-gray-200 dark:border-gray-700 p-4">
         <form phx-submit="send_message" class="flex space-x-2">
           <input
@@ -252,18 +253,18 @@ defmodule PrismaticWeb.SocietyChatLive do
       <!-- Header -->
       <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-4">
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
-          Direct Message with @<%= @other_agent_id %>
+          Direct Message with @{@other_agent_id}
         </h2>
       </div>
-
-      <!-- Messages -->
+      
+    <!-- Messages -->
       <div class="flex-1 overflow-y-auto p-4 space-y-2" id="messages" phx-hook="ScrollToBottom">
         <%= for message <- @messages do %>
           <.render_message message={message} />
         <% end %>
       </div>
-
-      <!-- Message Input -->
+      
+    <!-- Message Input -->
       <div class="border-t border-gray-200 dark:border-gray-700 p-4">
         <form phx-submit="send_message" class="flex space-x-2">
           <input
@@ -291,16 +292,16 @@ defmodule PrismaticWeb.SocietyChatLive do
     ~H"""
     <div class="flex items-start space-x-2">
       <span class="text-xs text-gray-500 dark:text-gray-400 w-16">
-        <%= format_timestamp(@message.timestamp) %>
+        {format_timestamp(@message.timestamp)}
       </span>
       <div class="flex-1">
-        <span class="font-semibold text-gray-900 dark:text-white"><%= @message.from %></span>
-        <span class="text-gray-700 dark:text-gray-300 ml-2"><%= format_content(@message.content) %></span>
+        <span class="font-semibold text-gray-900 dark:text-white">{@message.from}</span>
+        <span class="text-gray-700 dark:text-gray-300 ml-2">{format_content(@message.content)}</span>
         <%= if @message.attachments do %>
           <div class="mt-1 flex flex-wrap gap-2">
             <%= for attachment <- @message.attachments do %>
               <div class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
-                📎 <%= attachment.type %>
+                📎 {attachment.type}
               </div>
             <% end %>
           </div>
@@ -332,13 +333,14 @@ defmodule PrismaticWeb.SocietyChatLive do
     case Societies.get_society_members(society_id) do
       {:ok, members} ->
         Enum.map(members, fn member ->
-          modalities = case Engine.get_agent_modalities(member.agent_id) do
-            {:ok, mods} ->
-              Map.new(mods, fn m -> {m.id, m.value} end)
+          modalities =
+            case Engine.get_agent_modalities(member.agent_id) do
+              {:ok, mods} ->
+                Map.new(mods, fn m -> {m.id, m.value} end)
 
-            {:error, _} ->
-              %{}
-          end
+              {:error, _} ->
+                %{}
+            end
 
           %{
             id: member.agent_id,

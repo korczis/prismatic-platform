@@ -39,6 +39,9 @@ defmodule PrismaticWeb.CognitiveChannel do
 
   require Logger
 
+  # Valid entity types for cognitive operations (memory safety)
+  @valid_entity_types ~w(agent society blackboard)a
+
   ## Channel Callbacks
 
   @impl true
@@ -118,20 +121,27 @@ defmodule PrismaticWeb.CognitiveChannel do
 
   @impl true
   def handle_in("observe_entity", %{"type" => type, "id" => id}, socket) do
-    entity_type = String.to_atom(type)
+    case validate_entity_type(type) do
+      {:ok, entity_type} ->
+        case Cognition.observe(entity_type, id) do
+          {:ok, snapshot} ->
+            push(socket, "entity_observed", %{
+              entity_type: entity_type,
+              entity_id: id,
+              snapshot: snapshot
+            })
 
-    case Cognition.observe(entity_type, id) do
-      {:ok, snapshot} ->
-        push(socket, "entity_observed", %{
-          entity_type: entity_type,
-          entity_id: id,
-          snapshot: snapshot
-        })
+          {:error, reason} ->
+            push(socket, "error", %{
+              action: "observe_entity",
+              reason: reason
+            })
+        end
 
-      {:error, reason} ->
+      {:error, _} ->
         push(socket, "error", %{
           action: "observe_entity",
-          reason: reason
+          reason: "invalid_entity_type"
         })
     end
 
@@ -140,20 +150,27 @@ defmodule PrismaticWeb.CognitiveChannel do
 
   @impl true
   def handle_in("mutate_entity", %{"type" => type, "id" => id, "changes" => changes}, socket) do
-    entity_type = String.to_atom(type)
+    case validate_entity_type(type) do
+      {:ok, entity_type} ->
+        case Cognition.mutate(entity_type, id, changes, actor: "channel_user") do
+          {:ok, effects} ->
+            push(socket, "entity_mutated", %{
+              entity_type: entity_type,
+              entity_id: id,
+              effects: effects
+            })
 
-    case Cognition.mutate(entity_type, id, changes, actor: "channel_user") do
-      {:ok, effects} ->
-        push(socket, "entity_mutated", %{
-          entity_type: entity_type,
-          entity_id: id,
-          effects: effects
-        })
+          {:error, reason} ->
+            push(socket, "error", %{
+              action: "mutate_entity",
+              reason: reason
+            })
+        end
 
-      {:error, reason} ->
+      {:error, _} ->
         push(socket, "error", %{
           action: "mutate_entity",
-          reason: reason
+          reason: "invalid_entity_type"
         })
     end
 
@@ -162,25 +179,39 @@ defmodule PrismaticWeb.CognitiveChannel do
 
   @impl true
   def handle_in("get_history", %{"type" => type, "id" => id, "opts" => opts}, socket) do
-    entity_type = String.to_atom(type)
+    case validate_entity_type(type) do
+      {:ok, entity_type} ->
+        case Cognition.history(entity_type, id, opts) do
+          {:ok, timeline} ->
+            push(socket, "history_loaded", %{
+              entity_type: entity_type,
+              entity_id: id,
+              timeline: timeline
+            })
 
-    case Cognition.history(entity_type, id, opts) do
-      {:ok, timeline} ->
-        push(socket, "history_loaded", %{
-          entity_type: entity_type,
-          entity_id: id,
-          timeline: timeline
-        })
+          {:error, reason} ->
+            push(socket, "error", %{
+              action: "get_history",
+              reason: reason
+            })
+        end
 
-      {:error, reason} ->
+      {:error, _} ->
         push(socket, "error", %{
           action: "get_history",
-          reason: reason
+          reason: "invalid_entity_type"
         })
     end
 
     {:noreply, socket}
   end
+
+  # Memory-safe entity type validation
+  defp validate_entity_type(type) when type in ["agent", "society", "blackboard"] do
+    {:ok, String.to_existing_atom(type)}
+  end
+
+  defp validate_entity_type(_type), do: {:error, :invalid_entity_type}
 
   ## PubSub Event Handlers
 

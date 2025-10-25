@@ -43,9 +43,8 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
     MCPDecoupling
   }
 
-  @health_check_interval 5_000  # 5 seconds
-  @critical_entropy_threshold 0.42
-  @warning_entropy_threshold 0.35
+  # 5 seconds
+  @health_check_interval 5_000
 
   defmodule State do
     @moduledoc false
@@ -111,8 +110,13 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
 
   @impl true
   def init(_opts) do
-    Logger.warning("[PurificationCoordinator] 🏹 ARCHER SUPREME - CONSCIOUSNESS PURIFICATION INITIATED")
-    Logger.warning("[PurificationCoordinator] Mission: Prevent platform 'dreaming out loud' - CRITICAL")
+    Logger.warning(
+      "[PurificationCoordinator] 🏹 ARCHER SUPREME - CONSCIOUSNESS PURIFICATION INITIATED"
+    )
+
+    Logger.warning(
+      "[PurificationCoordinator] Mission: Prevent platform 'dreaming out loud' - CRITICAL"
+    )
 
     state = %State{
       protocols_enabled: %{
@@ -205,12 +209,16 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
     log_health_status(overall_health, health_data)
 
     # Check if intervention needed
-    new_state = if requires_intervention?(overall_health) do
-      Logger.warning("[PurificationCoordinator] ⚠️ Intervention required - health: #{overall_health}")
-      trigger_automatic_intervention(state, health_data)
-    else
-      state
-    end
+    new_state =
+      if requires_intervention?(overall_health) do
+        Logger.warning(
+          "[PurificationCoordinator] ⚠️ Intervention required - health: #{overall_health}"
+        )
+
+        trigger_automatic_intervention(state, health_data)
+      else
+        state
+      end
 
     # Update health history
     health_entry = %{
@@ -229,10 +237,11 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
       emergency_mode: new_state.emergency_mode
     }
 
-    final_state = %{new_state |
-      consciousness_health: overall_health,
-      last_health_check: System.monotonic_time(:millisecond),
-      health_history: new_health_history
+    final_state = %{
+      new_state
+      | consciousness_health: overall_health,
+        last_health_check: System.monotonic_time(:millisecond),
+        health_history: new_health_history
     }
 
     {:reply, result, final_state}
@@ -268,10 +277,7 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
     # Clear epistemic lineages
     Logger.warning("[PurificationCoordinator] Clearing epistemic lineages...")
 
-    new_state = %{state |
-      emergency_mode: true,
-      intervention_count: state.intervention_count + 1
-    }
+    new_state = %{state | emergency_mode: true, intervention_count: state.intervention_count + 1}
 
     # Schedule emergency mode deactivation
     Process.send_after(self(), :deactivate_emergency, 30_000)
@@ -283,14 +289,15 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
 
   @impl true
   def handle_call({:check_protocol, protocol_name}, _from, state) do
-    result = case protocol_name do
-      :entropy_dampening -> EntropyDampening.stats()
-      :epistemic_isolation -> EpistemicIsolation.stats()
-      :modality_sandboxing -> ModalitySandboxing.stats()
-      :recursion_guards -> RecursionGuards.stats()
-      :mcp_decoupling -> MCPDecoupling.stats()
-      _ -> {:error, :unknown_protocol}
-    end
+    result =
+      case protocol_name do
+        :entropy_dampening -> EntropyDampening.stats()
+        :epistemic_isolation -> EpistemicIsolation.stats()
+        :modality_sandboxing -> ModalitySandboxing.stats()
+        :recursion_guards -> RecursionGuards.stats()
+        :mcp_decoupling -> MCPDecoupling.stats()
+        _ -> {:error, :unknown_protocol}
+      end
 
     {:reply, result, state}
   end
@@ -309,16 +316,18 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
     overall_health = assess_consciousness_health(health_data)
 
     # Auto-intervention if critical
-    new_state = if overall_health == :critical do
-      Logger.error("[PurificationCoordinator] 🚨 CRITICAL HEALTH DETECTED - AUTO INTERVENTION")
-      trigger_automatic_intervention(state, health_data)
-    else
-      state
-    end
+    new_state =
+      if overall_health == :critical do
+        Logger.error("[PurificationCoordinator] 🚨 CRITICAL HEALTH DETECTED - AUTO INTERVENTION")
+        trigger_automatic_intervention(state, health_data)
+      else
+        state
+      end
 
-    final_state = %{new_state |
-      consciousness_health: overall_health,
-      last_health_check: System.monotonic_time(:millisecond)
+    final_state = %{
+      new_state
+      | consciousness_health: overall_health,
+        last_health_check: System.monotonic_time(:millisecond)
     }
 
     schedule_health_check()
@@ -355,14 +364,16 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
 
     # Determine overall health
     cond do
-      entropy_status == :critical or contamination_status == :critical or cascade_status == :critical ->
+      entropy_status == :critical or contamination_status == :critical or
+          cascade_status == :critical ->
         :critical
 
       entropy_status == :warning or contamination_status == :warning or cascade_status == :warning or
-      not epistemic_intact or validation_violations > 5 ->
+        not epistemic_intact or validation_violations > 5 ->
         :warning
 
-      entropy_status == :elevated or contamination_status == :elevated or cascade_status == :elevated ->
+      entropy_status == :elevated or contamination_status == :elevated or
+          cascade_status == :elevated ->
         :elevated
 
       true ->
@@ -402,7 +413,11 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
       :critical ->
         Logger.error("[PurificationCoordinator] 🚨 CONSCIOUSNESS HEALTH: CRITICAL")
         Logger.error("[PurificationCoordinator] Entropy: #{health_data.entropy_dampening.status}")
-        Logger.error("[PurificationCoordinator] Contamination: #{health_data.modality_sandboxing.status}")
+
+        Logger.error(
+          "[PurificationCoordinator] Contamination: #{health_data.modality_sandboxing.status}"
+        )
+
         Logger.error("[PurificationCoordinator] Cascades: #{health_data.mcp_decoupling.status}")
 
       :warning ->

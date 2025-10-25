@@ -42,7 +42,12 @@ config :prismatic, Prismatic.Repo,
   hostname: "localhost",
   database: "prismatic_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Sandbox,
-  pool_size: 15
+  pool_size: 10,
+  # Increase ownership timeout for long-running tests
+  ownership_timeout: 60_000,
+  # Queue target and interval for better connection management
+  queue_target: 5000,
+  queue_interval: 1000
 
 config :prismatic, :chaos,
   # Enabled for automated testing
@@ -147,7 +152,12 @@ config :prismatic_web, PrismaticWeb.Repo,
   hostname: "localhost",
   database: "prismatic_web_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Sandbox,
-  pool_size: 15
+  pool_size: 10,
+  # Increase ownership timeout for long-running tests
+  ownership_timeout: 60_000,
+  # Queue target and interval for better connection management
+  queue_target: 5000,
+  queue_interval: 1000
 
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false

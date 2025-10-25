@@ -22,6 +22,9 @@ defmodule PrismaticWeb.IdeLive.Transcript do
 
   require Logger
 
+  # Valid filter field names (memory safety)
+  @valid_filter_fields ~w(type provider model show_errors min_cost)a
+
   @impl true
   def mount(socket) do
     {:ok,
@@ -114,12 +117,25 @@ defmodule PrismaticWeb.IdeLive.Transcript do
 
   @impl true
   def handle_event("filter:update", %{"field" => field, "value" => value}, socket) do
-    filters = put_in(socket.assigns.filters[String.to_atom(field)], value)
-    socket = assign(socket, filters: filters)
-    socket = filter_events(socket)
+    case parse_filter_field(field) do
+      {:ok, field_atom} ->
+        filters = put_in(socket.assigns.filters[field_atom], value)
+        socket = assign(socket, filters: filters)
+        socket = filter_events(socket)
+        {:noreply, socket}
 
-    {:noreply, socket}
+      {:error, _} ->
+        # Ignore invalid filter fields
+        {:noreply, socket}
+    end
   end
+
+  # Memory-safe filter field parsing
+  defp parse_filter_field(field) when field in ["type", "provider", "model", "show_errors", "min_cost"] do
+    {:ok, String.to_existing_atom(field)}
+  end
+
+  defp parse_filter_field(_field), do: {:error, :invalid_field}
 
   @impl true
   def handle_event("search:update", %{"query" => query}, socket) do
@@ -146,13 +162,33 @@ defmodule PrismaticWeb.IdeLive.Transcript do
     {:noreply, assign(socket, auto_scroll: not socket.assigns.auto_scroll)}
   end
 
+  # PLAT-341: Trigger download for transcript export ✅
   @impl true
   def handle_event("export", %{"format" => format}, socket) do
     case export_events(socket.assigns.events, format) do
       {:ok, content} ->
-        # TODO: Trigger download
-        Logger.info("Export generated: #{byte_size(content)} bytes in #{format} format")
-        {:noreply, put_flash(socket, :info, "Export generated successfully")}
+        # Determine MIME type and file extension
+        {mime_type, extension} =
+          case format do
+            "json" -> {"application/json", "json"}
+            "csv" -> {"text/csv", "csv"}
+            "txt" -> {"text/plain", "txt"}
+            _ -> {"text/plain", "txt"}
+          end
+
+        # Generate filename with timestamp
+        timestamp = DateTime.utc_now() |> DateTime.to_iso8601(:basic) |> String.slice(0..14)
+        filename = "transcript_#{timestamp}.#{extension}"
+
+        # Trigger browser download via push_event
+        socket
+        |> push_event("download_file", %{
+          content: content,
+          filename: filename,
+          mime_type: mime_type
+        })
+        |> put_flash(:info, "Export downloaded: #{filename}")
+        |> then(&{:noreply, &1})
 
       {:error, reason} ->
         {:noreply, put_flash(socket, :error, "Export failed: #{reason}")}
@@ -298,49 +334,6 @@ defmodule PrismaticWeb.IdeLive.Transcript do
 
   defp generate_event_id do
     "event-#{System.unique_integer([:positive])}"
-  end
-
-  # NOTE: Reserved for future live event streaming feature (see render TODO)
-  @doc false
-  defp _get_event_icon(type) do
-    case type do
-      "stream_started" -> "▶"
-      "stream_chunk" -> "📝"
-      "stream_done" -> "✅"
-      "agent_run" -> "🤖"
-      "prompt_run" -> "📋"
-      "thread_continue" -> "💬"
-      "error" -> "❌"
-      "cost_update" -> "💰"
-      "blackboard_extract" -> "🧠"
-      _ -> "📄"
-    end
-  end
-
-  # NOTE: Reserved for future live event streaming feature (see render TODO)
-  @doc false
-  defp get_event_color_class(type) do
-    case type do
-      "stream_started" -> "text-blue-600 dark:text-blue-400"
-      "stream_chunk" -> "text-gray-600 dark:text-gray-400"
-      "stream_done" -> "text-green-600 dark:text-green-400"
-      "agent_run" -> "text-purple-600 dark:text-purple-400"
-      "prompt_run" -> "text-indigo-600 dark:text-indigo-400"
-      "thread_continue" -> "text-cyan-600 dark:text-cyan-400"
-      "error" -> "text-red-600 dark:text-red-400"
-      "cost_update" -> "text-yellow-600 dark:text-yellow-400"
-      "blackboard_extract" -> "text-pink-600 dark:text-pink-400"
-      _ -> "text-gray-600 dark:text-gray-400"
-    end
-  end
-
-  # NOTE: Reserved for future live event streaming feature (see render TODO)
-  @doc false
-  defp format_timestamp(timestamp) do
-    timestamp
-    |> DateTime.to_time()
-    |> Time.to_string()
-    |> String.slice(0, 8)
   end
 
   @impl true

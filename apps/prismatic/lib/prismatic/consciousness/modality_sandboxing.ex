@@ -33,10 +33,10 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   require Logger
 
   @max_emotional_intensity 0.75
-  @max_empathy_depth 2
   @modality_isolation_threshold 0.5
   @emotional_decay_rate 0.1
-  @contagion_cooldown 5_000  # 5 seconds
+  # 5 seconds
+  @contagion_cooldown 5_000
 
   @modalities [
     :logical_reasoning,
@@ -86,7 +86,10 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   - {:error, :contagion_cooldown} - Source modality in cooldown
   """
   def check_modality_crossing(emotion, source_modality, target_modality, opts \\ []) do
-    GenServer.call(__MODULE__, {:check_modality_crossing, emotion, source_modality, target_modality, opts})
+    GenServer.call(
+      __MODULE__,
+      {:check_modality_crossing, emotion, source_modality, target_modality, opts}
+    )
   end
 
   @doc """
@@ -131,13 +134,15 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
     Logger.info("[ModalitySandboxing] Initializing emotional boundary enforcement")
 
     # Initialize all modalities with neutral state
-    modality_states = @modalities
-    |> Enum.map(fn modality -> {modality, :neutral} end)
-    |> Map.new()
+    modality_states =
+      @modalities
+      |> Enum.map(fn modality -> {modality, :neutral} end)
+      |> Map.new()
 
-    emotional_intensities = @modalities
-    |> Enum.map(fn modality -> {modality, 0.0} end)
-    |> Map.new()
+    emotional_intensities =
+      @modalities
+      |> Enum.map(fn modality -> {modality, 0.0} end)
+      |> Map.new()
 
     state = %State{
       enabled: true,
@@ -183,7 +188,10 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
 
         # Check if emotion is too intense for target modality
         intensity > @max_emotional_intensity ->
-          Logger.warning("[ModalitySandboxing] Emotional overflow blocked: #{emotion} (#{intensity})")
+          Logger.warning(
+            "[ModalitySandboxing] Emotional overflow blocked: #{emotion} (#{intensity})"
+          )
+
           new_state = %{state | boundary_violations: state.boundary_violations + 1}
           {:reply, {:error, :emotional_overflow}, new_state}
 
@@ -197,7 +205,11 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
         emotionally_isolated_modality?(target) and intensity > 0.3 ->
           # Allow but dampen intensity
           dampened_intensity = intensity * 0.5
-          Logger.info("[ModalitySandboxing] Dampening emotion: #{emotion} #{intensity} -> #{dampened_intensity}")
+
+          Logger.info(
+            "[ModalitySandboxing] Dampening emotion: #{emotion} #{intensity} -> #{dampened_intensity}"
+          )
+
           {:reply, {:ok, :dampened, dampened_intensity}, state}
 
         # Crossing is safe
@@ -214,17 +226,19 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
     # Calculate cross-modality emotional contamination
     contamination_score = calculate_contamination_score(state)
 
-    isolated_modalities = @modalities
-    |> Enum.filter(&emotionally_isolated_modality?/1)
-    |> Enum.map(fn mod -> {mod, Map.get(state.emotional_intensities, mod, 0.0)} end)
-    |> Enum.filter(fn {_mod, intensity} -> intensity > 0.3 end)
+    isolated_modalities =
+      @modalities
+      |> Enum.filter(&emotionally_isolated_modality?/1)
+      |> Enum.map(fn mod -> {mod, Map.get(state.emotional_intensities, mod, 0.0)} end)
+      |> Enum.filter(fn {_mod, intensity} -> intensity > 0.3 end)
 
-    status = cond do
-      contamination_score > 0.7 -> :critical
-      contamination_score > 0.5 -> :warning
-      contamination_score > 0.3 -> :elevated
-      true -> :normal
-    end
+    status =
+      cond do
+        contamination_score > 0.7 -> :critical
+        contamination_score > 0.5 -> :warning
+        contamination_score > 0.3 -> :elevated
+        true -> :normal
+      end
 
     result = %{
       contamination_score: Float.round(contamination_score, 4),
@@ -260,20 +274,24 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
     Logger.warning("[ModalitySandboxing] EMERGENCY ISOLATION - sealing all modality boundaries")
 
     # Reset all emotional intensities
-    new_intensities = @modalities
-    |> Enum.map(fn modality -> {modality, 0.0} end)
-    |> Map.new()
+    new_intensities =
+      @modalities
+      |> Enum.map(fn modality -> {modality, 0.0} end)
+      |> Map.new()
 
     # Set all modalities to contagion cooldown
     now = System.monotonic_time(:millisecond)
-    new_contagion_timestamps = @modalities
-    |> Enum.map(fn modality -> {modality, now} end)
-    |> Map.new()
 
-    new_state = %{state |
-      emotional_intensities: new_intensities,
-      contagion_timestamps: new_contagion_timestamps,
-      empathy_depths: %{}
+    new_contagion_timestamps =
+      @modalities
+      |> Enum.map(fn modality -> {modality, now} end)
+      |> Map.new()
+
+    new_state = %{
+      state
+      | emotional_intensities: new_intensities,
+        contagion_timestamps: new_contagion_timestamps,
+        empathy_depths: %{}
     }
 
     {:reply, :ok, new_state}
@@ -288,29 +306,33 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
     new_intensities = Map.put(state.emotional_intensities, modality, new_intensity)
 
     # Track contamination event if intensity increased significantly
-    new_contamination_events = if new_intensity > current_intensity + 0.2 do
-      event = %{
-        modality: modality,
-        emotion: emotion,
-        intensity: new_intensity,
-        timestamp: System.monotonic_time(:millisecond)
-      }
-      [event | state.contamination_events] |> Enum.take(100)
-    else
-      state.contamination_events
-    end
+    new_contamination_events =
+      if new_intensity > current_intensity + 0.2 do
+        event = %{
+          modality: modality,
+          emotion: emotion,
+          intensity: new_intensity,
+          timestamp: System.monotonic_time(:millisecond)
+        }
+
+        [event | state.contamination_events] |> Enum.take(100)
+      else
+        state.contamination_events
+      end
 
     # Set contagion cooldown if intensity is high
-    new_contagion_timestamps = if new_intensity > 0.6 do
-      Map.put(state.contagion_timestamps, modality, System.monotonic_time(:millisecond))
-    else
-      state.contagion_timestamps
-    end
+    new_contagion_timestamps =
+      if new_intensity > 0.6 do
+        Map.put(state.contagion_timestamps, modality, System.monotonic_time(:millisecond))
+      else
+        state.contagion_timestamps
+      end
 
-    new_state = %{state |
-      emotional_intensities: new_intensities,
-      contamination_events: new_contamination_events,
-      contagion_timestamps: new_contagion_timestamps
+    new_state = %{
+      state
+      | emotional_intensities: new_intensities,
+        contamination_events: new_contamination_events,
+        contagion_timestamps: new_contagion_timestamps
     }
 
     {:noreply, new_state}
@@ -320,10 +342,11 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   def handle_cast({:reset_modality, modality}, state) do
     Logger.info("[ModalitySandboxing] Resetting modality: #{modality}")
 
-    new_state = %{state |
-      emotional_intensities: Map.put(state.emotional_intensities, modality, 0.0),
-      empathy_depths: Map.delete(state.empathy_depths, modality),
-      contagion_timestamps: Map.delete(state.contagion_timestamps, modality)
+    new_state = %{
+      state
+      | emotional_intensities: Map.put(state.emotional_intensities, modality, 0.0),
+        empathy_depths: Map.delete(state.empathy_depths, modality),
+        contagion_timestamps: Map.delete(state.contagion_timestamps, modality)
     }
 
     {:noreply, new_state}
@@ -332,12 +355,13 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   @impl true
   def handle_info(:decay_emotions, state) do
     # Apply exponential decay to all emotional intensities
-    new_intensities = state.emotional_intensities
-    |> Enum.map(fn {modality, intensity} ->
-      decayed = max(0.0, intensity - @emotional_decay_rate)
-      {modality, decayed}
-    end)
-    |> Map.new()
+    new_intensities =
+      state.emotional_intensities
+      |> Enum.map(fn {modality, intensity} ->
+        decayed = max(0.0, intensity - @emotional_decay_rate)
+        {modality, decayed}
+      end)
+      |> Map.new()
 
     new_state = %{state | emotional_intensities: new_intensities}
 
@@ -348,7 +372,8 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   ## Private Functions
 
   defp schedule_emotional_decay do
-    Process.send_after(self(), :decay_emotions, 1_000)  # Decay every second
+    # Decay every second
+    Process.send_after(self(), :decay_emotions, 1_000)
   end
 
   defp emotionally_isolated_modality?(modality) do
@@ -357,10 +382,12 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
 
   defp in_contagion_cooldown?(state, modality) do
     case Map.get(state.contagion_timestamps, modality) do
-      nil -> false
+      nil ->
+        false
+
       timestamp ->
         now = System.monotonic_time(:millisecond)
-        (now - timestamp) < @contagion_cooldown
+        now - timestamp < @contagion_cooldown
     end
   end
 
@@ -369,7 +396,7 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
 
     state.contagion_timestamps
     |> Enum.count(fn {_modality, timestamp} ->
-      (now - timestamp) < @contagion_cooldown
+      now - timestamp < @contagion_cooldown
     end)
   end
 
@@ -380,9 +407,10 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
     if length(isolated_modalities) == 0 do
       0.0
     else
-      total_contamination = isolated_modalities
-      |> Enum.map(fn mod -> Map.get(state.emotional_intensities, mod, 0.0) end)
-      |> Enum.sum()
+      total_contamination =
+        isolated_modalities
+        |> Enum.map(fn mod -> Map.get(state.emotional_intensities, mod, 0.0) end)
+        |> Enum.sum()
 
       total_contamination / length(isolated_modalities)
     end

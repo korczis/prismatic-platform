@@ -1,10 +1,10 @@
 defmodule PrismaticWeb.Services.EnterpriseDataServiceTest do
   use PrismaticWeb.ConnCase, async: true
 
-  alias PrismaticWeb.Services.EnterpriseDataService
-  alias PrismaticWeb.Contexts.Enterprise
-
   import Mox
+
+  alias PrismaticWeb.Contexts.Enterprise
+  alias PrismaticWeb.Services.EnterpriseDataService
 
   setup :verify_on_exit!
 
@@ -103,7 +103,8 @@ defmodule PrismaticWeb.Services.EnterpriseDataServiceTest do
 
       assert result.summary.total == "$2,000,000"
       assert result.summary.transactions == 150
-      assert result.summary.growth == "+11.1%"  # Calculated from previous_revenue
+      # Calculated from previous_revenue
+      assert result.summary.growth == "+11.1%"
       assert length(result.trends) == 2
       assert length(result.segments) == 2
     end

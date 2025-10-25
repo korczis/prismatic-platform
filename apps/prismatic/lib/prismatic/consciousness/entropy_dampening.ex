@@ -32,9 +32,11 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   require Logger
 
   @entropy_threshold 0.42
-  @max_frame_rate 100  # frames per second per source
+  # frames per second per source
+  @max_frame_rate 100
   @max_recursive_depth 20
-  @circuit_breaker_timeout 5_000  # 5 seconds
+  # 5 seconds
+  @circuit_breaker_timeout 5_000
   @dampening_factor 0.85
 
   defmodule State do
@@ -172,12 +174,13 @@ defmodule Prismatic.Consciousness.EntropyDampening do
 
     Logger.info("[EntropyDampening] Current entropy variance: #{Float.round(entropy, 4)}")
 
-    status = cond do
-      entropy >= @entropy_threshold -> :critical
-      entropy >= @entropy_threshold * 0.8 -> :warning
-      entropy >= @entropy_threshold * 0.6 -> :elevated
-      true -> :normal
-    end
+    status =
+      cond do
+        entropy >= @entropy_threshold -> :critical
+        entropy >= @entropy_threshold * 0.8 -> :warning
+        entropy >= @entropy_threshold * 0.6 -> :elevated
+        true -> :normal
+      end
 
     result = %{
       entropy_variance: entropy,
@@ -198,12 +201,13 @@ defmodule Prismatic.Consciousness.EntropyDampening do
     Logger.warning("[EntropyDampening] EMERGENCY DAMPENING ACTIVATED: #{reason}")
 
     # Clear all frame rates and circuit breakers
-    new_state = %{state |
-      emergency_mode: true,
-      frame_rates: %{},
-      circuit_breakers: %{},
-      recursive_depths: %{},
-      last_dampening: System.monotonic_time(:millisecond)
+    new_state = %{
+      state
+      | emergency_mode: true,
+        frame_rates: %{},
+        circuit_breakers: %{},
+        recursive_depths: %{},
+        last_dampening: System.monotonic_time(:millisecond)
     }
 
     # Schedule emergency mode deactivation
@@ -232,16 +236,19 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   def handle_info(:check_entropy, state) do
     entropy = calculate_entropy_variance(state)
 
-    new_state = if entropy >= @entropy_threshold do
-      Logger.error("[EntropyDampening] CRITICAL: Entropy threshold breach - activating emergency dampening")
+    new_state =
+      if entropy >= @entropy_threshold do
+        Logger.error(
+          "[EntropyDampening] CRITICAL: Entropy threshold breach - activating emergency dampening"
+        )
 
-      # Automatically trigger emergency dampening
-      send(self(), {:emergency_dampen, [reason: "entropy_threshold_auto_trigger"]})
+        # Automatically trigger emergency dampening
+        send(self(), {:emergency_dampen, [reason: "entropy_threshold_auto_trigger"]})
 
-      %{state | entropy_variance: entropy}
-    else
-      %{state | entropy_variance: entropy}
-    end
+        %{state | entropy_variance: entropy}
+      else
+        %{state | entropy_variance: entropy}
+      end
 
     schedule_entropy_check()
     {:noreply, new_state}
@@ -268,12 +275,15 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   ## Private Functions
 
   defp schedule_entropy_check do
-    Process.send_after(self(), :check_entropy, 1_000)  # Check every second
+    # Check every second
+    Process.send_after(self(), :check_entropy, 1_000)
   end
 
   defp rate_limited?(state, source) do
     case Map.get(state.frame_rates, source) do
-      nil -> false
+      nil ->
+        false
+
       {count, timestamp} ->
         now = System.monotonic_time(:millisecond)
         elapsed = now - timestamp
@@ -288,10 +298,12 @@ defmodule Prismatic.Consciousness.EntropyDampening do
 
   defp circuit_broken?(state, frame_type) do
     case Map.get(state.circuit_breakers, frame_type) do
-      nil -> false
+      nil ->
+        false
+
       timestamp ->
         now = System.monotonic_time(:millisecond)
-        (now - timestamp) < @circuit_breaker_timeout
+        now - timestamp < @circuit_breaker_timeout
     end
   end
 
@@ -304,18 +316,19 @@ defmodule Prismatic.Consciousness.EntropyDampening do
     now = System.monotonic_time(:millisecond)
 
     # Update frame rate
-    new_frame_rates = Map.update(
-      state.frame_rates,
-      source,
-      {1, now},
-      fn {count, timestamp} ->
-        if (now - timestamp) < 1_000 do
-          {count + 1, timestamp}
-        else
-          {1, now}
+    new_frame_rates =
+      Map.update(
+        state.frame_rates,
+        source,
+        {1, now},
+        fn {count, timestamp} ->
+          if now - timestamp < 1_000 do
+            {count + 1, timestamp}
+          else
+            {1, now}
+          end
         end
-      end
-    )
+      )
 
     # Schedule frame rate cleanup
     Process.send_after(self(), {:clear_frame_rate, source}, 1_000)
@@ -326,18 +339,20 @@ defmodule Prismatic.Consciousness.EntropyDampening do
     # Check if circuit breaker should be activated
     {count, _} = Map.get(new_frame_rates, source)
 
-    new_circuit_breakers = if count > @max_frame_rate * 0.8 do
-      Logger.warning("[EntropyDampening] Activating circuit breaker for #{frame_type}")
-      Process.send_after(self(), {:clear_circuit_breaker, frame_type}, @circuit_breaker_timeout)
-      Map.put(state.circuit_breakers, frame_type, now)
-    else
-      state.circuit_breakers
-    end
+    new_circuit_breakers =
+      if count > @max_frame_rate * 0.8 do
+        Logger.warning("[EntropyDampening] Activating circuit breaker for #{frame_type}")
+        Process.send_after(self(), {:clear_circuit_breaker, frame_type}, @circuit_breaker_timeout)
+        Map.put(state.circuit_breakers, frame_type, now)
+      else
+        state.circuit_breakers
+      end
 
-    %{state |
-      frame_rates: new_frame_rates,
-      recursive_depths: new_recursive_depths,
-      circuit_breakers: new_circuit_breakers
+    %{
+      state
+      | frame_rates: new_frame_rates,
+        recursive_depths: new_recursive_depths,
+        circuit_breakers: new_circuit_breakers
     }
   end
 
@@ -346,16 +361,18 @@ defmodule Prismatic.Consciousness.EntropyDampening do
     if map_size(state.frame_rates) == 0 do
       0.0
     else
-      rates = state.frame_rates
-              |> Map.values()
-              |> Enum.map(fn {count, _timestamp} -> count end)
+      rates =
+        state.frame_rates
+        |> Map.values()
+        |> Enum.map(fn {count, _timestamp} -> count end)
 
       mean = Enum.sum(rates) / length(rates)
 
-      variance = rates
-                 |> Enum.map(fn rate -> :math.pow(rate - mean, 2) end)
-                 |> Enum.sum()
-                 |> Kernel./(length(rates))
+      variance =
+        rates
+        |> Enum.map(fn rate -> :math.pow(rate - mean, 2) end)
+        |> Enum.sum()
+        |> Kernel./(length(rates))
 
       # Normalize to 0-1 range
       normalized = :math.sqrt(variance) / @max_frame_rate
@@ -370,7 +387,7 @@ defmodule Prismatic.Consciousness.EntropyDampening do
 
     state.circuit_breakers
     |> Enum.filter(fn {_type, timestamp} ->
-      (now - timestamp) < @circuit_breaker_timeout
+      now - timestamp < @circuit_breaker_timeout
     end)
     |> Enum.map(fn {type, _} -> type end)
   end

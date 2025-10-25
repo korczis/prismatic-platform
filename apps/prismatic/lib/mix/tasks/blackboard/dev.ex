@@ -1464,9 +1464,8 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
     {time, _} =
       :timer.tc(fn ->
         Enum.each(1..iterations, fn _i ->
-          # Mock frame creation
-          # Simulate minimal work
-          Process.sleep(0)
+          # Mock frame creation with fast simulated work (replaces Process.sleep(0))
+          Support.Scheduler.simulate_work(:fast)
         end)
       end)
 
@@ -1482,8 +1481,8 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
     {time, _} =
       :timer.tc(fn ->
         Enum.each(1..iterations, fn _i ->
-          # Mock frame retrieval
-          Process.sleep(0)
+          # Mock frame retrieval with fast simulated work (replaces Process.sleep(0))
+          Support.Scheduler.simulate_work(:fast)
         end)
       end)
 
@@ -1499,7 +1498,7 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
     {time, _} =
       :timer.tc(fn ->
         Enum.each(1..iterations, fn _i ->
-          Process.sleep(0)
+          Support.Scheduler.simulate_work(:fast)
         end)
       end)
 
@@ -1514,7 +1513,7 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
     {time, _} =
       :timer.tc(fn ->
         Enum.each(1..iterations, fn _i ->
-          Process.sleep(0)
+          Support.Scheduler.simulate_work(:fast)
         end)
       end)
 
@@ -1532,8 +1531,8 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
     {time, _} =
       :timer.tc(fn ->
         Enum.each(1..batches, fn _i ->
-          # Mock bulk operation
-          Process.sleep(1)
+          # Mock bulk operation with fast simulated work (replaces Process.sleep(1))
+          Support.Scheduler.simulate_work(:fast)
         end)
       end)
 
@@ -1556,7 +1555,7 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
             :ok
           else
             # Cache miss - slower
-            Process.sleep(0)
+            Support.Scheduler.simulate_work(:fast)
           end
         end)
       end)
@@ -1574,7 +1573,7 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
       :timer.tc(fn ->
         Enum.each(1..iterations, fn _i ->
           # Mock transaction
-          Process.sleep(0)
+          Support.Scheduler.simulate_work(:fast)
         end)
       end)
 
@@ -1590,8 +1589,8 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
     {time, _} =
       :timer.tc(fn ->
         Enum.each(1..iterations, fn _i ->
-          # Mock KS execution
-          Process.sleep(:rand.uniform(2))
+          # Mock KS execution with simulated work (replaces Process.sleep with random delay)
+          Support.Scheduler.simulate_work(:fast)
         end)
       end)
 
@@ -1644,7 +1643,8 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
         iterations
         |> Task.async_stream(
           fn _i ->
-            Process.sleep(:rand.uniform(3))
+            # Simulated work (replaces Process.sleep with random delay)
+            Support.Scheduler.simulate_work(:fast)
           end,
           max_concurrency: workers
         )
@@ -1729,7 +1729,7 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
       :timer.tc(fn ->
         Enum.each(1..iterations, fn _i ->
           # Mock agenda throughput
-          Process.sleep(0)
+          Support.Scheduler.simulate_work(:fast)
         end)
       end)
 
@@ -1744,8 +1744,8 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
     {time, _} =
       :timer.tc(fn ->
         Enum.each(1..iterations, fn _i ->
-          # Mock end-to-end processing
-          Process.sleep(:rand.uniform(5) + 2)
+          # Mock end-to-end processing with medium simulated work (replaces Process.sleep with random delay)
+          Support.Scheduler.simulate_work(:medium)
         end)
       end)
 
@@ -1765,7 +1765,8 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
         1..sessions
         |> Task.async_stream(fn _session ->
           Enum.each(1..div(iterations, sessions), fn _i ->
-            Process.sleep(:rand.uniform(3))
+            # Simulated work (replaces Process.sleep with random delay)
+            Support.Scheduler.simulate_work(:fast)
           end)
         end)
         |> Enum.to_list()
@@ -1783,8 +1784,8 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
     {time, _} =
       :timer.tc(fn ->
         Enum.each(1..iterations, fn _i ->
-          # Mock system throughput test
-          Process.sleep(:rand.uniform(2))
+          # Mock system throughput test with simulated work (replaces Process.sleep)
+          Support.Scheduler.simulate_work(:fast)
         end)
       end)
 
@@ -1800,8 +1801,8 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
     # Mock memory benchmark
     initial_memory = :erlang.memory(:total)
 
-    # Simulate load
-    Process.sleep(100)
+    # Simulate load with medium work (replaces Process.sleep(100))
+    Support.Scheduler.simulate_work(:medium)
 
     final_memory = :erlang.memory(:total)
 

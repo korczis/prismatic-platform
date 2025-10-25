@@ -5,7 +5,6 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
   alias PrismaticWeb.Accounts.Audit
   alias PrismaticWeb.Accounts.MFA
   alias PrismaticWeb.Accounts.User
-  alias PrismaticWeb.Repo
 
   @impl true
   def mount(_params, _session, socket) do

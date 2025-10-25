@@ -145,7 +145,7 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
 
       Logger.info("Searching #{source}: #{google_search_url}")
 
-      # TODO: Implement proper scraping or use news APIs
+      # TODO(PLAT-1134): Implement proper scraping or use news APIs [priority:high, misc]
       # For now, return placeholder data
       [
         %{
@@ -162,7 +162,7 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
   end
 
   defp add_sentiment_analysis(article) do
-    # TODO: Implement real sentiment analysis
+    # TODO(PLAT-1135): Implement real sentiment analysis [priority:high, misc]
     # Options:
     # 1. Czech sentiment analysis model
     # 2. Translation + multilingual model

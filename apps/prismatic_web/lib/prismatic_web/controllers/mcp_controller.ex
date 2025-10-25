@@ -59,8 +59,13 @@ defmodule PrismaticWeb.McpController do
   alias Prismatic.MCP.State
   alias Prismatic.MCP.Tools
   alias PrismaticCore.Auth.RateLimiterHelpers
-
   require Logger
+
+  # Valid priority levels for MCP operations (memory safety)
+  @valid_priorities ~w(low normal high critical)a
+
+  # Valid order_by fields for queries (memory safety)
+  @valid_order_by ~w(created_at updated_at priority namespace)a
 
   # alias PrismaticWeb.Schemas.MCPSchemas  # Currently unused
 
@@ -1033,6 +1038,7 @@ defmodule PrismaticWeb.McpController do
   defp rate_limit_mcp(conn, _opts) do
     # Bypass rate limiting in test environment when configured
     env = System.get_env("MIX_ENV") || "dev"
+
     if env == "test" and Application.get_env(:prismatic, :mcp)[:require_auth] == false do
       conn
     else
@@ -1085,24 +1091,6 @@ defmodule PrismaticWeb.McpController do
       {:error, :disabled} ->
         # Rate limiting is disabled, allow request
         conn
-    end
-  end
-
-  defp get_client_ip(conn) do
-    # Try to get real IP from X-Forwarded-For header (if behind proxy)
-    case Plug.Conn.get_req_header(conn, "x-forwarded-for") do
-      [forwarded | _] ->
-        # Take first IP in the chain
-        forwarded
-        |> String.split(",")
-        |> List.first()
-        |> String.trim()
-
-      [] ->
-        # Fallback to remote_ip
-        conn.remote_ip
-        |> :inet.ntoa()
-        |> to_string()
     end
   end
 
@@ -1689,7 +1677,7 @@ defmodule PrismaticWeb.McpController do
 
   defp build_blackboard_opts(params) do
     []
-    |> maybe_add_opt(:priority, params["priority"], &String.to_atom/1)
+    |> maybe_add_opt(:priority, params["priority"], &safe_parse_priority/1)
     |> maybe_add_opt(:ttl, params["ttl"])
     |> maybe_add_opt(:tags, params["tags"])
     |> maybe_add_opt(:metadata, params["metadata"])
@@ -1697,12 +1685,26 @@ defmodule PrismaticWeb.McpController do
 
   defp build_query_opts(params) do
     []
-    |> maybe_add_opt(:priority, params["priority"], &String.to_atom/1)
+    |> maybe_add_opt(:priority, params["priority"], &safe_parse_priority/1)
     |> maybe_add_opt(:tags, params["tags"])
     |> maybe_add_opt(:since, params["since"])
     |> maybe_add_opt(:limit, params["limit"])
-    |> maybe_add_opt(:order_by, params["order_by"], &String.to_atom/1)
+    |> maybe_add_opt(:order_by, params["order_by"], &safe_parse_order_by/1)
   end
+
+  # Memory-safe priority parsing
+  defp safe_parse_priority(priority) when priority in ["low", "normal", "high", "critical"] do
+    String.to_existing_atom(priority)
+  end
+
+  defp safe_parse_priority(_), do: :normal
+
+  # Memory-safe order_by parsing
+  defp safe_parse_order_by(field) when field in ["created_at", "updated_at", "priority", "namespace"] do
+    String.to_existing_atom(field)
+  end
+
+  defp safe_parse_order_by(_), do: :created_at
 
   defp maybe_add_opt(opts, _key, nil, _transform), do: opts
 
@@ -1851,7 +1853,7 @@ defmodule PrismaticWeb.McpController do
 
   defp build_agent_invoke_opts(params) do
     []
-    |> maybe_add_opt(:priority, params["priority"], &String.to_atom/1)
+    |> maybe_add_opt(:priority, params["priority"], &safe_parse_priority/1)
     |> maybe_add_opt(:timeout, params["timeout"])
     |> maybe_add_opt(:async, params["async"])
     |> maybe_add_opt(:metadata, params["metadata"])
@@ -1907,7 +1909,7 @@ defmodule PrismaticWeb.McpController do
       channel: channel,
       message: message,
       message_type: params["message_type"] || "system",
-      priority: String.to_atom(params["priority"] || "normal"),
+      priority: safe_parse_priority(params["priority"] || "normal"),
       instance_id: params["instance_id"],
       metadata: params["metadata"] || %{},
       timestamp: DateTime.utc_now(),

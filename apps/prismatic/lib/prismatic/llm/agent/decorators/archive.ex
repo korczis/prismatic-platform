@@ -181,7 +181,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
         "[Archive] Flushing #{length(decorator_state.pending_turns)} pending turns on terminate"
       )
 
-      # TODO: Actually flush pending turns
+      # TODO(PLAT-1136): Actually flush pending turns [priority:low, misc]
       # For now just log
     end
 
@@ -194,7 +194,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
   defp save_turn(turn, agent_state, decorator_state) do
     Logger.debug("[Archive] Saving turn #{turn.turn_id} to #{decorator_state.storage}")
 
-    # TODO: Implement actual storage backends
+    # TODO(PLAT-1137): Implement actual storage backends [priority:high, data]
     # For now, just simulate success
     case decorator_state.storage do
       :ecto ->
@@ -233,7 +233,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
   end
 
   defp save_to_ecto(turn, agent_state) do
-    # TODO: Implement Ecto persistence
+    # TODO(PLAT-1138): Implement Ecto persistence [priority:high, misc]
     Logger.debug(
       "[Archive] Would save to Ecto: agent=#{agent_state.agent_id}, turn=#{turn.turn_id}"
     )
@@ -242,7 +242,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
   end
 
   defp save_to_blackboard(turn, agent_state) do
-    # TODO: Implement Blackboard persistence
+    # TODO(PLAT-1139): Implement Blackboard persistence [priority:high, misc]
     Logger.debug(
       "[Archive] Would save to Blackboard: agent=#{agent_state.agent_id}, turn=#{turn.turn_id}"
     )
@@ -251,7 +251,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
   end
 
   defp save_to_file(turn, agent_state) do
-    # TODO: Implement file system persistence
+    # TODO(PLAT-1140): Implement file system persistence [priority:high, misc]
     Logger.debug(
       "[Archive] Would save to file: agent=#{agent_state.agent_id}, turn=#{turn.turn_id}"
     )
@@ -262,7 +262,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
   defp flush_pending_turns(agent_state, decorator_state) do
     Logger.info("[Archive] Flushing batch of #{length(decorator_state.pending_turns)} turns")
 
-    # TODO: Actually save batch to storage
+    # TODO(PLAT-1141): Actually save batch to storage [priority:low, data]
 
     updated_decorator_state = %{
       decorator_state

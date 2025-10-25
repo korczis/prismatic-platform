@@ -282,7 +282,8 @@ defmodule Prismatic.MCP.ServerTest do
       assert is_binary(response_json)
       response = Jason.decode!(response_json)
       assert Map.has_key?(response, "error")
-      assert response["error"]["code"] == -32700  # Parse error
+      # Parse error
+      assert response["error"]["code"] == -32700
     end
 
     test "handles empty message" do

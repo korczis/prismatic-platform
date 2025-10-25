@@ -179,7 +179,7 @@ defmodule PrismaticWeb.PromptEditorLive do
   defp assign_initial_state(socket, prompt_id) do
     socket
     |> assign(:prompt_id, prompt_id)
-    # TODO: Get from session
+    # TODO(PLAT-1301): Get from session [priority:low, misc]
     |> assign(:current_user, "system")
     |> assign(:extracted_variables, %{})
     |> assign(:variable_values, %{})

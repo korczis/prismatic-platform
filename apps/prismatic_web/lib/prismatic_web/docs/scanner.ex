@@ -100,30 +100,28 @@ defmodule PrismaticWeb.Docs.Scanner do
   """
   @spec scan_file(String.t()) :: {:ok, t()} | {:error, term()}
   def scan_file(file_path) do
-    cond do
-      File.exists?(file_path) ->
-        with {:ok, content} <- File.read(file_path),
-             {:ok, file_stat} <- File.stat(file_path) do
-          document = %__MODULE__{
-            path: file_path,
-            type: determine_file_type(file_path),
-            title: extract_title(content),
-            content: content,
-            links: extract_links(content),
-            images: extract_images(content),
-            anchors: extract_anchors(content),
-            metadata: extract_metadata(content),
-            last_modified: safe_from_unix(file_stat.mtime),
-            size: file_stat.size,
-            status: :valid
-          }
+    if File.exists?(file_path) do
+      with {:ok, content} <- File.read(file_path),
+           {:ok, file_stat} <- File.stat(file_path) do
+        document = %__MODULE__{
+          path: file_path,
+          type: determine_file_type(file_path),
+          title: extract_title(content),
+          content: content,
+          links: extract_links(content),
+          images: extract_images(content),
+          anchors: extract_anchors(content),
+          metadata: extract_metadata(content),
+          last_modified: safe_from_unix(file_stat.mtime),
+          size: file_stat.size,
+          status: :valid
+        }
 
-          {:ok, document}
-        end
-
-      true ->
-        # Do not log a warning for every missing file; collect for summary instead
-        {:error, {:file_scan_failed, :enoent, file_path}}
+        {:ok, document}
+      end
+    else
+      # Do not log a warning for every missing file; collect for summary instead
+      {:error, {:file_scan_failed, :enoent, file_path}}
     end
   rescue
     error ->
@@ -272,7 +270,7 @@ defmodule PrismaticWeb.Docs.Scanner do
           type: :markdown,
           text: text,
           href: href,
-          # TODO: Add line number tracking
+          # TODO(PLAT-330): Add line number tracking [priority:low, feature]
           line: nil
         }
       end)

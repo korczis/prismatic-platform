@@ -132,8 +132,15 @@ defmodule Prismatic.LLM.Adapters.OpenAIAdapter do
     }
 
     # Add optional parameters
-    body = if functions = Keyword.get(opts, :functions), do: Map.put(body, :functions, functions), else: body
-    body = if response_format = Keyword.get(opts, :response_format), do: Map.put(body, :response_format, response_format), else: body
+    body =
+      if functions = Keyword.get(opts, :functions),
+        do: Map.put(body, :functions, functions),
+        else: body
+
+    body =
+      if response_format = Keyword.get(opts, :response_format),
+        do: Map.put(body, :response_format, response_format),
+        else: body
 
     {:ok, body}
   end
@@ -168,26 +175,31 @@ defmodule Prismatic.LLM.Adapters.OpenAIAdapter do
     url = "#{@api_base}/chat/completions"
     headers = build_headers(api_key)
 
-    stream = Stream.resource(
-      fn ->
-        # Initialize SSE connection
-        {:ok, conn} = Finch.build(:post, url, headers, Jason.encode!(request_body))
-                      |> Finch.stream(Prismatic.Finch, nil, fn
-                        {:status, _status}, acc -> {:cont, acc}
-                        {:headers, _headers}, acc -> {:cont, acc}
-                        {:data, data}, acc -> {:cont, [data | acc]}
-                      end)
-        {conn, []}
-      end,
-      fn {_conn, chunks} ->
-        case chunks do
-          [] -> {:halt, {nil, []}}
-          [chunk | rest] ->
-            {parse_sse_chunk(chunk), {nil, rest}}
-        end
-      end,
-      fn {_conn, _chunks} -> :ok end
-    )
+    stream =
+      Stream.resource(
+        fn ->
+          # Initialize SSE connection
+          {:ok, conn} =
+            Finch.build(:post, url, headers, Jason.encode!(request_body))
+            |> Finch.stream(Prismatic.Finch, nil, fn
+              {:status, _status}, acc -> {:cont, acc}
+              {:headers, _headers}, acc -> {:cont, acc}
+              {:data, data}, acc -> {:cont, [data | acc]}
+            end)
+
+          {conn, []}
+        end,
+        fn {_conn, chunks} ->
+          case chunks do
+            [] ->
+              {:halt, {nil, []}}
+
+            [chunk | rest] ->
+              {parse_sse_chunk(chunk), {nil, rest}}
+          end
+        end,
+        fn {_conn, _chunks} -> :ok end
+      )
 
     {:ok, stream}
   end

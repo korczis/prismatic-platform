@@ -1,0 +1,52 @@
+defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
+  @moduledoc """
+  Self-diagnostic engine that detects and reports system health issues.
+
+  This module provides comprehensive system diagnostics including:
+  - Database connectivity and migration status
+  - Phoenix endpoint health
+  - Port availability
+  - Process health monitoring
+  - Migration conflict detection
+  """
+
+  # Self-Healing Subsystem: DiagnosticEngine
+  #
+  # This module implements a modular, extensible diagnostic engine for Prismatic.
+  # - Diagnostic checks are registered as modules implementing `diagnose/1`.
+  # - Telemetry events are emitted for all diagnostic and healing actions.
+  # - All critical startup failures (e.g., missing/undefined modules) are proactively detected and remediated.
+
+  use GenServer
+
+  alias PrismaticWeb.SelfHealing.AutoHealer
+  alias PrismaticWeb.SelfHealing.DiagnosticEngine
+
+  require Logger
+
+  @typedoc """
+  A diagnostic check module must implement the `diagnose/1` callback, which receives the current issues list and returns an updated list.
+  """
+  @type diagnostic_check :: module()
+
+  @doc """
+  Registry of diagnostic checks. Add new checks here to extend diagnostics.
+  """
+  @diagnostic_checks [
+    __MODULE__.CriticalAppModuleCheck,
+    __MODULE__.DatabaseConnectivityCheck,
+    __MODULE__.PhoenixEndpointCheck,
+    __MODULE__.PortAvailabilityCheck,
+    __MODULE__.MigrationConflictsCheck,
+    __MODULE__.DuplicateProcessesCheck,
+    __MODULE__.CriticalProcessesCheck
+  ]
+
+  # Private: Emit Telemetry events for diagnostics and healing actions.
+  defp emit_telemetry(event, metadata) do
+    :telemetry.execute([:prismatic, :self_healing, event], %{}, metadata)
+  end
+
+  # 30 seconds
+  @diagnostic_interval 30_000
+  # 5 seconds

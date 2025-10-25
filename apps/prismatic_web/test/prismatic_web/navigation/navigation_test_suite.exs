@@ -176,14 +176,16 @@ defmodule PrismaticWeb.Navigation.NavigationTestSuite do
       ]
 
       Enum.each(@all_navigation_routes, fn route ->
-        route_covered = Enum.any?(test_files, fn test_file ->
-          case File.read(test_file) do
-            {:ok, content} ->
-              content =~ "\"#{route}\"" or content =~ "'#{route}'"
-            {:error, _} ->
-              false
-          end
-        end)
+        route_covered =
+          Enum.any?(test_files, fn test_file ->
+            case File.read(test_file) do
+              {:ok, content} ->
+                content =~ "\"#{route}\"" or content =~ "'#{route}'"
+
+              {:error, _} ->
+                false
+            end
+          end)
 
         assert route_covered,
                "Route #{route} should be covered by at least one test"
@@ -199,13 +201,15 @@ defmodule PrismaticWeb.Navigation.NavigationTestSuite do
           Enum.each(@navigation_components, fn component ->
             component_name = Atom.to_string(component)
 
-            component_tested = content =~ component_name or
-                             content =~ String.replace(component_name, "_", " ") or
-                             content =~ String.replace(component_name, "_", "-")
+            component_tested =
+              content =~ component_name or
+                content =~ String.replace(component_name, "_", " ") or
+                content =~ String.replace(component_name, "_", "-")
 
             assert component_tested,
                    "Navigation component #{component} should have test coverage"
           end)
+
         {:error, _} ->
           flunk("Could not read main test file for component verification")
       end
@@ -233,13 +237,15 @@ defmodule PrismaticWeb.Navigation.NavigationTestSuite do
           Enum.each(auth_states, fn state ->
             state_name = Atom.to_string(state)
 
-            state_tested = content =~ state_name or
-                          content =~ "unauthenticated" or
-                          content =~ "authenticated"
+            state_tested =
+              content =~ state_name or
+                content =~ "unauthenticated" or
+                content =~ "authenticated"
 
             assert state_tested,
                    "Authentication state #{state} should be tested"
           end)
+
         {:error, _} ->
           flunk("Could not read authentication test file")
       end
@@ -297,6 +303,7 @@ defmodule PrismaticWeb.Navigation.NavigationTestSuite do
             assert feature_tested,
                    "Mobile feature #{feature} should be tested"
           end)
+
         {:error, _} ->
           flunk("Could not read integration test file")
       end
@@ -320,13 +327,15 @@ defmodule PrismaticWeb.Navigation.NavigationTestSuite do
       case File.read(regression_test_file) do
         {:ok, content} ->
           Enum.each(known_regressions, fn regression ->
-            regression_tested = content =~ regression or
-                               content =~ String.downcase(regression) or
-                               content =~ String.replace(regression, " ", "_")
+            regression_tested =
+              content =~ regression or
+                content =~ String.downcase(regression) or
+                content =~ String.replace(regression, " ", "_")
 
             assert regression_tested,
                    "Regression #{regression} should have prevention test"
           end)
+
         {:error, _} ->
           flunk("Could not read regression test file")
       end
@@ -350,12 +359,14 @@ defmodule PrismaticWeb.Navigation.NavigationTestSuite do
       case File.read(property_test_file) do
         {:ok, content} ->
           Enum.each(property_categories, fn category ->
-            category_tested = content =~ category or
-                             content =~ String.replace(category, " ", "_")
+            category_tested =
+              content =~ category or
+                content =~ String.replace(category, " ", "_")
 
             assert category_tested,
                    "Property category #{category} should be tested"
           end)
+
         {:error, _} ->
           flunk("Could not read property test file")
       end
@@ -384,14 +395,17 @@ defmodule PrismaticWeb.Navigation.NavigationTestSuite do
             mock_calls = length(Regex.scan(~r/mock\(/, content))
 
             # Should have more real calls than mocked calls
-            real_to_mock_ratio = if (stub_calls + mock_calls) > 0 do
-              live_calls / (stub_calls + mock_calls)
-            else
-              live_calls  # All real, no mocks
-            end
+            real_to_mock_ratio =
+              if stub_calls + mock_calls > 0 do
+                live_calls / (stub_calls + mock_calls)
+              else
+                # All real, no mocks
+                live_calls
+              end
 
             assert real_to_mock_ratio >= 2.0,
                    "Test file #{test_file} should prefer real implementations (ratio: #{real_to_mock_ratio})"
+
           {:error, _} ->
             flunk("Could not read test file #{test_file}")
         end
@@ -412,6 +426,7 @@ defmodule PrismaticWeb.Navigation.NavigationTestSuite do
           assert content =~ "refute.*404"
           assert content =~ "refute.*Error"
           assert content =~ "refute.*Not Found"
+
         {:error, _} ->
           flunk("Could not read functional test file")
       end
@@ -435,6 +450,7 @@ defmodule PrismaticWeb.Navigation.NavigationTestSuite do
 
             assert content_checks >= 10,
                    "Test file #{test_file} should have sufficient content verification (found #{content_checks})"
+
           {:error, _} ->
             flunk("Could not read test file #{test_file}")
         end
@@ -460,8 +476,10 @@ defmodule PrismaticWeb.Navigation.NavigationTestSuite do
             # Should have performance tests
             if content =~ "performance" do
               # Should have reasonable time thresholds (in milliseconds)
-              time_thresholds = Regex.scan(~r/< (\d+)/, content)
-              |> Enum.map(fn [_, time] -> String.to_integer(time) end)
+              time_thresholds =
+                ~r/< (\d+)/
+                |> Regex.scan(content)
+                |> Enum.map(fn [_, time] -> String.to_integer(time) end)
 
               if length(time_thresholds) > 0 do
                 max_threshold = Enum.max(time_thresholds)
@@ -470,10 +488,12 @@ defmodule PrismaticWeb.Navigation.NavigationTestSuite do
                 # Thresholds should be reasonable (between 1s and 10s)
                 assert min_threshold >= 1000,
                        "Performance thresholds should be at least 1 second"
-                assert max_threshold <= 10000,
+
+                assert max_threshold <= 10_000,
                        "Performance thresholds should not exceed 10 seconds"
               end
             end
+
           {:error, _} ->
             flunk("Could not read test file #{test_file}")
         end
@@ -493,9 +513,11 @@ defmodule PrismaticWeb.Navigation.NavigationTestSuite do
               # Should use Task.async for concurrent testing
               assert content =~ "Task.async",
                      "Concurrent tests should use Task.async"
+
               assert content =~ "Task.await_many",
                      "Concurrent tests should use Task.await_many"
             end
+
           {:error, _} ->
             flunk("Could not read test file #{test_file}")
         end
@@ -531,17 +553,19 @@ defmodule PrismaticWeb.Navigation.NavigationTestSuite do
         "test/prismatic_web/navigation/property_navigation_test.exs"
       ]
 
-      total_test_lines = Enum.reduce(test_files, 0, fn file, acc ->
-        case File.read(file) do
-          {:ok, content} ->
-            lines = length(String.split(content, "\n"))
-            IO.puts("#{Path.basename(file)}: #{lines} lines")
-            acc + lines
-          {:error, _} ->
-            IO.puts("#{Path.basename(file)}: [ERROR READING FILE]")
-            acc
-        end
-      end)
+      total_test_lines =
+        Enum.reduce(test_files, 0, fn file, acc ->
+          case File.read(file) do
+            {:ok, content} ->
+              lines = length(String.split(content, "\n"))
+              IO.puts("#{Path.basename(file)}: #{lines} lines")
+              acc + lines
+
+            {:error, _} ->
+              IO.puts("#{Path.basename(file)}: [ERROR READING FILE]")
+              acc
+          end
+        end)
 
       IO.puts("Total Test Lines: #{total_test_lines}")
       IO.puts(String.duplicate("=", 80))

@@ -5,10 +5,11 @@ defmodule PrismaticWeb.API.AuthController do
   """
 
   use PrismaticWeb, :controller
-  require Logger
 
   alias Prismatic.Accounts
   alias PrismaticWeb.Auth.Guardian
+
+  require Logger
 
   @doc """
   Authenticate user with email and password.

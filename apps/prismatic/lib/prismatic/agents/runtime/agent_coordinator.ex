@@ -105,11 +105,12 @@ defmodule Prismatic.Agents.Runtime.AgentCoordinator do
   """
   @spec find_agents_by_capability(atom()) :: {:ok, [map()]}
   def find_agents_by_capability(capability) do
-    agents = :ets.tab2list(@ets_table)
-             |> Enum.map(fn {_key, info} -> info end)
-             |> Enum.filter(fn agent ->
-               capability in (agent[:capabilities] || [])
-             end)
+    agents =
+      :ets.tab2list(@ets_table)
+      |> Enum.map(fn {_key, info} -> info end)
+      |> Enum.filter(fn agent ->
+        capability in (agent[:capabilities] || [])
+      end)
 
     {:ok, agents}
   end
@@ -119,11 +120,12 @@ defmodule Prismatic.Agents.Runtime.AgentCoordinator do
   """
   @spec get_society_agents(String.t()) :: {:ok, [map()]}
   def get_society_agents(society_id) do
-    agents = :ets.tab2list(@ets_table)
-             |> Enum.map(fn {_key, info} -> info end)
-             |> Enum.filter(fn agent ->
-               society_id in (agent[:societies] || [])
-             end)
+    agents =
+      :ets.tab2list(@ets_table)
+      |> Enum.map(fn {_key, info} -> info end)
+      |> Enum.filter(fn agent ->
+        society_id in (agent[:societies] || [])
+      end)
 
     {:ok, agents}
   end
@@ -144,10 +146,11 @@ defmodule Prismatic.Agents.Runtime.AgentCoordinator do
     :ets.new(@ets_table, [:set, :named_table, :public, read_concurrency: true])
 
     # Start DynamicSupervisor for agents
-    {:ok, supervisor} = DynamicSupervisor.start_link(
-      strategy: :one_for_one,
-      name: @supervisor_name
-    )
+    {:ok, supervisor} =
+      DynamicSupervisor.start_link(
+        strategy: :one_for_one,
+        name: @supervisor_name
+      )
 
     Logger.info("Agent Coordinator started")
 
@@ -252,9 +255,10 @@ defmodule Prismatic.Agents.Runtime.AgentCoordinator do
   @impl GenServer
   def handle_info({:DOWN, _ref, :process, pid, reason}, state) do
     # Handle agent process crash
-    agent_id = Enum.find_value(state.agents, fn {id, agent_pid} ->
-      if agent_pid == pid, do: id
-    end)
+    agent_id =
+      Enum.find_value(state.agents, fn {id, agent_pid} ->
+        if agent_pid == pid, do: id
+      end)
 
     if agent_id do
       Logger.warning("Agent #{agent_id} crashed: #{inspect(reason)}")
@@ -293,10 +297,11 @@ defmodule Prismatic.Agents.Runtime.AgentCoordinator do
 
       agents ->
         # Score agents based on modalities and load
-        scored_agents = Enum.map(agents, fn agent ->
-          score = calculate_agent_score(agent)
-          {agent, score}
-        end)
+        scored_agents =
+          Enum.map(agents, fn agent ->
+            score = calculate_agent_score(agent)
+            {agent, score}
+          end)
 
         # Select agent with highest score
         {best_agent, _score} = Enum.max_by(scored_agents, fn {_agent, score} -> score end)
@@ -310,10 +315,11 @@ defmodule Prismatic.Agents.Runtime.AgentCoordinator do
 
   defp calculate_agent_score(agent) do
     # Get agent modalities
-    modalities = case Engine.get_agent_modalities(agent.agent_id) do
-      {:ok, mods} -> mods
-      {:error, _} -> []
-    end
+    modalities =
+      case Engine.get_agent_modalities(agent.agent_id) do
+        {:ok, mods} -> mods
+        {:error, _} -> []
+      end
 
     # Calculate score based on modalities
     energy = get_modality_value(modalities, :energy, 1.0)

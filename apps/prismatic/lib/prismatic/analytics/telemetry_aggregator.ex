@@ -437,14 +437,23 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
             event_distribution: Map.get(metrics, :event_distribution, %{}),
             timestamp: Map.get(metrics, :timestamp, nil)
           }
+
         [] ->
           Logger.warning("Missing metrics for timeframe: #{inspect(timeframe)}")
+
           :telemetry.execute(
             [:prismatic, :analytics, :telemetry_aggregator, :missing_metric],
             %{timeframe: timeframe},
             %{module: __MODULE__}
           )
-          %{throughput: 0.0, error_rate: 0.0, response_time: 0.0, event_distribution: %{}, timestamp: nil}
+
+          %{
+            throughput: 0.0,
+            error_rate: 0.0,
+            response_time: 0.0,
+            event_distribution: %{},
+            timestamp: nil
+          }
       end
 
     # Get previous period metrics (stored under timeframe_prev key)
@@ -460,13 +469,16 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
             event_distribution: Map.get(metrics, :event_distribution, %{}),
             timestamp: Map.get(metrics, :timestamp, nil)
           }
+
         [] ->
           Logger.warning("Missing previous metrics for timeframe: #{inspect(prev_key)}")
+
           :telemetry.execute(
             [:prismatic, :analytics, :telemetry_aggregator, :missing_prev_metric],
             %{timeframe: prev_key},
             %{module: __MODULE__}
           )
+
           current_metrics
       end
 

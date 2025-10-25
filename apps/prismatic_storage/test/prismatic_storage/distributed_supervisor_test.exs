@@ -1,5 +1,6 @@
 defmodule PrismaticStorage.DistributedSupervisorTest do
-  use ExUnit.Case, async: false  # Changed to false for distributed components
+  # Changed to false for distributed components
+  use ExUnit.Case, async: false
 
   alias PrismaticStorage.DistributedSupervisor
 
@@ -19,6 +20,7 @@ defmodule PrismaticStorage.DistributedSupervisorTest do
       nil ->
         # If not started, start it for testing
         {:ok, _pid} = start_supervised({DistributedSupervisor, []})
+
       _pid ->
         :ok
     end
@@ -73,6 +75,7 @@ defmodule PrismaticStorage.DistributedSupervisorTest do
       assert result in [:ok, {:error, :timeout}]
     end
   end
+
   describe "edge and error cases" do
     test "starting invalid child returns error" do
       assert {:error, _} = DistributedSupervisor.start_child({:not_a_module, []})

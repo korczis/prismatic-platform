@@ -19,8 +19,6 @@ defmodule PrismaticAudio.STT.Providers.Deepgram do
   require Logger
 
   @api_url "https://api.deepgram.com/v1/listen"
-  # $0.0048 per minute
-  @cost_per_minute 0.0048
 
   @impl true
   def transcribe(audio_data, config, _opts \\ []) do

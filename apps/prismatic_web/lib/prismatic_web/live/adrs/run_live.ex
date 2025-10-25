@@ -44,6 +44,10 @@ defmodule PrismaticWeb.Adrs.RunLive do
 
   def handle_event("run_adr", _params, socket) do
     if socket.assigns.selected_adr do
+      # Extract assigns before async to avoid copying entire socket
+      selected_adr = socket.assigns.selected_adr
+      params_raw = socket.assigns.params
+
       socket =
         socket
         |> assign(:run_status, :planning)
@@ -51,8 +55,8 @@ defmodule PrismaticWeb.Adrs.RunLive do
         |> assign(:execute_result, %AsyncResult{})
         |> assign(:verify_result, %AsyncResult{})
         |> start_async(:plan_adr, fn ->
-          params = parse_params(socket.assigns.params)
-          Orchestrator.plan(socket.assigns.selected_adr, params)
+          params = parse_params(params_raw)
+          Orchestrator.plan(selected_adr, params)
         end)
 
       {:noreply, socket}

@@ -5,7 +5,6 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   """
 
   alias PrismaticWeb.Contexts.Investigations
-  alias PrismaticWeb.Contexts.Osint
 
   require Logger
 
@@ -155,28 +154,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   end
 
   # Reserved for future OSINT report integration
-  defp _create_osint_report(investigation_data) do
-    # Create a report entry in the OSINT system
-    report_attrs = %{
-      target: investigation_data.target,
-      report_type: "email",
-      status: "completed",
-      description: "Email OSINT investigation for #{investigation_data.target}",
-      analysis_id: investigation_data.id,
-      results: investigation_data.results
-    }
-
-    Osint.create_report(report_attrs)
-  end
-
   # Reserved for future filtering implementation
-  defp _apply_filters(investigations, filters) do
-    investigations
-    |> filter_by_date_range(filters[:date_from], filters[:date_to])
-    |> filter_by_risk_level(filters[:risk_level])
-    |> filter_by_domain(filters[:domain])
-    |> sort_investigations(filters[:sort_by] || :created_at)
-  end
 
   defp filter_by_date_range(investigations, nil, nil), do: investigations
 

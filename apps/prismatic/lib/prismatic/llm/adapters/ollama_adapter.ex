@@ -95,18 +95,15 @@ defmodule Prismatic.LLM.Adapters.OllamaAdapter do
   end
 
   def health_check(_opts \\ []) do
-    case get_base_url() do
-      {:ok, base_url} ->
-        # Check if Ollama is running
-        case Finch.build(:get, "#{base_url}/api/tags")
-             |> Finch.request(Prismatic.Finch, receive_timeout: 5_000) do
-          {:ok, %Finch.Response{status: 200}} -> :ok
-          {:ok, %Finch.Response{status: status}} -> {:error, {:api_error, status}}
-          {:error, reason} -> {:error, {:network_error, reason}}
-        end
+    # get_base_url/0 always returns {:ok, url}
+    {:ok, base_url} = get_base_url()
 
-      {:error, reason} ->
-        {:error, reason}
+    # Check if Ollama is running
+    case Finch.build(:get, "#{base_url}/api/tags")
+         |> Finch.request(Prismatic.Finch, receive_timeout: 5_000) do
+      {:ok, %Finch.Response{status: 200}} -> :ok
+      {:ok, %Finch.Response{status: status}} -> {:error, {:api_error, status}}
+      {:error, reason} -> {:error, {:network_error, reason}}
     end
   end
 
@@ -131,9 +128,18 @@ defmodule Prismatic.LLM.Adapters.OllamaAdapter do
     }
 
     # Add optional Ollama-specific parameters
-    body = if temperature = Keyword.get(opts, :temperature), do: Map.put(body, :temperature, temperature), else: body
-    body = if num_ctx = Keyword.get(opts, :num_ctx), do: Map.put(body, :num_ctx, num_ctx), else: body
-    body = if num_predict = Keyword.get(opts, :num_predict), do: Map.put(body, :num_predict, num_predict), else: body
+    body =
+      if temperature = Keyword.get(opts, :temperature),
+        do: Map.put(body, :temperature, temperature),
+        else: body
+
+    body =
+      if num_ctx = Keyword.get(opts, :num_ctx), do: Map.put(body, :num_ctx, num_ctx), else: body
+
+    body =
+      if num_predict = Keyword.get(opts, :num_predict),
+        do: Map.put(body, :num_predict, num_predict),
+        else: body
 
     {:ok, body}
   end
@@ -170,26 +176,34 @@ defmodule Prismatic.LLM.Adapters.OllamaAdapter do
     headers = [{"content-type", "application/json"}]
     timeout = Keyword.get(opts, :timeout, @default_timeout)
 
-    stream = Stream.resource(
-      fn ->
-        # Initialize streaming connection
-        {:ok, conn} = Finch.build(:post, url, headers, Jason.encode!(request_body))
-                      |> Finch.stream(Prismatic.Finch, nil, fn
-                        {:status, _status}, acc -> {:cont, acc}
-                        {:headers, _headers}, acc -> {:cont, acc}
-                        {:data, data}, acc -> {:cont, [data | acc]}
-                      end, receive_timeout: timeout)
-        {conn, []}
-      end,
-      fn {_conn, chunks} ->
-        case chunks do
-          [] -> {:halt, {nil, []}}
-          [chunk | rest] ->
-            {parse_stream_chunk(chunk), {nil, rest}}
-        end
-      end,
-      fn {_conn, _chunks} -> :ok end
-    )
+    stream =
+      Stream.resource(
+        fn ->
+          # Initialize streaming connection
+          {:ok, conn} =
+            Finch.build(:post, url, headers, Jason.encode!(request_body))
+            |> Finch.stream(
+              Prismatic.Finch,
+              nil,
+              fn
+                {:status, _status}, acc -> {:cont, acc}
+                {:headers, _headers}, acc -> {:cont, acc}
+                {:data, data}, acc -> {:cont, [data | acc]}
+              end, receive_timeout: timeout)
+
+          {conn, []}
+        end,
+        fn {_conn, chunks} ->
+          case chunks do
+            [] ->
+              {:halt, {nil, []}}
+
+            [chunk | rest] ->
+              {parse_stream_chunk(chunk), {nil, rest}}
+          end
+        end,
+        fn {_conn, _chunks} -> :ok end
+      )
 
     {:ok, stream}
   end

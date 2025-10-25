@@ -131,14 +131,16 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapter do
     stream = Keyword.get(extra_opts, :stream, false)
 
     # Separate system messages from conversation
-    {system_messages, conversation_messages} = Enum.split_with(messages, fn msg ->
-      msg[:role] == "system" || msg[:role] == :system
-    end)
+    {system_messages, conversation_messages} =
+      Enum.split_with(messages, fn msg ->
+        msg[:role] == "system" || msg[:role] == :system
+      end)
 
-    system_prompt = case system_messages do
-      [] -> nil
-      msgs -> msgs |> Enum.map(&(&1[:content])) |> Enum.join("\n\n")
-    end
+    system_prompt =
+      case system_messages do
+        [] -> nil
+        msgs -> msgs |> Enum.map(& &1[:content]) |> Enum.join("\n\n")
+      end
 
     body = %{
       model: model,
@@ -183,26 +185,31 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapter do
     url = "#{@api_base}/messages"
     headers = build_headers(api_key)
 
-    stream = Stream.resource(
-      fn ->
-        # Initialize SSE connection
-        {:ok, conn} = Finch.build(:post, url, headers, Jason.encode!(request_body))
-                      |> Finch.stream(Prismatic.Finch, nil, fn
-                        {:status, _status}, acc -> {:cont, acc}
-                        {:headers, _headers}, acc -> {:cont, acc}
-                        {:data, data}, acc -> {:cont, [data | acc]}
-                      end)
-        {conn, []}
-      end,
-      fn {_conn, chunks} ->
-        case chunks do
-          [] -> {:halt, {nil, []}}
-          [chunk | rest] ->
-            {parse_sse_chunk(chunk), {nil, rest}}
-        end
-      end,
-      fn {_conn, _chunks} -> :ok end
-    )
+    stream =
+      Stream.resource(
+        fn ->
+          # Initialize SSE connection
+          {:ok, conn} =
+            Finch.build(:post, url, headers, Jason.encode!(request_body))
+            |> Finch.stream(Prismatic.Finch, nil, fn
+              {:status, _status}, acc -> {:cont, acc}
+              {:headers, _headers}, acc -> {:cont, acc}
+              {:data, data}, acc -> {:cont, [data | acc]}
+            end)
+
+          {conn, []}
+        end,
+        fn {_conn, chunks} ->
+          case chunks do
+            [] ->
+              {:halt, {nil, []}}
+
+            [chunk | rest] ->
+              {parse_sse_chunk(chunk), {nil, rest}}
+          end
+        end,
+        fn {_conn, _chunks} -> :ok end
+      )
 
     {:ok, stream}
   end
@@ -233,10 +240,11 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapter do
   end
 
   defp extract_response(%{"content" => content}) when is_list(content) do
-    text = content
-    |> Enum.filter(&(&1["type"] == "text"))
-    |> Enum.map(&(&1["text"]))
-    |> Enum.join("\n")
+    text =
+      content
+      |> Enum.filter(&(&1["type"] == "text"))
+      |> Enum.map(& &1["text"])
+      |> Enum.join("\n")
 
     {:ok, text}
   end

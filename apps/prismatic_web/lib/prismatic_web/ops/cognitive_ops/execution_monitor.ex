@@ -382,7 +382,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
     )
   end
 
-  defp detect_convergence(metrics_history, current_metrics) do
+  defp detect_convergence(metrics_history, _current_metrics) do
     # Simple convergence detection based on loss stabilization
     if length(metrics_history) >= 5 do
       recent_losses =

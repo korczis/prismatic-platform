@@ -228,7 +228,7 @@ defmodule PrismaticWeb.Conversation.FallacyDetector do
     end
   end
 
-  defp calculate_fallacy_trend(fallacies, text_count) when text_count < 2, do: :insufficient_data
+  defp calculate_fallacy_trend(_fallacies, text_count) when text_count < 2, do: :insufficient_data
 
   defp calculate_fallacy_trend(fallacies, text_count) do
     mid_point = div(text_count, 2)

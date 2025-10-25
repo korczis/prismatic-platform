@@ -194,7 +194,7 @@ defmodule Prismatic.PropertyIntelligence.Supervisor do
          end) do
       {_id, pid, _type, _modules} when is_pid(pid) ->
         try do
-          # TODO: Implement actual rate limit status retrieval via GenServer.call
+          # TODO(PLAT-1198): Implement actual rate limit status retrieval via GenServer.call [priority:high, misc]
           %{
             cadastral_api: %{remaining: 100, reset_at: DateTime.utc_now()},
             valuation_api: %{remaining: 50, reset_at: DateTime.utc_now()}
@@ -226,7 +226,7 @@ defmodule Prismatic.PropertyIntelligence.Supervisor do
          end) do
       {_id, pid, _type, _modules} when is_pid(pid) ->
         try do
-          # TODO: Implement actual crawler status retrieval via GenServer.call
+          # TODO(PLAT-1199): Implement actual crawler status retrieval via GenServer.call [priority:high, misc]
           %{status: :idle, progress: 0.0, last_checkpoint: nil}
         rescue
           error -> {:error, error}

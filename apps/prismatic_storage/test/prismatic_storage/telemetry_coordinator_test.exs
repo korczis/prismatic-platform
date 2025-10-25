@@ -219,6 +219,7 @@ defmodule PrismaticStorage.TelemetryCoordinatorTest do
       assert memory_increase < 10_000_000
     end
   end
+
   describe "edge and error cases" do
     test "handles nil/empty data from collectors" do
       # Simulate collectors returning nil/empty data

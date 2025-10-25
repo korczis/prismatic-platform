@@ -130,7 +130,10 @@ defmodule Prismatic.Modalities.Engine do
 
       ids when is_list(ids) ->
         Enum.each(ids, fn modality_id ->
-          Phoenix.PubSub.subscribe(Prismatic.PubSub, "modalities:agent:#{agent_id}:#{modality_id}")
+          Phoenix.PubSub.subscribe(
+            Prismatic.PubSub,
+            "modalities:agent:#{agent_id}:#{modality_id}"
+          )
         end)
     end
 
@@ -148,7 +151,10 @@ defmodule Prismatic.Modalities.Engine do
 
       ids when is_list(ids) ->
         Enum.each(ids, fn modality_id ->
-          Phoenix.PubSub.unsubscribe(Prismatic.PubSub, "modalities:agent:#{agent_id}:#{modality_id}")
+          Phoenix.PubSub.unsubscribe(
+            Prismatic.PubSub,
+            "modalities:agent:#{agent_id}:#{modality_id}"
+          )
         end)
     end
 
@@ -201,7 +207,12 @@ defmodule Prismatic.Modalities.Engine do
             old_value = old_modality.value
 
             # Update value
-            updated_modality = %{old_modality | value: new_value, last_updated: DateTime.utc_now()}
+            updated_modality = %{
+              old_modality
+              | value: new_value,
+                last_updated: DateTime.utc_now()
+            }
+
             updated_modalities = List.replace_at(modalities, index, updated_modality)
 
             # Store updated modalities
@@ -264,9 +275,10 @@ defmodule Prismatic.Modalities.Engine do
   defp apply_agent_decay(agent_id) do
     case :ets.lookup(@ets_table, {:agent, agent_id}) do
       [{_key, modalities}] ->
-        updated_modalities = Enum.map(modalities, fn modality ->
-          apply_decay_to_modality(modality)
-        end)
+        updated_modalities =
+          Enum.map(modalities, fn modality ->
+            apply_decay_to_modality(modality)
+          end)
 
         :ets.insert(@ets_table, {{:agent, agent_id}, updated_modalities})
 
@@ -345,7 +357,8 @@ defmodule Prismatic.Modalities.Engine do
       priority: 5
     })
   rescue
-    _ -> :ok # Blackboard may not be available
+    # Blackboard may not be available
+    _ -> :ok
   end
 
   defp schedule_decay do

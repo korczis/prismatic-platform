@@ -12,10 +12,9 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.OsintComponents
-
   alias Phoenix.PubSub
   alias PrismaticWeb.Contexts.EuOsintProviders
+  alias PrismaticWeb.OSINTComponents
 
   @impl true
   def mount(%{"id" => provider_id}, _session, socket) do
@@ -195,8 +194,12 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
                   {@provider.name}
                 </h1>
                 <div class="mt-2 flex items-center space-x-4">
-                  <.tier_badge tier={@provider.tier} color={@provider.tier_color} size="lg" />
-                  <.health_indicator status={@provider.health_status} show_text />
+                  <OSINTComponents.tier_badge
+                    tier={@provider.tier}
+                    color={@provider.tier_color}
+                    size="lg"
+                  />
+                  <OSINTComponents.health_indicator status={@provider.health_status} show_text />
                   <span class="text-sm text-gray-500 dark:text-gray-400">
                     {@provider.country_name}
                   </span>
@@ -296,7 +299,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
               <div class="px-6 py-4">
                 <div class="flex flex-wrap gap-2">
                   <%= for category <- @provider.category_names do %>
-                    <.category_chip category={category} />
+                    <OSINTComponents.category_chip category={category} />
                   <% end %>
                 </div>
               </div>
@@ -500,7 +503,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
     <!-- Sidebar -->
           <div class="space-y-6">
             <!-- Test Panel -->
-            <.test_panel
+            <OSINTComponents.test_panel
               provider={@provider}
               test_running={@test_running}
               test_result={@test_result}
@@ -512,11 +515,11 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
               <div class="space-y-3">
                 <div class="flex justify-between">
                   <span class="text-sm text-gray-500 dark:text-gray-400">Status</span>
-                  <.health_indicator status={@provider.health_status} show_text />
+                  <OSINTComponents.health_indicator status={@provider.health_status} show_text />
                 </div>
                 <div class="flex justify-between">
                   <span class="text-sm text-gray-500 dark:text-gray-400">Tier</span>
-                  <.tier_badge tier={@provider.tier} color={@provider.tier_color} />
+                  <OSINTComponents.tier_badge tier={@provider.tier} color={@provider.tier_color} />
                 </div>
                 <div class="flex justify-between">
                   <span class="text-sm text-gray-500 dark:text-gray-400">Categories</span>

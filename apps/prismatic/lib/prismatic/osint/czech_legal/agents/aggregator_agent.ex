@@ -144,16 +144,18 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
   def register_with_system do
     agent_id = "aggregator_agent_#{:erlang.unique_integer([:positive])}"
 
-    # TODO: Integrate with PrismaticAgents.Registry when available
-    # PrismaticAgents.Registry.register_agent(%{
-    #   id: agent_id,
-    #   type: :osint_aggregator,
-    #   capabilities: [:data_aggregation, :risk_scoring, :normalization],
-    #   status: :idle,
-    #   metadata: %{
-    #     sources: [:commercial_register, :isir, :executors, :court_cases]
-    #   }
-    # })
+    agent_spec = %{
+      id: agent_id,
+      type: "osint_aggregator",
+      capabilities: ["data_aggregation", "risk_scoring", "normalization"],
+      metadata: %{
+        sources: ["commercial_register", "isir", "executors", "court_cases"],
+        description:
+          "OSINT aggregator agent for collecting and normalizing results from multiple sources"
+      }
+    }
+
+    :ok = PrismaticAgents.Registry.register_agent(self(), agent_spec)
 
     {:ok, agent_id}
   end
@@ -163,6 +165,20 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
   @impl true
   def init(_opts) do
     Logger.info("AggregatorAgent started")
+
+    # Register with PrismaticAgents.Registry
+    agent_spec = %{
+      id: "aggregator_agent",
+      type: "osint_aggregator",
+      capabilities: ["data_aggregation", "risk_scoring", "normalization"],
+      metadata: %{
+        sources: ["commercial_register", "isir", "executors", "court_cases"],
+        description:
+          "OSINT aggregator agent for collecting and normalizing results from multiple sources"
+      }
+    }
+
+    :ok = PrismaticAgents.Registry.register_agent(self(), agent_spec)
 
     :telemetry.execute(
       [:prismatic_osint, :agent, :started],

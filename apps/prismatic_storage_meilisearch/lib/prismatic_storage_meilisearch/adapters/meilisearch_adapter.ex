@@ -79,7 +79,17 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
   # Storable trait
   @impl true
   def put(adapter, _namespace, key, value) do
-    doc = Map.put(Map.from_struct(value), :id, key)
+    # Handle both maps and structs - extract map data first
+    doc_data =
+      case value do
+        # Struct - convert to map
+        %_{} -> Map.from_struct(value)
+        # Already a map
+        map when is_map(map) -> map
+        _ -> raise ArgumentError, "Value must be a map or struct, got: #{inspect(value)}"
+      end
+
+    doc = Map.put(doc_data, :id, key)
     Req.post!(meili_url(adapter, "/documents"), json: [doc], headers: meili_headers(adapter))
     {:ok, doc}
   end

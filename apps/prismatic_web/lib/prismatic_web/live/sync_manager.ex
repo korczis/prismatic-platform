@@ -122,6 +122,7 @@ defmodule PrismaticWeb.SyncManager do
         type: sync_type,
         status: :running,
         caller_pid: caller_pid,
+        task: task,
         task_ref: task.ref,
         started_at: System.monotonic_time(:millisecond),
         progress: %{
@@ -158,9 +159,9 @@ defmodule PrismaticWeb.SyncManager do
       nil ->
         {:noreply, state}
 
-      %{task_ref: task_ref} = sync_data ->
+      %{task: task} = sync_data ->
         # Cancel the task
-        Task.shutdown({:task_ref, task_ref}, :brutal_kill)
+        Task.shutdown(task, :brutal_kill)
 
         # Update status
         sync_data = %{sync_data | status: :cancelled}

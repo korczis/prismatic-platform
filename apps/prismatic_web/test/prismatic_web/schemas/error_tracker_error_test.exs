@@ -1,8 +1,8 @@
 defmodule PrismaticWeb.Schemas.ErrorTrackerErrorTest do
   use PrismaticWeb.DataCase, async: true
 
-  alias PrismaticWeb.Schemas.ErrorTrackerError
   alias Prismatic.Repo
+  alias PrismaticWeb.Schemas.ErrorTrackerError
 
   @valid_attrs %{
     message: "Test error message",

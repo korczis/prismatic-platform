@@ -411,7 +411,7 @@ defmodule PrismaticPropertyIntelligence.CUZKClient do
   # HTML parsing helper functions (simplified - real implementation would use Floki)
 
   defp extract_properties_from_html(_html_body) do
-    # TODO: Implement with Floki HTML parser
+    # TODO(PLAT-331): Implement with Floki HTML parser [priority:medium, backend_features]
     # Floki.parse_document!(html_body)
     # |> Floki.find(".property-row")
     # |> Enum.map(&extract_property_from_row/1)

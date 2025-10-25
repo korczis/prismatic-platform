@@ -36,7 +36,7 @@ defmodule PrismaticWeb.LLM.Graph.KuzuBridge do
   - Turn -[:MENTIONS]-> Entity
   - Agent -[:SIMILAR_TO]-> Agent
 
-  ## TODO: Real Integration
+  ## TODO(PLAT-1303): Real Integration [priority:low, misc]
 
   This is a stub implementation with deterministic responses.
   To integrate with real KuzuDB:
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.LLM.Graph.KuzuBridge do
     )
   end
 
-  # TODO: Real implementations (implement when feature flag is enabled)
+  # TODO(PLAT-1304): Real implementations (implement when feature flag is enabled) [priority:high, misc]
 
   defp real_link_turn(%LlmTurns{} = turn) do
     url = System.get_env("KUZUDB_URL", "http://localhost:8000")

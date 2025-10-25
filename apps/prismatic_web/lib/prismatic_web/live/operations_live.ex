@@ -332,10 +332,10 @@ defmodule PrismaticWeb.OperationsLive do
   end
 
   # Additional helper functions for page metadata
-  defp get_page_title(:devops), do: "DevOps Console"
-  defp get_page_title(:performance), do: "Performance Monitoring"
-  defp get_page_title(:health), do: "Health Checks"
-  defp get_page_title(_), do: "Operations"
+  defp _get_page_title(:devops), do: "DevOps Console"
+  defp _get_page_title(:performance), do: "Performance Monitoring"
+  defp _get_page_title(:health), do: "Health Checks"
+  defp _get_page_title(_), do: "Operations"
 
   defp get_page_description(:devops), do: "Monitor development operations and infrastructure status"
 

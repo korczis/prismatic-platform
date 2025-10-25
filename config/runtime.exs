@@ -4,6 +4,13 @@ if config_env() == :prod do
   # Database configuration - REQUIRED for production
   database_url = System.fetch_env!("DATABASE_URL")
 
+  # ============================================================================
+  # EMAIL CONFIGURATION
+  # ============================================================================
+  # Mailgun configuration for production email delivery
+  mailgun_api_key = System.get_env("MAILGUN_API_KEY")
+  mailgun_domain = System.get_env("MAILGUN_DOMAIN") || "prismatic.app"
+
   config :prismatic, Prismatic.Repo,
     url: database_url,
     pool_size: String.to_integer(System.get_env("DB_POOL_SIZE") || "15")
@@ -74,6 +81,16 @@ if config_env() == :prod do
     enabled: true,
     requests_per_minute: 100,
     burst_allowance: 50
+
+  if mailgun_api_key do
+    config :prismatic, Prismatic.Mailer,
+      adapter: Swoosh.Adapters.Mailgun,
+      api_key: mailgun_api_key,
+      domain: mailgun_domain
+  else
+    # Fallback to local adapter if Mailgun not configured
+    config :prismatic, Prismatic.Mailer, adapter: Swoosh.Adapters.Local
+  end
 
   # ============================================================================
   # SECURITY CONFIGURATION

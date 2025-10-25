@@ -540,9 +540,7 @@ defmodule Prismatic.HealthMonitor do
       metadata: metadata
     })
 
-    Logger.info(
-      "[HealthMonitor] #{app_name} health changed: #{old_status} -> #{new_status}"
-    )
+    Logger.info("[HealthMonitor] #{app_name} health changed: #{old_status} -> #{new_status}")
   end
 
   defp aggregate_health_status do

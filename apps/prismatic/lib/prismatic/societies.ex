@@ -261,59 +261,61 @@ defmodule Prismatic.Societies do
     allowed_roles = [:leader, :specialist, :worker, :advisor, :observer]
 
     unless role in allowed_roles do
-      {:error, "Invalid role: #{inspect(role)}. Allowed roles: #{Enum.map_join(allowed_roles, ", ", &inspect/1)}"}
+      {:error,
+       "Invalid role: #{inspect(role)}. Allowed roles: #{Enum.map_join(allowed_roles, ", ", &inspect/1)}"}
     else
-
       # Check for existing member
       case Repo.get_by(SocietyMember, society_id: society.id, agent_id: agent_id) do
         %SocietyMember{} = _existing ->
           {:error, "Agent #{agent_id} is already a member of society #{society.id}"}
 
-      nil ->
-        %SocietyMember{}
-        |> SocietyMember.changeset(%{
-          society_id: society.id,
-          agent_id: agent_id,
-          role: role,
-          joined_at: DateTime.utc_now()
-        })
-        |> Repo.insert()
-        |> case do
-          {:ok, member} = result ->
-            # Emit telemetry
-            :telemetry.execute(
-              [:prismatic, :societies, :member, :added],
-              %{count: 1},
-              %{society_id: society.id, agent_id: agent_id, role: role}
-            )
+        nil ->
+          %SocietyMember{}
+          |> SocietyMember.changeset(%{
+            society_id: society.id,
+            agent_id: agent_id,
+            role: role,
+            joined_at: DateTime.utc_now()
+          })
+          |> Repo.insert()
+          |> case do
+            {:ok, member} = result ->
+              # Emit telemetry
+              :telemetry.execute(
+                [:prismatic, :societies, :member, :added],
+                %{count: 1},
+                %{society_id: society.id, agent_id: agent_id, role: role}
+              )
 
-            # Publish event
-            Phoenix.PubSub.broadcast(
-              Prismatic.PubSub,
-              "societies:#{society.id}",
-              {:member_added, member}
-            )
+              # Publish event
+              Phoenix.PubSub.broadcast(
+                Prismatic.PubSub,
+                "societies:#{society.id}",
+                {:member_added, member}
+              )
 
-            result
+              result
 
-          {:error, %Ecto.Changeset{} = changeset} ->
-            cond do
-              changeset.errors[:role] ->
-                {:error, "Invalid role: #{inspect(role)}. Allowed roles: #{Enum.map_join(allowed_roles, ", ", &inspect/1)}"}
+            {:error, %Ecto.Changeset{} = changeset} ->
+              cond do
+                changeset.errors[:role] ->
+                  {:error,
+                   "Invalid role: #{inspect(role)}. Allowed roles: #{Enum.map_join(allowed_roles, ", ", &inspect/1)}"}
 
-              changeset.errors[:agent_id] && changeset.errors[:society_id] ->
-                {:error, "Agent #{agent_id} is already a member of society #{society.id}"}
+                changeset.errors[:agent_id] && changeset.errors[:society_id] ->
+                  {:error, "Agent #{agent_id} is already a member of society #{society.id}"}
 
-              changeset.errors[:agent_id] ->
-                {:error, "Invalid agent_id: #{inspect(agent_id)}. #{elem(changeset.errors[:agent_id], 0)}"}
+                changeset.errors[:agent_id] ->
+                  {:error,
+                   "Invalid agent_id: #{inspect(agent_id)}. #{elem(changeset.errors[:agent_id], 0)}"}
 
-              true ->
-                {:error, "Failed to add member: #{inspect(changeset.errors)}"}
-            end
+                true ->
+                  {:error, "Failed to add member: #{inspect(changeset.errors)}"}
+              end
 
-          error ->
-            error
-        end
+            error ->
+              error
+          end
       end
     end
   end

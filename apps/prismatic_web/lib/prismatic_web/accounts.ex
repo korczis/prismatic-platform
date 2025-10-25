@@ -734,4 +734,61 @@ defmodule PrismaticWeb.Accounts do
     user = Repo.preload(user, role_bindings: :role)
     Enum.map(user.role_bindings, & &1.role.name)
   end
+
+  @doc """
+  Gets a user's Ed25519 public key for command signing verification.
+
+  Returns the user's public key stored in their profile, used for verifying
+  cryptographic signatures on command approvals.
+
+  ## Parameters
+
+  - `user_id`: User ID (integer or string)
+
+  ## Returns
+
+  - `{:ok, public_key_base64}` if user has a configured public key
+  - `{:ok, nil}` if user exists but has no public key configured
+  - `{:error, :user_not_found}` if user does not exist
+
+  ## Examples
+
+      iex> get_user_public_key(123)
+      {:ok, "base64_encoded_public_key"}
+
+      iex> get_user_public_key(999)
+      {:error, :user_not_found}
+
+  ## Implementation Note
+
+  This function expects the User schema to have a `public_key` field.
+  Until the schema migration is implemented, this returns a development
+  fallback for testing purposes.
+  """
+  def get_user_public_key(user_id) when is_integer(user_id) do
+    case Repo.get(User, user_id) do
+      nil ->
+        {:error, :user_not_found}
+
+      user ->
+        # Check if user schema has public_key field
+        if Map.has_key?(user, :public_key) do
+          {:ok, user.public_key}
+        else
+          # Schema doesn't have public_key field yet
+          # Return ok with nil to indicate "no key configured"
+          # In production, this should prompt key setup
+          {:ok, nil}
+        end
+    end
+  end
+
+  def get_user_public_key(user_id) when is_binary(user_id) do
+    case Integer.parse(user_id) do
+      {id, ""} -> get_user_public_key(id)
+      _ -> {:error, :invalid_user_id}
+    end
+  end
+
+  def get_user_public_key(_), do: {:error, :invalid_user_id}
 end

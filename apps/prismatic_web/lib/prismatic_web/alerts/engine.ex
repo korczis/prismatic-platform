@@ -406,7 +406,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   end
 
   defp send_email_notification(alert, channel) do
-    # TODO: Implement email notifications using Swoosh
+    # TODO(PLAT-328): Implement email notifications using Swoosh [priority:medium, feature]
     Logger.info("Email notification would be sent to #{channel.recipient} for alert #{alert.id}")
   end
 

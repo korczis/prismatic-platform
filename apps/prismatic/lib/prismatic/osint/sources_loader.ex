@@ -470,10 +470,12 @@ defmodule Prismatic.OSINT.SourcesLoader do
 
             if show_progress do
               progress = Float.round(indexed / total * 100, 1)
+
               Logger.warning(
                 "[OSINT Sources] Partial batch index: #{indexed}/#{total} (#{progress}%) - Batch #{batch_num} | " <>
                   "❌ #{length(failures)} failed, #{length(successes)} succeeded"
               )
+
               Enum.each(failures, fn {:error, {src, reason}} ->
                 Logger.error("""
                 [OSINT Sources] Failed to index source in batch #{batch_num}:
@@ -489,7 +491,10 @@ defmodule Prismatic.OSINT.SourcesLoader do
             %{acc | indexed: indexed, failed: failed}
 
           {:error, {:batch_index_failed, failed_sources}} ->
-            Logger.error("[OSINT Sources] Failed to index entire batch #{batch_num}: All sources failed")
+            Logger.error(
+              "[OSINT Sources] Failed to index entire batch #{batch_num}: All sources failed"
+            )
+
             Enum.each(failed_sources, fn %{source: src, error: reason} ->
               Logger.error("""
               [OSINT Sources] Failed to index source in batch #{batch_num}:
@@ -500,6 +505,7 @@ defmodule Prismatic.OSINT.SourcesLoader do
                 source: #{inspect(src)}
               """)
             end)
+
             %{acc | failed: acc.failed + length(batch)}
         end
       end)
@@ -523,24 +529,29 @@ defmodule Prismatic.OSINT.SourcesLoader do
               error: #{inspect(reason)}
               source: #{inspect(source)}
             """)
+
             {:error, {source, reason}}
         end
       end)
 
-    successes = Enum.filter(results, fn
-      {:ok, _} -> true
-      _ -> false
-    end)
+    successes =
+      Enum.filter(results, fn
+        {:ok, _} -> true
+        _ -> false
+      end)
 
-    failures = Enum.filter(results, fn
-      {:error, _} -> true
-      _ -> false
-    end)
+    failures =
+      Enum.filter(results, fn
+        {:error, _} -> true
+        _ -> false
+      end)
 
     cond do
       Enum.empty?(successes) ->
         # All failed, batch is a total failure
-        {:error, {:batch_index_failed, Enum.map(failures, fn {:error, {src, reason}} -> %{source: src, error: reason} end)}}
+        {:error,
+         {:batch_index_failed,
+          Enum.map(failures, fn {:error, {src, reason}} -> %{source: src, error: reason} end)}}
 
       Enum.empty?(failures) ->
         # All succeeded

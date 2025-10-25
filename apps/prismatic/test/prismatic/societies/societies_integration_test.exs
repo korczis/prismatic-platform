@@ -26,7 +26,9 @@ defmodule Prismatic.Societies.IntegrationTestSocietyAgentAdditionTest do
       assert String.contains?(msg, "Allowed roles")
     end
 
-    test "adding the same agent to the same society twice is prevented with a clear error", %{society: society} do
+    test "adding the same agent to the same society twice is prevented with a clear error", %{
+      society: society
+    } do
       agent_id = "duplicate-agent"
       assert {:ok, _member} = Societies.add_member(society, agent_id, :specialist)
       result = Societies.add_member(society, agent_id, :specialist)
@@ -46,6 +48,7 @@ defmodule Prismatic.Societies.IntegrationTestSocietyAgentAdditionTest do
     end
   end
 end
+
 defmodule Prismatic.Societies.IntegrationTest do
   @moduledoc """
   Integration test for societies system.

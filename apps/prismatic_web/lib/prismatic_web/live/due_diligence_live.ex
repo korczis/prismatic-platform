@@ -28,6 +28,12 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   require Logger
 
+  # Valid investigation statuses (memory safety)
+  @valid_statuses ~w(active completed failed archived deleted pending loading error)a
+
+  # Valid deep analysis categories (memory safety)
+  @valid_categories ~w(identity financial legal reputation technical relationships activity)a
+
   # ============================================================================
   # LiveView Lifecycle
   # ============================================================================
@@ -87,7 +93,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
           # Load investigation from database
           summary = build_summary_from_db_investigation(db_investigation)
           findings = load_findings_from_db_investigation(db_investigation)
-          status = String.to_atom(db_investigation.status)
+          status = parse_investigation_status(db_investigation.status)
 
           socket
           |> assign(:summary, summary)
@@ -285,7 +291,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   @impl true
   def handle_event("download_report", %{"format" => format}, socket) do
-    # TODO: Generate and download report
+    # TODO(PLAT-1241): Generate and download report [priority:low, data, reporting]
     socket = put_flash(socket, :info, "Downloading #{format} report...")
     {:noreply, socket}
   end
@@ -923,11 +929,6 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   defp risk_badge_class(:unknown), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
 
-  defp _category_border_color(:low), do: "border-green-500"
-  defp _category_border_color(:medium), do: "border-yellow-500"
-  defp _category_border_color(:high), do: "border-orange-500"
-  defp _category_border_color(:critical), do: "border-red-500"
-
   defp risk_level_value(:low), do: 1
   defp risk_level_value(:medium), do: 2
   defp risk_level_value(:high), do: 3
@@ -1055,72 +1056,6 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   defp get_findings_count_from_summary(summary) when is_map(summary) do
     Map.get(summary, "findings_count", 0)
-  end
-
-  defp _build_summary_from_db(db_investigation) do
-    # Convert database investigation to Summary struct
-    %Summary{
-      investigation_id: db_investigation.investigation_id,
-      subject: db_investigation.subject,
-      recommendation: String.to_existing_atom(db_investigation.summary["recommendation"]),
-      overall_risk: String.to_existing_atom(db_investigation.summary["overall_risk"]),
-      confidence: db_investigation.summary["confidence"],
-      findings_count: db_investigation.summary["findings_count"],
-      critical_flags: [],
-      providers_used: db_investigation.providers_used,
-      started_at: db_investigation.started_at,
-      completed_at: db_investigation.completed_at,
-      duration_seconds: db_investigation.duration_seconds
-    }
-  end
-
-  defp load_findings_from_db(db_investigation) do
-    # Convert database findings to Finding structs
-    Enum.map(db_investigation.findings, fn db_finding ->
-      %Finding{
-        id: db_finding.finding_id,
-        title: db_finding.title,
-        category: String.to_existing_atom(db_finding.category),
-        risk_level: String.to_existing_atom(db_finding.risk_level),
-        confidence: db_finding.confidence,
-        snippet: db_finding.snippet,
-        source_ref: db_finding.source_ref,
-        metadata: db_finding.metadata || %{}
-      }
-    end)
-  end
-
-  # Helper function to create mock investigation data
-  defp _create_mock_investigation(investigation_id, subject) do
-    now = DateTime.utc_now()
-
-    # Create mock findings based on the subject
-    findings = create_mock_findings(subject)
-
-    # Create mock summary
-    summary = %{
-      investigation_id: investigation_id,
-      subject: subject,
-      recommendation: :conditional_go,
-      overall_risk: :medium,
-      confidence: 0.85,
-      findings_count: length(findings),
-      critical_flags: [],
-      providers_used: ["czech_ares", "justice_cz", "financial_analysis"],
-      started_at: now,
-      completed_at: DateTime.add(now, 30, :second),
-      duration_seconds: 30
-    }
-
-    %{
-      investigation_id: investigation_id,
-      subject: subject,
-      summary: summary,
-      findings: findings,
-      status: :completed,
-      created_at: now,
-      completed_at: DateTime.add(now, 30, :second)
-    }
   end
 
   defp create_mock_findings(subject) do
@@ -1319,33 +1254,6 @@ defmodule PrismaticWeb.DueDiligenceLive do
       is_map(investigation.subject) && Map.has_key?(investigation.subject, :name) -> investigation.subject.name
       true -> "Unknown Subject"
     end
-  end
-
-  defp _get_mock_investigations_fallback do
-    [
-      %{
-        investigation_id: "demo_001",
-        subject: "ČEZ Group",
-        summary: %{
-          "recommendation" => "conditional_go",
-          "overall_risk" => "medium",
-          "findings_count" => 4
-        },
-        completed_at: DateTime.add(DateTime.utc_now(), -86_400, :second),
-        duration_seconds: 45
-      },
-      %{
-        investigation_id: "demo_002",
-        subject: "Orlen Unipetrol",
-        summary: %{
-          "recommendation" => "go",
-          "overall_risk" => "low",
-          "findings_count" => 3
-        },
-        completed_at: DateTime.add(DateTime.utc_now(), -172_800, :second),
-        duration_seconds: 38
-      }
-    ]
   end
 
   defp get_risk_level_string(results) do
@@ -1805,31 +1713,6 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp extract_critical_flags(_), do: []
 
   # Helper functions for converting structs to maps safely
-  defp _convert_results_to_map(results) when is_map(results) do
-    results
-    |> Map.from_struct()
-    |> Map.new(fn {k, v} -> {k, convert_value_to_map(v)} end)
-  rescue
-    _ -> %{}
-  end
-
-  defp _convert_strategic_recommendation_to_map(strategic_rec) when is_map(strategic_rec) do
-    strategic_rec
-    |> Map.from_struct()
-    |> Map.new(fn {k, v} -> {k, convert_value_to_map(v)} end)
-  rescue
-    _ -> %{}
-  end
-
-  defp convert_value_to_map(value) when is_struct(value) do
-    Map.from_struct(value)
-  rescue
-    _ -> value
-  end
-
-  defp convert_value_to_map(value), do: value
-
-  # Safe atom conversion helper
   defp safe_string_to_atom(nil), do: :unknown
   defp safe_string_to_atom(value) when is_atom(value), do: value
 
@@ -1851,6 +1734,23 @@ defmodule PrismaticWeb.DueDiligenceLive do
   end
 
   defp safe_string_to_atom(_), do: :unknown
+
+  # Memory-safe investigation status parsing
+  defp parse_investigation_status(status)
+       when status in ["active", "completed", "failed", "archived", "deleted", "pending", "loading", "error"] do
+    String.to_existing_atom(status)
+  end
+
+  defp parse_investigation_status(_), do: :unknown
+
+  # Memory-safe category parsing
+  defp parse_category(category)
+       when category in ["identity", "financial", "legal", "reputation", "technical", "relationships", "activity"] do
+    String.to_existing_atom(category)
+  end
+
+  defp parse_category(_), do: :unknown
+
   # Deep Analysis Implementation
   defp execute_deep_analysis(investigation_id, category, parent_pid) do
     Logger.info("Executing deep analysis for category: #{category} in investigation: #{investigation_id}")
@@ -1860,7 +1760,8 @@ defmodule PrismaticWeb.DueDiligenceLive do
       # 2 second analysis time
       :timer.sleep(2000)
 
-      new_findings = generate_deep_analysis_findings(String.to_atom(category), investigation_id)
+      category_atom = parse_category(category)
+      new_findings = generate_deep_analysis_findings(category_atom, investigation_id)
 
       send(parent_pid, {:deep_analysis_complete, investigation_id, category, new_findings})
     rescue

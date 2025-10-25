@@ -395,7 +395,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
   # HTML Parsing Functions
 
   defp parse_search_results(html, _case_type, _search_term) when is_binary(html) do
-    # TODO: Implement actual HTML parsing with Floki
+    # TODO(PLAT-1171): Implement actual HTML parsing with Floki [priority:high, misc]
     # For Phase 1, return empty list with clear indication this is placeholder
     Logger.warning("CourtCases HTML parsing NOT YET IMPLEMENTED - returning empty results")
     Logger.debug("HTML response length: #{byte_size(html)} bytes")
@@ -423,7 +423,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
   end
 
   defp parse_case_details(html, case_number) when is_binary(html) do
-    # TODO: Implement actual HTML parsing with Floki
+    # TODO(PLAT-1172): Implement actual HTML parsing with Floki [priority:high, misc]
     # For Phase 1, return placeholder structure
     Logger.warning("CourtCases detail parsing NOT YET IMPLEMENTED - returning placeholder")
     Logger.debug("HTML response length: #{byte_size(html)} bytes for case #{case_number}")
@@ -558,7 +558,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
     )
   end
 
-  # TODO Phase 2: HTML Parsing Helpers (commented out for Phase 1)
+  # TODO(PLAT-1400): Phase 2 - HTML Parsing Helpers (commented out for Phase 1) [priority:medium, data]
   #
   # defp extract_case_from_row(row, case_type) do
   #   # Extract data from HTML table row

@@ -12,6 +12,13 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
 
   use PrismaticWeb, :live_view
 
+  alias PrismaticStorage.Telemetry.HealthCollector
+  alias PrismaticStorage.Telemetry.OperationCollector
+  alias PrismaticStorage.Telemetry.StreamAggregator
+  alias PrismaticStorage.Telemetry.SystemCollector
+  alias PrismaticWeb.Metrics.Collector
+  alias PrismaticWeb.Telemetry.AuthMetrics
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
@@ -73,7 +80,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
       module={PrismaticWeb.Components.Navigation}
       id="navigation"
       current_page={:telemetry}
-      current_path={"/telemetry/dashboard"}
+      current_path="/telemetry/dashboard"
       page_title="Telemetry Infrastructure Dashboard"
     />
 
@@ -88,8 +95,8 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
             Real-time monitoring of GenStage processors, circuit breakers, and storage adapter telemetry
           </p>
         </div>
-
-        <!-- Telemetry Collectors Status -->
+        
+    <!-- Telemetry Collectors Status -->
         <div class="mb-8">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
             Telemetry Collectors (6+ Active)
@@ -101,8 +108,8 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
             />
           </div>
         </div>
-
-        <!-- GenStage Stream Processing -->
+        
+    <!-- GenStage Stream Processing -->
         <div class="mb-8">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
             GenStage Stream Processing
@@ -111,8 +118,8 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
             <.genstage_metrics metrics={@genstage_metrics} />
           </div>
         </div>
-
-        <!-- Circuit Breakers Status -->
+        
+    <!-- Circuit Breakers Status -->
         <div class="mb-8">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
             Circuit Breaker Infrastructure
@@ -124,8 +131,8 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
             />
           </div>
         </div>
-
-        <!-- Real-time Chart.js Integration -->
+        
+    <!-- Real-time Chart.js Integration -->
         <div class="mb-8">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
             Real-time Performance Charts (2s Updates)
@@ -141,11 +148,12 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
                   id="operations-chart"
                   phx-hook="TelemetryOperationsChart"
                   class="w-full h-full"
-                ></canvas>
+                >
+                </canvas>
               </div>
             </div>
-
-            <!-- Latency Chart -->
+            
+    <!-- Latency Chart -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
                 Average Latency (ms)
@@ -155,11 +163,12 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
                   id="latency-chart"
                   phx-hook="TelemetryLatencyChart"
                   class="w-full h-full"
-                ></canvas>
+                >
+                </canvas>
               </div>
             </div>
-
-            <!-- GenStage Throughput -->
+            
+    <!-- GenStage Throughput -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
                 GenStage Events Processing
@@ -169,11 +178,12 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
                   id="genstage-chart"
                   phx-hook="TelemetryGenStageChart"
                   class="w-full h-full"
-                ></canvas>
+                >
+                </canvas>
               </div>
             </div>
-
-            <!-- Circuit Breaker Health -->
+            
+    <!-- Circuit Breaker Health -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
                 Circuit Breaker Health
@@ -183,7 +193,8 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
                   id="circuit-breaker-chart"
                   phx-hook="TelemetryCircuitBreakerChart"
                   class="w-full h-full"
-                ></canvas>
+                >
+                </canvas>
               </div>
             </div>
           </div>
@@ -209,9 +220,20 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
         </span>
       </div>
       <div class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-        <p>Events Processed: <span class="font-medium text-gray-900 dark:text-white">{@collector.events_processed}</span></p>
-        <p>Collection Interval: <span class="font-medium text-gray-900 dark:text-white">{@collector.interval}ms</span></p>
-        <p>Last Updated: <span class="font-medium text-gray-900 dark:text-white">{format_timestamp(@collector.last_updated)}</span></p>
+        <p>
+          Events Processed:
+          <span class="font-medium text-gray-900 dark:text-white">{@collector.events_processed}</span>
+        </p>
+        <p>
+          Collection Interval:
+          <span class="font-medium text-gray-900 dark:text-white">{@collector.interval}ms</span>
+        </p>
+        <p>
+          Last Updated:
+          <span class="font-medium text-gray-900 dark:text-white">
+            {format_timestamp(@collector.last_updated)}
+          </span>
+        </p>
       </div>
     </div>
     """
@@ -221,19 +243,27 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
     ~H"""
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
       <div class="text-center">
-        <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">{@metrics.events_processed}</div>
+        <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+          {@metrics.events_processed}
+        </div>
         <div class="text-sm text-gray-500">Events Processed</div>
       </div>
       <div class="text-center">
-        <div class="text-2xl font-bold text-green-600 dark:text-green-400">{@metrics.events_aggregated}</div>
+        <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+          {@metrics.events_aggregated}
+        </div>
         <div class="text-sm text-gray-500">Events Aggregated</div>
       </div>
       <div class="text-center">
-        <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">{@metrics.broadcasts_sent}</div>
+        <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+          {@metrics.broadcasts_sent}
+        </div>
         <div class="text-sm text-gray-500">Dashboard Broadcasts</div>
       </div>
       <div class="text-center">
-        <div class="text-2xl font-bold text-orange-600 dark:text-orange-400">{@metrics.backpressure_events}</div>
+        <div class="text-2xl font-bold text-orange-600 dark:text-orange-400">
+          {@metrics.backpressure_events}
+        </div>
         <div class="text-sm text-gray-500">Backpressure Events</div>
       </div>
     </div>
@@ -265,43 +295,43 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
     [
       %{
         name: "PrismaticStorage.Telemetry.StreamAggregator",
-        status: get_process_status(PrismaticStorage.Telemetry.StreamAggregator),
-        events_processed: get_collector_events(PrismaticStorage.Telemetry.StreamAggregator),
+        status: get_process_status(StreamAggregator),
+        events_processed: get_collector_events(StreamAggregator),
         interval: 2000,
         last_updated: DateTime.utc_now()
       },
       %{
         name: "PrismaticStorage.Telemetry.SystemCollector",
-        status: get_process_status(PrismaticStorage.Telemetry.SystemCollector),
-        events_processed: get_collector_events(PrismaticStorage.Telemetry.SystemCollector),
+        status: get_process_status(SystemCollector),
+        events_processed: get_collector_events(SystemCollector),
         interval: 5000,
         last_updated: DateTime.utc_now()
       },
       %{
         name: "PrismaticStorage.Telemetry.OperationCollector",
-        status: get_process_status(PrismaticStorage.Telemetry.OperationCollector),
-        events_processed: get_collector_events(PrismaticStorage.Telemetry.OperationCollector),
+        status: get_process_status(OperationCollector),
+        events_processed: get_collector_events(OperationCollector),
         interval: 5000,
         last_updated: DateTime.utc_now()
       },
       %{
         name: "PrismaticStorage.Telemetry.HealthCollector",
-        status: get_process_status(PrismaticStorage.Telemetry.HealthCollector),
-        events_processed: get_collector_events(PrismaticStorage.Telemetry.HealthCollector),
-        interval: 10000,
+        status: get_process_status(HealthCollector),
+        events_processed: get_collector_events(HealthCollector),
+        interval: 10_000,
         last_updated: DateTime.utc_now()
       },
       %{
         name: "PrismaticWeb.Telemetry.AuthMetrics",
-        status: get_process_status(PrismaticWeb.Telemetry.AuthMetrics),
-        events_processed: get_collector_events(PrismaticWeb.Telemetry.AuthMetrics),
-        interval: 30000,
+        status: get_process_status(AuthMetrics),
+        events_processed: get_collector_events(AuthMetrics),
+        interval: 30_000,
         last_updated: DateTime.utc_now()
       },
       %{
         name: "PrismaticWeb.Metrics.Collector",
-        status: get_process_status(PrismaticWeb.Metrics.Collector),
-        events_processed: get_collector_events(PrismaticWeb.Metrics.Collector),
+        status: get_process_status(Collector),
+        events_processed: get_collector_events(Collector),
         interval: 5000,
         last_updated: DateTime.utc_now()
       }
@@ -309,16 +339,15 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
   end
 
   defp get_genstage_metrics do
-    try do
-      case PrismaticStorage.Telemetry.StreamAggregator.get_processing_stats() do
-        stats when is_map(stats) ->
-          Map.merge(stats, %{backpressure_events: Map.get(stats, :backpressure_events, 0)})
-        _ ->
-          %{events_processed: 0, events_aggregated: 0, broadcasts_sent: 0, backpressure_events: 0}
-      end
-    rescue
-      _ -> %{events_processed: 0, events_aggregated: 0, broadcasts_sent: 0, backpressure_events: 0}
+    case StreamAggregator.get_processing_stats() do
+      stats when is_map(stats) ->
+        Map.put(stats, :backpressure_events, Map.get(stats, :backpressure_events, 0))
+
+      _ ->
+        %{events_processed: 0, events_aggregated: 0, broadcasts_sent: 0, backpressure_events: 0}
     end
+  rescue
+    _ -> %{events_processed: 0, events_aggregated: 0, broadcasts_sent: 0, backpressure_events: 0}
   end
 
   defp get_circuit_breaker_status do
@@ -359,20 +388,18 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
 
   defp get_collector_events(_module) do
     # Mock data - in production would call actual collector stats
-    :rand.uniform(10000)
+    :rand.uniform(10_000)
   end
 
   defp get_breaker_status(breaker_name) do
-    try do
-      case PrismaticStorage.CircuitBreaker.status(breaker_name) do
-        :ok -> :closed
-        :blown -> :open
-        {:error, :not_found} -> :not_configured
-        _ -> :unknown
-      end
-    rescue
+    case PrismaticStorage.CircuitBreaker.status(breaker_name) do
+      :ok -> :closed
+      :blown -> :open
+      {:error, :not_found} -> :not_configured
       _ -> :unknown
     end
+  rescue
+    _ -> :unknown
   end
 
   defp collector_status_class(:running), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"

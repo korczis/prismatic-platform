@@ -124,8 +124,9 @@ defmodule PrismaticWeb.Components.Navigation do
         
     <!-- Desktop Navigation with Dropdown Categories -->
         <div class="hidden md:flex md:items-center md:gap-x-1">
-          <!-- EXACTLY 8 MAIN DROPDOWNS (7±2 Principle) -->
-          <!-- 1. Dashboard Dropdown -->
+          <!-- SIMPLIFIED 6 MAIN DROPDOWNS (Optimal 7±2 Principle) -->
+
+          <!-- 1. Dashboard & System -->
           <.nav_dropdown
             id="dashboard-dropdown"
             label="Dashboard"
@@ -133,6 +134,11 @@ defmodule PrismaticWeb.Components.Navigation do
             current_page={@current_page}
             items={[
               %{label: "System Overview", href: "/dashboard", description: "Main system dashboard"},
+              %{
+                label: "Real-time Intelligence",
+                href: "/intelligence",
+                description: "Live intelligence every 3 seconds"
+              },
               %{
                 label: "CPU Monitoring",
                 href: "/system/cpu",
@@ -157,12 +163,11 @@ defmodule PrismaticWeb.Components.Navigation do
                 label: "Latency Analytics",
                 href: "/analytics/latency",
                 description: "Response time distribution"
-              },
-              %{label: "Blackboard", href: "/blackboard", description: "Knowledge system"}
+              }
             ]}
           />
           
-    <!-- 2. Intelligence (OSINT) Dropdown -->
+    <!-- 2. Intelligence & OSINT -->
           <.nav_dropdown
             id="intelligence-dropdown"
             label="Intelligence"
@@ -172,29 +177,27 @@ defmodule PrismaticWeb.Components.Navigation do
             badge_color="red"
             items={[
               %{
+                label: "🔍 Prismatic Catch",
+                href: "/catch",
+                description: "Digital Due Diligence & Trust Analysis",
+                badge: "NEW"
+              },
+              %{
                 label: "Investigations Dashboard",
                 href: "/investigations",
                 description: "Triple-verified investigation reports"
               },
-              %{
-                label: "Due Diligence",
-                href: "/dd",
-                description: "48-hour M&A intelligence reports"
-              },
-              %{
-                label: "OSINT Hub",
-                href: "/osint",
-                description: "Main OSINT operations center"
-              },
+              %{label: "Due Diligence", href: "/dd", description: "48-hour M&A intelligence reports"},
+              %{label: "OSINT Hub", href: "/osint", description: "Main OSINT operations center"},
               %{
                 label: "Analysis Hub",
                 href: "/osint/analyze",
                 description: "Intelligence analysis tools"
               },
               %{
-                label: "Graph",
+                label: "Knowledge Graph",
                 href: "/osint/graph",
-                description: "Knowledge Graph – interactive OSINT entity visualization"
+                description: "Interactive OSINT entity visualization"
               },
               %{
                 label: "EU OSINT Providers",
@@ -209,13 +212,89 @@ defmodule PrismaticWeb.Components.Navigation do
             ]}
           />
           
-    <!-- 3. Enterprise Dropdown -->
+    <!-- 3. AI & Agents -->
           <.nav_dropdown
-            id="enterprise-dropdown"
-            label="Enterprise"
-            icon="building-office"
+            id="ai-dropdown"
+            label="AI"
+            icon="cpu-chip"
             current_page={@current_page}
+            badge="AI"
+            badge_color="indigo"
             items={[
+              %{
+                label: "🌟 PRISMATIC SINGULARITY",
+                href: "/singularity",
+                description: "Transcendent consciousness interface"
+              },
+              %{label: "LLM Hub", href: "/llm", description: "Browse and execute 27k+ prompts"},
+              %{
+                label: "Prompt IDE",
+                href: "/prompt-ide",
+                description: "Interactive prompt engineering & execution"
+              },
+              %{
+                label: "Agent Registry",
+                href: "/agents",
+                description: "Real-time agent system dashboard"
+              },
+              %{
+                label: "Agent Management",
+                href: "/agents/management",
+                description: "Create, configure, and manage agents"
+              },
+              %{
+                label: "Eliminator Agent",
+                href: "/eliminator",
+                description: "Knowledge auditor with conflict detection"
+              },
+              %{
+                label: "Multi-Agent Chat",
+                href: "/multi_agent_chat",
+                description: "IRC-style live chat with agents"
+              },
+              %{
+                label: "Agent Societies",
+                href: "/societies",
+                description: "Agent societies coordination"
+              },
+              %{
+                label: "Validation Orchestrator",
+                href: "/validation",
+                description: "Tri-modal validation system"
+              },
+              %{label: "Blackboard System", href: "/blackboard", description: "Knowledge system"},
+              %{
+                label: "MCP Dashboard",
+                href: "/mcp",
+                description: "Model Context Protocol monitoring"
+              }
+            ]}
+          />
+          
+    <!-- 4. Operations & Enterprise -->
+          <.nav_dropdown
+            id="operations-dropdown"
+            label="Operations"
+            icon="shield-exclamation"
+            current_page={@current_page}
+            badge="OPS"
+            badge_color="purple"
+            items={[
+              %{
+                label: "Operations Dashboard",
+                href: "/ops",
+                description: "Monitor and manage operational tasks"
+              },
+              %{
+                label: "Tactical Ops",
+                href: "/ops?taxonomy=tactical",
+                description: "Field operations and immediate response"
+              },
+              %{
+                label: "Strategic Ops",
+                href: "/ops?taxonomy=strategic",
+                description: "Long-term planning and coordination"
+              },
               %{
                 label: "Financial Intelligence",
                 href: "/enterprise/financial",
@@ -239,250 +318,7 @@ defmodule PrismaticWeb.Components.Navigation do
             ]}
           />
           
-    <!-- 4. AI Systems Dropdown -->
-          <.nav_dropdown
-            id="ai-systems-dropdown"
-            label="AI"
-            icon="cpu-chip"
-            current_page={@current_page}
-            badge="27k+"
-            badge_color="indigo"
-            items={[
-              %{
-                label: "🌟 PRISMATIC SINGULARITY",
-                href: "/singularity",
-                description: "Transcendent consciousness interface - The ultimate convergence"
-              },
-              %{
-                label: "LLM Hub",
-                href: "/llm",
-                description: "Browse and execute 27k+ prompts"
-              },
-              %{
-                label: "Prompt IDE",
-                href: "/prompt-ide",
-                description: "Interactive prompt engineering & execution"
-              },
-              %{
-                label: "Agent Registry",
-                href: "/agents",
-                description: "Real-time agent system dashboard"
-              },
-              %{
-                label: "Agent Management",
-                href: "/agents/management",
-                description: "Create, configure, and manage agents"
-              },
-              %{
-                label: "Agent Registry",
-                href: "/agents",
-                description: "Real-time agent system dashboard"
-              },
-              %{
-                label: "Agent Management",
-                href: "/agents/management",
-                description: "Create, configure, and manage agents"
-              },
-              %{
-                label: "Multi-Agent Chat",
-                href: "/multi_agent_chat",
-                description: "Interact with collaborating agents and LLMs (IRC-style live chat)"
-              },
-              %{
-                label: "LLM IRC Demo",
-                href: "/llm-irc-demo",
-                description:
-                  "Demonstration of IRC-style chat with real LLM providers and agent societies"
-              },
-              %{
-                label: "Agent Societies",
-                href: "/societies",
-                description:
-                  "Overview and governance of all agent societies (multi-agent organisms, coordination, resilience)"
-              },
-              %{
-                label: "Validation Orchestrator",
-                href: "/validation",
-                description:
-                  "Tri-modal validation system — coordinate Prolog, Lean4, Nabla agents, workflow and evidence dashboard"
-              },
-              %{label: "Blackboard System", href: "/blackboard", description: "Knowledge system"},
-              %{
-                label: "MCP Dashboard",
-                href: "/mcp",
-                description: "Model Context Protocol monitoring"
-              },
-              %{
-                label: "Cognition Management",
-                href: "/cognition",
-                description: "Traits and modalities system"
-              },
-              %{
-                label: "System Mirror",
-                href: "/mirror",
-                description: "System introspection and self-awareness"
-              },
-              %{label: "Concept Labs", href: "/labs", description: "Experimental cognitive models"},
-              %{
-                label: "Concept Apps",
-                href: "/apps",
-                description: "Production cognitive applications"
-              }
-            ]}
-          />
-          
-    <!-- 5. Apps Dropdown -->
-          <.nav_dropdown
-            id="apps-dropdown"
-            label="Apps"
-            icon="squares-2x2"
-            current_page={@current_page}
-            badge="NEW"
-            badge_color="green"
-            items={[
-              %{
-                label: "Apps Catalog",
-                href: "/apps",
-                description: "Browse and launch all applications"
-              },
-              %{
-                label: "Featured Apps",
-                href: "/apps?featured=true",
-                description: "Highlighted applications"
-              },
-              %{
-                label: "Operations Apps",
-                href: "/apps?capability=ops",
-                description: "Operational task applications"
-              },
-              %{
-                label: "Intelligence Apps",
-                href: "/apps?capability=osint",
-                description: "OSINT and analysis tools"
-              },
-              %{
-                label: "Analytics Apps",
-                href: "/apps?capability=analytics",
-                description: "Data analysis applications"
-              },
-              %{
-                label: "Monitoring Apps",
-                href: "/apps?capability=monitoring",
-                description: "System monitoring tools"
-              }
-            ]}
-          />
-          
-    <!-- 6. Operations Dropdown -->
-          <.nav_dropdown
-            id="operations-dropdown"
-            label="Operations"
-            icon="shield-exclamation"
-            current_page={@current_page}
-            badge="OPS"
-            badge_color="purple"
-            items={[
-              %{
-                label: "Operations Dashboard",
-                href: "/ops",
-                description: "Monitor and manage operational tasks"
-              },
-              %{
-                label: "White Ops",
-                href: "/ops?taxonomy=white",
-                description: "Intelligence gathering operations"
-              },
-              %{
-                label: "Gray Ops",
-                href: "/ops?taxonomy=gray",
-                description: "Reconnaissance & OSINT operations"
-              },
-              %{
-                label: "Tactical Ops",
-                href: "/ops?taxonomy=tactical",
-                description: "Field operations and immediate response"
-              },
-              %{
-                label: "Strategic Ops",
-                href: "/ops?taxonomy=strategic",
-                description: "Long-term planning and coordination"
-              },
-              %{
-                label: "Psychological Ops",
-                href: "/ops?taxonomy=psychological",
-                description: "Influence and behavioral operations"
-              },
-              %{
-                label: "Cognitive Ops",
-                href: "/ops?taxonomy=cognitive",
-                description: "AI analysis and decision support"
-              },
-              %{
-                label: "Black Ops",
-                href: "/ops?taxonomy=black",
-                description: "Covert and classified operations"
-              }
-            ]}
-          />
-          
-    <!-- 6. Kernel Dropdown -->
-          <.nav_dropdown
-            id="kernel-dropdown"
-            label="Kernel"
-            icon="shield-check"
-            current_page={@current_page}
-            badge="AUTO"
-            badge_color="green"
-            items={[
-              %{
-                label: "Kernel Dashboard",
-                href: "/kernel",
-                description: "Self-healing kernel overview"
-              },
-              %{
-                label: "🚀 AI Platform Integration",
-                href: "/kernel/ai-platform",
-                description: "Comprehensive AI system coordination and automation"
-              },
-              %{
-                label: "Operations",
-                href: "/kernel/operations",
-                description: "Healing operations and history"
-              },
-              %{
-                label: "Diagnostics",
-                href: "/kernel/diagnostics",
-                description: "System health analysis"
-              },
-              %{
-                label: "System Health",
-                href: "/system/health",
-                description: "System-wide self-test, traffic lights, health dashboard"
-              },
-              %{
-                label: "System Info",
-                href: "/system/info",
-                description: "Version, changelog, tests, coverage, and documentation"
-              },
-              %{
-                label: "ADR Runner",
-                href: "/adrs/run",
-                description: "Pipeline for running and verifying ADRs with evidence"
-              },
-              %{
-                label: "ADR Management",
-                href: "/kernel/adr",
-                description: "Architecture decision records"
-              },
-              %{
-                label: "Settings",
-                href: "/kernel/settings",
-                description: "Kernel configuration"
-              }
-            ]}
-          />
-          
-    <!-- 7. Platform Dropdown -->
+    <!-- 5. Platform & Storage -->
           <.nav_dropdown
             id="platform-dropdown"
             label="Platform"
@@ -497,6 +333,16 @@ defmodule PrismaticWeb.Components.Navigation do
               },
               %{label: "MeiliSearch", href: "/adapters/meilisearch", description: "Full-text search"},
               %{
+                label: "Apps Catalog",
+                href: "/apps",
+                description: "Browse and launch all applications"
+              },
+              %{
+                label: "Kernel Dashboard",
+                href: "/kernel",
+                description: "Self-healing kernel overview"
+              },
+              %{
                 label: "Health Checks",
                 href: "/operations/health",
                 description: "Infrastructure health"
@@ -509,13 +355,36 @@ defmodule PrismaticWeb.Components.Navigation do
             ]}
           />
           
-    <!-- 8. Settings Dropdown -->
+    <!-- 6. Admin & Quality -->
           <.nav_dropdown
-            id="settings-dropdown"
-            label="Settings"
-            icon="cog"
+            id="admin-dropdown"
+            label="Admin"
+            icon="shield-check"
             current_page={@current_page}
+            badge="QA"
+            badge_color="green"
             items={[
+              %{
+                label: "Quality Gates Overview",
+                href: "/admin/quality-gates",
+                description: "Quality metrics overview"
+              },
+              %{
+                label: "Hygiene Scanner",
+                href: "/admin/hygiene",
+                description: "Code quality analysis"
+              },
+              %{
+                label: "Rollout Campaign",
+                href: "/admin/rollout",
+                description: "Batch progress tracking"
+              },
+              %{label: "Chaos Testing", href: "/admin/chaos", description: "Resilience testing"},
+              %{
+                label: "Observability",
+                href: "/admin/observability",
+                description: "Telemetry monitoring"
+              },
               %{
                 label: "System Configuration",
                 href: "/settings/system",
@@ -932,13 +801,9 @@ defmodule PrismaticWeb.Components.Navigation do
   end
 
   @doc """
-  Renders the notification button with dropdown toggle.
-  """
-  attr :id_prefix, :string, default: ""
-
-  @doc """
   MCP Status Indicator
 
+  Renders the notification button with dropdown toggle.
   Displays real-time status of MCP coordination system:
   - Active Claude instances (green badge)
   - Running agents (blue badge)
@@ -1298,26 +1163,43 @@ defmodule PrismaticWeb.Components.Navigation do
       </div>
 
       <div class="py-4 space-y-2">
-        <!-- Main Platform Features -->
+        <!-- Dashboard & System -->
         <div class="mb-4">
           <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-            Main Platform
+            Dashboard & System
           </h3>
           <.mobile_nav_link href={~p"/dashboard"} current_page={@current_page} page={:dashboard}>
             📊 Dashboard
           </.mobile_nav_link>
-          <.mobile_nav_link href={~p"/llm"} current_page={@current_page} page={:llm}>
-            🤖 LLM Hub
+          <.mobile_nav_link href={~p"/system/cpu"} current_page={@current_page} page={:system}>
+            💻 System Health
+          </.mobile_nav_link>
+          <.mobile_nav_link
+            href={~p"/analytics/operations"}
+            current_page={@current_page}
+            page={:analytics}
+          >
+            📈 Analytics
           </.mobile_nav_link>
         </div>
         
-    <!-- OSINT Intelligence -->
+    <!-- Intelligence & OSINT -->
         <div class="mb-4">
           <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-            OSINT Intelligence
+            Intelligence & OSINT
           </h3>
+          <.mobile_nav_link
+            href={~p"/investigations"}
+            current_page={@current_page}
+            page={:investigations}
+          >
+            🕵️ Investigations
+          </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/dd"} current_page={@current_page} page={:dd}>
+            🔍 Due Diligence
+          </.mobile_nav_link>
           <.mobile_nav_link href={~p"/osint"} current_page={@current_page} page={:osint}>
-            🔍 Intelligence Hub
+            🌐 OSINT Hub
           </.mobile_nav_link>
           <.mobile_nav_link
             href={~p"/osint/eu/providers"}
@@ -1326,76 +1208,15 @@ defmodule PrismaticWeb.Components.Navigation do
           >
             🇪🇺 EU Providers (27k)
           </.mobile_nav_link>
-          <.mobile_nav_link href={~p"/osint/email"} current_page={@current_page} page={:osint_email}>
-            ✉️ Email Investigation
-          </.mobile_nav_link>
-          <.mobile_nav_link
-            href={~p"/osint/darkweb"}
-            current_page={@current_page}
-            page={:osint_darkweb}
-          >
-            🕸️ Dark Web Intel
-          </.mobile_nav_link>
         </div>
         
-    <!-- Storage & Enterprise -->
+    <!-- AI & Agents -->
         <div class="mb-4">
           <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-            Storage & Enterprise
+            AI & Agents
           </h3>
-          <.mobile_nav_link href={~p"/adapters"} current_page={@current_page} page={:adapters}>
-            🔧 Storage Adapters
-          </.mobile_nav_link>
-          <.mobile_nav_link
-            href={~p"/enterprise/consolidation"}
-            current_page={@current_page}
-            page={:enterprise}
-          >
-            🏢 Enterprise Suite
-          </.mobile_nav_link>
-          <.mobile_nav_link href={~p"/legal/performance"} current_page={@current_page} page={:legal}>
-            ⚖️ Legal Performance
-          </.mobile_nav_link>
-        </div>
-        
-    <!-- Operations Suite -->
-        <div class="mb-4">
-          <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-            Operations Suite
-          </h3>
-          <.mobile_nav_link href={~p"/ops"} current_page={@current_page} page={:ops}>
-            🛡️ Operations Dashboard
-          </.mobile_nav_link>
-          <.mobile_nav_link
-            href={~p"/ops?taxonomy=tactical"}
-            current_page={@current_page}
-            page={:ops_tactical}
-          >
-            🎯 Tactical Ops
-          </.mobile_nav_link>
-          <.mobile_nav_link
-            href={~p"/ops?taxonomy=strategic"}
-            current_page={@current_page}
-            page={:ops_strategic}
-          >
-            🗺️ Strategic Ops
-          </.mobile_nav_link>
-        </div>
-        
-    <!-- Analytics & System -->
-        <div class="mb-4">
-          <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-            Analytics & System
-          </h3>
-          <.mobile_nav_link
-            href={~p"/analytics/operations"}
-            current_page={@current_page}
-            page={:analytics}
-          >
-            📈 Analytics
-          </.mobile_nav_link>
-          <.mobile_nav_link href={~p"/system/cpu"} current_page={@current_page} page={:system}>
-            💻 System Health
+          <.mobile_nav_link href={~p"/llm"} current_page={@current_page} page={:llm}>
+            🤖 LLM Hub
           </.mobile_nav_link>
           <.mobile_nav_link href={~p"/agents"} current_page={@current_page} page={:agents}>
             👥 AI Agents
@@ -1403,8 +1224,41 @@ defmodule PrismaticWeb.Components.Navigation do
           <.mobile_nav_link href={~p"/societies"} current_page={@current_page} page={:societies}>
             🤝 Agent Societies
           </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/eliminator"} current_page={@current_page} page={:eliminator}>
+            🔬 Eliminator
+          </.mobile_nav_link>
+        </div>
+        
+    <!-- Operations & Enterprise -->
+        <div class="mb-4">
+          <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+            Operations & Enterprise
+          </h3>
+          <.mobile_nav_link href={~p"/ops"} current_page={@current_page} page={:ops}>
+            🛡️ Operations
+          </.mobile_nav_link>
+          <.mobile_nav_link
+            href={~p"/enterprise/financial"}
+            current_page={@current_page}
+            page={:enterprise}
+          >
+            🏢 Enterprise
+          </.mobile_nav_link>
+        </div>
+        
+    <!-- Platform & Admin -->
+        <div class="mb-4">
+          <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+            Platform & Admin
+          </h3>
+          <.mobile_nav_link href={~p"/adapters"} current_page={@current_page} page={:adapters}>
+            🔧 Storage
+          </.mobile_nav_link>
           <.mobile_nav_link href={~p"/kernel"} current_page={@current_page} page={:kernel}>
-            🛡️ Self-Healing Kernel
+            🛡️ Kernel
+          </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/admin/quality-gates"} current_page={@current_page} page={:admin}>
+            ⚙️ Admin
           </.mobile_nav_link>
         </div>
       </div>
@@ -1677,6 +1531,12 @@ defmodule PrismaticWeb.Components.Navigation do
           current_page={@current_page}
         />
         <.quick_nav_link href="/agents" icon="👥" label="Agents" current_page={@current_page} />
+        <.quick_nav_link
+          href="/eliminator"
+          icon="🔬"
+          label="Eliminator"
+          current_page={@current_page}
+        />
         
     <!-- Enterprise Suite -->
         <.quick_nav_link

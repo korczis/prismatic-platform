@@ -4,7 +4,11 @@ defmodule PrismaticWeb.API.ErrorJSON do
   """
 
   @doc """
-  Renders changeset errors.
+  Renders error responses for different error types.
+
+  Supports:
+  - Changeset errors with validation details
+  - Custom error messages
   """
   def error(%{changeset: changeset}) do
     %{
@@ -12,30 +16,26 @@ defmodule PrismaticWeb.API.ErrorJSON do
     }
   end
 
-  @doc """
-  Renders a custom error message.
-  """
   def error(%{message: message}) do
     %{error: message}
   end
 
   @doc """
-  Renders 404 not found.
+  Renders HTTP error responses.
+
+  Supports:
+  - 404 not found
+  - 401 unauthorized
+  - 403 forbidden
   """
   def render("404.json", _assigns) do
     %{error: "Resource not found"}
   end
 
-  @doc """
-  Renders 401 unauthorized.
-  """
   def render("401.json", _assigns) do
     %{error: "Unauthorized"}
   end
 
-  @doc """
-  Renders 403 forbidden.
-  """
   def render("403.json", _assigns) do
     %{error: "Forbidden"}
   end

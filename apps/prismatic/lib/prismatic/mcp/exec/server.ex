@@ -379,10 +379,9 @@ defmodule Prismatic.MCP.Exec.Server do
         _task_ref = make_ref()
 
         execute_task = fn ->
-          Exec.execute_tool_internal(
+          Exec.execute(
             request.tool_name,
             request.args,
-            request.execution_id,
             request.opts
           )
         end

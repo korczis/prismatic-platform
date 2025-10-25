@@ -145,14 +145,19 @@ defmodule PrismaticWeb.Router do
     # Root route - Prismatic Catch landing page (public, no navigation)
     live_session :landing, root_layout: {PrismaticWeb.Layouts, :landing} do
       live "/", CatchLive, :index
+      live "/contact", ContactLive, :index
     end
   end
 
   scope "/", PrismaticWeb do
     pipe_through :secure_browser
 
-    # Registration page
-    get "/register", AuthController, :register
+    # Authentication routes (public access)
+    live "/users/register", Auth.RegisterLive, :index
+    live "/users/log_in", Auth.LoginLive, :index
+    # Handle form submission from LoginLive
+    post "/users/log_in", AuthController, :login
+    # Keep for backward compatibility
     live "/login", Auth.LoginLive, :index
     delete "/logout", AuthController, :logout
 
@@ -771,42 +776,42 @@ defmodule PrismaticWeb.Router do
   scope "/mcp", PrismaticWeb do
     pipe_through :mcp_protected
 
-    # MCP Core API - Model Context Protocol introspection (protected with API key in production)
-    get "/describe", McpController, :describe
-    get "/state", McpController, :state
-    get "/tools", McpController, :tools
-    post "/exec", McpController, :exec
-    get "/events", McpController, :events
-    post "/jsonrpc", McpController, :jsonrpc
+    # MCP Core API - Model Context Protocol introspection (protected with API key in production) - refactored to MCPProtocolController
+    get "/describe", MCPProtocolController, :describe
+    get "/state", MCPProtocolController, :state
+    get "/tools", MCPProtocolController, :tools
+    post "/exec", MCPProtocolController, :exec
+    get "/events", MCPProtocolController, :events
+    post "/jsonrpc", MCPProtocolController, :jsonrpc
 
-    # Inter-instance communication endpoints
-    post "/handshake", McpController, :handshake
-    post "/pub", McpController, :pub
-    post "/sub", McpController, :sub
-    post "/unsub", McpController, :unsub
-    get "/resources", McpController, :resources
+    # Inter-instance communication endpoints - refactored to MCPPubSubController
+    post "/handshake", MCPPubSubController, :handshake
+    post "/pub", MCPPubSubController, :pub
+    post "/sub", MCPPubSubController, :sub
+    post "/unsub", MCPPubSubController, :unsub
+    get "/resources", MCPPubSubController, :resources
 
-    # Blackboard endpoints - Shared memory coordination
-    post "/blackboard/put", McpController, :blackboard_put
-    get "/blackboard/get", McpController, :blackboard_get
-    post "/blackboard/query", McpController, :blackboard_query
+    # Blackboard endpoints - refactored to MCPBlackboardController
+    post "/blackboard/put", MCPBlackboardController, :blackboard_put
+    get "/blackboard/get", MCPBlackboardController, :blackboard_get
+    post "/blackboard/query", MCPBlackboardController, :blackboard_query
 
-    # Agent endpoints - Specialized agent invocation
-    post "/agent/invoke", McpController, :agent_invoke
-    get "/agent/list", McpController, :agent_list
-    get "/agent/get", McpController, :agent_get
+    # Agent endpoints - Specialized agent invocation - refactored to MCPAgentController
+    post "/agent/invoke", MCPAgentController, :agent_invoke
+    get "/agent/list", MCPAgentController, :agent_list
+    get "/agent/get", MCPAgentController, :agent_get
 
-    # Chat endpoints - UI transparency
-    post "/chat/post", McpController, :chat_post
+    # Chat endpoints - UI transparency - refactored to MCPChatController
+    post "/chat/post", MCPChatController, :chat_post
 
-    # Diagnostic endpoints
-    post "/diag/compile_scan", McpController, :compile_scan
-    post "/diag/credo_scan", McpController, :credo_scan
-    post "/diag/tests_run", McpController, :tests_run
-    post "/diag/routes_snapshot", McpController, :routes_snapshot
-    post "/diag/routes_coverage", McpController, :routes_coverage
-    post "/diag/routes_scaffold", McpController, :routes_scaffold
-    get "/health", McpController, :health
+    # Diagnostic endpoints - refactored to MCPDiagnosticsController
+    post "/diag/compile_scan", MCPDiagnosticsController, :compile_scan
+    post "/diag/credo_scan", MCPDiagnosticsController, :credo_scan
+    post "/diag/tests_run", MCPDiagnosticsController, :tests_run
+    post "/diag/routes_snapshot", MCPDiagnosticsController, :routes_snapshot
+    post "/diag/routes_coverage", MCPDiagnosticsController, :routes_coverage
+    post "/diag/routes_scaffold", MCPDiagnosticsController, :routes_scaffold
+    get "/health", MCPDiagnosticsController, :health
 
     # VALIDATION API routes - Tri-modal validation orchestration
     scope "/validation", API do
@@ -1004,68 +1009,70 @@ defmodule PrismaticWeb.Router do
 
     # MODEL CONTEXT PROTOCOL (MCP) API routes - Claude Code introspection
     scope "/mcp" do
-      get "/describe", McpController, :describe
-      get "/state", McpController, :state
-      get "/tools", McpController, :tools
-      post "/exec", McpController, :exec
-      get "/events", McpController, :events
-      post "/jsonrpc", McpController, :jsonrpc
+      # MCP Core API - refactored to MCPProtocolController
+      get "/describe", MCPProtocolController, :describe
+      get "/state", MCPProtocolController, :state
+      get "/tools", MCPProtocolController, :tools
+      post "/exec", MCPProtocolController, :exec
+      get "/events", MCPProtocolController, :events
+      post "/jsonrpc", MCPProtocolController, :jsonrpc
 
-      # Inter-instance communication endpoints
-      post "/handshake", McpController, :handshake
-      post "/pub", McpController, :pub
-      post "/sub", McpController, :sub
-      post "/unsub", McpController, :unsub
-      get "/resources", McpController, :resources
+      # Inter-instance communication endpoints - refactored to MCPPubSubController
+      post "/handshake", MCPPubSubController, :handshake
+      post "/pub", MCPPubSubController, :pub
+      post "/sub", MCPPubSubController, :sub
+      post "/unsub", MCPPubSubController, :unsub
+      get "/resources", MCPPubSubController, :resources
 
-      # Blackboard endpoints - Shared memory coordination
-      post "/blackboard/put", McpController, :blackboard_put
-      get "/blackboard/get", McpController, :blackboard_get
-      post "/blackboard/query", McpController, :blackboard_query
+      # Blackboard endpoints - refactored to MCPBlackboardController
+      post "/blackboard/put", MCPBlackboardController, :blackboard_put
+      get "/blackboard/get", MCPBlackboardController, :blackboard_get
+      post "/blackboard/query", MCPBlackboardController, :blackboard_query
 
-      # Agent endpoints - Specialized agent invocation
-      post "/agent/invoke", McpController, :agent_invoke
-      get "/agent/list", McpController, :agent_list
-      get "/agent/get", McpController, :agent_get
+      # Agent endpoints - Specialized agent invocation - refactored to MCPAgentController
+      post "/agent/invoke", MCPAgentController, :agent_invoke
+      get "/agent/list", MCPAgentController, :agent_list
+      get "/agent/get", MCPAgentController, :agent_get
 
-      # Chat endpoints - UI transparency
-      post "/chat/post", McpController, :chat_post
+      # Chat endpoints - UI transparency - refactored to MCPChatController
+      post "/chat/post", MCPChatController, :chat_post
 
-      # Diagnostic endpoints for healing system
-      post "/diag/compile_scan", McpController, :compile_scan
-      post "/diag/credo_scan", McpController, :credo_scan
-      post "/diag/tests_run", McpController, :tests_run
-      get "/health", McpController, :health
+      # Diagnostic endpoints for healing system - refactored to MCPDiagnosticsController
+      post "/diag/compile_scan", MCPDiagnosticsController, :compile_scan
+      post "/diag/credo_scan", MCPDiagnosticsController, :credo_scan
+      post "/diag/tests_run", MCPDiagnosticsController, :tests_run
+      get "/health", MCPDiagnosticsController, :health
     end
 
     # MCP v1 API with versioning support
     scope "/mcp/v1" do
-      get "/describe", McpController, :describe
-      get "/state", McpController, :state
-      get "/tools", McpController, :tools
-      post "/exec", McpController, :exec
-      get "/events", McpController, :events
-      post "/jsonrpc", McpController, :jsonrpc
+      # MCP Core API - refactored to MCPProtocolController
+      get "/describe", MCPProtocolController, :describe
+      get "/state", MCPProtocolController, :state
+      get "/tools", MCPProtocolController, :tools
+      post "/exec", MCPProtocolController, :exec
+      get "/events", MCPProtocolController, :events
+      post "/jsonrpc", MCPProtocolController, :jsonrpc
 
-      # Inter-instance communication endpoints
-      post "/handshake", McpController, :handshake
-      post "/pub", McpController, :pub
-      post "/sub", McpController, :sub
-      post "/unsub", McpController, :unsub
-      get "/resources", McpController, :resources
+      # Inter-instance communication endpoints - refactored to MCPPubSubController
+      post "/handshake", MCPPubSubController, :handshake
+      post "/pub", MCPPubSubController, :pub
+      post "/sub", MCPPubSubController, :sub
+      post "/unsub", MCPPubSubController, :unsub
+      get "/resources", MCPPubSubController, :resources
 
-      # Blackboard endpoints - Shared memory coordination
-      post "/blackboard/put", McpController, :blackboard_put
-      get "/blackboard/get", McpController, :blackboard_get
-      post "/blackboard/query", McpController, :blackboard_query
+      # Blackboard endpoints - refactored to MCPBlackboardController
+      post "/blackboard/put", MCPBlackboardController, :blackboard_put
+      get "/blackboard/get", MCPBlackboardController, :blackboard_get
+      post "/blackboard/query", MCPBlackboardController, :blackboard_query
 
-      # Agent endpoints - Specialized agent invocation
-      post "/agent/invoke", McpController, :agent_invoke
-      get "/agent/list", McpController, :agent_list
-      get "/agent/get", McpController, :agent_get
+      # Agent endpoints - Specialized agent invocation - refactored to MCPAgentController
+      post "/agent/invoke", MCPAgentController, :agent_invoke
+      get "/agent/list", MCPAgentController, :agent_list
+      get "/agent/get", MCPAgentController, :agent_get
 
-      # Chat endpoints - UI transparency
-      post "/chat/post", McpController, :chat_post
+      # Chat endpoints - UI transparency - refactored to MCPChatController
+      post "/chat/post", MCPChatController, :chat_post
     end
 
     # SOCIETIES API routes - Agent society management
@@ -1136,6 +1143,7 @@ defmodule PrismaticWeb.Router do
       live "/mirror", PrismaticWeb.MirrorLive, :index
     end
   end
+
   # Catch-all route for unmatched paths (404)
   match :*, "/*path", PrismaticWeb.ErrorController, :not_found
 end

@@ -235,6 +235,8 @@ defmodule Prismatic.Modalities do
     modality_slug = to_string(modality)
 
     # INTEGRATION_SEAM: Query actual entity_modalities table
+    # NOTE: find_entity_modality currently always returns nil (stub implementation)
+    # When real implementation is added, restore pattern matching for entity_modality
     case find_entity_modality(entity_type, entity_id, modality_slug) do
       nil ->
         # Return default value if modality is defined but not set
@@ -243,8 +245,8 @@ defmodule Prismatic.Modalities do
           mod -> {:ok, get_default_value(mod)}
         end
 
-      entity_modality ->
-        {:ok, entity_modality.value}
+        # Future: When find_entity_modality returns actual data:
+        # %{value: value} = _entity_modality -> {:ok, value}
     end
   end
 
@@ -614,22 +616,22 @@ defmodule Prismatic.Modalities do
   end
 
   defp calculate_modality_volatility(_entity_type, _entity_id, _timeframe) do
-    # TODO: Calculate based on historical variance
+    # TODO(PLAT-1154): Calculate based on historical variance [priority:medium, analytics]
     0.3
   end
 
   defp get_last_change_time(_entity_type, _entity_id) do
-    # TODO: Query latest modality event
+    # TODO(PLAT-1155): Query latest modality event [priority:high, data, testing]
     DateTime.add(DateTime.utc_now(), -1800, :second)
   end
 
   defp calculate_change_frequency(_entity_type, _entity_id, _timeframe) do
-    # TODO: Calculate changes per time unit
+    # TODO(PLAT-1156): Calculate changes per time unit [priority:medium, analytics]
     5.2
   end
 
   defp calculate_stability_score(_entity_type, _entity_id, _timeframe) do
-    # TODO: Calculate stability based on variance
+    # TODO(PLAT-1157): Calculate stability based on variance [priority:medium, analytics]
     0.8
   end
 
@@ -645,7 +647,7 @@ defmodule Prismatic.Modalities do
   end
 
   defp generate_modality_bins(_entity_type, _entity_id, _modality_slug, time_bins) do
-    # TODO: Query actual events and bin them
+    # TODO(PLAT-1158): Query actual events and bin them [priority:high, data]
     # For now, generate mock data
     Enum.map(time_bins, fn bin_start ->
       %{

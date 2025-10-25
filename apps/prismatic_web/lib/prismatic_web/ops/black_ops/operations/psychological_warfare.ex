@@ -578,7 +578,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
         {:ok, validated_params} ->
           # Request authorization
           case AuthorizationFramework.request_authorization(operation_id, executor_id, "PSYOP execution", []) do
-            {:ok, auth_request} ->
+            {:ok, _auth_request} ->
               # Start execution monitoring
               {:ok, execution_id, _pid} = ExecutionMonitor.start_execution(operation_id, executor_id, validated_params)
 

@@ -1,6 +1,6 @@
 defmodule PrismaticWeb.UserSocket do
   @moduledoc """
-  Phoenix Socket for real-time channels.
+  Phoenix Socket for real-time channels with JWT authentication.
 
   Mounts channels for:
   - `audio:*` - Voice I/O Gateway (AudioChannel)
@@ -29,12 +29,16 @@ defmodule PrismaticWeb.UserSocket do
 
   ## Security
 
-  - Token-based authentication (Phase 2)
+  - JWT token authentication with full validation
+  - Automatic token expiry and revocation checking
   - Session validation per channel
-  - Rate limiting (Phase 2)
+  - Comprehensive security logging
+  - Telemetry metrics for auth events
   """
 
   use Phoenix.Socket
+
+  alias PrismaticCore.Auth.JWT
 
   require Logger
 
@@ -46,7 +50,7 @@ defmodule PrismaticWeb.UserSocket do
   channel "audio:*", PrismaticWeb.AudioChannel
   channel "mirror:*", PrismaticWeb.MirrorChannel
 
-  # TODO Phase 2+: Add more channels
+  # TODO(PLAT-301): Add additional channels for chat and notifications in Phase 2+ [priority:medium, feature]
   # channel "chat:*", PrismaticWeb.ChatChannel
   # channel "notifications:*", PrismaticWeb.NotificationChannel
 
@@ -55,61 +59,200 @@ defmodule PrismaticWeb.UserSocket do
   # ============================================================================
 
   @doc """
-  Connect to socket with optional token authentication.
+  Connect to socket with JWT token authentication.
 
-  Phase 1: Allow all connections
-  Phase 2: Validate token and session
+  Validates JWT token and extracts user_id for session management.
+  Implements comprehensive security logging and telemetry.
+
+  ## Parameters
+
+    * `params` - Connection parameters including "token"
+    * `socket` - Phoenix.Socket struct
+    * `_connect_info` - Connection metadata (unused)
+
+  ## Returns
+
+    * `{:ok, socket}` - Successfully authenticated with user_id in assigns
+    * `:error` - Authentication failed
+
+  ## Security
+
+  - Validates JWT signature and expiration
+  - Checks token revocation status
+  - Logs all authentication attempts
+  - Emits telemetry for monitoring
   """
   @impl true
   def connect(params, socket, _connect_info) do
+    start_time = System.monotonic_time(:microsecond)
+
     Logger.debug("[UserSocket] Connection attempt",
       params: Map.keys(params),
       transport: socket.transport
     )
 
-    # TODO Phase 2: Implement token validation
-    # case authenticate_token(params["token"]) do
-    #   {:ok, user_id} ->
-    #     {:ok, assign(socket, :user_id, user_id)}
-    #   {:error, reason} ->
-    #     Logger.warning("[UserSocket] Auth failed", reason: reason)
-    #     :error
-    # end
+    result =
+      case authenticate_token(params["token"]) do
+        {:ok, user_id} ->
+          Logger.info("[UserSocket] Authentication successful",
+            user_id: user_id,
+            transport: socket.transport
+          )
 
-    # Phase 1: Allow all connections (development)
-    {:ok, assign(socket, :connected_at, System.system_time(:millisecond))}
+          emit_auth_telemetry(:success, start_time, %{user_id: user_id})
+
+          socket =
+            socket
+            |> assign(:user_id, user_id)
+            |> assign(:authenticated_at, System.system_time(:millisecond))
+            |> assign(:auth_method, :jwt)
+
+          {:ok, socket}
+
+        {:error, reason} ->
+          Logger.warning("[UserSocket] Authentication failed",
+            reason: reason,
+            transport: socket.transport
+          )
+
+          emit_auth_telemetry(:failure, start_time, %{reason: reason})
+          :error
+      end
+
+    result
   end
 
   @doc """
   Socket ID for presence tracking and session management.
 
-  Returns unique identifier for this socket connection.
+  Returns unique identifier for this socket connection based on authenticated user_id.
+  This enables proper presence tracking and allows the system to terminate all
+  sockets for a specific user when needed (e.g., on logout or security events).
+
+  ## Returns
+
+    * `"user_socket:{user_id}"` - For authenticated connections
+    * `nil` - For unauthenticated connections (should not happen post-auth)
   """
   @impl true
   def id(socket) do
-    # TODO Phase 2: Use user_id for authenticated connections
-    # "user_socket:#{socket.assigns.user_id}"
+    case socket.assigns[:user_id] do
+      nil ->
+        Logger.error("[UserSocket] Socket ID requested but user_id not found in assigns")
+        nil
 
-    # Phase 1: Use connection timestamp
-    "user_socket:#{socket.assigns.connected_at}"
+      user_id ->
+        "user_socket:#{user_id}"
+    end
   end
 
   # ============================================================================
-  # Private Helpers (Phase 2+)
+  # Private Authentication Helpers
   # ============================================================================
 
-  # TODO Phase 2: Implement token authentication
-  # defp authenticate_token(nil), do: {:error, :missing_token}
-  #
-  # defp authenticate_token(token) do
-  #   case Phoenix.Token.verify(
-  #     PrismaticWeb.Endpoint,
-  #     "user socket",
-  #     token,
-  #     max_age: 86400  # 24 hours
-  #   ) do
-  #     {:ok, user_id} -> {:ok, user_id}
-  #     {:error, reason} -> {:error, reason}
-  #   end
-  # end
+  @doc false
+  @spec authenticate_token(String.t() | nil) :: {:ok, String.t()} | {:error, atom()}
+  defp authenticate_token(nil) do
+    Logger.warning("[UserSocket] Authentication attempt with missing token")
+    {:error, :missing_token}
+  end
+
+  defp authenticate_token("") do
+    Logger.warning("[UserSocket] Authentication attempt with empty token")
+    {:error, :empty_token}
+  end
+
+  defp authenticate_token(token) when is_binary(token) do
+    case JWT.verify_token(token) do
+      {:ok, claims} ->
+        extract_user_id(claims)
+
+      {:error, :mcp_disabled} ->
+        Logger.error("[UserSocket] JWT authentication disabled - MCP feature flag not enabled")
+        {:error, :auth_disabled}
+
+      {:error, :token_expired} ->
+        Logger.info("[UserSocket] Token verification failed - token expired")
+        {:error, :token_expired}
+
+      {:error, :token_revoked} ->
+        Logger.warning("[UserSocket] Token verification failed - token revoked")
+        {:error, :token_revoked}
+
+      {:error, :invalid_issuer} ->
+        Logger.warning("[UserSocket] Token verification failed - invalid issuer")
+        {:error, :invalid_token}
+
+      {:error, :invalid_audience} ->
+        Logger.warning("[UserSocket] Token verification failed - invalid audience")
+        {:error, :invalid_token}
+
+      {:error, :signature_verification_failed} ->
+        Logger.warning("[UserSocket] Token verification failed - invalid signature")
+        {:error, :invalid_signature}
+
+      {:error, :invalid_format} ->
+        Logger.warning("[UserSocket] Token verification failed - malformed token format")
+        {:error, :malformed_token}
+
+      {:error, reason} ->
+        Logger.error("[UserSocket] Token verification failed",
+          reason: reason,
+          error_type: :unexpected_jwt_error
+        )
+
+        {:error, :verification_failed}
+    end
+  end
+
+  defp authenticate_token(_invalid) do
+    Logger.warning("[UserSocket] Authentication attempt with invalid token type")
+    {:error, :invalid_token_type}
+  end
+
+  @doc false
+  @spec extract_user_id(map()) :: {:ok, String.t()} | {:error, atom()}
+  defp extract_user_id(claims) when is_map(claims) do
+    case claims do
+      %{user_id: user_id} when is_binary(user_id) and byte_size(user_id) > 0 ->
+        {:ok, user_id}
+
+      %{user_id: user_id} when is_integer(user_id) ->
+        {:ok, Integer.to_string(user_id)}
+
+      %{user_id: nil} ->
+        Logger.error("[UserSocket] Claims contain nil user_id", claims: inspect(claims))
+        {:error, :nil_user_id}
+
+      %{user_id: invalid} ->
+        Logger.error("[UserSocket] Claims contain invalid user_id type",
+          user_id: inspect(invalid),
+          type: invalid.__struct__
+        )
+
+        {:error, :invalid_user_id_type}
+
+      _missing ->
+        Logger.error("[UserSocket] Claims missing user_id field", claims: inspect(claims))
+        {:error, :missing_user_id}
+    end
+  end
+
+  @doc false
+  @spec emit_auth_telemetry(atom(), integer(), map()) :: :ok
+  defp emit_auth_telemetry(status, start_time, metadata) do
+    end_time = System.monotonic_time(:microsecond)
+    duration = end_time - start_time
+
+    :telemetry.execute(
+      [:prismatic_web, :user_socket, :authentication, status],
+      %{duration: duration, count: 1},
+      Map.merge(metadata, %{
+        timestamp: System.system_time(:millisecond),
+        transport: :websocket
+      })
+    )
+
+    :ok
+  end
 end
