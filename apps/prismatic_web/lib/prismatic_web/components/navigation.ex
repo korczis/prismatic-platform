@@ -267,6 +267,11 @@ defmodule PrismaticWeb.Components.Navigation do
                 label: "MCP Dashboard",
                 href: "/mcp",
                 description: "Model Context Protocol monitoring"
+              },
+              %{
+                label: "MCP Monitoring",
+                href: "/mcp/monitoring",
+                description: "Real-time MCP metrics & visualization"
               }
             ]}
           />

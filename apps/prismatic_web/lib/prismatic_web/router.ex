@@ -330,6 +330,7 @@ defmodule PrismaticWeb.Router do
 
     # Model Context Protocol (MCP) Dashboard - Comprehensive MCP monitoring
     live "/mcp", McpLive, :index
+    live "/mcp/monitoring", MCPMonitoringLive, :index
 
     # Cognition Management - Traits and Modalities system interface
     live "/cognition", CognitionDashboardLive, :index
