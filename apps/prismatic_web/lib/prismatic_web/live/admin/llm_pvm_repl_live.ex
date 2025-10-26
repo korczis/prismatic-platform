@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
 
   use PrismaticWeb, :live_view
 
+  alias Prismatic.Blackboard
   alias Prismatic.LlmPvm.Compiler
   alias Prismatic.LlmPvm.Examples
   alias Prismatic.LlmPvm.MacroRegistry
@@ -25,6 +26,9 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
     # Subscribe to real-time logs (if needed in future)
     if connected?(socket) do
       PrismaticWeb.PubSub.subscribe("llm_pvm_logs")
+
+      # Register with MCP for agent coordination
+      register_with_mcp(socket)
     end
 
     socket =
@@ -56,11 +60,29 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
   def handle_event("compile", %{"code" => code}, socket) do
     Logger.info("LLM-PVM REPL: Compiling code (#{String.length(code)} chars)")
 
+    # Generate compilation ID for tracking
+    compilation_id = "llm_pvm:compilation:#{System.unique_integer([:positive])}"
+
+    # Post compilation start event to Blackboard (Mycelium integration)
+    Blackboard.post_frame(%{
+      id: "#{compilation_id}:start",
+      type: "llm_pvm_compilation_started",
+      source: "llm_pvm_repl_live",
+      content: %{
+        compilation_id: compilation_id,
+        code: code,
+        code_length: String.length(code),
+        timestamp: DateTime.utc_now(),
+        user_session: socket.assigns[:user_id] || "anonymous"
+      }
+    })
+
     # Set loading state
     socket =
       socket
       |> assign(:compiling, true)
       |> assign(:compilation_error, nil)
+      |> assign(:current_compilation_id, compilation_id)
 
     # Compile asynchronously to avoid blocking
     fn -> Compiler.compile(code) end
@@ -69,10 +91,37 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
       # 35s timeout
       case Task.await(task, 35_000) do
         result when is_map(result) ->
+          # Post compilation complete event to Blackboard
+          Blackboard.post_frame(%{
+            id: "#{compilation_id}:complete",
+            type: "llm_pvm_compilation_completed",
+            source: "llm_pvm_repl_live",
+            content: %{
+              compilation_id: compilation_id,
+              success: result.success,
+              compilation_time_ms: result.compilation_time_ms,
+              token_savings: result.token_savings,
+              macro_count: length(result.macro_expansions),
+              timestamp: DateTime.utc_now()
+            }
+          })
+
           handle_compilation_result(socket, result, code)
 
         error ->
           Logger.error("LLM-PVM compilation error: #{inspect(error)}")
+
+          # Post compilation error event to Blackboard
+          Blackboard.post_frame(%{
+            id: "#{compilation_id}:error",
+            type: "llm_pvm_compilation_error",
+            source: "llm_pvm_repl_live",
+            content: %{
+              compilation_id: compilation_id,
+              error: inspect(error),
+              timestamp: DateTime.utc_now()
+            }
+          })
 
           socket
           |> assign(:compiling, false)
@@ -268,4 +317,36 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
   defp result_icon(%{success: true}), do: "hero-check-circle text-green-500"
   defp result_icon(%{success: false}), do: "hero-x-circle text-red-500"
   defp result_icon(_), do: "hero-question-mark-circle text-gray-500"
+
+  # MCP Coordination Integration
+
+  defp register_with_mcp(socket) do
+    # Register LLM-PVM REPL as an MCP-capable tool
+    # Post agent registration to Blackboard
+    Blackboard.post_frame(%{
+      id: "mcp:llm_pvm_repl:#{System.unique_integer([:positive])}",
+      type: "mcp_tool_registered",
+      source: "llm_pvm_repl_live",
+      content: %{
+        tool_name: "llm_pvm_repl",
+        tool_type: "compilation_service",
+        capabilities: [
+          "pvm_bytecode_compilation",
+          "token_savings_calculation",
+          "macro_expansion",
+          "ir_generation"
+        ],
+        endpoints: [
+          %{name: "compile", description: "Compile PVM bytecode to IR JSON"},
+          %{name: "validate_macros", description: "Validate macro usage"},
+          %{name: "get_suggestions", description: "Get macro suggestions"}
+        ],
+        status: "ready",
+        timestamp: DateTime.utc_now(),
+        session_id: socket.id
+      }
+    })
+
+    Logger.info("LLM-PVM REPL registered with MCP coordination")
+  end
 end

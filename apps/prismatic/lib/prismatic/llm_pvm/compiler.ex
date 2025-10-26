@@ -6,6 +6,8 @@ defmodule Prismatic.LlmPvm.Compiler do
   macro expansion, and validation. Integrates with the Elixir compiler script.
   """
 
+  alias Prismatic.LlmPvm.Tokenizer
+
   require Logger
 
   # Compilation timeout (30 seconds)
@@ -228,31 +230,25 @@ defmodule Prismatic.LlmPvm.Compiler do
 
   defp calculate_token_savings(result, original_pvm_code) do
     if result.success and result.ir_json do
-      # Estimate token counts (rough approximation)
-      original_tokens = estimate_tokens(original_pvm_code)
-
-      # IR JSON is much more verbose, but it's the compressed representation
-      # The savings come from the fact that the IR can be processed much more
-      # efficiently by language models
+      # IR JSON is the compressed representation
       ir_json_string = Jason.encode!(result.ir_json)
-      compressed_tokens = estimate_tokens(ir_json_string)
+      compressed_tokens = Tokenizer.estimate_tokens(ir_json_string)
 
       # Calculate realistic savings based on macro expansion
-      macro_expansion_factor = calculate_macro_expansion_factor(original_pvm_code)
-      adjusted_original = original_tokens * macro_expansion_factor
+      # Each macro expands to full workflow instructions
+      expanded_tokens = calculate_expanded_tokens(result.ir_json, original_pvm_code)
 
+      # Savings = expanded prompt vs IR JSON representation
       savings_percentage =
-        if adjusted_original > 0 do
-          ((adjusted_original - compressed_tokens) / adjusted_original * 100)
-          |> Float.round(1)
-        else
-          0.0
-        end
+        Tokenizer.calculate_savings(
+          original: expanded_tokens,
+          compressed: compressed_tokens
+        )
 
       token_savings = %{
-        original: round(adjusted_original),
+        original: expanded_tokens,
         compressed: compressed_tokens,
-        percentage: max(savings_percentage, 0.0)
+        percentage: savings_percentage
       }
 
       Map.put(result, :token_savings, token_savings)
@@ -261,44 +257,83 @@ defmodule Prismatic.LlmPvm.Compiler do
     end
   end
 
-  defp estimate_tokens(text) do
-    # Rough approximation: 1 token ≈ 4 characters for English text
-    # This is a simplified estimation for demonstration
-    (String.length(text) / 4) |> round()
+  # Calculate tokens for fully expanded macros based on IR output
+  defp calculate_expanded_tokens(ir_json, original_pvm_code) do
+    # Extract actual workflow steps from IR (IR v0.1 uses "plan" > "steps")
+    steps = get_in(ir_json, ["plan", "steps"]) || get_in(ir_json, ["workflow", "steps"]) || []
+
+    # If we have step data, use it for accurate expansion calculation
+    if length(steps) > 0 do
+      # Each step in IR represents an expanded macro
+      # Estimate tokens for each step's full expansion
+      step_tokens =
+        Enum.reduce(steps, 0, fn step, acc ->
+          # Get expanded form from IR, or estimate based on step complexity
+          expanded = get_in(step, ["expanded_form"]) || estimate_step_expansion(step)
+          acc + Tokenizer.estimate_tokens(expanded)
+        end)
+
+      # Add context and metadata tokens
+      step_tokens + estimate_context_tokens(ir_json)
+    else
+      # Fallback: estimate based on macro count
+      macros = extract_macros(original_pvm_code)
+      base_tokens = Tokenizer.estimate_tokens(original_pvm_code)
+
+      # Each macro typically expands to 50-150 tokens of instructions
+      macro_expansion_tokens = length(macros) * 85
+      base_tokens + macro_expansion_tokens
+    end
   end
 
-  defp calculate_macro_expansion_factor(pvm_code) do
-    macros = extract_macros(pvm_code)
+  # Estimate expansion for a single step when IR doesn't provide expanded_form
+  defp estimate_step_expansion(step) do
+    # Build estimated expansion from step components
+    macro_name = get_in(step, ["macro_name"]) || "UNKNOWN"
+    description = get_in(step, ["description"]) || ""
 
-    # Each macro typically expands to 50-200 tokens
-    # Base factor of 1 + (macro_count * average_expansion)
-    # Average 75 tokens per macro
-    base_expansion = length(macros) * 75
-    total_length = String.length(pvm_code)
+    """
+    Execute #{macro_name}:
+    #{description}
 
-    if total_length > 0 do
-      # Convert to token estimate
-      1 + base_expansion / total_length * 4
-    else
-      1
-    end
+    Preconditions: #{inspect(get_in(step, ["contracts", "preconditions"]))}
+    Actions: #{inspect(get_in(step, ["actions"]))}
+    Postconditions: #{inspect(get_in(step, ["contracts", "postconditions"]))}
+    """
+  end
+
+  # Estimate context and metadata tokens from IR
+  defp estimate_context_tokens(ir_json) do
+    metadata = get_in(ir_json, ["metadata"]) || %{}
+    goals = get_in(ir_json, ["goals"]) || []
+
+    metadata_str = Jason.encode!(metadata)
+    goals_str = Jason.encode!(goals)
+
+    Tokenizer.estimate_tokens(metadata_str) + Tokenizer.estimate_tokens(goals_str)
   end
 
   defp extract_macro_expansions(result) do
     if result.success and result.ir_json do
-      # Extract macro information from IR
+      # Extract macro information from IR (IR v0.1 uses "plan" > "steps")
       macros =
         result.ir_json
-        |> get_in(["workflow", "steps"])
+        |> then(fn ir -> get_in(ir, ["plan", "steps"]) || get_in(ir, ["workflow", "steps"]) end)
         |> case do
           nil ->
             []
 
           steps when is_list(steps) ->
             Enum.map(steps, fn step ->
+              # IR v0.1 format
+              macro_name = get_in(step, ["macro"]) || get_in(step, ["macro_name"]) || "unknown"
+
+              # Build expanded form from step data
+              expanded_form = build_expanded_form(step)
+
               %{
-                macro: get_in(step, ["macro_name"]) || "unknown",
-                expanded: get_in(step, ["expanded_form"]) || "..."
+                macro: macro_name,
+                expanded: expanded_form
               }
             end)
 
@@ -311,6 +346,33 @@ defmodule Prismatic.LlmPvm.Compiler do
       Map.put(result, :macro_expansions, [])
     end
   end
+
+  # Build human-readable expanded form from IR step data
+  defp build_expanded_form(step) do
+    macro = get_in(step, ["macro"]) || "UNKNOWN"
+    description = get_in(step, ["description"]) || ""
+    preconditions = get_in(step, ["contracts", "preconditions"]) || []
+    postconditions = get_in(step, ["contracts", "postconditions"]) || []
+
+    # Format as human-readable expansion
+    """
+    #{macro}: #{description}
+    Preconditions: #{format_conditions(preconditions)}
+    Postconditions: #{format_conditions(postconditions)}
+    """
+    |> String.trim()
+  end
+
+  # Format conditions for display
+  defp format_conditions([]), do: "none"
+
+  defp format_conditions(conditions) when is_list(conditions) do
+    conditions
+    |> Enum.map(&to_string/1)
+    |> Enum.join(", ")
+  end
+
+  defp format_conditions(conditions), do: inspect(conditions)
 
   defp extract_macros(pvm_code) do
     # Simple regex to extract macro names (uppercase words)
