@@ -292,4 +292,119 @@ defmodule PrismaticWeb.MCPBlackboardController do
       end
     end)
   end
+
+  @doc """
+  Get Blackboard health status.
+
+  Returns comprehensive health information about the Blackboard system including:
+  - ETS table status and sizes
+  - Frame counts
+  - Topic counts
+  - Message statistics
+  - Memory usage
+
+  ## Response
+
+      {
+        "status": "healthy",
+        "tables": {
+          "frames": {"status": "active", "size": 42},
+          "history": {"status": "active", "size": 150},
+          "metadata": {"status": "active", "size": 15}
+        },
+        "stats": {
+          "frame_count": 42,
+          "message_count": 150,
+          "topic_count": 8
+        },
+        "memory_kb": 256
+      }
+  """
+  def health(conn, _params) do
+    with_telemetry(:blackboard_health, %{}, fn ->
+      try do
+        # Get ETS table status
+        tables_status = %{
+          frames: get_table_status(:blackboard_frames),
+          history: get_table_status(:blackboard_history),
+          metadata: get_table_status(:blackboard_metadata),
+          dependencies: get_table_status(:blackboard_dependencies),
+          messages: get_table_status(:blackboard_messages),
+          topics: get_table_status(:blackboard_topics)
+        }
+
+        # Calculate stats
+        stats = %{
+          frame_count: table_size(:blackboard_frames),
+          message_count: table_size(:blackboard_messages),
+          topic_count: table_size(:blackboard_topics),
+          history_count: table_size(:blackboard_history)
+        }
+
+        # Calculate memory usage (approximate)
+        memory_kb =
+          [
+            :blackboard_frames,
+            :blackboard_history,
+            :blackboard_metadata,
+            :blackboard_dependencies,
+            :blackboard_messages,
+            :blackboard_topics
+          ]
+          |> Enum.map(&table_memory/1)
+          |> Enum.sum()
+          |> div(1024)
+
+        # Determine overall health
+        status =
+          if Enum.all?(tables_status, fn {_, v} -> v.status == "active" end) do
+            "healthy"
+          else
+            "degraded"
+          end
+
+        response = %{
+          status: status,
+          tables: tables_status,
+          stats: stats,
+          memory_kb: memory_kb,
+          timestamp: DateTime.utc_now()
+        }
+
+        json(conn, response)
+      rescue
+        error ->
+          Logger.error("Blackboard health check failed: #{inspect(error)}")
+
+          conn
+          |> put_status(:internal_server_error)
+          |> json(%{
+            status: "unhealthy",
+            error: "Health check failed",
+            timestamp: DateTime.utc_now()
+          })
+      end
+    end)
+  end
+
+  # Private helpers
+
+  defp get_table_status(table) do
+    size = :ets.info(table, :size)
+    %{status: "active", size: size}
+  rescue
+    _ -> %{status: "missing", size: 0}
+  end
+
+  defp table_size(table) do
+    :ets.info(table, :size) || 0
+  rescue
+    _ -> 0
+  end
+
+  defp table_memory(table) do
+    :ets.info(table, :memory) || 0
+  rescue
+    _ -> 0
+  end
 end

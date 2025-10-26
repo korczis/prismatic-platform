@@ -782,11 +782,13 @@ defmodule PrismaticWeb.Router do
     pipe_through :mcp_protected
 
     # MCP Core API - Model Context Protocol introspection (protected with API key in production) - refactored to MCPProtocolController
+    get "/manifest.json", MCPProtocolController, :describe
     get "/describe", MCPProtocolController, :describe
     get "/state", MCPProtocolController, :state
     get "/tools", MCPProtocolController, :tools
     post "/exec", MCPProtocolController, :exec
     get "/events", MCPProtocolController, :events
+    get "/stream", MCPProtocolController, :stream
     post "/jsonrpc", MCPProtocolController, :jsonrpc
 
     # Inter-instance communication endpoints - refactored to MCPPubSubController
@@ -800,6 +802,7 @@ defmodule PrismaticWeb.Router do
     post "/blackboard/put", MCPBlackboardController, :blackboard_put
     get "/blackboard/get", MCPBlackboardController, :blackboard_get
     post "/blackboard/query", MCPBlackboardController, :blackboard_query
+    get "/blackboard/health", MCPBlackboardController, :health
 
     # Agent endpoints - Specialized agent invocation - refactored to MCPAgentController
     post "/agent/invoke", MCPAgentController, :agent_invoke
