@@ -97,10 +97,11 @@ defmodule Prismatic.LlmPvm.Tokenizer do
   # Classify token type for analysis
   defp classify_token(token) do
     cond do
+      # Check arrows FIRST before punctuation (use string comparison for UTF-8)
+      token in ["→", "←", "↑", "↓"] -> :arrow
       String.match?(token, ~r/^\d+(\.\d+)?$/) -> :number
       String.match?(token, ~r/^[A-Z_][A-Z0-9_]*$/) -> :macro
       String.match?(token, ~r/^\w+$/) -> :word
-      String.match?(token, ~r/^[→←↑↓]$/) -> :arrow
       String.match?(token, ~r/^[^\w\s]$/) -> :punctuation
       true -> :unknown
     end
