@@ -80,9 +80,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
       %{template_id: template_id}
     )
 
-    {:noreply,
-     socket
-     |> push_patch(to: ~p"/agent-builder?template=#{template_id}")}
+    {:noreply, push_patch(socket, to: ~p"/agent-builder?template=#{template_id}")}
   end
 
   @impl true
@@ -402,9 +400,12 @@ defmodule PrismaticWeb.AgentBuilderLive do
           <.icon name="hero-arrow-left" class="h-4 w-4 mr-2 inline" /> Back to Agents
         </.link>
       </div>
-
-      <!-- Template Selection (if no template selected) -->
-      <div :if={@selected_template == nil} class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      
+    <!-- Template Selection (if no template selected) -->
+      <div
+        :if={@selected_template == nil}
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+      >
         <div
           :for={template <- @templates}
           phx-click="select_template"
@@ -412,7 +413,10 @@ defmodule PrismaticWeb.AgentBuilderLive do
           class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 cursor-pointer hover:shadow-md transition-shadow border-2 border-transparent hover:border-blue-500 dark:hover:border-blue-400"
         >
           <div class="flex items-start">
-            <.icon name={template.icon} class="h-8 w-8 text-blue-600 dark:text-blue-400 mr-3 flex-shrink-0" />
+            <.icon
+              name={template.icon}
+              class="h-8 w-8 text-blue-600 dark:text-blue-400 mr-3 flex-shrink-0"
+            />
             <div class="flex-1">
               <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
                 {template.name}
@@ -432,8 +436,8 @@ defmodule PrismaticWeb.AgentBuilderLive do
           </div>
         </div>
       </div>
-
-      <!-- Configuration Editor (if template selected) -->
+      
+    <!-- Configuration Editor (if template selected) -->
       <div :if={@selected_template != nil} class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Configuration Form -->
         <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
@@ -524,9 +528,12 @@ defmodule PrismaticWeb.AgentBuilderLive do
               </label>
             </div>
           </form>
-
-          <!-- Validation Errors -->
-          <div :if={length(@validation_errors) > 0} class="mt-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+          
+    <!-- Validation Errors -->
+          <div
+            :if={length(@validation_errors) > 0}
+            class="mt-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg"
+          >
             <h3 class="text-sm font-medium text-red-800 dark:text-red-200 mb-2">
               Validation Errors:
             </h3>
@@ -534,20 +541,28 @@ defmodule PrismaticWeb.AgentBuilderLive do
               <li :for={error <- @validation_errors}>{error}</li>
             </ul>
           </div>
-
-          <!-- Test Results -->
-          <div :if={@test_results != nil} class="mt-4 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+          
+    <!-- Test Results -->
+          <div
+            :if={@test_results != nil}
+            class="mt-4 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg"
+          >
             <h3 class="text-sm font-medium text-green-800 dark:text-green-200 mb-2">
-              Test Results: {get_in(@test_results, [:tests_passed])}/{get_in(@test_results, [:tests_run])} passed ({get_in(@test_results, [:duration_ms])}ms)
+              Test Results: {get_in(@test_results, [:tests_passed])}/{get_in(@test_results, [
+                :tests_run
+              ])} passed ({get_in(@test_results, [:duration_ms])}ms)
             </h3>
             <div class="mt-2 space-y-1">
-              <p :for={log <- get_in(@test_results, [:logs]) || []} class="text-xs text-green-700 dark:text-green-300 font-mono">
+              <p
+                :for={log <- get_in(@test_results, [:logs]) || []}
+                class="text-xs text-green-700 dark:text-green-300 font-mono"
+              >
                 {log}
               </p>
             </div>
           </div>
-
-          <!-- Action Buttons -->
+          
+    <!-- Action Buttons -->
           <div class="mt-6 flex items-center space-x-4">
             <button
               phx-click="test_agent"
@@ -574,8 +589,8 @@ defmodule PrismaticWeb.AgentBuilderLive do
             </button>
           </div>
         </div>
-
-        <!-- Template Info -->
+        
+    <!-- Template Info -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Template Information
@@ -584,12 +599,16 @@ defmodule PrismaticWeb.AgentBuilderLive do
           <div class="space-y-4">
             <div>
               <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Name</p>
-              <p class="text-sm text-gray-600 dark:text-gray-400">{get_in(@selected_template, [:name])}</p>
+              <p class="text-sm text-gray-600 dark:text-gray-400">
+                {get_in(@selected_template, [:name])}
+              </p>
             </div>
 
             <div>
               <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Description</p>
-              <p class="text-sm text-gray-600 dark:text-gray-400">{get_in(@selected_template, [:description])}</p>
+              <p class="text-sm text-gray-600 dark:text-gray-400">
+                {get_in(@selected_template, [:description])}
+              </p>
             </div>
 
             <div>
