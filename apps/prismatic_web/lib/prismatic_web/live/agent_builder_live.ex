@@ -212,11 +212,15 @@ defmodule PrismaticWeb.AgentBuilderLive do
     )
 
     # Write to Blackboard for registry sync
-    Blackboard.write_frame("agents:registry:#{agent.id}", %{
-      type: :agent_deployed,
-      agent_id: agent.id,
-      config: socket.assigns.agent_config,
-      timestamp: DateTime.utc_now()
+    Blackboard.post_frame(%{
+      id: "agents:registry:#{agent.id}",
+      type: "agent_deployed",
+      source: "agent_builder_live",
+      content: %{
+        agent_id: agent.id,
+        config: socket.assigns.agent_config,
+        timestamp: DateTime.utc_now()
+      }
     })
 
     # Broadcast deployment completion
