@@ -124,9 +124,11 @@ defmodule PrismaticWeb.Telemetry do
 
   @doc false
   def emit_vm_memory do
+    memory_data = Map.new(:erlang.memory())
+
     :telemetry.execute(
       [:vm, :memory],
-      :erlang.memory(),
+      memory_data,
       %{}
     )
   end

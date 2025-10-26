@@ -391,6 +391,11 @@ defmodule PrismaticWeb.Components.Navigation do
                 description: "Telemetry monitoring"
               },
               %{
+                label: "LLM-PVM REPL",
+                href: "/admin/llm-pvm-repl",
+                description: "Interactive Prompt Virtual Machine"
+              },
+              %{
                 label: "System Configuration",
                 href: "/settings/system",
                 description: "System-wide settings"

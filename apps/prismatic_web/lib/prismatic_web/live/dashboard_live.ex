@@ -54,12 +54,17 @@ defmodule PrismaticWeb.DashboardLive do
         %{connected: true, user_id: user_id, session_id: session_id, timestamp: DateTime.utc_now()}
       )
 
-      # Write session to Blackboard for cross-module awareness
-      Blackboard.write_frame("dashboard:session:#{session_id}", %{
-        user_id: user_id,
-        mounted_at: DateTime.utc_now(),
-        view_count: 1,
-        last_activity: DateTime.utc_now()
+      # Post session frame to Blackboard for cross-module awareness
+      Blackboard.post_frame(%{
+        id: "dashboard:session:#{session_id}",
+        type: "dashboard_session",
+        source: "dashboard_live",
+        content: %{
+          user_id: user_id,
+          mounted_at: DateTime.utc_now(),
+          view_count: 1,
+          last_activity: DateTime.utc_now()
+        }
       })
     end
 
@@ -99,10 +104,15 @@ defmodule PrismaticWeb.DashboardLive do
     # Update Blackboard with current metrics
     session_id = get_session_id(socket)
 
-    Blackboard.write_frame("dashboard:metrics:#{session_id}", %{
-      operations_per_sec: current_ops,
-      avg_latency: current_latency,
-      timestamp: DateTime.utc_now()
+    Blackboard.post_frame(%{
+      id: "dashboard:metrics:#{session_id}",
+      type: "metrics_update",
+      source: "dashboard_live",
+      content: %{
+        operations_per_sec: current_ops,
+        avg_latency: current_latency,
+        timestamp: DateTime.utc_now()
+      }
     })
 
     # Push data to JavaScript charts
@@ -185,19 +195,21 @@ defmodule PrismaticWeb.DashboardLive do
   def handle_info({:adapter_action, %{user_id: other_user_id} = data}, socket) do
     current_user = get_user_id(socket)
 
-    if other_user_id != current_user do
+    if other_user_id == current_user do
+      {:noreply, socket}
+
+      # Refresh adapters if another user modified them
+    else
       Logger.info("Dashboard received adapter action from another user",
         user_id: other_user_id,
         adapter_id: data[:adapter_id],
         action: data[:action]
       )
 
-      # Refresh adapters if another user modified them
-      socket = assign(socket, :loading_adapters, true)
+      updated_socket = assign(socket, :loading_adapters, true)
       Process.send_after(self(), :refresh_adapters_after_remote_action, 500)
+      {:noreply, updated_socket}
     end
-
-    {:noreply, socket}
   end
 
   # NEW: Delayed refresh after remote adapter action
@@ -284,11 +296,16 @@ defmodule PrismaticWeb.DashboardLive do
         )
 
         # Update Blackboard with adapter state
-        Blackboard.write_frame("dashboard:adapters:created", %{
-          adapter_id: adapter[:id] || name,
-          adapter_type: type,
-          created_by: get_user_id(socket),
-          timestamp: DateTime.utc_now()
+        Blackboard.post_frame(%{
+          id: "dashboard:adapters:created",
+          type: "adapter_created",
+          source: "dashboard_live",
+          content: %{
+            adapter_id: adapter[:id] || name,
+            adapter_type: type,
+            created_by: get_user_id(socket),
+            timestamp: DateTime.utc_now()
+          }
         })
 
         socket =
@@ -350,7 +367,7 @@ defmodule PrismaticWeb.DashboardLive do
 
   # NEW: Widget interaction events (collapse, expand, reorder)
   @impl true
-  def handle_event("widget_interaction", %{"widget_id" => widget_id, "action" => action} = params, socket) do
+  def handle_event("widget_interaction", %{"widget_id" => widget_id, "action" => action} = _params, socket) do
     user_id = get_user_id(socket)
     session_id = get_session_id(socket)
 
@@ -387,11 +404,16 @@ defmodule PrismaticWeb.DashboardLive do
     )
 
     # Write to Blackboard for persistence
-    Blackboard.write_frame("dashboard:widgets:#{session_id}", %{
-      widget_id: widget_id,
-      action: action,
-      state: updated_states[widget_id],
-      timestamp: DateTime.utc_now()
+    Blackboard.post_frame(%{
+      id: "dashboard:widgets:#{session_id}",
+      type: "widget_state",
+      source: "dashboard_live",
+      content: %{
+        widget_id: widget_id,
+        action: action,
+        state: updated_states[widget_id],
+        timestamp: DateTime.utc_now()
+      }
     })
 
     {:noreply, assign(socket, :widget_states, updated_states)}
@@ -399,7 +421,7 @@ defmodule PrismaticWeb.DashboardLive do
 
   # NEW: Filter applied events
   @impl true
-  def handle_event("filter_applied", %{"filter_type" => filter_type, "value" => value} = params, socket) do
+  def handle_event("filter_applied", %{"filter_type" => filter_type, "value" => value} = _params, socket) do
     user_id = get_user_id(socket)
     session_id = get_session_id(socket)
 
@@ -433,9 +455,14 @@ defmodule PrismaticWeb.DashboardLive do
     )
 
     # Write user preferences to Blackboard
-    Blackboard.write_frame("dashboard:preferences:#{user_id}", %{
-      filters: updated_filters,
-      last_updated: DateTime.utc_now()
+    Blackboard.post_frame(%{
+      id: "dashboard:preferences:#{user_id}",
+      type: "user_preferences",
+      source: "dashboard_live",
+      content: %{
+        filters: updated_filters,
+        last_updated: DateTime.utc_now()
+      }
     })
 
     {:noreply, socket |> assign(:active_filters, updated_filters) |> reload_filtered_data()}
@@ -474,7 +501,7 @@ defmodule PrismaticWeb.DashboardLive do
 
   # NEW: Adapter action events (add, remove, configure)
   @impl true
-  def handle_event("adapter_action", %{"action" => action, "adapter_id" => adapter_id} = params, socket) do
+  def handle_event("adapter_action", %{"action" => action, "adapter_id" => adapter_id} = _params, socket) do
     user_id = get_user_id(socket)
     session_id = get_session_id(socket)
 
@@ -518,7 +545,7 @@ defmodule PrismaticWeb.DashboardLive do
 
   # NEW: Export data events
   @impl true
-  def handle_event("export_data", %{"format" => format, "scope" => scope} = params, socket) do
+  def handle_event("export_data", %{"format" => format, "scope" => scope} = _params, socket) do
     user_id = get_user_id(socket)
     session_id = get_session_id(socket)
 
@@ -536,11 +563,16 @@ defmodule PrismaticWeb.DashboardLive do
     )
 
     # Write export request to Blackboard for audit trail
-    Blackboard.write_frame("dashboard:exports:#{session_id}", %{
-      export_format: format,
-      export_scope: scope,
-      requested_by: user_id,
-      timestamp: DateTime.utc_now()
+    Blackboard.post_frame(%{
+      id: "dashboard:exports:#{session_id}",
+      type: "export_request",
+      source: "dashboard_live",
+      content: %{
+        export_format: format,
+        export_scope: scope,
+        requested_by: user_id,
+        timestamp: DateTime.utc_now()
+      }
     })
 
     # Trigger export (would be async in production)

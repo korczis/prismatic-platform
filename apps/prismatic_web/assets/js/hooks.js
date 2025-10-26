@@ -3067,7 +3067,8 @@ Object.assign(Hooks, {
 // Add Investigation Intelligence Platform hooks
 Object.assign(Hooks, {
   InvestigationTimelineChart,
-  EvidenceStatusChart,
+  EvidenceStatusChart
+});
 
 // Generic Chart Hook for Flowbite Chart Container Component
 Hooks.Chart = {

@@ -728,6 +728,9 @@ defmodule PrismaticWeb.Router do
     live "/chaos", ChaosLive, :index
     live "/observability", ObservabilityLive, :index
 
+    # LLM-PVM REPL - Interactive Prompt Virtual Machine
+    live "/llm-pvm-repl", LlmPvmReplLive, :index
+
     # OPS Panel - MR-first operational automation
     live "/ops", OpsLive, :index
   end

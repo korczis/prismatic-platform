@@ -1,0 +1,271 @@
+defmodule PrismaticWeb.Admin.LlmPvmReplLive do
+  @moduledoc """
+  LLM-PVM REPL (Read-Eval-Print-Loop) interface for testing and learning PVM bytecode compilation.
+
+  Provides an interactive environment for:
+  - Real-time PVM bytecode compilation
+  - Token savings visualization
+  - Macro expansion demonstration
+  - Example workflow exploration
+  - IR JSON generation and preview
+  """
+
+  use PrismaticWeb, :live_view
+
+  alias Prismatic.LlmPvm.Compiler
+  alias Prismatic.LlmPvm.Examples
+  alias Prismatic.LlmPvm.MacroRegistry
+
+  require Logger
+
+  # LiveView Lifecycle
+
+  @impl true
+  def mount(_params, _session, socket) do
+    # Subscribe to real-time logs (if needed in future)
+    if connected?(socket) do
+      PrismaticWeb.PubSub.subscribe("llm_pvm_logs")
+    end
+
+    socket =
+      socket
+      |> assign_initial_state()
+      |> load_examples()
+      |> load_macros()
+
+    {:ok, socket}
+  end
+
+  @impl true
+  def handle_params(params, _url, socket) do
+    example_id = params["example"]
+
+    socket =
+      if example_id do
+        load_example(socket, example_id)
+      else
+        socket
+      end
+
+    {:noreply, socket}
+  end
+
+  # Event Handlers
+
+  @impl true
+  def handle_event("compile", %{"code" => code}, socket) do
+    Logger.info("LLM-PVM REPL: Compiling code (#{String.length(code)} chars)")
+
+    # Set loading state
+    socket =
+      socket
+      |> assign(:compiling, true)
+      |> assign(:compilation_error, nil)
+
+    # Compile asynchronously to avoid blocking
+    fn -> Compiler.compile(code) end
+    |> Task.async()
+    |> then(fn task ->
+      # 35s timeout
+      case Task.await(task, 35_000) do
+        result when is_map(result) ->
+          handle_compilation_result(socket, result, code)
+
+        error ->
+          Logger.error("LLM-PVM compilation error: #{inspect(error)}")
+
+          socket
+          |> assign(:compiling, false)
+          |> assign(:compilation_error, "Unexpected compilation error")
+      end
+    end)
+    |> then(&{:noreply, &1})
+  end
+
+  def handle_event("load_example", %{"example_id" => example_id}, socket) do
+    socket = load_example(socket, example_id)
+    {:noreply, socket}
+  end
+
+  def handle_event("clear_editor", _params, socket) do
+    socket =
+      socket
+      |> assign(:editor_content, "")
+      |> assign(:compilation_result, nil)
+      |> assign(:compilation_error, nil)
+
+    {:noreply, socket}
+  end
+
+  def handle_event("validate_macros", %{"code" => code}, socket) do
+    case MacroRegistry.validate_macro_usage(code) do
+      {:ok, valid_macros} ->
+        socket = assign(socket, :macro_validation, %{valid: true, macros: valid_macros, errors: []})
+        {:noreply, socket}
+
+      {:error, unknown_macros} ->
+        socket = assign(socket, :macro_validation, %{valid: false, macros: [], errors: unknown_macros})
+        {:noreply, socket}
+    end
+  end
+
+  def handle_event("get_macro_suggestions", %{"partial" => partial}, socket) do
+    suggestions = MacroRegistry.get_suggestions(partial)
+    socket = assign(socket, :macro_suggestions, suggestions)
+    {:noreply, socket}
+  end
+
+  def handle_event("export_result", %{"format" => format}, socket) do
+    case socket.assigns[:compilation_result] do
+      %{success: true, ir_json: ir_json} when not is_nil(ir_json) ->
+        handle_export(socket, ir_json, format)
+
+      _ ->
+        socket = put_flash(socket, :error, "No successful compilation result to export")
+        {:noreply, socket}
+    end
+  end
+
+  def handle_event("toggle_logs", _params, socket) do
+    socket = assign(socket, :show_logs, not socket.assigns.show_logs)
+    {:noreply, socket}
+  end
+
+  # Private Functions
+
+  defp assign_initial_state(socket) do
+    socket
+    |> assign(:page_title, "LLM-PVM REPL")
+    |> assign(:editor_content, get_default_code())
+    |> assign(:compilation_result, nil)
+    |> assign(:compilation_error, nil)
+    |> assign(:compiling, false)
+    |> assign(:examples, [])
+    |> assign(:selected_example, nil)
+    |> assign(:macros, [])
+    |> assign(:macro_validation, %{valid: true, macros: [], errors: []})
+    |> assign(:macro_suggestions, [])
+    |> assign(:show_logs, false)
+    |> assign(:logs, [])
+  end
+
+  defp load_examples(socket) do
+    examples = Examples.get_all_examples()
+    assign(socket, :examples, examples)
+  end
+
+  defp load_macros(socket) do
+    macros = MacroRegistry.get_all_macros()
+    assign(socket, :macros, macros)
+  end
+
+  defp load_example(socket, example_id) do
+    case Examples.get_example(example_id) do
+      %{code: code} = example ->
+        socket
+        |> assign(:editor_content, String.trim(code))
+        |> assign(:selected_example, example)
+        |> assign(:compilation_result, nil)
+        |> assign(:compilation_error, nil)
+
+      nil ->
+        put_flash(socket, :error, "Example not found: #{example_id}")
+    end
+  end
+
+  defp handle_compilation_result(socket, result, original_code) do
+    Logger.info("LLM-PVM compilation completed: success=#{result.success}")
+
+    socket =
+      socket
+      |> assign(:compiling, false)
+      |> assign(:compilation_result, result)
+      |> assign(:editor_content, original_code)
+
+    # Add log entry
+    log_entry = %{
+      timestamp: DateTime.utc_now(),
+      type: if(result.success, do: :success, else: :error),
+      message: format_compilation_message(result),
+      code_length: String.length(original_code)
+    }
+
+    # Keep last 50 logs
+    logs = Enum.take([log_entry | socket.assigns.logs], 50)
+
+    assign(socket, :logs, logs)
+  end
+
+  defp handle_export(socket, ir_json, format) do
+    case_result =
+      case format do
+        "json" ->
+          content = Jason.encode!(ir_json, pretty: true)
+          filename = "llm_pvm_output_#{DateTime.to_unix(DateTime.utc_now())}.json"
+
+          socket
+          |> push_event("download", %{content: content, filename: filename, type: "application/json"})
+          |> put_flash(:info, "IR JSON exported successfully")
+
+        "yaml" ->
+          # Note: Would need YamlElixir dependency for full YAML support
+          content = Jason.encode!(ir_json, pretty: true)
+          filename = "llm_pvm_output_#{DateTime.to_unix(DateTime.utc_now())}.yaml"
+
+          socket
+          |> push_event("download", %{content: content, filename: filename, type: "text/yaml"})
+          |> put_flash(:info, "IR YAML exported successfully")
+
+        _ ->
+          put_flash(socket, :error, "Unsupported export format: #{format}")
+      end
+
+    then(case_result, &{:noreply, &1})
+  end
+
+  defp format_compilation_message(result) do
+    case result do
+      %{success: true, compilation_time_ms: time, token_savings: %{percentage: savings}} ->
+        "Compilation successful (#{time}ms) - #{Float.round(savings, 1)}% token savings"
+
+      %{success: true, compilation_time_ms: time} ->
+        "Compilation successful (#{time}ms)"
+
+      %{success: false, errors: [error | _]} ->
+        "Compilation failed: #{error}"
+
+      %{success: false} ->
+        "Compilation failed: Unknown error"
+    end
+  end
+
+  defp get_default_code do
+    """
+    HYGIENE_CHECK → COMPILE → VALIDATE → REPORT
+    """
+  end
+
+  defp format_token_savings(nil), do: "N/A"
+
+  defp format_token_savings(%{original: orig, compressed: comp, percentage: pct}) do
+    "#{orig} → #{comp} tokens (#{Float.round(pct, 1)}% savings)"
+  end
+
+  defp format_compilation_time(time_ms) when is_integer(time_ms) do
+    cond do
+      time_ms < 1000 -> "#{time_ms}ms"
+      time_ms < 60_000 -> "#{Float.round(time_ms / 1000, 1)}s"
+      true -> "#{Float.round(time_ms / 60_000, 1)}m"
+    end
+  end
+
+  defp format_compilation_time(_), do: "N/A"
+
+  defp result_panel_class(%{success: true}), do: "border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900"
+  defp result_panel_class(%{success: false}), do: "border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900"
+  defp result_panel_class(_), do: "border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800"
+
+  defp result_icon(%{success: true}), do: "hero-check-circle text-green-500"
+  defp result_icon(%{success: false}), do: "hero-x-circle text-red-500"
+  defp result_icon(_), do: "hero-question-mark-circle text-gray-500"
+end
