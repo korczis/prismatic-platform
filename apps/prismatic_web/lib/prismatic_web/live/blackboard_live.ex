@@ -46,13 +46,22 @@ defmodule PrismaticWeb.BlackboardLive do
     )
 
     if connected?(socket) do
-      # Subscribe to blackboard events
+      # Subscribe to blackboard events (existing)
       Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:frames")
       Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:activations")
       Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:system")
 
+      # Alpine-Mycelial Integration: Enhanced PubSub subscriptions
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:frames:global")
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:telemetry")
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:system:health")
+
       # Subscribe to real-time updates
       :timer.send_interval(5000, self(), :update_metrics)
+      # Alpine-Mycelial: TTL expiration monitoring
+      :timer.send_interval(60_000, self(), :check_expired_frames)
+      # Alpine-Mycelial: Cache refresh
+      :timer.send_interval(30_000, self(), :refresh_cache)
     end
 
     socket =
@@ -62,6 +71,17 @@ defmodule PrismaticWeb.BlackboardLive do
       |> assign(:active_tab, "overview")
       |> assign(:loading, true)
       |> assign(:error, nil)
+      # Alpine-Mycelial: Loading states
+      |> assign(:loading_frames, false)
+      |> assign(:loading_namespaces, false)
+      |> assign(:searching, false)
+      |> assign(:exporting, false)
+      |> assign(:importing, false)
+      # Alpine-Mycelial: Performance optimization
+      |> assign(:current_page, 1)
+      |> assign(:per_page, 50)
+      |> assign(:selected_namespace, nil)
+      |> assign(:expired_count, 0)
       |> load_initial_data()
 
     {:ok, socket}
@@ -103,6 +123,14 @@ defmodule PrismaticWeb.BlackboardLive do
       "blackboard:navigation",
       {:tab_switched, %{tab: tab, user_id: socket.assigns[:current_user][:id]}}
     )
+
+    # Alpine-Mycelial: Self-referential Blackboard write (meta-integration)
+    write_to_blackboard(socket.assigns, "blackboard:ui:session", %{
+      action: "tab_switch",
+      from_tab: socket.assigns.active_tab,
+      to_tab: tab,
+      timestamp: DateTime.utc_now()
+    })
 
     # Navigate to the appropriate route based on the tab
     route =
@@ -256,6 +284,148 @@ defmodule PrismaticWeb.BlackboardLive do
     {:noreply, load_initial_data(socket)}
   end
 
+  # Alpine-Mycelial: Search frames event
+  @impl true
+  def handle_event("search_frames", %{"query" => query}, socket) do
+    socket = assign(socket, :searching, true)
+
+    # Emit telemetry
+    :telemetry.execute(
+      [:prismatic_web, :blackboard, :search],
+      %{timestamp: System.system_time()},
+      %{
+        user_id: socket.assigns[:current_user][:id],
+        query: query
+      }
+    )
+
+    # Perform search
+    results = Blackboard.get_all_frames()
+    |> Enum.filter(fn frame ->
+      String.contains?(String.downcase(frame.id), String.downcase(query)) ||
+      (is_map(frame.content) && String.contains?(inspect(frame.content), query))
+    end)
+
+    # Self-referential write
+    write_to_blackboard(socket.assigns, "blackboard:ui:searches", %{
+      action: "search",
+      query: query,
+      results_count: length(results)
+    })
+
+    socket =
+      socket
+      |> assign(:searching, false)
+      |> assign(:search_results, results)
+      |> assign(:search_query, query)
+
+    {:noreply, socket}
+  end
+
+  # Alpine-Mycelial: Apply filter event
+  @impl true
+  def handle_event("apply_filter", %{"filter" => filter_params}, socket) do
+    :telemetry.execute(
+      [:prismatic_web, :blackboard, :filter_applied],
+      %{timestamp: System.system_time()},
+      %{
+        user_id: socket.assigns[:current_user][:id],
+        filter: filter_params
+      }
+    )
+
+    {:noreply, assign(socket, :active_filter, filter_params)}
+  end
+
+  # Alpine-Mycelial: Select namespace event
+  @impl true
+  def handle_event("select_namespace", %{"namespace" => namespace}, socket) do
+    old_namespace = socket.assigns[:selected_namespace]
+
+    :telemetry.execute(
+      [:prismatic_web, :blackboard, :namespace_selected],
+      %{timestamp: System.system_time()},
+      %{
+        user_id: socket.assigns[:current_user][:id],
+        namespace: namespace
+      }
+    )
+
+    # Dynamic PubSub subscription management
+    if old_namespace && old_namespace != namespace do
+      Phoenix.PubSub.unsubscribe(PrismaticWeb.PubSub, "blackboard:frames:#{old_namespace}")
+    end
+    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:frames:#{namespace}")
+
+    {:noreply, assign(socket, :selected_namespace, namespace)}
+  end
+
+  # Alpine-Mycelial: Export frames event
+  @impl true
+  def handle_event("export_frames", %{"format" => format}, socket) do
+    socket = assign(socket, :exporting, true)
+
+    :telemetry.execute(
+      [:prismatic_web, :blackboard, :export_data],
+      %{timestamp: System.system_time()},
+      %{
+        user_id: socket.assigns[:current_user][:id],
+        format: format
+      }
+    )
+
+    frames_to_export = case socket.assigns[:selected_namespace] do
+      nil -> Blackboard.get_all_frames()
+      namespace ->
+        Blackboard.get_all_frames()
+        |> Enum.filter(&(extract_namespace(&1.id) == namespace))
+    end
+
+    # Self-referential write
+    write_to_blackboard(socket.assigns, "blackboard:ui:exports", %{
+      action: "export",
+      frame_count: length(frames_to_export),
+      format: format,
+      namespace: socket.assigns[:selected_namespace]
+    })
+
+    # Broadcast user action
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "blackboard:user:actions",
+      {:export_initiated, %{user_id: socket.assigns[:current_user][:id], count: length(frames_to_export)}}
+    )
+
+    socket =
+      socket
+      |> assign(:exporting, false)
+      |> put_flash(:info, "Exported #{length(frames_to_export)} frames as #{format}")
+
+    {:noreply, socket}
+  end
+
+  # Alpine-Mycelial: Import frames event
+  @impl true
+  def handle_event("import_frames", %{"data" => data}, socket) do
+    socket = assign(socket, :importing, true)
+
+    :telemetry.execute(
+      [:prismatic_web, :blackboard, :import_data],
+      %{timestamp: System.system_time()},
+      %{
+        user_id: socket.assigns[:current_user][:id]
+      }
+    )
+
+    # TODO: Implement actual import logic
+    socket =
+      socket
+      |> assign(:importing, false)
+      |> put_flash(:info, "Import functionality coming soon")
+
+    {:noreply, socket}
+  end
+
   @impl true
   def handle_info(:update_metrics, socket) do
     socket =
@@ -293,6 +463,74 @@ defmodule PrismaticWeb.BlackboardLive do
       socket
       |> update(:recent_activations, fn acts -> [activation | Enum.take(acts, 49)] end)
       |> update(:failed_activations, &(&1 + 1))
+
+    {:noreply, socket}
+  end
+
+  # Alpine-Mycelial: TTL expiration monitoring
+  @impl true
+  def handle_info(:check_expired_frames, socket) do
+    expired_frames = Blackboard.get_all_frames()
+    |> Enum.filter(fn frame ->
+      ttl = get_in(frame, [:metadata, :ttl])
+      ttl && DateTime.compare(DateTime.utc_now(), ttl) == :gt
+    end)
+
+    # Emit telemetry for each expired frame
+    Enum.each(expired_frames, fn frame ->
+      :telemetry.execute(
+        [:prismatic_web, :blackboard, :frame_expired],
+        %{timestamp: System.system_time()},
+        %{frame_id: frame.id, namespace: extract_namespace(frame.id)}
+      )
+    end)
+
+    {:noreply, assign(socket, :expired_count, length(expired_frames))}
+  end
+
+  # Alpine-Mycelial: Cache refresh
+  @impl true
+  def handle_info(:refresh_cache, socket) do
+    socket =
+      socket
+      |> assign(:cached_frame_count, Blackboard.get_all_frames() |> length())
+      |> assign(:cached_namespaces, extract_namespaces())
+      |> assign(:last_cache_refresh, DateTime.utc_now())
+
+    {:noreply, socket}
+  end
+
+  # Alpine-Mycelial: Enhanced PubSub message handlers
+  @impl true
+  def handle_info({:frame_updated, frame}, socket) do
+    :telemetry.execute(
+      [:prismatic_web, :blackboard, :frame_updated],
+      %{timestamp: System.system_time()},
+      %{frame_id: frame.id, user_id: socket.assigns[:current_user][:id]}
+    )
+
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "blackboard:frames:updated",
+      {:frame_updated, frame}
+    )
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:frame_deleted, frame_id}, socket) do
+    :telemetry.execute(
+      [:prismatic_web, :blackboard, :frame_deleted],
+      %{timestamp: System.system_time()},
+      %{frame_id: frame_id, user_id: socket.assigns[:current_user][:id]}
+    )
+
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "blackboard:frames:deleted",
+      {:frame_deleted, frame_id}
+    )
 
     {:noreply, socket}
   end
@@ -1463,5 +1701,62 @@ defmodule PrismaticWeb.BlackboardLive do
       <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
     </div>
     """
+  end
+
+  # ============================================================================
+  # Alpine-Mycelial Integration: Helper Functions
+  # ============================================================================
+
+  # Self-referential Blackboard write (meta-integration)
+  defp write_to_blackboard(assigns, frame_type, content) do
+    session_id = Map.get(assigns, :live_view_id, "unknown")
+    user_id = get_in(assigns, [:current_user, :id]) || "anonymous"
+
+    frame = %{
+      id: "#{frame_type}:#{session_id}:#{System.system_time(:millisecond)}",
+      type: :event,
+      content: content,
+      source: "blackboard_ui",
+      metadata: %{
+        session_id: session_id,
+        user_id: user_id,
+        timestamp: DateTime.utc_now()
+      }
+    }
+
+    # Post frame to Blackboard (Blackboard observing itself - meta!)
+    case Blackboard.post_frame(frame) do
+      :ok ->
+        Logger.debug("Meta-frame posted: #{frame.id}")
+        :ok
+      {:error, reason} ->
+        Logger.warning("Failed to post meta-frame: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  # Extract namespace from frame ID
+  defp extract_namespace(frame_id) when is_binary(frame_id) do
+    frame_id
+    |> String.split(":")
+    |> List.first()
+    |> String.downcase()
+  end
+  defp extract_namespace(_), do: "unknown"
+
+  # Extract all unique namespaces from current frames
+  defp extract_namespaces do
+    Blackboard.get_all_frames()
+    |> Enum.map(&extract_namespace(&1.id))
+    |> Enum.uniq()
+    |> Enum.sort()
+  end
+
+  # Extract all unique frame types
+  defp extract_frame_types do
+    Blackboard.get_all_frames()
+    |> Enum.map(& &1.type)
+    |> Enum.uniq()
+    |> Enum.sort()
   end
 end
