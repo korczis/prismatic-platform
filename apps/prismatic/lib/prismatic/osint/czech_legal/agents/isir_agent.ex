@@ -44,6 +44,8 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
 
   # 45 seconds (longer for ISIR)
   @timeout 45_000
+  # Rate limit: 10 requests per minute
+  @rate_limit 10
 
   # Client API
 
@@ -143,17 +145,18 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
   def register_with_system do
     agent_id = "isir_agent_#{:erlang.unique_integer([:positive])}"
 
-    # TODO: Integrate with PrismaticAgents.Registry when available
-    # PrismaticAgents.Registry.register_agent(%{
-    #   id: agent_id,
-    #   type: :osint_insolvency,
-    #   capabilities: [:insolvency_search, :bankruptcy_analysis],
-    #   status: :idle,
-    #   metadata: %{
-    #     source: :isir_justice_cz,
-    #     rate_limit: @rate_limit
-    #   }
-    # })
+    agent_spec = %{
+      id: agent_id,
+      type: "osint_insolvency",
+      capabilities: ["insolvency_search", "bankruptcy_analysis"],
+      metadata: %{
+        source: "isir_justice_cz",
+        rate_limit: @rate_limit,
+        description: "Czech insolvency register (ISIR) search agent"
+      }
+    }
+
+    :ok = PrismaticAgents.Registry.register_agent(self(), agent_spec)
 
     {:ok, agent_id}
   end
@@ -163,6 +166,20 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
   @impl true
   def init(_opts) do
     Logger.info("ISIRAgent started")
+
+    # Register with PrismaticAgents.Registry
+    agent_spec = %{
+      id: "isir_agent",
+      type: "osint_insolvency",
+      capabilities: ["insolvency_search", "bankruptcy_analysis"],
+      metadata: %{
+        source: "isir_justice_cz",
+        rate_limit: @rate_limit,
+        description: "Czech insolvency register (ISIR) search agent"
+      }
+    }
+
+    :ok = PrismaticAgents.Registry.register_agent(self(), agent_spec)
 
     :telemetry.execute(
       [:prismatic_osint, :agent, :started],

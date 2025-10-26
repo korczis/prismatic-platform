@@ -1,5 +1,6 @@
 defmodule PrismaticStorage.DistributedRegistryTest do
-  use ExUnit.Case, async: false  # Changed to false since we're testing a global registry
+  # Changed to false since we're testing a global registry
+  use ExUnit.Case, async: false
 
   alias PrismaticStorage.DistributedRegistry
 
@@ -12,6 +13,7 @@ defmodule PrismaticStorage.DistributedRegistryTest do
       nil ->
         # If not started, start it for testing
         {:ok, _pid} = start_supervised({DistributedRegistry, []})
+
       _pid ->
         :ok
     end
@@ -65,6 +67,7 @@ defmodule PrismaticStorage.DistributedRegistryTest do
       assert Map.has_key?(health, :adapter_count)
     end
   end
+
   describe "edge and error cases" do
     test "duplicate registration returns error" do
       DistributedRegistry.register(:dup, @adapter)

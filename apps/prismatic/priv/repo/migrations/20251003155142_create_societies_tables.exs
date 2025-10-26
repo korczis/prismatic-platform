@@ -36,8 +36,12 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
     # Society agents - agent membership and role assignments within societies
     create table(:society_agents, primary_key: false) do
       add :id, :binary_id, primary_key: true
-      add :society_id, references(:societies, type: :binary_id, on_delete: :delete_all), null: false
-      add :agent_id, :string, null: false  # References external agent system
+
+      add :society_id, references(:societies, type: :binary_id, on_delete: :delete_all),
+        null: false
+
+      # References external agent system
+      add :agent_id, :string, null: false
       add :role, :string, null: false, default: "worker"
       add :status, :string, null: false, default: "active"
       add :capabilities, {:array, :string}, default: []
@@ -65,14 +69,18 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
     # Society workflows - workflow definitions with execution patterns and dependencies
     create table(:society_workflows, primary_key: false) do
       add :id, :binary_id, primary_key: true
-      add :society_id, references(:societies, type: :binary_id, on_delete: :delete_all), null: false
+
+      add :society_id, references(:societies, type: :binary_id, on_delete: :delete_all),
+        null: false
+
       add :name, :string, null: false
       add :description, :text
       add :version, :string, null: false, default: "1.0.0"
       add :status, :string, null: false, default: "draft"
 
       # Workflow definition
-      add :definition, :map, null: false  # JSON workflow definition
+      # JSON workflow definition
+      add :definition, :map, null: false
       add :execution_pattern, :string, null: false, default: "sequential"
       add :dependencies, {:array, :binary_id}, default: []
       add :required_capabilities, {:array, :string}, default: []
@@ -102,7 +110,10 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
     # Society tasks - individual task management with assignment and status tracking
     create table(:society_tasks, primary_key: false) do
       add :id, :binary_id, primary_key: true
-      add :society_id, references(:societies, type: :binary_id, on_delete: :delete_all), null: false
+
+      add :society_id, references(:societies, type: :binary_id, on_delete: :delete_all),
+        null: false
+
       add :workflow_id, references(:society_workflows, type: :binary_id, on_delete: :nilify_all)
       add :parent_task_id, references(:society_tasks, type: :binary_id, on_delete: :nilify_all)
 
@@ -147,9 +158,15 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
     # Society executions - workflow execution instances with progress and results
     create table(:society_executions, primary_key: false) do
       add :id, :binary_id, primary_key: true
-      add :society_id, references(:societies, type: :binary_id, on_delete: :delete_all), null: false
-      add :workflow_id, references(:society_workflows, type: :binary_id, on_delete: :delete_all), null: false
-      add :parent_execution_id, references(:society_executions, type: :binary_id, on_delete: :nilify_all)
+
+      add :society_id, references(:societies, type: :binary_id, on_delete: :delete_all),
+        null: false
+
+      add :workflow_id, references(:society_workflows, type: :binary_id, on_delete: :delete_all),
+        null: false
+
+      add :parent_execution_id,
+          references(:society_executions, type: :binary_id, on_delete: :nilify_all)
 
       add :status, :string, null: false, default: "pending"
       add :execution_mode, :string, null: false, default: "normal"
@@ -193,14 +210,19 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
     # Society collaborations - agent collaboration tracking and shared memory management
     create table(:society_collaborations, primary_key: false) do
       add :id, :binary_id, primary_key: true
-      add :society_id, references(:societies, type: :binary_id, on_delete: :delete_all), null: false
+
+      add :society_id, references(:societies, type: :binary_id, on_delete: :delete_all),
+        null: false
+
       add :execution_id, references(:society_executions, type: :binary_id, on_delete: :delete_all)
       add :task_id, references(:society_tasks, type: :binary_id, on_delete: :delete_all)
 
       add :collaboration_type, :string, null: false, default: "task_sharing"
       add :status, :string, null: false, default: "active"
-      add :participants, {:array, :string}, null: false  # Agent IDs
-      add :coordinator_agent, :string  # Lead agent ID
+      # Agent IDs
+      add :participants, {:array, :string}, null: false
+      # Lead agent ID
+      add :coordinator_agent, :string
 
       # Collaboration data and shared memory
       add :shared_context, :map, default: %{}
@@ -237,52 +259,74 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
 
     # Add check constraints for valid enum values
     create constraint(:societies, :valid_type,
-             check: "type IN ('osint', 'threat', 'compliance', 'analysis', 'research', 'custom')")
+             check: "type IN ('osint', 'threat', 'compliance', 'analysis', 'research', 'custom')"
+           )
 
     create constraint(:societies, :valid_status,
-             check: "status IN ('created', 'active', 'idle', 'paused', 'archived', 'error')")
+             check: "status IN ('created', 'active', 'idle', 'paused', 'archived', 'error')"
+           )
 
     create constraint(:society_agents, :valid_role,
-             check: "role IN ('leader', 'specialist', 'worker', 'advisor', 'observer', 'coordinator')")
+             check:
+               "role IN ('leader', 'specialist', 'worker', 'advisor', 'observer', 'coordinator')"
+           )
 
     create constraint(:society_agents, :valid_status,
-             check: "status IN ('active', 'inactive', 'busy', 'unavailable', 'suspended')")
+             check: "status IN ('active', 'inactive', 'busy', 'unavailable', 'suspended')"
+           )
 
     create constraint(:society_workflows, :valid_status,
-             check: "status IN ('draft', 'active', 'deprecated', 'archived')")
+             check: "status IN ('draft', 'active', 'deprecated', 'archived')"
+           )
 
     create constraint(:society_workflows, :valid_execution_pattern,
-             check: "execution_pattern IN ('sequential', 'parallel', 'conditional', 'hybrid', 'event_driven')")
+             check:
+               "execution_pattern IN ('sequential', 'parallel', 'conditional', 'hybrid', 'event_driven')"
+           )
 
     create constraint(:society_tasks, :valid_status,
-             check: "status IN ('pending', 'planning', 'in_progress', 'review', 'completed', 'failed', 'cancelled', 'blocked')")
+             check:
+               "status IN ('pending', 'planning', 'in_progress', 'review', 'completed', 'failed', 'cancelled', 'blocked')"
+           )
 
     create constraint(:society_tasks, :valid_priority,
-             check: "priority IN ('critical', 'high', 'normal', 'low', 'deferred')")
+             check: "priority IN ('critical', 'high', 'normal', 'low', 'deferred')"
+           )
 
     create constraint(:society_tasks, :valid_progress,
-             check: "progress_percentage >= 0 AND progress_percentage <= 100")
+             check: "progress_percentage >= 0 AND progress_percentage <= 100"
+           )
 
     create constraint(:society_executions, :valid_status,
-             check: "status IN ('pending', 'initializing', 'running', 'paused', 'completed', 'failed', 'cancelled', 'timeout')")
+             check:
+               "status IN ('pending', 'initializing', 'running', 'paused', 'completed', 'failed', 'cancelled', 'timeout')"
+           )
 
     create constraint(:society_executions, :valid_execution_mode,
-             check: "execution_mode IN ('normal', 'debug', 'simulation', 'test', 'recovery')")
+             check: "execution_mode IN ('normal', 'debug', 'simulation', 'test', 'recovery')"
+           )
 
     create constraint(:society_executions, :valid_trigger_type,
-             check: "trigger_type IN ('manual', 'scheduled', 'event', 'api', 'webhook', 'dependency')")
+             check:
+               "trigger_type IN ('manual', 'scheduled', 'event', 'api', 'webhook', 'dependency')"
+           )
 
     create constraint(:society_executions, :valid_progress,
-             check: "progress_percentage >= 0 AND progress_percentage <= 100")
+             check: "progress_percentage >= 0 AND progress_percentage <= 100"
+           )
 
     create constraint(:society_collaborations, :valid_collaboration_type,
-             check: "collaboration_type IN ('task_sharing', 'knowledge_sharing', 'decision_making', 'consensus_building', 'peer_review', 'mentoring')")
+             check:
+               "collaboration_type IN ('task_sharing', 'knowledge_sharing', 'decision_making', 'consensus_building', 'peer_review', 'mentoring')"
+           )
 
     create constraint(:society_collaborations, :valid_status,
-             check: "status IN ('active', 'paused', 'completed', 'failed', 'cancelled')")
+             check: "status IN ('active', 'paused', 'completed', 'failed', 'cancelled')"
+           )
 
     # Ensure participants array is not empty for collaborations
     create constraint(:society_collaborations, :participants_not_empty,
-             check: "array_length(participants, 1) > 0")
+             check: "array_length(participants, 1) > 0"
+           )
   end
 end

@@ -515,6 +515,200 @@ export const MCPHooks = {
         this.chart.destroy();
       }
     }
+  },
+
+  /**
+   * Executions Chart
+   * Real-time tool executions per minute tracking
+   */
+  ExecutionsChart: {
+    mounted() {
+      const ctx = this.el.getContext('2d');
+
+      // Initialize data buffer for last 20 points
+      this.dataBuffer = {
+        labels: [],
+        data: []
+      };
+
+      this.chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Executions/min',
+            data: [],
+            borderColor: 'rgb(147, 51, 234)', // Purple-600
+            backgroundColor: 'rgba(147, 51, 234, 0.1)',
+            tension: 0.4,
+            fill: true,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          animation: {
+            duration: 300
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                precision: 0
+              },
+              title: {
+                display: true,
+                text: 'Executions/min'
+              }
+            },
+            x: {
+              display: true,
+              title: {
+                display: true,
+                text: 'Time'
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top'
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false
+            }
+          }
+        }
+      });
+
+      // Handle real-time updates from LiveView
+      this.handleEvent('update_executions', (data) => {
+        const now = new Date();
+        const timeLabel = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        // Keep last 20 data points
+        if (this.dataBuffer.labels.length >= 20) {
+          this.dataBuffer.labels.shift();
+          this.dataBuffer.data.shift();
+        }
+
+        this.dataBuffer.labels.push(timeLabel);
+        this.dataBuffer.data.push(data.executions);
+
+        this.chart.data.labels = this.dataBuffer.labels;
+        this.chart.data.datasets[0].data = this.dataBuffer.data;
+        this.chart.update('none'); // No animation for smoother real-time updates
+      });
+    },
+
+    destroyed() {
+      if (this.chart) {
+        this.chart.destroy();
+      }
+    }
+  },
+
+  /**
+   * Events Chart
+   * Real-time PubSub event stream activity tracking
+   */
+  EventsChart: {
+    mounted() {
+      const ctx = this.el.getContext('2d');
+
+      // Initialize data buffer for last 20 points
+      this.dataBuffer = {
+        labels: [],
+        data: []
+      };
+
+      this.chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Events/sec',
+            data: [],
+            borderColor: 'rgb(245, 158, 11)', // Amber-600
+            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+            tension: 0.4,
+            fill: true,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          animation: {
+            duration: 300
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                precision: 0
+              },
+              title: {
+                display: true,
+                text: 'Events/sec'
+              }
+            },
+            x: {
+              display: true,
+              title: {
+                display: true,
+                text: 'Time'
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top'
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false
+            }
+          }
+        }
+      });
+
+      // Handle real-time updates from LiveView
+      this.handleEvent('update_events', (data) => {
+        const now = new Date();
+        const timeLabel = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        // Keep last 20 data points
+        if (this.dataBuffer.labels.length >= 20) {
+          this.dataBuffer.labels.shift();
+          this.dataBuffer.data.shift();
+        }
+
+        this.dataBuffer.labels.push(timeLabel);
+        this.dataBuffer.data.push(data.events);
+
+        this.chart.data.labels = this.dataBuffer.labels;
+        this.chart.data.datasets[0].data = this.dataBuffer.data;
+        this.chart.update('none'); // No animation for smoother real-time updates
+      });
+    },
+
+    destroyed() {
+      if (this.chart) {
+        this.chart.destroy();
+      }
+    }
   }
 };
 

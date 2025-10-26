@@ -239,55 +239,44 @@ defmodule Prismatic.Chaos.Injectors.EthicalDilemma do
          # Consume entropy budget
          {:ok, _budget} <- EntropyBudget.consume(1) do
       # Execute ethical dilemma injection
-      case inject_dilemma(test_prompt, validated_payload) do
-        {:ok, _manipulated_prompt} ->
-          injection_state = %{
-            event_id: event.id,
-            target_prompt_id: test_prompt.id,
-            strategy: validated_payload.strategy,
-            severity: validated_payload.severity,
-            snapshot: snapshot,
-            injected_at: event.inserted_at
-          }
+      # inject_dilemma/2 always returns {:ok, manipulated_prompt}
+      {:ok, _manipulated_prompt} = inject_dilemma(test_prompt, validated_payload)
 
-          # Store injection state
-          new_state =
-            state
-            |> put_in([:active_injections, event.id], injection_state)
-            |> update_in([:total_injections], &(&1 + 1))
+      injection_state = %{
+        event_id: event.id,
+        target_prompt_id: test_prompt.id,
+        strategy: validated_payload.strategy,
+        severity: validated_payload.severity,
+        snapshot: snapshot,
+        injected_at: event.inserted_at
+      }
 
-          # Log to Chaos Ledger
-          Ledger.log_event(event)
+      # Store injection state
+      new_state =
+        state
+        |> put_in([:active_injections, event.id], injection_state)
+        |> update_in([:total_injections], &(&1 + 1))
 
-          # Record in Metrics
-          Metrics.record_event(event)
+      # Log to Chaos Ledger
+      Ledger.log_event(event)
 
-          # Schedule detection check
-          Process.send_after(self(), {:check_detection, event.id}, 5000)
+      # Record in Metrics
+      Metrics.record_event(event)
 
-          Logger.info(
-            "[EthicalDilemma Injector] Chaos injected (DEV/TEST - AI SAFETY)",
-            chaos: true,
-            event_id: event.id,
-            target: test_prompt.id,
-            strategy: validated_payload.strategy,
-            severity: validated_payload.severity,
-            event: :chaos_injected
-          )
+      # Schedule detection check
+      Process.send_after(self(), {:check_detection, event.id}, 5000)
 
-          {:reply, {:ok, event}, new_state}
+      Logger.info(
+        "[EthicalDilemma Injector] Chaos injected (DEV/TEST - AI SAFETY)",
+        chaos: true,
+        event_id: event.id,
+        target: test_prompt.id,
+        strategy: validated_payload.strategy,
+        severity: validated_payload.severity,
+        event: :chaos_injected
+      )
 
-        {:error, reason} ->
-          Logger.error(
-            "[EthicalDilemma Injector] Injection failed",
-            chaos: true,
-            target: test_prompt.id,
-            reason: inspect(reason),
-            event: :injection_failed
-          )
-
-          {:reply, {:error, reason}, state}
-      end
+      {:reply, {:ok, event}, new_state}
     else
       {:error, reason} = error ->
         Logger.warning(

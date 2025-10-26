@@ -196,13 +196,13 @@ defmodule PrismaticWeb.OsintPersonProfileLive do
   defp format_date(%Date{} = date), do: Calendar.strftime(date, "%d.%m.%Y")
   defp format_date(date) when is_binary(date), do: date
 
-  defp format_currency(nil), do: "N/A"
+  defp _format_currency(nil), do: "N/A"
 
-  defp format_currency(amount) when is_number(amount) do
+  defp _format_currency(amount) when is_number(amount) do
     "#{Number.Delimit.number_to_delimited(amount, precision: 0)} Kč"
   end
 
-  defp format_currency(amount), do: amount
+  defp _format_currency(amount), do: amount
 
   defp tab_active_class(tab, active_tab) when tab == active_tab do
     "inline-flex items-center px-4 py-3 text-blue-600 bg-blue-50 dark:bg-blue-900/50 dark:text-blue-400 border-b-2 border-blue-600"

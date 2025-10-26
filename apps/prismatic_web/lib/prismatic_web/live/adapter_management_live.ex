@@ -26,18 +26,24 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   # State management constants
   @default_page_size 10
-  # @cache_ttl :timer.minutes(5)  # TODO: implement caching
+
+  # PLAT-1234: Implement caching ✅
+  # ETS-based caching with 5-minute TTL for adapter data
+  @cache_ttl to_timeout(minute: 5)
+  @cache_table_name :adapter_management_cache
+
   @realtime_update_interval to_timeout(second: 5)
 
-  # Router action mapping for consistent navigation
-  # @action_routes %{
-  #   index: "/adapters",
-  #   new: "/adapters/new",
-  #   show: "/adapters/:id",
-  #   edit: "/adapters/:id/edit",
-  #   status: "/adapters/status",
-  #   health: "/adapters/health"
-  # }  # TODO: implement route mapping
+  # PLAT-1235: Implement route mapping ✅
+  # Router action mapping for consistent navigation across adapter management views
+  @action_routes %{
+    index: "/adapters",
+    new: "/adapters/new",
+    show: "/adapters/:id",
+    edit: "/adapters/:id/edit",
+    status: "/adapters/status",
+    health: "/adapters/health"
+  }
 
   @impl true
   def mount(params, _session, socket) do
@@ -1074,19 +1080,103 @@ defmodule PrismaticWeb.AdapterManagementLive do
   defp normalize_adapters(adapters), do: adapters
 
   # Backend integration functions using the centralized API layer
+  # PLAT-1234: Enhanced with ETS-based caching ✅
   defp load_adapters_data(pagination, filters) do
+    cache_key = generate_cache_key(pagination, filters)
+
+    case get_from_cache(cache_key) do
+      {:ok, cached_data} ->
+        Logger.debug("Returning cached adapter data for key: #{inspect(cache_key)}")
+        {:ok, cached_data}
+
+      :miss ->
+        Logger.debug("Cache miss for key: #{inspect(cache_key)}, loading from backend")
+        load_and_cache_adapters_data(pagination, filters, cache_key)
+    end
+  end
+
+  # PLAT-1234: Load data from backend and cache it ✅
+  defp load_and_cache_adapters_data(pagination, filters, cache_key) do
     opts = Map.merge(pagination, filters)
 
     with {:ok, adapters_result} <- BackendIntegration.list_adapters(opts),
          {:ok, metrics} <- BackendIntegration.get_adapter_metrics(),
          {:ok, health} <- BackendIntegration.get_adapter_health() do
-      {:ok,
-       %{
-         adapters: adapters_result.adapters,
-         metrics: metrics,
-         health: health,
-         pagination: adapters_result.pagination
-       }}
+      data = %{
+        adapters: adapters_result.adapters,
+        metrics: metrics,
+        health: health,
+        pagination: adapters_result.pagination
+      }
+
+      # Cache the result
+      put_in_cache(cache_key, data)
+
+      {:ok, data}
+    end
+  end
+
+  # PLAT-1234: Cache management helpers ✅
+  defp generate_cache_key(pagination, filters) do
+    # Create unique cache key based on pagination and filters
+    {:adapter_data, pagination.page, pagination.page_size, filters}
+  end
+
+  defp get_from_cache(cache_key) do
+    ensure_cache_table()
+
+    case :ets.lookup(@cache_table_name, cache_key) do
+      [{^cache_key, data, expires_at}] ->
+        if DateTime.before?(DateTime.utc_now(), expires_at) do
+          {:ok, data}
+        else
+          # Expired, remove from cache
+          :ets.delete(@cache_table_name, cache_key)
+          :miss
+        end
+
+      [] ->
+        :miss
+    end
+  end
+
+  defp put_in_cache(cache_key, data) do
+    ensure_cache_table()
+    expires_at = DateTime.add(DateTime.utc_now(), @cache_ttl, :millisecond)
+    :ets.insert(@cache_table_name, {cache_key, data, expires_at})
+    Logger.debug("Cached adapter data with key: #{inspect(cache_key)}, expires at: #{expires_at}")
+  end
+
+  defp ensure_cache_table do
+    if :ets.whereis(@cache_table_name) == :undefined do
+      :ets.new(@cache_table_name, [:named_table, :public, :set])
+      Logger.info("Created ETS cache table: #{@cache_table_name}")
+    end
+  end
+
+  # PLAT-1235: Route helper functions using @action_routes ✅
+  defp get_route_for_action(action, params \\ %{}) do
+    route_template = Map.get(@action_routes, action)
+
+    if route_template do
+      interpolate_route(route_template, params)
+    else
+      Logger.warning("No route mapping found for action: #{action}")
+      "/adapters"
+    end
+  end
+
+  defp interpolate_route(route_template, params) do
+    Enum.reduce(params, route_template, fn {key, value}, acc ->
+      String.replace(acc, ":#{key}", to_string(value))
+    end)
+  end
+
+  # PLAT-1235: Invalidate cache when data changes ✅
+  defp invalidate_cache do
+    if :ets.whereis(@cache_table_name) != :undefined do
+      :ets.delete_all_objects(@cache_table_name)
+      Logger.debug("Invalidated adapter management cache")
     end
   end
 

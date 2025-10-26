@@ -643,7 +643,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
 
     Enum.filter(results, fn case_info ->
       case parse_date(case_info.date) do
-        # TODO: Implement actual date parsing
+        # TODO(PLAT-1205): Implement actual date parsing [priority:high, misc]
         _ -> false
       end
     end)

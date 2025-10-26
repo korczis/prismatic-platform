@@ -58,7 +58,7 @@ defmodule PrismaticWeb.API.AuditController do
       format: [
         in: :query,
         description: "Export format",
-        schema: %OpenApiSpex.Schema{
+        schema: %Schema{
           type: :string,
           enum: ["json", "csv", "xml"]
         },

@@ -26,10 +26,9 @@ defmodule PrismaticStorage.Application do
       # Built-in Registry for storing adapters (renamed to avoid conflict with our GenServer)
       {Registry, keys: :unique, name: PrismaticStorage.AdapterRegistry},
       # Our custom registry GenServer (will be deprecated in favor of DistributedRegistry)
-      PrismaticStorage.Registry,
+      PrismaticStorage.Registry
 
-      # 5. Metrics collection service
-      PrismaticStorage.MetricsCollector
+      # Note: MetricsCollector is managed by Prismatic.Storage.Supervisor for proper coordination
     ]
 
     # Attach telemetry handlers

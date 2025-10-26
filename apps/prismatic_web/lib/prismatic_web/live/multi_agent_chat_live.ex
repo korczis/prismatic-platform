@@ -11,7 +11,9 @@ defmodule PrismaticWeb.MultiAgentChatLive do
   use PrismaticWeb, :live_view
 
   alias Prismatic.Societies
-  alias PrismaticWeb.LLM.Providers.{OpenAIAdapter, AnthropicAdapter, OllamaAdapter}
+  alias PrismaticWeb.LLM.Providers.AnthropicAdapter
+  alias PrismaticWeb.LLM.Providers.OllamaAdapter
+  alias PrismaticWeb.LLM.Providers.OpenAIAdapter
 
   require Logger
 
@@ -86,8 +88,7 @@ defmodule PrismaticWeb.MultiAgentChatLive do
     agents = socket.assigns.agents
 
     # Process with each agent concurrently
-    agents
-    |> Enum.each(fn agent ->
+    Enum.each(agents, fn agent ->
       Task.start(fn ->
         response = get_agent_response(agent, user_message)
         send(self(), {:agent_response, agent, response})
@@ -110,10 +111,7 @@ defmodule PrismaticWeb.MultiAgentChatLive do
 
     # Check if this is the last agent response
     agents_count = length(socket.assigns.agents)
-    current_agent_messages =
-      socket.assigns.messages
-      |> Enum.filter(&(&1.role == :agent))
-      |> Enum.count()
+    current_agent_messages = Enum.count(socket.assigns.messages, &(&1.role == :agent))
 
     loading = current_agent_messages + 1 < agents_count
 
@@ -214,7 +212,7 @@ defmodule PrismaticWeb.MultiAgentChatLive do
   defp default_model(:ollama), do: "llama3.2:latest"
   defp default_model(_), do: "gpt-4o-mini"
 
-  defp generate_id, do: :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
+  defp generate_id, do: 16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
 
   @impl true
   def render(assigns) do
@@ -230,8 +228,8 @@ defmodule PrismaticWeb.MultiAgentChatLive do
             Collaborative AI conversation with multiple specialized agents
           </p>
         </div>
-
-        <!-- Society Selector -->
+        
+    <!-- Society Selector -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-6">
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Select Society
@@ -243,8 +241,11 @@ defmodule PrismaticWeb.MultiAgentChatLive do
           >
             <option value="">Select a society...</option>
             <%= for society <- @societies do %>
-              <option value={society.id} selected={@selected_society && society.id == @selected_society.id}>
-                <%= society.name %> (<%= society.type %>)
+              <option
+                value={society.id}
+                selected={@selected_society && society.id == @selected_society.id}
+              >
+                {society.name} ({society.type})
               </option>
             <% end %>
           </select>
@@ -252,13 +253,15 @@ defmodule PrismaticWeb.MultiAgentChatLive do
           <%= if @selected_society do %>
             <div class="mt-4">
               <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Active Agents (<%= length(@agents) %>)
+                Active Agents ({length(@agents)})
               </h3>
               <div class="flex flex-wrap gap-2">
                 <%= for agent <- @agents do %>
                   <div class="inline-flex items-center px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-sm">
-                    <span class="font-medium"><%= agent.configuration["name"] || agent.agent_id %></span>
-                    <span class="ml-2 text-xs opacity-75">(<%= agent.configuration["llm_provider"] %>)</span>
+                    <span class="font-medium">{agent.configuration["name"] || agent.agent_id}</span>
+                    <span class="ml-2 text-xs opacity-75">
+                      ({agent.configuration["llm_provider"]})
+                    </span>
                   </div>
                 <% end %>
               </div>
@@ -280,9 +283,9 @@ defmodule PrismaticWeb.MultiAgentChatLive do
                   <!-- User Message -->
                   <div class="flex justify-end">
                     <div class="max-w-[70%] bg-blue-600 text-white rounded-lg px-4 py-2">
-                      <div class="text-sm"><%= message.content %></div>
+                      <div class="text-sm">{message.content}</div>
                       <div class="text-xs opacity-75 mt-1">
-                        <%= Calendar.strftime(message.timestamp, "%H:%M:%S") %>
+                        {Calendar.strftime(message.timestamp, "%H:%M:%S")}
                       </div>
                     </div>
                   </div>
@@ -292,15 +295,15 @@ defmodule PrismaticWeb.MultiAgentChatLive do
                     <div class="max-w-[70%] bg-gray-100 dark:bg-gray-700 rounded-lg px-4 py-2">
                       <div class="flex items-center gap-2 mb-1">
                         <span class="text-xs font-semibold text-blue-600 dark:text-blue-400">
-                          <%= message.agent_name %>
+                          {message.agent_name}
                         </span>
                         <span class="text-xs text-gray-500 dark:text-gray-400">
-                          via <%= message.agent_provider %>
+                          via {message.agent_provider}
                         </span>
                       </div>
-                      <div class="text-sm text-gray-900 dark:text-white"><%= message.content %></div>
+                      <div class="text-sm text-gray-900 dark:text-white">{message.content}</div>
                       <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                        <%= Calendar.strftime(message.timestamp, "%H:%M:%S") %>
+                        {Calendar.strftime(message.timestamp, "%H:%M:%S")}
                       </div>
                     </div>
                   </div>
@@ -318,8 +321,8 @@ defmodule PrismaticWeb.MultiAgentChatLive do
                 </div>
               <% end %>
             </div>
-
-            <!-- Input Area -->
+            
+    <!-- Input Area -->
             <div class="border-t border-gray-200 dark:border-gray-700 p-4">
               <form phx-submit="send_message" class="flex gap-2">
                 <input

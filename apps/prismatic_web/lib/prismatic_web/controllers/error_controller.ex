@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.ErrorController do
   use PrismaticWeb, :controller
+
   require Logger
 
   @doc """
@@ -34,19 +35,18 @@ defmodule PrismaticWeb.ErrorController do
       }
     )
 
-    accepts = get_req_header(conn, "accept") |> List.first() || ""
-    cond do
-      String.contains?(accepts, "application/json") ->
-        conn
-        |> put_status(:not_found)
-        |> put_view(PrismaticWeb.ErrorJSON)
-        |> render("404.json")
+    accepts = conn |> get_req_header("accept") |> List.first() || ""
 
-      true ->
-        conn
-        |> put_status(:not_found)
-        |> put_view(PrismaticWeb.ErrorHTML)
-        |> render("404.html")
+    if String.contains?(accepts, "application/json") do
+      conn
+      |> put_status(:not_found)
+      |> put_view(PrismaticWeb.ErrorJSON)
+      |> render("404.json")
+    else
+      conn
+      |> put_status(:not_found)
+      |> put_view(PrismaticWeb.ErrorHTML)
+      |> render("404.html")
     end
   end
 end

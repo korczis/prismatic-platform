@@ -127,7 +127,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
     # For now: Return structured mock data that simulates real API response
     Logger.debug("Parsing search results for: #{search_term}")
 
-    # TODO: Implement HTML parsing with Floki
+    # TODO(PLAT-1169): Implement HTML parsing with Floki [priority:high, misc]
     # This is a placeholder that will be replaced with real parsing
     results = [
       %{
@@ -149,7 +149,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
     # For now: Return structured mock data that simulates real API response
     Logger.debug("Parsing company details for: #{company_id}")
 
-    # TODO: Implement HTML parsing with Floki
+    # TODO(PLAT-1170): Implement HTML parsing with Floki [priority:high, misc]
     # This is a placeholder that will be replaced with real parsing
     details = %{
       company_id: company_id,

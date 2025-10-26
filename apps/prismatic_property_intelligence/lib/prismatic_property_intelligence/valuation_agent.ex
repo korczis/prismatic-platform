@@ -184,19 +184,15 @@ defmodule PrismaticPropertyIntelligence.ValuationAgent do
       max_results: max_results
     }
 
-    case MarketData.search_transactions(filters) do
-      {:ok, transactions} ->
-        comparables =
-          transactions
-          |> Enum.map(&calculate_comparable_score(&1, property_data))
-          |> Enum.sort_by(& &1.similarity_score, :desc)
-          |> Enum.take(max_results)
+    {:ok, transactions} = MarketData.search_transactions(filters)
 
-        {:ok, comparables}
+    comparables =
+      transactions
+      |> Enum.map(&calculate_comparable_score(&1, property_data))
+      |> Enum.sort_by(& &1.similarity_score, :desc)
+      |> Enum.take(max_results)
 
-      {:error, reason} ->
-        {:error, reason}
-    end
+    {:ok, comparables}
   end
 
   @doc """

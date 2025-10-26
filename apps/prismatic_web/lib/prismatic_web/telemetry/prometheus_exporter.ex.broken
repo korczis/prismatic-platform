@@ -1,0 +1,50 @@
+defmodule PrismaticWeb.Telemetry.PrometheusExporter do
+  @moduledoc """
+  Prometheus metrics exporter for authentication security.
+
+  Exports telemetry metrics in Prometheus format via `/metrics` endpoint.
+
+  ## Integration
+
+  Add to your router:
+
+      scope "/metrics" do
+        pipe_through :api
+        forward "/", PrismaticWeb.Telemetry.PrometheusExporter
+      end
+
+  Configure Prometheus to scrape:
+
+      scrape_configs:
+        - job_name: 'prismatic_auth'
+          static_configs:
+            - targets: ['localhost:4000']
+          metrics_path: '/metrics'
+          scrape_interval: 15s
+
+  ## Exported Metrics
+
+  ### Counters
+  - `auth_cache_hits_total` - Total cache hits
+  - `auth_cache_misses_total` - Total cache misses
+  - `auth_rate_limit_blocks_total` - Total rate limit blocks
+  - `auth_account_lockouts_total` - Total account lockouts
+  - `auth_failed_logins_total` - Failed login attempts
+  - `auth_successful_logins_total` - Successful logins
+  - `auth_token_cleanup_runs_total` - Token cleanup runs
+  - `auth_tokens_deleted_total` - Tokens deleted by type
+
+  ### Gauges
+  - `auth_cache_size` - Current cache size
+  - `auth_cache_memory_bytes` - Cache memory usage
+  - `auth_locked_accounts` - Currently locked accounts
+  - `auth_active_lockouts` - Active rate limit lockouts
+  - `auth_cleanup_last_run_seconds` - Last cleanup timestamp
+
+  ### Histograms
+  - `auth_cache_lookup_duration_seconds` - Cache lookup latency
+  - `auth_token_cleanup_duration_seconds` - Cleanup duration
+  - `auth_lockout_duration_seconds` - Account lockout duration
+  """
+  # TODO: Add prometheus dependency to mix.exs
+  # use Prometheus.PlugExporter

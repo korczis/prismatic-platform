@@ -201,7 +201,8 @@ defmodule PrismaticWeb.Components.DataTables do
 
                 <%= for column <- @columns do %>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <.render_cell value={Map.get(row, String.to_atom(column.key))} column={column} />
+                    <%!-- Security: Access map directly without atom conversion (prevents atom exhaustion) --%>
+                    <.render_cell value={Map.get(row, column.key)} column={column} />
                   </td>
                 <% end %>
                 
@@ -265,7 +266,8 @@ defmodule PrismaticWeb.Components.DataTables do
               <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200">
                 <%= for column <- @columns do %>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <.render_cell value={Map.get(row, String.to_atom(column.key))} column={column} />
+                    <%!-- Security: Access map directly without atom conversion (prevents atom exhaustion) --%>
+                    <.render_cell value={Map.get(row, column.key)} column={column} />
                   </td>
                 <% end %>
               </tr>

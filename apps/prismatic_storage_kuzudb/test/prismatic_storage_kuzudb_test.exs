@@ -12,7 +12,7 @@ defmodule PrismaticStorageKuzudbTest do
     ]
 
   # NOTE: Doctests skipped - require running KuzuDB instance
-  # TODO: Add integration tests with test KuzuDB instance in Phase 2
+  # TODO(PLAT-1230): Add integration tests with test KuzuDB instance in Phase 2 [priority:medium, testing]
   # doctest PrismaticStorageKuzudb
 
   describe "kuzudb specific functionality" do

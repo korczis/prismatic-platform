@@ -6,6 +6,9 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
 
   alias PrismaticWeb.Contexts.AgentRegistry
 
+  # Use shared test authentication helper from ConnCase
+  setup [:register_and_log_in_user]
+
   setup do
     # Mock agents for testing
     test_agents = [
@@ -58,6 +61,9 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
       {AgentRegistry, [:passthrough],
        [
          list_agents: fn -> test_agents end,
+         get_agent: fn agent_id ->
+           Enum.find(test_agents, &(&1.id == agent_id))
+         end,
          get_agent_stats: fn ->
            %{
              total: 2,

@@ -1,7 +1,7 @@
 defmodule PrismaticWeb.AgentRegistryControllerEnhancedTest do
   @moduledoc """
   COMPREHENSIVE ENHANCED test suite for Agent Registry API endpoints.
-  
+
   This file contains extensive testing including:
   - All query parameter combinations and edge cases
   - Property-based testing for invariants
@@ -21,9 +21,9 @@ defmodule PrismaticWeb.AgentRegistryControllerEnhancedTest do
   setup do
     # Ensure we have test agents available
     all_agents = AgentRegistry.list_agents()
-    
-    sample_agent = if length(all_agents) > 0, do: hd(all_agents), else: nil
-    
+
+    sample_agent = if length(all_agents) > 0, do: hd(all_agents)
+
     %{
       all_agents: all_agents,
       sample_agent: sample_agent,
@@ -48,7 +48,7 @@ defmodule PrismaticWeb.AgentRegistryControllerEnhancedTest do
 
       response = json_response(conn, 200)
       timestamp = response["meta"]["timestamp"]
-      
+
       assert {:ok, datetime, 0} = DateTime.from_iso8601(timestamp)
       # Timestamp should be recent (within last minute)
       now = DateTime.utc_now()
@@ -334,8 +334,8 @@ defmodule PrismaticWeb.AgentRegistryControllerEnhancedTest do
       response1 = json_response(conn1, 200)
       response2 = json_response(conn2, 200)
 
-      agents1_ids = Enum.map(response1["data"]["agents"], & &1["id"]) |> Enum.sort()
-      agents2_ids = Enum.map(response2["data"]["agents"], & &1["id"]) |> Enum.sort()
+      agents1_ids = response1["data"]["agents"] |> Enum.map(& &1["id"]) |> Enum.sort()
+      agents2_ids = response2["data"]["agents"] |> Enum.map(& &1["id"]) |> Enum.sort()
 
       assert agents1_ids == agents2_ids
     end
@@ -415,7 +415,7 @@ defmodule PrismaticWeb.AgentRegistryControllerEnhancedTest do
       breakdown = response["data"]["breakdown"]
 
       assert is_list(breakdown["classifications"])
-      
+
       for classification_stat <- Enum.take(breakdown["classifications"], 3) do
         assert Map.has_key?(classification_stat, "classification")
         assert Map.has_key?(classification_stat, "count")
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.AgentRegistryControllerEnhancedTest do
       breakdown = response["data"]["breakdown"]
 
       assert is_list(breakdown["tiers"])
-      
+
       for tier_stat <- breakdown["tiers"] do
         assert Map.has_key?(tier_stat, "tier")
         assert Map.has_key?(tier_stat, "count")
@@ -443,13 +443,14 @@ defmodule PrismaticWeb.AgentRegistryControllerEnhancedTest do
 
     test "stats endpoint has consistent performance", %{conn: conn} do
       # Measure response time over multiple requests
-      times = for _ <- 1..5 do
-        start = System.monotonic_time(:millisecond)
-        conn = get(conn, ~p"/api/agents/stats")
-        finish = System.monotonic_time(:millisecond)
-        assert json_response(conn, 200)
-        finish - start
-      end
+      times =
+        for _ <- 1..5 do
+          start = System.monotonic_time(:millisecond)
+          conn = get(conn, ~p"/api/agents/stats")
+          finish = System.monotonic_time(:millisecond)
+          assert json_response(conn, 200)
+          finish - start
+        end
 
       avg_time = Enum.sum(times) / length(times)
       # Average should be under 100ms
@@ -464,11 +465,11 @@ defmodule PrismaticWeb.AgentRegistryControllerEnhancedTest do
 
       assert response["status"] == "success"
       assert is_list(response["data"]["classifications"])
-      
+
       # Should be sorted
       classifications = response["data"]["classifications"]
       assert classifications == Enum.sort(classifications)
-      
+
       # Should be unique
       assert classifications == Enum.uniq(classifications)
     end
@@ -530,12 +531,13 @@ defmodule PrismaticWeb.AgentRegistryControllerEnhancedTest do
   describe "Performance Testing" do
     @tag :performance
     test "handles concurrent requests efficiently", %{conn: conn} do
-      tasks = for _ <- 1..20 do
-        Task.async(fn ->
-          conn = get(conn, ~p"/api/agents")
-          {System.monotonic_time(:millisecond), json_response(conn, 200)}
-        end)
-      end
+      tasks =
+        for _ <- 1..20 do
+          Task.async(fn ->
+            conn = get(conn, ~p"/api/agents")
+            {System.monotonic_time(:millisecond), json_response(conn, 200)}
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
@@ -549,17 +551,18 @@ defmodule PrismaticWeb.AgentRegistryControllerEnhancedTest do
 
     @tag :performance
     test "response time is consistent under load", %{conn: conn} do
-      times = for _ <- 1..100 do
-        start = System.monotonic_time(:microsecond)
-        conn = get(conn, ~p"/api/agents")
-        finish = System.monotonic_time(:microsecond)
-        assert json_response(conn, 200)
-        finish - start
-      end
+      times =
+        for _ <- 1..100 do
+          start = System.monotonic_time(:microsecond)
+          conn = get(conn, ~p"/api/agents")
+          finish = System.monotonic_time(:microsecond)
+          assert json_response(conn, 200)
+          finish - start
+        end
 
       avg_time_ms = Enum.sum(times) / length(times) / 1000
-      p95_time_ms = Enum.sort(times) |> Enum.at(94) |> Kernel./(1000)
-      p99_time_ms = Enum.sort(times) |> Enum.at(98) |> Kernel./(1000)
+      p95_time_ms = times |> Enum.sort() |> Enum.at(94) |> Kernel./(1000)
+      p99_time_ms = times |> Enum.sort() |> Enum.at(98) |> Kernel./(1000)
 
       # Performance targets
       assert avg_time_ms < 100, "Average response time #{avg_time_ms}ms exceeds 100ms"
@@ -572,10 +575,10 @@ defmodule PrismaticWeb.AgentRegistryControllerEnhancedTest do
     @tag :property
     property "all responses have consistent structure" do
       forall {classification, tier, status} <- {
-        oneof([nil, utf8()]),
-        oneof([nil, integer(1, 3)]),
-        oneof([nil, oneof(["active", "inactive"])])
-      } do
+               oneof([nil, utf8()]),
+               oneof([nil, integer(1, 3)]),
+               oneof([nil, oneof(["active", "inactive"])])
+             } do
         params = build_query_params(classification, tier, status)
         conn = build_conn(:get, "/api/agents?" <> params)
         conn = get(conn, "/api/agents?" <> params)
@@ -605,7 +608,7 @@ defmodule PrismaticWeb.AgentRegistryControllerEnhancedTest do
 
       forall filter_param <- oneof(["classification", "tier", "status", "search"]) do
         conn_filtered = get(conn, "/api/agents?#{filter_param}=test")
-        
+
         case conn_filtered.status do
           200 ->
             filtered_count = json_response(conn_filtered, 200)["data"]["total"]
@@ -635,7 +638,7 @@ defmodule PrismaticWeb.AgentRegistryControllerEnhancedTest do
     end
 
     test "handles very long query parameters", %{conn: conn} do
-      long_string = String.duplicate("a", 10000)
+      long_string = String.duplicate("a", 10_000)
       conn = get(conn, ~p"/api/agents?search=#{long_string}")
 
       # Should handle gracefully

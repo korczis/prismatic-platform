@@ -183,13 +183,13 @@ defmodule Prismatic.OSINT.Person do
     field :attributes, :map
 
     # Associations
-    # TODO: Add source_id to PersonRelationship schema and migration
+    # TODO(PLAT-1179): Add source_id to PersonRelationship schema and migration [priority:medium, misc]
     #     has_many :relationships_as_source, PersonRelationship, foreign_key: :source_id
-    # TODO: Add target_id to PersonRelationship schema and migration
+    # TODO(PLAT-1180): Add target_id to PersonRelationship schema and migration [priority:medium, misc]
     #     has_many :relationships_as_target, PersonRelationship, foreign_key: :target_id
-    # TODO: Add person_id to InvestigationEvent schema and migration
+    # TODO(PLAT-1181): Add person_id to InvestigationEvent schema and migration [priority:medium, misc]
     #     has_many :events, InvestigationEvent, foreign_key: :person_id
-    # TODO: Create Property schema if needed
+    # TODO(PLAT-1182): Create Property schema if needed [priority:low, misc]
     # has_many :properties, Property, foreign_key: :owner_id
 
     timestamps(type: :utc_datetime_usec)

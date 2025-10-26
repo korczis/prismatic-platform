@@ -59,7 +59,8 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
 
   alias Prismatic.{Blackboard, Analytics.TelemetryAggregator, HealthMonitor, ApplicationRegistry}
 
-  @interval 3_000  # Generate intelligence frames every 3 seconds
+  # Generate intelligence frames every 3 seconds
+  @interval 3_000
 
   # Client API
 
@@ -79,7 +80,9 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
 
   @impl true
   def init(_opts) do
-    Logger.info("[RealtimeIntelligenceGenerator] Started - Broadcasting real intelligence every #{@interval}ms")
+    Logger.info(
+      "[RealtimeIntelligenceGenerator] Started - Broadcasting real intelligence every #{@interval}ms"
+    )
 
     # Subscribe to telemetry events for real-time intelligence
     subscribe_to_telemetry()
@@ -87,13 +90,14 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
     # Schedule first intelligence generation
     schedule_next_generation()
 
-    {:ok, %{
-      event_count: 0,
-      last_health_check: nil,
-      last_metrics: %{},
-      agent_executions: [],
-      mcp_operations: []
-    }}
+    {:ok,
+     %{
+       event_count: 0,
+       last_health_check: nil,
+       last_metrics: %{},
+       agent_executions: [],
+       mcp_operations: []
+     }}
   end
 
   @impl true
@@ -168,7 +172,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
     send(pid, {:telemetry_event, event_name, measurements, metadata})
   end
 
-  defp broadcast_all_intelligence(state) do
+  defp broadcast_all_intelligence(_state) do
     # Broadcast system health intelligence
     broadcast_system_health_intelligence()
 
@@ -193,10 +197,11 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
   defp broadcast_system_health_intelligence do
     case HealthMonitor.get_health_status() do
       {:ok, statuses} ->
-        total = length(statuses)
-        healthy = Enum.count(statuses, fn {_name, status} -> status == :healthy end)
-        degraded = Enum.count(statuses, fn {_name, status} -> status == :degraded end)
-        unhealthy = total - healthy - degraded
+        # statuses is a map: %{total: N, healthy: N, degraded: N, unhealthy: N, unknown: N}
+        total = statuses.total
+        healthy = statuses.healthy
+        degraded = statuses.degraded
+        unhealthy = statuses.unhealthy + statuses.unknown
 
         health_summary = %{
           total_applications: total,
@@ -228,7 +233,8 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
         Phoenix.PubSub.broadcast(
           Prismatic.PubSub,
           "mcp:system",
-          {:pubsub_event, "system.health", Map.put(health_summary, :timestamp, DateTime.utc_now())}
+          {:pubsub_event, "system.health",
+           Map.put(health_summary, :timestamp, DateTime.utc_now())}
         )
 
       {:error, reason} ->
@@ -239,45 +245,38 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
   # === Application Intelligence ===
 
   defp broadcast_application_intelligence do
-    case ApplicationRegistry.list_applications() do
-      {:ok, applications} ->
-        app_summary = %{
-          total_registered: length(applications),
-          by_category: applications
-            |> Enum.group_by(& &1.category)
-            |> Enum.map(fn {category, apps} -> {category, length(apps)} end)
-            |> Enum.into(%{}),
-          active_apps: Enum.take(applications, 5) |> Enum.map(& &1.name)
-        }
+    # ApplicationRegistry.list_applications/0 always returns {:ok, applications}
+    {:ok, applications} = ApplicationRegistry.list_applications()
 
-        # Post to blackboard
-        Blackboard.post_frame(%{
-          id: "apps-#{:os.system_time(:millisecond)}",
-          type: :data,
-          level: :intermediate,
-          source: "ApplicationRegistry",
-          content: %{
-            category: "application_registry",
-            data: app_summary,
-            confidence: 1.0
-          },
-          metadata: %{
-            frame_class: "INTERMEDIATE",
-            data_type: "registry_status",
-            real_time: true
-          }
-        })
+    app_summary = %{
+      total_registered: length(applications),
+      applications: applications |> Enum.take(5) |> Enum.map(fn {name, _module} -> name end)
+    }
 
-        # Broadcast to MCP
-        Phoenix.PubSub.broadcast(
-          Prismatic.PubSub,
-          "mcp:system",
-          {:pubsub_event, "applications.status", Map.put(app_summary, :timestamp, DateTime.utc_now())}
-        )
+    # Post to blackboard
+    Blackboard.post_frame(%{
+      id: "apps-#{:os.system_time(:millisecond)}",
+      type: :data,
+      level: :intermediate,
+      source: "ApplicationRegistry",
+      content: %{
+        category: "application_registry",
+        data: app_summary,
+        confidence: 1.0
+      },
+      metadata: %{
+        frame_class: "INTERMEDIATE",
+        data_type: "registry_status",
+        real_time: true
+      }
+    })
 
-      {:error, reason} ->
-        Logger.warning("[Intelligence] Failed to get applications: #{inspect(reason)}")
-    end
+    # Broadcast to MCP
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "mcp:system",
+      {:pubsub_event, "applications.status", Map.put(app_summary, :timestamp, DateTime.utc_now())}
+    )
   end
 
   # === Telemetry Intelligence ===
@@ -289,7 +288,8 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
         metrics = %{
           throughput_per_second: Float.round(throughput, 2),
           measurement_window: "last_60_seconds",
-          system_load: :rand.uniform(100)  # TODO: Get real system load
+          # TODO(PLAT-1200): Get real system load [priority:high, data]
+          system_load: :rand.uniform(100)
         }
 
         # Post to blackboard as RAW intelligence
@@ -332,13 +332,14 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "blackboard:frames",
-      {:frame_created, %{
-        id: "bb-activity-#{:os.system_time(:millisecond)}",
-        type: "activity_summary",
-        level: :abstract,
-        data: blackboard_summary,
-        meta: %{created_at: DateTime.utc_now(), real_intelligence: true}
-      }}
+      {:frame_created,
+       %{
+         id: "bb-activity-#{:os.system_time(:millisecond)}",
+         type: "activity_summary",
+         level: :abstract,
+         data: blackboard_summary,
+         meta: %{created_at: DateTime.utc_now(), real_intelligence: true}
+       }}
     )
   end
 
@@ -352,10 +353,12 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
 
       pid when is_pid(pid) ->
         # Get real queue status if available
+        {uptime_ms, _} = :erlang.statistics(:wall_clock)
+
         mcp_status = %{
           server_running: true,
           pid: inspect(pid),
-          uptime_seconds: :erlang.system_info(:uptime) |> elem(0)
+          uptime_seconds: div(uptime_ms, 1000)
         }
 
         # Post MCP status to blackboard
@@ -380,12 +383,13 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
         Phoenix.PubSub.broadcast(
           Prismatic.PubSub,
           "mcp:agents",
-          {:agent_progress, %{
-            agent_id: "mcp-coordinator",
-            agent_name: "MCP Coordination Server",
-            status: "operational",
-            current_step: "Processing coordination requests"
-          }}
+          {:agent_progress,
+           %{
+             agent_id: "mcp-coordinator",
+             agent_name: "MCP Coordination Server",
+             status: "operational",
+             current_step: "Processing coordination requests"
+           }}
         )
     end
   end
@@ -422,13 +426,15 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "mcp:coordination",
-      {:coordination_message, %{
-        from: "AgentCoordinator",
-        to: "SystemMonitor",
-        message: "Agent coordination operational - #{agent_summary.registered_agents} agents registered",
-        timestamp: DateTime.utc_now(),
-        metadata: %{priority: :normal, type: :status_update}
-      }}
+      {:coordination_message,
+       %{
+         from: "AgentCoordinator",
+         to: "SystemMonitor",
+         message:
+           "Agent coordination operational - #{agent_summary.registered_agents} agents registered",
+         timestamp: DateTime.utc_now(),
+         metadata: %{priority: :normal, type: :status_update}
+       }}
     )
   end
 
@@ -489,8 +495,10 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
   defp calculate_severity(:healthy, :degraded), do: :medium
   defp calculate_severity(:healthy, :unhealthy), do: :high
   defp calculate_severity(:degraded, :unhealthy), do: :high
-  defp calculate_severity(:unhealthy, :healthy), do: :low  # Recovery
-  defp calculate_severity(:degraded, :healthy), do: :low   # Recovery
+  # Recovery
+  defp calculate_severity(:unhealthy, :healthy), do: :low
+  # Recovery
+  defp calculate_severity(:degraded, :healthy), do: :low
   defp calculate_severity(_, _), do: :normal
 
   defp get_registered_agent_count do
@@ -498,7 +506,8 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
     try do
       case Process.whereis(Prismatic.Agents.Registry) do
         nil -> 0
-        _pid -> :rand.uniform(50) + 100  # TODO: Get real count
+        # TODO(PLAT-1201): Get real count [priority:high, data]
+        _pid -> :rand.uniform(50) + 100
       end
     rescue
       _ -> 0

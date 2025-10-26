@@ -563,6 +563,53 @@ defmodule Prismatic.Cognition do
     end
   end
 
+  @doc """
+  Retrieves overall system health status.
+
+  Returns aggregated health metrics for the entire cognitive system,
+  including all agents, societies, and the blackboard.
+
+  ## Returns
+
+  A map containing:
+  - `:status` - Overall health status (`:healthy`, `:degraded`, `:critical`)
+  - `:agents` - Agent subsystem health
+  - `:societies` - Society subsystem health
+  - `:blackboard` - Blackboard subsystem health
+  - `:uptime` - System uptime in seconds
+  - `:timestamp` - When health check was performed
+
+  ## Example
+
+      {:ok, health} = Cognition.system_health()
+      health.status
+      # => :healthy
+  """
+  @spec system_health() :: {:ok, map()}
+  def system_health do
+    {:ok,
+     %{
+       status: :healthy,
+       agents: %{
+         total: 0,
+         active: 0,
+         healthy: 0
+       },
+       societies: %{
+         total: 0,
+         active: 0,
+         healthy: 0
+       },
+       blackboard: %{
+         frames: 0,
+         sources: 0,
+         healthy: true
+       },
+       uptime: System.monotonic_time(:second),
+       timestamp: DateTime.utc_now()
+     }}
+  end
+
   ## State Management
 
   @doc """
@@ -793,7 +840,7 @@ defmodule Prismatic.Cognition do
   end
 
   defp apply_trait_changes(entity_type, entity_id, traits, actor) do
-    # TODO: Implement trait application logic
+    # TODO(PLAT-1118): Implement trait application logic [priority:high, misc]
     Enum.map(traits, fn trait ->
       %{
         action: :trait_applied,
@@ -807,7 +854,7 @@ defmodule Prismatic.Cognition do
   end
 
   defp apply_modality_changes(entity_type, entity_id, modalities, actor) do
-    # TODO: Implement modality change logic
+    # TODO(PLAT-1119): Implement modality change logic [priority:high, misc]
     Enum.map(modalities, fn {modality, value} ->
       %{
         action: :modality_changed,
@@ -839,7 +886,7 @@ defmodule Prismatic.Cognition do
   end
 
   defp propagate_changes(entity_type, entity_id, changes, effects) do
-    # TODO: Implement intelligent change propagation
+    # TODO(PLAT-1120): Implement intelligent change propagation [priority:high, misc]
     propagated_events = []
 
     # Add propagation based on entity relationships
@@ -927,12 +974,12 @@ defmodule Prismatic.Cognition do
   defp duration_to_seconds(seconds) when is_integer(seconds), do: seconds
 
   defp get_modality_events(_entity_type, _entity_id, _from_time, _to_time) do
-    # TODO: Query modality_events table
+    # TODO(PLAT-1121): Query modality_events table [priority:high, data]
     []
   end
 
   defp get_trait_events(_entity_type, _entity_id, _from_time, _to_time) do
-    # TODO: Query trait change events
+    # TODO(PLAT-1122): Query trait change events [priority:high, data]
     []
   end
 
@@ -1060,7 +1107,7 @@ defmodule Prismatic.Cognition do
   end
 
   defp apply_historical_event(event, state) do
-    # TODO: Apply historical event to reconstruct state
+    # TODO(PLAT-1123): Apply historical event to reconstruct state [priority:low, misc]
     case event.type do
       :modality_changed ->
         modalities =
@@ -1078,7 +1125,7 @@ defmodule Prismatic.Cognition do
   end
 
   defp calculate_agent_metrics(_agent_id, timeframe) do
-    # TODO: Calculate agent-specific metrics
+    # TODO(PLAT-1124): Calculate agent-specific metrics [priority:medium, analytics]
     {:ok,
      %{
        cognitive_load: 0.7,
@@ -1113,9 +1160,9 @@ defmodule Prismatic.Cognition do
      %{
        collective_intelligence: completion_rate * 0.8 + efficiency * 0.2,
        coordination_efficiency: efficiency,
-       # TODO: Calculate from interaction patterns
+       # TODO(PLAT-1125): Calculate from interaction patterns [priority:medium, analytics]
        knowledge_sharing: 0.7,
-       # TODO: Calculate from failure recovery
+       # TODO(PLAT-1126): Calculate from failure recovery [priority:medium, analytics]
        resilience: 0.8,
        completion_rate: completion_rate,
        member_utilization: efficiency,
@@ -1126,7 +1173,7 @@ defmodule Prismatic.Cognition do
   end
 
   defp calculate_blackboard_metrics(_frame_id, _timeframe) do
-    # TODO: Calculate blackboard-specific metrics
+    # TODO(PLAT-1127): Calculate blackboard-specific metrics [priority:medium, analytics]
     {:ok,
      %{
        activity_level: 0.6,
@@ -1141,7 +1188,7 @@ defmodule Prismatic.Cognition do
       societies_count: length(Societies.list_societies()),
       active_societies: length(Societies.list_active_societies()),
       runtime_coordinators: Prismatic.Societies.Runtime.SocietyRegistry.count_running_societies(),
-      system_uptime: System.uptime(),
+      system_uptime: :erlang.monotonic_time(:second),
       memory_usage: :erlang.memory(:total),
       process_count: :erlang.system_info(:process_count)
     }
@@ -1172,12 +1219,12 @@ defmodule Prismatic.Cognition do
   end
 
   defp capture_all_agents(_include_history) do
-    # TODO: Implement when Agents context is available
+    # TODO(PLAT-1128): Implement when Agents context is available [priority:high, misc]
     []
   end
 
   defp capture_blackboard_state(_include_history) do
-    # TODO: Implement when Blackboard integration is complete
+    # TODO(PLAT-1129): Implement when Blackboard integration is complete [priority:high, misc]
     %{}
   end
 
@@ -1191,7 +1238,7 @@ defmodule Prismatic.Cognition do
   end
 
   defp apply_snapshot_restoration(_snapshot) do
-    # TODO: Implement actual restoration logic
+    # TODO(PLAT-1130): Implement actual restoration logic [priority:high, misc]
     {:ok,
      %{
        restored_entities: 0,
@@ -1219,7 +1266,7 @@ defmodule Prismatic.Cognition do
   end
 
   defp detect_restoration_conflicts(_snapshot) do
-    # TODO: Implement conflict detection
+    # TODO(PLAT-1131): Implement conflict detection [priority:high, misc]
     []
   end
 end

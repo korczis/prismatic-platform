@@ -422,25 +422,25 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     {:reply, {:ok, result_with_timing}, new_state}
   end
 
-@impl true
-def handle_call({:aggregate_confidence, confidence_sources, opts}, _from, state) do
-  start_time = System.monotonic_time(:millisecond)
+  @impl true
+  def handle_call({:aggregate_confidence, confidence_sources, opts}, _from, state) do
+    start_time = System.monotonic_time(:millisecond)
 
-  {:ok, result} = execute_confidence_aggregation(confidence_sources, opts, state)
-  computation_time = System.monotonic_time(:millisecond) - start_time
+    {:ok, result} = execute_confidence_aggregation(confidence_sources, opts, state)
+    computation_time = System.monotonic_time(:millisecond) - start_time
 
-  new_stats =
-    update_performance_stats(state.performance_stats, :aggregation, computation_time)
+    new_stats =
+      update_performance_stats(state.performance_stats, :aggregation, computation_time)
 
-  new_state = %{
-    state
-    | computation_count: state.computation_count + 1,
-      performance_stats: new_stats
-  }
+    new_state = %{
+      state
+      | computation_count: state.computation_count + 1,
+        performance_stats: new_stats
+    }
 
-  result_with_timing = Map.put(result, :computation_time_ms, computation_time)
-  {:reply, {:ok, result_with_timing}, new_state}
-end
+    result_with_timing = Map.put(result, :computation_time_ms, computation_time)
+    {:reply, {:ok, result_with_timing}, new_state}
+  end
 
   @impl true
   def handle_call(:get_stats, _from, state) do

@@ -221,7 +221,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
   defp build_order_by(:version, order), do: [{order, dynamic([t], t.version)}]
   defp build_order_by(_, _), do: [asc: dynamic([t], t.name)]
 
-  defp build_path(assigns, opts \\ []) do
+  defp build_path(assigns, opts) do
     query = assigns.search_query
     category = Keyword.get(opts, :category, assigns.selected_category)
     page = Keyword.get(opts, :page, assigns.current_page)

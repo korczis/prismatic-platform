@@ -15,10 +15,10 @@ defmodule PrismaticWeb.ChartDataControllerTest do
       conn = get(conn, ~p"/api/chart-data/realtime")
 
       assert %{
-        "data" => _data,
-        "status" => "ok",
-        "timestamp" => _timestamp
-      } = json_response(conn, 200)
+               "data" => _data,
+               "status" => "ok",
+               "timestamp" => _timestamp
+             } = json_response(conn, 200)
     end
 
     test "returns current timestamp", %{conn: conn} do
@@ -49,10 +49,10 @@ defmodule PrismaticWeb.ChartDataControllerTest do
       conn = get(conn, ~p"/api/chart-data/system-health")
 
       assert %{
-        "data" => _data,
-        "status" => "ok",
-        "timestamp" => _timestamp
-      } = json_response(conn, 200)
+               "data" => _data,
+               "status" => "ok",
+               "timestamp" => _timestamp
+             } = json_response(conn, 200)
     end
 
     test "accepts type parameter for specific metrics", %{conn: conn} do
@@ -89,10 +89,10 @@ defmodule PrismaticWeb.ChartDataControllerTest do
       conn = get(conn, ~p"/api/chart-data/adapter-performance")
 
       assert %{
-        "data" => _data,
-        "status" => "ok",
-        "timestamp" => _timestamp
-      } = json_response(conn, 200)
+               "data" => _data,
+               "status" => "ok",
+               "timestamp" => _timestamp
+             } = json_response(conn, 200)
     end
 
     test "accepts adapter parameter for specific adapters", %{conn: conn} do
@@ -126,26 +126,27 @@ defmodule PrismaticWeb.ChartDataControllerTest do
       conn = get(conn, ~p"/api/chart-data/operations-analytics")
 
       assert %{
-        "data" => _data,
-        "status" => "ok",
-        "timestamp" => _timestamp
-      } = json_response(conn, 200)
+               "data" => _data,
+               "status" => "ok",
+               "timestamp" => _timestamp
+             } = json_response(conn, 200)
     end
 
     test "ignores query parameters", %{conn: conn} do
       conn = get(conn, ~p"/api/chart-data/operations-analytics?ignored=param")
 
       assert %{
-        "status" => "ok"
-      } = json_response(conn, 200)
+               "status" => "ok"
+             } = json_response(conn, 200)
     end
 
     test "handles errors and logs them", %{conn: conn} do
-      log_output = capture_log(fn ->
-        conn = get(conn, ~p"/api/chart-data/operations-analytics")
-        # Force completion of the request
-        json_response(conn, conn.status)
-      end)
+      log_output =
+        capture_log(fn ->
+          conn = get(conn, ~p"/api/chart-data/operations-analytics")
+          # Force completion of the request
+          json_response(conn, conn.status)
+        end)
 
       # If there are errors, they should be logged
       # This would be more meaningful with proper mocking
@@ -158,10 +159,10 @@ defmodule PrismaticWeb.ChartDataControllerTest do
       conn = get(conn, ~p"/api/chart-data/latency-analytics")
 
       assert %{
-        "data" => _data,
-        "status" => "ok",
-        "timestamp" => _timestamp
-      } = json_response(conn, 200)
+               "data" => _data,
+               "status" => "ok",
+               "timestamp" => _timestamp
+             } = json_response(conn, 200)
     end
 
     test "response includes current timestamp", %{conn: conn} do
@@ -180,10 +181,10 @@ defmodule PrismaticWeb.ChartDataControllerTest do
       conn = get(conn, ~p"/api/chart-data/historical")
 
       assert %{
-        "data" => _data,
-        "status" => "ok",
-        "timestamp" => _timestamp
-      } = json_response(conn, 200)
+               "data" => _data,
+               "status" => "ok",
+               "timestamp" => _timestamp
+             } = json_response(conn, 200)
     end
 
     test "accepts metric parameter", %{conn: conn} do
@@ -228,10 +229,10 @@ defmodule PrismaticWeb.ChartDataControllerTest do
       conn = get(conn, ~p"/api/chart-data/capacity-planning")
 
       assert %{
-        "data" => _data,
-        "status" => "ok",
-        "timestamp" => _timestamp
-      } = json_response(conn, 200)
+               "data" => _data,
+               "status" => "ok",
+               "timestamp" => _timestamp
+             } = json_response(conn, 200)
     end
 
     test "ignores query parameters", %{conn: conn} do
@@ -247,10 +248,10 @@ defmodule PrismaticWeb.ChartDataControllerTest do
       conn = get(conn, ~p"/api/chart-data/migration-metrics")
 
       assert %{
-        "data" => _data,
-        "status" => "ok",
-        "timestamp" => _timestamp
-      } = json_response(conn, 200)
+               "data" => _data,
+               "status" => "ok",
+               "timestamp" => _timestamp
+             } = json_response(conn, 200)
     end
   end
 
@@ -289,19 +290,19 @@ defmodule PrismaticWeb.ChartDataControllerTest do
 
       if response["status"] == "ok" do
         assert %{
-          "data" => %{
-            "overall_status" => _,
-            "total_operations" => _,
-            "average_latency" => _,
-            "error_rate" => _,
-            "healthy_adapters" => _,
-            "total_adapters" => _,
-            "cpu_usage" => _,
-            "memory_usage" => _,
-            "alerts_count" => _,
-            "uptime" => _
-          }
-        } = response
+                 "data" => %{
+                   "overall_status" => _,
+                   "total_operations" => _,
+                   "average_latency" => _,
+                   "error_rate" => _,
+                   "healthy_adapters" => _,
+                   "total_adapters" => _,
+                   "cpu_usage" => _,
+                   "memory_usage" => _,
+                   "alerts_count" => _,
+                   "uptime" => _
+                 }
+               } = response
       end
     end
 
@@ -338,7 +339,7 @@ defmodule PrismaticWeb.ChartDataControllerTest do
   describe "POST /api/chart-data/webhook" do
     test "accepts valid webhook payload", %{conn: conn} do
       valid_payload = %{
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+        "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
         "metrics" => [
           %{"name" => "test_metric", "value" => 42},
           %{"name" => "another_metric", "value" => 24}
@@ -348,9 +349,9 @@ defmodule PrismaticWeb.ChartDataControllerTest do
       conn = post(conn, ~p"/api/chart-data/webhook", valid_payload)
 
       assert %{
-        "status" => "ok",
-        "message" => "Metrics received"
-      } = json_response(conn, 200)
+               "status" => "ok",
+               "message" => "Metrics received"
+             } = json_response(conn, 200)
     end
 
     test "rejects payload missing timestamp", %{conn: conn} do
@@ -361,9 +362,9 @@ defmodule PrismaticWeb.ChartDataControllerTest do
       conn = post(conn, ~p"/api/chart-data/webhook", invalid_payload)
 
       assert %{
-        "status" => "error",
-        "error" => error_message
-      } = json_response(conn, 400)
+               "status" => "error",
+               "error" => error_message
+             } = json_response(conn, 400)
 
       assert error_message =~ "Missing required fields"
       assert error_message =~ "timestamp"
@@ -371,15 +372,15 @@ defmodule PrismaticWeb.ChartDataControllerTest do
 
     test "rejects payload missing metrics", %{conn: conn} do
       invalid_payload = %{
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+        "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
       }
 
       conn = post(conn, ~p"/api/chart-data/webhook", invalid_payload)
 
       assert %{
-        "status" => "error",
-        "error" => error_message
-      } = json_response(conn, 400)
+               "status" => "error",
+               "error" => error_message
+             } = json_response(conn, 400)
 
       assert error_message =~ "Missing required fields"
       assert error_message =~ "metrics"
@@ -389,23 +390,24 @@ defmodule PrismaticWeb.ChartDataControllerTest do
       conn = post(conn, ~p"/api/chart-data/webhook", %{})
 
       assert %{
-        "status" => "error",
-        "error" => error_message
-      } = json_response(conn, 400)
+               "status" => "error",
+               "error" => error_message
+             } = json_response(conn, 400)
 
       assert error_message =~ "Missing required fields"
     end
 
     test "logs received metrics", %{conn: conn} do
       valid_payload = %{
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+        "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
         "metrics" => [%{"name" => "logged_metric", "value" => 100}]
       }
 
-      log_output = capture_log(fn ->
-        conn = post(conn, ~p"/api/chart-data/webhook", valid_payload)
-        json_response(conn, 200)
-      end)
+      log_output =
+        capture_log(fn ->
+          conn = post(conn, ~p"/api/chart-data/webhook", valid_payload)
+          json_response(conn, 200)
+        end)
 
       assert log_output =~ "Received webhook metrics"
       assert log_output =~ "logged_metric"
@@ -413,7 +415,7 @@ defmodule PrismaticWeb.ChartDataControllerTest do
 
     test "emits telemetry event for received metrics", %{conn: conn} do
       valid_payload = %{
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+        "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
         "metrics" => [
           %{"name" => "metric1", "value" => 1},
           %{"name" => "metric2", "value" => 2}

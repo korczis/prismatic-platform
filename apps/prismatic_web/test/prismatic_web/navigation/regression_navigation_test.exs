@@ -23,6 +23,7 @@ defmodule PrismaticWeb.Navigation.RegressionNavigationTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   # ============================================================================
@@ -90,9 +91,12 @@ defmodule PrismaticWeb.Navigation.RegressionNavigationTest do
       {:ok, view, html} = live(conn, "/dashboard")
 
       # Should have ARIA attributes for dropdowns
-      assert html =~ "aria-" # ARIA attributes
-      assert html =~ "role=" # Role attributes
-      assert html =~ "tabindex" # Keyboard navigation
+      # ARIA attributes
+      assert html =~ "aria-"
+      # Role attributes
+      assert html =~ "role="
+      # Keyboard navigation
+      assert html =~ "tabindex"
     end
 
     test "REGRESSION: dropdown content preserved during updates", %{conn: conn} do
@@ -134,8 +138,10 @@ defmodule PrismaticWeb.Navigation.RegressionNavigationTest do
       # Should have mobile drawer elements
       assert html =~ "data-drawer-target=\"drawer-navigation\"",
              "Mobile menu should have drawer target"
+
       assert html =~ "data-drawer-show=\"drawer-navigation\"",
              "Mobile menu should have drawer show"
+
       assert html =~ "data-drawer-hide=\"drawer-navigation\"",
              "Mobile menu should have drawer hide"
     end
@@ -237,8 +243,7 @@ defmodule PrismaticWeb.Navigation.RegressionNavigationTest do
       # FIX: Ensure session validation works correctly
 
       # Create invalid session
-      invalid_conn = build_conn()
-      |> Plug.Test.init_test_session(%{user_id: nil})
+      invalid_conn = Plug.Test.init_test_session(build_conn(), %{user_id: nil})
 
       conn = get(invalid_conn, "/dashboard")
       assert conn.status in [302, 401, 403]
@@ -301,12 +306,15 @@ defmodule PrismaticWeb.Navigation.RegressionNavigationTest do
             # Should load successfully
             assert html =~ "Prismatic" or html =~ "Dashboard",
                    "Route #{route} should load successfully"
+
           {:error, {:redirect, _}} ->
             # Redirects are acceptable for some routes
             true
+
           {:error, {:live_redirect, _}} ->
             # Live redirects are acceptable
             true
+
           other ->
             flunk("Route #{route} failed to load: #{inspect(other)}")
         end
@@ -342,9 +350,11 @@ defmodule PrismaticWeb.Navigation.RegressionNavigationTest do
         case live(conn, route) do
           {:ok, _view, html} ->
             assert html =~ "Prismatic"
+
           {:error, {:redirect, _}} ->
             # Some routes may redirect, that's acceptable
             true
+
           {:error, {:live_redirect, _}} ->
             # Live redirects are acceptable
             true
@@ -415,9 +425,10 @@ defmodule PrismaticWeb.Navigation.RegressionNavigationTest do
       ]
 
       # Should have at least some dark mode classes
-      has_dark_classes = Enum.any?(dark_mode_classes, fn class ->
-        html =~ class
-      end)
+      has_dark_classes =
+        Enum.any?(dark_mode_classes, fn class ->
+          html =~ class
+        end)
 
       assert has_dark_classes, "Navigation should have dark mode classes"
     end
@@ -457,11 +468,12 @@ defmodule PrismaticWeb.Navigation.RegressionNavigationTest do
     test "REGRESSION: concurrent navigation requests handled", %{conn: conn} do
       # ISSUE: System became unresponsive under load
       # FIX: Ensure concurrent requests work
-      tasks = Enum.map(1..3, fn _ ->
-        Task.async(fn ->
-          live(conn, "/dashboard")
+      tasks =
+        Enum.map(1..3, fn _ ->
+          Task.async(fn ->
+            live(conn, "/dashboard")
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
@@ -494,9 +506,10 @@ defmodule PrismaticWeb.Navigation.RegressionNavigationTest do
       ]
 
       # Should have at least some ARIA attributes
-      has_aria = Enum.any?(aria_patterns, fn pattern ->
-        html =~ pattern
-      end)
+      has_aria =
+        Enum.any?(aria_patterns, fn pattern ->
+          html =~ pattern
+        end)
 
       assert has_aria, "Navigation should have accessibility attributes"
     end
@@ -611,12 +624,7 @@ defmodule PrismaticWeb.Navigation.RegressionNavigationTest do
       role: "user"
     }
 
-    conn = build_conn()
-    |> Plug.Test.init_test_session(%{
-      user_id: user.id,
-      user: user,
-      authenticated: true
-    })
+    conn = Plug.Test.init_test_session(build_conn(), %{user_id: user.id, user: user, authenticated: true})
 
     %{conn: conn, user: user}
   end

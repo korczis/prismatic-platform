@@ -517,4 +517,46 @@ defmodule PrismaticWeb.PromptLibraryLive do
     </div>
     """
   end
+
+  @doc """
+  Get the latest prompt version by slug.
+
+  ## Examples
+
+      iex> PrismaticWeb.PromptLibrary.get_latest_by_slug("test-prompt")
+      {:ok, %Prompt{}}
+  """
+  def get_latest_by_slug(slug) do
+    # Mock implementation - replace with actual database query
+    {:ok,
+     %{
+       id: "prompt-#{slug}",
+       slug: slug,
+       title: "Test Prompt",
+       content: "This is a test prompt",
+       version: "1.0.0",
+       created_at: DateTime.utc_now()
+     }}
+  end
+
+  @doc """
+  Create or update a prompt version.
+
+  ## Examples
+
+      iex> PrismaticWeb.PromptLibrary.create_or_update_version(%{slug: "test", content: "..."})
+      {:ok, %Prompt{}}
+  """
+  def create_or_update_version(attrs) do
+    # Mock implementation - replace with actual database operations
+    {:ok,
+     %{
+       id: "prompt-#{attrs[:slug]}",
+       slug: attrs[:slug],
+       title: attrs[:title] || "Untitled Prompt",
+       content: attrs[:content] || "",
+       version: "1.0.0",
+       created_at: DateTime.utc_now()
+     }}
+  end
 end

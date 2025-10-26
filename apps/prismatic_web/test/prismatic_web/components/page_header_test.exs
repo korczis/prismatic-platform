@@ -25,20 +25,30 @@ defmodule PrismaticWeb.Components.PageHeaderTest do
 
     test "renders with only :title_content slot" do
       assigns = %{subtitle: "Only slot"}
+
       html =
-        render_component(&page_header/1, Map.put(assigns, :title_content, [
-          fn -> "Slot Title" end
-        ]))
+        render_component(
+          &page_header/1,
+          Map.put(assigns, :title_content, [
+            fn -> "Slot Title" end
+          ])
+        )
+
       assert html =~ "Slot Title"
       assert html =~ "Only slot"
     end
 
     test "renders with only :actions slot" do
       assigns = %{title: "Title", subtitle: "With actions"}
+
       html =
-        render_component(&page_header/1, Map.put(assigns, :actions, [
-          fn -> ~s(<button class="test-action">Action</button>) end
-        ]))
+        render_component(
+          &page_header/1,
+          Map.put(assigns, :actions, [
+            fn -> ~s(<button class="test-action">Action</button>) end
+          ])
+        )
+
       assert html =~ "Title"
       assert html =~ "With actions"
       assert html =~ "test-action"
@@ -46,6 +56,7 @@ defmodule PrismaticWeb.Components.PageHeaderTest do
 
     test "passing undeclared slot raises error" do
       assigns = %{title: "Title", undeclared: [fn -> "Should fail" end]}
+
       assert_raise ArgumentError, ~r/attempted to render slot :undeclared/, fn ->
         render_component(&page_header/1, assigns)
       end

@@ -79,6 +79,32 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
   ]
   @default_timeout :timer.minutes(10)
 
+  # Security: Whitelists for configuration values (prevents atom exhaustion)
+  # These are valid method names for the Nabla epistemic confidence scoring system
+
+  @valid_confidence_methods ~w(bayesian frequentist ensemble neural hybrid
+                                maximum_entropy dempster_shafer fuzzy_logic)a
+
+  @valid_propagation_methods ~w(monte_carlo analytical bootstrap sampling
+                                 taylor_series latin_hypercube quasi_monte_carlo
+                                 importance_sampling stratified_sampling)a
+
+  @valid_update_methods ~w(standard variational mcmc particle_filter kalman
+                           extended_kalman unscented_kalman sequential_monte_carlo
+                           belief_propagation)a
+
+  @valid_aggregation_methods ~w(weighted_average median max min geometric_mean
+                                harmonic_mean trimmed_mean winsorized_mean
+                                bayesian_fusion dempster_shafer_fusion)a
+
+  @valid_conflict_resolution ~w(downweight exclude average voting consensus
+                                priority_based trust_based evidence_based
+                                meta_reasoning)a
+
+  @valid_calibration_methods ~w(reliability_diagram platt_scaling isotonic
+                                beta_calibration histogram_binning ensemble_calibration
+                                temperature_scaling matrix_scaling vector_scaling)a
+
   defstruct [
     :nabla_engine,
     :confidence_models,
@@ -554,17 +580,9 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     models_to_load = get_models_for_consciousness(consciousness_level)
 
     Enum.reduce(models_to_load, %{}, fn {domain, model_type}, acc ->
-      case load_confidence_model(engine_pid, domain, model_type) do
-        {:ok, model_info} ->
-          Map.put(acc, domain, model_info)
-
-        {:error, reason} ->
-          Logger.warning(
-            "Failed to load confidence model #{model_type} for domain #{domain}: #{inspect(reason)}"
-          )
-
-          acc
-      end
+      # load_confidence_model/3 always returns {:ok, model_info}
+      {:ok, model_info} = load_confidence_model(engine_pid, domain, model_type)
+      Map.put(acc, domain, model_info)
     end)
   end
 
@@ -632,8 +650,12 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
   end
 
   defp build_scoring_options(requirements, consciousness_level) do
+    # Security: Validate confidence method against whitelist
+    method_str = Map.get(requirements, "method", "bayesian")
+    method = Support.AtomValidator.validate_atom(method_str, @valid_confidence_methods, :bayesian)
+
     base_opts = [
-      method: String.to_atom(Map.get(requirements, "method", "bayesian")),
+      method: method,
       prior_knowledge: Map.get(requirements, "prior_knowledge", %{}),
       evidence_strength: Map.get(requirements, "evidence_strength", 1.0),
       temporal_decay: Map.get(requirements, "temporal_decay", 1.0)
@@ -661,11 +683,20 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
   end
 
   defp build_uncertainty_options(requirements, consciousness_level) do
+    # Security: Validate propagation method against whitelist
+    propagation_str = Map.get(requirements, "propagation_method", "monte_carlo")
+
+    propagation_method =
+      Support.AtomValidator.validate_atom(
+        propagation_str,
+        @valid_propagation_methods,
+        :monte_carlo
+      )
+
     base_opts = [
       uncertainty_types:
         Map.get(requirements, "uncertainty_types", [:aleatory, :epistemic, :model, :measurement]),
-      propagation_method:
-        String.to_atom(Map.get(requirements, "propagation_method", "monte_carlo")),
+      propagation_method: propagation_method,
       confidence_intervals: Map.get(requirements, "confidence_intervals", [0.68, 0.95, 0.99]),
       samples: Map.get(requirements, "samples", 10_000)
     ]
@@ -692,8 +723,14 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
   end
 
   defp build_bayesian_update_options(requirements, consciousness_level) do
+    # Security: Validate update method against whitelist
+    update_str = Map.get(requirements, "update_method", "standard")
+
+    update_method =
+      Support.AtomValidator.validate_atom(update_str, @valid_update_methods, :standard)
+
     base_opts = [
-      update_method: String.to_atom(Map.get(requirements, "update_method", "standard")),
+      update_method: update_method,
       evidence_weight: Map.get(requirements, "evidence_weight", 1.0),
       temporal_factor: Map.get(requirements, "temporal_factor", 1.0),
       convergence_threshold: Map.get(requirements, "convergence_threshold", 0.001)
@@ -754,12 +791,25 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
   end
 
   defp build_aggregation_options(requirements, consciousness_level) do
+    # Security: Validate aggregation method and conflict resolution against whitelists
+    aggregation_str = Map.get(requirements, "aggregation_method", "weighted_average")
+
+    aggregation_method =
+      Support.AtomValidator.validate_atom(
+        aggregation_str,
+        @valid_aggregation_methods,
+        :weighted_average
+      )
+
+    conflict_str = Map.get(requirements, "conflict_resolution", "downweight")
+
+    conflict_resolution =
+      Support.AtomValidator.validate_atom(conflict_str, @valid_conflict_resolution, :downweight)
+
     base_opts = [
-      aggregation_method:
-        String.to_atom(Map.get(requirements, "aggregation_method", "weighted_average")),
+      aggregation_method: aggregation_method,
       source_weights: Map.get(requirements, "source_weights", %{}),
-      conflict_resolution:
-        String.to_atom(Map.get(requirements, "conflict_resolution", "downweight"))
+      conflict_resolution: conflict_resolution
     ]
 
     case consciousness_level do
@@ -784,9 +834,18 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
   end
 
   defp build_calibration_options(requirements, consciousness_level) do
+    # Security: Validate calibration method against whitelist
+    calibration_str = Map.get(requirements, "calibration_method", "reliability_diagram")
+
+    calibration_method =
+      Support.AtomValidator.validate_atom(
+        calibration_str,
+        @valid_calibration_methods,
+        :reliability_diagram
+      )
+
     base_opts = [
-      calibration_method:
-        String.to_atom(Map.get(requirements, "calibration_method", "reliability_diagram")),
+      calibration_method: calibration_method,
       bins: Map.get(requirements, "bins", 10),
       bootstrap_samples: Map.get(requirements, "bootstrap_samples", 1000)
     ]
@@ -813,8 +872,12 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
   end
 
   defp score_investigation_confidence(engine_pid, findings, requirements) do
+    # Security: Validate confidence method against whitelist
+    method_str = Map.get(requirements, "confidence_method", "bayesian")
+    method = Support.AtomValidator.validate_atom(method_str, @valid_confidence_methods, :bayesian)
+
     scoring_opts = [
-      method: String.to_atom(Map.get(requirements, "confidence_method", "bayesian")),
+      method: method,
       prior_knowledge: Map.get(requirements, "prior_knowledge", %{}),
       evidence_strength: Map.get(requirements, "evidence_strength", 1.0)
     ]
@@ -823,10 +886,19 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
   end
 
   defp quantify_investigation_uncertainty(engine_pid, findings, requirements) do
+    # Security: Validate propagation method against whitelist
+    propagation_str = Map.get(requirements, "uncertainty_method", "monte_carlo")
+
+    propagation_method =
+      Support.AtomValidator.validate_atom(
+        propagation_str,
+        @valid_propagation_methods,
+        :monte_carlo
+      )
+
     uncertainty_opts = [
       uncertainty_types: [:aleatory, :epistemic, :model, :measurement],
-      propagation_method:
-        String.to_atom(Map.get(requirements, "uncertainty_method", "monte_carlo")),
+      propagation_method: propagation_method,
       confidence_intervals: [0.68, 0.95, 0.99]
     ]
 

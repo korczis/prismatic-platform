@@ -309,8 +309,8 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
         # Process exists, check its health
         if Process.alive?(pid) do
           case GenServer.call(pid, :health_check, 5000) do
-            {:ok, %{response_time: rt}} -> {:healthy, rt, nil}
             {:ok, %{status: :degraded, response_time: rt}} -> {:degraded, rt, nil}
+            {:ok, %{response_time: rt}} -> {:healthy, rt, nil}
             {:error, reason} -> {:unhealthy, nil, inspect(reason)}
           end
         else

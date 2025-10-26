@@ -10,10 +10,18 @@ defmodule PrismaticWeb.LiveViewSmokeTest5 do
 
   import Phoenix.LiveViewTest
 
-  @tag :skip
-  test "/prompts/:id/edit (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/prompts/:id/edit")
+  test "/prompts/:id/edit (with test prompt IDs)" do
+    conn = build_conn()
+    # Test with common prompt ID formats
+    test_ids = ["prompt-001", "template-123", "prompt-456", "prompt-abc", "llm-prompt"]
+
+    for prompt_id <- test_ids do
+      result = live(conn, "/prompts/#{prompt_id}/edit")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/prompts/new mounts successfully" do
@@ -96,22 +104,49 @@ defmodule PrismaticWeb.LiveViewSmokeTest5 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/societies/:id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/societies/:id")
+  test "/societies/:id (with test society IDs)" do
+    conn = build_conn()
+    # Test with common society ID formats
+    test_ids = ["society-001", "multi-agent-123", "soc-456", "society-abc", "agent-society"]
+
+    for society_id <- test_ids do
+      result = live(conn, "/societies/#{society_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
-  @tag :skip
-  test "/societies/:id/investigations (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/societies/:id/investigations")
+  test "/societies/:id/investigations (with test society IDs)" do
+    conn = build_conn()
+    # Test with common society ID formats
+    test_ids = ["society-001", "multi-agent-123", "soc-456", "society-abc", "agent-society"]
+
+    for society_id <- test_ids do
+      result = live(conn, "/societies/#{society_id}/investigations")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
-  @tag :skip
-  test "/societies/:id/investigations/:investigation_id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/societies/:id/investigations/:investigation_id")
+  test "/societies/:id/investigations/:investigation_id (with test society and investigation IDs)" do
+    conn = build_conn()
+    # Test with common society and investigation ID formats
+    test_society_ids = ["society-001", "multi-agent-123", "soc-456"]
+    test_investigation_ids = ["inv-001", "investigation-123", "osint-456"]
+
+    for society_id <- test_society_ids do
+      for investigation_id <- test_investigation_ids do
+        result = live(conn, "/societies/#{society_id}/investigations/#{investigation_id}")
+
+        assert match?({:ok, _, _}, result) or
+                 match?({:error, {:redirect, _}}, result) or
+                 match?({:error, {:live_redirect, _}}, result)
+      end
+    end
   end
 
   test "/system-health-panel mounts successfully" do
@@ -184,10 +219,18 @@ defmodule PrismaticWeb.LiveViewSmokeTest5 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/validation/sessions/:id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/validation/sessions/:id")
+  test "/validation/sessions/:id (with test session IDs)" do
+    conn = build_conn()
+    # Test with common validation session ID formats
+    test_ids = ["session-001", "validation-123", "val-session-456", "session-abc", "validate-789"]
+
+    for session_id <- test_ids do
+      result = live(conn, "/validation/sessions/#{session_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/voice-test mounts successfully" do

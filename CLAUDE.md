@@ -40,7 +40,192 @@ See [MCP-USAGE-GUIDE.md](.claude/mcp/MCP-USAGE-GUIDE.md) for complete guide.
 
 Resources: [TailwindCSS](https://tailwindcss.com/docs) | [Flowbite](https://flowbite.com/docs/getting-started/introduction/)
 
-### 4. Navigation Protection
+### 4. Zero-Warning + Credo + Static Analysis Policy (STRICTLY ENFORCED)
+
+**ALL code MUST compile with ZERO warnings, pass Credo strict mode, and pass static analysis gates**
+
+**Compilation Requirements**:
+```bash
+# MANDATORY: All code must pass these commands
+mix compile --warnings-as-errors --force  # Must succeed with NO warnings
+mix credo --strict                         # Must pass ALL Credo checks
+mix quality.gates                          # Must pass static analysis (see below)
+MIX_ENV=test mix compile --warnings-as-errors
+MIX_ENV=prod mix compile --warnings-as-errors
+```
+
+**Agent Accountability**:
+- **MANDATORY**: Every agent operation MUST verify zero warnings before task completion
+- **ENFORCEMENT**: All agents must run compilation + static analysis checks as final verification
+- **RESPONSIBILITY**: Agents that introduce violations must fix them immediately
+- **NO EXCEPTIONS**: No code changes accepted with warnings, Credo violations, or static analysis failures
+
+**Forbidden Patterns**:
+- ❌ Unused variables (prefix with `_` if intentionally unused)
+- ❌ Unused imports/aliases
+- ❌ Duplicate `@doc` attributes
+- ❌ Missing function implementations
+- ❌ Never-matching clauses
+- ❌ Credo style violations
+- ❌ TODO comments without ticket references in production code
+
+**CRITICAL STATIC ANALYSIS VIOLATIONS (AUTO-FAIL)**:
+
+**Memory Safety Violations**:
+- ❌ `String.to_atom/1` outside whitelisted locations (creates unbounded atoms → memory leak)
+- ✅ Use `String.to_existing_atom/1` with explicit whitelist validation
+- ❌ Dynamic atom creation from user input
+- ✅ Maintain explicit atom registries for all valid atoms
+
+```elixir
+# ❌ FORBIDDEN - Memory leak vulnerability
+def process_event(event_name) when is_binary(event_name) do
+  String.to_atom(event_name)  # NEVER DO THIS
+end
+
+# ✅ CORRECT - Safe with whitelist
+@valid_events ~w(user_created user_updated user_deleted)a
+def process_event(event_name) when event_name in @valid_events do
+  event_name
+end
+
+# ✅ CORRECT - Safe with existing atom
+def process_event(event_name) when is_binary(event_name) do
+  try do
+    String.to_existing_atom(event_name)
+  rescue
+    ArgumentError -> {:error, :invalid_event}
+  end
+end
+```
+
+**Timing & Latency Violations**:
+- ❌ `Process.sleep/1` in `lib/` directories (blocks processes → kills throughput)
+- ❌ `:timer.sleep/1` in production code
+- ✅ Use `Process.send_after/3`, exponential backoff, or proper schedulers
+- ✅ Use async testing patterns instead of sleep in tests
+
+```elixir
+# ❌ FORBIDDEN - Blocks process
+def retry_operation(fun) do
+  case fun.() do
+    {:error, _} ->
+      Process.sleep(1000)  # NEVER DO THIS
+      retry_operation(fun)
+    result -> result
+  end
+end
+
+# ✅ CORRECT - Non-blocking with backoff
+def retry_operation(fun, attempt \\ 1, max_attempts \\ 5) do
+  case fun.() do
+    {:error, _} when attempt < max_attempts ->
+      backoff = :math.pow(2, attempt) * 100 |> round()
+      Process.send_after(self(), {:retry, fun, attempt + 1}, backoff)
+      {:ok, :retrying}
+    {:error, reason} -> {:error, {:max_retries, reason}}
+    result -> result
+  end
+end
+```
+
+**Guard Function Violations**:
+- ❌ Function calls in guard clauses (except whitelisted BIFs)
+- ❌ `Decimal.*` calls in guards (compilation failure)
+- ✅ Extract complex logic to function body
+- ✅ Use pattern matching and simple comparisons only
+
+```elixir
+# ❌ FORBIDDEN - Function call in guard
+def process(amount) when Decimal.positive?(amount) do
+  # This will NOT compile
+end
+
+# ✅ CORRECT - Logic in function body
+def process(amount) do
+  if Decimal.positive?(amount) do
+    # implementation
+  else
+    {:error, :invalid_amount}
+  end
+end
+
+# ✅ CORRECT - Pattern matching instead
+def process(%Decimal{sign: 1} = amount) do
+  # implementation for positive
+end
+def process(%Decimal{sign: -1}), do: {:error, :negative_amount}
+```
+
+**TODO Management Violations**:
+- ❌ TODO comments without ticket references
+- ❌ FIXME without severity classification
+- ✅ Format: `# TODO(TICKET-123): Description [priority:high]`
+- ✅ Maximum: 5 TODOs per file, 50 platform-wide
+
+```elixir
+# ❌ FORBIDDEN
+# TODO: fix this later
+
+# ✅ CORRECT
+# TODO(PLAT-456): Implement rate limiting [priority:high, security]
+# FIXME(PLAT-789): Race condition in concurrent updates [priority:critical, correctness]
+```
+
+**MANDATORY VERIFICATION WORKFLOW (STRICTLY ENFORCED)**:
+
+**🚨 CRITICAL: After EVERY code change, BEFORE marking ANY task as complete:**
+
+```bash
+# Step 1: Clean compilation with ZERO warnings (MANDATORY)
+mix compile --warnings-as-errors --force
+
+# Step 2: Credo strict mode - ALL checks must pass (MANDATORY)
+mix credo --strict
+
+# Step 3: Static analysis gates - must pass (MANDATORY)
+mix quality.gates
+
+# Step 4: Test compilation - ZERO warnings in test environment (MANDATORY)
+MIX_ENV=test mix compile --warnings-as-errors
+
+# Step 5: Production compilation - ZERO warnings in prod environment (MANDATORY)
+MIX_ENV=prod mix compile --warnings-as-errors
+
+# Step 6: Run ALL tests - must pass (MANDATORY)
+mix test
+
+# Step 7: Verify server starts without errors (MANDATORY)
+mix phx.server  # Manually verify - check for startup errors
+```
+
+**🔒 NON-NEGOTIABLE RULES**:
+1. **ZERO warnings** in any compilation mode (dev/test/prod)
+2. **ALL tests pass** - no failures, no pending tests
+3. **Zero Credo violations** in strict mode
+4. **All quality gates pass** - no static analysis violations
+5. **Server must start** successfully without runtime errors
+6. **NO EXCEPTIONS** - if any check fails, task is NOT complete
+
+**Verification Frequency**:
+- **After EACH code modification** (even single-line changes)
+- **Before EACH git commit** (pre-commit hook enforces this)
+- **Before marking ANY task as complete** (mandatory)
+- **Before ANY code review request** (blocking requirement)
+
+**Failure Response**:
+1. ❌ Any check fails → STOP immediately
+2. 🔧 Fix the violation before proceeding
+3. ✅ Re-run ALL checks from step 1
+4. ✅ Only proceed when ALL checks pass
+5. ✅ Document any exceptions in commit message (rare, requires justification)
+
+**Static Analysis Whitelist Locations**:
+- `String.to_atom/1`: `config/`, test setup helpers, migration scripts
+- `Process.sleep/1`: Test files only (`test/`)
+- Function guards: Standard library BIFs only (see Elixir guard documentation)
+
+### 5. Navigation Protection
 
 **Navigation MUST remain functional at ALL times**
 
@@ -49,11 +234,36 @@ Resources: [TailwindCSS](https://tailwindcss.com/docs) | [Flowbite](https://flow
 - **NEVER** duplicate navigation between layouts
 - **ALWAYS** test after changes: `mix phx.server` → test all dropdowns
 
-### 5. Testing Rule
+### 6. Testing Rule (MANDATORY AFTER EVERY STEP)
 
-**After each TODO**: `mix clean && mix deps.get && mix compile && mix test` → fix failures → verify `mix phx.server` starts
+**CRITICAL: After EVERY code change, run the complete verification workflow from Section 4**
 
-### 6. TODO Tracking
+**Quick Verification Command** (runs all checks in sequence):
+```bash
+# All-in-one verification (exits on first failure)
+mix clean && \
+  mix deps.get && \
+  mix compile --warnings-as-errors --force && \
+  MIX_ENV=test mix compile --warnings-as-errors && \
+  MIX_ENV=prod mix compile --warnings-as-errors && \
+  mix credo --strict && \
+  mix quality.gates && \
+  mix test && \
+  echo "✅ ALL QUALITY GATES PASSED - Safe to mark task as complete"
+```
+
+**Mandatory Checks** (all must pass):
+1. ✅ `mix compile --warnings-as-errors --force` - Zero warnings in dev mode
+2. ✅ `MIX_ENV=test mix compile --warnings-as-errors` - Zero warnings in test mode
+3. ✅ `MIX_ENV=prod mix compile --warnings-as-errors` - Zero warnings in prod mode
+4. ✅ `mix credo --strict` - All Credo checks pass
+5. ✅ `mix quality.gates` - All static analysis gates pass
+6. ✅ `mix test` - All tests pass
+7. ✅ `mix phx.server` - Server starts without errors (manual verification)
+
+**Enforcement**: Pre-commit hook blocks commits if any check fails. CI/CD pipeline blocks merges if violations detected.
+
+### 7. TODO Tracking
 
 **After EACH step**: Create timestamped file in `.claude/todos/YYYY/MM/DD/`
 
@@ -61,9 +271,329 @@ Resources: [TailwindCSS](https://tailwindcss.com/docs) | [Flowbite](https://flow
 - Mark completed → Refine remaining → Show progress → Continue automatically
 - See [.claude/todos/README.md](.claude/todos/README.md) for specs
 
-### 7. Reporting Protocol
+### 8. Reporting Protocol
 
 **After each step**: Generate report in `tmp/self/reports/` + update context tracking
+
+## Code Quality Gates
+
+**AUTOMATED STATIC ANALYSIS ENFORCEMENT (CI/CD INTEGRATED)**
+
+### Overview
+
+The platform enforces strict code quality through automated static analysis gates that run in CI/CD and pre-commit hooks. Based on comprehensive scan findings: **2,052 Elixir files, ~667,036 LOC, 416 TODOs, 603 sleep calls, 175 String.to_atom, 4 Decimal guards**.
+
+### Quality Gate Enforcement Levels
+
+**Level 1: Pre-Commit Hooks (Local)**
+```bash
+# Automatically installed via .githooks/pre-commit
+# Checks before EVERY commit:
+- String.to_atom violations
+- Process.sleep in lib/
+- Decimal.* in guards
+- TODO without ticket reference
+- Compilation warnings
+```
+
+**Level 2: CI Pipeline (Remote)**
+```bash
+# GitLab CI job "quality-gates" (must pass)
+# Runs on EVERY push:
+- Full static analysis scan
+- Memory safety audit
+- Timing pattern detection
+- Guard function validation
+- TODO triage verification
+```
+
+**Level 3: Merge Request Gates (Blocking)**
+```bash
+# Cannot merge unless:
+- Zero static analysis violations
+- Zero compilation warnings
+- All Credo checks pass
+- Quality score ≥ 95%
+```
+
+### Static Analysis Mix Tasks
+
+**Primary Command: `mix quality.gates`**
+```bash
+# Runs ALL quality checks in sequence
+mix quality.gates
+
+# Output:
+# ✓ Memory Safety: 0 violations (String.to_atom)
+# ✓ Timing Patterns: 0 violations (Process.sleep in lib/)
+# ✓ Guard Functions: 0 violations (function calls in guards)
+# ✓ TODO Management: 42/50 TODOs (ticket references valid)
+# ✓ Compilation: 0 warnings
+# ✓ Credo: strict mode passed
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# ✅ QUALITY GATES: PASSED (Score: 98/100)
+```
+
+**Individual Analysis Commands**:
+
+```bash
+# Memory Safety Analysis
+mix quality.memory_safety
+# Detects: String.to_atom, dynamic atom creation
+# Reports: File, line number, violation type
+# Exits: Non-zero if violations found
+
+# Timing Pattern Analysis
+mix quality.timing_patterns
+# Detects: Process.sleep, :timer.sleep in lib/
+# Allows: Sleep in test/ directories
+# Reports: Location, suggested alternatives
+
+# Guard Function Analysis
+mix quality.guard_functions
+# Detects: Non-BIF function calls in guards
+# Validates: Only allowed guard expressions
+# Reports: Decimal.* and custom function violations
+
+# TODO Triage Analysis
+mix quality.todo_triage
+# Detects: TODOs without ticket references
+# Validates: Ticket format (PLAT-123, ISSUE-456)
+# Reports: File, line, missing classification
+# Limits: Max 5 per file, 50 platform-wide
+```
+
+### Pre-Commit Hook Installation
+
+```bash
+# Automated setup
+./scripts/setup-quality-gates.sh
+
+# Manual setup
+cp .githooks/pre-commit .git/hooks/pre-commit
+chmod +x .git/hooks/pre-commit
+
+# Pre-commit checks (runs on git commit):
+# 1. Staged files static analysis
+# 2. String.to_atom detection
+# 3. Process.sleep in lib/ detection
+# 4. TODO format validation
+# 5. Quick compilation check
+```
+
+**Pre-commit Hook Content** (`.githooks/pre-commit`):
+```bash
+#!/bin/bash
+set -e
+
+echo "🔍 Running quality gates on staged files..."
+
+# Get staged Elixir files
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep '\.exs\?$' || true)
+
+if [ -z "$STAGED_FILES" ]; then
+  echo "✓ No Elixir files staged"
+  exit 0
+fi
+
+# Memory safety check
+echo "Checking memory safety (String.to_atom)..."
+if echo "$STAGED_FILES" | xargs grep -n "String\.to_atom(" | grep -v "^test/\|^config/"; then
+  echo "❌ VIOLATION: String.to_atom found in production code"
+  echo "Use String.to_existing_atom/1 with whitelist instead"
+  exit 1
+fi
+
+# Timing pattern check
+echo "Checking timing patterns (Process.sleep)..."
+if echo "$STAGED_FILES" | xargs grep -n "Process\.sleep\|:timer\.sleep" | grep "^lib/"; then
+  echo "❌ VIOLATION: Process.sleep found in lib/"
+  echo "Use Process.send_after/3 or proper schedulers instead"
+  exit 1
+fi
+
+# Guard function check
+echo "Checking guard functions..."
+if echo "$STAGED_FILES" | xargs grep -n "when.*Decimal\.\|when.*MyModule\."; then
+  echo "⚠️  WARNING: Potential function call in guard detected"
+  echo "Verify only BIFs are used in guard clauses"
+fi
+
+# TODO format check
+echo "Checking TODO format..."
+if echo "$STAGED_FILES" | xargs grep -n "# TODO[^(]" | grep "^lib/"; then
+  echo "❌ VIOLATION: TODO without ticket reference found"
+  echo "Format: # TODO(TICKET-123): Description [priority:level]"
+  exit 1
+fi
+
+# Quick compilation check
+echo "Running quick compilation check..."
+mix compile --warnings-as-errors --force || {
+  echo "❌ COMPILATION FAILED: Fix warnings before committing"
+  exit 1
+}
+
+echo "✅ All quality gates passed"
+exit 0
+```
+
+### CI/CD Pipeline Integration
+
+**GitLab CI Configuration** (`.gitlab-ci.yml` or GitHub Actions):
+
+```yaml
+quality-gates:
+  stage: test
+  script:
+    - mix deps.get
+    - mix compile --warnings-as-errors --force
+    - mix credo --strict
+    - mix quality.gates
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+  allow_failure: false  # BLOCKING
+
+static-analysis:
+  stage: test
+  script:
+    - mix quality.memory_safety
+    - mix quality.timing_patterns
+    - mix quality.guard_functions
+    - mix quality.todo_triage
+  artifacts:
+    reports:
+      junit: _build/test/quality-report.xml
+    paths:
+      - quality-violations.json
+  allow_failure: false  # BLOCKING
+```
+
+### Quality Metrics Monitoring
+
+**Real-time Dashboard**: `http://localhost:4000/admin/quality-metrics`
+
+**Tracked Metrics**:
+- Memory safety violations trend
+- Timing pattern violations over time
+- Guard function complexity score
+- TODO count and age distribution
+- Quality gate pass/fail rate
+- Platform-wide quality score
+
+**Automated Alerts**:
+- Slack notification on quality gate failure
+- Email alert when TODO count > 50
+- PagerDuty escalation on critical violations
+
+### Violation Response Protocol
+
+**When Quality Gates Fail**:
+
+1. **Local Development**:
+   ```bash
+   # Pre-commit hook blocks commit
+   git status  # See what triggered violation
+   # Fix violation immediately
+   git add <fixed-files>
+   git commit  # Re-runs quality gates
+   ```
+
+2. **CI Pipeline**:
+   ```bash
+   # Pipeline job fails → check artifacts
+   # Download quality-violations.json
+   # Review violations report
+   # Fix all violations
+   # Push fixes → re-run pipeline
+   ```
+
+3. **Merge Request**:
+   ```bash
+   # MR blocked until quality gates pass
+   # Reviewer cannot override
+   # Must fix violations to merge
+   ```
+
+### Whitelist Management
+
+**Location**: `config/quality_gates_whitelist.exs`
+
+```elixir
+# Whitelisted String.to_atom locations
+config :quality_gates, :atom_whitelist, [
+  "config/**/*.exs",
+  "test/support/**/*.ex",
+  "priv/repo/migrations/**/*.exs"
+]
+
+# Whitelisted Process.sleep locations
+config :quality_gates, :sleep_whitelist, [
+  "test/**/*_test.exs"
+]
+
+# Allowed guard functions (BIFs only)
+config :quality_gates, :guard_whitelist, [
+  ~r/when is_atom\(/,
+  ~r/when is_binary\(/,
+  ~r/when byte_size\(/,
+  # ... standard library BIFs only
+]
+```
+
+### Reporting and Metrics
+
+**Weekly Quality Report**:
+```bash
+# Generated every Monday
+mix quality.weekly_report
+
+# Output: quality-report-YYYY-MM-DD.md
+## Weekly Quality Report - 2025-10-19
+
+### Summary
+- Quality Score: 97/100 (+2 from last week)
+- Violations Fixed: 23
+- New Violations: 3
+- TODO Reduction: -12 (-22%)
+
+### Top Violations
+1. String.to_atom: 2 instances (apps/prismatic_web/lib/foo.ex)
+2. Process.sleep: 1 instance (apps/prismatic/lib/bar.ex)
+
+### Recommendations
+- Focus on apps/prismatic_web atom safety
+- Refactor retry logic in bar.ex
+```
+
+**Quality Score Calculation**:
+```
+Quality Score = 100 - (
+  (memory_violations × 10) +
+  (timing_violations × 5) +
+  (guard_violations × 8) +
+  (todo_violations × 2)
+)
+
+Target: ≥ 95/100 (Excellent)
+Minimum: ≥ 80/100 (Acceptable)
+```
+
+### Continuous Improvement
+
+**Monthly Quality Audit**:
+- Review all whitelisted violations
+- Remove obsolete whitelist entries
+- Update quality gate rules based on new patterns
+- Refactor legacy code to meet current standards
+
+**Agent Integration**:
+- `quality-gates-specialist` agent monitors violations
+- Auto-creates issues for repeated violations
+- Suggests refactoring patterns for common issues
+- Coordinates with other agents for fixes
 
 ## Architecture
 

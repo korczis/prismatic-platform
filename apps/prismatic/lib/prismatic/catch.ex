@@ -1,0 +1,314 @@
+defmodule Prismatic.Catch do
+  @moduledoc """
+  Prismatic Catch - Digital Due Diligence & Intelligence Service
+
+  Context module for managing investigation cases, evidence collection,
+  and AI-powered analysis through RAG (Retrieval Augmented Generation).
+
+  ## Architecture
+
+  - Cases: Investigation containers with consent tracking
+  - Evidence: Photos, URLs, text, files with E2E encryption support
+  - Manifests: Audit trails with cryptographic signatures
+  - RAG: AI-powered analysis with citation tracking
+
+  ## Usage
+
+      # Create a case
+      {:ok, case} = Catch.create_case(%{
+        title: "Investigation Alpha",
+        consent: true,
+        consent_text: "User consented via form",
+        created_by: user_id
+      })
+
+      # Add evidence
+      {:ok, evidence} = Catch.add_evidence(case.id, %{
+        type: :image,
+        file_key: "s3://encrypted/photo.enc",
+        sha256: "abc123...",
+        meta: %{filename: "photo.jpg", size: 1024}
+      })
+
+      # Query with RAG
+      {:ok, result} = Catch.query_rag(case.id, "What patterns do you see?")
+  """
+
+  import Ecto.Query, warn: false
+  alias Prismatic.Repo
+  alias Prismatic.Catch.{Case, Evidence, Manifest}
+
+  ## Cases
+
+  @doc """
+  Lists all cases for a given user.
+  """
+  def list_cases(user_id, opts \\ []) do
+    limit = Keyword.get(opts, :limit, 50)
+    offset = Keyword.get(opts, :offset, 0)
+
+    Case
+    |> where([c], c.created_by == ^user_id)
+    |> order_by([c], desc: c.inserted_at)
+    |> limit(^limit)
+    |> offset(^offset)
+    |> Repo.all()
+  end
+
+  @doc """
+  Gets a single case by ID (user-scoped).
+  """
+  def get_case(case_id, user_id) do
+    case Repo.get_by(Case, id: case_id, created_by: user_id) do
+      nil -> {:error, :not_found}
+      case -> {:ok, case}
+    end
+  end
+
+  @doc """
+  Creates a new case.
+
+  ## Required fields
+  - title: String
+  - consent: Boolean (must be true)
+  - created_by: UUID
+
+  ## Optional fields
+  - note: String
+  - consent_text: String
+  """
+  def create_case(attrs) do
+    %Case{}
+    |> Case.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Updates a case.
+  """
+  def update_case(%Case{} = case, attrs) do
+    case
+    |> Case.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Deletes a case (soft delete by archiving).
+  """
+  def archive_case(%Case{} = case) do
+    update_case(case, %{status: :archived})
+  end
+
+  ## Evidence
+
+  @doc """
+  Lists all evidence for a case.
+  """
+  def list_evidence(case_id, opts \\ []) do
+    query = Keyword.get(opts, :query)
+
+    base_query =
+      Evidence
+      |> where([e], e.case_id == ^case_id)
+      |> order_by([e], desc: e.inserted_at)
+
+    query =
+      if query do
+        base_query
+        |> where([e], ilike(e.extracted_text, ^"%#{query}%"))
+      else
+        base_query
+      end
+
+    Repo.all(query)
+  end
+
+  @doc """
+  Gets a single evidence by ID.
+  """
+  def get_evidence(evidence_id) do
+    case Repo.get(Evidence, evidence_id) do
+      nil -> {:error, :not_found}
+      evidence -> {:ok, evidence}
+    end
+  end
+
+  @doc """
+  Adds evidence to a case.
+
+  ## Required fields
+  - case_id: UUID
+  - type: :text | :url | :image | :file
+
+  ## Optional fields
+  - source_url: String
+  - file_key: String (S3 key for encrypted file)
+  - sha256: String (hash of original file)
+  - meta: Map (filename, size, mime, etc.)
+  """
+  def add_evidence(case_id, attrs) do
+    attrs = Map.put(attrs, :case_id, case_id)
+
+    %Evidence{}
+    |> Evidence.changeset(attrs)
+    |> Repo.insert()
+    |> case do
+      {:ok, evidence} ->
+        # Enqueue background job for text extraction and indexing
+        {:ok, _job} = enqueue_ingest_job(evidence.id)
+        {:ok, evidence}
+
+      error ->
+        error
+    end
+  end
+
+  @doc """
+  Updates evidence (e.g., after text extraction).
+  """
+  def update_evidence(%Evidence{} = evidence, attrs) do
+    evidence
+    |> Evidence.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Deletes evidence (soft delete).
+  """
+  def delete_evidence(%Evidence{} = evidence) do
+    # TODO: Implement soft delete or mark as deleted
+    Repo.delete(evidence)
+  end
+
+  ## Manifests
+
+  @doc """
+  Creates an export manifest for a case.
+  """
+  def create_manifest(case_id, evidence_ids \\ :all) do
+    case_record = Repo.get(Case, case_id)
+
+    if case_record do
+      evidence_list = get_evidence_for_manifest(case_id, evidence_ids)
+      manifest_body = build_manifest_body(case_record, evidence_list)
+      signature = sign_manifest(manifest_body)
+
+      %Manifest{}
+      |> Manifest.changeset(%{
+        case_id: case_id,
+        version: 1,
+        body: manifest_body,
+        signature: signature
+      })
+      |> Repo.insert()
+    else
+      {:error, :case_not_found}
+    end
+  end
+
+  @doc """
+  Gets the latest manifest for a case.
+  """
+  def get_latest_manifest(case_id) do
+    Manifest
+    |> where([m], m.case_id == ^case_id)
+    |> order_by([m], desc: m.inserted_at)
+    |> limit(1)
+    |> Repo.one()
+    |> case do
+      nil -> {:error, :not_found}
+      manifest -> {:ok, manifest}
+    end
+  end
+
+  ## RAG / AI Analysis
+
+  @doc """
+  Queries case evidence using RAG (Retrieval Augmented Generation).
+
+  Returns AI-generated answer with citations to original evidence.
+  """
+  def query_rag(case_id, query) do
+    Prismatic.Catch.RAG.query(case_id, query)
+  end
+
+  ## Trust Analysis
+
+  @doc """
+  Analyzes case evidence for contradictions and epistemic consistency.
+
+  Returns trust score, contradictions, and recommendations.
+
+  ## Example
+
+      {:ok, analysis} = Catch.analyze_trust(case_id, "Je tu rozpor v datech setkání?")
+      analysis.consistency_score  # => 0.72
+      analysis.trust_shift_delta  # => -0.08
+      analysis.contradictions     # => [%{type: :temporal, ...}]
+  """
+  def analyze_trust(case_id, question \\ nil, opts \\ []) do
+    Prismatic.Trust.ContradictionEngine.analyze_evidence(case_id, question, opts)
+  end
+
+  @doc """
+  Quick trust score calculation without full analysis.
+
+  ## Example
+
+      {:ok, score} = Catch.quick_trust_score(case_id)
+      score.consistency_score  # => 0.85
+      score.trust_shift_delta  # => -0.05
+  """
+  def quick_trust_score(case_id, opts \\ []) do
+    Prismatic.Trust.ContradictionEngine.quick_trust_score(case_id, opts)
+  end
+
+  ## Private Helpers
+
+  defp enqueue_ingest_job(evidence_id) do
+    # Get evidence type for job
+    evidence = Repo.get!(Evidence, evidence_id)
+    Prismatic.Catch.Jobs.IngestEvidenceJob.enqueue(evidence_id, evidence.type)
+  end
+
+  defp get_evidence_for_manifest(case_id, :all) do
+    list_evidence(case_id)
+  end
+
+  defp get_evidence_for_manifest(case_id, evidence_ids) when is_list(evidence_ids) do
+    Evidence
+    |> where([e], e.case_id == ^case_id and e.id in ^evidence_ids)
+    |> Repo.all()
+  end
+
+  defp build_manifest_body(case, evidence_list) do
+    %{
+      case_id: case.id,
+      case_title: case.title,
+      generated_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      evidence: Enum.map(evidence_list, &evidence_to_manifest_entry/1),
+      metadata: %{
+        total_evidence: length(evidence_list),
+        case_status: case.status,
+        consent_verified: case.consent
+      }
+    }
+  end
+
+  defp evidence_to_manifest_entry(evidence) do
+    %{
+      id: evidence.id,
+      type: evidence.type,
+      sha256: evidence.sha256,
+      meta: evidence.meta,
+      inserted_at: evidence.inserted_at |> DateTime.to_iso8601()
+    }
+  end
+
+  defp sign_manifest(manifest_body) do
+    # TODO: Implement proper cryptographic signing
+    # For MVP: use simple hash
+    manifest_json = Jason.encode!(manifest_body)
+    :crypto.hash(:sha256, manifest_json) |> Base.encode64()
+  end
+end

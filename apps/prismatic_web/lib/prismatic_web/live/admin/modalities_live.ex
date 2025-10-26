@@ -221,7 +221,7 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
   defp build_order_by(:version, order), do: [{order, dynamic([m], m.version)}]
   defp build_order_by(_, _), do: [asc: dynamic([m], m.name)]
 
-  defp build_path(assigns, opts \\ []) do
+  defp build_path(assigns, opts) do
     query = assigns.search_query
     dimension = Keyword.get(opts, :dimension, assigns.selected_dimension)
     page = Keyword.get(opts, :page, assigns.current_page)

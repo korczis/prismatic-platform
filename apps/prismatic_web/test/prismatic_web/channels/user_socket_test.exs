@@ -8,9 +8,9 @@ defmodule PrismaticWeb.UserSocketTest do
 
   use PrismaticWeb.ChannelCase, async: true
 
-  alias PrismaticWeb.UserSocket
-
   import ExUnit.CaptureLog
+
+  alias PrismaticWeb.UserSocket
 
   describe "socket connection/2" do
     test "connects successfully with empty params" do
@@ -35,12 +35,13 @@ defmodule PrismaticWeb.UserSocketTest do
     end
 
     test "logs connection attempts" do
-      log_output = capture_log(fn ->
-        {:ok, _socket} = connect(UserSocket, %{"token" => "test", "client" => "web"})
-      end)
+      log_output =
+        capture_log(fn ->
+          {:ok, _socket} = connect(UserSocket, %{"token" => "test", "client" => "web"})
+        end)
 
       assert log_output =~ "[UserSocket] Connection attempt"
-      assert log_output =~ "params: [\"client\", \"token\"]"
+      assert log_output =~ ~s(params: ["client", "token"])
     end
 
     test "handles nil params gracefully" do
@@ -59,7 +60,8 @@ defmodule PrismaticWeb.UserSocketTest do
   describe "socket id/1" do
     test "returns unique socket ID based on connection timestamp" do
       {:ok, socket1} = connect(UserSocket, %{})
-      :timer.sleep(1) # Ensure different timestamp
+      # Ensure different timestamp
+      :timer.sleep(1)
       {:ok, socket2} = connect(UserSocket, %{})
 
       id1 = UserSocket.id(socket1)
@@ -139,9 +141,10 @@ defmodule PrismaticWeb.UserSocketTest do
 
     test "does not perform token validation in Phase 1" do
       # Verify that no token validation occurs
-      log_output = capture_log(fn ->
-        {:ok, _socket} = connect(UserSocket, %{"token" => "definitely_invalid"})
-      end)
+      log_output =
+        capture_log(fn ->
+          {:ok, _socket} = connect(UserSocket, %{"token" => "definitely_invalid"})
+        end)
 
       # Should not contain authentication-related log messages
       refute log_output =~ "Auth failed"
@@ -187,9 +190,10 @@ defmodule PrismaticWeb.UserSocketTest do
 
   describe "error handling and edge cases" do
     test "handles extremely large parameter maps" do
-      large_params = for i <- 1..1000, into: %{} do
-        {"param_#{i}", "value_#{i}"}
-      end
+      large_params =
+        for i <- 1..1000, into: %{} do
+          {"param_#{i}", "value_#{i}"}
+        end
 
       assert {:ok, socket} = connect(UserSocket, large_params)
       assert socket.assigns.connected_at
@@ -200,7 +204,7 @@ defmodule PrismaticWeb.UserSocketTest do
         "unicode" => "测试🚀",
         "symbols" => "!@#$%^&*()",
         "html" => "<script>alert('xss')</script>",
-        "json" => "{\"nested\": \"value\"}"
+        "json" => ~s({"nested": "value"})
       }
 
       assert {:ok, socket} = connect(UserSocket, special_params)
@@ -208,11 +212,12 @@ defmodule PrismaticWeb.UserSocketTest do
     end
 
     test "connection works under concurrent load" do
-      tasks = for _i <- 1..50 do
-        Task.async(fn ->
-          connect(UserSocket, %{"client" => "concurrent_test"})
-        end)
-      end
+      tasks =
+        for _i <- 1..50 do
+          Task.async(fn ->
+            connect(UserSocket, %{"client" => "concurrent_test"})
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
@@ -230,20 +235,23 @@ defmodule PrismaticWeb.UserSocketTest do
 
   describe "logging and debugging" do
     test "logs include transport information" do
-      log_output = capture_log(fn ->
-        {:ok, _socket} = connect(UserSocket, %{}, transport: :websocket)
-      end)
+      log_output =
+        capture_log(fn ->
+          {:ok, _socket} = connect(UserSocket, %{}, transport: :websocket)
+        end)
 
       assert log_output =~ "transport: :websocket"
     end
 
     test "logs include parameter keys but not values" do
-      log_output = capture_log(fn ->
-        {:ok, _socket} = connect(UserSocket, %{
-          "secret_token" => "sensitive_value",
-          "public_param" => "public_value"
-        })
-      end)
+      log_output =
+        capture_log(fn ->
+          {:ok, _socket} =
+            connect(UserSocket, %{
+              "secret_token" => "sensitive_value",
+              "public_param" => "public_value"
+            })
+        end)
 
       # Should log parameter keys but not sensitive values
       assert log_output =~ "params: "
@@ -255,9 +263,10 @@ defmodule PrismaticWeb.UserSocketTest do
 
     test "debug level logging works" do
       # Capture logs at debug level
-      log_output = capture_log([level: :debug], fn ->
-        {:ok, _socket} = connect(UserSocket, %{"test" => "debug"})
-      end)
+      log_output =
+        capture_log([level: :debug], fn ->
+          {:ok, _socket} = connect(UserSocket, %{"test" => "debug"})
+        end)
 
       assert log_output =~ "[UserSocket] Connection attempt"
     end
@@ -266,7 +275,7 @@ defmodule PrismaticWeb.UserSocketTest do
   describe "socket configuration and setup" do
     test "socket has correct module configuration" do
       # Verify the socket is properly configured as a Phoenix.Socket
-      assert UserSocket.__socket__(:config) != nil
+      assert UserSocket.__socket__(:config)
     end
 
     test "socket assigns are properly structured" do
@@ -279,7 +288,8 @@ defmodule PrismaticWeb.UserSocketTest do
       # Verify timestamp is recent (within last minute)
       now = System.system_time(:millisecond)
       assert socket.assigns.connected_at <= now
-      assert socket.assigns.connected_at >= (now - 60_000) # Within last minute
+      # Within last minute
+      assert socket.assigns.connected_at >= now - 60_000
     end
   end
 
@@ -337,10 +347,11 @@ defmodule PrismaticWeb.UserSocketTest do
       initial_memory = :erlang.memory(:total)
 
       # Create multiple sockets
-      sockets = for _i <- 1..100 do
-        {:ok, socket} = connect(UserSocket, %{})
-        socket
-      end
+      sockets =
+        for _i <- 1..100 do
+          {:ok, socket} = connect(UserSocket, %{})
+          socket
+        end
 
       final_memory = :erlang.memory(:total)
       memory_per_socket = (final_memory - initial_memory) / length(sockets)
@@ -376,7 +387,7 @@ defmodule PrismaticWeb.UserSocketTest do
       # This tests that the socket module is properly structured
       # for use in Phoenix.Endpoint socket configuration
       assert Code.ensure_loaded?(UserSocket)
-      assert UserSocket.__socket__(:config) != nil
+      assert UserSocket.__socket__(:config)
     end
 
     test "socket supports channel subscriptions" do

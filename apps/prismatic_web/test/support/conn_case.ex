@@ -17,6 +17,8 @@ defmodule PrismaticWeb.ConnCase do
 
   use ExUnit.CaseTemplate
 
+  alias Ecto.Adapters.SQL.Sandbox
+
   using do
     quote do
       use PrismaticWeb, :verified_routes
@@ -33,6 +35,55 @@ defmodule PrismaticWeb.ConnCase do
 
   setup tags do
     Prismatic.DataCase.setup_sandbox(tags)
+    # Also setup PrismaticWeb.Repo sandbox for authentication
+    pid = Sandbox.start_owner!(PrismaticWeb.Repo, shared: not tags[:async])
+    on_exit(fn -> Sandbox.stop_owner(pid) end)
     {:ok, conn: Phoenix.ConnTest.build_conn()}
+  end
+
+  @doc """
+  Helper for authenticating users in tests for protected routes.
+
+  Creates a user with valid credentials, establishes a session, and returns
+  an authenticated connection ready for testing protected routes.
+
+  ## Usage
+
+      setup [:register_and_log_in_user]
+
+      test "protected route", %{conn: conn, user: user} do
+        {:ok, view, html} = live(conn, ~p"/protected")
+        assert html =~ "Welcome"
+      end
+
+  ## Returns
+
+  A map with:
+  - `:conn` - Authenticated connection with session token
+  - `:user` - The created user struct
+
+  """
+  def register_and_log_in_user(%{conn: conn}) do
+    # Generate unique email for each test
+    unique_id = System.unique_integer([:positive])
+    email = "test_user_#{unique_id}@example.com"
+
+    # Create user with PrismaticWeb.Accounts
+    {:ok, user} =
+      PrismaticWeb.Accounts.register_user(%{
+        email: email,
+        password: "SecureTestPassword123!"
+      })
+
+    # Create session for the user
+    {:ok, session} = PrismaticWeb.Accounts.Sessions.create_session(user)
+
+    # Set up authenticated connection with session token
+    conn =
+      conn
+      |> Plug.Test.init_test_session(%{user_token: session.token})
+      |> Plug.Conn.assign(:current_user, user)
+
+    %{conn: conn, user: user}
   end
 end

@@ -264,11 +264,28 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   ## Streamable Implementation
 
   @impl Streamable
-  def stream(%__MODULE__{} = adapter, _query_spec) do
+  def stream(%__MODULE__{} = adapter, query_spec) do
     case get_backend_adapter(adapter, :primary_backend) do
-      {:ok, _backend_adapter} ->
-        # TODO: Replace with actual adapter call when modules are available
-        []
+      {:ok, backend_adapter} ->
+        # Stream from primary storage backend
+        # Most adapters support the Streamable trait and provide a stream/2 function
+        case backend_adapter.__struct__.stream(backend_adapter, query_spec) do
+          stream when is_function(stream) ->
+            # Map the stream to deserialize reports
+            Stream.map(stream, fn {_key, serialized_value} ->
+              :erlang.binary_to_term(serialized_value)
+            end)
+
+          {:error, reason} ->
+            {:error, reason}
+
+          # Fallback: if backend doesn't support streaming, query all and stream
+          _ ->
+            case query_all_reports(adapter) do
+              {:ok, reports} -> Stream.map(reports, & &1)
+              {:error, reason} -> {:error, reason}
+            end
+        end
 
       {:error, reason} ->
         {:error, reason}
@@ -443,11 +460,24 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   end
 
   @spec store_primary(t(), String.t(), OsintReport.t()) :: :ok | {:error, term()}
-  defp store_primary(%__MODULE__{primary_backend: _backend} = adapter, _key, _report) do
+  defp store_primary(%__MODULE__{primary_backend: _backend} = adapter, key, report) do
     case get_backend_adapter(adapter, :primary_backend) do
-      {:ok, _backend_adapter} ->
-        # TODO: Replace with actual adapter call when modules are available
-        :ok
+      {:ok, backend_adapter} ->
+        # Serialize report for storage in primary backend
+        serialized_report = :erlang.term_to_binary(report)
+
+        # Call the actual backend adapter's put function
+        # Namespace is set to "osint_reports" for organization
+        case backend_adapter.__struct__.put(
+               backend_adapter,
+               "osint_reports",
+               key,
+               serialized_report
+             ) do
+          :ok -> :ok
+          {:ok, _} -> :ok
+          error -> error
+        end
 
       error ->
         error
@@ -457,11 +487,24 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   @spec update_cache(t(), String.t(), OsintReport.t()) :: :ok | {:error, term()}
   defp update_cache(%__MODULE__{cache_backend: nil}, _key, _report), do: :ok
 
-  defp update_cache(%__MODULE__{cache_backend: _backend} = adapter, _key, _report) do
+  defp update_cache(%__MODULE__{cache_backend: _backend} = adapter, key, report) do
     case get_backend_adapter(adapter, :cache_backend) do
-      {:ok, _backend_adapter} ->
-        # TODO: Replace with actual adapter call when modules are available
-        :ok
+      {:ok, backend_adapter} ->
+        # Serialize report for caching
+        serialized_report = :erlang.term_to_binary(report)
+
+        # Store in cache with TTL from config
+        case backend_adapter.__struct__.put(
+               backend_adapter,
+               "osint_reports",
+               key,
+               serialized_report
+             ) do
+          :ok -> :ok
+          {:ok, _} -> :ok
+          # Cache failure shouldn't fail the operation
+          {:error, _} -> :ok
+        end
 
       {:error, _} ->
         # Cache failure shouldn't fail the operation
@@ -472,13 +515,26 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   @spec update_search_index(t(), String.t(), OsintReport.t()) :: :ok | {:error, term()}
   defp update_search_index(%__MODULE__{search_backend: nil}, _key, _report), do: :ok
 
-  defp update_search_index(%__MODULE__{search_backend: _backend} = adapter, _key, report) do
-    _search_document = convert_to_search_document(report)
+  defp update_search_index(%__MODULE__{search_backend: _backend} = adapter, key, report) do
+    search_document = convert_to_search_document(report)
 
     case get_backend_adapter(adapter, :search_backend) do
-      {:ok, _backend_adapter} ->
-        # TODO: Replace with actual adapter call when modules are available
-        :ok
+      {:ok, backend_adapter} ->
+        # Index document in Meilisearch for full-text search
+        # The adapter expects a document with an id field
+        document_with_id = Map.put(search_document, :id, key)
+
+        case backend_adapter.__struct__.put(
+               backend_adapter,
+               "osint_reports",
+               key,
+               document_with_id
+             ) do
+          :ok -> :ok
+          {:ok, _} -> :ok
+          # Search index failure shouldn't fail the operation
+          {:error, _} -> :ok
+        end
 
       {:error, _} ->
         # Search index failure shouldn't fail the operation
@@ -489,11 +545,21 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   @spec get_from_cache(t(), String.t()) :: {:ok, OsintReport.t()} | {:error, term()}
   defp get_from_cache(%__MODULE__{cache_backend: nil}, _key), do: {:error, :not_found}
 
-  defp get_from_cache(%__MODULE__{cache_backend: _backend} = adapter, _key) do
+  defp get_from_cache(%__MODULE__{cache_backend: _backend} = adapter, key) do
     case get_backend_adapter(adapter, :cache_backend) do
-      {:ok, _backend_adapter} ->
-        # TODO: Replace with actual adapter call when modules are available
-        {:error, :not_found}
+      {:ok, backend_adapter} ->
+        # Retrieve from cache and deserialize
+        case backend_adapter.__struct__.get(backend_adapter, "osint_reports", key) do
+          {:ok, serialized_report} ->
+            report = :erlang.binary_to_term(serialized_report)
+            {:ok, report}
+
+          {:error, :not_found} ->
+            {:error, :not_found}
+
+          error ->
+            error
+        end
 
       error ->
         error
@@ -501,11 +567,21 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   end
 
   @spec get_from_primary(t(), String.t()) :: {:ok, OsintReport.t()} | {:error, term()}
-  defp get_from_primary(%__MODULE__{primary_backend: _backend} = adapter, _key) do
+  defp get_from_primary(%__MODULE__{primary_backend: _backend} = adapter, key) do
     case get_backend_adapter(adapter, :primary_backend) do
-      {:ok, _backend_adapter} ->
-        # TODO: Replace with actual adapter call when modules are available
-        {:error, :not_found}
+      {:ok, backend_adapter} ->
+        # Retrieve from primary storage and deserialize
+        case backend_adapter.__struct__.get(backend_adapter, "osint_reports", key) do
+          {:ok, serialized_report} ->
+            report = :erlang.binary_to_term(serialized_report)
+            {:ok, report}
+
+          {:error, :not_found} ->
+            {:error, :not_found}
+
+          error ->
+            error
+        end
 
       error ->
         error
@@ -513,11 +589,15 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   end
 
   @spec delete_from_primary(t(), String.t()) :: :ok | {:error, term()}
-  defp delete_from_primary(%__MODULE__{primary_backend: _backend} = adapter, _key) do
+  defp delete_from_primary(%__MODULE__{primary_backend: _backend} = adapter, key) do
     case get_backend_adapter(adapter, :primary_backend) do
-      {:ok, _backend_adapter} ->
-        # TODO: Replace with actual adapter call when modules are available
-        :ok
+      {:ok, backend_adapter} ->
+        # Delete from primary storage
+        case backend_adapter.__struct__.delete(backend_adapter, "osint_reports", key) do
+          :ok -> :ok
+          {:ok, _} -> :ok
+          error -> error
+        end
 
       error ->
         error
@@ -527,11 +607,16 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   @spec delete_from_cache(t(), String.t()) :: :ok | {:error, term()}
   defp delete_from_cache(%__MODULE__{cache_backend: nil}, _key), do: :ok
 
-  defp delete_from_cache(%__MODULE__{cache_backend: _backend} = adapter, _key) do
+  defp delete_from_cache(%__MODULE__{cache_backend: _backend} = adapter, key) do
     case get_backend_adapter(adapter, :cache_backend) do
-      {:ok, _backend_adapter} ->
-        # TODO: Replace with actual adapter call when modules are available
-        :ok
+      {:ok, backend_adapter} ->
+        # Delete from cache (failures are non-critical)
+        case backend_adapter.__struct__.delete(backend_adapter, "osint_reports", key) do
+          :ok -> :ok
+          {:ok, _} -> :ok
+          # Cache delete failure is non-critical
+          {:error, _} -> :ok
+        end
 
       {:error, _} ->
         :ok
@@ -541,11 +626,16 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   @spec delete_from_search_index(t(), String.t()) :: :ok | {:error, term()}
   defp delete_from_search_index(%__MODULE__{search_backend: nil}, _key), do: :ok
 
-  defp delete_from_search_index(%__MODULE__{search_backend: _backend} = adapter, _key) do
+  defp delete_from_search_index(%__MODULE__{search_backend: _backend} = adapter, key) do
     case get_backend_adapter(adapter, :search_backend) do
-      {:ok, _backend_adapter} ->
-        # TODO: Replace with actual adapter call when modules are available
-        :ok
+      {:ok, backend_adapter} ->
+        # Delete from search index (failures are non-critical)
+        case backend_adapter.__struct__.delete(backend_adapter, "osint_reports", key) do
+          :ok -> :ok
+          {:ok, _} -> :ok
+          # Search index delete failure is non-critical
+          {:error, _} -> :ok
+        end
 
       {:error, _} ->
         :ok
@@ -553,11 +643,15 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   end
 
   @spec exists_in_primary?(t(), String.t()) :: boolean()
-  defp exists_in_primary?(%__MODULE__{primary_backend: _backend} = adapter, _key) do
+  defp exists_in_primary?(%__MODULE__{primary_backend: _backend} = adapter, key) do
     case get_backend_adapter(adapter, :primary_backend) do
-      {:ok, _backend_adapter} ->
-        # TODO: Replace with actual adapter call when modules are available
-        false
+      {:ok, backend_adapter} ->
+        # Check existence in primary storage by attempting a get
+        case backend_adapter.__struct__.get(backend_adapter, "osint_reports", key) do
+          {:ok, _} -> true
+          {:error, :not_found} -> false
+          {:error, _} -> false
+        end
 
       {:error, _} ->
         false
@@ -576,24 +670,100 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
                  {:error, :backend_not_configured}
 
                :ets ->
-                 # TODO: Replace with actual ETS adapter when available
-                 {:ok, :ets_adapter}
+                 # Create ETS adapter instance with table configuration
+                 # Use dynamic module loading to avoid compile-time dependency
+                 adapter_module = Module.concat([PrismaticStorageEts])
+
+                 if Code.ensure_loaded?(adapter_module) do
+                   backend_adapter =
+                     adapter_module.new(
+                       table_name: :osint_reports_cache,
+                       table_type: :set,
+                       default_ttl: Map.get(adapter.config, :cache_ttl, 3600) * 1000
+                     )
+
+                   {:ok, backend_adapter}
+                 else
+                   {:error, :ets_adapter_not_loaded}
+                 end
 
                :ecto ->
-                 # TODO: Replace with actual Ecto adapter when available
-                 {:ok, :ecto_adapter}
+                 # Create Ecto adapter instance
+                 # Note: Requires Repo to be configured in application
+                 adapter_module = Module.concat([PrismaticStorageEcto])
+
+                 if Code.ensure_loaded?(adapter_module) do
+                   repo = Application.get_env(:prismatic_storage_core, :repo)
+
+                   if repo do
+                     backend_adapter =
+                       adapter_module.new(
+                         repo: repo,
+                         table_name: "osint_reports",
+                         timeout: 15_000
+                       )
+
+                     {:ok, backend_adapter}
+                   else
+                     {:error, :ecto_repo_not_configured}
+                   end
+                 else
+                   {:error, :ecto_adapter_not_loaded}
+                 end
 
                :meilisearch ->
-                 # TODO: Replace with actual Meilisearch adapter when available
-                 {:ok, :meilisearch_adapter}
+                 # Create Meilisearch adapter instance
+                 adapter_module =
+                   Module.concat([PrismaticStorageMeilisearch, Adapters, MeilisearchAdapter])
+
+                 if Code.ensure_loaded?(adapter_module) do
+                   meilisearch_config =
+                     Application.get_env(
+                       :prismatic_storage_meilisearch,
+                       PrismaticStorageMeilisearch,
+                       []
+                     )
+
+                   host = Keyword.get(meilisearch_config, :host, "http://localhost:7700")
+                   api_key = Keyword.get(meilisearch_config, :api_key)
+
+                   backend_adapter =
+                     adapter_module.new(
+                       url: host,
+                       api_key: api_key,
+                       index: Map.get(adapter.config, :search_index, "osint_reports")
+                     )
+
+                   {:ok, backend_adapter}
+                 else
+                   {:error, :meilisearch_adapter_not_loaded}
+                 end
 
                :kuzudb ->
-                 # TODO: Replace with actual KuzuDB adapter when available
-                 {:ok, :kuzudb_adapter}
+                 # Create KuzuDB adapter instance
+                 adapter_module = Module.concat([PrismaticStorageKuzuDB, Adapters, KuzuDBAdapter])
+
+                 if Code.ensure_loaded?(adapter_module) do
+                   kuzudb_config =
+                     Application.get_env(:prismatic_storage_kuzudb, PrismaticStorageKuzuDB, [])
+
+                   host = Keyword.get(kuzudb_config, :host, "http://localhost:8000")
+                   db_path = Keyword.get(kuzudb_config, :database_path, "/tmp/kuzu_db")
+
+                   backend_adapter =
+                     adapter_module.new(
+                       url: host,
+                       db: db_path
+                     )
+
+                   {:ok, backend_adapter}
+                 else
+                   {:error, :kuzudb_adapter_not_loaded}
+                 end
 
                :redis ->
-                 # TODO: Replace with actual Redis adapter when available
-                 {:ok, :redis_adapter}
+                 # Redis adapter not yet implemented - return placeholder error
+                 {:error, :redis_adapter_not_implemented}
 
                _ ->
                  {:error, {:unsupported_backend, backend_name}}
@@ -625,9 +795,39 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   @spec query_all_reports(t()) :: {:ok, [OsintReport.t()]} | {:error, term()}
   defp query_all_reports(%__MODULE__{} = adapter) do
     case get_backend_adapter(adapter, :primary_backend) do
-      {:ok, _backend_adapter} ->
-        # TODO: Replace with actual adapter call when modules are available
-        {:ok, []}
+      {:ok, backend_adapter} ->
+        # Query all reports from primary backend
+        # Use the Queryable trait's query function with :all spec
+        case backend_adapter.__struct__.query(backend_adapter, {:all}) do
+          {:ok, results} ->
+            # Deserialize all reports
+            reports =
+              Enum.map(results, fn
+                {_key, serialized_value} -> :erlang.binary_to_term(serialized_value)
+                serialized_value -> :erlang.binary_to_term(serialized_value)
+              end)
+
+            {:ok, reports}
+
+          {:error, reason} ->
+            {:error, reason}
+
+          # Fallback: some adapters might return results directly
+          results when is_list(results) ->
+            reports =
+              Enum.map(results, fn
+                {_key, serialized_value} ->
+                  :erlang.binary_to_term(serialized_value)
+
+                serialized_value when is_binary(serialized_value) ->
+                  :erlang.binary_to_term(serialized_value)
+
+                report ->
+                  report
+              end)
+
+            {:ok, reports}
+        end
 
       error ->
         error

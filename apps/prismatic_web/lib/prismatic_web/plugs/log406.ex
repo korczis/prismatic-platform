@@ -1,5 +1,13 @@
 defmodule PrismaticWeb.Plugs.Log406 do
+  @moduledoc """
+  Plug for logging HTTP 406 Not Acceptable responses.
+
+  Registers a before_send callback to capture and log detailed
+  information about 406 responses for debugging content negotiation issues.
+  """
+
   import Plug.Conn
+
   require Logger
 
   def init(opts), do: opts
@@ -14,6 +22,7 @@ defmodule PrismaticWeb.Plugs.Log406 do
         Headers: #{inspect(conn.req_headers)}
         """)
       end
+
       conn
     end)
   end

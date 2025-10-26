@@ -12,7 +12,7 @@ defmodule PrismaticStorageMeilisearchTest do
     ]
 
   # NOTE: Doctests skipped - require running Meilisearch server
-  # TODO: Add integration tests with test Meilisearch instance in Phase 2
+  # TODO(PLAT-1232): Add integration tests with test Meilisearch instance in Phase 2 [priority:medium, testing]
   # doctest PrismaticStorageMeilisearch
 
   describe "meilisearch specific functionality" do

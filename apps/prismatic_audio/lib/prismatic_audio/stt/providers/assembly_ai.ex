@@ -18,8 +18,6 @@ defmodule PrismaticAudio.STT.Providers.AssemblyAI do
   require Logger
 
   @api_url "https://api.assemblyai.com/v2/transcript"
-  # $0.0063 per minute
-  @cost_per_minute 0.0063
 
   @impl true
   def transcribe(audio_data, config, _opts \\ []) do

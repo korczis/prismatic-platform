@@ -78,7 +78,7 @@ defmodule PrismaticWeb.Components.PageHeader do
 
         <div class="flex items-center gap-2">
           <%= if @actions != [] do %>
-            <%= render_slot(@actions) %>
+            {render_slot(@actions)}
           <% end %>
           <.sync_button
             :if={@show_sync}

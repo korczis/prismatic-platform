@@ -347,8 +347,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           []
       end
 
-      # Respect rate limiting
-      Process.sleep(config.rate_limit)
+      # Rate limiting handled by ExRated at HTTP client level (see HttpClient module)
 
       acc_results ++ strategy_results
     end)

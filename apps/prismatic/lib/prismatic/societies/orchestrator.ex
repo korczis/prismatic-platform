@@ -47,8 +47,6 @@ defmodule Prismatic.Societies.Orchestrator do
   alias Prismatic.Repo
   alias Prismatic.Societies.Schema.{Society, SocietyTask}
   alias Prismatic.Societies.TechTeam
-  # TODO: Enable when Blackboard is implemented
-  # alias Prismatic.Blackboard
 
   @type task_id :: binary()
   @type society_type :: atom()

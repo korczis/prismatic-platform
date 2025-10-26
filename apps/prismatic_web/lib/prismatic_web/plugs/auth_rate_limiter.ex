@@ -262,7 +262,7 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiter do
     }
   end
 
-  defp apply_lockout(state, now, config) do
+  defp apply_lockout(state, now, _config) do
     lockout_durations =
       :prismatic_web
       |> Application.get_env(__MODULE__, [])

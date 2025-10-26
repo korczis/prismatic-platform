@@ -210,12 +210,12 @@ defp register_blackboard_storage_adapters do
   end
 
   # Register MeiliSearch adapter (optional - high priority)
-  # TODO: Implement when MeiliSearch adapter is ready
+  # TODO(PLAT-1401): Implement MeiliSearch adapter integration when ready [priority:high, search]
   # search_adapter = PrismaticStorageMeilisearch.new(...)
   # PrismaticStorage.Registry.register(:blackboard_search, search_adapter)
 
   # Register KuzuDB adapter (optional - normal priority)
-  # TODO: Implement when KuzuDB adapter is ready
+  # TODO(PLAT-1402): Implement KuzuDB graph adapter integration when ready [priority:medium, graph]
   # graph_adapter = PrismaticStorageKuzudb.new(...)
   # PrismaticStorage.Registry.register(:blackboard_graph, graph_adapter)
 

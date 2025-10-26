@@ -7,9 +7,11 @@ defmodule PrismaticStorage.Telemetry.StreamAggregatorTest do
     # Use a unique name for each test to avoid conflicts with the supervisor-started instance
     test_name = :"test_aggregator_#{:erlang.unique_integer([:positive])}"
     {:ok, pid} = StreamAggregator.start_link(name: test_name)
+
     on_exit(fn ->
       if Process.alive?(pid), do: GenServer.stop(pid)
     end)
+
     %{pid: pid}
   end
 
@@ -46,6 +48,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregatorTest do
       assert :ok = StreamAggregator.trigger_broadcast(pid)
     end
   end
+
   describe "edge and error cases" do
     test "handles malformed telemetry event", %{pid: pid} do
       send(pid, {:telemetry_event, :bad_event, %{}, %{}})

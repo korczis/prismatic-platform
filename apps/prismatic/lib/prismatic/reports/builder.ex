@@ -179,7 +179,7 @@ defmodule Prismatic.Reports.Builder do
   end
 
   defp render_template(_template_path, assigns) do
-    # TODO: Implement proper template rendering
+    # TODO(PLAT-1206): Implement proper template rendering [priority:high, reporting]
     # For now, return basic HTML structure
     html = """
     <!DOCTYPE html>
@@ -384,7 +384,7 @@ defmodule Prismatic.Reports.Builder do
   end
 
   defp convert_to_pdf(html, output_path) do
-    # TODO: Implement PDF conversion
+    # TODO(PLAT-1207): Implement PDF conversion [priority:high, reporting]
     # Options:
     # 1. wkhtmltopdf via System.cmd
     # 2. Puppeteer/Chrome headless via ports

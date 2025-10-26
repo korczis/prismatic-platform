@@ -19,8 +19,6 @@ defmodule PrismaticAudio.Session do
   alias PrismaticAudio.STT.Router
 
   @chunk_duration_ms 512
-  # ~10s of audio
-  @max_buffer_size 10_000
   # 30s
   @idle_timeout 30_000
 

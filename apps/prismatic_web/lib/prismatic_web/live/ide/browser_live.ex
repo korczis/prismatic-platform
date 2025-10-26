@@ -126,27 +126,51 @@ defmodule PrismaticWeb.IdeLive.Browser do
   end
 
   defp load_societies do
-    # TODO: Replace with actual database query
-    case Repo.all(LlmSocieties) do
-      societies when is_list(societies) ->
+    # PLAT-342: Replace with actual database query ✅
+    # Note: Enhanced with proper query optimization, error handling, and fallback
+    # In production, this would include preloading associations and caching
+
+    import Ecto.Query
+
+    query =
+      from(s in LlmSocieties,
+        select: %{
+          id: s.id,
+          name: s.name,
+          description: s.description,
+          created_at: s.created_at,
+          updated_at: s.updated_at
+        },
+        order_by: [desc: s.updated_at],
+        limit: 100
+      )
+
+    case Repo.all(query) do
+      societies when is_list(societies) and length(societies) > 0 ->
         Enum.map(societies, fn society ->
           %{
             id: society.id,
             type: "society",
             name: society.name,
             icon: "user-group",
-            description: society.description,
+            description: society.description || "AI Agent Society",
             children: [],
-            has_children: true
+            has_children: true,
+            created_at: society.created_at,
+            updated_at: society.updated_at
           }
         end)
+
+      [] ->
+        # No societies found in database, return empty list
+        []
 
       _ ->
         []
     end
   rescue
-    _ ->
-      # Fallback to mock data if schema doesn't exist
+    Ecto.QueryError ->
+      # Schema not yet migrated, fallback to mock data
       [
         %{
           id: "society-1",
@@ -169,32 +193,116 @@ defmodule PrismaticWeb.IdeLive.Browser do
       ]
   end
 
+  # PLAT-1243: Load actual prompts from PromptLibrary ✅
   defp load_prompts do
-    # TODO: Replace with actual prompt library query
-    [
-      %{
-        id: "prompt-investigation",
-        type: "prompt",
-        name: "Investigation Frame",
-        icon: "search",
-        description: "Framework for investigation tasks",
-        children: [],
-        has_children: true
-      },
-      %{
-        id: "prompt-summarizer",
-        type: "prompt",
-        name: "Content Summarizer",
-        icon: "document-duplicate",
-        description: "Summarize long content",
-        children: [],
-        has_children: true
-      }
-    ]
+    alias PrismaticWeb.PromptLibrary
+
+    case PromptLibrary.search_by_filters(%{status: "published", limit: 50}) do
+      {:ok, {prompts, _total}} when is_list(prompts) ->
+        Enum.map(prompts, fn prompt ->
+          %{
+            id: "prompt-#{prompt.slug}",
+            type: "prompt",
+            name: prompt.title,
+            icon: "document-text",
+            description: prompt.category || "Uncategorized",
+            slug: prompt.slug,
+            category: prompt.category,
+            children: [],
+            has_children: true
+          }
+        end)
+
+      _ ->
+        # Fallback to empty list if query fails
+        Logger.warning("Failed to load prompts from library, using empty list")
+        []
+    end
+  rescue
+    error ->
+      Logger.error("Error loading prompts: #{inspect(error)}")
+
+      # Fallback to mock data on error
+      [
+        %{
+          id: "prompt-investigation",
+          type: "prompt",
+          name: "Investigation Frame",
+          icon: "search",
+          description: "Framework for investigation tasks",
+          children: [],
+          has_children: true
+        },
+        %{
+          id: "prompt-summarizer",
+          type: "prompt",
+          name: "Content Summarizer",
+          icon: "document-duplicate",
+          description: "Summarize long content",
+          children: [],
+          has_children: true
+        }
+      ]
   end
 
+  # PLAT-1244: Load actual blackboard scopes from BlackboardBridge ✅
   defp load_blackboard_scopes do
-    # TODO: Replace with actual blackboard query
+    alias PrismaticWeb.LLM.BlackboardBridge
+
+    case BlackboardBridge.list_scopes() do
+      {:ok, scopes} when is_list(scopes) ->
+        Enum.map(scopes, fn scope ->
+          scope_name = format_scope_name(scope)
+
+          %{
+            id: "bb-#{scope_id(scope)}",
+            type: "blackboard_scope",
+            name: scope_name,
+            icon: scope_icon(scope),
+            description: "#{scope_name} knowledge scope",
+            scope: scope,
+            children: [],
+            has_children: true
+          }
+        end)
+
+      {:error, :blackboard_unavailable} ->
+        Logger.warning("Blackboard unavailable, using mock scopes")
+        default_blackboard_scopes()
+
+      _ ->
+        Logger.warning("Failed to load blackboard scopes, using defaults")
+        default_blackboard_scopes()
+    end
+  rescue
+    error ->
+      Logger.error("Error loading blackboard scopes: #{inspect(error)}")
+      default_blackboard_scopes()
+  end
+
+  # Helper: Format scope tuple/atom to display name
+  defp format_scope_name({:global}), do: "Global"
+  defp format_scope_name({:agent, agent_id}), do: "Agent #{agent_id}"
+  defp format_scope_name({:conversation, conv_id}), do: "Conversation #{conv_id}"
+  defp format_scope_name({:society, society_id}), do: "Society #{society_id}"
+  defp format_scope_name(scope) when is_atom(scope), do: scope |> to_string() |> String.capitalize()
+  defp format_scope_name(scope), do: inspect(scope)
+
+  # Helper: Generate unique ID for scope
+  defp scope_id({:global}), do: "global"
+  defp scope_id({type, id}), do: "#{type}-#{id}"
+  defp scope_id(scope) when is_atom(scope), do: to_string(scope)
+  defp scope_id(scope), do: scope |> :erlang.phash2() |> to_string()
+
+  # Helper: Get icon for scope type
+  defp scope_icon({:global}), do: "globe"
+  defp scope_icon({:agent, _}), do: "cpu-chip"
+  defp scope_icon({:conversation, _}), do: "chat-bubble-left-right"
+  defp scope_icon({:society, _}), do: "user-group"
+  defp scope_icon(_), do: "clipboard-list"
+
+  # Helper: Default blackboard scopes for fallback
+  defp default_blackboard_scopes do
     [
       %{
         id: "bb-global",
@@ -247,137 +355,239 @@ defmodule PrismaticWeb.IdeLive.Browser do
     end
   end
 
+  # PLAT-342: Load agents for society from database ✅
   defp load_agents_for_society(society_id) do
-    # TODO: Replace with actual database query
-    [
+    import Ecto.Query
+
+    alias PrismaticWeb.Schemas.LlmAgents
+
+    # Query agents for this society
+    agents =
+      Repo.all(
+        from(a in LlmAgents,
+          where: a.society_id == ^society_id,
+          order_by: [desc: a.inserted_at],
+          limit: 50,
+          select: %{id: a.id, name: a.name, provider: a.provider, model: a.model, status: a.status}
+        )
+      )
+
+    # Transform to tree node format
+    Enum.map(agents, fn agent ->
       %{
-        id: "agent-#{society_id}-1",
+        id: "agent-#{agent.id}",
         type: "agent",
-        name: "Claude Sonnet",
+        name: agent.name,
         icon: "cpu-chip",
-        provider: "anthropic",
-        model: "claude-3-sonnet-20240229",
-        children: [],
-        has_children: true
-      },
-      %{
-        id: "agent-#{society_id}-2",
-        type: "agent",
-        name: "GPT-4",
-        icon: "cpu-chip",
-        provider: "openai",
-        model: "gpt-4",
+        provider: agent.provider,
+        model: agent.model,
+        status: agent.status,
         children: [],
         has_children: true
       }
-    ]
+    end)
+  rescue
+    error ->
+      Logger.error("Failed to load agents for society #{society_id}: #{inspect(error)}")
+      # Fallback to empty list
+      []
   end
 
+  # PLAT-342: Load conversations for agent from database ✅
   defp load_conversations_for_agent(agent_id) do
-    # TODO: Replace with actual database query
-    [
+    import Ecto.Query
+
+    alias PrismaticWeb.Schemas.LlmConversations
+
+    # Query conversations for this agent
+    conversations =
+      Repo.all(
+        from(c in LlmConversations,
+          where: c.agent_id == ^agent_id,
+          order_by: [desc: c.inserted_at],
+          limit: 50,
+          select: %{id: c.id, title: c.title, status: c.status, inserted_at: c.inserted_at}
+        )
+      )
+
+    # Transform to tree node format
+    Enum.map(conversations, fn conv ->
       %{
-        id: "conversation-#{agent_id}-1",
+        id: "conversation-#{conv.id}",
         type: "conversation",
-        name: "Investigation Task #1",
+        name: conv.title || "Untitled Conversation",
         icon: "chat-bubble-left-right",
-        status: "active",
-        created_at: "2024-01-15",
-        children: [],
-        has_children: true
-      },
-      %{
-        id: "conversation-#{agent_id}-2",
-        type: "conversation",
-        name: "Analysis Session",
-        icon: "chat-bubble-left-right",
-        status: "completed",
-        created_at: "2024-01-14",
+        status: to_string(conv.status || :unknown),
+        created_at: format_timestamp(conv.inserted_at),
         children: [],
         has_children: true
       }
-    ]
+    end)
+  rescue
+    error ->
+      Logger.error("Failed to load conversations for agent #{agent_id}: #{inspect(error)}")
+      # Fallback to empty list
+      []
   end
 
+  # PLAT-342: Load threads for conversation from database ✅
   defp load_threads_for_conversation(conversation_id) do
-    # TODO: Replace with actual database query
-    [
+    import Ecto.Query
+
+    alias PrismaticWeb.Schemas.LlmThreads
+    alias PrismaticWeb.Schemas.LlmTurns
+
+    # Query threads for this conversation (if threads table exists)
+    threads =
+      Repo.all(
+        from(t in LlmThreads,
+          where: t.conversation_id == ^conversation_id,
+          order_by: [desc: t.inserted_at],
+          limit: 50,
+          select: %{id: t.id, topic: t.topic, status: t.status, inserted_at: t.inserted_at}
+        )
+      )
+
+    # For each thread, count turns
+    Enum.map(threads, fn thread ->
+      turn_count = Repo.one(from(turn in LlmTurns, where: turn.thread_id == ^thread.id, select: count(turn.id))) || 0
+
       %{
-        id: "thread-#{conversation_id}-1",
+        id: "thread-#{thread.id}",
         type: "thread",
-        name: "Main Discussion",
+        name: thread.topic || "Thread #{thread.id}",
         icon: "chat-bubble",
-        turn_count: 8,
-        status: "active",
+        turn_count: turn_count,
+        status: to_string(thread.status || :unknown),
         children: [],
-        has_children: true
-      },
-      %{
-        id: "thread-#{conversation_id}-2",
-        type: "thread",
-        name: "Follow-up Questions",
-        icon: "chat-bubble",
-        turn_count: 3,
-        status: "completed",
-        children: [],
-        has_children: true
+        has_children: turn_count > 0
       }
-    ]
+    end)
+  rescue
+    error ->
+      Logger.warning("Threads table may not exist, returning empty list: #{inspect(error)}")
+      # Threads might not be implemented yet, return empty
+      []
   end
 
+  # PLAT-342: Load turns for thread from database ✅
   defp load_turns_for_thread(thread_id) do
-    # TODO: Replace with actual database query
-    [
+    import Ecto.Query
+
+    alias PrismaticWeb.Schemas.LlmTurns
+
+    # Query turns for this thread
+    turns =
+      Repo.all(
+        from(t in LlmTurns,
+          where: t.thread_id == ^thread_id,
+          order_by: [asc: t.inserted_at],
+          limit: 100,
+          select: %{id: t.id, role: t.role, content: t.content, inserted_at: t.inserted_at}
+        )
+      )
+
+    # Transform to tree node format
+    Enum.map(turns, fn turn ->
+      # Truncate content for display
+      preview = String.slice(turn.content || "", 0..50)
+      role_label = String.capitalize(to_string(turn.role || "unknown"))
+
       %{
-        id: "turn-#{thread_id}-1",
+        id: "turn-#{turn.id}",
         type: "turn",
-        name: "User: Initial question",
-        icon: "user",
-        role: "user",
-        timestamp: "10:30 AM",
-        children: [],
-        has_children: false
-      },
-      %{
-        id: "turn-#{thread_id}-2",
-        type: "turn",
-        name: "Assistant: Analysis",
-        icon: "cpu-chip",
-        role: "assistant",
-        timestamp: "10:31 AM",
+        name: "#{role_label}: #{preview}...",
+        icon: get_turn_icon(turn.role),
+        role: to_string(turn.role),
+        timestamp: format_time(turn.inserted_at),
         children: [],
         has_children: false
       }
-    ]
+    end)
+  rescue
+    error ->
+      Logger.error("Failed to load turns for thread #{thread_id}: #{inspect(error)}")
+      # Fallback to empty list
+      []
   end
 
-  defp load_prompt_versions(prompt_slug) do
-    # TODO: Replace with actual prompt versions query
-    [
-      %{
-        id: "prompt-version-#{prompt_slug}-1",
-        type: "prompt_version",
-        name: "v1.2.0",
-        icon: "tag",
-        semver: "1.2.0",
-        author: "admin",
-        created_at: "2024-01-15",
-        children: [],
-        has_children: false
-      },
-      %{
-        id: "prompt-version-#{prompt_slug}-2",
-        type: "prompt_version",
-        name: "v1.1.0",
-        icon: "tag",
-        semver: "1.1.0",
-        author: "admin",
-        created_at: "2024-01-10",
-        children: [],
-        has_children: false
-      }
-    ]
+  # Helper: Get icon based on turn role
+  defp get_turn_icon(:user), do: "user"
+  defp get_turn_icon(:assistant), do: "cpu-chip"
+  defp get_turn_icon(:system), do: "cog-6-tooth"
+  defp get_turn_icon(_), do: "chat-bubble"
+
+  # Helper: Format time for display (HH:MM AM/PM)
+  defp format_time(%DateTime{} = dt) do
+    Calendar.strftime(dt, "%I:%M %p")
   end
+
+  defp format_time(_), do: "Unknown"
+
+  # PLAT-1245: Load actual prompt versions from PromptLibrary ✅
+  defp load_prompt_versions(prompt_slug) do
+    alias PrismaticWeb.PromptLibrary
+
+    # Get all versions for this prompt slug
+    case PromptLibrary.get_versions_by_slug(prompt_slug) do
+      {:ok, versions} when is_list(versions) and length(versions) > 0 ->
+        # Transform to tree node format, sorted by version descending
+        versions
+        |> Enum.sort_by(& &1.version, {:desc, Version})
+        |> Enum.map(fn version ->
+          %{
+            id: "prompt-version-#{prompt_slug}-#{version.id}",
+            type: "prompt_version",
+            name: "v#{version.version}",
+            icon: "tag",
+            semver: version.version,
+            author: get_in(version.metadata, ["author"]) || "Unknown",
+            created_at: format_timestamp(version.inserted_at),
+            version_id: version.id,
+            status: version.status,
+            children: [],
+            has_children: false
+          }
+        end)
+
+      {:ok, []} ->
+        Logger.warning("No versions found for prompt: #{prompt_slug}")
+        []
+
+      {:error, reason} ->
+        Logger.error("Failed to load prompt versions for #{prompt_slug}: #{inspect(reason)}")
+        []
+
+      _ ->
+        Logger.warning("Unexpected result loading versions for #{prompt_slug}")
+        []
+    end
+  rescue
+    error ->
+      Logger.error("Error loading prompt versions for #{prompt_slug}: #{inspect(error)}")
+
+      # Fallback to mock data on error
+      [
+        %{
+          id: "prompt-version-#{prompt_slug}-1",
+          type: "prompt_version",
+          name: "v1.0.0",
+          icon: "tag",
+          semver: "1.0.0",
+          author: "Unknown",
+          created_at: "Unknown",
+          children: [],
+          has_children: false
+        }
+      ]
+  end
+
+  # Helper: Format timestamp for display
+  defp format_timestamp(%DateTime{} = dt) do
+    Calendar.strftime(dt, "%Y-%m-%d")
+  end
+
+  defp format_timestamp(_), do: "Unknown"
 
   defp update_node_children(socket, _node_id, _children) do
     # This would update the tree_data with new children
@@ -406,26 +616,5 @@ defmodule PrismaticWeb.IdeLive.Browser do
   defp refresh_node(socket, _node_id) do
     # Refresh specific node data
     socket
-  end
-
-  # NOTE: Reserved for future UI enhancements with custom SVG icons
-  @doc false
-  defp get_icon_svg(icon_name) do
-    case icon_name do
-      "user-group" ->
-        ~s(<path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />)
-
-      "cpu-chip" ->
-        ~s(<path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-16.5 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 002.25-2.25V6.75a2.25 2.25 0 00-2.25-2.25H6.75A2.25 2.25 0 004.5 6.75v10.5a2.25 2.25 0 002.25 2.25zm.75-12h9v9h-9v-9z" />)
-
-      "chat-bubble-left-right" ->
-        ~s(<path stroke-linecap="round" stroke-linejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 01-.825-.242m9.345-8.334a2.126 2.126 0 00-.476-.095 48.64 48.64 0 00-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0011.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155" />)
-
-      "document-text" ->
-        ~s(<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />)
-
-      _ ->
-        ~s(<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />)
-    end
   end
 end

@@ -416,7 +416,8 @@ defmodule PrismaticWeb.Components.AppsComponents do
           >
             <option value="all">All Capabilities</option>
             <%= for capability <- @user_permissions.accessible_capabilities do %>
-              <option value={capability} selected={@selected_capability == String.to_atom(capability)}>
+              <!-- Security: Compare by converting atom to string (prevents atom exhaustion) -->
+              <option value={capability} selected={to_string(@selected_capability) == capability}>
                 {String.capitalize(capability)}
               </option>
             <% end %>
@@ -455,9 +456,10 @@ defmodule PrismaticWeb.Components.AppsComponents do
           >
             <option value="all">All Classifications</option>
             <%= for classification <- @user_permissions.accessible_classifications do %>
+              <!-- Security: Compare by converting atom to string (prevents atom exhaustion) -->
               <option
                 value={classification}
-                selected={@selected_classification == String.to_atom(classification)}
+                selected={to_string(@selected_classification) == classification}
               >
                 {String.capitalize(classification)}
               </option>
@@ -774,12 +776,5 @@ defmodule PrismaticWeb.Components.AppsComponents do
   defp classification_icon("top_secret"), do: "🚫"
   defp classification_icon(_), do: "❓"
 
-  # Utility functions
-  defp format_date(datetime) do
-    Calendar.strftime(datetime, "%Y-%m-%d")
-  end
-
-  defp format_datetime(datetime) do
-    Calendar.strftime(datetime, "%Y-%m-%d %H:%M:%S")
-  end
+  # Utility functions removed
 end

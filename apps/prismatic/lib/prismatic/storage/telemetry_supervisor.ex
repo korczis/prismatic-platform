@@ -260,7 +260,7 @@ defmodule Prismatic.Storage.TelemetrySupervisor do
                 _ -> id
               end
 
-            # TODO: Implement actual metrics collection via GenServer.call
+            # TODO(PLAT-1221): Implement actual metrics collection via GenServer.call [priority:high, analytics]
             {collector_module, %{status: :collecting}}
           rescue
             _error ->

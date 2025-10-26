@@ -63,5 +63,5 @@
 #
 # Example of a well-documented ignore:
 # # Temporary ignore for known issue in external library
-# # TODO: Remove when library fixes type specs in v2.1.0
+# # TODO(PLAT-1100): Remove when library fixes type specs in v2.1.0 [priority:high, misc]
 # {:warn_contract_types, {SomeLibrary, :problematic_function, 2}},

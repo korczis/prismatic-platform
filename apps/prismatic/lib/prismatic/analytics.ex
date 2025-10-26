@@ -738,7 +738,7 @@ defmodule Prismatic.Analytics do
           # Estimate response time and collaboration score
           %{
             messages_per_hour: round(messages_per_hour),
-            # TODO: Calculate from message timestamps
+            # TODO(PLAT-1107): Calculate from message timestamps [priority:medium, analytics]
             response_time: 120,
             collaboration_score: min(1.0, messages_per_hour / 100.0)
           }
@@ -954,7 +954,7 @@ defmodule Prismatic.Analytics do
   end
 
   defp get_modality_volatility_summary do
-    # TODO: Calculate modality volatility across all entities
+    # TODO(PLAT-1108): Calculate modality volatility across all entities [priority:medium, analytics]
     %{
       high_volatility: ["stress", "energy"],
       stable_modalities: ["focus", "confidence"],
@@ -1046,17 +1046,17 @@ defmodule Prismatic.Analytics do
   end
 
   defp get_storage_usage do
-    # TODO: Get actual storage usage
+    # TODO(PLAT-1109): Get actual storage usage [priority:low, data]
     65.0
   end
 
   defp get_network_usage do
-    # TODO: Get actual network usage
+    # TODO(PLAT-1110): Get actual network usage [priority:low, misc]
     15.0
   end
 
   defp count_blackboard_frames do
-    # TODO: Count actual blackboard frames
+    # TODO(PLAT-1111): Count actual blackboard frames [priority:low, misc]
     case Prismatic.Blackboard.get_stats() do
       stats -> stats.total_frames
     end
@@ -1071,27 +1071,27 @@ defmodule Prismatic.Analytics do
   end
 
   defp process_task_event(_event_type, _event_data) do
-    # TODO: Process task events for analytics
+    # TODO(PLAT-1112): Process task events for analytics [priority:low, analytics]
     :ok
   end
 
   defp process_modality_event(_event_type, _event_data) do
-    # TODO: Process modality events for analytics
+    # TODO(PLAT-1113): Process modality events for analytics [priority:low, analytics]
     :ok
   end
 
   defp process_trait_event(_event_type, _event_data) do
-    # TODO: Process trait events for analytics
+    # TODO(PLAT-1114): Process trait events for analytics [priority:low, analytics]
     :ok
   end
 
   defp process_blackboard_event(_event_type, _event_data) do
-    # TODO: Process blackboard events for analytics
+    # TODO(PLAT-1115): Process blackboard events for analytics [priority:low, analytics]
     :ok
   end
 
   defp process_generic_event(_event_data) do
-    # TODO: Process generic events for analytics
+    # TODO(PLAT-1116): Process generic events for analytics [priority:low, analytics]
     :ok
   end
 end

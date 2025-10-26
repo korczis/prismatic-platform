@@ -26,7 +26,7 @@ defmodule Prismatic.Investigations.DataCollector do
   Executes connectors in parallel based on priority, handles failures gracefully.
   """
   def fetch_all(%Investigation{template: template} = investigation) do
-    data_sources = template.data_sources || []
+    data_sources = get_in(template, ["data_sources"]) || []
 
     Logger.info("Starting data collection for investigation #{investigation.id}")
 

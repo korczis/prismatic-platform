@@ -138,11 +138,26 @@ defmodule PrismaticWeb.Router do
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
+  # Public landing page scope - NO authentication required
+  scope "/", PrismaticWeb do
+    pipe_through :browser
+
+    # Root route - Prismatic Catch landing page (public, no navigation)
+    live_session :landing, root_layout: {PrismaticWeb.Layouts, :landing} do
+      live "/", CatchLive, :index
+      live "/contact", ContactLive, :index
+    end
+  end
+
   scope "/", PrismaticWeb do
     pipe_through :secure_browser
 
-    # Registration page
-    get "/register", AuthController, :register
+    # Authentication routes (public access)
+    live "/users/register", Auth.RegisterLive, :index
+    live "/users/log_in", Auth.LoginLive, :index
+    # Handle form submission from LoginLive
+    post "/users/log_in", AuthController, :login
+    # Keep for backward compatibility
     live "/login", Auth.LoginLive, :index
     delete "/logout", AuthController, :logout
 
@@ -162,7 +177,7 @@ defmodule PrismaticWeb.Router do
     pipe_through :secure_authenticated_browser
 
     live "/dashboard", RouteDashboardLive, :index
-    live "/performance", PerformanceDashboardLive, :index
+    live "/performance", PrismaticWeb.Monitoring.PerformanceDashboardLive, :index
   end
 
   scope "/", PrismaticWeb do
@@ -179,9 +194,13 @@ defmodule PrismaticWeb.Router do
 
     live "/system-health-panel", SystemHealthPanelLive, :index
 
-    live "/", LandingLive, :index
+    # Keep old landing pages for reference
+    live "/old-landing", LandingLive, :index
     live "/singularity", SingularityLive, :index
     live "/dashboard", DashboardLive, :index
+
+    # Real-time Intelligence Dashboard - Live intelligence from RealtimeIntelligenceGenerator
+    live "/intelligence", IntelligenceDashboardLive, :index
 
     # Voice I/O Test Page
     live "/voice-test", VoiceTestLive, :index
@@ -292,8 +311,26 @@ defmodule PrismaticWeb.Router do
     live "/kernel/ai-platform", KernelAiPlatformLive, :index
     live "/kernel/ai-platform/:tab", KernelAiPlatformLive, :tab
 
+    # Investigation Platform - Corporate network analysis & anomaly detection
+    live "/investigations", InvestigationLive, :index
+    live "/investigations/:investigation_id", InvestigationLive, :show
+
+    # Investigation Platform - Case Management & Multi-Tenant Architecture
+    live "/investigations/cases", InvestigationCaseDashboardLive, :index
+    live "/investigations/cases/:case_id", InvestigationCaseDetailLive, :show
+    live "/investigations/cases/:case_id/workflow", InvestigationCaseDetailLive, :workflow
+    live "/investigations/cases/:case_id/sources", InvestigationCaseDetailLive, :sources
+    live "/investigations/cases/:case_id/graph", InvestigationCaseDetailLive, :graph
+    live "/investigations/cases/:case_id/evidence", InvestigationCaseDetailLive, :evidence
+    live "/investigations/cases/:case_id/legal", InvestigationCaseDetailLive, :legal
+
+    # Investigation Platform - Source Template Registry
+    live "/investigations/sources/templates", SourceTemplateLibraryLive, :index
+    live "/investigations/sources/templates/:template_id", SourceTemplateDetailLive, :show
+
     # Model Context Protocol (MCP) Dashboard - Comprehensive MCP monitoring
     live "/mcp", McpLive, :index
+    live "/mcp/monitoring", MCPMonitoringLive, :index
 
     # Cognition Management - Traits and Modalities system interface
     live "/cognition", CognitionDashboardLive, :index
@@ -341,7 +378,6 @@ defmodule PrismaticWeb.Router do
     live "/ops/dashboard/:view", Ops.OperationsDashboardLive, :view
     # Keep legacy for backwards compatibility
     live "/ops/dashboard-legacy", Ops.DashboardLive, :index
-    live "/ops/dashboard/:operation_type", Ops.DashboardLive, :execute
 
     # Individual operation execution endpoints
     live "/ops/execute/:operation_type", Ops.OperationExecutorLive, :execute
@@ -517,9 +553,22 @@ defmodule PrismaticWeb.Router do
     live "/osint/relationships/:id", OsintRelationshipsLive, :show
     live "/osint/timeline/:id", OsintTimelineLive, :show
 
-    # Investigations Dashboard - Triple-verified investigation reports (Filesystem-based V1)
-    live "/investigations", InvestigationsDashboardLive, :index
-    live "/investigations/:investigation_id", InvestigationsDashboardLive, :show
+    # OSINT Intelligence Dashboard - Real-time intelligence operations center
+    live "/osint-intelligence", OSINTIntelligenceLive, :index
+
+    # System Command Center - Real-time system monitoring and control
+    live "/system/command-center", SystemCommandCenterLive, :index
+
+    # Investigation Intelligence Platform Routes (Note: /investigations is defined earlier at line ~299)
+    live "/investigation", InvestigationLive, :index
+    live "/investigation/:id", InvestigationLive, :show
+    live "/evidence", EvidenceLive, :index
+    live "/evidence/:investigation_id", EvidenceLive, :show
+    live "/graph", GraphAnalysisLive, :index
+    live "/graph/:investigation_id", GraphAnalysisLive, :investigation
+    live "/graph/entity/:entity_id", GraphAnalysisLive, :entity
+    live "/disclosure", DisclosureLive, :index
+    live "/disclosure/:id", DisclosureLive, :show
 
     # Due Diligence - M&A Quick Scan investigations (Society-based V2)
     live "/dd", DueDiligenceLive, :index
@@ -595,7 +644,10 @@ defmodule PrismaticWeb.Router do
 
     # AGENT REGISTRY - Comprehensive agent directory and management
     live "/agents", AgentRegistryLive, :index
+    live "/agent-builder", AgentBuilderLive, :index
     live "/agents/:id", AgentDetailLive, :show
+
+    live "/eliminator", EliminatorLive, :index
 
     # OPERATIONS COMMAND CENTER - Enhanced with 90 Operations
     # Keep legacy route
@@ -668,6 +720,16 @@ defmodule PrismaticWeb.Router do
     # Social Agents Administration
     live "/traits", TraitsLive, :index
     live "/modalities", ModalitiesLive, :index
+
+    # Quality Gates Administration
+    live "/quality-gates", QualityGatesLive, :index
+    live "/hygiene", HygieneLive, :index
+    live "/rollout", RolloutLive, :index
+    live "/chaos", ChaosLive, :index
+    live "/observability", ObservabilityLive, :index
+
+    # OPS Panel - MR-first operational automation
+    live "/ops", OpsLive, :index
   end
 
   # OpenAPI Documentation routes
@@ -687,6 +749,13 @@ defmodule PrismaticWeb.Router do
 
     get "/health", ApiController, :health
     get "/metrics", ApiController, :metrics
+
+    # Authentication API - JWT-based auth for mobile apps (Cheetah)
+    scope "/auth", API do
+      post "/login", AuthController, :login
+      post "/refresh", AuthController, :refresh
+      post "/logout", AuthController, :logout
+    end
 
     # CI/CD Metrics API - Performance tracking and monitoring
     scope "/ci" do
@@ -709,45 +778,45 @@ defmodule PrismaticWeb.Router do
   scope "/mcp", PrismaticWeb do
     pipe_through :mcp_protected
 
-    # MCP Core API - Model Context Protocol introspection (protected with API key in production)
-    get "/describe", McpController, :describe
-    get "/state", McpController, :state
-    get "/tools", McpController, :tools
-    post "/exec", McpController, :exec
-    get "/events", McpController, :events
-    post "/jsonrpc", McpController, :jsonrpc
+    # MCP Core API - Model Context Protocol introspection (protected with API key in production) - refactored to MCPProtocolController
+    get "/describe", MCPProtocolController, :describe
+    get "/state", MCPProtocolController, :state
+    get "/tools", MCPProtocolController, :tools
+    post "/exec", MCPProtocolController, :exec
+    get "/events", MCPProtocolController, :events
+    post "/jsonrpc", MCPProtocolController, :jsonrpc
 
-    # Inter-instance communication endpoints
-    post "/handshake", McpController, :handshake
-    post "/pub", McpController, :pub
-    post "/sub", McpController, :sub
-    post "/unsub", McpController, :unsub
-    get "/resources", McpController, :resources
+    # Inter-instance communication endpoints - refactored to MCPPubSubController
+    post "/handshake", MCPPubSubController, :handshake
+    post "/pub", MCPPubSubController, :pub
+    post "/sub", MCPPubSubController, :sub
+    post "/unsub", MCPPubSubController, :unsub
+    get "/resources", MCPPubSubController, :resources
 
-    # Blackboard endpoints - Shared memory coordination
-    post "/blackboard/put", McpController, :blackboard_put
-    get "/blackboard/get", McpController, :blackboard_get
-    post "/blackboard/query", McpController, :blackboard_query
+    # Blackboard endpoints - refactored to MCPBlackboardController
+    post "/blackboard/put", MCPBlackboardController, :blackboard_put
+    get "/blackboard/get", MCPBlackboardController, :blackboard_get
+    post "/blackboard/query", MCPBlackboardController, :blackboard_query
 
-    # Agent endpoints - Specialized agent invocation
-    post "/agent/invoke", McpController, :agent_invoke
-    get "/agent/list", McpController, :agent_list
-    get "/agent/get", McpController, :agent_get
+    # Agent endpoints - Specialized agent invocation - refactored to MCPAgentController
+    post "/agent/invoke", MCPAgentController, :agent_invoke
+    get "/agent/list", MCPAgentController, :agent_list
+    get "/agent/get", MCPAgentController, :agent_get
 
-    # Chat endpoints - UI transparency
-    post "/chat/post", McpController, :chat_post
+    # Chat endpoints - UI transparency - refactored to MCPChatController
+    post "/chat/post", MCPChatController, :chat_post
 
-    # Diagnostic endpoints
-    post "/diag/compile_scan", McpController, :compile_scan
-    post "/diag/credo_scan", McpController, :credo_scan
-    post "/diag/tests_run", McpController, :tests_run
-    post "/diag/routes_snapshot", McpController, :routes_snapshot
-    post "/diag/routes_coverage", McpController, :routes_coverage
-    post "/diag/routes_scaffold", McpController, :routes_scaffold
-    get "/health", McpController, :health
+    # Diagnostic endpoints - refactored to MCPDiagnosticsController
+    post "/diag/compile_scan", MCPDiagnosticsController, :compile_scan
+    post "/diag/credo_scan", MCPDiagnosticsController, :credo_scan
+    post "/diag/tests_run", MCPDiagnosticsController, :tests_run
+    post "/diag/routes_snapshot", MCPDiagnosticsController, :routes_snapshot
+    post "/diag/routes_coverage", MCPDiagnosticsController, :routes_coverage
+    post "/diag/routes_scaffold", MCPDiagnosticsController, :routes_scaffold
+    get "/health", MCPDiagnosticsController, :health
 
     # VALIDATION API routes - Tri-modal validation orchestration
-    scope "/validation", PrismaticWeb.API do
+    scope "/validation", API do
       # Submit validation request
       post "/", ValidationController, :create
 
@@ -794,6 +863,68 @@ defmodule PrismaticWeb.Router do
       get "/health-summary", ChartDataController, :health_summary
       get "/adapter/:adapter_name", ChartDataController, :adapter_detail
       post "/webhook", ChartDataController, :webhook
+    end
+
+    # Investigation Platform API - OSINT Case Management with Multi-Tenant Architecture
+    scope "/investigations" do
+      # Case Management
+      get "/cases", InvestigationApiController, :list_cases
+      post "/cases", InvestigationApiController, :create_case
+      get "/cases/:case_id", InvestigationApiController, :get_case
+      put "/cases/:case_id", InvestigationApiController, :update_case
+      delete "/cases/:case_id", InvestigationApiController, :archive_case
+      get "/cases/:case_id/state", InvestigationApiController, :get_case_state
+      post "/cases/:case_id/advance", InvestigationApiController, :advance_phase
+
+      # Source Template Registry
+      get "/sources/templates", InvestigationApiController, :list_templates
+      get "/sources/templates/:template_id", InvestigationApiController, :get_template
+      post "/sources/templates/:template_id/probe", InvestigationApiController, :probe_template
+
+      # Case Source Management
+      get "/cases/:case_id/sources", InvestigationApiController, :list_case_sources
+      post "/cases/:case_id/sources/attach", InvestigationApiController, :attach_source
+      delete "/cases/:case_id/sources/:template_id", InvestigationApiController, :detach_source
+      post "/cases/:case_id/sources/:template_id/dry-run", InvestigationApiController, :dry_run_source
+      post "/cases/:case_id/sources/validate", InvestigationApiController, :validate_source_config
+
+      # Evidence Vault
+      get "/cases/:case_id/evidence", InvestigationApiController, :list_evidence
+      post "/cases/:case_id/evidence", InvestigationApiController, :upload_evidence
+      get "/cases/:case_id/evidence/:evidence_id", InvestigationApiController, :get_evidence
+      delete "/cases/:case_id/evidence/:evidence_id", InvestigationApiController, :delete_evidence
+      post "/cases/:case_id/evidence/package", InvestigationApiController, :create_evidence_package
+
+      # Graph Data
+      get "/cases/:case_id/graph", InvestigationApiController, :get_graph_data
+      get "/cases/:case_id/graph/nodes", InvestigationApiController, :list_graph_nodes
+      get "/cases/:case_id/graph/edges", InvestigationApiController, :list_graph_edges
+      post "/cases/:case_id/graph/analyze", InvestigationApiController, :analyze_graph
+
+      # Legal Workflow
+      get "/cases/:case_id/legal", InvestigationApiController, :get_legal_status
+      post "/cases/:case_id/legal/signoff", InvestigationApiController, :request_legal_signoff
+      put "/cases/:case_id/legal/signoff/:signoff_id", InvestigationApiController, :approve_signoff
+      get "/cases/:case_id/legal/audit", InvestigationApiController, :get_legal_audit
+
+      # Disclosure Pipeline
+      get "/cases/:case_id/disclosure", InvestigationApiController, :get_disclosure_status
+      post "/cases/:case_id/disclosure/stage", InvestigationApiController, :stage_disclosure
+      post "/cases/:case_id/disclosure/release", InvestigationApiController, :release_disclosure
+
+      # Metrics and Monitoring
+      get "/cases/:case_id/metrics", InvestigationApiController, :get_case_metrics
+      get "/cases/:case_id/quota", InvestigationApiController, :get_quota_status
+      get "/monitoring/global", InvestigationApiController, :get_global_metrics
+
+      # Audit and Compliance
+      get "/audit", InvestigationApiController, :get_audit_log
+      get "/cases/:case_id/audit", InvestigationApiController, :get_case_audit
+      post "/audit/export", InvestigationApiController, :export_audit
+
+      # Namespace and Isolation
+      get "/cases/:case_id/namespace", InvestigationApiController, :get_namespace_status
+      post "/cases/:case_id/namespace/validate", InvestigationApiController, :validate_namespace_isolation
     end
 
     # Due Diligence Investigations API
@@ -875,76 +1006,75 @@ defmodule PrismaticWeb.Router do
       get "/:id", AgentRegistryController, :show
     end
 
-    # DUE DILIGENCE API routes - M&A Quick Scan investigations
-    scope "/investigations" do
-      post "/", InvestigationsController, :create
-      get "/:id", InvestigationsController, :show
-    end
+    # NOTE: DUE DILIGENCE API routes for /investigations are defined earlier (line ~840-900)
+    # This prevents duplicate route definitions
 
     # MODEL CONTEXT PROTOCOL (MCP) API routes - Claude Code introspection
     scope "/mcp" do
-      get "/describe", McpController, :describe
-      get "/state", McpController, :state
-      get "/tools", McpController, :tools
-      post "/exec", McpController, :exec
-      get "/events", McpController, :events
-      post "/jsonrpc", McpController, :jsonrpc
+      # MCP Core API - refactored to MCPProtocolController
+      get "/describe", MCPProtocolController, :describe
+      get "/state", MCPProtocolController, :state
+      get "/tools", MCPProtocolController, :tools
+      post "/exec", MCPProtocolController, :exec
+      get "/events", MCPProtocolController, :events
+      post "/jsonrpc", MCPProtocolController, :jsonrpc
 
-      # Inter-instance communication endpoints
-      post "/handshake", McpController, :handshake
-      post "/pub", McpController, :pub
-      post "/sub", McpController, :sub
-      post "/unsub", McpController, :unsub
-      get "/resources", McpController, :resources
+      # Inter-instance communication endpoints - refactored to MCPPubSubController
+      post "/handshake", MCPPubSubController, :handshake
+      post "/pub", MCPPubSubController, :pub
+      post "/sub", MCPPubSubController, :sub
+      post "/unsub", MCPPubSubController, :unsub
+      get "/resources", MCPPubSubController, :resources
 
-      # Blackboard endpoints - Shared memory coordination
-      post "/blackboard/put", McpController, :blackboard_put
-      get "/blackboard/get", McpController, :blackboard_get
-      post "/blackboard/query", McpController, :blackboard_query
+      # Blackboard endpoints - refactored to MCPBlackboardController
+      post "/blackboard/put", MCPBlackboardController, :blackboard_put
+      get "/blackboard/get", MCPBlackboardController, :blackboard_get
+      post "/blackboard/query", MCPBlackboardController, :blackboard_query
 
-      # Agent endpoints - Specialized agent invocation
-      post "/agent/invoke", McpController, :agent_invoke
-      get "/agent/list", McpController, :agent_list
-      get "/agent/get", McpController, :agent_get
+      # Agent endpoints - Specialized agent invocation - refactored to MCPAgentController
+      post "/agent/invoke", MCPAgentController, :agent_invoke
+      get "/agent/list", MCPAgentController, :agent_list
+      get "/agent/get", MCPAgentController, :agent_get
 
-      # Chat endpoints - UI transparency
-      post "/chat/post", McpController, :chat_post
+      # Chat endpoints - UI transparency - refactored to MCPChatController
+      post "/chat/post", MCPChatController, :chat_post
 
-      # Diagnostic endpoints for healing system
-      post "/diag/compile_scan", McpController, :compile_scan
-      post "/diag/credo_scan", McpController, :credo_scan
-      post "/diag/tests_run", McpController, :tests_run
-      get "/health", McpController, :health
+      # Diagnostic endpoints for healing system - refactored to MCPDiagnosticsController
+      post "/diag/compile_scan", MCPDiagnosticsController, :compile_scan
+      post "/diag/credo_scan", MCPDiagnosticsController, :credo_scan
+      post "/diag/tests_run", MCPDiagnosticsController, :tests_run
+      get "/health", MCPDiagnosticsController, :health
     end
 
     # MCP v1 API with versioning support
     scope "/mcp/v1" do
-      get "/describe", McpController, :describe
-      get "/state", McpController, :state
-      get "/tools", McpController, :tools
-      post "/exec", McpController, :exec
-      get "/events", McpController, :events
-      post "/jsonrpc", McpController, :jsonrpc
+      # MCP Core API - refactored to MCPProtocolController
+      get "/describe", MCPProtocolController, :describe
+      get "/state", MCPProtocolController, :state
+      get "/tools", MCPProtocolController, :tools
+      post "/exec", MCPProtocolController, :exec
+      get "/events", MCPProtocolController, :events
+      post "/jsonrpc", MCPProtocolController, :jsonrpc
 
-      # Inter-instance communication endpoints
-      post "/handshake", McpController, :handshake
-      post "/pub", McpController, :pub
-      post "/sub", McpController, :sub
-      post "/unsub", McpController, :unsub
-      get "/resources", McpController, :resources
+      # Inter-instance communication endpoints - refactored to MCPPubSubController
+      post "/handshake", MCPPubSubController, :handshake
+      post "/pub", MCPPubSubController, :pub
+      post "/sub", MCPPubSubController, :sub
+      post "/unsub", MCPPubSubController, :unsub
+      get "/resources", MCPPubSubController, :resources
 
-      # Blackboard endpoints - Shared memory coordination
-      post "/blackboard/put", McpController, :blackboard_put
-      get "/blackboard/get", McpController, :blackboard_get
-      post "/blackboard/query", McpController, :blackboard_query
+      # Blackboard endpoints - refactored to MCPBlackboardController
+      post "/blackboard/put", MCPBlackboardController, :blackboard_put
+      get "/blackboard/get", MCPBlackboardController, :blackboard_get
+      post "/blackboard/query", MCPBlackboardController, :blackboard_query
 
-      # Agent endpoints - Specialized agent invocation
-      post "/agent/invoke", McpController, :agent_invoke
-      get "/agent/list", McpController, :agent_list
-      get "/agent/get", McpController, :agent_get
+      # Agent endpoints - Specialized agent invocation - refactored to MCPAgentController
+      post "/agent/invoke", MCPAgentController, :agent_invoke
+      get "/agent/list", MCPAgentController, :agent_list
+      get "/agent/get", MCPAgentController, :agent_get
 
-      # Chat endpoints - UI transparency
-      post "/chat/post", McpController, :chat_post
+      # Chat endpoints - UI transparency - refactored to MCPChatController
+      post "/chat/post", MCPChatController, :chat_post
     end
 
     # SOCIETIES API routes - Agent society management
@@ -1015,6 +1145,7 @@ defmodule PrismaticWeb.Router do
       live "/mirror", PrismaticWeb.MirrorLive, :index
     end
   end
+
   # Catch-all route for unmatched paths (404)
   match :*, "/*path", PrismaticWeb.ErrorController, :not_found
 end

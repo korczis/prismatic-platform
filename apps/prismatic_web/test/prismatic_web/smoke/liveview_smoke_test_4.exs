@@ -50,10 +50,18 @@ defmodule PrismaticWeb.LiveViewSmokeTest4 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/osint/analyze/:type (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/analyze/:type")
+  test "/osint/analyze/:type (with test analysis types)" do
+    conn = build_conn()
+    # Test with common OSINT analysis types
+    test_types = ["domain", "email", "phone", "ip", "social", "text", "bulk"]
+
+    for analysis_type <- test_types do
+      result = live(conn, "/osint/analyze/#{analysis_type}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/osint/analyze/bulk mounts successfully" do
@@ -156,52 +164,119 @@ defmodule PrismaticWeb.LiveViewSmokeTest4 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/osint/darkweb/:sub_route (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/darkweb/:sub_route")
+  test "/osint/darkweb/:sub_route (with test sub routes)" do
+    conn = build_conn()
+    # Test with common darkweb sub routes
+    test_routes = ["forums", "marketplace", "monitoring", "threats", "credentials", "reports"]
+
+    for sub_route <- test_routes do
+      result = live(conn, "/osint/darkweb/#{sub_route}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
-  @tag :skip
-  test "/osint/darkweb/:sub_route/:entity_id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/darkweb/:sub_route/:entity_id")
+  test "/osint/darkweb/:sub_route/:entity_id (with test sub routes and entity IDs)" do
+    conn = build_conn()
+    # Test with common darkweb sub routes and entity IDs
+    test_routes = ["forums", "marketplace", "monitoring", "threats"]
+    test_entities = ["entity-001", "target-123", "investigation-456"]
+
+    for sub_route <- test_routes do
+      for entity_id <- test_entities do
+        result = live(conn, "/osint/darkweb/#{sub_route}/#{entity_id}")
+
+        assert match?({:ok, _, _}, result) or
+                 match?({:error, {:redirect, _}}, result) or
+                 match?({:error, {:live_redirect, _}}, result)
+      end
+    end
   end
 
-  @tag :skip
-  test "/osint/darkweb/credentials/:entity_id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/darkweb/credentials/:entity_id")
+  test "/osint/darkweb/credentials/:entity_id (with test entity IDs)" do
+    conn = build_conn()
+    # Test with common entity ID formats
+    test_ids = ["entity-001", "target-123", "investigation-456", "breach-789", "cred-abc"]
+
+    for entity_id <- test_ids do
+      result = live(conn, "/osint/darkweb/credentials/#{entity_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
-  @tag :skip
-  test "/osint/darkweb/forums/:entity_id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/darkweb/forums/:entity_id")
+  test "/osint/darkweb/forums/:entity_id (with test entity IDs)" do
+    conn = build_conn()
+    # Test with common entity ID formats
+    test_ids = ["entity-001", "target-123", "investigation-456", "forum-789", "thread-abc"]
+
+    for entity_id <- test_ids do
+      result = live(conn, "/osint/darkweb/forums/#{entity_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
-  @tag :skip
-  test "/osint/darkweb/marketplace/:entity_id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/darkweb/marketplace/:entity_id")
+  test "/osint/darkweb/marketplace/:entity_id (with test entity IDs)" do
+    conn = build_conn()
+    # Test with common entity ID formats
+    test_ids = ["entity-001", "target-123", "investigation-456", "market-789", "listing-abc"]
+
+    for entity_id <- test_ids do
+      result = live(conn, "/osint/darkweb/marketplace/#{entity_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
-  @tag :skip
-  test "/osint/darkweb/monitoring/:entity_id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/darkweb/monitoring/:entity_id")
+  test "/osint/darkweb/monitoring/:entity_id (with test entity IDs)" do
+    conn = build_conn()
+    # Test with common entity ID formats
+    test_ids = ["entity-001", "target-123", "investigation-456", "monitor-789", "watch-abc"]
+
+    for entity_id <- test_ids do
+      result = live(conn, "/osint/darkweb/monitoring/#{entity_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
-  @tag :skip
-  test "/osint/darkweb/reports/:entity_id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/darkweb/reports/:entity_id")
+  test "/osint/darkweb/reports/:entity_id (with test entity IDs)" do
+    conn = build_conn()
+    # Test with common entity ID formats
+    test_ids = ["entity-001", "target-123", "investigation-456", "report-789", "intel-abc"]
+
+    for entity_id <- test_ids do
+      result = live(conn, "/osint/darkweb/reports/#{entity_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
-  @tag :skip
-  test "/osint/darkweb/threats/:entity_id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/darkweb/threats/:entity_id")
+  test "/osint/darkweb/threats/:entity_id (with test entity IDs)" do
+    conn = build_conn()
+    # Test with common entity ID formats
+    test_ids = ["entity-001", "target-123", "investigation-456", "threat-789", "alert-abc"]
+
+    for entity_id <- test_ids do
+      result = live(conn, "/osint/darkweb/threats/#{entity_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/osint/email mounts successfully" do
@@ -214,10 +289,18 @@ defmodule PrismaticWeb.LiveViewSmokeTest4 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/osint/email/:email (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/email/:email")
+  test "/osint/email/:email (with test email addresses)" do
+    conn = build_conn()
+    # Test with common email address formats
+    test_emails = ["test@example.com", "user@domain.org", "admin@company.com", "contact@test.net"]
+
+    for email <- test_emails do
+      result = live(conn, "/osint/email/#{email}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/osint/eu/providers mounts successfully" do
@@ -240,10 +323,18 @@ defmodule PrismaticWeb.LiveViewSmokeTest4 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/osint/eu/providers/:id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/eu/providers/:id")
+  test "/osint/eu/providers/:id (with test provider IDs)" do
+    conn = build_conn()
+    # Test with common EU provider ID formats
+    test_ids = ["provider-001", "eu-provider-123", "osint-456", "provider-abc", "intel-source"]
+
+    for provider_id <- test_ids do
+      result = live(conn, "/osint/eu/providers/#{provider_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/osint/google-dorks mounts successfully" do
@@ -256,10 +347,18 @@ defmodule PrismaticWeb.LiveViewSmokeTest4 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/osint/google-dorks/:slug (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/google-dorks/:slug")
+  test "/osint/google-dorks/:slug (with test dork slugs)" do
+    conn = build_conn()
+    # Test with common Google dork slug formats
+    test_slugs = ["file-search", "admin-pages", "directory-listing", "sql-errors", "exposed-databases"]
+
+    for slug <- test_slugs do
+      result = live(conn, "/osint/google-dorks/#{slug}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/osint/graph mounts successfully" do
@@ -272,10 +371,18 @@ defmodule PrismaticWeb.LiveViewSmokeTest4 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/osint/graph/:investigation_id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/graph/:investigation_id")
+  test "/osint/graph/:investigation_id (with test investigation IDs)" do
+    conn = build_conn()
+    # Test with common investigation ID formats
+    test_ids = ["inv-001", "investigation-123", "osint-456", "case-789", "probe-abc"]
+
+    for investigation_id <- test_ids do
+      result = live(conn, "/osint/graph/#{investigation_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/osint/investigate mounts successfully" do
@@ -288,10 +395,18 @@ defmodule PrismaticWeb.LiveViewSmokeTest4 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/osint/investigate/:id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/investigate/:id")
+  test "/osint/investigate/:id (with test investigation IDs)" do
+    conn = build_conn()
+    # Test with common investigation ID formats
+    test_ids = ["inv-001", "investigation-123", "osint-456", "case-789", "target-abc"]
+
+    for investigation_id <- test_ids do
+      result = live(conn, "/osint/investigate/#{investigation_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/osint/link-analysis mounts successfully" do
@@ -304,22 +419,46 @@ defmodule PrismaticWeb.LiveViewSmokeTest4 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/osint/link-analysis/:case_id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/link-analysis/:case_id")
+  test "/osint/link-analysis/:case_id (with test case IDs)" do
+    conn = build_conn()
+    # Test with common case ID formats
+    test_ids = ["case-001", "analysis-123", "link-456", "investigation-789", "case-abc"]
+
+    for case_id <- test_ids do
+      result = live(conn, "/osint/link-analysis/#{case_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
-  @tag :skip
-  test "/osint/person/:id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/person/:id")
+  test "/osint/person/:id (with test person IDs)" do
+    conn = build_conn()
+    # Test with common person ID formats
+    test_ids = ["person-001", "profile-123", "target-456", "individual-789", "person-abc"]
+
+    for person_id <- test_ids do
+      result = live(conn, "/osint/person/#{person_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
-  @tag :skip
-  test "/osint/relationships/:id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/relationships/:id")
+  test "/osint/relationships/:id (with test relationship IDs)" do
+    conn = build_conn()
+    # Test with common relationship ID formats
+    test_ids = ["rel-001", "relationship-123", "connection-456", "link-789", "rel-abc"]
+
+    for relationship_id <- test_ids do
+      result = live(conn, "/osint/relationships/#{relationship_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/osint/reports mounts successfully" do
@@ -332,16 +471,32 @@ defmodule PrismaticWeb.LiveViewSmokeTest4 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/osint/reports/:id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/reports/:id")
+  test "/osint/reports/:id (with test report IDs)" do
+    conn = build_conn()
+    # Test with common report ID formats
+    test_ids = ["report-001", "osint-report-123", "intelligence-456", "report-789", "intel-abc"]
+
+    for report_id <- test_ids do
+      result = live(conn, "/osint/reports/#{report_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
-  @tag :skip
-  test "/osint/reports/:id/edit (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/reports/:id/edit")
+  test "/osint/reports/:id/edit (with test report IDs)" do
+    conn = build_conn()
+    # Test with common report ID formats
+    test_ids = ["report-001", "osint-report-123", "intelligence-456", "report-789", "intel-abc"]
+
+    for report_id <- test_ids do
+      result = live(conn, "/osint/reports/#{report_id}/edit")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/osint/reports/new mounts successfully" do
@@ -364,10 +519,18 @@ defmodule PrismaticWeb.LiveViewSmokeTest4 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/osint/timeline/:id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/osint/timeline/:id")
+  test "/osint/timeline/:id (with test timeline IDs)" do
+    conn = build_conn()
+    # Test with common timeline ID formats
+    test_ids = ["timeline-001", "events-123", "chronology-456", "timeline-789", "history-abc"]
+
+    for timeline_id <- test_ids do
+      result = live(conn, "/osint/timeline/#{timeline_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/playground mounts successfully" do
@@ -380,10 +543,18 @@ defmodule PrismaticWeb.LiveViewSmokeTest4 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/playground/:panel (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/playground/:panel")
+  test "/playground/:panel (with test panel names)" do
+    conn = build_conn()
+    # Test with common playground panel names
+    test_panels = ["editor", "console", "preview", "settings", "output", "debug"]
+
+    for panel <- test_panels do
+      result = live(conn, "/playground/#{panel}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/prompt-ide mounts successfully" do
@@ -396,10 +567,18 @@ defmodule PrismaticWeb.LiveViewSmokeTest4 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/prompt-ide/:execution_id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/prompt-ide/:execution_id")
+  test "/prompt-ide/:execution_id (with test execution IDs)" do
+    conn = build_conn()
+    # Test with common execution ID formats
+    test_ids = ["exec-001", "execution-123", "prompt-run-456", "exec-789", "run-abc"]
+
+    for execution_id <- test_ids do
+      result = live(conn, "/prompt-ide/#{execution_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/prompts mounts successfully" do
@@ -412,9 +591,17 @@ defmodule PrismaticWeb.LiveViewSmokeTest4 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/prompts/:id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/prompts/:id")
+  test "/prompts/:id (with test prompt IDs)" do
+    conn = build_conn()
+    # Test with common prompt ID formats
+    test_ids = ["prompt-001", "template-123", "prompt-456", "prompt-abc", "llm-prompt"]
+
+    for prompt_id <- test_ids do
+      result = live(conn, "/prompts/#{prompt_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 end

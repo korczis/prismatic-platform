@@ -342,7 +342,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
   # Private Parsing Functions
 
   defp parse_search_results(body, _search_term) when is_binary(body) do
-    # TODO: Implement actual JSON/HTML parsing
+    # TODO(PLAT-1173): Implement actual JSON/HTML parsing [priority:high, misc]
     # For now, return placeholder structure that simulates real API response
     Logger.debug("Parsing Executors search results (placeholder)")
 
@@ -382,7 +382,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
   end
 
   defp parse_proceeding_details(body, case_number) when is_binary(body) do
-    # TODO: Implement actual JSON/HTML parsing
+    # TODO(PLAT-1174): Implement actual JSON/HTML parsing [priority:high, misc]
     Logger.debug("Parsing Executors proceeding details (placeholder)")
 
     details = %{
@@ -423,7 +423,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
   end
 
   defp parse_offices_list(body) when is_binary(body) do
-    # TODO: Implement actual JSON/HTML parsing
+    # TODO(PLAT-1175): Implement actual JSON/HTML parsing [priority:high, misc]
     Logger.debug("Parsing Executors offices list (placeholder)")
 
     offices = [
@@ -512,8 +512,14 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
   # Utility Functions
 
   defp parse_decimal(nil), do: nil
-  defp parse_decimal(value) when is_binary(value), do: Decimal.new(value)
-  defp parse_decimal(value) when is_number(value), do: Decimal.new(value)
+
+  defp parse_decimal(value) when is_binary(value) do
+    Decimal.new(value)
+  end
+
+  defp parse_decimal(value) when is_number(value) do
+    Decimal.new(value)
+  end
 
   defp parse_date(nil), do: nil
 

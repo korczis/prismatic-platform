@@ -1,5 +1,4 @@
 defmodule PrismaticWeb.Endpoint do
-
   use Phoenix.Endpoint, otp_app: :prismatic_web
 
   # Performance-optimized session configuration for enterprise scale

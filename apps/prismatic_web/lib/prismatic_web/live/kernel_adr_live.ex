@@ -488,13 +488,6 @@ defmodule PrismaticWeb.KernelAdrLive do
     """
   end
 
-  defp get_status_color("accepted"), do: "text-green-600"
-  defp get_status_color("proposed"), do: "text-blue-600"
-  defp get_status_color("draft"), do: "text-yellow-600"
-  defp get_status_color("rejected"), do: "text-red-600"
-  defp get_status_color("superseded"), do: "text-gray-600"
-  defp get_status_color(_), do: "text-gray-600"
-
   defp get_status_bg("accepted"), do: "bg-green-100 text-green-800"
   defp get_status_bg("proposed"), do: "bg-blue-100 text-blue-800"
   defp get_status_bg("draft"), do: "bg-yellow-100 text-yellow-800"

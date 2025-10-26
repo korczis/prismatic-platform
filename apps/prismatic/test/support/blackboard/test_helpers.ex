@@ -99,6 +99,7 @@ defmodule Prismatic.Blackboard.Test.Helpers do
         GenServer.stop(pid, :normal)
       end
     end)
+
     :ok
   end
 
@@ -152,10 +153,11 @@ defmodule Prismatic.Blackboard.Test.Helpers do
     else
       operations = MockAdapter.get_operations(adapter)
 
-      frame_found = Enum.any?(operations, fn
-        {:put, ^frame_id, _data, _opts} -> true
-        _ -> false
-      end)
+      frame_found =
+        Enum.any?(operations, fn
+          {:put, ^frame_id, _data, _opts} -> true
+          _ -> false
+        end)
 
       if frame_found do
         :ok
@@ -174,11 +176,12 @@ defmodule Prismatic.Blackboard.Test.Helpers do
       wait_for_async_batch([adapter1, adapter2], ["frame-1", "frame-2"])
   """
   def wait_for_async_batch(adapters, frame_ids, opts \\ []) do
-    results = Enum.map(frame_ids, fn frame_id ->
-      Enum.map(adapters, fn adapter ->
-        wait_for_async_persistence(adapter, frame_id, opts)
+    results =
+      Enum.map(frame_ids, fn frame_id ->
+        Enum.map(adapters, fn adapter ->
+          wait_for_async_persistence(adapter, frame_id, opts)
+        end)
       end)
-    end)
 
     if Enum.all?(List.flatten(results), &(&1 == :ok)) do
       :ok
@@ -198,7 +201,8 @@ defmodule Prismatic.Blackboard.Test.Helpers do
       simulate_adapter_failure(adapter, permanent: true)
   """
   def simulate_adapter_failure(adapter, opts \\ []) do
-    original_mode = :success  # Would need to query current mode in real implementation
+    # Would need to query current mode in real implementation
+    original_mode = :success
 
     MockAdapter.set_mode(adapter, :failure)
 
@@ -207,6 +211,7 @@ defmodule Prismatic.Blackboard.Test.Helpers do
 
       spawn(fn ->
         Process.sleep(duration)
+
         if Process.alive?(adapter) do
           MockAdapter.set_mode(adapter, original_mode)
         end
@@ -254,8 +259,9 @@ defmodule Prismatic.Blackboard.Test.Helpers do
       {:ok, data} ->
         if expected_data = Keyword.get(opts, :expected_data) do
           assert data == expected_data,
-            "Frame data mismatch. Expected: #{inspect(expected_data)}, Got: #{inspect(data)}"
+                 "Frame data mismatch. Expected: #{inspect(expected_data)}, Got: #{inspect(data)}"
         end
+
         :ok
 
       {:error, :not_found} ->
@@ -317,12 +323,13 @@ defmodule Prismatic.Blackboard.Test.Helpers do
   def assert_operation_recorded(adapter, expected_operation) do
     operations = MockAdapter.get_operations(adapter)
 
-    found = Enum.any?(operations, fn operation ->
-      match_operation(operation, expected_operation)
-    end)
+    found =
+      Enum.any?(operations, fn operation ->
+        match_operation(operation, expected_operation)
+      end)
 
     assert found,
-      "Operation #{inspect(expected_operation)} not found in recorded operations: #{inspect(operations)}"
+           "Operation #{inspect(expected_operation)} not found in recorded operations: #{inspect(operations)}"
   end
 
   defp match_operation(operation, pattern) do
@@ -346,20 +353,21 @@ defmodule Prismatic.Blackboard.Test.Helpers do
     actual_count = length(operations)
 
     assert actual_count == expected_count,
-      "Expected #{expected_count} operations, got #{actual_count}: #{inspect(operations)}"
+           "Expected #{expected_count} operations, got #{actual_count}: #{inspect(operations)}"
   end
 
   def assert_operation_count(adapter, operation_type, expected_count) do
     operations = MockAdapter.get_operations(adapter)
 
-    actual_count = Enum.count(operations, fn
-      {^operation_type, _, _} -> true
-      {^operation_type, _, _, _} -> true
-      _ -> false
-    end)
+    actual_count =
+      Enum.count(operations, fn
+        {^operation_type, _, _} -> true
+        {^operation_type, _, _, _} -> true
+        _ -> false
+      end)
 
     assert actual_count == expected_count,
-      "Expected #{expected_count} #{operation_type} operations, got #{actual_count}"
+           "Expected #{expected_count} #{operation_type} operations, got #{actual_count}"
   end
 
   ## Test Data Verification

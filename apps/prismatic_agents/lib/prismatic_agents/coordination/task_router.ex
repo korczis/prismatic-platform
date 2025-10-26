@@ -38,7 +38,8 @@ defmodule PrismaticAgents.Coordination.TaskRouter do
 
   @default_routing_strategy :capability_and_load
   @retry_attempts 3
-  @retry_delay :timer.seconds(1)
+  @base_retry_delay 100
+  @max_retry_delay 5000
 
   ## Client API
 
@@ -135,44 +136,64 @@ defmodule PrismaticAgents.Coordination.TaskRouter do
   end
 
   @impl true
-  def handle_call({:route_and_execute, task, opts}, _from, state) do
+  def handle_call({:route_and_execute, task, opts}, from, state) do
     Logger.debug("Routing task: #{inspect(task)}")
 
     start_time = System.monotonic_time(:millisecond)
 
     # Find best agent
-    result =
-      case select_agent(task, opts) do
-        {:ok, agent_id} ->
-          Logger.info("Task routed to agent: #{agent_id}")
+    case select_agent(task, opts) do
+      {:ok, agent_id} ->
+        Logger.info("Task routed to agent: #{agent_id}")
 
-          # Execute task with retry logic
-          execute_with_retry(agent_id, task, Keyword.get(opts, :retry, @retry_attempts))
+        # Execute task with retry logic
+        case execute_with_retry(agent_id, task, Keyword.get(opts, :retry, @retry_attempts)) do
+          {:ok, result} ->
+            duration = System.monotonic_time(:millisecond) - start_time
+            new_state = update_routing_stats(state, {:ok, result}, duration, task)
 
-        {:error, reason} ->
-          Logger.error("Failed to find suitable agent: #{inspect(reason)}")
-          {:error, reason}
-      end
+            :telemetry.execute(
+              [:prismatic_agents, :task, :routed_success],
+              %{duration: duration},
+              %{task_type: Map.get(task, :type), requirements: Map.get(task, :requirements, [])}
+            )
 
-    duration = System.monotonic_time(:millisecond) - start_time
+            {:reply, {:ok, result}, new_state}
 
-    # Update state
-    new_state = update_routing_stats(state, result, duration, task)
+          {:error, {:retry_needed, agent_id, task, attempts_left, reason}} ->
+            # Schedule non-blocking retry
+            attempt_number = @retry_attempts - attempts_left
+            schedule_retry(agent_id, task, attempt_number, reason, from)
 
-    # Emit telemetry
-    event_name =
-      case result do
-        {:ok, _} -> [:prismatic_agents, :task, :routed_success]
-        {:error, _} -> [:prismatic_agents, :task, :routed_failure]
-      end
+            # Don't reply yet - will reply after retry completes
+            {:noreply, state}
 
-    :telemetry.execute(
-      event_name,
-      %{duration: duration},
-      %{task_type: Map.get(task, :type), requirements: Map.get(task, :requirements, [])}
-    )
+          {:error, reason} ->
+            duration = System.monotonic_time(:millisecond) - start_time
+            new_state = update_routing_stats(state, {:error, reason}, duration, task)
 
-    {:reply, result, new_state}
+            :telemetry.execute(
+              [:prismatic_agents, :task, :routed_failure],
+              %{duration: duration},
+              %{task_type: Map.get(task, :type), requirements: Map.get(task, :requirements, [])}
+            )
+
+            {:reply, {:error, reason}, new_state}
+        end
+
+      {:error, reason} ->
+        Logger.error("Failed to find suitable agent: #{inspect(reason)}")
+        duration = System.monotonic_time(:millisecond) - start_time
+        new_state = update_routing_stats(state, {:error, reason}, duration, task)
+
+        :telemetry.execute(
+          [:prismatic_agents, :task, :routed_failure],
+          %{duration: duration},
+          %{task_type: Map.get(task, :type), requirements: Map.get(task, :requirements, [])}
+        )
+
+        {:reply, {:error, reason}, new_state}
+    end
   end
 
   @impl true
@@ -199,6 +220,30 @@ defmodule PrismaticAgents.Coordination.TaskRouter do
     }
 
     {:reply, {:ok, stats}, state}
+  end
+
+  @impl true
+  def handle_info({:execute_retry, agent_id, task, attempts_left, from}, state) do
+    Logger.info("Executing retry for agent #{agent_id}, #{attempts_left} attempts remaining")
+
+    # Execute retry
+    case execute_with_retry(agent_id, task, attempts_left) do
+      {:ok, result} ->
+        # Success - reply to original caller
+        GenServer.reply(from, {:ok, result})
+        {:noreply, state}
+
+      {:error, {:retry_needed, agent_id, task, attempts_left, reason}} ->
+        # Need another retry - schedule it
+        attempt_number = @retry_attempts - attempts_left
+        schedule_retry(agent_id, task, attempt_number, reason, from)
+        {:noreply, state}
+
+      {:error, reason} ->
+        # Final failure - reply to original caller
+        GenServer.reply(from, {:error, reason})
+        {:noreply, state}
+    end
   end
 
   ## Private Functions
@@ -269,12 +314,8 @@ defmodule PrismaticAgents.Coordination.TaskRouter do
         {:ok, result}
 
       {:error, reason} when attempts_left > 1 ->
-        Logger.warning(
-          "Task execution failed, retrying... (#{attempts_left - 1} attempts left): #{inspect(reason)}"
-        )
-
-        Process.sleep(@retry_delay)
-        execute_with_retry(agent_id, task, attempts_left - 1)
+        # Return error with retry info instead of blocking
+        {:error, {:retry_needed, agent_id, task, attempts_left - 1, reason}}
 
       {:error, reason} ->
         Logger.error("Task execution failed after all retry attempts: #{inspect(reason)}")
@@ -284,6 +325,45 @@ defmodule PrismaticAgents.Coordination.TaskRouter do
 
   defp execute_with_retry(_agent_id, _task, 0) do
     {:error, :no_retry_attempts}
+  end
+
+  # Non-blocking retry scheduler
+  defp schedule_retry(agent_id, task, attempt_number, reason, from) do
+    backoff_ms = calculate_backoff(attempt_number)
+
+    Logger.warning(
+      "Task execution failed, scheduling retry in #{backoff_ms}ms (attempt #{attempt_number + 1}/#{@retry_attempts}): #{inspect(reason)}"
+    )
+
+    # Emit telemetry for retry
+    :telemetry.execute(
+      [:prismatic_agents, :task, :retry_scheduled],
+      %{backoff_ms: backoff_ms, attempt: attempt_number},
+      %{agent_id: agent_id, reason: inspect(reason)}
+    )
+
+    # Schedule retry message
+    Process.send_after(
+      self(),
+      {:execute_retry, agent_id, task, @retry_attempts - attempt_number, from},
+      backoff_ms
+    )
+
+    :ok
+  end
+
+  # Calculate exponential backoff with jitter
+  defp calculate_backoff(attempt) do
+    # Exponential: base * 2^attempt
+    base_delay = @base_retry_delay * :math.pow(2, attempt)
+
+    # Cap at max delay
+    capped_delay = min(round(base_delay), @max_retry_delay)
+
+    # Add jitter (0-20% of delay)
+    jitter = :rand.uniform(div(capped_delay, 5))
+
+    capped_delay + jitter
   end
 
   defp update_routing_stats(state, result, duration, task) do

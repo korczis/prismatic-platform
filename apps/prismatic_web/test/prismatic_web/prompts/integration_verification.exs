@@ -11,7 +11,7 @@ IO.puts("=== Prompt Hub Integration Verification ===\n")
 # Test 1: Basic Variable Parsing
 IO.puts("1. Testing Variable Parser...")
 {:ok, vars} = VariableParser.parse("Hello {{NAME:string}} age {{AGE:int=25}}")
-IO.inspect(vars, label: "Parsed variables")
+IO.puts("Parsed variables: #{inspect(vars)}")
 
 # Test 2: Security Validation
 IO.puts("\n2. Testing Security Controls...")
@@ -29,7 +29,7 @@ IO.puts("Transformed: #{template}")
 IO.puts("\n4. Testing Variable Validation...")
 specs = %{"AGE" => %{"type" => "int", "required" => true}}
 {:ok, validated} = VariableValidator.validate_variables(specs, %{"AGE" => "25"})
-IO.inspect(validated, label: "Validated variables")
+IO.puts("Validated variables: #{inspect(validated)}")
 
 # Test 5: Complete Rendering Pipeline
 IO.puts("\n5. Testing Complete Rendering Pipeline...")

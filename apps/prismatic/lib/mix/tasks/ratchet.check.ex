@@ -113,14 +113,14 @@ defmodule Mix.Tasks.Ratchet.Check do
 
   defp count_credo_issues do
     # Simplified credo check to avoid timeout
-    # TODO: Integrate credo properly with faster execution
+    # TODO(PLAT-311): Integrate credo properly with faster execution [priority:medium, build_tooling]
     # For now, return baseline value from initial scan
     0
   end
 
   defp check_coverage do
     # Simplified coverage check to avoid timeout
-    # TODO: Integrate with ExCoveralls for real coverage reporting
+    # TODO(PLAT-312): Integrate with ExCoveralls for real coverage reporting [priority:medium, build_tooling]
     # For now, return mock value to complete ratchet check workflow
     85.0
   end

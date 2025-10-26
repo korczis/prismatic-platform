@@ -17,7 +17,7 @@ defmodule PrismaticAudio.STT.Router do
   use GenServer
   require Logger
 
-  alias PrismaticAudio.STT.{Behaviour, CircuitBreaker}
+  alias PrismaticAudio.STT.CircuitBreaker
 
   # 30 seconds
   @health_check_interval 30_000
@@ -219,7 +219,6 @@ defmodule PrismaticAudio.STT.Router do
 
       case provider_module.health_check() do
         {:ok, status} -> status
-        {:error, _} -> :unhealthy
       end
     rescue
       _ -> :unhealthy

@@ -118,7 +118,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
     # For now: Return structured mock data that simulates real API response
     Logger.debug("Parsing ISIR search results (#{search_type}): #{search_term}")
 
-    # TODO: Implement HTML parsing with Floki
+    # TODO(PLAT-1176): Implement HTML parsing with Floki [priority:high, misc]
     # Simulate realistic proceeding data
     proceedings =
       if :rand.uniform(10) > 3 do
@@ -149,7 +149,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
     # For now: Return structured mock data
     Logger.debug("Parsing ISIR proceeding details: #{case_number}")
 
-    # TODO: Implement HTML parsing with Floki
+    # TODO(PLAT-1177): Implement HTML parsing with Floki [priority:high, misc]
     details = %{
       case_number: case_number,
       court: "Krajský soud v Praze",

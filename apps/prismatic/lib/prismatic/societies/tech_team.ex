@@ -46,9 +46,7 @@ defmodule Prismatic.Societies.TechTeam do
 
   alias Prismatic.Societies.DecisionEngine
   alias Prismatic.LLM.FallbackChain
-  # TODO: Enable when Blackboard is implemented
-  # alias Prismatic.Prompts.DSL
-  # alias Prismatic.Blackboard
+  alias Prismatic.Blackboard
 
   @society_type :tech_team
   @default_members [
@@ -232,8 +230,18 @@ defmodule Prismatic.Societies.TechTeam do
 
         _run = add_log(run, %{step: "analyze_backlog", status: "completed", analysis: analysis})
 
-        # TODO: Store in Blackboard when implemented
-        # Blackboard.write("tech_team:task_#{task.id}:analysis", analysis)
+        # Post analysis to Blackboard for society-wide sharing
+        Blackboard.post_frame(%{
+          id: "tech_team:task_#{task.id}:analysis",
+          type: :task_analysis,
+          content: analysis,
+          source: "tech_team",
+          metadata: %{
+            task_id: task.id,
+            society_type: @society_type,
+            timestamp: DateTime.utc_now()
+          }
+        })
 
         {:ok, analysis}
 
@@ -286,8 +294,18 @@ defmodule Prismatic.Societies.TechTeam do
 
         _run = add_log(run, %{step: "create_plan", status: "completed", plan: plan})
 
-        # TODO: Store in Blackboard when implemented
-        # Blackboard.write("tech_team:task_#{task.id}:plan", plan)
+        # Post plan to Blackboard for society-wide coordination
+        Blackboard.post_frame(%{
+          id: "tech_team:task_#{task.id}:plan",
+          type: :implementation_plan,
+          content: plan,
+          source: "tech_team",
+          metadata: %{
+            task_id: task.id,
+            society_type: @society_type,
+            timestamp: DateTime.utc_now()
+          }
+        })
 
         {:ok, plan}
 

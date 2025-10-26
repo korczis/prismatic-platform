@@ -357,9 +357,13 @@ defmodule PrismaticStorage.Health do
         end
       end)
 
-    case Task.yield(task, timeout) || Task.shutdown(task) do
-      {:ok, result} -> result
-      nil -> throw(:timeout)
+    case Task.yield(task, timeout) do
+      {:ok, result} ->
+        result
+
+      nil ->
+        Task.shutdown(task)
+        throw(:timeout)
     end
   end
 

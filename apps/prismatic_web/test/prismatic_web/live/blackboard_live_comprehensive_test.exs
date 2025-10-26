@@ -18,6 +18,9 @@ defmodule PrismaticWeb.BlackboardLiveComprehensiveTest do
   @moduletag :comprehensive
   @moduletag :liveview
 
+  # Use shared test authentication helper from ConnCase for protected route
+  setup [:register_and_log_in_user]
+
   describe "tab navigation functionality" do
     test "renders all tabs correctly", %{conn: conn} do
       {:ok, view, html} = live(conn, "/blackboard")

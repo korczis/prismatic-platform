@@ -9,6 +9,7 @@ defmodule PrismaticStorage.AnalyticsTest do
       nil -> {:ok, _pid} = start_supervised({Analytics, []})
       _pid -> :ok
     end
+
     :ok
   end
 
@@ -27,6 +28,7 @@ defmodule PrismaticStorage.AnalyticsTest do
     test "returns timeseries data for known metric" do
       data = Analytics.get_timeseries(:operations_per_second, :last_hour)
       assert is_list(data)
+
       for point <- data do
         assert is_map(point)
         assert Map.has_key?(point, :timestamp)

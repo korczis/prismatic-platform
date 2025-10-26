@@ -109,7 +109,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   """
   def parse_html(html) when is_binary(html) do
     # Simple text extraction for now
-    # TODO: Add Floki dependency for proper HTML parsing
+    # TODO(PLAT-1168): Add Floki dependency for proper HTML parsing [priority:medium, misc]
     {:ok, html}
   end
 

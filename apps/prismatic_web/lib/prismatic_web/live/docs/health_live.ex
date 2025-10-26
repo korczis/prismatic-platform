@@ -128,14 +128,4 @@ defmodule PrismaticWeb.Docs.HealthLive do
       _ -> "hero-question-mark-circle"
     end
   end
-
-  defp format_file_size(size) when is_integer(size) do
-    cond do
-      size >= 1_048_576 -> "#{Float.round(size / 1_048_576, 1)} MB"
-      size >= 1_024 -> "#{Float.round(size / 1_024, 1)} KB"
-      true -> "#{size} B"
-    end
-  end
-
-  defp format_file_size(_), do: "Unknown"
 end

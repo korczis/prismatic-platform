@@ -96,14 +96,128 @@ defmodule PrismaticWeb.GoogleDorksLive do
     {:noreply, socket}
   end
 
+  # PLAT-1242: Implement actual export functionality ✅
+  # Exports search results in multiple formats (CSV, JSON, Markdown)
+  # Triggers browser download via push_event
   def handle_event("export_results", %{"format" => format}, socket) do
+    Logger.info("Exporting search results in format: #{format}")
+
     if length(socket.assigns.search_results) > 0 do
-      # TODO: Implement actual export functionality
-      {:noreply, put_flash(socket, :info, "Exporting #{length(socket.assigns.search_results)} results as #{format}")}
+      try do
+        results = socket.assigns.search_results
+        query = socket.assigns.current_query
+
+        # Generate export content based on format
+        {content, mime_type, extension} =
+          case format do
+            "csv" -> generate_csv_export(results, query)
+            "json" -> generate_json_export(results, query)
+            "markdown" -> generate_markdown_export(results, query)
+            _ -> generate_json_export(results, query)
+          end
+
+        # Generate filename with timestamp
+        timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(~r/[:\-]/, "")
+        filename = "google-dorks-export-#{timestamp}.#{extension}"
+
+        # Trigger download via JavaScript push_event
+        socket =
+          socket
+          |> put_flash(:info, "Exported #{length(results)} results as #{String.upcase(format)}")
+          |> push_event("download_file", %{
+            filename: filename,
+            content: content,
+            mime_type: mime_type
+          })
+
+        Logger.info("Export completed: #{filename} (#{byte_size(content)} bytes)")
+        {:noreply, socket}
+      rescue
+        error ->
+          Logger.error("Export failed: #{inspect(error)}")
+          {:noreply, put_flash(socket, :error, "Export failed: #{inspect(error)}")}
+      end
     else
       {:noreply, put_flash(socket, :error, "No results to export")}
     end
   end
+
+  # Export format generators
+  defp generate_csv_export(results, query) do
+    # CSV header
+    header = "Query,Title,URL,Description,Timestamp\n"
+
+    # CSV rows
+    rows =
+      Enum.map_join(results, "\n", fn result ->
+        Enum.join(
+          [
+            escape_csv_field(query),
+            escape_csv_field(result.title),
+            escape_csv_field(result.url),
+            escape_csv_field(result.description || ""),
+            DateTime.to_iso8601(DateTime.utc_now())
+          ],
+          ","
+        )
+      end)
+
+    content = header <> rows
+    {content, "text/csv", "csv"}
+  end
+
+  defp generate_json_export(results, query) do
+    export_data = %{
+      query: query,
+      exported_at: DateTime.utc_now(),
+      results_count: length(results),
+      results: results
+    }
+
+    content = Jason.encode!(export_data, pretty: true)
+    {content, "application/json", "json"}
+  end
+
+  defp generate_markdown_export(results, query) do
+    header = """
+    # Google Dorks Search Results
+
+    **Query:** `#{query}`
+    **Exported:** #{DateTime.to_iso8601(DateTime.utc_now())}
+    **Results Count:** #{length(results)}
+
+    ---
+
+    """
+
+    rows =
+      Enum.map_join(results, "\n\n", fn result ->
+        """
+        ## #{result.title}
+
+        **URL:** [#{result.url}](#{result.url})
+
+        #{result.description || "_No description available_"}
+
+        ---
+        """
+      end)
+
+    content = header <> rows
+    {content, "text/markdown", "md"}
+  end
+
+  defp escape_csv_field(field) when is_binary(field) do
+    # Escape double quotes and wrap in quotes if contains special characters
+    if String.contains?(field, [",", "\"", "\n"]) do
+      escaped = String.replace(field, "\"", "\"\"")
+      "\"#{escaped}\""
+    else
+      field
+    end
+  end
+
+  defp escape_csv_field(field), do: to_string(field)
 
   def handle_event("toggle_advanced", _params, socket) do
     {:noreply, assign(socket, :show_advanced, !socket.assigns.show_advanced)}

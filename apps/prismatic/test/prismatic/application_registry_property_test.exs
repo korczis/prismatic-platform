@@ -15,9 +15,7 @@ defmodule Prismatic.ApplicationRegistryPropertyTest do
   alias Prismatic.{ApplicationRegistry, HealthMonitor}
 
   setup do
-    start_supervised!(
-      {ApplicationRegistry, enable_mcp_sync: false, enable_blackboard: false}
-    )
+    start_supervised!({ApplicationRegistry, enable_mcp_sync: false, enable_blackboard: false})
 
     start_supervised!(
       {HealthMonitor, check_interval: 10_000, failure_threshold: 3, check_timeout: 100}
@@ -262,7 +260,8 @@ defmodule Prismatic.ApplicationRegistryPropertyTest do
   describe "health status transitions" do
     property "health status transitions are valid" do
       check all(
-              status_sequence <- list_of(member_of([:healthy, :degraded, :unhealthy]), max_length: 20),
+              status_sequence <-
+                list_of(member_of([:healthy, :degraded, :unhealthy]), max_length: 20),
               max_runs: 50
             ) do
         defmodule StatusTestApp do
@@ -304,7 +303,8 @@ defmodule Prismatic.ApplicationRegistryPropertyTest do
 
     property "failure resets work correctly" do
       check all(
-              operations <- list_of(member_of([:increment, :reset]), min_length: 1, max_length: 50),
+              operations <-
+                list_of(member_of([:increment, :reset]), min_length: 1, max_length: 50),
               max_runs: 50
             ) do
         defmodule ResetTestApp do

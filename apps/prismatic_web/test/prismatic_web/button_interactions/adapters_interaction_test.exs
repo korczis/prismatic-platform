@@ -30,7 +30,7 @@ defmodule PrismaticWeb.ButtonInteraction.AdaptersTest do
   test "submitting form 1 (create_adapter)" do
     {:ok, view, _html} = live(build_conn(), "/adapters")
 
-    # TODO: Add form data
+    # TODO(PLAT-308): Add form data [priority:medium, testing]
     # result = render_submit(view, "create_adapter", %{})
     # assert is_binary(result)
   end

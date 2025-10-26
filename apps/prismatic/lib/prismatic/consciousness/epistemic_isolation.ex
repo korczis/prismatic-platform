@@ -32,8 +32,10 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
   require Logger
 
   @max_reflection_depth 3
-  @meta_reasoning_cooldown 10_000  # 10 seconds
-  @self_reference_timeout 30_000   # 30 seconds
+  # 10 seconds
+  @meta_reasoning_cooldown 10_000
+  # 30 seconds
+  @self_reference_timeout 30_000
 
   defmodule State do
     @moduledoc false
@@ -143,19 +145,28 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
       cond do
         # Check for direct self-reference
         agent_id == target_id ->
-          Logger.warning("[EpistemicIsolation] Direct self-reference blocked: #{agent_id} -> #{target_id}")
+          Logger.warning(
+            "[EpistemicIsolation] Direct self-reference blocked: #{agent_id} -> #{target_id}"
+          )
+
           new_state = %{state | isolation_violations: state.isolation_violations + 1}
           {:reply, {:error, :self_reference}, new_state}
 
         # Check for indirect self-reference through lineage
         indirect_self_reference?(state, agent_id, target_id) ->
-          Logger.warning("[EpistemicIsolation] Indirect self-reference blocked: #{agent_id} -> #{target_id}")
+          Logger.warning(
+            "[EpistemicIsolation] Indirect self-reference blocked: #{agent_id} -> #{target_id}"
+          )
+
           new_state = %{state | isolation_violations: state.isolation_violations + 1}
           {:reply, {:error, :indirect_self_reference}, new_state}
 
         # Check reflection depth
         depth >= @max_reflection_depth ->
-          Logger.warning("[EpistemicIsolation] Reflection depth exceeded: #{depth} >= #{@max_reflection_depth}")
+          Logger.warning(
+            "[EpistemicIsolation] Reflection depth exceeded: #{depth} >= #{@max_reflection_depth}"
+          )
+
           new_state = %{state | isolation_violations: state.isolation_violations + 1}
           {:reply, {:error, :reflection_depth_exceeded}, new_state}
 
@@ -175,24 +186,27 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
 
   @impl true
   def handle_call(:monitor_reflection_depth, _from, state) do
-    depth_summary = state.reflection_depths
-    |> Enum.group_by(fn {_agent, depth} -> depth end, fn {agent, _depth} -> agent end)
-    |> Enum.map(fn {depth, agents} -> {depth, length(agents)} end)
-    |> Map.new()
-
-    max_depth = if map_size(state.reflection_depths) > 0 do
+    depth_summary =
       state.reflection_depths
-      |> Map.values()
-      |> Enum.max()
-    else
-      0
-    end
+      |> Enum.group_by(fn {_agent, depth} -> depth end, fn {agent, _depth} -> agent end)
+      |> Enum.map(fn {depth, agents} -> {depth, length(agents)} end)
+      |> Map.new()
 
-    agents_in_meta_reasoning = state.meta_reasoning_timestamps
-    |> Enum.count(fn {_agent, timestamp} ->
-      now = System.monotonic_time(:millisecond)
-      (now - timestamp) < @meta_reasoning_cooldown
-    end)
+    max_depth =
+      if map_size(state.reflection_depths) > 0 do
+        state.reflection_depths
+        |> Map.values()
+        |> Enum.max()
+      else
+        0
+      end
+
+    agents_in_meta_reasoning =
+      state.meta_reasoning_timestamps
+      |> Enum.count(fn {_agent, timestamp} ->
+        now = System.monotonic_time(:millisecond)
+        now - timestamp < @meta_reasoning_cooldown
+      end)
 
     result = %{
       max_depth: max_depth,
@@ -212,7 +226,11 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
       enabled: state.enabled,
       agents_tracked: map_size(state.reflection_depths),
       max_reflection_depth: @max_reflection_depth,
-      current_max_depth: if(map_size(state.reflection_depths) > 0, do: Map.values(state.reflection_depths) |> Enum.max(), else: 0),
+      current_max_depth:
+        if(map_size(state.reflection_depths) > 0,
+          do: Map.values(state.reflection_depths) |> Enum.max(),
+          else: 0
+        ),
       isolation_violations: state.isolation_violations,
       agent_lineages: map_size(state.agent_lineages),
       self_references_blocked: map_size(state.self_references),
@@ -228,24 +246,28 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
     new_reflection_depths = Map.put(state.reflection_depths, agent_id, depth)
 
     # Update agent lineage (who validated whom)
-    new_lineages = Map.update(
-      state.agent_lineages,
-      agent_id,
-      [target_id],
-      fn lineage -> [target_id | lineage] |> Enum.take(10) end  # Keep last 10
-    )
+    new_lineages =
+      Map.update(
+        state.agent_lineages,
+        agent_id,
+        [target_id],
+        # Keep last 10
+        fn lineage -> [target_id | lineage] |> Enum.take(10) end
+      )
 
     # Track meta-reasoning if depth > 0
-    new_meta_timestamps = if depth > 0 do
-      Map.put(state.meta_reasoning_timestamps, agent_id, System.monotonic_time(:millisecond))
-    else
-      state.meta_reasoning_timestamps
-    end
+    new_meta_timestamps =
+      if depth > 0 do
+        Map.put(state.meta_reasoning_timestamps, agent_id, System.monotonic_time(:millisecond))
+      else
+        state.meta_reasoning_timestamps
+      end
 
-    new_state = %{state |
-      reflection_depths: new_reflection_depths,
-      agent_lineages: new_lineages,
-      meta_reasoning_timestamps: new_meta_timestamps
+    new_state = %{
+      state
+      | reflection_depths: new_reflection_depths,
+        agent_lineages: new_lineages,
+        meta_reasoning_timestamps: new_meta_timestamps
     }
 
     {:noreply, new_state}
@@ -255,10 +277,11 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
   def handle_cast({:clear_lineage, agent_id}, state) do
     Logger.info("[EpistemicIsolation] Clearing epistemic lineage for: #{agent_id}")
 
-    new_state = %{state |
-      reflection_depths: Map.delete(state.reflection_depths, agent_id),
-      agent_lineages: Map.delete(state.agent_lineages, agent_id),
-      meta_reasoning_timestamps: Map.delete(state.meta_reasoning_timestamps, agent_id)
+    new_state = %{
+      state
+      | reflection_depths: Map.delete(state.reflection_depths, agent_id),
+        agent_lineages: Map.delete(state.agent_lineages, agent_id),
+        meta_reasoning_timestamps: Map.delete(state.meta_reasoning_timestamps, agent_id)
     }
 
     {:noreply, new_state}
@@ -269,22 +292,25 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
     now = System.monotonic_time(:millisecond)
 
     # Clean up old meta-reasoning timestamps
-    new_meta_timestamps = state.meta_reasoning_timestamps
-    |> Enum.filter(fn {_agent, timestamp} ->
-      (now - timestamp) < @self_reference_timeout
-    end)
-    |> Map.new()
+    new_meta_timestamps =
+      state.meta_reasoning_timestamps
+      |> Enum.filter(fn {_agent, timestamp} ->
+        now - timestamp < @self_reference_timeout
+      end)
+      |> Map.new()
 
     # Clean up old self-references
-    new_self_references = state.self_references
-    |> Enum.filter(fn {_key, timestamp} ->
-      (now - timestamp) < @self_reference_timeout
-    end)
-    |> Map.new()
+    new_self_references =
+      state.self_references
+      |> Enum.filter(fn {_key, timestamp} ->
+        now - timestamp < @self_reference_timeout
+      end)
+      |> Map.new()
 
-    new_state = %{state |
-      meta_reasoning_timestamps: new_meta_timestamps,
-      self_references: new_self_references
+    new_state = %{
+      state
+      | meta_reasoning_timestamps: new_meta_timestamps,
+        self_references: new_self_references
     }
 
     schedule_cleanup()
@@ -294,7 +320,8 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
   ## Private Functions
 
   defp schedule_cleanup do
-    Process.send_after(self(), :cleanup, 30_000)  # Clean up every 30 seconds
+    # Clean up every 30 seconds
+    Process.send_after(self(), :cleanup, 30_000)
   end
 
   defp indirect_self_reference?(state, agent_id, target_id) do
@@ -307,10 +334,12 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
 
   defp in_meta_reasoning_cooldown?(state, agent_id) do
     case Map.get(state.meta_reasoning_timestamps, agent_id) do
-      nil -> false
+      nil ->
+        false
+
       timestamp ->
         now = System.monotonic_time(:millisecond)
-        (now - timestamp) < @meta_reasoning_cooldown
+        now - timestamp < @meta_reasoning_cooldown
     end
   end
 
@@ -319,7 +348,7 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
 
     state.meta_reasoning_timestamps
     |> Enum.count(fn {_agent, timestamp} ->
-      (now - timestamp) < @meta_reasoning_cooldown
+      now - timestamp < @meta_reasoning_cooldown
     end)
   end
 end

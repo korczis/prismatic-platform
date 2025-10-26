@@ -14,6 +14,12 @@ defmodule PrismaticWeb.ChartDataController do
 
   require Logger
 
+  # Security: Whitelists for API parameter validation (prevents atom exhaustion)
+  @valid_metric_types ~w(all cpu memory storage network)a
+  @valid_adapter_names ~w(all ets database search graph cache)a
+  @valid_metric_names ~w(operations latency errors throughput performance health capacity)a
+  @valid_time_ranges ~w(last_hour last_6hours last_24hours last_week last_month)a
+
   @doc """
   GET /api/chart-data/realtime
   Returns comprehensive real-time data for all dashboard charts.
@@ -35,7 +41,9 @@ defmodule PrismaticWeb.ChartDataController do
   Returns system health metrics (CPU, Memory, Storage).
   """
   def system_health(conn, params) do
-    metric_type = params |> Map.get("type", "all") |> String.to_atom()
+    # Security: Validate metric type against whitelist
+    metric_type_str = Map.get(params, "type", "all")
+    metric_type = Support.AtomValidator.validate_atom(metric_type_str, @valid_metric_types, :all)
 
     try do
       system_data = PrismaticStorage.ChartData.get_system_health_data(metric_type)
@@ -55,11 +63,12 @@ defmodule PrismaticWeb.ChartDataController do
   Returns adapter-specific performance metrics.
   """
   def adapter_performance(conn, params) do
+    # Security: Validate adapter name against whitelist
     adapter_name =
       case Map.get(params, "adapter") do
         nil -> :all
         "all" -> :all
-        name -> String.to_atom(name)
+        name -> Support.AtomValidator.validate_atom(name, @valid_adapter_names, :all)
       end
 
     try do
@@ -112,8 +121,12 @@ defmodule PrismaticWeb.ChartDataController do
   Returns historical trend data for specific metrics.
   """
   def historical(conn, params) do
-    metric_name = params |> Map.get("metric", "operations") |> String.to_atom()
-    time_range = params |> Map.get("range", "last_hour") |> String.to_atom()
+    # Security: Validate parameters against whitelists
+    metric_name_str = Map.get(params, "metric", "operations")
+    metric_name = Support.AtomValidator.validate_atom(metric_name_str, @valid_metric_names, :operations)
+
+    time_range_str = Map.get(params, "range", "last_hour")
+    time_range = Support.AtomValidator.validate_atom(time_range_str, @valid_time_ranges, :last_hour)
 
     try do
       historical_data = PrismaticStorage.ChartData.get_historical_data(metric_name, time_range)
@@ -165,7 +178,8 @@ defmodule PrismaticWeb.ChartDataController do
   Returns detailed metrics for a specific adapter.
   """
   def adapter_detail(conn, %{"adapter_name" => adapter_name}) do
-    adapter_atom = String.to_atom(adapter_name)
+    # Security: Validate adapter name against whitelist
+    adapter_atom = Support.AtomValidator.validate_atom(adapter_name, @valid_adapter_names, :all)
 
     try do
       adapter_data = PrismaticStorage.ChartData.get_adapter_performance_data(adapter_atom)

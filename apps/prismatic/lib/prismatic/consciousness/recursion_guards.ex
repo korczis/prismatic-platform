@@ -32,9 +32,12 @@ defmodule Prismatic.Consciousness.RecursionGuards do
   require Logger
 
   @max_validation_chain_length 10
-  @validation_timeout 30_000  # 30 seconds
-  @cache_ttl 300_000  # 5 minutes
-  @circuit_breaker_threshold 5  # Break after 5 detected loops
+  # 30 seconds
+  @validation_timeout 30_000
+  # 5 minutes
+  @cache_ttl 300_000
+  # Break after 5 detected loops
+  @circuit_breaker_threshold 5
 
   defmodule State do
     @moduledoc false
@@ -81,7 +84,10 @@ defmodule Prismatic.Consciousness.RecursionGuards do
   Track a validation request in the chain.
   """
   def track_validation_request(request_id, parent_request_id, validator_type) do
-    GenServer.cast(__MODULE__, {:track_validation_request, request_id, parent_request_id, validator_type})
+    GenServer.cast(
+      __MODULE__,
+      {:track_validation_request, request_id, parent_request_id, validator_type}
+    )
   end
 
   @doc """
@@ -161,7 +167,7 @@ defmodule Prismatic.Consciousness.RecursionGuards do
   end
 
   @impl true
-  def handle_call({:check_validation_chain, request_id, parent_request_id, opts}, _from, state) do
+  def handle_call({:check_validation_chain, request_id, parent_request_id, _opts}, _from, state) do
     if state.enabled do
       # Check if result is cached
       case get_from_cache(state, request_id) do
@@ -178,7 +184,10 @@ defmodule Prismatic.Consciousness.RecursionGuards do
 
             # Check for circular dependency
             circular_dependency?(state, request_id, parent_request_id) ->
-              Logger.error("[RecursionGuards] Circular dependency detected: #{request_id} -> #{parent_request_id}")
+              Logger.error(
+                "[RecursionGuards] Circular dependency detected: #{request_id} -> #{parent_request_id}"
+              )
+
               new_state = record_circular_dependency(state, request_id, parent_request_id)
               {:reply, {:error, :circular_dependency}, new_state}
 
@@ -200,33 +209,37 @@ defmodule Prismatic.Consciousness.RecursionGuards do
 
   @impl true
   def handle_call({:get_cached_result, request_id}, _from, state) do
-    result = case get_from_cache(state, request_id) do
-      {:ok, cached} -> {:ok, cached}
-      :miss -> {:error, :not_found}
-    end
+    result =
+      case get_from_cache(state, request_id) do
+        {:ok, cached} -> {:ok, cached}
+        :miss -> {:error, :not_found}
+      end
 
     {:reply, result, state}
   end
 
   @impl true
   def handle_call(:monitor_validation_chains, _from, state) do
-    active_chains = state.validation_chains
-    |> Enum.map(fn {request_id, chain_data} ->
-      {request_id, %{
-        length: chain_length(chain_data),
-        validator_types: chain_data.validators,
-        age_ms: System.monotonic_time(:millisecond) - chain_data.started_at
-      }}
-    end)
-    |> Enum.filter(fn {_id, data} -> data.age_ms < @validation_timeout end)
+    active_chains =
+      state.validation_chains
+      |> Enum.map(fn {request_id, chain_data} ->
+        {request_id,
+         %{
+           length: chain_length(chain_data),
+           validator_types: chain_data.validators,
+           age_ms: System.monotonic_time(:millisecond) - chain_data.started_at
+         }}
+      end)
+      |> Enum.filter(fn {_id, data} -> data.age_ms < @validation_timeout end)
 
-    max_chain_length = if length(active_chains) > 0 do
-      active_chains
-      |> Enum.map(fn {_id, data} -> data.length end)
-      |> Enum.max()
-    else
-      0
-    end
+    max_chain_length =
+      if length(active_chains) > 0 do
+        active_chains
+        |> Enum.map(fn {_id, data} -> data.length end)
+        |> Enum.max()
+      else
+        0
+      end
 
     result = %{
       active_chains: length(active_chains),
@@ -264,39 +277,41 @@ defmodule Prismatic.Consciousness.RecursionGuards do
     Logger.warning("[RecursionGuards] EMERGENCY BREAK - terminating all validation chains")
 
     # Clear all active chains
-    new_state = %{state |
-      validation_chains: %{},
-      circuit_breakers: %{}
-    }
+    new_state = %{state | validation_chains: %{}, circuit_breakers: %{}}
 
     {:reply, :ok, new_state}
   end
 
   @impl true
-  def handle_cast({:track_validation_request, request_id, parent_request_id, validator_type}, state) do
+  def handle_cast(
+        {:track_validation_request, request_id, parent_request_id, validator_type},
+        state
+      ) do
     now = System.monotonic_time(:millisecond)
 
-    chain_data = if parent_request_id do
-      # Continue existing chain
-      parent_chain = Map.get(state.validation_chains, parent_request_id, %{
-        chain: [],
-        validators: [],
-        started_at: now
-      })
+    chain_data =
+      if parent_request_id do
+        # Continue existing chain
+        parent_chain =
+          Map.get(state.validation_chains, parent_request_id, %{
+            chain: [],
+            validators: [],
+            started_at: now
+          })
 
-      %{
-        chain: [parent_request_id | parent_chain.chain],
-        validators: [validator_type | parent_chain.validators],
-        started_at: parent_chain.started_at
-      }
-    else
-      # Start new chain
-      %{
-        chain: [],
-        validators: [validator_type],
-        started_at: now
-      }
-    end
+        %{
+          chain: [parent_request_id | parent_chain.chain],
+          validators: [validator_type | parent_chain.validators],
+          started_at: parent_chain.started_at
+        }
+      else
+        # Start new chain
+        %{
+          chain: [],
+          validators: [validator_type],
+          started_at: now
+        }
+      end
 
     new_chains = Map.put(state.validation_chains, request_id, chain_data)
 
@@ -329,28 +344,32 @@ defmodule Prismatic.Consciousness.RecursionGuards do
     now = System.monotonic_time(:millisecond)
 
     # Remove expired cache entries
-    new_cache = state.validation_cache
-    |> Enum.filter(fn {_id, entry} -> entry.expires_at > now end)
-    |> Map.new()
+    new_cache =
+      state.validation_cache
+      |> Enum.filter(fn {_id, entry} -> entry.expires_at > now end)
+      |> Map.new()
 
     # Remove stale validation chains (older than timeout)
-    new_chains = state.validation_chains
-    |> Enum.filter(fn {_id, chain_data} ->
-      (now - chain_data.started_at) < @validation_timeout
-    end)
-    |> Map.new()
+    new_chains =
+      state.validation_chains
+      |> Enum.filter(fn {_id, chain_data} ->
+        now - chain_data.started_at < @validation_timeout
+      end)
+      |> Map.new()
 
     # Remove old circuit breakers
-    new_breakers = state.circuit_breakers
-    |> Enum.filter(fn {_id, timestamp} ->
-      (now - timestamp) < @validation_timeout
-    end)
-    |> Map.new()
+    new_breakers =
+      state.circuit_breakers
+      |> Enum.filter(fn {_id, timestamp} ->
+        now - timestamp < @validation_timeout
+      end)
+      |> Map.new()
 
-    new_state = %{state |
-      validation_cache: new_cache,
-      validation_chains: new_chains,
-      circuit_breakers: new_breakers
+    new_state = %{
+      state
+      | validation_cache: new_cache,
+        validation_chains: new_chains,
+        circuit_breakers: new_breakers
     }
 
     schedule_cache_cleanup()
@@ -360,7 +379,8 @@ defmodule Prismatic.Consciousness.RecursionGuards do
   ## Private Functions
 
   defp schedule_cache_cleanup do
-    Process.send_after(self(), :cleanup_cache, 60_000)  # Clean up every minute
+    # Clean up every minute
+    Process.send_after(self(), :cleanup_cache, 60_000)
   end
 
   defp circular_dependency?(state, request_id, parent_request_id) do
@@ -392,10 +412,12 @@ defmodule Prismatic.Consciousness.RecursionGuards do
 
   defp circuit_breaker_active?(state, request_id) do
     case Map.get(state.circuit_breakers, request_id) do
-      nil -> false
+      nil ->
+        false
+
       timestamp ->
         now = System.monotonic_time(:millisecond)
-        (now - timestamp) < @validation_timeout
+        now - timestamp < @validation_timeout
     end
   end
 
@@ -410,17 +432,19 @@ defmodule Prismatic.Consciousness.RecursionGuards do
     new_loop_detections = state.loop_detections + 1
 
     # Activate circuit breaker if too many loops detected
-    new_circuit_breakers = if new_loop_detections >= @circuit_breaker_threshold do
-      Logger.error("[RecursionGuards] Circuit breaker activated for: #{request_id}")
-      Map.put(state.circuit_breakers, request_id, System.monotonic_time(:millisecond))
-    else
-      state.circuit_breakers
-    end
+    new_circuit_breakers =
+      if new_loop_detections >= @circuit_breaker_threshold do
+        Logger.error("[RecursionGuards] Circuit breaker activated for: #{request_id}")
+        Map.put(state.circuit_breakers, request_id, System.monotonic_time(:millisecond))
+      else
+        state.circuit_breakers
+      end
 
-    %{state |
-      circular_dependencies: new_circular_deps,
-      loop_detections: new_loop_detections,
-      circuit_breakers: new_circuit_breakers
+    %{
+      state
+      | circular_dependencies: new_circular_deps,
+        loop_detections: new_loop_detections,
+        circuit_breakers: new_circuit_breakers
     }
   end
 
@@ -445,7 +469,7 @@ defmodule Prismatic.Consciousness.RecursionGuards do
 
     state.circuit_breakers
     |> Enum.count(fn {_id, timestamp} ->
-      (now - timestamp) < @validation_timeout
+      now - timestamp < @validation_timeout
     end)
   end
 end

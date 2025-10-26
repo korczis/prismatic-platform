@@ -45,6 +45,7 @@ defmodule Prismatic.MixProject do
       # Storage system
       {:prismatic_storage, in_umbrella: true},
       {:prismatic_storage_meilisearch, in_umbrella: true},
+      {:prismatic_storage_kuzudb, in_umbrella: true},
 
       # Agent system
       {:prismatic_agents, in_umbrella: true},
@@ -74,6 +75,9 @@ defmodule Prismatic.MixProject do
       # LLM Provider Libraries
       {:openai, "~> 0.6.2"},
       {:anthropix, "~> 0.6.2"},
+
+      # Authentication
+      {:bcrypt_elixir, "~> 3.0"},
 
       # Distributed systems support
       {:horde, "~> 0.9.0"},

@@ -246,7 +246,7 @@ defmodule Prismatic.OSINT.SyncValidator do
         {:ok,
          %{
            count: count,
-           # TODO: Implement when query interface is available
+           # TODO(PLAT-1193): Implement when query interface is available [priority:high, data]
            sample_ids: []
          }}
 
@@ -286,7 +286,7 @@ defmodule Prismatic.OSINT.SyncValidator do
   defp validate_single_document(uuid) do
     # Note: PostgreSQL OSINT table not yet implemented
     # For now, only check Meilisearch existence
-    # TODO: Implement when PostgreSQL OSINT table exists
+    # TODO(PLAT-1194): Implement when PostgreSQL OSINT table exists [priority:high, misc]
     pg_exists = false
     meili_exists = document_exists_in_meilisearch?(uuid)
 

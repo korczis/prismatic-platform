@@ -191,8 +191,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 type="button"
                 class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
               >
-                <.icon name="document-arrow-down" class="w-4 h-4 mr-2" />
-                Export Report
+                <.icon name="document-arrow-down" class="w-4 h-4 mr-2" /> Export Report
                 <.icon name="chevron-down" class="w-4 h-4 ml-2" />
               </button>
 
@@ -206,24 +205,21 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                     phx-value-format="pdf"
                     class="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
                   >
-                    <.icon name="document" class="w-4 h-4 mr-3" />
-                    Financial PDF Report
+                    <.icon name="document" class="w-4 h-4 mr-3" /> Financial PDF Report
                   </button>
                   <button
                     phx-click="export_financial_report"
                     phx-value-format="excel"
                     class="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
                   >
-                    <.icon name="chart-bar-square" class="w-4 h-4 mr-3" />
-                    Excel Workbook
+                    <.icon name="chart-bar-square" class="w-4 h-4 mr-3" /> Excel Workbook
                   </button>
                   <button
                     phx-click="export_financial_report"
                     phx-value-format="csv"
                     class="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
                   >
-                    <.icon name="table-cells" class="w-4 h-4 mr-3" />
-                    CSV Data Export
+                    <.icon name="table-cells" class="w-4 h-4 mr-3" /> CSV Data Export
                   </button>
                 </div>
               </div>
@@ -235,7 +231,11 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     <!-- Tab Navigation -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-          <nav class="flex space-x-4 sm:space-x-8 -mb-px overflow-x-auto" role="tablist" aria-label="Financial Analytics Tabs">
+          <nav
+            class="flex space-x-4 sm:space-x-8 -mb-px overflow-x-auto"
+            role="tablist"
+            aria-label="Financial Analytics Tabs"
+          >
             <button
               type="button"
               role="tab"

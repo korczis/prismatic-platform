@@ -248,7 +248,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
       validation_summary: validation_result.summary,
       summary: summary,
       generated_at: DateTime.utc_now(),
-      # TODO: Track individual durations
+      # TODO(PLAT-329): Track individual durations [priority:low, telemetry]
       scan_duration: nil,
       validation_duration: nil
     }

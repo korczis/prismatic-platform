@@ -45,6 +45,8 @@ defmodule PrismaticWeb.Application do
          :default => [size: 50, count: 2],
          "https://api.openai.com" => [size: 20, count: 2, conn_opts: [timeout: 60_000]]
        }},
+      # Landing AI Rate Limiter (prevent AI assistant abuse)
+      PrismaticWeb.LandingAI.RateLimiter,
       # Sync Manager for synchronization operations
       PrismaticWeb.SyncManager,
       # Apps Registry with ETS caching

@@ -105,8 +105,7 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
             navigate="/kernel/llm"
             class="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
           >
-            <.icon name="arrow-left" class="w-4 h-4 mr-2" />
-            Back to LLM Backends
+            <.icon name="arrow-left" class="w-4 h-4 mr-2" /> Back to LLM Backends
           </.link>
         </div>
         <!-- Backend Header -->
@@ -167,7 +166,9 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
             <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
               <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Response Time</div>
               <div class="text-lg font-semibold text-gray-900 dark:text-white">
-                {if @backend_info.response_time_ms, do: "#{@backend_info.response_time_ms}ms", else: "N/A"}
+                {if @backend_info.response_time_ms,
+                  do: "#{@backend_info.response_time_ms}ms",
+                  else: "N/A"}
               </div>
             </div>
             <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
@@ -217,7 +218,9 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
             </div>
             <div class="text-center">
               <div class="text-3xl font-bold text-gray-900 dark:text-white">
-                {if @backend_info.response_time_ms, do: "#{@backend_info.response_time_ms}ms", else: "N/A"}
+                {if @backend_info.response_time_ms,
+                  do: "#{@backend_info.response_time_ms}ms",
+                  else: "N/A"}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Avg Response Time</div>
             </div>
@@ -352,23 +355,19 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
     {color_class, text, icon} =
       case assigns.status do
         :healthy ->
-          {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300", "Healthy",
-           "check-circle"}
+          {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300", "Healthy", "check-circle"}
 
         :degraded ->
-          {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300", "Degraded",
-           "exclamation-triangle"}
+          {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300", "Degraded", "exclamation-triangle"}
 
         :unhealthy ->
           {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300", "Unhealthy", "x-circle"}
 
         :offline ->
-          {"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300", "Offline",
-           "minus-circle"}
+          {"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300", "Offline", "minus-circle"}
 
         _ ->
-          {"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300", "Unknown",
-           "question-mark-circle"}
+          {"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300", "Unknown", "question-mark-circle"}
       end
 
     assigns = assign(assigns, :color_class, color_class)
@@ -387,19 +386,16 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
     {color_class, text, icon} =
       case assigns.config do
         :configured ->
-          {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300", "Configured",
-           "check-circle"}
+          {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300", "Configured", "check-circle"}
 
         :missing ->
-          {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300", "Missing",
-           "exclamation-triangle"}
+          {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300", "Missing", "exclamation-triangle"}
 
         :invalid ->
           {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300", "Invalid", "x-circle"}
 
         _ ->
-          {"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300", "Unknown",
-           "question-mark-circle"}
+          {"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300", "Unknown", "question-mark-circle"}
       end
 
     assigns = assign(assigns, :color_class, color_class)

@@ -3,6 +3,38 @@ import { OSINTCharts } from './osint-charts.js';
 import { FinancialIntelligenceCharts } from './financial-intelligence-charts.js';
 import { EnterpriseHooks, ChartUtils } from './enterprise-hooks.js';
 import {
+  IntelligenceActivityChart,
+  EntityDistributionChart,
+  MiniTrendChart,
+  CSVDownload,
+  ChartThemeToggle,
+  ChartPerformanceMonitor
+} from './hooks/osint-intelligence-charts.js';
+import {
+  SystemResourcesChart,
+  PerformanceTrendsChart,
+  CommandTerminal,
+  HealthGauges,
+  AlertNotifications
+} from './hooks/system-command-charts.js';
+import {
+  AgentNetworkVisualization
+} from './hooks/agent-coordination-charts.js';
+import {
+  InvestigationTimelineChart,
+  EvidenceStatusChart,
+  GraphRelationshipsChart
+} from './hooks/investigation-charts.js';
+import {
+  QualityScoreGauge,
+  ViolationsPieChart,
+  ViolationsBarChart,
+  RolloutProgressChart,
+  QualityTrendChart,
+  ChaosTestingChart,
+  EventRateChart
+} from './hooks/quality-gates-charts.js';
+import {
   KeyboardNavigation,
   PerformanceOptimizer,
   AccessibilityEnhancer,
@@ -3003,6 +3035,49 @@ Hooks.LatencyChart = {
 
 // Merge MCP Hooks into main Hooks object
 Object.assign(Hooks, MCPHooks);
+
+// Add OSINT Intelligence Dashboard hooks
+Object.assign(Hooks, {
+  IntelligenceActivityChart,
+  EntityDistributionChart,
+  MiniTrendChart,
+  CSVDownload,
+  ChartThemeToggle,
+  ChartPerformanceMonitor
+});
+
+// Add System Command Center hooks
+Object.assign(Hooks, {
+  SystemResourcesChart,
+  PerformanceTrendsChart,
+  CommandTerminal,
+  HealthGauges,
+  AlertNotifications
+});
+
+// Add Agent Coordination Visualizer hooks
+Object.assign(Hooks, {
+  AgentNetworkVisualization
+});
+
+
+// Add Investigation Intelligence Platform hooks
+Object.assign(Hooks, {
+  InvestigationTimelineChart,
+  EvidenceStatusChart,
+  GraphRelationshipsChart
+});
+
+// Add Quality Gates Dashboard hooks
+Object.assign(Hooks, {
+  QualityScoreGauge,
+  ViolationsPieChart,
+  ViolationsBarChart,
+  RolloutProgressChart,
+  QualityTrendChart,
+  ChaosTestingChart,
+  EventRateChart
+});
 
 export { ChartUtils };
 export default Hooks;

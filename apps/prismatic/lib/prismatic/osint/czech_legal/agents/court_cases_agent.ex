@@ -38,9 +38,10 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
   alias Prismatic.OSINT.CzechLegal.Clients.CourtCases
 
   # Very conservative for scraping (reserved for future use)
-  # @rate_limit {1, :second}
   # 45 seconds (longer for HTML parsing)
   @timeout 45_000
+  # Rate limit: 10 requests per minute
+  @rate_limit 10
 
   # Client API
 
@@ -144,18 +145,19 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
   def register_with_system do
     agent_id = "court_cases_agent_#{:erlang.unique_integer([:positive])}"
 
-    # TODO: Integrate with PrismaticAgents.Registry when available
-    # PrismaticAgents.Registry.register_agent(%{
-    #   id: agent_id,
-    #   type: :osint_court,
-    #   capabilities: [:civil_search, :criminal_search, :administrative_search],
-    #   status: :idle,
-    #   metadata: %{
-    #     source: :justice_cz,
-    #     rate_limit: @rate_limit,
-    #     requires_html_parsing: true
-    #   }
-    # })
+    agent_spec = %{
+      id: agent_id,
+      type: "osint_court",
+      capabilities: ["civil_search", "criminal_search", "administrative_search"],
+      metadata: %{
+        source: "justice_cz",
+        rate_limit: @rate_limit,
+        requires_html_parsing: true,
+        description: "Czech court cases search agent via justice.cz"
+      }
+    }
+
+    :ok = PrismaticAgents.Registry.register_agent(self(), agent_spec)
 
     {:ok, agent_id}
   end
@@ -165,6 +167,21 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
   @impl true
   def init(_opts) do
     Logger.info("CourtCasesAgent started")
+
+    # Register with PrismaticAgents.Registry
+    agent_spec = %{
+      id: "court_cases_agent",
+      type: "osint_court",
+      capabilities: ["civil_search", "criminal_search", "administrative_search"],
+      metadata: %{
+        source: "justice_cz",
+        rate_limit: @rate_limit,
+        requires_html_parsing: true,
+        description: "Czech court cases search agent via justice.cz"
+      }
+    }
+
+    :ok = PrismaticAgents.Registry.register_agent(self(), agent_spec)
 
     :telemetry.execute(
       [:prismatic_osint, :agent, :started],
@@ -256,7 +273,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
 
   defp execute_search(%{entity_id: entity_id, entity_type: _entity_type} = _params) do
     # Search across all case types
-    # TODO: Phase 2.5 - Implement HTML parsing for justice.cz
+    # TODO(PLAT-1161): Phase 2.5 - Implement HTML parsing for justice.cz [priority:high, misc]
     # For now, return empty results as the client returns empty lists
 
     Logger.info("CourtCasesAgent searching for entity: #{entity_id}")
@@ -290,7 +307,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
   end
 
   defp parse_case(case_map, case_type) when is_map(case_map) do
-    # TODO: Phase 2.5 - Implement proper HTML parsing
+    # TODO(PLAT-1162): Phase 2.5 - Implement proper HTML parsing [priority:high, misc]
     # Transform raw API/HTML data into structured format
     %{
       case_number: Map.get(case_map, :case_number),

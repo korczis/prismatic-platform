@@ -5,6 +5,8 @@ defmodule PrismaticWeb.RouteStatusLive do
   """
 
   use PrismaticWeb, :live_view
+  # TODO(ARCHER-SUPREME-020): Routes alias unused - removed
+  # alias PrismaticWeb.Router.Helpers, as: Routes
 
   @routes_to_check [
     %{path: "/", name: "Landing Page", description: "Main landing page"},
@@ -66,29 +68,19 @@ defmodule PrismaticWeb.RouteStatusLive do
      |> update_overall_status()}
   end
 
+  # Check if route exists in router by attempting to match it
   defp check_single_route(path) do
-    conn = Phoenix.ConnTest.build_conn()
+    case Enum.find(PrismaticWeb.Router.__routes__(), fn route -> route.path == path end) do
+      nil ->
+        %{status: :not_found, message: "Route not defined in router"}
 
-    case Phoenix.LiveViewTest.live(conn, path) do
-      {:ok, _view, _html} ->
-        %{status: :ok, message: "Route loaded successfully"}
-
-      {:error, {:redirect, %{to: redirect_path}}} ->
-        %{status: :redirect, message: "Redirects to #{redirect_path}"}
-
-      {:error, {:live_redirect, %{to: redirect_path}}} ->
-        %{status: :redirect, message: "Live redirects to #{redirect_path}"}
-
-      error ->
-        %{status: :error, message: inspect(error)}
+      _route ->
+        %{status: :ok, message: "Route exists in router"}
     end
   rescue
     e ->
       %{status: :error, message: Exception.message(e)}
   catch
-    :error, %Phoenix.Router.NoRouteError{} ->
-      %{status: :not_found, message: "Route not defined"}
-
     kind, reason ->
       %{status: :error, message: "#{kind}: #{inspect(reason)}"}
   end

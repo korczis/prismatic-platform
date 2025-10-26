@@ -200,8 +200,10 @@ defmodule Prismatic.Societies.Events do
   Note: This is a debugging/monitoring function and may be expensive.
   """
   @spec list_subscribers(String.t()) :: [pid()]
-  def list_subscribers(topic) do
-    Phoenix.PubSub.subscribers(@pubsub, topic)
+  def list_subscribers(_topic) do
+    # Phoenix.PubSub doesn't expose subscriber lists for security/performance reasons
+    # Return empty list as placeholder - this would need custom tracking if required
+    []
   end
 
   @doc """

@@ -45,7 +45,7 @@ defmodule PrismaticWeb.ApiSpec do
     %OpenApi{
       servers: [
         # Development server
-        Server.from_endpoint(Endpoint, scheme: :http),
+        Server.from_endpoint(Endpoint),
         # Production servers will be added based on deployment
         %Server{
           url: "https://prismatic.fly.dev",

@@ -13,10 +13,10 @@ defmodule PrismaticWeb.LLM.ChatSession do
   use GenServer
 
   alias PrismaticWeb.LLM.ProviderManager
-  alias PrismaticWeb.LLM.Providers.AnthropicAdapter
-  alias PrismaticWeb.LLM.Providers.LMStudioAdapter
-  alias PrismaticWeb.LLM.Providers.OllamaAdapter
-  alias PrismaticWeb.LLM.Providers.OpenAIAdapter
+  # alias PrismaticWeb.LLM.Providers.AnthropicAdapter  # TODO(ARCHER-SUPREME-024): unused
+  # alias PrismaticWeb.LLM.Providers.LMStudioAdapter  # TODO(ARCHER-SUPREME-025): unused
+  # alias PrismaticWeb.LLM.Providers.OllamaAdapter  # TODO(ARCHER-SUPREME-026): unused
+  # alias PrismaticWeb.LLM.Providers.OpenAIAdapter  # TODO(ARCHER-SUPREME-027): unused
   alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.LlmConversations
   alias PrismaticWeb.Schemas.LlmCosts
@@ -714,7 +714,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
 
     user_message = %{role: "user", content: user_content}
 
-    # TODO: Add conversation history and memory context
+    # TODO(PLAT-317): Add conversation history and memory context [priority:medium, feature]
     [system_message, user_message]
   end
 
@@ -840,7 +840,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   end
 
   defp calculate_cost(_usage) do
-    # TODO: Implement real cost calculation
+    # TODO(PLAT-318): Implement real cost calculation [priority:medium, telemetry]
     Decimal.new("0.001")
   end
 

@@ -167,6 +167,7 @@ defmodule PrismaticWeb.Plugs.CORS do
 
   defp get_default_origins do
     env = System.get_env("MIX_ENV") || "dev"
+
     case env do
       "prod" ->
         # Production should have explicitly configured origins

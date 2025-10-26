@@ -56,18 +56,20 @@ defmodule Prismatic.Blackboard.Test.Fixtures do
     %{
       id: frame_id,
       type: Keyword.get(opts, :type, :test_frame),
-      data: Keyword.get(opts, :data, %{
-        test_key: "test_value",
-        number: :rand.uniform(1000),
-        nested: %{
-          inner_key: "inner_value"
-        }
-      }),
-      metadata: Keyword.get(opts, :metadata, %{
-        source: "test_fixture",
-        version: "1.0.0",
-        created_by: "test_suite"
-      }),
+      data:
+        Keyword.get(opts, :data, %{
+          test_key: "test_value",
+          number: :rand.uniform(1000),
+          nested: %{
+            inner_key: "inner_value"
+          }
+        }),
+      metadata:
+        Keyword.get(opts, :metadata, %{
+          source: "test_fixture",
+          version: "1.0.0",
+          created_by: "test_suite"
+        }),
       timestamp: timestamp,
       tags: Keyword.get(opts, :tags, ["test"]),
       posted_at: timestamp,
@@ -93,7 +95,7 @@ defmodule Prismatic.Blackboard.Test.Fixtures do
     base_opts = Keyword.delete(opts, :count)
 
     Enum.map(1..count, fn i ->
-      frame_fixture(Keyword.merge(base_opts, [frame_id: "frame-batch-#{i}"]))
+      frame_fixture(Keyword.merge(base_opts, frame_id: "frame-batch-#{i}"))
     end)
   end
 
@@ -125,16 +127,18 @@ defmodule Prismatic.Blackboard.Test.Fixtures do
   def config_fixture(opts \\ []) do
     %{
       enabled: Keyword.get(opts, :enabled, true),
-      adapters: Keyword.get(opts, :adapters, [
-        database: %{type: :ecto, priority: :critical, async: true},
-        search: %{type: :meilisearch, priority: :high, async: true},
-        graph: %{type: :kuzudb, priority: :normal, async: true}
-      ]),
+      adapters:
+        Keyword.get(opts, :adapters,
+          database: %{type: :ecto, priority: :critical, async: true},
+          search: %{type: :meilisearch, priority: :high, async: true},
+          graph: %{type: :kuzudb, priority: :normal, async: true}
+        ),
       async_timeout: Keyword.get(opts, :async_timeout, :timer.seconds(30)),
-      retry_strategy: Keyword.get(opts, :retry_strategy, %{
-        max_attempts: 3,
-        backoff: :exponential
-      })
+      retry_strategy:
+        Keyword.get(opts, :retry_strategy, %{
+          max_attempts: 3,
+          backoff: :exponential
+        })
     }
   end
 
@@ -180,21 +184,23 @@ defmodule Prismatic.Blackboard.Test.Fixtures do
       # => %{type: :meilisearch, priority: :high, async: false, ...}
   """
   def adapter_config_fixture(adapter_name, opts \\ []) do
-    default_type = case adapter_name do
-      :database -> :ecto
-      :search -> :meilisearch
-      :graph -> :kuzudb
-      :cache -> :ets
-      _ -> :mock
-    end
+    default_type =
+      case adapter_name do
+        :database -> :ecto
+        :search -> :meilisearch
+        :graph -> :kuzudb
+        :cache -> :ets
+        _ -> :mock
+      end
 
-    default_priority = case adapter_name do
-      :database -> :critical
-      :search -> :high
-      :graph -> :normal
-      :cache -> :normal
-      _ -> :normal
-    end
+    default_priority =
+      case adapter_name do
+        :database -> :critical
+        :search -> :high
+        :graph -> :normal
+        :cache -> :normal
+        _ -> :normal
+      end
 
     %{
       type: Keyword.get(opts, :type, default_type),
@@ -269,19 +275,20 @@ defmodule Prismatic.Blackboard.Test.Fixtures do
     frame_id = Keyword.get(opts, :frame_id, "frame-#{:rand.uniform(100_000)}")
     success = Keyword.get(opts, :success, true)
 
-    default_adapters = if success do
-      [
-        database: {:ok, %{persisted_at: DateTime.utc_now()}},
-        search: {:ok, %{indexed_at: DateTime.utc_now()}},
-        graph: {:ok, %{stored_at: DateTime.utc_now()}}
-      ]
-    else
-      [
-        database: {:error, :connection_failed},
-        search: {:error, :timeout},
-        graph: {:error, :unavailable}
-      ]
-    end
+    default_adapters =
+      if success do
+        [
+          database: {:ok, %{persisted_at: DateTime.utc_now()}},
+          search: {:ok, %{indexed_at: DateTime.utc_now()}},
+          graph: {:ok, %{stored_at: DateTime.utc_now()}}
+        ]
+      else
+        [
+          database: {:error, :connection_failed},
+          search: {:error, :timeout},
+          graph: {:error, :unavailable}
+        ]
+      end
 
     %{
       frame_id: frame_id,
@@ -309,52 +316,53 @@ defmodule Prismatic.Blackboard.Test.Fixtures do
       frame = typed_frame_fixture(:task_request, data: %{priority: :high})
   """
   def typed_frame_fixture(type, opts \\ []) do
-    base_frame = frame_fixture(Keyword.merge(opts, [type: type]))
+    base_frame = frame_fixture(Keyword.merge(opts, type: type))
 
-    custom_data = case type do
-      :agent_message ->
-        %{
-          sender: "agent-123",
-          receiver: "agent-456",
-          message_type: :request,
-          payload: %{action: "process_data"}
-        }
+    custom_data =
+      case type do
+        :agent_message ->
+          %{
+            sender: "agent-123",
+            receiver: "agent-456",
+            message_type: :request,
+            payload: %{action: "process_data"}
+          }
 
-      :task_request ->
-        %{
-          task_id: "task-#{:rand.uniform(1000)}",
-          agent_id: "agent-#{:rand.uniform(100)}",
-          priority: :normal,
-          params: %{input: "test"}
-        }
+        :task_request ->
+          %{
+            task_id: "task-#{:rand.uniform(1000)}",
+            agent_id: "agent-#{:rand.uniform(100)}",
+            priority: :normal,
+            params: %{input: "test"}
+          }
 
-      :coordination ->
-        %{
-          coordinator: "orchestrator-1",
-          participants: ["agent-1", "agent-2"],
-          workflow_id: "workflow-123",
-          step: 1
-        }
+        :coordination ->
+          %{
+            coordinator: "orchestrator-1",
+            participants: ["agent-1", "agent-2"],
+            workflow_id: "workflow-123",
+            step: 1
+          }
 
-      :metric ->
-        %{
-          metric_name: "request_duration_ms",
-          value: :rand.uniform(1000),
-          labels: %{service: "test"},
-          unit: "milliseconds"
-        }
+        :metric ->
+          %{
+            metric_name: "request_duration_ms",
+            value: :rand.uniform(1000),
+            labels: %{service: "test"},
+            unit: "milliseconds"
+          }
 
-      :error ->
-        %{
-          error_type: :exception,
-          message: "Test error message",
-          stacktrace: ["line 1", "line 2"],
-          severity: :error
-        }
+        :error ->
+          %{
+            error_type: :exception,
+            message: "Test error message",
+            stacktrace: ["line 1", "line 2"],
+            severity: :error
+          }
 
-      _ ->
-        %{}
-    end
+        _ ->
+          %{}
+      end
 
     %{base_frame | data: Map.merge(base_frame.data, custom_data)}
   end

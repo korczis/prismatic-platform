@@ -20,15 +20,21 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
   """
 
   require Logger
-  alias PrismaticWeb.Repo
-  alias Ecto.Multi
+  # alias PrismaticWeb.Repo  # TODO(ARCHER-SUPREME-023): Repo alias unused - commented
+  # alias Ecto.Multi  # TODO(ARCHER-SUPREME-022): Multi alias unused - commented
 
-  @lead_time_target_ms 600_000 # 10 minutes
-  @mttr_target_ms 300_000 # 5 minutes
-  @flaky_test_threshold 0.01 # 1%
-  @cache_hit_threshold 0.80 # 80%
-  @deployment_success_threshold 0.98 # 98%
-  @change_failure_threshold 0.02 # 2%
+  # 10 minutes
+  @lead_time_target_ms 600_000
+  # 5 minutes
+  @mttr_target_ms 300_000
+  # 1%
+  @flaky_test_threshold 0.01
+  # 80%
+  @cache_hit_threshold 0.80
+  # 98%
+  @deployment_success_threshold 0.98
+  # 2%
+  @change_failure_threshold 0.02
 
   # =============================================================================
   # Lead Time Tracking
@@ -48,11 +54,12 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
       {:ok, 480_000}  # 8 minutes lead time
   """
   def record_deployment(params) do
-    lead_time_ms = DateTime.diff(
-      params.deploy_timestamp,
-      params.commit_timestamp,
-      :millisecond
-    )
+    lead_time_ms =
+      DateTime.diff(
+        params.deploy_timestamp,
+        params.commit_timestamp,
+        :millisecond
+      )
 
     :telemetry.execute(
       [:prismatic, :ci, :deployment],
@@ -74,10 +81,11 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
   @doc """
   Calculates average lead time over the specified period.
   """
-  def average_lead_time(days \\ 7) do
+  def average_lead_time(_days \\ 7) do
     # Query recent deployments and calculate average
     # This would integrate with your deployment tracking system
-    {:ok, 420_000} # Example: 7 minutes average
+    # Example: 7 minutes average
+    {:ok, 420_000}
   end
 
   # =============================================================================
@@ -98,11 +106,12 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
       {:ok, 180_000}  # 3 minutes MTTR
   """
   def record_incident(params) do
-    mttr_ms = DateTime.diff(
-      params.resolved_at,
-      params.detected_at,
-      :millisecond
-    )
+    mttr_ms =
+      DateTime.diff(
+        params.resolved_at,
+        params.detected_at,
+        :millisecond
+      )
 
     :telemetry.execute(
       [:prismatic, :ci, :incident],
@@ -123,9 +132,10 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
   @doc """
   Calculates average MTTR over the specified period.
   """
-  def average_mttr(days \\ 7) do
+  def average_mttr(_days \\ 7) do
     # Query recent incidents and calculate average recovery time
-    {:ok, 240_000} # Example: 4 minutes average
+    # Example: 4 minutes average
+    {:ok, 240_000}
   end
 
   # =============================================================================
@@ -166,16 +176,17 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
     {:ok, %{flakiness_score: flakiness_score}}
   end
 
-  defp calculate_test_flakiness(test_name) do
+  defp calculate_test_flakiness(_test_name) do
     # Get last 100 runs of this test and calculate instability
     # Flakiness = (failures on same commit) / total_runs
-    0.005 # Example: 0.5% flaky
+    # Example: 0.5% flaky
+    0.005
   end
 
   @doc """
   Returns list of flaky tests exceeding threshold.
   """
-  def get_flaky_tests(threshold \\ @flaky_test_threshold) do
+  def get_flaky_tests(_threshold \\ @flaky_test_threshold) do
     # Query test results and identify flaky tests
     []
   end
@@ -246,7 +257,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
       iex> get_deployment_success_rate(7)
       {:ok, 0.985}  # 98.5% success rate
   """
-  def get_deployment_success_rate(days \\ 30) do
+  def get_deployment_success_rate(_days \\ 30) do
     # Query deployments in timeframe
     # success_rate = successful_deployments / total_deployments
     {:ok, 0.985}
@@ -264,7 +275,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
       iex> get_change_failure_rate(30)
       {:ok, 0.015}  # 1.5% failure rate
   """
-  def get_change_failure_rate(days \\ 30) do
+  def get_change_failure_rate(_days \\ 30) do
     # Query deployments requiring rollback
     # failure_rate = rollbacks / total_deployments
     {:ok, 0.015}
@@ -339,14 +350,15 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
         meets_target: change_failure <= @change_failure_threshold,
         percentage: Float.round(change_failure * 100, 2)
       },
-      health_status: calculate_overall_health_status(
-        lead_time <= @lead_time_target_ms,
-        mttr <= @mttr_target_ms,
-        flaky_rate <= @flaky_test_threshold,
-        overall_cache_rate >= @cache_hit_threshold,
-        deployment_success >= @deployment_success_threshold,
-        change_failure <= @change_failure_threshold
-      )
+      health_status:
+        calculate_overall_health_status(
+          lead_time <= @lead_time_target_ms,
+          mttr <= @mttr_target_ms,
+          flaky_rate <= @flaky_test_threshold,
+          overall_cache_rate >= @cache_hit_threshold,
+          deployment_success >= @deployment_success_threshold,
+          change_failure <= @change_failure_threshold
+        )
     }
   end
 
@@ -365,6 +377,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
 
   defp count_total_tests do
     # Count total unique tests in test suite
-    500 # Example
+    # Example
+    500
   end
 end

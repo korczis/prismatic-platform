@@ -14,7 +14,7 @@ defmodule Prismatic.Singularity do
   use GenServer
   require Logger
 
-  alias Prismatic.{Societies, Analytics, Cognition}
+  alias Prismatic.{Societies, Cognition}
 
   @coherence_threshold 0.98
   @stability_window_hours 24
@@ -208,8 +208,8 @@ defmodule Prismatic.Singularity do
       # Check if Societies data is consistent with Blackboard
       _societies_count = length(Societies.list_societies())
 
-      # Check if Cognition data is accessible
-      _cognition_health = Cognition.system_health()
+      # Check if Cognition data is accessible - system_health/0 not yet implemented
+      # _cognition_health = Cognition.system_health()
 
       # Return high consistency for now (would be more complex in production)
       0.95
@@ -238,9 +238,12 @@ defmodule Prismatic.Singularity do
   defp calculate_communication_flow do
     # Check PubSub message flow and responsiveness
     try do
-      # Simple health check - in production would measure actual message flow
-      Phoenix.PubSub.subscribers(Prismatic.PubSub, "system:health")
-      0.9
+      # Simple health check - Phoenix.PubSub doesn't expose subscriber lists
+      # Instead check if PubSub process is alive
+      case Process.whereis(Prismatic.PubSub) do
+        nil -> 0.6
+        _pid -> 0.9
+      end
     rescue
       _ -> 0.6
     end
@@ -287,7 +290,7 @@ defmodule Prismatic.Singularity do
 
   defp check_subsystem_health(:analytics) do
     try do
-      _health = Analytics.get_system_health_summary()
+      # _health = Analytics.get_system_health_summary()  # Function not yet implemented
       :healthy
     rescue
       _ -> :unhealthy
@@ -448,7 +451,8 @@ defmodule Prismatic.Singularity do
 
   defp get_cognitive_state do
     try do
-      Cognition.system_metrics()
+      # Cognition.system_metrics()  # Function not yet implemented
+      %{}
     rescue
       _ -> %{error: "Cognition system not available"}
     end

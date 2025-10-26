@@ -298,6 +298,7 @@ defmodule PrismaticWeb.Metrics.Collector do
       - Actual consecutive violations: #{context[:actual_consecutive] || "N/A"}
       - Additional context: #{inspect(Map.drop(context, [:recent_history, :history, :required_consecutive, :actual_consecutive]))}
     """)
+
     {:noreply, state}
   end
 
@@ -359,7 +360,9 @@ defmodule PrismaticWeb.Metrics.Collector do
       Enum.flat_map(latency_metrics, fn
         {_operation, measurements} when is_list(measurements) ->
           Enum.filter(measurements, &(DateTime.compare(&1.timestamp, recent_cutoff) != :lt))
-        _ -> []
+
+        _ ->
+          []
       end)
 
     if Enum.empty?(all_recent_measurements) do
@@ -485,7 +488,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   end
 
   defp load_alert_rules do
-    # TODO: Load from database or configuration
+    # TODO(PLAT-320): Load from database or configuration [priority:medium, telemetry]
     %{
       "high_latency" => %{threshold: 2000, operator: :gt},
       "high_error_rate" => %{threshold: 5.0, operator: :gt},
@@ -528,11 +531,10 @@ defmodule PrismaticWeb.Metrics.Collector do
     consecutive_required = state.throughput_consecutive_required || 3
 
     # Update throughput history (keep only last N)
-    new_history =
-      ([current_metrics.throughput.current | (state.throughput_history || [])]
-      |> Enum.take(history_length))
+    new_history = Enum.take([current_metrics.throughput.current | state.throughput_history || []], history_length)
 
     is_violation = current_metrics.throughput.current < throughput_threshold
+
     new_violation_count =
       if is_violation do
         state.throughput_violation_count + 1
@@ -554,10 +556,7 @@ defmodule PrismaticWeb.Metrics.Collector do
     end
 
     {
-      %{state |
-        throughput_history: new_history,
-        throughput_violation_count: new_violation_count
-      },
+      %{state | throughput_history: new_history, throughput_violation_count: new_violation_count},
       alerts
     }
   end

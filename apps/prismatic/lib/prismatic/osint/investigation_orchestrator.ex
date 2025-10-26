@@ -65,7 +65,10 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   alias Prismatic.OSINT.Investigation
 
   alias Prismatic.DataSources.Registry, as: SourceRegistry
-  alias PrismaticWeb.Endpoint
+
+  # PrismaticWeb.Endpoint is only available when prismatic_web is running
+  # We use runtime invocation to avoid compilation warnings in umbrella apps
+  @endpoint_module PrismaticWeb.Endpoint
 
   # Operation profiles with different source coverage
   @profiles %{
@@ -732,10 +735,13 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
     # Store investigation in database for historical access
     Investigation.create_investigation(%{
       investigation_id: investigation.investigation_id,
-      type: Atom.to_string(investigation.type),
-      target: investigation.target,
+      investigation_type: Atom.to_string(investigation.type),
+      target_name: investigation.target,
       status: Atom.to_string(investigation.state),
-      results: investigation.results,
+      metadata: %{
+        results: investigation.results,
+        progress: investigation.progress
+      },
       started_at: investigation.started_at,
       completed_at: investigation.completed_at
     })
@@ -757,6 +763,13 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   end
 
   defp broadcast_event(topic, event) do
-    Endpoint.broadcast(topic, "investigation_event", %{event: event})
+    # Only broadcast if PrismaticWeb.Endpoint is available (cross-app dependency)
+    # Use apply/3 to avoid compile-time dependency warnings
+    if Code.ensure_loaded?(@endpoint_module) do
+      apply(@endpoint_module, :broadcast, [topic, "investigation_event", %{event: event}])
+    else
+      Logger.debug("Endpoint not available, skipping broadcast for topic: #{topic}")
+      :ok
+    end
   end
 end

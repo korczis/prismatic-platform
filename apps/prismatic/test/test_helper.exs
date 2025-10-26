@@ -25,6 +25,27 @@ else
   IO.puts("ℹ️  Embeddings Cache not available - skipping")
 end
 
+# Start Agent Registry for agent tests
+case Registry.start_link(keys: :unique, name: Prismatic.AgentRegistry) do
+  {:ok, _} -> IO.puts("✅ Agent Registry started")
+  {:error, {:already_started, _}} -> IO.puts("ℹ️  Agent Registry already running")
+  {:error, reason} -> IO.puts("⚠️  Agent Registry start failed: #{inspect(reason)}")
+end
+
+# Start MCP Coordinator Registry for MCP tests
+case Registry.start_link(keys: :unique, name: Prismatic.MCP.CoordinatorRegistry) do
+  {:ok, _} -> IO.puts("✅ MCP Coordinator Registry started")
+  {:error, {:already_started, _}} -> IO.puts("ℹ️  MCP Coordinator Registry already running")
+  {:error, reason} -> IO.puts("⚠️  MCP Coordinator Registry start failed: #{inspect(reason)}")
+end
+
+# Start Eliminator Agent Registry for eliminator supervisor tests
+case Registry.start_link(keys: :unique, name: Prismatic.Agents.Eliminator.Registry) do
+  {:ok, _} -> IO.puts("✅ Eliminator Agent Registry started")
+  {:error, {:already_started, _}} -> IO.puts("ℹ️  Eliminator Agent Registry already running")
+  {:error, reason} -> IO.puts("⚠️  Eliminator Agent Registry start failed: #{inspect(reason)}")
+end
+
 # Load test support modules
 Code.require_file("test/support/llm_test_config.exs", File.cwd!())
 

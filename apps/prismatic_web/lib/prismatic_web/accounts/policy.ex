@@ -1,32 +1,30 @@
 defmodule PrismaticWeb.Accounts.Policy do
   @moduledoc """
-  Authorization policy for users and actions.
-  """
+  Authorization policy for user accounts and permissions.
 
-  alias PrismaticWeb.Accounts.Permissions
+  This module provides centralized authorization logic for all user actions
+  and resource access control.
+  """
 
   @doc """
-  Checks if a user can perform an action on a resource.
+  Check if a user can perform an action on a resource.
+
+  ## Examples
+
+      iex> PrismaticWeb.Accounts.Policy.can?(%{role: :admin}, :manage_users)
+      true
+
+      iex> PrismaticWeb.Accounts.Policy.can?(%{role: :user}, :manage_users)
+      false
   """
-  def can?(nil, _action, _resource), do: false
-
-  def can?(user, action, _resource) do
-    # Assume user has role_bindings preloaded
-    roles = user.role_bindings |> Enum.map(& &1.role.name) |> Enum.uniq()
-
-    Enum.any?(roles, fn role ->
-      Permissions.has_capability?(role, action)
-    end)
-  end
-
-  @doc """
-  Authorizes a user for an action, raises if not allowed.
-  """
-  def authorize!(user, action, resource \\ nil) do
-    if can?(user, action, resource) do
-      :ok
-    else
-      raise PrismaticWeb.Security.AuthorizationError, action: action, resource: resource
+  def can?(user, action) when is_map(user) and is_atom(action) do
+    case {user.role, action} do
+      {:admin, _} -> true
+      {:user, :view_own_data} -> true
+      {:user, :edit_own_profile} -> true
+      _ -> false
     end
   end
+
+  def can?(_, _), do: false
 end

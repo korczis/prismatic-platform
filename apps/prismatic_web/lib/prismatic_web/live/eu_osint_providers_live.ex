@@ -29,9 +29,12 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   alias Phoenix.PubSub
   alias PrismaticWeb.Contexts.EuOsintProviders
 
-  # Flowbite LLM Integration
   require Logger
 
+  # Security: Whitelist for provider filter fields (prevents atom exhaustion)
+  @valid_filter_fields ~w(search country tier category health_status language)a
+
+  # Flowbite LLM Integration
   @impl true
   def mount(_params, _session, socket) do
     # ⚠️ MANDATORY FLOWBITE LLM CONSULTATION WORKFLOW
@@ -221,11 +224,14 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
         v -> v
       end
 
+    # Security: Validate filter field against whitelist
+    field_atom = Support.AtomValidator.validate_atom(field, @valid_filter_fields, :search)
+
     filters =
       if value do
-        Map.put(socket.assigns.filters, String.to_atom(field), value)
+        Map.put(socket.assigns.filters, field_atom, value)
       else
-        Map.delete(socket.assigns.filters, String.to_atom(field))
+        Map.delete(socket.assigns.filters, field_atom)
       end
 
     # Reset to page 1 when filters change
@@ -249,11 +255,14 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     # Extract the first non-internal key as the filter field
     {field, value} = Enum.find(params, fn {k, _v} -> !String.starts_with?(k, "_") end) || {"search", ""}
 
+    # Security: Validate filter field against whitelist
+    field_atom = Support.AtomValidator.validate_atom(field, @valid_filter_fields, :search)
+
     filters =
       if value == "" do
-        Map.delete(socket.assigns.filters, String.to_atom(field))
+        Map.delete(socket.assigns.filters, field_atom)
       else
-        Map.put(socket.assigns.filters, String.to_atom(field), value)
+        Map.put(socket.assigns.filters, field_atom, value)
       end
 
     # Reset to page 1 when filters change
@@ -338,7 +347,10 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   # Additional event handlers for world-class UX
   @impl true
   def handle_event("remove_filter", %{"key" => key}, socket) do
-    filters = Map.delete(socket.assigns.filters, String.to_atom(key))
+    # Security: Validate filter field against whitelist
+    key_atom = Support.AtomValidator.validate_atom(key, @valid_filter_fields, :search)
+
+    filters = Map.delete(socket.assigns.filters, key_atom)
     pagination = Map.put(socket.assigns.pagination, :page, 1)
 
     socket =
@@ -838,7 +850,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   defp maybe_put_filter(filters, _key, value) when is_nil(value) or value == "", do: filters
   defp maybe_put_filter(filters, key, value), do: Map.put(filters, key, value)
 
-  defp build_path(filters, pagination, view \\ nil) do
+  defp build_path(filters, pagination, view) do
     # Build hierarchical path from filters (SEO-friendly)
     path_segments = build_hierarchical_segments(filters)
 

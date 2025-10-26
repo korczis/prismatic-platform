@@ -298,6 +298,7 @@ defmodule PrismaticWeb.SocietiesApiControllerTest do
   describe "POST /api/societies/:id/tasks" do
     test "returns 404 for non-existent society", %{conn: conn} do
       fake_id = Ecto.UUID.generate()
+
       task_attrs = %{
         "task" => %{
           "name" => "Test Task",

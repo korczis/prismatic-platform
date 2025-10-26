@@ -30,6 +30,7 @@ defmodule PrismaticWeb.Repo do
     |> offset(^offset)
     |> all()
   end
+
   # Debug log to print the DB URL at startup for Fly.io deploy troubleshooting
   @impl true
   def init(_type, config) do

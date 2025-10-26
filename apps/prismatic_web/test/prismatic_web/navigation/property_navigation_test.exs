@@ -83,10 +83,14 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
   # Generate viewport sizes
   def viewport_generator do
     oneof([
-      %{width: 320, height: 568},   # Mobile
-      %{width: 768, height: 1024},  # Tablet
-      %{width: 1024, height: 768},  # Desktop small
-      %{width: 1920, height: 1080}  # Desktop large
+      # Mobile
+      %{width: 320, height: 568},
+      # Tablet
+      %{width: 768, height: 1024},
+      # Desktop small
+      %{width: 1024, height: 768},
+      # Desktop large
+      %{width: 1920, height: 1080}
     ])
   end
 
@@ -103,14 +107,17 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
           {:ok, _view, html} ->
             # Should load successfully
             (html =~ "Prismatic" or html =~ "Dashboard") and
-            not (html =~ "404") and
-            not (html =~ "Error")
+              not (html =~ "404") and
+              not (html =~ "Error")
+
           {:error, {:redirect, _}} ->
             # Redirects are acceptable
             true
+
           {:error, {:live_redirect, _}} ->
             # Live redirects are acceptable
             true
+
           _ ->
             false
         end
@@ -134,6 +141,7 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
                 {:error, {:live_redirect, _}} -> true
                 _ -> false
               end
+
             _ ->
               # Non-admin should be restricted
               case get(conn, route) do
@@ -154,24 +162,28 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
     end
 
     property "parameterized routes handle parameters correctly" do
-      forall param_route <- oneof([
-        "/ops?taxonomy=white",
-        "/ops?taxonomy=gray",
-        "/ops?taxonomy=tactical",
-        "/ops?taxonomy=strategic",
-        "/apps?capability=ops",
-        "/apps?capability=osint",
-        "/apps?featured=true"
-      ]) do
+      forall param_route <-
+               oneof([
+                 "/ops?taxonomy=white",
+                 "/ops?taxonomy=gray",
+                 "/ops?taxonomy=tactical",
+                 "/ops?taxonomy=strategic",
+                 "/apps?capability=ops",
+                 "/apps?capability=osint",
+                 "/apps?featured=true"
+               ]) do
         conn = authenticate_test_user(%{role: "user"})
 
         case live(conn, param_route) do
           {:ok, _view, html} ->
             html =~ "Prismatic"
+
           {:error, {:redirect, _}} ->
             true
+
           {:error, {:live_redirect, _}} ->
             true
+
           _ ->
             false
         end
@@ -193,20 +205,24 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
           case live(conn, route) do
             {:ok, _view, html} ->
               # Navigation elements should be present
-              consistent = (html =~ "Prismatic") and
-                          (html =~ "Dashboard") and
-                          (html =~ "Intelligence") and
-                          not (html =~ "Login")
+              consistent =
+                html =~ "Prismatic" and
+                  html =~ "Dashboard" and
+                  html =~ "Intelligence" and
+                  not (html =~ "Login")
 
               if consistent do
                 {:cont, true}
               else
                 {:halt, false}
               end
+
             {:error, {:redirect, _}} ->
               {:cont, true}
+
             {:error, {:live_redirect, _}} ->
               {:cont, true}
+
             _ ->
               {:halt, false}
           end
@@ -230,6 +246,7 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
               else
                 {:halt, false}
               end
+
             {:error, {:redirect, %{to: path}}} ->
               # Should not redirect to login
               if path =~ "/login" do
@@ -237,8 +254,10 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
               else
                 {:cont, true}
               end
+
             {:error, {:live_redirect, _}} ->
               {:cont, true}
+
             _ ->
               {:halt, false}
           end
@@ -254,19 +273,23 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
   describe "authentication properties" do
     property "unauthenticated users cannot access protected routes" do
       forall route <- navigation_route_generator() do
-        conn = build_conn() # No authentication
+        # No authentication
+        conn = build_conn()
 
         case get(conn, route) do
           %{status: 302} ->
             # Should redirect (likely to login)
             redirect_path = redirected_to(conn)
             redirect_path =~ "/login" or redirect_path =~ "/auth"
+
           %{status: status} when status in [401, 403] ->
             # Direct denial is also acceptable
             true
+
           %{status: 200} ->
             # Only acceptable for truly public routes
             route in ["/", "/health", "/metrics"]
+
           _ ->
             false
         end
@@ -278,18 +301,21 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
         conn = authenticate_test_user(user)
 
         # Determine if user should have access
-        should_have_access = case route do
-          "/settings/" <> _ when user.role != "admin" -> false
-          "/admin/" <> _ when user.role != "admin" -> false
-          _ -> true
-        end
+        should_have_access =
+          case route do
+            "/settings/" <> _ when user.role != "admin" -> false
+            "/admin/" <> _ when user.role != "admin" -> false
+            _ -> true
+          end
 
-        result = case live(conn, route) do
-          {:ok, _view, _html} -> true
-          {:error, {:redirect, _}} -> true  # May redirect but not deny
-          {:error, {:live_redirect, _}} -> true
-          _ -> false
-        end
+        result =
+          case live(conn, route) do
+            {:ok, _view, _html} -> true
+            # May redirect but not deny
+            {:error, {:redirect, _}} -> true
+            {:error, {:live_redirect, _}} -> true
+            _ -> false
+          end
 
         # If should have access, result should be true
         # If shouldn't have access, we need to check more carefully
@@ -323,12 +349,12 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
 
         # Should load within 5 seconds (generous for property testing)
         load_time < 5000 and
-        case result do
-          {:ok, _view, _html} -> true
-          {:error, {:redirect, _}} -> true
-          {:error, {:live_redirect, _}} -> true
-          _ -> false
-        end
+          case result do
+            {:ok, _view, _html} -> true
+            {:error, {:redirect, _}} -> true
+            {:error, {:live_redirect, _}} -> true
+            _ -> false
+          end
       end
     end
 
@@ -337,26 +363,28 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
         conn = authenticate_test_user(%{role: "user"})
 
         # Test with 3 concurrent requests (conservative for property testing)
-        tasks = Enum.map(1..3, fn _ ->
-          Task.async(fn ->
-            start_time = System.monotonic_time(:millisecond)
-            result = live(conn, route)
-            end_time = System.monotonic_time(:millisecond)
-            {result, end_time - start_time}
+        tasks =
+          Enum.map(1..3, fn _ ->
+            Task.async(fn ->
+              start_time = System.monotonic_time(:millisecond)
+              result = live(conn, route)
+              end_time = System.monotonic_time(:millisecond)
+              {result, end_time - start_time}
+            end)
           end)
-        end)
 
         results = Task.await_many(tasks, 10_000)
 
         # All should complete successfully and within time limits
         Enum.all?(results, fn {result, time} ->
-          time < 8000 and  # Allow more time under concurrent load
-          case result do
-            {:ok, _view, _html} -> true
-            {:error, {:redirect, _}} -> true
-            {:error, {:live_redirect, _}} -> true
-            _ -> false
-          end
+          # Allow more time under concurrent load
+          time < 8000 and
+            case result do
+              {:ok, _view, _html} -> true
+              {:error, {:redirect, _}} -> true
+              {:error, {:live_redirect, _}} -> true
+              _ -> false
+            end
         end)
       end
     end
@@ -380,10 +408,13 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
 
             # At least some accessibility features should be present
             has_aria or has_nav or has_focus
+
           {:error, {:redirect, _}} ->
             true
+
           {:error, {:live_redirect, _}} ->
             true
+
           _ ->
             false
         end
@@ -403,8 +434,10 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
 
             # At least one accessibility feature should be present
             has_sr_only or has_aria_label or has_semantic_nav
+
           _ ->
-            true  # Redirects don't need to be tested for this
+            # Redirects don't need to be tested for this
+            true
         end
       end
     end
@@ -428,6 +461,7 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
 
             # Should have some responsive design
             has_mobile_classes or has_desktop_classes or has_responsive_grid
+
           _ ->
             true
         end
@@ -445,6 +479,7 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
             has_drawer = html =~ "drawer-navigation" or html =~ "data-drawer"
 
             has_mobile_button or has_drawer
+
           _ ->
             true
         end
@@ -468,6 +503,7 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
             has_theme_toggle = html =~ "ThemeToggle" or html =~ "theme-toggle"
 
             has_dark_classes or has_theme_toggle
+
           _ ->
             true
         end
@@ -488,8 +524,10 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
               if has_theme_support do
                 {:cont, true}
               else
-                {:cont, true}  # Allow some routes to not have explicit theme support
+                # Allow some routes to not have explicit theme support
+                {:cont, true}
               end
+
             _ ->
               {:cont, true}
           end
@@ -504,34 +542,44 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
 
   describe "error handling properties" do
     property "invalid routes handle gracefully" do
-      forall invalid_route <- oneof([
-        "/nonexistent",
-        "/dashboard/invalid",
-        "/osint/nonexistent",
-        "/enterprise/invalid",
-        ""
-      ]) do
+      forall invalid_route <-
+               oneof([
+                 "/nonexistent",
+                 "/dashboard/invalid",
+                 "/osint/nonexistent",
+                 "/enterprise/invalid",
+                 ""
+               ]) do
         conn = authenticate_test_user(%{role: "user"})
 
         # Invalid routes should be handled gracefully
         case get(conn, invalid_route) do
-          %{status: 404} -> true  # Proper 404
-          %{status: 302} -> true  # Redirect to valid page
+          # Proper 404
+          %{status: 404} ->
+            true
+
+          # Redirect to valid page
+          %{status: 302} ->
+            true
+
           %{status: 200} ->
             # If it loads, should be a valid fallback
             true
-          _ -> false
+
+          _ ->
+            false
         end
       end
     end
 
     property "malformed parameters handled safely" do
-      forall malformed_route <- oneof([
-        "/ops?taxonomy=<script>",
-        "/apps?capability='; DROP TABLE users;--",
-        "/enterprise?param=../../etc/passwd",
-        "/osint?q=%3Cscript%3E"
-      ]) do
+      forall malformed_route <-
+               oneof([
+                 "/ops?taxonomy=<script>",
+                 "/apps?capability='; DROP TABLE users;--",
+                 "/enterprise?param=../../etc/passwd",
+                 "/osint?q=%3Cscript%3E"
+               ]) do
         conn = authenticate_test_user(%{role: "user"})
 
         # Should handle malformed input safely
@@ -539,6 +587,7 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
           %{status: status} when status in [200, 302, 400, 404] ->
             # These are all acceptable responses to malformed input
             true
+
           _ ->
             false
         end
@@ -556,22 +605,26 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
         conn = authenticate_test_user(%{role: "user"})
 
         # Should be able to complete any valid navigation journey
-        journey_successful = Enum.reduce_while(journey, true, fn route, _acc ->
-          case live(conn, route) do
-            {:ok, _view, html} ->
-              if html =~ "Prismatic" do
+        journey_successful =
+          Enum.reduce_while(journey, true, fn route, _acc ->
+            case live(conn, route) do
+              {:ok, _view, html} ->
+                if html =~ "Prismatic" do
+                  {:cont, true}
+                else
+                  {:halt, false}
+                end
+
+              {:error, {:redirect, _}} ->
                 {:cont, true}
-              else
+
+              {:error, {:live_redirect, _}} ->
+                {:cont, true}
+
+              _ ->
                 {:halt, false}
-              end
-            {:error, {:redirect, _}} ->
-              {:cont, true}
-            {:error, {:live_redirect, _}} ->
-              {:cont, true}
-            _ ->
-              {:halt, false}
-          end
-        end)
+            end
+          end)
 
         journey_successful
       end
@@ -585,12 +638,13 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
         case {live(conn, route_a), live(conn, route_b), live(conn, route_a)} do
           {{:ok, _, html1}, {:ok, _, html2}, {:ok, _, html3}} ->
             # Should maintain navigation consistency
-            (html1 =~ "Prismatic") and
-            (html2 =~ "Prismatic") and
-            (html3 =~ "Prismatic") and
-            not (html1 =~ "Error") and
-            not (html2 =~ "Error") and
-            not (html3 =~ "Error")
+            html1 =~ "Prismatic" and
+              html2 =~ "Prismatic" and
+              html3 =~ "Prismatic" and
+              not (html1 =~ "Error") and
+              not (html2 =~ "Error") and
+              not (html3 =~ "Error")
+
           _ ->
             # Handle redirects gracefully
             true
@@ -604,18 +658,17 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
   # ============================================================================
 
   defp authenticate_test_user(user_attrs) do
-    user = Map.merge(%{
-      id: 1,
-      email: "test@example.com",
-      role: "user",
-      permissions: ["read_dashboards"]
-    }, user_attrs)
+    user =
+      Map.merge(
+        %{
+          id: 1,
+          email: "test@example.com",
+          role: "user",
+          permissions: ["read_dashboards"]
+        },
+        user_attrs
+      )
 
-    build_conn()
-    |> Plug.Test.init_test_session(%{
-      user_id: user.id,
-      user: user,
-      authenticated: true
-    })
+    Plug.Test.init_test_session(build_conn(), %{user_id: user.id, user: user, authenticated: true})
   end
 end

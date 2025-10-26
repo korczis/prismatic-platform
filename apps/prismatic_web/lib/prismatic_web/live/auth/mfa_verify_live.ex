@@ -5,7 +5,6 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
   alias PrismaticWeb.Accounts.Audit
   alias PrismaticWeb.Accounts.MFA
   alias PrismaticWeb.Accounts.User
-  alias PrismaticWeb.Plugs.RequireMfa
   alias PrismaticWeb.Repo
 
   require Logger

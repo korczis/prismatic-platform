@@ -35,7 +35,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
      |> assign(:page, 1)
      |> assign(:per_page, 20)
      |> assign(:view_mode, "table")
-     |> stream_configure(:agents_stream, dom_id: fn {_index, agent} -> "agent-#{agent.id}" end)
+     |> stream_configure(:agents_stream, dom_id: fn agent -> "agent-#{agent.id || "unknown"}" end)
      |> stream(:agents_stream, paginate_and_sort_agents(agents, 1, 20, "name", "asc"))}
   end
 
@@ -904,8 +904,6 @@ defmodule PrismaticWeb.AgentRegistryLive do
     agents
     |> Enum.drop(start_index)
     |> Enum.take(per_page)
-    |> Enum.with_index(start_index)
-    |> Enum.map(fn {agent, index} -> {to_string(index), agent} end)
   end
 
   defp get_pagination_info(agents, page, per_page) do

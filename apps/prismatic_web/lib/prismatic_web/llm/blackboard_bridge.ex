@@ -89,6 +89,26 @@ defmodule PrismaticWeb.LLM.BlackboardBridge do
   """
   @callback clear_facts(scope(), map()) :: :ok | {:error, term()}
 
+  @doc """
+  Clears short-term memory for an agent.
+  """
+  @callback clear_short_term_memory(String.t()) :: {:ok, integer()} | {:error, term()}
+
+  @doc """
+  Consolidates agent memory (short-term to long-term).
+  """
+  @callback consolidate_memory(String.t()) :: {:ok, map()} | {:error, term()}
+
+  @doc """
+  Gets chronological memory timeline for an agent.
+  """
+  @callback get_agent_memory_timeline(String.t()) :: {:ok, list(map())} | {:error, term()}
+
+  @doc """
+  Searches facts in the Blackboard.
+  """
+  @callback search_facts(map()) :: {:ok, list(map())} | {:error, term()}
+
   # Implementation selection based on configuration
   @impl_module Application.compile_env(
                  :prismatic_web,
@@ -100,4 +120,8 @@ defmodule PrismaticWeb.LLM.BlackboardBridge do
   defdelegate list_facts(scope, opts \\ %{}), to: @impl_module
   defdelegate summarize_thread(thread_id, opts \\ %{}), to: @impl_module
   defdelegate clear_facts(scope, opts \\ %{}), to: @impl_module
+  defdelegate clear_short_term_memory(agent_id), to: @impl_module
+  defdelegate consolidate_memory(agent_id), to: @impl_module
+  defdelegate get_agent_memory_timeline(agent_id), to: @impl_module
+  defdelegate search_facts(query), to: @impl_module
 end

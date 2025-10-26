@@ -253,16 +253,17 @@ defmodule Prismatic.Umbrella.MixProject do
       ],
       docs: ["docs", "cmd mix docs"],
       quality: ["format", "credo --strict", "dialyzer"],
+
+      # Static Hygiene Gates (Memory Safety + Performance)
+      "hygiene.scan": ["cmd bash $PWD/scripts/hygiene-check.sh"],
+      "hygiene.strict": ["cmd bash $PWD/scripts/hygiene-check.sh --strict"],
+      "pre.commit": [
+        "format --check-formatted",
+        "compile --warnings-as-errors",
+        "credo --strict",
+        "hygiene.strict"
+      ],
       "docs.serve": ["docs", "cmd --app prismatic_web mix phx.server"],
-
-      # ✨ NEW: Development workflow improvements
-      "dev.reset": ["cmd mix ecto.reset", "cmd mix run priv/repo/seeds.exs"],
-      "dev.check": ["format --check-formatted", "credo --strict", "dialyzer --quiet"],
-      "dev.fix": ["format", "credo --strict --fix"],
-
-      # ✨ NEW: Quick quality checks (fast feedback)
-      "quick.check": ["compile --warnings-as-errors", "format --check-formatted"],
-      "quick.fix": ["format"],
 
       # ✨ NEW: Dependency management
       "deps.clean": ["deps.clean --unused --unlock"],

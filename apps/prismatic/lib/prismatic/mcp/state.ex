@@ -324,7 +324,7 @@ defmodule Prismatic.MCP.State do
     case Code.ensure_loaded?(Prismatic.Blackboard) do
       true ->
         try do
-          # TODO: Implement when Blackboard available
+          # TODO(PLAT-1149): Implement when Blackboard available [priority:high, misc]
           0
         rescue
           _ -> 0
@@ -339,7 +339,7 @@ defmodule Prismatic.MCP.State do
     case Code.ensure_loaded?(Prismatic.Blackboard) do
       true ->
         try do
-          # TODO: Implement when Blackboard available
+          # TODO(PLAT-1150): Implement when Blackboard available [priority:high, misc]
           0
         rescue
           _ -> 0
@@ -354,7 +354,7 @@ defmodule Prismatic.MCP.State do
     case Code.ensure_loaded?(Prismatic.Blackboard) do
       true ->
         try do
-          # TODO: Implement when Blackboard available
+          # TODO(PLAT-1151): Implement when Blackboard available [priority:high, misc]
           0
         rescue
           _ -> 0
@@ -374,7 +374,7 @@ defmodule Prismatic.MCP.State do
     case Code.ensure_loaded?(Prismatic.Blackboard) do
       true ->
         try do
-          # TODO: Implement when Blackboard available
+          # TODO(PLAT-1152): Implement when Blackboard available [priority:high, misc]
           []
         rescue
           _ -> []
@@ -389,7 +389,7 @@ defmodule Prismatic.MCP.State do
     case Code.ensure_loaded?(Prismatic.Blackboard) do
       true ->
         try do
-          # TODO: Implement when Blackboard available
+          # TODO(PLAT-1153): Implement when Blackboard available [priority:high, misc]
           []
         rescue
           _ -> []

@@ -23,7 +23,16 @@ defmodule PrismaticCrawler.HttpClient do
 
       {:error, _limit} ->
         Logger.warning("Rate limit exceeded, waiting...")
-        Process.sleep(2000)
+        # Non-blocking delay
+        ref = make_ref()
+        Process.send_after(self(), {__MODULE__, :rate_limit_delay_complete, ref}, 2000)
+
+        receive do
+          {__MODULE__, :rate_limit_delay_complete, ^ref} -> :ok
+        after
+          2100 -> :ok
+        end
+
         get(url, headers, opts)
     end
   end
@@ -41,7 +50,16 @@ defmodule PrismaticCrawler.HttpClient do
 
       {:error, _limit} ->
         Logger.warning("Rate limit exceeded, waiting...")
-        Process.sleep(2000)
+        # Non-blocking delay
+        ref = make_ref()
+        Process.send_after(self(), {__MODULE__, :rate_limit_delay_complete, ref}, 2000)
+
+        receive do
+          {__MODULE__, :rate_limit_delay_complete, ^ref} -> :ok
+        after
+          2100 -> :ok
+        end
+
         post(url, body, headers, opts)
     end
   end
@@ -55,7 +73,16 @@ defmodule PrismaticCrawler.HttpClient do
 
       {:error, reason} when retries > 0 ->
         Logger.warning("Request failed, retrying in #{@base_delay}ms: #{inspect(reason)}")
-        Process.sleep(@base_delay)
+        # Non-blocking delay
+        ref = make_ref()
+        Process.send_after(self(), {__MODULE__, :retry_delay_complete, ref}, @base_delay)
+
+        receive do
+          {__MODULE__, :retry_delay_complete, ^ref} -> :ok
+        after
+          @base_delay + 100 -> :ok
+        end
+
         perform_request(method, url, body, headers, timeout, retries - 1)
 
       {:error, reason} ->
@@ -85,7 +112,16 @@ defmodule PrismaticCrawler.HttpClient do
 
     delay = calculate_exponential_backoff(retries)
     Logger.warning("Received #{status}, retrying in #{delay}ms")
-    Process.sleep(delay)
+    # Non-blocking delay
+    ref = make_ref()
+    Process.send_after(self(), {__MODULE__, :backoff_delay_complete, ref}, delay)
+
+    receive do
+      {__MODULE__, :backoff_delay_complete, ^ref} -> :ok
+    after
+      delay + 100 -> :ok
+    end
+
     perform_request(method, url, body, headers, timeout, retries - 1)
   end
 

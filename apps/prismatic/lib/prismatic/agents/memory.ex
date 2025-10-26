@@ -618,7 +618,7 @@ defmodule Prismatic.Agents.Memory do
   end
 
   defp persist_to_database(_agent_id, _key, _entry) do
-    # TODO: Implement database persistence
+    # TODO(PLAT-1104): Implement database persistence [priority:high, data]
     :ok
   end
 

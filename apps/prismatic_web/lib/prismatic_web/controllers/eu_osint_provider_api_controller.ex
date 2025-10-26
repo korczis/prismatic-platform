@@ -17,6 +17,9 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
 
   alias PrismaticWeb.Contexts.EuOsintProviders
 
+  # Security: Whitelist for metrics time periods (prevents atom exhaustion)
+  @valid_time_periods ~w(last_hour last_6hours last_24h last_week last_month)a
+
   action_fallback PrismaticWeb.FallbackController
 
   # Rate limiting (implement in endpoint or plug)
@@ -217,7 +220,9 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
   ```
   """
   def get_metrics(conn, %{"id" => provider_id} = params) do
-    period = String.to_atom(params["period"] || "last_24h")
+    # Security: Validate time period against whitelist
+    period_str = params["period"] || "last_24h"
+    period = Support.AtomValidator.validate_atom(period_str, @valid_time_periods, :last_24h)
 
     case EuOsintProviders.get_provider_metrics(provider_id, period) do
       {:ok, metrics} ->
@@ -350,10 +355,10 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
   defp get_client_identifier(conn) do
     # Try multiple sources for client identification
     cond do
-      api_key = get_req_header(conn, "x-api-key") |> List.first() ->
+      api_key = conn |> get_req_header("x-api-key") |> List.first() ->
         "api_key:#{api_key}"
 
-      auth_header = get_req_header(conn, "authorization") |> List.first() ->
+      auth_header = conn |> get_req_header("authorization") |> List.first() ->
         "auth:#{String.slice(auth_header, 0, 20)}"
 
       true ->
@@ -361,6 +366,7 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
         case get_peer_data(conn) do
           %{address: {ip1, ip2, ip3, ip4}} ->
             "ip:#{ip1}.#{ip2}.#{ip3}.#{ip4}"
+
           _ ->
             "unknown:#{System.unique_integer()}"
         end

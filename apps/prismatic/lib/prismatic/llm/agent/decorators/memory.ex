@@ -211,7 +211,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
   defp manage_summary_memory(conversation_id, agent_state, decorator_state) do
     conversation = agent_state.conversations[conversation_id]
 
-    # TODO: Implement actual summarization using LLM
+    # TODO(PLAT-1142): Implement actual summarization using LLM [priority:high, misc]
     # For now, just log that we would summarize
     Logger.info("[Memory] Summary strategy: Would summarize #{length(conversation.turns)} turns")
 
@@ -219,7 +219,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
   end
 
   defp manage_rag_memory(_conversation_id, agent_state, decorator_state) do
-    # TODO: Implement RAG with vector embeddings
+    # TODO(PLAT-1143): Implement RAG with vector embeddings [priority:high, misc]
     # For now, just log
     Logger.info("[Memory] RAG strategy: Would embed and retrieve relevant messages")
 

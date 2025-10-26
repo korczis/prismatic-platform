@@ -52,23 +52,30 @@ defmodule Mix.Tasks.Routes.Coverage do
   defp get_all_routes do
     router = PrismaticWeb.Router
 
-    Phoenix.Router.routes(router)
-    |> Enum.filter(fn route ->
-      # Filter out LiveView and static routes
-      not is_nil(route.plug_opts) and route.plug_opts != :not_found
-    end)
-    |> Enum.map(fn route ->
-      controller = route.plug |> inspect() |> String.replace("Elixir.", "")
-      action = route.plug_opts |> to_string()
+    # Phoenix.Router.routes/1 may not be available at compile time in umbrella apps
+    # Use runtime invocation to avoid compilation warnings
+    if function_exported?(Phoenix.Router, :routes, 1) do
+      apply(Phoenix.Router, :routes, [router])
+      |> Enum.filter(fn route ->
+        # Filter out LiveView and static routes
+        not is_nil(route.plug_opts) and route.plug_opts != :not_found
+      end)
+      |> Enum.map(fn route ->
+        controller = route.plug |> inspect() |> String.replace("Elixir.", "")
+        action = route.plug_opts |> to_string()
 
-      %{
-        verb: route.verb |> to_string() |> String.upcase(),
-        path: route.path,
-        controller: controller,
-        action: action,
-        test_key: "#{controller}##{action}"
-      }
-    end)
+        %{
+          verb: route.verb |> to_string() |> String.upcase(),
+          path: route.path,
+          controller: controller,
+          action: action,
+          test_key: "#{controller}##{action}"
+        }
+      end)
+    else
+      Mix.shell().error("Phoenix.Router.routes/1 not available. Ensure Phoenix is loaded.")
+      []
+    end
   end
 
   defp find_all_test_files do

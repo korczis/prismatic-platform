@@ -833,26 +833,6 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     Enum.find(diagnostics, &(&1.id == id))
   end
 
-  defp get_status_color(:excellent), do: "text-green-600"
-  defp get_status_color(:good), do: "text-blue-600"
-  defp get_status_color(:warning), do: "text-yellow-600"
-  defp get_status_color(:critical), do: "text-red-600"
-  defp get_status_color(_), do: "text-gray-600"
-
-  defp get_status_bg(:excellent), do: "bg-green-50 border-green-200"
-  defp get_status_bg(:good), do: "bg-blue-50 border-blue-200"
-  defp get_status_bg(:warning), do: "bg-yellow-50 border-yellow-200"
-  defp get_status_bg(:critical), do: "bg-red-50 border-red-200"
-  defp get_status_bg(_), do: "bg-gray-50 border-gray-200"
-
-  defp get_category_icon(:system_health), do: "hero-heart"
-  defp get_category_icon(:performance), do: "hero-chart-bar"
-  defp get_category_icon(:security), do: "hero-shield-check"
-  defp get_category_icon(:data_integrity), do: "hero-database"
-  defp get_category_icon(:network), do: "hero-signal"
-  defp get_category_icon(:resources), do: "hero-cpu-chip"
-  defp get_category_icon(_), do: "hero-cog-6-tooth"
-
   defp format_timestamp(timestamp) do
     timestamp
     |> DateTime.to_naive()

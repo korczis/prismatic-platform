@@ -38,7 +38,7 @@ RUN mix local.hex --force && \
 # Install mix dependencies with cache mount
 COPY mix.exs mix.lock ./
 COPY escript/build/mix_helpers.exs escript/build/
-COPY config/config.exs config/prod.exs config/reference_data.exs config/runtime.exs config/
+COPY config/config.exs config/prod.exs config/reference_data.exs config/runtime.exs config/ops.exs config/
 
 # Copy apps selectively (exclude ML-dependent apps)
 COPY apps/prismatic/mix.exs apps/prismatic/

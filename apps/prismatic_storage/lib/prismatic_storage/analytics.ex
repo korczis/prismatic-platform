@@ -27,7 +27,7 @@ defmodule PrismaticStorage.Analytics do
   # Default configuration
   # 2 seconds
   @default_collection_interval 2_000
-  # @max_timeseries_points 1000  # TODO: implement timeseries limits
+  # @max_timeseries_points 1000  # TODO(PLAT-1226): implement timeseries limits [priority:high, misc]
   @histogram_buckets [1, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000]
 
   ## Public API
@@ -499,7 +499,8 @@ defmodule PrismaticStorage.Analytics do
          [:prismatic_storage, :operation, :stop],
          _measurements,
          metadata
-       ) when not is_map_key(metadata, :adapter) do
+       )
+       when not is_map_key(metadata, :adapter) do
     # Silently ignore - operation failed before adapter resolution
     state
   end
@@ -537,7 +538,8 @@ defmodule PrismaticStorage.Analytics do
          [:prismatic_storage, :operation, :exception],
          _measurements,
          metadata
-       ) when not is_map_key(metadata, :adapter) do
+       )
+       when not is_map_key(metadata, :adapter) do
     # Silently ignore - exception occurred before adapter resolution
     state
   end

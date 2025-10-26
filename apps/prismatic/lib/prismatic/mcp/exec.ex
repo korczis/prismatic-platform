@@ -280,4 +280,17 @@ defmodule Prismatic.MCP.Exec do
     {:error,
      %{type: "unknown_tool", message: "Tool '#{tool_name}' not implemented", tool: tool_name}}
   end
+
+  @doc """
+  Checks if a tool is in the whitelist of allowed tools.
+  """
+  @spec tool_whitelisted?(String.t()) :: boolean()
+  def tool_whitelisted?(tool_name) do
+    # For now, allow all tools in the known patterns
+    String.starts_with?(tool_name, "agent.") or
+      String.starts_with?(tool_name, "blackboard.") or
+      String.starts_with?(tool_name, "system.") or
+      String.starts_with?(tool_name, "storage.") or
+      String.starts_with?(tool_name, "introspect.")
+  end
 end

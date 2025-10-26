@@ -26,6 +26,7 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   # ============================================================================
@@ -109,11 +110,13 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
         conn = get(conn, route)
 
         # Should not redirect to login
-        assert conn.status in [200, 302] # 302 for redirects within public area
-        unless conn.status == 302 do
+        # 302 for redirects within public area
+        assert conn.status in [200, 302]
+
+        if conn.status != 302 do
           assert conn.resp_body =~ "Prismatic" or
-                 conn.resp_body =~ "health" or
-                 conn.resp_body =~ "Login"
+                   conn.resp_body =~ "health" or
+                   conn.resp_body =~ "Login"
         end
       end)
     end
@@ -144,14 +147,18 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
           302 ->
             # Should redirect to login page
             redirect_path = redirected_to(conn)
+
             assert redirect_path =~ "/login" or redirect_path =~ "/auth",
                    "Route #{route} should redirect to login, got #{redirect_path}"
+
           401 ->
             # Unauthorized access
             assert true
+
           403 ->
             # Forbidden access
             assert true
+
           _ ->
             # If it loads directly, check if it's a public landing page
             if route == "/" do
@@ -173,6 +180,7 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
 
         if conn.status == 302 do
           redirect_path = redirected_to(conn)
+
           assert redirect_path =~ "/login",
                  "Admin route #{route} should redirect to login"
         end
@@ -194,7 +202,8 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
         conn = get(conn, route)
 
         # MCP routes have special auth requirements
-        assert conn.status in [401, 403, 200], # 200 if bypassed in dev
+        # 200 if bypassed in dev
+        assert conn.status in [401, 403, 200],
                "MCP route #{route} should have proper auth"
       end)
     end
@@ -215,9 +224,9 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
           {:ok, _view, html} ->
             # Should load successfully
             assert html =~ "Prismatic" or
-                   html =~ "Dashboard" or
-                   html =~ "Navigation" or
-                   html =~ "Loading",
+                     html =~ "Dashboard" or
+                     html =~ "Navigation" or
+                     html =~ "Loading",
                    "Authenticated user should access #{route}"
 
             # Should not redirect to login
@@ -283,9 +292,9 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
       # Should display user information in navigation
       # Look for profile dropdown or user indicator
       assert html =~ "user" or
-             html =~ "profile" or
-             html =~ "dropdown" or
-             html =~ "test@example.com"
+               html =~ "profile" or
+               html =~ "dropdown" or
+               html =~ "test@example.com"
     end
   end
 
@@ -306,10 +315,10 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
           {:ok, _view, html} ->
             # Should load successfully
             assert html =~ "Prismatic" or
-                   html =~ "Dashboard" or
-                   html =~ "Admin" or
-                   html =~ "Settings" or
-                   html =~ "Navigation",
+                     html =~ "Dashboard" or
+                     html =~ "Admin" or
+                     html =~ "Settings" or
+                     html =~ "Navigation",
                    "Admin user should access #{route}"
 
           {:error, {:redirect, %{to: redirect_path}}} ->
@@ -333,10 +342,11 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
 
       # Should show admin navigation elements
       # This would depend on your admin UI implementation
+      # At minimum should show navigation
       assert html =~ "Admin" or
-             html =~ "Settings" or
-             html =~ "Management" or
-             html =~ "nav" # At minimum should show navigation
+               html =~ "Settings" or
+               html =~ "Management" or
+               html =~ "nav"
     end
   end
 
@@ -411,15 +421,15 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
 
       # Should have security headers (adjust based on your configuration)
       assert Map.has_key?(headers, "x-frame-options") or
-             Map.has_key?(headers, "content-security-policy") or
-             Map.has_key?(headers, "x-content-type-options")
+               Map.has_key?(headers, "content-security-policy") or
+               Map.has_key?(headers, "x-content-type-options")
     end
 
     test "proper content type headers", %{conn: conn} do
       conn = get(conn, "/dashboard")
 
       # Should have proper content type
-      assert get_resp_header(conn, "content-type") |> hd() =~ "text/html"
+      assert conn |> get_resp_header("content-type") |> hd() =~ "text/html"
     end
   end
 
@@ -435,9 +445,11 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
         assert conn.status in [401, 403]
 
         # With invalid auth header
-        conn = conn
-        |> put_req_header("authorization", "Bearer invalid-token")
-        |> get(route)
+        conn =
+          conn
+          |> put_req_header("authorization", "Bearer invalid-token")
+          |> get(route)
+
         assert conn.status in [401, 403]
       end)
     end
@@ -449,7 +461,8 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
       # For now, test that the routes exist and handle auth properly
       Enum.each(@api_routes, fn route ->
         conn = get(conn, route)
-        assert conn.status in [401, 403], # Proper auth rejection
+        # Proper auth rejection
+        assert conn.status in [401, 403],
                "API route #{route} should handle authentication"
       end)
     end
@@ -468,12 +481,7 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
       permissions: ["read_dashboards"]
     }
 
-    conn = build_conn()
-    |> Plug.Test.init_test_session(%{
-      user_id: user.id,
-      user: user,
-      authenticated: true
-    })
+    conn = Plug.Test.init_test_session(build_conn(), %{user_id: user.id, user: user, authenticated: true})
 
     %{conn: conn, user: user}
   end
@@ -487,12 +495,7 @@ defmodule PrismaticWeb.Navigation.AuthenticationNavigationTest do
       permissions: ["read_dashboards", "admin_access", "user_management"]
     }
 
-    conn = build_conn()
-    |> Plug.Test.init_test_session(%{
-      user_id: admin.id,
-      user: admin,
-      authenticated: true
-    })
+    conn = Plug.Test.init_test_session(build_conn(), %{user_id: admin.id, user: admin, authenticated: true})
 
     %{conn: conn, user: admin}
   end

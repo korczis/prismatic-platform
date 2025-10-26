@@ -574,7 +574,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
                   <%= for operation <- Enum.take(@recent_operations, 5) do %>
                     <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
                       <div class="flex items-center space-x-3">
-                        <div class={"w-2 h-2 rounded-full #{if operation.status == "completed", do: "bg-green-500", else: if operation.status == "failed", do: "bg-red-500", else: "bg-yellow-500"}"}>
+                        <div class={"w-2 h-2 rounded-full #{get_status_color(operation.status)}"}>
                         </div>
                         <div>
                           <p class="text-sm font-medium text-gray-900">
@@ -585,7 +585,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
                           </p>
                         </div>
                       </div>
-                      <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{if operation.status == "completed", do: "bg-green-100 text-green-800", else: if operation.status == "failed", do: "bg-red-100 text-red-800", else: "bg-yellow-100 text-yellow-800"}"}>
+                      <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{get_status_badge_class(operation.status)}"}>
                         {String.capitalize(operation.status || "unknown")}
                       </span>
                     </div>
@@ -603,5 +603,21 @@ defmodule PrismaticWeb.KernelDashboardLive do
       </div>
     </div>
     """
+  end
+
+  defp get_status_color(status) do
+    case status do
+      "completed" -> "bg-green-500"
+      "failed" -> "bg-red-500"
+      _ -> "bg-yellow-500"
+    end
+  end
+
+  defp get_status_badge_class(status) do
+    case status do
+      "completed" -> "bg-green-100 text-green-800"
+      "failed" -> "bg-red-100 text-red-800"
+      _ -> "bg-yellow-100 text-yellow-800"
+    end
   end
 end

@@ -81,6 +81,7 @@ defmodule PrismaticStorage.ChartDataTest do
     test "returns historical data for known metric" do
       data = ChartData.get_historical_data(:operations, :last_hour)
       assert is_list(data)
+
       for point <- data do
         assert is_map(point)
         assert Map.has_key?(point, :timestamp)

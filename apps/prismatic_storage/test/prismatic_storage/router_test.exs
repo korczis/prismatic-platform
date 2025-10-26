@@ -75,7 +75,9 @@ defmodule PrismaticStorage.RouterTest do
     test "returns error if any adapter is not found" do
       adapter1 = MockAdapter.new(:a)
       Registry.register(:a, adapter1)
-      assert {:error, {:adapter_not_found, :b}} = Router.execute_on_all([:a, :b], :put, ["key", "value"])
+
+      assert {:error, {:adapter_not_found, :b}} =
+               Router.execute_on_all([:a, :b], :put, ["key", "value"])
     end
   end
 
@@ -113,7 +115,10 @@ defmodule PrismaticStorage.RouterTest do
       adapter1 = MockAdapter.new(:a)
       Registry.register(:a, adapter1)
       {:ok, results} = Router.execute_parallel([:a, :b], :put, ["key", "value"])
-      assert Enum.any?(results, fn {name, res} -> name == :b and match?({:error, :adapter_not_found}, res) end)
+
+      assert Enum.any?(results, fn {name, res} ->
+               name == :b and match?({:error, :adapter_not_found}, res)
+             end)
     end
   end
 
@@ -125,7 +130,12 @@ defmodule PrismaticStorage.RouterTest do
       # Patch the adapter to increment fail_count on each call
       # For test, we simulate by replacing the adapter in the registry after each failure
       result =
-        Router.execute_with_retry(:a, :get, ["key"], max_retries: 3, retry_delay: 1, backoff_factor: 1)
+        Router.execute_with_retry(:a, :get, ["key"],
+          max_retries: 3,
+          retry_delay: 1,
+          backoff_factor: 1
+        )
+
       # Should eventually return {:error, {:max_retries_exceeded, :forced_failure}} or succeed if logic is patched
       assert match?({:error, _}, result) or match?({:ok, _}, result)
     end
@@ -133,7 +143,14 @@ defmodule PrismaticStorage.RouterTest do
     test "returns error if max retries exceeded" do
       adapter = %MockAdapter{MockAdapter.new(:a) | fail_on: :get, fail_count: 0, fail_limit: 10}
       Registry.register(:a, adapter)
-      result = Router.execute_with_retry(:a, :get, ["key"], max_retries: 2, retry_delay: 1, backoff_factor: 1)
+
+      result =
+        Router.execute_with_retry(:a, :get, ["key"],
+          max_retries: 2,
+          retry_delay: 1,
+          backoff_factor: 1
+        )
+
       assert match?({:error, {:max_retries_exceeded, _}}, result)
     end
   end

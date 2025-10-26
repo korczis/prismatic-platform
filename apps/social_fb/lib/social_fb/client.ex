@@ -193,7 +193,7 @@ defmodule SocialFb.Client do
   # Private functions
 
   @spec request(t(), atom(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
-  defp request(client, method, path, opts \\ []) do
+  defp request(client, method, path, opts) do
     url = client.base_url <> path
     params = Keyword.get(opts, :params, %{})
     params = Map.put(params, :access_token, client.access_token)

@@ -209,7 +209,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       _export_data =
         prepare_export_data(socket.assigns.analysis_results, socket.assigns.analysis_id)
 
-      # TODO: Trigger download or save to file
+      # TODO(PLAT-1293): Trigger download or save to file [priority:low, data, reporting]
     end
 
     socket = put_flash(socket, :info, "📤 Current data exported successfully")
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   end
 
   def handle_event("load_session", _params, socket) do
-    # TODO: Show session selector modal
+    # TODO(PLAT-1294): Show session selector modal [priority:low, misc]
     socket = put_flash(socket, :info, "📂 Session loader opened")
 
     {:noreply, socket}
@@ -1978,24 +1978,15 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   defp coordinate_archer_agents(analysis_id, target_email, operation_profile, _modules) do
     # Coordinate with ARCHER agent system for ultimate authority
-    spawn(fn ->
-      # Simulate ARCHER coordination
-      Process.sleep(1000)
+    # Event-driven scheduling using Support.Scheduler (replaces spawn + Process.sleep)
+    parent_pid = self()
 
-      send(
-        self(),
-        {:agent_activity, analysis_id, "🏹 ARCHER Coordinator",
-         "Operation #{analysis_id} authorized with #{operation_profile} profile"}
-      )
-
-      Process.sleep(2000)
-
-      send(
-        self(),
-        {:agent_activity, analysis_id, "🕵️ OSINT Specialist",
-         "Target email #{target_email} validated and queued for analysis"}
-      )
-    end)
+    Support.Scheduler.schedule_relative_sequence(parent_pid, [
+      {{:agent_activity, analysis_id, "🏹 ARCHER Coordinator",
+        "Operation #{analysis_id} authorized with #{operation_profile} profile"}, 1000},
+      {{:agent_activity, analysis_id, "🕵️ OSINT Specialist",
+        "Target email #{target_email} validated and queued for analysis"}, 2000}
+    ])
   end
 
   defp start_osint_modules(analysis_id, target_email, params) do
@@ -2018,133 +2009,97 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   end
 
   defp simulate_social_media_discovery(analysis_id, target_email) do
-    Process.sleep(2000)
+    # Event-driven social media discovery simulation (replaces Process.sleep)
+    parent_pid = self()
 
-    send(
-      self(),
-      {:agent_activity, analysis_id, "📱 Social Media Agent",
-       "Scanning LinkedIn, Twitter, Facebook for #{target_email}..."}
-    )
-
-    Process.sleep(3000)
-
-    send(
-      self(),
-      {:intelligence_update, analysis_id, :social_profiles,
-       [
-         %{platform: "LinkedIn", profile: "https://linkedin.com/in/target-user", confidence: 0.9},
-         %{platform: "Twitter", profile: "@target_user", confidence: 0.7},
-         %{platform: "GitHub", profile: "github.com/targetuser", confidence: 0.8}
-       ]}
-    )
+    Support.Scheduler.schedule_relative_sequence(parent_pid, [
+      {{:agent_activity, analysis_id, "📱 Social Media Agent",
+        "Scanning LinkedIn, Twitter, Facebook for #{target_email}..."}, 2000},
+      {{:intelligence_update, analysis_id, :social_profiles,
+        [
+          %{platform: "LinkedIn", profile: "https://linkedin.com/in/target-user", confidence: 0.9},
+          %{platform: "Twitter", profile: "@target_user", confidence: 0.7},
+          %{platform: "GitHub", profile: "github.com/targetuser", confidence: 0.8}
+        ]}, 3000}
+    ])
   end
 
   defp simulate_breach_analysis(analysis_id, target_email) do
-    Process.sleep(4000)
+    # Event-driven breach analysis simulation (replaces Process.sleep)
+    parent_pid = self()
 
-    send(
-      self(),
-      {:agent_activity, analysis_id, "🛡️ Breach Analyst", "Checking breach databases for #{target_email}..."}
-    )
-
-    Process.sleep(2000)
-
-    send(
-      self(),
-      {:intelligence_update, analysis_id, :breach_records,
-       [
-         %{source: "Collection #1", date: "2019-01", severity: "high"},
-         %{source: "LinkedIn 2021", date: "2021-06", severity: "medium"}
-       ]}
-    )
+    Support.Scheduler.schedule_relative_sequence(parent_pid, [
+      {{:agent_activity, analysis_id, "🛡️ Breach Analyst", "Checking breach databases for #{target_email}..."}, 4000},
+      {{:intelligence_update, analysis_id, :breach_records,
+        [
+          %{source: "Collection #1", date: "2019-01", severity: "high"},
+          %{source: "LinkedIn 2021", date: "2021-06", severity: "medium"}
+        ]}, 2000}
+    ])
   end
 
   defp simulate_domain_analysis(analysis_id, target_email) do
+    # Event-driven domain analysis simulation (replaces Process.sleep)
     domain = target_email |> String.split("@") |> List.last()
-    Process.sleep(3000)
+    parent_pid = self()
 
-    send(
-      self(),
-      {:agent_activity, analysis_id, "🌐 Domain Analyst", "Analyzing domain #{domain} infrastructure..."}
-    )
-
-    Process.sleep(2000)
-
-    send(
-      self(),
-      {:intelligence_update, analysis_id, :domain_info,
-       %{
-         domain: domain,
-         registrar: "Example Registrar Inc.",
-         creation_date: "2015-03-15",
-         mx_records: ["mail.#{domain}"],
-         reputation: "clean"
-       }}
-    )
+    Support.Scheduler.schedule_relative_sequence(parent_pid, [
+      {{:agent_activity, analysis_id, "🌐 Domain Analyst", "Analyzing domain #{domain} infrastructure..."}, 3000},
+      {{:intelligence_update, analysis_id, :domain_info,
+        %{
+          domain: domain,
+          registrar: "Example Registrar Inc.",
+          creation_date: "2015-03-15",
+          mx_records: ["mail.#{domain}"],
+          reputation: "clean"
+        }}, 2000}
+    ])
   end
 
   defp simulate_corporate_analysis(analysis_id, _target_email) do
-    Process.sleep(5000)
+    # Event-driven corporate analysis simulation (replaces Process.sleep)
+    parent_pid = self()
 
-    send(
-      self(),
-      {:agent_activity, analysis_id, "🏢 Corporate Analyst", "Identifying corporate associations..."}
-    )
-
-    Process.sleep(3000)
-
-    send(
-      self(),
-      {:intelligence_update, analysis_id, :corporate_links,
-       [
-         %{company: "Example Corp", role: "Employee", confidence: 0.8},
-         %{company: "Tech Startup Inc", role: "Former Employee", confidence: 0.6}
-       ]}
-    )
+    Support.Scheduler.schedule_relative_sequence(parent_pid, [
+      {{:agent_activity, analysis_id, "🏢 Corporate Analyst", "Identifying corporate associations..."}, 5000},
+      {{:intelligence_update, analysis_id, :corporate_links,
+        [
+          %{company: "Example Corp", role: "Employee", confidence: 0.8},
+          %{company: "Tech Startup Inc", role: "Former Employee", confidence: 0.6}
+        ]}, 3000}
+    ])
   end
 
   defp simulate_geolocation_analysis(analysis_id, _target_email) do
-    Process.sleep(6000)
+    # Event-driven geolocation analysis simulation (replaces Process.sleep)
+    parent_pid = self()
 
-    send(
-      self(),
-      {:agent_activity, analysis_id, "📍 Geo Analyst", "Analyzing geographic indicators..."}
-    )
-
-    Process.sleep(2000)
-
-    send(
-      self(),
-      {:intelligence_update, analysis_id, :geolocation,
-       %{
-         country: "United States",
-         region: "California",
-         city: "San Francisco",
-         timezone: "PST",
-         confidence: 0.7
-       }}
-    )
+    Support.Scheduler.schedule_relative_sequence(parent_pid, [
+      {{:agent_activity, analysis_id, "📍 Geo Analyst", "Analyzing geographic indicators..."}, 6000},
+      {{:intelligence_update, analysis_id, :geolocation,
+        %{
+          country: "United States",
+          region: "California",
+          city: "San Francisco",
+          timezone: "PST",
+          confidence: 0.7
+        }}, 2000}
+    ])
   end
 
   defp simulate_reputation_analysis(analysis_id, _target_email) do
-    Process.sleep(7000)
+    # Event-driven reputation analysis simulation (replaces Process.sleep)
+    parent_pid = self()
 
-    send(
-      self(),
-      {:agent_activity, analysis_id, "⭐ Reputation Analyst", "Calculating reputation score..."}
-    )
-
-    Process.sleep(2000)
-
-    send(
-      self(),
-      {:intelligence_update, analysis_id, :reputation_score,
-       %{
-         score: 75,
-         factors: ["Clean domain", "Minor breach exposure", "Active social presence"],
-         risk_level: "low"
-       }}
-    )
+    Support.Scheduler.schedule_relative_sequence(parent_pid, [
+      {{:agent_activity, analysis_id, "⭐ Reputation Analyst", "Calculating reputation score..."}, 7000},
+      {{:intelligence_update, analysis_id, :reputation_score,
+        %{
+          score: 75,
+          factors: ["Clean domain", "Minor breach exposure", "Active social presence"],
+          risk_level: "low"
+        }}, 2000}
+    ])
   end
 
   defp update_analysis_results(socket, progress) do
@@ -2257,9 +2212,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   end
 
   defp simulate_dns_analysis(analysis_id, _domain) do
-    Process.sleep(1500)
-
-    send(
+    # Event-driven DNS analysis simulation (replaces Process.sleep)
+    Support.Scheduler.schedule_after(
       self(),
       {:intelligence_update, analysis_id, :dns_records,
        %{
@@ -2269,14 +2223,14 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
          txt_records: ["v=spf1 -all"],
          domain_verification: "verified",
          cdn_detection: "Cloudflare"
-       }}
+       }},
+      1500
     )
   end
 
   defp simulate_whois_analysis(analysis_id, domain) do
-    Process.sleep(2000)
-
-    send(
+    # Event-driven WHOIS analysis simulation (replaces Process.sleep)
+    Support.Scheduler.schedule_after(
       self(),
       {:intelligence_update, analysis_id, :whois,
        %{
@@ -2288,14 +2242,14 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
          org_name: "Internet Assigned Numbers Authority",
          privacy_protected: false,
          status: ["clientTransferProhibited"]
-       }}
+       }},
+      2000
     )
   end
 
   defp simulate_ssl_analysis(analysis_id, domain) do
-    Process.sleep(2500)
-
-    send(
+    # Event-driven SSL analysis simulation (replaces Process.sleep)
+    Support.Scheduler.schedule_after(
       self(),
       {:intelligence_update, analysis_id, :ssl_info,
        %{
@@ -2308,14 +2262,14 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
          key_size: 2048,
          san_domains: ["www.#{domain}"],
          security_grade: "A+"
-       }}
+       }},
+      2500
     )
   end
 
   defp simulate_security_analysis(analysis_id, _domain) do
-    Process.sleep(3000)
-
-    send(
+    # Event-driven security analysis simulation (replaces Process.sleep)
+    Support.Scheduler.schedule_after(
       self(),
       {:intelligence_update, analysis_id, :security,
        %{
@@ -2329,14 +2283,14 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
          vulnerability_scan: "clean",
          malware_detection: "clean",
          reputation_score: 95
-       }}
+       }},
+      3000
     )
   end
 
   defp simulate_threat_intelligence(analysis_id, _domain) do
-    Process.sleep(3500)
-
-    send(
+    # Event-driven threat intelligence simulation (replaces Process.sleep)
+    Support.Scheduler.schedule_after(
       self(),
       {:intelligence_update, analysis_id, :threat_intelligence,
        %{
@@ -2349,35 +2303,36 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
          historical_incidents: [],
          risk_score: "low",
          confidence: 98
-       }}
+       }},
+      3500
     )
   end
 
   defp simulate_subdomain_enumeration(analysis_id, domain) do
-    Process.sleep(4000)
-
-    send(
+    # Event-driven subdomain enumeration simulation (replaces Process.sleep)
+    Support.Scheduler.schedule_after(
       self(),
       {:intelligence_update, analysis_id, :subdomains,
        [
          %{subdomain: "www.#{domain}", status: "active", ip: "93.184.216.34"},
          %{subdomain: "mail.#{domain}", status: "active", ip: "93.184.216.35"},
          %{subdomain: "ftp.#{domain}", status: "inactive", ip: nil}
-       ]}
+       ]},
+      4000
     )
   end
 
   defp simulate_technology_detection(analysis_id, _domain) do
-    Process.sleep(2800)
-
-    send(
+    # Event-driven technology detection simulation (replaces Process.sleep)
+    Support.Scheduler.schedule_after(
       self(),
       {:intelligence_update, analysis_id, :technologies,
        [
          %{name: "Nginx", category: "Web Server", version: "1.18.0"},
          %{name: "Let's Encrypt", category: "SSL Certificate", version: nil},
          %{name: "Cloudflare", category: "CDN", version: nil}
-       ]}
+       ]},
+      2800
     )
   end
 

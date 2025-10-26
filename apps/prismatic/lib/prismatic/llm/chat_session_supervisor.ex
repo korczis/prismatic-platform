@@ -298,7 +298,7 @@ defmodule Prismatic.LLM.ChatSessionSupervisor do
     active_conversations = list_active_conversations()
 
     # Check each session's idle time and terminate if needed
-    # TODO: Re-enable when PrismaticWeb.LLM.ChatSession is available in this context
+    # TODO(PLAT-1145): Re-enable when PrismaticWeb.LLM.ChatSession is available in this context [priority:low, misc]
     # This creates a circular dependency between prismatic and prismatic_web apps
     terminated_count =
       Enum.reduce(active_conversations, 0, fn _conversation_id, acc ->

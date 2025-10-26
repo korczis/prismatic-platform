@@ -41,29 +41,36 @@ defmodule Prismatic.LLM.Provider do
       {:ok, stream} = Provider.stream(provider, messages, context, opts)
   """
 
-  @type capability :: :reasoning | :multimodal | :fast_context | :coding |
-                     :math | :creative | :factual | :conversational
+  @type capability ::
+          :reasoning
+          | :multimodal
+          | :fast_context
+          | :coding
+          | :math
+          | :creative
+          | :factual
+          | :conversational
 
   @type provider_state :: %{
-    tokens_used: non_neg_integer(),
-    last_response: term() | nil,
-    health_status: :healthy | :degraded | :unhealthy,
-    performance_metrics: %{
-      avg_response_time_ms: float(),
-      success_rate: float(),
-      requests_count: non_neg_integer()
-    }
-  }
+          tokens_used: non_neg_integer(),
+          last_response: term() | nil,
+          health_status: :healthy | :degraded | :unhealthy,
+          performance_metrics: %{
+            avg_response_time_ms: float(),
+            success_rate: float(),
+            requests_count: non_neg_integer()
+          }
+        }
 
   @type t :: %__MODULE__{
-    id: atom(),
-    name: String.t(),
-    interface: module(),
-    capabilities: [capability()],
-    state: provider_state(),
-    config: map(),
-    metadata: map()
-  }
+          id: atom(),
+          name: String.t(),
+          interface: module(),
+          capabilities: [capability()],
+          state: provider_state(),
+          config: map(),
+          metadata: map()
+        }
 
   @enforce_keys [:id, :name, :interface, :capabilities]
   defstruct [
@@ -126,7 +133,7 @@ defmodule Prismatic.LLM.Provider do
   Generate embeddings using the provider.
   """
   @spec embed(t(), String.t() | [String.t()], keyword()) ::
-    {:ok, [float()] | [[float()]]} | {:error, term()}
+          {:ok, [float()] | [[float()]]} | {:error, term()}
   def embed(%Provider{} = provider, text, opts \\ []) do
     if :embeddings in provider.capabilities do
       provider.interface.embed(text, opts)
@@ -156,22 +163,25 @@ defmodule Prismatic.LLM.Provider do
 
     # Calculate new average response time
     new_avg_response_time =
-      (current_metrics.avg_response_time_ms * current_metrics.requests_count + response_time) / new_count
+      (current_metrics.avg_response_time_ms * current_metrics.requests_count + response_time) /
+        new_count
 
     # Calculate new success rate
-    successes = case result do
-      :success -> round(current_metrics.success_rate * current_metrics.requests_count) + 1
-      :error -> round(current_metrics.success_rate * current_metrics.requests_count)
-    end
+    successes =
+      case result do
+        :success -> round(current_metrics.success_rate * current_metrics.requests_count) + 1
+        :error -> round(current_metrics.success_rate * current_metrics.requests_count)
+      end
 
     new_success_rate = successes / new_count
 
     # Update health status based on success rate
-    new_health_status = cond do
-      new_success_rate >= 0.95 -> :healthy
-      new_success_rate >= 0.80 -> :degraded
-      true -> :unhealthy
-    end
+    new_health_status =
+      cond do
+        new_success_rate >= 0.95 -> :healthy
+        new_success_rate >= 0.80 -> :degraded
+        true -> :unhealthy
+      end
 
     new_metrics = %{
       avg_response_time_ms: new_avg_response_time,
@@ -180,9 +190,9 @@ defmodule Prismatic.LLM.Provider do
     }
 
     new_state = %{
-      provider.state |
-      performance_metrics: new_metrics,
-      health_status: new_health_status
+      provider.state
+      | performance_metrics: new_metrics,
+        health_status: new_health_status
     }
 
     %{provider | state: new_state}
@@ -202,18 +212,20 @@ defmodule Prismatic.LLM.Provider do
   """
   @spec suitability_score(t(), [capability()]) :: float()
   def suitability_score(%Provider{} = provider, required_capabilities) do
-    capability_score = Enum.count(required_capabilities, &has_capability?(provider, &1)) /
-                      max(length(required_capabilities), 1)
+    capability_score =
+      Enum.count(required_capabilities, &has_capability?(provider, &1)) /
+        max(length(required_capabilities), 1)
 
-    health_score = case provider.state.health_status do
-      :healthy -> 1.0
-      :degraded -> 0.7
-      :unhealthy -> 0.3
-    end
+    health_score =
+      case provider.state.health_status do
+        :healthy -> 1.0
+        :degraded -> 0.7
+        :unhealthy -> 0.3
+      end
 
     performance_score = min(provider.state.performance_metrics.success_rate, 1.0)
 
     # Weighted average: capabilities (50%), health (30%), performance (20%)
-    (capability_score * 0.5) + (health_score * 0.3) + (performance_score * 0.2)
+    capability_score * 0.5 + health_score * 0.3 + performance_score * 0.2
   end
 end

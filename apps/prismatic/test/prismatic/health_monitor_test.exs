@@ -148,17 +148,12 @@ defmodule Prismatic.HealthMonitorTest do
 
   setup do
     # Start ApplicationRegistry
-    start_supervised!(
-      {ApplicationRegistry, enable_mcp_sync: false, enable_blackboard: false}
-    )
+    start_supervised!({ApplicationRegistry, enable_mcp_sync: false, enable_blackboard: false})
 
     # Start HealthMonitor with short interval for testing
     start_supervised!(
       {HealthMonitor,
-       check_interval: 100,
-       failure_threshold: 3,
-       check_timeout: 50,
-       parallel_checks: true}
+       check_interval: 100, failure_threshold: 3, check_timeout: 50, parallel_checks: true}
     )
 
     # Subscribe to health monitor events

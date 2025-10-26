@@ -110,7 +110,7 @@ defmodule Prismatic.DataSources.Connectors.CzechJustice do
   end
 
   defp parse_html(html, config) do
-    # TODO: Implement proper HTML parsing with Floki
+    # TODO(PLAT-1133): Implement proper HTML parsing with Floki [priority:high, misc]
     # For now, return placeholder structure
 
     {:ok,

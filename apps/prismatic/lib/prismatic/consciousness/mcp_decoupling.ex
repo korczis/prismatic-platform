@@ -31,11 +31,16 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   use GenServer
   require Logger
 
-  @max_indexing_rate 10  # updates per second
-  @debounce_window 500   # milliseconds
-  @cascade_threshold 5   # consecutive updates before cascade detected
-  @circuit_breaker_duration 10_000  # 10 seconds
-  @significance_threshold 0.3  # Minimum change significance for indexing
+  # updates per second
+  @max_indexing_rate 10
+  # milliseconds
+  @debounce_window 500
+  # consecutive updates before cascade detected
+  @cascade_threshold 5
+  # 10 seconds
+  @circuit_breaker_duration 10_000
+  # Minimum change significance for indexing
+  @significance_threshold 0.3
 
   defmodule State do
     @moduledoc false
@@ -192,29 +197,34 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   def handle_call(:monitor_cascades, _from, state) do
     now = System.monotonic_time(:millisecond)
 
-    recent_cascades = state.cascade_detections
-    |> Enum.filter(fn detection ->
-      (now - detection.detected_at) < 60_000  # Last minute
-    end)
-    |> length()
+    recent_cascades =
+      state.cascade_detections
+      |> Enum.filter(fn detection ->
+        # Last minute
+        now - detection.detected_at < 60_000
+      end)
+      |> length()
 
-    active_circuit_breakers = state.circuit_breakers
-    |> Enum.filter(fn {_id, timestamp} ->
-      (now - timestamp) < @circuit_breaker_duration
-    end)
-    |> length()
+    active_circuit_breakers =
+      state.circuit_breakers
+      |> Enum.filter(fn {_id, timestamp} ->
+        now - timestamp < @circuit_breaker_duration
+      end)
+      |> length()
 
-    pending_updates_count = state.pending_updates
-    |> Map.values()
-    |> Enum.map(&length/1)
-    |> Enum.sum()
+    pending_updates_count =
+      state.pending_updates
+      |> Map.values()
+      |> Enum.map(&length/1)
+      |> Enum.sum()
 
-    status = cond do
-      recent_cascades > 10 -> :critical
-      recent_cascades > 5 -> :warning
-      recent_cascades > 0 -> :elevated
-      true -> :normal
-    end
+    status =
+      cond do
+        recent_cascades > 10 -> :critical
+        recent_cascades > 5 -> :warning
+        recent_cascades > 0 -> :elevated
+        true -> :normal
+      end
 
     result = %{
       status: status,
@@ -254,10 +264,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
     updates_processed = count_pending_updates(state)
 
     # Clear pending updates and debounce timers
-    new_state = %{state |
-      pending_updates: %{},
-      debounce_timers: %{}
-    }
+    new_state = %{state | pending_updates: %{}, debounce_timers: %{}}
 
     {:reply, {:ok, updates_processed}, new_state}
   end
@@ -269,16 +276,18 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
     now = System.monotonic_time(:millisecond)
 
     # Activate circuit breakers for all tracked frames
-    new_circuit_breakers = state.indexing_rates
-    |> Map.keys()
-    |> Enum.map(fn frame_id -> {frame_id, now} end)
-    |> Map.new()
+    new_circuit_breakers =
+      state.indexing_rates
+      |> Map.keys()
+      |> Enum.map(fn frame_id -> {frame_id, now} end)
+      |> Map.new()
 
     # Clear all pending updates
-    new_state = %{state |
-      circuit_breakers: new_circuit_breakers,
-      pending_updates: %{},
-      debounce_timers: %{}
+    new_state = %{
+      state
+      | circuit_breakers: new_circuit_breakers,
+        pending_updates: %{},
+        debounce_timers: %{}
     }
 
     {:reply, :ok, new_state}
@@ -289,27 +298,26 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
     now = System.monotonic_time(:millisecond)
 
     # Update indexing rate
-    new_indexing_rates = Map.update(
-      state.indexing_rates,
-      frame_id,
-      [{update_type, now}],
-      fn history ->
-        # Keep last second of history
-        recent = Enum.filter(history, fn {_type, timestamp} ->
-          (now - timestamp) < 1_000
-        end)
+    new_indexing_rates =
+      Map.update(
+        state.indexing_rates,
+        frame_id,
+        [{update_type, now}],
+        fn history ->
+          # Keep last second of history
+          recent =
+            Enum.filter(history, fn {_type, timestamp} ->
+              now - timestamp < 1_000
+            end)
 
-        [{update_type, now} | recent] |> Enum.take(20)
-      end
-    )
+          [{update_type, now} | recent] |> Enum.take(20)
+        end
+      )
 
     # Update last indexed timestamp
     new_last_indexed = Map.put(state.last_indexed, frame_id, now)
 
-    new_state = %{state |
-      indexing_rates: new_indexing_rates,
-      last_indexed: new_last_indexed
-    }
+    new_state = %{state | indexing_rates: new_indexing_rates, last_indexed: new_last_indexed}
 
     {:noreply, new_state}
   end
@@ -322,12 +330,15 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
         {:noreply, state}
 
       pending ->
-        Logger.debug("[MCPDecoupling] Flushing debounced updates for: #{frame_id} (#{length(pending)} updates)")
+        Logger.debug(
+          "[MCPDecoupling] Flushing debounced updates for: #{frame_id} (#{length(pending)} updates)"
+        )
 
         # Remove from pending and debounce timers
-        new_state = %{state |
-          pending_updates: Map.delete(state.pending_updates, frame_id),
-          debounce_timers: Map.delete(state.debounce_timers, frame_id)
+        new_state = %{
+          state
+          | pending_updates: Map.delete(state.pending_updates, frame_id),
+            debounce_timers: Map.delete(state.debounce_timers, frame_id)
         }
 
         # Track the batch indexing
@@ -348,23 +359,28 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
 
   defp circuit_breaker_active?(state, frame_id) do
     case Map.get(state.circuit_breakers, frame_id) do
-      nil -> false
+      nil ->
+        false
+
       timestamp ->
         now = System.monotonic_time(:millisecond)
-        (now - timestamp) < @circuit_breaker_duration
+        now - timestamp < @circuit_breaker_duration
     end
   end
 
   defp cascade_detected?(state, frame_id) do
     case Map.get(state.indexing_rates, frame_id) do
-      nil -> false
+      nil ->
+        false
+
       history ->
         now = System.monotonic_time(:millisecond)
 
         # Count recent updates (last second)
-        recent_count = Enum.count(history, fn {_type, timestamp} ->
-          (now - timestamp) < 1_000
-        end)
+        recent_count =
+          Enum.count(history, fn {_type, timestamp} ->
+            now - timestamp < 1_000
+          end)
 
         recent_count >= @cascade_threshold
     end
@@ -372,14 +388,17 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
 
   defp rate_limited?(state, frame_id) do
     case Map.get(state.indexing_rates, frame_id) do
-      nil -> false
+      nil ->
+        false
+
       history ->
         now = System.monotonic_time(:millisecond)
 
         # Count updates in last second
-        recent_count = Enum.count(history, fn {_type, timestamp} ->
-          (now - timestamp) < 1_000
-        end)
+        recent_count =
+          Enum.count(history, fn {_type, timestamp} ->
+            now - timestamp < 1_000
+          end)
 
         recent_count >= @max_indexing_rate
     end
@@ -387,10 +406,12 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
 
   defp should_debounce?(state, frame_id) do
     case Map.get(state.last_indexed, frame_id) do
-      nil -> false
+      nil ->
+        false
+
       last_indexed ->
         now = System.monotonic_time(:millisecond)
-        (now - last_indexed) < @debounce_window
+        now - last_indexed < @debounce_window
     end
   end
 
@@ -398,31 +419,30 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
     now = System.monotonic_time(:millisecond)
 
     # Add to pending updates
-    new_pending = Map.update(
-      state.pending_updates,
-      frame_id,
-      [{update_type, now}],
-      fn pending -> [{update_type, now} | pending] end
-    )
+    new_pending =
+      Map.update(
+        state.pending_updates,
+        frame_id,
+        [{update_type, now}],
+        fn pending -> [{update_type, now} | pending] end
+      )
 
     # Set/reset debounce timer
-    new_debounce_timers = case Map.get(state.debounce_timers, frame_id) do
-      nil ->
-        # Create new timer
-        timer_ref = Process.send_after(self(), {:debounce_flush, frame_id}, @debounce_window)
-        Map.put(state.debounce_timers, frame_id, timer_ref)
+    new_debounce_timers =
+      case Map.get(state.debounce_timers, frame_id) do
+        nil ->
+          # Create new timer
+          timer_ref = Process.send_after(self(), {:debounce_flush, frame_id}, @debounce_window)
+          Map.put(state.debounce_timers, frame_id, timer_ref)
 
-      existing_timer ->
-        # Cancel and recreate timer (reset debounce window)
-        Process.cancel_timer(existing_timer)
-        timer_ref = Process.send_after(self(), {:debounce_flush, frame_id}, @debounce_window)
-        Map.put(state.debounce_timers, frame_id, timer_ref)
-    end
+        existing_timer ->
+          # Cancel and recreate timer (reset debounce window)
+          Process.cancel_timer(existing_timer)
+          timer_ref = Process.send_after(self(), {:debounce_flush, frame_id}, @debounce_window)
+          Map.put(state.debounce_timers, frame_id, timer_ref)
+      end
 
-    %{state |
-      pending_updates: new_pending,
-      debounce_timers: new_debounce_timers
-    }
+    %{state | pending_updates: new_pending, debounce_timers: new_debounce_timers}
   end
 
   defp record_cascade(state, frame_id) do
@@ -435,43 +455,46 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
     new_cascade_count = state.cascade_count + 1
 
     # Activate circuit breaker
-    new_circuit_breakers = Map.put(
-      state.circuit_breakers,
-      frame_id,
-      System.monotonic_time(:millisecond)
+    new_circuit_breakers =
+      Map.put(
+        state.circuit_breakers,
+        frame_id,
+        System.monotonic_time(:millisecond)
+      )
+
+    Logger.error(
+      "[MCPDecoupling] Cascade #{new_cascade_count}: Activating circuit breaker for #{frame_id}"
     )
 
-    Logger.error("[MCPDecoupling] Cascade #{new_cascade_count}: Activating circuit breaker for #{frame_id}")
-
-    %{state |
-      cascade_detections: new_cascade_detections,
-      cascade_count: new_cascade_count,
-      circuit_breakers: new_circuit_breakers
+    %{
+      state
+      | cascade_detections: new_cascade_detections,
+        cascade_count: new_cascade_count,
+        circuit_breakers: new_circuit_breakers
     }
   end
 
   defp track_indexing_internal(state, frame_id, update_type) do
     now = System.monotonic_time(:millisecond)
 
-    new_indexing_rates = Map.update(
-      state.indexing_rates,
-      frame_id,
-      [{update_type, now}],
-      fn history ->
-        recent = Enum.filter(history, fn {_type, timestamp} ->
-          (now - timestamp) < 1_000
-        end)
+    new_indexing_rates =
+      Map.update(
+        state.indexing_rates,
+        frame_id,
+        [{update_type, now}],
+        fn history ->
+          recent =
+            Enum.filter(history, fn {_type, timestamp} ->
+              now - timestamp < 1_000
+            end)
 
-        [{update_type, now} | recent] |> Enum.take(20)
-      end
-    )
+          [{update_type, now} | recent] |> Enum.take(20)
+        end
+      )
 
     new_last_indexed = Map.put(state.last_indexed, frame_id, now)
 
-    %{state |
-      indexing_rates: new_indexing_rates,
-      last_indexed: new_last_indexed
-    }
+    %{state | indexing_rates: new_indexing_rates, last_indexed: new_last_indexed}
   end
 
   defp count_active_circuit_breakers(state) do
@@ -479,7 +502,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
 
     state.circuit_breakers
     |> Enum.count(fn {_id, timestamp} ->
-      (now - timestamp) < @circuit_breaker_duration
+      now - timestamp < @circuit_breaker_duration
     end)
   end
 

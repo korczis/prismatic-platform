@@ -1,0 +1,271 @@
+{
+  "dashboard": {
+    "title": "Prismatic - Hygiene Operations",
+    "tags": ["prismatic", "hygiene", "scheduler", "atom-validator"],
+    "timezone": "utc",
+    "schemaVersion": 38,
+    "version": 1,
+    "refresh": "10s",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Scheduler Performance (p50/p95/p99)",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "histogram_quantile(0.50, rate(prismatic_hygiene_scheduler_duration_μs_bucket[5m]))",
+            "legendFormat": "p50",
+            "datasource": "Prometheus"
+          },
+          {
+            "refId": "B",
+            "expr": "histogram_quantile(0.95, rate(prismatic_hygiene_scheduler_duration_μs_bucket[5m]))",
+            "legendFormat": "p95",
+            "datasource": "Prometheus"
+          },
+          {
+            "refId": "C",
+            "expr": "histogram_quantile(0.99, rate(prismatic_hygiene_scheduler_duration_μs_bucket[5m]))",
+            "legendFormat": "p99",
+            "datasource": "Prometheus"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "µs",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "green"},
+                {"value": 100, "color": "yellow"},
+                {"value": 1000, "color": "red"}
+              ]
+            }
+          }
+        },
+        "options": {
+          "legend": {"displayMode": "table", "placement": "right"},
+          "tooltip": {"mode": "multi"}
+        }
+      },
+      {
+        "id": 2,
+        "title": "Active Timers",
+        "type": "gauge",
+        "gridPos": {"h": 8, "w": 6, "x": 12, "y": 0},
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "prismatic_hygiene_scheduler_active_timers",
+            "legendFormat": "Active Timers",
+            "datasource": "Prometheus"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "green"},
+                {"value": 500, "color": "yellow"},
+                {"value": 1000, "color": "red"}
+              ]
+            },
+            "min": 0,
+            "max": 1500
+          }
+        },
+        "options": {
+          "showThresholdLabels": true,
+          "showThresholdMarkers": true
+        }
+      },
+      {
+        "id": 3,
+        "title": "Atom Validation Rate",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 6, "x": 18, "y": 0},
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "rate(prismatic_hygiene_atom_validator_validate_total{result=\"ok\"}[5m])",
+            "legendFormat": "Success",
+            "datasource": "Prometheus"
+          },
+          {
+            "refId": "B",
+            "expr": "rate(prismatic_hygiene_atom_validator_validate_total{result=\"error\"}[5m])",
+            "legendFormat": "Errors",
+            "datasource": "Prometheus"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps",
+            "color": {"mode": "palette-classic"}
+          }
+        }
+      },
+      {
+        "id": 4,
+        "title": "Atom Validation Latency Distribution",
+        "type": "heatmap",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "rate(prismatic_hygiene_atom_validator_duration_μs_bucket[5m])",
+            "legendFormat": "{{le}}",
+            "datasource": "Prometheus",
+            "format": "heatmap"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "µs"
+          }
+        },
+        "options": {
+          "calculate": true,
+          "color": {
+            "scheme": "Spectral",
+            "min": 0,
+            "max": 1000
+          }
+        }
+      },
+      {
+        "id": 5,
+        "title": "Rate Limiter Token Availability",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "prismatic_hygiene_scheduler_rate_limit_tokens_available",
+            "legendFormat": "{{bucket}}",
+            "datasource": "Prometheus"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "red"},
+                {"value": 5, "color": "yellow"},
+                {"value": 10, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 6,
+        "title": "Scheduler Operations by Type",
+        "type": "piechart",
+        "gridPos": {"h": 8, "w": 8, "x": 0, "y": 16},
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "sum by (operation) (rate(prismatic_hygiene_scheduler_total[5m]))",
+            "legendFormat": "{{operation}}",
+            "datasource": "Prometheus"
+          }
+        ],
+        "options": {
+          "legend": {"displayMode": "table", "placement": "right"},
+          "pieType": "pie"
+        }
+      },
+      {
+        "id": 7,
+        "title": "Backoff Calculations",
+        "type": "stat",
+        "gridPos": {"h": 8, "w": 8, "x": 8, "y": 16},
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "sum(rate(prismatic_hygiene_scheduler_backoff_total[5m]))",
+            "legendFormat": "Backoffs/sec",
+            "datasource": "Prometheus"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "green"},
+                {"value": 10, "color": "yellow"},
+                {"value": 50, "color": "red"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 8,
+        "title": "Validation Error Trend",
+        "type": "bargauge",
+        "gridPos": {"h": 8, "w": 8, "x": 16, "y": 16},
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "sum_over_time(prismatic_hygiene_atom_validator_validate_total{result=\"error\"}[1h])",
+            "legendFormat": "Errors (1h)",
+            "datasource": "Prometheus"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "green"},
+                {"value": 10, "color": "yellow"},
+                {"value": 50, "color": "red"}
+              ]
+            }
+          }
+        },
+        "options": {
+          "orientation": "horizontal"
+        }
+      }
+    ],
+    "templating": {
+      "list": [
+        {
+          "name": "datasource",
+          "type": "datasource",
+          "query": "prometheus",
+          "current": {"text": "Prometheus", "value": "Prometheus"}
+        },
+        {
+          "name": "interval",
+          "type": "interval",
+          "query": "1m,5m,10m,30m,1h",
+          "current": {"text": "5m", "value": "5m"}
+        }
+      ]
+    },
+    "annotations": {
+      "list": [
+        {
+          "name": "Deployments",
+          "datasource": "Prometheus",
+          "expr": "changes(prismatic_build_info[5m]) > 0",
+          "iconColor": "blue",
+          "enable": true
+        }
+      ]
+    }
+  }
+}

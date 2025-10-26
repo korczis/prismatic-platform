@@ -186,7 +186,7 @@ defmodule Prismatic.CrossDomain.Supervisor do
          end) do
       {_id, pid, _type, _modules} when is_pid(pid) ->
         try do
-          # TODO: Implement actual state retrieval via GenServer.call
+          # TODO(PLAT-1132): Implement actual state retrieval via GenServer.call [priority:high, misc]
           %{
             active_domains: [:storage, :analytics, :web, :llm],
             subscriptions: 0,

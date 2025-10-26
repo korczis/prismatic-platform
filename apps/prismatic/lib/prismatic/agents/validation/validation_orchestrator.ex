@@ -303,7 +303,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     session_id = Map.get(task, :session_id)
 
     case get_validation_session_status(session_id) do
-      # TODO: Uncomment when get_validation_session_status/1 is implemented
+      # TODO(PLAT-1105): Uncomment when get_validation_session_status/1 is implemented [priority:high, misc]
       # {:ok, session_status} ->
       #   result = %{
       #     session_id: session_id,
@@ -761,7 +761,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
           {:error, _} -> start_validation_agent(agent_type, agent_id, custom_state)
         end
 
-        # TODO: Uncomment when check_agent_health returns these error types
+        # TODO(PLAT-1106): Uncomment when check_agent_health returns these error types [priority:low, observability]
         # {:ok, :unhealthy} ->
         #   # Restart unhealthy agent
         #   start_validation_agent(agent_type, agent_id, custom_state)
@@ -1485,6 +1485,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
 
     {:noreply, Map.put(state, :custom_state, updated_custom_state)}
   end
-# Catch-all for unhandled messages
-def handle_info(_msg, state), do: {:noreply, state}
+
+  # Catch-all for unhandled messages
+  def handle_info(_msg, state), do: {:noreply, state}
 end

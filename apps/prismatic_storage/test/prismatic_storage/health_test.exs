@@ -19,7 +19,9 @@ defmodule PrismaticStorage.HealthTest do
     end
 
     def get(adapter, key, _opts \\ []) do
-      if adapter.fail_connectivity, do: {:error, :read_failed}, else: {:ok, Map.get(adapter.data, key, "ok")}
+      if adapter.fail_connectivity,
+        do: {:error, :read_failed},
+        else: {:ok, Map.get(adapter.data, key, "ok")}
     end
 
     def delete(adapter, key, _opts \\ []) do

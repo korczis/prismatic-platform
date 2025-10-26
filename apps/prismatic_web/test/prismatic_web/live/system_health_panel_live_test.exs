@@ -1,7 +1,10 @@
 defmodule PrismaticWeb.SystemHealthPanelLiveTest do
-  use PrismaticWeb.ConnCase, async: true
+  use PrismaticWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
+
+  # Use shared test authentication helper from ConnCase for protected route
+  setup [:register_and_log_in_user]
 
   describe "SystemHealthPanelLive" do
     test "renders page", %{conn: conn} do

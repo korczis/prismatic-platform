@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="cs" class="h-full scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <.live_title default="Prismatic Catch - Digital Due Diligence">
+      {assigns[:page_title]}
+    </.live_title>
+    
+<!-- SEO Meta Tags -->
+    <meta
+      name="description"
+      content="Epistemická analýza konzistence výpovědí. Nástroj pro ověření pravdy s AI-powered trust analysis. Digital Due Diligence pro český trh."
+    />
+    <meta
+      name="keywords"
+      content="trust analysis, due diligence, ověření pravdy, epistemická analýza, AI analýza, důvěryhodnost"
+    />
+    
+<!-- Open Graph Tags -->
+    <meta property="og:title" content="Prismatic Catch - Digital Due Diligence & Trust Analysis" />
+    <meta
+      property="og:description"
+      content="Epistemická analýza konzistence výpovědí. Měříme důvěru, ne drby."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Prismatic Catch" />
+    <meta property="og:locale" content="cs_CZ" />
+    
+<!-- Twitter Card Tags -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Prismatic Catch - Digital Due Diligence" />
+    <meta
+      name="twitter:description"
+      content="Epistemická analýza konzistence výpovědí s AI."
+    />
+    
+<!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" />
+    
+<!-- Preload critical assets -->
+    <link rel="preload" href={~p"/assets/app.css"} as="style" />
+    <link rel="preload" href={~p"/assets/app.js"} as="script" />
+
+    <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
+    <script defer phx-track-static type="text/javascript" src={~p"/assets/app.js"}>
+    </script>
+    
+<!-- Flowbite theme (always light for landing) -->
+    <script>
+      (() => {
+        // Landing page - always use light theme for consistency
+        if (document.documentElement && document.documentElement.classList) {
+          document.documentElement.classList.remove("dark");
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-white antialiased">
+    <!-- NO NAVIGATION - Clean landing page -->
+
+    <!-- Main Content Area (full width, no container) -->
+    <main>
+      {@inner_content}
+    </main>
+  </body>
+</html>

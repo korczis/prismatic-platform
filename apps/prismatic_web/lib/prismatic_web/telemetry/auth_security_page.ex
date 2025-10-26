@@ -29,7 +29,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
 
   @impl true
   def render_page(_assigns) do
-    # TODO: Fix nav_bar and nav_item functions - they conflict with Phoenix.LiveDashboard.PageBuilder
+    # TODO(PLAT-313): Fix nav_bar and nav_item functions - they conflict with Phoenix.LiveDashboard.PageBuilder [priority:medium, web_features]
     # nav_bar([
     #   nav_item("Overview", "overview"),
     #   nav_item("Cache", "cache"),

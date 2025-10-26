@@ -69,7 +69,6 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapterTest do
 
       assert ProviderAdapter.validate_options(opts) == :ok
     end
-    end
 
     test "rejects unsupported provider" do
       opts = %{
@@ -87,7 +86,8 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapterTest do
       opts = %{
         mode: :sync,
         provider: :openai,
-        temperature: 3.0,  # Too high
+        # Too high
+        temperature: 3.0,
         timeout: 30_000,
         run_id: "test_run"
       }

@@ -15,6 +15,9 @@ defmodule PrismaticWeb.SocietiesApiController do
   alias Prismatic.Societies
   alias PrismaticWeb.Schemas.SocietiesSchemas
 
+  # Security: Whitelist for society member roles (prevents atom exhaustion)
+  @valid_member_roles ~w(leader coordinator specialist observer admin moderator)a
+
   action_fallback PrismaticWeb.FallbackController
 
   ## Society Management
@@ -248,7 +251,8 @@ defmodule PrismaticWeb.SocietiesApiController do
 
   def add_member(conn, %{"id" => id, "agent_id" => agent_id, "role" => role}) do
     society = Societies.get_society!(id)
-    role_atom = String.to_atom(role)
+    # Security: Validate role against whitelist
+    role_atom = Support.AtomValidator.validate_atom(role, @valid_member_roles, :specialist)
 
     case Societies.add_member(society, agent_id, role_atom) do
       {:ok, member} ->
@@ -487,15 +491,15 @@ defmodule PrismaticWeb.SocietiesApiController do
     }
   end
 
-  def render("show.json", %{society: society}) do
-    %{data: society_json(society)}
-  end
-
   def render("show.json", %{society: society, stats: stats}) do
     %{
       data: society_json(society),
       stats: stats
     }
+  end
+
+  def render("show.json", %{society: society}) do
+    %{data: society_json(society)}
   end
 
   def render("members.json", %{members: members}) do

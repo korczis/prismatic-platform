@@ -523,7 +523,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   # These would be implemented with actual business logic
 
   defp calculate_aggregated_metric(_agents, metric_type) do
-    # TODO: Implement actual metric aggregation from agent executions
+    # TODO(PLAT-322): Implement actual metric aggregation from agent executions [priority:medium, telemetry]
     case metric_type do
       "revenue" -> "$12.4M"
       "profit_margin" -> 18.7

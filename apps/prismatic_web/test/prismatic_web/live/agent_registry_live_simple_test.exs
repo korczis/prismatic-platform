@@ -1,7 +1,10 @@
 defmodule PrismaticWeb.AgentRegistryLiveSimpleTest do
-  use PrismaticWeb.ConnCase, async: true
+  use PrismaticWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
+
+  # Use shared test authentication helper from ConnCase
+  setup [:register_and_log_in_user]
 
   describe "Agent Registry LiveView" do
     test "connects and renders successfully", %{conn: conn} do

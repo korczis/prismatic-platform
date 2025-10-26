@@ -344,10 +344,18 @@ defmodule PrismaticWeb.LiveViewSmokeTest2 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/investigations/:investigation_id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/investigations/:investigation_id")
+  test "/investigations/:investigation_id (with test investigation IDs)" do
+    conn = build_conn()
+    # Test with common investigation ID formats
+    test_ids = ["inv-001", "investigation-123", "osint-456", "case-789", "probe-abc"]
+
+    for investigation_id <- test_ids do
+      result = live(conn, "/investigations/#{investigation_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/kernel mounts successfully" do
@@ -370,10 +378,18 @@ defmodule PrismaticWeb.LiveViewSmokeTest2 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/kernel/adr/:id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/kernel/adr/:id")
+  test "/kernel/adr/:id (with test ADR IDs)" do
+    conn = build_conn()
+    # Test with common ADR ID formats
+    test_ids = ["adr-001", "decision-123", "architecture-456", "design-789", "adr-abc"]
+
+    for adr_id <- test_ids do
+      result = live(conn, "/kernel/adr/#{adr_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/kernel/agents mounts successfully" do
@@ -396,10 +412,18 @@ defmodule PrismaticWeb.LiveViewSmokeTest2 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/kernel/ai-platform/:tab (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/kernel/ai-platform/:tab")
+  test "/kernel/ai-platform/:tab (with test tabs)" do
+    conn = build_conn()
+    # Test with common AI platform tab names
+    test_tabs = ["overview", "agents", "models", "config", "metrics", "society"]
+
+    for tab <- test_tabs do
+      result = live(conn, "/kernel/ai-platform/#{tab}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/kernel/blackboard mounts successfully" do
@@ -422,10 +446,18 @@ defmodule PrismaticWeb.LiveViewSmokeTest2 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/kernel/diagnostics/:id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/kernel/diagnostics/:id")
+  test "/kernel/diagnostics/:id (with test diagnostic IDs)" do
+    conn = build_conn()
+    # Test with common diagnostic ID formats
+    test_ids = ["diag-001", "check-123", "test-456", "diagnostic-789", "health-check"]
+
+    for diagnostic_id <- test_ids do
+      result = live(conn, "/kernel/diagnostics/#{diagnostic_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/kernel/llm mounts successfully" do
@@ -448,10 +480,18 @@ defmodule PrismaticWeb.LiveViewSmokeTest2 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/kernel/operations/:id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/kernel/operations/:id")
+  test "/kernel/operations/:id (with test operation IDs)" do
+    conn = build_conn()
+    # Test with common operation ID formats
+    test_ids = ["op-001", "operation-123", "task-456", "job-789", "exec-abc"]
+
+    for operation_id <- test_ids do
+      result = live(conn, "/kernel/operations/#{operation_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/kernel/overview mounts successfully" do
@@ -504,16 +544,32 @@ defmodule PrismaticWeb.LiveViewSmokeTest2 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/labs/:id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/labs/:id")
+  test "/labs/:id (with test lab IDs)" do
+    conn = build_conn()
+    # Test with common lab ID formats
+    test_ids = ["lab-001", "experiment-123", "test-456", "research-789", "lab-abc"]
+
+    for lab_id <- test_ids do
+      result = live(conn, "/labs/#{lab_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
-  @tag :skip
-  test "/labs/:id/sessions (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/labs/:id/sessions")
+  test "/labs/:id/sessions (with test lab IDs)" do
+    conn = build_conn()
+    # Test with common lab ID formats
+    test_ids = ["lab-001", "experiment-123", "test-456", "research-789", "lab-abc"]
+
+    for lab_id <- test_ids do
+      result = live(conn, "/labs/#{lab_id}/sessions")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 
   test "/labs/new mounts successfully" do
@@ -536,9 +592,17 @@ defmodule PrismaticWeb.LiveViewSmokeTest2 do
              match?({:error, {:live_redirect, _}}, result)
   end
 
-  @tag :skip
-  test "/legal/cases/:id (requires parameters)" do
-    # TODO: Implement with real parameters
-    # {:ok, _view, _html} = live(conn, ~p"/legal/cases/:id")
+  test "/legal/cases/:id (with test case IDs)" do
+    conn = build_conn()
+    # Test with common legal case ID formats
+    test_ids = ["case-001", "legal-123", "lawsuit-456", "trial-789", "case-abc"]
+
+    for case_id <- test_ids do
+      result = live(conn, "/legal/cases/#{case_id}")
+
+      assert match?({:ok, _, _}, result) or
+               match?({:error, {:redirect, _}}, result) or
+               match?({:error, {:live_redirect, _}}, result)
+    end
   end
 end

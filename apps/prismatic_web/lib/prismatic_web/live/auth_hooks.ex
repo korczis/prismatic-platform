@@ -24,10 +24,16 @@ defmodule PrismaticWeb.AuthHooks do
   alias PrismaticWeb.Accounts
 
   @doc """
-  Loads the current user from the session token.
+  LiveView on_mount hook with multiple patterns.
 
-  If no token exists, assigns `current_user` to `nil` but continues.
+  ## Patterns
+
+  - `:mount_current_user` - Loads the current user from the session token. If no token exists, assigns `current_user` to `nil` but continues.
+  - `:require_authenticated_user` - Requires an authenticated user. If no user is found, redirects to `/login`.
+  - `:redirect_if_authenticated` - Redirects authenticated users away from auth pages. Useful for login/register pages where authenticated users shouldn't be.
   """
+  def on_mount(mode, params, session, socket)
+
   def on_mount(:mount_current_user, _params, session, socket) do
     socket =
       case session["user_token"] do
@@ -47,11 +53,6 @@ defmodule PrismaticWeb.AuthHooks do
     {:cont, socket}
   end
 
-  @doc """
-  Requires an authenticated user.
-
-  If no user is found, redirects to `/login`.
-  """
   def on_mount(:require_authenticated_user, params, session, socket) do
     case on_mount(:mount_current_user, params, session, socket) do
       {:cont, socket} ->
@@ -66,11 +67,6 @@ defmodule PrismaticWeb.AuthHooks do
     end
   end
 
-  @doc """
-  Redirects authenticated users away from auth pages.
-
-  Useful for login/register pages where authenticated users shouldn't be.
-  """
   def on_mount(:redirect_if_authenticated, params, session, socket) do
     case on_mount(:mount_current_user, params, session, socket) do
       {:cont, socket} ->

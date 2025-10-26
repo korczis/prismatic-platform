@@ -98,86 +98,85 @@ defmodule Mix.Tasks.Prompt.Run do
   defp list_prompts do
     Mix.shell().info("\n📚 Available Prompts\n")
 
-    case PromptEngine.list_prompts() do
-      {:ok, prompts} ->
-        if prompts == [] do
-          Mix.shell().info("No prompts found in .claude/prompts/")
-        else
-          prompts
-          |> Enum.group_by(& &1.category)
-          |> Enum.each(fn {category, category_prompts} ->
-            Mix.shell().info("\n#{category || "general"} (#{length(category_prompts)})")
-            Mix.shell().info(String.duplicate("-", 60))
+    # PromptEngine.list_prompts/0 always returns {:ok, prompts}
+    {:ok, prompts} = PromptEngine.list_prompts()
 
-            Enum.each(category_prompts, fn prompt ->
-              Mix.shell().info("  • #{prompt.name}")
+    if prompts == [] do
+      Mix.shell().info("No prompts found in .claude/prompts/")
+    else
+      prompts
+      |> Enum.group_by(& &1.category)
+      |> Enum.each(fn {category, category_prompts} ->
+        Mix.shell().info("\n#{category || "general"} (#{length(category_prompts)})")
+        Mix.shell().info(String.duplicate("-", 60))
 
-              if prompt.description do
-                Mix.shell().info("    #{prompt.description}")
-              end
+        Enum.each(category_prompts, fn prompt ->
+          Mix.shell().info("  • #{prompt.name}")
 
-              if prompt.required_params != [] do
-                params = Enum.join(prompt.required_params, ", ")
-                Mix.shell().info("    Required params: #{params}")
-              end
-            end)
-          end)
+          if prompt.description do
+            Mix.shell().info("    #{prompt.description}")
+          end
 
-          Mix.shell().info("\n")
-        end
+          if prompt.required_params != [] do
+            params = Enum.join(prompt.required_params, ", ")
+            Mix.shell().info("    Required params: #{params}")
+          end
+        end)
+      end)
 
-      {:error, reason} ->
-        Mix.shell().error("Failed to list prompts: #{inspect(reason)}")
-        exit({:shutdown, 1})
+      Mix.shell().info("\n")
     end
   end
 
   defp show_info(prompt_name) do
-    case PromptEngine.get_metadata(prompt_name) do
-      {:ok, metadata} ->
-        Mix.shell().info("\n📄 Prompt: #{metadata.name}\n")
-        Mix.shell().info("Category: #{metadata.category || "general"}")
+    # PromptEngine.get_metadata/1 always returns {:ok, metadata}
+    # Note: Currently returns empty map - full implementation pending
+    {:ok, metadata} = PromptEngine.get_metadata(prompt_name)
 
-        if metadata.description do
-          Mix.shell().info("Description: #{metadata.description}")
-        end
+    if map_size(metadata) == 0 do
+      Mix.shell().info("\n📄 Prompt: #{prompt_name}")
+      Mix.shell().info("Note: Prompt metadata not yet implemented")
+      Mix.shell().info("Run 'mix prompt.run --list' to see available prompts\n")
+    else
+      Mix.shell().info("\n📄 Prompt: #{Map.get(metadata, :name, prompt_name)}\n")
+      Mix.shell().info("Category: #{Map.get(metadata, :category, "general")}")
 
-        Mix.shell().info("File: #{metadata.file_path}")
+      if description = Map.get(metadata, :description) do
+        Mix.shell().info("Description: #{description}")
+      end
 
-        if metadata.required_params != [] do
+      if file_path = Map.get(metadata, :file_path) do
+        Mix.shell().info("File: #{file_path}")
+      end
+
+      case Map.get(metadata, :required_params, []) do
+        [] ->
+          :ok
+
+        required_params ->
           Mix.shell().info("\nRequired Parameters:")
+          Enum.each(required_params, fn param -> Mix.shell().info("  • #{param}") end)
+      end
 
-          Enum.each(metadata.required_params, fn param ->
-            Mix.shell().info("  • #{param}")
-          end)
-        end
+      case Map.get(metadata, :optional_params, []) do
+        [] ->
+          :ok
 
-        if metadata.optional_params != [] do
+        optional_params ->
           Mix.shell().info("\nOptional Parameters:")
+          Enum.each(optional_params, fn param -> Mix.shell().info("  • #{param}") end)
+      end
 
-          Enum.each(metadata.optional_params, fn param ->
-            Mix.shell().info("  • #{param}")
-          end)
-        end
+      case Map.get(metadata, :tags, []) do
+        [] -> :ok
+        tags -> Mix.shell().info("\nTags: #{Enum.join(tags, ", ")}")
+      end
 
-        if metadata.tags != [] do
-          Mix.shell().info("\nTags: #{Enum.join(metadata.tags, ", ")}")
-        end
+      if loaded_at = Map.get(metadata, :loaded_at) do
+        Mix.shell().info("\nLoaded: #{Calendar.strftime(loaded_at, "%Y-%m-%d %H:%M:%S")}")
+      end
 
-        Mix.shell().info(
-          "\nLoaded: #{Calendar.strftime(metadata.loaded_at, "%Y-%m-%d %H:%M:%S")}"
-        )
-
-        Mix.shell().info("\n")
-
-      {:error, {:prompt_not_found, _}} ->
-        Mix.shell().error("Prompt not found: #{prompt_name}")
-        Mix.shell().info("Run 'mix prompt.run --list' to see available prompts")
-        exit({:shutdown, 1})
-
-      {:error, reason} ->
-        Mix.shell().error("Failed to get prompt info: #{inspect(reason)}")
-        exit({:shutdown, 1})
+      Mix.shell().info("\n")
     end
   end
 

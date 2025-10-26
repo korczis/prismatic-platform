@@ -153,37 +153,39 @@ defmodule Prismatic.Blackboard.Persistence do
       Logger.debug("Blackboard persistence disabled, skipping storage writes")
       {:ok, %{persistence: :disabled}}
     else
+      Logger.debug("Persisting frame to storage adapters", frame_id: frame.id)
 
-    Logger.debug("Persisting frame to storage adapters", frame_id: frame.id)
+      start_time = System.monotonic_time(:millisecond)
 
-    start_time = System.monotonic_time(:millisecond)
+      :telemetry.execute(
+        [:blackboard, :persistence, :write, :start],
+        %{system_time: System.system_time()},
+        %{frame_id: frame.id, frame_type: frame.type}
+      )
 
-    :telemetry.execute(
-      [:blackboard, :persistence, :write, :start],
-      %{system_time: System.system_time()},
-      %{frame_id: frame.id, frame_type: frame.type}
-    )
+      result = execute_cascading_writes(frame, config)
 
-    result = execute_cascading_writes(frame, config)
+      duration_ms = System.monotonic_time(:millisecond) - start_time
 
-    duration_ms = System.monotonic_time(:millisecond) - start_time
+      :telemetry.execute(
+        [:blackboard, :persistence, :write, :stop],
+        %{duration: duration_ms, system_time: System.system_time()},
+        %{frame_id: frame.id, result: result}
+      )
 
-    :telemetry.execute(
-      [:blackboard, :persistence, :write, :stop],
-      %{duration: duration_ms, system_time: System.system_time()},
-      %{frame_id: frame.id, result: result}
-    )
+      # Wrap result with metadata expected by tests
+      case result do
+        {:ok, adapter_results} ->
+          {:ok,
+           %{
+             frame_id: frame.id,
+             duration_ms: duration_ms,
+             adapters: Map.keys(adapter_results) |> Enum.map(&{&1, adapter_results[&1]})
+           }}
 
-    # Wrap result with metadata expected by tests
-    case result do
-      {:ok, adapter_results} ->
-        {:ok, %{
-          frame_id: frame.id,
-          duration_ms: duration_ms,
-          adapters: Map.keys(adapter_results) |> Enum.map(&{&1, adapter_results[&1]})
-        }}
-      error -> error
-    end
+        error ->
+          error
+      end
     end
   end
 
@@ -220,33 +222,33 @@ defmodule Prismatic.Blackboard.Persistence do
       Logger.debug("Blackboard persistence disabled, checking ETS only")
       get_from_ets(frame_id)
     else
+      Logger.debug("Retrieving frame from storage", frame_id: frame_id)
 
-    Logger.debug("Retrieving frame from storage", frame_id: frame_id)
+      :telemetry.execute(
+        [:blackboard, :persistence, :read, :start],
+        %{system_time: System.system_time()},
+        %{frame_id: frame_id}
+      )
 
-    :telemetry.execute(
-      [:blackboard, :persistence, :read, :start],
-      %{system_time: System.system_time()},
-      %{frame_id: frame_id}
-    )
+      # Always check ETS first (hot cache)
+      result =
+        case get_from_ets(frame_id) do
+          {:ok, frame} ->
+            Logger.debug("Frame found in ETS cache", frame_id: frame_id)
+            {:ok, frame}
 
-    # Always check ETS first (hot cache)
-    result = case get_from_ets(frame_id) do
-      {:ok, frame} ->
-        Logger.debug("Frame found in ETS cache", frame_id: frame_id)
-        {:ok, frame}
+          {:error, :not_found} ->
+            Logger.debug("Frame not in ETS, checking persistent storage", frame_id: frame_id)
+            retrieve_from_persistent_storage(frame_id, config)
+        end
 
-      {:error, :not_found} ->
-        Logger.debug("Frame not in ETS, checking persistent storage", frame_id: frame_id)
-        retrieve_from_persistent_storage(frame_id, config)
-    end
+      :telemetry.execute(
+        [:blackboard, :persistence, :read, :stop],
+        %{duration: 0, system_time: System.system_time()},
+        %{frame_id: frame_id, result: elem(result, 0)}
+      )
 
-    :telemetry.execute(
-      [:blackboard, :persistence, :read, :stop],
-      %{duration: 0, system_time: System.system_time()},
-      %{frame_id: frame_id, result: elem(result, 0)}
-    )
-
-    result
+      result
     end
   end
 
@@ -277,10 +279,9 @@ defmodule Prismatic.Blackboard.Persistence do
       Logger.debug("Blackboard persistence disabled, skipping storage deletion")
       :ok
     else
+      Logger.debug("Deleting frame from storage adapters", frame_id: frame_id)
 
-    Logger.debug("Deleting frame from storage adapters", frame_id: frame_id)
-
-    execute_cascading_deletes(frame_id, config)
+      execute_cascading_deletes(frame_id, config)
     end
   end
 
@@ -311,15 +312,14 @@ defmodule Prismatic.Blackboard.Persistence do
     unless config.enabled do
       %{persistence: :disabled}
     else
+      adapters = config.adapters
 
-    adapters = config.adapters
-
-    adapters
-    |> Enum.map(fn {name, adapter_config} ->
-      status = check_adapter_health(name, adapter_config)
-      {name, status}
-    end)
-    |> Map.new()
+      adapters
+      |> Enum.map(fn {name, adapter_config} ->
+        status = check_adapter_health(name, adapter_config)
+        {name, status}
+      end)
+      |> Map.new()
     end
   end
 
@@ -337,18 +337,20 @@ defmodule Prismatic.Blackboard.Persistence do
   end
 
   defp verify_critical_adapters(config) do
-    critical_adapters = config.adapters
-    |> Enum.filter(fn {_name, adapter_config} -> adapter_config.priority == :critical end)
+    critical_adapters =
+      config.adapters
+      |> Enum.filter(fn {_name, adapter_config} -> adapter_config.priority == :critical end)
 
     if Enum.empty?(critical_adapters) do
       Logger.warning("No critical storage adapters configured")
       :ok
     else
       # Verify each critical adapter is available
-      unavailable = critical_adapters
-      |> Enum.reject(fn {name, adapter_config} ->
-        check_adapter_health(name, adapter_config) == :healthy
-      end)
+      unavailable =
+        critical_adapters
+        |> Enum.reject(fn {name, adapter_config} ->
+          check_adapter_health(name, adapter_config) == :healthy
+        end)
 
       if Enum.empty?(unavailable) do
         :ok
@@ -364,53 +366,57 @@ defmodule Prismatic.Blackboard.Persistence do
     adapters = config.adapters
 
     # Separate critical and async adapters
-    {critical_adapters, async_adapters} = adapters
-    |> Enum.split_with(fn {_name, adapter_config} ->
-      adapter_config.priority == :critical and not adapter_config.async
-    end)
+    {critical_adapters, async_adapters} =
+      adapters
+      |> Enum.split_with(fn {_name, adapter_config} ->
+        adapter_config.priority == :critical and not adapter_config.async
+      end)
 
     # Execute critical writes synchronously
-    critical_results = critical_adapters
-    |> Enum.map(fn {name, adapter_config} ->
-      result = write_to_adapter(name, adapter_config, frame)
-      {name, result}
-    end)
-    |> Map.new()
+    critical_results =
+      critical_adapters
+      |> Enum.map(fn {name, adapter_config} ->
+        result = write_to_adapter(name, adapter_config, frame)
+        {name, result}
+      end)
+      |> Map.new()
 
     # Check if any critical write failed
-    critical_failures = critical_results
-    |> Enum.filter(fn {_name, result} -> match?({:error, _}, result) end)
+    critical_failures =
+      critical_results
+      |> Enum.filter(fn {_name, result} -> match?({:error, _}, result) end)
 
     if not Enum.empty?(critical_failures) do
       Logger.error("Critical storage adapter write failed", failures: critical_failures)
       {:error, {:critical_write_failed, critical_failures}}
     else
       # Execute async writes in parallel (non-blocking)
-      async_results = async_adapters
-      |> Enum.map(fn {name, adapter_config} ->
-        Task.Supervisor.async_nolink(Blackboard.TaskSupervisor, fn ->
-          result = write_to_adapter(name, adapter_config, frame)
-          {name, result}
+      async_results =
+        async_adapters
+        |> Enum.map(fn {name, adapter_config} ->
+          Task.Supervisor.async_nolink(Prismatic.Blackboard.TaskSupervisor, fn ->
+            result = write_to_adapter(name, adapter_config, frame)
+            {name, result}
+          end)
         end)
-      end)
-      |> Task.yield_many(config.async_timeout)
-      |> Enum.map(fn {task, result} ->
-        case result do
-          {:ok, {name, write_result}} ->
-            {name, write_result}
+        |> Task.yield_many(config.async_timeout)
+        |> Enum.map(fn {task, result} ->
+          case result do
+            {:ok, {name, write_result}} ->
+              {name, write_result}
 
-          {:exit, reason} ->
-            Logger.error("Async storage write crashed", reason: reason)
-            {:unknown, {:error, {:task_crashed, reason}}}
+            {:exit, reason} ->
+              Logger.error("Async storage write crashed", reason: reason)
+              {:unknown, {:error, {:task_crashed, reason}}}
 
-          nil ->
-            # Task didn't complete in time
-            Logger.warning("Async storage write timeout")
-            Task.shutdown(task, :brutal_kill)
-            {:unknown, {:error, :timeout}}
-        end
-      end)
-      |> Map.new()
+            nil ->
+              # Task didn't complete in time
+              Logger.warning("Async storage write timeout")
+              Task.shutdown(task, :brutal_kill)
+              {:unknown, {:error, :timeout}}
+          end
+        end)
+        |> Map.new()
 
       # Combine results
       all_results = Map.merge(critical_results, async_results)
@@ -421,7 +427,6 @@ defmodule Prismatic.Blackboard.Persistence do
 
   defp write_to_adapter(adapter_name, adapter_config, frame) do
     key = build_storage_key(frame.id, :frame)
-    value = serialize_frame(frame)
 
     Logger.debug("Writing frame to storage adapter",
       adapter: adapter_name,
@@ -430,19 +435,25 @@ defmodule Prismatic.Blackboard.Persistence do
 
     # Use the adapter_name parameter instead of hardcoded names
     # This allows tests to use custom adapter names like :test_database
+    # CRITICAL FIX: Different adapters need different value formats
+    # - Meilisearch/KuzuDB: Need raw map data (they handle serialization)
+    # - Ecto: Needs JSON string for JSONB columns
     case adapter_config.type do
       :ecto ->
+        value = serialize_frame(frame)
         PrismaticStorage.put(adapter_name, key, value)
 
       :meilisearch ->
-        PrismaticStorage.put(adapter_name, key, value)
+        # Pass raw frame map - Meilisearch adapter handles serialization
+        PrismaticStorage.put(adapter_name, key, frame)
 
       :kuzudb ->
-        PrismaticStorage.put(adapter_name, key, value)
+        # Pass raw frame map - KuzuDB adapter handles serialization
+        PrismaticStorage.put(adapter_name, key, frame)
 
       :mock ->
-        # For testing with mock adapters
-        PrismaticStorage.put(adapter_name, key, value)
+        # For testing with mock adapters - pass raw map
+        PrismaticStorage.put(adapter_name, key, frame)
 
       _ ->
         Logger.warning("Unknown adapter type", adapter: adapter_name, type: adapter_config.type)
@@ -455,6 +466,7 @@ defmodule Prismatic.Blackboard.Persistence do
         frame_id: frame.id,
         error: inspect(error)
       )
+
       {:error, error}
   end
 
@@ -463,20 +475,21 @@ defmodule Prismatic.Blackboard.Persistence do
     key = build_storage_key(frame_id, :frame)
 
     # Delete from all adapters in parallel
-    results = adapters
-    |> Enum.map(fn {name, adapter_config} ->
-      Task.Supervisor.async_nolink(Blackboard.TaskSupervisor, fn ->
-        result = delete_from_adapter(name, adapter_config, key)
-        {name, result}
+    results =
+      adapters
+      |> Enum.map(fn {name, adapter_config} ->
+        Task.Supervisor.async_nolink(Prismatic.Blackboard.TaskSupervisor, fn ->
+          result = delete_from_adapter(name, adapter_config, key)
+          {name, result}
+        end)
       end)
-    end)
-    |> Task.yield_many(config.async_timeout)
-    |> Enum.map(fn {_task, result} ->
-      case result do
-        {:ok, {_name, delete_result}} -> delete_result
-        _ -> {:error, :timeout}
-      end
-    end)
+      |> Task.yield_many(config.async_timeout)
+      |> Enum.map(fn {_task, result} ->
+        case result do
+          {:ok, {_name, delete_result}} -> delete_result
+          _ -> {:error, :timeout}
+        end
+      end)
 
     # Check if any critical deletion failed
     if Enum.any?(results, &match?({:error, _}, &1)) do
@@ -502,12 +515,14 @@ defmodule Prismatic.Blackboard.Persistence do
         key: key,
         error: inspect(error)
       )
+
       {:error, error}
   end
 
   defp retrieve_from_persistent_storage(frame_id, config) do
-    adapters = config.adapters
-    |> Enum.sort_by(fn {_name, adapter_config} -> priority_order(adapter_config.priority) end)
+    adapters =
+      config.adapters
+      |> Enum.sort_by(fn {_name, adapter_config} -> priority_order(adapter_config.priority) end)
 
     key = build_storage_key(frame_id, :frame)
 
@@ -526,6 +541,7 @@ defmodule Prismatic.Blackboard.Persistence do
                 frame_id: frame_id,
                 error: inspect(error)
               )
+
               # Try next adapter
               {:cont, {:error, :deserialization_failed}}
           end
@@ -556,6 +572,7 @@ defmodule Prismatic.Blackboard.Persistence do
         key: key,
         error: inspect(error)
       )
+
       {:error, error}
   end
 
@@ -567,7 +584,7 @@ defmodule Prismatic.Blackboard.Persistence do
   end
 
   defp check_adapter_health(_adapter_name, _adapter_config) do
-    # TODO: Implement actual health checks via PrismaticStorage.Health
+    # TODO(PLAT-1117): Implement actual health checks via PrismaticStorage.Health [priority:high, data, observability]
     # For now, assume healthy
     :healthy
   end
@@ -591,6 +608,7 @@ defmodule Prismatic.Blackboard.Persistence do
     # May raise Jason.DecodeError - caller should handle
     Jason.decode!(serialized, keys: :atoms)
   end
+
   defp deserialize_frame(data) when is_map(data) do
     # Already deserialized
     data

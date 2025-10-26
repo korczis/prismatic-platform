@@ -17,6 +17,9 @@ defmodule PrismaticWeb.BlackboardFramesLiveTest do
   @moduletag :frames
   @moduletag :liveview
 
+  # Use shared test authentication helper from ConnCase for protected route
+  setup [:register_and_log_in_user]
+
   describe "frames page rendering" do
     test "renders frame management interface", %{conn: conn} do
       {:ok, view, html} = live(conn, "/blackboard/frames")

@@ -67,15 +67,16 @@ defmodule Prismatic.Societies.InteractionLayer do
   """
   @spec send_society_message(String.t(), String.t(), map()) :: :ok | {:error, term()}
   def send_society_message(society_id, from_agent_id, message_data) do
-    message = build_message(
-      from: from_agent_id,
-      to: nil,
-      channel_type: :society,
-      channel: society_id,
-      content: message_data[:content],
-      attachments: message_data[:attachments],
-      metadata: message_data[:metadata] || %{}
-    )
+    message =
+      build_message(
+        from: from_agent_id,
+        to: nil,
+        channel_type: :society,
+        channel: society_id,
+        content: message_data[:content],
+        attachments: message_data[:attachments],
+        metadata: message_data[:metadata] || %{}
+      )
 
     # Broadcast to society PubSub topic
     Phoenix.PubSub.broadcast(
@@ -132,20 +133,21 @@ defmodule Prismatic.Societies.InteractionLayer do
     since = Keyword.get(opts, :since)
 
     # Retrieve from Blackboard
-    messages = Blackboard.get_frames_by_type(:event)
-                |> Enum.filter(fn frame ->
-                  frame.content[:channel_type] == :society &&
-                    frame.content[:channel] == society_id
-                end)
-                |> Enum.filter(fn frame ->
-                  if since do
-                    DateTime.compare(frame.inserted_at, since) == :gt
-                  else
-                    true
-                  end
-                end)
-                |> Enum.take(limit)
-                |> Enum.map(& &1.content)
+    messages =
+      Blackboard.get_frames_by_type(:event)
+      |> Enum.filter(fn frame ->
+        frame.content[:channel_type] == :society &&
+          frame.content[:channel] == society_id
+      end)
+      |> Enum.filter(fn frame ->
+        if since do
+          DateTime.compare(frame.inserted_at, since) == :gt
+        else
+          true
+        end
+      end)
+      |> Enum.take(limit)
+      |> Enum.map(& &1.content)
 
     {:ok, messages}
   rescue
@@ -161,15 +163,16 @@ defmodule Prismatic.Societies.InteractionLayer do
   """
   @spec send_direct_message(String.t(), String.t(), map()) :: :ok | {:error, term()}
   def send_direct_message(from_agent_id, to_agent_id, message_data) do
-    message = build_message(
-      from: from_agent_id,
-      to: to_agent_id,
-      channel_type: :direct,
-      channel: "dm:#{from_agent_id}:#{to_agent_id}",
-      content: message_data[:content],
-      attachments: message_data[:attachments],
-      metadata: message_data[:metadata] || %{}
-    )
+    message =
+      build_message(
+        from: from_agent_id,
+        to: to_agent_id,
+        channel_type: :direct,
+        channel: "dm:#{from_agent_id}:#{to_agent_id}",
+        content: message_data[:content],
+        attachments: message_data[:attachments],
+        metadata: message_data[:metadata] || %{}
+      )
 
     # Broadcast to recipient's agent channel
     Phoenix.PubSub.broadcast(
@@ -218,16 +221,17 @@ defmodule Prismatic.Societies.InteractionLayer do
     limit = Keyword.get(opts, :limit, 100)
 
     # Retrieve from Blackboard
-    messages = Blackboard.get_frames_by_type(:event)
-                |> Enum.filter(fn frame ->
-                  content = frame.content
+    messages =
+      Blackboard.get_frames_by_type(:event)
+      |> Enum.filter(fn frame ->
+        content = frame.content
 
-                  content[:channel_type] == :direct &&
-                    ((content[:from] == agent1_id && content[:to] == agent2_id) ||
-                       (content[:from] == agent2_id && content[:to] == agent1_id))
-                end)
-                |> Enum.take(limit)
-                |> Enum.map(& &1.content)
+        content[:channel_type] == :direct &&
+          ((content[:from] == agent1_id && content[:to] == agent2_id) ||
+             (content[:from] == agent2_id && content[:to] == agent1_id))
+      end)
+      |> Enum.take(limit)
+      |> Enum.map(& &1.content)
 
     {:ok, messages}
   rescue
@@ -243,15 +247,16 @@ defmodule Prismatic.Societies.InteractionLayer do
   """
   @spec send_system_broadcast(map()) :: :ok
   def send_system_broadcast(message_data) do
-    message = build_message(
-      from: "system",
-      to: nil,
-      channel_type: :system,
-      channel: "system:broadcast",
-      content: message_data[:content],
-      attachments: message_data[:attachments],
-      metadata: message_data[:metadata] || %{}
-    )
+    message =
+      build_message(
+        from: "system",
+        to: nil,
+        channel_type: :system,
+        channel: "system:broadcast",
+        content: message_data[:content],
+        attachments: message_data[:attachments],
+        metadata: message_data[:metadata] || %{}
+      )
 
     # Broadcast to system channel
     Phoenix.PubSub.broadcast(

@@ -29,10 +29,7 @@ defmodule PrismaticWeb.Accounts.AuditExport do
         ]
       end)
 
-    [headers | rows]
-    |> CSV.encode()
-    |> Enum.to_list()
-    |> Enum.join()
+    Enum.map_join([headers | rows], "\n", &Enum.join(&1, ","))
   end
 
   @doc """

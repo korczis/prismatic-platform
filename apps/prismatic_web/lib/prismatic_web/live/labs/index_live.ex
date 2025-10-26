@@ -165,26 +165,6 @@ defmodule PrismaticWeb.Labs.IndexLive do
     """
   end
 
-  defp load_concepts(socket) do
-    concepts = get_mock_concepts()
-    assign(socket, :concepts, concepts)
-  end
-
-  defp load_stats(socket) do
-    stats = %{
-      total_concepts: 5,
-      active_experiments: 2,
-      successful_runs: 8
-    }
-
-    assign(socket, :stats, stats)
-  end
-
-  defp filter_concepts(socket) do
-    # TODO: Implement filtering
-    socket
-  end
-
   defp get_mock_concepts do
     [
       %{

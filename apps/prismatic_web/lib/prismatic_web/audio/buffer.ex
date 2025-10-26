@@ -45,7 +45,7 @@ defmodule PrismaticWeb.Audio.Buffer do
     append(buffer, binary_data, timestamp)
   end
 
-  def append(%__MODULE__{} = buffer, audio_data, timestamp) when is_binary(audio_data) do
+  def append(%__MODULE__{} = buffer, audio_data, _timestamp) when is_binary(audio_data) do
     now = DateTime.utc_now()
     chunk_duration_ms = calculate_duration(audio_data, buffer.sample_rate)
 

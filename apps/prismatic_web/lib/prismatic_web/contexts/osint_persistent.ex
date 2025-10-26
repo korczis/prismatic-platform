@@ -22,6 +22,10 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   alias PrismaticStorageCore.Canonical.OsintReport
   alias PrismaticWeb.Contexts.Investigations
 
+  # Security: Whitelists for investigation status values (prevents atom exhaustion)
+  @valid_investigation_statuses ~w(pending in_progress completed failed archived)a
+  @valid_verification_statuses ~w(unverified partial_verified verified triple_verified failed)a
+
   # Initialize the OSINT reports adapter with multi-backend support
   @reports_adapter OsintReports.new(
                      # Will be :ecto in production
@@ -427,7 +431,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   Gets completion metrics for the dashboard.
   """
   def get_completion_metrics do
-    # TODO: Implement PrismaticStorage.aggregate/3 function
+    # TODO(PLAT-319): Implement PrismaticStorage.aggregate/3 function [priority:medium, backend_features]
     # case PrismaticStorage.aggregate(@reports_adapter, :all, :average_completion) do
     #   {:ok, avg_completion} -> %{average_completion: avg_completion}
     #   {:error, _reason} -> %{average_completion: 0.0}
@@ -801,14 +805,29 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
 
   # Helper function to format investigations for backward compatibility
   defp format_investigation_for_compatibility(investigation) do
+    # Security: Validate status values against whitelists
+    status =
+      Support.AtomValidator.validate_atom(
+        investigation.status,
+        @valid_investigation_statuses,
+        :pending
+      )
+
+    verification_status =
+      Support.AtomValidator.validate_atom(
+        investigation.verification_status,
+        @valid_verification_statuses,
+        :unverified
+      )
+
     %{
       id: investigation.id,
       investigation_id: investigation.investigation_id,
       target: investigation.target,
       type: investigation.type,
       description: investigation.description,
-      status: String.to_atom(investigation.status),
-      verification_status: String.to_atom(investigation.verification_status),
+      status: status,
+      verification_status: verification_status,
       created_at: investigation.inserted_at,
       updated_at: investigation.updated_at,
       completed_at: investigation.completed_at,

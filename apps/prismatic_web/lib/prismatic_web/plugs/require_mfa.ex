@@ -98,7 +98,7 @@ defmodule PrismaticWeb.Plugs.RequireMfa do
   end
 
   # Handle case where MFA is required but user hasn't enabled it yet
-  defp handle_mfa_not_enabled(conn, user, %{skip_grace_period: true} = opts) do
+  defp handle_mfa_not_enabled(conn, _user, %{skip_grace_period: true} = _opts) do
     # Grace period disabled - redirect to setup immediately
     conn
     |> put_flash(:warning, "You must set up Multi-Factor Authentication to continue.")
