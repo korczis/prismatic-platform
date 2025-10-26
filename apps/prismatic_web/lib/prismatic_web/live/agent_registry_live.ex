@@ -165,7 +165,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   @impl true
   def handle_event("show_agent", %{"agent_id" => agent_id}, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/agents/#{agent_id}")}
+    {:noreply, push_patch(socket, to: ~p"/agents/#{agent_id}")}
   end
 
   @impl true
@@ -436,7 +436,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Search Agents
                 </label>
-                <form phx-submit="search" phx-change="search">
+                <form id="search-form" phx-submit="search" phx-change="search">
                   <input
                     type="text"
                     name="search[query]"

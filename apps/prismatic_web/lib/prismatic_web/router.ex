@@ -645,7 +645,7 @@ defmodule PrismaticWeb.Router do
     # AGENT REGISTRY - Comprehensive agent directory and management
     live "/agents", AgentRegistryLive, :index
     live "/agent-builder", AgentBuilderLive, :index
-    live "/agents/:id", AgentDetailLive, :show
+    live "/agents/:id", AgentRegistryLive, :show
 
     live "/eliminator", EliminatorLive, :index
 

@@ -327,6 +327,7 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
 
       with_mock(AgentRegistry, [:passthrough],
         list_agents: fn -> [test_agent] end,
+        get_agent: fn _agent_id -> test_agent end,
         get_agent_stats: fn ->
           %{total: 1, by_classification: %{"STANDARD" => 1}, by_status: %{"ACTIVE" => 1}, by_tier: %{1 => 1}}
         end
@@ -374,6 +375,7 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
 
       with_mock(AgentRegistry, [:passthrough],
         list_agents: fn -> [test_agent] end,
+        get_agent: fn _agent_id -> test_agent end,
         get_agent_stats: fn ->
           %{total: 1, by_classification: %{"STANDARD" => 1}, by_status: %{"ACTIVE" => 1}, by_tier: %{1 => 1}}
         end
@@ -415,6 +417,7 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
 
       with_mock(AgentRegistry, [:passthrough],
         list_agents: fn -> [test_agent] end,
+        get_agent: fn _agent_id -> test_agent end,
         get_agent_stats: fn ->
           %{total: 1, by_classification: %{"STANDARD" => 1}, by_status: %{"ACTIVE" => 1}, by_tier: %{1 => 1}}
         end
