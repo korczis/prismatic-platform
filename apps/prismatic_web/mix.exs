@@ -96,6 +96,7 @@ defmodule PrismaticWeb.MixProject do
 
       # Mocking library for tests
       {:mock, "~> 0.3.0", only: :test},
+      {:mox, "~> 1.0", only: :test},
 
       # Property-based testing
       {:propcheck, "~> 1.4", only: :test},

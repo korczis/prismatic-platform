@@ -1,6 +1,9 @@
 # Configure ExUnit
 ExUnit.start()
 
+# Configure Mox for mocking
+Mox.defmock(PrismaticWeb.Test.AgentRegistryMock, for: PrismaticWeb.Test.AgentRegistryBehavior)
+
 # Configure Ecto Sandbox for concurrent test isolation
 Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, :manual)
 Ecto.Adapters.SQL.Sandbox.mode(PrismaticWeb.Repo, :manual)

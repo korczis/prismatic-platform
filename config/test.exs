@@ -159,5 +159,8 @@ config :prismatic_web, PrismaticWeb.Repo,
   queue_target: 5000,
   queue_interval: 1000
 
+# Configure test mocks for dependency injection
+config :prismatic_web, :agent_registry, PrismaticWeb.Test.AgentRegistryMock
+
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
