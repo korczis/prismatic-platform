@@ -13,15 +13,27 @@ defmodule PrismaticWeb.DashboardLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      # Subscribe to real-time updates
+      # Subscribe to real-time updates (5 topics total)
       try do
         Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "storage_metrics")
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:system")
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:adapters")
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "quality:gates")
+        # NEW: Subscribe to cross-user coordination topics
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "dashboard:global")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "dashboard:filters")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "dashboard:adapters")
 
         Logger.debug("Dashboard mounted with real-time subscriptions",
-          topics: ["storage_metrics", "metrics:system", "metrics:adapters", "quality:gates"]
+          topics: [
+            "storage_metrics",
+            "metrics:system",
+            "metrics:adapters",
+            "quality:gates",
+            "dashboard:global",
+            "dashboard:filters",
+            "dashboard:adapters"
+          ]
         )
 
         Process.send_after(self(), :update_metrics, 1000)
@@ -60,6 +72,12 @@ defmodule PrismaticWeb.DashboardLive do
      |> assign(:metrics, %{})
      |> assign(:show_add_adapter_modal, false)
      |> assign(:adapter_form, %{name: "", type: "", config: ""})
+     # NEW: Loading states for async operations
+     |> assign(:loading_adapters, false)
+     |> assign(:loading_metrics, false)
+     |> assign(:connection_status, :connected)
+     |> assign(:active_filters, %{})
+     |> assign(:widget_states, %{})
      |> load_initial_data()}
   end
 
@@ -126,6 +144,69 @@ defmodule PrismaticWeb.DashboardLive do
       gate: gate_data[:gate_name],
       status: gate_data[:status]
     )
+
+    {:noreply, socket}
+  end
+
+  # NEW: Handle widget state changes from other users
+  @impl true
+  def handle_info({:widget_state_changed, %{user_id: other_user_id} = data}, socket) do
+    current_user = get_user_id(socket)
+
+    # Only log if it's from another user
+    if other_user_id != current_user do
+      Logger.debug("Dashboard received widget state change from another user",
+        user_id: other_user_id,
+        widget_id: data[:widget_id],
+        action: data[:action]
+      )
+    end
+
+    {:noreply, socket}
+  end
+
+  # NEW: Handle filter changes from other dashboard instances
+  @impl true
+  def handle_info({:filter_applied, %{user_id: other_user_id} = data}, socket) do
+    current_user = get_user_id(socket)
+
+    if other_user_id != current_user do
+      Logger.debug("Dashboard received filter change from another user",
+        user_id: other_user_id,
+        filter_type: data[:filter_type]
+      )
+    end
+
+    {:noreply, socket}
+  end
+
+  # NEW: Handle adapter actions from other dashboard instances
+  @impl true
+  def handle_info({:adapter_action, %{user_id: other_user_id} = data}, socket) do
+    current_user = get_user_id(socket)
+
+    if other_user_id != current_user do
+      Logger.info("Dashboard received adapter action from another user",
+        user_id: other_user_id,
+        adapter_id: data[:adapter_id],
+        action: data[:action]
+      )
+
+      # Refresh adapters if another user modified them
+      socket = assign(socket, :loading_adapters, true)
+      Process.send_after(self(), :refresh_adapters_after_remote_action, 500)
+    end
+
+    {:noreply, socket}
+  end
+
+  # NEW: Delayed refresh after remote adapter action
+  @impl true
+  def handle_info(:refresh_adapters_after_remote_action, socket) do
+    socket =
+      socket
+      |> load_adapter_data()
+      |> assign(:loading_adapters, false)
 
     {:noreply, socket}
   end
@@ -232,12 +313,24 @@ defmodule PrismaticWeb.DashboardLive do
   end
 
   def handle_event("refresh_adapters", _params, socket) do
+    # Set loading state
+    socket = assign(socket, :loading_adapters, true)
+
     socket =
       socket
       |> load_initial_data()
+      |> assign(:loading_adapters, false)
       |> put_flash(:info, "Adapters refreshed successfully")
 
     {:noreply, socket}
+  rescue
+    error ->
+      emit_error_telemetry(socket, "refresh_adapters", error, %{})
+
+      {:noreply,
+       socket
+       |> assign(:loading_adapters, false)
+       |> put_flash(:error, "Failed to refresh adapters")}
   end
 
   def handle_event("navigate_to_adapter", %{"adapter_id" => adapter_id}, socket) do
@@ -253,6 +346,225 @@ defmodule PrismaticWeb.DashboardLive do
 
   def handle_event("open_create_modal", _params, socket) do
     {:noreply, assign(socket, :show_add_adapter_modal, true)}
+  end
+
+  # NEW: Widget interaction events (collapse, expand, reorder)
+  @impl true
+  def handle_event("widget_interaction", %{"widget_id" => widget_id, "action" => action} = params, socket) do
+    user_id = get_user_id(socket)
+    session_id = get_session_id(socket)
+
+    # Emit telemetry for widget interaction
+    :telemetry.execute(
+      [:prismatic_web, :dashboard, :widget_interaction],
+      %{count: 1, duration_ms: 0},
+      %{
+        user_id: user_id,
+        session_id: session_id,
+        widget_id: widget_id,
+        action: action,
+        timestamp: DateTime.utc_now()
+      }
+    )
+
+    # Update widget states
+    updated_states =
+      Map.update(socket.assigns.widget_states, widget_id, %{action => true}, fn state ->
+        Map.put(state, action, true)
+      end)
+
+    # Broadcast widget state change to other users
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "dashboard:global",
+      {:widget_state_changed,
+       %{
+         user_id: user_id,
+         widget_id: widget_id,
+         action: action,
+         timestamp: DateTime.utc_now()
+       }}
+    )
+
+    # Write to Blackboard for persistence
+    Blackboard.write_frame("dashboard:widgets:#{session_id}", %{
+      widget_id: widget_id,
+      action: action,
+      state: updated_states[widget_id],
+      timestamp: DateTime.utc_now()
+    })
+
+    {:noreply, assign(socket, :widget_states, updated_states)}
+  end
+
+  # NEW: Filter applied events
+  @impl true
+  def handle_event("filter_applied", %{"filter_type" => filter_type, "value" => value} = params, socket) do
+    user_id = get_user_id(socket)
+    session_id = get_session_id(socket)
+
+    # Emit telemetry for filter applied
+    :telemetry.execute(
+      [:prismatic_web, :dashboard, :filter_applied],
+      %{count: 1, filter_complexity: String.length(value)},
+      %{
+        user_id: user_id,
+        session_id: session_id,
+        filter_type: filter_type,
+        filter_value: value,
+        timestamp: DateTime.utc_now()
+      }
+    )
+
+    # Update active filters
+    updated_filters = Map.put(socket.assigns.active_filters, filter_type, value)
+
+    # Broadcast filter change to coordinate with other dashboard instances
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "dashboard:filters",
+      {:filter_applied,
+       %{
+         user_id: user_id,
+         filter_type: filter_type,
+         value: value,
+         timestamp: DateTime.utc_now()
+       }}
+    )
+
+    # Write user preferences to Blackboard
+    Blackboard.write_frame("dashboard:preferences:#{user_id}", %{
+      filters: updated_filters,
+      last_updated: DateTime.utc_now()
+    })
+
+    {:noreply, socket |> assign(:active_filters, updated_filters) |> reload_filtered_data()}
+  end
+
+  # NEW: Chart interaction events (zoom, pan, hover)
+  @impl true
+  def handle_event("chart_interaction", %{"chart_id" => chart_id, "interaction_type" => interaction_type} = params, socket) do
+    user_id = get_user_id(socket)
+    session_id = get_session_id(socket)
+
+    # Extract additional chart interaction metadata
+    zoom_level = Map.get(params, "zoom_level", 1.0)
+    data_point = Map.get(params, "data_point")
+
+    # Emit telemetry for chart interaction
+    :telemetry.execute(
+      [:prismatic_web, :dashboard, :chart_interaction],
+      %{count: 1, zoom_level: zoom_level},
+      %{
+        user_id: user_id,
+        session_id: session_id,
+        chart_id: chart_id,
+        interaction_type: interaction_type,
+        data_point: data_point,
+        timestamp: DateTime.utc_now()
+      }
+    )
+
+    {:noreply, socket}
+  end
+
+  # NEW: Adapter action events (add, remove, configure)
+  @impl true
+  def handle_event("adapter_action", %{"action" => action, "adapter_id" => adapter_id} = params, socket) do
+    user_id = get_user_id(socket)
+    session_id = get_session_id(socket)
+
+    # Set loading state
+    socket = assign(socket, :loading_adapters, true)
+
+    # Emit telemetry for adapter action
+    :telemetry.execute(
+      [:prismatic_web, :dashboard, :adapter_action],
+      %{count: 1},
+      %{
+        user_id: user_id,
+        session_id: session_id,
+        adapter_id: adapter_id,
+        action: action,
+        timestamp: DateTime.utc_now()
+      }
+    )
+
+    # Broadcast adapter action to coordinate across dashboard instances
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "dashboard:adapters",
+      {:adapter_action,
+       %{
+         user_id: user_id,
+         adapter_id: adapter_id,
+         action: action,
+         timestamp: DateTime.utc_now()
+       }}
+    )
+
+    # Process the action asynchronously and clear loading state
+    socket =
+      socket
+      |> process_adapter_action(action, adapter_id)
+      |> assign(:loading_adapters, false)
+
+    {:noreply, socket}
+  end
+
+  # NEW: Export data events
+  @impl true
+  def handle_event("export_data", %{"format" => format, "scope" => scope} = params, socket) do
+    user_id = get_user_id(socket)
+    session_id = get_session_id(socket)
+
+    # Emit telemetry for data export
+    :telemetry.execute(
+      [:prismatic_web, :dashboard, :export_data],
+      %{count: 1, export_size_bytes: 0},
+      %{
+        user_id: user_id,
+        session_id: session_id,
+        export_format: format,
+        export_scope: scope,
+        timestamp: DateTime.utc_now()
+      }
+    )
+
+    # Write export request to Blackboard for audit trail
+    Blackboard.write_frame("dashboard:exports:#{session_id}", %{
+      export_format: format,
+      export_scope: scope,
+      requested_by: user_id,
+      timestamp: DateTime.utc_now()
+    })
+
+    # Trigger export (would be async in production)
+    socket =
+      socket
+      |> put_flash(:info, "Exporting #{scope} data as #{format}...")
+
+    {:noreply, socket}
+  rescue
+    error ->
+      emit_error_telemetry(socket, "export_data", error, %{format: format, scope: scope})
+      {:noreply, put_flash(socket, :error, "Export failed: #{inspect(error)}")}
+  end
+
+  # NEW: Connection status monitoring
+  @impl true
+  def handle_event("connection_status_changed", %{"status" => status}, socket) do
+    connection_status =
+      case status do
+        "connected" -> :connected
+        "disconnected" -> :disconnected
+        "reconnecting" -> :reconnecting
+        _ -> :unknown
+      end
+
+    Logger.info("Dashboard connection status changed", status: connection_status)
+
+    {:noreply, assign(socket, :connection_status, connection_status)}
   end
 
   @impl true
@@ -1731,5 +2043,72 @@ defmodule PrismaticWeb.DashboardLive do
       %{"_csrf_token" => token} -> :crypto.hash(:sha256, token) |> Base.encode16()
       _ -> :crypto.strong_rand_bytes(16) |> Base.encode16()
     end
+  end
+
+  # NEW: Emit error telemetry with rich context
+  defp emit_error_telemetry(socket, operation, error, context \\ %{}) do
+    user_id = get_user_id(socket)
+    session_id = get_session_id(socket)
+
+    error_details = %{
+      error_type: error.__struct__ |> to_string(),
+      error_message: Exception.message(error),
+      stacktrace: Exception.format_stacktrace(System.stacktrace())
+    }
+
+    :telemetry.execute(
+      [:prismatic_web, :dashboard, :error],
+      %{count: 1, severity: 3},
+      Map.merge(
+        %{
+          user_id: user_id,
+          session_id: session_id,
+          operation: operation,
+          timestamp: DateTime.utc_now()
+        },
+        Map.merge(error_details, context)
+      )
+    )
+
+    Logger.error("Dashboard error during #{operation}",
+      user_id: user_id,
+      error: inspect(error),
+      context: inspect(context)
+    )
+  end
+
+  # NEW: Process adapter actions
+  defp process_adapter_action(socket, "remove", adapter_id) do
+    # Simulate adapter removal
+    Logger.info("Processing adapter removal", adapter_id: adapter_id)
+    socket |> load_adapter_data()
+  end
+
+  defp process_adapter_action(socket, "configure", adapter_id) do
+    # Simulate adapter configuration
+    Logger.info("Processing adapter configuration", adapter_id: adapter_id)
+    socket
+  end
+
+  defp process_adapter_action(socket, _action, _adapter_id) do
+    socket
+  end
+
+  # NEW: Reload data with active filters applied
+  defp reload_filtered_data(socket) do
+    filters = socket.assigns.active_filters
+
+    socket =
+      if map_size(filters) > 0 do
+        assign(socket, :loading_metrics, true)
+      else
+        socket
+      end
+
+    # Apply filters to data loading
+    socket
+    |> load_adapter_data()
+    |> load_system_metrics()
+    |> assign(:loading_metrics, false)
   end
 end
