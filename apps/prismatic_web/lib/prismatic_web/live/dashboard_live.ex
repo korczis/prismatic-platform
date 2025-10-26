@@ -3,6 +3,7 @@ defmodule PrismaticWeb.DashboardLive do
   use PrismaticWeb, :live_view
 
   alias Prismatic.Adapters
+  alias Prismatic.Blackboard
 
   require Logger
 
@@ -32,11 +33,22 @@ defmodule PrismaticWeb.DashboardLive do
       end
 
       # Emit telemetry for mount event
+      user_id = get_user_id(socket)
+      session_id = get_session_id(socket)
+
       :telemetry.execute(
         [:prismatic_web, :dashboard, :mount],
         %{count: 1, system_time: System.system_time()},
-        %{connected: true, timestamp: DateTime.utc_now()}
+        %{connected: true, user_id: user_id, session_id: session_id, timestamp: DateTime.utc_now()}
       )
+
+      # Write session to Blackboard for cross-module awareness
+      Blackboard.write_frame("dashboard:session:#{session_id}", %{
+        user_id: user_id,
+        mounted_at: DateTime.utc_now(),
+        view_count: 1,
+        last_activity: DateTime.utc_now()
+      })
     end
 
     {:ok,
@@ -58,6 +70,22 @@ defmodule PrismaticWeb.DashboardLive do
     # Generate real-time data that varies realistically
     current_ops = generate_realistic_ops_data()
     current_latency = generate_realistic_latency_data()
+
+    # Emit telemetry for metrics update
+    :telemetry.execute(
+      [:prismatic_web, :dashboard, :metrics_updated],
+      %{operations: current_ops, latency: current_latency},
+      %{user_id: get_user_id(socket), timestamp: DateTime.utc_now()}
+    )
+
+    # Update Blackboard with current metrics
+    session_id = get_session_id(socket)
+
+    Blackboard.write_frame("dashboard:metrics:#{session_id}", %{
+      operations_per_sec: current_ops,
+      avg_latency: current_latency,
+      timestamp: DateTime.utc_now()
+    })
 
     # Push data to JavaScript charts
     push_event(socket, "update_operations", %{operations: current_ops})
@@ -111,6 +139,13 @@ defmodule PrismaticWeb.DashboardLive do
 
   @impl true
   def handle_event("refresh", _params, socket) do
+    # Emit telemetry for refresh action
+    :telemetry.execute(
+      [:prismatic_web, :dashboard, :refreshed],
+      %{count: 1},
+      %{user_id: get_user_id(socket), timestamp: DateTime.utc_now()}
+    )
+
     # Refresh all dashboard data
     socket =
       socket
@@ -154,7 +189,27 @@ defmodule PrismaticWeb.DashboardLive do
   @impl true
   def handle_event("create_adapter", %{"name" => name, "type" => type, "config" => config}, socket) do
     case create_new_adapter(name, type, config) do
-      {:ok, _adapter} ->
+      {:ok, adapter} ->
+        # Emit telemetry for adapter creation
+        :telemetry.execute(
+          [:prismatic_web, :dashboard, :adapter_created],
+          %{count: 1},
+          %{
+            user_id: get_user_id(socket),
+            adapter_name: name,
+            adapter_type: type,
+            timestamp: DateTime.utc_now()
+          }
+        )
+
+        # Update Blackboard with adapter state
+        Blackboard.write_frame("dashboard:adapters:created", %{
+          adapter_id: adapter[:id] || name,
+          adapter_type: type,
+          created_by: get_user_id(socket),
+          timestamp: DateTime.utc_now()
+        })
+
         socket =
           socket
           |> assign(:show_add_adapter_modal, false)
@@ -165,6 +220,13 @@ defmodule PrismaticWeb.DashboardLive do
         {:noreply, socket}
 
       {:error, reason} ->
+        # Emit telemetry for adapter creation failure
+        :telemetry.execute(
+          [:prismatic_web, :dashboard, :adapter_creation_failed],
+          %{count: 1},
+          %{user_id: get_user_id(socket), reason: reason, timestamp: DateTime.utc_now()}
+        )
+
         {:noreply, put_flash(socket, :error, "Failed to create adapter: #{reason}")}
     end
   end
@@ -179,6 +241,13 @@ defmodule PrismaticWeb.DashboardLive do
   end
 
   def handle_event("navigate_to_adapter", %{"adapter_id" => adapter_id}, socket) do
+    # Emit telemetry for adapter navigation
+    :telemetry.execute(
+      [:prismatic_web, :dashboard, :adapter_clicked],
+      %{count: 1},
+      %{user_id: get_user_id(socket), adapter_id: adapter_id, timestamp: DateTime.utc_now()}
+    )
+
     {:noreply, push_navigate(socket, to: ~p"/adapters/#{adapter_id}")}
   end
 
@@ -1646,5 +1715,21 @@ defmodule PrismaticWeb.DashboardLive do
     end
   rescue
     _ -> 0
+  end
+
+  # Helper functions for Alpine-Mycelial integration
+  defp get_user_id(socket) do
+    case socket.assigns[:current_user] do
+      %{id: id} -> id
+      _ -> "anonymous"
+    end
+  end
+
+  defp get_session_id(socket) do
+    # Generate or retrieve session ID
+    case socket.private[:connect_params] do
+      %{"_csrf_token" => token} -> :crypto.hash(:sha256, token) |> Base.encode16()
+      _ -> :crypto.strong_rand_bytes(16) |> Base.encode16()
+    end
   end
 end
