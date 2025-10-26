@@ -81,22 +81,22 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
     ~H"""
     <div
       id={@id}
-      class={"flex items-center w-full max-w-xs p-4 mb-4 text-gray-500 bg-white rounded-lg shadow dark:text-gray-400 dark:bg-gray-800 animate-slide-in-right"}
+      class="flex items-center w-full max-w-xs p-4 mb-4 text-gray-500 bg-white rounded-lg shadow dark:text-gray-400 dark:bg-gray-800 animate-slide-in-right"
       role="alert"
       phx-mounted={if @duration > 0, do: auto_dismiss(@id, @duration), else: nil}
     >
       <!-- Icon -->
       <div class={"inline-flex items-center justify-center flex-shrink-0 w-8 h-8 rounded-lg #{type_bg_class(@type)} #{type_text_class(@type)}"}>
-        <%= type_icon(@type) %>
-        <span class="sr-only"><%= String.capitalize(to_string(@type)) %> icon</span>
+        {type_icon(@type)}
+        <span class="sr-only">{String.capitalize(to_string(@type))} icon</span>
       </div>
-
-      <!-- Message -->
+      
+    <!-- Message -->
       <div class="ml-3 text-sm font-normal flex-1">
-        <%= @message %>
+        {@message}
       </div>
-
-      <!-- Action Button -->
+      
+    <!-- Action Button -->
       <%= if @action do %>
         <button
           type="button"
@@ -104,12 +104,12 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
           phx-value-id={@action[:value]}
           class="ml-3 -mx-1.5 -my-1.5 text-indigo-600 hover:text-indigo-700 rounded-lg focus:ring-2 focus:ring-indigo-300 p-1.5 hover:bg-indigo-100 inline-flex h-8 w-8 dark:text-indigo-400 dark:hover:text-indigo-300 dark:hover:bg-gray-700"
         >
-          <span class="sr-only"><%= @action.label %></span>
-          <span class="text-xs font-medium"><%= @action.label %></span>
+          <span class="sr-only">{@action.label}</span>
+          <span class="text-xs font-medium">{@action.label}</span>
         </button>
       <% end %>
-
-      <!-- Dismiss Button -->
+      
+    <!-- Dismiss Button -->
       <%= if @dismissible do %>
         <button
           type="button"
@@ -119,7 +119,13 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
         >
           <span class="sr-only">Close</span>
           <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 14 14">
-            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+            <path
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+            />
           </svg>
         </button>
       <% end %>
@@ -199,8 +205,8 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
   end
 
   defp dismiss_toast(toast_id) do
-    JS.transition(
-      {"ease-in duration-300", "opacity-100 translate-x-0", "opacity-0 translate-x-full"},
+    {"ease-in duration-300", "opacity-100 translate-x-0", "opacity-0 translate-x-full"}
+    |> JS.transition(
       to: "##{toast_id}",
       time: 300
     )
@@ -209,8 +215,8 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
   end
 
   defp auto_dismiss(toast_id, duration) do
-    JS.transition(
-      {"ease-in duration-300", "opacity-100 translate-x-0", "opacity-0 translate-x-full"},
+    {"ease-in duration-300", "opacity-100 translate-x-0", "opacity-0 translate-x-full"}
+    |> JS.transition(
       to: "##{toast_id}",
       time: 300,
       delay: duration

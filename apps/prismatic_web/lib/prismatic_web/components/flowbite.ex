@@ -112,25 +112,28 @@ defmodule PrismaticWeb.Components.Flowbite do
   - Minimal JavaScript footprint
   - Progressive enhancement
   """
+  alias PrismaticWeb.Components.Flowbite.LoadingSkeleton
+  alias PrismaticWeb.Components.Flowbite.ModalDrawer
+  alias PrismaticWeb.Components.Flowbite.ToastNotification
 
   # Re-export all component functions
   defdelegate advanced_table(assigns), to: PrismaticWeb.Components.Flowbite.AdvancedTable
-  defdelegate toast_container(assigns), to: PrismaticWeb.Components.Flowbite.ToastNotification
-  defdelegate toast_item(assigns), to: PrismaticWeb.Components.Flowbite.ToastNotification
-  defdelegate put_toast(socket, type, message, opts \\ []), to: PrismaticWeb.Components.Flowbite.ToastNotification
-  defdelegate dismiss_toast(socket, toast_id), to: PrismaticWeb.Components.Flowbite.ToastNotification
-  defdelegate clear_toasts(socket), to: PrismaticWeb.Components.Flowbite.ToastNotification
-  defdelegate drawer(assigns), to: PrismaticWeb.Components.Flowbite.ModalDrawer
-  defdelegate modal(assigns), to: PrismaticWeb.Components.Flowbite.ModalDrawer
-  defdelegate confirmation_modal(assigns), to: PrismaticWeb.Components.Flowbite.ModalDrawer
-  defdelegate loading_overlay(assigns), to: PrismaticWeb.Components.Flowbite.ModalDrawer
-  defdelegate table_skeleton(assigns), to: PrismaticWeb.Components.Flowbite.LoadingSkeleton
-  defdelegate card_skeleton(assigns), to: PrismaticWeb.Components.Flowbite.LoadingSkeleton
-  defdelegate chart_skeleton(assigns), to: PrismaticWeb.Components.Flowbite.LoadingSkeleton
-  defdelegate list_skeleton(assigns), to: PrismaticWeb.Components.Flowbite.LoadingSkeleton
-  defdelegate connection_status(assigns), to: PrismaticWeb.Components.Flowbite.LoadingSkeleton
-  defdelegate spinner(assigns), to: PrismaticWeb.Components.Flowbite.LoadingSkeleton
-  defdelegate shimmer(assigns), to: PrismaticWeb.Components.Flowbite.LoadingSkeleton
+  defdelegate toast_container(assigns), to: ToastNotification
+  defdelegate toast_item(assigns), to: ToastNotification
+  defdelegate put_toast(socket, type, message, opts \\ []), to: ToastNotification
+  defdelegate dismiss_toast(socket, toast_id), to: ToastNotification
+  defdelegate clear_toasts(socket), to: ToastNotification
+  defdelegate drawer(assigns), to: ModalDrawer
+  defdelegate modal(assigns), to: ModalDrawer
+  defdelegate confirmation_modal(assigns), to: ModalDrawer
+  defdelegate loading_overlay(assigns), to: ModalDrawer
+  defdelegate table_skeleton(assigns), to: LoadingSkeleton
+  defdelegate card_skeleton(assigns), to: LoadingSkeleton
+  defdelegate chart_skeleton(assigns), to: LoadingSkeleton
+  defdelegate list_skeleton(assigns), to: LoadingSkeleton
+  defdelegate connection_status(assigns), to: LoadingSkeleton
+  defdelegate spinner(assigns), to: LoadingSkeleton
+  defdelegate shimmer(assigns), to: LoadingSkeleton
   defdelegate chart_container(assigns), to: PrismaticWeb.Components.Flowbite.ChartContainer
 
   @doc """

@@ -74,15 +74,28 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
     ~H"""
     <div class={"#{@class}"} id={"#{@id}-container"}>
       <!-- Search and Controls Bar -->
-      <div :if={@searchable or @exportable} class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
+      <div
+        :if={@searchable or @exportable}
+        class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700"
+      >
         <!-- Search Input -->
         <div :if={@searchable} class="w-full md:w-1/2">
           <form phx-change="search" phx-submit="search" class="flex items-center">
             <label for={"#{@id}-search"} class="sr-only">Search</label>
             <div class="relative w-full">
               <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <svg class="w-5 h-5 text-gray-500 dark:text-gray-400" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"></path>
+                <svg
+                  class="w-5 h-5 text-gray-500 dark:text-gray-400"
+                  aria-hidden="true"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                    clip-rule="evenodd"
+                  >
+                  </path>
                 </svg>
               </div>
               <input
@@ -95,8 +108,8 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
             </div>
           </form>
         </div>
-
-        <!-- Actions -->
+        
+    <!-- Actions -->
         <div class="w-full md:w-auto flex flex-col md:flex-row space-y-2 md:space-y-0 items-stretch md:items-center justify-end md:space-x-3 flex-shrink-0">
           <!-- Export Dropdown -->
           <div :if={@exportable} class="relative">
@@ -111,24 +124,45 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
               </svg>
               Export
               <svg class="w-2.5 h-2.5 ml-2.5" aria-hidden="true" fill="none" viewBox="0 0 10 6">
-                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
+                <path
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="m1 1 4 4 4-4"
+                />
               </svg>
             </button>
-            <div id={"#{@id}-export-dropdown"} class="hidden absolute right-0 z-10 mt-2 w-44 bg-white rounded-lg shadow-lg dark:bg-gray-700">
+            <div
+              id={"#{@id}-export-dropdown"}
+              class="hidden absolute right-0 z-10 mt-2 w-44 bg-white rounded-lg shadow-lg dark:bg-gray-700"
+            >
               <ul class="py-1 text-sm text-gray-700 dark:text-gray-200">
                 <li>
-                  <button phx-click="export" phx-value-format="csv" class="w-full text-left block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Export CSV</button>
+                  <button
+                    phx-click="export"
+                    phx-value-format="csv"
+                    class="w-full text-left block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+                  >
+                    Export CSV
+                  </button>
                 </li>
                 <li>
-                  <button phx-click="export" phx-value-format="json" class="w-full text-left block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Export JSON</button>
+                  <button
+                    phx-click="export"
+                    phx-value-format="json"
+                    class="w-full text-left block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+                  >
+                    Export JSON
+                  </button>
                 </li>
               </ul>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Table -->
+      
+    <!-- Table -->
       <div class="overflow-x-auto">
         <!-- Loading Skeleton -->
         <div :if={@loading} class="animate-pulse">
@@ -137,8 +171,8 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
           <div class="h-12 bg-gray-100 dark:bg-gray-800 mb-2"></div>
           <div class="h-12 bg-gray-100 dark:bg-gray-800 mb-2"></div>
         </div>
-
-        <!-- Actual Table -->
+        
+    <!-- Actual Table -->
         <table :if={!@loading} class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
             <tr>
@@ -154,8 +188,8 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                   <label for={"#{@id}-checkbox-all"} class="sr-only">Select all</label>
                 </div>
               </th>
-
-              <!-- Column Headers -->
+              
+    <!-- Column Headers -->
               <th
                 :for={col <- @col}
                 scope="col"
@@ -164,7 +198,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                 phx-value-field={col[:field]}
               >
                 <div class="flex items-center">
-                  <%= col[:label] %>
+                  {col[:label]}
                   <svg
                     :if={col[:sortable] && @sort_by == col[:field]}
                     class="w-3 h-3 ml-1.5"
@@ -173,15 +207,15 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                     viewBox="0 0 320 512"
                   >
                     <%= if @sort_order == "asc" do %>
-                      <path d="M27.66 224h264.7c24.6 0 36.89-29.78 19.54-47.12l-132.3-136.8c-5.406-5.406-12.47-8.107-19.53-8.107c-7.055 0-14.09 2.701-19.45 8.107L8.119 176.9C-9.229 194.2 3.055 224 27.66 224z"/>
+                      <path d="M27.66 224h264.7c24.6 0 36.89-29.78 19.54-47.12l-132.3-136.8c-5.406-5.406-12.47-8.107-19.53-8.107c-7.055 0-14.09 2.701-19.45 8.107L8.119 176.9C-9.229 194.2 3.055 224 27.66 224z" />
                     <% else %>
-                      <path d="M311.9 335.1l-132.4 136.8C174.1 477.3 167.1 480 160 480c-7.055 0-14.12-2.702-19.47-8.109l-132.4-136.8C-9.229 317.8 3.055 288 27.66 288h264.7C316.9 288 329.2 317.8 311.9 335.1z"/>
+                      <path d="M311.9 335.1l-132.4 136.8C174.1 477.3 167.1 480 160 480c-7.055 0-14.12-2.702-19.47-8.109l-132.4-136.8C-9.229 317.8 3.055 288 27.66 288h264.7C316.9 288 329.2 317.8 311.9 335.1z" />
                     <% end %>
                   </svg>
                 </div>
               </th>
-
-              <!-- Actions Column -->
+              
+    <!-- Actions Column -->
               <th :if={@action != []} scope="col" class="px-6 py-3">
                 <span class="sr-only">Actions</span>
               </th>
@@ -192,14 +226,20 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
             <!-- Empty State -->
             <tr :if={Enum.empty?(@rows)} class="bg-white dark:bg-gray-800">
               <td :if={@selectable} class="p-4"></td>
-              <td colspan={length(@col)} class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
-                <%= @empty_message %>
+              <td
+                colspan={length(@col)}
+                class="px-6 py-8 text-center text-gray-500 dark:text-gray-400"
+              >
+                {@empty_message}
               </td>
               <td :if={@action != []} class="px-6 py-4"></td>
             </tr>
-
-            <!-- Data Rows -->
-            <tr :for={row <- @rows} class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+            
+    <!-- Data Rows -->
+            <tr
+              :for={row <- @rows}
+              class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+            >
               <!-- Selection Checkbox -->
               <td :if={@selectable} class="w-4 p-4">
                 <div class="flex items-center">
@@ -213,17 +253,17 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                   <label for={"#{@id}-checkbox-#{row.id}"} class="sr-only">Select row</label>
                 </div>
               </td>
-
-              <!-- Column Data -->
+              
+    <!-- Column Data -->
               <td :for={col <- @col} class={"px-6 py-4 #{col[:class] || ""}"}>
-                <%= render_slot(col, row) %>
+                {render_slot(col, row)}
               </td>
-
-              <!-- Actions -->
+              
+    <!-- Actions -->
               <td :if={@action != []} class="px-6 py-4 text-right">
                 <div class="flex items-center justify-end space-x-2">
                   <%= for action <- @action do %>
-                    <%= render_slot(action, row) %>
+                    {render_slot(action, row)}
                   <% end %>
                 </div>
               </td>
@@ -231,8 +271,8 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
           </tbody>
         </table>
       </div>
-
-      <!-- Pagination -->
+      
+    <!-- Pagination -->
       <nav
         :if={!@loading && @total_count > @per_page}
         class="flex flex-col md:flex-row justify-between items-start md:items-center space-y-3 md:space-y-0 p-4 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700"
@@ -240,11 +280,14 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
       >
         <span class="text-sm font-normal text-gray-500 dark:text-gray-400">
           Showing
-          <span class="font-semibold text-gray-900 dark:text-white"><%= (@page - 1) * @per_page + 1 %></span>
+          <span class="font-semibold text-gray-900 dark:text-white">
+            {(@page - 1) * @per_page + 1}
+          </span>
           to
-          <span class="font-semibold text-gray-900 dark:text-white"><%= min(@page * @per_page, @total_count) %></span>
-          of
-          <span class="font-semibold text-gray-900 dark:text-white"><%= @total_count %></span>
+          <span class="font-semibold text-gray-900 dark:text-white">
+            {min(@page * @per_page, @total_count)}
+          </span>
+          of <span class="font-semibold text-gray-900 dark:text-white">{@total_count}</span>
         </span>
 
         <ul class="inline-flex items-stretch -space-x-px">
@@ -257,7 +300,11 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
             >
               <span class="sr-only">Previous</span>
               <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                <path
+                  fill-rule="evenodd"
+                  d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                  clip-rule="evenodd"
+                />
               </svg>
             </button>
           </li>
@@ -269,7 +316,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                 phx-value-page={page_num}
                 class={"flex items-center justify-center text-sm py-2 px-3 leading-tight #{if page_num == @page, do: "text-indigo-600 bg-indigo-50 border border-indigo-300 hover:bg-indigo-100 hover:text-indigo-700 dark:border-gray-700 dark:bg-gray-700 dark:text-white", else: "text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"}"}
               >
-                <%= page_num %>
+                {page_num}
               </button>
             </li>
           <% end %>
@@ -283,7 +330,11 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
             >
               <span class="sr-only">Next</span>
               <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                <path
+                  fill-rule="evenodd"
+                  d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                  clip-rule="evenodd"
+                />
               </svg>
             </button>
           </li>

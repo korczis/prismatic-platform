@@ -150,7 +150,7 @@ defmodule PrismaticWeb.Telemetry do
     :telemetry.execute(
       [:prismatic_web, :app, :metrics],
       %{
-        uptime: :erlang.statistics(:wall_clock) |> elem(0),
+        uptime: :wall_clock |> :erlang.statistics() |> elem(0),
         run_queue: :erlang.statistics(:run_queue)
       },
       %{node: node()}

@@ -443,7 +443,11 @@ defmodule PrismaticWeb.DashboardLive do
 
   # NEW: Chart interaction events (zoom, pan, hover)
   @impl true
-  def handle_event("chart_interaction", %{"chart_id" => chart_id, "interaction_type" => interaction_type} = params, socket) do
+  def handle_event(
+        "chart_interaction",
+        %{"chart_id" => chart_id, "interaction_type" => interaction_type} = params,
+        socket
+      ) do
     user_id = get_user_id(socket)
     session_id = get_session_id(socket)
 
@@ -540,9 +544,7 @@ defmodule PrismaticWeb.DashboardLive do
     })
 
     # Trigger export (would be async in production)
-    socket =
-      socket
-      |> put_flash(:info, "Exporting #{scope} data as #{format}...")
+    socket = put_flash(socket, :info, "Exporting #{scope} data as #{format}...")
 
     {:noreply, socket}
   rescue
@@ -2040,8 +2042,8 @@ defmodule PrismaticWeb.DashboardLive do
   defp get_session_id(socket) do
     # Generate or retrieve session ID
     case socket.private[:connect_params] do
-      %{"_csrf_token" => token} -> :crypto.hash(:sha256, token) |> Base.encode16()
-      _ -> :crypto.strong_rand_bytes(16) |> Base.encode16()
+      %{"_csrf_token" => token} -> :sha256 |> :crypto.hash(token) |> Base.encode16()
+      _ -> 16 |> :crypto.strong_rand_bytes() |> Base.encode16()
     end
   end
 
@@ -2051,7 +2053,7 @@ defmodule PrismaticWeb.DashboardLive do
     session_id = get_session_id(socket)
 
     error_details = %{
-      error_type: error.__struct__ |> to_string(),
+      error_type: to_string(error.__struct__),
       error_message: Exception.message(error),
       stacktrace: Exception.format_stacktrace(System.stacktrace())
     }
@@ -2081,7 +2083,7 @@ defmodule PrismaticWeb.DashboardLive do
   defp process_adapter_action(socket, "remove", adapter_id) do
     # Simulate adapter removal
     Logger.info("Processing adapter removal", adapter_id: adapter_id)
-    socket |> load_adapter_data()
+    load_adapter_data(socket)
   end
 
   defp process_adapter_action(socket, "configure", adapter_id) do

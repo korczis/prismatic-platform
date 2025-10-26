@@ -108,14 +108,14 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
       <div class="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
         <div>
           <h3 :if={@title} class="text-lg font-semibold text-gray-900 dark:text-white">
-            <%= @title %>
+            {@title}
           </h3>
           <%= if @header != [] do %>
-            <%= render_slot(@header) %>
+            {render_slot(@header)}
           <% end %>
         </div>
-
-        <!-- Chart Controls -->
+        
+    <!-- Chart Controls -->
         <div class="flex items-center space-x-2">
           <!-- Export Button -->
           <button
@@ -126,11 +126,16 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
             title="Export chart"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+              />
             </svg>
           </button>
-
-          <!-- Refresh Button -->
+          
+    <!-- Refresh Button -->
           <button
             type="button"
             phx-click="refresh_chart"
@@ -139,21 +144,43 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
             title="Refresh chart"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              />
             </svg>
           </button>
         </div>
       </div>
-
-      <!-- Chart Canvas -->
+      
+    <!-- Chart Canvas -->
       <div class="p-6">
         <%= if @loading do %>
           <!-- Loading Skeleton -->
           <div class={"#{@height} flex items-center justify-center bg-gray-50 dark:bg-gray-900 rounded-lg animate-pulse"}>
             <div class="text-center">
-              <svg class="animate-spin h-12 w-12 mx-auto text-indigo-600" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              <svg
+                class="animate-spin h-12 w-12 mx-auto text-indigo-600"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                >
+                </circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                >
+                </path>
               </svg>
               <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Loading chart...</p>
             </div>
@@ -163,24 +190,41 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
             id={"#{@id}-wrapper"}
             class={@height}
             phx-hook="Chart"
-            data-chart-config={chart_config(@type, @data, @labels, @datasets, @colors, @show_legend, @show_grid, @options)}
+            data-chart-config={
+              chart_config(
+                @type,
+                @data,
+                @labels,
+                @datasets,
+                @colors,
+                @show_legend,
+                @show_grid,
+                @options
+              )
+            }
           >
             <canvas id={@id} class="w-full h-full"></canvas>
           </div>
         <% end %>
       </div>
-
-      <!-- Footer/Legend -->
+      
+    <!-- Footer/Legend -->
       <div :if={@footer != [] || (@show_legend && !@loading)} class="px-6 pb-6">
         <%= if @footer != [] do %>
-          <%= render_slot(@footer) %>
+          {render_slot(@footer)}
         <% else %>
           <!-- Default Legend -->
           <div class="flex items-center justify-center space-x-6">
             <%= for {dataset, index} <- Enum.with_index(@datasets) do %>
               <div class="flex items-center space-x-2">
-                <div class={"w-4 h-4 rounded"} style={"background-color: #{dataset_color(@colors, index)}"}></div>
-                <span class="text-sm text-gray-600 dark:text-gray-400"><%= dataset[:label] || "Dataset #{index + 1}" %></span>
+                <div
+                  class="w-4 h-4 rounded"
+                  style={"background-color: #{dataset_color(@colors, index)}"}
+                >
+                </div>
+                <span class="text-sm text-gray-600 dark:text-gray-400">
+                  {dataset[:label] || "Dataset #{index + 1}"}
+                </span>
               </div>
             <% end %>
           </div>
@@ -217,7 +261,8 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
       data: %{
         labels: labels,
         datasets:
-          Enum.with_index(datasets)
+          datasets
+          |> Enum.with_index()
           |> Enum.map(fn {dataset, index} ->
             Map.merge(dataset, %{
               borderColor: dataset_color(colors, index),
@@ -307,9 +352,9 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
       color
       |> String.replace("#", "")
       |> then(fn hex ->
-        r = String.slice(hex, 0, 2) |> String.to_integer(16)
-        g = String.slice(hex, 2, 2) |> String.to_integer(16)
-        b = String.slice(hex, 4, 2) |> String.to_integer(16)
+        r = hex |> String.slice(0, 2) |> String.to_integer(16)
+        g = hex |> String.slice(2, 2) |> String.to_integer(16)
+        b = hex |> String.slice(4, 2) |> String.to_integer(16)
         "rgba(#{r}, #{g}, #{b}, 0.2)"
       end)
     end
@@ -339,9 +384,9 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
       color
       |> String.replace("#", "")
       |> then(fn hex ->
-        r = String.slice(hex, 0, 2) |> String.to_integer(16)
-        g = String.slice(hex, 2, 2) |> String.to_integer(16)
-        b = String.slice(hex, 4, 2) |> String.to_integer(16)
+        r = hex |> String.slice(0, 2) |> String.to_integer(16)
+        g = hex |> String.slice(2, 2) |> String.to_integer(16)
+        b = hex |> String.slice(4, 2) |> String.to_integer(16)
         "rgba(#{r}, #{g}, #{b}, 0.2)"
       end)
     end

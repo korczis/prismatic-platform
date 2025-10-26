@@ -139,11 +139,15 @@ defmodule PrismaticWeb.ObservabilityLive do
     metrics = Collector.get_all_metrics()
 
     # Broadcast metrics to other subscribers
-    PrismaticWeb.PubSub.broadcast("observability:dashboard_state", {:metrics_updated, %{
-      session_id: session_id,
-      metrics: metrics,
-      timestamp: DateTime.utc_now()
-    }})
+    PrismaticWeb.PubSub.broadcast(
+      "observability:dashboard_state",
+      {:metrics_updated,
+       %{
+         session_id: session_id,
+         metrics: metrics,
+         timestamp: DateTime.utc_now()
+       }}
+    )
 
     # Update Blackboard with latest metrics
     Blackboard.post_frame(%{
@@ -163,13 +167,14 @@ defmodule PrismaticWeb.ObservabilityLive do
     })
 
     # Push real-time chart updates to JavaScript hooks
-    socket = push_event(socket, "update_observability_charts", %{
-      latency: metrics.latency,
-      throughput: metrics.throughput,
-      errors: metrics.errors,
-      circuit_breakers: metrics.circuit_breakers,
-      timestamp: DateTime.to_unix(metrics.timestamp, :millisecond)
-    })
+    socket =
+      push_event(socket, "update_observability_charts", %{
+        latency: metrics.latency,
+        throughput: metrics.throughput,
+        errors: metrics.errors,
+        circuit_breakers: metrics.circuit_breakers,
+        timestamp: DateTime.to_unix(metrics.timestamp, :millisecond)
+      })
 
     # Schedule next update
     Process.send_after(self(), :update_metrics, @update_interval)
@@ -234,11 +239,15 @@ defmodule PrismaticWeb.ObservabilityLive do
     })
 
     # Broadcast alert to other sessions
-    PrismaticWeb.PubSub.broadcast("observability:user_actions", {:alert_triggered, %{
-      alert: alert,
-      session_id: session_id,
-      timestamp: DateTime.utc_now()
-    }})
+    PrismaticWeb.PubSub.broadcast(
+      "observability:user_actions",
+      {:alert_triggered,
+       %{
+         alert: alert,
+         session_id: session_id,
+         timestamp: DateTime.utc_now()
+       }}
+    )
 
     {:noreply, update(socket, :active_alerts, &[alert | &1])}
   end
@@ -310,12 +319,16 @@ defmodule PrismaticWeb.ObservabilityLive do
     })
 
     # Broadcast resolution to other sessions
-    PrismaticWeb.PubSub.broadcast("observability:user_actions", {:alert_resolved, %{
-      alert: alert,
-      session_id: session_id,
-      resolved_by: user_id,
-      timestamp: DateTime.utc_now()
-    }})
+    PrismaticWeb.PubSub.broadcast(
+      "observability:user_actions",
+      {:alert_resolved,
+       %{
+         alert: alert,
+         session_id: session_id,
+         resolved_by: user_id,
+         timestamp: DateTime.utc_now()
+       }}
+    )
 
     updated_alerts = Enum.reject(socket.assigns.active_alerts, &(&1.id == alert.id))
 
@@ -340,11 +353,15 @@ defmodule PrismaticWeb.ObservabilityLive do
     )
 
     # Broadcast user action
-    PrismaticWeb.PubSub.broadcast("observability:user_actions", {:refresh_triggered, %{
-      session_id: session_id,
-      user_id: user_id,
-      timestamp: DateTime.utc_now()
-    }})
+    PrismaticWeb.PubSub.broadcast(
+      "observability:user_actions",
+      {:refresh_triggered,
+       %{
+         session_id: session_id,
+         user_id: user_id,
+         timestamp: DateTime.utc_now()
+       }}
+    )
 
     # Update Blackboard session state
     Blackboard.post_frame(%{
@@ -401,12 +418,16 @@ defmodule PrismaticWeb.ObservabilityLive do
         })
 
         # Broadcast action
-        PrismaticWeb.PubSub.broadcast("observability:user_actions", {:alert_acknowledged, %{
-          alert_id: alert_id,
-          user_id: user_id,
-          session_id: session_id,
-          timestamp: DateTime.utc_now()
-        }})
+        PrismaticWeb.PubSub.broadcast(
+          "observability:user_actions",
+          {:alert_acknowledged,
+           %{
+             alert_id: alert_id,
+             user_id: user_id,
+             session_id: session_id,
+             timestamp: DateTime.utc_now()
+           }}
+        )
 
         {:noreply, put_flash(socket, :info, "Alert acknowledged successfully")}
 
@@ -480,13 +501,17 @@ defmodule PrismaticWeb.ObservabilityLive do
         })
 
         # Broadcast action
-        PrismaticWeb.PubSub.broadcast("observability:user_actions", {:alert_resolved, %{
-          alert_id: alert_id,
-          user_id: user_id,
-          session_id: session_id,
-          resolution_note: resolution_note,
-          timestamp: DateTime.utc_now()
-        }})
+        PrismaticWeb.PubSub.broadcast(
+          "observability:user_actions",
+          {:alert_resolved,
+           %{
+             alert_id: alert_id,
+             user_id: user_id,
+             session_id: session_id,
+             resolution_note: resolution_note,
+             timestamp: DateTime.utc_now()
+           }}
+        )
 
         {:noreply, put_flash(socket, :info, "Alert resolved successfully")}
 
@@ -567,12 +592,16 @@ defmodule PrismaticWeb.ObservabilityLive do
     })
 
     # Broadcast state change
-    PrismaticWeb.PubSub.broadcast("observability:dashboard_state", {:time_range_changed, %{
-      session_id: session_id,
-      user_id: user_id,
-      range: range,
-      timestamp: DateTime.utc_now()
-    }})
+    PrismaticWeb.PubSub.broadcast(
+      "observability:dashboard_state",
+      {:time_range_changed,
+       %{
+         session_id: session_id,
+         user_id: user_id,
+         range: range,
+         timestamp: DateTime.utc_now()
+       }}
+    )
 
     {:noreply, assign(socket, :time_range, range)}
   end
@@ -595,12 +624,16 @@ defmodule PrismaticWeb.ObservabilityLive do
     )
 
     # Broadcast user action
-    PrismaticWeb.PubSub.broadcast("observability:user_actions", {:metric_drill_down, %{
-      session_id: session_id,
-      user_id: user_id,
-      metric_type: metric_type,
-      timestamp: DateTime.utc_now()
-    }})
+    PrismaticWeb.PubSub.broadcast(
+      "observability:user_actions",
+      {:metric_drill_down,
+       %{
+         session_id: session_id,
+         user_id: user_id,
+         metric_type: metric_type,
+         timestamp: DateTime.utc_now()
+       }}
+    )
 
     {:noreply, socket}
   end
@@ -625,6 +658,7 @@ defmodule PrismaticWeb.ObservabilityLive do
 
     # Write export audit trail to Blackboard
     export_id = generate_export_id()
+
     Blackboard.post_frame(%{
       id: "observability:exports:#{export_id}",
       type: :data,
@@ -641,13 +675,17 @@ defmodule PrismaticWeb.ObservabilityLive do
     })
 
     # Broadcast export action
-    PrismaticWeb.PubSub.broadcast("observability:user_actions", {:metrics_exported, %{
-      export_id: export_id,
-      session_id: session_id,
-      user_id: user_id,
-      format: format,
-      timestamp: DateTime.utc_now()
-    }})
+    PrismaticWeb.PubSub.broadcast(
+      "observability:user_actions",
+      {:metrics_exported,
+       %{
+         export_id: export_id,
+         session_id: session_id,
+         user_id: user_id,
+         format: format,
+         timestamp: DateTime.utc_now()
+       }}
+    )
 
     {:noreply, put_flash(socket, :info, "Metrics exported successfully")}
   end
@@ -713,11 +751,11 @@ defmodule PrismaticWeb.ObservabilityLive do
   end
 
   defp generate_session_id do
-    :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
+    16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
   end
 
   defp generate_export_id do
-    "export_#{System.system_time(:millisecond)}_#{:rand.uniform(999999)}"
+    "export_#{System.system_time(:millisecond)}_#{:rand.uniform(999_999)}"
   end
 
   defp severity_to_level(:critical), do: 4
@@ -850,8 +888,8 @@ defmodule PrismaticWeb.ObservabilityLive do
               24h
             </button>
           </div>
-
-          <!-- Connection Status Indicator -->
+          
+    <!-- Connection Status Indicator -->
           <div class="flex items-center space-x-2">
             <span class={[
               "flex h-3 w-3 rounded-full",
@@ -861,7 +899,7 @@ defmodule PrismaticWeb.ObservabilityLive do
             ]}>
             </span>
             <span class="text-sm text-gray-600 dark:text-gray-400">
-              <%= Phoenix.Naming.humanize(@connection_status) %>
+              {Phoenix.Naming.humanize(@connection_status)}
             </span>
           </div>
 

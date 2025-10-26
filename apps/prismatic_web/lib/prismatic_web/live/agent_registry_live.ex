@@ -8,9 +8,9 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.CoreComponents
-  import PrismaticWeb.Components.Flowbite.ToastNotification
   import PrismaticWeb.Components.Flowbite.ChartContainer
+  import PrismaticWeb.Components.Flowbite.ToastNotification
+  import PrismaticWeb.CoreComponents
 
   alias PrismaticWeb.Contexts.AgentRegistry
 
@@ -114,10 +114,10 @@ defmodule PrismaticWeb.AgentRegistryLive do
       if length(filtered_agents) == 0 and query != "" do
         put_toast(socket, :warning, "No agents found matching '#{query}'", duration: 3000)
       else
-        if query != "" do
-          put_toast(socket, :info, "Found #{length(filtered_agents)} agent(s)", duration: 2000)
-        else
+        if query == "" do
           socket
+        else
+          put_toast(socket, :info, "Found #{length(filtered_agents)} agent(s)", duration: 2000)
         end
       end
 
@@ -447,8 +447,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
             <div class="text-sm text-gray-500 dark:text-gray-400">Filtered Results</div>
           </div>
         </div>
-
-        <!-- Agent Distribution Chart -->
+        
+    <!-- Agent Distribution Chart -->
         <div class="mt-6 bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
             Agent Distribution by Classification
@@ -465,7 +465,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Content Area -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Advanced Filters and Controls -->
@@ -704,8 +704,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Toast Notifications -->
+      
+    <!-- Toast Notifications -->
       <.toast_container toasts={@toasts} position="top-right" />
     </div>
     """

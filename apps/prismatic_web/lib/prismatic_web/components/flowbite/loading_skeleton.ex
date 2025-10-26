@@ -43,8 +43,8 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
           <div class="flex-1 h-4 bg-gray-300 dark:bg-gray-600 rounded"></div>
         <% end %>
       </div>
-
-      <!-- Rows -->
+      
+    <!-- Rows -->
       <%= for _ <- 1..@rows do %>
         <div class="flex space-x-4 mb-3 p-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
           <%= for _ <- 1..@columns do %>
@@ -72,15 +72,15 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
             <div class="h-6 bg-gray-300 dark:bg-gray-600 rounded w-1/3"></div>
             <div class="h-8 w-8 bg-gray-300 dark:bg-gray-600 rounded-full"></div>
           </div>
-
-          <!-- Content -->
+          
+    <!-- Content -->
           <div class="space-y-3">
             <div class="h-8 bg-gray-200 dark:bg-gray-700 rounded w-2/3"></div>
             <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-full"></div>
             <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-5/6"></div>
           </div>
-
-          <!-- Footer -->
+          
+    <!-- Footer -->
           <div class="mt-6 flex items-center justify-between">
             <div class="h-4 bg-gray-300 dark:bg-gray-600 rounded w-1/4"></div>
             <div class="h-4 bg-gray-300 dark:bg-gray-600 rounded w-1/4"></div>
@@ -109,8 +109,8 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
           <div class="h-8 w-20 bg-gray-200 dark:bg-gray-700 rounded"></div>
         </div>
       </div>
-
-      <!-- Chart Area -->
+      
+    <!-- Chart Area -->
       <div class={"#{@height} bg-gray-100 dark:bg-gray-700 rounded relative overflow-hidden"}>
         <%= case @type do %>
           <% "line" -> %>
@@ -124,21 +124,22 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
                 class="text-gray-300 dark:text-gray-600"
               />
             </svg>
-
           <% "bar" -> %>
             <!-- Bar chart skeleton -->
             <div class="flex items-end justify-around h-full p-4 space-x-2">
               <%= for height <- [60, 80, 45, 90, 70, 55, 85] do %>
-                <div class={"w-full bg-gray-300 dark:bg-gray-600 rounded-t"} style={"height: #{height}%"}></div>
+                <div
+                  class="w-full bg-gray-300 dark:bg-gray-600 rounded-t"
+                  style={"height: #{height}%"}
+                >
+                </div>
               <% end %>
             </div>
-
           <% "pie" -> %>
             <!-- Pie chart skeleton -->
             <div class="flex items-center justify-center h-full">
               <div class="w-32 h-32 rounded-full border-8 border-gray-300 dark:border-gray-600"></div>
             </div>
-
           <% _ -> %>
             <!-- Default chart skeleton -->
             <div class="flex items-center justify-center h-full">
@@ -151,8 +152,8 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
             </div>
         <% end %>
       </div>
-
-      <!-- Chart Legend -->
+      
+    <!-- Chart Legend -->
       <div class="mt-6 flex items-center justify-center space-x-6">
         <%= for _ <- 1..3 do %>
           <div class="flex items-center space-x-2">
@@ -179,14 +180,14 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
         <div class="animate-pulse flex items-center space-x-4 p-4 bg-white dark:bg-gray-800 rounded-lg shadow">
           <!-- Avatar -->
           <div :if={@avatar} class="rounded-full bg-gray-300 dark:bg-gray-600 h-12 w-12"></div>
-
-          <!-- Content -->
+          
+    <!-- Content -->
           <div class="flex-1 space-y-2">
             <div class="h-4 bg-gray-300 dark:bg-gray-600 rounded w-3/4"></div>
             <div class="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
           </div>
-
-          <!-- Action -->
+          
+    <!-- Action -->
           <div class="h-8 w-20 bg-gray-200 dark:bg-gray-700 rounded"></div>
         </div>
       <% end %>
@@ -208,14 +209,15 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
       <!-- Status Indicator -->
       <span class="relative flex h-3 w-3">
         <%= if @status == :connecting do %>
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75">
+          </span>
         <% end %>
         <span class={"relative inline-flex rounded-full h-3 w-3 #{status_color(@status)}"}></span>
       </span>
-
-      <!-- Status Label -->
+      
+    <!-- Status Label -->
       <span :if={@show_label} class="text-sm font-medium text-gray-700 dark:text-gray-300">
-        <%= @label || status_label(@status) %>
+        {@label || status_label(@status)}
       </span>
     </div>
     """
@@ -230,9 +232,19 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
 
   def spinner(assigns) do
     ~H"""
-    <svg class={"animate-spin #{spinner_size_class(@size)} text-#{@color}-600 #{@class}"} fill="none" viewBox="0 0 24 24">
-      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    <svg
+      class={"animate-spin #{spinner_size_class(@size)} text-#{@color}-600 #{@class}"}
+      fill="none"
+      viewBox="0 0 24 24"
+    >
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+      </circle>
+      <path
+        class="opacity-75"
+        fill="currentColor"
+        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+      >
+      </path>
     </svg>
     """
   end
@@ -246,8 +258,9 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
   def shimmer(assigns) do
     ~H"""
     <div class={"relative overflow-hidden #{@class}"}>
-      <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent animate-shimmer"></div>
-      <%= render_slot(@inner_block) %>
+      <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent animate-shimmer">
+      </div>
+      {render_slot(@inner_block)}
     </div>
     """
   end

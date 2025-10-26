@@ -300,11 +300,11 @@ defmodule PrismaticWeb.BlackboardLive do
     )
 
     # Perform search
-    results = Blackboard.get_all_frames()
-    |> Enum.filter(fn frame ->
-      String.contains?(String.downcase(frame.id), String.downcase(query)) ||
-      (is_map(frame.content) && String.contains?(inspect(frame.content), query))
-    end)
+    results =
+      Enum.filter(Blackboard.get_all_frames(), fn frame ->
+        String.contains?(String.downcase(frame.id), String.downcase(query)) ||
+          (is_map(frame.content) && String.contains?(inspect(frame.content), query))
+      end)
 
     # Self-referential write
     write_to_blackboard(socket.assigns, "blackboard:ui:searches", %{
@@ -355,6 +355,7 @@ defmodule PrismaticWeb.BlackboardLive do
     if old_namespace && old_namespace != namespace do
       Phoenix.PubSub.unsubscribe(PrismaticWeb.PubSub, "blackboard:frames:#{old_namespace}")
     end
+
     Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:frames:#{namespace}")
 
     {:noreply, assign(socket, :selected_namespace, namespace)}
@@ -374,12 +375,14 @@ defmodule PrismaticWeb.BlackboardLive do
       }
     )
 
-    frames_to_export = case socket.assigns[:selected_namespace] do
-      nil -> Blackboard.get_all_frames()
-      namespace ->
-        Blackboard.get_all_frames()
-        |> Enum.filter(&(extract_namespace(&1.id) == namespace))
-    end
+    frames_to_export =
+      case socket.assigns[:selected_namespace] do
+        nil ->
+          Blackboard.get_all_frames()
+
+        namespace ->
+          Enum.filter(Blackboard.get_all_frames(), &(extract_namespace(&1.id) == namespace))
+      end
 
     # Self-referential write
     write_to_blackboard(socket.assigns, "blackboard:ui:exports", %{
@@ -470,11 +473,11 @@ defmodule PrismaticWeb.BlackboardLive do
   # Alpine-Mycelial: TTL expiration monitoring
   @impl true
   def handle_info(:check_expired_frames, socket) do
-    expired_frames = Blackboard.get_all_frames()
-    |> Enum.filter(fn frame ->
-      ttl = get_in(frame, [:metadata, :ttl])
-      ttl && DateTime.compare(DateTime.utc_now(), ttl) == :gt
-    end)
+    expired_frames =
+      Enum.filter(Blackboard.get_all_frames(), fn frame ->
+        ttl = get_in(frame, [:metadata, :ttl])
+        ttl && DateTime.after?(DateTime.utc_now(), ttl)
+      end)
 
     # Emit telemetry for each expired frame
     Enum.each(expired_frames, fn frame ->
@@ -493,7 +496,7 @@ defmodule PrismaticWeb.BlackboardLive do
   def handle_info(:refresh_cache, socket) do
     socket =
       socket
-      |> assign(:cached_frame_count, Blackboard.get_all_frames() |> length())
+      |> assign(:cached_frame_count, length(Blackboard.get_all_frames()))
       |> assign(:cached_namespaces, extract_namespaces())
       |> assign(:last_cache_refresh, DateTime.utc_now())
 
@@ -1729,6 +1732,7 @@ defmodule PrismaticWeb.BlackboardLive do
       :ok ->
         Logger.debug("Meta-frame posted: #{frame.id}")
         :ok
+
       {:error, reason} ->
         Logger.warning("Failed to post meta-frame: #{inspect(reason)}")
         {:error, reason}
@@ -1742,6 +1746,7 @@ defmodule PrismaticWeb.BlackboardLive do
     |> List.first()
     |> String.downcase()
   end
+
   defp extract_namespace(_), do: "unknown"
 
   # Extract all unique namespaces from current frames

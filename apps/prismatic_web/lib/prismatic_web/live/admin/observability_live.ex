@@ -131,8 +131,7 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
 
   defp fetch_active_alerts do
     # Fetch real active alerts from the Alert Engine
-    Engine.list_active_alerts()
-    |> Enum.map(fn alert ->
+    Enum.map(Engine.list_active_alerts(), fn alert ->
       %{
         id: alert.id,
         severity: alert.severity,
@@ -168,9 +167,10 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
           recent_history = Enum.take(history, -30)
 
           %{
-            labels: Enum.map(recent_history, fn {timestamp, _count} ->
-              Calendar.strftime(timestamp, "%H:%M:%S")
-            end),
+            labels:
+              Enum.map(recent_history, fn {timestamp, _count} ->
+                Calendar.strftime(timestamp, "%H:%M:%S")
+              end),
             data: Enum.map(recent_history, fn {_timestamp, count} -> count end)
           }
 

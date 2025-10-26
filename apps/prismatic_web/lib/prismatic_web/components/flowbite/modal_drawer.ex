@@ -79,8 +79,8 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
         phx-click={hide_drawer(@id)}
       >
       </div>
-
-      <!-- Drawer -->
+      
+    <!-- Drawer -->
       <div
         id={@id}
         class={"fixed #{drawer_position_classes(@position, @width, @height)} bg-white dark:bg-gray-800 z-50 overflow-y-auto transition-transform #{if @show, do: drawer_show_classes(@position), else: drawer_hide_classes(@position)} #{@class}"}
@@ -91,8 +91,12 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
       >
         <!-- Header -->
         <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-          <h5 :if={@title} id={"#{@id}-label"} class="text-lg font-semibold text-gray-900 dark:text-white">
-            <%= @title %>
+          <h5
+            :if={@title}
+            id={"#{@id}-label"}
+            class="text-lg font-semibold text-gray-900 dark:text-white"
+          >
+            {@title}
           </h5>
           <button
             type="button"
@@ -100,20 +104,28 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
             class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white"
           >
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+              <path
+                fill-rule="evenodd"
+                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                clip-rule="evenodd"
+              >
+              </path>
             </svg>
             <span class="sr-only">Close</span>
           </button>
         </div>
-
-        <!-- Body -->
+        
+    <!-- Body -->
         <div class="p-6">
-          <%= render_slot(@inner_block) %>
+          {render_slot(@inner_block)}
         </div>
-
-        <!-- Footer -->
-        <div :if={@footer != []} class="flex items-center justify-end p-4 border-t border-gray-200 dark:border-gray-700 space-x-2">
-          <%= render_slot(@footer) %>
+        
+    <!-- Footer -->
+        <div
+          :if={@footer != []}
+          class="flex items-center justify-end p-4 border-t border-gray-200 dark:border-gray-700 space-x-2"
+        >
+          {render_slot(@footer)}
         </div>
       </div>
     </div>
@@ -150,7 +162,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
           <!-- Header -->
           <div class="flex items-center justify-between p-4 md:p-5 border-b border-gray-200 dark:border-gray-700 rounded-t">
             <h3 :if={@title} class="text-xl font-semibold text-gray-900 dark:text-white">
-              <%= @title %>
+              {@title}
             </h3>
             <button
               type="button"
@@ -158,20 +170,29 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
               class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ml-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white"
             >
               <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 14 14">
-                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                <path
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+                />
               </svg>
               <span class="sr-only">Close modal</span>
             </button>
           </div>
-
-          <!-- Body -->
+          
+    <!-- Body -->
           <div class="p-4 md:p-5 space-y-4">
-            <%= render_slot(@inner_block) %>
+            {render_slot(@inner_block)}
           </div>
-
-          <!-- Footer -->
-          <div :if={@footer != []} class="flex items-center justify-end p-4 md:p-5 border-t border-gray-200 dark:border-gray-700 rounded-b space-x-2">
-            <%= render_slot(@footer) %>
+          
+    <!-- Footer -->
+          <div
+            :if={@footer != []}
+            class="flex items-center justify-end p-4 md:p-5 border-t border-gray-200 dark:border-gray-700 rounded-b space-x-2"
+          >
+            {render_slot(@footer)}
           </div>
         </div>
       </div>
@@ -210,29 +231,35 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
             class="absolute top-3 right-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ml-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white"
           >
             <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 14 14">
-              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+              <path
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+              />
             </svg>
             <span class="sr-only">Close modal</span>
           </button>
-
-          <!-- Content -->
+          
+    <!-- Content -->
           <div class="p-6 text-center">
             <!-- Icon -->
             <div class="mx-auto mb-4 text-gray-400 w-12 h-12 dark:text-gray-200">
-              <%= confirmation_icon(@type) %>
+              {confirmation_icon(@type)}
             </div>
-
-            <!-- Title -->
+            
+    <!-- Title -->
             <h3 class="mb-5 text-lg font-normal text-gray-500 dark:text-gray-400">
-              <%= @title %>
+              {@title}
             </h3>
-
-            <!-- Message -->
+            
+    <!-- Message -->
             <p class="mb-5 text-sm text-gray-500 dark:text-gray-400">
-              <%= @message %>
+              {@message}
             </p>
-
-            <!-- Actions -->
+            
+    <!-- Actions -->
             <div class="flex justify-center gap-4">
               <button
                 type="button"
@@ -240,14 +267,14 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
                 phx-value-id={@confirm_value}
                 class={"text-white #{confirmation_button_class(@type)} focus:ring-4 focus:outline-none font-medium rounded-lg text-sm inline-flex items-center px-5 py-2.5 text-center"}
               >
-                <%= @confirm_label %>
+                {@confirm_label}
               </button>
               <button
                 type="button"
                 phx-click={if @on_cancel, do: @on_cancel, else: hide_modal(@id)}
                 class="text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-gray-200 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5 hover:text-gray-900 focus:z-10 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600"
               >
-                <%= @cancel_label %>
+                {@cancel_label}
               </button>
             </div>
           </div>
@@ -273,13 +300,19 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
       <div class="bg-white dark:bg-gray-800 rounded-lg p-8 flex flex-col items-center space-y-4">
         <!-- Spinner -->
         <svg class="animate-spin h-12 w-12 text-indigo-600" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+          </circle>
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          >
+          </path>
         </svg>
-
-        <!-- Message -->
+        
+    <!-- Message -->
         <p class="text-lg font-medium text-gray-900 dark:text-white">
-          <%= @message %>
+          {@message}
         </p>
       </div>
     </div>

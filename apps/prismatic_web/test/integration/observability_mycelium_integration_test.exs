@@ -10,6 +10,7 @@ defmodule PrismaticWeb.ObservabilityMyceliumIntegrationTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.Metrics.Collector
