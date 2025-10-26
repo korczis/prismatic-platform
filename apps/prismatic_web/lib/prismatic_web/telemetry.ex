@@ -113,9 +113,47 @@ defmodule PrismaticWeb.Telemetry do
 
   defp periodic_measurements do
     [
-      # A module, function and arguments to be invoked periodically.
-      # This function must call :telemetry.execute/3 and a metric must be added above.
-      # {PrismaticWeb, :count_users, []}
+      # VM Memory measurements
+      {__MODULE__, :emit_vm_memory, []},
+      # VM System measurements
+      {__MODULE__, :emit_vm_system, []},
+      # Application-specific measurements
+      {__MODULE__, :emit_app_metrics, []}
     ]
+  end
+
+  @doc false
+  def emit_vm_memory do
+    :telemetry.execute(
+      [:vm, :memory],
+      :erlang.memory(),
+      %{}
+    )
+  end
+
+  @doc false
+  def emit_vm_system do
+    :telemetry.execute(
+      [:vm, :system_counts],
+      %{
+        process_count: :erlang.system_info(:process_count),
+        port_count: :erlang.system_info(:port_count),
+        atom_count: :erlang.system_info(:atom_count)
+      },
+      %{}
+    )
+  end
+
+  @doc false
+  def emit_app_metrics do
+    # Emit custom app metrics for observability
+    :telemetry.execute(
+      [:prismatic_web, :app, :metrics],
+      %{
+        uptime: :erlang.statistics(:wall_clock) |> elem(0),
+        run_queue: :erlang.statistics(:run_queue)
+      },
+      %{node: node()}
+    )
   end
 end

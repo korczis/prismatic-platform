@@ -10,9 +10,16 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
   """
   use PrismaticWeb, :live_view
 
+  alias PrismaticWeb.Alerts.Engine
+  alias PrismaticWeb.Metrics.Collector
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
+      # Subscribe to real-time metric updates
+      PrismaticWeb.PubSub.subscribe("observability_metrics")
+      PrismaticWeb.PubSub.subscribe("observability_alerts")
+
       :timer.send_interval(5_000, self(), :refresh_metrics)
     end
 
@@ -37,6 +44,24 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
     {:noreply, load_telemetry_data(socket)}
   end
 
+  @impl true
+  def handle_info({:metrics_update, _metrics}, socket) do
+    # Real-time metrics update from PubSub
+    {:noreply, load_telemetry_data(socket)}
+  end
+
+  @impl true
+  def handle_info({:alert_triggered, _alert}, socket) do
+    # Real-time alert notification from PubSub
+    {:noreply, load_telemetry_data(socket)}
+  end
+
+  @impl true
+  def handle_info({:alert_resolved, _alert}, socket) do
+    # Real-time alert resolution from PubSub
+    {:noreply, load_telemetry_data(socket)}
+  end
+
   defp load_telemetry_data(socket) do
     events = fetch_recent_events()
     alerts = fetch_active_alerts()
@@ -50,67 +75,114 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
   end
 
   defp fetch_recent_events do
-    # Fetch from telemetry - simulated for now
-    [
-      %{timestamp: DateTime.utc_now(), type: "storage.operation", level: :info, message: "Query executed"},
+    # Fetch real telemetry events from Collector's metric history
+    all_metrics = Collector.get_all_metrics()
+
+    # Extract events from latency, throughput, and error metrics
+    latency_events =
+      case all_metrics.latency do
+        %{history: history} when is_list(history) ->
+          Enum.map(history, fn {timestamp, duration} ->
+            duration_rounded =
+              if is_float(duration), do: Float.round(duration, 2), else: duration
+
+            %{
+              timestamp: timestamp,
+              type: "performance.latency",
+              level: if(duration > 2000, do: :warning, else: :info),
+              message: "Request latency: #{duration_rounded}ms"
+            }
+          end)
+
+        _ ->
+          []
+      end
+
+    error_events =
+      case all_metrics.errors do
+        %{breakdown: breakdown} when is_list(breakdown) ->
+          Enum.map(breakdown, fn {error_type, count} ->
+            %{
+              timestamp: DateTime.utc_now(),
+              type: "error.#{error_type}",
+              level: :error,
+              message: "#{count} errors of type #{error_type}"
+            }
+          end)
+
+        _ ->
+          []
+      end
+
+    throughput_events = [
       %{
-        timestamp: DateTime.add(DateTime.utc_now(), -5, :second),
-        type: "system.health",
+        timestamp: DateTime.utc_now(),
+        type: "performance.throughput",
         level: :info,
-        message: "Health check passed"
-      },
-      %{
-        timestamp: DateTime.add(DateTime.utc_now(), -10, :second),
-        type: "error.warning",
-        level: :warning,
-        message: "Slow query detected"
-      },
-      %{
-        timestamp: DateTime.add(DateTime.utc_now(), -15, :second),
-        type: "storage.operation",
-        level: :info,
-        message: "Write completed"
+        message: "Current throughput: #{all_metrics.throughput.current} req/s"
       }
     ]
+
+    # Combine and sort by timestamp (most recent first)
+    (latency_events ++ error_events ++ throughput_events)
+    |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
+    |> Enum.take(20)
   end
 
   defp fetch_active_alerts do
-    [
+    # Fetch real active alerts from the Alert Engine
+    Engine.list_active_alerts()
+    |> Enum.map(fn alert ->
       %{
-        id: 1,
-        severity: :warning,
-        title: "High Memory Usage",
-        description: "Memory usage above 80%",
-        timestamp: DateTime.utc_now()
-      },
-      %{
-        id: 2,
-        severity: :info,
-        title: "Deployment Started",
-        description: "New version deployment in progress",
-        timestamp: DateTime.utc_now()
+        id: alert.id,
+        severity: alert.severity,
+        title: alert.title,
+        description: alert.description,
+        timestamp: alert.triggered_at
       }
-    ]
+    end)
   end
 
-  defp calculate_metrics(events) do
+  defp calculate_metrics(_events) do
+    # Fetch real metrics from the Collector
+    all_metrics = Collector.get_all_metrics()
+
     %{
-      total_events: length(events),
-      events_per_second: 45.3,
-      p95_latency: 23.5,
-      p99_latency: 89.2,
-      error_rate: 0.5
+      total_events: 0,
+      # Use real values from Collector
+      events_per_second: all_metrics.throughput.current,
+      p95_latency: all_metrics.latency.p95,
+      p99_latency: all_metrics.latency.p99,
+      error_rate: all_metrics.errors.rate
     }
   end
 
   defp push_chart_updates(socket, events, _metrics) do
-    # Event rate timeline
-    event_rate_data = %{
-      labels: Enum.map(1..30, &"T-#{&1}s"),
-      data: Enum.map(1..30, fn _ -> :rand.uniform(100) end)
-    }
+    # Fetch real throughput history for event rate chart
+    all_metrics = Collector.get_all_metrics()
 
-    # Event types distribution
+    event_rate_data =
+      case all_metrics.throughput.history do
+        history when is_list(history) and length(history) > 0 ->
+          # Extract last 30 data points
+          recent_history = Enum.take(history, -30)
+
+          %{
+            labels: Enum.map(recent_history, fn {timestamp, _count} ->
+              Calendar.strftime(timestamp, "%H:%M:%S")
+            end),
+            data: Enum.map(recent_history, fn {_timestamp, count} -> count end)
+          }
+
+        _ ->
+          # Fallback if no history available yet
+          %{
+            labels: Enum.map(1..30, &"T-#{&1}s"),
+            data: List.duplicate(0, 30)
+          }
+      end
+
+    # Event types distribution from real events
     type_counts = Enum.frequencies_by(events, & &1.type)
 
     type_dist_data = %{
