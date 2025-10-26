@@ -183,24 +183,32 @@ defmodule Prismatic.LlmPvm.Compiler do
 
     Logger.debug("Executing compiler: elixir #{Enum.join(cmd_args, " ")}")
 
-    # Execute with timeout
-    case System.cmd("elixir", cmd_args,
-           stderr_to_stdout: true,
-           timeout: @compilation_timeout
-         ) do
-      {output, 0} ->
-        # Success - read output file
-        case File.read(output_file) do
-          {:ok, json_content} ->
-            File.rm(output_file)
-            parse_compilation_output(json_content, output)
+    # Execute with timeout using Task.async/await pattern
+    task =
+      Task.async(fn ->
+        System.cmd("elixir", cmd_args, stderr_to_stdout: true)
+      end)
 
-          {:error, reason} ->
-            {:error, "Failed to read output file: #{reason}"}
-        end
+    try do
+      case Task.await(task, @compilation_timeout) do
+        {output, 0} ->
+          # Success - read output file
+          case File.read(output_file) do
+            {:ok, json_content} ->
+              File.rm(output_file)
+              parse_compilation_output(json_content, output)
 
-      {error_output, exit_code} ->
-        {:error, "Compilation failed (exit #{exit_code}): #{error_output}"}
+            {:error, reason} ->
+              {:error, "Failed to read output file: #{reason}"}
+          end
+
+        {error_output, exit_code} ->
+          {:error, "Compilation failed (exit #{exit_code}): #{error_output}"}
+      end
+    catch
+      :exit, {:timeout, _} ->
+        Task.shutdown(task, :brutal_kill)
+        {:error, "Compilation timeout after #{@compilation_timeout}ms"}
     end
   end
 
