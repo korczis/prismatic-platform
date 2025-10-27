@@ -8,6 +8,7 @@ defmodule PrismaticWeb.CatchLive do
 
   use PrismaticWeb, :live_view
 
+  alias PrismaticWeb.Components.Flowbite.CircularProgress
   alias PrismaticWeb.LLM.ProviderManager
 
   require Logger
@@ -235,6 +236,12 @@ defmodule PrismaticWeb.CatchLive do
     }
   end
 
+  # Get color for trust score based on value
+  defp get_trust_score_color(score) when score >= 80, do: "green"
+  defp get_trust_score_color(score) when score >= 60, do: "blue"
+  defp get_trust_score_color(score) when score >= 40, do: "yellow"
+  defp get_trust_score_color(_score), do: "red"
+
   @impl true
   def render(assigns) do
     ~H"""
@@ -265,8 +272,78 @@ defmodule PrismaticWeb.CatchLive do
         </div>
       </div>
       
+    <!-- Trust Score Demo Section -->
+      <div class="py-16 bg-white dark:bg-gray-800">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+              Živá ukázka Trust Score
+            </h2>
+            <p class="text-lg text-gray-600 dark:text-gray-300">
+              Sledujte, jak se důvěryhodnost mění v čase
+            </p>
+          </div>
+
+          <div class="flex flex-col md:flex-row items-center justify-center gap-8">
+            <!-- Circular Progress -->
+            <div class="flex-shrink-0">
+              <CircularProgress.circular_progress
+                value={@demo_trust_score}
+                size="xl"
+                color={get_trust_score_color(@demo_trust_score)}
+                label="Trust Score"
+                animate={@demo_running}
+                aria_label={"Aktuální skóre důvěryhodnosti: #{@demo_trust_score}%"}
+              />
+            </div>
+            
+    <!-- Demo Stats -->
+            <div class="flex-1 space-y-4">
+              <div
+                class="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg"
+                role="region"
+                aria-label="Statistiky simulace"
+              >
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Dnů sledování</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                      {@demo_days}
+                    </p>
+                  </div>
+                  <div>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Nalezené rozpory</p>
+                    <p class="text-2xl font-bold text-red-600 dark:text-red-500">
+                      {@demo_contradictions}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                phx-click="run_demo"
+                disabled={@demo_running}
+                class="w-full inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                aria-label={
+                  if @demo_running,
+                    do: "Simulace běží",
+                    else: "Spustit živou ukázku analýzy důvěryhodnosti"
+                }
+              >
+                <%= if @demo_running do %>
+                  <.icon name="hero-arrow-path" class="w-5 h-5 mr-2 animate-spin" /> Simulace běží...
+                <% else %>
+                  <.icon name="hero-play" class="w-5 h-5 mr-2" /> Spustit živou ukázku
+                <% end %>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
     <!-- AI Assistant Chat -->
-      <div id="demo" class="py-24">
+      <div id="demo" class="py-24 bg-gray-50 dark:bg-gray-900">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-12">
             <h2 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">
@@ -293,42 +370,67 @@ defmodule PrismaticWeb.CatchLive do
             
     <!-- Chat Messages -->
             <div
-              class="h-96 overflow-y-auto p-6 space-y-4 bg-gray-50 dark:bg-gray-900"
+              class="h-96 overflow-y-auto p-6 space-y-4 bg-gray-50 dark:bg-gray-900 scroll-smooth"
               id="chat-messages"
+              role="log"
+              aria-live="polite"
+              aria-label="Konverzace s AI asistentem"
             >
-              <%= for message <- @chat_messages do %>
-                <div class={"flex " <> if message.role == :user, do: "justify-end", else: "justify-start"}>
-                  <div class={"max-w-3xl rounded-lg px-4 py-3 " <>
+              <%= for {message, idx} <- Enum.with_index(@chat_messages) do %>
+                <div
+                  class={"flex " <> if message.role == :user, do: "justify-end", else: "justify-start"}
+                  role="article"
+                  aria-label={
+                    if message.role == :user,
+                      do: "Vaše zpráva #{idx + 1}",
+                      else: "Odpověď AI asistenta #{idx + 1}"
+                  }
+                >
+                  <div class={"max-w-3xl rounded-lg px-4 py-3 shadow-sm " <>
                     if message.role == :user do
                       "bg-blue-600 text-white"
                     else
                       "bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700"
                     end}>
-                    <div class="text-sm whitespace-pre-wrap">
+                    <%= if message.role == :assistant do %>
+                      <div class="flex items-center gap-2 mb-2">
+                        <.icon name="hero-cpu-chip" class="w-4 h-4 text-blue-600 dark:text-blue-500" />
+                        <span class="text-xs font-medium text-gray-600 dark:text-gray-400">
+                          AI Asistent
+                        </span>
+                      </div>
+                    <% end %>
+                    <div class="text-sm whitespace-pre-wrap leading-relaxed">
                       {message.content}
                     </div>
                     <div class="text-xs opacity-70 mt-2">
-                      {Calendar.strftime(message.timestamp, "%H:%M")}
+                      <time datetime={DateTime.to_iso8601(message.timestamp)}>
+                        {Calendar.strftime(message.timestamp, "%H:%M")}
+                      </time>
                     </div>
                   </div>
                 </div>
               <% end %>
 
               <%= if @chat_loading do %>
-                <div class="flex justify-start">
-                  <div class="max-w-3xl rounded-lg px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-                    <div class="flex space-x-2">
-                      <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                      <div
-                        class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-                        style="animation-delay: 0.1s"
-                      >
+                <div class="flex justify-start" role="status" aria-label="AI asistent přemýšlí">
+                  <div class="max-w-3xl rounded-lg px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm">
+                    <div class="flex items-center gap-3">
+                      <.icon name="hero-cpu-chip" class="w-4 h-4 text-blue-600 dark:text-blue-500" />
+                      <div class="flex space-x-2" aria-hidden="true">
+                        <div class="w-2 h-2 bg-blue-600 rounded-full animate-bounce"></div>
+                        <div
+                          class="w-2 h-2 bg-blue-600 rounded-full animate-bounce"
+                          style="animation-delay: 0.1s"
+                        >
+                        </div>
+                        <div
+                          class="w-2 h-2 bg-blue-600 rounded-full animate-bounce"
+                          style="animation-delay: 0.2s"
+                        >
+                        </div>
                       </div>
-                      <div
-                        class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-                        style="animation-delay: 0.2s"
-                      >
-                      </div>
+                      <span class="text-xs text-gray-600 dark:text-gray-400">Přemýšlím...</span>
                     </div>
                   </div>
                 </div>
@@ -337,24 +439,43 @@ defmodule PrismaticWeb.CatchLive do
             
     <!-- Chat Input -->
             <div class="border-t border-gray-200 dark:border-gray-700 p-4 bg-white dark:bg-gray-800">
-              <form phx-submit="send_message" class="flex space-x-2">
+              <form
+                phx-submit="send_message"
+                class="flex gap-2"
+                aria-label="Formulář pro odeslání zprávy AI asistentovi"
+              >
+                <label for="message-input" class="sr-only">Vaše zpráva</label>
                 <input
+                  id="message-input"
                   type="text"
                   name="message"
                   value={@chat_input}
                   placeholder="Zeptejte se na cokoliv..."
-                  class="flex-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  class="flex-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500 text-sm px-4 py-2.5 transition-colors"
                   disabled={@chat_loading}
+                  aria-label="Zadejte zprávu pro AI asistenta"
+                  aria-describedby="chat-disclaimer"
+                  autocomplete="off"
+                  maxlength="500"
                 />
                 <button
                   type="submit"
                   disabled={@chat_loading}
-                  class="inline-flex items-center px-6 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  class="inline-flex items-center px-6 py-2.5 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  aria-label={if @chat_loading, do: "Zpracovávám zprávu...", else: "Odeslat zprávu"}
                 >
-                  <.icon name="hero-paper-airplane" class="w-5 h-5" />
+                  <%= if @chat_loading do %>
+                    <.icon name="hero-arrow-path" class="w-5 h-5 animate-spin" />
+                  <% else %>
+                    <.icon name="hero-paper-airplane" class="w-5 h-5" />
+                  <% end %>
                 </button>
               </form>
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center">
+              <p
+                id="chat-disclaimer"
+                class="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center"
+                role="note"
+              >
                 AI může dělat chyby. Ověřte si důležité informace.
               </p>
             </div>
