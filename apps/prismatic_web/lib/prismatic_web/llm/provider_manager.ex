@@ -31,6 +31,8 @@ defmodule PrismaticWeb.LLM.ProviderManager do
   alias PrismaticWeb.LLM.Providers.LMStudioAdapter
   alias PrismaticWeb.LLM.Providers.OllamaAdapter
   alias PrismaticWeb.LLM.Providers.OpenAIAdapter
+  alias PrismaticWeb.LLM.RequestValidator
+  alias PrismaticWeb.LLM.RetryPolicy
 
   require Logger
 
@@ -98,7 +100,9 @@ defmodule PrismaticWeb.LLM.ProviderManager do
   @spec chat(provider, model, messages, config, opts) :: {:ok, map()} | {:error, term()}
   def chat(provider, model, messages, config \\ %{}, opts \\ []) do
     with {:ok, adapter} <- get_adapter(provider),
-         {:ok, merged_config} <- merge_config(provider, config) do
+         {:ok, merged_config} <- merge_config(provider, config),
+         # Validate request before making API call
+         :ok <- RequestValidator.validate_request(messages, opts) do
       # Add model and merged config to opts
       opts = Keyword.merge(opts, model: model, config: merged_config)
 
@@ -108,26 +112,28 @@ defmodule PrismaticWeb.LLM.ProviderManager do
         message_count: length(messages)
       )
 
-      # Call adapter's chat function
-      case adapter.chat(messages, opts) do
-        {:ok, response} = success ->
-          Logger.info("Chat completion successful",
-            provider: provider,
-            model: model,
-            tokens: get_in(response, ["usage", "total_tokens"])
-          )
+      # Call adapter's chat function with retry policy
+      RetryPolicy.with_retry(fn ->
+        case adapter.chat(messages, opts) do
+          {:ok, response} = success ->
+            Logger.info("Chat completion successful",
+              provider: provider,
+              model: model,
+              tokens: get_in(response, ["usage", "total_tokens"])
+            )
 
-          success
+            success
 
-        {:error, reason} = error ->
-          Logger.error("Chat completion failed",
-            provider: provider,
-            model: model,
-            error: inspect(reason)
-          )
+          {:error, reason} = error ->
+            Logger.error("Chat completion failed",
+              provider: provider,
+              model: model,
+              error: inspect(reason)
+            )
 
-          error
-      end
+            error
+        end
+      end)
     end
   end
 

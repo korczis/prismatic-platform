@@ -465,4 +465,10 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
     jitter = :rand.uniform(500)
     trunc(delay + jitter)
   end
+
+  @impl true
+  def chat_stream(_messages, _options) do
+    # TODO(PLAT-LLM): Implement streaming chat for Anthropic
+    {:error, :not_implemented}
+  end
 end
