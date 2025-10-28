@@ -51,6 +51,8 @@ defmodule PrismaticWeb.RouteTestHelpers do
   import Phoenix.LiveViewTest
   import Plug.Conn
 
+  @endpoint PrismaticWebWeb.Endpoint
+
   @doc """
   Asserts that a route exists and is accessible.
 

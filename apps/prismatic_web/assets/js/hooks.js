@@ -35,6 +35,9 @@ import {
   EventRateChart
 } from './hooks/quality-gates-charts.js';
 import {
+  ObservabilityChart
+} from './observability-charts.js';
+import {
   KeyboardNavigation,
   PerformanceOptimizer,
   AccessibilityEnhancer,
@@ -3064,21 +3067,65 @@ Object.assign(Hooks, {
 // Add Investigation Intelligence Platform hooks
 Object.assign(Hooks, {
   InvestigationTimelineChart,
-  EvidenceStatusChart,
-  GraphRelationshipsChart
+  EvidenceStatusChart
 });
 
-// Add Quality Gates Dashboard hooks
-Object.assign(Hooks, {
-  QualityScoreGauge,
-  ViolationsPieChart,
-  ViolationsBarChart,
-  RolloutProgressChart,
-  QualityTrendChart,
-  ChaosTestingChart,
-  EventRateChart
-});
+// Generic Chart Hook for Flowbite Chart Container Component
+Hooks.Chart = {
+  mounted() {
+    this.initChart();
+
+    // Listen for chart updates from LiveView
+    this.handleEvent("update_chart", ({data, labels}) => {
+      this.updateChart(data, labels);
+    });
+  },
+
+  initChart() {
+    const canvas = this.el.querySelector('canvas');
+    if (!canvas) {
+      console.error('Chart canvas not found');
+      return;
+    }
+
+    const ctx = canvas.getContext('2d');
+    const config = JSON.parse(this.el.dataset.chartConfig);
+
+    try {
+      this.chart = new Chart(ctx, config);
+    } catch (error) {
+      console.error('Error initializing chart:', error);
+    }
+  },
+
+  updateChart(data, labels) {
+    if (!this.chart) {
+      console.error('Chart not initialized');
+      return;
+    }
+
+    try {
+      if (labels && this.chart.data) {
+        this.chart.data.labels = labels;
+      }
+
+      if (data && this.chart.data && this.chart.data.datasets) {
+        this.chart.data.datasets[0].data = data;
+      }
+
+      this.chart.update();
+    } catch (error) {
+      console.error('Error updating chart:', error);
+    }
+  },
+
+  destroyed() {
+    if (this.chart) {
+      this.chart.destroy();
+      this.chart = null;
+    }
+  }
+};
 
 export { ChartUtils };
 export default Hooks;
-

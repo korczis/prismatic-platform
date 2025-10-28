@@ -2,56 +2,143 @@ defmodule Prismatic.Investigations do
   @moduledoc """
   Context module for managing OSINT investigations.
 
-  Provides functions for creating, updating, and retrieving investigation data.
+  Provides high-level API for creating, querying, and updating investigations
+  with comprehensive CRUD operations and query capabilities.
   """
 
-  alias Prismatic.Investigations.Investigation
+  import Ecto.Query, warn: false
+
   alias Prismatic.Repo
+  alias Prismatic.Investigations.Investigation
+
+  require Logger
+
+  @type id :: binary() | String.t()
+  @type opts :: Keyword.t()
+
+  # Public API
 
   @doc """
-  Get an investigation by ID.
+  List all investigations with optional filtering and ordering.
+
+  ## Options
+    * `:status` - Filter by status (`:active`, `:completed`, `:failed`, `:archived`)
+    * `:priority` - Filter by priority (`:low`, `:normal`, `:high`, `:critical`)
+    * `:target_type` - Filter by target type
+    * `:limit` - Maximum number of results (default: 100)
+    * `:offset` - Offset for pagination
+    * `:order_by` - Order by field (default: `[desc: :inserted_at]`)
 
   ## Examples
 
-      iex> Prismatic.Investigations.get_investigation(123)
-      {:ok, %Investigation{}}
+      iex> list_investigations()
+      {:ok, [%Investigation{}, ...]}
 
-      iex> Prismatic.Investigations.get_investigation(999)
-      {:error, :not_found}
+      iex> list_investigations(status: :active, limit: 10)
+      {:ok, [%Investigation{}, ...]}
   """
-  def get_investigation(id) when is_integer(id) do
-    case Repo.get(Investigation, id) do
-      nil -> {:error, :not_found}
-      investigation -> {:ok, investigation}
+  @spec list_investigations(opts) ::
+          {:ok, list(Investigation.t())} | {:error, term()}
+  def list_investigations(opts \\ []) do
+    try do
+      query = from(i in Investigation)
+
+      query = apply_filters(query, opts)
+      query = apply_ordering(query, opts)
+      query = apply_pagination(query, opts)
+
+      investigations = Repo.all(query)
+      {:ok, investigations}
+    rescue
+      e ->
+        Logger.error("Failed to list investigations: #{inspect(e)}")
+        {:error, :database_error}
     end
   end
 
-  def get_investigation(_), do: {:error, :invalid_id}
-
   @doc """
-  List all investigations.
+  Get investigation by ID.
 
   ## Examples
 
-      iex> Prismatic.Investigations.list_investigations()
-      [%Investigation{}, ...]
+      iex> get_investigation("abc123")
+      {:ok, %Investigation{}}
+
+      iex> get_investigation("nonexistent")
+      {:error, :not_found}
   """
-  def list_investigations do
-    Repo.all(Investigation)
+  @spec get_investigation(id) ::
+          {:ok, Investigation.t()} | {:error, :not_found | term()}
+  def get_investigation(id) when is_binary(id) do
+    try do
+      case Repo.get(Investigation, id) do
+        nil -> {:error, :not_found}
+        investigation -> {:ok, investigation}
+      end
+    rescue
+      e ->
+        Logger.error("Failed to get investigation #{id}: #{inspect(e)}")
+        {:error, :database_error}
+    end
+  end
+
+  @doc """
+  Get investigation by ID with detailed preloads.
+
+  This function can be extended to preload associations when they exist.
+
+  ## Examples
+
+      iex> get_investigation_with_details("abc123")
+      {:ok, %Investigation{}}
+  """
+  @spec get_investigation_with_details(id) ::
+          {:ok, Investigation.t()} | {:error, :not_found | term()}
+  def get_investigation_with_details(id) when is_binary(id) do
+    # For now, same as get_investigation
+    # Can be extended to preload associations:
+    # Repo.get(Investigation, id) |> Repo.preload([:template, :data_sources])
+    get_investigation(id)
   end
 
   @doc """
   Create a new investigation.
 
+  ## Parameters
+    * `attrs` - Map with investigation attributes
+      * `:title` - Investigation title (required)
+      * `:target_type` - Target type enum (required)
+      * `:target_value` - Target value string (required)
+      * `:description` - Investigation description (optional)
+      * `:status` - Investigation status (default: `:active`)
+      * `:priority` - Investigation priority (default: `:normal`)
+      * `:template` - Template configuration map (optional)
+      * `:metadata` - Additional metadata map (optional)
+
   ## Examples
 
-      iex> Prismatic.Investigations.create_investigation(%{title: "Test", description: "Test investigation"})
+      iex> create_investigation(%{
+      ...>   title: "Company Investigation",
+      ...>   target_type: :organization,
+      ...>   target_value: "Company XYZ"
+      ...> })
       {:ok, %Investigation{}}
+
+      iex> create_investigation(%{title: ""})
+      {:error, %Ecto.Changeset{}}
   """
-  def create_investigation(attrs \\ %{}) do
-    %Investigation{}
-    |> Investigation.changeset(attrs)
-    |> Repo.insert()
+  @spec create_investigation(map) ::
+          {:ok, Investigation.t()} | {:error, Ecto.Changeset.t() | term()}
+  def create_investigation(attrs) when is_map(attrs) do
+    try do
+      %Investigation{}
+      |> Investigation.changeset(attrs)
+      |> Repo.insert()
+    rescue
+      e ->
+        Logger.error("Failed to create investigation: #{inspect(e)}")
+        {:error, :database_error}
+    end
   end
 
   @doc """
@@ -59,24 +146,171 @@ defmodule Prismatic.Investigations do
 
   ## Examples
 
-      iex> Prismatic.Investigations.update_investigation(investigation, %{status: :completed})
+      iex> update_investigation(investigation, %{status: :completed})
       {:ok, %Investigation{}}
+
+      iex> update_investigation(investigation, %{title: ""})
+      {:error, %Ecto.Changeset{}}
   """
-  def update_investigation(%Investigation{} = investigation, attrs) do
-    investigation
-    |> Investigation.changeset(attrs)
-    |> Repo.update()
+  @spec update_investigation(Investigation.t(), map) ::
+          {:ok, Investigation.t()} | {:error, Ecto.Changeset.t() | term()}
+  def update_investigation(%Investigation{} = investigation, attrs) when is_map(attrs) do
+    try do
+      investigation
+      |> Investigation.changeset(attrs)
+      |> Repo.update()
+    rescue
+      e ->
+        Logger.error("Failed to update investigation #{investigation.id}: #{inspect(e)}")
+        {:error, :database_error}
+    end
   end
 
   @doc """
-  Delete an investigation.
+  Delete an investigation (soft delete by setting status to :archived).
 
   ## Examples
 
-      iex> Prismatic.Investigations.delete_investigation(investigation)
-      {:ok, %Investigation{}}
+      iex> soft_delete_investigation(investigation)
+      {:ok, %Investigation{status: :archived}}
   """
-  def delete_investigation(%Investigation{} = investigation) do
-    Repo.delete(investigation)
+  @spec soft_delete_investigation(Investigation.t()) ::
+          {:ok, Investigation.t()} | {:error, Ecto.Changeset.t() | term()}
+  def soft_delete_investigation(%Investigation{} = investigation) do
+    update_investigation(investigation, %{
+      status: :archived,
+      completed_at: DateTime.utc_now()
+    })
+  end
+
+  @doc """
+  List investigations with pagination support.
+
+  ## Options
+    * `:page` - Page number (default: 1)
+    * `:page_size` - Items per page (default: 25, max: 100)
+    * `:status` - Filter by status
+    * `:priority` - Filter by priority
+    * `:sort_by` - Sort field and direction (e.g., "created_at_desc")
+
+  ## Returns
+    Paginated result with:
+    * `data` - List of investigations
+    * `total_count` - Total number of matching records
+    * `page` - Current page number
+    * `page_size` - Items per page
+    * `total_pages` - Total number of pages
+    * `has_next` - Boolean indicating if there's a next page
+    * `has_prev` - Boolean indicating if there's a previous page
+
+  ## Examples
+
+      iex> list_investigations_paginated(%{page: 1, page_size: 10})
+      {:ok, %{data: [...], total_count: 42, page: 1, ...}}
+  """
+  @spec list_investigations_paginated(map) ::
+          {:ok, map} | {:error, term()}
+  def list_investigations_paginated(params) when is_map(params) do
+    try do
+      page = max(Map.get(params, :page, 1), 1)
+      page_size = min(Map.get(params, :page_size, 25), 100)
+      offset = (page - 1) * page_size
+
+      query = from(i in Investigation)
+
+      # Apply filters
+      query = apply_filters(query, Map.to_list(params))
+
+      # Get total count
+      total_count = Repo.aggregate(query, :count)
+
+      # Apply ordering and pagination
+      query = apply_ordering(query, Map.to_list(params))
+      query = from q in query, limit: ^page_size, offset: ^offset
+
+      investigations = Repo.all(query)
+
+      total_pages = ceil(total_count / page_size)
+
+      result = %{
+        data: investigations,
+        total_count: total_count,
+        page: page,
+        page_size: page_size,
+        total_pages: total_pages,
+        has_next: page < total_pages,
+        has_prev: page > 1
+      }
+
+      {:ok, result}
+    rescue
+      e ->
+        Logger.error("Failed to list paginated investigations: #{inspect(e)}")
+        {:error, :database_error}
+    end
+  end
+
+  # Private helper functions
+
+  defp apply_filters(query, opts) do
+    Enum.reduce(opts, query, fn
+      {:status, status}, query when is_atom(status) ->
+        from q in query, where: q.status == ^status
+
+      {:priority, priority}, query when is_atom(priority) ->
+        from q in query, where: q.priority == ^priority
+
+      {:target_type, target_type}, query when is_atom(target_type) ->
+        from q in query, where: q.target_type == ^target_type
+
+      {:type, type}, query when is_binary(type) ->
+        # Alias for target_type as string
+        target_type = String.to_existing_atom(type)
+        from q in query, where: q.target_type == ^target_type
+
+      {:date_range, date_range}, query when is_binary(date_range) ->
+        # TODO: Implement date range filtering
+        query
+
+      _other, query ->
+        query
+    end)
+  end
+
+  defp apply_ordering(query, opts) do
+    case Keyword.get(opts, :order_by) do
+      nil ->
+        from q in query, order_by: [desc: q.inserted_at]
+
+      order_by when is_list(order_by) ->
+        from q in query, order_by: ^order_by
+
+      "created_at_desc" ->
+        from q in query, order_by: [desc: q.inserted_at]
+
+      "created_at_asc" ->
+        from q in query, order_by: [asc: q.inserted_at]
+
+      "title_asc" ->
+        from q in query, order_by: [asc: q.title]
+
+      "title_desc" ->
+        from q in query, order_by: [desc: q.title]
+
+      "priority_desc" ->
+        from q in query, order_by: [desc: q.priority, desc: q.inserted_at]
+
+      _other ->
+        from q in query, order_by: [desc: q.inserted_at]
+    end
+  end
+
+  defp apply_pagination(query, opts) do
+    limit = Keyword.get(opts, :limit, 100)
+    offset = Keyword.get(opts, :offset, 0)
+
+    query
+    |> limit(^limit)
+    |> offset(^offset)
   end
 end

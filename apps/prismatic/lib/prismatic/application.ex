@@ -86,6 +86,17 @@ defmodule Prismatic.Application do
       Prismatic.PromptEngine.Registry,
       Prismatic.PromptEngine.ResultStore,
 
+      # Prompt IDE System - Queue and execution workers for Archer Supreme
+      {Registry, keys: :unique, name: Prismatic.Prompts.ExecutorRegistry},
+      Prismatic.Prompts.PromptQueue,
+      # Add 2 executor workers with unique IDs
+      Supervisor.child_spec({Prismatic.Prompts.PromptExecutor, [worker_id: "executor-1"]},
+        id: :prompt_executor_1
+      ),
+      Supervisor.child_spec({Prismatic.Prompts.PromptExecutor, [worker_id: "executor-2"]},
+        id: :prompt_executor_2
+      ),
+
       # Audio Processing - STT/TTS adapters for Voice I/O
       Prismatic.Audio.Supervisor,
 

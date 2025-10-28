@@ -557,6 +557,11 @@ defmodule PrismaticWeb.MCPProtocolController do
   end
 
   @doc """
+  SSE stream endpoint (alias for events).
+  """
+  def stream(conn, params), do: events(conn, params)
+
+  @doc """
   Complete MCP protocol via JSON-RPC 2.0.
 
   Implements full Model Context Protocol specification with:

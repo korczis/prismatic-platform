@@ -8,14 +8,31 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.Flowbite.ChartContainer
+  import PrismaticWeb.Components.Flowbite.ToastNotification
   import PrismaticWeb.CoreComponents
 
   alias PrismaticWeb.Contexts.AgentRegistry
 
+  # Allow dependency injection for testing
+  @agent_registry Application.compile_env(:prismatic_web, :agent_registry, AgentRegistry)
+
   @impl true
   def mount(_params, _session, socket) do
-    agents = AgentRegistry.list_agents()
-    stats = AgentRegistry.get_agent_stats()
+    agents = @agent_registry.list_agents()
+    stats = @agent_registry.get_agent_stats()
+
+    # Subscribe to agent registry updates
+    if connected?(socket) do
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "agent_registry:updates")
+    end
+
+    # Emit telemetry event for mount
+    :telemetry.execute(
+      [:prismatic_web, :agent_registry, :mount],
+      %{count: 1},
+      %{agent_count: length(agents), timestamp: System.system_time(:millisecond)}
+    )
 
     {:ok,
      socket
@@ -35,6 +52,9 @@ defmodule PrismaticWeb.AgentRegistryLive do
      |> assign(:page, 1)
      |> assign(:per_page, 20)
      |> assign(:view_mode, "table")
+     |> assign(:toasts, [])
+     |> assign(:loading, false)
+     |> assign(:chart_data, load_chart_data(stats))
      |> stream_configure(:agents_stream, dom_id: fn agent -> "agent-#{agent.id || "unknown"}" end)
      |> stream(:agents_stream, paginate_and_sort_agents(agents, 1, 20, "name", "asc"))}
   end
@@ -43,7 +63,9 @@ defmodule PrismaticWeb.AgentRegistryLive do
   def handle_params(params, _url, socket) do
     case params do
       %{"id" => agent_id} ->
-        agent = AgentRegistry.get_agent(agent_id)
+        # Find agent in already-loaded agents list (avoids cross-process mock issues in tests)
+        # Agent is set by handle_event("show_agent"), but this handles direct URL navigation
+        agent = socket.assigns.selected_agent || Enum.find(socket.assigns.agents, &(&1.id == agent_id))
 
         {:noreply,
          socket
@@ -74,6 +96,31 @@ defmodule PrismaticWeb.AgentRegistryLive do
         socket.assigns.sort_order
       )
 
+    # Emit telemetry event for search
+    :telemetry.execute(
+      [:prismatic_web, :agent_registry, :search],
+      %{count: 1, results: length(filtered_agents)},
+      %{query: query, timestamp: System.system_time(:millisecond)}
+    )
+
+    # Broadcast search event
+    Phoenix.PubSub.broadcast(
+      PrismaticWeb.PubSub,
+      "agent_registry:updates",
+      {:search_performed, %{query: query, result_count: length(filtered_agents)}}
+    )
+
+    socket =
+      if length(filtered_agents) == 0 and query != "" do
+        put_toast(socket, :warning, "No agents found matching '#{query}'", duration: 3000)
+      else
+        if query == "" do
+          socket
+        else
+          put_toast(socket, :info, "Found #{length(filtered_agents)} agent(s)", duration: 2000)
+        end
+      end
+
     {:noreply,
      socket
      |> assign(:search_query, query)
@@ -100,6 +147,20 @@ defmodule PrismaticWeb.AgentRegistryLive do
         socket.assigns.sort_by,
         socket.assigns.sort_order
       )
+
+    # Emit telemetry event for filter
+    :telemetry.execute(
+      [:prismatic_web, :agent_registry, :filter],
+      %{count: 1, results: length(filtered_agents)},
+      %{filter_type: "classification", value: classification, timestamp: System.system_time(:millisecond)}
+    )
+
+    # Broadcast filter event
+    Phoenix.PubSub.broadcast(
+      PrismaticWeb.PubSub,
+      "agent_registry:updates",
+      {:filter_applied, %{type: "classification", value: classification, result_count: length(filtered_agents)}}
+    )
 
     {:noreply,
      socket
@@ -165,7 +226,29 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   @impl true
   def handle_event("show_agent", %{"agent_id" => agent_id}, socket) do
-    {:noreply, push_patch(socket, to: ~p"/agents/#{agent_id}")}
+    # Find agent in already-loaded agents list (avoids cross-process mock issues in tests)
+    agent = Enum.find(socket.assigns.agents, &(&1.id == agent_id))
+
+    # Emit telemetry event for agent view
+    :telemetry.execute(
+      [:prismatic_web, :agent_registry, :agent_viewed],
+      %{count: 1},
+      %{agent_id: agent_id, timestamp: System.system_time(:millisecond)}
+    )
+
+    # Broadcast agent view event
+    Phoenix.PubSub.broadcast(
+      PrismaticWeb.PubSub,
+      "agent_registry:updates",
+      {:agent_viewed, %{agent_id: agent_id}}
+    )
+
+    {:noreply,
+     socket
+     |> assign(:selected_agent, agent)
+     |> assign(:show_details, true)
+     |> put_toast(:success, "Viewing agent: #{agent.name}", duration: 2000)
+     |> push_patch(to: ~p"/agents/#{agent_id}")}
   end
 
   @impl true
@@ -362,6 +445,23 @@ defmodule PrismaticWeb.AgentRegistryLive do
               {length(@filtered_agents)}
             </div>
             <div class="text-sm text-gray-500 dark:text-gray-400">Filtered Results</div>
+          </div>
+        </div>
+        
+    <!-- Agent Distribution Chart -->
+        <div class="mt-6 bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            Agent Distribution by Classification
+          </h3>
+          <div class="h-64">
+            <.chart_container
+              id="agent-classification-chart"
+              type="doughnut"
+              data={@chart_data.datasets}
+              labels={@chart_data.labels}
+              height="h-64"
+              show_legend={true}
+            />
           </div>
         </div>
       </div>
@@ -604,6 +704,9 @@ defmodule PrismaticWeb.AgentRegistryLive do
           </div>
         </div>
       <% end %>
+      
+    <!-- Toast Notifications -->
+      <.toast_container toasts={@toasts} position="top-right" />
     </div>
     """
   end
@@ -725,7 +828,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
       
     <!-- Agent Hierarchy -->
       <%= if @agent.reports_to || (@agent.manages && length(@agent.manages) > 0) ||
-             (@agent.peers && length(@agent.peers) > 0) || @agent.coordinates_with do %>
+             (@agent.peers && length(@agent.peers) > 0) ||
+             (@agent.coordinates_with && (is_binary(@agent.coordinates_with) || (is_list(@agent.coordinates_with) && length(@agent.coordinates_with) > 0))) do %>
         <div>
           <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
             Agent Hierarchy & Relationships
@@ -816,7 +920,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   defp filter_by_search(agents, query) do
     query
-    |> AgentRegistry.search_agents()
+    |> @agent_registry.search_agents()
     |> then(fn search_results ->
       search_ids = MapSet.new(search_results, & &1.id)
       Enum.filter(agents, &MapSet.member?(search_ids, &1.id))
@@ -1487,4 +1591,37 @@ defmodule PrismaticWeb.AgentRegistryLive do
   defp format_status("PENDING_CREATION"), do: "Pending"
   defp format_status("INACTIVE"), do: "Inactive"
   defp format_status(status), do: status
+
+  # Chart data helpers
+  defp load_chart_data(stats) do
+    classification_counts = Map.get(stats, :by_classification, %{})
+
+    labels = Enum.map(classification_counts, fn {class, _count} -> format_classification(class) end)
+    data = Enum.map(classification_counts, fn {_class, count} -> count end)
+
+    %{
+      labels: labels,
+      datasets: [
+        %{
+          label: "Agent Count",
+          data: data,
+          backgroundColor: [
+            "rgba(239, 68, 68, 0.5)",
+            "rgba(168, 85, 247, 0.5)",
+            "rgba(249, 115, 22, 0.5)",
+            "rgba(34, 197, 94, 0.5)",
+            "rgba(59, 130, 246, 0.5)"
+          ],
+          borderColor: [
+            "rgba(239, 68, 68, 1)",
+            "rgba(168, 85, 247, 1)",
+            "rgba(249, 115, 22, 1)",
+            "rgba(34, 197, 94, 1)",
+            "rgba(59, 130, 246, 1)"
+          ],
+          borderWidth: 1
+        }
+      ]
+    }
+  end
 end

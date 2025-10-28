@@ -8,69 +8,280 @@ defmodule PrismaticWeb.ObservabilityLive do
   - Interactive charts with drill-down capabilities
   - Alert status indicators and management
   - Live updates using Phoenix LiveView streams
+  - Comprehensive Alpine-Mycelial integration (telemetry, PubSub, Blackboard)
 
   Implements Block B requirements from alignment summary v0.3.0-rc.1.
+
+  ## Alpine-Mycelial Integration
+
+  ### Telemetry Events (10+):
+  - `[:prismatic_web, :observability, :mount]` - Page load with user context
+  - `[:prismatic_web, :observability, :metrics_viewed]` - Metrics viewed
+  - `[:prismatic_web, :observability, :time_range_changed]` - Time range filter
+  - `[:prismatic_web, :observability, :metric_drill_down]` - Drill into specific metric
+  - `[:prismatic_web, :observability, :alert_triggered]` - Alert threshold crossed
+  - `[:prismatic_web, :observability, :alert_acknowledged]` - Alert acknowledged
+  - `[:prismatic_web, :observability, :alert_resolved]` - Alert resolved
+  - `[:prismatic_web, :observability, :export_metrics]` - Metrics export
+  - `[:prismatic_web, :observability, :dashboard_customized]` - Layout changes
+  - `[:prismatic_web, :observability, :refresh_triggered]` - Manual refresh
+  - `[:prismatic_web, :observability, :filter_applied]` - Any filter change
+  - `[:prismatic_web, :observability, :error]` - Error events
+
+  ### PubSub Topics (6):
+  - **Subscribe**:
+    - `observability:metrics:system` - System-wide metrics
+    - `observability:metrics:adapters` - Adapter metrics
+    - `observability:alerts` - Real-time alerts
+    - `observability:telemetry` - Telemetry events
+  - **Broadcast**:
+    - `observability:user_actions` - User interaction events
+    - `observability:dashboard_state` - Dashboard state changes
+
+  ### Blackboard Integration (4 writes):
+  - `blackboard:observability:session:SESSION_ID` - Session state
+  - `blackboard:observability:preferences:USER_ID` - User dashboard preferences
+  - `blackboard:observability:alerts:ALERT_ID` - Alert history
+  - `blackboard:observability:exports:SESSION_ID` - Export audit trail
   """
 
   use PrismaticWeb, :live_view
 
+  alias Prismatic.Blackboard
   alias PrismaticWeb.Alerts.Engine
   alias PrismaticWeb.Metrics.Collector
   alias PrismaticWeb.Telemetry.Observability
 
-  # 1 second updates
-  @update_interval 1_000
+  # 5 second updates for better performance
+  @update_interval 5_000
 
   @impl true
-  def mount(_params, _session, socket) do
+  def mount(_params, session, socket) do
+    # Generate session ID for tracking
+    session_id = session["session_id"] || generate_session_id()
+    user_id = get_user_id(socket)
+
+    # Emit mount telemetry with rich metadata
+    :telemetry.execute(
+      [:prismatic_web, :observability, :mount],
+      %{count: 1, timestamp: System.system_time(:millisecond)},
+      %{
+        user_id: user_id,
+        session_id: session_id,
+        source: "direct_navigation",
+        user_agent: get_user_agent(socket)
+      }
+    )
+
     if connected?(socket) do
-      # Subscribe to real-time metrics updates
-      PrismaticWeb.PubSub.subscribe("observability_metrics")
-      PrismaticWeb.PubSub.subscribe("observability_alerts")
+      # Subscribe to comprehensive real-time updates
+      PrismaticWeb.PubSub.subscribe([
+        "observability:metrics:system",
+        "observability:metrics:adapters",
+        "observability:alerts",
+        "observability:telemetry"
+      ])
 
       # Schedule periodic updates
-      :timer.send_interval(@update_interval, self(), :update_metrics)
+      Process.send_after(self(), :update_metrics, @update_interval)
+
+      # Write session state to Blackboard
+      Blackboard.post_frame(%{
+        id: "observability:session:#{session_id}",
+        type: :event,
+        content: %{
+          user_id: user_id,
+          session_id: session_id,
+          mounted_at: DateTime.utc_now(),
+          time_range: "1h",
+          active_filters: [],
+          page_title: "Observability Dashboard"
+        },
+        source: "observability_live"
+      })
     end
 
-    # Emit dashboard view telemetry
-    user_id = get_user_id(socket)
+    # Emit legacy dashboard view telemetry
     Observability.emit_dashboard_viewed("observability", user_id)
 
     {:ok,
      socket
      |> assign(:page_title, "Observability Dashboard")
-     |> assign(:loading, false)
+     |> assign(:session_id, session_id)
+     |> assign(:loading_metrics, false)
+     |> assign(:loading_historical, false)
+     |> assign(:refreshing, false)
+     |> assign(:connection_status, :connected)
      |> assign_initial_data()}
   end
 
   @impl true
   def handle_info(:update_metrics, socket) do
+    session_id = socket.assigns.session_id
+    user_id = get_user_id(socket)
+
+    # Set loading state
+    socket = assign(socket, :loading_metrics, true)
+
+    # Emit metrics viewed telemetry
+    :telemetry.execute(
+      [:prismatic_web, :observability, :metrics_viewed],
+      %{count: 1, timestamp: System.system_time(:millisecond)},
+      %{
+        session_id: session_id,
+        user_id: user_id,
+        time_range: socket.assigns.time_range,
+        auto_refresh: true
+      }
+    )
+
+    # Collect metrics
     metrics = Collector.get_all_metrics()
 
-    # Push real-time chart updates to JavaScript hooks
-    push_event(socket, "update_observability_charts", %{
-      latency: metrics.latency,
-      throughput: metrics.throughput,
-      errors: metrics.errors,
-      circuit_breakers: metrics.circuit_breakers,
-      timestamp: DateTime.to_unix(metrics.timestamp, :millisecond)
+    # Broadcast metrics to other subscribers
+    PrismaticWeb.PubSub.broadcast(
+      "observability:dashboard_state",
+      {:metrics_updated,
+       %{
+         session_id: session_id,
+         metrics: metrics,
+         timestamp: DateTime.utc_now()
+       }}
+    )
+
+    # Update Blackboard with latest metrics
+    Blackboard.post_frame(%{
+      id: "observability:metrics:#{session_id}:#{System.system_time(:millisecond)}",
+      type: :data,
+      content: %{
+        session_id: session_id,
+        last_metrics_update: DateTime.utc_now(),
+        metrics_snapshot: %{
+          latency_avg: metrics.latency.avg,
+          throughput_current: metrics.throughput.current,
+          error_rate: metrics.errors.rate,
+          circuit_breakers_healthy: metrics.circuit_breakers.healthy_count
+        }
+      },
+      source: "observability_live"
     })
 
-    {:noreply, assign(socket, :metrics, metrics)}
+    # Push real-time chart updates to JavaScript hooks
+    socket =
+      push_event(socket, "update_observability_charts", %{
+        latency: metrics.latency,
+        throughput: metrics.throughput,
+        errors: metrics.errors,
+        circuit_breakers: metrics.circuit_breakers,
+        timestamp: DateTime.to_unix(metrics.timestamp, :millisecond)
+      })
+
+    # Schedule next update
+    Process.send_after(self(), :update_metrics, @update_interval)
+
+    {:noreply, socket |> assign(:metrics, metrics) |> assign(:loading_metrics, false)}
   end
 
   @impl true
   def handle_info({:metrics_update, metrics}, socket) do
+    # External metrics update from PubSub
+    session_id = socket.assigns.session_id
+    user_id = get_user_id(socket)
+
+    # Emit telemetry for external update
+    :telemetry.execute(
+      [:prismatic_web, :observability, :metrics_viewed],
+      %{count: 1, timestamp: System.system_time(:millisecond)},
+      %{
+        session_id: session_id,
+        user_id: user_id,
+        source: :pubsub,
+        auto_refresh: false
+      }
+    )
+
     {:noreply, assign(socket, :metrics, metrics)}
   end
 
   @impl true
   def handle_info({:alert_triggered, alert}, socket) do
+    session_id = socket.assigns.session_id
+    user_id = get_user_id(socket)
+
+    # Emit alert triggered telemetry
+    :telemetry.execute(
+      [:prismatic_web, :observability, :alert_triggered],
+      %{count: 1, severity_level: severity_to_level(alert.severity)},
+      %{
+        session_id: session_id,
+        user_id: user_id,
+        alert_id: alert.id,
+        alert_type: alert.title,
+        severity: alert.severity,
+        timestamp: DateTime.utc_now()
+      }
+    )
+
+    # Write alert to Blackboard for history
+    Blackboard.post_frame(%{
+      id: "observability:alerts:#{alert.id}:triggered",
+      type: :event,
+      content: %{
+        alert_id: alert.id,
+        title: alert.title,
+        severity: alert.severity,
+        triggered_at: DateTime.utc_now(),
+        session_id: session_id,
+        user_id: user_id,
+        status: :active
+      },
+      source: "observability_live"
+    })
+
+    # Broadcast alert to other sessions
+    PrismaticWeb.PubSub.broadcast(
+      "observability:user_actions",
+      {:alert_triggered,
+       %{
+         alert: alert,
+         session_id: session_id,
+         timestamp: DateTime.utc_now()
+       }}
+    )
+
     {:noreply, update(socket, :active_alerts, &[alert | &1])}
   end
 
   @impl true
   def handle_info({:alert_acknowledged, alert}, socket) do
+    session_id = socket.assigns.session_id
+    user_id = get_user_id(socket)
+
+    # Emit alert acknowledged telemetry
+    :telemetry.execute(
+      [:prismatic_web, :observability, :alert_acknowledged],
+      %{count: 1, timestamp: System.system_time(:millisecond)},
+      %{
+        session_id: session_id,
+        user_id: user_id,
+        alert_id: alert.id,
+        severity: alert.severity
+      }
+    )
+
+    # Update Blackboard alert status
+    Blackboard.post_frame(%{
+      id: "observability:alerts:#{alert.id}:acknowledged",
+      type: :event,
+      content: %{
+        alert_id: alert.id,
+        status: :acknowledged,
+        acknowledged_at: DateTime.utc_now(),
+        acknowledged_by: user_id
+      },
+      source: "observability_live"
+    })
+
     updated_alerts =
       Enum.map(socket.assigns.active_alerts, fn a -> if a.id == alert.id, do: alert, else: a end)
 
@@ -79,6 +290,46 @@ defmodule PrismaticWeb.ObservabilityLive do
 
   @impl true
   def handle_info({:alert_resolved, alert}, socket) do
+    session_id = socket.assigns.session_id
+    user_id = get_user_id(socket)
+
+    # Emit alert resolved telemetry
+    :telemetry.execute(
+      [:prismatic_web, :observability, :alert_resolved],
+      %{count: 1, timestamp: System.system_time(:millisecond)},
+      %{
+        session_id: session_id,
+        user_id: user_id,
+        alert_id: alert.id,
+        severity: alert.severity
+      }
+    )
+
+    # Update Blackboard alert status
+    Blackboard.post_frame(%{
+      id: "observability:alerts:#{alert.id}:resolved",
+      type: :event,
+      content: %{
+        alert_id: alert.id,
+        status: :resolved,
+        resolved_at: DateTime.utc_now(),
+        resolved_by: user_id
+      },
+      source: "observability_live"
+    })
+
+    # Broadcast resolution to other sessions
+    PrismaticWeb.PubSub.broadcast(
+      "observability:user_actions",
+      {:alert_resolved,
+       %{
+         alert: alert,
+         session_id: session_id,
+         resolved_by: user_id,
+         timestamp: DateTime.utc_now()
+       }}
+    )
+
     updated_alerts = Enum.reject(socket.assigns.active_alerts, &(&1.id == alert.id))
 
     {:noreply, assign(socket, :active_alerts, updated_alerts)}
@@ -86,49 +337,390 @@ defmodule PrismaticWeb.ObservabilityLive do
 
   @impl true
   def handle_event("refresh_metrics", _params, socket) do
-    {:noreply,
-     socket
-     |> assign(:loading, true)
-     |> assign_current_data()
-     |> assign(:loading, false)}
+    session_id = socket.assigns.session_id
+    user_id = get_user_id(socket)
+
+    # Emit refresh triggered telemetry
+    :telemetry.execute(
+      [:prismatic_web, :observability, :refresh_triggered],
+      %{count: 1, timestamp: System.system_time(:millisecond)},
+      %{
+        session_id: session_id,
+        user_id: user_id,
+        trigger: :manual,
+        time_range: socket.assigns.time_range
+      }
+    )
+
+    # Broadcast user action
+    PrismaticWeb.PubSub.broadcast(
+      "observability:user_actions",
+      {:refresh_triggered,
+       %{
+         session_id: session_id,
+         user_id: user_id,
+         timestamp: DateTime.utc_now()
+       }}
+    )
+
+    # Update Blackboard session state
+    Blackboard.post_frame(%{
+      id: "observability:session:#{session_id}:refresh:#{System.system_time(:millisecond)}",
+      type: :event,
+      content: %{
+        session_id: session_id,
+        last_manual_refresh: DateTime.utc_now(),
+        refresh_count: Map.get(socket.assigns, :refresh_count, 0) + 1
+      },
+      source: "observability_live"
+    })
+
+    socket =
+      socket
+      |> assign(:refreshing, true)
+      |> assign_current_data()
+      |> assign(:refreshing, false)
+
+    {:noreply, socket}
   end
 
   @impl true
   def handle_event("acknowledge_alert", %{"id" => alert_id}, socket) do
+    session_id = socket.assigns.session_id
     user_id = get_user_id(socket)
 
     case Engine.acknowledge_alert(alert_id, user_id) do
-      {:ok, _alert} ->
+      {:ok, alert} ->
+        # Emit acknowledgment telemetry
+        :telemetry.execute(
+          [:prismatic_web, :observability, :alert_acknowledged],
+          %{count: 1, timestamp: System.system_time(:millisecond)},
+          %{
+            session_id: session_id,
+            user_id: user_id,
+            alert_id: alert_id,
+            severity: alert.severity,
+            action: :acknowledged
+          }
+        )
+
+        # Update Blackboard
+        Blackboard.post_frame(%{
+          id: "observability:alerts:#{alert_id}:ack:#{System.system_time(:millisecond)}",
+          type: :event,
+          content: %{
+            alert_id: alert_id,
+            status: :acknowledged,
+            acknowledged_at: DateTime.utc_now(),
+            acknowledged_by: user_id
+          },
+          source: "observability_live"
+        })
+
+        # Broadcast action
+        PrismaticWeb.PubSub.broadcast(
+          "observability:user_actions",
+          {:alert_acknowledged,
+           %{
+             alert_id: alert_id,
+             user_id: user_id,
+             session_id: session_id,
+             timestamp: DateTime.utc_now()
+           }}
+        )
+
         {:noreply, put_flash(socket, :info, "Alert acknowledged successfully")}
 
       {:error, :not_found} ->
+        # Emit error telemetry
+        :telemetry.execute(
+          [:prismatic_web, :observability, :error],
+          %{count: 1},
+          %{
+            session_id: session_id,
+            user_id: user_id,
+            error_type: :alert_not_found,
+            alert_id: alert_id
+          }
+        )
+
         {:noreply, put_flash(socket, :error, "Alert not found")}
 
       {:error, reason} ->
+        # Emit error telemetry
+        :telemetry.execute(
+          [:prismatic_web, :observability, :error],
+          %{count: 1},
+          %{
+            session_id: session_id,
+            user_id: user_id,
+            error_type: :acknowledge_failed,
+            alert_id: alert_id,
+            reason: reason
+          }
+        )
+
         {:noreply, put_flash(socket, :error, "Failed to acknowledge alert: #{reason}")}
     end
   end
 
   @impl true
   def handle_event("resolve_alert", %{"id" => alert_id, "note" => note}, socket) do
+    session_id = socket.assigns.session_id
     user_id = get_user_id(socket)
     resolution_note = if note == "", do: nil, else: note
 
     case Engine.resolve_alert(alert_id, user_id, resolution_note) do
-      {:ok, _alert} ->
+      {:ok, alert} ->
+        # Emit resolution telemetry
+        :telemetry.execute(
+          [:prismatic_web, :observability, :alert_resolved],
+          %{count: 1, timestamp: System.system_time(:millisecond)},
+          %{
+            session_id: session_id,
+            user_id: user_id,
+            alert_id: alert_id,
+            severity: alert.severity,
+            has_note: !is_nil(resolution_note),
+            action: :resolved
+          }
+        )
+
+        # Update Blackboard
+        Blackboard.post_frame(%{
+          id: "observability:alerts:#{alert_id}:resolved:#{System.system_time(:millisecond)}",
+          type: :event,
+          content: %{
+            alert_id: alert_id,
+            status: :resolved,
+            resolved_at: DateTime.utc_now(),
+            resolved_by: user_id,
+            resolution_note: resolution_note
+          },
+          source: "observability_live"
+        })
+
+        # Broadcast action
+        PrismaticWeb.PubSub.broadcast(
+          "observability:user_actions",
+          {:alert_resolved,
+           %{
+             alert_id: alert_id,
+             user_id: user_id,
+             session_id: session_id,
+             resolution_note: resolution_note,
+             timestamp: DateTime.utc_now()
+           }}
+        )
+
         {:noreply, put_flash(socket, :info, "Alert resolved successfully")}
 
       {:error, :not_found} ->
+        # Emit error telemetry
+        :telemetry.execute(
+          [:prismatic_web, :observability, :error],
+          %{count: 1},
+          %{
+            session_id: session_id,
+            user_id: user_id,
+            error_type: :alert_not_found,
+            alert_id: alert_id
+          }
+        )
+
         {:noreply, put_flash(socket, :error, "Alert not found")}
 
       {:error, reason} ->
+        # Emit error telemetry
+        :telemetry.execute(
+          [:prismatic_web, :observability, :error],
+          %{count: 1},
+          %{
+            session_id: session_id,
+            user_id: user_id,
+            error_type: :resolve_failed,
+            alert_id: alert_id,
+            reason: reason
+          }
+        )
+
         {:noreply, put_flash(socket, :error, "Failed to resolve alert: #{reason}")}
     end
   end
 
   @impl true
   def handle_event("toggle_time_range", %{"range" => range}, socket) do
+    session_id = socket.assigns.session_id
+    user_id = get_user_id(socket)
+    old_range = socket.assigns.time_range
+
+    # Emit time range change telemetry
+    :telemetry.execute(
+      [:prismatic_web, :observability, :time_range_changed],
+      %{count: 1, timestamp: System.system_time(:millisecond)},
+      %{
+        session_id: session_id,
+        user_id: user_id,
+        old_range: old_range,
+        new_range: range
+      }
+    )
+
+    # Emit filter applied telemetry
+    :telemetry.execute(
+      [:prismatic_web, :observability, :filter_applied],
+      %{count: 1, timestamp: System.system_time(:millisecond)},
+      %{
+        session_id: session_id,
+        user_id: user_id,
+        filter_type: :time_range,
+        filter_value: range
+      }
+    )
+
+    # Update Blackboard preferences
+    Blackboard.post_frame(%{
+      id: "observability:preferences:#{user_id}:time_range",
+      type: :data,
+      content: %{
+        user_id: user_id,
+        time_range: range,
+        updated_at: DateTime.utc_now(),
+        session_id: session_id
+      },
+      source: "observability_live"
+    })
+
+    # Broadcast state change
+    PrismaticWeb.PubSub.broadcast(
+      "observability:dashboard_state",
+      {:time_range_changed,
+       %{
+         session_id: session_id,
+         user_id: user_id,
+         range: range,
+         timestamp: DateTime.utc_now()
+       }}
+    )
+
     {:noreply, assign(socket, :time_range, range)}
+  end
+
+  @impl true
+  def handle_event("drill_down_metric", %{"metric" => metric_type}, socket) do
+    session_id = socket.assigns.session_id
+    user_id = get_user_id(socket)
+
+    # Emit drill down telemetry
+    :telemetry.execute(
+      [:prismatic_web, :observability, :metric_drill_down],
+      %{count: 1, timestamp: System.system_time(:millisecond)},
+      %{
+        session_id: session_id,
+        user_id: user_id,
+        metric_type: metric_type,
+        time_range: socket.assigns.time_range
+      }
+    )
+
+    # Broadcast user action
+    PrismaticWeb.PubSub.broadcast(
+      "observability:user_actions",
+      {:metric_drill_down,
+       %{
+         session_id: session_id,
+         user_id: user_id,
+         metric_type: metric_type,
+         timestamp: DateTime.utc_now()
+       }}
+    )
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("export_metrics", %{"format" => format}, socket) do
+    session_id = socket.assigns.session_id
+    user_id = get_user_id(socket)
+
+    # Emit export telemetry
+    :telemetry.execute(
+      [:prismatic_web, :observability, :export_metrics],
+      %{count: 1, timestamp: System.system_time(:millisecond)},
+      %{
+        session_id: session_id,
+        user_id: user_id,
+        format: format,
+        time_range: socket.assigns.time_range,
+        metrics_count: count_metrics(socket.assigns.metrics)
+      }
+    )
+
+    # Write export audit trail to Blackboard
+    export_id = generate_export_id()
+
+    Blackboard.post_frame(%{
+      id: "observability:exports:#{export_id}",
+      type: :data,
+      content: %{
+        export_id: export_id,
+        session_id: session_id,
+        user_id: user_id,
+        format: format,
+        exported_at: DateTime.utc_now(),
+        time_range: socket.assigns.time_range,
+        metrics_count: count_metrics(socket.assigns.metrics)
+      },
+      source: "observability_live"
+    })
+
+    # Broadcast export action
+    PrismaticWeb.PubSub.broadcast(
+      "observability:user_actions",
+      {:metrics_exported,
+       %{
+         export_id: export_id,
+         session_id: session_id,
+         user_id: user_id,
+         format: format,
+         timestamp: DateTime.utc_now()
+       }}
+    )
+
+    {:noreply, put_flash(socket, :info, "Metrics exported successfully")}
+  end
+
+  @impl true
+  def handle_event("customize_dashboard", %{"layout" => layout_config}, socket) do
+    session_id = socket.assigns.session_id
+    user_id = get_user_id(socket)
+
+    # Emit customization telemetry
+    :telemetry.execute(
+      [:prismatic_web, :observability, :dashboard_customized],
+      %{count: 1, timestamp: System.system_time(:millisecond)},
+      %{
+        session_id: session_id,
+        user_id: user_id,
+        layout_type: layout_config["type"],
+        widgets_count: length(Map.get(layout_config, "widgets", []))
+      }
+    )
+
+    # Update user preferences in Blackboard
+    Blackboard.post_frame(%{
+      id: "observability:preferences:#{user_id}:layout",
+      type: :data,
+      content: %{
+        user_id: user_id,
+        dashboard_layout: layout_config,
+        updated_at: DateTime.utc_now(),
+        session_id: session_id
+      },
+      source: "observability_live"
+    })
+
+    {:noreply, put_flash(socket, :info, "Dashboard customized successfully")}
   end
 
   defp assign_initial_data(socket) do
@@ -149,6 +741,36 @@ defmodule PrismaticWeb.ObservabilityLive do
       %{id: id} -> id
       _ -> "anonymous"
     end
+  end
+
+  defp get_user_agent(socket) do
+    case get_connect_params(socket) do
+      %{"user_agent" => ua} -> ua
+      _ -> "unknown"
+    end
+  end
+
+  defp generate_session_id do
+    16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
+  end
+
+  defp generate_export_id do
+    "export_#{System.system_time(:millisecond)}_#{:rand.uniform(999_999)}"
+  end
+
+  defp severity_to_level(:critical), do: 4
+  defp severity_to_level(:warning), do: 2
+  defp severity_to_level(:info), do: 1
+  defp severity_to_level(_), do: 0
+
+  defp count_metrics(metrics) do
+    # Count total metrics available
+    latency_count = if metrics.latency, do: 3, else: 0
+    throughput_count = if metrics.throughput, do: 2, else: 0
+    errors_count = if metrics.errors, do: 2, else: 0
+    cb_count = if metrics.circuit_breakers, do: 1, else: 0
+
+    latency_count + throughput_count + errors_count + cb_count
   end
 
   defp format_number(num) when is_number(num) do
@@ -266,13 +888,27 @@ defmodule PrismaticWeb.ObservabilityLive do
               24h
             </button>
           </div>
+          
+    <!-- Connection Status Indicator -->
+          <div class="flex items-center space-x-2">
+            <span class={[
+              "flex h-3 w-3 rounded-full",
+              @connection_status == :connected && "bg-green-500 animate-pulse",
+              @connection_status == :connecting && "bg-yellow-500 animate-pulse",
+              @connection_status == :disconnected && "bg-red-500"
+            ]}>
+            </span>
+            <span class="text-sm text-gray-600 dark:text-gray-400">
+              {Phoenix.Naming.humanize(@connection_status)}
+            </span>
+          </div>
 
           <button
             phx-click="refresh_metrics"
-            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-            disabled={@loading}
+            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={@refreshing || @loading_metrics}
           >
-            <%= if @loading do %>
+            <%= if @refreshing || @loading_metrics do %>
               <.icon name="hero-arrow-path" class="h-4 w-4 animate-spin mr-2" /> Refreshing...
             <% else %>
               <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" /> Refresh

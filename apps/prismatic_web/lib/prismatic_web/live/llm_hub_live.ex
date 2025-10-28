@@ -892,13 +892,8 @@ defmodule PrismaticWeb.LlmHubLive do
       limit: 10
     }
 
-    case MeilisearchBridge.search(opts) do
-      {:ok, results} ->
-        assign(socket, :search_results, results)
-
-      {:error, _} ->
-        assign(socket, :search_results, [])
-    end
+    {:ok, results} = MeilisearchBridge.search(opts)
+    assign(socket, :search_results, results)
   end
 
   defp perform_search(socket, _query) do

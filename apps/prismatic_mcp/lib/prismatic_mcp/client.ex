@@ -532,13 +532,14 @@ defmodule PrismaticMcp.Client do
 
   defp log_to_blackboard(event_type, payload) do
     try do
-      Blackboard.write_event(
+      Blackboard.post_frame(%{
+        type: "mycelium_event",
         topic: "mycelium_events",
         event_type: event_type,
         payload: payload,
         source: "mcp_client",
         timestamp: DateTime.utc_now()
-      )
+      })
     rescue
       error ->
         Logger.warning("[MCP Client] Blackboard logging failed: #{inspect(error)}")
@@ -547,7 +548,8 @@ defmodule PrismaticMcp.Client do
 
   defp create_escalation(title, reason) do
     try do
-      Blackboard.write_event(
+      Blackboard.post_frame(%{
+        type: "mycelium_escalation",
         topic: "mycelium_escalations",
         event_type: "escalation.created",
         payload: %{
@@ -558,7 +560,7 @@ defmodule PrismaticMcp.Client do
         },
         source: "mcp_client",
         timestamp: DateTime.utc_now()
-      )
+      })
     rescue
       error ->
         Logger.warning("[MCP Client] Escalation creation failed: #{inspect(error)}")

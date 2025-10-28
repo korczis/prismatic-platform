@@ -39,9 +39,6 @@ defmodule PrismaticWeb.CognitiveChannel do
 
   require Logger
 
-  # Valid entity types for cognitive operations (memory safety)
-  @valid_entity_types ~w(agent society blackboard)a
-
   ## Channel Callbacks
 
   @impl true

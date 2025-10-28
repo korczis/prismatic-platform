@@ -142,7 +142,7 @@ defmodule Prismatic.MCP.Server do
     }
   end
 
-  defp error_response(id, code, message, data \\ nil) do
+  defp error_response(id, code, message, data) do
     error = %{
       "code" => code,
       "message" => message

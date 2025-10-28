@@ -34,17 +34,6 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   @realtime_update_interval to_timeout(second: 5)
 
-  # PLAT-1235: Implement route mapping ✅
-  # Router action mapping for consistent navigation across adapter management views
-  @action_routes %{
-    index: "/adapters",
-    new: "/adapters/new",
-    show: "/adapters/:id",
-    edit: "/adapters/:id/edit",
-    status: "/adapters/status",
-    health: "/adapters/health"
-  }
-
   @impl true
   def mount(params, _session, socket) do
     # Initialize with proper error handling and performance monitoring
@@ -1151,32 +1140,6 @@ defmodule PrismaticWeb.AdapterManagementLive do
     if :ets.whereis(@cache_table_name) == :undefined do
       :ets.new(@cache_table_name, [:named_table, :public, :set])
       Logger.info("Created ETS cache table: #{@cache_table_name}")
-    end
-  end
-
-  # PLAT-1235: Route helper functions using @action_routes ✅
-  defp get_route_for_action(action, params \\ %{}) do
-    route_template = Map.get(@action_routes, action)
-
-    if route_template do
-      interpolate_route(route_template, params)
-    else
-      Logger.warning("No route mapping found for action: #{action}")
-      "/adapters"
-    end
-  end
-
-  defp interpolate_route(route_template, params) do
-    Enum.reduce(params, route_template, fn {key, value}, acc ->
-      String.replace(acc, ":#{key}", to_string(value))
-    end)
-  end
-
-  # PLAT-1235: Invalidate cache when data changes ✅
-  defp invalidate_cache do
-    if :ets.whereis(@cache_table_name) != :undefined do
-      :ets.delete_all_objects(@cache_table_name)
-      Logger.debug("Invalidated adapter management cache")
     end
   end
 

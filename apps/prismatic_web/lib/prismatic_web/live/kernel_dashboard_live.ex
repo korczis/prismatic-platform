@@ -574,7 +574,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
                   <%= for operation <- Enum.take(@recent_operations, 5) do %>
                     <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
                       <div class="flex items-center space-x-3">
-                        <div class={"w-2 h-2 rounded-full #{get_status_color(operation.status)}"}>
+                        <div class={"w-2 h-2 rounded-full #{get_migration_status_color(operation.status)}"}>
                         </div>
                         <div>
                           <p class="text-sm font-medium text-gray-900">
@@ -605,7 +605,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
     """
   end
 
-  defp get_status_color(status) do
+  defp get_migration_status_color(status) do
     case status do
       "completed" -> "bg-green-500"
       "failed" -> "bg-red-500"

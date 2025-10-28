@@ -134,9 +134,6 @@ defmodule PrismaticPropertyIntelligence.MarketData do
       {:ok, []} ->
         # No transactions found, return market estimate
         {:ok, estimate_average_price(municipality, property_type)}
-
-      {:error, reason} ->
-        {:error, reason}
     end
   end
 

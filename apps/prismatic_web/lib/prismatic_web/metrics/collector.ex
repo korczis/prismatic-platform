@@ -387,9 +387,6 @@ defmodule PrismaticWeb.Metrics.Collector do
     end
   end
 
-  defp safe_metric_value(map, key, default) when is_map(map), do: Map.get(map, key, default)
-  defp safe_metric_value(_, _, default), do: default
-
   defp calculate_throughput_summary(throughput_metrics) do
     now = DateTime.utc_now()
     # Last minute

@@ -301,7 +301,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
 
   defp society_item_classes(_, _), do: "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700"
 
-  defp society_skeleton(assigns \\ %{}) do
+  defp society_skeleton(assigns) do
     ~H"""
     <div class="p-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg animate-pulse">
       <div class="flex items-center gap-2">
@@ -746,7 +746,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
     """
   end
 
-  defp typing_indicator(assigns \\ %{}) do
+  defp typing_indicator(assigns) do
     ~H"""
     <div class="flex items-center gap-3">
       <div class="w-8 h-8 rounded-full bg-gray-500 flex items-center justify-center">

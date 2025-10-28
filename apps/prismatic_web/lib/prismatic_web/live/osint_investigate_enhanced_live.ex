@@ -27,13 +27,6 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
     %{id: :phone, name: "Phone Number Lookup", icon: "phone", color: "indigo"}
   ]
 
-  @operation_profiles [
-    %{id: :stealth, name: "Stealth", description: "Minimal footprint, slower results", icon: "eye-slash"},
-    %{id: :balanced, name: "Balanced", description: "Recommended for most investigations", icon: "scale"},
-    %{id: :comprehensive, name: "Comprehensive", description: "Maximum coverage, all sources", icon: "magnifying-glass"},
-    %{id: :aggressive, name: "Aggressive", description: "Fastest results, maximum concurrency", icon: "bolt"}
-  ]
-
   @impl true
   def mount(_params, _session, socket) do
     socket =
@@ -42,6 +35,17 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
       |> assign(:investigation_type, :email)
       |> assign(:investigation_types, @investigation_types)
       |> assign(:operation_profile, :comprehensive)
+      |> assign(:operation_profiles, [
+        %{id: :stealth, name: "Stealth", description: "Minimal footprint, slower results", icon: "eye-slash"},
+        %{id: :balanced, name: "Balanced", description: "Recommended for most investigations", icon: "scale"},
+        %{
+          id: :comprehensive,
+          name: "Comprehensive",
+          description: "Maximum coverage, all sources",
+          icon: "magnifying-glass"
+        },
+        %{id: :aggressive, name: "Aggressive", description: "Fastest results, maximum concurrency", icon: "bolt"}
+      ])
       |> assign(:target_input, "")
       |> assign(:investigation_running, false)
       |> assign(:investigation_id, nil)

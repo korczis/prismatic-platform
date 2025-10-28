@@ -455,6 +455,13 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
     update_status(report_id, :active, investigator)
   end
 
+  @doc """
+  Deletes an investigation (soft delete by archiving the report).
+  """
+  def delete_investigation(report_id) do
+    delete_report(report_id, "system")
+  end
+
   ## Utility Functions
 
   defp validate_required_field(attrs, field_name) do

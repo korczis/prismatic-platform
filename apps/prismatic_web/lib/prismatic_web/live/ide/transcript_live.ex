@@ -22,9 +22,6 @@ defmodule PrismaticWeb.IdeLive.Transcript do
 
   require Logger
 
-  # Valid filter field names (memory safety)
-  @valid_filter_fields ~w(type provider model show_errors min_cost)a
-
   @impl true
   def mount(socket) do
     {:ok,
@@ -130,13 +127,6 @@ defmodule PrismaticWeb.IdeLive.Transcript do
     end
   end
 
-  # Memory-safe filter field parsing
-  defp parse_filter_field(field) when field in ["type", "provider", "model", "show_errors", "min_cost"] do
-    {:ok, String.to_existing_atom(field)}
-  end
-
-  defp parse_filter_field(_field), do: {:error, :invalid_field}
-
   @impl true
   def handle_event("search:update", %{"query" => query}, socket) do
     socket = assign(socket, search_query: query)
@@ -201,6 +191,13 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   # Private functions
+
+  # Memory-safe filter field parsing
+  defp parse_filter_field(field) when field in ["type", "provider", "model", "show_errors", "min_cost"] do
+    {:ok, String.to_existing_atom(field)}
+  end
+
+  defp parse_filter_field(_field), do: {:error, :invalid_field}
 
   defp add_event(socket, event) do
     events = [event | socket.assigns.events]

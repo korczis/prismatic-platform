@@ -69,9 +69,7 @@ defmodule PrismaticWeb.Kernel.SystemProvider do
     # Get scheduler utilization if available
     utilization =
       try do
-        1000
-        |> :scheduler.sample_all()
-        |> case do
+        case :scheduler.sample_all() do
           {:ok, samples} ->
             total_utilization = Enum.sum(for {_, util} <- samples, do: util)
             total_utilization / length(samples)

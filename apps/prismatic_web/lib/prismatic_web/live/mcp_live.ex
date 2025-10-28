@@ -436,31 +436,6 @@ defmodule PrismaticWeb.McpLive do
     """
   end
 
-  defp _render_blackboard(assigns) do
-    ~H"""
-    <div class="space-y-6">
-      <%= for {frame, stats} <- @blackboard_stats do %>
-        <div class="bg-white rounded-lg shadow p-6">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-medium text-gray-900 capitalize">{frame}</h3>
-            <span class="px-3 py-1 text-sm font-medium rounded-full bg-blue-100 text-blue-800">
-              {stats.total} messages
-            </span>
-          </div>
-          <div class="grid grid-cols-4 gap-4">
-            <%= for {priority, count} <- stats.by_priority do %>
-              <div>
-                <p class="text-xs text-gray-500 capitalize">{priority}</p>
-                <p class="text-lg font-semibold text-gray-900">{count}</p>
-              </div>
-            <% end %>
-          </div>
-        </div>
-      <% end %>
-    </div>
-    """
-  end
-
   defp render_agents(assigns) do
     ~H"""
     <div class="bg-white rounded-lg shadow p-6">
@@ -469,89 +444,6 @@ defmodule PrismaticWeb.McpLive do
     </div>
     """
   end
-
-  defp _render_chat(assigns) do
-    ~H"""
-    <div class="bg-white rounded-lg shadow">
-      <div class="px-6 py-4 border-b border-gray-200">
-        <h3 class="text-lg font-medium text-gray-900">Chat Messages</h3>
-      </div>
-      <div class="h-96 overflow-y-auto p-6 space-y-3">
-        <%= if Enum.empty?(@chat_messages) do %>
-          <div class="text-center text-gray-500 py-8">
-            No chat messages yet
-          </div>
-        <% else %>
-          <%= for msg <- @chat_messages do %>
-            <div class="flex items-start space-x-3">
-              <div class="flex-shrink-0">
-                <span class={"px-2 py-1 text-xs font-medium rounded-full #{message_type_class(msg.message_type)}"}>
-                  {msg.message_type}
-                </span>
-              </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-sm text-gray-900">{msg.message}</p>
-                <p class="text-xs text-gray-500 mt-1">
-                  {format_time_ago(msg.timestamp)}
-                  {if msg.instance_id, do: " • #{msg.instance_id}"}
-                </p>
-              </div>
-            </div>
-          <% end %>
-        <% end %>
-      </div>
-    </div>
-    """
-  end
-
-  defp _render_events(assigns) do
-    ~H"""
-    <div class="bg-white rounded-lg shadow">
-      <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-        <h3 class="text-lg font-medium text-gray-900">Event Stream</h3>
-        <button
-          phx-click="clear_events"
-          class="px-3 py-1 text-sm font-medium text-red-600 hover:text-red-700"
-        >
-          Clear
-        </button>
-      </div>
-      <div class="h-96 overflow-y-auto p-6 space-y-2">
-        <%= if Enum.empty?(@recent_events) do %>
-          <div class="text-center text-gray-500 py-8">
-            Waiting for events...
-          </div>
-        <% else %>
-          <%= for event <- @recent_events do %>
-            <div class="text-xs font-mono bg-gray-50 p-2 rounded">
-              <span class="text-gray-500">{format_timestamp(event.timestamp)}</span>
-              <span class="text-blue-600 ml-2">{event.type}</span>
-              <span class="text-purple-600 ml-2">{event.event_type}</span>
-            </div>
-          <% end %>
-        <% end %>
-      </div>
-    </div>
-    """
-  end
-
-  # Helper functions
-
-  defp _tab_class(active) do
-    base = "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"
-
-    if active do
-      base <> " border-blue-500 text-blue-600"
-    else
-      base <> " border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-    end
-  end
-
-  defp message_type_class("system"), do: "bg-blue-100 text-blue-800"
-  defp message_type_class("agent"), do: "bg-purple-100 text-purple-800"
-  defp message_type_class("error"), do: "bg-red-100 text-red-800"
-  defp message_type_class("info"), do: "bg-green-100 text-green-800"
-  defp message_type_class(_), do: "bg-gray-100 text-gray-800"
 
   defp load_instances do
     case :ets.match(:mcp_instances, {:"$1", :"$2"}) do
@@ -601,10 +493,6 @@ defmodule PrismaticWeb.McpLive do
       seconds < 86_400 -> "#{div(seconds, 3600)}h ago"
       true -> "#{div(seconds, 86_400)}d ago"
     end
-  end
-
-  defp format_timestamp(datetime) when is_struct(datetime, DateTime) do
-    Calendar.strftime(datetime, "%H:%M:%S")
   end
 
   # Missing helper functions for MCP dashboard

@@ -108,7 +108,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
   def handle_async(:plan_adr, {:exit, reason}, socket) do
     socket =
       socket
-      |> assign(:plan_result, AsyncResult.failed(:exit, reason))
+      |> assign(:plan_result, AsyncResult.failed(socket.assigns.plan_result, reason))
       |> assign(:run_status, :failed)
       |> put_flash(:error, "Planning crashed: #{inspect(reason)}")
 
@@ -139,7 +139,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
   def handle_async(:execute_plan, {:exit, reason}, socket) do
     socket =
       socket
-      |> assign(:execute_result, AsyncResult.failed(:exit, reason))
+      |> assign(:execute_result, AsyncResult.failed(socket.assigns.execute_result, reason))
       |> assign(:run_status, :failed)
       |> put_flash(:error, "Execution crashed: #{inspect(reason)}")
 
@@ -161,7 +161,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
   def handle_async(:verify_run, {:exit, reason}, socket) do
     socket =
       socket
-      |> assign(:verify_result, AsyncResult.failed(:exit, reason))
+      |> assign(:verify_result, AsyncResult.failed(socket.assigns.verify_result, reason))
       |> assign(:run_status, :failed)
       |> put_flash(:error, "Verification crashed: #{inspect(reason)}")
       |> load_recent_runs()

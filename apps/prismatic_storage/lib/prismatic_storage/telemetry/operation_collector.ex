@@ -274,7 +274,9 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
       0.0
     else
       index = ((count - 1) * p) |> Float.floor() |> trunc()
-      Enum.at(sorted_list, index, 0.0) |> Float.round(2)
+      value = Enum.at(sorted_list, index, 0.0)
+      # Ensure value is a float before rounding
+      (value * 1.0) |> Float.round(2)
     end
   end
 end

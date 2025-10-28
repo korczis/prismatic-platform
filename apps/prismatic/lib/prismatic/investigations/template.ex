@@ -27,7 +27,6 @@ defmodule Prismatic.Investigations.Template do
   import Ecto.Query
 
   alias Prismatic.Repo
-  alias Prismatic.Investigations.Investigation
 
   @type t :: %__MODULE__{}
 
@@ -52,7 +51,9 @@ defmodule Prismatic.Investigations.Template do
     field :active, :boolean, default: true
     field :version, :string
 
-    has_many :investigations, Investigation, foreign_key: :template_id
+    # Note: Investigation schema uses :template (map) field, not :template_id foreign key
+    # This association is commented out until Investigation schema is updated to use proper foreign key
+    # has_many :investigations, Investigation, foreign_key: :template_id
 
     timestamps()
   end
@@ -164,7 +165,25 @@ defmodule Prismatic.Investigations.Template do
       {:ok, %Investigation{}}
   """
   def create_investigation(%__MODULE__{} = template, params) do
-    Investigation.create_from_template(template, params)
+    # Build investigation attrs from template and params
+    attrs = %{
+      title: params[:title] || template.name,
+      description: params[:description] || template.description,
+      target_type: params[:target_type] || :organization,
+      target_value: params[:target_value] || params[:target][:name] || "",
+      template: %{
+        template_id: template.id,
+        template_name: template.name,
+        template_slug: template.slug,
+        params: params
+      },
+      metadata: Map.merge(template.metadata, params[:metadata] || %{}),
+      priority: params[:priority] || :normal,
+      status: :active,
+      started_at: DateTime.utc_now()
+    }
+
+    Prismatic.Investigations.create_investigation(attrs)
   end
 
   # Validate data sources configuration.

@@ -117,10 +117,6 @@ defmodule PrismaticWeb.System.HealthLive do
     |> assign(:last_test, List.first(history))
   end
 
-  defp _check_status_color(nil), do: "gray"
-  defp _check_status_color(%{ok?: true}), do: "green"
-  defp _check_status_color(%{ok?: false}), do: "red"
-
   defp verdict_color(:green), do: "green"
   defp verdict_color(:yellow), do: "yellow"
   defp verdict_color(:red), do: "red"

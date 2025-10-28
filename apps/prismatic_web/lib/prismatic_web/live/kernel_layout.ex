@@ -186,17 +186,15 @@ defmodule PrismaticWeb.KernelLayout do
     """
   end
 
-  @doc """
-  Renders a navigation tab.
-
-  ## Assigns
-
-  - `name` (required) - Tab identifier
-  - `path` (required) - Navigation path
-  - `current_tab` (required) - Currently active tab
-  - `icon` (required) - Heroicon name
-  - `inner_block` (required) - Tab label text
-  """
+  # Renders a navigation tab.
+  #
+  # ## Assigns
+  #
+  # - `name` (required) - Tab identifier
+  # - `path` (required) - Navigation path
+  # - `current_tab` (required) - Currently active tab
+  # - `icon` (required) - Heroicon name
+  # - `inner_block` (required) - Tab label text
   attr :name, :string, required: true
   attr :path, :string, required: true
   attr :current_tab, :string, required: true
@@ -221,14 +219,19 @@ defmodule PrismaticWeb.KernelLayout do
     >
       <.icon
         name={@icon}
-        class={[
-          "w-5 h-5 mr-2 transition-colors duration-200",
-          if(@is_active,
-            do: "text-blue-500 dark:text-blue-400",
-            else:
-              "text-gray-400 group-hover:text-gray-500 dark:text-gray-500 dark:group-hover:text-gray-400"
+        class={
+          Enum.join(
+            [
+              "w-5 h-5 mr-2 transition-colors duration-200",
+              if(@is_active,
+                do: "text-blue-500 dark:text-blue-400",
+                else:
+                  "text-gray-400 group-hover:text-gray-500 dark:text-gray-500 dark:group-hover:text-gray-400"
+              )
+            ],
+            " "
           )
-        ]}
+        }
       />
       {render_slot(@inner_block)}
     </.link>

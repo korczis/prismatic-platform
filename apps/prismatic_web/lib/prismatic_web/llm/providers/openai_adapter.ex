@@ -609,4 +609,10 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
   defp guess_capabilities("tts" <> _), do: [:text_to_speech]
   defp guess_capabilities("dall-e" <> _), do: [:image_generation]
   defp guess_capabilities(_), do: [:chat]
+
+  @impl true
+  def chat_stream(_messages, _options) do
+    # TODO(PLAT-LLM): Implement streaming chat for OpenAI
+    {:error, :not_implemented}
+  end
 end

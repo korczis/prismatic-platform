@@ -45,6 +45,10 @@ defmodule PrismaticWeb.Application do
          :default => [size: 50, count: 2],
          "https://api.openai.com" => [size: 20, count: 2, conn_opts: [timeout: 60_000]]
        }},
+      # LLM Provider Detector (mycelized auto-detection of Ollama/LMStudio)
+      PrismaticWeb.LLM.ProviderDetector,
+      # Task.Supervisor for async LLM operations (non-blocking chat requests)
+      {Task.Supervisor, name: PrismaticWeb.LLM.TaskSupervisor},
       # Landing AI Rate Limiter (prevent AI assistant abuse)
       PrismaticWeb.LandingAI.RateLimiter,
       # Sync Manager for synchronization operations
@@ -60,6 +64,8 @@ defmodule PrismaticWeb.Application do
       # Block B - Observability/Telemetry/Alerts
       PrismaticWeb.Metrics.Collector,
       PrismaticWeb.Alerts.Engine,
+      # Dashboard metrics tracker (peak ops, best latency)
+      PrismaticWeb.Telemetry.DashboardMetrics,
       # Block D - Documentation Health Validator
       PrismaticWeb.Docs.HealthChecker,
       # Start to serve requests, typically the last entry
