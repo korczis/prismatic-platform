@@ -1,82 +1,49 @@
 defmodule Prismatic.Investigations do
   @moduledoc """
-  Context module for managing OSINT investigations.
+  Contract layer for the new Investigations context.
 
-  Provides functions for creating, updating, and retrieving investigation data.
+  This is intentionally minimal. Real implementation will replace the raises.
   """
 
-  alias Prismatic.Investigations.Investigation
-  alias Prismatic.Repo
+  @type id :: term()
+  @type opts :: Keyword.t()
 
-  @doc """
-  Get an investigation by ID.
+  defmodule Investigation do
+    @enforce_keys [:id]
+    defstruct [:id, :title, :status, :payload, :inserted_at, :updated_at, :artifacts]
 
-  ## Examples
-
-      iex> Prismatic.Investigations.get_investigation(123)
-      {:ok, %Investigation{}}
-
-      iex> Prismatic.Investigations.get_investigation(999)
-      {:error, :not_found}
-  """
-  def get_investigation(id) when is_integer(id) do
-    case Repo.get(Investigation, id) do
-      nil -> {:error, :not_found}
-      investigation -> {:ok, investigation}
-    end
+    @type t :: %__MODULE__{
+            id: term(),
+            title: String.t() | nil,
+            status: String.t() | nil,
+            payload: map() | nil,
+            inserted_at: DateTime.t() | nil,
+            updated_at: DateTime.t() | nil,
+            artifacts: list() | nil
+          }
   end
 
-  def get_investigation(_), do: {:error, :invalid_id}
-
-  @doc """
-  List all investigations.
-
-  ## Examples
-
-      iex> Prismatic.Investigations.list_investigations()
-      [%Investigation{}, ...]
-  """
-  def list_investigations do
-    Repo.all(Investigation)
+  @spec list_investigations(opts) ::
+          {:ok, list(Investigation.t())} | {:error, term()}
+  def list_investigations(_opts \\ []) do
+    raise "Prismatic.Investigations.list_investigations/1 NOT IMPLEMENTED"
   end
 
-  @doc """
-  Create a new investigation.
-
-  ## Examples
-
-      iex> Prismatic.Investigations.create_investigation(%{title: "Test", description: "Test investigation"})
-      {:ok, %Investigation{}}
-  """
-  def create_investigation(attrs \\ %{}) do
-    %Investigation{}
-    |> Investigation.changeset(attrs)
-    |> Repo.insert()
+  @spec get_investigation(id) ::
+          {:ok, Investigation.t()} | {:error, :not_found | term()}
+  def get_investigation(_id) do
+    raise "Prismatic.Investigations.get_investigation/1 NOT IMPLEMENTED"
   end
 
-  @doc """
-  Update an investigation.
-
-  ## Examples
-
-      iex> Prismatic.Investigations.update_investigation(investigation, %{status: :completed})
-      {:ok, %Investigation{}}
-  """
-  def update_investigation(%Investigation{} = investigation, attrs) do
-    investigation
-    |> Investigation.changeset(attrs)
-    |> Repo.update()
+  @spec create_investigation(map) ::
+          {:ok, Investigation.t()} | {:error, Ecto.Changeset.t() | term()}
+  def create_investigation(_attrs) do
+    raise "Prismatic.Investigations.create_investigation/1 NOT IMPLEMENTED"
   end
 
-  @doc """
-  Delete an investigation.
-
-  ## Examples
-
-      iex> Prismatic.Investigations.delete_investigation(investigation)
-      {:ok, %Investigation{}}
-  """
-  def delete_investigation(%Investigation{} = investigation) do
-    Repo.delete(investigation)
+  @spec update_investigation(Investigation.t(), map) ::
+          {:ok, Investigation.t()} | {:error, Ecto.Changeset.t() | term()}
+  def update_investigation(_inv, _attrs) do
+    raise "Prismatic.Investigations.update_investigation/2 NOT IMPLEMENTED"
   end
 end

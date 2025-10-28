@@ -564,4 +564,5 @@ defmodule PrismaticWeb.CoreComponents do
   defp icon_color_class("purple"), do: "text-purple-600 dark:text-purple-400"
   defp icon_color_class("gray"), do: "text-gray-600 dark:text-gray-400"
   defp icon_color_class(_), do: "text-blue-600 dark:text-blue-400"
+
 end
