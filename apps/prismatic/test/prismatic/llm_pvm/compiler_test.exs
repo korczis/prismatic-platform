@@ -168,7 +168,7 @@ defmodule Prismatic.LlmPvm.CompilerTest do
   # Property-based tests
   describe "property: compile/1" do
     property "always returns valid result structure" do
-      check all code <- string(:printable, min_length: 1, max_length: 100) do
+      check all(code <- string(:printable, min_length: 1, max_length: 100)) do
         result = Compiler.compile(code)
 
         is_map(result) and
@@ -182,14 +182,14 @@ defmodule Prismatic.LlmPvm.CompilerTest do
     end
 
     property "compilation time is always positive" do
-      check all code <- string(:printable, min_length: 1, max_length: 100) do
+      check all(code <- string(:printable, min_length: 1, max_length: 100)) do
         result = Compiler.compile(code)
         result.compilation_time_ms > 0
       end
     end
 
     property "token savings never exceed 100%" do
-      check all code <- string(:printable, min_length: 1, max_length: 100) do
+      check all(code <- string(:printable, min_length: 1, max_length: 100)) do
         result = Compiler.compile(code)
 
         result.token_savings == nil or
@@ -199,7 +199,7 @@ defmodule Prismatic.LlmPvm.CompilerTest do
     end
 
     property "macro expansions list is always valid" do
-      check all code <- string(:printable, min_length: 1, max_length: 100) do
+      check all(code <- string(:printable, min_length: 1, max_length: 100)) do
         result = Compiler.compile(code)
 
         is_list(result.macro_expansions) and
@@ -254,13 +254,14 @@ defmodule Prismatic.LlmPvm.CompilerTest do
     @tag :requires_compiler
     test "compiles example file from disk" do
       # This test requires the actual compiler script to exist
-      example_file = Path.join([
-        File.cwd!(),
-        ".claude",
-        "llm-pvm",
-        "examples",
-        "basic-hygiene-check.pvm"
-      ])
+      example_file =
+        Path.join([
+          File.cwd!(),
+          ".claude",
+          "llm-pvm",
+          "examples",
+          "basic-hygiene-check.pvm"
+        ])
 
       if File.exists?(example_file) do
         {:ok, pvm_code} = File.read(example_file)

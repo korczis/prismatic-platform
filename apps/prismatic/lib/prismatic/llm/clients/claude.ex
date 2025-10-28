@@ -1,0 +1,19 @@
+defmodule Prismatic.LLM.Clients.Claude do
+  @moduledoc """
+  Claude LLM client implementation.
+
+  Placeholder for actual Claude API integration.
+  For now, delegates to Local adapter for development.
+  """
+
+  @behaviour Prismatic.LLM.Client
+
+  require Logger
+
+  @impl Prismatic.LLM.Client
+  def run(model, prompt, opts \\ []) do
+    Logger.info("Claude client not implemented, using Local adapter")
+    # Delegate to local for now
+    Prismatic.LLM.Clients.Local.run(model, prompt, opts)
+  end
+end

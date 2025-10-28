@@ -126,21 +126,23 @@ defmodule Prismatic.LlmPvm.TokenizerTest do
   # Property-based tests
   describe "property: estimate_tokens/1" do
     property "always returns non-negative integer" do
-      check all text <- string(:printable) do
+      check all(text <- string(:printable)) do
         tokens = Tokenizer.estimate_tokens(text)
         is_integer(tokens) and tokens >= 0
       end
     end
 
     property "empty or whitespace strings return 0 tokens" do
-      check all whitespace <- member_of(["", "   ", "\n\t"]) do
+      check all(whitespace <- member_of(["", "   ", "\n\t"])) do
         Tokenizer.estimate_tokens(whitespace) == 0
       end
     end
 
     property "longer text generally has more tokens" do
-      check all short <- string(:printable, min_length: 1, max_length: 50),
-                long <- string(:printable, min_length: 100, max_length: 200) do
+      check all(
+              short <- string(:printable, min_length: 1, max_length: 50),
+              long <- string(:printable, min_length: 100, max_length: 200)
+            ) do
         short_tokens = Tokenizer.estimate_tokens(short)
         long_tokens = Tokenizer.estimate_tokens(long)
 
@@ -150,39 +152,44 @@ defmodule Prismatic.LlmPvm.TokenizerTest do
     end
 
     property "repeated text scales linearly" do
-      check all text <- string(:printable, min_length: 5, max_length: 20),
-                n <- integer(1..10) do
+      check all(
+              text <- string(:printable, min_length: 5, max_length: 20),
+              n <- integer(1..10)
+            ) do
         single_tokens = Tokenizer.estimate_tokens(text)
         repeated_tokens = Tokenizer.estimate_tokens(String.duplicate(text, n))
 
         # Should scale roughly linearly (within 20% tolerance)
         # Skip when single_tokens is 0 to avoid division by zero
-        single_tokens == 0 or (
-          ratio = repeated_tokens / (single_tokens * n)
-          ratio >= 0.8 and ratio <= 1.2
-        )
+        single_tokens == 0 or
+          (
+            ratio = repeated_tokens / (single_tokens * n)
+            ratio >= 0.8 and ratio <= 1.2
+          )
       end
     end
   end
 
   describe "property: calculate_savings/1" do
     property "savings always between 0 and 100" do
-      check all original <- positive_integer(),
-                compressed <- positive_integer() do
+      check all(
+              original <- positive_integer(),
+              compressed <- positive_integer()
+            ) do
         savings = Tokenizer.calculate_savings(original: original, compressed: compressed)
         savings >= 0.0 and savings <= 100.0
       end
     end
 
     property "perfect compression gives 100% savings" do
-      check all original <- positive_integer() do
+      check all(original <- positive_integer()) do
         savings = Tokenizer.calculate_savings(original: original, compressed: 0)
         savings == 100.0
       end
     end
 
     property "no compression gives 0% savings" do
-      check all n <- positive_integer() do
+      check all(n <- positive_integer()) do
         savings = Tokenizer.calculate_savings(original: n, compressed: n)
         savings == 0.0
       end
@@ -229,9 +236,10 @@ defmodule Prismatic.LlmPvm.TokenizerTest do
     test "handles large text efficiently" do
       large_text = String.duplicate("MACRO → ", 1000)
 
-      {time_microseconds, _result} = :timer.tc(fn ->
-        Tokenizer.estimate_tokens(large_text)
-      end)
+      {time_microseconds, _result} =
+        :timer.tc(fn ->
+          Tokenizer.estimate_tokens(large_text)
+        end)
 
       # Should complete in under 100ms
       assert time_microseconds < 100_000
@@ -241,9 +249,10 @@ defmodule Prismatic.LlmPvm.TokenizerTest do
     test "tokenize is reasonable for large input" do
       large_text = String.duplicate("WORD ", 500)
 
-      {time_microseconds, _result} = :timer.tc(fn ->
-        Tokenizer.tokenize(large_text)
-      end)
+      {time_microseconds, _result} =
+        :timer.tc(fn ->
+          Tokenizer.tokenize(large_text)
+        end)
 
       # Should complete in under 200ms
       assert time_microseconds < 200_000
