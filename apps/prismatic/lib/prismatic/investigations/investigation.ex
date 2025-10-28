@@ -44,4 +44,25 @@ defmodule Prismatic.Investigations.Investigation do
     |> validate_length(:description, max: 1000)
     |> validate_length(:target_value, min: 1, max: 255)
   end
+
+  @doc """
+  Update investigation progress with metadata.
+
+  ## Parameters
+    - `investigation` - Investigation struct
+    - `progress` - Progress percentage (0-100)
+    - `data` - Additional metadata to merge
+
+  ## Returns
+    - Ecto.Changeset
+  """
+  def update_progress_changeset(%__MODULE__{} = investigation, progress, data)
+      when is_integer(progress) and progress >= 0 and progress <= 100 do
+    updated_metadata =
+      investigation.metadata
+      |> Map.put("progress", progress)
+      |> Map.merge(data)
+
+    changeset(investigation, %{metadata: updated_metadata})
+  end
 end

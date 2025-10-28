@@ -61,9 +61,20 @@ defmodule Prismatic.Investigations.DataCollector do
         completed = Enum.count(results, &(&1.status == "completed"))
         progress = round(completed / total * 100)
 
-        Investigation.update_progress(investigation, progress, "research")
+        # Update progress in investigation metadata
+        updated_metadata =
+          Map.put(investigation.metadata, "progress", %{
+            "percent" => progress,
+            "stage" => "research",
+            "updated_at" => DateTime.utc_now()
+          })
 
-        {:ok, investigation}
+        case Prismatic.Investigations.update_investigation(investigation, %{
+               metadata: updated_metadata
+             }) do
+          {:ok, updated_investigation} -> {:ok, updated_investigation}
+          {:error, _} -> {:ok, investigation}
+        end
     end
   end
 
@@ -71,7 +82,10 @@ defmodule Prismatic.Investigations.DataCollector do
   Fetch data from specific source.
   """
   def fetch_source(%Investigation{} = investigation, connector_name, config \\ %{}) do
-    target = investigation.target_data
+    target = %{
+      type: investigation.target_type,
+      value: investigation.target_value
+    }
 
     # Create result record
     {:ok, result} =
