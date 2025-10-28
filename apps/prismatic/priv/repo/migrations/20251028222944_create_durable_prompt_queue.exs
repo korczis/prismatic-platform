@@ -6,13 +6,18 @@ defmodule Prismatic.Repo.Migrations.CreateDurablePromptQueue do
     create table(:prompt_queue, primary_key: false) do
       add :id, :binary_id, primary_key: true
       add :uuid, :uuid, null: false
-      add :source, :string, null: false # "prompt_ide" | "api" | "scheduler"
-      add :client, :string, null: false # llm client alias
+      # "prompt_ide" | "api" | "scheduler"
+      add :source, :string, null: false
+      # llm client alias
+      add :client, :string, null: false
       add :priority, :integer, null: false, default: 100
       add :status, :string, null: false, default: "queued"
-      add :payload, :map, null: false   # {prompt, params, context...}
-      add :result, :map                 # optional
-      add :error, :map                  # optional
+      # {prompt, params, context...}
+      add :payload, :map, null: false
+      # optional
+      add :result, :map
+      # optional
+      add :error, :map
       add :attempt, :integer, null: false, default: 0
       add :locked_by, :string
       add :locked_at, :utc_datetime_usec
