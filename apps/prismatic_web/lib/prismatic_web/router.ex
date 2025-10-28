@@ -197,6 +197,9 @@ defmodule PrismaticWeb.Router do
     # Telemetry Infrastructure Dashboard
     live "/telemetry/dashboard", TelemetryDashboardLive, :index
 
+    # Prompt Queue Dashboard
+    live "/queue/dashboard", PromptQueueDashboardLive, :index
+
     # Block D - Documentation Health Dashboard
     live "/docs/health", Docs.HealthLive, :index
 

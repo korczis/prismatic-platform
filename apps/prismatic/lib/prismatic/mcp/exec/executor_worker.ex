@@ -21,7 +21,6 @@ defmodule Prismatic.MCP.Exec.ExecutorWorker do
   @vsn "1.0.0"
 
   alias Prismatic.Prompts.PromptQueue
-  alias Prismatic.LLM.Client, as: LLMClient
 
   @type worker_id :: String.t()
 
@@ -124,21 +123,76 @@ defmodule Prismatic.MCP.Exec.ExecutorWorker do
   end
 
   defp execute_item(item, state) do
+    try do
+      do_execute_item(item, state)
+    rescue
+      exception ->
+        Logger.error("ExecutorWorker #{state.worker_id}: crashed #{item.uuid} - #{inspect(exception)}")
+        error_map = %{
+          reason: "exception",
+          exception: Exception.message(exception),
+          stacktrace: Exception.format_stacktrace(__STACKTRACE__),
+          worker_id: state.worker_id
+        }
+        PromptQueue.mark_failed(item.uuid, error_map, %{crashed: true})
+    after
+      # Reset running state after execution
+      GenServer.cast(self(), :reset_running)
+    end
+  end
+
+  @impl GenServer
+  def handle_cast(:reset_running, state) do
+    {:noreply, %{state | running: false}}
+  end
+
+  defp do_execute_item(item, state) do
     Logger.info("ExecutorWorker #{state.worker_id}: executing #{item.uuid}")
+    start_time = System.monotonic_time(:millisecond)
 
-    # Extract prompt from payload
-    prompt = Map.get(item.payload, "prompt") || Map.get(item.payload, :prompt)
-    client = Map.get(item.payload, "client") || Map.get(item.payload, :client, "default")
+    # Prepare prompt and client
+    {prompt_text, client_name} = prepare_prompt(item)
+    client_module = resolve_client(client_name)
 
-    # TODO: Implement actual LLM execution
-    # For now, just mark as succeeded
-    result = %{
-      response: "Placeholder response",
-      metadata: %{worker_id: state.worker_id}
+    # Build prompt map for new execute/2 interface
+    prompt_map = %{
+      prompt: prompt_text,
+      context: Map.get(item.payload, "context", %{})
     }
 
-    PromptQueue.mark_succeeded(item.uuid, result, %{})
+    opts_map = %{
+      timeout: Map.get(item.payload, "timeout", 30_000)
+    }
 
-    Logger.info("ExecutorWorker #{state.worker_id}: completed #{item.uuid}")
+    # Execute LLM call
+    case client_module.execute(prompt_map, opts_map) do
+      {:ok, result} ->
+        elapsed_ms = System.monotonic_time(:millisecond) - start_time
+        metrics = %{elapsed_ms: elapsed_ms, worker_id: state.worker_id}
+
+        PromptQueue.mark_succeeded(item.uuid, result, metrics)
+        Logger.info("ExecutorWorker #{state.worker_id}: succeeded #{item.uuid} (#{elapsed_ms}ms)")
+
+      {:error, reason} ->
+        elapsed_ms = System.monotonic_time(:millisecond) - start_time
+        error_map = %{reason: inspect(reason), worker_id: state.worker_id}
+        metrics = %{elapsed_ms: elapsed_ms, failed: true}
+
+        PromptQueue.mark_failed(item.uuid, error_map, metrics)
+        Logger.error("ExecutorWorker #{state.worker_id}: failed #{item.uuid} - #{inspect(reason)}")
+    end
   end
+
+  defp prepare_prompt(item) do
+    prompt_text = Map.get(item.payload, "prompt") || Map.get(item.payload, :prompt, "")
+    client_name = Map.get(item.payload, "client") || Map.get(item.payload, :client, "default")
+
+    {prompt_text, client_name}
+  end
+
+  defp resolve_client("default"), do: Prismatic.LLM.Clients.Default
+  defp resolve_client("claude"), do: Prismatic.LLM.Clients.Claude
+  defp resolve_client("openrouter"), do: Prismatic.LLM.Clients.OpenRouter
+  defp resolve_client("local"), do: Prismatic.LLM.Clients.Local
+  defp resolve_client(_unknown), do: Prismatic.LLM.Clients.Default
 end

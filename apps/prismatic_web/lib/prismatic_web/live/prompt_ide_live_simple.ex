@@ -70,23 +70,38 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
       # Subscribe to run updates
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "prompt_run:#{prompt_run.id}")
 
-      # Enqueue for execution
-      case PromptQueue.enqueue(prompt_run.id, metadata: %{user_id: user_id}) do
-        :ok ->
+      # Enqueue for execution using new durable queue API
+      queue_payload = %{
+        payload: %{
+          "prompt" => validated_params["prompt"],
+          "context" => %{
+            "run_id" => prompt_run.id,
+            "user_id" => user_id
+          },
+          "timeout" => 30_000
+        },
+        source: "prompt_ide",
+        client: validated_params["client"] || "default",
+        priority: 100
+      }
+
+      case PromptQueue.enqueue(queue_payload) do
+        {:ok, queue_uuid} ->
           # Telemetry: Run started
           :telemetry.execute(
             [:prismatic_web, :prompt_ide, :run_started],
             %{count: 1},
-            %{user_id: user_id, run_id: prompt_run.id, client: validated_params["client"]}
+            %{user_id: user_id, run_id: prompt_run.id, queue_uuid: queue_uuid, client: validated_params["client"]}
           )
 
           {:noreply,
            socket
            |> assign(:loading_run, true)
            |> assign(:current_run, prompt_run)
+           |> assign(:queue_uuid, queue_uuid)
            |> assign(:stream_content, "")
            |> assign(:stream_status, :running)
-           |> put_flash(:info, "Prompt execution started...")}
+           |> put_flash(:info, "Prompt queued for execution (UUID: #{String.slice(queue_uuid, 0, 8)}...)")}
 
         {:error, reason} ->
           Logger.error("Failed to enqueue prompt run: #{inspect(reason)}")

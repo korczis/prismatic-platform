@@ -89,12 +89,28 @@ defmodule Prismatic.Application do
       # Prompt IDE System - Queue and execution workers for Archer Supreme
       {Registry, keys: :unique, name: Prismatic.Prompts.ExecutorRegistry},
       Prismatic.Prompts.PromptQueue,
-      # Add 2 executor workers with unique IDs
+      # Add 2 executor workers with unique IDs (OLD VOLATILE QUEUE - DEPRECATED)
       Supervisor.child_spec({Prismatic.Prompts.PromptExecutor, [worker_id: "executor-1"]},
         id: :prompt_executor_1
       ),
       Supervisor.child_spec({Prismatic.Prompts.PromptExecutor, [worker_id: "executor-2"]},
         id: :prompt_executor_2
+      ),
+
+      # NEW: Durable PromptQueue ExecutorWorkers with Postgres persistence
+      {Registry, keys: :unique, name: Prismatic.MCP.Exec.WorkerRegistry},
+      # Add 3 executor workers for durable queue processing
+      Supervisor.child_spec(
+        {Prismatic.MCP.Exec.ExecutorWorker, [worker_id: "durable-executor-1", poll_interval: 1000]},
+        id: :durable_executor_1
+      ),
+      Supervisor.child_spec(
+        {Prismatic.MCP.Exec.ExecutorWorker, [worker_id: "durable-executor-2", poll_interval: 1000]},
+        id: :durable_executor_2
+      ),
+      Supervisor.child_spec(
+        {Prismatic.MCP.Exec.ExecutorWorker, [worker_id: "durable-executor-3", poll_interval: 1000]},
+        id: :durable_executor_3
       ),
 
       # Audio Processing - STT/TTS adapters for Voice I/O

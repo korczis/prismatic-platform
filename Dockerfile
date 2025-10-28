@@ -77,6 +77,9 @@ FROM node:20-bookworm-slim AS assets
 
 WORKDIR /app
 
+# Copy Elixir deps (needed for heroicons and other Elixir-based assets)
+COPY --from=deps /app/deps deps
+
 # Install npm dependencies with cache mount
 COPY apps/prismatic_web/assets/package.json apps/prismatic_web/assets/package-lock.json ./apps/prismatic_web/assets/
 RUN --mount=type=cache,id=npm-cache,sharing=locked,target=/root/.npm \

@@ -275,12 +275,74 @@ defmodule Prismatic.Prompts.PromptQueue do
     |> Map.put(:cache_size, :ets.info(@table, :size))
   end
 
+  @doc """
+  Get execution history with latest items first.
+
+  ## Parameters
+    - limit: Maximum number of items to return (default: 50)
+    - offset: Number of items to skip (default: 0)
+
+  ## Returns
+    List of QueueItem structs with associated QueueRun data.
+
+  ## Examples
+
+      iex> PromptQueue.history(limit: 10)
+      [%QueueItem{uuid: "...", status: "succeeded", ...}, ...]
+
+  """
+  @spec history(keyword()) :: [QueueItem.t()]
+  def history(opts \\ []) do
+    limit = Keyword.get(opts, :limit, 50)
+    offset = Keyword.get(opts, :offset, 0)
+
+    query =
+      from(q in QueueItem,
+        order_by: [desc: q.inserted_at],
+        limit: ^limit,
+        offset: ^offset,
+        preload: [:runs]
+      )
+
+    Repo.all(query)
+  end
+
+  @doc """
+  Get detailed execution metrics for a specific queue item.
+
+  ## Parameters
+    - uuid: The queue item UUID
+
+  ## Returns
+    Map with execution details including all runs, metrics, and timing.
+
+  """
+  @spec get_execution_details(String.t()) :: {:ok, map()} | {:error, :not_found}
+  def get_execution_details(uuid) do
+    case Repo.get_by(QueueItem, uuid: uuid) |> Repo.preload(:runs) do
+      nil ->
+        {:error, :not_found}
+
+      item ->
+        metrics = calculate_execution_metrics(item)
+
+        {:ok,
+         %{
+           item: item,
+           runs: item.runs,
+           metrics: metrics,
+           total_attempts: length(item.runs),
+           last_attempt_at: get_last_attempt_time(item.runs)
+         }}
+    end
+  end
+
   ## GenServer Callbacks
 
   @impl GenServer
   def init(_opts) do
-    # Create ETS cache table
-    :ets.new(@table, [:named_table, :set, :protected, read_concurrency: true])
+    # Create ETS cache table (public for test access)
+    :ets.new(@table, [:named_table, :set, :public, read_concurrency: true])
 
     Logger.info("DurablePromptQueue starting with Postgres backend + ETS cache")
 
@@ -341,5 +403,52 @@ defmodule Prismatic.Prompts.PromptQueue do
 
   defp default_worker_id do
     "#{node()}-#{inspect(self())}"
+  end
+
+  defp calculate_execution_metrics(item) do
+    runs = item.runs || []
+
+    %{
+      total_duration_ms: calculate_total_duration(runs),
+      average_duration_ms: calculate_average_duration(runs),
+      success_rate: calculate_success_rate(runs),
+      retry_count: length(runs) - 1
+    }
+  end
+
+  defp calculate_total_duration(runs) do
+    Enum.reduce(runs, 0, fn run, acc ->
+      if run.started_at && run.finished_at do
+        duration_ms = DateTime.diff(run.finished_at, run.started_at, :millisecond)
+        acc + duration_ms
+      else
+        acc
+      end
+    end)
+  end
+
+  defp calculate_average_duration(runs) do
+    case length(runs) do
+      0 -> 0
+      count -> calculate_total_duration(runs) / count
+    end
+  end
+
+  defp calculate_success_rate(runs) do
+    case length(runs) do
+      0 ->
+        0.0
+
+      count ->
+        succeeded = Enum.count(runs, fn run -> run.status == "succeeded" end)
+        succeeded / count * 100
+    end
+  end
+
+  defp get_last_attempt_time(runs) do
+    runs
+    |> Enum.map(& &1.started_at)
+    |> Enum.reject(&is_nil/1)
+    |> Enum.max(DateTime, fn -> nil end)
   end
 end

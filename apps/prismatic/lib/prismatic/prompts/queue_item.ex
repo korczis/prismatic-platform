@@ -44,6 +44,8 @@ defmodule Prismatic.Prompts.QueueItem do
     field :locked_by, :string
     field :locked_at, :utc_datetime_usec
 
+    has_many :runs, Prismatic.Prompts.QueueRun, foreign_key: :queue_item_uuid, references: :uuid
+
     timestamps(type: :utc_datetime_usec)
   end
 

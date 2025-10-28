@@ -1,22 +1,26 @@
-defmodule PrismaticWeb.AudioChannel do
-  @moduledoc """
-  Phoenix Channel for real-time audio streaming.
+# NOTE: This module is disabled when :prismatic_audio is not available
+# The prismatic_audio app requires Rust toolchain (rustler) which is not
+# available in the Fly.io deployment environment
+if Code.ensure_loaded?(PrismaticAudio.Session) do
+  defmodule PrismaticWeb.AudioChannel do
+    @moduledoc """
+    Phoenix Channel for real-time audio streaming.
 
-  Handles WebSocket connections from browser clients for audio transcription.
+    Handles WebSocket connections from browser clients for audio transcription.
 
-  ## Client Messages
-  - `"audio_chunk"` - Incoming audio data (Opus encoded)
-  - `"config_update"` - Update session configuration
-  - `"ping"` - Connection keepalive
+    ## Client Messages
+    - `"audio_chunk"` - Incoming audio data (Opus encoded)
+    - `"config_update"` - Update session configuration
+    - `"ping"` - Connection keepalive
 
-  ## Server Messages
-  - `"transcription"` - Transcription result
-  - `"error"` - Error notification
-  - `"session_started"` - Session initialized
-  """
-  use PrismaticWeb, :channel
+    ## Server Messages
+    - `"transcription"` - Transcription result
+    - `"error"` - Error notification
+    - `"session_started"` - Session initialized
+    """
+    use PrismaticWeb, :channel
 
-  alias PrismaticAudio.Session
+    alias PrismaticAudio.Session
 
   require Logger
 
@@ -160,7 +164,36 @@ defmodule PrismaticWeb.AudioChannel do
     )
   end
 
-  defp generate_session_id do
-    16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
+    defp generate_session_id do
+      16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
+    end
+  end
+else
+  defmodule PrismaticWeb.AudioChannel do
+    @moduledoc """
+    Audio channel is disabled - prismatic_audio dependency not available.
+
+    This module requires the :prismatic_audio app which has Rust dependencies
+    (rustler) that are not available in all deployment environments.
+    """
+    use PrismaticWeb, :channel
+
+    require Logger
+
+    @impl true
+    def join("audio:" <> _user_id, _params, socket) do
+      Logger.warning("Audio channel is disabled - prismatic_audio not available")
+      {:error, %{reason: "Audio transcription is not available in this deployment"}}
+    end
+
+    @impl true
+    def handle_in(_event, _payload, socket) do
+      {:noreply, socket}
+    end
+
+    @impl true
+    def handle_info(_msg, socket) do
+      {:noreply, socket}
+    end
   end
 end
