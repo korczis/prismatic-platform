@@ -1,11 +1,34 @@
 defmodule Prismatic.LLM.Client do
   @moduledoc """
-  Unified LLM client dispatcher and behavior definition.
+  Minimální kontrakt LLM klienta.
 
-  Provides a single interface for all LLM providers with consistent
-  API signatures and error handling.
+  Definuje jednotné rozhraní pro všechny LLM klienty v Prismatic platformě.
+  Všichni klienti musí implementovat tento behavior pro kompatibilitu s
+  durable queue systémem.
   """
 
+  @doc """
+  Vykonej LLM požadavek a vrať odpověď.
+
+  ## Parametry
+    - prompt: Mapa s klíči :prompt (povinný), :context (volitelný)
+    - opts: Mapa s možnostmi (:timeout, :model, :temperature, atd.)
+
+  ## Návratové hodnoty
+    - {:ok, result} kde result je mapa s :response a volitelně :metadata
+    - {:error, reason} při chybě
+
+  ## Příklady
+      iex> MyClient.execute(%{prompt: "Ahoj"}, %{})
+      {:ok, %{response: "Ahoj, jak se máš?"}}
+
+      iex> MyClient.execute(%{prompt: ""}, %{})
+      {:error, :invalid_prompt}
+  """
+  @callback execute(prompt :: map(), opts :: map()) ::
+              {:ok, result :: map()} | {:error, reason :: term()}
+
+  # Backwards compatibility - keep existing run interface
   @callback run(model :: String.t(), prompt :: String.t(), opts :: keyword()) ::
               {:ok, String.t(), map()} | {:error, term()}
 
@@ -21,7 +44,7 @@ defmodule Prismatic.LLM.Client do
   @type result :: {:ok, String.t(), usage()} | {:error, term()}
 
   @doc """
-  Execute a prompt using the specified provider.
+  Execute a prompt using the specified provider (backwards compatibility).
   """
   @spec run(provider(), prompt(), options()) :: result()
   def run(provider, prompt, opts \\ [])
