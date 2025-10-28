@@ -32,6 +32,8 @@ defmodule Prismatic.LLM.Client do
   @callback run(model :: String.t(), prompt :: String.t(), opts :: keyword()) ::
               {:ok, String.t(), map()} | {:error, term()}
 
+  @optional_callbacks execute: 2
+
   @type provider :: :claude | :openrouter | :local
   @type model :: String.t()
   @type prompt :: String.t()

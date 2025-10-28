@@ -16,8 +16,6 @@ defmodule Prismatic.Prompts.PromptQueue do
 
   @table :prompt_queue_cache
   @dequeue_batch_size 25
-  @poll_interval_ms 100
-  @idle_backoff_ms 500
 
   @type t :: %__MODULE__{
           cache_table: atom(),
