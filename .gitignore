@@ -370,3 +370,12 @@ erl_crash.dump
 # BEAM crash dumps
 erl_crash.dump
 **/erl_crash.dump
+
+# Backup files
+*.bak
+*.bak2
+*.bak3
+
+# Misplaced app directories
+apps/*/apps/
+
