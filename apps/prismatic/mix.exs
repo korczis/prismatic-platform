@@ -72,6 +72,12 @@ defmodule Prismatic.MixProject do
       {:ets, "~> 0.9.0"},
       {:cachex, "~> 3.6"},
 
+      # Pagination
+      {:scrivener_ecto, "~> 2.7"},
+
+      # CSV parsing
+      {:nimble_csv, "~> 1.2"},
+
       # LLM Provider Libraries
       {:openai, "~> 0.6.2"},
       {:anthropix, "~> 0.6.2"},

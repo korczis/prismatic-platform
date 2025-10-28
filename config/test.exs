@@ -140,10 +140,12 @@ config :prismatic_storage, PrismaticStorage.Telemetry.SystemCollector,
 
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
+# For E2E tests with Wallaby, server needs to be running
 config :prismatic_web, PrismaticWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4002],
   secret_key_base: "***REMOVED***",
-  server: false
+  # Enable server for E2E tests (check System.get_env("E2E") or test tags)
+  server: true
 
 # Database configuration for PrismaticWeb app (LLM Hub) - Test
 config :prismatic_web, PrismaticWeb.Repo,
@@ -164,3 +166,25 @@ config :prismatic_web, :agent_registry, PrismaticWeb.Test.AgentRegistryMock
 
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
+
+# Wallaby browser automation configuration for E2E tests
+config :wallaby,
+  # Use Chrome for browser automation
+  driver: Wallaby.Chrome,
+  # Chrome-specific options
+  chromedriver: [
+    # Run headless for CI environments
+    headless: System.get_env("CI") == "true" || System.get_env("WALLABY_HEADLESS") == "true"
+  ],
+  # Screenshot settings
+  screenshot_on_failure: true,
+  screenshot_dir: "tmp/wallaby_screenshots",
+  # Timeouts
+  max_wait_time: 10_000,
+  # Phoenix server settings for E2E tests
+  # Start server for E2E tests tagged with :e2e
+  otp_app: :prismatic_web,
+  # Use test endpoint
+  endpoint: PrismaticWeb.Endpoint,
+  # Enable SQL sandbox for E2E tests
+  sql_sandbox: true
