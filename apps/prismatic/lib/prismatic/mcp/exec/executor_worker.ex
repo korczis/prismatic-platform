@@ -20,5 +20,20 @@ defmodule Prismatic.MCP.Exec.ExecutorWorker do
 
   @vsn "1.0.0"
 
+  alias Prismatic.Prompts.PromptQueue
+  alias Prismatic.LLM.Client, as: LLMClient
+
+  @type worker_id :: String.t()
+
+  @type state :: %{
+          worker_id: worker_id(),
+          poll_interval: pos_integer(),
+          max_retries: pos_integer(),
+          running: boolean()
+        }
+
+  @default_poll_interval 1000
+  @default_max_retries 3
+
   # Tento soubor bude postupně rozšiřován
 end
