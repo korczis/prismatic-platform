@@ -1,81 +1,264 @@
 defmodule Prismatic.Prompts.PromptQueue do
   @moduledoc """
-  In-memory FIFO queue for prompt execution requests.
+  Durable prompt queue with Postgres backend and ETS cache.
 
-  This GenServer manages a queue of prompt runs using ETS for development.
-  The queue is FIFO ordered by insertion timestamp.
+  Provides a persistent FIFO queue for prompt execution requests with
+  database durability and in-memory caching for performance. Supports
+  at-least-once delivery, automatic retry, and horizontal scaling.
   """
 
   use GenServer
+  import Ecto.Query, warn: false
   require Logger
 
-  @table :prompt_queue
-  @max_retries 3
+  alias Prismatic.Repo
+  alias Prismatic.Prompts.{QueueItem, QueueRun}
 
-  defstruct [
-    :table_ref,
-    :node_name,
-    queue_size: 0,
-    processed_count: 0,
-    error_count: 0
-  ]
-
-  @type queue_item :: %{
-          run_id: String.t(),
-          priority: :low | :normal | :high | :critical,
-          inserted_at: integer(),
-          retry_count: integer(),
-          metadata: map()
-        }
+  @table :prompt_queue_cache
+  @dequeue_batch_size 25
+  @poll_interval_ms 100
+  @idle_backoff_ms 500
 
   @type t :: %__MODULE__{
-          table_ref: atom(),
-          node_name: atom(),
-          queue_size: non_neg_integer(),
-          processed_count: non_neg_integer(),
-          error_count: non_neg_integer()
+          cache_table: atom(),
+          warm: boolean(),
+          stats: map()
         }
 
-  ## Client API
+  defstruct [
+    cache_table: @table,
+    warm: false,
+    stats: %{}
+  ]
 
+  ## Public API
+
+  @doc """
+  Start the durable prompt queue GenServer.
+  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
   end
 
   @doc """
-  Enqueue a prompt run for execution.
-  """
-  @spec enqueue(String.t(), keyword()) :: :ok | {:error, term()}
-  def enqueue(run_id, opts \\ []) do
-    priority = Keyword.get(opts, :priority, :normal)
-    metadata = Keyword.get(opts, :metadata, %{})
+  Enqueue a prompt for execution.
 
-    GenServer.call(__MODULE__, {:enqueue, run_id, priority, metadata})
+  ## Parameters
+    - attrs: Map with required keys: :payload, :source, :client
+    - Optional keys: :uuid, :priority
+
+  ## Returns
+    - {:ok, uuid} on success
+    - {:error, reason} on failure
+
+  ## Examples
+
+      iex> PromptQueue.enqueue(%{
+      ...>   source: "prompt_ide",
+      ...>   client: "default",
+      ...>   payload: %{"prompt" => "ping"}
+      ...> })
+      {:ok, "550e8400-e29b-41d4-a716-446655440000"}
+
+  """
+  @spec enqueue(map()) :: {:ok, String.t()} | {:error, term()}
+  def enqueue(attrs) when is_map(attrs) do
+    uuid = Map.get(attrs, :uuid) || Ecto.UUID.generate()
+    now_us = System.system_time(:microsecond)
+
+    attrs_with_uuid =
+      attrs
+      |> Map.put(:uuid, uuid)
+      |> Map.put_new(:source, "prompt_ide")
+      |> Map.put_new(:client, "default")
+      |> Map.put_new(:priority, 100)
+
+    case QueueItem.create_changeset(attrs_with_uuid) |> Repo.insert() do
+      {:ok, item} ->
+        # Update ETS cache
+        :ets.insert(@table, {item.uuid, item})
+
+        # Emit telemetry
+        :telemetry.execute(
+          [:prismatic, :prompt_queue, :enqueue],
+          %{count: 1},
+          %{uuid: uuid, source: item.source, client: item.client, timestamp: now_us}
+        )
+
+        {:ok, uuid}
+
+      {:error, changeset} ->
+        Logger.error("Failed to enqueue prompt: #{inspect(changeset.errors)}")
+        {:error, changeset}
+    end
   end
 
   @doc """
-  Take the next item from the queue.
+  Dequeue the next prompt item for execution.
+
+  Uses FOR UPDATE SKIP LOCKED for safe concurrent access.
+  Returns nil if no items available.
+
+  ## Parameters
+    - worker_id: String identifier for the worker (defaults to node+pid)
+
+  ## Returns
+    - QueueItem struct if available
+    - nil if queue is empty
+
   """
-  @spec take() :: {:ok, String.t()} | :empty
-  def take do
-    GenServer.call(__MODULE__, :take)
+  @spec dequeue(String.t()) :: QueueItem.t() | nil
+  def dequeue(worker_id \\ default_worker_id()) do
+    Repo.transaction(fn ->
+      # Find next available item with SKIP LOCKED for concurrency
+      query =
+        from(q in QueueItem,
+          where: q.status == "queued",
+          order_by: [asc: q.priority, asc: q.inserted_at],
+          limit: 1,
+          lock: "FOR UPDATE SKIP LOCKED"
+        )
+
+      case Repo.one(query) do
+        nil ->
+          nil
+
+        item ->
+          # Lock item and mark as running
+          {:ok, locked_item} =
+            item
+            |> QueueItem.lock_changeset(worker_id)
+            |> Repo.update()
+
+          # Create audit run record
+          {:ok, _run} =
+            %{
+              queue_item_uuid: locked_item.uuid,
+              status: "running",
+              started_at: DateTime.utc_now(),
+              metrics: %{},
+              log: %{}
+            }
+            |> QueueRun.start_changeset()
+            |> Repo.insert()
+
+          # Update cache
+          :ets.insert(@table, {locked_item.uuid, locked_item})
+
+          # Emit telemetry
+          :telemetry.execute(
+            [:prismatic, :prompt_queue, :dequeue],
+            %{count: 1},
+            %{uuid: locked_item.uuid, worker_id: worker_id}
+          )
+
+          locked_item
+      end
+    end)
   end
 
   @doc """
-  Mark a run as completed and remove from queue.
+  Mark a queue item as successfully completed.
+
+  ## Parameters
+    - uuid: The queue item UUID
+    - result: The execution result (map)
+    - metrics: Optional execution metrics (map)
+
   """
-  @spec complete(String.t()) :: :ok
-  def complete(run_id) do
-    GenServer.call(__MODULE__, {:complete, run_id})
+  @spec mark_succeeded(String.t(), map(), map()) :: :ok | {:error, term()}
+  def mark_succeeded(uuid, result, metrics \\ %{}) do
+    Repo.transaction(fn ->
+      # Update queue item
+      item = Repo.get_by!(QueueItem, uuid: uuid)
+      {:ok, updated_item} =
+        item
+        |> QueueItem.succeed_changeset(result)
+        |> Repo.update()
+
+      # Finish the current run
+      finish_current_run(uuid, "succeeded", metrics)
+
+      # Update cache
+      :ets.insert(@table, {uuid, updated_item})
+
+      # Emit telemetry
+      :telemetry.execute(
+        [:prismatic, :prompt_queue, :finish],
+        %{count: 1},
+        %{uuid: uuid, status: :success}
+      )
+
+      :ok
+    end)
   end
 
   @doc """
-  Mark a run as failed and handle retry logic.
+  Mark a queue item as failed.
+
+  ## Parameters
+    - uuid: The queue item UUID
+    - error: The error details (map)
+    - metrics: Optional execution metrics (map)
+
   """
-  @spec fail(String.t(), String.t()) :: :ok | {:retry, integer()}
-  def fail(run_id, reason) do
-    GenServer.call(__MODULE__, {:fail, run_id, reason})
+  @spec mark_failed(String.t(), map(), map()) :: :ok | {:error, term()}
+  def mark_failed(uuid, error, metrics \\ %{}) do
+    Repo.transaction(fn ->
+      # Update queue item
+      item = Repo.get_by!(QueueItem, uuid: uuid)
+      {:ok, updated_item} =
+        item
+        |> QueueItem.fail_changeset(error)
+        |> Repo.update()
+
+      # Finish the current run
+      finish_current_run(uuid, "failed", metrics, error)
+
+      # Update cache
+      :ets.insert(@table, {uuid, updated_item})
+
+      # Emit telemetry
+      :telemetry.execute(
+        [:prismatic, :prompt_queue, :finish],
+        %{count: 1},
+        %{uuid: uuid, status: :error}
+      )
+
+      :ok
+    end)
+  end
+
+  @doc """
+  Requeue a failed item with optional priority adjustment.
+
+  ## Parameters
+    - uuid: The queue item UUID
+    - priority: Optional new priority (defaults to current)
+
+  """
+  @spec requeue(String.t(), integer()) :: :ok | {:error, term()}
+  def requeue(uuid, priority \\ nil) do
+    Repo.transaction(fn ->
+      item = Repo.get_by!(QueueItem, uuid: uuid)
+      {:ok, updated_item} =
+        item
+        |> QueueItem.requeue_changeset(priority)
+        |> Repo.update()
+
+      # Update cache
+      :ets.insert(@table, {uuid, updated_item})
+
+      # Emit telemetry
+      :telemetry.execute(
+        [:prismatic, :prompt_queue, :requeue],
+        %{count: 1},
+        %{uuid: uuid}
+      )
+
+      :ok
+    end)
   end
 
   @doc """
@@ -83,202 +266,82 @@ defmodule Prismatic.Prompts.PromptQueue do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    query =
+      from(q in QueueItem,
+        group_by: q.status,
+        select: {q.status, count(q.id)}
+      )
+
+    Repo.all(query)
+    |> Map.new()
+    |> Map.put(:cache_size, :ets.info(@table, :size))
   end
 
-  @doc """
-  Get all queued items (for debugging).
-  """
-  @spec list() :: [queue_item()]
-  def list do
-    GenServer.call(__MODULE__, :list)
-  end
-
-  ## Server Callbacks
+  ## GenServer Callbacks
 
   @impl GenServer
   def init(_opts) do
-    node_name = Node.self()
+    # Create ETS cache table
+    :ets.new(@table, [:named_table, :set, :protected, read_concurrency: true])
 
-    # Use ETS for in-memory queue (development-friendly)
-    ets_table = :ets.new(@table, [:ordered_set, :public])
+    Logger.info("DurablePromptQueue starting with Postgres backend + ETS cache")
 
-    state = %__MODULE__{
-      table_ref: ets_table,
-      node_name: node_name,
-      queue_size: 0
-    }
-
-    Logger.info("PromptQueue started with ETS backend")
-    {:ok, state}
+    {:ok, %__MODULE__{}, {:continue, :warm_cache}}
   end
 
   @impl GenServer
-  def handle_call({:enqueue, run_id, priority, metadata}, _from, state) do
-    timestamp = System.unique_integer([:monotonic])
+  def handle_continue(:warm_cache, state) do
+    # Load pending and running items into cache
+    query =
+      from(q in QueueItem,
+        where: q.status in ["queued", "running"],
+        order_by: [asc: q.priority, asc: q.inserted_at],
+        limit: @dequeue_batch_size
+      )
 
-    item = %{
-      run_id: run_id,
-      priority: priority,
-      inserted_at: timestamp,
-      retry_count: 0,
-      metadata: metadata
-    }
+    items = Repo.all(query)
 
-    # ETS backend
-    :ets.insert(state.table_ref, {timestamp, item})
+    Enum.each(items, fn item ->
+      :ets.insert(@table, {item.uuid, item})
+    end)
 
-    new_state = %{state | queue_size: state.queue_size + 1}
-    Logger.debug("Enqueued run #{run_id} with priority #{priority}")
-    {:reply, :ok, new_state}
-  end
+    Logger.info("DurablePromptQueue cache warmed with #{length(items)} items")
 
-  @impl GenServer
-  def handle_call(:take, _from, state) do
-    case take_next_item(state) do
-      {:ok, run_id} ->
-        new_state = %{
-          state
-          | queue_size: max(0, state.queue_size - 1),
-            processed_count: state.processed_count + 1
-        }
-
-        {:reply, {:ok, run_id}, new_state}
-
-      :empty ->
-        {:reply, :empty, state}
-    end
-  end
-
-  @impl GenServer
-  def handle_call({:complete, run_id}, _from, state) do
-    # Remove any remaining entries for this run_id (ETS backend)
-    deleted_count =
-      :ets.select_delete(state.table_ref, [
-        {{:_, %{run_id: run_id}}, [], [true]}
-      ])
-
-    Logger.debug("Completed and removed #{deleted_count} entries for run #{run_id}")
-    {:reply, :ok, state}
-  end
-
-  @impl GenServer
-  def handle_call({:fail, run_id, reason}, _from, state) do
-    case handle_failure(run_id, reason, state) do
-      {:retry, retry_count} ->
-        Logger.warning("Run #{run_id} failed, retry #{retry_count}: #{reason}")
-        {:reply, {:retry, retry_count}, state}
-
-      :max_retries ->
-        Logger.error("Run #{run_id} failed permanently after #{@max_retries} retries: #{reason}")
-        new_state = %{state | error_count: state.error_count + 1}
-        {:reply, :ok, new_state}
-    end
-  end
-
-  @impl GenServer
-  def handle_call(:stats, _from, state) do
-    stats = %{
-      queue_size: state.queue_size,
-      processed_count: state.processed_count,
-      error_count: state.error_count,
-      node_name: state.node_name,
-      table_info: get_table_info(state)
-    }
-
-    {:reply, stats, state}
-  end
-
-  @impl GenServer
-  def handle_call(:list, _from, state) do
-    try do
-      items =
-        :ets.foldl(
-          fn {_key, item}, acc ->
-            [item | acc]
-          end,
-          [],
-          state.table_ref
-        )
-
-      # Sort by insertion time (FIFO order)
-      sorted_items = Enum.sort_by(items, & &1.inserted_at)
-      {:reply, sorted_items, state}
-    rescue
-      error ->
-        Logger.error("Failed to list queue items: #{inspect(error)}")
-        {:reply, [], state}
-    end
+    {:noreply, %{state | warm: true}}
   end
 
   ## Private Functions
 
-  defp take_next_item(state) do
-    # ETS backend
-    case :ets.first(state.table_ref) do
-      :"$end_of_table" ->
-        :empty
+  defp finish_current_run(uuid, status, metrics, log \\ %{}) do
+    # Find the most recent running audit record for this item
+    query =
+      from(r in QueueRun,
+        where: r.queue_item_uuid == ^uuid and r.status == "running",
+        order_by: [desc: r.inserted_at],
+        limit: 1
+      )
 
-      first_key ->
-        case :ets.lookup(state.table_ref, first_key) do
-          [{^first_key, item}] ->
-            :ets.delete(state.table_ref, first_key)
-            {:ok, item.run_id}
+    case Repo.one(query) do
+      nil ->
+        Logger.warning("No running audit record found for queue item #{uuid}")
+        :ok
 
-          [] ->
-            :empty
-        end
+      run ->
+        {:ok, _} =
+          run
+          |> QueueRun.finish_changeset(%{
+            status: status,
+            finished_at: DateTime.utc_now(),
+            metrics: metrics,
+            log: log
+          })
+          |> Repo.update()
+
+        :ok
     end
   end
 
-  defp handle_failure(run_id, _reason, state) do
-    # Find the item by run_id in ETS
-    match_spec = [{{:_, %{run_id: run_id}}, [], [:"$_"]}]
-    items = :ets.select(state.table_ref, match_spec)
-
-    case items do
-      [{key, item}] ->
-        retry_count = item.retry_count + 1
-
-        if retry_count <= @max_retries do
-          # Re-enqueue with incremented retry count
-          updated_item = %{item | retry_count: retry_count}
-          new_timestamp = System.unique_integer([:monotonic])
-          :ets.delete(state.table_ref, key)
-          :ets.insert(state.table_ref, {new_timestamp, updated_item})
-          {:retry, retry_count}
-        else
-          # Max retries reached, remove from queue
-          :ets.delete(state.table_ref, key)
-          :max_retries
-        end
-
-      [] ->
-        # Item not found, maybe already processed
-        :max_retries
-
-      multiple ->
-        # Multiple items found, clean them up
-        Enum.each(multiple, fn {key, _item} ->
-          :ets.delete(state.table_ref, key)
-        end)
-
-        :max_retries
-    end
-  end
-
-  defp get_table_info(state) do
-    try do
-      size = :ets.info(state.table_ref, :size) || 0
-      memory = :ets.info(state.table_ref, :memory) || 0
-
-      %{
-        size: size,
-        memory: memory,
-        type: :ets
-      }
-    rescue
-      _ -> %{size: 0, memory: 0, type: :error}
-    end
+  defp default_worker_id do
+    "#{node()}-#{inspect(self())}"
   end
 end
