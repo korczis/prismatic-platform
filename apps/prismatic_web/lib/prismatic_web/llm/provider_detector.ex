@@ -15,7 +15,6 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
   use GenServer
 
   alias PrismaticWeb.LLM.CircuitBreaker
-  alias PrismaticWeb.LLM.ProviderManager
 
   require Logger
 
@@ -145,23 +144,31 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
     results =
       Enum.map(@providers, fn provider ->
         breaker = Map.get(circuit_breakers, provider.name)
-        # Use circuit breaker to check provider
-        case CircuitBreaker.call(breaker, fn -> check_single_provider(provider) end) do
-          {:ok, {:ok, provider_data}, new_breaker} ->
-            {:ok, provider_data, provider.name, new_breaker}
 
-          {:ok, {:error, _reason}, new_breaker} ->
-            {:error, provider.name, new_breaker}
+        # Check if circuit breaker allows health check
+        if CircuitBreaker.should_check?(breaker) do
+          # Perform health check
+          case check_single_provider(provider) do
+            {:ok, provider_data} ->
+              # Record success and get updated circuit breaker
+              new_breaker = CircuitBreaker.record_success(breaker)
+              {:ok, provider_data, provider.name, new_breaker}
 
-          {:error, :open, new_breaker} ->
-            # Circuit is open, skip this provider
-            Logger.debug("Circuit breaker open for #{provider.name}, skipping health check")
-            {:error, provider.name, new_breaker}
+            {:error, reason} ->
+              # Record failure and get updated circuit breaker
+              Logger.debug("Provider #{provider.name} health check failed: #{inspect(reason)}")
+              new_breaker = CircuitBreaker.record_failure(breaker)
+              {:error, provider.name, new_breaker}
+          end
+        else
+          # Circuit breaker says skip this check
+          Logger.debug("Circuit breaker for #{provider.name} not allowing check yet")
+          {:skipped, provider.name, breaker}
         end
       end)
 
-    # Split successful and failed checks
-    {successful, failed} =
+    # Split successful checks from failed/skipped
+    {successful, failed_or_skipped} =
       Enum.split_with(results, fn
         {:ok, _, _, _} -> true
         _ -> false
@@ -173,11 +180,14 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
       |> Enum.map(fn {:ok, provider, _, _} -> provider end)
       |> Enum.sort_by(& &1.priority)
 
-    # Collect all updated circuit breakers
+    # Collect all updated circuit breakers (from successes and failures)
     all_breaker_updates =
       Map.new(
         Enum.map(successful, fn {:ok, _, name, breaker} -> {name, breaker} end) ++
-          Enum.map(failed, fn {:error, name, breaker} -> {name, breaker} end)
+          Enum.map(failed_or_skipped, fn
+            {:error, name, breaker} -> {name, breaker}
+            {:skipped, name, breaker} -> {name, breaker}
+          end)
       )
 
     {available_providers, all_breaker_updates}

@@ -9,6 +9,7 @@ defmodule PrismaticWeb.CatchLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticWeb.Components.Flowbite.CircularProgress
+  alias PrismaticWeb.LLM.BlackboardBridge
   alias PrismaticWeb.LLM.ProviderManager
 
   require Logger
@@ -54,6 +55,13 @@ defmodule PrismaticWeb.CatchLive do
       timestamp: DateTime.utc_now()
     }
 
+    # Track chat message event to Blackboard
+    track_blackboard_event("chat_message_sent", %{
+      message: message,
+      message_length: byte_size(message),
+      timestamp: DateTime.utc_now()
+    })
+
     socket =
       socket
       |> assign(:chat_messages, socket.assigns.chat_messages ++ [user_message])
@@ -71,6 +79,12 @@ defmodule PrismaticWeb.CatchLive do
   end
 
   def handle_event("run_demo", _params, socket) do
+    # Track demo started event to Blackboard
+    track_blackboard_event("demo_started", %{
+      initial_trust_score: 100,
+      timestamp: DateTime.utc_now()
+    })
+
     socket =
       socket
       |> assign(:demo_running, true)
@@ -202,29 +216,75 @@ defmodule PrismaticWeb.CatchLive do
   # Call real LLM API
   defp call_llm_api(messages) do
     config = get_llm_config()
+    start_time = System.monotonic_time(:millisecond)
 
-    case ProviderManager.chat(
-           config.provider,
-           config.model,
-           messages,
-           %{
-             temperature: 0.7,
-             max_tokens: 500
-           }
-         ) do
-      {:ok, %{"choices" => [%{"message" => %{"content" => content}} | _]}} ->
-        {:ok, content}
+    # Track LLM provider call to Blackboard
+    track_blackboard_event("llm_provider_call_started", %{
+      provider: config.provider,
+      model: config.model,
+      message_count: length(messages),
+      timestamp: DateTime.utc_now()
+    })
 
-      {:ok, response} ->
-        Logger.warning("Unexpected LLM response format: #{inspect(response)}")
-        {:error, :unexpected_format}
+    result =
+      case ProviderManager.chat(
+             config.provider,
+             config.model,
+             messages,
+             %{
+               temperature: 0.7,
+               max_tokens: 500
+             }
+           ) do
+        {:ok, %{"choices" => [%{"message" => %{"content" => content}} | _]}} ->
+          elapsed_time = System.monotonic_time(:millisecond) - start_time
 
-      {:error, reason} ->
-        {:error, reason}
-    end
+          # Track successful response
+          track_blackboard_event("llm_provider_call_completed", %{
+            provider: config.provider,
+            model: config.model,
+            response_length: byte_size(content),
+            elapsed_ms: elapsed_time,
+            status: :success,
+            timestamp: DateTime.utc_now()
+          })
+
+          {:ok, content}
+
+        {:ok, response} ->
+          Logger.warning("Unexpected LLM response format: #{inspect(response)}")
+
+          track_blackboard_event("llm_provider_call_failed", %{
+            provider: config.provider,
+            model: config.model,
+            reason: :unexpected_format,
+            timestamp: DateTime.utc_now()
+          })
+
+          {:error, :unexpected_format}
+
+        {:error, reason} = error ->
+          track_blackboard_event("llm_provider_call_failed", %{
+            provider: config.provider,
+            model: config.model,
+            reason: reason,
+            timestamp: DateTime.utc_now()
+          })
+
+          error
+      end
+
+    result
   rescue
     error ->
       Logger.error("LLM API call exception: #{inspect(error)}")
+
+      track_blackboard_event("llm_provider_call_exception", %{
+        provider: get_llm_config().provider,
+        error: inspect(error),
+        timestamp: DateTime.utc_now()
+      })
+
       {:error, :api_exception}
   end
 
@@ -241,6 +301,33 @@ defmodule PrismaticWeb.CatchLive do
   defp get_trust_score_color(score) when score >= 60, do: "blue"
   defp get_trust_score_color(score) when score >= 40, do: "yellow"
   defp get_trust_score_color(_score), do: "red"
+
+  # Track events to Blackboard/Mycelium system
+  defp track_blackboard_event(event_type, metadata) do
+    scope = {:conversation, "catch_live"}
+
+    fact = %{
+      type: "event",
+      event_type: event_type,
+      metadata: metadata,
+      timestamp: DateTime.utc_now(),
+      source: "catch_live"
+    }
+
+    # Fire and forget - don't block on blackboard writes
+    Task.start(fn ->
+      case BlackboardBridge.put_fact(scope, fact) do
+        :ok ->
+          :ok
+
+        {:error, reason} ->
+          Logger.debug("Blackboard tracking failed: #{inspect(reason)}")
+          :ok
+      end
+    end)
+
+    :ok
+  end
 
   @impl true
   def render(assigns) do
