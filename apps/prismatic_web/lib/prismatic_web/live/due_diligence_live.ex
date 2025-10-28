@@ -22,17 +22,11 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   use PrismaticWeb, :live_view
 
+  alias Prismatic.Investigations
   alias Prismatic.OSINT.Finding
   alias Prismatic.OSINT.Summary
-  alias PrismaticWeb.Contexts.Investigations
 
   require Logger
-
-  # Valid investigation statuses (memory safety)
-  @valid_statuses ~w(active completed failed archived deleted pending loading error)a
-
-  # Valid deep analysis categories (memory safety)
-  @valid_categories ~w(identity financial legal reputation technical relationships activity)a
 
   # ============================================================================
   # LiveView Lifecycle
@@ -76,20 +70,10 @@ defmodule PrismaticWeb.DueDiligenceLive do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "investigation:#{investigation_id}")
     end
 
-    # Try to load investigation from database first
+    # Load investigation from database
     socket =
-      case Investigations.get_investigation_by_investigation_id(investigation_id) do
-        nil ->
-          # If not found in database, show loading state (investigation might be running)
-          socket
-          |> assign(:summary, nil)
-          |> assign(:findings, [])
-          |> assign(:status, :loading)
-          |> assign(:investigation_running, true)
-          |> assign(:investigation_progress, 0)
-          |> assign(:investigation_status, "Loading investigation...")
-
-        db_investigation ->
+      case Investigations.get_investigation(investigation_id) do
+        {:ok, db_investigation} ->
           # Load investigation from database
           summary = build_summary_from_db_investigation(db_investigation)
           findings = load_findings_from_db_investigation(db_investigation)
@@ -100,6 +84,26 @@ defmodule PrismaticWeb.DueDiligenceLive do
           |> assign(:findings, findings)
           |> assign(:status, status)
           |> assign(:investigation_running, false)
+
+        {:error, :not_found} ->
+          # If not found in database, show loading state (investigation might be running)
+          socket
+          |> assign(:summary, nil)
+          |> assign(:findings, [])
+          |> assign(:status, :loading)
+          |> assign(:investigation_running, true)
+          |> assign(:investigation_progress, 0)
+          |> assign(:investigation_status, "Loading investigation...")
+
+        {:error, _reason} ->
+          # Database error - show loading state
+          socket
+          |> assign(:summary, nil)
+          |> assign(:findings, [])
+          |> assign(:status, :loading)
+          |> assign(:investigation_running, false)
+          |> assign(:investigation_progress, 0)
+          |> assign(:investigation_status, "Failed to load investigation")
       end
 
     {:noreply, socket}
@@ -1168,7 +1172,11 @@ defmodule PrismaticWeb.DueDiligenceLive do
   # Get recent investigations from database
   defp get_recent_investigations do
     # Filter for due diligence investigations only and ensure they have required data
-    investigations = Investigations.list_investigations(limit: 10, sort_by: :updated_at)
+    investigations =
+      case Investigations.list_investigations(limit: 100) do
+        {:ok, investigations} -> investigations
+        {:error, _reason} -> []
+      end
 
     due_diligence_investigations =
       investigations
@@ -1742,14 +1750,6 @@ defmodule PrismaticWeb.DueDiligenceLive do
   end
 
   defp parse_investigation_status(_), do: :unknown
-
-  # Memory-safe category parsing
-  defp parse_category(category)
-       when category in ["identity", "financial", "legal", "reputation", "technical", "relationships", "activity"] do
-    String.to_existing_atom(category)
-  end
-
-  defp parse_category(_), do: :unknown
 
   # Deep Analysis Implementation
   defp execute_deep_analysis(investigation_id, category, parent_pid) do

@@ -44,6 +44,7 @@ defmodule PrismaticWeb.PromptApiController do
   import Ecto.Query, warn: false
 
   alias Prismatic.Prompts.DSL
+  alias Prismatic.Repo.Pagination
   alias PrismaticWeb.PromptAnalytics
   alias PrismaticWeb.PromptLibrary
   alias PrismaticWeb.Repo
@@ -101,19 +102,18 @@ defmodule PrismaticWeb.PromptApiController do
       |> apply_search(params["search"])
       |> apply_sorting(params["sort"], params["order"])
 
-    total = Repo.aggregate(query, :count)
-
-    prompts = Repo.paginate(query, page: page, page_size: per_page)
+    # Use Prismatic.Repo.Pagination for standardized pagination
+    page_info = Pagination.paginate(query, page: page, page_size: per_page)
 
     conn
     |> put_status(:ok)
     |> json(%{
-      data: Enum.map(prompts, &prompt_json/1),
+      data: Enum.map(page_info.entries, &prompt_json/1),
       meta: %{
-        total: total,
-        page: page,
-        per_page: per_page,
-        total_pages: ceil(total / per_page)
+        total: page_info.total_entries,
+        page: page_info.page,
+        per_page: page_info.page_size,
+        total_pages: page_info.total_pages
       }
     })
   end
