@@ -36,9 +36,7 @@ defmodule PrismaticWeb.LLM.LMStudioIntegrationTest do
 
   setup do
     # Skip if LM Studio not explicitly enabled
-    unless System.get_env("LMSTUDIO_AVAILABLE") == "true" do
-      {:ok, skip: true}
-    else
+    if System.get_env("LMSTUDIO_AVAILABLE") == "true" do
       # Check if LM Studio is actually running
       case check_lmstudio_available() do
         {:ok, model} ->
@@ -49,6 +47,8 @@ defmodule PrismaticWeb.LLM.LMStudioIntegrationTest do
           IO.puts("Start LM Studio and enable Local Server")
           {:ok, skip: true}
       end
+    else
+      {:ok, skip: true}
     end
   end
 
@@ -233,10 +233,11 @@ defmodule PrismaticWeb.LLM.LMStudioIntegrationTest do
 
       results = Task.await_many(tasks, 60_000)
 
-      successful = Enum.count(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+      successful =
+        Enum.count(results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
 
       assert successful >= 2
       IO.puts("\n✓ LM Studio concurrent requests: #{successful}/3 successful")

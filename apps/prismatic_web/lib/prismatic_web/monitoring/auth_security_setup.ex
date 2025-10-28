@@ -209,9 +209,9 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
     ╠═══════════════════════════════════════════════════════════════════╣
     ║                                                                   ║
     ║  Components Status:                                               ║
-    ║    • Telemetry Metrics:  #{format_status(status_map.metrics)}
-    ║    • Alert Engine:       #{format_status(status_map.alerts)}
-    ║    • Prometheus Export:  #{format_status(status_map.prometheus)}
+    ║    • Telemetry Metrics:  #{format_component_status(status_map.metrics)}
+    ║    • Alert Engine:       #{format_component_status(status_map.alerts)}
+    ║    • Prometheus Export:  #{format_component_status(status_map.prometheus)}
     ║                                                                   ║
     ║  Endpoints Available:                                             ║
     ║    • GET /api/auth/health           - Overall health             ║
@@ -280,11 +280,11 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
     _ -> %{error: "Failed to fetch stats"}
   end
 
-  defp format_status(%{status: :running}), do: "✓ Running          "
-  defp format_status(%{status: :not_running}), do: "✗ Not Running      "
-  defp format_status(%{status: :configured}), do: "✓ Configured       "
-  defp format_status(%{status: :not_available}), do: "ℹ Not Available    "
-  defp format_status(_), do: "? Unknown          "
+  defp format_component_status(%{status: :running}), do: "✓ Running          "
+  defp format_component_status(%{status: :not_running}), do: "✗ Not Running      "
+  defp format_component_status(%{status: :configured}), do: "✓ Configured       "
+  defp format_component_status(%{status: :not_available}), do: "ℹ Not Available    "
+  defp format_component_status(_), do: "? Unknown          "
 
   ## Router Integration Helper
 

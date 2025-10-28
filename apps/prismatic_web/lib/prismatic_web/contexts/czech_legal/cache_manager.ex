@@ -667,8 +667,8 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
   end
 
   # Attempt Redis failover to another cluster node
-  defp attempt_redis_failover(cache_key, operation, args) do
-    Logger.warning("Attempting Redis failover for key: #{cache_key}, operation: #{operation}")
+  defp attempt_redis_failover(cache_key, _operation, _args) do
+    Logger.warning("Attempting Redis failover")
 
     redis_mode = Application.get_env(:prismatic_web, :redis_mode, :standalone)
 
@@ -687,11 +687,6 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
         Logger.warning("No failover available in standalone mode")
         {:miss, :l2}
     end
-  end
-
-  defp get_redis_connection(cache_key) do
-    # Mock Redis connection - replace with actual Redis when available
-    :mock_redis_conn
   end
 
   defp mock_redis_get(_conn, _cache_key) do

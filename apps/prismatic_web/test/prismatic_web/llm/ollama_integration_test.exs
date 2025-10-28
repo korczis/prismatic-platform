@@ -41,9 +41,7 @@ defmodule PrismaticWeb.LLM.OllamaIntegrationTest do
 
   setup do
     # Skip if Ollama not explicitly enabled
-    unless System.get_env("OLLAMA_AVAILABLE") == "true" do
-      {:ok, skip: true}
-    else
+    if System.get_env("OLLAMA_AVAILABLE") == "true" do
       # Check if Ollama is actually running
       case check_ollama_available() do
         :ok ->
@@ -54,6 +52,8 @@ defmodule PrismaticWeb.LLM.OllamaIntegrationTest do
           IO.puts("Start Ollama with: ollama serve")
           {:ok, skip: true}
       end
+    else
+      {:ok, skip: true}
     end
   end
 

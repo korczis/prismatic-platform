@@ -3,7 +3,6 @@ defmodule PrismaticWeb.Auth.Guardian do
   Simple JWT token generation and verification for API authentication.
   """
 
-  @secret_key "development_secret_key_change_in_production_please_use_env_var"
   @issuer "prismatic"
 
   @doc """

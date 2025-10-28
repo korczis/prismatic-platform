@@ -13,8 +13,9 @@ defmodule PrismaticWeb.LLM.RequestValidatorTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticWeb.LLM.RequestValidator
   import PrismaticWeb.LLMTestHelpers
+
+  alias PrismaticWeb.LLM.RequestValidator
 
   describe "validate_request/2" do
     test "accepts valid request with single message" do

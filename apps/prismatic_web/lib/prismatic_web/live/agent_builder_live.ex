@@ -19,9 +19,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.Agents
   alias Prismatic.Blackboard
-  alias PrismaticWeb.Telemetry.Observability
 
   @impl true
   def mount(_params, _session, socket) do

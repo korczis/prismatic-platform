@@ -186,13 +186,8 @@ defmodule PrismaticWeb.OsintInvestigateLive do
   end
 
   defp load_investigation_details(socket, investigation) do
-    case OsintPersistent.get_investigation_details(investigation.id) do
-      {:ok, details} ->
-        assign(socket, :investigation_details, details)
-
-      {:error, _reason} ->
-        assign(socket, :investigation_details, %{})
-    end
+    {:ok, details} = OsintPersistent.get_investigation_details(investigation.id)
+    assign(socket, :investigation_details, details)
   end
 
   defp assign_metrics(socket) do

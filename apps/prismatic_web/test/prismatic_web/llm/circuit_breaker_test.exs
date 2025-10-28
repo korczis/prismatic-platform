@@ -11,8 +11,9 @@ defmodule PrismaticWeb.LLM.CircuitBreakerTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticWeb.LLM.CircuitBreaker
   import PrismaticWeb.LLMTestHelpers
+
+  alias PrismaticWeb.LLM.CircuitBreaker
 
   describe "new/1" do
     test "creates circuit breaker in closed state" do
@@ -173,7 +174,7 @@ defmodule PrismaticWeb.LLM.CircuitBreakerTest do
       new_breaker = CircuitBreaker.record_failure(breaker)
 
       # Next attempt should be in the future
-      assert DateTime.compare(new_breaker.next_attempt_time, before_time) == :gt
+      assert DateTime.after?(new_breaker.next_attempt_time, before_time)
     end
   end
 

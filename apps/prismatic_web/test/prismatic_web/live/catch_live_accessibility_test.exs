@@ -12,6 +12,7 @@ defmodule PrismaticWeb.CatchLiveAccessibilityTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
   import PrismaticWeb.LLMTestHelpers
 
@@ -77,7 +78,7 @@ defmodule PrismaticWeb.CatchLiveAccessibilityTest do
       assert html =~ "Spustit" or html =~ "aria-label"
 
       # Click demo
-      view |> click_demo_button()
+      click_demo_button(view)
 
       # Wait a moment for state update
       Process.sleep(50)

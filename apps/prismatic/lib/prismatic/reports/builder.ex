@@ -57,7 +57,8 @@ defmodule Prismatic.Reports.Builder do
     compiled = %{
       investigation: %{
         id: investigation.id,
-        target: investigation.target_data,
+        target: investigation.target_value,
+        target_type: investigation.target_type,
         status: investigation.status,
         created_at: investigation.inserted_at,
         completed_at: investigation.completed_at
@@ -151,8 +152,12 @@ defmodule Prismatic.Reports.Builder do
       end)
       |> Enum.into(%{})
 
-    # Extract findings for this section
-    findings = Map.get(investigation.findings, section_id, [])
+    # Extract findings for this section from metadata
+    # Findings are stored in investigation.metadata under the "findings" key
+    findings =
+      investigation.metadata
+      |> Map.get("findings", %{})
+      |> Map.get(section_id, [])
 
     %{
       id: section_id,

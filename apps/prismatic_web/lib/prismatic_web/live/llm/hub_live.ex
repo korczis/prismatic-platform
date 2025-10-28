@@ -62,12 +62,6 @@ defmodule PrismaticWeb.LLM.HubLive do
                      PrismaticWeb.LLM.ChatLog.Stub
                    )
 
-  @presence_module Application.compile_env(
-                     :prismatic_web,
-                     [__MODULE__, :presence],
-                     PrismaticWeb.LLM.Presence.Stub
-                   )
-
   @default_provider :openai
   @recent_messages_limit 50
 

@@ -305,15 +305,11 @@ defmodule PrismaticPropertyIntelligence.ValuationAgent do
 
   defp fetch_comparable_properties(property_data) do
     case get_comparables(property_data) do
-      {:ok, comparables} when length(comparables) > 0 ->
+      {:ok, [_ | _] = comparables} ->
         {:ok, comparables}
 
       {:ok, []} ->
         Logger.warning("No comparable properties found, using market averages")
-        {:ok, []}
-
-      {:error, reason} ->
-        Logger.warning("Failed to fetch comparables: #{inspect(reason)}, using market averages")
         {:ok, []}
     end
   end

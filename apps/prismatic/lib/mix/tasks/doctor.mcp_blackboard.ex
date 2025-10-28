@@ -1,4 +1,8 @@
 defmodule Mix.Tasks.Doctor.McpBlackboard do
+  # Suppress warnings for optional :mnesia dependency
+  # Mnesia is checked at runtime with proper error handling
+  @compile {:no_warn_undefined, :mnesia}
+
   @moduledoc """
   Comprehensive diagnostic and fix tool for MCP + Blackboard (Mnesia) infrastructure.
 
@@ -238,7 +242,7 @@ defmodule Mix.Tasks.Doctor.McpBlackboard do
 
     result =
       try do
-        info = :mnesia.system_info(:all)
+        _info = :mnesia.system_info(:all)
         directory = :mnesia.system_info(:directory)
         running_nodes = :mnesia.system_info(:running_db_nodes)
         tables = :mnesia.system_info(:tables)

@@ -6,24 +6,17 @@ defmodule PrismaticWeb.PubSub do
   """
 
   @doc """
-  Subscribe to multiple topics.
+  Subscribe to a topic or multiple topics.
 
   ## Examples
 
+      PrismaticWeb.PubSub.subscribe("observability_metrics")
       PrismaticWeb.PubSub.subscribe(["observability_metrics", "observability_alerts"])
   """
   def subscribe(topics) when is_list(topics) do
     Enum.each(topics, &subscribe/1)
   end
 
-  @doc """
-  Subscribe to a topic.
-
-  ## Examples
-
-      PrismaticWeb.PubSub.subscribe("observability_metrics")
-      PrismaticWeb.PubSub.subscribe("agents:coordination")
-  """
   def subscribe(topic) when is_binary(topic) do
     Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
   end

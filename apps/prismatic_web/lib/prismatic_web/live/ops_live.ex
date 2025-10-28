@@ -10,7 +10,6 @@ defmodule PrismaticWeb.OpsLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.Ops.API
   alias PrismaticWeb.Components.Ops.PlaybookRunRow
   alias PrismaticWeb.Components.Ops.StatsCard
 

@@ -1259,6 +1259,489 @@ end
 
 ---
 
+## Enhanced Framework 2.0 (ARCHER SUPREME)
+
+**Version**: 2.0.0
+**Classification**: Advanced Integration Patterns
+**Authority**: Strategic-Tactical Synthesis
+
+### Overview
+
+Enhanced Alpine-Mycelial Framework 2.0 extends the core four-component pattern with:
+- **Circuit Breaker Integration** for fault tolerance
+- **Agent Coordination** for mission-critical operations
+- **Authority Hierarchy** for resource allocation
+- **Performance Optimization** for high-scale deployments
+
+### Enhanced Component 1: Circuit Breaker Telemetry
+
+Fault-tolerant telemetry with automatic degradation:
+
+```elixir
+defmodule MyAppWeb.EnhancedLive do
+  use MyAppWeb, :live_view
+
+  @circuit_breaker_opts [
+    failure_threshold: 5,
+    timeout: :timer.seconds(60),
+    half_open_max_calls: 3
+  ]
+
+  def handle_event("critical_operation", params, socket) do
+    # Telemetry with circuit breaker protection
+    case CircuitBreaker.call(:critical_operation, @circuit_breaker_opts) do
+      {:ok, :closed} ->
+        # Normal operation - emit full telemetry
+        :telemetry.execute(
+          [:my_app, :critical, :operation],
+          %{count: 1, duration_ms: 0},
+          %{user_id: socket.assigns.user_id, params: params}
+        )
+
+        perform_operation(params)
+
+      {:error, :open} ->
+        # Circuit open - emit degraded telemetry
+        :telemetry.execute(
+          [:my_app, :critical, :circuit_open],
+          %{degraded: true},
+          %{user_id: socket.assigns.user_id}
+        )
+
+        {:noreply, put_flash(socket, :warning, "Service temporarily unavailable")}
+
+      {:error, :half_open} ->
+        # Testing circuit - monitor closely
+        result = perform_operation(params)
+        CircuitBreaker.record_success(:critical_operation)
+        result
+    end
+  end
+end
+```
+
+### Enhanced Component 2: Agent Coordination PubSub
+
+Authority-based communication channels for mission coordination:
+
+```elixir
+defmodule MyAppWeb.CoordinatedLive do
+  use MyAppWeb, :live_view
+
+  def mount(_params, _session, socket) do
+    authority_level = get_user_authority(socket)
+
+    # Subscribe to authority-appropriate channels
+    subscribe_to_coordination_channels(socket, authority_level)
+
+    {:ok, assign(socket, :authority_level, authority_level)}
+  end
+
+  defp subscribe_to_coordination_channels(socket, authority) do
+    base_topics = ["system:global", "operations:standard"]
+
+    authority_topics = case authority do
+      :supreme -> base_topics ++ ["command:supreme", "tactical:all"]
+      :tactical -> base_topics ++ ["tactical:operations"]
+      :specialist -> base_topics ++ ["specialist:#{get_domain(socket)}"]
+      _ -> base_topics
+    end
+
+    if connected?(socket) do
+      Enum.each(authority_topics, fn topic ->
+        Phoenix.PubSub.subscribe(MyApp.PubSub, topic)
+      end)
+    end
+  end
+
+  def handle_event("coordinate_mission", mission_data, socket) do
+    # Broadcast mission coordination with authority context
+    Phoenix.PubSub.broadcast(
+      MyApp.PubSub,
+      "coordination:#{mission_data.type}",
+      {:mission_coordination, %{
+        mission_id: generate_mission_id(),
+        authority: socket.assigns.authority_level,
+        parameters: mission_data.params,
+        coordination_matrix: build_matrix(mission_data)
+      }}
+    )
+
+    {:noreply, socket}
+  end
+
+  # Handle cross-authority coordination messages
+  def handle_info({:mission_coordination, data}, socket) do
+    if can_participate?(socket.assigns.authority_level, data.authority) do
+      {:noreply, update_mission_view(socket, data)}
+    else
+      {:noreply, socket}
+    end
+  end
+end
+```
+
+### Enhanced Component 3: Mission Intelligence Blackboard
+
+Authority-based persistent state with intelligent TTL:
+
+```elixir
+defmodule MyAppWeb.IntelligenceLive do
+  use MyAppWeb, :live_view
+
+  def mount(_params, _session, socket) do
+    authority = get_user_authority(socket)
+    session_id = get_session_id(socket)
+
+    # Write mission intelligence with authority classification
+    write_mission_intelligence(session_id, authority, %{
+      mounted_at: DateTime.utc_now(),
+      mission_type: :intelligence_gathering,
+      clearance_level: authority
+    })
+
+    {:ok, assign(socket, :authority, authority)}
+  end
+
+  defp write_mission_intelligence(session_id, authority, data) do
+    frame_key = "missions:#{authority}:#{session_id}"
+
+    enhanced_data = Map.merge(data, %{
+      authority_level: authority,
+      classification: classify_mission(authority),
+      tactical_assets: identify_required_assets(data),
+      coordination_id: generate_coordination_id()
+    })
+
+    # Authority-based TTL
+    ttl = case authority do
+      :cosmic -> :timer.hours(24 * 365)  # 1 year
+      :supreme -> :timer.hours(24 * 90)  # 90 days
+      :tactical -> :timer.hours(24 * 30) # 30 days
+      _ -> :timer.hours(24 * 7)          # 7 days
+    end
+
+    Blackboard.write_frame(frame_key, enhanced_data, ttl: ttl)
+  end
+
+  def handle_event("access_intelligence", %{"mission_id" => mission_id}, socket) do
+    # Authority-based intelligence access
+    case read_mission_intelligence(mission_id, socket.assigns.authority) do
+      {:ok, intelligence} ->
+        {:noreply, assign(socket, :intelligence, intelligence)}
+
+      {:error, :insufficient_clearance} ->
+        {:noreply, put_flash(socket, :error, "Insufficient clearance level")}
+
+      {:error, :not_found} ->
+        {:noreply, put_flash(socket, :info, "Intelligence not found")}
+    end
+  end
+
+  defp read_mission_intelligence(mission_id, authority) do
+    # Cosmic and Supreme have access to all intelligence
+    pattern = case authority do
+      auth when auth in [:cosmic, :supreme] -> "missions:*:#{mission_id}"
+      :tactical -> "missions:tactical:#{mission_id}"
+      _ -> "missions:specialist:#{mission_id}"
+    end
+
+    Blackboard.read_frame(pattern)
+  end
+end
+```
+
+### Enhanced Component 4: Multi-Phase Loading States
+
+Tactical precision with progress tracking:
+
+```elixir
+defmodule MyAppWeb.TacticalLive do
+  use MyAppWeb, :live_view
+
+  def mount(_params, _session, socket) do
+    {:ok,
+     socket
+     |> assign_multi_phase_loading([
+       :initialization,
+       :data_collection,
+       :analysis,
+       :synthesis,
+       :deployment
+     ])
+     |> assign(:mission_start, System.monotonic_time(:millisecond))}
+  end
+
+  defp assign_multi_phase_loading(socket, phases) do
+    socket
+    |> assign(:phase_loading, Enum.into(phases, %{}, fn phase -> {phase, :pending} end))
+    |> assign(:current_phase, nil)
+    |> assign(:total_phases, length(phases))
+    |> assign(:completed_phases, 0)
+    |> assign(:phase_progress, %{})
+  end
+
+  def handle_event("execute_mission", params, socket) do
+    # Start mission execution with phase tracking
+    socket = update_phase_status(socket, :initialization, :in_progress)
+
+    # Emit mission start telemetry
+    :telemetry.execute(
+      [:my_app, :mission, :started],
+      %{timestamp: System.system_time()},
+      %{
+        mission_type: params["type"],
+        total_phases: socket.assigns.total_phases,
+        authority: get_user_authority(socket)
+      }
+    )
+
+    # Execute phases asynchronously
+    Task.async(fn -> execute_mission_phases(params, self()) end)
+
+    {:noreply, socket}
+  end
+
+  def handle_info({:phase_complete, phase, result}, socket) do
+    duration = System.monotonic_time(:millisecond) - socket.assigns.mission_start
+
+    # Update phase status
+    socket = socket
+    |> update_phase_status(phase, :completed)
+    |> update_phase_progress(phase, 100)
+
+    # Emit phase completion telemetry
+    :telemetry.execute(
+      [:my_app, :mission, :phase_complete],
+      %{duration_ms: duration},
+      %{
+        phase: phase,
+        result: result,
+        completed_count: socket.assigns.completed_phases
+      }
+    )
+
+    # Start next phase if available
+    next_phase = get_next_phase(socket)
+
+    socket = if next_phase do
+      update_phase_status(socket, next_phase, :in_progress)
+    else
+      # Mission complete
+      complete_mission(socket)
+    end
+
+    {:noreply, socket}
+  end
+
+  defp update_phase_status(socket, phase, status) do
+    phase_loading = Map.put(socket.assigns.phase_loading, phase, status)
+    completed_count = Enum.count(phase_loading, fn {_, s} -> s == :completed end)
+
+    socket
+    |> assign(:phase_loading, phase_loading)
+    |> assign(:current_phase, if(status == :in_progress, do: phase, else: socket.assigns.current_phase))
+    |> assign(:completed_phases, completed_count)
+  end
+
+  defp update_phase_progress(socket, phase, progress) do
+    phase_progress = Map.put(socket.assigns.phase_progress, phase, progress)
+    assign(socket, :phase_progress, phase_progress)
+  end
+end
+```
+
+### Template: Multi-Phase Progress Display
+
+```heex
+<!-- Enhanced Multi-Phase Loading UI -->
+<div class="space-y-4">
+  <div class="flex items-center justify-between mb-2">
+    <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+      Mission Progress
+    </h3>
+    <span class="text-sm text-gray-600 dark:text-gray-400">
+      <%= @completed_phases %>/<%= @total_phases %> phases complete
+    </span>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
+    <div
+      class="bg-blue-600 h-2.5 rounded-full transition-all duration-300"
+      style={"width: #{(@completed_phases / @total_phases * 100)}%"}
+    >
+    </div>
+  </div>
+
+  <!-- Phase List -->
+  <div class="space-y-2">
+    <%= for {phase, status} <- @phase_loading do %>
+      <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-gray-800">
+        <div class="flex items-center gap-3">
+          <%= case status do %>
+            <% :completed -> %>
+              <.icon name="hero-check-circle" class="w-5 h-5 text-green-500" />
+            <% :in_progress -> %>
+              <svg class="animate-spin h-5 w-5 text-blue-500" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            <% :pending -> %>
+              <.icon name="hero-clock" class="w-5 h-5 text-gray-400" />
+          <% end %>
+
+          <span class={[
+            "text-sm font-medium",
+            case status do
+              :completed -> "text-green-700 dark:text-green-400"
+              :in_progress -> "text-blue-700 dark:text-blue-400"
+              :pending -> "text-gray-500 dark:text-gray-400"
+            end
+          ]}>
+            <%= phase |> to_string() |> String.replace("_", " ") |> String.capitalize() %>
+          </span>
+        </div>
+
+        <%= if status == :in_progress and Map.has_key?(@phase_progress, phase) do %>
+          <span class="text-xs text-gray-600 dark:text-gray-400">
+            <%= Map.get(@phase_progress, phase, 0) %>%
+          </span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>
+```
+
+### Enhanced Testing Patterns
+
+```elixir
+defmodule MyAppWeb.EnhancedLiveTest do
+  use MyAppWeb.ConnCase, async: true
+  import Phoenix.LiveViewTest
+
+  describe "Enhanced Alpine-Mycelial compliance" do
+    test "implements circuit breaker telemetry", %{conn: conn} do
+      # Attach telemetry handler
+      :telemetry.attach(
+        "test-circuit-breaker",
+        [:my_app, :critical, :circuit_open],
+        fn event, measurements, metadata, _config ->
+          send(self(), {:telemetry_circuit, event, measurements, metadata})
+        end,
+        nil
+      )
+
+      {:ok, view, _html} = live(conn, "/enhanced")
+
+      # Trigger multiple failures to open circuit
+      Enum.each(1..6, fn _ ->
+        view
+        |> element("button", "Critical Operation")
+        |> render_click()
+      end)
+
+      # Assert circuit breaker telemetry emitted
+      assert_receive {:telemetry_circuit, [:my_app, :critical, :circuit_open], measurements, _}
+      assert measurements.degraded == true
+
+      :telemetry.detach("test-circuit-breaker")
+    end
+
+    test "implements authority-based PubSub", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/enhanced")
+
+      # Verify authority-appropriate subscriptions
+      authority = view.assigns.authority_level
+
+      # Broadcast authority-specific message
+      Phoenix.PubSub.broadcast(
+        MyApp.PubSub,
+        "coordination:mission",
+        {:mission_coordination, %{authority: authority}}
+      )
+
+      # Verify view receives message
+      refute view_crashed?(view)
+    end
+
+    test "implements mission intelligence blackboard", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/enhanced")
+
+      session_id = get_session_id(view)
+      authority = view.assigns.authority
+
+      # Verify mission intelligence written
+      frame_key = "missions:#{authority}:#{session_id}"
+      assert {:ok, intelligence} = Blackboard.read_frame(frame_key)
+      assert intelligence.authority_level == authority
+      assert intelligence.coordination_id
+    end
+
+    test "implements multi-phase loading states", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/enhanced")
+
+      assert view.assigns.phase_loading
+      assert view.assigns.total_phases > 0
+      assert view.assigns.completed_phases == 0
+
+      # Trigger mission execution
+      view
+      |> element("button", "Execute Mission")
+      |> render_click()
+
+      # Verify phase tracking
+      assert view.assigns.current_phase
+      assert Map.get(view.assigns.phase_loading, view.assigns.current_phase) == :in_progress
+    end
+  end
+end
+```
+
+### Performance Optimization Matrix
+
+**Circuit Breaker Configuration**:
+```elixir
+@circuit_breaker_config %{
+  failure_threshold: 5,      # Open after 5 failures
+  timeout: :timer.seconds(60),  # Stay open for 60s
+  half_open_max_calls: 3     # Test with 3 calls
+}
+```
+
+**Authority-Based Resource Allocation**:
+```elixir
+@resource_allocation %{
+  cosmic: %{max_concurrent: :unlimited, priority: 1, timeout: :infinity},
+  supreme: %{max_concurrent: 100, priority: 2, timeout: :timer.minutes(30)},
+  tactical: %{max_concurrent: 50, priority: 3, timeout: :timer.minutes(15)},
+  specialist: %{max_concurrent: 10, priority: 4, timeout: :timer.minutes(5)}
+}
+```
+
+### Migration from Standard to Enhanced
+
+**Backward Compatible**: All standard Alpine-Mycelial patterns work unchanged
+
+**Opt-in Enhancement**:
+```elixir
+# Standard pattern (still works)
+:telemetry.execute([:app, :event], %{count: 1}, %{})
+
+# Enhanced pattern (opt-in)
+CircuitBreaker.execute_with_telemetry([:app, :event], %{count: 1}, %{})
+```
+
+**Gradual Adoption Strategy**:
+1. Continue using standard patterns for stable features
+2. Adopt enhanced patterns for mission-critical operations
+3. Implement authority hierarchy for multi-tenant systems
+4. Add circuit breakers for external service calls
+5. Use multi-phase loading for complex workflows
+
+---
+
 ## Summary
 
 The **Alpine-Mycelial Integration** pattern provides a comprehensive framework for building observable, real-time Phoenix LiveView applications. By combining:

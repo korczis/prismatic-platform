@@ -810,7 +810,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for {category, checks} <- @selected_diagnostic.categories do %>
           <% check = List.first(checks) %>
-          <div class={"p-6 bg-white rounded-lg shadow border-l-4 #{if check.status == "passed", do: "border-green-500", else: if check.status == "warning", do: "border-yellow-500", else: "border-red-500"}"}>
+          <div class={"p-6 bg-white rounded-lg shadow border-l-4 #{if(check.status == "passed", do: "border-green-500", else: if(check.status == "warning", do: "border-yellow-500", else: "border-red-500"))}"}>
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center space-x-2">
                 <.icon name={get_category_icon(category)} class="w-5 h-5 text-gray-500" />

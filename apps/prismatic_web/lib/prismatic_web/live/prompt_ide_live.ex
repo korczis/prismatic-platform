@@ -1,44 +1,12 @@
 defmodule PrismaticWeb.PromptIdeLive do
   @moduledoc """
-  Root LiveView for the Prompt IDE interface.
+  Simple Prompt IDE interface for the Archer Supreme command implementation.
 
-  Provides a comprehensive environment for prompt engineering with:
-  - Real-time prompt editing with syntax highlighting
-  - Context attachment management (code, state, metrics)
-  - Plan analysis (dry-run) and execution
-  - Live SSE stream consumption from /mcp/events
-  - Timeline-based execution replay
-  - Diff visualization for changes
-
-  ## Architecture
-
-  The IDE is split into a responsive layout:
-  - **Left Panel (65%)**: Editor canvas
-  - **Right Top (35%)**: Plan/Result/Diff panels (tabbed)
-  - **Right Bottom**: Events/Logs stream
-  - **Bottom Drawer**: Timeline/Replay (collapsible)
-
-  ## State Management
-
-  The socket assigns contain:
-  - `prompt`: Current prompt being edited
-  - `execution`: Active execution state
-  - `context_attachments`: Selected code/state/metrics
-  - `sse_connection`: SSE stream connection state
-  - `ui_state`: UI preferences and panel visibility
-  - `timeline`: Execution history with replay capability
+  Provides a form-based interface for creating prompts, running them
+  with live streaming, and viewing results with replay/diff capabilities.
   """
 
   use PrismaticWeb, :live_view
-
-  alias PrismaticWeb.LLM.Orchestrator
-  alias PrismaticWeb.PromptIde.DiffPanelComponent
-  alias PrismaticWeb.PromptIde.EditorComponent
-  alias PrismaticWeb.PromptIde.EventsStreamComponent
-  alias PrismaticWeb.PromptIde.PlanPanelComponent
-  alias PrismaticWeb.PromptIde.ResultPanelComponent
-  alias PrismaticWeb.PromptIde.TimelineComponent
-  alias PrismaticWeb.SSEConsumer
 
   require Logger
 
@@ -587,7 +555,7 @@ defmodule PrismaticWeb.PromptIdeLive do
     %{id: id, type: "metrics", name: "Performance metrics", content: %{}}
   end
 
-  defp build_execution_request(prompt, context_attachments, opts \\ []) do
+  defp build_execution_request(prompt, context_attachments, opts) do
     # Get default agent for prompt execution
     agent = get_or_create_prompt_agent()
 

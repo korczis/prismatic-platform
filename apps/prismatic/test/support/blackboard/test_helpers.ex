@@ -38,9 +38,8 @@ defmodule Prismatic.Blackboard.Test.Helpers do
   """
 
   import ExUnit.Assertions
-  import ExUnit.Callbacks
 
-  alias Prismatic.Blackboard.Test.{MockAdapter, Fixtures}
+  alias Prismatic.Blackboard.Test.MockAdapter
 
   @default_async_timeout :timer.seconds(5)
   @default_poll_interval 50
@@ -240,6 +239,8 @@ defmodule Prismatic.Blackboard.Test.Helpers do
       simulate_intermittent_failures(adapter, failure_rate: 0.5)  # 50% failure rate
   """
   def simulate_intermittent_failures(adapter, opts \\ []) do
+    # Suppress unused variable warning
+    _ = opts
     MockAdapter.set_mode(adapter, :intermittent)
     :ok
   end

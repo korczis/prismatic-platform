@@ -49,8 +49,6 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
 
   use Phoenix.Component
 
-  import PrismaticWeb.CoreComponents
-
   alias Phoenix.LiveView.JS
 
   @doc """

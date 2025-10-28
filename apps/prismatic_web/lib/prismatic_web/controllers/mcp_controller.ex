@@ -62,12 +62,6 @@ defmodule PrismaticWeb.McpController do
 
   require Logger
 
-  # Valid priority levels for MCP operations (memory safety)
-  @valid_priorities ~w(low normal high critical)a
-
-  # Valid order_by fields for queries (memory safety)
-  @valid_order_by ~w(created_at updated_at priority namespace)a
-
   # alias PrismaticWeb.Schemas.MCPSchemas  # Currently unused
 
   # MCP service modules (to be implemented)

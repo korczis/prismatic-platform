@@ -995,13 +995,13 @@ defmodule PrismaticWeb.MigrationLive do
 
     # Complete migration
     complete_migration(migration_id, :completed)
-  catch
-    :cancelled ->
-      Logger.info("Migration #{migration_id} task exiting due to cancellation")
   rescue
     error ->
       Logger.error("Migration #{migration_id} failed: #{inspect(error)}")
       complete_migration(migration_id, :failed)
+  catch
+    :cancelled ->
+      Logger.info("Migration #{migration_id} task exiting due to cancellation")
   end
 
   defp update_migration_progress(migration_id, progress_update) do

@@ -142,6 +142,10 @@ defmodule PrismaticWeb.GoogleDorksLive do
     end
   end
 
+  def handle_event("toggle_advanced", _params, socket) do
+    {:noreply, assign(socket, :show_advanced, !socket.assigns.show_advanced)}
+  end
+
   # Export format generators
   defp generate_csv_export(results, query) do
     # CSV header
@@ -218,10 +222,6 @@ defmodule PrismaticWeb.GoogleDorksLive do
   end
 
   defp escape_csv_field(field), do: to_string(field)
-
-  def handle_event("toggle_advanced", _params, socket) do
-    {:noreply, assign(socket, :show_advanced, !socket.assigns.show_advanced)}
-  end
 
   @impl true
   def handle_info({:execute_search_async, query}, socket) do

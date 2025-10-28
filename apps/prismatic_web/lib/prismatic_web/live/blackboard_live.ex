@@ -409,7 +409,7 @@ defmodule PrismaticWeb.BlackboardLive do
 
   # Alpine-Mycelial: Import frames event
   @impl true
-  def handle_event("import_frames", %{"data" => data}, socket) do
+  def handle_event("import_frames", %{"data" => _data}, socket) do
     socket = assign(socket, :importing, true)
 
     :telemetry.execute(
@@ -1753,14 +1753,6 @@ defmodule PrismaticWeb.BlackboardLive do
   defp extract_namespaces do
     Blackboard.get_all_frames()
     |> Enum.map(&extract_namespace(&1.id))
-    |> Enum.uniq()
-    |> Enum.sort()
-  end
-
-  # Extract all unique frame types
-  defp extract_frame_types do
-    Blackboard.get_all_frames()
-    |> Enum.map(& &1.type)
     |> Enum.uniq()
     |> Enum.sort()
   end

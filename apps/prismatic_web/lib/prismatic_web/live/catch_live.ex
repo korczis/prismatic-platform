@@ -216,6 +216,19 @@ defmodule PrismaticWeb.CatchLive do
   # Call real LLM API
   defp call_llm_api(messages) do
     config = get_llm_config()
+
+    # Handle mock/demo mode when no LLM providers are available
+    if config.provider == :mock do
+      user_question = List.last(messages)["content"] || ""
+      mock_response = generate_mock_response(user_question)
+      {:ok, mock_response}
+    else
+      call_real_llm_api(messages, config)
+    end
+  end
+
+  # Call real LLM API with error handling
+  defp call_real_llm_api(messages, config) do
     start_time = System.monotonic_time(:millisecond)
 
     # Track LLM provider call to Blackboard
@@ -289,11 +302,87 @@ defmodule PrismaticWeb.CatchLive do
   end
 
   defp get_llm_config do
-    # Get from application config or environment
-    %{
-      provider: Application.get_env(:prismatic_web, :llm_provider, "openai"),
-      model: Application.get_env(:prismatic_web, :llm_model, "gpt-4o-mini")
-    }
+    # Get from application config or environment with intelligent provider selection
+    openai_key = System.get_env("OPENAI_API_KEY")
+    openai_configured? = openai_key != nil and byte_size(openai_key) > 20
+
+    # Try providers in order: OpenAI (if configured) → Ollama (local) → Mock (demo)
+    cond do
+      openai_configured? ->
+        %{
+          provider: Application.get_env(:prismatic_web, :llm_provider, "openai"),
+          model: Application.get_env(:prismatic_web, :llm_model, "gpt-4o-mini")
+        }
+
+      ollama_available?() ->
+        Logger.info("OpenAI API key not configured, using local Ollama")
+        %{provider: "ollama", model: "llama3.1:8b"}
+
+      true ->
+        Logger.warning("No LLM providers configured, AI assistant will show helpful message")
+        %{provider: :mock, model: :demo}
+    end
+  end
+
+  # Check if Ollama is available locally
+  defp ollama_available? do
+    case :httpc.request(:head, {~c"http://localhost:11434", []}, [{:timeout, 500}], []) do
+      {:ok, _} -> true
+      _ -> false
+    end
+  end
+
+  # Generate helpful mock responses when no LLM is available (demo mode)
+  defp generate_mock_response(user_question) do
+    cond do
+      String.contains?(String.downcase(user_question), ["cena", "plán", "kolik"]) ->
+        """
+        **Ceník Prismatic Catch:**
+
+        - **Free**: 3 případy/měsíc, základní analýza
+        - **Pro**: 490 Kč/měsíc, neomezené případy, pokročilá analýza
+        - **Enterprise**: Individuální cena, dedikovaná podpora
+
+        💡 *Poznámka: AI asistent běží v demo režimu. Pro plnou funkčnost nastavte OPENAI_API_KEY nebo spusťte lokální Ollama.*
+        """
+
+      String.contains?(String.downcase(user_question), ["jak", "funguje", "použít"]) ->
+        """
+        **Jak používat Prismatic Catch:**
+
+        1. Nahrajte důkazy (screenshoty, texty, fotografie)
+        2. Systém analyzuje epistemologickou konzistenci
+        3. Získejte trust score (0-100%) a detekci rozporů
+        4. 4 typy rozporů: Temporální, Logické, Sémantické, Behaviorální
+
+        💡 *AI asistent běží v demo režimu. Připojte LLM provider pro interaktivní asistenci.*
+        """
+
+      String.contains?(String.downcase(user_question), ["rozpor", "contradition", "detekce"]) ->
+        """
+        **Typy detekcí rozporů:**
+
+        - **Temporální**: Časové neshody v tvrzeních
+        - **Logické**: Logické protiklady
+        - **Sémantické**: Významové rozpory
+        - **Behaviorální**: Rozpory mezi slovy a chováním
+
+        Každý rozpor snižuje trust score o 5-15 bodů podle závažnosti.
+        """
+
+      true ->
+        """
+        Vítejte v Prismatic Catch! Mohu vám pomoci s:
+
+        - Informacemi o cenách a plánech
+        - Vysvětlením, jak systém funguje
+        - Detaily o typech rozporů a analýze
+
+        Položte mi otázku o Prismatic Catch!
+
+        💡 *AI asistent běží v demo režimu (žádný LLM provider není nakonfigurován). Pro plnou AI konverzaci nastavte OPENAI_API_KEY nebo spusťte lokální Ollama server.*
+        """
+    end
   end
 
   # Get color for trust score based on value

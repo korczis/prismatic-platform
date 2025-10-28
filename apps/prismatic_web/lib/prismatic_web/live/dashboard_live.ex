@@ -4,6 +4,8 @@ defmodule PrismaticWeb.DashboardLive do
 
   alias Prismatic.Adapters
   alias Prismatic.Blackboard
+  alias PrismaticWeb.Telemetry.DashboardMetrics
+  alias PrismaticWeb.Telemetry.SystemHealth
 
   require Logger
 
@@ -90,9 +92,14 @@ defmodule PrismaticWeb.DashboardLive do
   def handle_info(:update_metrics, socket) do
     Process.send_after(self(), :update_metrics, 2000)
 
-    # Generate real-time data that varies realistically
-    current_ops = generate_realistic_ops_data()
-    current_latency = generate_realistic_latency_data()
+    # Load current metrics from adapters (real data, not mocked)
+    stats = Adapters.get_dashboard_stats()
+    current_ops = stats.current_ops_per_second
+    current_latency = stats.average_latency
+
+    # Update peak/best tracking in DashboardMetrics GenServer
+    {:ok, _ops_result} = DashboardMetrics.update_ops(current_ops)
+    {:ok, _latency_result} = DashboardMetrics.update_latency(current_latency)
 
     # Emit telemetry for metrics update
     :telemetry.execute(
@@ -342,7 +349,7 @@ defmodule PrismaticWeb.DashboardLive do
     {:noreply, socket}
   rescue
     error ->
-      emit_error_telemetry(socket, "refresh_adapters", error, %{})
+      emit_error_telemetry(socket, "refresh_adapters", error, __STACKTRACE__, %{})
 
       {:noreply,
        socket
@@ -581,7 +588,7 @@ defmodule PrismaticWeb.DashboardLive do
     {:noreply, socket}
   rescue
     error ->
-      emit_error_telemetry(socket, "export_data", error, %{format: format, scope: scope})
+      emit_error_telemetry(socket, "export_data", error, __STACKTRACE__, %{format: format, scope: scope})
       {:noreply, put_flash(socket, :error, "Export failed: #{inspect(error)}")}
   end
 
@@ -1874,41 +1881,29 @@ defmodule PrismaticWeb.DashboardLive do
     # Get system metrics from our Adapters context
     stats = Adapters.get_dashboard_stats()
 
+    # Get tracked peak/best metrics from DashboardMetrics GenServer
+    dashboard_metrics = DashboardMetrics.get_metrics()
+
     metrics = %{
       ops_per_sec: stats.current_ops_per_second,
       avg_latency: "#{stats.average_latency}ms",
-      # TODO(PLAT-332): track actual peak [priority:low, telemetry]
-      peak_ops_today: stats.current_ops_per_second,
-      # TODO(PLAT-333): track actual best [priority:low, telemetry]
-      best_latency_today: "#{stats.average_latency}ms",
+      # Real peak tracking (resets daily at midnight UTC)
+      peak_ops_today: dashboard_metrics.peak_ops_today,
+      # Real best latency tracking (resets daily at midnight UTC)
+      best_latency_today: "#{dashboard_metrics.best_latency_today}ms",
       total_operations: stats.total_operations,
       total_adapters: stats.total_adapters,
       healthy_adapters: stats.healthy_adapters,
       error_count: stats.error_count,
-      cpu_usage: generate_cpu_usage(),
-      memory_usage: generate_memory_usage(),
-      disk_usage: generate_disk_usage(),
-      # TODO(PLAT-334): calculate actual trend [priority:low, telemetry]
-      latency_trend: :stable
+      # Real system health metrics from Erlang OTP :os_mon
+      cpu_usage: get_cpu_usage(),
+      memory_usage: get_memory_usage(),
+      disk_usage: get_disk_usage(),
+      # Real latency trend (3-sample moving average)
+      latency_trend: dashboard_metrics.latency_trend
     }
 
     assign(socket, :metrics, metrics)
-  end
-
-  defp generate_realistic_ops_data do
-    # Generate realistic operations per second with some variability
-    base_ops = 1200
-    # ±400 variation
-    variation = :rand.uniform(800) - 400
-    max(base_ops + variation, 0)
-  end
-
-  defp generate_realistic_latency_data do
-    # Generate realistic latency with some variability (in ms)
-    base_latency = 30
-    # ±10ms variation
-    variation = :rand.uniform(20) - 10
-    max(base_latency + variation, 5)
   end
 
   defp update_real_time_metrics(socket, current_ops, current_latency) do
@@ -1925,9 +1920,9 @@ defmodule PrismaticWeb.DashboardLive do
         :latency_trend,
         calculate_latency_trend(current_latency, socket.assigns.metrics[:avg_latency])
       )
-      |> Map.put(:cpu_usage, generate_cpu_usage())
-      |> Map.put(:memory_usage, generate_memory_usage())
-      |> Map.put(:disk_usage, generate_disk_usage())
+      |> Map.put(:cpu_usage, get_cpu_usage())
+      |> Map.put(:memory_usage, get_memory_usage())
+      |> Map.put(:disk_usage, get_disk_usage())
 
     assign(socket, :metrics, updated_metrics)
   end
@@ -1956,19 +1951,19 @@ defmodule PrismaticWeb.DashboardLive do
     end
   end
 
-  defp generate_cpu_usage do
-    # Generate realistic CPU usage between 15-45%
-    :rand.uniform(30) + 15
+  defp get_cpu_usage do
+    {:ok, cpu} = SystemHealth.cpu_usage()
+    cpu
   end
 
-  defp generate_memory_usage do
-    # Generate realistic memory usage between 45-75%
-    :rand.uniform(30) + 45
+  defp get_memory_usage do
+    {:ok, memory} = SystemHealth.memory_usage()
+    memory
   end
 
-  defp generate_disk_usage do
-    # Generate realistic disk usage between 60-80%
-    :rand.uniform(20) + 60
+  defp get_disk_usage do
+    {:ok, disk} = SystemHealth.disk_usage()
+    disk
   end
 
   defp create_new_adapter(name, type, config) do
@@ -1995,8 +1990,9 @@ defmodule PrismaticWeb.DashboardLive do
       configuration: parsed_config,
       status: "active",
       healthy: true,
-      operations_per_second: :rand.uniform(1000) + 100,
-      average_latency_ms: :rand.uniform(50) + 10,
+      # Initialize with 0 - real metrics will accumulate from usage
+      operations_per_second: 0,
+      average_latency_ms: 0,
       total_operations: 0,
       error_count: 0,
       last_health_check: DateTime.utc_now()
@@ -2080,14 +2076,14 @@ defmodule PrismaticWeb.DashboardLive do
   end
 
   # NEW: Emit error telemetry with rich context
-  defp emit_error_telemetry(socket, operation, error, context \\ %{}) do
+  defp emit_error_telemetry(socket, operation, error, stacktrace, context) do
     user_id = get_user_id(socket)
     session_id = get_session_id(socket)
 
     error_details = %{
       error_type: to_string(error.__struct__),
       error_message: Exception.message(error),
-      stacktrace: Exception.format_stacktrace(System.stacktrace())
+      stacktrace: Exception.format_stacktrace(stacktrace)
     }
 
     :telemetry.execute(

@@ -17,9 +17,6 @@ defmodule PrismaticWeb.InvestigationLive do
   # alias Prismatic.Blackboard
   alias Prismatic.Societies.Events
 
-  # Valid investigation phases for execution (memory safety)
-  @valid_phases ~w(initialization ingest_normalization linkage_analysis anomaly_detection)a
-
   @impl true
   def mount(_params, _session, socket) do
     # Subscribe to global investigation events

@@ -172,11 +172,13 @@ defmodule PrismaticWeb.Contexts.Prompts do
   """
   @spec publish_prompt(Prompt.t(), String.t() | nil, String.t() | nil) ::
           {:ok, Prompt.t()} | {:error, String.t() | Ecto.Changeset.t()}
+  def publish_prompt(prompt, published_by \\ nil, change_summary \\ nil)
+
   def publish_prompt(%Prompt{draft: false}, _published_by, _change_summary) do
     {:error, "Prompt is already published"}
   end
 
-  def publish_prompt(%Prompt{} = prompt, published_by \\ nil, change_summary \\ nil) do
+  def publish_prompt(%Prompt{} = prompt, published_by, change_summary) do
     Repo.transaction(fn ->
       # Update prompt to published status
       case prompt

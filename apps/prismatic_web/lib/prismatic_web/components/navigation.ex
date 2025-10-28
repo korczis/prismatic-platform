@@ -973,7 +973,7 @@ defmodule PrismaticWeb.Components.Navigation do
           <ul class="py-2" aria-labelledby="user-menu-button">
             <li>
               <.link
-                navigate="/profile"
+                navigate="/_todo/not-implemented"
                 class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white transition-colors duration-200"
               >
                 <div class="flex items-center">
@@ -991,7 +991,7 @@ defmodule PrismaticWeb.Components.Navigation do
             </li>
             <li>
               <.link
-                navigate="/preferences"
+                navigate="/_todo/not-implemented"
                 class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white transition-colors duration-200"
               >
                 <div class="flex items-center">

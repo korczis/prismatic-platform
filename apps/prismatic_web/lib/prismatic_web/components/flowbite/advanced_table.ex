@@ -41,8 +41,6 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
 
   use Phoenix.Component
 
-  import PrismaticWeb.CoreComponents
-
   alias Phoenix.LiveView.JS
 
   attr :id, :string, required: true, doc: "Unique table identifier"

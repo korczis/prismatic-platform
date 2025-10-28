@@ -141,9 +141,7 @@ defmodule PrismaticWeb.SelfDevelopment.Engine do
     PrismaticWeb.SelfHealing.ADRSEngine.process_event(event)
   end
 
-  @doc """
-  Default analyzers (can be extended).
-  """
+  # Default analyzers (can be extended)
   defp default_analyzers do
     [
       PrismaticWeb.SelfDevelopment.Analyzers.PerformanceAnalyzer,
@@ -151,9 +149,7 @@ defmodule PrismaticWeb.SelfDevelopment.Engine do
     ]
   end
 
-  @doc """
-  Default improvement strategies (can be extended).
-  """
+  # Default improvement strategies (can be extended)
   defp default_strategies do
     [
       PrismaticWeb.SelfDevelopment.Strategies.DynamicConfigTuning,
@@ -246,6 +242,9 @@ defmodule PrismaticWeb.SelfDevelopment.Strategies.ADRSImprovement do
   @moduledoc """
   Strategy for proposing improvements via ADRS subsystem.
   """
+
+  require Logger
+
   def propose_improvement(%{aspect: :errors, findings: %{patterns: patterns}})
       when is_list(patterns) and patterns != [] do
     # Propose ADRS suggestions for error patterns

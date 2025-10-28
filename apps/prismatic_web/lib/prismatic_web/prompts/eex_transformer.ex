@@ -45,20 +45,6 @@ defmodule PrismaticWeb.Prompts.EexTransformer do
   @type transform_result :: {:ok, String.t()} | {:error, String.t()}
   @type render_result :: {:ok, String.t()} | {:error, String.t()}
 
-  # Security patterns to detect code injection attempts
-  @code_injection_patterns [
-    # Any EEx opening tag
-    ~r/<%/,
-    # Any EEx closing tag
-    ~r/%>/,
-    # Script tags
-    ~r/<script/i,
-    # JavaScript URLs
-    ~r/javascript:/i,
-    # Data URLs with base64
-    ~r/data:.*base64/i
-  ]
-
   @doc """
   Transforms a prompt body from `{{VAR}}` syntax to safe EEx syntax.
 

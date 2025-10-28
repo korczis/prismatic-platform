@@ -34,8 +34,6 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
 
   use Phoenix.Component
 
-  import Phoenix.LiveView, only: [assign: 3]
-
   alias Phoenix.LiveView.JS
 
   @doc """

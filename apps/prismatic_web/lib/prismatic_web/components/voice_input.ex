@@ -83,10 +83,16 @@ defmodule PrismaticWeb.Components.VoiceInput do
             <.icon name="hero-microphone" class={icon_size_class(@size)} />
           <% :recording -> %>
             <!-- Recording: Pulsing mic icon -->
-            <.icon name="hero-microphone" class={[icon_size_class(@size), "animate-pulse"]} />
+            <.icon
+              name="hero-microphone"
+              class={Enum.join([icon_size_class(@size), "animate-pulse"], " ")}
+            />
           <% :processing -> %>
             <!-- Processing: Spinner -->
-            <.icon name="hero-arrow-path" class={[icon_size_class(@size), "animate-spin"]} />
+            <.icon
+              name="hero-arrow-path"
+              class={Enum.join([icon_size_class(@size), "animate-spin"], " ")}
+            />
           <% :error -> %>
             <!-- Error: Mic with X -->
             <.icon name="hero-microphone" class={icon_size_class(@size)} />
@@ -388,7 +394,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
         <!-- Speaker icon -->
         <.icon
           name="hero-speaker-wave"
-          class={["text-gray-500 dark:text-gray-400", icon_size_class(@size)]}
+          class={Enum.join(["text-gray-500 dark:text-gray-400", icon_size_class(@size)], " ")}
         />
       <% end %>
     </button>

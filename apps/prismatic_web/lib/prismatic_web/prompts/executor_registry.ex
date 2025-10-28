@@ -213,6 +213,25 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   end
 
   @impl true
+  def handle_cast({:register_executor, executor_module, opts}, state) do
+    type = Keyword.get(opts, :type, :custom)
+
+    new_executor_info = %{
+      type: type,
+      status: :unknown,
+      info: %{},
+      load_count: 0
+    }
+
+    new_executors = Map.put(state.executors, executor_module, new_executor_info)
+    new_state = %{state | executors: new_executors}
+
+    Logger.info("Registered new executor: #{inspect(executor_module)}")
+
+    {:noreply, new_state}
+  end
+
+  @impl true
   def handle_info(:health_check, state) do
     new_state = perform_health_check(state)
 
@@ -363,24 +382,5 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   # by calling register_executor/2 with custom adapter modules.
   def register_executor(executor_module, opts \\ []) do
     GenServer.cast(@registry_name, {:register_executor, executor_module, opts})
-  end
-
-  @impl true
-  def handle_cast({:register_executor, executor_module, opts}, state) do
-    type = Keyword.get(opts, :type, :custom)
-
-    new_executor_info = %{
-      type: type,
-      status: :unknown,
-      info: %{},
-      load_count: 0
-    }
-
-    new_executors = Map.put(state.executors, executor_module, new_executor_info)
-    new_state = %{state | executors: new_executors}
-
-    Logger.info("Registered new executor: #{inspect(executor_module)}")
-
-    {:noreply, new_state}
   end
 end

@@ -30,8 +30,6 @@ defmodule Prismatic.Blackboard.Test.Fixtures do
       )
   """
 
-  alias Prismatic.Blackboard
-
   @doc """
   Generates a test frame with reasonable defaults.
 
