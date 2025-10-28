@@ -55,7 +55,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
   @doc """
   Get status of all running executors.
   """
-  def list_executors() do
+  def list_executors do
     Registry.select(Prismatic.Prompts.ExecutorRegistry, [
       {{:"$1", :"$2", :"$3"}, [], [{{:"$1", :"$2"}}]}
     ])
@@ -153,11 +153,11 @@ defmodule Prismatic.Prompts.PromptExecutor do
 
   ## Private Functions
 
-  defp schedule_poll() do
+  defp schedule_poll do
     Process.send_after(self(), :poll, @poll_interval)
   end
 
-  defp generate_worker_id() do
+  defp generate_worker_id do
     "executor-#{:erlang.unique_integer([:positive])}"
   end
 

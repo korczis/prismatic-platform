@@ -58,7 +58,7 @@ defmodule Prismatic.Prompts.PromptQueue do
   Take the next item from the queue.
   """
   @spec take() :: {:ok, String.t()} | :empty
-  def take() do
+  def take do
     GenServer.call(__MODULE__, :take)
   end
 
@@ -82,7 +82,7 @@ defmodule Prismatic.Prompts.PromptQueue do
   Get queue statistics.
   """
   @spec stats() :: map()
-  def stats() do
+  def stats do
     GenServer.call(__MODULE__, :stats)
   end
 
@@ -90,7 +90,7 @@ defmodule Prismatic.Prompts.PromptQueue do
   Get all queued items (for debugging).
   """
   @spec list() :: [queue_item()]
-  def list() do
+  def list do
     GenServer.call(__MODULE__, :list)
   end
 

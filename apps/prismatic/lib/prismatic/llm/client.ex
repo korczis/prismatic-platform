@@ -53,7 +53,7 @@ defmodule Prismatic.LLM.Client do
   List available providers.
   """
   @spec list_providers() :: [provider()]
-  def list_providers() do
+  def list_providers do
     [:claude, :openrouter, :local]
   end
 
