@@ -26,6 +26,10 @@ import {
   GraphRelationshipsChart
 } from './hooks/investigation-charts.js';
 import {
+  QueueActivityChart,
+  QueueScoreTrendingChart
+} from './hooks/queue-charts.js';
+import {
   QualityScoreGauge,
   ViolationsPieChart,
   ViolationsBarChart,
@@ -34,6 +38,10 @@ import {
   ChaosTestingChart,
   EventRateChart
 } from './hooks/quality-gates-charts.js';
+import {
+  QueueActivityChart as DashboardQueueActivityChart,
+  ScoreTrendingChart as DashboardScoreTrendingChart
+} from './hooks/queue-dashboard-charts.js';
 import {
   ObservabilityChart
 } from './observability-charts.js';
@@ -3068,6 +3076,12 @@ Object.assign(Hooks, {
 Object.assign(Hooks, {
   InvestigationTimelineChart,
   EvidenceStatusChart
+});
+
+// Add Prompt Queue Dashboard hooks (A3: Export + Visualization)
+Object.assign(Hooks, {
+  DashboardQueueActivityChart,
+  DashboardScoreTrendingChart
 });
 
 // Generic Chart Hook for Flowbite Chart Container Component

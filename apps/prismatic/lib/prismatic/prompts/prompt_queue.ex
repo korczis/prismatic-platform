@@ -12,7 +12,7 @@ defmodule Prismatic.Prompts.PromptQueue do
   require Logger
 
   alias Prismatic.Repo
-  alias Prismatic.Prompts.{QueueItem, QueueRun}
+  alias Prismatic.Prompts.{QueueItem, QueueRun, Scorer}
 
   @table :prompt_queue_cache
   @dequeue_batch_size 25
@@ -23,11 +23,9 @@ defmodule Prismatic.Prompts.PromptQueue do
           stats: map()
         }
 
-  defstruct [
-    cache_table: @table,
-    warm: false,
-    stats: %{}
-  ]
+  defstruct cache_table: @table,
+            warm: false,
+            stats: %{}
 
   ## Public API
 
@@ -157,12 +155,28 @@ defmodule Prismatic.Prompts.PromptQueue do
   end
 
   @doc """
-  Mark a queue item as successfully completed.
+  Mark a queue item as successfully completed with quality scoring.
 
   ## Parameters
     - uuid: The queue item UUID
     - result: The execution result (map)
-    - metrics: Optional execution metrics (map)
+    - metrics: Optional execution metrics (map) with keys:
+      - latency_ms: Execution latency in milliseconds
+      - tokens_used: Actual tokens consumed
+      - tokens_requested: Requested token limit
+      - cost_cents: Execution cost in cents
+      - provider: LLM provider name
+
+  ## Examples
+
+      iex> PromptQueue.mark_succeeded("uuid-123", %{response: "..."}, %{
+      ...>   latency_ms: 350,
+      ...>   tokens_used: 480,
+      ...>   tokens_requested: 500,
+      ...>   cost_cents: 0.14,
+      ...>   provider: "claude"
+      ...> })
+      :ok
 
   """
   @spec mark_succeeded(String.t(), map(), map()) :: :ok | {:error, term()}
@@ -170,21 +184,25 @@ defmodule Prismatic.Prompts.PromptQueue do
     Repo.transaction(fn ->
       # Update queue item
       item = Repo.get_by!(QueueItem, uuid: uuid)
+
       {:ok, updated_item} =
         item
         |> QueueItem.succeed_changeset(result)
         |> Repo.update()
 
-      # Finish the current run
-      finish_current_run(uuid, "succeeded", metrics)
+      # Calculate quality score (A2: Scoring System)
+      metrics_with_score = calculate_and_add_score(metrics, item, true)
+
+      # Finish the current run with score
+      finish_current_run(uuid, "succeeded", metrics_with_score)
 
       # Update cache
       :ets.insert(@table, {uuid, updated_item})
 
-      # Emit telemetry
+      # Emit telemetry with score
       :telemetry.execute(
         [:prismatic, :prompt_queue, :finish],
-        %{count: 1},
+        %{count: 1, score: metrics_with_score[:score] || 0},
         %{uuid: uuid, status: :success}
       )
 
@@ -193,7 +211,7 @@ defmodule Prismatic.Prompts.PromptQueue do
   end
 
   @doc """
-  Mark a queue item as failed.
+  Mark a queue item as failed with scoring (failure = 0 score).
 
   ## Parameters
     - uuid: The queue item UUID
@@ -206,21 +224,25 @@ defmodule Prismatic.Prompts.PromptQueue do
     Repo.transaction(fn ->
       # Update queue item
       item = Repo.get_by!(QueueItem, uuid: uuid)
+
       {:ok, updated_item} =
         item
         |> QueueItem.fail_changeset(error)
         |> Repo.update()
 
-      # Finish the current run
-      finish_current_run(uuid, "failed", metrics, error)
+      # Calculate score (failure = 0)
+      metrics_with_score = calculate_and_add_score(metrics, item, false)
+
+      # Finish the current run with score
+      finish_current_run(uuid, "failed", metrics_with_score, error)
 
       # Update cache
       :ets.insert(@table, {uuid, updated_item})
 
-      # Emit telemetry
+      # Emit telemetry with score
       :telemetry.execute(
         [:prismatic, :prompt_queue, :finish],
-        %{count: 1},
+        %{count: 1, score: 0},
         %{uuid: uuid, status: :error}
       )
 
@@ -240,6 +262,7 @@ defmodule Prismatic.Prompts.PromptQueue do
   def requeue(uuid, priority \\ nil) do
     Repo.transaction(fn ->
       item = Repo.get_by!(QueueItem, uuid: uuid)
+
       {:ok, updated_item} =
         item
         |> QueueItem.requeue_changeset(priority)
@@ -450,5 +473,31 @@ defmodule Prismatic.Prompts.PromptQueue do
     |> Enum.map(& &1.started_at)
     |> Enum.reject(&is_nil/1)
     |> Enum.max(DateTime, fn -> nil end)
+  end
+
+  defp calculate_and_add_score(metrics, item, success) do
+    # Prepare execution data for scoring
+    execution_data = %{
+      latency_ms: Map.get(metrics, :latency_ms) || Map.get(metrics, "latency_ms") || 0,
+      tokens_used: Map.get(metrics, :tokens_used) || Map.get(metrics, "tokens_used"),
+      tokens_requested:
+        Map.get(metrics, :tokens_requested) || Map.get(metrics, "tokens_requested"),
+      cost_cents: Map.get(metrics, :cost_cents) || Map.get(metrics, "cost_cents"),
+      attempt: item.attempt + 1,
+      success: success,
+      provider: Map.get(metrics, :provider) || Map.get(metrics, "provider") || item.client
+    }
+
+    # Calculate score
+    case Scorer.calculate_score(execution_data) do
+      {:ok, score_result} ->
+        metrics
+        |> Map.put(:score, score_result.overall_score)
+        |> Map.put(:score_breakdown, score_result)
+
+      {:error, reason} ->
+        Logger.warning("Failed to calculate score for #{item.uuid}: #{inspect(reason)}")
+        Map.put(metrics, :score, 0.0)
+    end
   end
 end

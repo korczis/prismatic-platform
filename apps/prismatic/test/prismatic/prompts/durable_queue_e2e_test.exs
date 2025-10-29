@@ -73,11 +73,12 @@ defmodule Prismatic.Prompts.DurableQueueE2ETest do
 
     test "concurrent dequeue with SKIP LOCKED" do
       # Enqueue single item
-      {:ok, uuid} = PromptQueue.enqueue(%{
-        payload: %{"prompt" => "test"},
-        source: "test",
-        client: "default"
-      })
+      {:ok, uuid} =
+        PromptQueue.enqueue(%{
+          payload: %{"prompt" => "test"},
+          source: "test",
+          client: "default"
+        })
 
       # Worker 1 dequeues successfully
       assert {:ok, item1} = PromptQueue.dequeue("worker-1")
@@ -91,11 +92,12 @@ defmodule Prismatic.Prompts.DurableQueueE2ETest do
   describe "Execute → Mark Success flow" do
     test "marks item as succeeded with result" do
       # Enqueue and dequeue
-      {:ok, uuid} = PromptQueue.enqueue(%{
-        payload: %{"prompt" => "ping"},
-        source: "test",
-        client: "default"
-      })
+      {:ok, uuid} =
+        PromptQueue.enqueue(%{
+          payload: %{"prompt" => "ping"},
+          source: "test",
+          client: "default"
+        })
 
       {:ok, item} = PromptQueue.dequeue("test-worker")
 
@@ -131,11 +133,12 @@ defmodule Prismatic.Prompts.DurableQueueE2ETest do
   describe "Execute → Mark Failed flow" do
     test "marks item as failed with error details" do
       # Enqueue and dequeue
-      {:ok, uuid} = PromptQueue.enqueue(%{
-        payload: %{"prompt" => "fail"},
-        source: "test",
-        client: "default"
-      })
+      {:ok, uuid} =
+        PromptQueue.enqueue(%{
+          payload: %{"prompt" => "fail"},
+          source: "test",
+          client: "default"
+        })
 
       {:ok, _item} = PromptQueue.dequeue("test-worker")
 
@@ -166,11 +169,12 @@ defmodule Prismatic.Prompts.DurableQueueE2ETest do
     end
 
     test "increments attempt counter on failure" do
-      {:ok, uuid} = PromptQueue.enqueue(%{
-        payload: %{"prompt" => "test"},
-        source: "test",
-        client: "default"
-      })
+      {:ok, uuid} =
+        PromptQueue.enqueue(%{
+          payload: %{"prompt" => "test"},
+          source: "test",
+          client: "default"
+        })
 
       # First attempt
       {:ok, _} = PromptQueue.dequeue("worker-1")
@@ -185,27 +189,30 @@ defmodule Prismatic.Prompts.DurableQueueE2ETest do
   describe "Queue statistics" do
     test "returns correct counts for all statuses" do
       # Create items in different statuses
-      {:ok, uuid1} = PromptQueue.enqueue(%{
-        payload: %{"prompt" => "queued1"},
-        source: "test",
-        client: "default"
-      })
+      {:ok, uuid1} =
+        PromptQueue.enqueue(%{
+          payload: %{"prompt" => "queued1"},
+          source: "test",
+          client: "default"
+        })
 
-      {:ok, uuid2} = PromptQueue.enqueue(%{
-        payload: %{"prompt" => "queued2"},
-        source: "test",
-        client: "default"
-      })
+      {:ok, uuid2} =
+        PromptQueue.enqueue(%{
+          payload: %{"prompt" => "queued2"},
+          source: "test",
+          client: "default"
+        })
 
       # Dequeue one (running)
       {:ok, _} = PromptQueue.dequeue("worker-1")
 
       # Mark one as succeeded
-      {:ok, uuid3} = PromptQueue.enqueue(%{
-        payload: %{"prompt" => "success"},
-        source: "test",
-        client: "default"
-      })
+      {:ok, uuid3} =
+        PromptQueue.enqueue(%{
+          payload: %{"prompt" => "success"},
+          source: "test",
+          client: "default"
+        })
 
       {:ok, _} = PromptQueue.dequeue("worker-2")
 
@@ -214,21 +221,25 @@ defmodule Prismatic.Prompts.DurableQueueE2ETest do
       # Get statistics
       stats = PromptQueue.stats()
 
-      assert stats["queued"] == 1  # uuid1
-      assert stats["running"] == 1  # uuid2
-      assert stats["succeeded"] == 1  # uuid3
+      # uuid1
+      assert stats["queued"] == 1
+      # uuid2
+      assert stats["running"] == 1
+      # uuid3
+      assert stats["succeeded"] == 1
       assert stats[:cache_size] >= 0
     end
   end
 
   describe "Requeue functionality" do
     test "requeues failed item with same priority" do
-      {:ok, uuid} = PromptQueue.enqueue(%{
-        payload: %{"prompt" => "test"},
-        source: "test",
-        client: "default",
-        priority: 100
-      })
+      {:ok, uuid} =
+        PromptQueue.enqueue(%{
+          payload: %{"prompt" => "test"},
+          source: "test",
+          client: "default",
+          priority: 100
+        })
 
       {:ok, _} = PromptQueue.dequeue("worker-1")
       {:ok, :ok} = PromptQueue.mark_failed(uuid, %{reason: "error"}, %{})
@@ -244,12 +255,13 @@ defmodule Prismatic.Prompts.DurableQueueE2ETest do
     end
 
     test "requeues with new priority" do
-      {:ok, uuid} = PromptQueue.enqueue(%{
-        payload: %{"prompt" => "test"},
-        source: "test",
-        client: "default",
-        priority: 100
-      })
+      {:ok, uuid} =
+        PromptQueue.enqueue(%{
+          payload: %{"prompt" => "test"},
+          source: "test",
+          client: "default",
+          priority: 100
+        })
 
       {:ok, _} = PromptQueue.dequeue("worker-1")
       {:ok, :ok} = PromptQueue.mark_failed(uuid, %{reason: "error"}, %{})
@@ -269,15 +281,16 @@ defmodule Prismatic.Prompts.DurableQueueE2ETest do
       # This test verifies the complete integration:
       # Enqueue → Dequeue → Execute (Default.execute/2) → Mark Success
 
-      {:ok, uuid} = PromptQueue.enqueue(%{
-        payload: %{
-          "prompt" => "ping",
-          "context" => %{},
-          "timeout" => 5000
-        },
-        source: "integration_test",
-        client: "default"
-      })
+      {:ok, uuid} =
+        PromptQueue.enqueue(%{
+          payload: %{
+            "prompt" => "ping",
+            "context" => %{},
+            "timeout" => 5000
+          },
+          source: "integration_test",
+          client: "default"
+        })
 
       {:ok, item} = PromptQueue.dequeue("integration-worker")
 
@@ -291,7 +304,8 @@ defmodule Prismatic.Prompts.DurableQueueE2ETest do
 
       opts_map = %{
         timeout: Map.get(item.payload, "timeout", 30_000),
-        simulate_delay: false  # Disable delay for tests
+        # Disable delay for tests
+        simulate_delay: false
       }
 
       # Execute
@@ -302,7 +316,8 @@ defmodule Prismatic.Prompts.DurableQueueE2ETest do
       # Verify result structure
       assert is_map(result)
       assert is_binary(result.response)
-      assert result.response == "pong"  # Default client returns "pong" for "ping"
+      # Default client returns "pong" for "ping"
+      assert result.response == "pong"
       assert is_map(result.metadata)
       assert result.metadata.model == "default-echo-v1.0"
       assert result.metadata.provider == "prismatic-default"

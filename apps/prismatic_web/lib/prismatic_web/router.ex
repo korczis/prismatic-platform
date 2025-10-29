@@ -884,6 +884,12 @@ defmodule PrismaticWeb.Router do
       post "/webhook", ChartDataController, :webhook
     end
 
+    # Prompt Queue Export API - A3: Export + Visualization (Mycelial Unlock Plan)
+    scope "/queue" do
+      get "/export.json", PromptQueueExportController, :export_json
+      get "/export.csv", PromptQueueExportController, :export_csv
+    end
+
     # TODO(PLAT-ROUTES): Investigation Platform API routes commented out - controller not yet implemented
     #     # Investigation Platform API - OSINT Case Management with Multi-Tenant Architecture
     #     scope "/investigations" do

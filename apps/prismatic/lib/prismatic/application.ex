@@ -101,15 +101,18 @@ defmodule Prismatic.Application do
       {Registry, keys: :unique, name: Prismatic.MCP.Exec.WorkerRegistry},
       # Add 3 executor workers for durable queue processing
       Supervisor.child_spec(
-        {Prismatic.MCP.Exec.ExecutorWorker, [worker_id: "durable-executor-1", poll_interval: 1000]},
+        {Prismatic.MCP.Exec.ExecutorWorker,
+         [worker_id: "durable-executor-1", poll_interval: 1000]},
         id: :durable_executor_1
       ),
       Supervisor.child_spec(
-        {Prismatic.MCP.Exec.ExecutorWorker, [worker_id: "durable-executor-2", poll_interval: 1000]},
+        {Prismatic.MCP.Exec.ExecutorWorker,
+         [worker_id: "durable-executor-2", poll_interval: 1000]},
         id: :durable_executor_2
       ),
       Supervisor.child_spec(
-        {Prismatic.MCP.Exec.ExecutorWorker, [worker_id: "durable-executor-3", poll_interval: 1000]},
+        {Prismatic.MCP.Exec.ExecutorWorker,
+         [worker_id: "durable-executor-3", poll_interval: 1000]},
         id: :durable_executor_3
       ),
 

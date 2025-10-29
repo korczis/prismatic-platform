@@ -413,7 +413,9 @@ defmodule Prismatic.Prompts.QueueItemTest do
 
   describe "requeue_changeset/2" do
     setup do
-      item = insert_queue_item(%{status: "failed", priority: 100, locked_by: "worker-1", attempt: 2})
+      item =
+        insert_queue_item(%{status: "failed", priority: 100, locked_by: "worker-1", attempt: 2})
+
       %{item: item}
     end
 

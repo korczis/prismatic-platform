@@ -386,10 +386,11 @@ defmodule Prismatic.Prompts.QueueRunTest do
       # Use small sleep to avoid test timeout, then calculate
       finished_at = DateTime.add(started_at, 2500, :millisecond)
 
-      run = insert_queue_run(%{
-        started_at: started_at,
-        finished_at: finished_at
-      })
+      run =
+        insert_queue_run(%{
+          started_at: started_at,
+          finished_at: finished_at
+        })
 
       duration = QueueRun.duration_ms(run)
 
@@ -496,10 +497,11 @@ defmodule Prismatic.Prompts.QueueRunTest do
     end
 
     test "map fields accept structured data" do
-      run = insert_queue_run(%{
-        metrics: %{"a" => 1, "b" => %{"nested" => true}},
-        log: %{"events" => [1, 2, 3]}
-      })
+      run =
+        insert_queue_run(%{
+          metrics: %{"a" => 1, "b" => %{"nested" => true}},
+          log: %{"events" => [1, 2, 3]}
+        })
 
       assert run.metrics["b"]["nested"] == true
       assert run.log["events"] == [1, 2, 3]
