@@ -47,7 +47,6 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
   use GenServer
   require Logger
 
-  alias Prismatic.Agents.Registry
   alias PrismaticAgents.Coordination.Orchestrator
 
   @behaviour PrismaticAgents.Coordination.AgentBehaviour
@@ -192,14 +191,14 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
       last_activity: DateTime.utc_now()
     }
 
-    # Register with Agent Registry
-    Registry.register_agent(agent_id, %{
-      type: :strategic_command,
-      pid: self(),
-      capabilities: capabilities(),
-      status: :active,
-      authority_level: :cosmic_clearance
-    })
+    # TODO(PLAT-005): Register with Agent Registry once integration complete [priority:medium]
+    # Registry.register_agent(agent_id, %{
+    #   type: :strategic_command,
+    #   pid: self(),
+    #   capabilities: capabilities(),
+    #   status: :active,
+    #   authority_level: :cosmic_clearance
+    # })
 
     # Broadcast agent activation via MCP
     broadcast_mcp_event(:agent_activated, %{

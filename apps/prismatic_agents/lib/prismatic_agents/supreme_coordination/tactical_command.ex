@@ -47,8 +47,6 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
   use GenServer
   require Logger
 
-  alias Prismatic.Agents.Registry
-
   @behaviour PrismaticAgents.Coordination.AgentBehaviour
 
   @type operation_id :: String.t()
@@ -191,14 +189,14 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
       last_activity: DateTime.utc_now()
     }
 
-    # Register with Agent Registry
-    Registry.register_agent(agent_id, %{
-      type: :tactical_command,
-      pid: self(),
-      capabilities: capabilities(),
-      status: :active,
-      authority_level: :supreme_tactical
-    })
+    # TODO(PLAT-006): Register with Agent Registry once integration complete [priority:medium]
+    # Registry.register_agent(agent_id, %{
+    #   type: :tactical_command,
+    #   pid: self(),
+    #   capabilities: capabilities(),
+    #   status: :active,
+    #   authority_level: :supreme_tactical
+    # })
 
     # Broadcast activation via MCP
     broadcast_mcp_event(:agent_activated, %{

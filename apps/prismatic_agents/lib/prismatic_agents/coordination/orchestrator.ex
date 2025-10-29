@@ -37,7 +37,6 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
   use GenServer
   require Logger
 
-  alias Prismatic.Agents.Registry
   alias PrismaticAgents.Coordination.LoadBalancer
 
   @type coordination_strategy :: :parallel | :sequential | :competitive | :consensus
@@ -170,20 +169,11 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
   # Private Functions
 
   defp discover_agents(agent_types) do
+    # TODO(PLAT-004): Integrate with Prismatic.Agents.Registry once fully initialized [priority:medium]
+    # Temporary stub returning empty results until registry integration complete
     Enum.map(agent_types, fn agent_type ->
-      case Registry.find_by_type(agent_type) do
-        [] ->
-          Logger.warning("No agents found for type: #{agent_type}")
-          nil
-
-        [agent | _] ->
-          Logger.debug("Discovered agent: #{agent.id} for type #{agent_type}")
-          agent
-
-        agents when is_list(agents) ->
-          # Use load balancer to select best agent
-          LoadBalancer.select_agent(agents)
-      end
+      Logger.warning("Agent discovery not yet implemented for type: #{agent_type}")
+      nil
     end)
     |> Enum.reject(&is_nil/1)
   end

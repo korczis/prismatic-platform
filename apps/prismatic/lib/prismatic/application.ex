@@ -143,6 +143,7 @@ defmodule Prismatic.Application do
       # Agent Runtime Foundation - Agent Registry and DynamicSupervisor
       # Core infrastructure for dynamic agent lifecycle management
       {Registry, keys: :unique, name: Prismatic.AgentRegistry},
+      Prismatic.Agents.Registry,
       Prismatic.Agents.Supervisor,
 
       # Due Diligence Society - M&A Quick Scan orchestrator
