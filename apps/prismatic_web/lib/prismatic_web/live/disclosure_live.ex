@@ -182,6 +182,20 @@ defmodule PrismaticWeb.DisclosureLive do
     assign(socket, :filter_status, Map.get(params, "status", "all"))
   end
 
+  defp update_disclosure_list(socket, disclosure) do
+    disclosures =
+      [disclosure | socket.assigns.disclosures]
+      |> Enum.uniq_by(& &1.id)
+      |> Enum.sort_by(& &1.updated_at, {:desc, DateTime})
+
+    assign(socket, :disclosures, disclosures)
+  end
+
+  defp add_approval(socket, approval) do
+    approvals = [approval | socket.assigns.pending_approvals]
+    assign(socket, :pending_approvals, approvals)
+  end
+
   defp filter_by_status(disclosures, "all"), do: disclosures
   defp filter_by_status(disclosures, status), do: Enum.filter(disclosures, &(&1.status == status))
 

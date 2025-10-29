@@ -9,8 +9,6 @@ defmodule Prismatic.Agents.Registry do
   use GenServer
   require Logger
 
-  alias Prismatic.Repo
-
   @registry_table :agent_registry
   @type agent_id :: String.t()
   @type agent_type :: atom()
