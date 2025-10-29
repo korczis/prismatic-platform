@@ -32,16 +32,18 @@ defmodule Prismatic.Agents.Examples.EchoAgent do
 
   @impl true
   def init(opts) do
-    agent_id = Keyword.fetch!(opts, :agent_id)
+    # Call parent init to get standard state structure
+    {:ok, base_state} = super(opts)
 
-    state = %{
-      agent_id: agent_id,
-      started_at: DateTime.utc_now(),
+    # Add custom fields to custom_state
+    custom_state = %{
       echo_count: 0,
       last_echo: nil
     }
 
-    Logger.info("[EchoAgent] Agent #{agent_id} initialized")
+    state = %{base_state | custom_state: custom_state}
+
+    Logger.info("[EchoAgent] Agent #{state.agent_id} initialized")
     {:ok, state}
   end
 
@@ -55,11 +57,14 @@ defmodule Prismatic.Agents.Examples.EchoAgent do
       agent_id: state.agent_id
     }
 
-    new_state = %{
-      state
-      | echo_count: state.echo_count + 1,
+    # Update custom_state
+    new_custom_state = %{
+      state.custom_state
+      | echo_count: state.custom_state.echo_count + 1,
         last_echo: result
     }
+
+    new_state = %{state | custom_state: new_custom_state, task_count: state.task_count + 1}
 
     {:ok, result, new_state}
   end
@@ -74,8 +79,8 @@ defmodule Prismatic.Agents.Examples.EchoAgent do
     health = %{
       status: :healthy,
       uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second),
-      echo_count: state.echo_count,
-      last_echo_at: state.last_echo && state.last_echo.timestamp
+      echo_count: state.custom_state.echo_count,
+      last_echo_at: state.custom_state.last_echo && state.custom_state.last_echo.timestamp
     }
 
     {:ok, health}
@@ -86,8 +91,9 @@ defmodule Prismatic.Agents.Examples.EchoAgent do
     %{
       agent_id: state.agent_id,
       status: :active,
-      echo_count: state.echo_count,
-      started_at: state.started_at
+      echo_count: state.custom_state.echo_count,
+      started_at: state.started_at,
+      task_count: state.task_count
     }
   end
 end

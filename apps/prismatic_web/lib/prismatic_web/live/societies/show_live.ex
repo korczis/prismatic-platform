@@ -45,7 +45,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
 
       society ->
         if connected?(socket) do
-          Events.subscribe_to_society(society.id)
+          Events.subscribe_society(society.id)
         end
 
         # Load additional data with error handling

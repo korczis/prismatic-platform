@@ -782,3 +782,24 @@ defmodule PrismaticWeb.InvestigationLive do
     end
   end
 end
+
+# TODO(PLAT-001): Implement InvestigationPlatform module with full investigation workflow [priority:high]
+defmodule InvestigationPlatform do
+  @moduledoc """
+  Placeholder module for investigation platform functionality.
+  This module provides stub implementations until the full investigation
+  workflow system is integrated.
+  """
+
+  @doc "Stub: Get investigation findings"
+  def get_findings(_investigation_id), do: []
+
+  @doc "Stub: Create investigation society"
+  def create_investigation_society(_name, _params), do: {:error, :not_implemented}
+
+  @doc "Stub: Execute investigation phase"
+  def execute_phase(_investigation_id, _phase), do: {:error, :not_implemented}
+
+  @doc "Stub: Create evidence package"
+  def create_evidence_package(_investigation_id), do: {:error, :not_implemented}
+end

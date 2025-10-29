@@ -26,6 +26,7 @@ defmodule Prismatic.Agents.Examples.EchoAgentTest do
 
       assert status.agent_id == agent_id
       assert status.echo_count == 0
+      assert status.task_count == 0
       assert status.started_at
 
       Supervisor.stop_agent(agent_id)
@@ -49,7 +50,7 @@ defmodule Prismatic.Agents.Examples.EchoAgentTest do
         payload: %{message: "Hello, World!"}
       }
 
-      assert {:ok, result, _state} = GenServer.call(pid, {:execute_task, task})
+      assert {:ok, result} = GenServer.call(pid, {:execute_task, task})
       assert result.echoed == task.payload
       assert result.timestamp
     end
