@@ -360,7 +360,8 @@ defmodule Prismatic.Prompts.PromptQueue do
   def complete(uuid) do
     case mark_succeeded(uuid, %{}, %{}) do
       :ok -> :ok
-      {:error, _} -> :ok  # Log error but don't crash executor
+      # Log error but don't crash executor
+      {:error, _} -> :ok
     end
   end
 
@@ -386,7 +387,8 @@ defmodule Prismatic.Prompts.PromptQueue do
 
       item ->
         attempt = item.attempt + 1
-        max_retries = 3  # Configuration could be moved to config
+        # Configuration could be moved to config
+        max_retries = 3
 
         if attempt <= max_retries do
           # Mark failed and requeue for retry
@@ -396,6 +398,7 @@ defmodule Prismatic.Prompts.PromptQueue do
                 :ok -> {:retry, attempt}
                 {:error, _} -> :ok
               end
+
             {:error, _} ->
               :ok
           end
@@ -489,12 +492,15 @@ defmodule Prismatic.Prompts.PromptQueue do
         :ok
 
       run ->
+        # Merge new metrics with existing (preserves worker_id from dequeue)
+        merged_metrics = Map.merge(run.metrics || %{}, metrics)
+
         {:ok, _} =
           run
           |> QueueRun.finish_changeset(%{
             status: status,
             finished_at: DateTime.utc_now(),
-            metrics: metrics,
+            metrics: merged_metrics,
             log: log
           })
           |> Repo.update()

@@ -10,6 +10,9 @@ defmodule PrismaticWeb.SystemOperations do
 
   require Logger
 
+  # Use Ecto.UUID for generating UUIDs
+  defp uuid4, do: Ecto.UUID.generate()
+
   @allowed_commands %{
     "system:health_check" => :health_check,
     "system:metrics_dump" => :metrics_dump,
@@ -36,7 +39,7 @@ defmodule PrismaticWeb.SystemOperations do
   """
   def execute_command(command, opts \\ []) do
     user = Keyword.get(opts, :user)
-    command_id = Keyword.get(opts, :command_id, UUID.uuid4())
+    command_id = Keyword.get(opts, :command_id, uuid4())
 
     Logger.info("Command execution requested",
       command: command,

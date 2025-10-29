@@ -231,11 +231,11 @@ defmodule Prismatic.Replay do
   defp replay_by_queue_item_uuid(uuid, opts) do
     limit = Keyword.get(opts, :limit, 100)
 
-    # Fetch all runs for this queue item (ordered by insertion)
+    # Fetch all runs for this queue item (ordered by start time for chronological replay)
     runs_query =
       from(r in QueueRun,
         where: r.queue_item_uuid == ^uuid,
-        order_by: [asc: r.inserted_at],
+        order_by: [asc: r.started_at],
         limit: ^limit
       )
 
@@ -331,13 +331,13 @@ defmodule Prismatic.Replay do
               )
 
             "failed" ->
-              Map.merge(
-                %{
-                  error: item.error,
-                  status: :failed
-                },
-                run.log || %{}
-              )
+              # Error is in run.log for this specific attempt (item.error gets overwritten on retries)
+              error_data = if map_size(run.log || %{}) > 0, do: run.log, else: item.error
+
+              %{
+                error: error_data,
+                status: :failed
+              }
 
             _ ->
               %{status: :unknown}

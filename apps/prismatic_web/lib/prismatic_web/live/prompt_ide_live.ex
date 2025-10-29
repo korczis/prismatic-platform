@@ -10,6 +10,9 @@ defmodule PrismaticWeb.PromptIdeLive do
 
   require Logger
 
+  alias PrismaticWeb.SSEConsumer
+  alias PrismaticWeb.LLM.Orchestrator
+
   # ============================================================================
   # Lifecycle Callbacks
   # ============================================================================
