@@ -167,7 +167,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
   end
 
   @impl true
-  def execute(task, context) do
+  def execute(task, _context) do
     case task.type do
       :tactical_operation -> execute_operation(task.params)
       :emergency -> emergency_response(task.params)

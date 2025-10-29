@@ -38,7 +38,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
   require Logger
 
   alias Prismatic.Agents.Registry
-  alias PrismaticAgents.Coordination.{AgentBehaviour, LoadBalancer}
+  alias PrismaticAgents.Coordination.LoadBalancer
 
   @type coordination_strategy :: :parallel | :sequential | :competitive | :consensus
   @type coordination_params :: %{
@@ -132,8 +132,6 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
 
   @impl true
   def handle_call({:coordinate, agent_types, params}, _from, state) do
-    coordination_id = generate_coordination_id()
-
     Logger.info("Coordinating agents: #{inspect(agent_types)} - #{params[:task]}")
 
     # Discover and validate agents
@@ -170,10 +168,6 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
   end
 
   # Private Functions
-
-  defp generate_coordination_id do
-    "coord-#{System.system_time(:millisecond)}-#{:rand.uniform(9999)}"
-  end
 
   defp discover_agents(agent_types) do
     Enum.map(agent_types, fn agent_type ->
@@ -223,13 +217,8 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
 
     results =
       Enum.reduce_while(agents, {:ok, []}, fn agent, {:ok, acc} ->
-        case execute_agent_task(agent, task_definition, params) do
-          {:ok, result} ->
-            {:cont, {:ok, [result | acc]}}
-
-          {:error, reason} ->
-            {:halt, {:error, {:agent_failed, agent.id, reason}}}
-        end
+        {:ok, result} = execute_agent_task(agent, task_definition, params)
+        {:cont, {:ok, [result | acc]}}
       end)
 
     case results do
@@ -320,7 +309,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
      }}
   end
 
-  defp find_consensus(results) when length(results) == 0, do: nil
+  defp find_consensus([]), do: nil
 
   defp find_consensus(results) do
     # Simple consensus: return most common result

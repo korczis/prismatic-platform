@@ -140,6 +140,11 @@ defmodule Prismatic.Application do
       # with idempotent UPSERT, drift detection, telemetry, and version tracking
       Prismatic.Social.Loaders.LoadersSupervisor,
 
+      # Agent Runtime Foundation - Agent Registry and DynamicSupervisor
+      # Core infrastructure for dynamic agent lifecycle management
+      {Registry, keys: :unique, name: Prismatic.AgentRegistry},
+      Prismatic.Agents.Supervisor,
+
       # Due Diligence Society - M&A Quick Scan orchestrator
       Prismatic.Agents.Societies.DueDiligenceSociety,
 

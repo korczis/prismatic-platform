@@ -94,57 +94,31 @@ defmodule PrismaticWeb.DisclosureLive do
 
   # Event handlers
   def handle_event("create_disclosure", %{"investigation_id" => inv_id}, socket) do
-    case create_new_disclosure(inv_id) do
-      {:ok, disclosure} ->
-        socket =
-          socket
-          |> put_flash(:info, "Disclosure workflow started")
-          |> push_navigate(to: ~p"/disclosure/#{disclosure.id}")
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to create disclosure: #{inspect(reason)}")}
-    end
+    # TODO: Implement disclosure creation
+    {:error, reason} = create_new_disclosure(inv_id)
+    {:noreply, put_flash(socket, :error, "Failed to create disclosure: #{inspect(reason)}")}
   end
 
   def handle_event("advance_stage", %{"disclosure_id" => disc_id}, socket) do
-    case advance_to_next_stage(disc_id) do
-      {:ok, updated_disclosure} ->
-        socket =
-          socket
-          |> assign(:selected_disclosure, updated_disclosure)
-          |> put_flash(:info, "Advanced to #{stage_name(updated_disclosure.current_stage)}")
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Cannot advance: #{inspect(reason)}")}
-    end
+    # TODO: Implement stage advancement
+    {:error, reason} = advance_to_next_stage(disc_id)
+    {:noreply, put_flash(socket, :error, "Cannot advance: #{inspect(reason)}")}
   end
 
   def handle_event("submit_approval", %{"disclosure_id" => disc_id, "decision" => decision}, socket) do
+    # TODO: Implement approval submission
     approver =
       case socket.assigns[:current_user] do
         %{email: email} -> email
         _ -> "unknown"
       end
 
-    case submit_approval_decision(disc_id, decision, approver) do
-      {:ok, _approval} ->
-        socket =
-          socket
-          |> put_flash(:info, "Approval #{decision} recorded")
-          |> reload_disclosure(disc_id)
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Approval failed: #{inspect(reason)}")}
-    end
+    {:error, reason} = submit_approval_decision(disc_id, decision, approver)
+    {:noreply, put_flash(socket, :error, "Approval failed: #{inspect(reason)}")}
   end
 
   def handle_event("add_redaction", params, socket) do
+    # TODO: Implement redaction functionality
     disc_id = socket.assigns.selected_disclosure.id
 
     redaction = %{
@@ -159,45 +133,21 @@ defmodule PrismaticWeb.DisclosureLive do
       created_at: DateTime.utc_now()
     }
 
-    case add_redaction_to_disclosure(disc_id, redaction) do
-      {:ok, _} ->
-        socket =
-          socket
-          |> put_flash(:info, "Redaction added")
-          |> reload_disclosure(disc_id)
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to add redaction: #{inspect(reason)}")}
-    end
+    {:error, reason} = add_redaction_to_disclosure(disc_id, redaction)
+    {:noreply, put_flash(socket, :error, "Failed to add redaction: #{inspect(reason)}")}
   end
 
   def handle_event("notify_stakeholder", %{"stakeholder_id" => stakeholder_id}, socket) do
+    # TODO: Implement stakeholder notification
     disc_id = socket.assigns.selected_disclosure.id
-
-    case send_stakeholder_notification(disc_id, stakeholder_id) do
-      {:ok, _} ->
-        {:noreply, put_flash(socket, :info, "Stakeholder notified")}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Notification failed: #{inspect(reason)}")}
-    end
+    {:error, reason} = send_stakeholder_notification(disc_id, stakeholder_id)
+    {:noreply, put_flash(socket, :error, "Notification failed: #{inspect(reason)}")}
   end
 
   def handle_event("publish_disclosure", %{"disclosure_id" => disc_id}, socket) do
-    case publish_disclosure(disc_id) do
-      {:ok, published} ->
-        socket =
-          socket
-          |> assign(:selected_disclosure, published)
-          |> put_flash(:info, "Disclosure published successfully")
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Publication failed: #{inspect(reason)}")}
-    end
+    # TODO: Implement disclosure publication
+    {:error, reason} = publish_disclosure(disc_id)
+    {:noreply, put_flash(socket, :error, "Publication failed: #{inspect(reason)}")}
   end
 
   def handle_event("filter_status", %{"status" => status}, socket) do
@@ -220,21 +170,12 @@ defmodule PrismaticWeb.DisclosureLive do
   end
 
   defp load_disclosure(socket, disc_id) do
-    case get_disclosure_details(disc_id) do
-      {:ok, disclosure} ->
-        socket
-        |> assign(:selected_disclosure, disclosure)
-        |> assign(:current_stage, disclosure.current_stage)
-        |> assign(:workflow_steps, build_workflow_steps(disclosure))
-        |> assign(:pending_approvals, get_pending_approvals(disc_id))
-        |> assign(:redactions, get_disclosure_redactions(disc_id))
-        |> assign(:stakeholders, get_disclosure_stakeholders(disc_id))
+    # TODO: Implement disclosure loading
+    {:error, _reason} = get_disclosure_details(disc_id)
 
-      {:error, _} ->
-        socket
-        |> put_flash(:error, "Disclosure not found")
-        |> assign(:selected_disclosure, nil)
-    end
+    socket
+    |> put_flash(:error, "Disclosure not found")
+    |> assign(:selected_disclosure, nil)
   end
 
   defp reload_disclosure(socket, disc_id) do

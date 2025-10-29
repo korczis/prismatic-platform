@@ -168,7 +168,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
   end
 
   @impl true
-  def execute(task, context) do
+  def execute(task, _context) do
     case task.type do
       :plan_mission -> plan_mission(task.params)
       :execute_plan -> execute_plan(task.params.plan)
@@ -359,7 +359,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
     DateTime.add(DateTime.utc_now(), 7, :day)
   end
 
-  defp assess_risks(params) do
+  defp assess_risks(_params) do
     %{
       overall_risk: :medium,
       technical_risks: [],
