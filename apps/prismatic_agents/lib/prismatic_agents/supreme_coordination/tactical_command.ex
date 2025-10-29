@@ -48,7 +48,6 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
   require Logger
 
   alias Prismatic.Agents.Registry
-  alias PrismaticAgents.SupremeCoordination.StrategicCommand
 
   @behaviour PrismaticAgents.Coordination.AgentBehaviour
 

@@ -48,7 +48,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
   require Logger
 
   alias Prismatic.Agents.Registry
-  alias PrismaticAgents.Coordination.{Orchestrator, LoadBalancer}
+  alias PrismaticAgents.Coordination.Orchestrator
 
   @behaviour PrismaticAgents.Coordination.AgentBehaviour
 
