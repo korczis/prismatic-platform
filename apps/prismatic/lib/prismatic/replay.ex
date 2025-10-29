@@ -282,11 +282,14 @@ defmodule Prismatic.Replay do
   defp reconstruct_steps(run, item) do
     steps = []
 
+    # Extract worker_id from metrics or use locked_by as fallback
+    worker_id = get_in(run.metrics, ["worker_id"]) || item.locked_by
+
     # Step 1: Started event
     steps = [
       build_step(:started, run.started_at, %{
         queue_item_uuid: run.queue_item_uuid,
-        worker_id: item.locked_by,
+        worker_id: worker_id,
         priority: item.priority,
         attempt: item.attempt
       })

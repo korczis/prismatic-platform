@@ -202,17 +202,17 @@ defmodule Prismatic.ReplayTest do
       # Verify: Attempt 1 (failed)
       assert timeline1.status == :failed
       result_step1 = List.last(timeline1.steps)
-      assert result_step1.data.error.reason == "error 1"
+      assert result_step1.data.error["reason"] == "error 1"
 
       # Verify: Attempt 2 (failed)
       assert timeline2.status == :failed
       result_step2 = List.last(timeline2.steps)
-      assert result_step2.data.error.reason == "error 2"
+      assert result_step2.data.error["reason"] == "error 2"
 
       # Verify: Attempt 3 (succeeded)
       assert timeline3.status == :completed
       result_step3 = List.last(timeline3.steps)
-      assert result_step3.data.result.response == "success"
+      assert result_step3.data.result["response"] == "success"
     end
 
     test "returns error for non-existent queue_item_uuid" do
