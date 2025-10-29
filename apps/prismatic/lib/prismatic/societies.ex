@@ -402,6 +402,18 @@ defmodule Prismatic.Societies do
     |> Repo.all()
   end
 
+  @doc """
+  Gets society members by society ID (convenience function).
+  """
+  @spec get_society_members(String.t()) :: {:ok, [SocietyMember.t()]} | {:error, term()}
+  def get_society_members(society_id) do
+    case get_society!(society_id) do
+      society -> {:ok, list_members(society)}
+    end
+  rescue
+    Ecto.NoResultsError -> {:error, :not_found}
+  end
+
   ## Task Management
 
   @doc """
