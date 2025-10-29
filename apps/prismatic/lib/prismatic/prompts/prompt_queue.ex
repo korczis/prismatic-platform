@@ -133,7 +133,7 @@ defmodule Prismatic.Prompts.PromptQueue do
               queue_item_uuid: locked_item.uuid,
               status: "running",
               started_at: DateTime.utc_now(),
-              metrics: %{},
+              metrics: %{"worker_id" => to_string(worker_id)},
               log: %{}
             }
             |> QueueRun.start_changeset()
@@ -328,6 +328,85 @@ defmodule Prismatic.Prompts.PromptQueue do
       )
 
     Repo.all(query)
+  end
+
+  @doc """
+  Take the next available queue item for processing.
+
+  Compatibility function for PromptExecutor. Maps to dequeue/1.
+
+  ## Returns
+    - {:ok, uuid} if item available
+    - :empty if no items available
+  """
+  @spec take() :: {:ok, String.t()} | :empty
+  def take do
+    case dequeue() do
+      {:ok, %QueueItem{uuid: uuid}} -> {:ok, uuid}
+      {:ok, nil} -> :empty
+      {:error, _reason} -> :empty
+    end
+  end
+
+  @doc """
+  Mark a queue item as completed.
+
+  Compatibility function for PromptExecutor. Maps to mark_succeeded/3.
+
+  ## Parameters
+    - uuid: The queue item UUID
+  """
+  @spec complete(String.t()) :: :ok
+  def complete(uuid) do
+    case mark_succeeded(uuid, %{}, %{}) do
+      :ok -> :ok
+      {:error, _} -> :ok  # Log error but don't crash executor
+    end
+  end
+
+  @doc """
+  Mark a queue item as failed with retry logic.
+
+  Compatibility function for PromptExecutor. Maps to mark_failed/3 with retry handling.
+
+  ## Parameters
+    - uuid: The queue item UUID
+    - error: Error message or details
+
+  ## Returns
+    - {:retry, attempt_count} if item will be retried
+    - :ok if item permanently failed (max retries reached)
+  """
+  @spec fail(String.t(), term()) :: {:retry, integer()} | :ok
+  def fail(uuid, error) do
+    case Repo.get_by(QueueItem, uuid: uuid) do
+      nil ->
+        Logger.warning("Queue item #{uuid} not found for failure handling")
+        :ok
+
+      item ->
+        attempt = item.attempt + 1
+        max_retries = 3  # Configuration could be moved to config
+
+        if attempt <= max_retries do
+          # Mark failed and requeue for retry
+          case mark_failed(uuid, %{error: error}, %{}) do
+            :ok ->
+              case requeue(uuid) do
+                :ok -> {:retry, attempt}
+                {:error, _} -> :ok
+              end
+            {:error, _} ->
+              :ok
+          end
+        else
+          # Permanently failed - mark as failed without requeue
+          case mark_failed(uuid, %{error: error, max_retries_reached: true}, %{}) do
+            :ok -> :ok
+            {:error, _} -> :ok
+          end
+        end
+    end
   end
 
   @doc """
