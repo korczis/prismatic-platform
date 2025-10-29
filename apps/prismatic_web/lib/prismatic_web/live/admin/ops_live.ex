@@ -1,0 +1,463 @@
+defmodule PrismaticWeb.Admin.OpsLive do
+  @moduledoc """
+  Operational dashboard for platform administrators.
+
+  Provides real-time monitoring and management of:
+  - System health and performance
+  - Active processes and supervision trees
+  - Resource utilization
+  - Error tracking and alerts
+  - Platform operations and maintenance
+  """
+
+  use PrismaticWeb, :live_view
+
+  alias Prismatic.Repo
+  alias PrismaticWeb.Telemetry.DashboardMetrics
+
+  @impl true
+  def mount(_params, _session, socket) do
+    if connected?(socket) do
+      # Subscribe to real-time updates
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "system:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "system:alerts")
+
+      # Schedule periodic updates
+      :timer.send_interval(to_timeout(second: 5), self(), :update_metrics)
+    end
+
+    socket =
+      socket
+      |> assign(:page_title, "Operations Dashboard")
+      |> assign(:active_tab, "overview")
+      |> load_ops_data()
+
+    {:ok, socket}
+  end
+
+  @impl true
+  def handle_params(params, _uri, socket) do
+    active_tab = params["tab"] || "overview"
+    {:noreply, assign(socket, :active_tab, active_tab)}
+  end
+
+  @impl true
+  def handle_event("switch_tab", %{"tab" => tab}, socket) do
+    {:noreply, push_patch(socket, to: ~p"/admin/ops?tab=#{tab}")}
+  end
+
+  @impl true
+  def handle_event("refresh", _params, socket) do
+    {:noreply, load_ops_data(socket)}
+  end
+
+  @impl true
+  def handle_event("restart_process", %{"name" => process_name}, socket) do
+    case restart_supervised_process(process_name) do
+      :ok ->
+        socket =
+          socket
+          |> put_flash(:info, "Process #{process_name} restarted successfully")
+          |> load_ops_data()
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to restart: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_info(:update_metrics, socket) do
+    {:noreply, load_ops_data(socket)}
+  end
+
+  @impl true
+  def handle_info({:metrics_update, _metrics}, socket) do
+    {:noreply, load_ops_data(socket)}
+  end
+
+  @impl true
+  def handle_info({:system_alert, alert}, socket) do
+    socket =
+      socket
+      |> update(:alerts, fn alerts -> [alert | Enum.take(alerts, 49)] end)
+      |> put_flash(:warning, "System alert: #{alert.message}")
+
+    {:noreply, socket}
+  end
+
+  # Private functions
+
+  defp load_ops_data(socket) do
+    socket
+    |> assign(:system_health, get_system_health())
+    |> assign(:processes, get_supervised_processes())
+    |> assign(:resource_usage, get_resource_usage())
+    |> assign(:recent_errors, get_recent_errors())
+    |> assign(:alerts, get_active_alerts())
+    |> assign(:uptime, get_system_uptime())
+  end
+
+  defp get_system_health do
+    %{
+      status: :healthy,
+      cpu_usage: :cpu_sup.avg1() / 256 * 100,
+      memory_usage: get_memory_usage_percent(),
+      disk_usage: get_disk_usage_percent(),
+      network_status: :ok,
+      database_status: check_database_health()
+    }
+  end
+
+  defp get_supervised_processes do
+    Enum.filter(
+      [
+        %{
+          name: "Prismatic.Repo",
+          status: :running,
+          pid: Process.whereis(Repo),
+          restarts: 0,
+          uptime: format_uptime(System.monotonic_time())
+        },
+        %{
+          name: "Phoenix.PubSub",
+          status: :running,
+          pid: Process.whereis(Prismatic.PubSub),
+          restarts: 0,
+          uptime: format_uptime(System.monotonic_time())
+        }
+      ],
+      & &1.pid
+    )
+  end
+
+  defp get_resource_usage do
+    %{
+      memory: %{
+        total: :erlang.memory(:total),
+        processes: :erlang.memory(:processes),
+        system: :erlang.memory(:system),
+        atoms: :erlang.memory(:atom),
+        binary: :erlang.memory(:binary),
+        ets: :erlang.memory(:ets)
+      },
+      cpu: %{
+        schedulers: :erlang.system_info(:schedulers),
+        schedulers_online: :erlang.system_info(:schedulers_online),
+        load_avg: :cpu_sup.avg1() / 256
+      },
+      processes: %{
+        count: :erlang.system_info(:process_count),
+        limit: :erlang.system_info(:process_limit)
+      }
+    }
+  end
+
+  defp get_recent_errors do
+    # TODO: Implement error tracking
+    []
+  end
+
+  defp get_active_alerts do
+    # TODO: Implement alert system
+    []
+  end
+
+  defp get_system_uptime do
+    {uptime_ms, _} = :erlang.statistics(:wall_clock)
+    format_uptime(uptime_ms)
+  end
+
+  defp get_memory_usage_percent do
+    total = :erlang.memory(:total)
+    # Approximate total system memory (this is a simplification)
+    # 16 GB default
+    system_total = 16 * 1024 * 1024 * 1024
+    Float.round(total / system_total * 100, 2)
+  end
+
+  defp get_disk_usage_percent do
+    # TODO: Implement disk usage monitoring
+    0.0
+  end
+
+  defp check_database_health do
+    Repo.query!("SELECT 1")
+    :ok
+  rescue
+    _ -> :error
+  end
+
+  defp restart_supervised_process(name) do
+    case Process.whereis(String.to_existing_atom(name)) do
+      nil ->
+        {:error, :not_found}
+
+      pid ->
+        Process.exit(pid, :kill)
+        :ok
+    end
+  rescue
+    ArgumentError -> {:error, :invalid_name}
+  end
+
+  defp format_uptime(ms) when is_integer(ms) do
+    seconds = div(ms, 1000)
+    minutes = div(seconds, 60)
+    hours = div(minutes, 60)
+    days = div(hours, 24)
+
+    cond do
+      days > 0 -> "#{days}d #{rem(hours, 24)}h"
+      hours > 0 -> "#{hours}h #{rem(minutes, 60)}m"
+      minutes > 0 -> "#{minutes}m #{rem(seconds, 60)}s"
+      true -> "#{seconds}s"
+    end
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="p-6">
+      <div class="mb-6">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Operations Dashboard</h1>
+        <p class="mt-2 text-gray-600 dark:text-gray-400">
+          Real-time platform monitoring and management
+        </p>
+      </div>
+      
+    <!-- System Health Overview -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <.health_card
+          title="System Status"
+          status={@system_health.status}
+          icon="hero-check-circle"
+        />
+        <.metric_card
+          title="CPU Usage"
+          value={"#{Float.round(@system_health.cpu_usage, 1)}%"}
+          icon="hero-cpu-chip"
+        />
+        <.metric_card
+          title="Memory Usage"
+          value={"#{@system_health.memory_usage}%"}
+          icon="hero-server"
+        />
+        <.metric_card
+          title="Uptime"
+          value={@uptime}
+          icon="hero-clock"
+        />
+      </div>
+      
+    <!-- Tab Navigation -->
+      <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
+        <nav class="flex space-x-4">
+          <.tab_button
+            active={@active_tab == "overview"}
+            phx-click="switch_tab"
+            phx-value-tab="overview"
+          >
+            Overview
+          </.tab_button>
+          <.tab_button
+            active={@active_tab == "processes"}
+            phx-click="switch_tab"
+            phx-value-tab="processes"
+          >
+            Processes
+          </.tab_button>
+          <.tab_button
+            active={@active_tab == "resources"}
+            phx-click="switch_tab"
+            phx-value-tab="resources"
+          >
+            Resources
+          </.tab_button>
+          <.tab_button active={@active_tab == "alerts"} phx-click="switch_tab" phx-value-tab="alerts">
+            Alerts
+          </.tab_button>
+        </nav>
+      </div>
+      
+    <!-- Tab Content -->
+      <%= case @active_tab do %>
+        <% "overview" -> %>
+          <.overview_tab system_health={@system_health} processes={@processes} />
+        <% "processes" -> %>
+          <.processes_tab processes={@processes} />
+        <% "resources" -> %>
+          <.resources_tab resource_usage={@resource_usage} />
+        <% "alerts" -> %>
+          <.alerts_tab alerts={@alerts} recent_errors={@recent_errors} />
+      <% end %>
+    </div>
+    """
+  end
+
+  defp health_card(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600 dark:text-gray-400">{@title}</p>
+          <p class="text-2xl font-bold mt-1">
+            <span class={status_color(@status)}>
+              {status_text(@status)}
+            </span>
+          </p>
+        </div>
+        <div class={status_color(@status)}>
+          <.icon name={@icon} class="w-8 h-8" />
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp metric_card(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600 dark:text-gray-400">{@title}</p>
+          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">{@value}</p>
+        </div>
+        <div class="text-blue-500">
+          <.icon name={@icon} class="w-8 h-8" />
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp tab_button(assigns) do
+    ~H"""
+    <button
+      class={[
+        "px-4 py-2 font-medium text-sm rounded-t-lg",
+        if(@active,
+          do: "text-blue-600 border-b-2 border-blue-600 dark:text-blue-400 dark:border-blue-400",
+          else: "text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+        )
+      ]}
+      {@rest}
+    >
+      {render_slot(@inner_block)}
+    </button>
+    """
+  end
+
+  defp overview_tab(assigns) do
+    ~H"""
+    <div class="space-y-6">
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold mb-4">System Overview</h3>
+        <p class="text-gray-600 dark:text-gray-400">
+          Operational dashboard showing real-time platform metrics and health status.
+        </p>
+      </div>
+    </div>
+    """
+  end
+
+  defp processes_tab(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+      <table class="w-full">
+        <thead class="bg-gray-50 dark:bg-gray-700">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">
+              Process
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">
+              Status
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">
+              Uptime
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+          <%= for process <- @processes do %>
+            <tr>
+              <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white">
+                {process.name}
+              </td>
+              <td class="px-6 py-4 text-sm">
+                <span class={status_badge_class(process.status)}>
+                  {process.status}
+                </span>
+              </td>
+              <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">
+                {process.uptime}
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    """
+  end
+
+  defp resources_tab(assigns) do
+    ~H"""
+    <div class="space-y-6">
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold mb-4">Resource Utilization</h3>
+        <div class="space-y-4">
+          <div>
+            <p class="text-sm text-gray-600 dark:text-gray-400">
+              Processes: {@resource_usage.processes.count} / {@resource_usage.processes.limit}
+            </p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-600 dark:text-gray-400">
+              Schedulers: {@resource_usage.cpu.schedulers_online} / {@resource_usage.cpu.schedulers}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp alerts_tab(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold mb-4">Active Alerts</h3>
+      <%= if Enum.empty?(@alerts) do %>
+        <p class="text-gray-600 dark:text-gray-400">No active alerts</p>
+      <% else %>
+        <ul class="space-y-2">
+          <%= for alert <- @alerts do %>
+            <li class="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+              {alert.message}
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+    """
+  end
+
+  defp status_color(:healthy), do: "text-green-600 dark:text-green-400"
+  defp status_color(:degraded), do: "text-yellow-600 dark:text-yellow-400"
+  defp status_color(:unhealthy), do: "text-red-600 dark:text-red-400"
+  defp status_color(_), do: "text-gray-600 dark:text-gray-400"
+
+  defp status_text(:healthy), do: "Healthy"
+  defp status_text(:degraded), do: "Degraded"
+  defp status_text(:unhealthy), do: "Unhealthy"
+  defp status_text(:running), do: "Running"
+  defp status_text(_), do: "Unknown"
+
+  defp status_badge_class(:running) do
+    "px-2 py-1 text-xs rounded-full bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+  end
+
+  defp status_badge_class(_) do
+    "px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-400"
+  end
+end

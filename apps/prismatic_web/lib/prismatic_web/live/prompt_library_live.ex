@@ -111,19 +111,14 @@ defmodule PrismaticWeb.PromptLibraryLive do
 
   @impl true
   def handle_info(:load_prompts, socket) do
-    case PromptEngine.list_prompts() do
-      {:ok, prompts} ->
-        socket =
-          socket
-          |> assign(:prompts, prompts)
-          |> filter_prompts()
+    {:ok, prompts} = PromptEngine.list_prompts()
 
-        {:noreply, socket}
+    socket =
+      socket
+      |> assign(:prompts, prompts)
+      |> filter_prompts()
 
-      {:error, reason} ->
-        Logger.error("Failed to load prompts: #{inspect(reason)}")
-        {:noreply, put_flash(socket, :error, "Failed to load prompts")}
-    end
+    {:noreply, socket}
   end
 
   @impl true
@@ -158,28 +153,21 @@ defmodule PrismaticWeb.PromptLibraryLive do
   # Private Functions
 
   defp load_prompt_details(socket, prompt_name) do
-    case PromptEngine.get_metadata(prompt_name) do
-      {:ok, metadata} ->
-        # Initialize params form with required params
-        params_form =
-          Enum.reduce(metadata.required_params, %{}, fn param, acc ->
-            Map.put(acc, param, "")
-          end)
+    {:ok, metadata} = PromptEngine.get_metadata(prompt_name)
+    # Initialize params form with required params
+    params_form =
+      Enum.reduce(metadata.required_params, %{}, fn param, acc ->
+        Map.put(acc, param, "")
+      end)
 
-        # Load execution history
-        {:ok, history} = PromptEngine.get_history(prompt_name, limit: 5)
+    # Load execution history
+    {:ok, history} = PromptEngine.get_history(prompt_name, limit: 5)
 
-        socket
-        |> assign(:selected_prompt, metadata)
-        |> assign(:params_form, params_form)
-        |> assign(:execution_history, history)
-        |> assign(:result, nil)
-
-      {:error, _} ->
-        socket
-        |> assign(:selected_prompt, nil)
-        |> put_flash(:error, "Prompt not found")
-    end
+    socket
+    |> assign(:selected_prompt, metadata)
+    |> assign(:params_form, params_form)
+    |> assign(:execution_history, history)
+    |> assign(:result, nil)
   end
 
   defp filter_prompts(socket) do

@@ -158,6 +158,29 @@ defmodule PrismaticWeb.PromptLibrary do
   end
 
   @doc """
+  Gets the latest version of a prompt by slug.
+
+  ## Examples
+
+      iex> PromptLibrary.get_latest_by_slug("my-prompt")
+      {:ok, %LlmPrompts{}}
+
+  """
+  def get_latest_by_slug(slug) do
+    query =
+      from(p in LlmPrompts,
+        where: p.slug == ^slug,
+        order_by: [desc: p.version],
+        limit: 1
+      )
+
+    case Repo.one(query) do
+      nil -> {:error, :not_found}
+      prompt -> {:ok, prompt}
+    end
+  end
+
+  @doc """
   Creates a new prompt.
 
   ## Examples

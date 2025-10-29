@@ -216,13 +216,8 @@ defmodule PrismaticWeb.IdeLive do
         |> put_flash(:info, "Replay session started")
         |> then(&{:noreply, &1})
 
-      {:error, :not_found} ->
-        socket
-        |> put_flash(:error, "Snapshot not found")
-        |> then(&{:noreply, &1})
-
-      {:error, reason} ->
-        Logger.error("Snapshot load failed: #{inspect(reason)}")
+      {:error, :load_failed} ->
+        Logger.error("Snapshot load failed")
 
         socket
         |> put_flash(:error, "Failed to load snapshot")
@@ -594,23 +589,14 @@ defmodule PrismaticWeb.IdeLive do
     alias PrismaticWeb.PromptLibrary
 
     # Search prompts using PromptLibrary
-    case PromptLibrary.search_by_filters(%{query: query, status: "published", limit: 50}) do
-      {:ok, {prompts, total}} ->
-        # Open search panel with results
-        socket
-        |> assign(:search_results, format_prompt_search_results(prompts))
-        |> assign(:search_query, query)
-        |> assign(:search_total, total)
-        |> assign(:search_panel_open, true)
-        |> put_flash(:info, "Found #{total} prompts matching '#{query}'")
-
-      {:error, reason} ->
-        Logger.error("Prompt search failed: #{inspect(reason)}")
-
-        socket
-        |> assign(:search_results, [])
-        |> put_flash(:error, "Search failed")
-    end
+    {:ok, {prompts, total}} = PromptLibrary.search_by_filters(%{query: query, status: "published", limit: 50})
+    # Open search panel with results
+    socket
+    |> assign(:search_results, format_prompt_search_results(prompts))
+    |> assign(:search_query, query)
+    |> assign(:search_total, total)
+    |> assign(:search_panel_open, true)
+    |> put_flash(:info, "Found #{total} prompts matching '#{query}'")
   rescue
     error ->
       Logger.error("Prompt search error: #{inspect(error)}")

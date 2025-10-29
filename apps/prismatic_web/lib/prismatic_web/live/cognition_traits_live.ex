@@ -64,19 +64,15 @@ defmodule PrismaticWeb.CognitionTraitsLive do
 
   @impl true
   def handle_event("create_trait", %{"trait" => trait_params}, socket) do
-    case Traits.create_trait(trait_params) do
-      {:ok, trait} ->
-        socket =
-          socket
-          |> put_flash(:info, "Trait created successfully: #{trait.name}")
-          |> assign(:show_create_modal, false)
-          |> load_traits()
+    {:ok, trait} = Traits.create_trait(trait_params)
 
-        {:noreply, socket}
+    socket =
+      socket
+      |> put_flash(:info, "Trait created successfully: #{trait.name}")
+      |> assign(:show_create_modal, false)
+      |> load_traits()
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to create trait: #{inspect(reason)}")}
-    end
+    {:noreply, socket}
   end
 
   @impl true

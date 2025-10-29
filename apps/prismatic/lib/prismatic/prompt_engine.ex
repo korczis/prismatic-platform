@@ -33,4 +33,22 @@ defmodule Prismatic.PromptEngine do
   def run(prompt_name, params, opts \\ []) do
     Executor.execute(prompt_name, params, opts)
   end
+
+  @doc """
+  Reloads the prompt engine configuration and cache.
+  """
+  @spec reload() :: :ok
+  def reload do
+    # TODO(PLAT-1198): Implement prompt engine reload [priority:medium, cache]
+    :ok
+  end
+
+  @doc """
+  Gets execution history for a specific prompt.
+  """
+  @spec get_history(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
+  def get_history(_prompt_name, _opts \\ []) do
+    # TODO(PLAT-1199): Implement execution history [priority:medium, data]
+    {:ok, []}
+  end
 end

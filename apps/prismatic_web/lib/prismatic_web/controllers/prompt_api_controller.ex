@@ -47,7 +47,6 @@ defmodule PrismaticWeb.PromptApiController do
   alias Prismatic.Repo.Pagination
   alias PrismaticWeb.PromptAnalytics
   alias PrismaticWeb.PromptLibrary
-  alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.LlmPrompts
 
   action_fallback PrismaticWeb.FallbackController

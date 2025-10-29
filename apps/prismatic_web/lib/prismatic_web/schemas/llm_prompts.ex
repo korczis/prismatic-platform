@@ -11,7 +11,6 @@ defmodule PrismaticWeb.Schemas.LlmPrompts do
   import Ecto.Changeset
 
   alias PrismaticWeb.Schemas.LlmAgents
-  alias PrismaticWeb.Schemas.LlmRuns
 
   @type status :: :draft | :stable | :deprecated
   @type t :: %__MODULE__{
@@ -23,12 +22,11 @@ defmodule PrismaticWeb.Schemas.LlmPrompts do
           body: String.t(),
           status: status(),
           agents: [LlmAgents.t()],
-          runs: [LlmRuns.t()],
           inserted_at: NaiveDateTime.t(),
           updated_at: NaiveDateTime.t()
         }
 
-  @derive {Jason.Encoder, except: [:__meta__, :agents, :runs]}
+  @derive {Jason.Encoder, except: [:__meta__, :agents]}
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
@@ -41,7 +39,7 @@ defmodule PrismaticWeb.Schemas.LlmPrompts do
     field(:status, Ecto.Enum, values: [:draft, :stable, :deprecated], default: :draft)
 
     has_many(:agents, LlmAgents, foreign_key: :system_prompt_id)
-    has_many(:runs, LlmRuns, foreign_key: :prompt_id)
+    # Note: runs are associated through conversations, not directly to prompts
 
     timestamps(type: :utc_datetime_usec)
   end

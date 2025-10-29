@@ -160,7 +160,10 @@ defmodule Prismatic.Prompts.Scorer do
 
       # Good: 200-500ms
       latency_ms <= @target_latency_ms ->
-        80.0 + 15.0 * (1 - (latency_ms - @excellent_latency_ms) / (@target_latency_ms - @excellent_latency_ms))
+        80.0 +
+          15.0 *
+            (1 -
+               (latency_ms - @excellent_latency_ms) / (@target_latency_ms - @excellent_latency_ms))
 
       # Acceptable: 500-1000ms
       latency_ms <= 1000 ->

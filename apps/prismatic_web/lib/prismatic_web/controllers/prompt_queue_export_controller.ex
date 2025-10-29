@@ -163,9 +163,7 @@ defmodule PrismaticWeb.PromptQueueExportController do
   end
 
   defp fetch_export_data(options) do
-    filters =
-      []
-      |> maybe_add_filter(:status, options[:status])
+    filters = maybe_add_filter([], :status, options[:status])
 
     history_options = [
       limit: options[:limit],
@@ -291,15 +289,11 @@ defmodule PrismaticWeb.PromptQueueExportController do
   end
 
   defp csv_encode(rows) do
-    rows
-    |> Enum.map(&csv_encode_row/1)
-    |> Enum.join("\n")
+    Enum.map_join(rows, "\n", &csv_encode_row/1)
   end
 
   defp csv_encode_row(row) do
-    row
-    |> Enum.map(&csv_encode_field/1)
-    |> Enum.join(",")
+    Enum.map_join(row, ",", &csv_encode_field/1)
   end
 
   defp csv_encode_field(value) when is_binary(value) do
@@ -316,7 +310,6 @@ defmodule PrismaticWeb.PromptQueueExportController do
   defp csv_encode_field(value), do: to_string(value)
 
   defp timestamp do
-    DateTime.utc_now()
-    |> Calendar.strftime("%Y%m%d_%H%M%S")
+    Calendar.strftime(DateTime.utc_now(), "%Y%m%d_%H%M%S")
   end
 end

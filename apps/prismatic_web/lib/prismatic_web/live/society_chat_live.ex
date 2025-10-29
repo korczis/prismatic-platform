@@ -40,7 +40,7 @@ defmodule PrismaticWeb.SocietyChatLive do
     end
 
     # Load society details
-    society = Societies.get_society(society_id)
+    society = Societies.get_society!(society_id)
 
     # Load message history
     {:ok, messages} = InteractionLayer.get_society_history(society_id, limit: 50)

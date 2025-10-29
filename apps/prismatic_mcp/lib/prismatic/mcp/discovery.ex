@@ -93,7 +93,16 @@ defmodule Prismatic.MCP.Discovery do
 
   @impl true
   def init(_opts) do
-    table = :ets.new(@table_name, [:named_table, :public, :set, {:read_concurrency, true}])
+    # Check if table already exists (from previous run) and reuse it, or create new
+    table =
+      case :ets.whereis(@table_name) do
+        :undefined ->
+          :ets.new(@table_name, [:named_table, :public, :set, {:read_concurrency, true}])
+
+        _existing ->
+          # Table already exists, reuse it
+          @table_name
+      end
 
     # Schedule periodic health checks
     schedule_health_check()

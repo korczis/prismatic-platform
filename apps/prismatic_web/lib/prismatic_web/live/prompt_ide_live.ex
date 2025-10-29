@@ -8,10 +8,10 @@ defmodule PrismaticWeb.PromptIdeLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
-  alias PrismaticWeb.SSEConsumer
   alias PrismaticWeb.LLM.Orchestrator
+  alias PrismaticWeb.SSEConsumer
+
+  require Logger
 
   # ============================================================================
   # Lifecycle Callbacks

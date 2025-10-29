@@ -144,7 +144,7 @@ defmodule Prismatic.Scoring do
     content_score = content_quality_score(response)
     error_penalty = error_penalty_score(response)
 
-    score = (length_score * 0.4) + (content_score * 0.4) + (error_penalty * 0.2)
+    score = length_score * 0.4 + content_score * 0.4 + error_penalty * 0.2
     clamp(score, 0.0, 100.0)
   end
 
@@ -170,6 +170,7 @@ defmodule Prismatic.Scoring do
       %{p50: 0, p95: 0, p99: 0}
     else
       sorted = Enum.sort(latencies)
+
       %{
         p50: percentile(sorted, 50),
         p95: percentile(sorted, 95),
@@ -226,7 +227,8 @@ defmodule Prismatic.Scoring do
   """
   @spec to_csv([score_result()]) :: String.t()
   def to_csv(results) do
-    header = "uuid,task_success,response_coherence,p50_latency_ms,p95_latency_ms,p99_latency_ms,timestamp\n"
+    header =
+      "uuid,task_success,response_coherence,p50_latency_ms,p95_latency_ms,p99_latency_ms,timestamp\n"
 
     rows =
       results
@@ -435,7 +437,9 @@ defmodule Prismatic.Scoring do
     if Enum.empty?(results) do
       0.0
     else
-      sum = Enum.reduce(results, 0.0, fn result, acc -> acc + Map.get(result, metric_key, 0.0) end)
+      sum =
+        Enum.reduce(results, 0.0, fn result, acc -> acc + Map.get(result, metric_key, 0.0) end)
+
       Float.round(sum / length(results), 1)
     end
   end

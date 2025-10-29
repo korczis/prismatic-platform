@@ -580,16 +580,25 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
   defp parse_completion_response(response_body, model) do
     case response_body do
       %{"message" => %{"content" => content}, "done" => true} ->
+        # Return OpenAI-compatible format for consistency across all adapters
         {:ok,
          %{
-           stream?: false,
-           content: content,
-           chunks: nil,
-           usage: %{
-             input_tokens: 0,
-             output_tokens: 0
+           "choices" => [
+             %{
+               "message" => %{
+                 "role" => "assistant",
+                 "content" => content
+               },
+               "finish_reason" => "stop",
+               "index" => 0
+             }
+           ],
+           "usage" => %{
+             "input_tokens" => 0,
+             "output_tokens" => 0,
+             "total_tokens" => 0
            },
-           model: model
+           "model" => model
          }}
 
       %{"error" => error} ->

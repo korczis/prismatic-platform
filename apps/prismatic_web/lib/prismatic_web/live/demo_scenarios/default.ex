@@ -86,8 +86,7 @@ defmodule PrismaticWeb.Live.DemoScenarios.Default do
 
   defp enqueue_demo_items(items) do
     results =
-      items
-      |> Enum.map(fn attrs ->
+      Enum.map(items, fn attrs ->
         case PromptQueue.enqueue(attrs) do
           {:ok, uuid} -> {:ok, uuid}
           {:error, reason} -> {:error, reason}
@@ -106,7 +105,7 @@ defmodule PrismaticWeb.Live.DemoScenarios.Default do
   end
 
   defp build_timeline(uuids) do
-    base_time = DateTime.utc_now() |> DateTime.add(-60, :second)
+    base_time = DateTime.add(DateTime.utc_now(), -60, :second)
 
     uuids
     |> Enum.with_index()
@@ -146,8 +145,7 @@ defmodule PrismaticWeb.Live.DemoScenarios.Default do
     }
 
     individual_scores =
-      timeline
-      |> Enum.map(fn step ->
+      Enum.map(timeline, fn step ->
         score_data = %{
           latency_ms: step.latency_ms,
           tokens_used: step.metrics.tokens_used,

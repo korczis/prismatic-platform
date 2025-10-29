@@ -41,11 +41,13 @@ defmodule Prismatic.LLM.Clients.Default do
 
     case execute(prompt, opts_map) do
       {:ok, %{response: response, metadata: metadata}} ->
-        usage = Map.get(metadata, :usage, %{
-          input_tokens: estimate_tokens(prompt_text),
-          output_tokens: estimate_tokens(response),
-          total_tokens: estimate_tokens(prompt_text) + estimate_tokens(response)
-        })
+        usage =
+          Map.get(metadata, :usage, %{
+            input_tokens: estimate_tokens(prompt_text),
+            output_tokens: estimate_tokens(response),
+            total_tokens: estimate_tokens(prompt_text) + estimate_tokens(response)
+          })
+
         {:ok, response, usage}
 
       {:error, reason} ->
@@ -100,12 +102,14 @@ defmodule Prismatic.LLM.Clients.Default do
     case Map.get(@default_responses, prompt_lower) do
       nil ->
         # Generická odpověď s kontextem
-        context_info = case Map.get(prompt, :context) do
-          context when context != %{} ->
-            " (kontext: #{map_size(context)} položek)"
-          _ ->
-            ""
-        end
+        context_info =
+          case Map.get(prompt, :context) do
+            context when context != %{} ->
+              " (kontext: #{map_size(context)} položek)"
+
+            _ ->
+              ""
+          end
 
         cond do
           String.contains?(prompt_lower, "error") ->
