@@ -20,15 +20,6 @@ defmodule PrismaticWeb.DisclosureLive do
 
   require Logger
 
-  @stages [:preparation, :legal_review, :redaction, :approval, :publication]
-  @stage_names %{
-    preparation: "Preparation",
-    legal_review: "Legal Review",
-    redaction: "Redaction",
-    approval: "Approval",
-    publication: "Publication"
-  }
-
   def mount(_params, _session, socket) do
     socket =
       socket

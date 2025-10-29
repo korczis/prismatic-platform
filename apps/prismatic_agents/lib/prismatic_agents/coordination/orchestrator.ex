@@ -37,8 +37,6 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
   use GenServer
   require Logger
 
-  alias PrismaticAgents.Coordination.LoadBalancer
-
   @type coordination_strategy :: :parallel | :sequential | :competitive | :consensus
   @type coordination_params :: %{
           task: atom(),
