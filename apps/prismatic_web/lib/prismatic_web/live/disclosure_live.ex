@@ -178,56 +178,16 @@ defmodule PrismaticWeb.DisclosureLive do
     |> assign(:selected_disclosure, nil)
   end
 
-  defp reload_disclosure(socket, disc_id) do
-    load_disclosure(socket, disc_id)
-  end
-
   defp apply_filters(socket, params) do
     assign(socket, :filter_status, Map.get(params, "status", "all"))
-  end
-
-  defp update_disclosure_list(socket, disclosure) do
-    disclosures =
-      [disclosure | socket.assigns.disclosures]
-      |> Enum.uniq_by(& &1.id)
-      |> Enum.sort_by(& &1.updated_at, {:desc, DateTime})
-
-    assign(socket, :disclosures, disclosures)
-  end
-
-  defp add_approval(socket, approval) do
-    approvals = [approval | socket.assigns.pending_approvals]
-    assign(socket, :pending_approvals, approvals)
   end
 
   defp filter_by_status(disclosures, "all"), do: disclosures
   defp filter_by_status(disclosures, status), do: Enum.filter(disclosures, &(&1.status == status))
 
-  defp build_workflow_steps(disclosure) do
-    Enum.map(@stages, fn stage ->
-      %{
-        stage: stage,
-        name: @stage_names[stage],
-        completed: is_stage_completed?(disclosure, stage),
-        current: disclosure.current_stage == stage
-      }
-    end)
-  end
-
-  defp is_stage_completed?(disclosure, stage) do
-    stage_index = Enum.find_index(@stages, &(&1 == stage))
-    current_index = Enum.find_index(@stages, &(&1 == disclosure.current_stage))
-    stage_index < current_index
-  end
-
-  defp stage_name(stage), do: @stage_names[stage] || to_string(stage)
-
   # Placeholder functions - integrate with actual Disclosure API
   defp list_all_disclosures, do: []
   defp get_disclosure_details(_disc_id), do: {:error, :not_implemented}
-  defp get_pending_approvals(_disc_id), do: []
-  defp get_disclosure_redactions(_disc_id), do: []
-  defp get_disclosure_stakeholders(_disc_id), do: []
   defp create_new_disclosure(_inv_id), do: {:error, :not_implemented}
   defp advance_to_next_stage(_disc_id), do: {:error, :not_implemented}
   defp submit_approval_decision(_disc_id, _decision, _approver), do: {:error, :not_implemented}
