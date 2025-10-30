@@ -49,6 +49,8 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.LLM.ProviderDetector,
       # Task.Supervisor for async LLM operations (non-blocking chat requests)
       {Task.Supervisor, name: PrismaticWeb.LLM.TaskSupervisor},
+      # LLM Gateway for unified runtime management (Ollama/LlamaCPP/LMStudio)
+      PrismaticWeb.LLM.Gateway,
       # Landing AI Rate Limiter (prevent AI assistant abuse)
       PrismaticWeb.LandingAI.RateLimiter,
       # Sync Manager for synchronization operations

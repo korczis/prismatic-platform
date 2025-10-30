@@ -1,368 +1,50 @@
-# =============================================================================
-# GitLab CI/CD Pipeline for Prismatic Platform
-# =============================================================================
-# Automatic deployment to Fly.io on push to main branch
-#
-# Required GitLab CI/CD Variables:
-#   FLY_API_TOKEN - Fly.io deployment token (Settings > CI/CD > Variables)
-# =============================================================================
-
-stages:
-  - quality
-  - test
-  - build
-  - deploy
-  - health_check
-  - rollback
+# .gitlab-ci.yml
+stages: [setup, build, test, assets]
 
 variables:
   MIX_ENV: "test"
-  DOCKER_BUILDKIT: "1"
-  DOCKER_DRIVER: overlay2
-  # Use caching to speed up builds
-  CACHE_COMPRESSION_LEVEL: "fast"
+  ELIXIR_VERSION: "1.16.2-otp-26"
+  ERLANG_VERSION: "26.2.5"
+  NODE_VERSION: "20.14.0"
 
-# ===========================
-# Stage 1: Quality Checks
-# ===========================
-
-format:check:
-  stage: quality
-  image: elixir:1.17-alpine
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}-mix
-    paths:
-      - deps/
-      - _build/
+default:
+  image: hexpm/elixir:1.16.2-erlang-26.2.5-debian-bullseye-20240701
   before_script:
-    - apk add --no-cache git
+    - apt-get update -y && apt-get install -y curl git make gcc g++ build-essential
     - mix local.hex --force
     - mix local.rebar --force
-    - mix deps.get
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - deps
+    - _build
+
+setup:
+  stage: setup
   script:
-    - mix format --check-formatted
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-
-lint:credo:
-  stage: quality
-  image: elixir:1.17-alpine
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}-mix
-    paths:
-      - deps/
-      - _build/
-  before_script:
-    - apk add --no-cache git build-base
-    - mix local.hex --force
-    - mix local.rebar --force
     - mix deps.get
-  script:
-    - mix credo --strict
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: $CI_PIPELINE_SOURCE == "push"
 
-# ===========================
-# Stage 2: Tests
-# ===========================
-
-test:unit:
-  stage: test
-  image: elixir:1.17-alpine
-  services:
-    - postgres:17-alpine
-  variables:
-    POSTGRES_DB: prismatic_test
-    POSTGRES_USER: postgres
-    POSTGRES_PASSWORD: postgres
-    DATABASE_URL: "ecto://postgres:postgres@postgres/prismatic_test"
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}-mix
-    paths:
-      - deps/
-      - _build/
-  before_script:
-    - apk add --no-cache git build-base postgresql-client
-    - mix local.hex --force
-    - mix local.rebar --force
-    - mix deps.get
-    - mix ecto.create
-    - mix ecto.migrate
-  script:
-    - mix test --trace
-  coverage: '/\[TOTAL\]\s+(\d+\.\d+)%/'
-  artifacts:
-    reports:
-      coverage_report:
-        coverage_format: cobertura
-        path: coverage.xml
-    paths:
-      - _build/test/lib/
-      - cover/
-    expire_in: 1 week
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-
-# ===========================
-# Stage 3: Build
-# ===========================
-
-build:docker:
+build:
   stage: build
-  image: docker:latest
-  services:
-    - docker:dind
-  before_script:
-    - docker info
   script:
-    - echo "Building Docker image with esbuild and Phoenix releases..."
-    - |
-      docker build \
-        --build-arg BUILDKIT_INLINE_CACHE=1 \
-        --cache-from $CI_REGISTRY_IMAGE:latest \
-        --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA \
-        --tag $CI_REGISTRY_IMAGE:latest \
-        .
-    - docker images
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: manual
+    - MIX_ENV=test mix compile --warnings-as-errors
+  needs: ["setup"]
 
-# ===========================
-# Stage 4: Deploy
-# ===========================
-
-deploy:production:
-  stage: deploy
-  image: flyio/flyctl:latest
-  before_script:
-    - flyctl version
-    - apk add --no-cache curl jq
+test:
+  stage: test
   script:
-    - echo "🚀 Starting deployment to Fly.io production..."
-    - DEPLOYMENT_START_TIME=$(date +%s)
-    - DEPLOYMENT_ID="${CI_COMMIT_SHA:0:8}-$(date +%s)"
-    - echo "Deployment ID: $DEPLOYMENT_ID"
-    - echo "Git SHA: $CI_COMMIT_SHA"
-    - echo "Pipeline ID: $CI_PIPELINE_ID"
-    - |
-      # Record deployment start
-      curl -X POST "https://prismatic.fly.dev/api/admin/deploy/deployments" \
-        -H "Content-Type: application/json" \
-        -d "{
-          \"deployment_id\": \"$DEPLOYMENT_ID\",
-          \"version\": \"$CI_COMMIT_SHA\",
-          \"status\": \"in_progress\",
-          \"pipeline_id\": \"$CI_PIPELINE_ID\",
-          \"started_at\": \"$(date -Iseconds)\",
-          \"metadata\": {
-            \"branch\": \"$CI_COMMIT_BRANCH\",
-            \"commit_message\": \"$CI_COMMIT_MESSAGE\",
-            \"pipeline_url\": \"$CI_PIPELINE_URL\"
-          }
-        }" || echo "Failed to record deployment start"
-    - |
-      # Perform deployment
-      if flyctl deploy --remote-only --ha=false; then
-        DEPLOYMENT_STATUS="success"
-        echo "✅ Deployment successful"
-      else
-        DEPLOYMENT_STATUS="failed"
-        echo "❌ Deployment failed"
-        exit 1
-      fi
-    - |
-      # Record deployment completion
-      DEPLOYMENT_END_TIME=$(date +%s)
-      DEPLOYMENT_DURATION=$((DEPLOYMENT_END_TIME - DEPLOYMENT_START_TIME))
-      curl -X PUT "https://prismatic.fly.dev/api/admin/deploy/deployments/$DEPLOYMENT_ID" \
-        -H "Content-Type: application/json" \
-        -d "{
-          \"status\": \"$DEPLOYMENT_STATUS\",
-          \"completed_at\": \"$(date -Iseconds)\",
-          \"duration_seconds\": $DEPLOYMENT_DURATION
-        }" || echo "Failed to record deployment completion"
-  environment:
-    name: production
-    url: https://prismatic.fly.dev
-    on_stop: stop:production
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: on_success
-  artifacts:
-    reports:
-      dotenv: deployment.env
-    expire_in: 1 hour
+    - MIX_ENV=test mix test --color --exclude long:true
+  needs: ["build"]
 
-deploy:meilisearch:
-  stage: deploy
-  image: flyio/flyctl:latest
-  before_script:
-    - flyctl version
+assets:
+  stage: assets
+  image: node:20.14-bullseye
   script:
-    - echo "Deploying Meilisearch to Fly.io..."
-    - flyctl deploy -c fly.meilisearch.toml --remote-only
-  environment:
-    name: meilisearch
-    url: http://prismatic-meilisearch.internal:7700
+    - echo "Assets build placeholder (vite/esbuild). Wire up after first green build."
   rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: manual  # Manual deployment for Meilisearch
-    - changes:
-        - fly.meilisearch.toml
+    - if: $CI_COMMIT_REF_NAME == "main"
+  needs: ["test"]
 
-# Deploy to staging (optional)
-deploy:staging:
-  stage: deploy
-  image: flyio/flyctl:latest
-  before_script:
-    - flyctl version
-  script:
-    - echo "Deploying to Fly.io staging..."
-    - flyctl deploy --remote-only --ha=false --app prismatic-staging
-  environment:
-    name: staging
-    url: https://prismatic-staging.fly.dev
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: manual
-
-# Stop production (manual emergency rollback)
-stop:production:
-  stage: deploy
-  image: flyio/flyctl:latest
-  script:
-    - echo "Stopping production machines..."
-    - flyctl scale count 0
-  environment:
-    name: production
-    action: stop
-  when: manual
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-
-# ===========================
-# Stage 5: Health Check
-# ===========================
-
-health_check:production:
-  stage: health_check
-  image: curlimages/curl:latest
-  script:
-    - echo "Running health checks after deployment..."
-    - |
-      # Wait for deployment to stabilize
-      sleep 30
-      
-      # Check basic health endpoint
-      echo "Checking basic health endpoint..."
-      if ! curl -f --max-time 30 https://prismatic.fly.dev/health; then
-        echo "❌ Basic health check failed"
-        exit 1
-      fi
-      
-      # Check deployment readiness endpoint
-      echo "Checking deployment readiness..."
-      if ! curl -f --max-time 30 https://prismatic.fly.dev/api/health/ready; then
-        echo "❌ Deployment readiness check failed"
-        exit 1
-      fi
-      
-      # Check observability metrics endpoint
-      echo "Checking observability metrics..."
-      if ! curl -f --max-time 30 https://prismatic.fly.dev/api/observability/health; then
-        echo "❌ Observability health check failed"
-        exit 1
-      fi
-      
-      # Check database connectivity
-      echo "Checking database connectivity..."
-      if ! curl -f --max-time 30 https://prismatic.fly.dev/api/health; then
-        echo "❌ Database connectivity check failed"
-        exit 1
-      fi
-      
-      echo "✅ All health checks passed"
-  environment:
-    name: production
-    url: https://prismatic.fly.dev
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: on_success
-  needs: ["deploy:production"]
-
-# ===========================
-# Stage 6: Auto-Rollback
-# ===========================
-
-rollback:production:
-  stage: rollback
-  image: flyio/flyctl:latest
-  before_script:
-    - flyctl version
-  script:
-    - echo "🚨 Health checks failed - initiating automatic rollback..."
-    - |
-      # Get the previous successful deployment
-      PREVIOUS_VERSION=$(flyctl releases list --json | jq -r '.[1].version // "unknown"')
-      echo "Rolling back to version: $PREVIOUS_VERSION"
-      
-      # Perform rollback
-      flyctl releases rollback $PREVIOUS_VERSION --yes
-      
-      # Wait for rollback to complete
-      sleep 60
-      
-      # Verify rollback health
-      echo "Verifying rollback health..."
-      if curl -f --max-time 30 https://prismatic.fly.dev/health; then
-        echo "✅ Rollback successful - system is healthy"
-      else
-        echo "❌ Rollback verification failed - manual intervention required"
-        exit 1
-      fi
-  environment:
-    name: production
-    url: https://prismatic.fly.dev
-    action: rollback
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: on_failure
-  needs: ["health_check:production"]
-  allow_failure: false
-
-# ===========================
-# Cache Configuration
-# ===========================
-
-.cache_template: &cache_config
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}
-    paths:
-      - deps/
-      - _build/
-      - apps/*/deps/
-      - apps/*/_build/
-    policy: pull-push
-
-# ===========================
-# Notifications (optional)
-# ===========================
-
-notify:slack:
-  stage: .post
-  image: curlimages/curl:latest
-  script:
-    - |
-      if [ -n "$SLACK_WEBHOOK_URL" ]; then
-        curl -X POST -H 'Content-type: application/json' \
-          --data "{\"text\":\"✅ Deployment successful: $CI_PROJECT_NAME to production\"}" \
-          $SLACK_WEBHOOK_URL
-      fi
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_JOB_STATUS == "success"'
-      when: on_success

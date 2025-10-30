@@ -420,7 +420,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   defp filter_by_investigation_date_range(query, "all"), do: query
 
   defp filter_by_investigation_date_range(query, "today") do
-    today = DateTime.beginning_of_day(DateTime.utc_now())
+    today = DateTime.new!(Date.utc_today(), ~T[00:00:00], "Etc/UTC")
     where(query, [i], i.inserted_at >= ^today)
   end
 

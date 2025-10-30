@@ -174,7 +174,14 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
     payload = build_payload(messages, opts, true)
     url = "#{config.base_url}/chat/completions"
 
-    case make_streaming_request(url, payload, config) do
+    result =
+      try do
+        make_streaming_request(url, payload, config)
+      rescue
+        error -> {:error, {:streaming_failed, error}}
+      end
+
+    case result do
       {:ok, chunk_stream} ->
         # Wrap stream to add telemetry on completion
         telemetry_stream =

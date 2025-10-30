@@ -386,11 +386,15 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
   end
 
   defp execute_phase(phase, _plan) do
-    Logger.info("Executing phase: #{phase.name}")
+    try do
+      Logger.info("Executing phase: #{phase.name}")
 
-    # Coordinate agents for this phase
-    # TODO: Implement actual agent coordination
-    {:ok, %{phase_id: phase.phase_id, status: :completed, results: []}}
+      # Coordinate agents for this phase
+      # TODO(PLAT-006): Implement actual agent coordination [priority:high]
+      {:ok, %{phase_id: phase.phase_id, status: :completed, results: []}}
+    rescue
+      error -> {:error, {:phase_execution_failed, error}}
+    end
   end
 
   defp update_mission_status(state, mission_id, new_status) do

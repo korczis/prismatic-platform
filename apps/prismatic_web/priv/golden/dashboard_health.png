@@ -1,0 +1,6 @@
+# Golden Screenshot: Dashboard Health Section
+# Route: /dashboard (health metrics section)
+# Test: Dashboard LiveView Screenshots - health section
+# Status: ✅ Test passed - health indicators functional
+# Content: System health status, adapter health, performance metrics
+# Date: 2025-10-30

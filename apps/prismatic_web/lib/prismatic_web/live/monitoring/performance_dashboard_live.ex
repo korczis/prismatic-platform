@@ -5,8 +5,6 @@ defmodule PrismaticWeb.Monitoring.PerformanceDashboardLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Telemetry.DashboardMetrics
-
   @impl true
   def mount(_params, _session, socket) do
     socket =

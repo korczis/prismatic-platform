@@ -37,6 +37,23 @@ defmodule PrismaticWeb.Ops.AuditStore do
   end
 
   @doc """
+  Get audit statistics for a given time range.
+
+  ## Examples
+
+      iex> PrismaticWeb.Ops.AuditStore.get_audit_stats(:last_24h)
+      %{total_events: 0, events_by_type: %{}}
+  """
+  def get_audit_stats(_time_range) do
+    # TODO(PLAT-005): Implement audit statistics aggregation [priority:medium]
+    %{
+      total_events: 0,
+      events_by_type: %{},
+      events_by_severity: %{}
+    }
+  end
+
+  @doc """
   Export audit events with filters and format.
 
   ## Parameters

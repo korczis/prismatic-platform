@@ -171,7 +171,9 @@ defmodule PrismaticWeb.Router do
     get "/auth/mfa/complete", AuthController, :mfa_complete
 
     # Health check endpoint for deployment monitoring (less strict rate limiting)
+    # Health check endpoint for deployment monitoring (less strict rate limiting)
     get "/health", ApiController, :health
+    get "/health.json", HealthController, :index
 
     # Prometheus metrics endpoint for monitoring (less strict rate limiting)
     get "/metrics", MetricsController, :index
@@ -185,7 +187,7 @@ defmodule PrismaticWeb.Router do
     pipe_through :secure_authenticated_browser
 
     live "/dashboard", RouteDashboardLive, :index
-    live "/performance", PrismaticWeb.Monitoring.PerformanceDashboardLive, :index
+    live "/performance", PerformanceDashboardLive, :index
   end
 
   scope "/", PrismaticWeb do
@@ -205,6 +207,9 @@ defmodule PrismaticWeb.Router do
 
     live "/system-health-panel", SystemHealthPanelLive, :index
 
+    # Platform Health Dashboard - Comprehensive component monitoring
+    live "/health-dashboard", HealthLive, :index
+
     # Keep old landing pages for reference
     live "/old-landing", LandingLive, :index
     live "/singularity", SingularityLive, :index
@@ -218,6 +223,9 @@ defmodule PrismaticWeb.Router do
 
     # LLM IRC Demo - Interactive chat interface demonstration
     live "/chat", LlmIrcDemoLive, :index
+
+    # One-Click Demo Run - 90-second time-to-value demonstration
+    live "/demo-run", DemoRunLive, :index
 
     # Cross-Domain Integration Dashboard - Ultimate Platform Oversight
     # live "/cross-domain", CrossDomainDashboardLive, :index
@@ -552,6 +560,10 @@ defmodule PrismaticWeb.Router do
 
     # OSINT Intelligence Hub routes
     live "/osint", OsintLive, :index
+
+    # ARCHER Supreme Investor Demo - Real OSINT Capabilities Showcase
+    live "/osint/investor-demo", Osint.InvestorDemoLive, :index
+
     live "/osint/graph", OsintGraphLive, :index
     live "/osint/graph/:investigation_id", OsintGraphLive, :investigation
 

@@ -1,0 +1,167 @@
+defmodule Mix.Tasks.Quality.MemorySafety do
+  @moduledoc """
+  Memory safety analysis - detects unsafe String.to_atom usage.
+
+  ## Rationale
+
+  `String.to_atom/1` creates unbounded atoms that are never garbage collected,
+  leading to memory leaks if used with user input or dynamic data.
+
+  ## Safe Alternatives
+
+  - `String.to_existing_atom/1` with explicit whitelist validation
+  - Maintain explicit atom registries for all valid atoms
+  - Use maps with string keys instead of atoms for dynamic data
+
+  ## Usage
+
+      mix quality.memory_safety
+      mix quality.memory_safety --count-only
+      mix quality.memory_safety --fix
+
+  ## Whitelisted Locations
+
+  - config/**/*.exs
+  - test/support/**/*.ex
+  - priv/repo/migrations/**/*.exs
+  """
+
+  use Mix.Task
+
+  @shortdoc "Detect String.to_atom violations"
+
+  @whitelist_patterns [
+    ~r{^config/},
+    ~r{^test/support/},
+    ~r{^priv/repo/migrations/}
+  ]
+
+  @impl Mix.Task
+  def run(args) do
+    count_only = "--count-only" in args
+    fix_mode = "--fix" in args
+
+    unless count_only do
+      Mix.shell().info("🔍 Scanning for String.to_atom violations...\n")
+    end
+
+    violations = scan_for_violations()
+    violations = filter_whitelisted(violations)
+
+    if count_only do
+      if Enum.empty?(violations) do
+        :ok
+      else
+        {:error, length(violations)}
+      end
+    else
+      if Enum.empty?(violations) do
+        Mix.shell().info("✅ No String.to_atom violations found")
+        :ok
+      else
+        print_violations(violations)
+
+        if fix_mode do
+          suggest_fixes(violations)
+        end
+
+        Mix.raise("Found #{length(violations)} String.to_atom violations")
+      end
+    end
+  end
+
+  defp scan_for_violations do
+    elixir_files = Path.wildcard("**/*.{ex,exs}", match_dot: false)
+
+    Enum.flat_map(elixir_files, fn file ->
+      file
+      |> File.read!()
+      |> String.split("\n")
+      |> Enum.with_index(1)
+      |> Enum.filter(fn {line, _line_num} ->
+        String.contains?(line, "String.to_atom(")
+      end)
+      |> Enum.map(fn {line, line_num} ->
+        %{
+          file: file,
+          line: line_num,
+          content: String.trim(line)
+        }
+      end)
+    end)
+  end
+
+  defp filter_whitelisted(violations) do
+    Enum.reject(violations, fn violation ->
+      Enum.any?(@whitelist_patterns, fn pattern ->
+        Regex.match?(pattern, violation.file)
+      end)
+    end)
+  end
+
+  defp print_violations(violations) do
+    Mix.shell().error("❌ String.to_atom violations found:\n")
+
+    violations
+    |> Enum.group_by(& &1.file)
+    |> Enum.each(fn {file, file_violations} ->
+      Mix.shell().error("📁 #{file}")
+
+      Enum.each(file_violations, fn violation ->
+        Mix.shell().error("   Line #{violation.line}: #{violation.content}")
+      end)
+
+      Mix.shell().error("")
+    end)
+
+    Mix.shell().error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+    Mix.shell().error("Total violations: #{length(violations)}")
+    Mix.shell().error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
+  end
+
+  defp suggest_fixes(violations) do
+    Mix.shell().info("💡 Suggested Fixes:\n")
+
+    Mix.shell().info("""
+    1. Use String.to_existing_atom/1 with whitelist:
+
+       @valid_events ~w(user_created user_updated user_deleted)a
+
+       def process_event(event_name) when event_name in @valid_events do
+         event_name
+       end
+
+    2. Use try/rescue for safe conversion:
+
+       try do
+         String.to_existing_atom(event_name)
+       rescue
+         ArgumentError -> {:error, :invalid_event}
+       end
+
+    3. Use string keys instead of atoms:
+
+       # Instead of: %{String.to_atom(key) => value}
+       # Use: %{key => value}
+    """)
+
+    Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
+
+    Enum.each(violations, fn violation ->
+      Mix.shell().info("#{violation.file}:#{violation.line}")
+      Mix.shell().info("  Current: #{violation.content}")
+      Mix.shell().info("  Suggest: " <> generate_fix_suggestion(violation.content))
+      Mix.shell().info("")
+    end)
+  end
+
+  defp generate_fix_suggestion(line) do
+    cond do
+      String.contains?(line, "String.to_atom(") ->
+        String.replace(line, "String.to_atom(", "String.to_existing_atom(")
+
+      true ->
+        "Review and implement whitelist validation"
+    end
+  end
+end

@@ -85,55 +85,20 @@ defmodule PrismaticWeb.Ops.OperationLive do
 
   @impl true
   def handle_event("update_status", %{"status" => status}, socket) do
-    operation = socket.assigns.operation
-    user = socket.assigns.current_user
-    status_atom = String.to_existing_atom(status)
+    # TODO(PLAT-001): Implement update_operation_status/3 function [priority:medium]
+    _ = status
+    socket = put_flash(socket, :info, "Status update feature coming soon")
 
-    case Ops.update_operation_status(user, operation, status_atom) do
-      {:ok, updated_operation} ->
-        socket =
-          socket
-          |> assign(:operation, updated_operation)
-          |> put_flash(:info, "Operation status updated to #{status}")
-
-        {:noreply, socket}
-
-      {:error, :unauthorized} ->
-        {:noreply, put_flash(socket, :error, "You don't have permission to update this operation")}
-
-      {:error, changeset} ->
-        errors = Ecto.Changeset.traverse_errors(changeset, fn {msg, _opts} -> msg end)
-        error_msg = errors |> Map.values() |> List.flatten() |> Enum.join(", ")
-        {:noreply, put_flash(socket, :error, "Failed to update status: #{error_msg}")}
-    end
+    {:noreply, socket}
   end
 
   @impl true
   def handle_event("execute_playbook", %{"playbook_id" => playbook_id, "variables" => variables}, socket) do
-    user = socket.assigns.current_user
+    # TODO(PLAT-002): Implement get_playbook/2 and execute_playbook/3 [priority:medium]
+    _ = {playbook_id, variables}
+    socket = put_flash(socket, :info, "Playbook execution feature coming soon")
 
-    case Ops.get_playbook(user, playbook_id) do
-      {:ok, playbook} ->
-        case Ops.execute_playbook(user, playbook, variables) do
-          {:ok, execution} ->
-            socket =
-              socket
-              |> assign(:executing_playbook, playbook.id)
-              |> assign(:executions, [execution | socket.assigns.executions])
-              |> put_flash(:info, "Playbook execution started")
-
-            {:noreply, socket}
-
-          {:error, reason} ->
-            {:noreply, put_flash(socket, :error, "Failed to execute playbook: #{inspect(reason)}")}
-        end
-
-      {:error, :not_found} ->
-        {:noreply, put_flash(socket, :error, "Playbook not found")}
-
-      {:error, :unauthorized} ->
-        {:noreply, put_flash(socket, :error, "You don't have permission to execute this playbook")}
-    end
+    {:noreply, socket}
   end
 
   @impl true
@@ -280,18 +245,11 @@ defmodule PrismaticWeb.Ops.OperationLive do
   # Private helper functions
 
   defp load_related_data(socket) do
-    operation = socket.assigns.operation
-    user = socket.assigns.current_user
-
-    # Load related data based on user permissions
-    playbooks = Ops.list_playbooks(user, %{operation_id: operation.id})
-    executions = Ops.list_executions(user, %{operation_id: operation.id})
-    metrics = Ops.get_metrics(user, %{operation_id: operation.id})
-
+    # TODO(PLAT-003): Implement list_playbooks/2, list_executions/2, get_metrics/2 [priority:medium]
     socket
-    |> assign(:playbooks, playbooks)
-    |> assign(:executions, executions)
-    |> assign(:metrics, metrics)
+    |> assign(:playbooks, [])
+    |> assign(:executions, [])
+    |> assign(:metrics, [])
     |> assign(:loading, false)
   end
 

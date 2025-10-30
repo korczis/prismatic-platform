@@ -254,6 +254,14 @@ defmodule Prismatic.Umbrella.MixProject do
       docs: ["docs", "cmd mix docs"],
       quality: ["format", "credo --strict", "dialyzer"],
 
+      # 🎯 ARCHER SUPREME: Brutal One-Liner Archive + Claude Deployment
+      archive: ["prismatic.archive"],
+      "archive.claude": ["prismatic.archive --claude"],
+      "archive.brutal": ["prismatic.archive --brutal"],
+      "archive.s3": ["prismatic.archive --upload s3"],
+      "deploy.claude": ["prismatic.archive --claude"],
+      backup: ["prismatic.archive --upload s3"],
+
       # Static Hygiene Gates (Memory Safety + Performance)
       "hygiene.scan": ["cmd bash $PWD/scripts/hygiene-check.sh"],
       "hygiene.strict": ["cmd bash $PWD/scripts/hygiene-check.sh --strict"],

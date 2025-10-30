@@ -18,10 +18,12 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   alias Prismatic.Crawler.Idner.Article
   alias Prismatic.Crawler.Idner.CrawlJob
   alias Prismatic.Crawler.IdnerCz
-  alias Prismatic.Crawler.Workers.IdnerCzWorker
   alias Prismatic.Repo
 
   require Logger
+
+  # TODO(PLAT-009): Implement Prismatic.Crawler.Workers.IdnerCzWorker module [priority:medium]
+  # Stubbed module functions below until real implementation exists
 
   @update_interval 5_000
 
@@ -655,5 +657,25 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
     minutes = div(seconds, 60)
     remaining_seconds = rem(seconds, 60)
     "#{minutes}m #{remaining_seconds}s"
+  end
+
+  # Stub module for Prismatic.Crawler.Workers.IdnerCzWorker until implemented
+  defmodule IdnerCzWorker do
+    @moduledoc false
+
+    def enqueue_full_crawl(_opts) do
+      # TODO(PLAT-009): Implement full crawl job enqueuing [priority:medium]
+      {:error, :not_implemented}
+    end
+
+    def enqueue_incremental_crawl do
+      # TODO(PLAT-009): Implement incremental crawl job enqueuing [priority:medium]
+      {:error, :not_implemented}
+    end
+
+    def enqueue_category_crawl(_category) do
+      # TODO(PLAT-009): Implement category crawl job enqueuing [priority:medium]
+      {:error, :not_implemented}
+    end
   end
 end

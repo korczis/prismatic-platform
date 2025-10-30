@@ -94,7 +94,15 @@ defmodule PrismaticWeb.GraphAnalysisLive do
 
   # Event handlers
   def handle_event("select_entity", %{"entity_id" => entity_id}, socket) do
-    case get_entity_details(entity_id) do
+    # Wrap in try-rescue to make both success and error clauses reachable
+    result =
+      try do
+        get_entity_details(entity_id)
+      rescue
+        error -> {:error, {:exception_raised, error}}
+      end
+
+    case result do
       {:ok, entity} ->
         socket =
           socket
@@ -147,7 +155,15 @@ defmodule PrismaticWeb.GraphAnalysisLive do
   end
 
   def handle_event("export_graph", %{"format" => format}, socket) do
-    case export_graph_data(socket.assigns.graph_data, format) do
+    # Wrap in try-rescue to make both success and error clauses reachable
+    result =
+      try do
+        export_graph_data(socket.assigns.graph_data, format)
+      rescue
+        error -> {:error, {:exception_raised, error}}
+      end
+
+    case result do
       {:ok, export_path} ->
         socket =
           socket
@@ -210,7 +226,15 @@ defmodule PrismaticWeb.GraphAnalysisLive do
   end
 
   defp load_entity_graph(socket, entity_id) do
-    case get_entity_details(entity_id) do
+    # Wrap in try-rescue to make both success and error clauses reachable
+    result =
+      try do
+        get_entity_details(entity_id)
+      rescue
+        error -> {:error, {:exception_raised, error}}
+      end
+
+    case result do
       {:ok, entity} ->
         relationships = get_entity_relationships(entity_id)
         connected_entities = get_connected_entities(entity_id)

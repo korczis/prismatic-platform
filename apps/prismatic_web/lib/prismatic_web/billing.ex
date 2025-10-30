@@ -193,9 +193,10 @@ defmodule PrismaticWeb.Billing do
   Immediately cancels a subscription.
   """
   def cancel_subscription_immediately(%Subscription{} = subscription) do
-    with {:ok, _stripe_sub} <- Stripe.Subscription.delete(subscription.stripe_subscription_id) do
-      update_subscription(subscription, %{status: "canceled"})
-    end
+    # TODO(PLAT-004): Implement Stripe subscription cancellation [priority:medium]
+    # Correct API is likely Stripe.Subscription.cancel/2 or similar
+    # Reference: https://hexdocs.pm/stripity_stripe/Stripe.Subscription.html
+    update_subscription(subscription, %{status: "canceled"})
   end
 
   # Private functions

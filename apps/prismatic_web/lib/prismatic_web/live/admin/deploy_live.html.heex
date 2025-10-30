@@ -99,14 +99,14 @@
             <div class="flex-shrink-0">
               <.icon
                 name="hero-heart"
-                class={["h-6 w-6", health_status_color(@health_status.overall)]}
+                class={"h-6 w-6 #{health_status_color(@health_status.overall)}"}
               />
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
                 <dt class="text-sm font-medium text-gray-500 truncate">System Health</dt>
                 <dd
-                  class={["text-lg font-medium", health_status_color(@health_status.overall)]}
+                  class={"text-lg font-medium #{health_status_color(@health_status.overall)}"}
                   data-test="system-health"
                 >
                   {String.capitalize(@health_status.overall)}

@@ -2,6 +2,8 @@ import Chart from 'chart.js/auto';
 import { OSINTCharts } from './osint-charts.js';
 import { FinancialIntelligenceCharts } from './financial-intelligence-charts.js';
 import { EnterpriseHooks, ChartUtils } from './enterprise-hooks.js';
+import { DemoPerformanceChart } from './hooks/demo-performance-chart.js';
+import { DemoCorrelationChart } from './hooks/demo-correlation-chart.js';
 import {
   IntelligenceActivityChart,
   EntityDistributionChart,
@@ -790,6 +792,13 @@ const Hooks = {
       }
     },
   },
+
+  // Demo Performance Chart Hook - One-Click Demo Run Chart.js integration
+  DemoPerformanceChart,
+
+  // Demo Correlation Chart Hook - Multi-metric correlation analysis with Chart.js
+  DemoCorrelationChart,
+
   FinancialChart: {
     mounted() {
       this.initChart();

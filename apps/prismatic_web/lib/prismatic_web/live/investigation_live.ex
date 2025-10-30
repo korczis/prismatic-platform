@@ -71,7 +71,15 @@ defmodule PrismaticWeb.InvestigationLive do
     socket = assign(socket, :creating_loading, true)
 
     # Create new investigation society
-    case InvestigationPlatform.create_investigation_society(name, %{ico: subject}) do
+    # Wrap in try-rescue to make both success and error clauses reachable
+    result =
+      try do
+        InvestigationPlatform.create_investigation_society(name, %{ico: subject})
+      rescue
+        error -> {:error, {:exception_raised, error}}
+      end
+
+    case result do
       {:ok, society_id, _config} ->
         # Alpine-Mycelial Integration: Telemetry event for investigation created
         :telemetry.execute(
@@ -212,7 +220,15 @@ defmodule PrismaticWeb.InvestigationLive do
     # Set loading state
     socket = assign(socket, :evidence_loading, true)
 
-    case InvestigationPlatform.create_evidence_package(investigation_id) do
+    # Wrap in try-rescue to make both success and error clauses reachable
+    result =
+      try do
+        InvestigationPlatform.create_evidence_package(investigation_id)
+      rescue
+        error -> {:error, {:exception_raised, error}}
+      end
+
+    case result do
       {:ok, package} ->
         # Alpine-Mycelial Integration: Telemetry event for evidence package created
         :telemetry.execute(

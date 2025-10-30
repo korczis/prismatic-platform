@@ -38,7 +38,9 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
   use PrismaticWeb, :live_view
 
   alias Phoenix.PubSub
-  alias Prismatic.StrategicOps.Planner
+
+  # TODO(PLAT-006): Implement Prismatic.StrategicOps.Planner module [priority:medium]
+  # Stubbed module functions below until real implementation exists
 
   @operations [
     %{
@@ -914,4 +916,19 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
   defp complexity_text(:low), do: "Low"
   defp complexity_text(:medium), do: "Medium"
   defp complexity_text(:high), do: "High"
+
+  # Stub module for Prismatic.StrategicOps.Planner until implemented
+  defmodule Planner do
+    @moduledoc false
+
+    def health_check do
+      # TODO(PLAT-006): Implement health check logic [priority:medium]
+      {:ok, :healthy}
+    end
+
+    def list_active_campaigns do
+      # TODO(PLAT-006): Implement campaign listing [priority:medium]
+      []
+    end
+  end
 end

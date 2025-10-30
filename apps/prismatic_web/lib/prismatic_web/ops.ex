@@ -103,6 +103,14 @@ defmodule PrismaticWeb.Ops do
   end
 
   @doc """
+  Updates an operation with new attributes.
+  """
+  def update_operation(_user, _operation_id, _attrs) do
+    # TODO(PLAT-010): Implement operation update logic [priority:medium]
+    {:error, :not_implemented}
+  end
+
+  @doc """
   Gets operations statistics for dashboard display.
   """
   def get_operations_stats(user, time_range \\ :last_24h) do

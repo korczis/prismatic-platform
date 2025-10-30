@@ -912,7 +912,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
               _ -> "hero-question-mark-circle"
             end
           }
-          class={["w-6 h-6", get_status_icon_class(@status)]}
+          class={"w-6 h-6 #{get_status_icon_class(@status)}"}
         />
       </div>
       <p class="text-sm font-medium text-gray-900 dark:text-white">{@name}</p>
@@ -1041,7 +1041,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
         <div class="flex-shrink-0">
           <.icon
             name={@icon}
-            class={["w-8 h-8", get_color_class(@color)]}
+            class={"w-8 h-8 #{get_color_class(@color)}"}
           />
         </div>
         <div class="ml-4">

@@ -8,6 +8,8 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
 
   use PrismaticWeb, :live_view
 
+  import Ecto.Query, only: [order_by: 2, limit: 2]
+
   alias Prismatic.Prompts.PromptQueue
   alias Prismatic.Prompts.PromptRun
   alias Prismatic.Repo
@@ -28,15 +30,17 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
 
     # Blackboard: Session tracking
     try do
-      Prismatic.Blackboard.write_frame(
-        "prompt_ide:session:#{session_id}",
-        %{
+      Prismatic.Blackboard.post_frame(%{
+        frame_id: "prompt_ide:session:#{session_id}",
+        type: :session_tracking,
+        data: %{
           user_id: user_id,
           mounted_at: DateTime.utc_now(),
           last_activity: DateTime.utc_now()
         },
-        ttl: to_timeout(day: 1)
-      )
+        # 1 day in seconds
+        metadata: %{ttl: 86_400}
+      })
     rescue
       error ->
         Logger.warning("Failed to write session to Blackboard: #{inspect(error)}")
@@ -52,6 +56,13 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
      |> assign(:recent_runs, [])
      |> assign(:selected_client, "local")
      |> assign(:available_clients, ["local", "claude", "openrouter"])
+     # K1: LLM Runtime Integration - UI State
+     |> assign(:llm_runtime, :auto)
+     |> assign(:llm_models, [])
+     |> assign(:llm_health, %{ollama: :unknown, llamacpp: :unknown, lmstudio: :unknown})
+     |> assign(:streaming_active, false)
+     |> assign(:fallback_banner, nil)
+     |> assign(:selected_model, nil)
      |> load_recent_runs()}
   end
 
@@ -148,6 +159,46 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
      |> assign(:stream_status, :idle)}
   end
 
+  # K1: LLM Runtime Control Event Handlers (UI Placeholders)
+  def handle_event("select_runtime", %{"value" => runtime}, socket) do
+    # K1: Placeholder - Backend integration in K2
+    runtime_atom = String.to_existing_atom(runtime)
+
+    {:noreply,
+     socket
+     |> assign(:llm_runtime, runtime_atom)
+     |> put_flash(:info, "Runtime selected: #{runtime}")}
+  end
+
+  def handle_event("select_model", %{"value" => model_id}, socket) do
+    # K1: Placeholder - Backend integration in K2
+    {:noreply,
+     socket
+     |> assign(:selected_model, model_id)
+     |> put_flash(:info, "Model selected: #{model_id}")}
+  end
+
+  def handle_event("stop_stream", _params, socket) do
+    # K1: Placeholder - Backend integration in K2
+    {:noreply,
+     socket
+     |> assign(:streaming_active, false)
+     |> put_flash(:warning, "Stream stopped")}
+  end
+
+  def handle_event("refresh_health", _params, socket) do
+    # K1: Placeholder - Backend integration in K2
+    {:noreply,
+     socket
+     |> assign(:llm_health, %{ollama: :unknown, llamacpp: :unknown, lmstudio: :unknown})
+     |> put_flash(:info, "Health check initiated")}
+  end
+
+  def handle_event("dismiss_banner", _params, socket) do
+    # K1: Dismiss fallback banner
+    {:noreply, assign(socket, :fallback_banner, nil)}
+  end
+
   # PubSub event handlers
   @impl true
   def handle_info({:start, data}, socket) do
@@ -226,8 +277,8 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
   defp load_recent_runs(socket) do
     recent_runs =
       PromptRun
-      |> Ecto.Query.order_by(desc: :started_at)
-      |> Ecto.Query.limit(10)
+      |> order_by(desc: :started_at)
+      |> limit(10)
       |> Repo.all()
 
     assign(socket, :recent_runs, recent_runs)

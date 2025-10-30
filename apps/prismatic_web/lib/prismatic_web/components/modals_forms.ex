@@ -161,7 +161,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
 
   def confirmation_modal(assigns) do
     ~H"""
-    <.modal id={@id} title={@title} size={:small} on_cancel={@on_cancel}>
+    <.modal id={@id} title={@title} size="small" on_cancel={@on_cancel}>
       <div class="text-center">
         <div class={[
           "mx-auto flex items-center justify-center h-12 w-12 rounded-full mb-4",

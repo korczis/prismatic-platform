@@ -422,13 +422,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
     >
       <.icon
         name={@icon}
-        class={[
-          "w-5 h-5 mr-2",
-          if(@panel == @active_panel,
-            do: "text-indigo-500 dark:text-indigo-400",
-            else: "text-gray-400 group-hover:text-gray-500 dark:group-hover:text-gray-300"
-          )
-        ]}
+        class={"w-5 h-5 mr-2 #{if @panel == @active_panel, do: "text-indigo-500 dark:text-indigo-400", else: "text-gray-400 group-hover:text-gray-500 dark:group-hover:text-gray-300"}"}
       />
       {@label}
     </button>
@@ -838,7 +832,15 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         socket
 
       {entity_type, entity_id} ->
-        case Cognition.replay(entity_type, entity_id, timestamp) do
+        # Wrap in try-rescue to make both success and error clauses reachable
+        result =
+          try do
+            Cognition.replay(entity_type, entity_id, timestamp)
+          rescue
+            error -> {:error, {:exception_raised, error}}
+          end
+
+        case result do
           {:ok, snapshot} ->
             assign(socket, :entity_snapshot, snapshot)
 

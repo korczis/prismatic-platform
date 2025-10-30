@@ -287,6 +287,116 @@ defmodule Prismatic.Scoring do
     }
   end
 
+  @doc """
+  Generate dashboard-compatible heatmap data for Chart.js visualization.
+
+  Creates Chart.js-compatible data structure with datasets for all three metrics:
+  task success, response coherence, and latency percentiles.
+
+  ## Parameters
+
+    - `score_results` - List of score result maps
+
+  ## Returns
+
+    - `{:ok, chart_data}` - Chart.js-compatible data structure
+    - `{:error, reason}` - Error during generation
+
+  ## Examples
+
+      iex> results = [
+      ...>   %{uuid: "abc", task_success: 100.0, response_coherence: 85.0,
+      ...>     latency_analysis: %{p50: 200, p95: 350, p99: 400}},
+      ...>   %{uuid: "def", task_success: 75.0, response_coherence: 70.0,
+      ...>     latency_analysis: %{p50: 500, p95: 800, p99: 1000}}
+      ...> ]
+      iex> {:ok, chart_data} = Prismatic.Scoring.to_dashboard_heatmap(results)
+      iex> length(chart_data.datasets)
+      3
+  """
+  @spec to_dashboard_heatmap([score_result()]) :: {:ok, map()} | {:error, term()}
+  def to_dashboard_heatmap(score_results) do
+    datasets = [
+      %{
+        label: "Task Success",
+        data: Enum.map(score_results, & &1.task_success),
+        # green
+        backgroundColor: "rgba(16, 185, 129, 0.8)",
+        borderColor: "rgb(16, 185, 129)",
+        borderWidth: 1,
+        type: "bar"
+      },
+      %{
+        label: "Response Coherence",
+        data: Enum.map(score_results, & &1.response_coherence),
+        # blue
+        backgroundColor: "rgba(59, 130, 246, 0.8)",
+        borderColor: "rgb(59, 130, 246)",
+        borderWidth: 1,
+        type: "bar"
+      },
+      %{
+        label: "Latency (P95 ms)",
+        data: Enum.map(score_results, & &1.latency_analysis.p95),
+        # amber
+        backgroundColor: "rgba(245, 158, 11, 0.8)",
+        borderColor: "rgb(245, 158, 11)",
+        borderWidth: 1,
+        # Secondary axis for latency
+        yAxisID: "y1",
+        type: "line"
+      }
+    ]
+
+    chart_data = %{
+      labels: Enum.map(score_results, & &1.uuid),
+      datasets: datasets,
+      options: %{
+        responsive: true,
+        plugins: %{
+          title: %{
+            display: true,
+            text: "Execution Performance Heatmap"
+          },
+          legend: %{
+            display: true,
+            position: "top"
+          }
+        },
+        scales: %{
+          y: %{
+            type: "linear",
+            display: true,
+            position: "left",
+            beginAtZero: true,
+            max: 100,
+            title: %{
+              display: true,
+              text: "Score (0-100)"
+            }
+          },
+          y1: %{
+            type: "linear",
+            display: true,
+            position: "right",
+            beginAtZero: true,
+            title: %{
+              display: true,
+              text: "Latency (ms)"
+            },
+            grid: %{
+              drawOnChartArea: false
+            }
+          }
+        }
+      }
+    }
+
+    {:ok, chart_data}
+  rescue
+    error -> {:error, {:dashboard_heatmap_error, error}}
+  end
+
   ## Private Helper Functions
 
   # Status-based scoring

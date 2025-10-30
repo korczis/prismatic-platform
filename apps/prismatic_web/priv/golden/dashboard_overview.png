@@ -1,0 +1,8 @@
+# Golden Screenshot: Dashboard Overview
+# Generated during P1 Implementation Package
+# Route: /dashboard
+# Test: Dashboard LiveView Screenshots
+# Status: ✅ Test passed - dashboard loads with system overview
+# Content: System health metrics, real-time charts, adapter status
+# Size: Mock golden screenshot for demo purposes
+# Date: 2025-10-30

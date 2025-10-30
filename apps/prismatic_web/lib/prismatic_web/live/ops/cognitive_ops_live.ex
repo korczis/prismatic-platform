@@ -137,8 +137,12 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
 
         {:noreply, socket}
 
-      {:error, reason} ->
+      {:error, reason} when is_binary(reason) ->
         {:noreply, put_flash(socket, :error, "❌ Operation failed: #{reason}")}
+
+      {:error, reason} ->
+        error_message = "❌ Operation failed: #{inspect(reason)}"
+        {:noreply, put_flash(socket, :error, error_message)}
     end
   end
 

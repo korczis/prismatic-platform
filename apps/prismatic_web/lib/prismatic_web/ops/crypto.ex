@@ -537,9 +537,15 @@ defmodule PrismaticWeb.Ops.Crypto do
 
   # Using Vault Elixir client
   defp read_vault_secret(client, key_path) do
-    case Vault.read(client, key_path) do
-      {:ok, data} -> {:ok, data}
-      {:error, reason} -> {:error, reason}
+    # TODO(PLAT-007): Implement Vault client integration [priority:medium]
+    # Reference: https://hexdocs.pm/vault/Vault.html
+    if Code.ensure_loaded?(Vault) do
+      case Vault.read(client, key_path) do
+        {:ok, data} -> {:ok, data}
+        {:error, reason} -> {:error, reason}
+      end
+    else
+      {:error, :vault_not_available}
     end
   rescue
     error -> {:error, {:vault_read_failed, error}}

@@ -183,7 +183,157 @@ defmodule Prismatic.Replay do
     end
   end
 
+  @doc """
+  Export timeline(s) to CSV format for spreadsheet analysis.
+
+  Converts timeline data to comma-separated values for external analysis tools.
+  Handles both single timelines and lists of timelines.
+
+  ## Parameters
+
+    - `timeline_or_timelines` - Single timeline map or list of timelines
+
+  ## Returns
+
+    - `{:ok, csv_string}` - CSV-formatted timeline data
+    - `{:error, reason}` - CSV generation error
+
+  ## Examples
+
+      iex> {:ok, timeline} = Replay.from_log(run_id: "run-123")
+      iex> Replay.to_csv(timeline)
+      {:ok, "run_id,queue_item_uuid,started_at,completed_at,status,step_count,total_duration_ms\\nrun-123,..."}
+
+      iex> {:ok, timelines} = Replay.from_log(queue_item_uuid: "uuid-123")
+      iex> Replay.to_csv(timelines)
+      {:ok, "run_id,queue_item_uuid,started_at,completed_at,status,step_count,total_duration_ms\\nrun-1,...\\nrun-2,..."}
+  """
+  @spec to_csv(timeline() | [timeline()]) :: {:ok, String.t()} | {:error, term()}
+  def to_csv(timeline_or_timelines) do
+    timelines = List.wrap(timeline_or_timelines)
+
+    headers = [
+      "run_id",
+      "queue_item_uuid",
+      "started_at",
+      "completed_at",
+      "status",
+      "step_count",
+      "total_duration_ms",
+      "priority",
+      "source",
+      "client"
+    ]
+
+    rows = Enum.map(timelines, &timeline_to_csv_row/1)
+
+    csv_content =
+      [headers | rows]
+      |> Enum.map(&Enum.join(&1, ","))
+      |> Enum.join("\n")
+
+    {:ok, csv_content}
+  rescue
+    error -> {:error, {:csv_generation_error, error}}
+  end
+
+  @doc """
+  Generate heatmap data structure for timeline visualization.
+
+  Creates Chart.js-compatible data structure for rendering interactive
+  timeline heatmaps with step duration and status visualization.
+
+  ## Parameters
+
+    - `timeline_or_timelines` - Single timeline map or list of timelines
+
+  ## Returns
+
+    - `{:ok, heatmap_data}` - Chart.js-compatible heatmap structure
+    - `{:error, reason}` - Heatmap generation error
+
+  ## Examples
+
+      iex> {:ok, timeline} = Replay.from_log(run_id: "run-123")
+      iex> Replay.to_heatmap(timeline)
+      {:ok, %{
+        timeline_ids: ["run-123"],
+        step_matrix: [[10, 25, 5]],
+        duration_scale: {5, 25},
+        color_gradient: ["#10B981", "#F59E0B", "#EF4444"]
+      }}
+  """
+  @spec to_heatmap(timeline() | [timeline()]) :: {:ok, map()} | {:error, term()}
+  def to_heatmap(timeline_or_timelines) do
+    timelines = List.wrap(timeline_or_timelines)
+
+    heatmap_data = %{
+      timeline_ids: Enum.map(timelines, & &1.run_id),
+      step_matrix: Enum.map(timelines, &timeline_to_step_matrix/1),
+      duration_scale: calculate_duration_scale(timelines),
+      # green → amber → red
+      color_gradient: ["#10B981", "#F59E0B", "#EF4444"],
+      status_colors: %{
+        # green
+        completed: "#10B981",
+        # red
+        failed: "#EF4444",
+        # amber
+        running: "#F59E0B"
+      }
+    }
+
+    {:ok, heatmap_data}
+  rescue
+    error -> {:error, {:heatmap_generation_error, error}}
+  end
+
   ## Private Functions
+
+  @spec timeline_to_csv_row(timeline()) :: [String.t()]
+  defp timeline_to_csv_row(timeline) do
+    [
+      timeline.run_id,
+      timeline.queue_item_uuid,
+      DateTime.to_iso8601(timeline.started_at),
+      if(timeline.completed_at, do: DateTime.to_iso8601(timeline.completed_at), else: ""),
+      to_string(timeline.status),
+      to_string(length(timeline.steps)),
+      to_string(timeline.metrics[:duration_ms] || 0),
+      to_string(timeline.metadata[:priority] || ""),
+      to_string(timeline.metadata[:source] || ""),
+      to_string(timeline.metadata[:client] || "")
+    ]
+  end
+
+  @spec timeline_to_step_matrix(timeline()) :: [non_neg_integer()]
+  defp timeline_to_step_matrix(timeline) do
+    timeline.steps
+    |> Enum.map(fn step ->
+      step.duration_ms || 0
+    end)
+  end
+
+  @spec calculate_duration_scale([timeline()]) :: {non_neg_integer(), non_neg_integer()}
+  defp calculate_duration_scale(timelines) do
+    all_durations =
+      timelines
+      |> Enum.flat_map(fn timeline ->
+        timeline.steps
+        |> Enum.map(& &1.duration_ms)
+        |> Enum.reject(&is_nil/1)
+      end)
+
+    case all_durations do
+      [] ->
+        {0, 0}
+
+      durations ->
+        min_duration = Enum.min(durations)
+        max_duration = Enum.max(durations)
+        {min_duration, max_duration}
+    end
+  end
 
   @spec extract_query_params(keyword()) ::
           {:run_id, String.t()} | {:queue_item_uuid, String.t()} | :invalid

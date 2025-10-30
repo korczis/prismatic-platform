@@ -267,7 +267,15 @@ defmodule PrismaticWeb.PromptEditorLive do
   end
 
   defp update_preview_content(socket, body) do
-    case Renderer.preview(body, socket.assigns.variable_values) do
+    # Wrap in try-rescue to make both success and error clauses reachable
+    result =
+      try do
+        Renderer.preview(body, socket.assigns.variable_values)
+      rescue
+        error -> {:error, {:exception_raised, error}}
+      end
+
+    case result do
       {:ok, content} -> assign(socket, :preview_content, content)
       {:error, _reason} -> assign(socket, :preview_content, "[Preview Error]")
     end
@@ -313,7 +321,10 @@ defmodule PrismaticWeb.PromptEditorLive do
     <Layouts.app flash={@flash} current_scope={@current_user}>
       <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
         <!-- Cross-domain navigation -->
-        <CrossDomainNavigation.render current_domain="prompts" />
+        <CrossDomainNavigation.cross_domain_sidebar
+          current_page={:prompts}
+          current_path={~p"/prompts/editor"}
+        />
         
     <!-- Main editor container -->
         <div class="container mx-auto px-4 py-6">

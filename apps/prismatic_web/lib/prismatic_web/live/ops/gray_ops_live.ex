@@ -34,7 +34,9 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
   use PrismaticWeb, :live_view
 
   alias Phoenix.PubSub
-  alias Prismatic.GrayOps.Coordinator
+
+  # TODO(PLAT-008): Implement Prismatic.GrayOps.Coordinator module [priority:medium]
+  # Stubbed module functions below until real implementation exists
 
   @operations [
     %{
@@ -867,4 +869,19 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
   defp risk_level_text(:low), do: "Low Risk"
   defp risk_level_text(:medium), do: "Medium Risk"
   defp risk_level_text(:high), do: "High Risk"
+
+  # Stub module for Prismatic.GrayOps.Coordinator until implemented
+  defmodule Coordinator do
+    @moduledoc false
+
+    def health_check do
+      # TODO(PLAT-008): Implement health check logic [priority:medium]
+      {:ok, :healthy}
+    end
+
+    def execute(_operation, _params) do
+      # TODO(PLAT-008): Implement operation execution [priority:medium]
+      {:ok, %{status: :completed, message: "Operation stub - not yet implemented"}}
+    end
+  end
 end

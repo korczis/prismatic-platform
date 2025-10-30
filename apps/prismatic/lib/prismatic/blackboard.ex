@@ -297,6 +297,22 @@ defmodule Prismatic.Blackboard do
   end
 
   @doc """
+  Health check for Blackboard GenServer.
+  Returns :ok if the process is alive and responsive.
+  """
+  @spec ping() :: :ok | {:error, term()}
+  def ping do
+    try do
+      case GenServer.call(__MODULE__, :ping, 5000) do
+        :pong -> :ok
+        _ -> {:error, :unexpected_response}
+      end
+    catch
+      :exit, reason -> {:error, {:process_exit, reason}}
+    end
+  end
+
+  @doc """
   Sets the control strategy for frame/KS activation.
 
   ## Strategies
@@ -691,6 +707,11 @@ defmodule Prismatic.Blackboard do
     Logger.info("Blackboard started with control strategy: #{inspect(control_strategy)}")
 
     {:ok, state}
+  end
+
+  @impl true
+  def handle_call(:ping, _from, state) do
+    {:reply, :pong, state}
   end
 
   @impl true

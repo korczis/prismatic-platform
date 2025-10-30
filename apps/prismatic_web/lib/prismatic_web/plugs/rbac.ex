@@ -25,7 +25,10 @@ defmodule PrismaticWeb.Plugs.RBAC do
     resource = Keyword.get(opts, :resource, nil)
     user = conn.assigns[:current_user]
 
-    if user && Policy.can?(user, action, resource) do
+    # Combine action and resource into a permission tuple for Policy.can?/2
+    permission = if resource, do: {action, resource}, else: action
+
+    if user && Policy.can?(user, permission) do
       conn
     else
       conn
