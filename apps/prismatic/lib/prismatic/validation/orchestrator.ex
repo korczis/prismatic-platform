@@ -75,6 +75,7 @@ defmodule Prismatic.Validation.Orchestrator do
 
   require Logger
 
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias Prismatic.Validation.Policy
 
   alias Prismatic.Validation.Adapters.{
@@ -194,6 +195,19 @@ defmodule Prismatic.Validation.Orchestrator do
   def handle_call({:validate, request}, _from, state) do
     session_id = generate_session_id(state.session_count)
 
+    # Emit mycelial step_enqueued event
+    RuntimeAdapter.step_enqueued(
+      session_id,
+      session_id,
+      :validation_orchestrator,
+      "validation-#{session_id}",
+      %{
+        investigation_id: request.investigation_id,
+        validation_type: request.validation_type,
+        adapters: determine_adapters(request.validation_type)
+      }
+    )
+
     # Check idempotency (simplified - always create new session for tests)
     # In production, this would check DB for existing sessions
     _idempotence_check =
@@ -279,6 +293,18 @@ defmodule Prismatic.Validation.Orchestrator do
       }
     )
 
+    # Emit mycelial step_started event
+    RuntimeAdapter.step_started(
+      session_id,
+      session_id,
+      :validation_orchestrator,
+      "validation-#{session_id}",
+      %{
+        investigation_id: request.investigation_id,
+        validation_type: request.validation_type
+      }
+    )
+
     # Determine which adapters to run
     adapters_to_run = determine_adapters(request.validation_type)
 
@@ -343,6 +369,42 @@ defmodule Prismatic.Validation.Orchestrator do
         nabla_status: nabla_result && Map.get(nabla_result, :status)
       }
     )
+
+    # Emit mycelial step_finished or step_failed event
+    case overall_status do
+      :completed ->
+        RuntimeAdapter.step_finished(
+          session_id,
+          session_id,
+          "ok",
+          %{
+            overall_confidence: overall_confidence,
+            adapters_run: length(adapters_to_run),
+            prolog_status: prolog_result && Map.get(prolog_result, :status),
+            lean_status: lean_result && Map.get(lean_result, :status),
+            nabla_status: nabla_result && Map.get(nabla_result, :status)
+          },
+          execution_time_ms,
+          :validation_orchestrator,
+          "validation-#{session_id}"
+        )
+
+      status when status in [:failed, :timeout] ->
+        RuntimeAdapter.step_failed(
+          session_id,
+          session_id,
+          to_string(status),
+          %{
+            overall_confidence: overall_confidence,
+            adapters_run: length(adapters_to_run),
+            prolog_status: prolog_result && Map.get(prolog_result, :status),
+            lean_status: lean_result && Map.get(lean_result, :status),
+            nabla_status: nabla_result && Map.get(nabla_result, :status)
+          },
+          :validation_orchestrator,
+          "validation-#{session_id}"
+        )
+    end
 
     %{
       session_id: session_id,

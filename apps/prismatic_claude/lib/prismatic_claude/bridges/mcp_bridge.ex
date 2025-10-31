@@ -344,13 +344,10 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp initialize_mcp_connections(tool_whitelist) do
     # TODO: Initialize actual MCP connections to whitelisted tools
+    # connect_to_mcp_tool always returns {:ok, connection}
     Enum.reduce(tool_whitelist, %{}, fn tool, acc ->
-      case connect_to_mcp_tool(tool) do
-        {:ok, connection} -> Map.put(acc, tool, connection)
-        {:error, reason} ->
-          Logger.warning("Failed to connect to MCP tool #{tool}: #{inspect(reason)}")
-          acc
-      end
+      {:ok, connection} = connect_to_mcp_tool(tool)
+      Map.put(acc, tool, connection)
     end)
   end
 
