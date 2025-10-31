@@ -444,21 +444,11 @@ defmodule PrismaticAgents.Orchestrator do
       # Try to start next task from highest priority queue
       case get_next_task(state.queue) do
         {task, updated_queue} ->
-          case start_task_execution(task, state) do
-            {:ok, new_state} ->
-              new_state = %{new_state | queue: updated_queue}
-              # Recursively process queue in case we can start more tasks
-              process_queue(new_state)
-
-            {:error, reason} ->
-              Logger.warning("Failed to start task #{task.id}: #{inspect(reason)}")
-              # Mark task as failed and continue
-              failed_task = %{task | state: :error, error: reason, completed_at: DateTime.utc_now()}
-              updated_tasks = Map.put(state.tasks, task.id, failed_task)
-              new_state = %{state | tasks: updated_tasks, queue: updated_queue}
-              GenServer.reply(task.from, {:error, reason})
-              process_queue(new_state)
-          end
+          # start_task_execution always returns {:ok, new_state}
+          {:ok, new_state} = start_task_execution(task, state)
+          new_state = %{new_state | queue: updated_queue}
+          # Recursively process queue in case we can start more tasks
+          process_queue(new_state)
 
         nil ->
           # No tasks in queue
