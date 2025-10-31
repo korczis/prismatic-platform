@@ -5,7 +5,7 @@ defmodule PrismaticClaude.Util do
   end
 
   # pragmatic fallback, dokud nebude uuid7 lib
-  def uuid7, do: UUID.uuid4()
+  def uuid7, do: PrismaticClaude.UuidV4.uuid4()
 
   def slug(s),
     do: s |> String.downcase() |> String.replace(~r/[^a-z0-9]+/u, "-") |> String.trim("-")

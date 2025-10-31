@@ -15,24 +15,35 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
   alias PrismaticClaude.Symbiosis
 
   setup %{conn: conn} do
-    # Biological systems are already started by application supervision tree
-    # Just reset their state for clean tests (check availability first)
-    if Process.whereis(NutrientFlow) do
-      NutrientFlow.reset_state()
-    end
+    # Ensure biological systems are started before tests
+    # If not running, start them manually for test environment
+    ensure_genserver_started(NutrientFlow, PrismaticClaude.NutrientFlow)
+    ensure_genserver_started(Energy, PrismaticClaude.Energy)
+    ensure_genserver_started(Symbiosis, PrismaticClaude.Symbiosis)
 
-    if Process.whereis(Energy) do
-      Energy.reset_state()
-    end
-
-    if Process.whereis(Symbiosis) do
-      Symbiosis.reset_state()
-    end
+    # Reset state for clean tests
+    NutrientFlow.reset_state()
+    Energy.reset_state()
+    Symbiosis.reset_state()
 
     # Authenticate for protected route
     %{conn: authenticated_conn, user: user} = register_and_log_in_user(%{conn: conn})
 
     {:ok, conn: authenticated_conn, user: user}
+  end
+
+  defp ensure_genserver_started(module, name) do
+    case Process.whereis(name) do
+      nil ->
+        # GenServer not running - start it manually
+        {:ok, _pid} = module.start_link([])
+        # Wait for it to be ready
+        Process.sleep(50)
+
+      _pid ->
+        # Already running
+        :ok
+    end
   end
 
   describe "mount and initial render" do

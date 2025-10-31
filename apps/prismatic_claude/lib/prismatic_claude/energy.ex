@@ -447,7 +447,8 @@ defmodule PrismaticClaude.Energy do
       energy_saving_mode: state.energy_saving_mode,
       production_rate: state.production_rate,
       consumption_rate: state.consumption_rate,
-      efficiency: state.efficiency_score
+      efficiency: state.efficiency_score,
+      component_allocation: state.component_allocation
     }
 
     {:reply, response, state}
@@ -588,8 +589,8 @@ defmodule PrismaticClaude.Energy do
   defp calculate_energy_per_task(state) do
     # Try to get completed flows from NutrientFlow
     try do
-      if Process.whereis(NutrientFlow) do
-        stats = NutrientFlow.get_stats()
+      if Process.whereis(PrismaticClaude.NutrientFlow) do
+        stats = PrismaticClaude.NutrientFlow.get_stats()
         if stats.completed_flows > 0 do
           stats.total_energy_consumed / stats.completed_flows
         else

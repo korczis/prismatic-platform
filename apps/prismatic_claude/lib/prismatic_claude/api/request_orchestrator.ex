@@ -123,7 +123,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
 
   @impl true
   def list_models(_tenant, _opts) do
-    # delegate_list_models always returns {:error, :not_implemented}
+    # RuntimeAdapter doesn't implement model listing
     # Use fallback static model list
     {:ok, get_fallback_models()}
   end
@@ -150,12 +150,6 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
       :error ->
         {:error, {:service_unavailable, :runtime_adapter_not_available}}
     end
-  end
-
-  defp delegate_list_models(_tenant, _opts) do
-    # find_runtime_adapter never returns {:ok, {module, :list_models}}
-    # Only returns :chat_completion, :run, or :route_via_mcp
-    {:error, :not_implemented}
   end
 
   defp find_runtime_adapter do

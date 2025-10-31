@@ -65,7 +65,7 @@ defmodule PrismaticClaude.TaskContext do
   """
   def create(content, origin, purpose, opts \\ %{}) do
     %__MODULE__{
-      uuid: UUID.uuid4(),
+      uuid: PrismaticClaude.UuidV4.uuid4(),
       content: content,
       origin: origin,
       purpose: purpose,

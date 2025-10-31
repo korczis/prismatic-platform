@@ -211,13 +211,13 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
       latency_ms = System.monotonic_time(:millisecond) - start_time
       Process.delete({:operation_start, metadata[:operation_id]})
 
-      # Send latency sample to collector
-      send(__MODULE__, {:record_latency, latency_ms, metadata})
+      # ARCHER SUPREME: Safe PID-based messaging
+      safe_send({:record_latency, latency_ms, metadata})
     end
 
     # Track operation count
     operation_type = metadata[:operation_type] || :unknown
-    send(__MODULE__, {:increment_operation, operation_type})
+    safe_send({:increment_operation, operation_type})
   end
 
   def handle_telemetry_event(
@@ -232,7 +232,21 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
     error_type = metadata[:error_type] || metadata[:kind] || :unknown
     adapter = metadata[:adapter] || :unknown
 
-    send(__MODULE__, {:record_error, error_type, adapter, metadata})
+    # ARCHER SUPREME: Safe PID-based messaging
+    safe_send({:record_error, error_type, adapter, metadata})
+  end
+
+  # ARCHER SUPREME: Safe send that doesn't crash if collector not available
+  defp safe_send(message) do
+    case Process.whereis(__MODULE__) do
+      nil ->
+        Logger.debug("OperationCollector not running, skipping message: #{inspect(message)}")
+        :ok
+
+      pid when is_pid(pid) ->
+        send(pid, message)
+        :ok
+    end
   end
 
   defp emit_operation_metrics(state) do

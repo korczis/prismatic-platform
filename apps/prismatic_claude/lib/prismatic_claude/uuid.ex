@@ -1,6 +1,8 @@
-defmodule UUID do
+defmodule PrismaticClaude.UuidV4 do
   @moduledoc """
-  Simple UUID generation for Prismatic organism.
+  Simple UUID v4 generation for Prismatic organism.
+
+  Renamed from `UUID` to avoid collision with `elixir_uuid` dependency.
   """
 
   import Bitwise

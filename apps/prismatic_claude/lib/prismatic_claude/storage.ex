@@ -415,6 +415,40 @@ defmodule PrismaticClaude.Storage do
   @spec root_path() :: String.t()
   def root_path, do: @root
 
+  # Unified API compatibility functions (aliases for read/write/append operations)
+
+  @doc """
+  Get a value from storage (wrapper for read/2).
+  """
+  @spec get(String.t(), keyword()) :: {:ok, term()} | {:error, term()}
+  def get(key, opts \\ []) do
+    [scope | rest] = String.split(key, "/", parts: 2)
+    file_key = List.first(rest) || key
+
+    read(scope, file_key)
+  end
+
+  @doc """
+  Put a value into storage (wrapper for write/3).
+  """
+  @spec put(String.t(), term(), keyword()) :: :ok | {:error, term()}
+  def put(key, value, _opts \\ []) do
+    [scope | rest] = String.split(key, "/", parts: 2)
+    file_key = List.first(rest) || key
+
+    content = Jason.encode!(value)
+    write(scope, file_key, content)
+  end
+
+  @doc """
+  Append to a list in storage.
+  Currently not supported by file-based backend.
+  """
+  @spec append(String.t(), term(), keyword()) :: {:error, :not_supported}
+  def append(_key, _value, _opts \\ []) do
+    {:error, :not_supported}
+  end
+
   @spec clear_scope(scope :: String.t()) :: :ok | {:error, term()}
   def clear_scope(scope) do
     dir = Path.join(@root, scope)

@@ -26,7 +26,9 @@ defmodule PrismaticClaude.Application do
   def start(_type, _args) do
     children = [
       {Task.Supervisor, name: PrismaticClaude.TaskSup},
-      {Finch, name: PrismaticClaude.Finch}
+      {Finch, name: PrismaticClaude.Finch},
+      # Telemetry metrics aggregation GenServer
+      PrismaticClaude.Telemetry.Metrics
       # MCP Auto-Loader: Temporarily disabled due to function clause error
       # PrismaticClaude.McpAutoLoader
       # MCP Connector: Bidirectional bridge to Prismatic MCP server (temporarily disabled)

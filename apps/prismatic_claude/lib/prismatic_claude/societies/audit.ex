@@ -63,15 +63,13 @@ defmodule PrismaticClaude.Societies.Audit do
     # Append to audit log (JSONL format for streaming)
     event_line = Jason.encode!(event) <> "\n"
 
-    case Storage.append(@storage_base, audit_path, event_line) do
-      :ok ->
-        # Also emit telemetry for real-time monitoring
-        emit_audit_telemetry(event)
-        :ok
+    # Storage.append always returns {:error, :not_supported}
+    error = Storage.append(@storage_base, audit_path, event_line)
 
-      error ->
-        error
-    end
+    # Emit telemetry even though append fails (for monitoring)
+    emit_audit_telemetry(event)
+
+    error
   end
 
   @doc """

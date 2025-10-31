@@ -223,8 +223,8 @@ defmodule PrismaticClaude.OrganismVitalsTest do
 
   describe "uuid generation" do
     test "generates valid UUIDs" do
-      uuid1 = UUID.uuid4()
-      uuid2 = UUID.uuid4()
+      uuid1 = PrismaticClaude.UuidV4.uuid4()
+      uuid2 = PrismaticClaude.UuidV4.uuid4()
 
       # Basic format check
       assert is_binary(uuid1)
