@@ -24,6 +24,7 @@ defmodule PrismaticWeb.Components.Telemetry.AbStatisticsComponent do
 
   """
   use Phoenix.Component
+
   import PrismaticWeb.CoreComponents, except: [stat_card: 1]
 
   attr :ab_statistics, :map, required: true, doc: "A/B test statistics data"
@@ -54,8 +55,8 @@ defmodule PrismaticWeb.Components.Telemetry.AbStatisticsComponent do
             icon_color="text-indigo-500"
           />
         </div>
-
-        <!-- Cohort Statistics Table -->
+        
+    <!-- Cohort Statistics Table -->
         <.cohorts_table cohorts={@ab_statistics.by_cohort} />
       <% end %>
     </div>
@@ -158,7 +159,7 @@ defmodule PrismaticWeb.Components.Telemetry.AbStatisticsComponent do
     sample_weight = :math.log(count + 1) / :math.log(10)
     epsilon = 0.01
 
-    (mean * sample_weight) / (std_dev + epsilon)
+    mean * sample_weight / (std_dev + epsilon)
   end
 
   defp fitness_class_and_label(fitness) when fitness >= 2.0,
@@ -170,6 +171,5 @@ defmodule PrismaticWeb.Components.Telemetry.AbStatisticsComponent do
   defp fitness_class_and_label(fitness) when fitness >= 0.5,
     do: {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300", "Fair"}
 
-  defp fitness_class_and_label(_fitness),
-    do: {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300", "Poor"}
+  defp fitness_class_and_label(_fitness), do: {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300", "Poor"}
 end
