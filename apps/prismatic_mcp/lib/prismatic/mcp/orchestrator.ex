@@ -25,6 +25,7 @@ defmodule Prismatic.MCP.Orchestrator do
   use GenServer
   require Logger
 
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias Prismatic.MCP.{Context, PubSub, Capability}
 
   # 10 seconds
@@ -166,6 +167,19 @@ defmodule Prismatic.MCP.Orchestrator do
               })
 
             Context.put("task:#{task_id}", task_info, namespace: "task")
+
+            # Emit mycelial step_enqueued event
+            RuntimeAdapter.step_enqueued(
+              task_id,
+              task_id,
+              :mcp_orchestrator,
+              "mcp-orchestrator-#{task_id}",
+              %{
+                task_type: Map.get(task, :type),
+                worker_id: worker_id,
+                requirements: Map.get(task, :requirements, %{})
+              }
+            )
 
             # Broadcast task assignment
             PubSub.broadcast_coordination(:task_assigned, %{
