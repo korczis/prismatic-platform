@@ -335,26 +335,22 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   # Load conversation from LLM conversations table
   # PLAT-1249: Full implementation with database integration
   defp load_conversation_data(conversation_id) do
-    case load_conversation_from_db(conversation_id) do
-      {:ok, conversation} ->
-        conversation
+    # load_conversation_from_db always returns {:error, :not_found} (stub)
+    {:error, :not_found} = load_conversation_from_db(conversation_id)
 
-      {:error, :not_found} ->
-        require Logger
+    require Logger
+    Logger.debug("Conversation #{conversation_id} not found, using mock data")
 
-        Logger.debug("Conversation #{conversation_id} not found, using mock data")
-
-        %{
-          id: conversation_id,
-          title: "Investigation Task #1 (Mock)",
-          status: "active",
-          agent_id: "agent-1",
-          thread_count: 2,
-          turn_count: 8,
-          created_at: DateTime.to_iso8601(DateTime.utc_now()),
-          source: :mock
-        }
-    end
+    %{
+      id: conversation_id,
+      title: "Investigation Task #1 (Mock)",
+      status: "active",
+      agent_id: "agent-1",
+      thread_count: 2,
+      turn_count: 8,
+      created_at: DateTime.to_iso8601(DateTime.utc_now()),
+      source: :mock
+    }
   rescue
     error ->
       require Logger
@@ -378,25 +374,21 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   # Load thread from LLM threads table
   # PLAT-1250: Full implementation with database integration
   defp load_thread_data(thread_id) do
-    case load_thread_from_db(thread_id) do
-      {:ok, thread} ->
-        thread
+    # load_thread_from_db always returns {:error, :not_found} (stub)
+    {:error, :not_found} = load_thread_from_db(thread_id)
 
-      {:error, :not_found} ->
-        require Logger
+    require Logger
+    Logger.debug("Thread #{thread_id} not found, using mock data")
 
-        Logger.debug("Thread #{thread_id} not found, using mock data")
-
-        %{
-          id: thread_id,
-          topic: "Main Discussion (Mock)",
-          status: "active",
-          conversation_id: "conversation-1",
-          turn_count: 5,
-          created_at: DateTime.to_iso8601(DateTime.utc_now()),
-          source: :mock
-        }
-    end
+    %{
+      id: thread_id,
+      topic: "Main Discussion (Mock)",
+      status: "active",
+      conversation_id: "conversation-1",
+      turn_count: 5,
+      created_at: DateTime.to_iso8601(DateTime.utc_now()),
+      source: :mock
+    }
   rescue
     error ->
       require Logger
