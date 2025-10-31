@@ -732,7 +732,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
                     {format_component_name(comp_a)} ↔ {format_component_name(comp_b)}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    {relationship_icon(rel.type)} {rel.type}
+                    {relationship_icon(rel.type)} {Atom.to_string(rel.type)}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                     {safe_round(rel.benefit_score, 2)}

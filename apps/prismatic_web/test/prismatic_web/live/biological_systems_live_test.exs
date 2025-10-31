@@ -17,9 +17,9 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
   setup %{conn: conn} do
     # Ensure biological systems are started before tests
     # If not running, start them manually for test environment
-    ensure_genserver_started(NutrientFlow, PrismaticClaude.NutrientFlow)
-    ensure_genserver_started(Energy, PrismaticClaude.Energy)
-    ensure_genserver_started(Symbiosis, PrismaticClaude.Symbiosis)
+    ensure_genserver_started(NutrientFlow, NutrientFlow)
+    ensure_genserver_started(Energy, Energy)
+    ensure_genserver_started(Symbiosis, Symbiosis)
 
     # Reset state for clean tests
     NutrientFlow.reset_state()
@@ -242,10 +242,11 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
     test "allows optimizing mutualistic relationships", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/biological-systems?tab=symbiosis")
 
-      # Find and click optimize button
+      # Find and click optimize button for a specific mutualistic relationship
+      # Use phx-value-pair to select specific button (telemetry:blackboard is mutualistic)
       result =
         view
-        |> element("button", "Optimize")
+        |> element("button[phx-value-pair='telemetry:blackboard']")
         |> render_click()
 
       assert result =~ "Optimized relationship" or result
