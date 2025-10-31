@@ -12,6 +12,7 @@ defmodule Prismatic.ADR.Orchestrator do
 
   alias Prismatic.Kernel.{Blackboard, EventStore}
   alias Prismatic.Policy.MCPPrefer
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
 
   @type run_status :: :pending | :planning | :executing | :verifying | :completed | :failed
 
@@ -161,6 +162,19 @@ defmodule Prismatic.ADR.Orchestrator do
       ]
     }
 
+    # Emit mycelial step_enqueued event
+    RuntimeAdapter.step_enqueued(
+      plan.id,
+      plan.id,
+      :adr_orchestrator,
+      "adr-plan-#{plan.id}",
+      %{
+        adr_id: adr_id,
+        params: params,
+        step_count: length(plan.steps)
+      }
+    )
+
     # Emit telemetry
     :telemetry.execute(
       [:prismatic, :adr, :plan, :created],
@@ -195,6 +209,19 @@ defmodule Prismatic.ADR.Orchestrator do
       | runs: Map.put(state.runs, run_id, run),
         history: [run | Enum.take(state.history, 99)]
     }
+
+    # Emit mycelial step_started event
+    RuntimeAdapter.step_started(
+      run_id,
+      run_id,
+      :adr_orchestrator,
+      "adr-run-#{run_id}",
+      %{
+        adr_id: plan.adr_id,
+        plan_id: plan.id,
+        params: plan.params
+      }
+    )
 
     # Start async execution
     task =
@@ -271,6 +298,40 @@ defmodule Prismatic.ADR.Orchestrator do
               }
           end
 
+        duration_ms =
+          DateTime.diff(updated_run.finished_at, updated_run.started_at, :millisecond)
+
+        # Emit mycelial events (step_finished or step_failed)
+        case updated_run.status do
+          :completed ->
+            RuntimeAdapter.step_finished(
+              run_id,
+              run_id,
+              "ok",
+              %{
+                adr_id: run.adr_id,
+                executor: run.executor,
+                artifacts: Map.keys(updated_run.artifacts)
+              },
+              duration_ms,
+              :adr_orchestrator,
+              "adr-run-#{run_id}"
+            )
+
+          :failed ->
+            RuntimeAdapter.step_failed(
+              run_id,
+              run_id,
+              updated_run.error || "unknown_error",
+              %{
+                adr_id: run.adr_id,
+                duration_ms: duration_ms
+              },
+              :adr_orchestrator,
+              "adr-run-#{run_id}"
+            )
+        end
+
         new_state = %{
           state
           | runs: Map.put(state.runs, run_id, updated_run),
@@ -280,10 +341,7 @@ defmodule Prismatic.ADR.Orchestrator do
         # Emit telemetry
         :telemetry.execute(
           [:prismatic, :adr, :run, :completed],
-          %{
-            duration_ms:
-              DateTime.diff(updated_run.finished_at, updated_run.started_at, :millisecond)
-          },
+          %{duration_ms: duration_ms},
           %{run_id: run_id, status: updated_run.status}
         )
 
