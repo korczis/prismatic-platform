@@ -335,10 +335,10 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   # Load conversation from LLM conversations table
   # PLAT-1249: Full implementation with database integration
   defp load_conversation_data(conversation_id) do
+    require Logger
     # load_conversation_from_db always returns {:error, :not_found} (stub)
     {:error, :not_found} = load_conversation_from_db(conversation_id)
 
-    require Logger
     Logger.debug("Conversation #{conversation_id} not found, using mock data")
 
     %{
@@ -374,10 +374,10 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   # Load thread from LLM threads table
   # PLAT-1250: Full implementation with database integration
   defp load_thread_data(thread_id) do
+    require Logger
     # load_thread_from_db always returns {:error, :not_found} (stub)
     {:error, :not_found} = load_thread_from_db(thread_id)
 
-    require Logger
     Logger.debug("Thread #{thread_id} not found, using mock data")
 
     %{
@@ -412,10 +412,10 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   # Load turn (message) from LLM turns table
   # PLAT-1251: Full implementation with database integration
   defp load_turn_data(turn_id) do
+    require Logger
     # load_turn_from_db always returns {:error, :not_found} (stub)
     {:error, :not_found} = load_turn_from_db(turn_id)
 
-    require Logger
     Logger.debug("Turn #{turn_id} not found, using mock data")
 
     %{

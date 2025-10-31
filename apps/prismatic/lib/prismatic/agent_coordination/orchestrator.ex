@@ -689,7 +689,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
         RuntimeAdapter.step_started(
           workflow_id,
           task.id,
-          "workflow_orchestrator",
+          :workflow_orchestrator,
           "#{workflow_id}-coordination",
           %{
             agent_id: agent_id,
