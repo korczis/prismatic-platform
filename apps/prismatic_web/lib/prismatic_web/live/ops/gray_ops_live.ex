@@ -311,7 +311,7 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
   def handle_info(:check_coordinator_status, socket) do
     status =
       try do
-        case Coordinator.health_check() do
+        case __MODULE__.Coordinator.health_check() do
           {:ok, :healthy} -> :healthy
           {:ok, status} -> status
           _ -> :unknown
@@ -685,7 +685,7 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
       Task.async(fn ->
         result =
           try do
-            Coordinator.execute(operation.id, params)
+            __MODULE__.Coordinator.execute(operation.id, params)
           rescue
             e -> {:error, Exception.message(e)}
           end

@@ -150,7 +150,7 @@ defmodule PrismaticWeb.API.AuthController do
   Client should discard tokens on logout.
   """
   def logout(conn, _params) do
-    # TODO: Implement token blacklist if needed
+    # TODO(PLAT-2001): Implement token blacklist if needed [priority:low, security]
     Logger.info("API logout")
 
     json(conn, %{message: "Logged out successfully"})

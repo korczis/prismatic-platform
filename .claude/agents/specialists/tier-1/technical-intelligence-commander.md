@@ -1,71 +1,43 @@
 ---
-# Core Identification
-name: technical_intelligence_commander
-description: "Agent system overview"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Tier-1 Specialist
-task_agent_name: technical_intelligence_commander
+# Core Agent Identity (REQUIRED)
+agent_id: technical-intelligence-commander
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - Systems Intelligence Analyst
+  - **Mobile Intelligence**: Mobile device forensics, app analysis, location intelligence
+  - **Timeline Analysis**: Digital timeline reconstruction, event correlation
+
+knowledge_areas:
+  - Systems Intelligence Analyst
+  - **Mobile Intelligence**: Mobile device forensics, app analysis, location intelligence
+  - **Timeline Analysis**: Digital timeline reconstruction, event correlation
+  - **Data Intelligence**: Big data analysis, pattern recognition, predictive analytics
+  - **Infrastructure Intelligence**: Server analysis, network topology mapping
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/specialists/tier-1/technical-intelligence-commander.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - investigation-intelligence-commander
   - risk-intelligence-commander
----
----
-title: "Technical Intelligence Commander - Tier-1 Technical Operations Specialist"
-version: "1.0.0"
-category: "agents"
-subcategory: "specialists"
-type: "commander"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["technical-intelligence", "tier-1-specialist", "technical-operations", "cyber-intelligence", "digital-forensics", "technical-surveillance", "systems-analysis"]
-classification: "internal"
-security_level: "secret"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/agents/specialists/README.md"
-    description: "Specialist agents overview"
-  - type: "internal"
-    link: ".claude/agents/commandos/archer-due-diligence-supreme.md"
-    description: "Due diligence supreme commander"
-  - type: "internal"
-    link: ".claude/fragments/advanced-osint-patterns.md"
-    description: "Advanced OSINT patterns"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/technical-intelligence-protocols.md"
-    description: "Technical intelligence protocols"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/specialists/tier-1/investigation-intelligence-commander.md"
-  - ".claude/agents/specialists/tier-1/network-intelligence-commander.md"
-  - ".claude/agents/specialists/tier-2/cyber-threat-risk-analyst.md"
-  - ".claude/agents/social-network-intelligence/telegram-intelligence-specialist.md"
-  - ".claude/agents/domain/multi-engine-osint-specialist.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/meta/archer-command-center.md"
-  - ".claude/knowledge/intelligence-operations/technical-intelligence-frameworks.md"
-
-agents:
-  responsible: ["archer-command-center"]
-  informed: ["archer-due-diligence-supreme", "cyber-threat-analyst", "digital-forensics-specialist"]
-  collaborating: ["technical-surveillance-coordinator", "systems-analysis-specialist", "cyber-intelligence-analyst"]
+# Quality Standards (OPTIONAL)
 ---
 
 # Technical Intelligence Commander

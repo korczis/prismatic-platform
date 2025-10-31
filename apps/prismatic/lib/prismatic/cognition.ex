@@ -85,6 +85,16 @@ defmodule Prismatic.Cognition do
           audit_entries: [map()]
         }
 
+  # Valid entity types for safe atom conversion
+  @valid_entity_types [:agent, :society, :blackboard]
+
+  # Mapping from entity type to plural form atom
+  @entity_type_plurals %{
+    agent: :agents,
+    society: :societies,
+    blackboard: :blackboards
+  }
+
   ## Core Cognitive Operations
 
   @doc """
@@ -648,7 +658,7 @@ defmodule Prismatic.Cognition do
           Enum.reduce(entity_list, %{}, fn {type, id}, acc ->
             case observe(type, id) do
               {:ok, entity_snapshot} ->
-                type_key = "#{type}s" |> String.to_atom()
+                type_key = safe_entity_type_plural(type)
                 Map.update(acc, type_key, [entity_snapshot], &[entity_snapshot | &1])
 
               {:error, _} ->
@@ -682,6 +692,13 @@ defmodule Prismatic.Cognition do
   end
 
   ## Private Implementation
+
+  # Safe entity type to plural conversion
+  defp safe_entity_type_plural(entity_type) when entity_type in @valid_entity_types do
+    Map.get(@entity_type_plurals, entity_type, :entities)
+  end
+
+  defp safe_entity_type_plural(_), do: :entities
 
   # INTEGRATION_SEAM: These functions will be implemented as we build the system
   defp get_agent_state(agent_id) do

@@ -630,21 +630,21 @@ defmodule PrismaticWeb.PromptManagerLive do
       per_page: socket.assigns.per_page
     }
 
-    case PromptLibrary.list_prompts(filters) do
-      {:ok, prompts} ->
-        socket
-        |> assign(:prompts, prompts.data)
-        |> assign(:total_prompts, prompts.total)
-        |> assign(:loading, false)
+    {:ok, prompts} = PromptLibrary.list_prompts(filters)
 
-      {:error, reason} ->
-        Logger.error("Failed to load prompts: #{inspect(reason)}")
+    socket
+    |> assign(:prompts, prompts.data)
+    |> assign(:total_prompts, prompts.total)
+    |> assign(:loading, false)
 
-        socket
-        |> assign(:prompts, [])
-        |> assign(:total_prompts, 0)
-        |> put_flash(:error, "Failed to load prompts")
-    end
+    # TODO(PLAT-PROMPT): Re-enable error handling when list_prompts can fail [priority:medium]
+    # {:error, reason} ->
+    #   Logger.error("Failed to load prompts: #{inspect(reason)}")
+    #
+    #   socket
+    #   |> assign(:prompts, [])
+    #   |> assign(:total_prompts, 0)
+    #   |> put_flash(:error, "Failed to load prompts")
   end
 
   defp load_and_select_prompt(socket, prompt_id) do
@@ -672,13 +672,12 @@ defmodule PrismaticWeb.PromptManagerLive do
 
   defp load_versions(socket) do
     if socket.assigns.selected_prompt do
-      case PromptLibrary.list_versions(socket.assigns.selected_prompt.id) do
-        {:ok, versions} ->
-          assign(socket, :versions, versions)
+      {:ok, versions} = PromptLibrary.list_versions(socket.assigns.selected_prompt.id)
+      assign(socket, :versions, versions)
 
-        {:error, _reason} ->
-          assign(socket, :versions, [])
-      end
+      # TODO(PLAT-PROMPT): Re-enable error handling when list_versions can fail [priority:medium]
+      # {:error, _reason} ->
+      #   assign(socket, :versions, [])
     else
       socket
     end
@@ -686,13 +685,13 @@ defmodule PrismaticWeb.PromptManagerLive do
 
   defp maybe_load_tab_data(socket, :analytics) do
     if socket.assigns.selected_prompt && !socket.assigns.analytics do
-      case PromptAnalytics.get_analytics(socket.assigns.selected_prompt.id) do
-        {:ok, analytics} ->
-          assign(socket, :analytics, analytics)
+      # Note: PromptAnalytics.get_analytics/2 currently only returns {:ok, analytics}
+      # TODO(ARCHER-SUPREME-006): Uncomment error clause when function can return errors [priority:low, error-handling]
+      {:ok, analytics} = PromptAnalytics.get_analytics(socket.assigns.selected_prompt.id)
+      assign(socket, :analytics, analytics)
 
-        {:error, _reason} ->
-          assign(socket, :analytics, nil)
-      end
+      # {:error, _reason} ->
+      #   assign(socket, :analytics, nil)
     else
       socket
     end

@@ -1,80 +1,43 @@
 ---
-# Core Identification
-name: investigation_intelligence_commander
-description: "Agent system overview"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Tier-1 Specialist
-task_agent_name: investigation_intelligence_commander
+# Core Agent Identity (REQUIRED)
+agent_id: investigation-intelligence-commander
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - Investigation quality assurance and validation
+  - Corporate fraud investigation coordination
+  - **Cross-Case Correlation**: Multi-case pattern recognition, serial investigation coordination
+
+knowledge_areas:
+  - Investigation quality assurance and validation
+  - Corporate fraud investigation coordination
+  - **Cross-Case Correlation**: Multi-case pattern recognition, serial investigation coordination
+  - Quality assurance automation
+  - Risk investigation coordination with risk intelligence commander
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/specialists/tier-1/investigation-intelligence-commander.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - investigation-intelligence-commander
   - risk-intelligence-commander
----
----
-title: "Investigation Intelligence Commander - Tier-1 Investigation Operations Specialist"
-version: "1.0.0"
-category: "agents"
-subcategory: "specialists"
-type: "commander"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["investigation-intelligence", "tier-1-specialist", "investigation-operations", "case-management", "evidence-analysis", "forensic-intelligence", "investigation-coordination"]
-classification: "internal"
-security_level: "secret"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/agents/specialists/README.md"
-    description: "Specialist agents overview"
-  - type: "internal"
-    link: ".claude/agents/commandos/archer-due-diligence-supreme.md"
-    description: "Due diligence supreme commander"
-  - type: "internal"
-    link: ".claude/fragments/investigation-methodology-detailed.md"
-    description: "Investigation methodology patterns"
-  - type: "internal"
-    link: ".claude/commands/investigate.md"
-    description: "Universal investigation command"
-  - type: "internal"
-    link: ".claude/coordinators/investigation-command-coordinator.md"
-    description: "Investigation command coordinator"
-  - type: "internal"
-    link: ".claude/workflows/investigation-workflow.md"
-    description: "Investigation workflow definitions"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-    description: "Advanced intelligence methodologies"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/specialists/tier-1/identity-intelligence-commander.md"
-  - ".claude/agents/specialists/tier-1/financial-intelligence-commander.md"
-  - ".claude/agents/specialists/tier-1/network-intelligence-commander.md"
-  - ".claude/agents/specialists/tier-2/document-authentication-specialist.md"
-  - ".claude/agents/specialists/tier-2/financial-forensics-specialist.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/meta/archer-command-center.md"
-  - ".claude/knowledge/intelligence-operations/investigation-protocols.md"
-
-agents:
-  responsible: ["archer-command-center"]
-  informed: ["archer-due-diligence-supreme", "evidence-analysis-specialist", "forensic-intelligence-specialist"]
-  collaborating: ["case-management-coordinator", "investigation-workflow-specialist", "evidence-correlation-analyst"]
+# Quality Standards (OPTIONAL)
 ---
 
 # Investigation Intelligence Commander

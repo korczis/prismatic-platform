@@ -1,67 +1,40 @@
 ---
-# Core Identification
-name: supreme_commander
-description: "Strategic Command subordinate structure"
+# Core Agent Identity (REQUIRED)
+agent_id: supreme-commander
+agent_type: meta_coordinator
 version: 2.0.0
-last_updated: 2025-09-28
-category: Meta-Architecture
-task_agent_name: supreme_commander
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L0
+command_authority: Supreme Command - Platform-wide strategic and tactical authority
 
-# Integration Specifications
-coordinates_with:
-  - storage-architecture-expert
-  - px-core-expert
-  - elixir-core-specialist
----
----
-title: "Supreme Commander - Prismatic Platform Authority"
-version: "2.0.0"
-category: "agents"
-subcategory: "meta"
-type: "supreme-commander"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["meta-coordination", "supreme-command", "strategic-tactical-coordination", "impossible-missions", "platform-transformation", "crisis-resolution", "unified-intelligence", "supreme-authority"]
-classification: "restricted"
-security_level: "top-secret"
-references:
-  - type: "internal"
-    link: ".claude/agents/meta/strategic-command.md"
-    description: "Strategic Command subordinate structure"
-  - type: "internal"
-    link: ".claude/agents/meta/tactical-command.md"
-    description: "Tactical Command subordinate structure"
-  - type: "internal"
-    link: ".claude/agents/meta/archer-mission-command.md"
-    description: "ARCHER supreme tactical authority"
-  - type: "internal"
-    link: ".claude/fragments/cross-domain-integration-patterns.md"
-    description: "Cross-domain integration coordination"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-    description: "Advanced intelligence coordination"
-related_files:
-  - ".claude/agents/meta/supreme-coordinator.md"
-  - ".claude/agents/meta/prismatic-guru.md"
-  - ".claude/fragments/agent-workflow-optimization-patterns.md"
-  - ".claude/fragments/development-coordination-patterns.md"
-dependencies:
-  - ".claude/agents/meta/archer-mission-command.md"
-  - ".claude/coordinators/supreme-mission-coordinator.md"
-agents:
-  responsible: ["archer-mission-command", "supreme-mission-coordinator"]
-  informed: ["strategic-command", "tactical-command", "supreme-coordinator"]
-  collaborating: ["prismatic-guru", "consolidation-architect", "all-meta-agents"]
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - ## 🏆 Supreme Command Declaration
+  - PRISMATIC PLATFORM');
+  - Platform Excellence Guaranteed"');
+
+knowledge_areas:
+  - ## 🏆 Supreme Command Declaration
+  - PRISMATIC PLATFORM');
+  - Platform Excellence Guaranteed"');
+  - it's guaranteed. Platform advancement is not just expected - it's inevitable.*
+  - PRISMATIC PLATFORM**
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/meta/supreme-commander.md
+
+# Coordination (OPTIONAL)
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Supreme Commander - Prismatic Platform Authority

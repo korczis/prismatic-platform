@@ -1,69 +1,43 @@
 ---
-# Core Identification
-name: discord_intelligence_specialist
-description: "Agent system overview"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Social Intelligence
-task_agent_name: discord_intelligence_specialist
+# Core Agent Identity (REQUIRED)
+agent_id: discord-intelligence-specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Cybersecurity**: Security research, vulnerability discussion, tool sharing
+  - **Content Analysis**: Message content, sentiment analysis, topic modeling
+  - **Growth Analysis**: Community expansion, member retention, engagement trends
+
+knowledge_areas:
+  - **Cybersecurity**: Security research, vulnerability discussion, tool sharing
+  - **Content Analysis**: Message content, sentiment analysis, topic modeling
+  - **Growth Analysis**: Community expansion, member retention, engagement trends
+  - **Cultural Evolution**: Community culture changes, trend adoption, norm development
+  - **Brand Monitoring**: Company reputation, customer sentiment, crisis detection
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/social-network-intelligence/discord-intelligence-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - social-media-coordinator
   - osint-intelligence-operative
----
----
-title: "Discord Intelligence Specialist - Gaming & Community Chat Intelligence Expert"
-version: "1.0.0"
-category: "agents"
-subcategory: "social-network-intelligence"
-type: "specialist"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["osint", "social-media", "discord", "gaming-communities", "chat-intelligence", "voice-communication", "real-time-monitoring", "investigation"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-    description: "Advanced intelligence methodologies"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
-    description: "Legitimate due diligence framework"
-  - type: "internal"
-    link: ".claude/fragments/advanced-osint-patterns.md"
-    description: "Advanced OSINT operational patterns"
-  - type: "internal"
-    link: ".claude/fragments/osint-prompts-library.md"
-    description: "OSINT prompts and methodologies"
-related_files:
-  - ".claude/agents/social-network-intelligence/facebook-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/linkedin-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/twitter-x-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/tiktok-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/youtube-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/telegram-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/reddit-intelligence-specialist.md"
-dependencies:
-  - ".claude/agents/AGENT_REGISTRY.md"
-  - ".claude/knowledge/intelligence-operations/README.md"
-agents:
-  responsible: ["supreme-coordinator"]
-  informed: ["strategic-command", "tactical-command", "gaming-intelligence-team"]
-  collaborating: ["telegram-intelligence-specialist", "reddit-intelligence-specialist", "gaming-community-analyst"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Discord Intelligence Specialist

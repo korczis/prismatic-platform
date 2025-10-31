@@ -313,6 +313,7 @@ defmodule PrismaticWeb.Router do
     live "/kernel/blackboard", KernelBlackboardLive, :index
     live "/kernel/agents", KernelAgentsLive, :index
     live "/kernel/llm", KernelLlmLive, :index
+    live "/kernel/llm/comparison", LlmComparisonLive, :index
     live "/kernel/llm/:backend", KernelLlmDetailLive, :show
     live "/kernel/system", KernelSystemLive, :index
 
@@ -758,6 +759,11 @@ defmodule PrismaticWeb.Router do
 
     # OPS Panel - MR-first operational automation
     live "/ops", OpsLive, :index
+
+    # Intelligence Export System - Archer Supreme Intelligence Operations
+    live "/intelligence-export", IntelligenceExportLive, :index
+    live "/intelligence-export/history", IntelligenceExportLive, :history
+    live "/intelligence-export/preview/:export_id", IntelligenceExportLive, :preview
   end
 
   # OpenAPI Documentation routes
@@ -1151,6 +1157,17 @@ defmodule PrismaticWeb.Router do
     # Audit Log Export API routes (Admin only)
     scope "/audit", API do
       get "/export", AuditController, :export
+    end
+
+    # Intelligence Export API routes (Admin only) - Archer Supreme Intelligence Operations
+    scope "/intel-export" do
+      get "/", IntelExportController, :index
+      get "/:id", IntelExportController, :show
+      get "/:id/download", IntelExportController, :download
+      get "/:id/status", IntelExportController, :status
+      get "/:id/preview", IntelExportController, :preview
+      post "/", IntelExportController, :create
+      delete "/:id", IntelExportController, :delete
     end
 
     # Block D - Documentation Health API routes

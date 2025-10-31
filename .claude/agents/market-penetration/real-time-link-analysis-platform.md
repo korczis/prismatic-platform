@@ -1,59 +1,43 @@
 ---
-# Core Identification
-name: real_time_link_analysis_platform
-description: "Maltego user pain points and real-time collaboration needs"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Market Intelligence
-task_agent_name: real_time_link_analysis_platform
+# Core Agent Identity (REQUIRED)
+agent_id: real-time-link-analysis-platform
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Export Capabilities**: PDF reports, PowerPoint presentations, image exports
+  - **Cyber Intelligence**: APT tracking, threat actor profiling, incident response
+  - **Evidence Management**: Chain of custody, evidence tracking, audit trails
+
+knowledge_areas:
+  - **Export Capabilities**: PDF reports, PowerPoint presentations, image exports
+  - **Cyber Intelligence**: APT tracking, threat actor profiling, incident response
+  - **Evidence Management**: Chain of custody, evidence tracking, audit trails
+  - **Semantic Analysis**: Natural language processing for relationship extraction from text
+  - **Investigation Software**: $1.1B annually, 12% CAGR
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/market-penetration/real-time-link-analysis-platform.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - business-financial-coordinator
   - market-intelligence-coordinator
----
----
-title: "Real-Time Link Analysis Platform - Enterprise Network Intelligence"
-version: "1.0.0"
-category: "agents"
-subcategory: "market-penetration"
-type: "platform-agent"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["market-penetration", "link-analysis", "network-intelligence", "maltego-competitor", "relationship-mapping", "competitive-advantage"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/knowledge/market-intelligence/palantir-maltego-user-complaints.md"
-    description: "Maltego user pain points and real-time collaboration needs"
-  - type: "internal"
-    link: ".claude/agents/market-penetration/data-integration-engine.md"
-    description: "Related enterprise data integration platform"
-  - type: "internal"
-    link: ".claude/fragments/chart-intelligence-patterns.md"
-    description: "Network visualization and chart patterns"
-related_files:
-  - ".claude/agents/market-penetration/ai-powered-osint-orchestrator.md"
-  - ".claude/agents/market-penetration/mobile-first-intelligence-platform.md"
-  - ".claude/fragments/chart-real-time-patterns.md"
-  - ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-dependencies:
-  - ".claude/coordinators/market-penetration-coordinator.md"
-agents:
-  responsible: ["market-penetration-coordinator"]
-  informed: ["strategic-command", "competitive-intelligence-specialist"]
-  collaborating: ["network-analysis-specialist", "visualization-specialist"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Real-Time Link Analysis Platform

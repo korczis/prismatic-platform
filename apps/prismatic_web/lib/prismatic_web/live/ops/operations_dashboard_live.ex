@@ -98,106 +98,103 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
 
   @impl true
   def handle_event("acknowledge_incident", %{"incident_id" => incident_id}, socket) do
-    case acknowledge_incident(socket.assigns.current_user, incident_id) do
-      {:ok, updated_incident} ->
-        # Update incidents list
-        incidents = update_incident_in_list(socket.assigns.active_incidents, updated_incident)
+    {:ok, updated_incident} = acknowledge_incident(socket.assigns.current_user, incident_id)
+    # Update incidents list
+    incidents = update_incident_in_list(socket.assigns.active_incidents, updated_incident)
 
-        socket =
-          socket
-          |> assign(:active_incidents, incidents)
-          |> put_flash(:info, "🔒 Incident acknowledged")
+    socket =
+      socket
+      |> assign(:active_incidents, incidents)
+      |> put_flash(:info, "🔒 Incident acknowledged")
 
-        {:noreply, socket}
+    {:noreply, socket}
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "❌ Failed to acknowledge incident: #{reason}")}
-    end
+    # TODO(PLAT-OPS-001): Uncomment when acknowledge_incident/2 implements error handling
+    # {:error, reason} ->
+    #   {:noreply, put_flash(socket, :error, "❌ Failed to acknowledge incident: #{reason}")}
   end
 
   @impl true
   def handle_event("escalate_incident", %{"incident_id" => incident_id}, socket) do
-    case escalate_incident(socket.assigns.current_user, incident_id) do
-      {:ok, updated_incident} ->
-        incidents = update_incident_in_list(socket.assigns.active_incidents, updated_incident)
+    {:ok, updated_incident} = escalate_incident(socket.assigns.current_user, incident_id)
+    incidents = update_incident_in_list(socket.assigns.active_incidents, updated_incident)
 
-        socket =
-          socket
-          |> assign(:active_incidents, incidents)
-          |> put_flash(:info, "⚡ Incident escalated")
+    socket =
+      socket
+      |> assign(:active_incidents, incidents)
+      |> put_flash(:info, "⚡ Incident escalated")
 
-        {:noreply, socket}
+    {:noreply, socket}
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "❌ Failed to escalate incident: #{reason}")}
-    end
+    # TODO(PLAT-OPS-001): Uncomment when escalate_incident/2 implements error handling
+    # {:error, reason} ->
+    #   {:noreply, put_flash(socket, :error, "❌ Failed to escalate incident: #{reason}")}
   end
 
   @impl true
   def handle_event("resolve_incident", %{"incident_id" => incident_id}, socket) do
-    case resolve_incident(socket.assigns.current_user, incident_id) do
-      {:ok, _resolved_incident} ->
-        # Remove from active incidents
-        incidents = Enum.reject(socket.assigns.active_incidents, &(&1.id == incident_id))
+    {:ok, _resolved_incident} = resolve_incident(socket.assigns.current_user, incident_id)
+    # Remove from active incidents
+    incidents = Enum.reject(socket.assigns.active_incidents, &(&1.id == incident_id))
 
-        socket =
-          socket
-          |> assign(:active_incidents, incidents)
-          |> put_flash(:info, "✅ Incident resolved")
+    socket =
+      socket
+      |> assign(:active_incidents, incidents)
+      |> put_flash(:info, "✅ Incident resolved")
 
-        {:noreply, socket}
+    {:noreply, socket}
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "❌ Failed to resolve incident: #{reason}")}
-    end
+    # TODO(PLAT-OPS-001): Uncomment when resolve_incident/2 implements error handling
+    # {:error, reason} ->
+    #   {:noreply, put_flash(socket, :error, "❌ Failed to resolve incident: #{reason}")}
   end
 
   @impl true
   def handle_event("pause_queue", _params, socket) do
-    case pause_operations_queue(socket.assigns.current_user) do
-      {:ok, _queue} ->
-        socket =
-          socket
-          |> assign(:queue_status, :paused)
-          |> put_flash(:info, "⏸️ Operations queue paused")
+    {:ok, _queue} = pause_operations_queue(socket.assigns.current_user)
 
-        {:noreply, socket}
+    socket =
+      socket
+      |> assign(:queue_status, :paused)
+      |> put_flash(:info, "⏸️ Operations queue paused")
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "❌ Failed to pause queue: #{reason}")}
-    end
+    {:noreply, socket}
+
+    # TODO(PLAT-OPS-001): Uncomment when pause_operations_queue/1 implements error handling
+    # {:error, reason} ->
+    #   {:noreply, put_flash(socket, :error, "❌ Failed to pause queue: #{reason}")}
   end
 
   @impl true
   def handle_event("resume_queue", _params, socket) do
-    case resume_operations_queue(socket.assigns.current_user) do
-      {:ok, _queue} ->
-        socket =
-          socket
-          |> assign(:queue_status, :active)
-          |> put_flash(:info, "▶️ Operations queue resumed")
+    {:ok, _queue} = resume_operations_queue(socket.assigns.current_user)
 
-        {:noreply, socket}
+    socket =
+      socket
+      |> assign(:queue_status, :active)
+      |> put_flash(:info, "▶️ Operations queue resumed")
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "❌ Failed to resume queue: #{reason}")}
-    end
+    {:noreply, socket}
+
+    # TODO(PLAT-OPS-001): Uncomment when resume_operations_queue/1 implements error handling
+    # {:error, reason} ->
+    #   {:noreply, put_flash(socket, :error, "❌ Failed to resume queue: #{reason}")}
   end
 
   @impl true
   def handle_event("reorder_queue", %{"old_index" => old_idx, "new_index" => new_idx}, socket) do
-    case reorder_queue_item(socket.assigns.current_user, old_idx, new_idx) do
-      {:ok, updated_queue} ->
-        socket =
-          socket
-          |> assign(:ops_queue, updated_queue)
-          |> put_flash(:info, "🔄 Queue reordered")
+    {:ok, updated_queue} = reorder_queue_item(socket.assigns.current_user, old_idx, new_idx)
 
-        {:noreply, socket}
+    socket =
+      socket
+      |> assign(:ops_queue, updated_queue)
+      |> put_flash(:info, "🔄 Queue reordered")
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "❌ Failed to reorder queue: #{reason}")}
-    end
+    {:noreply, socket}
+
+    # TODO(PLAT-OPS-001): Uncomment when reorder_queue_item/3 implements error handling
+    # {:error, reason} ->
+    #   {:noreply, put_flash(socket, :error, "❌ Failed to reorder queue: #{reason}")}
   end
 
   # Real-time updates via PubSub
@@ -1028,6 +1025,16 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   end
 
   defp compliance_status_icon(assigns) do
+    color_class =
+      case assigns.status do
+        :compliant -> "text-green-500"
+        :warning -> "text-yellow-500"
+        :violation -> "text-red-500"
+        _ -> "text-gray-500"
+      end
+
+    assigns = assign(assigns, :color_class, color_class)
+
     ~H"""
     <.icon
       name={
@@ -1038,15 +1045,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           _ -> "hero-question-mark-circle"
         end
       }
-      class={[
-        "h-5 w-5",
-        case @status do
-          :compliant -> "text-green-500"
-          :warning -> "text-yellow-500"
-          :violation -> "text-red-500"
-          _ -> "text-gray-500"
-        end
-      ]}
+      class={"h-5 w-5 #{@color_class}"}
     />
     """
   end

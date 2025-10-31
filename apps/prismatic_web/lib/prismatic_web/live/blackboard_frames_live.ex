@@ -130,19 +130,16 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
   @impl true
   def handle_event("create_frame", %{"frame" => frame_params}, socket) do
-    case create_frame_from_params(frame_params) do
-      {:ok, frame} ->
-        socket =
-          socket
-          |> assign(:show_create_modal, false)
-          |> put_flash(:info, "Frame created successfully: #{frame.id}")
-          |> load_frames_data()
+    # create_frame_from_params always returns {:ok, frame}
+    {:ok, frame} = create_frame_from_params(frame_params)
 
-        {:noreply, socket}
+    socket =
+      socket
+      |> assign(:show_create_modal, false)
+      |> put_flash(:info, "Frame created successfully: #{frame.id}")
+      |> load_frames_data()
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to create frame: #{inspect(reason)}")}
-    end
+    {:noreply, socket}
   end
 
   @impl true

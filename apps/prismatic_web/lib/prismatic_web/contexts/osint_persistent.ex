@@ -282,10 +282,9 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   Advanced search with complex criteria and ranking.
   """
   def advanced_search(criteria) do
-    case OsintReports.advanced_search(@reports_adapter, criteria) do
-      {:ok, reports} -> reports
-      {:error, _reason} -> []
-    end
+    # advanced_search always returns {:ok, reports}
+    {:ok, reports} = OsintReports.advanced_search(@reports_adapter, criteria)
+    reports
   end
 
   @doc """

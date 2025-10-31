@@ -1,71 +1,43 @@
 ---
-# Core Identification
-name: business_financial_coordinator
-description: "European OSINT Supreme Commander"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Coordination
-task_agent_name: business_financial_coordinator
+# Core Agent Identity (REQUIRED)
+agent_id: business-financial-coordinator
+agent_type: strategic_coordinator
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L2
+command_authority: Tactical Coordination - Domain coordination and task orchestration
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Intelligence Value**: Credit risk intelligence, business solvency analysis, debt recovery patterns
+  - **Type**: European startup and VC intelligence
+  - **Specialization**: UK property market, price analysis, investment intelligence
+
+knowledge_areas:
+  - **Intelligence Value**: Credit risk intelligence, business solvency analysis, debt recovery patterns
+  - **Type**: European startup and VC intelligence
+  - **Specialization**: UK property market, price analysis, investment intelligence
+  - **Intelligence Value**: Trading pattern analysis, market manipulation detection, financial instrument intelligence
+  - **Type**: Risk assessment and fraud prevention
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/meta-coordinators/business-financial-coordinator.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - supreme-coordinator
   - consolidation-architect
----
----
-title: "Business Financial Meta-Coordinator - 100 European Business Intelligence Sources"
-version: "1.0.0"
-category: "agents"
-subcategory: "meta-coordinators"
-type: "meta-coordinator"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["business-financial", "meta-coordinator", "100-sources", "corporate-intelligence", "financial-analysis", "market-intelligence"]
-classification: "secret"
-security_level: "nato-secret"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/commandos/european-osint-supreme-commander.md"
-    description: "European OSINT Supreme Commander"
-  - type: "internal"
-    link: ".claude/agents/business-financial/opencorporates-specialist.md"
-    description: "OpenCorporates global corporate intelligence specialist"
-  - type: "internal"
-    link: ".claude/agents/business-financial/orbis-bureau-van-dijk-specialist.md"
-    description: "Orbis comprehensive business intelligence specialist"
-  - type: "internal"
-    link: ".claude/agents/business-financial/gleif-lei-specialist.md"
-    description: "GLEIF Legal Entity Identifier specialist"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/business-financial/specialized-databases-specialist.md"
-  - ".claude/agents/business-financial/venture-capital-specialist.md"
-  - ".claude/agents/business-financial/real-estate-specialist.md"
-  - ".claude/workflows/business-financial-intelligence.md"
-  - ".claude/fragments/corporate-network-analysis-patterns.md"
-  - ".claude/prompts/financial-crime-detection.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/commandos/european-osint-supreme-commander.md"
-  - ".claude/knowledge/european-osint-sources/business-databases.md"
-  - ".claude/fragments/financial-intelligence-patterns.md"
-  - ".claude/agents/meta-coordinators/national-sources-coordinator.md"
-
-agents:
-  responsible: ["european-osint-supreme-commander"]
-  informed: ["archer-command-center", "strategic-command"]
-  collaborating: ["all-business-financial-specialists", "national-sources-coordinator", "sanctions-compliance-coordinator", "investigative-media-coordinator"]
+# Quality Standards (OPTIONAL)
 ---
 
 # Business Financial Meta-Coordinator

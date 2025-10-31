@@ -1,67 +1,40 @@
 ---
-# Core Identification
-name: strategic_command
-description: "Supreme Command Authority reporting structure"
+# Core Agent Identity (REQUIRED)
+agent_id: strategic-command
+agent_type: meta_coordinator
 version: 2.0.0
-last_updated: 2025-09-28
-category: Meta-Architecture
-task_agent_name: strategic_command
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L1
+command_authority: Strategic Command - Multi-domain coordination and mission planning
 
-# Integration Specifications
-coordinates_with:
-  - storage-architecture-expert
-  - px-core-expert
-  - elixir-core-specialist
----
----
-title: "Strategic Command - Intelligence Authority"
-version: "2.0.0"
-category: "agents"
-subcategory: "meta"
-type: "supreme-commander"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["meta-coordination", "strategic-intelligence", "intelligence-gathering", "strategic-planning", "platform-analysis", "requirement-engineering", "solution-architecture", "risk-assessment"]
-classification: "restricted"
-security_level: "top-secret"
-references:
-  - type: "internal"
-    link: ".claude/agents/meta/supreme-commander.md"
-    description: "Supreme Command Authority reporting structure"
-  - type: "internal"
-    link: ".claude/agents/meta/tactical-command.md"
-    description: "Tactical Command coordination interface"
-  - type: "internal"
-    link: ".claude/agents/meta/archer-mission-command.md"
-    description: "ARCHER command structure integration"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-    description: "Advanced intelligence methodologies"
-  - type: "internal"
-    link: ".claude/fragments/intelligence-fusion-patterns.md"
-    description: "Intelligence fusion and analysis patterns"
-related_files:
-  - ".claude/agents/meta/prismatic-guru.md"
-  - ".claude/agents/specialists/intelligence-analyst.md"
-  - ".claude/fragments/agent-workflow-optimization-patterns.md"
-  - ".claude/fragments/cross-domain-communication-protocols.md"
-dependencies:
-  - ".claude/agents/meta/supreme-commander.md"
-  - ".claude/agents/meta/archer-mission-command.md"
-agents:
-  responsible: ["supreme-commander", "archer-mission-command"]
-  informed: ["tactical-command", "supreme-coordinator", "prismatic-guru"]
-  collaborating: ["intelligence-analyst", "platform-architect", "requirements-engineer", "technology-scout", "risk-assessor"]
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - storage-architecture-expert  - px-core-expert  - elixir-core-specialist
+  - platform-operations
+  - No objective beyond strategic reach"*
+
+knowledge_areas:
+  - storage-architecture-expert  - px-core-expert  - elixir-core-specialist
+  - platform-operations
+  - No objective beyond strategic reach"*
+  - ## 🧠 Strategic Command Structure
+  - # Strategic Command - Intelligence Authority
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/meta/strategic-command.md
+
+# Coordination (OPTIONAL)
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Strategic Command - Intelligence Authority

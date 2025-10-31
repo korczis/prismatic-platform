@@ -7,6 +7,8 @@ defmodule PrismaticWeb.Societies.ShowLive do
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
+    # Get society with proper error handling
+    # Note: Societies.get_society/1 returns {:ok, society} | {:error, :not_found}
     result =
       try do
         Societies.get_society(id)
@@ -15,35 +17,23 @@ defmodule PrismaticWeb.Societies.ShowLive do
           require Logger
 
           Logger.error("Failed to get society '#{id}': #{inspect(error)}")
-          :database_error
+          {:error, :database_error}
       catch
         :exit, reason ->
           require Logger
 
           Logger.error("Database connection failed while getting society '#{id}': #{inspect(reason)}")
-          :database_error
+          {:error, :database_error}
 
         kind, reason ->
           require Logger
 
           Logger.error("Unexpected error getting society '#{id}': #{inspect(kind)} - #{inspect(reason)}")
-          :database_error
+          {:error, :database_error}
       end
 
     case result do
-      nil ->
-        {:ok,
-         socket
-         |> put_flash(:error, "Society not found")
-         |> push_navigate(to: ~p"/societies")}
-
-      :database_error ->
-        {:ok,
-         socket
-         |> put_flash(:error, "Unable to load society data. Database may not be available.")
-         |> push_navigate(to: ~p"/societies")}
-
-      society ->
+      {:ok, society} ->
         if connected?(socket) do
           Events.subscribe_society(society.id)
         end
@@ -65,6 +55,18 @@ defmodule PrismaticWeb.Societies.ShowLive do
           |> assign(:page_title, "Society: #{society.name}")
 
         {:ok, socket}
+
+      {:error, :not_found} ->
+        {:ok,
+         socket
+         |> put_flash(:error, "Society not found")
+         |> push_navigate(to: ~p"/societies")}
+
+      {:error, :database_error} ->
+        {:ok,
+         socket
+         |> put_flash(:error, "Unable to load society data. Database may not be available.")
+         |> push_navigate(to: ~p"/societies")}
     end
   end
 

@@ -208,31 +208,32 @@ defmodule PrismaticWeb.LLM.RoomLive do
 
   defp handle_slash_command("/agents", socket) do
     # Query active agents for this channel
-    case @llm_client_module.list_agents(
-           socket.assigns.provider,
-           socket.assigns.society_id,
-           socket.assigns.channel_id
-         ) do
-      {:ok, agents} ->
-        agents_list = Enum.map_join(agents, "\n", fn agent -> "- #{agent.name}" end)
+    {:ok, agents} =
+      @llm_client_module.list_agents(
+        socket.assigns.provider,
+        socket.assigns.society_id,
+        socket.assigns.channel_id
+      )
 
-        message = %{
-          id: generate_message_id(),
-          role: :system,
-          content: "Active agents:\n#{agents_list}",
-          timestamp: DateTime.utc_now()
-        }
+    agents_list = Enum.map_join(agents, "\n", fn agent -> "- #{agent.name}" end)
 
-        socket =
-          socket
-          |> stream_insert(:messages, message, at: -1)
-          |> assign(:message_draft, "")
+    message = %{
+      id: generate_message_id(),
+      role: :system,
+      content: "Active agents:\n#{agents_list}",
+      timestamp: DateTime.utc_now()
+    }
 
-        {:noreply, socket}
+    socket =
+      socket
+      |> stream_insert(:messages, message, at: -1)
+      |> assign(:message_draft, "")
 
-      {:error, _} ->
-        {:noreply, socket |> put_flash(:error, "Failed to fetch agents") |> assign(:message_draft, "")}
-    end
+    {:noreply, socket}
+
+    # TODO(PLAT-LLM): Re-enable error handling when real LLM client can fail [priority:medium]
+    # {:error, _} ->
+    #   {:noreply, socket |> put_flash(:error, "Failed to fetch agents") |> assign(:message_draft, "")}
   end
 
   defp handle_slash_command("/join " <> channel_name, socket) do
@@ -323,20 +324,24 @@ defmodule PrismaticWeb.LLM.RoomLive do
     }
 
     # Send message via LLM client
-    case @llm_client_module.send(
-           socket.assigns.provider,
-           socket.assigns.society_id,
-           socket.assigns.channel_id,
-           message
-         ) do
-      {:ok, _} ->
-        # Message will be received via PubSub broadcast
-        {:noreply, assign(socket, :message_draft, "")}
+    {:ok, _} =
+      @llm_client_module.send(
+        socket.assigns.provider,
+        socket.assigns.society_id,
+        socket.assigns.channel_id,
+        message
+      )
 
-      {:error, reason} ->
-        Logger.error("Failed to send message: #{inspect(reason)}")
-        {:noreply, put_flash(socket, :error, "Failed to send message")}
-    end
+    {
+      # Message will be received via PubSub broadcast
+      :noreply,
+      assign(socket, :message_draft, "")
+    }
+
+    # TODO(PLAT-LLM): Re-enable error handling when real LLM client can fail [priority:medium]
+    # {:error, reason} ->
+    #   Logger.error("Failed to send message: #{inspect(reason)}")
+    #   {:noreply, put_flash(socket, :error, "Failed to send message")}
   end
 
   # ----------------------------------------------------------------------------

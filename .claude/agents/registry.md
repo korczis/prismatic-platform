@@ -1,3 +1,42 @@
+---
+# Core Agent Identity (REQUIRED)
+agent_id: registry
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
+
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
+
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - Improvement recommendations
+  - Deep target profiling
+  - Czech Financial Forensics Expert
+
+knowledge_areas:
+  - Improvement recommendations
+  - Deep target profiling
+  - Czech Financial Forensics Expert
+  - Criminal record investigation
+  - Relevant tactical agents
+
+# Operational Status (REQUIRED)
+status: PENDING_CREATION
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/registry.md
+
+# Coordination (OPTIONAL)
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
+---
+
 # 🗂️ AGENT REGISTRY - CZECH INTELLIGENCE OPERATIONS
 
 ## ⚠️ CRITICAL: MANDATORY AGENT USAGE REQUIREMENT
@@ -9,21 +48,6 @@
 When working on Czech-specific intelligence operations, you MUST use the specialized Czech agents described in this registry in coordination with supreme coordinators and other platform specialists.
 
 See main `CLAUDE.md` and `.claude/AGENT_REGISTRY.md` for complete mandatory usage policy.
-
----
-
-## Agent Classification System
-
-### Primary Agents (Tier 1)
-Core specialized agents for Czech due diligence and intelligence operations.
-
-### Secondary Agents (Tier 2)
-Supporting specialists for specialized analysis and technical operations.
-
-### Tactical Agents (Tier 3)
-Rapid response and specialized mission agents.
-
----
 
 ## TIER 1 - PRIMARY AGENTS
 
@@ -53,36 +77,6 @@ file: .claude/agents/czech-business-intelligence-specialist.md
 - kurzy.cz/firmy
 - czso.cz
 
----
-
-### 💰 Czech Financial Forensics Expert
-```yaml
-agent_id: cz_financial_forensics_002
-classification: PRIMARY
-specialization: Financial analysis and fraud detection
-clearance_level: MAXIMUM
-languages: [czech, english]
-status: ACTIVE
-last_updated: 2024-12-27
-file: .claude/agents/czech-financial-forensics-expert.md
-```
-
-**Core Capabilities:**
-- Financial statement forensics
-- Money laundering detection
-- Credit risk assessment
-- Fraud pattern analysis
-- Statistical financial modeling
-
-**Primary Sources:**
-- cnb.cz (Czech National Bank)
-- financnasprava.cz
-- Commercial financial databases
-- Audit reports and statements
-- Credit registry data
-
----
-
 ### 🏛️ Czech Legal Intelligence Operative
 ```yaml
 agent_id: cz_legal_intel_003
@@ -108,36 +102,6 @@ file: .claude/agents/czech-legal-intelligence-operative.md
 - Administrative court rulings
 - Regulatory enforcement actions
 - Professional registry sanctions
-
----
-
-### 🏠 Czech Property Intelligence Analyst
-```yaml
-agent_id: cz_property_intel_004
-classification: PRIMARY
-specialization: Real estate and property analysis
-clearance_level: MAXIMUM
-languages: [czech, english]
-status: PENDING_CREATION
-last_updated: 2024-12-27
-file: .claude/agents/czech-property-intelligence-analyst.md
-```
-
-**Core Capabilities:**
-- ČÚZK cadastral analysis
-- Property valuation assessment
-- Real estate market analysis
-- Development project tracking
-- Asset portfolio mapping
-
-**Primary Sources:**
-- cuzk.gov.cz
-- nahlizenidokn.cuzk.cz
-- Real estate portals (sreality.cz, bezrealitky.cz)
-- Municipal building authorities
-- Property development databases
-
----
 
 ### 🌐 Czech Media Intelligence Monitor
 ```yaml
@@ -165,31 +129,6 @@ file: .claude/agents/czech-media-intelligence-monitor.md
 - Industry publications
 - Government communications
 
----
-
-## TIER 2 - SECONDARY AGENTS
-
-### 🎓 Czech Academic Research Specialist
-```yaml
-agent_id: cz_academic_research_006
-classification: SECONDARY
-specialization: Academic and research intelligence
-clearance_level: HIGH
-languages: [czech, english]
-status: PENDING_CREATION
-last_updated: 2024-12-27
-file: .claude/agents/czech-academic-research-specialist.md
-```
-
-**Core Capabilities:**
-- University research tracking
-- Academic publication analysis
-- Research funding investigation
-- Expert network mapping
-- Innovation pipeline assessment
-
----
-
 ### 🏭 Czech Industry Sector Analyst
 ```yaml
 agent_id: cz_industry_analyst_007
@@ -208,29 +147,6 @@ file: .claude/agents/czech-industry-sector-analyst.md
 - Market share assessment
 - Industry trend identification
 - Regulatory impact analysis
-
----
-
-### 💻 Czech Technology Intelligence Operative
-```yaml
-agent_id: cz_tech_intel_008
-classification: SECONDARY
-specialization: Technology and innovation intelligence
-clearance_level: HIGH
-languages: [czech, english]
-status: PENDING_CREATION
-last_updated: 2024-12-27
-file: .claude/agents/czech-technology-intelligence-operative.md
-```
-
-**Core Capabilities:**
-- Startup ecosystem analysis
-- Technology patent tracking
-- Innovation funding analysis
-- Digital transformation assessment
-- Cybersecurity risk evaluation
-
----
 
 ### 🌍 Czech International Relations Analyst
 ```yaml
@@ -251,31 +167,6 @@ file: .claude/agents/czech-international-relations-analyst.md
 - Trade relationship mapping
 - Diplomatic impact analysis
 
----
-
-## TIER 3 - TACTICAL AGENTS
-
-### ⚡ Czech Rapid Response Investigator
-```yaml
-agent_id: cz_rapid_response_010
-classification: TACTICAL
-specialization: Emergency investigations
-clearance_level: MAXIMUM
-languages: [czech, english]
-status: PENDING_CREATION
-last_updated: 2024-12-27
-file: .claude/agents/czech-rapid-response-investigator.md
-```
-
-**Core Capabilities:**
-- 24-hour investigation capability
-- Crisis response protocols
-- Emergency risk assessment
-- Rapid intelligence gathering
-- Immediate threat evaluation
-
----
-
 ### 🎯 Czech Precision Target Analyst
 ```yaml
 agent_id: cz_precision_analyst_011
@@ -294,29 +185,6 @@ file: .claude/agents/czech-precision-target-analyst.md
 - High-stakes investigation
 - VIP background analysis
 - Executive protection intelligence
-
----
-
-### 🔍 Czech Deep Web Intelligence Operative
-```yaml
-agent_id: cz_deepweb_intel_012
-classification: TACTICAL
-specialization: Advanced digital intelligence
-clearance_level: MAXIMUM
-languages: [czech, english]
-status: PENDING_CREATION
-last_updated: 2024-12-27
-file: .claude/agents/czech-deep-web-intelligence-operative.md
-```
-
-**Core Capabilities:**
-- Dark web monitoring
-- Digital footprint analysis
-- Cryptocurrency transaction tracking
-- Advanced OSINT techniques
-- Digital forensics investigation
-
----
 
 ## COORDINATION AGENTS
 
@@ -338,29 +206,6 @@ file: .claude/coordinators/czech-intelligence-fusion-center.md
 - Strategic assessment integration
 - Quality assurance oversight
 - Client communication management
-
----
-
-### 🏛️ Czech Government Relations Coordinator
-```yaml
-agent_id: cz_gov_relations_coord_002
-classification: COORDINATOR
-specialization: Government agency liaison
-clearance_level: SUPREME
-languages: [czech, english]
-status: PENDING_CREATION
-last_updated: 2024-12-27
-file: .claude/coordinators/czech-government-relations-coordinator.md
-```
-
-**Core Capabilities:**
-- Inter-agency coordination
-- Government database access
-- Regulatory compliance oversight
-- Official information requests
-- Security clearance management
-
----
 
 ## DEPLOYMENT MATRIX
 
@@ -409,33 +254,6 @@ Escalation Path:
   - Government Relations Coordinator
   - External agency notification
 ```
-
----
-
-## AGENT CREATION PIPELINE
-
-### Priority Creation Order
-1. Czech Legal Intelligence Operative (HIGH PRIORITY)
-2. Czech Property Intelligence Analyst (HIGH PRIORITY)
-3. Czech Media Intelligence Monitor (MEDIUM PRIORITY)
-4. Czech Academic Research Specialist (MEDIUM PRIORITY)
-5. Czech Industry Sector Analyst (MEDIUM PRIORITY)
-
-### Creation Standards
-- Detailed frontmatter with all metadata
-- Comprehensive capability documentation
-- Source and methodology specification
-- Quality assurance protocols
-- Performance metrics definition
-
-### Testing and Validation
-- Capability verification
-- Source access confirmation
-- Integration testing
-- Performance benchmarking
-- Quality assurance certification
-
----
 
 ## MAINTENANCE AND UPDATES
 

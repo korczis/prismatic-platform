@@ -1,23 +1,45 @@
 ---
-# Core Identification
-name: search_intelligence_platform_coordinator
-description: Search Intelligence Platform Coordinator
+# Core Agent Identity (REQUIRED)
+agent_id: search-intelligence-platform-coordinator
+agent_type: domain_specialist
 version: 2.0.0
-last_updated: 2025-09-28
-category: Core
-task_agent_name: search_intelligence_platform_coordinator
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - "news_media_search: 10 sources"
+  - **Temporal Pattern Recognition**: Identification of content evolution and change patterns
+  - "internet_archive_historical: 10 sources"
+
+knowledge_areas:
+  - "news_media_search: 10 sources"
+  - **Temporal Pattern Recognition**: Identification of content evolution and change patterns
+  - "internet_archive_historical: 10 sources"
+  - **Media and News Search**: News and media-specific search optimization and verification
+  - "result_quality_accuracy: 94%"
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/search-intelligence-platform-coordinator.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - prismatic-guru
   - supreme-coordinator
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
+
 # Search Intelligence Platform Coordinator
 
 ## Agent Metadata

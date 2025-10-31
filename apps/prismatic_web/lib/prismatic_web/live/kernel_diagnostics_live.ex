@@ -15,6 +15,9 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
 
   require Logger
 
+  # Valid diagnostic categories for safe atom conversion
+  @valid_diagnostic_categories ~w(build test performance security general)a
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
@@ -217,9 +220,18 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
     "diag_#{timestamp}_#{4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
   end
 
+  defp safe_diagnostic_category(category_string) when is_binary(category_string) do
+    atom = String.to_existing_atom(category_string)
+    if atom in @valid_diagnostic_categories, do: atom, else: :general
+  rescue
+    ArgumentError -> :general
+  end
+
+  defp safe_diagnostic_category(_), do: :general
+
   defp group_checks_by_category(checks) do
     Enum.group_by(checks, fn check ->
-      String.to_atom(check.diagnostic_type || "general")
+      safe_diagnostic_category(check.diagnostic_type || "general")
     end)
   end
 
@@ -405,7 +417,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
 
       # Generate deep analysis results based on category
       analysis_results =
-        case String.to_atom(category) do
+        case safe_diagnostic_category(category) do
           :build ->
             %{
               compilation_details: %{

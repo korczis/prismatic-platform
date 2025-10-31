@@ -487,7 +487,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
   end
 
   defp update_chart_data(socket, _stats) do
-    # TODO: Implement chart data accumulation
+    # TODO(PLAT-2014): Implement chart data accumulation for historical trends [priority:low, ui]
     socket
   end
 

@@ -20,6 +20,9 @@ defmodule Prismatic.Health do
 
   require Logger
 
+  # Suppress warnings for optional dependencies
+  @compile {:no_warn_undefined, Redix}
+
   @type component_name :: :db | :pubsub | :meilisearch | :kuzu | :redis | :blackboard
   @type component_status :: :ok | :degraded | :down | :unknown
   @type health_status :: :ok | :degraded | :down

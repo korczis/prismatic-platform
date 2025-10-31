@@ -50,6 +50,9 @@ defmodule Prismatic.MixProject do
       # Agent system
       {:prismatic_agents, in_umbrella: true},
 
+      # Property intelligence
+      {:prismatic_property_intelligence, in_umbrella: true},
+
       # Database and messaging
       {:dns_cluster, "~> 0.2.0"},
       {:phoenix_pubsub, "~> 2.1"},

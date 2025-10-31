@@ -1,29 +1,43 @@
 ---
-# Core Identification
-name: legacy_integration_specialist
-description: Expert in integrating and migrating code from legacy Prismatic repositories into the current platform
+# Core Agent Identity (REQUIRED)
+agent_id: legacy-integration-specialist
+agent_type: domain_specialist
 version: 2.0.0
-last_updated: 2025-09-28
-category: Core
-task_agent_name: legacy_integration_specialist
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Legacy Documentation**: Dealing with incomplete or outdated documentation
+  - **Blackboard Coordination**: Integrate advanced coordination patterns
+  - **Native Extensions**: Adapt legacy native extensions for performance
+
+knowledge_areas:
+  - **Legacy Documentation**: Dealing with incomplete or outdated documentation
+  - **Blackboard Coordination**: Integrate advanced coordination patterns
+  - **Native Extensions**: Adapt legacy native extensions for performance
+  - Document migration outcomes and lessons learned
+  - Plan phased integration strategies to minimize risk
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/legacy-integration-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - prismatic-guru
   - supreme-coordinator
----
----
-name: legacy-integration-specialist
-description: Expert in integrating and migrating code from legacy Prismatic repositories into the current platform
-tools: Read, Write, Edit, MultiEdit, Bash, Grep, Glob
-model: claude-opus-4.1
-category: Legacy
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Legacy Integration Specialist

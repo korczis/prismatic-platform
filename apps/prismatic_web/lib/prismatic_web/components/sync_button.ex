@@ -57,7 +57,6 @@ defmodule PrismaticWeb.Components.SyncButton do
           :if={!@syncing}
           name="hero-arrow-path"
           class="w-5 h-5 mr-2"
-          aria-hidden="true"
         />
         <svg
           :if={@syncing}

@@ -261,7 +261,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
 
     # Fetch current metrics
     metrics = %{
-      # TODO: Real data
+      # TODO(PLAT-2010): Replace with real telemetry data [priority:medium, data]
       ops_per_second: :rand.uniform(100) * 1.5,
       avg_latency: :rand.uniform(50) + 10,
       memory_usage: :rand.uniform(80) + 10,
@@ -401,7 +401,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   end
 
   defp load_entity_data(socket, entity_id) do
-    # TODO: Load real entity data based on ID
+    # TODO(PLAT-2011): Load real entity data from database/registry [priority:high, data]
     entity_data = %{
       id: entity_id,
       name: "Entity #{entity_id}",
@@ -425,13 +425,13 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   end
 
   defp execute_command(socket, command) do
-    # TODO: Implement command execution
+    # TODO(PLAT-2012): Implement command execution via MCP [priority:medium, feature]
     Logger.info("Executing command: #{command}")
     socket
   end
 
   defp execute_selected_entity(socket) do
-    # TODO: Execute selected prompt/agent
+    # TODO(PLAT-2013): Execute selected prompt/agent via coordination layer [priority:medium, feature]
     Logger.info("Executing entity: #{inspect(socket.assigns.selected_node)}")
     socket
   end

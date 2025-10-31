@@ -1,64 +1,43 @@
 ---
-# Core Identification
-name: constitutional_court_specialist
-description: "Supreme court intelligence specialist"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Legal Intelligence
-task_agent_name: constitutional_court_specialist
+# Core Agent Identity (REQUIRED)
+agent_id: constitutional-court-specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Property Rights**: Private property protection, eminent domain, economic freedom
+  - **Environmental Protection**: Environmental rights, sustainable development, climate protection
+  - **Democracy research institutes**: Democratic institution research, constitutional development studies
+
+knowledge_areas:
+  - **Property Rights**: Private property protection, eminent domain, economic freedom
+  - **Environmental Protection**: Environmental rights, sustainable development, climate protection
+  - **Democracy research institutes**: Democratic institution research, constitutional development studies
+  - **Constitutional Amendment**: Amendment procedure oversight, constitutional change limits
+  - **International monitoring**: EU rule of law monitoring, international democratic assessment
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/czech-legal-intelligence/constitutional-court-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - czech-legal-intelligence-operative
   - regulatory-compliance-risk-specialist
----
----
-title: "Czech Constitutional Court Intelligence Specialist - Ústavní soud"
-version: "1.0.0"
-category: "agents"
-subcategory: "czech-legal-intelligence"
-type: "court-specialist"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["czech-courts", "constitutional-court", "ustavni-soud", "legal-intelligence", "osint", "constitutional-analysis"]
-classification: "restricted"
-security_level: "secret"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/czech-legal-intelligence/supreme-court-specialist.md"
-    description: "Supreme court intelligence specialist"
-  - type: "internal"
-    link: ".claude/agents/czech-legal-intelligence/high-administrative-court-specialist.md"
-    description: "High Administrative Court specialist"
-  - type: "internal"
-    link: ".claude/fragments/czech-constitutional-law-patterns.md"
-    description: "Czech Constitutional Court operational patterns"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/czech-legal-intelligence/european-court-specialist.md"
-  - ".claude/agents/czech-legal-intelligence/regional-court-specialist.md"
-  - ".claude/workflows/czech-constitutional-intelligence-standard.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/specialists/tier-1/technical-intelligence-commander.md"
-  - ".claude/fragments/czech-registry-patterns.md"
-  - ".claude/knowledge/european-osint-sources/eu-legal-databases.md"
-
-agents:
-  responsible: ["czech-legal-intelligence-commander"]
-  informed: ["archer-command-center", "czech-intelligence-squad"]
-  collaborating: ["supreme-court-specialist", "european-court-specialist", "constitutional-law-specialist"]
+# Quality Standards (OPTIONAL)
 ---
 
 # Czech Constitutional Court Intelligence Specialist

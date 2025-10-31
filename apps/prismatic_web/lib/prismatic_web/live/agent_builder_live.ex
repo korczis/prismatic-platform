@@ -343,9 +343,8 @@ defmodule PrismaticWeb.AgentBuilderLive do
   end
 
   defp test_agent_config(_config, _template) do
-    # Simulate agent testing
-    Process.sleep(2000)
-
+    # Return mock test results immediately
+    # Real implementation would execute actual agent validation tests
     %{
       success: true,
       tests_run: 5,
@@ -362,10 +361,8 @@ defmodule PrismaticWeb.AgentBuilderLive do
   end
 
   defp deploy_agent(config, template) do
-    # Simulate agent deployment
-    Process.sleep(1500)
-
-    # In production, this would call Agents.create_agent/1
+    # Return mock deployment results immediately
+    # Real implementation would call Agents.create_agent/1 and deploy to runtime
     {:ok, agent} =
       {:ok,
        %{

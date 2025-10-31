@@ -1,77 +1,40 @@
 ---
-# Core Identification
-name: archer_command_center
-description: Basic Identification
+# Core Agent Identity (REQUIRED)
+agent_id: archer-command-center
+agent_type: meta_coordinator
 version: 2.0.0
-last_updated: 2025-09-28
-category: Meta-Architecture
-task_agent_name: archer_command_center
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L1
+command_authority: Strategic Command - Multi-domain coordination and mission planning
 
-# Integration Specifications
-coordinates_with:
-  - storage-architecture-expert
-  - px-core-expert
-  - elixir-core-specialist
----
----
-# Basic Identification
-title: "ARCHER Command Center - Supreme Operational Headquarters"
-version: "2.0.0"
-category: "agents"
-subcategory: "meta"
-type: "commander"
-status: "active"
-priority: "critical"
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - storage-architecture-expert  - px-core-expert  - elixir-core-specialist
+  - # ARCHER Command Center - Supreme Operational Headquarters
+  - ## 🏛️ Strategic Command Declaration
 
-# Temporal Metadata
-created: "2025-01-26"
-updated: "2025-01-27"
-author: "Claude AI"
-maintainer: "korczis"
+knowledge_areas:
+  - storage-architecture-expert  - px-core-expert  - elixir-core-specialist
+  - # ARCHER Command Center - Supreme Operational Headquarters
+  - ## 🏛️ Strategic Command Declaration
+  - platform-operations
+  - ARCHER COMMAND CENTER**
 
-# Classification & Discovery
-tags: ["archer-command-center", "operational-headquarters", "strategic-oversight", "mission-command", "intelligence-fusion", "tactical-decision-support", "archer-coordination"]
-classification: "internal"
-security_level: "top-secret"
+# Operational Status (REQUIRED)
+status: active
 
-# Relationships & Navigation
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/agents/meta/prismatic-supreme-commander.md"
-    description: "Supreme commander authority"
-  - type: "internal"
-    link: ".claude/agents/meta/archer-mission-command.md"
-    description: "ARCHER mission command structure"
-  - type: "internal"
-    link: ".claude/fragments/archer-communication-protocols.md"
-    description: "ARCHER communication protocols"
-  - type: "internal"
-    link: ".claude/fragments/green-beret-tactical-patterns.md"
-    description: "Green Beret tactical patterns"
-related_files:
-  - ".claude/agents/commandos/archer-supreme.md"
-  - ".claude/agents/commandos/archer-coordinator.md"
-  - ".claude/agents/commandos/archer-precision.md"
-  - ".claude/workflows/strategic-command-workflow.md"
-  - ".claude/workflows/archer-coordination-workflow.md"
-dependencies:
-  - ".claude/agents/meta/archer-ecosystem.md"
-  - ".claude/knowledge/intelligence-operations/command-center-protocols.md"
+# Documentation (REQUIRED)
+specification_file: .claude/agents/meta/archer-command-center.md
 
-# Agent System Integration
-agents:
-  responsible: ["prismatic-supreme-commander"]
-  informed: ["archer-supreme", "archer-mission-command", "archer-coordinator", "analytics-intelligence-commander"]
-  collaborating: ["archer-precision", "archer-assault", "archer-stealth", "web-interface-supreme", "intelligence-fusion-coordinator"]
+# Coordination (OPTIONAL)
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # ARCHER Command Center - Supreme Operational Headquarters

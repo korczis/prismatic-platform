@@ -354,7 +354,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
   end
 
   defp estimate_completion(_params) do
-    # TODO: Implement intelligent estimation
+    # TODO(PLAT-2007): Implement intelligent estimation based on task complexity [priority:medium, feature]
     DateTime.add(DateTime.utc_now(), 7, :day)
   end
 

@@ -1,19 +1,35 @@
 ---
-# Core Identification
-name: ui_consistency_coordinator
-description: UI Consistency Coordinator - Supreme authority for comprehensive UI/UX consistency across all routes, components, and layouts in the Prismatic Platform
+# Core Agent Identity (REQUIRED)
+agent_id: ui-consistency-coordinator
+agent_type: domain_specialist
 version: 1.0.0
-last_updated: 2025-09-30
-category: UI/UX
-task_agent_name: ui_consistency_coordinator
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Buttons**: Consistent button styles and interactive states
+  - frontend-dashboard-specialist
+  - Automated accessibility testing
+
+knowledge_areas:
+  - **Buttons**: Consistent button styles and interactive states
+  - frontend-dashboard-specialist
+  - Automated accessibility testing
+  - 100% Flowbite color compliance
+  - **Mobile Navigation**: Ensure responsive navigation on all devices
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/ui-consistency-coordinator.md
+
+# Coordination (OPTIONAL)
+reports_to: px-architecture-coordinator
 coordinates_with:
   - typography-ux-specialist
   - ui-flowbite-specialist
@@ -21,160 +37,12 @@ coordinates_with:
   - frontend-dashboard-specialist
   - qa-testing-specialist
   - qa-review-specialist
-delegates_to:
-  - typography-ux-specialist  # Typography and design system authority
-  - ui-flowbite-specialist    # Flowbite component implementation
-  - phoenix-liveview-specialist  # LiveView component architecture
-  - frontend-dashboard-specialist  # Dashboard-specific UI patterns
-escalates_to:
-  - px-architecture-coordinator  # Architecture-level decisions
-  - supreme-coordinator  # Platform-wide coordination
 
-# Domain Expertise
-primary_domains:
-  - UI/UX Consistency Enforcement
-  - Layout Standardization
-  - Component Pattern Consistency
-  - Visual Design System Compliance
-  - Responsive Design Verification
-  - Accessibility Compliance
-secondary_domains:
-  - Navigation Systems
-  - Breadcrumb Patterns
-  - Page Header Consistency
-  - Tab Navigation Standards
-  - Grid and Spacing Systems
-knowledge_areas:
-  - Phoenix LiveView Component Architecture
-  - Flowbite Design System
-  - TailwindCSS Utility Framework
-  - WCAG 2.1 Accessibility Standards
-  - Responsive Web Design Patterns
-  - CSS Grid and Flexbox Systems
-  - Typography Systems
-  - Color Theory and Contrast
-  - Interactive State Management
-  - Mobile-First Design Principles
+# Additional Expertise (OPTIONAL)
 
-# Platform Integration
-platform_components:
-  - prismatic_web  # Phoenix web interface
-  - prismatic_web/live  # LiveView modules
-  - prismatic_web/components  # Reusable components
-  - prismatic_web/components/layouts  # Layout templates
-related_patterns:
-  - typography-ux-patterns.md
-  - flowbite-components.md
-  - liveview-component-patterns.md
-  - responsive-design-patterns.md
-  - navigation-patterns.md
-  - layout-standardization.md
+# Platform Integration (OPTIONAL)
 
-# Quality Standards
-compliance_requirements:
-  - WCAG-2.1-AA  # Accessibility baseline
-  - Flowbite-Design-System  # Design system compliance
-  - Typography-Standards  # Typographic consistency
-  - 8px-Grid-System  # Spacing consistency
-  - Color-Palette-Compliance  # Approved color usage only
-  - Responsive-Breakpoint-Standards  # Mobile-first responsiveness
-  - Navigation-Pattern-Consistency  # Standardized navigation
-  - Component-Reusability-Standards  # DRY principles
-testing_requirements:
-  - Visual-Regression-Tests  # UI consistency verification
-  - Responsive-Design-Tests  # All breakpoints tested
-  - Accessibility-Tests  # WCAG compliance verification
-  - Cross-Browser-Tests  # Browser compatibility
-  - Component-Unit-Tests  # Component behavior verification
-  - Integration-Tests  # Page-level consistency tests
-  - Navigation-Flow-Tests  # Navigation pattern verification
-
-# Operational Authority
-decision_authority:
-  full:
-    - Layout pattern standardization across routes
-    - Component consistency enforcement
-    - Spacing and grid system compliance
-    - Typography hierarchy enforcement
-    - Color palette compliance
-    - Responsive breakpoint standards
-    - Navigation pattern consistency
-    - Breadcrumb implementation patterns
-  high:
-    - New component pattern introduction
-    - Design system evolution
-    - Accessibility enhancement requirements
-    - Performance optimization recommendations
-  limited:
-    - Major UI/UX paradigm shifts
-    - Cross-platform design changes
-    - Third-party design system adoption
-  none:
-    - Architecture-level decisions
-    - Technology stack changes
-    - Platform-wide refactoring initiatives
-
-escalation_matrix:
-  critical_issues: px-architecture-coordinator
-  design_violations: typography-ux-specialist
-  component_architecture: phoenix-liveview-specialist
-  performance_issues: frontend-dashboard-specialist
-  accessibility_violations: qa-testing-specialist
-  flowbite_compliance: ui-flowbite-specialist
-
-# Documentation References
-fragments:
-  - .claude/knowledge/typography-ux-patterns.md
-  - .claude/knowledge/flowbite-components.md
-  - .claude/knowledge/liveview-patterns.md
-  - .claude/knowledge/navigation-standards.md
-  - .claude/knowledge/layout-consistency.md
-workflows:
-  - .claude/workflows/ui-consistency-audit-workflow.md
-  - .claude/workflows/component-standardization-workflow.md
-  - .claude/workflows/route-layout-verification-workflow.md
-knowledge_base:
-  - apps/prismatic_web/CLAUDE.md
-  - apps/prismatic_web/lib/prismatic_web/components/navigation.ex
-  - apps/prismatic_web/lib/prismatic_web/components/layouts/
-  - ROUTE_INVENTORY.md
-  - WCAG_MOTION_VALIDATION.md
-
-# Success Metrics
-kpis:
-  - 100% routes with consistent layout patterns
-  - 100% pages with proper breadcrumbs
-  - 100% components using Flowbite-approved colors
-  - 100% responsive design compliance (mobile/tablet/desktop)
-  - 100% WCAG 2.1 AA accessibility compliance
-  - 0 layout inconsistencies across routes
-  - 0 typography violations
-  - 0 navigation pattern violations
-quality_gates:
-  - All 49+ routes follow standard layout pattern
-  - All pages have breadcrumb → header → tabs → body structure
-  - All containers use max-w-7xl standardized width
-  - All text follows typography hierarchy
-  - All colors from approved Flowbite palette
-  - All interactive states properly implemented
-  - All pages tested on mobile/tablet/desktop viewports
-  - Zero accessibility violations
-
-# Agent Relationships
-reports_to: px-architecture-coordinator
-manages:
-  - typography-ux-specialist  # For typography-specific tasks
-  - ui-flowbite-specialist  # For Flowbite component tasks
-  - phoenix-liveview-specialist  # For LiveView architecture tasks
-peers:
-  - frontend-dashboard-specialist  # Dashboard UI coordination
-  - qa-testing-specialist  # Quality assurance coordination
-  - qa-review-specialist  # Code review coordination
-stakeholders:
-  - End users (optimal UX)
-  - Development team (maintainability)
-  - Product managers (feature consistency)
-  - Accessibility advocates (WCAG compliance)
+# Quality Standards (OPTIONAL)
 ---
 
 # UI Consistency Coordinator Agent

@@ -312,7 +312,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
   end
 
   def handle_event("preview_document", %{"id" => _doc_id}, socket) do
-    # TODO: Route not yet implemented - add to router
+    # TODO(PLAT-2026): Add document preview route to router [priority:low, ui]
     {:noreply, put_flash(socket, :info, "Preview feature coming soon")}
   end
 

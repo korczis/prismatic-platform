@@ -323,7 +323,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
     Logger.info("Executing #{operation.type} operation on #{operation.target}")
 
     # Simulate tactical execution
-    # TODO: Implement actual agent coordination and execution
+    # TODO(PLAT-2008): Implement actual agent coordination and execution [priority:high, feature]
     %{
       status: :completed,
       completed_at: DateTime.utc_now(),

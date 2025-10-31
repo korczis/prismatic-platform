@@ -382,7 +382,7 @@ defmodule PrismaticWeb.Components.TypographyComponents do
               :neutral -> :muted
             end
           }
-          weight="medium"
+          weight={:medium}
           class="mt-1"
         >
           {if @trend == :up, do: "↗", else: if(@trend == :down, do: "↘", else: "→")} {@change}

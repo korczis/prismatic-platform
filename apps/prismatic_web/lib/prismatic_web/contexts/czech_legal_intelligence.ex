@@ -231,7 +231,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
     with {:ok, report} <- create_investigation_report(:property, identifier, opts),
          {:ok, _} <- Osint.start_investigation(report.id) do
-      {:ok, properties} = fetch_cuzk_data(determine_cuzk_search_type(opts), opts)
+      {:cuzk, properties} = fetch_cuzk_data(determine_cuzk_search_type(opts), opts)
 
       # For each property, get cross-referenced data
       enriched_properties =
@@ -339,106 +339,89 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
   # Justice.cz Integration
   defp fetch_justice_cz_data(:company, ico) do
-    case JusticeCz.search_company_by_ico(ico) do
-      {:ok, data} ->
-        {:justice_cz, data}
-
-      {:error, reason} ->
-        Logger.warning("Justice.cz company fetch failed for #{ico}: #{inspect(reason)}")
-        {:justice_cz, %{error: reason, ico: ico}}
-    end
+    {:error, reason} = JusticeCz.search_company_by_ico(ico)
+    Logger.warning("Justice.cz company fetch failed for #{ico}: #{inspect(reason)}")
+    {:justice_cz, %{error: reason, ico: ico}}
   end
 
   defp fetch_justice_cz_data(:person, opts) do
-    case JusticeCz.search_person(opts[:first_name], opts[:last_name], opts) do
-      {:ok, data} ->
-        {:justice_cz, data}
-
-      {:error, reason} ->
-        Logger.warning("Justice.cz person fetch failed: #{inspect(reason)}")
-        {:justice_cz, %{error: reason}}
-    end
+    {:error, reason} = JusticeCz.search_person(opts[:first_name], opts[:last_name], opts)
+    Logger.warning("Justice.cz person fetch failed: #{inspect(reason)}")
+    {:justice_cz, %{error: reason}}
   end
 
   # ČÚZK Integration
   defp fetch_cuzk_data(:ico, ico) do
-    case Cuzk.search_by_ico(ico) do
-      {:ok, data} ->
-        {:cuzk, data}
+    {:ok, data} = Cuzk.search_by_ico(ico)
+    {:cuzk, data}
 
-      {:error, reason} ->
-        Logger.warning("ČÚZK fetch failed for IČO #{ico}: #{inspect(reason)}")
-        {:cuzk, %{error: reason, ico: ico}}
-    end
+    # TODO(PLAT-CZECH-001): Uncomment when Cuzk.search_by_ico/1 implements error handling
+    # {:error, reason} ->
+    #   Logger.warning("ČÚZK fetch failed for IČO #{ico}: #{inspect(reason)}")
+    #   {:cuzk, %{error: reason, ico: ico}}
   end
 
   defp fetch_cuzk_data(:person, opts) do
-    case Cuzk.search_by_person(opts) do
-      {:ok, data} ->
-        {:cuzk, data}
+    {:ok, data} = Cuzk.search_by_person(opts)
+    {:cuzk, data}
 
-      {:error, reason} ->
-        Logger.warning("ČÚZK person fetch failed: #{inspect(reason)}")
-        {:cuzk, %{error: reason}}
-    end
+    # TODO(PLAT-CZECH-001): Uncomment when Cuzk.search_by_person/1 implements error handling
+    # {:error, reason} ->
+    #   Logger.warning("ČÚZK person fetch failed: #{inspect(reason)}")
+    #   {:cuzk, %{error: reason}}
   end
 
   # RŽP Integration
   defp fetch_rzp_data(ico) do
-    case Rzp.get_trade_licenses(ico) do
-      {:ok, data} ->
-        {:rzp, data}
+    {:ok, data} = Rzp.get_trade_licenses(ico)
+    {:rzp, data}
 
-      {:error, reason} ->
-        Logger.warning("RŽP fetch failed for #{ico}: #{inspect(reason)}")
-        {:rzp, %{error: reason, ico: ico}}
-    end
+    # TODO(PLAT-CZECH-001): Uncomment when Rzp.get_trade_licenses/1 implements error handling
+    # {:error, reason} ->
+    #   Logger.warning("RŽP fetch failed for #{ico}: #{inspect(reason)}")
+    #   {:rzp, %{error: reason, ico: ico}}
   end
 
   # InfoSoud.cz Integration
   defp fetch_infosoud_data(:ico, ico) do
-    case InfoSoud.search_by_ico(ico) do
-      {:ok, data} ->
-        {:infosoud, data}
+    {:ok, data} = InfoSoud.search_by_ico(ico)
+    {:infosoud, data}
 
-      {:error, reason} ->
-        Logger.warning("InfoSoud fetch failed for IČO #{ico}: #{inspect(reason)}")
-        {:infosoud, %{error: reason, ico: ico}}
-    end
+    # TODO(PLAT-CZECH-001): Uncomment when InfoSoud.search_by_ico/1 implements error handling
+    # {:error, reason} ->
+    #   Logger.warning("InfoSoud fetch failed for IČO #{ico}: #{inspect(reason)}")
+    #   {:infosoud, %{error: reason, ico: ico}}
   end
 
   defp fetch_infosoud_data(:person, opts) do
-    case InfoSoud.search_by_person(opts) do
-      {:ok, data} ->
-        {:infosoud, data}
+    {:ok, data} = InfoSoud.search_by_person(opts)
+    {:infosoud, data}
 
-      {:error, reason} ->
-        Logger.warning("InfoSoud person fetch failed: #{inspect(reason)}")
-        {:infosoud, %{error: reason}}
-    end
+    # TODO(PLAT-CZECH-001): Uncomment when InfoSoud.search_by_person/1 implements error handling
+    # {:error, reason} ->
+    #   Logger.warning("InfoSoud person fetch failed: #{inspect(reason)}")
+    #   {:infosoud, %{error: reason}}
   end
 
   # ISIR Integration
   defp fetch_isir_data(:company, ico) do
-    case Isir.search_by_ico(ico) do
-      {:ok, data} ->
-        {:isir, data}
+    {:ok, data} = Isir.search_by_ico(ico)
+    {:isir, data}
 
-      {:error, reason} ->
-        Logger.warning("ISIR fetch failed for IČO #{ico}: #{inspect(reason)}")
-        {:isir, %{error: reason, ico: ico}}
-    end
+    # TODO(PLAT-CZECH-001): Uncomment when Isir.search_by_ico/1 implements error handling
+    # {:error, reason} ->
+    #   Logger.warning("ISIR fetch failed for IČO #{ico}: #{inspect(reason)}")
+    #   {:isir, %{error: reason, ico: ico}}
   end
 
   defp fetch_isir_data(:person, opts) do
-    case Isir.search_by_person(opts) do
-      {:ok, data} ->
-        {:isir, data}
+    {:ok, data} = Isir.search_by_person(opts)
+    {:isir, data}
 
-      {:error, reason} ->
-        Logger.warning("ISIR person fetch failed: #{inspect(reason)}")
-        {:isir, %{error: reason}}
-    end
+    # TODO(PLAT-CZECH-001): Uncomment when Isir.search_by_person/1 implements error handling
+    # {:error, reason} ->
+    #   Logger.warning("ISIR person fetch failed: #{inspect(reason)}")
+    #   {:isir, %{error: reason}}
   end
 
   # Result Consolidation

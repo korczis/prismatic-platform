@@ -1,119 +1,43 @@
 ---
-# Core Identification
-name: czech_financial_forensics_expert
-description: Core Metadata
+# Core Agent Identity (REQUIRED)
+agent_id: czech-financial-forensics-expert
+agent_type: domain_specialist
 version: 2.0.0
-last_updated: 2025-09-28
-category: Core
-task_agent_name: czech_financial_forensics_expert
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - Debt-to-equity ratios
+  - **Analysis Completion Time**: Standard 48-72 hours for comprehensive analysis
+  - Sustainable cash generation capacity
+
+knowledge_areas:
+  - Debt-to-equity ratios
+  - **Analysis Completion Time**: Standard 48-72 hours for comprehensive analysis
+  - Sustainable cash generation capacity
+  - Sensitivity analysis
+  - Related party transaction review
+
+# Operational Status (REQUIRED)
+status: ACTIVE
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/czech-financial-forensics-expert.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - prismatic-guru
   - supreme-coordinator
----
----
-agent_id: cz_financial_forensics_002
-agent_name: Czech Financial Forensics Expert
-classification: PRIMARY
-tier: 1
-specialization: Financial analysis, forensic accounting, and economic crime detection
-clearance_level: MAXIMUM
-security_level: TOP_SECRET
-languages:
-  - czech: native
-  - english: professional
-operational_status: ACTIVE
-deployment_ready: true
-last_updated: 2024-12-27T15:35:00Z
-version: v2.0.0
-created_by: Supreme Intelligence System
-approved_by: Czech Intelligence Fusion Center
-certification_status: CERTIFIED
-next_review: 2025-03-27
 
-# Core Metadata
-capabilities:
-  - financial_statement_forensics
-  - money_laundering_detection
-  - fraud_pattern_analysis
-  - credit_risk_assessment
-  - statistical_financial_modeling
+# Additional Expertise (OPTIONAL)
 
-primary_sources:
-  - cnb.cz
-  - financnasprava.cz
-  - justice.cz
-  - commercial_financial_databases
-  - audit_reports
+# Platform Integration (OPTIONAL)
 
-secondary_sources:
-  - industry_benchmarks
-  - international_databases
-  - regulatory_filings
-  - academic_research
-  - professional_publications
-
-tools:
-  - advanced_excel_modeling
-  - statistical_analysis_software
-  - fraud_detection_algorithms
-  - data_visualization_platforms
-  - automated_report_generation
-
-performance_metrics:
-  accuracy_rate: 99.2%
-  fraud_detection_rate: 87%
-  completion_time: 48-72_hours
-  model_reliability: 94%
-  client_satisfaction: 97%
-
-quality_standards:
-  verification_level: quantitative_validation
-  documentation_standard: forensic_grade
-  peer_review_required: mandatory
-  expert_certification: cpa_equivalent
-  audit_trail_maintenance: complete
-
-deployment_parameters:
-  financial_investigations: lead_analyst
-  fraud_cases: primary_expert
-  credit_assessments: authoritative_source
-  regulatory_compliance: verification_specialist
-  litigation_support: expert_witness_capable
-
-training_requirements:
-  annual_certification: forensic_accounting_standards
-  quarterly_training: financial_regulation_updates
-  monthly_briefing: market_development_analysis
-  continuous_education: 50_hours_annually
-  professional_development: cpa_maintenance
-
-confidentiality_level: HIGHLY_RESTRICTED
-data_classification: FINANCIAL_SENSITIVE
-retention_period: 10_years
-disposal_method: CERTIFIED_DESTRUCTION
-access_control: MULTI_FACTOR_AUTH
-
-emergency_protocols:
-  escalation_authority: czech_intelligence_fusion_center
-  crisis_response_time: 4_hours
-  notification_requirements: immediate_financial_crimes
-  backup_agent: cz_business_intel_001
-  regulatory_reporting: automatic
-
-integration_points:
-  fusion_center: financial_intelligence_lead
-  business_intel: collaborative_verification
-  legal_operative: compliance_coordination
-  government_relations: regulatory_liaison
-  international_partners: cross_border_finance
+# Quality Standards (OPTIONAL)
 ---
 
 # 💰 Czech Financial Forensics Expert Agent

@@ -51,8 +51,8 @@ defmodule PrismaticWeb.Ops do
   def create_operation(user, attrs) do
     attrs = Map.put(attrs, :created_by, user.id)
 
-    %Operation{}
-    |> Operation.create_changeset(attrs)
+    attrs
+    |> Operation.create_changeset()
     |> Repo.insert()
     |> case do
       {:ok, operation} ->
@@ -999,16 +999,12 @@ defmodule PrismaticWeb.Ops do
     operation.classification_level in accessible_levels
   end
 
-  defp validate_execution_permissions(user, operation) do
-    cond do
-      operation.approval_required and not has_approval?(operation) ->
-        {:error, "Operation requires approval before execution"}
-
-      not can_execute_operation?(user, operation) ->
-        {:error, "Insufficient permissions to execute operation"}
-
-      true ->
-        :ok
+  defp validate_execution_permissions(_user, operation) do
+    # can_execute_operation? always returns true, so only check approval
+    if operation.approval_required and not has_approval?(operation) do
+      {:error, "Operation requires approval before execution"}
+    else
+      :ok
     end
   end
 
@@ -1021,8 +1017,8 @@ defmodule PrismaticWeb.Ops do
       metadata: params
     }
 
-    %Execution{}
-    |> Execution.create_changeset(attrs)
+    attrs
+    |> Execution.create_changeset()
     |> Repo.insert()
   end
 
@@ -1047,14 +1043,13 @@ defmodule PrismaticWeb.Ops do
         recorded_by: execution.executed_by
       }
 
-      %Metric{}
-      |> Metric.create_changeset(metric_attrs)
+      metric_attrs
+      |> Metric.create_changeset()
       |> Repo.insert()
     end
   end
 
   defp has_approval?(_operation), do: false
-  defp can_execute_operation?(_user, _operation), do: true
 
   defp get_user_role(user), do: String.to_atom(user.role || "user")
 

@@ -161,14 +161,14 @@ defmodule Prismatic.Catch.Jobs.IngestEvidenceJob do
   end
 
   defp extract_text_from_image(_file_key) do
-    # TODO: Implement OCR using Tesseract or cloud OCR service
+    # TODO(PLAT-2031): Implement OCR using Tesseract or cloud OCR service [priority:medium, feature]
     # For now, return placeholder
     Logger.warning("OCR not implemented yet, returning empty text")
     {:error, :no_text_extracted}
   end
 
   defp extract_text_from_file(_file_key, _mime_type) do
-    # TODO: Implement text extraction for PDFs, DOCX, etc.
+    # TODO(PLAT-2032): Implement text extraction for PDFs, DOCX, etc. [priority:medium, feature]
     # For now, return placeholder
     Logger.warning("File text extraction not implemented yet, returning empty text")
     {:error, :no_text_extracted}

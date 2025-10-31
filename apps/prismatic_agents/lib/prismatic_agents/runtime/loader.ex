@@ -97,6 +97,9 @@ defmodule PrismaticAgents.Runtime.Loader do
 
       {:error, :not_found} ->
         {:error, {:agent_not_found, agent_id}}
+
+      {:error, :agents_directory_not_found} = error ->
+        error
     end
   end
 
@@ -156,29 +159,33 @@ defmodule PrismaticAgents.Runtime.Loader do
   end
 
   defp find_agent_file(agent_id) do
-    {:ok, files} = find_agent_files()
+    case find_agent_files() do
+      {:ok, files} ->
+        # Try to find file matching agent_id
+        matching_file =
+          Enum.find(files, fn file ->
+            # Extract filename without extension
+            filename =
+              Path.basename(file, ".md")
+              |> String.downcase()
+              |> String.replace(~r/[^a-z0-9_]/, "_")
 
-    # Try to find file matching agent_id
-    matching_file =
-      Enum.find(files, fn file ->
-        # Extract filename without extension
-        filename =
-          Path.basename(file, ".md")
-          |> String.downcase()
-          |> String.replace(~r/[^a-z0-9_]/, "_")
+            agent_id_normalized =
+              agent_id
+              |> String.downcase()
+              |> String.replace(~r/[^a-z0-9_]/, "_")
 
-        agent_id_normalized =
-          agent_id
-          |> String.downcase()
-          |> String.replace(~r/[^a-z0-9_]/, "_")
+            filename == agent_id_normalized or
+              String.contains?(filename, agent_id_normalized)
+          end)
 
-        filename == agent_id_normalized or
-          String.contains?(filename, agent_id_normalized)
-      end)
+        case matching_file do
+          nil -> {:error, :not_found}
+          file -> {:ok, file}
+        end
 
-    case matching_file do
-      nil -> {:error, :not_found}
-      file -> {:ok, file}
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 

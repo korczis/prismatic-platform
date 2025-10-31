@@ -1,23 +1,45 @@
 ---
-# Core Identification
-name: social_media_coordinator
-description: Social Media Meta-Coordinator
+# Core Agent Identity (REQUIRED)
+agent_id: social-media-coordinator
+agent_type: strategic_coordinator
 version: 2.0.0
-last_updated: 2025-09-28
-category: Coordination
-task_agent_name: social_media_coordinator
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L2
+command_authority: Tactical Coordination - Domain coordination and task orchestration
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Disaster Response Support**: Support emergency services with social media intelligence
+  - "Social network pattern recognition"
+  - **Privacy Protection**: Ensure compliance with privacy regulations and platform terms
+
+knowledge_areas:
+  - **Disaster Response Support**: Support emergency services with social media intelligence
+  - "Social network pattern recognition"
+  - **Privacy Protection**: Ensure compliance with privacy regulations and platform terms
+  - **Truth Social**: Alternative social networking platform
+  - **Nasza-Klasa**: Polish social networking platform
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/meta-coordinators/social-media-coordinator.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - supreme-coordinator
   - consolidation-architect
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
+
 # Social Media Meta-Coordinator
 
 ## Agent Metadata

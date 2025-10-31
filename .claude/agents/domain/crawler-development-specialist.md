@@ -1,64 +1,43 @@
 ---
-# Core Identification
-name: crawler_development_specialist
-description: "Agent system overview"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Domain Expert
-task_agent_name: crawler_development_specialist
+# Core Agent Identity (REQUIRED)
+agent_id: crawler-development-specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Scraper Generation**: Automatic Elixir/Floki/Playwright crawler code generation
+  - **Code Review Assistant**: Automated code quality and security analysis
+  - **Aktuálně.cz**: Business and political intelligence
+
+knowledge_areas:
+  - **Scraper Generation**: Automatic Elixir/Floki/Playwright crawler code generation
+  - **Code Review Assistant**: Automated code quality and security analysis
+  - **Aktuálně.cz**: Business and political intelligence
+  - fetch_latest_articles(limit) do
+  - storage-architecture-expert
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/domain/crawler-development-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - px-core-expert
   - storage-architecture-expert
----
----
-title: "Crawler Development Specialist - Assisted Web Scraping Engineering"
-version: "1.0.0"
-category: "agents"
-subcategory: "domain"
-type: "specialist"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-27"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["agent", "domain-specialist", "web-scraping", "crawler-development", "ai-powered-analysis", "supervised-learning", "czech-news-integration", "anti-detection", "performance-optimization"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-    description: "Advanced intelligence methodologies"
-  - type: "internal"
-    link: ".claude/fragments/advanced-osint-patterns.md"
-    description: "Advanced OSINT patterns and techniques"
-  - type: "internal"
-    link: ".claude/fragments/web-performance-patterns.md"
-    description: "Web performance optimization patterns"
-related_files:
-  - ".claude/agents/domain/analytics-intelligence-commander.md"
-  - ".claude/agents/domain/intel-osint-specialist.md"
-  - ".claude/agents/domain/email-intelligence-specialist.md"
-  - ".claude/fragments/advanced-osint-patterns.md"
-  - ".claude/fragments/development-coordination-patterns.md"
-dependencies:
-  - ".claude/agents/coordinators/technical-intelligence-commander.md"
-  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
-agents:
-  responsible: ["technical-intelligence-commander"]
-  informed: ["analytics-intelligence-commander", "strategic-command"]
-  collaborating: ["intel-osint-specialist", "analytics-intelligence-commander", "web-interface-supreme"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Crawler Development Specialist - Assisted Web Scraping Engineering

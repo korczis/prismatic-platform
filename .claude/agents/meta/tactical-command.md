@@ -1,68 +1,40 @@
 ---
-# Core Identification
-name: tactical_command
-description: "Supreme Command Authority reporting structure"
+# Core Agent Identity (REQUIRED)
+agent_id: tactical-command
+agent_type: meta_coordinator
 version: 2.0.0
-last_updated: 2025-09-28
-category: Meta-Architecture
-task_agent_name: tactical_command
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L1
+command_authority: Strategic Command - Multi-domain coordination and mission planning
 
-# Integration Specifications
-coordinates_with:
-  - storage-architecture-expert
-  - px-core-expert
-  - elixir-core-specialist
----
----
-title: "Tactical Command - Elite Operations Authority"
-version: "2.0.0"
-category: "agents"
-subcategory: "meta"
-type: "supreme-commander"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["meta-coordination", "tactical-operations", "squad-coordination", "mission-execution", "specialized-commandos", "multi-squad-deployment", "tactical-precision", "operational-excellence"]
-classification: "restricted"
-security_level: "top-secret"
-references:
-  - type: "internal"
-    link: ".claude/agents/meta/supreme-commander.md"
-    description: "Supreme Command Authority reporting structure"
-  - type: "internal"
-    link: ".claude/agents/meta/strategic-command.md"
-    description: "Strategic Command coordination interface"
-  - type: "internal"
-    link: ".claude/agents/meta/archer-mission-command.md"
-    description: "ARCHER supreme tactical authority"
-  - type: "internal"
-    link: ".claude/fragments/cross-domain-integration-patterns.md"
-    description: "Cross-domain tactical coordination"
-  - type: "internal"
-    link: ".claude/fragments/agent-workflow-optimization-patterns.md"
-    description: "Agent tactical workflow optimization"
-related_files:
-  - ".claude/agents/commandos/search-and-destroy-commando.md"
-  - ".claude/agents/commandos/hit-and-run-specialist.md"
-  - ".claude/agents/specialists/siege-operations-specialist.md"
-  - ".claude/fragments/development-coordination-patterns.md"
-  - ".claude/fragments/cross-domain-communication-protocols.md"
-dependencies:
-  - ".claude/agents/meta/supreme-commander.md"
-  - ".claude/agents/meta/archer-mission-command.md"
-agents:
-  responsible: ["supreme-commander", "archer-mission-command"]
-  informed: ["strategic-command", "supreme-coordinator", "prismatic-guru"]
-  collaborating: ["alpha-squad-critical-ops", "bravo-squad-rapid-response", "charlie-squad-intelligence", "delta-squad-specialized-ops", "all-tactical-specialists"]
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - new infrastructure deployment
+  - 2 hours';
+  - Critical Operations**
+
+knowledge_areas:
+  - new infrastructure deployment
+  - 2 hours';
+  - Critical Operations**
+  - Specialized Operations**
+  - Intelligence Operations**
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/meta/tactical-command.md
+
+# Coordination (OPTIONAL)
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Tactical Command - Elite Operations Authority

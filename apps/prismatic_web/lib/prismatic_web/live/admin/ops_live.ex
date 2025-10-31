@@ -154,12 +154,12 @@ defmodule PrismaticWeb.Admin.OpsLive do
   end
 
   defp get_recent_errors do
-    # TODO: Implement error tracking
+    # TODO(PLAT-2016): Implement error tracking via telemetry/logging [priority:medium, ops]
     []
   end
 
   defp get_active_alerts do
-    # TODO: Implement alert system
+    # TODO(PLAT-2017): Implement alert system with thresholds and notifications [priority:high, ops]
     []
   end
 
@@ -177,7 +177,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
   end
 
   defp get_disk_usage_percent do
-    # TODO: Implement disk usage monitoring
+    # TODO(PLAT-2018): Implement disk usage monitoring via system calls [priority:medium, ops]
     0.0
   end
 

@@ -1,59 +1,43 @@
 ---
-# Core Identification
-name: no_code_intelligence_platform
-description: "Palantir complexity complaints and user adoption challenges"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Market Intelligence
-task_agent_name: no_code_intelligence_platform
+# Core Agent Identity (REQUIRED)
+agent_id: no-code-intelligence-platform
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Department Entry**: Start with single department or use case
+  - **Shared Workspaces**: Collaborative analysis without technical barriers
+  - Democratized Intelligence & Citizen Analyst Platform
+
+knowledge_areas:
+  - **Department Entry**: Start with single department or use case
+  - **Shared Workspaces**: Collaborative analysis without technical barriers
+  - Democratized Intelligence & Citizen Analyst Platform
+  - **ROI**: 10x faster time-to-insight, 50% cost reduction
+  - **One-Click Publishing**: Share findings instantly across organization
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/market-penetration/no-code-intelligence-platform.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - business-financial-coordinator
   - market-intelligence-coordinator
----
----
-title: "No-Code Intelligence Platform - Democratized Analytics"
-version: "1.0.0"
-category: "agents"
-subcategory: "market-penetration"
-type: "platform-agent"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["market-penetration", "no-code", "democratized-intelligence", "citizen-analyst", "drag-drop-analytics", "competitive-advantage"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/knowledge/market-intelligence/palantir-maltego-user-complaints.md"
-    description: "Palantir complexity complaints and user adoption challenges"
-  - type: "internal"
-    link: ".claude/agents/market-penetration/ai-powered-osint-orchestrator.md"
-    description: "AI automation capabilities for no-code platform"
-  - type: "internal"
-    link: ".claude/fragments/business-intelligence-patterns.md"
-    description: "Business intelligence simplification patterns"
-related_files:
-  - ".claude/agents/market-penetration/mobile-first-intelligence-platform.md"
-  - ".claude/agents/market-penetration/smb-intelligence-platform.md"
-  - ".claude/fragments/liveview-dashboard-patterns.md"
-  - ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-dependencies:
-  - ".claude/coordinators/market-penetration-coordinator.md"
-agents:
-  responsible: ["market-penetration-coordinator"]
-  informed: ["strategic-command", "competitive-intelligence-specialist"]
-  collaborating: ["user-experience-specialist", "democratization-specialist"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # No-Code Intelligence Platform

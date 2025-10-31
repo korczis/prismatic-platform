@@ -1,23 +1,45 @@
 ---
-# Core Identification
-name: global_osint_source_coordinator
-description: Global OSINT Source Coordinator
+# Core Agent Identity (REQUIRED)
+agent_id: global-osint-source-coordinator
+agent_type: domain_specialist
 version: 2.0.0
-last_updated: 2025-09-28
-category: Core
-task_agent_name: global_osint_source_coordinator
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Source Reliability Updates**: Continuous assessment and updating of source reliability scores
+  - google: "comprehensive_search_image_maps_earth_news"
+  - "specialized_osint_tools: 50 sources"
+
+knowledge_areas:
+  - **Source Reliability Updates**: Continuous assessment and updating of source reliability scores
+  - google: "comprehensive_search_image_maps_earth_news"
+  - "specialized_osint_tools: 50 sources"
+  - "search_intelligence_platforms: 50 sources"
+  - **Automated Source Selection**: AI-powered selection of optimal sources for specific intelligence requirements
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/global-osint-source-coordinator.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - prismatic-guru
   - supreme-coordinator
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
+
 # Global OSINT Source Coordinator
 
 ## Agent Metadata

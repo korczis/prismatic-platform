@@ -1,3 +1,42 @@
+---
+# Core Agent Identity (REQUIRED)
+agent_id: due_diligence_report_specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
+
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
+
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Collection Time**: < 60s for 4 sources (parallel)
+  - Advanced risk algorithms
+  - Commercial Register (Obchodní rejstřík)
+
+knowledge_areas:
+  - **Collection Time**: < 60s for 4 sources (parallel)
+  - Advanced risk algorithms
+  - Commercial Register (Obchodní rejstřík)
+  - **Entity Resolution**: Fuzzy matching company names to IČO (Czech company ID)
+  - **Template**: `apps/prismatic/lib/prismatic/ma/reports/markdown_template.eex`
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/ma/due_diligence_report_specialist.md
+
+# Coordination (OPTIONAL)
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
+---
+
 # Due Diligence Report Specialist
 
 **Agent ID**: `due_diligence_report_specialist`

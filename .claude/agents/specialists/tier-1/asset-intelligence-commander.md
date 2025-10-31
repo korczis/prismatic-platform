@@ -1,23 +1,45 @@
 ---
-# Core Identification
-name: asset_intelligence_commander
-description: Asset Intelligence Commander
+# Core Agent Identity (REQUIRED)
+agent_id: asset-intelligence-commander
+agent_type: domain_specialist
 version: 2.0.0
-last_updated: 2025-09-28
-category: Tier-1 Specialist
-task_agent_name: asset_intelligence_commander
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - White-collar crime asset recovery
+  - Cryptocurrency Asset Specialist
+  - Machine learning asset pattern recognition
+
+knowledge_areas:
+  - White-collar crime asset recovery
+  - Cryptocurrency Asset Specialist
+  - Machine learning asset pattern recognition
+  - Hidden Asset Detection Specialist
+  - Asset intelligence fusion platforms
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/specialists/tier-1/asset-intelligence-commander.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - investigation-intelligence-commander
   - risk-intelligence-commander
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
+
 # Asset Intelligence Commander
 
 **Agent Classification**: TIER-1 SPECIALIST - Asset Discovery & Valuation Command

@@ -284,7 +284,7 @@ defmodule Prismatic.Agents.Registry do
   # Private Functions
 
   defp load_persisted_agents(state) do
-    # TODO: Load agents from database if persistence is enabled
+    # TODO(PLAT-2030): Load agents from database if persistence is enabled [priority:medium, data]
     # For now, return initial state with no agents
     state
   end

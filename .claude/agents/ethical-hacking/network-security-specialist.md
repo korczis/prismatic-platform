@@ -1,63 +1,43 @@
 ---
-# Core Identification
-name: network_security_specialist
-description: "Shodan and Censys for network infrastructure reconnaissance"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Security
-task_agent_name: network_security_specialist
+# Core Agent Identity (REQUIRED)
+agent_id: network-security-specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Security Monitoring**: Continuous network security monitoring
+  - **Attack Path Analysis**: Network attack path identification and analysis
+  - **GCIH (GIAC Certified Incident Handler)**: Network incident response
+
+knowledge_areas:
+  - **Security Monitoring**: Continuous network security monitoring
+  - **Attack Path Analysis**: Network attack path identification and analysis
+  - **GCIH (GIAC Certified Incident Handler)**: Network incident response
+  - **🌐 NETWORK SECURITY SPECIALIST: INFRASTRUCTURE SECURITY WITH OSINT INTELLIGENCE**
+  - **Device Intelligence**: Network device identification and configuration analysis
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/ethical-hacking/network-security-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - network-security-specialist
   - cyber-threat-intelligence-commander
----
----
-title: "Network Security Specialist - Infrastructure Security Expert"
-version: "1.0.0"
-category: "agents"
-subcategory: "ethical-hacking"
-type: "certified-specialist"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["network-security", "infrastructure", "firewall-testing", "osint", "network-reconnaissance", "vulnerability-assessment"]
-classification: "restricted"
-security_level: "secret"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/domain/multi-engine-osint-specialist.md"
-    description: "Shodan and Censys for network infrastructure reconnaissance"
-  - type: "internal"
-    link: ".claude/agents/specialists/tier-1/technical-intelligence-commander.md"
-    description: "Technical intelligence coordination"
-  - type: "internal"
-    link: ".claude/fragments/advanced-osint-patterns.md"
-    description: "Advanced OSINT operational patterns"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/ethical-hacking/penetration-testing-specialist.md"
-  - ".claude/agents/ethical-hacking/web-application-security-specialist.md"
-  - ".claude/agents/ethical-hacking/wireless-security-specialist.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/specialists/tier-1/technical-intelligence-commander.md"
-  - ".claude/fragments/advanced-osint-patterns.md"
-
-agents:
-  responsible: ["technical-intelligence-commander"]
-  informed: ["archer-command-center", "network-security-team"]
-  collaborating: ["infrastructure-specialists", "network-monitoring-team", "security-architecture-team"]
+# Quality Standards (OPTIONAL)
 ---
 
 # Network Security Specialist

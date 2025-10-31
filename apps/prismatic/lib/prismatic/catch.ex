@@ -176,7 +176,7 @@ defmodule Prismatic.Catch do
   Deletes evidence (soft delete).
   """
   def delete_evidence(%Evidence{} = evidence) do
-    # TODO: Implement soft delete or mark as deleted
+    # TODO(PLAT-2028): Implement soft delete with deleted_at timestamp [priority:medium, data]
     Repo.delete(evidence)
   end
 
@@ -306,7 +306,7 @@ defmodule Prismatic.Catch do
   end
 
   defp sign_manifest(manifest_body) do
-    # TODO: Implement proper cryptographic signing
+    # TODO(PLAT-2029): Implement proper cryptographic signing with private keys [priority:high, security]
     # For MVP: use simple hash
     manifest_json = Jason.encode!(manifest_body)
     :crypto.hash(:sha256, manifest_json) |> Base.encode64()

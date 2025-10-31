@@ -1,64 +1,43 @@
 ---
-# Core Identification
-name: email_intelligence_specialist
-description: "Agent system overview"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Domain Expert
-task_agent_name: email_intelligence_specialist
+# Core Agent Identity (REQUIRED)
+agent_id: email-intelligence-specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Mission Statement**: "Through comprehensive email intelligence analysis and continuous mesh expansion, build complete digital profiles that reveal the full scope of an individual's online presence, location history, and network connections, while continuously improving through supervised learning and user feedback."
+  - upgrading scraper to browser automation"}
+  - **Profile Construction**: Progressive intelligence building from scattered digital traces
+
+knowledge_areas:
+  - **Mission Statement**: "Through comprehensive email intelligence analysis and continuous mesh expansion, build complete digital profiles that reveal the full scope of an individual's online presence, location history, and network connections, while continuously improving through supervised learning and user feedback."
+  - upgrading scraper to browser automation"}
+  - **Profile Construction**: Progressive intelligence building from scattered digital traces
+  - storage-architecture-expert
+  - px-core-expert
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/domain/email-intelligence-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - px-core-expert
   - storage-architecture-expert
----
----
-title: "Email Intelligence Specialist - Comprehensive Digital Profile Construction"
-version: "1.0.0"
-category: "agents"
-subcategory: "domain"
-type: "specialist"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-27"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["agent", "domain-specialist", "email-intelligence", "digital-profiling", "mesh-expansion", "multi-engine-search", "location-intelligence", "network-expansion", "supervised-learning"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-    description: "Advanced intelligence methodologies"
-  - type: "internal"
-    link: ".claude/fragments/osint-prompts-library.md"
-    description: "OSINT patterns and techniques"
-  - type: "internal"
-    link: ".claude/fragments/advanced-osint-patterns.md"
-    description: "Advanced OSINT implementation patterns"
-related_files:
-  - ".claude/agents/domain/analytics-intelligence-commander.md"
-  - ".claude/agents/domain/intel-osint-specialist.md"
-  - ".claude/agents/domain/google-hacking-specialist.md"
-  - ".claude/agents/domain/crawler-development-specialist.md"
-  - ".claude/fragments/advanced-osint-patterns.md"
-dependencies:
-  - ".claude/agents/coordinators/technical-intelligence-commander.md"
-  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
-agents:
-  responsible: ["technical-intelligence-commander"]
-  informed: ["analytics-intelligence-commander", "strategic-command"]
-  collaborating: ["intel-osint-specialist", "google-hacking-specialist", "crawler-development-specialist", "analytics-intelligence-commander"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Email Intelligence Specialist - Comprehensive Digital Profile Construction

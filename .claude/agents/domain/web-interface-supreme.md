@@ -1,68 +1,43 @@
 ---
-# Core Identification
-name: web_interface_supreme
-description: "Agent system overview"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Domain Expert
-task_agent_name: web_interface_supreme
+# Core Agent Identity (REQUIRED)
+agent_id: web-interface-supreme
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Responsive Testing**: Mobile and tablet optimization
+  - **Phoenix LiveView**: Server-side rendered interactive applications
+  - **API Integration**: RESTful and real-time API consumption
+
+knowledge_areas:
+  - **Responsive Testing**: Mobile and tablet optimization
+  - **Phoenix LiveView**: Server-side rendered interactive applications
+  - **API Integration**: RESTful and real-time API consumption
+  - **Table Systems**: Large dataset display and filtering
+  - **Flowbite**: Modern component library with TailwindCSS
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/domain/web-interface-supreme.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - px-core-expert
   - storage-architecture-expert
----
----
-title: "Web Interface Supreme - Phoenix LiveView Domain Commander"
-version: "1.0.0"
-category: "agents"
-subcategory: "domain"
-type: "specialist"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-27"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["agent", "domain-specialist", "web-interface", "phoenix-liveview", "flowbite-design", "real-time-dashboards", "chart-js-visualization", "responsive-design", "accessibility-wcag", "ui-ux-excellence"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-    description: "Advanced intelligence methodologies"
-  - type: "internal"
-    link: ".claude/fragments/flowbite-components.md"
-    description: "Flowbite component implementation patterns"
-  - type: "internal"
-    link: ".claude/fragments/liveview-dashboard-patterns.md"
-    description: "LiveView dashboard development patterns"
-  - type: "internal"
-    link: ".claude/fragments/chart-intelligence-patterns.md"
-    description: "Chart.js intelligence visualization patterns"
-related_files:
-  - ".claude/agents/domain/analytics-intelligence-commander.md"
-  - ".claude/agents/domain/storage-core-architect.md"
-  - ".claude/agents/domain/elixir-core-specialist.md"
-  - ".claude/fragments/flowbite-components.md"
-  - ".claude/fragments/liveview-dashboard-patterns.md"
-  - ".claude/fragments/web-performance-patterns.md"
-dependencies:
-  - ".claude/agents/coordinators/technical-intelligence-commander.md"
-  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
-agents:
-  responsible: ["technical-intelligence-commander"]
-  informed: ["supreme-coordinator", "strategic-command"]
-  collaborating: ["analytics-intelligence-commander", "storage-core-architect", "elixir-core-specialist", "intelligence-fusion-coordinator"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Web Interface Supreme

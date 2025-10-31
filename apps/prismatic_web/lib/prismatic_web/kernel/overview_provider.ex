@@ -237,9 +237,10 @@ defmodule PrismaticWeb.Kernel.OverviewProvider do
         :not_loaded
 
       app ->
-        case Application.get_key(app, :started_at) do
-          {:ok, _} -> :started
-          _ -> :loaded
+        if app in Enum.map(Application.started_applications(), &elem(&1, 0)) do
+          :started
+        else
+          :loaded
         end
     end
   end
@@ -271,9 +272,10 @@ defmodule PrismaticWeb.Kernel.OverviewProvider do
   end
 
   defp get_app_status(app) do
-    case Application.get_key(app, :started_at) do
-      {:ok, _} -> :started
-      _ -> :loaded
+    if app in Enum.map(Application.started_applications(), &elem(&1, 0)) do
+      :started
+    else
+      :loaded
     end
   end
 end

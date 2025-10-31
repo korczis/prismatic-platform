@@ -1,68 +1,43 @@
 ---
-# Core Identification
-name: investigative_media_coordinator
-description: "European OSINT Supreme Commander"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Coordination
-task_agent_name: investigative_media_coordinator
+# Core Agent Identity (REQUIRED)
+agent_id: investigative-media-coordinator
+agent_type: strategic_coordinator
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L2
+command_authority: Tactical Coordination - Domain coordination and task orchestration
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Investigation Success**: Investigation completion rate and impact assessment
+  - **Source**: transparency.org
+  - **Source**: zdf.de/politik/frontal-21
+
+knowledge_areas:
+  - **Investigation Success**: Investigation completion rate and impact assessment
+  - **Source**: transparency.org
+  - **Source**: zdf.de/politik/frontal-21
+  - **Intelligence Value**: Dutch financial intelligence, corporate investigations, business networks
+  - **Specialization**: French investigative NGO, arms trade, human rights
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/meta-coordinators/investigative-media-coordinator.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - supreme-coordinator
   - consolidation-architect
----
----
-title: "Investigative Media Meta-Coordinator - 100 European Investigative Intelligence Sources"
-version: "1.0.0"
-category: "agents"
-subcategory: "meta-coordinators"
-type: "meta-coordinator"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["investigative-media", "meta-coordinator", "100-sources", "journalism-intelligence", "corruption-tracking"]
-classification: "secret"
-security_level: "nato-secret"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/commandos/european-osint-supreme-commander.md"
-    description: "European OSINT Supreme Commander"
-  - type: "internal"
-    link: ".claude/agents/investigative-media/bellingcat-specialist.md"
-    description: "Bellingcat investigation specialist"
-  - type: "internal"
-    link: ".claude/agents/investigative-media/occrp-specialist.md"
-    description: "OCCRP corruption specialist"
-  - type: "internal"
-    link: ".claude/agents/investigative-media/icij-specialist.md"
-    description: "ICIJ international investigation specialist"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/investigative-media/correctiv-specialist.md"
-  - ".claude/agents/investigative-media/transparency-international-specialist.md"
-  - ".claude/agents/investigative-media/global-witness-specialist.md"
-  - ".claude/workflows/investigative-media-intelligence.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/commandos/european-osint-supreme-commander.md"
-  - ".claude/knowledge/european-osint-sources/investigative-journalism.md"
-  - ".claude/fragments/corruption-investigation-patterns.md"
-
-agents:
-  responsible: ["european-osint-supreme-commander"]
-  informed: ["archer-command-center", "strategic-command"]
-  collaborating: ["all-investigative-media-specialists", "fact-checking-coordinator", "business-financial-coordinator"]
+# Quality Standards (OPTIONAL)
 ---
 
 # Investigative Media Meta-Coordinator

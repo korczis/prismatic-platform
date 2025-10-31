@@ -302,4 +302,31 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
 
     {:ok, facts}
   end
+
+  @impl true
+  def list_scopes do
+    # Mock implementation: return sample scopes
+    scopes = [
+      %{
+        type: :agent,
+        id: "agent-default",
+        fact_count: Enum.random(10..50),
+        last_updated: DateTime.utc_now()
+      },
+      %{
+        type: :conversation,
+        id: "conv-demo-001",
+        fact_count: Enum.random(5..25),
+        last_updated: DateTime.utc_now()
+      },
+      %{
+        type: :thread,
+        id: "thread-main",
+        fact_count: Enum.random(15..75),
+        last_updated: DateTime.utc_now()
+      }
+    ]
+
+    {:ok, scopes}
+  end
 end

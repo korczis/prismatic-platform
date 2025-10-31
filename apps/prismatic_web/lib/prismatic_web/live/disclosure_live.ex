@@ -85,19 +85,19 @@ defmodule PrismaticWeb.DisclosureLive do
 
   # Event handlers
   def handle_event("create_disclosure", %{"investigation_id" => inv_id}, socket) do
-    # TODO: Implement disclosure creation
+    # TODO(PLAT-2019): Implement disclosure creation with redaction workflow [priority:high, feature]
     {:error, reason} = create_new_disclosure(inv_id)
     {:noreply, put_flash(socket, :error, "Failed to create disclosure: #{inspect(reason)}")}
   end
 
   def handle_event("advance_stage", %{"disclosure_id" => disc_id}, socket) do
-    # TODO: Implement stage advancement
+    # TODO(PLAT-2020): Implement disclosure stage advancement with approval gates [priority:high, feature]
     {:error, reason} = advance_to_next_stage(disc_id)
     {:noreply, put_flash(socket, :error, "Cannot advance: #{inspect(reason)}")}
   end
 
   def handle_event("submit_approval", %{"disclosure_id" => disc_id, "decision" => decision}, socket) do
-    # TODO: Implement approval submission
+    # TODO(PLAT-2021): Implement approval submission with decision tracking [priority:high, feature]
     approver =
       case socket.assigns[:current_user] do
         %{email: email} -> email
@@ -109,7 +109,7 @@ defmodule PrismaticWeb.DisclosureLive do
   end
 
   def handle_event("add_redaction", params, socket) do
-    # TODO: Implement redaction functionality
+    # TODO(PLAT-2022): Implement document redaction functionality [priority:high, feature]
     disc_id = socket.assigns.selected_disclosure.id
 
     redaction = %{
@@ -129,14 +129,14 @@ defmodule PrismaticWeb.DisclosureLive do
   end
 
   def handle_event("notify_stakeholder", %{"stakeholder_id" => stakeholder_id}, socket) do
-    # TODO: Implement stakeholder notification
+    # TODO(PLAT-2023): Implement stakeholder notification system [priority:medium, feature]
     disc_id = socket.assigns.selected_disclosure.id
     {:error, reason} = send_stakeholder_notification(disc_id, stakeholder_id)
     {:noreply, put_flash(socket, :error, "Notification failed: #{inspect(reason)}")}
   end
 
   def handle_event("publish_disclosure", %{"disclosure_id" => disc_id}, socket) do
-    # TODO: Implement disclosure publication
+    # TODO(PLAT-2024): Implement disclosure publication to stakeholders [priority:high, feature]
     {:error, reason} = publish_disclosure(disc_id)
     {:noreply, put_flash(socket, :error, "Publication failed: #{inspect(reason)}")}
   end
@@ -161,7 +161,7 @@ defmodule PrismaticWeb.DisclosureLive do
   end
 
   defp load_disclosure(socket, disc_id) do
-    # TODO: Implement disclosure loading
+    # TODO(PLAT-2025): Implement disclosure loading from database [priority:high, data]
     {:error, _reason} = get_disclosure_details(disc_id)
 
     socket

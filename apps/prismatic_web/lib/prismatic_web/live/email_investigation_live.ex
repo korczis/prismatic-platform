@@ -346,9 +346,8 @@ defmodule PrismaticWeb.EmailInvestigationLive do
   # Investigation Phase Implementations
 
   defp execute_search_intelligence(_target_email, _profile) do
-    # Simulate comprehensive search intelligence gathering
-    Process.sleep(1000)
-
+    # Return mock search intelligence data immediately
+    # Real implementation would query actual search engines and databases
     %{
       google_results: %{
         count: 47,
@@ -362,8 +361,8 @@ defmodule PrismaticWeb.EmailInvestigationLive do
   end
 
   defp execute_business_intelligence(_target_email, _profile) do
-    Process.sleep(1200)
-
+    # Return mock business intelligence data immediately
+    # Real implementation would query LinkedIn, business registries, corporate databases
     %{
       linkedin_profile: %{found: true, connections: 342, companies: ["TechCorp", "DataSoft"]},
       company_databases: %{matches: 12, entities: ["Business Registry", "Corporate Filings"]},
@@ -374,8 +373,8 @@ defmodule PrismaticWeb.EmailInvestigationLive do
   end
 
   defp execute_social_intelligence(_target_email, _profile) do
-    Process.sleep(1500)
-
+    # Return mock social media intelligence data immediately
+    # Real implementation would query social media platforms and analyze activity
     %{
       facebook: %{profile_found: true, activity_level: "moderate", connections: 156},
       twitter: %{handle_found: true, followers: 892, engagement_rate: 3.2},
@@ -388,8 +387,8 @@ defmodule PrismaticWeb.EmailInvestigationLive do
   end
 
   defp execute_security_intelligence(_target_email, _profile) do
-    Process.sleep(1000)
-
+    # Return mock security intelligence data immediately
+    # Real implementation would query breach databases and threat intelligence
     %{
       breach_databases: %{found_in: 2, severity: "moderate", latest: "2019-03"},
       password_analysis: %{strength: "strong", reuse_detected: false},
@@ -400,8 +399,8 @@ defmodule PrismaticWeb.EmailInvestigationLive do
   end
 
   defp execute_geospatial_intelligence(_target_email, _profile) do
-    Process.sleep(800)
-
+    # Return mock geospatial intelligence data immediately
+    # Real implementation would analyze IP data, location indicators, travel patterns
     %{
       ip_geolocation: %{country: "Czech Republic", region: "Prague", isp: "O2 Czech Republic"},
       time_zone_analysis: %{primary: "Europe/Prague", activity_patterns: "business_hours"},

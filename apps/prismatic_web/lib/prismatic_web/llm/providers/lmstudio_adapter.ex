@@ -287,49 +287,37 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
     payload = build_payload(messages, opts, true)
     url = "#{config.base_url}/v1/chat/completions"
 
-    case make_streaming_request(url, payload, config, opts.model) do
-      {:ok, chunk_stream} ->
-        # Wrap stream to add telemetry on completion
-        telemetry_stream =
-          Stream.transform(
-            chunk_stream,
-            {start_time, 0},
-            fn chunk, {start_t, tokens} ->
-              # Count tokens (rough estimate)
-              chunk_tokens = div(byte_size(chunk), 4)
-              {[chunk], {start_t, tokens + chunk_tokens}}
-            end,
-            fn {start_t, total_tokens} ->
-              # Telemetry: Stream complete
-              duration_ms = System.monotonic_time(:millisecond) - start_t
+    {:ok, chunk_stream} = make_streaming_request(url, payload, config, opts.model)
+    # Wrap stream to add telemetry on completion
+    telemetry_stream =
+      Stream.transform(
+        chunk_stream,
+        {start_time, 0},
+        fn chunk, {start_t, tokens} ->
+          # Count tokens (rough estimate)
+          chunk_tokens = div(byte_size(chunk), 4)
+          {[chunk], {start_t, tokens + chunk_tokens}}
+        end,
+        fn {start_t, total_tokens} ->
+          # Telemetry: Stream complete
+          duration_ms = System.monotonic_time(:millisecond) - start_t
 
-              :telemetry.execute(
-                [:prismatic, :llm, :lmstudio, :stream, :complete],
-                %{duration_ms: duration_ms, tokens: total_tokens},
-                %{model: opts.model}
-              )
-            end
+          :telemetry.execute(
+            [:prismatic, :llm, :lmstudio, :stream, :complete],
+            %{duration_ms: duration_ms, tokens: total_tokens},
+            %{model: opts.model}
           )
+        end
+      )
 
-        {:ok,
-         %{
-           stream?: true,
-           content: nil,
-           chunks: telemetry_stream,
-           usage: %{input_tokens: 0, output_tokens: 0},
-           model: opts.model
-         }}
-
-      {:error, reason} ->
-        # Telemetry: Stream error
-        :telemetry.execute(
-          [:prismatic, :llm, :lmstudio, :stream, :error],
-          %{},
-          %{model: opts.model, error: inspect(reason)}
-        )
-
-        {:error, reason}
-    end
+    {:ok,
+     %{
+       stream?: true,
+       content: nil,
+       chunks: telemetry_stream,
+       usage: %{input_tokens: 0, output_tokens: 0},
+       model: opts.model
+     }}
   end
 
   # HTTP Request Helpers

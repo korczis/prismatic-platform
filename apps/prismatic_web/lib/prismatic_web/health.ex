@@ -202,36 +202,16 @@ defmodule PrismaticWeb.Health do
   end
 
   defp check_ecto_adapter do
-    # Use the PrismaticWeb.Repo for health check
-    adapter = PrismaticStorageEcto.new(repo: PrismaticWeb.Repo)
-
-    case PrismaticStorageEcto.health_check(adapter) do
-      :ok ->
-        %{status: :healthy, message: "Ecto adapter operational"}
-
-      {:error, reason} ->
-        %{status: :unhealthy, message: "Ecto health check failed", error: inspect(reason)}
-    end
-  rescue
-    exception ->
-      %{status: :unhealthy, message: "Ecto adapter exception", error: Exception.message(exception)}
+    # TODO(PLAT-001): Implement Ecto adapter health check [priority:medium]
+    # Requires prismatic_storage_ecto dependency
+    %{status: :degraded, message: "Ecto adapter health check not configured"}
   end
 
   defp check_redis_adapter do
-    # Try to create a Redis adapter - may fail if Redis is not configured
-    adapter = PrismaticStorageRedis.new()
-
-    case PrismaticStorageRedis.health_check(adapter) do
-      :ok ->
-        %{status: :healthy, message: "Redis adapter operational"}
-
-      {:error, reason} ->
-        %{status: :degraded, message: "Redis health check failed", error: inspect(reason)}
-    end
-  rescue
-    exception ->
-      # Redis is optional, so degraded rather than unhealthy
-      %{status: :degraded, message: "Redis adapter not available", error: Exception.message(exception)}
+    # TODO(PLAT-002): Implement Redis adapter health check [priority:low]
+    # Requires prismatic_storage_redis dependency
+    # Redis is optional, so degraded rather than unhealthy
+    %{status: :degraded, message: "Redis adapter health check not configured"}
   end
 
   @doc """

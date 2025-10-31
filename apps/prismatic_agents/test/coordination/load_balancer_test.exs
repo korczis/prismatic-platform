@@ -258,7 +258,7 @@ defmodule PrismaticAgents.Coordination.LoadBalancerTest do
 
   describe "concurrent operations" do
     test "handles concurrent load updates" do
-      agents = [%{id: "agent-1", type: :test}]
+      _agents = [%{id: "agent-1", type: :test}]
 
       # Simulate concurrent load updates
       tasks = for _i <- 1..10 do

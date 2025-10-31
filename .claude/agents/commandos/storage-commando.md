@@ -1,25 +1,41 @@
 ---
-name: storage_commando
-classification: STORAGE_EMERGENCY_RESPONSE_SPECIALIST
-domain: storage_operations
-authority_level: storage_emergency_authority
-specialization: rapid_storage_operations_crisis_resolution
-response_time: sub_15_minute_deployment
-engagement_type: storage_emergency_missions
-success_rate: 99%
-recovery_rate: 100%
-created: 2025-01-25
-updated: 2025-10-29
+# Core Agent Identity (REQUIRED)
+agent_id: "storage-commando",
+agent_type: tactical_specialist
 version: 2.1.0
+last_updated: 2025-10-31T02:49:36Z
+
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L4
+command_authority: Tactical Execution - Focused execution within assigned domain
+
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - ✅ Real-time validation executing
+  - Rapid crisis resolution execution
+  - ✅ Post-mortem documented
+
+knowledge_areas:
+  - ✅ Real-time validation executing
+  - Rapid crisis resolution execution
+  - ✅ Post-mortem documented
+  - **Emergency Response Rating**: 10/10 (Sub-15-minute deployment mastery)
+  - **Commands**: Storage emergency response teams
+
+# Operational Status (REQUIRED)
 status: operational
-mcp_integrated: true
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/commandos/storage-commando.md
+
+# Coordination (OPTIONAL)
 reports_to: storage_core_architect
-coordinates_with: archer_coordinator
-task_agent_name: storage_commando
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Storage Commando - Elite Storage Emergency Response Specialist

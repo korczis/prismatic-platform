@@ -38,6 +38,8 @@ defmodule PrismaticWeb.PromptLibrary do
   alias PrismaticWeb.Schemas.LlmPrompts
   alias PrismaticWeb.Schemas.LlmPromptVersions
 
+  require Logger
+
   # ============================================================================
   # List & Search
   # ============================================================================
@@ -411,5 +413,88 @@ defmodule PrismaticWeb.PromptLibrary do
 
   defp maybe_apply_offset(query, offset) when is_integer(offset) do
     from(q in query, offset: ^offset)
+  end
+
+  # TODO(PLAT-PERF-014): Implement version creation/update with proper schema [priority:high]
+  @doc """
+  Creates or updates a prompt version.
+
+  This function handles versioning of prompts, creating a new version record
+  or updating an existing one based on the slug and version parameters.
+
+  ## Parameters
+
+  - `slug` - The unique slug identifier for the prompt
+  - `attrs` - Map containing version attributes (content, version_number, etc.)
+
+  ## Examples
+
+      iex> create_or_update_version("my-prompt", %{
+      ...>   version: "1.1.0",
+      ...>   content: "Updated prompt content",
+      ...>   changelog: "Fixed typo"
+      ...> })
+      {:ok, %LlmPromptVersions{}}
+
+      iex> create_or_update_version("nonexistent", %{})
+      {:error, :prompt_not_found}
+
+  ## Implementation Status
+
+  **STUB** - Currently returns not_implemented error. Requires:
+  - Integration with LlmPromptVersions schema
+  - Version number validation
+  - Semantic versioning support
+  - Changelog tracking
+  - Automatic version incrementing
+  """
+  @spec create_or_update_version(String.t(), map()) ::
+          {:ok, LlmPromptVersions.t()} | {:error, term()}
+  def create_or_update_version(slug, attrs) when is_binary(slug) and is_map(attrs) do
+    _ = attrs
+
+    Logger.debug("PromptLibrary.create_or_update_version/2 called (stub implementation)",
+      slug: slug
+    )
+
+    {:error, :not_implemented}
+  end
+
+  # TODO(PLAT-PERF-015): Implement version retrieval by slug [priority:high]
+  @doc """
+  Gets all versions for a prompt by its slug.
+
+  Returns a list of all versions for the specified prompt, ordered by
+  version number (newest first).
+
+  ## Parameters
+
+  - `slug` - The unique slug identifier for the prompt
+
+  ## Examples
+
+      iex> get_versions_by_slug("my-prompt")
+      {:ok, [
+        %LlmPromptVersions{version: "1.2.0", ...},
+        %LlmPromptVersions{version: "1.1.0", ...},
+        %LlmPromptVersions{version: "1.0.0", ...}
+      ]}
+
+      iex> get_versions_by_slug("nonexistent")
+      {:ok, []}
+
+  ## Implementation Status
+
+  **STUB** - Currently returns empty list. Requires:
+  - Integration with LlmPromptVersions schema
+  - Join with LlmPrompts on slug
+  - Ordering by version number
+  - Optional filtering by status
+  """
+  @spec get_versions_by_slug(String.t()) :: {:ok, [LlmPromptVersions.t()]} | {:error, term()}
+  def get_versions_by_slug(slug) when is_binary(slug) do
+    Logger.debug("PromptLibrary.get_versions_by_slug/1 called (stub implementation)", slug: slug)
+
+    {:ok, []}
   end
 end

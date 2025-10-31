@@ -73,7 +73,7 @@ defmodule PrismaticWeb.System.HealthLive do
     socket =
       socket
       |> assign(:self_test_running, false)
-      |> assign(:current_test, AsyncResult.failed(:error, "Self-test failed"))
+      |> assign(:current_test, AsyncResult.failed(AsyncResult.loading(), "Self-test failed"))
       |> put_flash(:error, "Self-test failed: #{inspect(reason)}")
 
     {:noreply, socket}

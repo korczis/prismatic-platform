@@ -269,8 +269,8 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
       template: params["template"]
     }
 
-    %PromptRun{}
-    |> PromptRun.create_changeset(run_attrs)
+    run_attrs
+    |> PromptRun.create_changeset()
     |> Repo.insert()
   end
 
@@ -285,8 +285,24 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
   end
 
   defp get_run_result(run) do
-    case Prismatic.Blackboard.read_frame({:llm, :prompt_run, run.id}) do
-      {:ok, %{result: result}} -> result
+    # search_frames expects a filter function, so we search for matching frame
+    filter_fn = fn frame ->
+      case frame do
+        %{type: :llm, tags: tags} when is_list(tags) ->
+          Enum.any?(tags, fn tag ->
+            case tag do
+              {:prompt_run, id} when id == run.id -> true
+              _ -> false
+            end
+          end)
+
+        _ ->
+          false
+      end
+    end
+
+    case Prismatic.Blackboard.search_frames(filter_fn) do
+      {:ok, [%{slots: %{result: result}} | _]} -> result
       _ -> "Result not available"
     end
   end

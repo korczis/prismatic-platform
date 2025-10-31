@@ -1,23 +1,45 @@
 ---
-# Core Identification
-name: typography_ux_specialist
-description: Typography UX Specialist Agent
+# Core Agent Identity (REQUIRED)
+agent_id: typography-ux-specialist
+agent_type: domain_specialist
 version: 2.0.0
-last_updated: 2025-09-28
-category: Core
-task_agent_name: typography_ux_specialist
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - Never proceed with non-compliant implementations
+  - **Spacing Accuracy**: 100% adherence to 8px grid system
+  - **Responsive Design**: Mobile-first approach with perfect breakpoint transitions
+
+knowledge_areas:
+  - Never proceed with non-compliant implementations
+  - **Spacing Accuracy**: 100% adherence to 8px grid system
+  - **Responsive Design**: Mobile-first approach with perfect breakpoint transitions
+  - **LiveView Specialist**: Ensures technical implementation feasibility
+  - **Browser Compatibility**: Test on minimum supported browser matrix
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/typography-ux-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - prismatic-guru
   - supreme-coordinator
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
+
 # Typography UX Specialist Agent
 
 ## Agent Profile

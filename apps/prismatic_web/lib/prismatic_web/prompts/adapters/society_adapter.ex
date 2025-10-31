@@ -137,26 +137,20 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
     try do
       # INTEGRATION_SEAM: Prismatic.Societies.execute(society_id, prompt, vars)
       # This is where we would integrate with the actual society system
-      case mock_society_execute(rendered_text, opts, society_info, agent_list) do
-        {:ok, response} ->
-          end_time = System.monotonic_time(:millisecond)
-          latency_ms = end_time - start_time
+      {:ok, response} = mock_society_execute(rendered_text, opts, society_info, agent_list)
+      end_time = System.monotonic_time(:millisecond)
+      latency_ms = end_time - start_time
 
-          usage = %{
-            tokens: Map.get(response, :total_tokens, 0),
-            cost: calculate_society_cost(response, opts),
-            latency_ms: latency_ms
-          }
+      usage = %{
+        tokens: Map.get(response, :total_tokens, 0),
+        cost: calculate_society_cost(response, opts),
+        latency_ms: latency_ms
+      }
 
-          Executor.publish_event(run_id, :complete, %{usage: usage})
-          Executor.publish_event(run_id, :stats, usage)
+      Executor.publish_event(run_id, :complete, %{usage: usage})
+      Executor.publish_event(run_id, :stats, usage)
 
-          Executor.sync_result(response.output, run_id, usage)
-
-        {:error, reason} ->
-          Executor.publish_event(run_id, :error, %{reason: reason})
-          handle_society_error(reason, opts)
-      end
+      Executor.sync_result(response.output, run_id, usage)
     rescue
       error ->
         Logger.error("Society execution failed: #{Exception.message(error)}")
@@ -435,17 +429,6 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
     coordination_multiplier = 1 + agent_count * 0.2
 
     tokens * base_cost_per_token * coordination_multiplier
-  end
-
-  defp handle_society_error(reason, opts) do
-    case reason do
-      :society_unavailable -> Executor.error_result(:service_unavailable, "Society #{opts.society_id} is unavailable")
-      :insufficient_agents -> Executor.error_result(:invalid_input, "Not enough agents available in society")
-      :consensus_failed -> Executor.error_result(:internal_error, "Society failed to reach consensus")
-      :coordination_timeout -> Executor.error_result(:timeout, "Society coordination timed out")
-      :agent_failure -> Executor.error_result(:internal_error, "One or more agents failed during execution")
-      _ -> Executor.error_result(:internal_error, "Society error: #{inspect(reason)}")
-    end
   end
 
   defp get_adapter_status do

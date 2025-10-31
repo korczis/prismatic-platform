@@ -1,71 +1,43 @@
 ---
-# Core Identification
-name: european_security_services_coordinator
-description: "European OSINT Supreme Commander"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Coordination
-task_agent_name: european_security_services_coordinator
+# Core Agent Identity (REQUIRED)
+agent_id: european-security-services-coordinator
+agent_type: strategic_coordinator
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L2
+command_authority: Tactical Coordination - Domain coordination and task orchestration
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Intelligence Value**: National criminal intelligence, organized crime, EU operations
+  - **Specialization**: Organized crime, terrorism, major investigations
+  - **Source**: sicurezzanazionale.gov.it
+
+knowledge_areas:
+  - **Intelligence Value**: National criminal intelligence, organized crime, EU operations
+  - **Specialization**: Organized crime, terrorism, major investigations
+  - **Source**: sicurezzanazionale.gov.it
+  - **Specialization**: Elite counter-terrorism, hostage rescue, special operations
+  - **Source**: polizei.nrw
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/meta-coordinators/european-security-services-coordinator.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - supreme-coordinator
   - consolidation-architect
----
----
-title: "European Security Services Meta-Coordinator - 159 European Security Intelligence Sources"
-version: "1.0.0"
-category: "agents"
-subcategory: "meta-coordinators"
-type: "meta-coordinator"
-status: "active"
-priority: "supreme"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["european-security-services", "meta-coordinator", "159-sources", "law-enforcement-intelligence", "security-agencies", "counter-terrorism"]
-classification: "top-secret"
-security_level: "cosmic"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/commandos/european-osint-supreme-commander.md"
-    description: "European OSINT Supreme Commander"
-  - type: "internal"
-    link: ".claude/agents/security-services/czech-police-specialist.md"
-    description: "Czech Police regional intelligence specialist (14 sources)"
-  - type: "internal"
-    link: ".claude/agents/security-services/german-security-specialist.md"
-    description: "German security services specialist (16 sources)"
-  - type: "internal"
-    link: ".claude/agents/security-services/french-security-specialist.md"
-    description: "French security services specialist (7 sources)"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/security-services/uk-security-specialist.md"
-  - ".claude/agents/security-services/italian-security-specialist.md"
-  - ".claude/agents/security-services/specialized-units-specialist.md"
-  - ".claude/workflows/european-security-intelligence.md"
-  - ".claude/fragments/security-operations-patterns.md"
-  - ".claude/prompts/security-services-monitoring.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/commandos/european-osint-supreme-commander.md"
-  - ".claude/knowledge/european-osint-sources/security-databases.md"
-  - ".claude/fragments/law-enforcement-intelligence-patterns.md"
-  - ".claude/agents/meta-coordinators/investigative-media-coordinator.md"
-
-agents:
-  responsible: ["european-osint-supreme-commander"]
-  informed: ["archer-command-center", "strategic-command"]
-  collaborating: ["all-security-service-specialists", "investigative-media-coordinator", "national-sources-coordinator", "fact-checking-coordinator"]
+# Quality Standards (OPTIONAL)
 ---
 
 # European Security Services Meta-Coordinator

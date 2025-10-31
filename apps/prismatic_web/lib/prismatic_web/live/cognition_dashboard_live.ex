@@ -64,34 +64,34 @@ defmodule PrismaticWeb.CognitionDashboardLive do
 
   @impl true
   def handle_event("create_trait", %{"trait" => trait_params}, socket) do
-    case Traits.create_trait(trait_params) do
-      {:ok, trait} ->
-        socket =
-          socket
-          |> put_flash(:info, "Trait created successfully: #{trait.name}")
-          |> load_traits()
+    {:ok, trait} = Traits.create_trait(trait_params)
 
-        {:noreply, socket}
+    socket =
+      socket
+      |> put_flash(:info, "Trait created successfully: #{trait.name}")
+      |> load_traits()
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to create trait: #{inspect(reason)}")}
-    end
+    {:noreply, socket}
+
+    # TODO(PLAT-COGNITION): Re-enable error handling when create_trait can fail [priority:medium]
+    # {:error, reason} ->
+    #   {:noreply, put_flash(socket, :error, "Failed to create trait: #{inspect(reason)}")}
   end
 
   @impl true
   def handle_event("create_modality", %{"modality" => modality_params}, socket) do
-    case Modalities.create_modality(modality_params) do
-      {:ok, modality} ->
-        socket =
-          socket
-          |> put_flash(:info, "Modality created successfully: #{modality.name}")
-          |> load_modalities()
+    {:ok, modality} = Modalities.create_modality(modality_params)
 
-        {:noreply, socket}
+    socket =
+      socket
+      |> put_flash(:info, "Modality created successfully: #{modality.name}")
+      |> load_modalities()
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to create modality: #{inspect(reason)}")}
-    end
+    {:noreply, socket}
+
+    # TODO(PLAT-COGNITION): Re-enable error handling when create_modality can fail [priority:medium]
+    # {:error, reason} ->
+    #   {:noreply, put_flash(socket, :error, "Failed to create modality: #{inspect(reason)}")}
   end
 
   @impl true
@@ -127,18 +127,18 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         _ -> []
       end
 
-    case Cognition.create_snapshot(entities: entities_list, include_history: true) do
-      {:ok, snapshot} ->
-        socket =
-          socket
-          |> put_flash(:info, "Cognitive snapshot created: #{snapshot.snapshot_id}")
-          |> update(:recent_snapshots, fn snapshots -> [snapshot | Enum.take(snapshots, 9)] end)
+    {:ok, snapshot} = Cognition.create_snapshot(entities: entities_list, include_history: true)
 
-        {:noreply, socket}
+    socket =
+      socket
+      |> put_flash(:info, "Cognitive snapshot created: #{snapshot.snapshot_id}")
+      |> update(:recent_snapshots, fn snapshots -> [snapshot | Enum.take(snapshots, 9)] end)
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to create snapshot: #{inspect(reason)}")}
-    end
+    {:noreply, socket}
+
+    # TODO(PLAT-COGNITION): Re-enable error handling when create_snapshot can fail [priority:medium]
+    # {:error, reason} ->
+    #   {:noreply, put_flash(socket, :error, "Failed to create snapshot: #{inspect(reason)}")}
   end
 
   @impl true

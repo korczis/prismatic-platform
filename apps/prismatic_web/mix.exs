@@ -56,6 +56,7 @@ defmodule PrismaticWeb.MixProject do
       {:gettext, "~> 0.26"},
       {:prismatic_core, in_umbrella: true},
       {:prismatic, in_umbrella: true},
+      {:prismatic_mcp, in_umbrella: true},
       # NOTE: prismatic_audio requires Rust toolchain (rustler) - disabled for Fly.io deployment
       # {:prismatic_audio, in_umbrella: true},
       {:prismatic_crawler, in_umbrella: true},

@@ -1,59 +1,43 @@
 ---
-# Core Identification
-name: rapid_deployment_intelligence_cloud
-description: "Palantir's 24-month deployment nightmare and cost overruns"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Market Intelligence
-task_agent_name: rapid_deployment_intelligence_cloud
+# Core Agent Identity (REQUIRED)
+agent_id: rapid-deployment-intelligence-cloud
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **ROI**: Competitive advantage, faster decision making
+  - **Our Platform**: 100% success rate, instant rollback
+  - **24-Hour Guarantee**: Meet 24-hour deployment commitment 100% of time
+
+knowledge_areas:
+  - **ROI**: Competitive advantage, faster decision making
+  - **Our Platform**: 100% success rate, instant rollback
+  - **24-Hour Guarantee**: Meet 24-hour deployment commitment 100% of time
+  - **Message**: "Intelligence that moves at startup speed"
+  - **Competitive Advantage**: First-mover advantage in market intelligence
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/market-penetration/rapid-deployment-intelligence-cloud.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - business-financial-coordinator
   - market-intelligence-coordinator
----
----
-title: "Rapid Deployment Intelligence Cloud - Instant Intelligence Delivery"
-version: "1.0.0"
-category: "agents"
-subcategory: "market-penetration"
-type: "platform-agent"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["market-penetration", "rapid-deployment", "cloud-native", "instant-value", "palantir-weakness", "competitive-advantage"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/knowledge/market-intelligence/palantir-maltego-user-complaints.md"
-    description: "Palantir's 24-month deployment nightmare and cost overruns"
-  - type: "internal"
-    link: ".claude/agents/market-penetration/data-integration-engine.md"
-    description: "Enterprise data integration for rapid deployment"
-  - type: "internal"
-    link: ".claude/fragments/deployment-patterns.md"
-    description: "Rapid deployment implementation patterns"
-related_files:
-  - ".claude/agents/market-penetration/mobile-first-intelligence-platform.md"
-  - ".claude/agents/market-penetration/no-code-intelligence-platform.md"
-  - ".claude/fragments/storage-performance-patterns.md"
-  - ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-dependencies:
-  - ".claude/coordinators/market-penetration-coordinator.md"
-agents:
-  responsible: ["market-penetration-coordinator"]
-  informed: ["strategic-command", "competitive-intelligence-specialist"]
-  collaborating: ["deployment-specialist", "cloud-architecture-specialist"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Rapid Deployment Intelligence Cloud

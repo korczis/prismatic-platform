@@ -1,59 +1,43 @@
 ---
-# Core Identification
-name: financial_crime_intelligence_platform
-description: "Palantir government sector compliance and cost concerns"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Market Intelligence
-task_agent_name: financial_crime_intelligence_platform
+# Core Agent Identity (REQUIRED)
+agent_id: financial-crime-intelligence-platform
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Customs Agencies**: Trade-based money laundering detection
+  - **ROI**: 10x faster case resolution, 50% more cases prosecuted
+  - **AI Advantage**: Proprietary financial crime AI models
+
+knowledge_areas:
+  - **Customs Agencies**: Trade-based money laundering detection
+  - **ROI**: 10x faster case resolution, 50% more cases prosecuted
+  - **AI Advantage**: Proprietary financial crime AI models
+  - **Banking Integration**: Native integration with core banking systems
+  - **Solution**: Government-grade financial intelligence platform
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/market-penetration/financial-crime-intelligence-platform.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - business-financial-coordinator
   - market-intelligence-coordinator
----
----
-title: "Financial Crime Intelligence Platform - AML & FinCrime Detection"
-version: "1.0.0"
-category: "agents"
-subcategory: "market-penetration"
-type: "platform-agent"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["market-penetration", "financial-crime", "aml", "sanctions-screening", "fincrime-compliance", "competitive-advantage"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/knowledge/market-intelligence/palantir-maltego-user-complaints.md"
-    description: "Palantir government sector compliance and cost concerns"
-  - type: "internal"
-    link: ".claude/agents/market-penetration/data-integration-engine.md"
-    description: "Financial data integration capabilities"
-  - type: "internal"
-    link: ".claude/fragments/business-intelligence-patterns.md"
-    description: "Financial intelligence analysis patterns"
-related_files:
-  - ".claude/agents/market-penetration/government-intelligence-platform.md"
-  - ".claude/agents/market-penetration/real-time-link-analysis-platform.md"
-  - ".claude/fragments/intelligence-fusion-patterns.md"
-  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
-dependencies:
-  - ".claude/coordinators/market-penetration-coordinator.md"
-agents:
-  responsible: ["market-penetration-coordinator"]
-  informed: ["strategic-command", "competitive-intelligence-specialist"]
-  collaborating: ["financial-intelligence-specialist", "compliance-specialist"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Financial Crime Intelligence Platform

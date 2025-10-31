@@ -269,7 +269,7 @@ defmodule Prismatic.Investigations do
         from q in query, where: q.target_type == ^target_type
 
       {:date_range, date_range}, query when is_binary(date_range) ->
-        # TODO: Implement date range filtering
+        # TODO(PLAT-2027): Implement date range filtering for investigations [priority:medium, feature]
         query
 
       _other, query ->

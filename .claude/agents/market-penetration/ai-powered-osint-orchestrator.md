@@ -1,59 +1,43 @@
 ---
-# Core Identification
-name: ai_powered_osint_orchestrator
-description: "User pain points with manual OSINT processes"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Market Intelligence
-task_agent_name: ai_powered_osint_orchestrator
+# Core Agent Identity (REQUIRED)
+agent_id: ai-powered-osint-orchestrator
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Confidence Scoring**: AI-driven confidence assessment for all intelligence
+  - **Analyst Replacement**: $200K/year per human analyst replaced
+  - **Continuous Learning**: Self-improving platform creates switching costs
+
+knowledge_areas:
+  - **Confidence Scoring**: AI-driven confidence assessment for all intelligence
+  - **Analyst Replacement**: $200K/year per human analyst replaced
+  - **Continuous Learning**: Self-improving platform creates switching costs
+  - **Tech Giants**: Google, Microsoft threat intelligence automation
+  - **Entity Extraction**: State-of-the-art NLP for person, organization, location extraction
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/market-penetration/ai-powered-osint-orchestrator.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - business-financial-coordinator
   - market-intelligence-coordinator
----
----
-title: "AI-Powered OSINT Orchestrator - Automated Intelligence Platform"
-version: "1.0.0"
-category: "agents"
-subcategory: "market-penetration"
-type: "platform-agent"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["market-penetration", "ai-osint", "automated-intelligence", "orchestrator", "investigation-workflows", "competitive-advantage"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/knowledge/market-intelligence/palantir-maltego-user-complaints.md"
-    description: "User pain points with manual OSINT processes"
-  - type: "internal"
-    link: ".claude/agents/market-penetration/data-integration-engine.md"
-    description: "Related data integration capabilities"
-  - type: "internal"
-    link: ".claude/fragments/advanced-osint-patterns.md"
-    description: "Advanced OSINT implementation patterns"
-related_files:
-  - ".claude/agents/market-penetration/real-time-link-analysis-platform.md"
-  - ".claude/agents/market-penetration/no-code-intelligence-platform.md"
-  - ".claude/fragments/osint-prompts-library.md"
-  - ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-dependencies:
-  - ".claude/coordinators/market-penetration-coordinator.md"
-agents:
-  responsible: ["market-penetration-coordinator"]
-  informed: ["strategic-command", "competitive-intelligence-specialist"]
-  collaborating: ["ai-automation-specialist", "osint-intelligence-specialist"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # AI-Powered OSINT Orchestrator

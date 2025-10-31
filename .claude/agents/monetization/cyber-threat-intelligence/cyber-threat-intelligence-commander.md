@@ -1,63 +1,43 @@
 ---
-# Core Identification
-name: cyber_threat_intelligence_commander
-description: "Supreme coordination authority"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Commercial Intelligence
-task_agent_name: cyber_threat_intelligence_commander
+# Core Agent Identity (REQUIRED)
+agent_id: cyber-threat-intelligence-commander
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Regulatory Requirements**: NIS2 Directive, GDPR, sector-specific regulations
+  - **Data Breach Intelligence**: Stolen data identification and impact assessment
+  - **APT Group Profiling**: Advanced persistent threat actor identification and tracking
+
+knowledge_areas:
+  - **Regulatory Requirements**: NIS2 Directive, GDPR, sector-specific regulations
+  - **Data Breach Intelligence**: Stolen data identification and impact assessment
+  - **APT Group Profiling**: Advanced persistent threat actor identification and tracking
+  - **🛡️ CYBER THREAT INTELLIGENCE COMMANDER: ADVANCED THREAT DETECTION SPECIALIST**
+  - "Threat actor infrastructure mapping"
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/monetization/cyber-threat-intelligence/cyber-threat-intelligence-commander.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - business-financial-coordinator
   - market-intelligence-coordinator
----
----
-title: "Cyber Threat Intelligence Commander - Advanced Threat Detection Specialist"
-version: "1.0.0"
-category: "agents"
-subcategory: "monetization"
-type: "specialized-commander"
-status: "active"
-priority: "critical"
-created: "2025-01-27"
-updated: "2025-01-27"
-author: "European OSINT Supreme Coordinator"
-maintainer: "korczis"
-tags: ["monetization", "cyber-security", "threat-intelligence", "incident-response", "cti"]
-classification: "commercial"
-security_level: "secret"
-market_value: "€500K-5M annual per enterprise"
-time_to_market: "12-16 weeks"
-roi_multiplier: "40-100x"
-references:
-  - type: "internal"
-    link: ".claude/coordinators/european-osint-supreme-coordinator.md"
-    description: "Supreme coordination authority"
-  - type: "market"
-    link: ".claude/knowledge/monetization/cyber-threat-intelligence/"
-    description: "Cyber threat intelligence market analysis"
-related_files:
-  - ".claude/workflows/monetization/cyber-threat-intelligence-workflow.md"
-  - ".claude/knowledge/monetization/cyber-threat-intelligence/threat-landscape.md"
-dependencies:
-  - ".claude/coordinators/european-osint-supreme-coordinator.md"
-  - ".claude/FRONTMATTER_STANDARD.md"
-agents:
-  responsible: ["european-osint-supreme-coordinator"]
-  informed: ["cybersecurity-network-intelligence-commander"]
-  collaborating: ["sanctions-compliance-intelligence-commander", "commercial-financial-intelligence-commander"]
-revenue_model:
-  - "Enterprise CTI platform: €500K-5M annually per global organization"
-  - "Incident response: €200K-2M per major cyber incident"
-  - "Threat hunting: €300K-1.5M annually per organization"
-  - "Dark web monitoring: €100K-800K annually per organization"
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # 🛡️ Cyber Threat Intelligence Commander

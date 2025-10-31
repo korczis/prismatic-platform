@@ -125,9 +125,12 @@ defmodule PrismaticWeb.FeatureCase do
   @doc """
   Waits for an element to appear on the page.
   """
-  def wait_for_element(session, query, _timeout \\ 10_000) do
+  @spec wait_for_element(Wallaby.Session.t(), Wallaby.Query.t(), integer()) ::
+          Wallaby.Session.t()
+  def wait_for_element(session, %Wallaby.Query{} = query, _timeout \\ 10_000) do
+    import Wallaby.Browser
     # Wallaby's assert_has/2 already includes default wait behavior
-    Wallaby.Browser.assert_has(session, query)
+    assert_has(session, query)
   end
 
   @doc """

@@ -1,84 +1,43 @@
 ---
-# Core Identification
-name: european_osint_supreme_commander
-description: "EU institutions and databases coordinator (50 sources)"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Special Operations
-task_agent_name: european_osint_supreme_commander
+# Core Agent Identity (REQUIRED)
+agent_id: european-osint-supreme-commander
+agent_type: meta_coordinator
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L0
+command_authority: Supreme Command - Platform-wide strategic and tactical authority
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Specialization**: Social media intelligence, online behavior analysis, digital surveillance
+  - **Scope**: All 100 investigative and media sources
+  - **Cross-Border Investigations**: European investigations with global reach and context
+
+knowledge_areas:
+  - **Specialization**: Social media intelligence, online behavior analysis, digital surveillance
+  - **Scope**: All 100 investigative and media sources
+  - **Cross-Border Investigations**: European investigations with global reach and context
+  - **Specialization**: Corporate intelligence, financial analysis, business relationship mapping
+  - **Specialization**: Satellite imagery analysis, geospatial intelligence, location verification
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/commandos/european-osint-supreme-commander.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - supreme-coordinator
   - meta-coordinators
----
----
-title: "European OSINT Supreme Commander - 1000+ Source Intelligence Orchestrator"
-version: "1.0.0"
-category: "agents"
-subcategory: "commandos"
-type: "supreme-commander"
-status: "active"
-priority: "supreme"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["european-osint", "supreme-commander", "1000-sources", "intelligence-orchestration", "multi-category-coordination"]
-classification: "top-secret"
-security_level: "cosmic"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/meta-coordinators/eu-institutions-coordinator.md"
-    description: "EU institutions and databases coordinator (50 sources)"
-  - type: "internal"
-    link: ".claude/agents/meta-coordinators/national-sources-coordinator.md"
-    description: "National official sources coordinator (200 sources)"
-  - type: "internal"
-    link: ".claude/agents/meta-coordinators/investigative-media-coordinator.md"
-    description: "Investigative and media sources coordinator (100 sources)"
-  - type: "internal"
-    link: ".claude/agents/meta-coordinators/fact-checking-coordinator.md"
-    description: "Fact-checking and verification coordinator (75 sources)"
-  - type: "internal"
-    link: ".claude/agents/meta-coordinators/business-financial-coordinator.md"
-    description: "Business and financial databases coordinator (100 sources)"
-  - type: "internal"
-    link: ".claude/agents/global-osint-source-coordinator.md"
-    description: "Global OSINT source coordinator managing 1000+ global sources"
-  - type: "internal"
-    link: ".claude/prompts/systematic-global-osint-collection.md"
-    description: "Comprehensive prompts for 2500+ OSINT sources integration"
-  - type: "internal"
-    link: ".claude/fragments/global-osint-operational-patterns.md"
-    description: "Operational patterns for global OSINT source coordination"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/meta-coordinators/sanctions-compliance-coordinator.md"
-  - ".claude/agents/meta-coordinators/geolocation-satellite-coordinator.md"
-  - ".claude/agents/meta-coordinators/network-cybersecurity-coordinator.md"
-  - ".claude/agents/meta-coordinators/social-media-coordinator.md"
-  - ".claude/agents/meta-coordinators/specialized-european-coordinator.md"
-  - ".claude/agents/global-osint-source-coordinator.md"
-  - ".claude/agents/search-intelligence-platform-coordinator.md"
-  - ".claude/agents/business-corporate-intelligence-coordinator.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/commandos/archer-command-center.md"
-  - ".claude/knowledge/european-osint-sources/"
-  - ".claude/workflows/european-osint-orchestration.md"
-
-agents:
-  responsible: ["archer-command-center"]
-  informed: ["strategic-command", "supreme-coordinator"]
-  collaborating: ["all-10-category-coordinators", "1000-source-specialists", "european-intelligence-network"]
+# Quality Standards (OPTIONAL)
 ---
 
 # European OSINT Supreme Commander

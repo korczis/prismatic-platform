@@ -343,7 +343,8 @@ defmodule PrismaticAgents.RegistryTest do
       Registry.register_agent(spawn_pid, %{spec | id: "#{spec.id}_spawn"})
       Process.sleep(10)  # Let the spawned process die
 
-      assert {:error, :not_alive} = Registry.ping_agent("#{spec.id}_spawn", 5000)
+      assert {:error, %{type: :not_alive, reason: _reason}} =
+               Registry.ping_agent("#{spec.id}_spawn", 5000)
     end
   end
 

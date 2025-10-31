@@ -50,7 +50,6 @@ defmodule Mix.Tasks.Quality.TodoTriage do
   @max_todos_platform_wide 50
 
   @valid_todo_pattern ~r/TODO\([A-Z]+-\d+\):/
-  @invalid_todo_pattern ~r/TODO[^(]|TODO$/
 
   @impl Mix.Task
   def run(args) do
@@ -66,11 +65,8 @@ defmodule Mix.Tasks.Quality.TodoTriage do
     file_violations = check_file_limits(todos)
     platform_violation = check_platform_limit(todos)
 
-    total_violations = length(invalid_todos) + length(file_violations)
-
-    if platform_violation do
-      total_violations = total_violations + 1
-    end
+    platform_count = if platform_violation, do: 1, else: 0
+    total_violations = length(invalid_todos) + length(file_violations) + platform_count
 
     if count_only do
       if total_violations == 0 do

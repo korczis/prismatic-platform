@@ -17,40 +17,35 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   @impl true
   def mount(_params, _session, socket) do
     # Authorization check
-    case Authorization.authorize!(:system_user, :intelligence_read, nil) do
-      :ok ->
-        correlation_id = generate_correlation_id()
+    :ok = Authorization.authorize!(:system_user, :intelligence_read, nil)
+    correlation_id = generate_correlation_id()
 
-        socket =
-          socket
-          |> assign(:correlation_id, correlation_id)
-          |> assign(:case_id, nil)
-          |> assign(:case_name, "Untitled Investigation")
-          |> assign(:mode, "metric")
-          |> assign(:graph_layout, "force_directed")
-          |> assign(:theme, "light")
-          |> assign(:search_query, "")
-          |> assign(:degree_cap, 50)
-          |> assign(:fan_out_cap, 200)
-          |> assign(:timeline_enabled, false)
-          |> assign(:timeline_window, default_timeline_window())
-          |> assign(:node_count, 0)
-          |> assign(:edge_count, 0)
-          |> assign(:selection_count, 0)
-          |> assign(:layout_ms, nil)
-          |> assign(:loading, false)
-          |> assign(:side_panel_tab, "properties")
-          |> assign(:selected_entity, nil)
-          |> assign(:facet_filters, %{})
-          |> assign(:bookmarks, [])
-          |> assign(:snapshots, [])
-          |> assign(:error_message, nil)
+    socket =
+      socket
+      |> assign(:correlation_id, correlation_id)
+      |> assign(:case_id, nil)
+      |> assign(:case_name, "Untitled Investigation")
+      |> assign(:mode, "metric")
+      |> assign(:graph_layout, "force_directed")
+      |> assign(:theme, "light")
+      |> assign(:search_query, "")
+      |> assign(:degree_cap, 50)
+      |> assign(:fan_out_cap, 200)
+      |> assign(:timeline_enabled, false)
+      |> assign(:timeline_window, default_timeline_window())
+      |> assign(:node_count, 0)
+      |> assign(:edge_count, 0)
+      |> assign(:selection_count, 0)
+      |> assign(:layout_ms, nil)
+      |> assign(:loading, false)
+      |> assign(:side_panel_tab, "properties")
+      |> assign(:selected_entity, nil)
+      |> assign(:facet_filters, %{})
+      |> assign(:bookmarks, [])
+      |> assign(:snapshots, [])
+      |> assign(:error_message, nil)
 
-        {:ok, socket, temporary_assigns: [graph_diff: nil]}
-
-      {:error, :unauthorized} ->
-        {:ok, push_navigate(socket, to: ~p"/dashboard")}
-    end
+    {:ok, socket, temporary_assigns: [graph_diff: nil]}
   end
 
   @impl true
@@ -196,41 +191,36 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   end
 
   def handle_event("enrich", %{"id" => id, "kind" => kind}, socket) do
-    case Authorization.authorize!(socket, :intelligence_write) do
-      :ok ->
-        socket = assign(socket, :loading, true)
+    :ok = Authorization.authorize!(socket, :intelligence_write)
+    socket = assign(socket, :loading, true)
 
-        opts = %{source: :dev_impl}
+    opts = %{source: :dev_impl}
 
-        case Transform.enrich(id, kind, opts) do
-          {:ok, result} ->
-            log_action(socket, "enrich", %{entity_id: id, kind: kind})
+    case Transform.enrich(id, kind, opts) do
+      {:ok, result} ->
+        log_action(socket, "enrich", %{entity_id: id, kind: kind})
 
-            graph_diff = %{
-              nodes: result.nodes,
-              edges: result.edges,
-              remove: %{nodes: [], edges: []},
-              metadata: result.metadata
-            }
+        graph_diff = %{
+          nodes: result.nodes,
+          edges: result.edges,
+          remove: %{nodes: [], edges: []},
+          metadata: result.metadata
+        }
 
-            {:noreply,
-             socket
-             |> assign(loading: false)
-             |> push_event("graph_update", %{graph_data: graph_diff})}
+        {:noreply,
+         socket
+         |> assign(loading: false)
+         |> push_event("graph_update", %{graph_data: graph_diff})}
 
-          {:error, reason} ->
-            Logger.error("Enrich failed",
-              correlation_id: socket.assigns.correlation_id,
-              entity_id: id,
-              kind: kind,
-              error: inspect(reason)
-            )
+      {:error, reason} ->
+        Logger.error("Enrich failed",
+          correlation_id: socket.assigns.correlation_id,
+          entity_id: id,
+          kind: kind,
+          error: inspect(reason)
+        )
 
-            {:noreply, handle_error(socket, "Enrichment failed: #{format_error(reason)}")}
-        end
-
-      {:error, :unauthorized} ->
-        {:noreply, handle_error(socket, "Not authorized to enrich entities")}
+        {:noreply, handle_error(socket, "Enrichment failed: #{format_error(reason)}")}
     end
   end
 
@@ -295,16 +285,11 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   end
 
   def handle_event("snapshot", %{"name" => name}, socket) do
-    case Authorization.authorize!(socket, :intelligence_write) do
-      :ok ->
-        # This would normally capture current graph state and save via CaseStore
-        log_action(socket, "snapshot", %{name: name})
-        push_event(socket, "graph:snapshot", %{name: name})
-        {:noreply, put_flash(socket, :info, "Snapshot '#{name}' saved")}
-
-      {:error, :unauthorized} ->
-        {:noreply, handle_error(socket, "Not authorized to save snapshots")}
-    end
+    :ok = Authorization.authorize!(socket, :intelligence_write)
+    # This would normally capture current graph state and save via CaseStore
+    log_action(socket, "snapshot", %{name: name})
+    push_event(socket, "graph:snapshot", %{name: name})
+    {:noreply, put_flash(socket, :info, "Snapshot '#{name}' saved")}
   end
 
   def handle_event("export", %{"format" => format}, socket) do

@@ -1,23 +1,45 @@
 ---
-# Core Identification
-name: bravo_squad_intelligence
-description: Bravo Squad - Intelligence Operations
+# Core Agent Identity (REQUIRED)
+agent_id: bravo-squad-intelligence
+agent_type: domain_specialist
 version: 2.0.0
-last_updated: 2025-09-28
-category: Squad Operations
-task_agent_name: bravo_squad_intelligence
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Web Crawler Specialist** - Web intelligence gathering and analysis
+  - **Email Intelligence Specialist** - Email-based intelligence and profile construction
+  - **Intelligence Reports**: Comprehensive analysis and findings
+
+knowledge_areas:
+  - **Web Crawler Specialist** - Web intelligence gathering and analysis
+  - **Email Intelligence Specialist** - Email-based intelligence and profile construction
+  - **Intelligence Reports**: Comprehensive analysis and findings
+  - **Predictive Value**: Intelligence that anticipates future developments
+  - **Competitive Profiles**: Detailed competitor analysis
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/squads/bravo-squad-intelligence.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - supreme-coordinator
   - consolidation-architect
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
+
 # Bravo Squad - Intelligence Operations
 
 **Squad Classification**: Tactical Unit - Intelligence and Analytics

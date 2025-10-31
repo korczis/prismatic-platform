@@ -82,13 +82,19 @@ defmodule PrismaticWeb.Ops.BlackOps.OperationsRegistry do
   def get_statistics do
     all_ops = list_all_operations()
 
+    # Helper to safely get length (handles error tuples)
+    safe_length = fn
+      list when is_list(list) -> length(list)
+      _ -> 0
+    end
+
     %{
       total_operations: count_total_operations(all_ops),
       by_category: %{
-        psychological_warfare: length(all_ops.psychological_warfare),
-        digital_infiltration: length(all_ops.digital_infiltration),
-        deception_misdirection: length(all_ops.deception_misdirection),
-        advanced_osint_surveillance: length(all_ops.advanced_osint_surveillance)
+        psychological_warfare: safe_length.(all_ops.psychological_warfare),
+        digital_infiltration: safe_length.(all_ops.digital_infiltration),
+        deception_misdirection: safe_length.(all_ops.deception_misdirection),
+        advanced_osint_surveillance: safe_length.(all_ops.advanced_osint_surveillance)
       },
       by_authorization_level: count_by_authorization_level(all_ops),
       by_risk_level: count_by_risk_level(all_ops)

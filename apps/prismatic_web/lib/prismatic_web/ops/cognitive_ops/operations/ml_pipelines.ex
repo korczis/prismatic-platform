@@ -634,15 +634,15 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
     if operation do
       case ParameterValidation.validate_parameters(operation.parameters, parameters) do
         {:ok, validated_params} ->
-          case AuthorizationFramework.request_authorization(operation_id, executor_id, "ML Pipeline execution", []) do
-            {:ok, _auth_request} ->
-              {:ok, execution_id, _pid} = ExecutionMonitor.start_execution(operation_id, executor_id, validated_params)
-              execute_operation_stages(operation, execution_id, validated_params)
+          {:ok, _auth_request} =
+            AuthorizationFramework.request_authorization(operation_id, executor_id, "ML Pipeline execution", [])
 
-            {:error, auth_error} ->
-              {:error, "Authorization failed: #{inspect(auth_error)}"}
-          end
+          {:ok, execution_id, _pid} = ExecutionMonitor.start_execution(operation_id, executor_id, validated_params)
+          execute_operation_stages(operation, execution_id, validated_params)
 
+        # TODO(PLAT-OPS): Re-enable error handling when request_authorization can fail [priority:medium]
+        # {:error, auth_error} ->
+        #   {:error, "Authorization failed: #{inspect(auth_error)}"}
         {:error, validation_errors} ->
           {:error, "Parameter validation failed: #{inspect(validation_errors)}"}
       end

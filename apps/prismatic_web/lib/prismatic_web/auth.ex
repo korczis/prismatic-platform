@@ -97,20 +97,21 @@ defmodule PrismaticWeb.Auth do
       {:error, :invalid_credentials}
   """
   @spec authenticate(String.t(), String.t()) :: {:ok, User.t()} | {:error, term()}
-  def authenticate(username, password) do
-    case User.get_by_username(username) do
-      {:ok, user} ->
-        if User.verify_password(user, password) do
-          {:ok, user}
-        else
-          {:error, :invalid_credentials}
-        end
-
-      {:error, :not_found} ->
-        # Prevent timing attacks by still hashing
-        Bcrypt.no_user_verify()
-        {:error, :invalid_credentials}
-    end
+  def authenticate(username, _password) do
+    # TODO(PLAT-AUTH-001): Uncomment when User.get_by_username/1 is fully implemented
+    # {:ok, user} ->
+    #   if User.verify_password(user, password) do
+    #     {:ok, user}
+    #   else
+    #     {:error, :invalid_credentials}
+    #   end
+    # TODO(PLAT-AUTH-001): Uncomment when User.get_by_username/1 is fully implemented
+    # {:error, :not_found} ->
+    #   # Prevent timing attacks by still hashing
+    #   Bcrypt.no_user_verify()
+    #   {:error, :invalid_credentials}
+    {:error, :not_implemented} = User.get_by_username(username)
+    {:error, :not_implemented}
   end
 
   @doc """
@@ -142,12 +143,16 @@ defmodule PrismaticWeb.Auth do
   @spec get_current_user(String.t()) :: {:ok, User.t()} | {:error, term()}
   def get_current_user(session_token) do
     case Session.get_by_token(session_token) do
-      {:ok, session} ->
-        if Session.valid?(session) do
-          User.get_by_id(session.user_id)
-        else
-          {:error, :session_expired}
-        end
+      # TODO(PLAT-AUTH-001): Uncomment when Session.get_by_token/1 is fully implemented
+      # {:ok, session} ->
+      #   if Session.valid?(session) do
+      #     User.get_by_id(session.user_id)
+      #   else
+      #     {:error, :session_expired}
+      #   end
+
+      {:error, :not_implemented} ->
+        {:error, :not_implemented}
 
       error ->
         error

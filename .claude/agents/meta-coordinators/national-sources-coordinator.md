@@ -1,68 +1,43 @@
 ---
-# Core Identification
-name: national_sources_coordinator
-description: "European OSINT Supreme Commander"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Coordination
-task_agent_name: national_sources_coordinator
+# Core Agent Identity (REQUIRED)
+agent_id: national-sources-coordinator
+agent_type: strategic_coordinator
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L2
+command_authority: Tactical Coordination - Domain coordination and task orchestration
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Source**: dpma.de
+  - **Specialization**: Corporate database, financial reporting, company search
+  - **Intelligence Value**: Corporate structure, ownership analysis, business relationships
+
+knowledge_areas:
+  - **Source**: dpma.de
+  - **Specialization**: Corporate database, financial reporting, company search
+  - **Intelligence Value**: Corporate structure, ownership analysis, business relationships
+  - **Intelligence Value**: Innovation tracking, IP disputes, technology intelligence
+  - **Political Intelligence**: National political developments and EU relations
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/meta-coordinators/national-sources-coordinator.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - supreme-coordinator
   - consolidation-architect
----
----
-title: "National Sources Meta-Coordinator - 200 European National Intelligence Sources"
-version: "1.0.0"
-category: "agents"
-subcategory: "meta-coordinators"
-type: "meta-coordinator"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["national-sources", "meta-coordinator", "200-sources", "european-governments", "cross-border-intelligence"]
-classification: "secret"
-security_level: "nato-secret"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/commandos/european-osint-supreme-commander.md"
-    description: "European OSINT Supreme Commander"
-  - type: "internal"
-    link: ".claude/agents/national-sources/uk-companies-house-specialist.md"
-    description: "UK Companies House specialist"
-  - type: "internal"
-    link: ".claude/agents/national-sources/german-handelsregister-specialist.md"
-    description: "German Handelsregister specialist"
-  - type: "internal"
-    link: ".claude/agents/national-sources/french-sirene-specialist.md"
-    description: "French SIRENE specialist"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/national-sources/italian-registro-imprese-specialist.md"
-  - ".claude/agents/national-sources/spanish-registro-mercantil-specialist.md"
-  - ".claude/agents/national-sources/dutch-kvk-specialist.md"
-  - ".claude/workflows/national-sources-intelligence.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/commandos/european-osint-supreme-commander.md"
-  - ".claude/knowledge/european-osint-sources/national-databases.md"
-  - ".claude/fragments/cross-border-intelligence-patterns.md"
-
-agents:
-  responsible: ["european-osint-supreme-commander"]
-  informed: ["archer-command-center", "strategic-command"]
-  collaborating: ["all-national-source-specialists", "eu-institutions-coordinator", "business-financial-coordinator"]
+# Quality Standards (OPTIONAL)
 ---
 
 # National Sources Meta-Coordinator

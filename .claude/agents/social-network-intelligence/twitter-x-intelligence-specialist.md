@@ -1,69 +1,43 @@
 ---
-# Core Identification
-name: twitter_x_intelligence_specialist
-description: "Agent system overview"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Social Intelligence
-task_agent_name: twitter_x_intelligence_specialist
+# Core Agent Identity (REQUIRED)
+agent_id: twitter-x-intelligence-specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Market Research**: Consumer behavior, trend analysis
+  - **Meme Intelligence**: Cultural trend analysis, humor pattern recognition
+  - **NGOs**: Non-profit organization monitoring, advocacy tracking
+
+knowledge_areas:
+  - **Market Research**: Consumer behavior, trend analysis
+  - **Meme Intelligence**: Cultural trend analysis, humor pattern recognition
+  - **NGOs**: Non-profit organization monitoring, advocacy tracking
+  - **Risk Assessment**: Corporate risk monitoring, threat detection
+  - **DM Pattern Analysis**: Direct message behavior, communication patterns
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/social-network-intelligence/twitter-x-intelligence-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - social-media-coordinator
   - osint-intelligence-operative
----
----
-title: "Twitter/X Intelligence Specialist - Real-Time Information Expert"
-version: "1.0.0"
-category: "agents"
-subcategory: "social-network-intelligence"
-type: "specialist"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["osint", "social-media", "twitter", "x-platform", "real-time-intelligence", "sentiment-analysis", "viral-content", "political-intelligence", "investigation"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-    description: "Advanced intelligence methodologies"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
-    description: "Legitimate due diligence framework"
-  - type: "internal"
-    link: ".claude/fragments/advanced-osint-patterns.md"
-    description: "Advanced OSINT operational patterns"
-  - type: "internal"
-    link: ".claude/fragments/osint-prompts-library.md"
-    description: "OSINT prompts and methodologies"
-related_files:
-  - ".claude/agents/social-network-intelligence/facebook-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/linkedin-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/telegram-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/reddit-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/discord-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/youtube-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/tiktok-intelligence-specialist.md"
-dependencies:
-  - ".claude/agents/AGENT_REGISTRY.md"
-  - ".claude/knowledge/intelligence-operations/README.md"
-agents:
-  responsible: ["supreme-coordinator"]
-  informed: ["strategic-command", "tactical-command", "real-time-intelligence-team"]
-  collaborating: ["facebook-intelligence-specialist", "linkedin-intelligence-specialist", "sentiment-analysis-specialist"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Twitter/X Intelligence Specialist

@@ -287,7 +287,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
 
     # Call agent's execute function
     # For now, simulate successful execution
-    # TODO: Implement actual agent execution via AgentBehaviour
+    # TODO(PLAT-2009): Implement actual agent execution via AgentBehaviour [priority:high, feature]
     {:ok,
      %{
        agent_id: agent.id,

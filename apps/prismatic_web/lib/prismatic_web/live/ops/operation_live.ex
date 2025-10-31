@@ -112,23 +112,14 @@ defmodule PrismaticWeb.Ops.OperationLive do
     operation = socket.assigns.operation
     user = socket.assigns.current_user
 
-    case Ops.update_operation(user, operation, %{assigned_to: user.id}) do
-      {:ok, updated_operation} ->
-        socket =
-          socket
-          |> assign(:operation, updated_operation)
-          |> put_flash(:info, "Operation assigned to you")
+    # TODO(PLAT-010): Re-enable full case handling when Ops.update_operation is implemented
+    {:error, :not_implemented} = Ops.update_operation(user, operation, %{assigned_to: user.id})
+    {:noreply, put_flash(socket, :info, "Operation assignment coming soon - feature not yet implemented")}
 
-        {:noreply, socket}
-
-      {:error, :unauthorized} ->
-        {:noreply, put_flash(socket, :error, "You don't have permission to assign this operation")}
-
-      {:error, changeset} ->
-        errors = Ecto.Changeset.traverse_errors(changeset, fn {msg, _opts} -> msg end)
-        error_msg = errors |> Map.values() |> List.flatten() |> Enum.join(", ")
-        {:noreply, put_flash(socket, :error, "Failed to assign operation: #{error_msg}")}
-    end
+    # Future clauses (currently unreachable until backend implementation complete):
+    # {:ok, updated_operation} -> handle success
+    # {:error, :unauthorized} -> handle permission error
+    # {:error, reason} -> handle other errors
   end
 
   # PubSub message handlers

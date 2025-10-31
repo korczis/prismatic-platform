@@ -1,59 +1,43 @@
 ---
-# Core Identification
-name: mobile_first_intelligence_platform
-description: "Mobile access limitations in existing platforms"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Market Intelligence
-task_agent_name: mobile_first_intelligence_platform
+# Core Agent Identity (REQUIRED)
+agent_id: mobile-first-intelligence-platform
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Department**: $1K/department/month - Department-wide deployment
+  - **Palantir**: Limited to office-based analysis
+  - **Legal Services**: Legal investigation and discovery mobile tools
+
+knowledge_areas:
+  - **Department**: $1K/department/month - Department-wide deployment
+  - **Palantir**: Limited to office-based analysis
+  - **Legal Services**: Legal investigation and discovery mobile tools
+  - **Border Patrol**: Mobile border intelligence operations
+  - **Palantir**: Requires office infrastructure and desktop deployment
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/market-penetration/mobile-first-intelligence-platform.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - business-financial-coordinator
   - market-intelligence-coordinator
----
----
-title: "Mobile-First Intelligence Platform - Field Operations Excellence"
-version: "1.0.0"
-category: "agents"
-subcategory: "market-penetration"
-type: "platform-agent"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["market-penetration", "mobile-first", "field-operations", "edge-computing", "maltego-gap", "competitive-advantage"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/knowledge/market-intelligence/palantir-maltego-user-complaints.md"
-    description: "Mobile access limitations in existing platforms"
-  - type: "internal"
-    link: ".claude/agents/market-penetration/no-code-intelligence-platform.md"
-    description: "User-friendly interface for mobile users"
-  - type: "internal"
-    link: ".claude/fragments/web-performance-patterns.md"
-    description: "Mobile performance optimization patterns"
-related_files:
-  - ".claude/agents/market-penetration/rapid-deployment-intelligence-cloud.md"
-  - ".claude/agents/market-penetration/government-intelligence-platform.md"
-  - ".claude/fragments/liveview-dashboard-patterns.md"
-  - ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-dependencies:
-  - ".claude/coordinators/market-penetration-coordinator.md"
-agents:
-  responsible: ["market-penetration-coordinator"]
-  informed: ["strategic-command", "competitive-intelligence-specialist"]
-  collaborating: ["mobile-experience-specialist", "field-operations-specialist"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Mobile-First Intelligence Platform

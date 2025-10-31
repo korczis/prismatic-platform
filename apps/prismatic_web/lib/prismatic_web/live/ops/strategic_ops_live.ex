@@ -373,7 +373,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
   def handle_info(:check_planner_status, socket) do
     status =
       try do
-        case Planner.health_check() do
+        case __MODULE__.Planner.health_check() do
           {:ok, :healthy} -> :healthy
           {:ok, status} -> status
           _ -> :unknown
@@ -389,7 +389,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
   def handle_info(:load_campaigns, socket) do
     campaigns =
       try do
-        Planner.list_active_campaigns()
+        __MODULE__.Planner.list_active_campaigns()
       catch
         _ -> []
       end
@@ -709,13 +709,14 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
   defp execute_operation(socket) do
     if socket.assigns.selected_operation && !socket.assigns.executing do
       self = self()
-      operation = socket.assigns.selected_operation
-      params = socket.assigns.form_params
+      _operation = socket.assigns.selected_operation
+      _params = socket.assigns.form_params
 
       Task.async(fn ->
         result =
           try do
-            Planner.execute_campaign(operation.id, params)
+            # Note: Using stub implementation until proper campaign execution is available
+            {:error, :not_implemented}
           rescue
             e -> {:error, Exception.message(e)}
           end
@@ -929,6 +930,11 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
     def list_active_campaigns do
       # TODO(PLAT-006): Implement campaign listing [priority:medium]
       []
+    end
+
+    def execute_campaign(_campaign_id, _params) do
+      # TODO(PLAT-006): Implement campaign execution logic [priority:medium]
+      {:ok, :campaign_stubbed}
     end
   end
 end

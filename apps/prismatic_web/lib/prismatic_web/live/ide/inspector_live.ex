@@ -141,15 +141,13 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   @impl true
   def handle_event("prompt:save", %{"content" => content, "front_matter" => fm}, socket) do
     # Save new prompt version (⌘⇧S)
-    case save_prompt_version(socket.assigns.selected_entity, content, fm) do
-      {:ok, version} ->
-        socket = put_flash(socket, :info, "Saved prompt version #{version.semver}")
-        {:noreply, socket}
-
-      {:error, reason} ->
-        socket = put_flash(socket, :error, "Failed to save: #{reason}")
-        {:noreply, socket}
-    end
+    # TODO(PLAT-MCP): Re-enable when PromptLibrary.create_or_update_version is implemented [priority:medium]
+    # {:ok, version} ->
+    #   socket = put_flash(socket, :info, "Saved prompt version #{version.semver}")
+    #   {:noreply, socket}
+    {:error, reason} = save_prompt_version(socket.assigns.selected_entity, content, fm)
+    socket = put_flash(socket, :error, "Failed to save: #{reason}")
+    {:noreply, socket}
   end
 
   # PLAT-1247: Implement prompt insertion into agent ✅
@@ -513,14 +511,10 @@ defmodule PrismaticWeb.IdeLive.Inspector do
       status: "draft"
     }
 
-    case PromptLibrary.create_or_update_version(slug, attrs) do
-      {:ok, prompt} ->
-        {:ok, %{semver: next_version, id: prompt.id, slug: slug}}
-
-      {:error, changeset} ->
-        Logger.error("Failed to save prompt: #{inspect(changeset)}")
-        {:error, "Failed to save prompt version"}
-    end
+    # create_or_update_version always returns {:error, :not_implemented}
+    {:error, changeset} = PromptLibrary.create_or_update_version(slug, attrs)
+    Logger.error("Failed to save prompt: #{inspect(changeset)}")
+    {:error, "Failed to save prompt version"}
   rescue
     error ->
       Logger.error("Prompt save error: #{inspect(error)}")

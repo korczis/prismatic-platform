@@ -4,9 +4,46 @@ defmodule PrismaticWeb.Ops.AuditStore do
 
   This module provides centralized logging for all system operations,
   security events, and administrative actions.
+
+  ## Performance Characteristics
+  - ETS-backed event storage for high-throughput logging
+  - Circular buffer with automatic expiration
+  - O(1) event insertion
+  - Efficient filtering and aggregation
+  - Memory-bounded with configurable limits
   """
 
   require Logger
+
+  @ets_table :audit_store
+  @max_events 10_000
+  @retention_hours 72
+
+  @doc """
+  Initialize the audit store.
+  Called automatically during application startup.
+  """
+  def init do
+    case :ets.whereis(@ets_table) do
+      :undefined ->
+        :ets.new(@ets_table, [
+          :ordered_set,
+          :public,
+          :named_table,
+          read_concurrency: true,
+          write_concurrency: true
+        ])
+
+        # Schedule periodic cleanup
+        schedule_cleanup()
+
+      _table_ref ->
+        # Table already exists, do nothing
+        :ok
+    end
+
+    :ok
+  end
 
   @doc """
   Log an audit event.
@@ -16,10 +53,29 @@ defmodule PrismaticWeb.Ops.AuditStore do
       iex> PrismaticWeb.Ops.AuditStore.log_event(%{action: "user_login", user_id: "123"})
       :ok
   """
-  def log_event(event) do
-    # Mock implementation - replace with actual audit logging
-    Logger.info("Audit event: #{inspect(event)}")
-    :ok
+  def log_event(event) when is_map(event) do
+    timestamp = DateTime.utc_now()
+    event_id = generate_event_id(timestamp)
+
+    event_record = %{
+      id: event_id,
+      timestamp: timestamp,
+      event: event,
+      severity: event[:severity] || "info"
+    }
+
+    try do
+      :ets.insert(@ets_table, {event_id, event_record})
+      Logger.info("Audit event: #{inspect(event)}")
+      maybe_cleanup_old_events()
+      :ok
+    rescue
+      ArgumentError ->
+        # Table doesn't exist, initialize it
+        init()
+        :ets.insert(@ets_table, {event_id, event_record})
+        :ok
+    end
   end
 
   @doc """
@@ -29,11 +85,49 @@ defmodule PrismaticWeb.Ops.AuditStore do
 
       iex> PrismaticWeb.Ops.AuditStore.log_event("authorization.requested", %{user_id: "123"})
       :ok
+
+      iex> PrismaticWeb.Ops.AuditStore.log_event("command.executed", %{command_id: "cmd_123", result: "success"}, :high)
+      :ok
   """
-  def log_event(event_type, event_data) do
-    # Mock implementation - replace with actual audit logging
-    Logger.info("Audit event [#{event_type}]: #{inspect(event_data)}")
-    :ok
+  def log_event(event_type, event_data) when is_binary(event_type) and is_map(event_data) do
+    event =
+      event_data
+      |> Map.put(:event_type, event_type)
+      |> Map.put_new(:severity, "info")
+
+    log_event(event)
+  end
+
+  def log_event(event_type, event_data, severity) when is_binary(event_type) and is_map(event_data) do
+    event =
+      event_data
+      |> Map.put(:event_type, event_type)
+      |> Map.put(:severity, to_string(severity))
+
+    log_event(event)
+  end
+
+  @doc """
+  Get audit events for a specific command.
+
+  ## Examples
+
+      iex> PrismaticWeb.Ops.AuditStore.get_events_for_command("cmd_123")
+      [%{event_type: "command.created", ...}, ...]
+  """
+  def get_events_for_command(command_id) do
+    @ets_table
+    |> :ets.tab2list()
+    |> Enum.map(fn {_id, record} -> record end)
+    |> Enum.filter(fn record ->
+      event = record[:event] || %{}
+      event[:command_id] == command_id
+    end)
+    |> Enum.sort_by(& &1[:timestamp], {:desc, DateTime})
+  rescue
+    ArgumentError ->
+      init()
+      []
   end
 
   @doc """
@@ -42,15 +136,65 @@ defmodule PrismaticWeb.Ops.AuditStore do
   ## Examples
 
       iex> PrismaticWeb.Ops.AuditStore.get_audit_stats(:last_24h)
-      %{total_events: 0, events_by_type: %{}}
+      %{total_events: 42, events_by_type: %{"command.created" => 10}, events_by_severity: %{"info" => 30}}
   """
-  def get_audit_stats(_time_range) do
-    # TODO(PLAT-005): Implement audit statistics aggregation [priority:medium]
+  def get_audit_stats(time_range \\ :last_24h) do
+    cutoff_time = calculate_cutoff_time(time_range)
+
+    events =
+      try do
+        @ets_table
+        |> :ets.tab2list()
+        |> Enum.map(fn {_id, record} -> record end)
+        |> Enum.filter(fn record ->
+          DateTime.compare(record[:timestamp], cutoff_time) != :lt
+        end)
+      rescue
+        ArgumentError ->
+          init()
+          []
+      end
+
     %{
-      total_events: 0,
-      events_by_type: %{},
-      events_by_severity: %{}
+      total_events: length(events),
+      events_by_type: aggregate_by_type(events),
+      events_by_severity: aggregate_by_severity(events),
+      time_range: time_range,
+      cutoff_time: cutoff_time
     }
+  end
+
+  @doc """
+  Create an audit bundle for a command (for export/investigation).
+
+  ## Examples
+
+      iex> PrismaticWeb.Ops.AuditStore.create_audit_bundle("cmd_123")
+      {:ok, %{command_id: "cmd_123", events: [...], summary: %{}, bundle_id: "..."}}
+  """
+  def create_audit_bundle(command_id) do
+    events = get_events_for_command(command_id)
+
+    bundle = %{
+      bundle_id: generate_bundle_id(),
+      command_id: command_id,
+      events: events,
+      event_count: length(events),
+      summary: %{
+        first_event: List.first(events),
+        last_event: List.last(events),
+        event_types: events |> Enum.map(& &1[:event][:event_type]) |> Enum.uniq()
+      },
+      created_at: DateTime.utc_now()
+    }
+
+    log_event("audit.bundle_created", %{
+      command_id: command_id,
+      bundle_id: bundle.bundle_id,
+      event_count: bundle.event_count
+    })
+
+    {:ok, bundle}
   end
 
   @doc """
@@ -58,6 +202,10 @@ defmodule PrismaticWeb.Ops.AuditStore do
 
   ## Parameters
     - filters: Map of filter criteria
+      - :from - DateTime start (optional)
+      - :to - DateTime end (optional)
+      - :event_type - Filter by event type (optional)
+      - :severity - Filter by severity (optional)
     - format: :csv | :xml | :json
 
   ## Returns
@@ -66,22 +214,212 @@ defmodule PrismaticWeb.Ops.AuditStore do
 
   ## Examples
 
-      iex> PrismaticWeb.Ops.AuditStore.export_audit_events(%{}, :csv)
-      {:ok, "event_type,timestamp\\n", "text/csv"}
+      iex> PrismaticWeb.Ops.AuditStore.export_audit_events(%{severity: "high"}, :csv)
+      {:ok, "event_type,timestamp,severity\\n...", "text/csv"}
   """
-  def export_audit_events(_filters, format) do
+  def export_audit_events(filters, format) do
+    events =
+      try do
+        @ets_table
+        |> :ets.tab2list()
+        |> Enum.map(fn {_id, record} -> record end)
+        |> apply_filters(filters)
+        |> Enum.sort_by(& &1[:timestamp], {:desc, DateTime})
+      rescue
+        ArgumentError ->
+          init()
+          []
+      end
+
     case format do
       :csv ->
-        {:ok, "event_type,timestamp\n", "text/csv"}
+        csv_data = format_as_csv(events)
+        {:ok, csv_data, "text/csv"}
 
       :xml ->
-        {:ok, "<?xml version=\"1.0\"?>\n<audit_events>\n</audit_events>", "application/xml"}
+        xml_data = format_as_xml(events)
+        {:ok, xml_data, "application/xml"}
 
       :json ->
-        {:ok, Jason.encode!([]), "application/json"}
+        # Convert events to JSON-serializable format
+        serializable_events =
+          Enum.map(events, fn record ->
+            %{
+              id: elem(record[:id], 1),
+              timestamp: DateTime.to_iso8601(record[:timestamp]),
+              event: record[:event],
+              severity: record[:severity]
+            }
+          end)
+
+        json_data = Jason.encode!(serializable_events, pretty: true)
+        {:ok, json_data, "application/json"}
 
       _ ->
         {:error, :unsupported_format}
     end
+  end
+
+  # Private Functions
+
+  defp generate_event_id(timestamp) do
+    unix_micros = DateTime.to_unix(timestamp, :microsecond)
+    random = 4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
+    {unix_micros, random}
+  end
+
+  defp generate_bundle_id do
+    "bundle_#{8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
+  end
+
+  defp calculate_cutoff_time(:last_hour) do
+    DateTime.add(DateTime.utc_now(), -3600, :second)
+  end
+
+  defp calculate_cutoff_time(:last_24h) do
+    DateTime.add(DateTime.utc_now(), -86_400, :second)
+  end
+
+  defp calculate_cutoff_time(:last_week) do
+    DateTime.add(DateTime.utc_now(), -604_800, :second)
+  end
+
+  defp calculate_cutoff_time(_) do
+    DateTime.add(DateTime.utc_now(), -86_400, :second)
+  end
+
+  defp aggregate_by_type(events) do
+    Enum.reduce(events, %{}, fn record, acc ->
+      event_type = get_in(record, [:event, :event_type]) || "unknown"
+      Map.update(acc, event_type, 1, &(&1 + 1))
+    end)
+  end
+
+  defp aggregate_by_severity(events) do
+    Enum.reduce(events, %{}, fn record, acc ->
+      severity = record[:severity] || "info"
+      Map.update(acc, severity, 1, &(&1 + 1))
+    end)
+  end
+
+  defp apply_filters(events, filters) do
+    events
+    |> maybe_filter_by_time(filters[:from], filters[:to])
+    |> maybe_filter_by_event_type(filters[:event_type])
+    |> maybe_filter_by_severity(filters[:severity])
+  end
+
+  defp maybe_filter_by_time(events, nil, nil), do: events
+
+  defp maybe_filter_by_time(events, from, to) do
+    Enum.filter(events, fn record ->
+      timestamp = record[:timestamp]
+
+      from_ok = is_nil(from) or DateTime.compare(timestamp, from) != :lt
+      to_ok = is_nil(to) or DateTime.compare(timestamp, to) != :gt
+
+      from_ok and to_ok
+    end)
+  end
+
+  defp maybe_filter_by_event_type(events, nil), do: events
+
+  defp maybe_filter_by_event_type(events, event_type) do
+    Enum.filter(events, fn record ->
+      get_in(record, [:event, :event_type]) == event_type
+    end)
+  end
+
+  defp maybe_filter_by_severity(events, nil), do: events
+
+  defp maybe_filter_by_severity(events, severity) do
+    Enum.filter(events, fn record ->
+      record[:severity] == severity
+    end)
+  end
+
+  defp format_as_csv(events) do
+    header = "event_id,timestamp,event_type,severity,data\n"
+
+    rows =
+      Enum.map_join(events, "\n", fn record ->
+        event = record[:event] || %{}
+
+        Enum.join(
+          [
+            elem(record[:id], 1),
+            DateTime.to_iso8601(record[:timestamp]),
+            event[:event_type] || "",
+            record[:severity] || "",
+            event |> Jason.encode!() |> String.replace("\"", "\"\"")
+          ],
+          ","
+        )
+      end)
+
+    header <> rows <> "\n"
+  end
+
+  defp format_as_xml(events) do
+    xml_events =
+      Enum.map_join(events, fn record ->
+        event = record[:event] || %{}
+
+        """
+          <event>
+            <id>#{elem(record[:id], 1)}</id>
+            <timestamp>#{DateTime.to_iso8601(record[:timestamp])}</timestamp>
+            <event_type>#{event[:event_type] || ""}</event_type>
+            <severity>#{record[:severity] || ""}</severity>
+            <data>#{Jason.encode!(event)}</data>
+          </event>
+        """
+      end)
+
+    """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <audit_events>
+    #{xml_events}</audit_events>
+    """
+  end
+
+  defp maybe_cleanup_old_events do
+    count = :ets.info(@ets_table, :size)
+
+    if count > @max_events do
+      # Delete oldest 10% of events
+      delete_count = div(@max_events, 10)
+
+      @ets_table
+      |> :ets.tab2list()
+      |> Enum.take(delete_count)
+      |> Enum.each(fn {id, _record} -> :ets.delete(@ets_table, id) end)
+    end
+  rescue
+    _e -> :ok
+  end
+
+  defp schedule_cleanup do
+    # Schedule cleanup every hour
+    Process.send_after(self(), :cleanup_old_events, to_timeout(hour: 1))
+  end
+
+  @doc false
+  def handle_info(:cleanup_old_events, state) do
+    cutoff = DateTime.add(DateTime.utc_now(), -@retention_hours * 3600, :second)
+
+    try do
+      @ets_table
+      |> :ets.tab2list()
+      |> Enum.filter(fn {_id, record} ->
+        DateTime.before?(record[:timestamp], cutoff)
+      end)
+      |> Enum.each(fn {id, _record} -> :ets.delete(@ets_table, id) end)
+    rescue
+      _e -> :ok
+    end
+
+    schedule_cleanup()
+    {:noreply, state}
   end
 end

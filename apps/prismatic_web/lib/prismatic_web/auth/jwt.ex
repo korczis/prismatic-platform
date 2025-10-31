@@ -200,7 +200,6 @@ defmodule PrismaticWeb.Auth.JWT do
   end
 
   # Override the signer to use our secret
-  @impl Joken.Config
   def get_signer do
     Joken.Signer.create("HS256", get_secret_key())
   end

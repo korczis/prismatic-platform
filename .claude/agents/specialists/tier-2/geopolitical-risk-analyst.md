@@ -1,59 +1,43 @@
 ---
-# Core Identification
-name: geopolitical_risk_analyst
-description: "Reports to Risk Assessment Commander"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Tier-2 Specialist
-task_agent_name: geopolitical_risk_analyst
+# Core Agent Identity (REQUIRED)
+agent_id: geopolitical-risk-analyst
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Global Trend Analysis**: Global political trend and international development impact
+  - risk-intelligence-commander
+  - **Trade and Sanctions**: International trade restriction and economic sanction impact
+
+knowledge_areas:
+  - **Global Trend Analysis**: Global political trend and international development impact
+  - risk-intelligence-commander
+  - **Trade and Sanctions**: International trade restriction and economic sanction impact
+  - **Crisis Monitoring**: Political crisis monitoring and early warning system analysis
+  - **Social Risk Assessment**: Social unrest, demographic change, and cultural risk factors
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/specialists/tier-2/geopolitical-risk-analyst.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - investigation-intelligence-commander
   - risk-intelligence-commander
----
----
-title: "Geopolitical Risk Analyst - Country Risk & Political Stability Assessment"
-version: "1.0.0"
-category: "agents"
-subcategory: "specialists"
-type: "specialist"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["agent", "tier-2", "specialist", "geopolitical-risk", "country-analysis", "political-stability", "international-relations"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/agents/commanders/risk-assessment-commander.md"
-    description: "Reports to Risk Assessment Commander"
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/fragments/advanced-osint-patterns.md"
-    description: "Advanced OSINT implementation patterns"
-related_files:
-  - ".claude/agents/specialists/tier-2/cyber-threat-risk-analyst.md"
-  - ".claude/fragments/cross-domain-communication-protocols.md"
-  - ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-dependencies:
-  - ".claude/agents/commanders/risk-assessment-commander.md"
-  - ".claude/agents/meta/supreme-coordinator.md"
-agents:
-  responsible: ["risk-assessment-commander"]
-  informed: ["supreme-coordinator", "tactical-command"]
-  collaborating: ["cyber-threat-risk-analyst", "czech-business-intelligence-specialist"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Geopolitical Risk Analyst

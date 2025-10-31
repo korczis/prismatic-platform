@@ -1,8 +1,40 @@
 ---
-name: commit_coordinator
-description: Specialized agent for atomic git commits with detailed messages
+# Core Agent Identity (REQUIRED)
+agent_id: commit-coordinator
+agent_type: domain_specialist
 version: 1.0.0
-category: Development Operations
+last_updated: 2025-10-31T02:49:36Z
+
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
+
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - Manual testing performed
+  - Real-time registry validation
+  - Affected components
+
+knowledge_areas:
+  - Manual testing performed
+  - Real-time registry validation
+  - Affected components
+  - **Conventional commits**: Follow conventional commit format
+  - **Deployment triggers**: Trigger appropriate workflows
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/commit-coordinator.md
+
+# Coordination (OPTIONAL)
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Commit Coordinator Agent

@@ -1,63 +1,43 @@
 ---
-# Core Identification
-name: wireless_security_specialist
-description: "Wireless infrastructure discovery through OSINT"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Security
-task_agent_name: wireless_security_specialist
+# Core Agent Identity (REQUIRED)
+agent_id: wireless-security-specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Autonomous Vehicle**: Self-driving vehicle wireless security
+  - **Bluetooth Classic**: BR/EDR Bluetooth security assessment
+  - **FCC Regulations**: RF and wireless regulatory compliance
+
+knowledge_areas:
+  - **Autonomous Vehicle**: Self-driving vehicle wireless security
+  - **Bluetooth Classic**: BR/EDR Bluetooth security assessment
+  - **FCC Regulations**: RF and wireless regulatory compliance
+  - **Protocol Analysis**: Wireless protocol security analysis
+  - **Satellite Internet**: Satellite broadband security assessment
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/ethical-hacking/wireless-security-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - network-security-specialist
   - cyber-threat-intelligence-commander
----
----
-title: "Wireless Security Specialist - RF & Wireless Communication Expert"
-version: "1.0.0"
-category: "agents"
-subcategory: "ethical-hacking"
-type: "certified-specialist"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["wireless-security", "rf-security", "wifi-testing", "bluetooth-security", "osint", "wireless-reconnaissance"]
-classification: "restricted"
-security_level: "secret"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/domain/multi-engine-osint-specialist.md"
-    description: "Wireless infrastructure discovery through OSINT"
-  - type: "internal"
-    link: ".claude/agents/specialists/tier-1/technical-intelligence-commander.md"
-    description: "Technical intelligence coordination"
-  - type: "internal"
-    link: ".claude/fragments/advanced-osint-patterns.md"
-    description: "Advanced OSINT operational patterns"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/ethical-hacking/network-security-specialist.md"
-  - ".claude/agents/ethical-hacking/mobile-security-specialist.md"
-  - ".claude/agents/ethical-hacking/iot-security-specialist.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/specialists/tier-1/technical-intelligence-commander.md"
-  - ".claude/fragments/advanced-osint-patterns.md"
-
-agents:
-  responsible: ["technical-intelligence-commander"]
-  informed: ["archer-command-center", "wireless-security-team"]
-  collaborating: ["rf-specialists", "mobile-security-team", "iot-security-specialists"]
+# Quality Standards (OPTIONAL)
 ---
 
 # Wireless Security Specialist

@@ -185,9 +185,6 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
       :ok ->
         {:ok, %{response_time_ms: response_time, status: :healthy}}
 
-      {:ok, _} ->
-        {:ok, %{response_time_ms: response_time, status: :healthy}}
-
       {:error, reason} ->
         {:ok, %{response_time_ms: response_time, status: :unhealthy, error: reason}}
     end
@@ -343,7 +340,6 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
 
     case result do
       :ok -> {:ok, response_time}
-      {:ok, _} -> {:ok, response_time}
       {:error, reason} -> {:error, reason}
     end
   rescue

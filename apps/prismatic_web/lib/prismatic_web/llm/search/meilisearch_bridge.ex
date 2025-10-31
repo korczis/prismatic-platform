@@ -250,7 +250,6 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
       id: turn.id,
       content: turn.content,
       thread_id: turn.thread_id,
-      conversation_id: turn.conversation_id,
       provider: turn.provider,
       model: turn.model,
       created_at: turn.inserted_at
@@ -270,7 +269,7 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
       id: prompt.id,
       body: prompt.body,
       title: prompt.title,
-      tags: prompt.tags,
+      tags: Map.get(prompt, :tags, []),
       created_at: prompt.inserted_at
     }
 

@@ -1,68 +1,43 @@
 ---
-# Core Identification
-name: eu_institutions_coordinator
-description: "European OSINT Supreme Commander"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Coordination
-task_agent_name: eu_institutions_coordinator
+# Core Agent Identity (REQUIRED)
+agent_id: eu-institutions-coordinator
+agent_type: strategic_coordinator
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L2
+command_authority: Tactical Coordination - Domain coordination and task orchestration
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Intelligence Value**: Democratic standards, human rights compliance, governance assessment
+  - **Intelligence Value**: Innovation intelligence, technology trends, competitive analysis
+  - **Source**: eea.europa.eu
+
+knowledge_areas:
+  - **Intelligence Value**: Democratic standards, human rights compliance, governance assessment
+  - **Intelligence Value**: Innovation intelligence, technology trends, competitive analysis
+  - **Source**: eea.europa.eu
+  - **Automated Monitoring**: Policy decisions, economic assessments, financial reports
+  - **Automated Monitoring**: Real-time legal document publication, regulatory changes
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/meta-coordinators/eu-institutions-coordinator.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - supreme-coordinator
   - consolidation-architect
----
----
-title: "EU Institutions Meta-Coordinator - 50 European Institution Intelligence Sources"
-version: "1.0.0"
-category: "agents"
-subcategory: "meta-coordinators"
-type: "meta-coordinator"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["eu-institutions", "meta-coordinator", "50-sources", "european-intelligence", "institutional-monitoring"]
-classification: "secret"
-security_level: "nato-secret"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/commandos/european-osint-supreme-commander.md"
-    description: "European OSINT Supreme Commander"
-  - type: "internal"
-    link: ".claude/agents/eu-institutions/eur-lex-specialist.md"
-    description: "EUR-Lex legal database specialist"
-  - type: "internal"
-    link: ".claude/agents/eu-institutions/eurostat-specialist.md"
-    description: "Eurostat statistics specialist"
-  - type: "internal"
-    link: ".claude/agents/eu-institutions/european-parliament-specialist.md"
-    description: "European Parliament intelligence specialist"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/eu-institutions/council-of-europe-specialist.md"
-  - ".claude/agents/eu-institutions/ecj-specialist.md"
-  - ".claude/agents/eu-institutions/echr-specialist.md"
-  - ".claude/workflows/eu-institutional-intelligence.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/commandos/european-osint-supreme-commander.md"
-  - ".claude/knowledge/european-osint-sources/eu-institutional-databases.md"
-  - ".claude/fragments/eu-institutional-patterns.md"
-
-agents:
-  responsible: ["european-osint-supreme-commander"]
-  informed: ["archer-command-center", "strategic-command"]
-  collaborating: ["all-eu-institution-specialists", "national-sources-coordinator", "investigative-media-coordinator"]
+# Quality Standards (OPTIONAL)
 ---
 
 # EU Institutions Meta-Coordinator

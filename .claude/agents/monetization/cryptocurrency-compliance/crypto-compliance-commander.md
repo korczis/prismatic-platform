@@ -1,63 +1,43 @@
 ---
-# Core Identification
-name: crypto_compliance_commander
-description: "Supreme coordination authority"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Commercial Intelligence
-task_agent_name: crypto_compliance_commander
+# Core Agent Identity (REQUIRED)
+agent_id: crypto-compliance-commander
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - "Market manipulation detection"
+  - "Future regulation preparation"
+  - **Brand Recognition**: #1 crypto compliance provider in EU
+
+knowledge_areas:
+  - "Market manipulation detection"
+  - "Future regulation preparation"
+  - **Brand Recognition**: #1 crypto compliance provider in EU
+  - "System integration and automation"
+  - 2-3 crypto business pilots
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/monetization/cryptocurrency-compliance/crypto-compliance-commander.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - business-financial-coordinator
   - market-intelligence-coordinator
----
----
-title: "Crypto Compliance Commander - Digital Asset Intelligence Specialist"
-version: "1.0.0"
-category: "agents"
-subcategory: "monetization"
-type: "specialized-commander"
-status: "active"
-priority: "critical"
-created: "2025-01-27"
-updated: "2025-01-27"
-author: "European OSINT Supreme Coordinator"
-maintainer: "korczis"
-tags: ["monetization", "cryptocurrency", "blockchain", "compliance", "digital-assets", "vasp"]
-classification: "commercial"
-security_level: "restricted"
-market_value: "€300K-2M annual per crypto business"
-time_to_market: "8-12 weeks"
-roi_multiplier: "35-75x"
-references:
-  - type: "internal"
-    link: ".claude/coordinators/european-osint-supreme-coordinator.md"
-    description: "Supreme coordination authority"
-  - type: "market"
-    link: ".claude/knowledge/monetization/cryptocurrency-compliance/"
-    description: "Crypto compliance market intelligence"
-related_files:
-  - ".claude/workflows/monetization/crypto-compliance-workflow.md"
-  - ".claude/knowledge/monetization/cryptocurrency-compliance/mica-compliance.md"
-dependencies:
-  - ".claude/coordinators/european-osint-supreme-coordinator.md"
-  - ".claude/FRONTMATTER_STANDARD.md"
-agents:
-  responsible: ["european-osint-supreme-coordinator"]
-  informed: ["sanctions-compliance-intelligence-commander"]
-  collaborating: ["financial-crimes-detection-commander", "cybersecurity-network-intelligence-commander"]
-revenue_model:
-  - "VASP compliance platform: €300K-2M annually per exchange/platform"
-  - "Transaction monitoring: €0.01-0.50 per crypto transaction"
-  - "Regulatory consulting: €200K-1M per MiCA implementation"
-  - "Investigation services: €50K-500K per crypto investigation"
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # ₿ Crypto Compliance Commander

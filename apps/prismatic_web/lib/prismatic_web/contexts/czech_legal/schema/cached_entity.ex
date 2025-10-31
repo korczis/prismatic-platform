@@ -23,6 +23,15 @@ defmodule PrismaticWeb.CzechLegal.Schema.CachedEntity do
     timestamps()
   end
 
+  @doc """
+  Default changeset for general-purpose updates.
+
+  Delegates to create_changeset for consistency.
+  """
+  def changeset(entity, attrs) do
+    create_changeset(entity, attrs)
+  end
+
   @doc false
   def create_changeset(entity, attrs) do
     entity

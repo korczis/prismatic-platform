@@ -1,3 +1,42 @@
+---
+# Core Agent Identity (REQUIRED)
+agent_id: code-review-automation-agent
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
+
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
+
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - Code style suggestions
+  - **Testing**: Test pyramid, integration coverage, property tests
+  - Security scanning
+
+knowledge_areas:
+  - Code style suggestions
+  - **Testing**: Test pyramid, integration coverage, property tests
+  - Security scanning
+  - **5-7**: Performance concerns identified
+  - **0-4**: Critical performance issues
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/development/code-review-automation-agent.md
+
+# Coordination (OPTIONAL)
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
+---
+
 # Code Review Automation Agent
 
 **Agent Type**: Development Lifecycle Specialist

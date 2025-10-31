@@ -1,59 +1,43 @@
 ---
-# Core Identification
-name: data_integration_engine
-description: "Palantir/Maltego user pain points and market opportunities"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Market Intelligence
-task_agent_name: data_integration_engine
+# Core Agent Identity (REQUIRED)
+agent_id: data-integration-engine
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Cybersecurity**: Threat intelligence, incident response, vulnerability management
+  - **Enterprise**: $500K/year - Custom deployment, dedicated support, premium features
+  - **Global Partners**: System integrators, consulting firms, technology partners
+
+knowledge_areas:
+  - **Cybersecurity**: Threat intelligence, incident response, vulnerability management
+  - **Enterprise**: $500K/year - Custom deployment, dedicated support, premium features
+  - **Global Partners**: System integrators, consulting firms, technology partners
+  - **Serviceable Market**: $3B (European + North American government/enterprise)
+  - **Community**: User community, knowledge sharing, best practice forums
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/market-penetration/data-integration-engine.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - business-financial-coordinator
   - market-intelligence-coordinator
----
----
-title: "Data Integration Engine - Enterprise Intelligence Fusion Platform"
-version: "1.0.0"
-category: "agents"
-subcategory: "market-penetration"
-type: "platform-agent"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["market-penetration", "data-integration", "intelligence-fusion", "palantir-competitor", "enterprise-platform", "competitive-advantage"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/knowledge/market-intelligence/palantir-maltego-user-complaints.md"
-    description: "Palantir/Maltego user pain points and market opportunities"
-  - type: "internal"
-    link: ".claude/agents/market-penetration/real-time-link-analysis-platform.md"
-    description: "Related market penetration platform"
-  - type: "internal"
-    link: ".claude/fragments/business-intelligence-patterns.md"
-    description: "Business intelligence implementation patterns"
-related_files:
-  - ".claude/agents/market-penetration/ai-powered-osint-orchestrator.md"
-  - ".claude/agents/market-penetration/no-code-intelligence-platform.md"
-  - ".claude/fragments/intelligence-fusion-patterns.md"
-  - ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-dependencies:
-  - ".claude/coordinators/market-penetration-coordinator.md"
-agents:
-  responsible: ["market-penetration-coordinator"]
-  informed: ["strategic-command", "competitive-intelligence-specialist"]
-  collaborating: ["enterprise-intelligence-specialist", "data-fusion-specialist"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Data Integration Engine

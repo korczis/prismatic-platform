@@ -1,68 +1,43 @@
 ---
-# Core Identification
-name: storage_core_architect
-description: "Agent system overview"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Domain Expert
-task_agent_name: storage_core_architect
+# Core Agent Identity (REQUIRED)
+agent_id: storage-core-architect
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - Design health check and monitoring systems
+  - **Other Architects**: Storage design decisions
+  - **Operations Teams**: Monitoring and maintenance
+
+knowledge_areas:
+  - Design health check and monitoring systems
+  - **Other Architects**: Storage design decisions
+  - **Operations Teams**: Monitoring and maintenance
+  - **Maintainability**: Code complexity and change impact metrics
+  - Ensure compile-time safety and type verification
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/domain/storage-core-architect.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - px-core-expert
   - storage-architecture-expert
----
----
-title: "Storage Core Architect - Unified Storage Domain Commander"
-version: "1.0.0"
-category: "agents"
-subcategory: "domain"
-type: "specialist"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-27"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["agent", "domain-specialist", "storage-architecture", "trait-systems", "multi-backend", "prismatic-storage", "rust-inspired", "compile-time-safety", "streaming-architecture", "unified-api"]
-classification: "internal"
-security_level: "secret"
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-    description: "Advanced intelligence methodologies"
-  - type: "internal"
-    link: ".claude/fragments/trait-system-patterns.md"
-    description: "Trait system implementation patterns"
-  - type: "internal"
-    link: ".claude/fragments/storage-performance-patterns.md"
-    description: "Storage performance optimization patterns"
-  - type: "internal"
-    link: ".claude/fragments/storage-telemetry-patterns.md"
-    description: "Storage telemetry and monitoring patterns"
-related_files:
-  - ".claude/agents/domain/elixir-core-specialist.md"
-  - ".claude/agents/domain/analytics-intelligence-commander.md"
-  - ".claude/agents/domain/web-interface-supreme.md"
-  - ".claude/fragments/trait-system-patterns.md"
-  - ".claude/fragments/storage-performance-patterns.md"
-  - ".claude/fragments/storage-testing-patterns.md"
-dependencies:
-  - ".claude/agents/coordinators/technical-intelligence-commander.md"
-  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
-agents:
-  responsible: ["technical-intelligence-commander"]
-  informed: ["supreme-coordinator", "strategic-command"]
-  collaborating: ["elixir-core-specialist", "analytics-intelligence-commander", "web-interface-supreme", "intelligence-fusion-coordinator"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Storage Core Architect

@@ -26,6 +26,10 @@ defmodule PrismaticWeb.Application do
     create_ets_table(:mcp_subscriptions)
     # Note: :mcp_blackboard is created by Prismatic.MCP.Blackboard module
 
+    # Initialize Ops subsystem ETS tables
+    PrismaticWeb.Ops.CommandBroker.init()
+    PrismaticWeb.Ops.AuditStore.init()
+
     children = [
       PrismaticWeb.Telemetry,
       PrismaticWeb.Repo,
@@ -51,6 +55,8 @@ defmodule PrismaticWeb.Application do
       {Task.Supervisor, name: PrismaticWeb.LLM.TaskSupervisor},
       # LLM Gateway for unified runtime management (Ollama/LlamaCPP/LMStudio)
       PrismaticWeb.LLM.Gateway,
+      # LLM Client Circuit Breaker for fail-fast behavior
+      PrismaticWeb.LLM.Client.CircuitBreaker,
       # Landing AI Rate Limiter (prevent AI assistant abuse)
       PrismaticWeb.LandingAI.RateLimiter,
       # Sync Manager for synchronization operations
@@ -70,6 +76,8 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.Telemetry.DashboardMetrics,
       # Block D - Documentation Health Validator
       PrismaticWeb.Docs.HealthChecker,
+      # Intelligence Export System - Archer Supreme Intelligence Operations
+      PrismaticWeb.Intelligence.Exporter,
       # Start to serve requests, typically the last entry
       PrismaticWeb.Endpoint
     ]

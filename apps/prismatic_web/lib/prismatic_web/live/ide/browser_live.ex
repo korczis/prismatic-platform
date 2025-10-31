@@ -553,14 +553,6 @@ defmodule PrismaticWeb.IdeLive.Browser do
       {:ok, []} ->
         Logger.warning("No versions found for prompt: #{prompt_slug}")
         []
-
-      {:error, reason} ->
-        Logger.error("Failed to load prompt versions for #{prompt_slug}: #{inspect(reason)}")
-        []
-
-      _ ->
-        Logger.warning("Unexpected result loading versions for #{prompt_slug}")
-        []
     end
   rescue
     error ->

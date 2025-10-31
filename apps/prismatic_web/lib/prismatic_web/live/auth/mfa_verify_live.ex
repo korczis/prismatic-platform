@@ -123,12 +123,11 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
               assign(socket, :attempts, attempts)
             end
 
+          # reason can only be :invalid or :mfa_not_enabled
           error_message =
             case reason do
-              :invalid_code -> "Invalid verification code. Please try again."
               :invalid -> "Invalid verification code. Please try again."
               :mfa_not_enabled -> "MFA is not enabled for this account."
-              _ -> "Verification failed. Please try again."
             end
 
           {:noreply,

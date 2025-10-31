@@ -187,24 +187,32 @@ defmodule Prismatic.PropertyIntelligence.Supervisor do
   """
   @spec rate_limit_status() :: map() | {:error, term()}
   def rate_limit_status do
-    children = Supervisor.which_children(__MODULE__)
+    # RateLimiter is started by PrismaticPropertyIntelligence.Application, not supervised here
+    # Query it directly by registered name
+    case Process.whereis(PrismaticPropertyIntelligence.RateLimiter) do
+      nil ->
+        {:error, :rate_limiter_not_running}
 
-    case Enum.find(children, fn {id, _pid, _type, _modules} ->
-           id == PrismaticPropertyIntelligence.RateLimiter
-         end) do
-      {_id, pid, _type, _modules} when is_pid(pid) ->
+      pid when is_pid(pid) ->
         try do
-          # TODO(PLAT-1198): Implement actual rate limit status retrieval via GenServer.call [priority:high, misc]
-          %{
-            cadastral_api: %{remaining: 100, reset_at: DateTime.utc_now()},
-            valuation_api: %{remaining: 50, reset_at: DateTime.utc_now()}
-          }
+          # Get status for all configured services
+          case PrismaticPropertyIntelligence.RateLimiter.get_status(:cuzk) do
+            {:ok, cuzk_status} ->
+              %{
+                cuzk: %{
+                  remaining: cuzk_status.remaining_requests,
+                  max_requests: cuzk_status.max_requests,
+                  burst_capacity: cuzk_status.burst_capacity,
+                  last_refill: cuzk_status.last_refill
+                }
+              }
+
+            {:error, reason} ->
+              {:error, reason}
+          end
         rescue
           error -> {:error, error}
         end
-
-      _ ->
-        {:error, :rate_limiter_not_running}
     end
   end
 
@@ -219,21 +227,54 @@ defmodule Prismatic.PropertyIntelligence.Supervisor do
   """
   @spec crawler_status() :: map() | {:error, term()}
   def crawler_status do
-    children = Supervisor.which_children(__MODULE__)
+    # PropertyCrawler instances are not supervised here - they're started on-demand via Registry
+    # Query PrismaticPropertyIntelligence.CrawlerRegistry for active crawlers
+    try do
+      # Check if Registry exists
+      case Process.whereis(PrismaticPropertyIntelligence.CrawlerRegistry) do
+        nil ->
+          # No registry means no crawlers running
+          %{
+            status: :idle,
+            active_crawlers: 0,
+            crawler_jobs: []
+          }
 
-    case Enum.find(children, fn {id, _pid, _type, _modules} ->
-           id == PrismaticPropertyIntelligence.PropertyCrawler
-         end) do
-      {_id, pid, _type, _modules} when is_pid(pid) ->
-        try do
-          # TODO(PLAT-1199): Implement actual crawler status retrieval via GenServer.call [priority:high, misc]
-          %{status: :idle, progress: 0.0, last_checkpoint: nil}
-        rescue
-          error -> {:error, error}
-        end
+        registry_pid when is_pid(registry_pid) ->
+          # Get all registered crawler PIDs
+          crawler_pids =
+            Registry.select(PrismaticPropertyIntelligence.CrawlerRegistry, [
+              {{:"$1", :"$2", :"$3"}, [], [{{:"$1", :"$2", :"$3"}}]}
+            ])
 
-      _ ->
-        {:error, :crawler_not_running}
+          case crawler_pids do
+            [] ->
+              %{
+                status: :idle,
+                active_crawlers: 0,
+                crawler_jobs: []
+              }
+
+            crawlers ->
+              # Get status from each crawler
+              crawler_statuses =
+                Enum.map(crawlers, fn {job_id, pid, _metadata} ->
+                  try do
+                    GenServer.call(pid, :get_status)
+                  rescue
+                    _ -> %{job_id: job_id, status: :error, message: "Failed to get status"}
+                  end
+                end)
+
+              %{
+                status: :running,
+                active_crawlers: length(crawlers),
+                crawler_jobs: crawler_statuses
+              }
+          end
+      end
+    rescue
+      error -> {:error, error}
     end
   end
 

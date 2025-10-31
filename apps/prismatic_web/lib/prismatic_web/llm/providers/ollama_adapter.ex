@@ -296,47 +296,35 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
     payload = build_payload(messages, opts, true)
     url = "#{config.base_url}/api/chat"
 
-    case make_streaming_request(url, payload, config) do
-      {:ok, chunk_stream} ->
-        # Wrap stream to add telemetry on completion
-        telemetry_stream =
-          Stream.transform(
-            chunk_stream,
-            start_time,
-            fn chunk, start_t ->
-              {[chunk], start_t}
-            end,
-            fn start_t ->
-              # Telemetry: Stream complete
-              duration = System.monotonic_time(:millisecond) - start_t
+    {:ok, chunk_stream} = make_streaming_request(url, payload, config)
+    # Wrap stream to add telemetry on completion
+    telemetry_stream =
+      Stream.transform(
+        chunk_stream,
+        start_time,
+        fn chunk, start_t ->
+          {[chunk], start_t}
+        end,
+        fn start_t ->
+          # Telemetry: Stream complete
+          duration = System.monotonic_time(:millisecond) - start_t
 
-              :telemetry.execute(
-                [:prismatic, :llm, :ollama, :stream, :complete],
-                %{duration: duration},
-                %{model: opts.model}
-              )
-            end
+          :telemetry.execute(
+            [:prismatic, :llm, :ollama, :stream, :complete],
+            %{duration: duration},
+            %{model: opts.model}
           )
+        end
+      )
 
-        {:ok,
-         %{
-           stream?: true,
-           content: nil,
-           chunks: telemetry_stream,
-           usage: %{input_tokens: 0, output_tokens: 0},
-           model: opts.model
-         }}
-
-      {:error, reason} ->
-        # Telemetry: Stream error
-        :telemetry.execute(
-          [:prismatic, :llm, :ollama, :stream, :error],
-          %{timestamp: System.system_time(:millisecond)},
-          %{model: opts.model, error: inspect(reason)}
-        )
-
-        {:error, reason}
-    end
+    {:ok,
+     %{
+       stream?: true,
+       content: nil,
+       chunks: telemetry_stream,
+       usage: %{input_tokens: 0, output_tokens: 0},
+       model: opts.model
+     }}
   end
 
   # HTTP Request Helpers

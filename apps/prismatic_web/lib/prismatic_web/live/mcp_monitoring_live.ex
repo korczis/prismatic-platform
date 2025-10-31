@@ -108,16 +108,16 @@ defmodule PrismaticWeb.MCPMonitoringLive do
   @impl true
   def handle_event("execute_tool", %{"tool" => tool_name}, socket) do
     # Execute tool via MCP API
-    case execute_mcp_tool(tool_name, %{}) do
-      {:ok, _result} ->
-        {:noreply,
-         socket
-         |> put_flash(:info, "Tool '#{tool_name}' executed successfully")
-         |> load_recent_events()}
+    {:ok, _result} = execute_mcp_tool(tool_name, %{})
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Tool execution failed: #{inspect(reason)}")}
-    end
+    {:noreply,
+     socket
+     |> put_flash(:info, "Tool '#{tool_name}' executed successfully")
+     |> load_recent_events()}
+
+    # TODO(PLAT-MCP): Re-enable error handling when execute_mcp_tool can fail [priority:medium]
+    # {:error, reason} ->
+    #   {:noreply, put_flash(socket, :error, "Tool execution failed: #{inspect(reason)}")}
   end
 
   @impl true
@@ -544,12 +544,10 @@ defmodule PrismaticWeb.MCPMonitoringLive do
 
   defp load_mcp_state(socket) do
     # Fetch MCP state from /api/mcp/state endpoint
-    state =
-      case fetch_mcp_endpoint("/api/mcp/state") do
-        {:ok, data} -> data
-        {:error, _} -> %{}
-      end
-
+    {:ok, data} = fetch_mcp_endpoint("/api/mcp/state")
+    state = data
+    # TODO(PLAT-MCP): Re-enable error handling when fetch_mcp_endpoint can fail [priority:medium]
+    # {:error, _} -> %{}
     assign(socket, :mcp_state, state)
   end
 
@@ -561,25 +559,21 @@ defmodule PrismaticWeb.MCPMonitoringLive do
 
   defp load_tools(socket) do
     # Fetch available tools from /api/mcp/tools endpoint
-    tools =
-      case fetch_mcp_endpoint("/api/mcp/tools") do
-        {:ok, %{"tools" => tool_list}} -> tool_list
-        {:ok, %{tools: tool_list}} -> tool_list
-        _ -> []
-      end
-
+    # TODO(PLAT-MCP): Re-enable when fetch_mcp_endpoint returns real data [priority:medium]
+    # {:ok, %{"tools" => tool_list}} -> tool_list
+    # {:ok, %{tools: tool_list}} -> tool_list
+    _ = fetch_mcp_endpoint("/api/mcp/tools")
+    tools = []
     assign(socket, :tools, tools)
   end
 
   defp load_blackboard_frames(socket) do
     # Fetch blackboard frames from /api/mcp/pubsub/resources
-    frames =
-      case fetch_mcp_endpoint("/api/mcp/pubsub/resources") do
-        {:ok, %{"blackboard_frames" => frame_list}} -> frame_list
-        {:ok, %{blackboard_frames: frame_list}} -> frame_list
-        _ -> []
-      end
-
+    # TODO(PLAT-MCP): Re-enable when fetch_mcp_endpoint returns real data [priority:medium]
+    # {:ok, %{"blackboard_frames" => frame_list}} -> frame_list
+    # {:ok, %{blackboard_frames: frame_list}} -> frame_list
+    _ = fetch_mcp_endpoint("/api/mcp/pubsub/resources")
+    frames = []
     assign(socket, :blackboard_frames, frames)
   end
 

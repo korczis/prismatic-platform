@@ -791,4 +791,81 @@ defmodule PrismaticWeb.Accounts do
   end
 
   def get_user_public_key(_), do: {:error, :invalid_user_id}
+
+  # TODO(PLAT-PERF-011): Consolidate with get_user_by_email_and_password [priority:medium, refactoring]
+  @doc """
+  Authenticates a user with email and password.
+
+  This is an alias for `get_user_by_email_and_password/2` to provide
+  a more intuitive API for authentication operations.
+
+  ## Examples
+
+      iex> authenticate_user("user@example.com", "correct_password")
+      {:ok, %User{}}
+
+      iex> authenticate_user("user@example.com", "wrong_password")
+      {:error, :invalid_credentials}
+
+  ## Implementation Status
+
+  Currently delegates to `get_user_by_email_and_password/2`. Consider
+  consolidating these functions in future refactoring.
+  """
+  @spec authenticate_user(String.t(), String.t()) :: {:ok, User.t()} | {:error, term()}
+  def authenticate_user(email, password) when is_binary(email) and is_binary(password) do
+    get_user_by_email_and_password(email, password)
+  end
+
+  # TODO(PLAT-PERF-012): Consolidate with register_user [priority:medium, refactoring]
+  @doc """
+  Creates a new user with the given attributes.
+
+  This is an alias for `register_user/1` to provide a more intuitive
+  API for user creation operations.
+
+  ## Examples
+
+      iex> create_user(%{email: "new@example.com", password: "secure123"})
+      {:ok, %User{}}
+
+      iex> create_user(%{email: "invalid"})
+      {:error, %Ecto.Changeset{}}
+
+  ## Implementation Status
+
+  Currently delegates to `register_user/1`. Consider consolidating
+  these functions in future refactoring.
+  """
+  @spec create_user(map()) :: {:ok, User.t()} | {:error, Ecto.Changeset.t()}
+  def create_user(attrs) when is_map(attrs) do
+    register_user(attrs)
+  end
+
+  # TODO(PLAT-PERF-013): Add update_user implementation with proper changeset [priority:high]
+  @doc """
+  Updates a user with the given attributes.
+
+  ## Examples
+
+      iex> user = %User{id: 1, email: "user@example.com"}
+      iex> update_user(user, %{name: "New Name"})
+      {:ok, %User{name: "New Name"}}
+
+      iex> update_user(user, %{email: "invalid"})
+      {:error, %Ecto.Changeset{}}
+
+  ## Implementation Status
+
+  **STUB** - Currently returns not_implemented error. Requires:
+  - User update changeset implementation
+  - Field validation
+  - Authorization checks
+  - Audit logging
+  """
+  @spec update_user(User.t(), map()) :: {:ok, User.t()} | {:error, Ecto.Changeset.t()}
+  def update_user(%User{} = _user, attrs) when is_map(attrs) do
+    _ = attrs
+    {:error, :not_implemented}
+  end
 end

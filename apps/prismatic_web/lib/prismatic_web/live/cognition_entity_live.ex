@@ -93,11 +93,11 @@ defmodule PrismaticWeb.CognitionEntityLive do
 
   @impl true
   def handle_event("assign_trait", %{"trait_id" => trait_id, "strength" => strength}, socket) do
-    case Traits.assign_trait_to_entity(
+    case Traits.attach_trait(
            socket.assigns.entity_type,
            socket.assigns.entity_id,
            trait_id,
-           String.to_float(strength)
+           %{strength: String.to_float(strength)}
          ) do
       {:ok, _assignment} ->
         socket =

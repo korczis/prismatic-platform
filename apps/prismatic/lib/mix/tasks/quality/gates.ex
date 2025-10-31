@@ -113,9 +113,8 @@ defmodule Mix.Tasks.Quality.Gates do
 
   defp check_compilation do
     try do
-      {output, status} = System.cmd("mix", ["compile", "--warnings-as-errors", "--force"],
-        stderr_to_stdout: true
-      )
+      {output, status} =
+        System.cmd("mix", ["compile", "--warnings-as-errors", "--force"], stderr_to_stdout: true)
 
       warnings =
         output
@@ -134,9 +133,8 @@ defmodule Mix.Tasks.Quality.Gates do
 
   defp check_credo do
     try do
-      {_output, status} = System.cmd("mix", ["credo", "--strict", "--format", "oneline"],
-        stderr_to_stdout: true
-      )
+      {_output, status} =
+        System.cmd("mix", ["credo", "--strict", "--format", "oneline"], stderr_to_stdout: true)
 
       if status == 0 do
         {:ok, 0}
@@ -193,17 +191,19 @@ defmodule Mix.Tasks.Quality.Gates do
 
     Mix.shell().info("\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
-    status_emoji = cond do
-      score >= 95 -> "✅"
-      score >= 80 -> "⚠️"
-      true -> "❌"
-    end
+    status_emoji =
+      cond do
+        score >= 95 -> "✅"
+        score >= 80 -> "⚠️"
+        true -> "❌"
+      end
 
-    status_text = cond do
-      score >= 95 -> "EXCELLENT"
-      score >= 80 -> "ACCEPTABLE"
-      true -> "FAILED"
-    end
+    status_text =
+      cond do
+        score >= 95 -> "EXCELLENT"
+        score >= 80 -> "ACCEPTABLE"
+        true -> "FAILED"
+      end
 
     Mix.shell().info("#{status_emoji} QUALITY SCORE: #{score}/100 (#{status_text})")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
