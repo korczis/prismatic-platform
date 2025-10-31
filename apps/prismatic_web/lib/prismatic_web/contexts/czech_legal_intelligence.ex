@@ -391,14 +391,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
   end
 
   defp fetch_isir_data(:person, opts) do
-    case Isir.search_by_person(opts) do
-      {:ok, data} ->
-        {:isir, data}
-
-      {:error, reason} ->
-        Logger.warning("ISIR person fetch failed: #{inspect(reason)}")
-        {:isir, %{error: reason}}
-    end
+    # Isir.search_by_person always returns {:ok, data}
+    {:ok, data} = Isir.search_by_person(opts)
+    {:isir, data}
   end
 
   # Result Consolidation

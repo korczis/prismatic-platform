@@ -98,31 +98,28 @@ defmodule PrismaticWeb.SocietiesLive do
       # Start society launch
       launch_params = build_launch_params(socket.assigns, params)
 
-      case start_society_launch(launch_params) do
-        {:ok, run_id} ->
-          # Create audit entry
-          audit_entry = %{
-            timestamp: DateTime.utc_now(),
-            action: "society.launch.started",
-            user: "current_user",
-            details: %{
-              society: params["society_id"],
-              agents_count: length(socket.assigns.selected_agents),
-              mode: params["launch_mode"]
-            }
-          }
+      # start_society_launch always returns {:ok, run_id}
+      {:ok, run_id} = start_society_launch(launch_params)
 
-          socket =
-            socket
-            |> assign(:is_launching, true)
-            |> assign(:audit_timeline, [audit_entry | socket.assigns.audit_timeline])
-            |> put_flash(:info, "Society launch started (Run ID: #{run_id})")
+      # Create audit entry
+      audit_entry = %{
+        timestamp: DateTime.utc_now(),
+        action: "society.launch.started",
+        user: "current_user",
+        details: %{
+          society: params["society_id"],
+          agents_count: length(socket.assigns.selected_agents),
+          mode: params["launch_mode"]
+        }
+      }
 
-          {:noreply, socket}
+      socket =
+        socket
+        |> assign(:is_launching, true)
+        |> assign(:audit_timeline, [audit_entry | socket.assigns.audit_timeline])
+        |> put_flash(:info, "Society launch started (Run ID: #{run_id})")
 
-        {:error, reason} ->
-          {:noreply, put_flash(socket, :error, "Launch failed: #{reason}")}
-      end
+      {:noreply, socket}
     end
   end
 
