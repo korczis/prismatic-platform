@@ -309,8 +309,7 @@ defmodule PrismaticWeb.LlmHubLive do
           agent_id: agent.id,
           title: title,
           status: :active,
-          # TODO(PLAT-1270): Get from session [priority:low, misc]
-          created_by: "current_user"
+          created_by: socket.assigns[:current_user]&.id || "system"
         }
 
         case create_conversation(attrs) do
@@ -473,8 +472,7 @@ defmodule PrismaticWeb.LlmHubLive do
           agent_id: agent.id,
           title: title,
           status: :active,
-          # TODO(PLAT-1273): Get from session [priority:low, misc]
-          created_by: "current_user"
+          created_by: socket.assigns[:current_user]&.id || "system"
         }
 
         case create_conversation(attrs) do
