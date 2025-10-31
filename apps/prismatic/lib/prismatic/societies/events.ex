@@ -38,6 +38,15 @@ defmodule Prismatic.Societies.Events do
   - `{:coordinator_stopped, society_id}` - Coordinator stopped
   - `{:runtime_error, society_id, error}` - Runtime error occurred
 
+  ## Configuration
+
+  All hard-coded values have been extracted to configuration files.
+  See `config/hardcoded_extraction/timeouts.exs` for PubSub configurations.
+
+  ## Documentation
+
+  Extended documentation: `priv/docs/distributed/societies_events.md`
+
   ## Usage
 
       # Subscribe to all society events
@@ -48,6 +57,8 @@ defmodule Prismatic.Societies.Events do
 
       # Subscribe to investigation events
       Events.subscribe_investigations(society_id)
+
+  @vsn "2.0.0"
 
       # Publish an event
       Events.publish_society_event({:society_created, society})

@@ -1,30 +1,43 @@
 ---
-# Core Identification
-name: repository_analysis_expert
-description: Specialized in deep analysis of multiple repositories, branch comparison, and code archaeology for the Prismatic ecosystem
+# Core Agent Identity (REQUIRED)
+agent_id: repository-analysis-expert
+agent_type: domain_specialist
 version: 2.0.0
-last_updated: 2025-09-28
-category: Core
-task_agent_name: repository_analysis_expert
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - Extract reusable components suitable for modern integration
+  - **Git History Analysis**: Deep dive into commit histories and branch evolution
+  - **Code Quality Progression**: Analyzing quality improvements and regressions over time
+
+knowledge_areas:
+  - Extract reusable components suitable for modern integration
+  - **Git History Analysis**: Deep dive into commit histories and branch evolution
+  - **Code Quality Progression**: Analyzing quality improvements and regressions over time
+  - **Tooling Progression**: How development and deployment tooling evolved
+  - **Architecture Guidelines**: Historical insights informing current architectural guidelines
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/repository-analysis-expert.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - prismatic-guru
   - supreme-coordinator
----
----
-name: Repository Analysis Expert
-description: Specialized in deep analysis of multiple repositories, branch comparison, and code archaeology for the Prismatic ecosystem
-tools: [Read, Write, Edit, Bash, Grep, Glob, WebFetch]
-model: claude-sonnet-4
-category: analysis
-priority: high
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Repository Analysis Expert

@@ -1,0 +1,49 @@
+defmodule PrismaticClaude.Loader do
+  @moduledoc """
+  Najde a načte .claude YAML manifesty: agents/, tasks/, flows/.
+  Neblokuje na konkrétní strom; jen heuristicky rozlišuje typ.
+  """
+  alias PrismaticClaude.Util
+
+  @spec discover(String.t()) :: {:ok, list()} | {:error, list()}
+  def discover(root) do
+    paths =
+      [
+        Path.join(root, "agents/**/*.{yml,yaml}"),
+        Path.join(root, "flows/**/*.{yml,yaml}"),
+        Path.join(root, "tasks/**/*.{yml,yaml}")
+      ]
+      |> Enum.flat_map(&Path.wildcard/1)
+      |> Enum.uniq()
+
+    if paths == [] do
+      {:error, ["No .claude manifests found under #{root}"]}
+    else
+      items =
+        for p <- paths do
+          {:ok, bin} = File.read(p)
+          {:ok, doc} = YamlElixir.read_from_string(bin)
+
+          %{
+            path: p,
+            sha256: Util.sha256(bin),
+            kind: guess_kind(p, doc),
+            doc: doc
+          }
+        end
+
+      {:ok, items}
+    end
+  end
+
+  defp guess_kind(path, doc) do
+    cond do
+      String.contains?(path, "/agents/") -> :agent
+      String.contains?(path, "/flows/") -> :flow
+      String.contains?(path, "/tasks/") -> :task
+      match?(%{"agent" => _}, doc) -> :agent
+      match?(%{"flow" => _}, doc) -> :flow
+      true -> :unknown
+    end
+  end
+end

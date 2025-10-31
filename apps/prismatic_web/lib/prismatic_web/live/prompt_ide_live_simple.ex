@@ -8,6 +8,8 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
 
   use PrismaticWeb, :live_view
 
+  import Ecto.Query, only: [order_by: 2, limit: 2]
+
   alias Prismatic.Prompts.PromptQueue
   alias Prismatic.Prompts.PromptRun
   alias Prismatic.Repo
@@ -28,15 +30,17 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
 
     # Blackboard: Session tracking
     try do
-      Prismatic.Blackboard.write_frame(
-        "prompt_ide:session:#{session_id}",
-        %{
+      Prismatic.Blackboard.post_frame(%{
+        frame_id: "prompt_ide:session:#{session_id}",
+        type: :session_tracking,
+        data: %{
           user_id: user_id,
           mounted_at: DateTime.utc_now(),
           last_activity: DateTime.utc_now()
         },
-        ttl: to_timeout(day: 1)
-      )
+        # 1 day in seconds
+        metadata: %{ttl: 86_400}
+      })
     rescue
       error ->
         Logger.warning("Failed to write session to Blackboard: #{inspect(error)}")
@@ -52,6 +56,13 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
      |> assign(:recent_runs, [])
      |> assign(:selected_client, "local")
      |> assign(:available_clients, ["local", "claude", "openrouter"])
+     # K1: LLM Runtime Integration - UI State
+     |> assign(:llm_runtime, :auto)
+     |> assign(:llm_models, [])
+     |> assign(:llm_health, %{ollama: :unknown, llamacpp: :unknown, lmstudio: :unknown})
+     |> assign(:streaming_active, false)
+     |> assign(:fallback_banner, nil)
+     |> assign(:selected_model, nil)
      |> load_recent_runs()}
   end
 
@@ -70,23 +81,38 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
       # Subscribe to run updates
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "prompt_run:#{prompt_run.id}")
 
-      # Enqueue for execution
-      case PromptQueue.enqueue(prompt_run.id, metadata: %{user_id: user_id}) do
-        :ok ->
+      # Enqueue for execution using new durable queue API
+      queue_payload = %{
+        payload: %{
+          "prompt" => validated_params["prompt"],
+          "context" => %{
+            "run_id" => prompt_run.id,
+            "user_id" => user_id
+          },
+          "timeout" => 30_000
+        },
+        source: "prompt_ide",
+        client: validated_params["client"] || "default",
+        priority: 100
+      }
+
+      case PromptQueue.enqueue(queue_payload) do
+        {:ok, queue_uuid} ->
           # Telemetry: Run started
           :telemetry.execute(
             [:prismatic_web, :prompt_ide, :run_started],
             %{count: 1},
-            %{user_id: user_id, run_id: prompt_run.id, client: validated_params["client"]}
+            %{user_id: user_id, run_id: prompt_run.id, queue_uuid: queue_uuid, client: validated_params["client"]}
           )
 
           {:noreply,
            socket
            |> assign(:loading_run, true)
            |> assign(:current_run, prompt_run)
+           |> assign(:queue_uuid, queue_uuid)
            |> assign(:stream_content, "")
            |> assign(:stream_status, :running)
-           |> put_flash(:info, "Prompt execution started...")}
+           |> put_flash(:info, "Prompt queued for execution (UUID: #{String.slice(queue_uuid, 0, 8)}...)")}
 
         {:error, reason} ->
           Logger.error("Failed to enqueue prompt run: #{inspect(reason)}")
@@ -131,6 +157,46 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
      |> assign(:current_run, nil)
      |> assign(:stream_content, "")
      |> assign(:stream_status, :idle)}
+  end
+
+  # K1: LLM Runtime Control Event Handlers (UI Placeholders)
+  def handle_event("select_runtime", %{"value" => runtime}, socket) do
+    # K1: Placeholder - Backend integration in K2
+    runtime_atom = String.to_existing_atom(runtime)
+
+    {:noreply,
+     socket
+     |> assign(:llm_runtime, runtime_atom)
+     |> put_flash(:info, "Runtime selected: #{runtime}")}
+  end
+
+  def handle_event("select_model", %{"value" => model_id}, socket) do
+    # K1: Placeholder - Backend integration in K2
+    {:noreply,
+     socket
+     |> assign(:selected_model, model_id)
+     |> put_flash(:info, "Model selected: #{model_id}")}
+  end
+
+  def handle_event("stop_stream", _params, socket) do
+    # K1: Placeholder - Backend integration in K2
+    {:noreply,
+     socket
+     |> assign(:streaming_active, false)
+     |> put_flash(:warning, "Stream stopped")}
+  end
+
+  def handle_event("refresh_health", _params, socket) do
+    # K1: Placeholder - Backend integration in K2
+    {:noreply,
+     socket
+     |> assign(:llm_health, %{ollama: :unknown, llamacpp: :unknown, lmstudio: :unknown})
+     |> put_flash(:info, "Health check initiated")}
+  end
+
+  def handle_event("dismiss_banner", _params, socket) do
+    # K1: Dismiss fallback banner
+    {:noreply, assign(socket, :fallback_banner, nil)}
   end
 
   # PubSub event handlers
@@ -203,24 +269,40 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
       template: params["template"]
     }
 
-    %PromptRun{}
-    |> PromptRun.create_changeset(run_attrs)
+    run_attrs
+    |> PromptRun.create_changeset()
     |> Repo.insert()
   end
 
   defp load_recent_runs(socket) do
     recent_runs =
       PromptRun
-      |> Ecto.Query.order_by(desc: :started_at)
-      |> Ecto.Query.limit(10)
+      |> order_by(desc: :started_at)
+      |> limit(10)
       |> Repo.all()
 
     assign(socket, :recent_runs, recent_runs)
   end
 
   defp get_run_result(run) do
-    case Prismatic.Blackboard.read_frame({:llm, :prompt_run, run.id}) do
-      {:ok, %{result: result}} -> result
+    # search_frames expects a filter function, so we search for matching frame
+    filter_fn = fn frame ->
+      case frame do
+        %{type: :llm, tags: tags} when is_list(tags) ->
+          Enum.any?(tags, fn tag ->
+            case tag do
+              {:prompt_run, id} when id == run.id -> true
+              _ -> false
+            end
+          end)
+
+        _ ->
+          false
+      end
+    end
+
+    case Prismatic.Blackboard.search_frames(filter_fn) do
+      {:ok, [%{slots: %{result: result}} | _]} -> result
       _ -> "Result not available"
     end
   end

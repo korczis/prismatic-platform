@@ -642,20 +642,18 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
     if operation do
       case ParameterValidation.validate_parameters(operation.parameters, parameters) do
         {:ok, validated_params} ->
-          case AuthorizationFramework.request_authorization(
-                 operation_id,
-                 executor_id,
-                 "Advanced OSINT intelligence operation",
-                 []
-               ) do
-            {:ok, _auth_request} ->
-              {:ok, execution_id, _pid} = ExecutionMonitor.start_execution(operation_id, executor_id, validated_params)
+          # request_authorization always returns {:ok, auth_request}
+          {:ok, _auth_request} =
+            AuthorizationFramework.request_authorization(
+              operation_id,
+              executor_id,
+              "Advanced OSINT intelligence operation",
+              []
+            )
 
-              execute_operation_stages(operation, execution_id, validated_params)
+          {:ok, execution_id, _pid} = ExecutionMonitor.start_execution(operation_id, executor_id, validated_params)
 
-            {:error, auth_error} ->
-              {:error, "Authorization failed: #{inspect(auth_error)}"}
-          end
+          execute_operation_stages(operation, execution_id, validated_params)
 
         {:error, validation_errors} ->
           {:error, "Parameter validation failed: #{inspect(validation_errors)}"}

@@ -50,42 +50,42 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
     level = operation.authorization_level
 
     # Check resource availability
-    case verify_resource_availability(operation, opts) do
-      {:ok, allocated_resources} ->
-        request = %{
-          request_id: generate_request_id(),
-          operation_id: operation_id,
-          requested_by: user.id,
-          purpose: purpose,
-          authorization_level: level,
-          required_approvers: get_required_approvers(level),
-          approvals_received: [],
-          status: :pending,
-          request_timestamp: DateTime.utc_now(),
-          expiration_timestamp: calculate_expiration(opts),
-          ethical_review_required: level in [:level_3_critical, :level_4_supreme],
-          ethical_review_status: :pending,
-          allocated_resources: allocated_resources,
-          data_privacy_compliant: false,
-          audit_trail: []
-        }
+    {:ok, allocated_resources} = verify_resource_availability(operation, opts)
 
-        # Log authorization request
-        AuditStore.log_event("cognitive_ops.authorization.requested", %{
-          request_id: request.request_id,
-          operation_id: operation_id,
-          requested_by: user.id,
-          authorization_level: level,
-          purpose: purpose,
-          allocated_resources: allocated_resources,
-          timestamp: DateTime.utc_now()
-        })
+    request = %{
+      request_id: generate_request_id(),
+      operation_id: operation_id,
+      requested_by: user.id,
+      purpose: purpose,
+      authorization_level: level,
+      required_approvers: get_required_approvers(level),
+      approvals_received: [],
+      status: :pending,
+      request_timestamp: DateTime.utc_now(),
+      expiration_timestamp: calculate_expiration(opts),
+      ethical_review_required: level in [:level_3_critical, :level_4_supreme],
+      ethical_review_status: :pending,
+      allocated_resources: allocated_resources,
+      data_privacy_compliant: false,
+      audit_trail: []
+    }
 
-        {:ok, request}
+    # Log authorization request
+    AuditStore.log_event("cognitive_ops.authorization.requested", %{
+      request_id: request.request_id,
+      operation_id: operation_id,
+      requested_by: user.id,
+      authorization_level: level,
+      purpose: purpose,
+      allocated_resources: allocated_resources,
+      timestamp: DateTime.utc_now()
+    })
 
-      {:error, reason} ->
-        {:error, "Resource allocation failed: #{reason}"}
-    end
+    {:ok, request}
+
+    # TODO(PLAT-OPS): Re-enable error handling when verify_resource_availability can fail [priority:medium]
+    # {:error, reason} ->
+    #   {:error, "Resource allocation failed: #{reason}"}
   end
 
   @doc """

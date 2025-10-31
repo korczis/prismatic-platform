@@ -1,64 +1,43 @@
 ---
-# Core Identification
-name: elixir_core_specialist
-description: "Agent system overview"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Domain Expert
-task_agent_name: elixir_core_specialist
+# Core Agent Identity (REQUIRED)
+agent_id: elixir-core-specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Functional Programming Patterns**: Immutability, pattern matching, higher-order functions
+  - **Phoenix LiveView Specialist**: Collaborate on real-time UI implementation
+  - transform_from_legacy(legacy_data) do
+
+knowledge_areas:
+  - **Functional Programming Patterns**: Immutability, pattern matching, higher-order functions
+  - **Phoenix LiveView Specialist**: Collaborate on real-time UI implementation
+  - transform_from_legacy(legacy_data) do
+  - {utf8(), any()} do
+  - **Ecto Integration**: Database patterns, migrations, query optimization
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/domain/elixir-core-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - px-core-expert
   - storage-architecture-expert
----
----
-title: "Elixir Core Specialist - Phoenix/OTP Development Expert"
-version: "1.0.0"
-category: "agents"
-subcategory: "domain"
-type: "specialist"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-27"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["agent", "domain-specialist", "elixir", "phoenix", "otp", "functional-programming", "concurrent-systems", "prismatic-storage", "umbrella-applications", "liveview"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-    description: "Advanced intelligence methodologies"
-  - type: "internal"
-    link: ".claude/fragments/trait-system-patterns.md"
-    description: "Trait system implementation patterns"
-  - type: "internal"
-    link: ".claude/fragments/storage-performance-patterns.md"
-    description: "Storage performance optimization patterns"
-related_files:
-  - ".claude/agents/domain/storage-core-architect.md"
-  - ".claude/agents/domain/web-interface-supreme.md"
-  - ".claude/agents/domain/analytics-intelligence-commander.md"
-  - ".claude/fragments/trait-system-patterns.md"
-  - ".claude/fragments/testing-integration-patterns.md"
-dependencies:
-  - ".claude/agents/coordinators/technical-intelligence-commander.md"
-  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
-agents:
-  responsible: ["technical-intelligence-commander"]
-  informed: ["storage-core-architect", "web-interface-supreme"]
-  collaborating: ["storage-core-architect", "web-interface-supreme", "analytics-intelligence-commander"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Elixir Core Specialist - Phoenix/OTP Development Expert

@@ -351,8 +351,13 @@ defmodule Prismatic.Agents.Agent do
         parent = self()
         task_ref = make_ref()
 
-        # Execute task synchronously to get state updates
-        result = handle_task(task, state)
+        # Execute task synchronously to get state updates with error handling
+        result =
+          try do
+            handle_task(task, state)
+          rescue
+            error -> {:error, {:task_execution_failed, error}, state}
+          end
 
         case result do
           {:ok, task_result, new_state} ->
@@ -379,16 +384,14 @@ defmodule Prismatic.Agents.Agent do
             # Process next task
             process_next_task(updated_state)
 
-          {:async, _, new_state} ->
-            # Task will complete asynchronously - track it
-            Task.start(fn ->
-              # Simulate async completion
-              send(parent, {:task_completed, task_ref, :async_result})
-            end)
-
-            # Track active task
-            new_active = Map.put(new_state.active_tasks, task_ref, task)
-            {:noreply, %{new_state | active_tasks: new_active}}
+            # TODO(PLAT-007): Async task support for long-running operations [priority:medium]
+            # Currently unused - reserved for future async task implementation
+            # {:async, _, new_state} ->
+            #   Task.start(fn ->
+            #     send(parent, {:task_completed, task_ref, :async_result})
+            #   end)
+            #   new_active = Map.put(new_state.active_tasks, task_ref, task)
+            #   {:noreply, %{new_state | active_tasks: new_active}}
         end
       end
 

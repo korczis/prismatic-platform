@@ -143,26 +143,20 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
     try do
       # INTEGRATION_SEAM: Prismatic.Agents.execute(agent_id, prompt, vars)
       # This is where we would integrate with the actual agent system
-      case mock_agent_execute(rendered_text, opts, agent_info) do
-        {:ok, response} ->
-          end_time = System.monotonic_time(:millisecond)
-          latency_ms = end_time - start_time
+      {:ok, response} = mock_agent_execute(rendered_text, opts, agent_info)
+      end_time = System.monotonic_time(:millisecond)
+      latency_ms = end_time - start_time
 
-          usage = %{
-            tokens: Map.get(response, :tokens_used, 0),
-            cost: calculate_agent_cost(response, opts),
-            latency_ms: latency_ms
-          }
+      usage = %{
+        tokens: Map.get(response, :tokens_used, 0),
+        cost: calculate_agent_cost(response, opts),
+        latency_ms: latency_ms
+      }
 
-          Executor.publish_event(run_id, :complete, %{usage: usage})
-          Executor.publish_event(run_id, :stats, usage)
+      Executor.publish_event(run_id, :complete, %{usage: usage})
+      Executor.publish_event(run_id, :stats, usage)
 
-          Executor.sync_result(response.output, run_id, usage)
-
-        {:error, reason} ->
-          Executor.publish_event(run_id, :error, %{reason: reason})
-          handle_agent_error(reason, opts)
-      end
+      Executor.sync_result(response.output, run_id, usage)
     rescue
       error ->
         Logger.error("Agent execution failed: #{Exception.message(error)}")
@@ -426,17 +420,6 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
       end
 
     tokens * base_cost_per_token
-  end
-
-  defp handle_agent_error(reason, opts) do
-    case reason do
-      :agent_unavailable -> Executor.error_result(:service_unavailable, "Agent #{opts.agent_id} is unavailable")
-      :capability_missing -> Executor.error_result(:invalid_input, "Agent lacks required capabilities")
-      :context_invalid -> Executor.error_result(:invalid_input, "Invalid execution context")
-      :tool_failure -> Executor.error_result(:internal_error, "Agent tool execution failed")
-      :memory_error -> Executor.error_result(:internal_error, "Agent memory access failed")
-      _ -> Executor.error_result(:internal_error, "Agent error: #{inspect(reason)}")
-    end
   end
 
   defp get_adapter_status do

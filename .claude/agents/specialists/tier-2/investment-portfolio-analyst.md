@@ -1,60 +1,43 @@
 ---
-# Core Identification
-name: investment_portfolio_analyst
-description: "Reports to Business & Financial Intelligence Commander"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Tier-2 Specialist
-task_agent_name: investment_portfolio_analyst
+# Core Agent Identity (REQUIRED)
+agent_id: investment-portfolio-analyst
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Cost Analysis**: Investment fee, expense, and cost structure assessment
+  - **Investment Objective Analysis**: Investment goal and objective alignment evaluation
+  - **Tax Efficiency**: Tax-aware investment strategy and structure evaluation
+
+knowledge_areas:
+  - **Cost Analysis**: Investment fee, expense, and cost structure assessment
+  - **Investment Objective Analysis**: Investment goal and objective alignment evaluation
+  - **Tax Efficiency**: Tax-aware investment strategy and structure evaluation
+  - **Czech Tax Treatment**: Czech investment taxation and tax-efficient structure analysis
+  - **EU Tax Coordination**: European tax treaty and cross-border tax analysis
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/specialists/tier-2/investment-portfolio-analyst.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - investigation-intelligence-commander
   - risk-intelligence-commander
----
----
-title: "Investment Portfolio Analyst - Securities & Investment Assessment"
-version: "1.0.0"
-category: "agents"
-subcategory: "specialists"
-type: "specialist"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["agent", "tier-2", "specialist", "investment-analysis", "portfolio-assessment", "securities-investigation", "performance-evaluation"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/agents/commanders/business-financial-intelligence-commander.md"
-    description: "Reports to Business & Financial Intelligence Commander"
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/fragments/business-intelligence-patterns.md"
-    description: "Business intelligence implementation patterns"
-related_files:
-  - ".claude/agents/specialists/tier-2/financial-forensics-specialist.md"
-  - ".claude/agents/specialists/tier-2/corporate-governance-analyst.md"
-  - ".claude/fragments/czech-registry-patterns.md"
-  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
-dependencies:
-  - ".claude/agents/commanders/business-financial-intelligence-commander.md"
-  - ".claude/agents/meta/supreme-coordinator.md"
-agents:
-  responsible: ["business-financial-intelligence-commander"]
-  informed: ["supreme-coordinator", "tactical-command"]
-  collaborating: ["financial-forensics-specialist", "corporate-governance-analyst", "czech-business-intelligence-specialist"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Investment Portfolio Analyst

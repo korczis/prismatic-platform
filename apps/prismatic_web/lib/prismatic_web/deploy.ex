@@ -25,7 +25,8 @@ defmodule PrismaticWeb.Deploy do
 
   def create_deployment(attrs \\ %{}) do
     %Deployment{}
-    |> Deployment.create_changeset(attrs)
+    |> Map.merge(attrs)
+    |> Deployment.create_changeset()
     |> Repo.insert()
   end
 

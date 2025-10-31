@@ -705,7 +705,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
         on_load_history={JS.push("load_history")}
       />
   """
-  attr :messages, :list, default: []
+  attr :streams, :any, required: true
   attr :typing, :boolean, default: false
   attr :loading_history, :boolean, default: false
   attr :on_load_history, JS, default: %JS{}
@@ -713,31 +713,28 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
 
   def message_stream(assigns) do
     ~H"""
-    <div
-      id="message-stream"
-      phx-hook="MessageStream"
-      phx-update="append"
-      class={[
-        "flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 dark:bg-gray-900",
-        @class
-      ]}
-    >
+    <div class={[
+      "flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 dark:bg-gray-900",
+      @class
+    ]}>
       <%= if @loading_history do %>
         <div class="flex justify-center py-4">
           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
         </div>
       <% end %>
 
-      <%= for message <- @messages do %>
-        <div id={"message-#{message.id}"}>
-          <.message_item
-            role={message.role}
-            content={message.content}
-            timestamp={message.timestamp}
-            avatar_url={message.avatar_url}
-          />
-        </div>
-      <% end %>
+      <div id="messages-stream" phx-update="stream" phx-hook="MessageStream">
+        <%= for {dom_id, message} <- @streams.messages do %>
+          <div id={dom_id}>
+            <.message_item
+              role={message.role}
+              content={message.content}
+              timestamp={message.timestamp}
+              avatar_url={message.avatar_url}
+            />
+          </div>
+        <% end %>
+      </div>
 
       <%= if @typing do %>
         <.typing_indicator />

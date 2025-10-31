@@ -3,21 +3,27 @@ defmodule PrismaticAgents.ApplicationTest do
 
   alias PrismaticAgents.Application
 
-  test "application starts and stops supervision tree" do
-    # Start the application supervision tree
-    assert {:ok, pid} = Application.start(:normal, [])
+  test "application is started and supervised" do
+    # Verify the application is running
+    # (It's already started by the test suite via mix test)
+    assert {:error, {:already_started, pid}} = Application.start(:normal, [])
+    assert is_pid(pid)
     assert Process.alive?(pid)
-
-    # Stop the application
-    assert :ok = Application.stop(:normal)
-    refute Process.alive?(pid)
   end
 
-  test "application handles start errors gracefully" do
-    # Simulate error by starting with invalid children (force error)
-    # This is a placeholder: in real scenarios, you would mock Supervisor.start_link/2
-    # Here, just ensure the function returns {:error, _} on failure
-    # (We cannot easily force a Supervisor error without changing the code)
-    assert is_tuple(Application.start(:invalid_type, []))
+  test "application has required children" do
+    # Verify critical children are running
+    children = Supervisor.which_children(PrismaticAgents.Supervisor)
+    assert length(children) > 0
+
+    # Check for key components
+    child_ids = Enum.map(children, fn {id, _pid, _type, _modules} -> id end)
+    assert Registry in child_ids
+    assert DynamicSupervisor in child_ids
+  end
+
+  test "application module defines start/2 callback" do
+    # Verify the Application behaviour is implemented
+    assert function_exported?(Application, :start, 2)
   end
 end

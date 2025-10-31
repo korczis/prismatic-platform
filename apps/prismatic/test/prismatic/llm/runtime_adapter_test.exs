@@ -44,15 +44,17 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
 
   setup do
     # Start RuntimeAdapter for testing
-    {:ok, _pid} = RuntimeAdapter.start_link([
-      blackboard_enabled: true,
-      ui_broadcast_enabled: true,
-      mcp_enabled: false,  # Disable MCP for testing
-      circuit_breaker: %{
-        failure_threshold: 3,
-        recovery_timeout: 1000
-      }
-    ])
+    {:ok, _pid} =
+      RuntimeAdapter.start_link(
+        blackboard_enabled: true,
+        ui_broadcast_enabled: true,
+        # Disable MCP for testing
+        mcp_enabled: false,
+        circuit_breaker: %{
+          failure_threshold: 3,
+          recovery_timeout: 1000
+        }
+      )
 
     # Ensure ETS table is clean
     :ets.delete_all_objects(:runtime_adapter_sessions)
@@ -215,7 +217,9 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       assert_receive {:telemetry, [:prismatic, :runtime_adapter, :request, :start], _, metadata}
       assert metadata.provider == :ollama
 
-      assert_receive {:telemetry, [:prismatic, :runtime_adapter, :request, :stop], measurements, metadata}
+      assert_receive {:telemetry, [:prismatic, :runtime_adapter, :request, :stop], measurements,
+                      metadata}
+
       assert measurements.duration > 0
       assert metadata.status == :success
 
@@ -235,9 +239,10 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       ]
 
       # Mock LLM.stream to return a stream
-      mock_stream = Stream.map(["Hello", " world", "!"], fn chunk ->
-        %{content: chunk}
-      end)
+      mock_stream =
+        Stream.map(["Hello", " world", "!"], fn chunk ->
+          %{content: chunk}
+        end)
 
       expect(Prismatic.LLM, :stream, fn _prompt, _context, _opts ->
         {:ok, mock_stream}
@@ -315,17 +320,19 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
         {:ok, "Response"}
       end)
 
-      assert {:ok, _} = RuntimeAdapter.send_request([
-        provider: :ollama,
-        prompt: "Hello",
-        session_id: "session_ollama"
-      ])
+      assert {:ok, _} =
+               RuntimeAdapter.send_request(
+                 provider: :ollama,
+                 prompt: "Hello",
+                 session_id: "session_ollama"
+               )
 
-      assert {:ok, _} = RuntimeAdapter.send_request([
-        provider: :openai,
-        prompt: "Hello",
-        session_id: "session_openai"
-      ])
+      assert {:ok, _} =
+               RuntimeAdapter.send_request(
+                 provider: :openai,
+                 prompt: "Hello",
+                 session_id: "session_openai"
+               )
 
       # Test limit filtering
       sessions = RuntimeAdapter.list_sessions(limit: 1)
@@ -360,23 +367,26 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       end)
 
       # Different providers and sessions
-      assert {:ok, _} = RuntimeAdapter.send_request([
-        provider: :ollama,
-        prompt: "Hello",
-        session_id: "stats_session_1"
-      ])
+      assert {:ok, _} =
+               RuntimeAdapter.send_request(
+                 provider: :ollama,
+                 prompt: "Hello",
+                 session_id: "stats_session_1"
+               )
 
-      assert {:ok, _} = RuntimeAdapter.send_request([
-        provider: :openai,
-        prompt: "Hello",
-        session_id: "stats_session_2"
-      ])
+      assert {:ok, _} =
+               RuntimeAdapter.send_request(
+                 provider: :openai,
+                 prompt: "Hello",
+                 session_id: "stats_session_2"
+               )
 
-      assert {:ok, _} = RuntimeAdapter.send_request([
-        provider: :ollama,
-        prompt: "Another message",
-        session_id: "stats_session_1"
-      ])
+      assert {:ok, _} =
+               RuntimeAdapter.send_request(
+                 provider: :ollama,
+                 prompt: "Another message",
+                 session_id: "stats_session_1"
+               )
 
       stats = RuntimeAdapter.get_stats()
 
@@ -400,24 +410,27 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       end)
 
       # Successful request
-      assert {:ok, _} = RuntimeAdapter.send_request([
-        provider: :ollama,
-        prompt: "Hello",
-        session_id: "success_session"
-      ])
+      assert {:ok, _} =
+               RuntimeAdapter.send_request(
+                 provider: :ollama,
+                 prompt: "Hello",
+                 session_id: "success_session"
+               )
 
       # Failed requests
-      assert {:error, _} = RuntimeAdapter.send_request([
-        provider: :openai,
-        prompt: "Hello",
-        session_id: "fail_session_1"
-      ])
+      assert {:error, _} =
+               RuntimeAdapter.send_request(
+                 provider: :openai,
+                 prompt: "Hello",
+                 session_id: "fail_session_1"
+               )
 
-      assert {:error, _} = RuntimeAdapter.send_request([
-        provider: :openai,
-        prompt: "Hello",
-        session_id: "fail_session_2"
-      ])
+      assert {:error, _} =
+               RuntimeAdapter.send_request(
+                 provider: :openai,
+                 prompt: "Hello",
+                 session_id: "fail_session_2"
+               )
 
       stats = RuntimeAdapter.get_stats()
 
@@ -654,39 +667,48 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       expect(Prismatic.LLM, :chat, 3, fn _prompt, _context, opts ->
         case Keyword.get(opts, :provider) do
           :ollama ->
-            Process.sleep(10)  # Simulate 10ms response time
+            # Simulate 10ms response time
+            Process.sleep(10)
             {:ok, "Fast response"}
+
           :openai ->
-            Process.sleep(50)  # Simulate 50ms response time
+            # Simulate 50ms response time
+            Process.sleep(50)
             {:ok, "Slower response"}
         end
       end)
 
       # Send requests to different providers
-      assert {:ok, _} = RuntimeAdapter.send_request([
-        provider: :ollama,
-        prompt: "Fast request",
-        session_id: "#{session_id}_1"
-      ])
+      assert {:ok, _} =
+               RuntimeAdapter.send_request(
+                 provider: :ollama,
+                 prompt: "Fast request",
+                 session_id: "#{session_id}_1"
+               )
 
-      assert {:ok, _} = RuntimeAdapter.send_request([
-        provider: :openai,
-        prompt: "Slow request",
-        session_id: "#{session_id}_2"
-      ])
+      assert {:ok, _} =
+               RuntimeAdapter.send_request(
+                 provider: :openai,
+                 prompt: "Slow request",
+                 session_id: "#{session_id}_2"
+               )
 
-      assert {:ok, _} = RuntimeAdapter.send_request([
-        provider: :ollama,
-        prompt: "Another fast request",
-        session_id: "#{session_id}_3"
-      ])
+      assert {:ok, _} =
+               RuntimeAdapter.send_request(
+                 provider: :ollama,
+                 prompt: "Another fast request",
+                 session_id: "#{session_id}_3"
+               )
 
       stats = RuntimeAdapter.get_stats()
 
       # Verify provider statistics
       assert stats.provider_stats[:ollama][:requests] == 2
       assert stats.provider_stats[:openai][:requests] == 1
-      assert stats.provider_stats[:ollama][:avg_time_ms] < stats.provider_stats[:openai][:avg_time_ms]
+
+      assert stats.provider_stats[:ollama][:avg_time_ms] <
+               stats.provider_stats[:openai][:avg_time_ms]
+
       assert stats.provider_stats[:ollama][:success_rate] == 1.0
       assert stats.provider_stats[:openai][:success_rate] == 1.0
     end
@@ -732,22 +754,24 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       end)
 
       # Send multiple concurrent requests
-      tasks = 1..5
-      |> Enum.map(fn i ->
-        Task.async(fn ->
-          RuntimeAdapter.send_request([
-            provider: :ollama,
-            prompt: "Concurrent request #{i}",
-            session_id: session_id
-          ])
+      tasks =
+        1..5
+        |> Enum.map(fn i ->
+          Task.async(fn ->
+            RuntimeAdapter.send_request(
+              provider: :ollama,
+              prompt: "Concurrent request #{i}",
+              session_id: session_id
+            )
+          end)
         end)
-      end)
 
       # All should succeed
       results = Task.await_many(tasks, 5000)
+
       assert Enum.all?(results, fn result ->
-        match?({:ok, _}, result)
-      end)
+               match?({:ok, _}, result)
+             end)
 
       # Session should have correct request count
       {:ok, session} = RuntimeAdapter.get_session(session_id)
@@ -768,15 +792,17 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
   describe "configuration" do
     test "respects configuration settings" do
       # Start RuntimeAdapter with different settings
-      {:ok, pid} = RuntimeAdapter.start_link([
-        name: RuntimeAdapterTest,
-        blackboard_enabled: false,
-        ui_broadcast_enabled: false,
-        circuit_breaker: %{
-          failure_threshold: 1,  # Very low threshold
-          recovery_timeout: 100
-        }
-      ])
+      {:ok, pid} =
+        RuntimeAdapter.start_link(
+          name: RuntimeAdapterTest,
+          blackboard_enabled: false,
+          ui_broadcast_enabled: false,
+          circuit_breaker: %{
+            # Very low threshold
+            failure_threshold: 1,
+            recovery_timeout: 100
+          }
+        )
 
       session_id = "config_test_session"
 

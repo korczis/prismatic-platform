@@ -28,4 +28,26 @@ defmodule PrismaticWeb.SelfHealing.ADRSEngine do
     suggestion = Enum.random(suggestions)
     {:ok, suggestion}
   end
+
+  @doc """
+  Process events for ADR suggestions.
+
+  ## Examples
+
+      iex> PrismaticWeb.SelfHealing.ADRSEngine.process_event(%{type: :self_development_suggestion})
+      {:ok, :processed}
+  """
+  def process_event(event) when is_map(event) do
+    Logger.debug("Processing ADR event: #{inspect(event)}")
+
+    case Map.get(event, :type) do
+      :self_development_suggestion ->
+        pattern = Map.get(event, :pattern, %{})
+        suggest_improvement(pattern)
+
+      _ ->
+        Logger.warning("Unknown event type: #{inspect(event.type)}")
+        {:ok, :ignored}
+    end
+  end
 end

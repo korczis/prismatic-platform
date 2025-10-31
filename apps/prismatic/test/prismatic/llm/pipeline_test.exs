@@ -72,24 +72,33 @@ defmodule Prismatic.LLM.PipelineTest do
 
     test "validates required parameters" do
       # Missing prompt
-      assert {:error, :prompt_required} = Pipeline.process_prompt(
-        session_id: "test", provider: :ollama
-      )
+      assert {:error, :prompt_required} =
+               Pipeline.process_prompt(
+                 session_id: "test",
+                 provider: :ollama
+               )
 
       # Missing session_id
-      assert {:error, :session_id_required} = Pipeline.process_prompt(
-        prompt: "test", provider: :ollama
-      )
+      assert {:error, :session_id_required} =
+               Pipeline.process_prompt(
+                 prompt: "test",
+                 provider: :ollama
+               )
 
       # Missing provider
-      assert {:error, :provider_required} = Pipeline.process_prompt(
-        prompt: "test", session_id: "test"
-      )
+      assert {:error, :provider_required} =
+               Pipeline.process_prompt(
+                 prompt: "test",
+                 session_id: "test"
+               )
 
       # Empty prompt
-      assert {:error, :prompt_required} = Pipeline.process_prompt(
-        prompt: "", session_id: "test", provider: :ollama
-      )
+      assert {:error, :prompt_required} =
+               Pipeline.process_prompt(
+                 prompt: "",
+                 session_id: "test",
+                 provider: :ollama
+               )
     end
 
     test "processes context when session_id provided" do
@@ -131,10 +140,11 @@ defmodule Prismatic.LLM.PipelineTest do
       end)
 
       # Should still succeed despite context assembly failure
-      log = capture_log(fn ->
-        assert {:ok, pipeline} = Pipeline.process_prompt(opts)
-        assert pipeline.processed_prompt == "Test prompt"
-      end)
+      log =
+        capture_log(fn ->
+          assert {:ok, pipeline} = Pipeline.process_prompt(opts)
+          assert pipeline.processed_prompt == "Test prompt"
+        end)
 
       assert log =~ "Context assembly failed"
     end
@@ -245,7 +255,9 @@ defmodule Prismatic.LLM.PipelineTest do
 
       assert {:ok, _pipeline} = Pipeline.process_prompt(opts)
 
-      assert_receive {:telemetry, [:prismatic, :pipeline, :prompt, :processed], measurements, metadata}
+      assert_receive {:telemetry, [:prismatic, :pipeline, :prompt, :processed], measurements,
+                      metadata}
+
       assert measurements.token_count > 0
       assert measurements.quality_score >= 0
       assert metadata.session_id == "telemetry_session"
@@ -268,16 +280,18 @@ defmodule Prismatic.LLM.PipelineTest do
       template = "Hello {{name}}, the weather is {{missing}}"
       variables = %{"name" => "Bob"}
 
-      log = capture_log(fn ->
-        assert {:ok, result} = Pipeline.process_template(template, variables)
-        assert result == "Hello Bob, the weather is {{missing}}"
-      end)
+      log =
+        capture_log(fn ->
+          assert {:ok, result} = Pipeline.process_template(template, variables)
+          assert result == "Hello Bob, the weather is {{missing}}"
+        end)
 
       assert log =~ "Template variable not found: missing"
     end
 
     test "handles various data types" do
       template = "Count: {{count}}, Active: {{active}}, Items: {{items}}"
+
       variables = %{
         "count" => 42,
         "active" => true,
@@ -312,7 +326,9 @@ defmodule Prismatic.LLM.PipelineTest do
 
       assert {:ok, _result} = Pipeline.process_template(template, variables)
 
-      assert_receive {:telemetry, [:prismatic, :pipeline, :template, :processed], measurements, metadata}
+      assert_receive {:telemetry, [:prismatic, :pipeline, :template, :processed], measurements,
+                      metadata}
+
       assert measurements.variables_count == 1
       assert metadata.template_length == String.length(template)
 
@@ -359,7 +375,9 @@ defmodule Prismatic.LLM.PipelineTest do
 
       # Mock Blackboard to return large frames
       expect(Blackboard, :search_frames, fn _predicate ->
-        large_content = String.duplicate("word ", 1000)  # Very large content
+        # Very large content
+        large_content = String.duplicate("word ", 1000)
+
         [
           %{id: "large_frame", content: large_content, timestamp: DateTime.utc_now()},
           %{id: "another_large", content: large_content, timestamp: DateTime.utc_now()}
@@ -368,7 +386,8 @@ defmodule Prismatic.LLM.PipelineTest do
 
       opts = [
         include: [:blackboard_frames],
-        max_tokens: 100  # Very small limit
+        # Very small limit
+        max_tokens: 100
       ]
 
       assert {:ok, context} = Pipeline.assemble_context(session_id, opts)
@@ -403,11 +422,12 @@ defmodule Prismatic.LLM.PipelineTest do
         max_tokens: 1000
       ]
 
-      log = capture_log(fn ->
-        assert {:ok, context} = Pipeline.assemble_context(session_id, opts)
-        # Should still include system_context despite blackboard error
-        assert Map.has_key?(context, :system_context)
-      end)
+      log =
+        capture_log(fn ->
+          assert {:ok, context} = Pipeline.assemble_context(session_id, opts)
+          # Should still include system_context despite blackboard error
+          assert Map.has_key?(context, :system_context)
+        end)
 
       assert log =~ "Failed to fetch context source"
     end
@@ -430,7 +450,9 @@ defmodule Prismatic.LLM.PipelineTest do
 
       assert {:ok, _context} = Pipeline.assemble_context(session_id, opts)
 
-      assert_receive {:telemetry, [:prismatic, :pipeline, :context, :assembled], measurements, metadata}
+      assert_receive {:telemetry, [:prismatic, :pipeline, :context, :assembled], measurements,
+                      metadata}
+
       assert measurements.token_count >= 0
       assert measurements.sources_count >= 0
       assert metadata.session_id == session_id
@@ -469,7 +491,9 @@ defmodule Prismatic.LLM.PipelineTest do
       assert simple.quality_metrics.sentence_count >= 1
 
       # Complex response
-      complex_response = "This is a detailed explanation. It contains multiple sentences. Each sentence provides valuable information."
+      complex_response =
+        "This is a detailed explanation. It contains multiple sentences. Each sentence provides valuable information."
+
       assert {:ok, complex} = Pipeline.process_response(complex_response, :ollama)
       assert complex.quality_metrics.word_count > simple.quality_metrics.word_count
       assert complex.quality_metrics.sentence_count > simple.quality_metrics.sentence_count
@@ -491,7 +515,9 @@ defmodule Prismatic.LLM.PipelineTest do
 
       assert {:ok, _normalized} = Pipeline.process_response(response, provider, opts)
 
-      assert_receive {:telemetry, [:prismatic, :pipeline, :response, :normalized], measurements, metadata}
+      assert_receive {:telemetry, [:prismatic, :pipeline, :response, :normalized], measurements,
+                      metadata}
+
       assert measurements.response_length == String.length(response)
       assert metadata.provider == provider
       assert metadata.session_id == "telemetry_response_session"
@@ -520,7 +546,8 @@ defmodule Prismatic.LLM.PipelineTest do
           },
           %{
             id: "memory3",
-            content: "Cats are cute animals",  # Not relevant
+            # Not relevant
+            content: "Cats are cute animals",
             timestamp: DateTime.utc_now()
           }
         ]
@@ -531,7 +558,8 @@ defmodule Prismatic.LLM.PipelineTest do
 
       opts = [
         max_memories: 5,
-        similarity_threshold: 0.1  # Low threshold for testing
+        # Low threshold for testing
+        similarity_threshold: 0.1
       ]
 
       assert {:ok, memories} = Pipeline.retrieve_memories(query, session_id, opts)
@@ -545,14 +573,15 @@ defmodule Prismatic.LLM.PipelineTest do
       session_id = "limit_memory_session"
 
       # Mock many memories
-      many_memories = 1..20
-      |> Enum.map(fn i ->
-        %{
-          id: "memory#{i}",
-          content: "This is test memory number #{i} about the query",
-          timestamp: DateTime.utc_now()
-        }
-      end)
+      many_memories =
+        1..20
+        |> Enum.map(fn i ->
+          %{
+            id: "memory#{i}",
+            content: "This is test memory number #{i} about the query",
+            timestamp: DateTime.utc_now()
+          }
+        end)
 
       expect(Blackboard, :search_frames, fn _predicate -> many_memories end)
 
@@ -570,9 +599,11 @@ defmodule Prismatic.LLM.PipelineTest do
         raise "Memory retrieval error"
       end)
 
-      log = capture_log(fn ->
-        assert {:error, {:memory_retrieval_failed, _}} = Pipeline.retrieve_memories(query, session_id)
-      end)
+      log =
+        capture_log(fn ->
+          assert {:error, {:memory_retrieval_failed, _}} =
+                   Pipeline.retrieve_memories(query, session_id)
+        end)
 
       assert log =~ "Memory retrieval failed"
     end
@@ -594,7 +625,9 @@ defmodule Prismatic.LLM.PipelineTest do
 
       assert {:ok, _memories} = Pipeline.retrieve_memories(query, session_id)
 
-      assert_receive {:telemetry, [:prismatic, :pipeline, :memory, :retrieved], measurements, metadata}
+      assert_receive {:telemetry, [:prismatic, :pipeline, :memory, :retrieved], measurements,
+                      metadata}
+
       assert measurements.memories_count == 0
       assert metadata.session_id == session_id
       assert metadata.query_length == String.length(query)
@@ -606,7 +639,8 @@ defmodule Prismatic.LLM.PipelineTest do
   describe "estimate_tokens/1" do
     test "estimates tokens for various text lengths" do
       # Empty string
-      assert Pipeline.estimate_tokens("") == 1  # minimum 1
+      # minimum 1
+      assert Pipeline.estimate_tokens("") == 1
 
       # Short text
       short_text = "Hello world"
@@ -643,7 +677,8 @@ defmodule Prismatic.LLM.PipelineTest do
       # Too short
       short_prompt = "hi"
       assert {:ok, score} = Pipeline.validate_prompt_quality(short_prompt)
-      assert score < 0.8  # Should have lower score
+      # Should have lower score
+      assert score < 0.8
 
       # Empty
       empty_prompt = ""
@@ -669,7 +704,9 @@ defmodule Prismatic.LLM.PipelineTest do
       assert {:ok, _score} = Pipeline.validate_prompt_quality(empty_prompt, rules: rules)
 
       # Strict mode
-      assert {:error, violations} = Pipeline.validate_prompt_quality(empty_prompt, rules: rules, strict: true)
+      assert {:error, violations} =
+               Pipeline.validate_prompt_quality(empty_prompt, rules: rules, strict: true)
+
       assert :too_short in violations
     end
 
@@ -677,9 +714,10 @@ defmodule Prismatic.LLM.PipelineTest do
       prompt = "Test prompt"
       rules = [:unknown_rule, :min_length_check]
 
-      log = capture_log(fn ->
-        assert {:ok, _score} = Pipeline.validate_prompt_quality(prompt, rules: rules)
-      end)
+      log =
+        capture_log(fn ->
+          assert {:ok, _score} = Pipeline.validate_prompt_quality(prompt, rules: rules)
+        end)
 
       assert log =~ "Unknown quality rule: :unknown_rule"
     end
@@ -689,7 +727,8 @@ defmodule Prismatic.LLM.PipelineTest do
     test "handles pipeline failures gracefully" do
       # Test with malformed options
       opts = [
-        prompt: nil,  # Invalid prompt
+        # Invalid prompt
+        prompt: nil,
         session_id: "error_session",
         provider: :ollama
       ]
@@ -710,11 +749,12 @@ defmodule Prismatic.LLM.PipelineTest do
         raise "Context assembly failure"
       end)
 
-      log = capture_log(fn ->
-        # Should still succeed despite context assembly failure
-        assert {:ok, pipeline} = Pipeline.process_prompt(opts)
-        assert pipeline.processed_prompt == "Test prompt"
-      end)
+      log =
+        capture_log(fn ->
+          # Should still succeed despite context assembly failure
+          assert {:ok, pipeline} = Pipeline.process_prompt(opts)
+          assert pipeline.processed_prompt == "Test prompt"
+        end)
 
       assert log =~ "Context assembly failed"
     end
@@ -732,7 +772,8 @@ defmodule Prismatic.LLM.PipelineTest do
 
       assert {:ok, pipeline} = Pipeline.process_prompt(opts)
       assert pipeline.processed_prompt == very_long_prompt
-      assert pipeline.token_count > 2000  # Should be a lot of tokens
+      # Should be a lot of tokens
+      assert pipeline.token_count > 2000
     end
 
     test "handles unicode and special characters" do
@@ -751,30 +792,32 @@ defmodule Prismatic.LLM.PipelineTest do
 
     test "handles concurrent processing" do
       # Test multiple simultaneous pipeline operations
-      tasks = 1..5
-      |> Enum.map(fn i ->
-        Task.async(fn ->
-          opts = [
-            prompt: "Concurrent prompt #{i}",
-            session_id: "concurrent_session_#{i}",
-            provider: :ollama
-          ]
+      tasks =
+        1..5
+        |> Enum.map(fn i ->
+          Task.async(fn ->
+            opts = [
+              prompt: "Concurrent prompt #{i}",
+              session_id: "concurrent_session_#{i}",
+              provider: :ollama
+            ]
 
-          Pipeline.process_prompt(opts)
+            Pipeline.process_prompt(opts)
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
       # All should succeed
       assert Enum.all?(results, fn result ->
-        match?({:ok, _}, result)
-      end)
+               match?({:ok, _}, result)
+             end)
 
       # Each should have unique session_id
-      session_ids = results
-      |> Enum.map(fn {:ok, pipeline} -> pipeline.session_id end)
-      |> Enum.uniq()
+      session_ids =
+        results
+        |> Enum.map(fn {:ok, pipeline} -> pipeline.session_id end)
+        |> Enum.uniq()
 
       assert length(session_ids) == 5
     end

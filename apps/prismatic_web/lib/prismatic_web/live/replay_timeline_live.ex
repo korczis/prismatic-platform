@@ -35,7 +35,9 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   """
 
   use PrismaticWeb, :live_view
+
   alias Prismatic.KnowledgeLoader
+
   require Logger
 
   @event_types [
@@ -117,11 +119,11 @@ defmodule PrismaticWeb.ReplayTimelineLive do
     replay_mode = String.to_existing_atom(mode)
 
     case KnowledgeLoader.start_replay(socket.assigns.selected_session, %{
-      mode: replay_mode,
-      speed: socket.assigns.replay_speed,
-      subscriber: self(),
-      event_filter: socket.assigns.event_filter
-    }) do
+           mode: replay_mode,
+           speed: socket.assigns.replay_speed,
+           subscriber: self(),
+           event_filter: socket.assigns.event_filter
+         }) do
       {:ok, replay_id} ->
         socket =
           socket
@@ -236,11 +238,12 @@ defmodule PrismaticWeb.ReplayTimelineLive do
     event_type = String.to_existing_atom(event_type_str)
     current_filter = socket.assigns.event_filter
 
-    updated_filter = if event_type in current_filter do
-      List.delete(current_filter, event_type)
-    else
-      [event_type | current_filter]
-    end
+    updated_filter =
+      if event_type in current_filter do
+        List.delete(current_filter, event_type)
+      else
+        [event_type | current_filter]
+      end
 
     socket =
       socket
@@ -262,9 +265,10 @@ defmodule PrismaticWeb.ReplayTimelineLive do
 
   @impl true
   def handle_event("select_event", %{"event_id" => event_id}, socket) do
-    selected_event = Enum.find(socket.assigns.filtered_events, fn event ->
-      event["id"] == event_id
-    end)
+    selected_event =
+      Enum.find(socket.assigns.filtered_events, fn event ->
+        event["id"] == event_id
+      end)
 
     socket =
       socket
@@ -359,7 +363,8 @@ defmodule PrismaticWeb.ReplayTimelineLive do
 
     case KnowledgeLoader.load_session(session_id) do
       {:ok, session_data} ->
-        filtered_events = apply_event_filters(session_data.events, socket.assigns.event_filter, socket.assigns.search_query)
+        filtered_events =
+          apply_event_filters(session_data.events, socket.assigns.event_filter, socket.assigns.search_query)
 
         socket
         |> assign(:session_data, session_data)
@@ -379,11 +384,12 @@ defmodule PrismaticWeb.ReplayTimelineLive do
 
   defp apply_filters(socket) do
     if socket.assigns.session_data do
-      filtered_events = apply_event_filters(
-        socket.assigns.events,
-        socket.assigns.event_filter,
-        socket.assigns.search_query
-      )
+      filtered_events =
+        apply_event_filters(
+          socket.assigns.events,
+          socket.assigns.event_filter,
+          socket.assigns.search_query
+        )
 
       assign(socket, :filtered_events, filtered_events)
     else
@@ -398,6 +404,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   end
 
   defp filter_by_types(events, []), do: events
+
   defp filter_by_types(events, event_filter) do
     Enum.filter(events, fn event ->
       String.to_existing_atom(event["type"]) in event_filter
@@ -405,11 +412,12 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   end
 
   defp filter_by_search(events, ""), do: events
+
   defp filter_by_search(events, search_query) do
     query_lower = String.downcase(search_query)
 
     Enum.filter(events, fn event ->
-      event_text = inspect(event["data"]) |> String.downcase()
+      event_text = event["data"] |> inspect() |> String.downcase()
       String.contains?(event_text, query_lower)
     end)
   end
@@ -453,18 +461,19 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   defp export_events_as_csv(events) do
     headers = "sequence,type,timestamp,content\n"
 
-    rows = events
-    |> Enum.map(fn event ->
-      content = case event["data"] do
-        %{"content" => text} when is_binary(text) ->
-          String.replace(text, ~r/["\n\r]/, " ")
-        _ ->
-          inspect(event["data"])
-      end
+    rows =
+      Enum.map_join(events, "\n", fn event ->
+        content =
+          case event["data"] do
+            %{"content" => text} when is_binary(text) ->
+              String.replace(text, ~r/["\n\r]/, " ")
 
-      "#{event["sequence"]},#{event["type"]},#{event["timestamp"]},\"#{content}\""
-    end)
-    |> Enum.join("\n")
+            _ ->
+              inspect(event["data"])
+          end
+
+        "#{event["sequence"]},#{event["type"]},#{event["timestamp"]},\"#{content}\""
+      end)
 
     headers <> rows
   end
@@ -488,23 +497,25 @@ defmodule PrismaticWeb.ReplayTimelineLive do
       <p>Session ID: #{session_data.session_id}</p>
       <p>Events: #{length(session_data.events)}</p>
 
-      #{Enum.map(session_data.events, &format_event_html/1) |> Enum.join("\n")}
+      #{Enum.map_join(session_data.events, "\n", &format_event_html/1)}
     </body>
     </html>
     """
   end
 
   defp format_event_html(event) do
-    class = case event["type"] do
-      "user_message" -> "user-message"
-      "llm_response" -> "llm-response"
-      _ -> ""
-    end
+    class =
+      case event["type"] do
+        "user_message" -> "user-message"
+        "llm_response" -> "llm-response"
+        _ -> ""
+      end
 
-    content = case event["data"] do
-      %{"content" => text} when is_binary(text) -> text
-      _ -> inspect(event["data"])
-    end
+    content =
+      case event["data"] do
+        %{"content" => text} when is_binary(text) -> text
+        _ -> inspect(event["data"])
+      end
 
     """
     <div class="event #{class}">
@@ -520,6 +531,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
       _ -> timestamp
     end
   end
+
   defp format_timestamp(_), do: ""
 
   defp format_duration(start_time, end_time) when is_binary(start_time) and is_binary(end_time) do
@@ -531,6 +543,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
       _ -> ""
     end
   end
+
   defp format_duration(_, _), do: ""
 
   defp format_duration_ms(duration_ms) when is_number(duration_ms) do
@@ -540,6 +553,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
       true -> "#{Float.round(duration_ms / 60_000, 1)}m"
     end
   end
+
   defp format_duration_ms(_), do: ""
 
   defp event_type_info(event_type) do
@@ -553,11 +567,13 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   end
 
   defp calculate_progress(current_position, total_events) when total_events > 0 do
-    (current_position / total_events * 100) |> Float.round(1)
+    Float.round(current_position / total_events * 100, 1)
   end
+
   defp calculate_progress(_, _), do: 0.0
 
   defp truncate_text(text, max_length \\ 100)
+
   defp truncate_text(text, max_length) when is_binary(text) do
     if String.length(text) > max_length do
       String.slice(text, 0, max_length) <> "..."
@@ -565,17 +581,21 @@ defmodule PrismaticWeb.ReplayTimelineLive do
       text
     end
   end
+
   defp truncate_text(_, _), do: ""
 
   defp format_event_content(event) do
     case event["data"] do
       %{"content" => content} when is_binary(content) ->
         truncate_text(content, 150)
+
       %{"type" => type} ->
         "#{type} event"
+
       data when is_map(data) ->
-        keys = Map.keys(data) |> Enum.take(3) |> Enum.join(", ")
+        keys = data |> Map.keys() |> Enum.take(3) |> Enum.join(", ")
         "Event with: #{keys}"
+
       _ ->
         "Event data"
     end
@@ -585,10 +605,12 @@ defmodule PrismaticWeb.ReplayTimelineLive do
     case session_data.metadata do
       %{"started_at" => started, "completed_at" => completed} ->
         format_duration(started, completed)
+
       %{"started_at" => started} ->
         # Session might still be running or incomplete
-        now = DateTime.utc_now() |> DateTime.to_iso8601()
+        now = DateTime.to_iso8601(DateTime.utc_now())
         format_duration(started, now)
+
       _ ->
         ""
     end

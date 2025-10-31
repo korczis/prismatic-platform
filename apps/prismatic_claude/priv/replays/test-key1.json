@@ -1,0 +1,9 @@
+{
+  "scope": "test",
+  "value": {
+    "data": "test_value"
+  },
+  "key": "key1",
+  "storage_type": "disk_fallback",
+  "stored_at": "2025-10-31T05:20:00.872786Z"
+}

@@ -10,7 +10,7 @@ This document serves as the definitive registry for all agents in the Prismatic 
 
 ## 📊 Agent Statistics
 - **Domain Specialists**: 3 commanders
-- **Meta-Agents**: 1 supreme coordinator
+- **Meta-Agents**: 2 (1 supreme coordinator, 1 evolutionary meta-agent)
 - **Tactical Squads**: 4 specialized units
 - **Elite Commandos**: 6 rapid response units
 - **Workflow Orchestrators**: 2 coordination agents
@@ -36,6 +36,7 @@ This document serves as the definitive registry for all agents in the Prismatic 
 | Agent | Classification | Authority | Specialization |
 |-------|---------------|-----------|----------------|
 | `supreme-coordinator` | Meta-Agent | Supreme Command | Multi-domain coordination and strategic command |
+| `mendel-meta-agent` | Evolutionary Meta-Agent | Evolutionary Command | Agent society evolution, cognitive modeling, adaptive coordination |
 
 ---
 

@@ -11,6 +11,110 @@
     </div>
 
     <div class="flex items-center space-x-2">
+      <%!-- K1: LLM Runtime Selection --%>
+      <div class="flex items-center space-x-2">
+        <label for="runtime-select" class="text-xs font-medium text-gray-700 dark:text-gray-300">
+          Runtime:
+        </label>
+        <select
+          id="runtime-select"
+          data-testid="runtime-select"
+          phx-change="select_runtime"
+          class="text-xs px-2 py-1 border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300"
+        >
+          <option value="auto" selected={@llm_runtime == :auto}>Auto</option>
+          <option value="ollama" selected={@llm_runtime == :ollama}>Ollama</option>
+          <option value="llamacpp" selected={@llm_runtime == :llamacpp}>Llama.cpp</option>
+          <option value="lmstudio" selected={@llm_runtime == :lmstudio}>LM Studio</option>
+        </select>
+      </div>
+
+      <%!-- K1: Model Selection --%>
+      <%= if @llm_models != [] do %>
+        <div class="flex items-center space-x-2">
+          <label for="model-select" class="text-xs font-medium text-gray-700 dark:text-gray-300">
+            Model:
+          </label>
+          <select
+            id="model-select"
+            data-testid="model-select"
+            phx-change="select_model"
+            class="text-xs px-2 py-1 border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300"
+          >
+            <%= for model <- @llm_models do %>
+              <option value={model.id} selected={@selected_model == model.id}>
+                {model.name}
+              </option>
+            <% end %>
+          </select>
+        </div>
+      <% end %>
+
+      <%!-- K1: Health Pills --%>
+      <div class="flex items-center space-x-1">
+        <div
+          data-testid="health-pill-ollama"
+          class={[
+            "px-2 py-0.5 text-xs rounded-full",
+            case @llm_health.ollama do
+              :healthy -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+              :degraded -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+              :unhealthy -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+              _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+            end
+          ]}
+          title="Ollama Health"
+        >
+          O
+        </div>
+        <div
+          data-testid="health-pill-llamacpp"
+          class={[
+            "px-2 py-0.5 text-xs rounded-full",
+            case @llm_health.llamacpp do
+              :healthy -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+              :degraded -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+              :unhealthy -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+              _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+            end
+          ]}
+          title="Llama.cpp Health"
+        >
+          L
+        </div>
+        <div
+          data-testid="health-pill-lmstudio"
+          class={[
+            "px-2 py-0.5 text-xs rounded-full",
+            case @llm_health.lmstudio do
+              :healthy -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+              :degraded -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+              :unhealthy -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+              _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+            end
+          ]}
+          title="LM Studio Health"
+        >
+          S
+        </div>
+        <button
+          type="button"
+          phx-click="refresh_health"
+          class="ml-1 p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+          title="Refresh Health"
+        >
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            >
+            </path>
+          </svg>
+        </button>
+      </div>
+
       <%!-- Heartbeat Indicator --%>
       <%= if @last_heartbeat do %>
         <div class="flex items-center space-x-2 text-green-600 dark:text-green-400">
@@ -50,6 +154,33 @@
         </button>
       <% end %>
 
+      <%!-- K1: Stop Stream Button --%>
+      <button
+        type="button"
+        data-testid="stop"
+        phx-click="stop_stream"
+        disabled={not @streaming_active}
+        class={[
+          "px-3 py-1.5 text-sm font-medium rounded-lg transition-colors",
+          if(@streaming_active,
+            do: "text-white bg-orange-600 hover:bg-orange-700",
+            else:
+              "text-gray-400 bg-gray-200 cursor-not-allowed dark:bg-gray-700 dark:text-gray-500"
+          )
+        ]}
+        title="Stop streaming response"
+      >
+        <svg class="w-4 h-4 inline-block mr-1" fill="currentColor" viewBox="0 0 20 20">
+          <path
+            fill-rule="evenodd"
+            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z"
+            clip-rule="evenodd"
+          >
+          </path>
+        </svg>
+        Stop
+      </button>
+
       <button
         type="button"
         phx-click="command_palette_open"
@@ -68,6 +199,49 @@
       </button>
     </div>
   </div>
+
+  <%!-- K1: Fallback Banner --%>
+  <%= if @fallback_banner do %>
+    <div
+      data-testid="fallback-banner"
+      class="bg-yellow-50 border-l-4 border-yellow-400 p-4 dark:bg-yellow-900/20 dark:border-yellow-600"
+    >
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <svg
+            class="h-5 w-5 text-yellow-400"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z"
+              clip-rule="evenodd"
+            >
+            </path>
+          </svg>
+        </div>
+        <div class="ml-3 flex-1">
+          <p class="text-sm text-yellow-700 dark:text-yellow-200">
+            {@fallback_banner}
+          </p>
+        </div>
+        <div class="ml-auto pl-3">
+          <button
+            type="button"
+            phx-click="dismiss_banner"
+            class="inline-flex rounded-md bg-yellow-50 p-1.5 text-yellow-500 hover:bg-yellow-100 focus:outline-none dark:bg-yellow-900/20 dark:hover:bg-yellow-900/40"
+          >
+            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z">
+              </path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  <% end %>
 
   <%!-- Main Content Area --%>
   <div class="ide-main flex-1 flex overflow-hidden">

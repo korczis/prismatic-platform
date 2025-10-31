@@ -420,7 +420,7 @@ defmodule PrismaticWeb.BlackboardLive do
       }
     )
 
-    # TODO: Implement actual import logic
+    # TODO(PLAT-2015): Implement Blackboard state import from JSON/MessagePack [priority:medium, feature]
     socket =
       socket
       |> assign(:importing, false)

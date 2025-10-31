@@ -239,7 +239,7 @@ defmodule PrismaticWeb.BlackboardSystemIntegrationTest do
       # 5. Clear scope
       :ok = BlackboardBridge.clear_facts(scope)
       {:ok, cleared_facts} = BlackboardBridge.list_facts(scope)
-      assert length(cleared_facts) == 0
+      assert Enum.empty?(cleared_facts)
     end
 
     @tag timeout: @test_timeout

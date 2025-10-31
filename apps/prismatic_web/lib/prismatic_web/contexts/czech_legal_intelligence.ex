@@ -231,7 +231,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
     with {:ok, report} <- create_investigation_report(:property, identifier, opts),
          {:ok, _} <- Osint.start_investigation(report.id) do
-      {:ok, properties} = fetch_cuzk_data(determine_cuzk_search_type(opts), opts)
+      {:cuzk, properties} = fetch_cuzk_data(determine_cuzk_search_type(opts), opts)
 
       # For each property, get cross-referenced data
       enriched_properties =
@@ -339,25 +339,15 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
   # Justice.cz Integration
   defp fetch_justice_cz_data(:company, ico) do
-    case JusticeCz.search_company_by_ico(ico) do
-      {:ok, data} ->
-        {:justice_cz, data}
-
-      {:error, reason} ->
-        Logger.warning("Justice.cz company fetch failed for #{ico}: #{inspect(reason)}")
-        {:justice_cz, %{error: reason, ico: ico}}
-    end
+    {:error, reason} = JusticeCz.search_company_by_ico(ico)
+    Logger.warning("Justice.cz company fetch failed for #{ico}: #{inspect(reason)}")
+    {:justice_cz, %{error: reason, ico: ico}}
   end
 
   defp fetch_justice_cz_data(:person, opts) do
-    case JusticeCz.search_person(opts[:first_name], opts[:last_name], opts) do
-      {:ok, data} ->
-        {:justice_cz, data}
-
-      {:error, reason} ->
-        Logger.warning("Justice.cz person fetch failed: #{inspect(reason)}")
-        {:justice_cz, %{error: reason}}
-    end
+    {:error, reason} = JusticeCz.search_person(opts[:first_name], opts[:last_name], opts)
+    Logger.warning("Justice.cz person fetch failed: #{inspect(reason)}")
+    {:justice_cz, %{error: reason}}
   end
 
   # ČÚZK Integration

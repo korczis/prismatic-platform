@@ -25,9 +25,41 @@ Execute impossible mission with unlimited authority and resource allocation.
 - **Innovation Authority**: ENABLED
 - **Timeline Flexibility**: WHATEVER NECESSARY
 
+## 🔄 Mandatory Context Management
+
+**BEFORE STARTING MISSION**:
+1. ✅ Load latest session context from `.claude/session-context/`
+2. ✅ Review previous ARCHER SUPREME missions and outcomes
+3. ✅ Check for related mission archives in `.claude/reports/ARCHER-SUPREME-MISSION-ARCHIVE/`
+4. ✅ Understand current platform state and recent changes
+
+**DURING MISSION**:
+1. ✅ Auto-save context every 30 minutes
+2. ✅ Save context after each phase completion
+3. ✅ Document all decisions with rationale
+4. ✅ Log all files modified and deliverables created
+
+**AT MISSION END**:
+1. ✅ **MANDATORY**: Save complete mission context to `.claude/session-context/YYYY-MM-DD-archer-supreme-{mission-name}-session.md`
+2. ✅ Include: objectives, all phases, all agents, all deliverables, all decisions, restoration instructions
+3. ✅ Create mission archive in `.claude/reports/ARCHER-SUPREME-MISSION-ARCHIVE/` (if COSMIC CLEARANCE)
+4. ✅ Verify context file completeness and future restoration capability
+
+**Enforcement**: ABSOLUTE - Context saving is non-negotiable for ARCHER SUPREME missions
+
+See `.claude/protocols/CONTEXT-MANAGEMENT-PROTOCOL.md` for complete protocol.
+
+---
+
 ## Supreme Strategic Synthesis
 
 Activating ultimate command authority for impossible mission: **$1** with resources: **${2:-unlimited}**
+
+### Phase 0: Context Loading and Mission Preparation (5-10 minutes)
+- Load latest session context
+- Review previous missions and learnings
+- Understand current platform state
+- Identify starting checkpoint
 
 ### Phase 1: Mission Impossible Assessment (0-30 minutes)
 - Situation analysis with unlimited agent coordination
@@ -52,6 +84,16 @@ Activating ultimate command authority for impossible mission: **$1** with resour
 - Innovation documentation for future use
 - Mission pattern library update
 - Archer-level confidence confirmation
+
+### Phase 5: Context Preservation and Handoff (15-30 minutes - MANDATORY)
+- **MANDATORY**: Save complete session context
+- Create mission archive (if COSMIC CLEARANCE)
+- Document all deliverables with full paths
+- Write restoration instructions for future sessions
+- Verify context file written successfully
+- Announce context save location
+
+**Context save is THE FINAL STEP - mission not complete until context saved.**
 
 ## Supreme Authority Activation
 

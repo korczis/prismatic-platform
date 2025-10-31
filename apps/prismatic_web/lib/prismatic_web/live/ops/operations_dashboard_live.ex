@@ -1028,6 +1028,16 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   end
 
   defp compliance_status_icon(assigns) do
+    color_class =
+      case assigns.status do
+        :compliant -> "text-green-500"
+        :warning -> "text-yellow-500"
+        :violation -> "text-red-500"
+        _ -> "text-gray-500"
+      end
+
+    assigns = assign(assigns, :color_class, color_class)
+
     ~H"""
     <.icon
       name={
@@ -1038,15 +1048,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           _ -> "hero-question-mark-circle"
         end
       }
-      class={[
-        "h-5 w-5",
-        case @status do
-          :compliant -> "text-green-500"
-          :warning -> "text-yellow-500"
-          :violation -> "text-red-500"
-          _ -> "text-gray-500"
-        end
-      ]}
+      class={"h-5 w-5 #{@color_class}"}
     />
     """
   end
@@ -1298,29 +1300,81 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
 
   # Mock operations for incidents
   defp acknowledge_incident(_user, incident_id) do
-    {:ok, %{id: incident_id, status: :acknowledged}}
+    if is_binary(incident_id) and String.length(incident_id) > 0 do
+      {:ok, %{id: incident_id, status: :acknowledged}}
+    else
+      {:error, :invalid_incident_id}
+    end
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to acknowledge incident: #{inspect(error)}")
+      {:error, :operation_failed}
   end
 
   defp escalate_incident(_user, incident_id) do
-    {:ok, %{id: incident_id, status: :escalated}}
+    if is_binary(incident_id) and String.length(incident_id) > 0 do
+      {:ok, %{id: incident_id, status: :escalated}}
+    else
+      {:error, :invalid_incident_id}
+    end
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to escalate incident: #{inspect(error)}")
+      {:error, :operation_failed}
   end
 
   defp resolve_incident(_user, incident_id) do
-    {:ok, %{id: incident_id, status: :resolved}}
+    if is_binary(incident_id) and String.length(incident_id) > 0 do
+      {:ok, %{id: incident_id, status: :resolved}}
+    else
+      {:error, :invalid_incident_id}
+    end
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to resolve incident: #{inspect(error)}")
+      {:error, :operation_failed}
   end
 
   # Mock operations for queue management
   defp pause_operations_queue(_user) do
     {:ok, %{status: :paused}}
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to pause operations queue: #{inspect(error)}")
+      {:error, :operation_failed}
   end
 
   defp resume_operations_queue(_user) do
     {:ok, %{status: :active}}
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to resume operations queue: #{inspect(error)}")
+      {:error, :operation_failed}
   end
 
-  defp reorder_queue_item(_user, _old_index, _new_index) do
-    # Mock reordering logic
-    {:ok, []}
+  defp reorder_queue_item(_user, old_index, new_index) do
+    # Validate indices
+    if is_binary(old_index) and is_binary(new_index) do
+      {:ok, []}
+    else
+      {:error, :invalid_indices}
+    end
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to reorder queue: #{inspect(error)}")
+      {:error, :operation_failed}
   end
 
   defp update_incident_in_list(incidents, updated_incident) do

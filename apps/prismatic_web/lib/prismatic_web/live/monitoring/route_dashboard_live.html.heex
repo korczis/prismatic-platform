@@ -12,7 +12,7 @@
       <div class="bg-white p-6 rounded-lg shadow">
         <h3 class="text-lg font-semibold text-gray-700">Total Requests/min</h3>
         <p class="text-3xl font-bold text-blue-600">
-          {@route_metrics |> Enum.sum(& &1.requests_per_minute)}
+          {Enum.sum(Enum.map(@route_metrics, & &1.requests_per_minute))}
         </p>
       </div>
 

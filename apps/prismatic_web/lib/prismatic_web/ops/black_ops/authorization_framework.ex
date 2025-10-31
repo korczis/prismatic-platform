@@ -60,7 +60,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
       status: :pending,
       request_timestamp: DateTime.utc_now(),
       expiration_timestamp: calculate_expiration(opts),
-      biometric_required: level in [:level_3_critical, :level_4_supreme, :emergency_override],
+      biometric_required: requires_biometric?(level),
       biometric_verified: false,
       geographic_restrictions: operation.geographic_restrictions || [],
       legal_review_status: :pending,
@@ -214,6 +214,9 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
     do: ["security_lead", "legal_counsel", "supreme_coordinator", "owner_ceo"]
 
   defp get_required_approvers(:emergency_override), do: ["owner_ceo"]
+
+  defp requires_biometric?(level) when level in [:level_3_critical, :level_4_supreme, :emergency_override], do: true
+  defp requires_biometric?(_level), do: false
 
   defp calculate_expiration(opts) do
     duration_minutes = Keyword.get(opts, :duration_minutes, 30)

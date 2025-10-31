@@ -549,7 +549,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
 
   describe "Mycelium/Blackboard Integration" do
     feature "chat events are tracked", %{session: session} do
-      # TODO: Implement Mycelium event tracking verification
+      # TODO(PLAT-2002): Implement Mycelium event tracking verification [priority:medium, testing]
       # This will track chat message events to the Blackboard system
 
       session
@@ -563,7 +563,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
     end
 
     feature "demo events are tracked", %{session: session} do
-      # TODO: Implement Mycelium event tracking verification
+      # TODO(PLAT-2003): Implement Mycelium event tracking verification [priority:medium, testing]
 
       session
       |> visit("/catch")
@@ -575,7 +575,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
     end
 
     feature "provider interaction events are tracked", %{session: session} do
-      # TODO: Implement Mycelium event tracking verification
+      # TODO(PLAT-2004): Implement Mycelium event tracking verification [priority:medium, testing]
 
       session
       |> visit("/catch")

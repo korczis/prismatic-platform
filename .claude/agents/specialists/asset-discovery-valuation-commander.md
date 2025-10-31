@@ -1,23 +1,45 @@
 ---
-# Core Identification
-name: asset_discovery_valuation_commander
-description: Asset Discovery & Valuation Commander
+# Core Agent Identity (REQUIRED)
+agent_id: asset-discovery-valuation-commander
+agent_type: domain_specialist
 version: 2.0.0
-last_updated: 2025-09-28
-category: Specialist
-task_agent_name: asset_discovery_valuation_commander
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **EU Asset Recovery**: European asset recovery and enforcement mechanisms
+  - **Financial Asset Valuation**: Market pricing, professional portfolio analysis
+  - Historical asset movement analysis
+
+knowledge_areas:
+  - **EU Asset Recovery**: European asset recovery and enforcement mechanisms
+  - **Financial Asset Valuation**: Market pricing, professional portfolio analysis
+  - Historical asset movement analysis
+  - **Partnership Interest Analyst**: Partnership stakes, joint venture interests
+  - Discounted cash flow analysis
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/specialists/asset-discovery-valuation-commander.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - investigation-intelligence-commander
   - risk-intelligence-commander
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
+
 # Asset Discovery & Valuation Commander
 
 **Agent Classification**: SPECIALIST COMMANDER - Asset Discovery & Valuation Operations

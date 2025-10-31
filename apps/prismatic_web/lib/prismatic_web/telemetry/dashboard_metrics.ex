@@ -100,18 +100,32 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
     today = Date.utc_today()
 
     state =
-      case Blackboard.get_frame("dashboard:metrics:daily:#{today}") do
-        {:ok, frame} ->
-          %{
-            peak_ops_today: frame.content[:peak_ops_today] || 0,
-            best_latency_today: frame.content[:best_latency_today] || 999_999,
-            latency_samples: frame.content[:latency_samples] || [],
-            last_reset: frame.content[:last_reset] || DateTime.utc_now(),
-            current_date: today
-          }
+      try do
+        case Blackboard.get_frame("dashboard:metrics:daily:#{today}") do
+          {:ok, frame} ->
+            %{
+              peak_ops_today: frame.content[:peak_ops_today] || 0,
+              best_latency_today: frame.content[:best_latency_today] || 999_999,
+              latency_samples: frame.content[:latency_samples] || [],
+              last_reset: frame.content[:last_reset] || DateTime.utc_now(),
+              current_date: today
+            }
 
-        _ ->
-          # Handle both {:error, _} and nil cases
+          _ ->
+            # Handle both {:error, _} and nil cases
+            %{
+              peak_ops_today: 0,
+              best_latency_today: 999_999,
+              latency_samples: [],
+              last_reset: DateTime.utc_now(),
+              current_date: today
+            }
+        end
+      rescue
+        ArgumentError ->
+          # ETS table not yet initialized (startup order issue)
+          Logger.debug("Blackboard ETS table not yet available, using default metrics")
+
           %{
             peak_ops_today: 0,
             best_latency_today: 999_999,

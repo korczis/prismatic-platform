@@ -118,28 +118,34 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
   def handle_event("execute_cognitive_operation", %{"operation_id" => operation_id}, socket) do
     user = socket.assigns.current_user
 
-    case execute_authorized_cognitive_operation(operation_id, user) do
-      {:ok, execution_result} ->
-        # Log execution
-        audit_event = %{
-          event_type: "cognitive_ops_execution_started",
-          operation_id: operation_id,
-          executed_by: user.id,
-          timestamp: DateTime.utc_now()
-        }
+    # Execute cognitive operation
+    # Note: execute_authorized_cognitive_operation/2 currently only returns {:ok, result}
+    {:ok, execution_result} = execute_authorized_cognitive_operation(operation_id, user)
+    # Log execution
+    audit_event = %{
+      event_type: "cognitive_ops_execution_started",
+      operation_id: operation_id,
+      executed_by: user.id,
+      timestamp: DateTime.utc_now()
+    }
 
-        AuditStore.log_event("execution.cognitive_ops_started", audit_event)
+    AuditStore.log_event("execution.cognitive_ops_started", audit_event)
 
-        socket =
-          socket
-          |> assign(:selected_operation, Map.merge(socket.assigns.selected_operation, execution_result))
-          |> put_flash(:info, "🚀 Cognitive operation executed successfully")
+    socket =
+      socket
+      |> assign(:selected_operation, Map.merge(socket.assigns.selected_operation, execution_result))
+      |> put_flash(:info, "🚀 Cognitive operation executed successfully")
 
-        {:noreply, socket}
+    {:noreply, socket}
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "❌ Operation failed: #{reason}")}
-    end
+    # TODO(ARCHER-SUPREME-003): Uncomment error clauses when execute_authorized_cognitive_operation/2 can return errors [priority:medium, error-handling]
+    # Currently this function only returns {:ok, result}, making error clauses unreachable
+    # {:error, reason} when is_binary(reason) ->
+    #   {:noreply, put_flash(socket, :error, "❌ Operation failed: #{reason}")}
+    #
+    # {:error, reason} ->
+    #   error_message = "❌ Operation failed: #{inspect(reason)}"
+    #   {:noreply, put_flash(socket, :error, error_message)}
   end
 
   @impl true

@@ -1,71 +1,43 @@
 ---
-# Core Identification
-name: fact_checking_coordinator
-description: "European OSINT Supreme Commander"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Coordination
-task_agent_name: fact_checking_coordinator
+# Core Agent Identity (REQUIRED)
+agent_id: fact-checking-coordinator
+agent_type: strategic_coordinator
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L2
+command_authority: Tactical Coordination - Domain coordination and task orchestration
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Source**: provjereno.rtl.hr
+  - **Cross-Reference Verification**: Multi-source claim verification, consensus building, truth assessment
+  - **Counter-Narrative Intelligence**: Effective counter-narrative strategies, truth promotion, narrative resilience
+
+knowledge_areas:
+  - **Source**: provjereno.rtl.hr
+  - **Cross-Reference Verification**: Multi-source claim verification, consensus building, truth assessment
+  - **Counter-Narrative Intelligence**: Effective counter-narrative strategies, truth promotion, narrative resilience
+  - **Source**: correctiv.org/faktencheck
+  - **Coordination Success**: Cross-border verification coordination, international cooperation effectiveness
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/meta-coordinators/fact-checking-coordinator.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - supreme-coordinator
   - consolidation-architect
----
----
-title: "Fact-Checking Meta-Coordinator - 75 European Verification Intelligence Sources"
-version: "1.0.0"
-category: "agents"
-subcategory: "meta-coordinators"
-type: "meta-coordinator"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["fact-checking", "meta-coordinator", "75-sources", "disinformation-detection", "verification-intelligence", "information-warfare"]
-classification: "secret"
-security_level: "nato-secret"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/commandos/european-osint-supreme-commander.md"
-    description: "European OSINT Supreme Commander"
-  - type: "internal"
-    link: ".claude/agents/fact-checking/eu-vs-disinfo-specialist.md"
-    description: "EU vs Disinfo specialist"
-  - type: "internal"
-    link: ".claude/agents/fact-checking/international-fact-checking-specialist.md"
-    description: "International fact-checking network specialist"
-  - type: "internal"
-    link: ".claude/agents/fact-checking/german-fact-checking-specialist.md"
-    description: "German fact-checking specialist (8 sources)"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/fact-checking/french-fact-checking-specialist.md"
-  - ".claude/agents/fact-checking/british-fact-checking-specialist.md"
-  - ".claude/agents/fact-checking/central-european-fact-checking-specialist.md"
-  - ".claude/workflows/fact-checking-intelligence.md"
-  - ".claude/fragments/disinformation-detection-patterns.md"
-  - ".claude/prompts/verification-methodology.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/commandos/european-osint-supreme-commander.md"
-  - ".claude/knowledge/european-osint-sources/fact-checking-databases.md"
-  - ".claude/fragments/information-warfare-patterns.md"
-  - ".claude/agents/meta-coordinators/investigative-media-coordinator.md"
-
-agents:
-  responsible: ["european-osint-supreme-commander"]
-  informed: ["archer-command-center", "strategic-command"]
-  collaborating: ["all-fact-checking-specialists", "investigative-media-coordinator", "european-periodicals-coordinator", "social-media-coordinator"]
+# Quality Standards (OPTIONAL)
 ---
 
 # Fact-Checking Meta-Coordinator

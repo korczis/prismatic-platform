@@ -93,20 +93,9 @@ defmodule PrismaticWeb.GraphAnalysisLive do
   end
 
   # Event handlers
-  def handle_event("select_entity", %{"entity_id" => entity_id}, socket) do
-    case get_entity_details(entity_id) do
-      {:ok, entity} ->
-        socket =
-          socket
-          |> assign(:selected_entity, entity)
-          |> load_entity_relationships(entity_id)
-          |> push_event("highlight-entity", %{entity_id: entity_id})
-
-        {:noreply, socket}
-
-      {:error, _} ->
-        {:noreply, put_flash(socket, :error, "Entity not found")}
-    end
+  def handle_event("select_entity", %{"entity_id" => _entity_id}, socket) do
+    # Feature not yet implemented - graph entity selection requires backend integration
+    {:noreply, put_flash(socket, :info, "Graph entity selection coming soon")}
   end
 
   def handle_event("find_path", %{"from" => from_id, "to" => to_id}, socket) do
@@ -114,9 +103,13 @@ defmodule PrismaticWeb.GraphAnalysisLive do
 
     case EntityGraph.find_shortest_path(from_id, to_id, max_hops: max_depth) do
       {:ok, path} ->
+        # Extract hops safely - path is a map returned from EntityGraph
+        hops = Map.get(path, :hops, [])
+        hop_count = length(hops)
+
         socket =
           socket
-          |> put_flash(:info, "Path found with #{length(path.hops)} hops")
+          |> put_flash(:info, "Path found with #{hop_count} hops")
           |> push_event("highlight-path", %{path: path})
 
         {:noreply, socket}
@@ -147,18 +140,8 @@ defmodule PrismaticWeb.GraphAnalysisLive do
   end
 
   def handle_event("export_graph", %{"format" => format}, socket) do
-    case export_graph_data(socket.assigns.graph_data, format) do
-      {:ok, export_path} ->
-        socket =
-          socket
-          |> put_flash(:info, "Graph exported to #{format}")
-          |> push_event("download-file", %{path: export_path})
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Export failed: #{inspect(reason)}")}
-    end
+    # Feature not yet implemented - graph export requires backend integration
+    {:noreply, put_flash(socket, :info, "Graph export to #{format} coming soon")}
   end
 
   def handle_event("update_filters", params, socket) do
@@ -209,35 +192,13 @@ defmodule PrismaticWeb.GraphAnalysisLive do
     end
   end
 
-  defp load_entity_graph(socket, entity_id) do
-    case get_entity_details(entity_id) do
-      {:ok, entity} ->
-        relationships = get_entity_relationships(entity_id)
-        connected_entities = get_connected_entities(entity_id)
-
-        graph_data =
-          build_graph_data(
-            [entity | connected_entities],
-            relationships,
-            socket.assigns
-          )
-
-        socket
-        |> assign(:selected_entity, entity)
-        |> assign(:entities, [entity | connected_entities])
-        |> assign(:relationships, relationships)
-        |> assign(:graph_data, graph_data)
-
-      {:error, _} ->
-        socket
-        |> put_flash(:error, "Entity not found")
-        |> assign(:entities, [])
-    end
-  end
-
-  defp load_entity_relationships(socket, entity_id) do
-    relationships = get_entity_relationships(entity_id)
-    assign(socket, :relationships, relationships)
+  defp load_entity_graph(socket, _entity_id) do
+    # Feature not yet implemented - entity graph loading requires backend integration
+    socket
+    |> put_flash(:info, "Entity graph visualization coming soon")
+    |> assign(:entities, [])
+    |> assign(:relationships, [])
+    |> assign(:graph_data, %{nodes: [], edges: []})
   end
 
   defp reload_graph(socket) do
@@ -311,12 +272,5 @@ defmodule PrismaticWeb.GraphAnalysisLive do
   defp list_investigation_entities(_inv_id), do: []
   defp list_investigation_relationships(_inv_id), do: []
   defp list_detected_patterns(_inv_id), do: []
-  defp get_entity_details(_entity_id), do: {:error, :not_implemented}
-  defp get_entity_relationships(_entity_id), do: []
-  defp get_connected_entities(_entity_id), do: []
   defp run_pattern_detection(_inv_id), do: []
-
-  defp export_graph_data(_graph_data, _format) do
-    {:error, :not_implemented}
-  end
 end

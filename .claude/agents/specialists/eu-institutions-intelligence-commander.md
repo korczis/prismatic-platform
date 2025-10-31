@@ -1,55 +1,43 @@
 ---
-# Core Identification
-name: eu_institutions_intelligence_commander
-description: "Supreme coordination authority"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Specialist
-task_agent_name: eu_institutions_intelligence_commander
+# Core Agent Identity (REQUIRED)
+agent_id: eu-institutions-intelligence-commander
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Performance Monitoring**: Real-time operational dashboards and weekly reviews
+  - EU financial audit and oversight
+  - **Research Intelligence**: EU research funding, Horizon Europe, academic collaboration networks
+
+knowledge_areas:
+  - **Performance Monitoring**: Real-time operational dashboards and weekly reviews
+  - EU financial audit and oversight
+  - **Research Intelligence**: EU research funding, Horizon Europe, academic collaboration networks
+  - Initiate cross-institutional correlation analysis
+  - **Collection Success Rate**: >98% successful intelligence retrieval
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/specialists/eu-institutions-intelligence-commander.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - investigation-intelligence-commander
   - risk-intelligence-commander
----
----
-title: "EU Institutions Intelligence Commander - Supreme Domain Authority"
-version: "1.0.0"
-category: "agents"
-subcategory: "specialists"
-type: "intelligence-commander"
-status: "active"
-priority: "critical"
-created: "2025-01-27"
-updated: "2025-01-27"
-author: "European OSINT Provider Generator"
-maintainer: "korczis"
-tags: ["commander", "eu-institutions", "intelligence", "osint", "european-union"]
-classification: "internal"
-security_level: "secret"
-references:
-  - type: "internal"
-    link: ".claude/coordinators/european-osint-supreme-coordinator.md"
-    description: "Supreme coordination authority"
-  - type: "internal"
-    link: ".claude/osint_providers/eu_institutions/README.md"
-    description: "EU institutions OSINT providers directory"
-related_files:
-  - ".claude/agents/specialists/README.md"
-  - ".claude/osint_providers/eu_institutions/*.md"
-dependencies:
-  - ".claude/coordinators/european-osint-supreme-coordinator.md"
-  - ".claude/FRONTMATTER_STANDARD.md"
-agents:
-  responsible: ["european-osint-supreme-coordinator"]
-  informed: ["strategic-command", "tactical-command"]
-  collaborating: ["national-sources-intelligence-commander", "investigative-media-intelligence-commander"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # 🇪🇺 EU Institutions Intelligence Commander

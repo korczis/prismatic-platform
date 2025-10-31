@@ -125,7 +125,7 @@ defmodule PrismaticWeb.AgentRegistryControllerTest do
       conn = get(conn, ~p"/api/agents?search=nonexistentsearchterm12345")
 
       response = json_response(conn, 200)
-      assert response["data"]["agents"] == [] or length(response["data"]["agents"]) == 0
+      assert response["data"]["agents"] == []
     end
   end
 

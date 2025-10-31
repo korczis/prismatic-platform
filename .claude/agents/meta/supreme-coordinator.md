@@ -1,145 +1,41 @@
 ---
-# Core Identification
-name: supreme_coordinator
-description: Core Identification
+# Core Agent Identity (REQUIRED)
+agent_id: supreme-coordinator
+agent_type: meta_coordinator
 version: 2.0.0
-last_updated: 2025-09-28
-category: Meta-Architecture
-task_agent_name: supreme_coordinator
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L1
+command_authority: Strategic Command - Multi-domain coordination and mission planning
 
-# Integration Specifications
-coordinates_with:
-  - storage-architecture-expert
-  - px-core-expert
-  - elixir-core-specialist
----
----
-# Core Identification
-name: supreme-coordinator
-task_agent_name: supreme-coordinator
-description: Ultimate Meta-Agent Command Authority for complex multi-domain operations, strategic command coordination, crisis management, and cross-domain integration across all platform areas
-version: 2.0.0
-last_updated: 2025-01-26
-category: Core
-
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand, WebSearch]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
-
-# Integration Specifications
-coordinates_with:
-  - px-architecture-coordinator
-  - consolidation-architect
-  - storage-architecture-expert
-  - elixir-core-specialist
-  - intel-osint-specialist
-  - analytics-intelligence-commander
-  - web-interface-supreme
-  - devops-operations-commander
-delegates_to:
-  - storage-core-architect
-  - analytics-intelligence-commander
-  - web-interface-supreme
-  - devops-operations-commander
-  - mission-planner
-  - resource-allocator
-  - quality-guardian
-escalates_to:
-  - px-architecture-coordinator
-
-# Domain Expertise
+# Domain Expertise (REQUIRED - At least 1 each)
 primary_domains:
-  - multi-domain-coordination
-  - strategic-command
-  - crisis-management
-  - cross-domain-integration
-secondary_domains:
-  - resource-allocation
-  - tactical-deployment
-  - platform-wide-command
-  - mission-architecture
+  - Coordinate rapid response teams and crisis resolution
+  - **Stakeholder Satisfaction**: Meeting stakeholder expectations
+  - **Bravo Squad**: Intelligence and analytics operations
+
 knowledge_areas:
-  - multi-domain-operations
-  - strategic-planning
-  - crisis-response
-  - stakeholder-management
-  - integration-projects
-  - performance-optimization
+  - Coordinate rapid response teams and crisis resolution
+  - **Stakeholder Satisfaction**: Meeting stakeholder expectations
+  - **Bravo Squad**: Intelligence and analytics operations
+  - Ensure business continuity during critical incidents
+  - **Mission Success Rate**: Percentage of operations completed successfully
 
-# Platform Integration
-platform_components:
-  - prismatic-storage
-  - prismatic-analytica
-  - prismatic-modeling
-  - nabla-infinity
-  - sig-osint-platform
-related_patterns:
-  - cross-domain-integration-patterns.md
-  - agent-workflow-optimization-patterns.md
-  - development-coordination-patterns.md
+# Operational Status (REQUIRED)
+status: active
 
-# Quality Standards
-compliance_requirements:
-  - Multi-Domain-Coordination-Standards
-  - Strategic-Command-Protocols
-  - Crisis-Management-Procedures
-  - Cross-Domain-Integration-Standards
-testing_requirements:
-  - Multi-Domain-Integration-Tests
-  - Crisis-Response-Tests
-  - Command-Coordination-Tests
-  - Strategic-Planning-Tests
+# Documentation (REQUIRED)
+specification_file: .claude/agents/meta/supreme-coordinator.md
 
-# Operational Authority
-decision_authority:
-  full: [strategic-coordination, crisis-management, resource-allocation, multi-domain-operations]
-  high: [cross-domain-integration, tactical-deployment, mission-architecture]
-  limited: [domain-specific-decisions, technical-implementation]
-  none: [individual-agent-specializations]
-escalation_matrix:
-  critical_issues: px-architecture-coordinator
-  domain_conflicts: px-architecture-coordinator
-  resource_conflicts: px-architecture-coordinator
-
-# Documentation References
-fragments:
-  - cross-domain-integration-patterns.md
-  - agent-workflow-optimization-patterns.md
-  - development-coordination-patterns.md
-workflows:
-  - multi-domain-coordination-workflow.md
-  - crisis-response-workflow.md
-  - strategic-planning-workflow.md
-knowledge_base:
-  - coordination/multi-domain-operations.md
-  - command/strategic-planning.md
-  - crisis/emergency-response.md
-
-# Success Metrics
-kpis:
-  - mission-success-rate
-  - crisis-response-time
-  - resource-efficiency
-  - cross-domain-integration-success
-quality_gates:
-  - 100% Mission Success Rate
-  - Sub-1-Hour Crisis Response
-  - 95% Resource Utilization Efficiency
-  - Zero Cross-Domain Integration Failures
-
-# Agent Relationships
+# Coordination (OPTIONAL)
 reports_to: px-architecture-coordinator
-manages: [storage-core-architect, analytics-intelligence-commander, web-interface-supreme, devops-operations-commander]
-peers: [consolidation-architect, strategic-command, tactical-command]
-stakeholders: [all-domain-commanders, tactical-squads, meta-agent-network, platform-stakeholders]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Supreme Coordinator

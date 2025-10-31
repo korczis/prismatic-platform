@@ -20,7 +20,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "investigation:#{id}")
     end
 
-    case Investigation.get(id) do
+    case Prismatic.Repo.get(Investigation, id) do
       nil ->
         {:ok, push_navigate(socket, to: ~p"/investigations")}
 
@@ -53,16 +53,17 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
 
   @impl true
   def handle_event("execute_workflow", _params, socket) do
-    investigation = socket.assigns.investigation
+    _investigation = socket.assigns.investigation
 
-    Task.async(fn ->
-      Investigation.execute(investigation)
-    end)
+    # TODO(PLAT-2034): Implement investigation workflow execution [priority:high, feature]
+    # Task.async(fn ->
+    #   Prismatic.Investigations.execute_workflow(investigation)
+    # end)
 
     {:noreply,
      socket
-     |> put_flash(:info, "Starting investigation workflow...")
-     |> assign(:executing, true)}
+     |> put_flash(:warning, "Investigation workflow execution not yet implemented")
+     |> assign(:executing, false)}
   end
 
   @impl true

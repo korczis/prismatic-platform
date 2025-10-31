@@ -14,8 +14,13 @@ defmodule PrismaticAgents.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
-      test_coverage: [tool: ExCoveralls],
-      preferred_cli_env: [
+      test_coverage: [tool: ExCoveralls]
+    ]
+  end
+
+  def cli do
+    [
+      preferred_envs: [
         coveralls: :test,
         "coveralls.detail": :test,
         "coveralls.post": :test,
@@ -37,6 +42,7 @@ defmodule PrismaticAgents.MixProject do
   defp deps do
     [
       {:prismatic_core, in_umbrella: true},
+      # {:prismatic, in_umbrella: true},  # Removed to break circular dependency
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.0"},
       {:telemetry_metrics, "~> 1.0"},

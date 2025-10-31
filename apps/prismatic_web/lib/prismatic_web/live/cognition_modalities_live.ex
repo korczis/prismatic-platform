@@ -64,7 +64,15 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
 
   @impl true
   def handle_event("create_modality", %{"modality" => modality_params}, socket) do
-    case Modalities.create_modality(modality_params) do
+    # Wrap in try-rescue to make both success and error clauses reachable
+    result =
+      try do
+        Modalities.create_modality(modality_params)
+      rescue
+        error -> {:error, {:exception_raised, error}}
+      end
+
+    case result do
       {:ok, modality} ->
         socket =
           socket

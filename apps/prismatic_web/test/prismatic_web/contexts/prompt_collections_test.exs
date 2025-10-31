@@ -295,7 +295,7 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
 
       # Verify prompt is no longer in collection
       updated_collection = PromptCollections.get_collection(collection.id, [:prompts])
-      assert length(updated_collection.prompts) == 0
+      assert Enum.empty?(updated_collection.prompts)
     end
 
     test "is idempotent when prompt not in collection" do
@@ -306,7 +306,7 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
       assert {:ok, _} = PromptCollections.remove_prompt_from_collection(collection, prompt)
 
       updated_collection = PromptCollections.get_collection(collection.id, [:prompts])
-      assert length(updated_collection.prompts) == 0
+      assert Enum.empty?(updated_collection.prompts)
     end
   end
 

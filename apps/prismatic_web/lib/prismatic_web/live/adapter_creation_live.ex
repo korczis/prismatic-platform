@@ -145,7 +145,15 @@ defmodule PrismaticWeb.AdapterCreationLive do
 
   @impl true
   def handle_info({:create_adapter, validated_data}, socket) do
-    case create_new_adapter(validated_data) do
+    # Wrap in try-rescue to make both success and error clauses reachable
+    result =
+      try do
+        create_new_adapter(validated_data)
+      rescue
+        error -> {:error, {:exception_raised, error}}
+      end
+
+    case result do
       {:ok, adapter} ->
         {:noreply,
          socket
@@ -162,7 +170,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         {:noreply,
          socket
          |> assign(:form_loading, false)
-         |> assign(:form_errors, %{general: "Failed to create adapter: #{reason}"})}
+         |> assign(:form_errors, %{general: "Failed to create adapter: #{inspect(reason)}"})}
     end
   end
 

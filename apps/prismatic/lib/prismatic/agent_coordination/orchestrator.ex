@@ -559,20 +559,68 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
       not is_list(workflow_def.tasks) ->
         {:error, :invalid_tasks_format}
 
-      # TODO(PLAT-1101): Re-enable when has_circular_dependencies? is implemented [priority:high, misc]
-      # has_circular_dependencies?(workflow_def.tasks) ->
-      #   {:error, :circular_dependencies}
+      has_circular_dependencies?(workflow_def.tasks) ->
+        {:error, :circular_dependencies}
 
       true ->
         :ok
     end
   end
 
-  # TODO(PLAT-1102): Implement cycle detection in task dependency graph [priority:high, misc]
-  # defp has_circular_dependencies?(_tasks) do
-  #   # Using depth-first search
-  #   false
-  # end
+  # Detect cycles in task dependency graph using depth-first search with cycle detection
+  defp has_circular_dependencies?(tasks) do
+    # Build adjacency list from task dependencies
+    graph = build_dependency_graph(tasks)
+
+    # Track visited nodes and current path (for cycle detection)
+    visited = MapSet.new()
+    path = MapSet.new()
+
+    # Check for cycles starting from each node
+    Enum.any?(Map.keys(graph), fn task_id ->
+      detect_cycle(task_id, graph, visited, path)
+    end)
+  end
+
+  defp build_dependency_graph(tasks) do
+    # Create adjacency list: task_id => [dependent_task_ids]
+    Enum.reduce(tasks, %{}, fn task, acc ->
+      task_id = task[:id] || task.id
+      dependencies = task[:dependencies] || task[:depends_on] || []
+
+      Map.put(acc, task_id, dependencies)
+    end)
+  end
+
+  defp detect_cycle(task_id, graph, visited, path) do
+    cond do
+      # If node is in current path, we have a cycle
+      MapSet.member?(path, task_id) ->
+        true
+
+      # If already visited (and not in path), no cycle from this node
+      MapSet.member?(visited, task_id) ->
+        false
+
+      # Visit this node
+      true ->
+        visited = MapSet.put(visited, task_id)
+        path = MapSet.put(path, task_id)
+
+        # Check all dependencies
+        dependencies = Map.get(graph, task_id, [])
+
+        has_cycle =
+          Enum.any?(dependencies, fn dep_id ->
+            detect_cycle(dep_id, graph, visited, path)
+          end)
+
+        # Remove from path after exploring
+        _path = MapSet.delete(path, task_id)
+
+        has_cycle
+    end
+  end
 
   defp submit_task_for_execution(task, workflow_id, state) do
     # Execute task in worker pool

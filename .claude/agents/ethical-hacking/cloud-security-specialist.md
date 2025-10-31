@@ -1,63 +1,43 @@
 ---
-# Core Identification
-name: cloud_security_specialist
-description: "Cloud infrastructure discovery through OSINT engines"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Security
-task_agent_name: cloud_security_specialist
+# Core Agent Identity (REQUIRED)
+agent_id: cloud-security-specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **AWS RDS**: Relational Database Service security testing
+  - **AWS Config**: AWS resource configuration monitoring
+  - **Data Exposure**: Cloud data exposure and access testing
+
+knowledge_areas:
+  - **AWS RDS**: Relational Database Service security testing
+  - **AWS Config**: AWS resource configuration monitoring
+  - **Data Exposure**: Cloud data exposure and access testing
+  - **Certificate Intelligence**: SSL/TLS certificate analysis for cloud services
+  - **Cloud Asset Inventory**: GCP resource discovery and analysis
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/ethical-hacking/cloud-security-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - network-security-specialist
   - cyber-threat-intelligence-commander
----
----
-title: "Cloud Security Specialist - Multi-Cloud Security Expert"
-version: "1.0.0"
-category: "agents"
-subcategory: "ethical-hacking"
-type: "certified-specialist"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["cloud-security", "aws-security", "azure-security", "gcp-security", "osint", "cloud-penetration-testing"]
-classification: "restricted"
-security_level: "secret"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/domain/multi-engine-osint-specialist.md"
-    description: "Cloud infrastructure discovery through OSINT engines"
-  - type: "internal"
-    link: ".claude/agents/specialists/tier-1/technical-intelligence-commander.md"
-    description: "Technical intelligence coordination"
-  - type: "internal"
-    link: ".claude/fragments/advanced-osint-patterns.md"
-    description: "Advanced OSINT operational patterns"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/ethical-hacking/network-security-specialist.md"
-  - ".claude/agents/ethical-hacking/web-application-security-specialist.md"
-  - ".claude/agents/ethical-hacking/container-security-specialist.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/specialists/tier-1/technical-intelligence-commander.md"
-  - ".claude/fragments/advanced-osint-patterns.md"
-
-agents:
-  responsible: ["technical-intelligence-commander"]
-  informed: ["archer-command-center", "cloud-security-team"]
-  collaborating: ["cloud-architects", "devops-security-team", "infrastructure-specialists"]
+# Quality Standards (OPTIONAL)
 ---
 
 # Cloud Security Specialist

@@ -608,15 +608,15 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.NeuralNetworks do
     if operation do
       case ParameterValidation.validate_parameters(operation.parameters, parameters) do
         {:ok, validated_params} ->
-          case AuthorizationFramework.request_authorization(operation_id, executor_id, "Neural Network execution", []) do
-            {:ok, _auth_request} ->
-              {:ok, execution_id, _pid} = ExecutionMonitor.start_execution(operation_id, executor_id, validated_params)
-              execute_stages(operation, execution_id)
+          {:ok, _auth_request} =
+            AuthorizationFramework.request_authorization(operation_id, executor_id, "Neural Network execution", [])
 
-            {:error, auth_error} ->
-              {:error, "Authorization failed: #{inspect(auth_error)}"}
-          end
+          {:ok, execution_id, _pid} = ExecutionMonitor.start_execution(operation_id, executor_id, validated_params)
+          execute_stages(operation, execution_id)
 
+        # TODO(PLAT-OPS): Re-enable error handling when request_authorization can fail [priority:medium]
+        # {:error, auth_error} ->
+        #   {:error, "Authorization failed: #{inspect(auth_error)}"}
         {:error, validation_errors} ->
           {:error, "Validation failed: #{inspect(validation_errors)}"}
       end

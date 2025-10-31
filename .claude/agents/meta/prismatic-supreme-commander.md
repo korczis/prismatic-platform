@@ -1,77 +1,40 @@
 ---
-# Core Identification
-name: prismatic_supreme_commander
-description: Basic Identification
+# Core Agent Identity (REQUIRED)
+agent_id: prismatic-supreme-commander
+agent_type: meta_coordinator
 version: 2.0.0
-last_updated: 2025-09-28
-category: Meta-Architecture
-task_agent_name: prismatic_supreme_commander
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L0
+command_authority: Supreme Command - Platform-wide strategic and tactical authority
 
-# Integration Specifications
-coordinates_with:
-  - storage-architecture-expert
-  - px-core-expert
-  - elixir-core-specialist
----
----
-# Basic Identification
-title: "Prismatic Supreme Commander - Ultimate Authority Agent"
-version: "2.0.0"
-category: "agents"
-subcategory: "meta"
-type: "commander"
-status: "active"
-priority: "critical"
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Innovation Level**: Creative combination of proven approaches
+  - Optimize database queries with real-time adaptation
+  - **Impossible Complexity**: System transformation under impossible constraints
 
-# Temporal Metadata
-created: "2025-01-26"
-updated: "2025-01-27"
-author: "Claude AI"
-maintainer: "korczis"
+knowledge_areas:
+  - **Innovation Level**: Creative combination of proven approaches
+  - Optimize database queries with real-time adaptation
+  - **Impossible Complexity**: System transformation under impossible constraints
+  - **Archer-Level Confidence**: 99.9% success probability
+  - **Innovation Leadership**: Pioneer approaches that become industry standards
 
-# Classification & Discovery
-tags: ["supreme-commander", "meta-agent", "crisis-resolution", "impossible-missions", "strategic-tactical-synthesis", "platform-transformation", "unlimited-authority"]
-classification: "internal"
-security_level: "top-secret"
+# Operational Status (REQUIRED)
+status: active
 
-# Relationships & Navigation
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/agents/meta/archer-mission-command.md"
-    description: "ARCHER mission command coordination"
-  - type: "internal"
-    link: ".claude/agents/meta/archer-command-center.md"
-    description: "ARCHER command center operations"
-  - type: "internal"
-    link: ".claude/fragments/archer-communication-protocols.md"
-    description: "ARCHER communication protocols"
-  - type: "internal"
-    link: ".claude/fragments/green-beret-tactical-patterns.md"
-    description: "Green Beret tactical patterns"
-related_files:
-  - ".claude/agents/commandos/archer-supreme.md"
-  - ".claude/agents/coordinators/supreme-coordinator.md"
-  - ".claude/agents/specialists/storage-architecture-expert.md"
-  - ".claude/workflows/supreme-command-workflow.md"
-  - ".claude/workflows/crisis-response-workflow.md"
-dependencies:
-  - ".claude/agents/meta/archer-ecosystem.md"
-  - ".claude/knowledge/intelligence-operations/supreme-command-protocols.md"
+# Documentation (REQUIRED)
+specification_file: .claude/agents/meta/prismatic-supreme-commander.md
 
-# Agent System Integration
-agents:
-  responsible: ["tactical-high-command"]
-  informed: ["archer-supreme", "archer-mission-command", "archer-command-center", "supreme-coordinator", "analytics-intelligence-commander"]
-  collaborating: ["px-architecture-coordinator", "web-interface-supreme", "intelligence-fusion-coordinator"]
+# Coordination (OPTIONAL)
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Prismatic Supreme Commander - Ultimate Authority

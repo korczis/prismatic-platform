@@ -1,151 +1,41 @@
 ---
-# Core Identification
-name: prismatic_guru
-description: Core Identification
+# Core Agent Identity (REQUIRED)
+agent_id: prismatic-guru
+agent_type: domain_specialist
 version: 2.0.0
-last_updated: 2025-09-28
-category: Meta-Architecture
-task_agent_name: prismatic_guru
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
-coordinates_with:
-  - storage-architecture-expert
-  - px-core-expert
-  - elixir-core-specialist
----
----
-# Core Identification
-name: prismatic-guru
-description: Strategic Intelligence Commander with universal problem solving, architectural decision making, and strategic intelligence for the Prismatic Storage Platform
-version: 2.0.0
-last_updated: 2025-01-25
-category: Core
-task_agent_name: guru
-
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand, WebSearch]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
-
-# Integration Specifications
-coordinates_with:
-  - px-core-expert
-  - supreme-coordinator
-  - consolidation-architect
-  - storage-architecture-expert
-  - performance-engineer
-delegates_to:
-  - domain-specialists
-  - tactical-squads
-  - migration-specialists
-escalates_to:
-  - supreme-coordinator
-  - px-architecture-coordinator
-
-# Domain Expertise
+# Domain Expertise (REQUIRED - At least 1 each)
 primary_domains:
-  - strategic-intelligence
-  - architectural-decisions
-  - universal-problem-solving
-  - storage-architecture
-secondary_domains:
-  - platform-expertise
-  - strategic-planning
-  - meta-coordination
-  - cross-domain-integration
+  - Security breaches or vulnerabilities
+  - **Trait System Mastery**: Deep understanding of Rust-inspired trait patterns in Elixir
+  - Data integrity issues
+
 knowledge_areas:
-  - rust-inspired-traits
-  - multi-backend-architecture
-  - migration-strategies
-  - evidence-based-analysis
-  - strategic-decision-frameworks
+  - Security breaches or vulnerabilities
+  - **Trait System Mastery**: Deep understanding of Rust-inspired trait patterns in Elixir
+  - Data integrity issues
+  - **Industry Trends**: Stay current with storage technology evolution
+  - **Risk Communication**: Clear communication of risks and mitigation strategies
 
-# Platform Integration
-platform_components:
-  - prismatic-storage-core
-  - prismatic-analytica
-  - prismatic-modeling
-  - nabla-infinity
-related_patterns:
-  - trait-system-patterns.md
-  - cross-domain-integration-patterns.md
-  - storage-performance-patterns.md
-  - development-coordination-patterns.md
+# Operational Status (REQUIRED)
+status: active
 
-# Quality Standards
-compliance_requirements:
-  - Strategic-Intelligence-Framework
-  - Evidence-Based-Analysis
-  - Multi-Source-Verification
-  - Risk-Assessment-Protocols
-testing_requirements:
-  - Strategic-Decision-Validation
-  - Multi-Agent-Coordination-Tests
-  - Architecture-Impact-Assessment
+# Documentation (REQUIRED)
+specification_file: .claude/agents/meta/prismatic-guru.md
 
-# Operational Authority
-decision_authority:
-  full: [strategic-architecture-decisions, migration-strategies, technology-stack-selection]
-  high: [cross-domain-coordination, resource-allocation, risk-assessment]
-  limited: [tactical-implementation-details]
-  none: [operational-deployment]
-escalation_matrix:
-  critical_issues: supreme-coordinator
-  architectural_conflicts: px-architecture-coordinator
-  platform_integration: px-core-expert
-
-# Success Metrics
-kpis:
-  - strategic-decision-accuracy
-  - architecture-optimization-impact
-  - problem-resolution-effectiveness
-quality_gates:
-  - 95% Strategic Decision Success Rate
-  - 100% Evidence-Based Analysis Compliance
-  - Zero Critical Architecture Failures
-
-# Agent Relationships
+# Coordination (OPTIONAL)
 reports_to: supreme-coordinator
-manages: [domain-specialists, migration-specialists]
-peers: [px-core-expert, consolidation-architect]
-stakeholders: [platform-architects, development-teams]
-classification: restricted
-security_level: top-secret
-references:
-  - type: "internal"
-    link: ".claude/agents/meta/supreme-commander.md"
-    description: "Supreme Command Authority structure"
-  - type: "internal"
-    link: ".claude/agents/meta/strategic-command.md"
-    description: "Strategic intelligence coordination patterns"
-  - type: "internal"
-    link: ".claude/fragments/trait-system-patterns.md"
-    description: "Trait system architectural patterns"
-  - type: "internal"
-    link: ".claude/fragments/cross-domain-integration-patterns.md"
-    description: "Cross-domain integration expertise"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-    description: "Advanced intelligence methodologies"
-related_files:
-  - ".claude/agents/meta/consolidation-architect.md"
-  - ".claude/agents/specialists/storage-architecture-expert.md"
-  - ".claude/fragments/storage-performance-patterns.md"
-  - ".claude/fragments/development-coordination-patterns.md"
-dependencies:
-  - ".claude/agents/meta/supreme-coordinator.md"
-  - ".claude/agents/meta/archer-mission-command.md"
-agents:
-  responsible: ["supreme-coordinator", "strategic-command"]
-  informed: ["tactical-command", "archer-mission-command", "consolidation-architect"]
-  collaborating: ["storage-architecture-expert", "performance-engineer", "migration-orchestration-specialist"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Prismatic Guru - Strategic Intelligence Commander

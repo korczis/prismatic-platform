@@ -1,66 +1,43 @@
 ---
-# Core Identification
-name: web_application_security_specialist
-description: "Multi-engine OSINT for web application reconnaissance"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Security
-task_agent_name: web_application_security_specialist
+# Core Agent Identity (REQUIRED)
+agent_id: web-application-security-specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **SSL/TLS Security**: Certificate and encryption security testing
+  - **Laravel Security**: Laravel PHP framework security testing
+  - **Remediation Intelligence**: Patch and fix verification guidance
+
+knowledge_areas:
+  - **SSL/TLS Security**: Certificate and encryption security testing
+  - **Laravel Security**: Laravel PHP framework security testing
+  - **Remediation Intelligence**: Patch and fix verification guidance
+  - **Responsive Design Security**: Mobile-responsive application security
+  - **Static Application Security Testing (SAST)**: Source code security analysis
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/ethical-hacking/web-application-security-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - network-security-specialist
   - cyber-threat-intelligence-commander
----
----
-title: "Web Application Security Specialist - OWASP & API Security Expert"
-version: "1.0.0"
-category: "agents"
-subcategory: "ethical-hacking"
-type: "certified-specialist"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["web-security", "owasp", "api-security", "osint", "vulnerability-assessment", "web-exploitation"]
-classification: "restricted"
-security_level: "secret"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/domain/multi-engine-osint-specialist.md"
-    description: "Multi-engine OSINT for web application reconnaissance"
-  - type: "internal"
-    link: ".claude/agents/domain/google-hacking-specialist.md"
-    description: "Google dorking for web application intelligence"
-  - type: "internal"
-    link: ".claude/agents/social-network-intelligence/github-intelligence-specialist.md"
-    description: "GitHub intelligence for source code analysis"
-  - type: "internal"
-    link: ".claude/fragments/advanced-osint-patterns.md"
-    description: "Advanced OSINT operational patterns"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/ethical-hacking/penetration-testing-specialist.md"
-  - ".claude/agents/ethical-hacking/api-security-specialist.md"
-  - ".claude/agents/specialists/tier-1/technical-intelligence-commander.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/domain/multi-engine-osint-specialist.md"
-  - ".claude/fragments/advanced-osint-patterns.md"
-
-agents:
-  responsible: ["technical-intelligence-commander"]
-  informed: ["archer-command-center", "web-security-team"]
-  collaborating: ["osint-specialists", "api-security-team", "vulnerability-research-team"]
+# Quality Standards (OPTIONAL)
 ---
 
 # Web Application Security Specialist

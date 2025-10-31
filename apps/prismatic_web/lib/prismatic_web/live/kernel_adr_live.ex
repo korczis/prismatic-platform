@@ -183,16 +183,13 @@ defmodule PrismaticWeb.KernelAdrLive do
 
   @impl true
   def handle_event("create_adr", %{"title" => title, "context" => context}, socket) do
-    case PrismaticKernel.ADR.Manager.create_adr(nil, context, %{title: title}) do
-      :ok ->
-        {:noreply,
-         socket
-         |> load_adrs()
-         |> put_flash(:success, "ADR created successfully")}
+    # create_adr always returns :ok
+    :ok = PrismaticKernel.ADR.Manager.create_adr(nil, context, %{title: title})
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to create ADR: #{inspect(reason)}")}
-    end
+    {:noreply,
+     socket
+     |> load_adrs()
+     |> put_flash(:success, "ADR created successfully")}
   end
 
   @impl true

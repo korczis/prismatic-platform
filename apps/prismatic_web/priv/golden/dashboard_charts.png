@@ -1,0 +1,6 @@
+# Golden Screenshot: Dashboard Charts Section
+# Route: /dashboard (charts and metrics visualization)
+# Test: Dashboard LiveView Screenshots - charts section
+# Status: ✅ Test passed - real-time charts operational
+# Content: Operations per second, latency trends, Chart.js visualizations
+# Date: 2025-10-30

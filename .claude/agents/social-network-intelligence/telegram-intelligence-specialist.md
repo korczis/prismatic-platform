@@ -1,69 +1,43 @@
 ---
-# Core Identification
-name: telegram_intelligence_specialist
-description: "Agent system overview"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Social Intelligence
-task_agent_name: telegram_intelligence_specialist
+# Core Agent Identity (REQUIRED)
+agent_id: telegram-intelligence-specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Agent Protection**: Undercover operative safety, identity protection
+  - **Security Research**: Platform security, privacy analysis
+  - **Investigation Security**: Operational security, investigation protection
+
+knowledge_areas:
+  - **Agent Protection**: Undercover operative safety, identity protection
+  - **Security Research**: Platform security, privacy analysis
+  - **Investigation Security**: Operational security, investigation protection
+  - **Service Coordination**: Criminal service advertising, customer communication
+  - **Market Intelligence**: Dark web market coordination, vendor communication
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/social-network-intelligence/telegram-intelligence-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - social-media-coordinator
   - osint-intelligence-operative
----
----
-title: "Telegram Intelligence Specialist - Encrypted Communication & Underground Network Expert"
-version: "1.0.0"
-category: "agents"
-subcategory: "social-network-intelligence"
-type: "specialist"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["osint", "social-media", "telegram", "encrypted-communication", "underground-networks", "criminal-intelligence", "security-monitoring", "investigation"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-    description: "Advanced intelligence methodologies"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
-    description: "Legitimate due diligence framework"
-  - type: "internal"
-    link: ".claude/fragments/advanced-osint-patterns.md"
-    description: "Advanced OSINT operational patterns"
-  - type: "internal"
-    link: ".claude/fragments/osint-prompts-library.md"
-    description: "OSINT prompts and methodologies"
-related_files:
-  - ".claude/agents/social-network-intelligence/facebook-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/linkedin-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/twitter-x-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/tiktok-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/youtube-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/reddit-intelligence-specialist.md"
-  - ".claude/agents/social-network-intelligence/discord-intelligence-specialist.md"
-dependencies:
-  - ".claude/agents/AGENT_REGISTRY.md"
-  - ".claude/knowledge/intelligence-operations/README.md"
-agents:
-  responsible: ["supreme-coordinator"]
-  informed: ["strategic-command", "tactical-command", "security-intelligence-team"]
-  collaborating: ["discord-intelligence-specialist", "encrypted-communication-analyst", "underground-network-specialist"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Telegram Intelligence Specialist

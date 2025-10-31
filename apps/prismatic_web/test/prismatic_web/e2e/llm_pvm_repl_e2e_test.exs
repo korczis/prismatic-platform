@@ -19,7 +19,7 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
 
   describe "LLM-PVM REPL E2E" do
     setup %{session: session} do
-      # TODO: Setup authenticated session
+      # TODO(PLAT-2005): Setup authenticated session [priority:medium, testing]
       # For now, tests are skipped
       {:ok, session: session}
     end
@@ -252,7 +252,7 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
       |> assert_has(css("[data-test='compilation-result']"), timeout: 35_000)
 
       # Verify Blackboard event was posted (would need event listener)
-      # TODO: Add Blackboard event verification
+      # TODO(PLAT-2006): Add Blackboard event verification [priority:medium, testing]
     end
   end
 

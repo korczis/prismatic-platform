@@ -20,9 +20,12 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
   # Update every 10 seconds for detail view
   @update_interval 10_000
 
+  # Valid LLM backend names for safe atom conversion
+  @valid_backends ~w(openai anthropic ollama gemini together groq mistral)a
+
   @impl true
   def mount(%{"backend" => backend_name}, _session, socket) do
-    backend_atom = String.to_atom(backend_name)
+    backend_atom = safe_backend_name(backend_name)
 
     if connected?(socket) do
       :timer.send_interval(@update_interval, self(), :update_metrics)
@@ -303,6 +306,15 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
   end
 
   # Private functions
+
+  defp safe_backend_name(backend_string) when is_binary(backend_string) do
+    atom = String.to_existing_atom(backend_string)
+    if atom in @valid_backends, do: atom, else: :openai
+  rescue
+    ArgumentError -> :openai
+  end
+
+  defp safe_backend_name(_), do: :openai
 
   defp load_backend_data(socket) do
     backend = socket.assigns.backend_name

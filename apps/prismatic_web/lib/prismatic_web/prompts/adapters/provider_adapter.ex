@@ -129,26 +129,20 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
     try do
       # INTEGRATION_SEAM: Prismatic.LLM.Provider.execute/3
       # This is where we would integrate with the actual LLM provider system
-      case mock_provider_execute(rendered_text, opts, provider_config) do
-        {:ok, response} ->
-          end_time = System.monotonic_time(:millisecond)
-          latency_ms = end_time - start_time
+      {:ok, response} = mock_provider_execute(rendered_text, opts, provider_config)
+      end_time = System.monotonic_time(:millisecond)
+      latency_ms = end_time - start_time
 
-          usage = %{
-            tokens: Map.get(response, :total_tokens, 0),
-            cost: calculate_cost(response, opts),
-            latency_ms: latency_ms
-          }
+      usage = %{
+        tokens: Map.get(response, :total_tokens, 0),
+        cost: calculate_cost(response, opts),
+        latency_ms: latency_ms
+      }
 
-          Executor.publish_event(run_id, :complete, %{usage: usage})
-          Executor.publish_event(run_id, :stats, usage)
+      Executor.publish_event(run_id, :complete, %{usage: usage})
+      Executor.publish_event(run_id, :stats, usage)
 
-          Executor.sync_result(response.content, run_id, usage)
-
-        {:error, reason} ->
-          Executor.publish_event(run_id, :error, %{reason: reason})
-          handle_provider_error(reason, opts)
-      end
+      Executor.sync_result(response.content, run_id, usage)
     rescue
       error ->
         Logger.error("Provider execution failed: #{Exception.message(error)}")
@@ -339,17 +333,6 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
       end
 
     tokens * base_cost_per_token
-  end
-
-  defp handle_provider_error(reason, opts) do
-    case reason do
-      :timeout -> Executor.error_result(:timeout, "Provider request timed out")
-      :rate_limit -> Executor.error_result(:rate_limit, "Provider rate limit exceeded")
-      :quota_exceeded -> Executor.error_result(:quota_exceeded, "Provider quota exceeded")
-      :invalid_api_key -> Executor.error_result(:authentication_failed, "Invalid API key for #{opts.provider}")
-      :service_unavailable -> Executor.error_result(:service_unavailable, "Provider service unavailable")
-      _ -> Executor.error_result(:internal_error, "Provider error: #{inspect(reason)}")
-    end
   end
 
   defp get_adapter_status do

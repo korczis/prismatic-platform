@@ -30,7 +30,12 @@ defmodule PrismaticAgents.Runtime.LoaderTest do
 
   describe "load_agent_spec/1" do
     test "returns error for missing agent spec file" do
-      assert {:error, {:agent_not_found, _}} = Loader.load_agent_spec("missing_agent_#{:rand.uniform(1000000)}")
+      result = Loader.load_agent_spec("missing_agent_#{:rand.uniform(1000000)}")
+
+      # Can return either :agents_directory_not_found or {:agent_not_found, _}
+      # depending on whether .claude/agents directory exists
+      assert match?({:error, :agents_directory_not_found}, result) or
+               match?({:error, {:agent_not_found, _}}, result)
     end
   end
 

@@ -19,6 +19,11 @@ defmodule Prismatic.Application do
       {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Prismatic.PubSub},
 
+      # Biological Systems - Mycelial Organism
+      PrismaticClaude.NutrientFlow,
+      PrismaticClaude.Energy,
+      PrismaticClaude.Symbiosis,
+
       # Reference Data - Country metadata, IP geolocation, etc.
       Prismatic.ReferenceData.Cache,
       Prismatic.ReferenceData.Loader,
@@ -47,6 +52,16 @@ defmodule Prismatic.Application do
 
       # MCP SSE Supervisor - DynamicSupervisor for Server-Sent Events connections
       Prismatic.MCP.Events.SSESupervisor,
+
+      # ARCHER SUPREME: Agent Orchestration System - The Living Heart
+      {Task.Supervisor, name: Prismatic.TaskSupervisor},
+      Prismatic.PubSub.Bridge,
+      PrismaticAgents.Orchestrator,
+      Prismatic.Agents.Mendel,
+
+      # MYCELIAL INTEGRATION: Runtime Coordination - The Unified Pulse
+      Prismatic.Runtime.Coordinator,
+      Prismatic.Runtime.ReplayManager,
 
       # MCP Core - JSON-RPC 2.0 Server (commented out - module doesn't exist)
       # Prismatic.MCP.Server,
@@ -89,12 +104,31 @@ defmodule Prismatic.Application do
       # Prompt IDE System - Queue and execution workers for Archer Supreme
       {Registry, keys: :unique, name: Prismatic.Prompts.ExecutorRegistry},
       Prismatic.Prompts.PromptQueue,
-      # Add 2 executor workers with unique IDs
+      # Add 2 executor workers with unique IDs (OLD VOLATILE QUEUE - DEPRECATED)
       Supervisor.child_spec({Prismatic.Prompts.PromptExecutor, [worker_id: "executor-1"]},
         id: :prompt_executor_1
       ),
       Supervisor.child_spec({Prismatic.Prompts.PromptExecutor, [worker_id: "executor-2"]},
         id: :prompt_executor_2
+      ),
+
+      # NEW: Durable PromptQueue ExecutorWorkers with Postgres persistence
+      {Registry, keys: :unique, name: Prismatic.MCP.Exec.WorkerRegistry},
+      # Add 3 executor workers for durable queue processing
+      Supervisor.child_spec(
+        {Prismatic.MCP.Exec.ExecutorWorker,
+         [worker_id: "durable-executor-1", poll_interval: 1000]},
+        id: :durable_executor_1
+      ),
+      Supervisor.child_spec(
+        {Prismatic.MCP.Exec.ExecutorWorker,
+         [worker_id: "durable-executor-2", poll_interval: 1000]},
+        id: :durable_executor_2
+      ),
+      Supervisor.child_spec(
+        {Prismatic.MCP.Exec.ExecutorWorker,
+         [worker_id: "durable-executor-3", poll_interval: 1000]},
+        id: :durable_executor_3
       ),
 
       # Audio Processing - STT/TTS adapters for Voice I/O
@@ -120,6 +154,12 @@ defmodule Prismatic.Application do
       # Loads personality traits and operational modalities from registry into PostgreSQL
       # with idempotent UPSERT, drift detection, telemetry, and version tracking
       Prismatic.Social.Loaders.LoadersSupervisor,
+
+      # Agent Runtime Foundation - Agent Registry and DynamicSupervisor
+      # Core infrastructure for dynamic agent lifecycle management
+      {Registry, keys: :unique, name: Prismatic.AgentRegistry},
+      Prismatic.Agents.Registry,
+      Prismatic.Agents.Supervisor,
 
       # Due Diligence Society - M&A Quick Scan orchestrator
       Prismatic.Agents.Societies.DueDiligenceSociety,

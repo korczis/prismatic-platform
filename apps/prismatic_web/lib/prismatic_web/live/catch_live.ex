@@ -10,7 +10,7 @@ defmodule PrismaticWeb.CatchLive do
 
   alias PrismaticWeb.Components.Flowbite.CircularProgress
   alias PrismaticWeb.LLM.BlackboardBridge
-  alias PrismaticWeb.LLM.ProviderManager
+  alias PrismaticWeb.LLM.Client, as: LLMClient
 
   require Logger
 
@@ -213,87 +213,82 @@ defmodule PrismaticWeb.CatchLive do
     {:noreply, socket}
   end
 
-  # Call real LLM API
+  # Call real LLM API using unified LLMClient
   defp call_llm_api(messages) do
-    config = get_llm_config()
-
-    # Handle mock/demo mode when no LLM providers are available
-    if config.provider == :mock do
-      user_question = List.last(messages)["content"] || ""
-      mock_response = generate_mock_response(user_question)
-      {:ok, mock_response}
-    else
-      call_real_llm_api(messages, config)
-    end
-  end
-
-  # Call real LLM API with error handling
-  defp call_real_llm_api(messages, config) do
+    prompt = extract_user_prompt(messages)
     start_time = System.monotonic_time(:millisecond)
 
-    # Track LLM provider call to Blackboard
-    track_blackboard_event("llm_provider_call_started", %{
-      provider: config.provider,
-      model: config.model,
+    # Track LLM request to Blackboard
+    track_blackboard_event("llm_request_started", %{
       message_count: length(messages),
+      prompt_length: String.length(prompt),
       timestamp: DateTime.utc_now()
     })
 
-    result =
-      case ProviderManager.chat(
-             config.provider,
-             config.model,
-             messages,
-             %{
-               temperature: 0.7,
-               max_tokens: 500
-             }
-           ) do
-        {:ok, %{"choices" => [%{"message" => %{"content" => content}} | _]}} ->
-          elapsed_time = System.monotonic_time(:millisecond) - start_time
+    case LLMClient.ask(prompt, temperature: 0.7, max_tokens: 500) do
+      {:ok, response} ->
+        elapsed_time = System.monotonic_time(:millisecond) - start_time
 
-          # Track successful response
-          track_blackboard_event("llm_provider_call_completed", %{
-            provider: config.provider,
-            model: config.model,
-            response_length: byte_size(content),
-            elapsed_ms: elapsed_time,
-            status: :success,
-            timestamp: DateTime.utc_now()
-          })
+        # Track successful response
+        track_blackboard_event("llm_request_completed", %{
+          response_length: String.length(response),
+          elapsed_ms: elapsed_time,
+          status: :success,
+          timestamp: DateTime.utc_now()
+        })
 
-          {:ok, content}
+        {:ok, response}
 
-        {:ok, response} ->
-          Logger.warning("Unexpected LLM response format: #{inspect(response)}")
+      {:error, :backend_not_configured} ->
+        Logger.warning("LLM backend not configured, showing configuration help")
+        {:ok, generate_config_help_message()}
 
-          track_blackboard_event("llm_provider_call_failed", %{
-            provider: config.provider,
-            model: config.model,
-            reason: :unexpected_format,
-            timestamp: DateTime.utc_now()
-          })
+      {:error, :model_not_configured} ->
+        Logger.warning("LLM model not configured, showing configuration help")
+        {:ok, generate_config_help_message()}
 
-          {:error, :unexpected_format}
+      {:error, :circuit_open} ->
+        Logger.warning("LLM circuit breaker is open")
 
-        {:error, reason} = error ->
-          track_blackboard_event("llm_provider_call_failed", %{
-            provider: config.provider,
-            model: config.model,
-            reason: reason,
-            timestamp: DateTime.utc_now()
-          })
+        {:ok,
+         """
+         LLM backend je dočasně nedostupný kvůli opakovaným chybám.
 
-          error
-      end
+         Zkuste to prosím za chvíli. Systém se automaticky obnoví.
+         """}
 
-    result
+      {:error, :connection_refused} ->
+        Logger.error("LLM backend connection refused")
+
+        track_blackboard_event("llm_request_failed", %{
+          reason: :connection_refused,
+          timestamp: DateTime.utc_now()
+        })
+
+        {:ok,
+         """
+         Nepodařilo se připojit k LLM serveru.
+
+         Zkontrolujte, zda běží Ollama nebo LM Studio:
+         - Ollama: `ollama serve`
+         - LM Studio: Otevřete aplikaci a načtěte model
+         """}
+
+      {:error, reason} = error ->
+        Logger.error("LLM request failed: #{inspect(reason)}")
+
+        track_blackboard_event("llm_request_failed", %{
+          reason: reason,
+          timestamp: DateTime.utc_now()
+        })
+
+        error
+    end
   rescue
     error ->
       Logger.error("LLM API call exception: #{inspect(error)}")
 
-      track_blackboard_event("llm_provider_call_exception", %{
-        provider: get_llm_config().provider,
+      track_blackboard_event("llm_request_exception", %{
         error: inspect(error),
         timestamp: DateTime.utc_now()
       })
@@ -301,86 +296,106 @@ defmodule PrismaticWeb.CatchLive do
       {:error, :api_exception}
   end
 
-  defp get_llm_config do
-    # Get from application config or environment with intelligent provider selection
-    openai_key = System.get_env("OPENAI_API_KEY")
-    openai_configured? = openai_key != nil and byte_size(openai_key) > 20
-
-    # Try providers in order: OpenAI (if configured) → Ollama (local) → Mock (demo)
-    cond do
-      openai_configured? ->
-        %{
-          provider: Application.get_env(:prismatic_web, :llm_provider, "openai"),
-          model: Application.get_env(:prismatic_web, :llm_model, "gpt-4o-mini")
-        }
-
-      ollama_available?() ->
-        Logger.info("OpenAI API key not configured, using local Ollama")
-        %{provider: "ollama", model: "llama3.1:8b"}
-
-      true ->
-        Logger.warning("No LLM providers configured, AI assistant will show helpful message")
-        %{provider: :mock, model: :demo}
+  defp extract_user_prompt(messages) do
+    messages
+    |> Enum.find(fn msg -> msg["role"] == "user" end)
+    |> case do
+      nil -> ""
+      msg -> msg["content"] || ""
     end
   end
 
-  # Check if Ollama is available locally
-  defp ollama_available? do
-    case :httpc.request(:head, {~c"http://localhost:11434", []}, [{:timeout, 500}], []) do
-      {:ok, _} -> true
-      _ -> false
-    end
-  end
+  defp generate_config_help_message do
+    backend = System.get_env("LLM_BACKEND")
 
-  # Generate helpful mock responses when no LLM is available (demo mode)
-  defp generate_mock_response(user_question) do
-    cond do
-      String.contains?(String.downcase(user_question), ["cena", "plán", "kolik"]) ->
+    case backend do
+      "ollama" ->
         """
-        **Ceník Prismatic Catch:**
+        AI Asistent není správně nakonfigurován (Ollama).
 
-        - **Free**: 3 případy/měsíc, základní analýza
-        - **Pro**: 490 Kč/měsíc, neomezené případy, pokročilá analýza
-        - **Enterprise**: Individuální cena, dedikovaná podpora
+        **Chybějící konfigurace**:
+        - Není nastavena proměnná `OLLAMA_MODEL`
 
-        💡 *Poznámka: AI asistent běží v demo režimu. Pro plnou funkčnost nastavte OPENAI_API_KEY nebo spusťte lokální Ollama.*
-        """
+        **Jak opravit**:
+        ```bash
+        # 1. Zjistěte dostupné modely
+        mix llm.health
 
-      String.contains?(String.downcase(user_question), ["jak", "funguje", "použít"]) ->
-        """
-        **Jak používat Prismatic Catch:**
+        # 2. Nastavte model
+        export OLLAMA_MODEL=llama3.1:8b
 
-        1. Nahrajte důkazy (screenshoty, texty, fotografie)
-        2. Systém analyzuje epistemologickou konzistenci
-        3. Získejte trust score (0-100%) a detekci rozporů
-        4. 4 typy rozporů: Temporální, Logické, Sémantické, Behaviorální
+        # 3. Restartujte aplikaci
+        ```
 
-        💡 *AI asistent běží v demo režimu. Připojte LLM provider pro interaktivní asistenci.*
+        **Ověření**:
+        ```bash
+        curl http://127.0.0.1:11434/v1/models
+        ```
         """
 
-      String.contains?(String.downcase(user_question), ["rozpor", "contradition", "detekce"]) ->
+      "lmstudio" ->
         """
-        **Typy detekcí rozporů:**
+        AI Asistent není správně nakonfigurován (LM Studio).
 
-        - **Temporální**: Časové neshody v tvrzeních
-        - **Logické**: Logické protiklady
-        - **Sémantické**: Významové rozpory
-        - **Behaviorální**: Rozpory mezi slovy a chováním
+        **Chybějící konfigurace**:
+        - Není nastavena proměnná `LMSTUDIO_MODEL`
 
-        Každý rozpor snižuje trust score o 5-15 bodů podle závažnosti.
+        **Jak opravit**:
+        ```bash
+        # 1. Zjistěte dostupné modely
+        mix llm.health
+
+        # 2. Nastavte model
+        export LMSTUDIO_MODEL=<your-model>
+
+        # 3. Restartujte aplikaci
+        ```
+
+        **Ověření**:
+        ```bash
+        curl http://127.0.0.1:1234/v1/models
+        ```
         """
 
-      true ->
+      nil ->
         """
-        Vítejte v Prismatic Catch! Mohu vám pomoci s:
+        AI Asistent není nakonfigurován.
 
-        - Informacemi o cenách a plánech
-        - Vysvětlením, jak systém funguje
-        - Detaily o typech rozporů a analýze
+        **Pro aktivaci nastavte**:
 
-        Položte mi otázku o Prismatic Catch!
+        **Varianta A - Ollama**:
+        ```bash
+        export LLM_BACKEND=ollama
+        export OLLAMA_MODEL=llama3.1:8b
+        ```
 
-        💡 *AI asistent běží v demo režimu (žádný LLM provider není nakonfigurován). Pro plnou AI konverzaci nastavte OPENAI_API_KEY nebo spusťte lokální Ollama server.*
+        **Varianta B - LM Studio**:
+        ```bash
+        export LLM_BACKEND=lmstudio
+        export LMSTUDIO_MODEL=<your-model>
+        ```
+
+        **Pak restartujte aplikaci**:
+        ```bash
+        mix phx.server
+        ```
+
+        **Ověření konfigurace**:
+        ```bash
+        mix llm.health
+        ```
+        """
+
+      invalid ->
+        """
+        Neplatný LLM backend: #{invalid}
+
+        Povolené hodnoty: `ollama`, `lmstudio`
+
+        **Oprava**:
+        ```bash
+        export LLM_BACKEND=ollama  # nebo: lmstudio
+        ```
         """
     end
   end

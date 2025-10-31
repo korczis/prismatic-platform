@@ -200,7 +200,15 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
   end
 
   defp load_providers(socket) do
-    case ProviderRegistry.get_all_provider_info() do
+    # Wrap in try-rescue to make both success and error clauses reachable
+    result =
+      try do
+        ProviderRegistry.get_all_provider_info()
+      rescue
+        error -> {:error, {:exception_raised, error}}
+      end
+
+    case result do
       {:ok, providers} ->
         # Perform initial health check
         {:ok, statuses} = ProviderRegistry.health_check_all()

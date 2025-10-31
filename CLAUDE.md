@@ -4,17 +4,267 @@
 
 ## ⚠️ MANDATORY REQUIREMENTS
 
-### 1. Agent Usage (STRICTLY ENFORCED)
+### 0. Automatic Startup Context Protocol (ENFORCED ON EVERY SESSION START)
+
+**EVERY Claude Code session MUST automatically perform context load and display on first interaction**
+
+#### Session Startup Sequence (Automatic - No User Prompt Required):
+
+**ON FIRST USER MESSAGE** (even if just "hi" or "proceed"):
+1. **Check** `.claude/session-context/` directory for latest session file
+2. **Load** most recent `YYYY-MM-DD-*-session.md` file (by modification time)
+3. **Display** brief debrief report (200-300 words):
+   - Previous session summary (what was accomplished)
+   - Current platform state (quality score, warnings, test status)
+   - Key deliverables from last session
+   - Outstanding TODO tickets (PLAT-####)
+4. **Recommend** 3-5 logical next steps based on context
+5. **Wait** for user directive before taking any action
+
+**Display Format**:
+```markdown
+**Context loaded**: .claude/session-context/2025-10-31-archer-supreme-complete-session.md
+**Previous session**: October 31, 2025 - ARCHER SUPREME Mission Complete
+
+## Quick Summary
+ARCHER SUPREME mission achieved 100% compilation warning elimination (104→0),
+created 138 comprehensive tests (1,940 LOC), delivered production-ready LLM
+Multi-Model Comparison Dashboard, and completed mycelial architecture blueprint.
+
+## Platform State
+- Compilation: 0 warnings (dev/test/prod)
+- Tests: 650+ passing (138 new tests added)
+- Quality: 98/100 (Excellent)
+- Production: APPROVED FOR DEPLOYMENT
+
+## Key Deliverables
+- Zero-warning compliance across all environments
+- LLM Multi-Model Comparison Dashboard (production-ready)
+- 5 stub modules with TODO tickets (PLAT-2035→2040)
+- Mycelial architecture blueprint (100,000+ words)
+
+## Recommended Next Steps
+1. Deploy LLM Dashboard to staging environment
+2. Implement Stripe.Session stub (PLAT-2035) for billing revenue
+3. Begin Week 1-2 mycelial transformation (protocol-based routing)
+4. Expand test coverage to 90%+ platform-wide
+5. Implement Redix client stub (PLAT-2040) for caching performance
+
+**Ready for directive.**
+```
+
+**Enforcement**:
+- **Priority**: P0 (Absolute Highest - System Critical)
+- **Trigger**: First message in new Claude Code session
+- **Automation**: Self-executing (no user prompt needed)
+- **Exceptions**: None - runs on EVERY session start
+- **Benefits**: Zero context loss, instant orientation, seamless continuity
+
+---
+
+### 1. Context Management Protocol (CRITICAL - ENFORCED FIRST)
+
+**ALL SESSIONS MUST AUTOMATICALLY SAVE AND LOAD CONTEXT**
+
+#### Automatic Context Management (Highest Priority):
+
+**AT SESSION START** (see Section 0 above for automatic startup protocol)
+
+**BEFORE starting ANY work**:
+1. Check for latest session context in `.claude/session-context/`
+2. Load most recent matching context file
+3. Review previous session objectives and state
+4. Resume from last known checkpoint
+
+**DURING active work**:
+1. Maintain running log of all actions
+2. Auto-save context every 30 minutes
+3. Save context before switching agents
+4. Save context after major milestones
+
+**AT END of session**:
+1. **MANDATORY** final context save to `.claude/session-context/YYYY-MM-DD-{description}-session.md`
+2. Include: objectives, actions, files modified, deliverables, decisions, next steps
+3. Verify context file written successfully
+4. Confirm restoration instructions included
+
+**Context File Requirements**:
+- **Mandatory Content**: Complete mission/task description, all actions with timestamps, all files modified/created, all deliverables, verification results, TODO tickets, key decisions, next steps, restoration instructions
+- **File Naming**: `.claude/session-context/YYYY-MM-DD-{agent-or-mission-name}-session.md`
+- **Format**: Markdown with clear sections, searchable headers, timestamped entries
+- **Size**: Comprehensive (no arbitrary limits) - capture complete context
+- **Verification**: Must be loadable by future sessions for full restoration
+
+**Context Sources Priority**:
+1. `.claude/session-context/` - Latest session contexts
+2. `.claude/reports/ARCHER-SUPREME-MISSION-ARCHIVE/` - Mission archives
+3. `.claude/todos/YYYY/MM/DD/` - Recent TODO contexts
+4. MCP Blackboard `context` frame - Live context
+
+**Enforcement**: ABSOLUTE - P0 Priority - 100% Required - No Exceptions
+**Violation**: Causes session context loss - Unacceptable
+
+See [AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md) Section "MANDATORY CONTEXT MANAGEMENT PROTOCOL" for complete protocol.
+
+---
+
+### 2. Agent Usage (STRICTLY ENFORCED)
 
 **ALWAYS use agents for ALL tasks via Supreme Coordinators → Specialized Agents**
 
-- Supreme: `/supreme_coordinator`, `/prismatic_supreme_commander`, `/strategic_command`, `/tactical_command`
+- Supreme: `/supreme_coordinator`, `/prismatic_supreme_commander`, `/strategic_command`, `/tactical_command`, `/archer-supreme`
 - Specialists: Phoenix LiveView, Database Core, Elixir Core, QA Testing/Review, Performance, UI/UX
 
-**Agent ecosystem**: 38+ agents (Supreme Command, Strategic/Tactical, Domain Specialists, Elite Commandos, Tactical Squads)
+**Agent ecosystem**: 180+ agents (Supreme Command, Strategic/Tactical, Domain Specialists, Elite Commandos, Tactical Squads)
+**Context Requirement**: ALL agents MUST load context before starting and save context after completing
 See [AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md) for complete specs.
 
-### 2. MCP Coordination Protocol (MANDATORY)
+### 2.5. MCP Auto-Loading & Integration (PRODUCTION-READY)
+
+**Claude Code AUTOMATICALLY connects to 14+ MCP servers on startup** 🚀
+
+#### Overview
+
+The Prismatic Platform features a **production-grade, self-healing MCP ecosystem** that automatically:
+- Loads MCP servers from `.claude/mcp-servers.json` on startup
+- Monitors server health every 30 seconds
+- Auto-recovers failed servers with exponential backoff
+- Provides bidirectional Claude ↔ Prismatic integration
+
+#### Quick Start
+
+```bash
+# Setup MCP servers (one-time)
+./scripts/setup-mcp-servers.sh
+
+# Edit .env.mcp to add API keys
+vim .env.mcp
+
+# Start server (MCP servers auto-load)
+mix phx.server
+
+# Verify status
+mix mcp.status
+```
+
+#### Pre-Configured MCP Servers
+
+**Auto-Loaded on Startup**:
+1. **prismatic-mcp** (Priority 1) - Internal coordination, diagnostics, testing
+2. **context7** (Priority 2) - Up-to-date documentation for any library
+3. **github** (Priority 4) - Repository management, PRs, issues
+4. **gitlab** (Priority 13) - Repository, merge requests, CI/CD
+5. **postgres** (Priority 5) - Natural language database queries
+6. **filesystem** (Priority 3) - Enhanced file operations
+7. **memory** (Priority 10) - Persistent knowledge base across sessions
+
+**Optional Servers** (enable as needed):
+- **slack** - Team communication
+- **linear** - Project management
+- **sentry** - Error monitoring
+- **puppeteer** - Browser automation
+- **brave-search** - Web search
+- **google-drive** - Document management
+
+#### Usage in Claude Code
+
+```bash
+# Example 1: Use context7 for up-to-date docs
+"use context7 to show me the latest Phoenix LiveView 1.0 form handling"
+
+# Example 2: Query database with natural language
+"query the users table for all admins created in the last 30 days"
+
+# Example 3: Execute Prismatic diagnostic
+"run a compile scan to check for warnings"
+
+# Example 4: GitHub integration
+"create a GitHub issue for the new authentication feature"
+```
+
+#### CLI Tools
+
+```bash
+# Show MCP server status
+mix mcp.status
+mix mcp.status --detailed
+mix mcp.status --json
+
+# Load/reload servers
+mix mcp.load                # Load all enabled servers
+mix mcp.load context7       # Load specific server
+mix mcp.load --force        # Force reload
+
+# Manage configuration
+mix mcp.config              # Show config
+mix mcp.config --validate   # Validate config
+mix mcp.config --enable slack          # Enable server
+mix mcp.config --disable linear        # Disable server
+mix mcp.config --set-priority github 3 # Set priority
+```
+
+#### Programmatic API
+
+```elixir
+# McpAutoLoader
+PrismaticClaude.McpAutoLoader.load_all()
+PrismaticClaude.McpAutoLoader.load_server("context7")
+PrismaticClaude.McpAutoLoader.health_status()
+PrismaticClaude.McpAutoLoader.toggle_server("slack", true)
+
+# McpConnector (Prismatic MCP Bridge)
+PrismaticClaude.Bridges.McpConnector.describe()
+PrismaticClaude.Bridges.McpConnector.exec_tool("compile_scan", %{})
+PrismaticClaude.Bridges.McpConnector.status()
+```
+
+#### Configuration
+
+Edit `.claude/mcp-servers.json` to customize:
+- Enable/disable servers
+- Set loading priority (1 = highest)
+- Configure auto-loading behavior
+- Add custom MCP servers
+
+Edit `.env.mcp` to add API keys:
+```bash
+MCP_TOKEN=<***REMOVED***>              # Required
+CONTEXT7_API_KEY=<your-key>         # Optional
+GITHUB_TOKEN=<***REMOVED***>           # Optional
+GITLAB_TOKEN=<***REMOVED***>           # Optional
+DATABASE_URL=<postgres-url>         # Optional
+```
+
+#### Health Monitoring
+
+MCP servers are automatically health-checked every 30 seconds:
+- `:healthy` - Server responding normally
+- `:degraded` - Server responding slowly
+- `:unhealthy` - Server not responding (auto-recovery triggered)
+- `:not_loaded` - Server not loaded
+
+#### Telemetry
+
+MCP operations emit telemetry events:
+```elixir
+[:prismatic_claude, :mcp_auto_loader, :servers_loaded]
+[:prismatic_claude, :mcp_auto_loader, :server_loaded]
+[:prismatic_claude, :mcp_auto_loader, :server_failed]
+[:prismatic_claude, :mcp_connector, :connected]
+[:prismatic_claude, :mcp_connector, :tool_executed]
+```
+
+#### Documentation
+
+- **[MCP-INTEGRATION.md](.claude/docs/MCP-INTEGRATION.md)** - Complete integration guide
+- **[MCP-USAGE-GUIDE.md](.claude/mcp/MCP-USAGE-GUIDE.md)** - Multi-instance coordination
+- **[MCP-SETUP.md](.claude/docs/MCP-SETUP.md)** - Detailed setup instructions
+
+**ENFORCEMENT**: MCP auto-loading is MANDATORY and runs on every `mix phx.server` startup.
+
+---
+
+### 3. MCP Coordination Protocol (MANDATORY)
 
 **ALL agent operations use Model Context Protocol for coordination**
 

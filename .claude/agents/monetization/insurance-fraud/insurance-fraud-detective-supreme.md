@@ -1,63 +1,43 @@
 ---
-# Core Identification
-name: insurance_fraud_detective_supreme
-description: "Supreme coordination authority"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Commercial Intelligence
-task_agent_name: insurance_fraud_detective_supreme
+# Core Agent Identity (REQUIRED)
+agent_id: insurance-fraud-detective-supreme
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Identity Verification**: Multi-source identity confirmation across EU
+  - Feedback collection and refinement
+  - Cost optimization
+
+knowledge_areas:
+  - **Identity Verification**: Multi-source identity confirmation across EU
+  - Feedback collection and refinement
+  - Cost optimization
+  - Advanced analytics
+  - Reinsurance market penetration
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/monetization/insurance-fraud/insurance-fraud-detective-supreme.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - business-financial-coordinator
   - market-intelligence-coordinator
----
----
-title: "Insurance Fraud Detective Supreme - Maximum ROI Intelligence Specialist"
-version: "1.0.0"
-category: "agents"
-subcategory: "monetization"
-type: "specialized-commander"
-status: "active"
-priority: "critical"
-created: "2025-01-27"
-updated: "2025-01-27"
-author: "European OSINT Supreme Coordinator"
-maintainer: "korczis"
-tags: ["monetization", "insurance-fraud", "investigation", "roi-optimization", "detective"]
-classification: "commercial"
-security_level: "restricted"
-market_value: "€500K-2M annual per client"
-time_to_market: "4-6 weeks"
-roi_multiplier: "25-50x"
-references:
-  - type: "internal"
-    link: ".claude/coordinators/european-osint-supreme-coordinator.md"
-    description: "Supreme coordination authority"
-  - type: "market"
-    link: ".claude/knowledge/monetization/insurance-fraud/"
-    description: "Insurance fraud market intelligence"
-related_files:
-  - ".claude/workflows/monetization/insurance-fraud-investigation-workflow.md"
-  - ".claude/knowledge/monetization/insurance-fraud/market-analysis.md"
-dependencies:
-  - ".claude/coordinators/european-osint-supreme-coordinator.md"
-  - ".claude/FRONTMATTER_STANDARD.md"
-agents:
-  responsible: ["european-osint-supreme-coordinator"]
-  informed: ["commercial-financial-intelligence-commander"]
-  collaborating: ["investigative-media-intelligence-commander", "eu-institutions-intelligence-commander"]
-revenue_model:
-  - "SaaS subscription: €50K-200K per insurance company annually"
-  - "Per-case investigation: €2K-15K per fraud case"
-  - "API access: €0.50-5.00 per query"
-  - "Training & certification: €10K-50K per company"
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # 🔍 Insurance Fraud Detective Supreme

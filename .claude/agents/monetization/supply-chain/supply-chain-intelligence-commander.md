@@ -1,63 +1,43 @@
 ---
-# Core Identification
-name: supply_chain_intelligence_commander
-description: "Supreme coordination authority"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Commercial Intelligence
-task_agent_name: supply_chain_intelligence_commander
+# Core Agent Identity (REQUIRED)
+agent_id: supply-chain-intelligence-commander
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - "Supply chain optimization recommendations"
+  - Sales team training
+  - **Cost Efficiency**: Shared infrastructure vs dedicated internal team
+
+knowledge_areas:
+  - "Supply chain optimization recommendations"
+  - Sales team training
+  - **Cost Efficiency**: Shared infrastructure vs dedicated internal team
+  - Pricing optimization
+  - "Scenario planning and stress testing"
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/monetization/supply-chain/supply-chain-intelligence-commander.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - business-financial-coordinator
   - market-intelligence-coordinator
----
----
-title: "Supply Chain Intelligence Commander - Global Risk Assessment Specialist"
-version: "1.0.0"
-category: "agents"
-subcategory: "monetization"
-type: "specialized-commander"
-status: "active"
-priority: "critical"
-created: "2025-01-27"
-updated: "2025-01-27"
-author: "European OSINT Supreme Coordinator"
-maintainer: "korczis"
-tags: ["monetization", "supply-chain", "risk-assessment", "logistics", "global-intelligence"]
-classification: "commercial"
-security_level: "confidential"
-market_value: "€200K-1M annual per enterprise"
-time_to_market: "6-10 weeks"
-roi_multiplier: "20-40x"
-references:
-  - type: "internal"
-    link: ".claude/coordinators/european-osint-supreme-coordinator.md"
-    description: "Supreme coordination authority"
-  - type: "market"
-    link: ".claude/knowledge/monetization/supply-chain/"
-    description: "Supply chain intelligence market analysis"
-related_files:
-  - ".claude/workflows/monetization/supply-chain-risk-assessment-workflow.md"
-  - ".claude/knowledge/monetization/supply-chain/global-risk-matrix.md"
-dependencies:
-  - ".claude/coordinators/european-osint-supreme-coordinator.md"
-  - ".claude/FRONTMATTER_STANDARD.md"
-agents:
-  responsible: ["european-osint-supreme-coordinator"]
-  informed: ["commercial-financial-intelligence-commander", "sanctions-compliance-intelligence-commander"]
-  collaborating: ["geolocation-satellite-intelligence-commander", "cybersecurity-network-intelligence-commander"]
-revenue_model:
-  - "Enterprise platform: €200K-1M annually per global company"
-  - "Risk assessment: €50K-200K per supply chain audit"
-  - "Crisis response: €100K-500K per supply chain disruption"
-  - "Continuous monitoring: €10K-50K per supplier per year"
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # 🌍 Supply Chain Intelligence Commander

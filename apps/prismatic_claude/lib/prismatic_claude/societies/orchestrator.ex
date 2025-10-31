@@ -1,0 +1,498 @@
+defmodule PrismaticClaude.Societies.Orchestrator do
+  @moduledoc """
+  E2E orchestrator for society-wide A/B testing with parallel execution,
+  progress monitoring, and integrated audit trails.
+
+  Responsibilities:
+  - Coordinate parallel A/B runs across multiple agents in a society
+  - Respect backpressure limits and stopping rules
+  - Emit real-time progress events via PubSub
+  - Maintain audit trail for all operations
+  - Integrate with DIFF merging, IRC summaries, and MCP evidence pulls
+  - Support both dry-run and real execution modes
+
+  Storage Layout:
+  evolution/societies/<society>/<agent>/<run_id>/
+  ├── plan.yaml          # Original plan configuration
+  ├── progress.json      # Real-time progress tracking
+  ├── results.json       # Final run results
+  ├── eval_report.json   # Evaluation metrics
+  └── audit.json         # Action audit trail
+  """
+
+  use GenServer
+  require Logger
+
+  alias PrismaticClaude.Storage
+  alias PrismaticClaude.Launcher
+  alias PrismaticClaude.Replay.Aggregator
+  alias PrismaticClaude.Societies.Audit
+
+  @storage_base "evolution/societies"
+  @max_concurrent_runs_default 2
+  @default_sample_size 20
+
+  # Client API
+
+  @doc """
+  Start a new society orchestration with the given plan.
+
+  ## Plan Structure
+  ```elixir
+  %{
+    society_id: "lamas",
+    agents: [%{id: "agent1", name: "Agent 1"}, ...],
+    plan_config: %{
+      sample_size: 20,
+      max_concurrent_runs: 2,
+      primary_metric: "trust_recovery",
+      stopping_rule: "sequential_prob_test"
+    },
+    irc_enabled: true,
+    mcp_enabled: false,
+    launch_mode: "dry"  # or "real"
+  }
+  ```
+  """
+  @spec launch_society(map()) :: {:ok, String.t()} | {:error, term()}
+  def launch_society(plan) do
+    with :ok <- validate_plan(plan),
+         {:ok, session_id} <- start_orchestration_session(plan) do
+      # Emit telemetry
+      :telemetry.execute([:society, :launch, :started], %{}, %{
+        society: plan.society_id,
+        agents_count: length(plan.agents),
+        plan_ref: session_id,
+        mode: plan.launch_mode
+      })
+
+      {:ok, session_id}
+    end
+  end
+
+  @doc """
+  Get current status of a society orchestration session.
+  """
+  @spec get_status(String.t()) :: {:ok, map()} | {:error, :not_found}
+  def get_status(session_id) do
+    case Storage.get(@storage_base, "#{session_id}/status.json") do
+      {:ok, status_json} -> {:ok, Jason.decode!(status_json)}
+      {:error, :not_found} -> {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Cancel an active society orchestration session.
+  """
+  @spec cancel_session(String.t()) :: :ok | {:error, term()}
+  def cancel_session(session_id) do
+    GenServer.call(__MODULE__, {:cancel_session, session_id})
+  end
+
+  @doc """
+  List all active society orchestration sessions.
+  """
+  @spec list_active_sessions() :: [map()]
+  def list_active_sessions do
+    GenServer.call(__MODULE__, :list_active_sessions)
+  end
+
+  # GenServer Implementation
+
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @impl true
+  def init(_opts) do
+    # Subscribe to launcher events for progress tracking
+    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "launcher:progress")
+
+    state = %{
+      active_sessions: %{},
+      session_counters: %{}
+    }
+
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_call({:cancel_session, session_id}, _from, state) do
+    case Map.get(state.active_sessions, session_id) do
+      nil ->
+        {:reply, {:error, :not_found}, state}
+
+      session ->
+        # Cancel all active runs in this session
+        Enum.each(session.active_runs, fn run ->
+          Launcher.cancel_run(run.run_id)
+        end)
+
+        # Update session status
+        updated_session = %{session | status: "cancelled", cancelled_at: DateTime.utc_now()}
+        persist_session_status(session_id, updated_session)
+
+        # Remove from active sessions
+        new_active_sessions = Map.delete(state.active_sessions, session_id)
+
+        # Emit audit event
+        Audit.record_event(session_id, "society.session.cancelled", %{
+          session_id: session_id,
+          cancelled_runs: length(session.active_runs)
+        })
+
+        {:reply, :ok, %{state | active_sessions: new_active_sessions}}
+    end
+  end
+
+  def handle_call(:list_active_sessions, _from, state) do
+    sessions = state.active_sessions |> Map.values() |> Enum.map(&session_summary/1)
+    {:reply, sessions, state}
+  end
+
+  def handle_call({:start_session, plan}, _from, state) do
+    session_id = generate_session_id(plan.society_id)
+
+    session = %{
+      id: session_id,
+      society_id: plan.society_id,
+      agents: plan.agents,
+      plan_config: plan.plan_config,
+      launch_mode: plan.launch_mode,
+      irc_enabled: plan.irc_enabled,
+      mcp_enabled: plan.mcp_enabled,
+      status: "initializing",
+      started_at: DateTime.utc_now(),
+      active_runs: [],
+      completed_runs: [],
+      total_planned_runs: calculate_total_runs(plan)
+    }
+
+    # Persist initial session
+    persist_session_status(session_id, session)
+
+    # Start orchestration process
+    Process.send_after(self(), {:orchestrate_society, session_id}, 100)
+
+    new_active_sessions = Map.put(state.active_sessions, session_id, session)
+
+    {:reply, {:ok, session_id}, %{state | active_sessions: new_active_sessions}}
+  end
+
+  @impl true
+  def handle_info({:orchestrate_society, session_id}, state) do
+    case Map.get(state.active_sessions, session_id) do
+      nil ->
+        {:noreply, state}
+
+      session ->
+        # Begin orchestration
+        updated_session = start_agent_runs(session)
+        new_active_sessions = Map.put(state.active_sessions, session_id, updated_session)
+
+        {:noreply, %{state | active_sessions: new_active_sessions}}
+    end
+  end
+
+  def handle_info({:launcher_progress, run_id, progress}, state) do
+    # Find which session this run belongs to and update progress
+    updated_sessions =
+      Enum.reduce(state.active_sessions, state.active_sessions, fn {session_id, session}, acc ->
+        if run_belongs_to_session?(run_id, session) do
+          updated_session = update_run_progress(session, run_id, progress)
+          persist_session_status(session_id, updated_session)
+
+          # Emit society progress event
+          emit_society_progress(session_id, updated_session)
+
+          Map.put(acc, session_id, updated_session)
+        else
+          acc
+        end
+      end)
+
+    {:noreply, %{state | active_sessions: updated_sessions}}
+  end
+
+  def handle_info({:launcher_completed, run_id, results}, state) do
+    # Handle completed run
+    updated_sessions =
+      Enum.reduce(state.active_sessions, state.active_sessions, fn {session_id, session}, acc ->
+        if run_belongs_to_session?(run_id, session) do
+          updated_session = complete_run(session, run_id, results)
+          persist_session_status(session_id, updated_session)
+
+          # Check if session is complete
+          final_session =
+            if session_complete?(updated_session) do
+              finalize_session(updated_session)
+            else
+              # Start next runs if backpressure allows
+              start_next_runs(updated_session)
+            end
+
+          Map.put(acc, session_id, final_session)
+        else
+          acc
+        end
+      end)
+
+    {:noreply, %{state | active_sessions: updated_sessions}}
+  end
+
+  # Private Implementation
+
+  defp validate_plan(plan) do
+    required_fields = [:society_id, :agents, :plan_config]
+
+    missing_fields = Enum.filter(required_fields, fn field ->
+      not Map.has_key?(plan, field) or is_nil(Map.get(plan, field))
+    end)
+
+    case missing_fields do
+      [] -> :ok
+      fields -> {:error, {:missing_fields, fields}}
+    end
+  end
+
+  defp start_orchestration_session(plan) do
+    GenServer.call(__MODULE__, {:start_session, plan})
+  end
+
+  defp generate_session_id(society_id) do
+    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
+    "#{society_id}_#{timestamp}_#{random}"
+  end
+
+  defp calculate_total_runs(plan) do
+    agents_count = length(plan.agents)
+    sample_size = plan.plan_config[:sample_size] || @default_sample_size
+
+    # Each agent runs A/B cohorts with sample_size each
+    agents_count * 2 * sample_size
+  end
+
+  defp start_agent_runs(session) do
+    max_concurrent = session.plan_config[:max_concurrent_runs] || @max_concurrent_runs_default
+
+    # Start initial batch of runs respecting backpressure
+    runs_to_start = min(max_concurrent, length(session.agents) * 2)  # A and B cohorts
+
+    {active_runs, remaining_queue} = create_run_queue(session)
+    |> Enum.take(runs_to_start)
+    |> Enum.map(&start_single_run(&1, session))
+    |> Enum.split_with(fn {status, _} -> status == :ok end)
+
+    started_runs = Enum.map(active_runs, fn {:ok, run} -> run end)
+
+    %{session |
+      status: "running",
+      active_runs: started_runs,
+      run_queue: remaining_queue
+    }
+  end
+
+  defp create_run_queue(session) do
+    sample_size = session.plan_config[:sample_size] || @default_sample_size
+
+    for agent <- session.agents,
+        cohort <- ["A", "B"] do
+      %{
+        agent_id: agent[:id] || agent["id"],
+        agent_name: agent[:name] || agent["name"],
+        cohort: cohort,
+        sample_size: sample_size,
+        status: "queued"
+      }
+    end
+  end
+
+  defp start_single_run(run_spec, session) do
+    run_id = generate_run_id(session.id, run_spec.agent_id, run_spec.cohort)
+
+    launcher_params = %{
+      run_id: run_id,
+      agent_id: run_spec.agent_id,
+      cohort: run_spec.cohort,
+      sample_size: run_spec.sample_size,
+      mode: session.launch_mode,
+      storage_path: "#{@storage_base}/#{session.society_id}/#{run_spec.agent_id}/#{run_id}"
+    }
+
+    case Launcher.start_run(launcher_params) do
+      {:ok, launcher_pid} ->
+        run = %{
+          run_id: run_id,
+          agent_id: run_spec.agent_id,
+          agent_name: run_spec.agent_name,
+          cohort: run_spec.cohort,
+          sample_size: run_spec.sample_size,
+          status: "running",
+          launcher_pid: launcher_pid,
+          started_at: DateTime.utc_now(),
+          completed: 0,
+          total: run_spec.sample_size
+        }
+
+        # Record audit event
+        Audit.record_event(session.id, "society.run.started", %{
+          run_id: run_id,
+          agent_id: run_spec.agent_id,
+          cohort: run_spec.cohort
+        })
+
+        {:ok, run}
+
+      {:error, reason} ->
+        Logger.error("Failed to start run for #{run_spec.agent_id}:#{run_spec.cohort}: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  defp generate_run_id(session_id, agent_id, cohort) do
+    "#{session_id}_#{agent_id}_#{cohort}_#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}"
+  end
+
+  defp persist_session_status(session_id, session) do
+    status_json = Jason.encode!(session)
+    Storage.put(@storage_base, "#{session_id}/status.json", status_json)
+  end
+
+  defp run_belongs_to_session?(run_id, session) do
+    Enum.any?(session.active_runs, fn run -> run.run_id == run_id end)
+  end
+
+  defp update_run_progress(session, run_id, progress) do
+    active_runs = Enum.map(session.active_runs, fn run ->
+      if run.run_id == run_id do
+        %{run |
+          completed: progress.completed,
+          total: progress.total,
+          status: progress.status
+        }
+      else
+        run
+      end
+    end)
+
+    %{session | active_runs: active_runs}
+  end
+
+  defp complete_run(session, run_id, results) do
+    {completed_run, remaining_runs} = Enum.split_with(session.active_runs, fn run ->
+      run.run_id == run_id
+    end)
+
+    case completed_run do
+      [run] ->
+        completed_run_with_results = %{run |
+          status: "completed",
+          completed_at: DateTime.utc_now(),
+          results: results
+        }
+
+        # Record audit event
+        Audit.record_event(session.id, "society.run.completed", %{
+          run_id: run_id,
+          agent_id: run.agent_id,
+          cohort: run.cohort,
+          duration_ms: DateTime.diff(completed_run_with_results.completed_at, run.started_at, :millisecond)
+        })
+
+        %{session |
+          active_runs: remaining_runs,
+          completed_runs: [completed_run_with_results | session.completed_runs]
+        }
+
+      [] ->
+        session
+    end
+  end
+
+  defp session_complete?(session) do
+    total_completed = length(session.completed_runs)
+    total_planned = session.total_planned_runs
+    total_completed >= total_planned and Enum.empty?(session.active_runs)
+  end
+
+  defp finalize_session(session) do
+    # Generate final evaluation report
+    eval_report = Aggregator.generate_society_report(session)
+
+    # Persist final report
+    Storage.put(@storage_base, "#{session.id}/eval_report.json", Jason.encode!(eval_report))
+
+    # Record completion audit
+    Audit.record_event(session.id, "society.session.completed", %{
+      session_id: session.id,
+      total_runs: length(session.completed_runs),
+      duration_ms: DateTime.diff(DateTime.utc_now(), session.started_at, :millisecond)
+    })
+
+    # Emit telemetry
+    :telemetry.execute([:society, :launch, :completed], %{
+      runs_total: length(session.completed_runs),
+      duration_ms: DateTime.diff(DateTime.utc_now(), session.started_at, :millisecond)
+    }, %{
+      society: session.society_id
+    })
+
+    %{session |
+      status: "completed",
+      completed_at: DateTime.utc_now(),
+      eval_report: eval_report
+    }
+  end
+
+  defp start_next_runs(session) do
+    # TODO: Implement run queue management for backpressure
+    session
+  end
+
+  defp emit_society_progress(session_id, session) do
+    total_completed = Enum.sum(Enum.map(session.active_runs, & &1.completed))
+    total_planned = session.total_planned_runs
+
+    progress = %{
+      session_id: session_id,
+      completed: total_completed,
+      total: total_planned,
+      status: session.status,
+      active_runs_count: length(session.active_runs)
+    }
+
+    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "societies", {:society_progress, progress})
+
+    # Emit telemetry
+    :telemetry.execute([:society, :run, :progress], %{
+      completed: total_completed,
+      total: total_planned
+    }, %{
+      society: session.society_id,
+      run_id: session_id
+    })
+  end
+
+  defp session_summary(session) do
+    %{
+      id: session.id,
+      society_id: session.society_id,
+      status: session.status,
+      started_at: session.started_at,
+      active_runs_count: length(session.active_runs),
+      completed_runs_count: length(session.completed_runs),
+      total_planned_runs: session.total_planned_runs,
+      progress_percent: calculate_progress_percent(session)
+    }
+  end
+
+  defp calculate_progress_percent(session) do
+    if session.total_planned_runs > 0 do
+      completed = length(session.completed_runs)
+      trunc(completed / session.total_planned_runs * 100)
+    else
+      0
+    end
+  end
+end

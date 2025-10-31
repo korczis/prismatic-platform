@@ -171,7 +171,9 @@ defmodule PrismaticWeb.Router do
     get "/auth/mfa/complete", AuthController, :mfa_complete
 
     # Health check endpoint for deployment monitoring (less strict rate limiting)
+    # Health check endpoint for deployment monitoring (less strict rate limiting)
     get "/health", ApiController, :health
+    get "/health.json", HealthController, :index
 
     # Prometheus metrics endpoint for monitoring (less strict rate limiting)
     get "/metrics", MetricsController, :index
@@ -185,7 +187,7 @@ defmodule PrismaticWeb.Router do
     pipe_through :secure_authenticated_browser
 
     live "/dashboard", RouteDashboardLive, :index
-    live "/performance", PrismaticWeb.Monitoring.PerformanceDashboardLive, :index
+    live "/performance", PerformanceDashboardLive, :index
   end
 
   scope "/", PrismaticWeb do
@@ -196,11 +198,18 @@ defmodule PrismaticWeb.Router do
 
     # Telemetry Infrastructure Dashboard
     live "/telemetry/dashboard", TelemetryDashboardLive, :index
+    live "/telemetry/metrics", TelemetryMetricsLive, :index
+
+    # Prompt Queue Dashboard
+    live "/queue/dashboard", PromptQueueDashboardLive, :index
 
     # Block D - Documentation Health Dashboard
     live "/docs/health", Docs.HealthLive, :index
 
     live "/system-health-panel", SystemHealthPanelLive, :index
+
+    # Platform Health Dashboard - Comprehensive component monitoring
+    live "/health-dashboard", HealthLive, :index
 
     # Keep old landing pages for reference
     live "/old-landing", LandingLive, :index
@@ -215,6 +224,9 @@ defmodule PrismaticWeb.Router do
 
     # LLM IRC Demo - Interactive chat interface demonstration
     live "/chat", LlmIrcDemoLive, :index
+
+    # One-Click Demo Run - 90-second time-to-value demonstration
+    live "/demo-run", DemoRunLive, :index
 
     # Cross-Domain Integration Dashboard - Ultimate Platform Oversight
     # live "/cross-domain", CrossDomainDashboardLive, :index
@@ -243,6 +255,13 @@ defmodule PrismaticWeb.Router do
     live "/llm/society/:society_id", LlmHubLive, :society
     live "/llm/agent/:agent_id", LlmHubLive, :agent
     live "/llm/conversation/:conversation_id", LlmHubLive, :conversation
+
+    # Flow Designer - Real-time LLM request flow visualization
+    live "/flow-designer", FlowDesignerLive, :index
+
+    # Replay Timeline - Session replay and analysis
+    live "/replay", ReplayTimelineLive, :index
+    live "/replay/:session_id", ReplayTimelineLive, :show
 
     # Prompt IDE - Interactive prompt engineering environment
     live "/prompt-ide", PromptIdeLiveSimple, :index
@@ -302,6 +321,7 @@ defmodule PrismaticWeb.Router do
     live "/kernel/blackboard", KernelBlackboardLive, :index
     live "/kernel/agents", KernelAgentsLive, :index
     live "/kernel/llm", KernelLlmLive, :index
+    live "/kernel/llm/comparison", LlmComparisonLive, :index
     live "/kernel/llm/:backend", KernelLlmDetailLive, :show
     live "/kernel/system", KernelSystemLive, :index
 
@@ -316,6 +336,9 @@ defmodule PrismaticWeb.Router do
     live "/kernel/adr", KernelAdrLive, :index
     live "/kernel/adr/:id", KernelAdrLive, :show
     live "/kernel/settings", KernelSettingsLive, :index
+
+    # Biological Systems Dashboard
+    live "/biological-systems", BiologicalSystemsLive, :index
 
     # AI Platform (keep existing)
     live "/kernel/ai-platform", KernelAiPlatformLive, :index
@@ -538,6 +561,12 @@ defmodule PrismaticWeb.Router do
     live "/ops/defensive/vulnerability-assessment/:execution_id", Ops.OperationExecutionLive, :show,
       private: %{operation_category: "defensive", operation_id: "vulnerability_assessment"}
 
+    # Claude Import & Diff - Mycelial 3-way merge with preview/apply
+    live "/claude-import", ClaudeImportLive, :index
+
+    # A/B Test Results - Mendel evolutionary testing results dashboard
+    live "/ab-results", AbResultsLive, :index
+
     # Crawler Dashboard - Real-time idner.cz crawler monitoring
     live "/crawler", CrawlerLive, :index
 
@@ -549,6 +578,10 @@ defmodule PrismaticWeb.Router do
 
     # OSINT Intelligence Hub routes
     live "/osint", OsintLive, :index
+
+    # ARCHER Supreme Investor Demo - Real OSINT Capabilities Showcase
+    live "/osint/investor-demo", Osint.InvestorDemoLive, :index
+
     live "/osint/graph", OsintGraphLive, :index
     live "/osint/graph/:investigation_id", OsintGraphLive, :investigation
 
@@ -743,6 +776,11 @@ defmodule PrismaticWeb.Router do
 
     # OPS Panel - MR-first operational automation
     live "/ops", OpsLive, :index
+
+    # Intelligence Export System - Archer Supreme Intelligence Operations
+    live "/intelligence-export", IntelligenceExportLive, :index
+    live "/intelligence-export/history", IntelligenceExportLive, :history
+    live "/intelligence-export/preview/:export_id", IntelligenceExportLive, :preview
   end
 
   # OpenAPI Documentation routes
@@ -879,6 +917,12 @@ defmodule PrismaticWeb.Router do
       get "/health-summary", ChartDataController, :health_summary
       get "/adapter/:adapter_name", ChartDataController, :adapter_detail
       post "/webhook", ChartDataController, :webhook
+    end
+
+    # Prompt Queue Export API - A3: Export + Visualization (Mycelial Unlock Plan)
+    scope "/queue" do
+      get "/export.json", PromptQueueExportController, :export_json
+      get "/export.csv", PromptQueueExportController, :export_csv
     end
 
     # TODO(PLAT-ROUTES): Investigation Platform API routes commented out - controller not yet implemented
@@ -1130,6 +1174,17 @@ defmodule PrismaticWeb.Router do
     # Audit Log Export API routes (Admin only)
     scope "/audit", API do
       get "/export", AuditController, :export
+    end
+
+    # Intelligence Export API routes (Admin only) - Archer Supreme Intelligence Operations
+    scope "/intel-export" do
+      get "/", IntelExportController, :index
+      get "/:id", IntelExportController, :show
+      get "/:id/download", IntelExportController, :download
+      get "/:id/status", IntelExportController, :status
+      get "/:id/preview", IntelExportController, :preview
+      post "/", IntelExportController, :create
+      delete "/:id", IntelExportController, :delete
     end
 
     # Block D - Documentation Health API routes

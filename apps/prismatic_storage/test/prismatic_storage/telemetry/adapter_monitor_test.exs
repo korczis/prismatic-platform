@@ -168,7 +168,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
       # Check immediately (before first cycle)
       alerts = AdapterMonitor.get_alerts(pid)
       assert is_list(alerts)
-      assert length(alerts) == 0
+      assert Enum.empty?(alerts)
 
       GenServer.stop(pid)
     end

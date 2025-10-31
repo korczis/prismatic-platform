@@ -40,7 +40,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
      |> assign(:current_society, nil)
      |> assign(:channels, [])
      |> assign(:current_channel, nil)
-     |> assign(:messages, [])
+     |> stream(:messages, [])
      |> assign(:input_value, "")
      |> assign(:streaming, false)
      |> assign(:typing, false)
@@ -63,7 +63,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
      |> assign(:current_society, society)
      |> assign(:channels, channels)
      |> assign(:current_channel, nil)
-     |> assign(:messages, [])}
+     |> stream(:messages, [], reset: true)}
   end
 
   def handle_event("select_channel", %{"channel-id" => id}, socket) do
@@ -73,7 +73,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
     {:noreply,
      socket
      |> assign(:current_channel, channel)
-     |> assign(:messages, messages)}
+     |> stream(:messages, messages, reset: true)}
   end
 
   def handle_event("search_societies", %{"search_query" => query}, socket) do
@@ -103,7 +103,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
 
       {:noreply,
        socket
-       |> update(:messages, &(&1 ++ [user_message]))
+       |> stream_insert(:messages, user_message)
        |> assign(:input_value, "")
        |> assign(:streaming, true)}
     else
@@ -119,7 +119,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
   def handle_event("new_conversation", _params, socket) do
     {:noreply,
      socket
-     |> assign(:messages, [])
+     |> stream(:messages, [], reset: true)
      |> assign(:input_value, "")}
   end
 
@@ -139,7 +139,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
 
     {:noreply,
      socket
-     |> update(:messages, &(&1 ++ [assistant_message]))
+     |> stream_insert(:messages, assistant_message)
      |> assign(:typing, false)
      |> assign(:streaming, false)}
   end
@@ -212,7 +212,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
               />
             <% else %>
               <.message_stream
-                messages={@messages}
+                streams={@streams}
                 typing={@typing}
                 loading_history={@loading_history}
                 on_load_history={JS.push("load_history")}

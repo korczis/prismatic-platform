@@ -336,7 +336,8 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
     # Rate limiting implementation using PrismaticCore.Auth.RateLimiter
     client_id = get_client_identifier(conn)
 
-    case PrismaticCore.Auth.RateLimiter.check_rate_limit(client_id, "eu_osint_api", 100, 60_000) do
+    # check_rate_limit/3 with opts parameter (not /4)
+    case PrismaticCore.Auth.RateLimiter.check_rate_limit(client_id, "eu_osint_api", limit: 100, window_ms: 60_000) do
       {:ok, _remaining} ->
         conn
 

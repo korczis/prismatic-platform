@@ -30,12 +30,15 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
     end
 
     test "enforces required keys" do
+      # Verify we can't create an invalid struct using struct!/2
+      # The Message struct requires: [:id, :type, :sender, :timestamp, :payload]
       assert_raise ArgumentError, fn ->
-        %Message{
-          id: "msg-001",
-          type: :task_request
-          # Missing required fields
-        }
+        struct!(Message, %{id: "msg-001", type: :task_request})
+      end
+
+      # Verify all required fields must be present
+      assert_raise ArgumentError, fn ->
+        struct!(Message, %{id: "msg-001", type: :task_request, sender: "agent-001"})
       end
     end
 
@@ -195,11 +198,15 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         payload: %{}
       }
 
+      # Verify we can't create an invalid struct using struct!/2
+      # The Envelope struct requires: [:message, :routing]
       assert_raise ArgumentError, fn ->
-        %Envelope{
-          message: message
-          # Missing routing
-        }
+        struct!(Envelope, %{message: message})
+      end
+
+      # Verify routing is required
+      assert_raise ArgumentError, fn ->
+        struct!(Envelope, %{routing: %Routing{strategy: :direct, destination: "agent-001"}})
       end
     end
 
@@ -279,31 +286,34 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
     test "supports broadcast routing" do
       routing = %Routing{
         strategy: :broadcast,
-        topic: "system-events"
+        destination: nil,
+        broadcast_topic: "system-events"
       }
 
       assert routing.strategy == :broadcast
-      assert routing.topic == "system-events"
+      assert routing.broadcast_topic == "system-events"
     end
 
     test "supports multicast routing" do
       routing = %Routing{
         strategy: :multicast,
-        recipients: ["agent-001", "agent-002", "agent-003"]
+        destination: ["agent-001", "agent-002", "agent-003"],
+        multicast_group: "email-agents"
       }
 
       assert routing.strategy == :multicast
-      assert length(routing.recipients) == 3
+      assert length(routing.destination) == 3
+      assert routing.multicast_group == "email-agents"
     end
 
     test "supports load-balanced routing" do
       routing = %Routing{
-        strategy: :load_balanced,
-        agent_pool: "email-intelligence-specialists"
+        strategy: :round_robin,
+        destination: "email-intelligence-specialists"
       }
 
-      assert routing.strategy == :load_balanced
-      assert routing.agent_pool == "email-intelligence-specialists"
+      assert routing.strategy == :round_robin
+      assert routing.destination == "email-intelligence-specialists"
     end
   end
 

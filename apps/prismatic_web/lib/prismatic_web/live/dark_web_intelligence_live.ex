@@ -28,6 +28,9 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
   @chart_update_interval 3_000
   @threat_severity_levels [:critical, :high, :medium, :low, :informational]
 
+  # Valid sub-routes for safe atom conversion
+  @valid_sub_routes ~w(monitoring threats marketplace credentials forums reports)a
+
   @impl true
   def mount(params, _session, socket) do
     # Extract sub-route from params
@@ -42,7 +45,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       |> assign(:entity_id, entity_id)
       |> assign(:entity_name, get_entity_name(entity_id))
       |> assign(:loading, true)
-      |> assign(:active_tab, String.to_atom(sub_route))
+      |> assign(:active_tab, safe_sub_route(sub_route))
 
     socket =
       if connected?(socket) do
@@ -94,7 +97,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       socket
       |> assign(:sub_route, sub_route)
       |> assign(:entity_id, entity_id)
-      |> assign(:active_tab, String.to_atom(sub_route))
+      |> assign(:active_tab, safe_sub_route(sub_route))
       |> update_data_for_route(sub_route)
 
     {:noreply, socket}
@@ -195,6 +198,15 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
   end
 
   # Private helper functions
+
+  defp safe_sub_route(route_string) when is_binary(route_string) do
+    atom = String.to_existing_atom(route_string)
+    if atom in @valid_sub_routes, do: atom, else: :monitoring
+  rescue
+    ArgumentError -> :monitoring
+  end
+
+  defp safe_sub_route(_), do: :monitoring
 
   defp get_entity_name("demo"), do: "Demo Organization"
   defp get_entity_name(entity_id), do: "Organization #{entity_id}"

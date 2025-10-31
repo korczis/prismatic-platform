@@ -35,7 +35,9 @@ defmodule PrismaticWeb.ChatLive do
   """
 
   use PrismaticWeb, :live_view
+
   alias Prismatic.LLM.RuntimeAdapter
+
   require Logger
 
   @providers [
@@ -119,30 +121,33 @@ defmodule PrismaticWeb.ChatLive do
       messages = [user_message | socket.assigns.messages]
 
       # Send request to RuntimeAdapter
-      send_request_result = RuntimeAdapter.send_request(
-        provider: socket.assigns.selected_provider,
-        prompt: message,
-        session_id: socket.assigns.session_id,
-        context: build_conversation_context(messages),
-        temperature: socket.assigns.temperature,
-        max_tokens: socket.assigns.max_tokens
-      )
+      send_request_result =
+        RuntimeAdapter.send_request(
+          provider: socket.assigns.selected_provider,
+          prompt: message,
+          session_id: socket.assigns.session_id,
+          context: build_conversation_context(messages),
+          temperature: socket.assigns.temperature,
+          max_tokens: socket.assigns.max_tokens
+        )
 
-      socket = case send_request_result do
-        {:ok, _response_data} ->
-          socket
-          |> assign(:messages, messages)
-          |> assign(:current_message, "")
-          |> assign(:is_streaming, true)
-          |> assign(:streaming_response, nil)
-          |> assign(:error, nil)
+      socket =
+        case send_request_result do
+          {:ok, _response_data} ->
+            socket
+            |> assign(:messages, messages)
+            |> assign(:current_message, "")
+            |> assign(:is_streaming, true)
+            |> assign(:streaming_response, nil)
+            |> assign(:error, nil)
 
-        {:error, reason} ->
-          error_message = format_error_message(reason)
-          socket
-          |> assign(:error, error_message)
-          |> assign(:is_streaming, false)
-      end
+          {:error, reason} ->
+            error_message = format_error_message(reason)
+
+            socket
+            |> assign(:error, error_message)
+            |> assign(:is_streaming, false)
+        end
 
       {:noreply, socket}
     else
@@ -171,6 +176,7 @@ defmodule PrismaticWeb.ChatLive do
     case Float.parse(temp_str) do
       {temperature, ""} when temperature >= 0.0 and temperature <= 2.0 ->
         {:noreply, assign(socket, :temperature, temperature)}
+
       _ ->
         {:noreply, socket}
     end
@@ -181,6 +187,7 @@ defmodule PrismaticWeb.ChatLive do
     case Integer.parse(tokens_str) do
       {max_tokens, ""} when max_tokens > 0 and max_tokens <= 8000 ->
         {:noreply, assign(socket, :max_tokens, max_tokens)}
+
       _ ->
         {:noreply, socket}
     end
@@ -279,7 +286,7 @@ defmodule PrismaticWeb.ChatLive do
   ## Private Functions
 
   defp generate_session_id do
-    "chat_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+    "chat_" <> (8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower))
   end
 
   defp create_user_message(content, session_id) do
@@ -290,7 +297,7 @@ defmodule PrismaticWeb.ChatLive do
       timestamp: DateTime.utc_now(),
       session_id: session_id,
       metadata: %{
-        word_count: String.split(content) |> length(),
+        word_count: content |> String.split() |> length(),
         character_count: String.length(content)
       }
     }
@@ -304,26 +311,31 @@ defmodule PrismaticWeb.ChatLive do
       provider: provider,
       timestamp: DateTime.utc_now(),
       session_id: session_id,
-      metadata: Map.merge(%{
-        word_count: String.split(content) |> length(),
-        character_count: String.length(content)
-      }, metrics)
+      metadata:
+        Map.merge(
+          %{
+            word_count: content |> String.split() |> length(),
+            character_count: String.length(content)
+          },
+          metrics
+        )
     }
   end
 
   defp generate_message_id do
-    "msg_" <> (:crypto.strong_rand_bytes(6) |> Base.encode16(case: :lower))
+    "msg_" <> (6 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower))
   end
 
   defp build_conversation_context(messages) do
     # Build context from recent messages (last 10 for performance)
-    recent_messages = messages
-    |> Enum.take(10)
-    |> Enum.reverse()
-    |> Enum.map(fn msg ->
-      role = if msg.type == :user, do: :user, else: :assistant
-      %{role: role, content: msg.content}
-    end)
+    recent_messages =
+      messages
+      |> Enum.take(10)
+      |> Enum.reverse()
+      |> Enum.map(fn msg ->
+        role = if msg.type == :user, do: :user, else: :assistant
+        %{role: role, content: msg.content}
+      end)
 
     %{
       conversation_id: "chat_conversation",
@@ -362,15 +374,16 @@ defmodule PrismaticWeb.ChatLive do
 
   defp handle_complete_response(socket, response_data) do
     # Create assistant message from complete response
-    assistant_message = create_assistant_message(
-      response_data.content,
-      response_data.provider,
-      socket.assigns.session_id,
-      %{
-        duration_ms: response_data.duration_ms,
-        request_id: response_data.request_id
-      }
-    )
+    assistant_message =
+      create_assistant_message(
+        response_data.content,
+        response_data.provider,
+        socket.assigns.session_id,
+        %{
+          duration_ms: response_data.duration_ms,
+          request_id: response_data.request_id
+        }
+      )
 
     messages = [assistant_message | socket.assigns.messages]
 
@@ -398,9 +411,11 @@ defmodule PrismaticWeb.ChatLive do
 
       {:error, _issues} ->
         # Set all providers as unhealthy
-        unhealthy_status = Enum.reduce(@providers, %{}, fn provider, acc ->
-          Map.put(acc, provider.id, %{available: false, healthy: false})
-        end)
+        unhealthy_status =
+          Enum.reduce(@providers, %{}, fn provider, acc ->
+            Map.put(acc, provider.id, %{available: false, healthy: false})
+          end)
+
         assign(socket, :provider_health, unhealthy_status)
     end
   end
@@ -434,7 +449,8 @@ defmodule PrismaticWeb.ChatLive do
   end
 
   defp take_messages_before(messages, message_id) do
-    Enum.reduce_while(messages, [], fn msg, acc ->
+    messages
+    |> Enum.reduce_while([], fn msg, acc ->
       if msg.id == message_id do
         {:halt, acc}
       else
@@ -450,18 +466,18 @@ defmodule PrismaticWeb.ChatLive do
         {:ok, Jason.encode!(messages, pretty: true)}
 
       "markdown" ->
-        markdown_content = messages
-        |> Enum.reverse()
-        |> Enum.map(&format_message_markdown/1)
-        |> Enum.join("\n\n")
+        markdown_content =
+          messages
+          |> Enum.reverse()
+          |> Enum.map_join("\n\n", &format_message_markdown/1)
 
         {:ok, markdown_content}
 
       "txt" ->
-        text_content = messages
-        |> Enum.reverse()
-        |> Enum.map(&format_message_text/1)
-        |> Enum.join("\n\n")
+        text_content =
+          messages
+          |> Enum.reverse()
+          |> Enum.map_join("\n\n", &format_message_text/1)
 
         {:ok, text_content}
 
@@ -515,6 +531,7 @@ defmodule PrismaticWeb.ChatLive do
   end
 
   defp format_duration(nil), do: ""
+
   defp format_duration(duration_ms) when is_number(duration_ms) do
     cond do
       duration_ms < 1000 -> "#{duration_ms}ms"
@@ -522,6 +539,7 @@ defmodule PrismaticWeb.ChatLive do
       true -> "#{Float.round(duration_ms / 60_000, 1)}m"
     end
   end
+
   defp format_duration(_), do: ""
 
   defp message_classes(message) do
@@ -543,5 +561,6 @@ defmodule PrismaticWeb.ChatLive do
   defp word_count(text) when is_binary(text) do
     text |> String.split() |> length()
   end
+
   defp word_count(_), do: 0
 end

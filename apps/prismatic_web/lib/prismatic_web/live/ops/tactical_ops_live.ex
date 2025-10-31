@@ -321,8 +321,7 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
     status =
       try do
         case Commander.health_check() do
-          {:ok, :healthy} -> :healthy
-          {:ok, status} -> status
+          {:ok, _health_info} -> :healthy
           _ -> :unknown
         end
       catch

@@ -51,6 +51,11 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   alias Prismatic.Societies
   alias Prismatic.Societies.Events
 
+  # Valid panel names for safe atom conversion
+  @valid_panels ~w(agents modalities blackboard inspector metrics)a
+
+  # Valid entity types for safe atom conversion
+  @valid_entity_types ~w(agent society blackboard)a
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
@@ -93,11 +98,11 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
     socket =
       case params do
         %{"panel" => panel} ->
-          assign(socket, :active_panel, String.to_atom(panel))
+          assign(socket, :active_panel, safe_panel(panel))
 
         %{"entity_type" => type, "entity_id" => id} ->
           socket
-          |> assign(:selected_entity, {String.to_atom(type), id})
+          |> assign(:selected_entity, {safe_entity_type(type), id})
           |> assign(:inspector_open, true)
           |> load_entity_details()
 
@@ -112,7 +117,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   def handle_event("switch_panel", %{"panel" => panel}, socket) do
     socket =
       socket
-      |> assign(:active_panel, String.to_atom(panel))
+      |> assign(:active_panel, safe_panel(panel))
       |> push_patch(to: ~p"/playground?panel=#{panel}")
 
     {:noreply, socket}
@@ -120,7 +125,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   @impl true
   def handle_event("select_entity", %{"type" => type, "id" => id}, socket) do
-    entity = {String.to_atom(type), id}
+    entity = {safe_entity_type(type), id}
 
     socket =
       socket
@@ -188,7 +193,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         %{"entity_type" => type, "entity_id" => id, "modality" => modality, "value" => value_str},
         socket
       ) do
-    entity_type = String.to_atom(type)
+    entity_type = safe_entity_type(type)
 
     case Float.parse(value_str) do
       {value, _} ->
@@ -406,6 +411,25 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   ## Panel Components
 
+  # Safe atom conversion helpers
+  defp safe_panel(panel_string) when is_binary(panel_string) do
+    atom = String.to_existing_atom(panel_string)
+    if atom in @valid_panels, do: atom, else: :agents
+  rescue
+    ArgumentError -> :agents
+  end
+
+  defp safe_panel(_), do: :agents
+
+  defp safe_entity_type(type_string) when is_binary(type_string) do
+    atom = String.to_existing_atom(type_string)
+    if atom in @valid_entity_types, do: atom, else: :agent
+  rescue
+    ArgumentError -> :agent
+  end
+
+  defp safe_entity_type(_), do: :agent
+
   defp panel_tab(assigns) do
     ~H"""
     <button
@@ -422,13 +446,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
     >
       <.icon
         name={@icon}
-        class={[
-          "w-5 h-5 mr-2",
-          if(@panel == @active_panel,
-            do: "text-indigo-500 dark:text-indigo-400",
-            else: "text-gray-400 group-hover:text-gray-500 dark:group-hover:text-gray-300"
-          )
-        ]}
+        class={"w-5 h-5 mr-2 #{if @panel == @active_panel, do: "text-indigo-500 dark:text-indigo-400", else: "text-gray-400 group-hover:text-gray-500 dark:group-hover:text-gray-300"}"}
       />
       {@label}
     </button>
@@ -838,7 +856,15 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         socket
 
       {entity_type, entity_id} ->
-        case Cognition.replay(entity_type, entity_id, timestamp) do
+        # Wrap in try-rescue to make both success and error clauses reachable
+        result =
+          try do
+            Cognition.replay(entity_type, entity_id, timestamp)
+          rescue
+            error -> {:error, {:exception_raised, error}}
+          end
+
+        case result do
           {:ok, snapshot} ->
             assign(socket, :entity_snapshot, snapshot)
 

@@ -71,57 +71,59 @@ defmodule PrismaticWeb.InvestigationLive do
     socket = assign(socket, :creating_loading, true)
 
     # Create new investigation society
-    case InvestigationPlatform.create_investigation_society(name, %{ico: subject}) do
-      {:ok, society_id, _config} ->
-        # Alpine-Mycelial Integration: Telemetry event for investigation created
-        :telemetry.execute(
-          [:prismatic_web, :investigation, :created],
-          %{
-            timestamp: System.system_time(),
-            investigation_id: society_id
-          },
-          %{
-            user_id: socket.assigns[:current_user][:id],
-            name: name,
-            subject: subject
-          }
-        )
+    result = InvestigationPlatform.create_investigation_society(name, %{ico: subject})
 
-        # PubSub broadcast for real-time updates
-        Phoenix.PubSub.broadcast(Prismatic.PubSub, "investigations:global", {
-          :investigation_created,
-          %{id: society_id, name: name, subject: subject, user_id: socket.assigns[:current_user][:id]}
-        })
+    # TODO(ARCHER-SUPREME-001): Uncomment success clause when InvestigationPlatform.create_investigation_society/2 is fully implemented [priority:high, feature]
+    # Currently this function only returns {:error, :not_implemented}, making the success clause unreachable
+    # {:ok, society_id, _config} ->
+    #   # Alpine-Mycelial Integration: Telemetry event for investigation created
+    #   :telemetry.execute(
+    #     [:prismatic_web, :investigation, :created],
+    #     %{
+    #       timestamp: System.system_time(),
+    #       investigation_id: society_id
+    #     },
+    #     %{
+    #       user_id: socket.assigns[:current_user][:id],
+    #       name: name,
+    #       subject: subject
+    #     }
+    #   )
+    #
+    #   # PubSub broadcast for real-time updates
+    #   Phoenix.PubSub.broadcast(Prismatic.PubSub, "investigations:global", {
+    #     :investigation_created,
+    #     %{id: society_id, name: name, subject: subject, user_id: socket.assigns[:current_user][:id]}
+    #   })
+    #
+    #   socket =
+    #     socket
+    #     |> assign(:creating, false)
+    #     |> assign(:creating_loading, false)
+    #     |> push_navigate(to: ~p"/investigations/#{society_id}")
+    #
+    #   {:noreply, socket}
+    {:error, reason} = result
+    # Alpine-Mycelial Integration: Telemetry event for error
+    :telemetry.execute(
+      [:prismatic_web, :investigation, :error],
+      %{
+        timestamp: System.system_time()
+      },
+      %{
+        user_id: socket.assigns[:current_user][:id],
+        error: reason,
+        action: "create_investigation"
+      }
+    )
 
-        socket =
-          socket
-          |> assign(:creating, false)
-          |> assign(:creating_loading, false)
-          |> push_navigate(to: ~p"/investigations/#{society_id}")
+    socket =
+      socket
+      |> assign(:creating, false)
+      |> assign(:creating_loading, false)
+      |> put_flash(:error, "Failed to create investigation: #{inspect(reason)}")
 
-        {:noreply, socket}
-
-      {:error, reason} ->
-        # Alpine-Mycelial Integration: Telemetry event for error
-        :telemetry.execute(
-          [:prismatic_web, :investigation, :error],
-          %{
-            timestamp: System.system_time()
-          },
-          %{
-            user_id: socket.assigns[:current_user][:id],
-            error: reason,
-            action: "create_investigation"
-          }
-        )
-
-        socket =
-          socket
-          |> assign(:creating_loading, false)
-          |> put_flash(:error, "Failed to create investigation: #{inspect(reason)}")
-
-        {:noreply, socket}
-    end
+    {:noreply, socket}
   end
 
   def handle_event("toggle_create_form", _params, socket) do
@@ -212,55 +214,57 @@ defmodule PrismaticWeb.InvestigationLive do
     # Set loading state
     socket = assign(socket, :evidence_loading, true)
 
-    case InvestigationPlatform.create_evidence_package(investigation_id) do
-      {:ok, package} ->
-        # Alpine-Mycelial Integration: Telemetry event for evidence package created
-        :telemetry.execute(
-          [:prismatic_web, :investigation, :evidence_package_created],
-          %{
-            timestamp: System.system_time(),
-            investigation_id: investigation_id,
-            package_id: package.package_id
-          },
-          %{
-            user_id: socket.assigns[:current_user][:id]
-          }
-        )
+    # Create evidence package
+    result = InvestigationPlatform.create_evidence_package(investigation_id)
 
-        # PubSub broadcast for real-time updates
-        Phoenix.PubSub.broadcast(Prismatic.PubSub, "investigations:#{investigation_id}", {
-          :evidence_package_created,
-          %{package_id: package.package_id, investigation_id: investigation_id}
-        })
+    # TODO(ARCHER-SUPREME-002): Uncomment success clause when InvestigationPlatform.create_evidence_package/1 is fully implemented [priority:high, feature]
+    # Currently this function only returns {:error, :not_implemented}, making the success clause unreachable
+    # {:ok, package} ->
+    #   # Alpine-Mycelial Integration: Telemetry event for evidence package created
+    #   :telemetry.execute(
+    #     [:prismatic_web, :investigation, :evidence_package_created],
+    #     %{
+    #       timestamp: System.system_time(),
+    #       investigation_id: investigation_id,
+    #       package_id: package.package_id
+    #     },
+    #     %{
+    #       user_id: socket.assigns[:current_user][:id]
+    #     }
+    #   )
+    #
+    #   # PubSub broadcast for real-time updates
+    #   Phoenix.PubSub.broadcast(Prismatic.PubSub, "investigations:#{investigation_id}", {
+    #     :evidence_package_created,
+    #     %{package_id: package.package_id, investigation_id: investigation_id}
+    #   })
+    #
+    #   socket =
+    #     socket
+    #     |> assign(:evidence_loading, false)
+    #     |> put_flash(:success, "Evidence package created: #{package.package_id}")
+    #
+    #   {:noreply, socket}
+    {:error, reason} = result
+    # Alpine-Mycelial Integration: Telemetry event for error
+    :telemetry.execute(
+      [:prismatic_web, :investigation, :error],
+      %{
+        timestamp: System.system_time()
+      },
+      %{
+        user_id: socket.assigns[:current_user][:id],
+        error: reason,
+        action: "create_evidence_package"
+      }
+    )
 
-        socket =
-          socket
-          |> assign(:evidence_loading, false)
-          |> put_flash(:success, "Evidence package created: #{package.package_id}")
+    socket =
+      socket
+      |> assign(:evidence_loading, false)
+      |> put_flash(:error, "Failed to create package: #{inspect(reason)}")
 
-        {:noreply, socket}
-
-      {:error, reason} ->
-        # Alpine-Mycelial Integration: Telemetry event for error
-        :telemetry.execute(
-          [:prismatic_web, :investigation, :error],
-          %{
-            timestamp: System.system_time()
-          },
-          %{
-            user_id: socket.assigns[:current_user][:id],
-            error: reason,
-            action: "create_evidence_package"
-          }
-        )
-
-        socket =
-          socket
-          |> assign(:evidence_loading, false)
-          |> put_flash(:error, "Failed to create package: #{inspect(reason)}")
-
-        {:noreply, socket}
-    end
+    {:noreply, socket}
   end
 
   # Memory-safe phase validation
@@ -781,4 +785,25 @@ defmodule PrismaticWeb.InvestigationLive do
         "Finding: #{finding.id}"
     end
   end
+end
+
+# TODO(PLAT-001): Implement InvestigationPlatform module with full investigation workflow [priority:high]
+defmodule InvestigationPlatform do
+  @moduledoc """
+  Placeholder module for investigation platform functionality.
+  This module provides stub implementations until the full investigation
+  workflow system is integrated.
+  """
+
+  @doc "Stub: Get investigation findings"
+  def get_findings(_investigation_id), do: []
+
+  @doc "Stub: Create investigation society"
+  def create_investigation_society(_name, _params), do: {:error, :not_implemented}
+
+  @doc "Stub: Execute investigation phase"
+  def execute_phase(_investigation_id, _phase), do: {:error, :not_implemented}
+
+  @doc "Stub: Create evidence package"
+  def create_evidence_package(_investigation_id), do: {:error, :not_implemented}
 end

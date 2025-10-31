@@ -5,16 +5,16 @@
       <div class="flex items-center space-x-3">
         <.icon name="hero-chat-bubble-left-right" class="h-6 w-6 text-blue-600" />
         <h1 class="text-lg font-semibold text-gray-900 dark:text-white">Chat</h1>
-
-        <!-- Session Info -->
+        
+<!-- Session Info -->
         <div class="hidden sm:flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
           <span>Session:</span>
           <code class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-xs">
-            <%= String.slice(@session_id, -8, 8) %>
+            {String.slice(@session_id, -8, 8)}
           </code>
           <%= if @session_stats.request_count do %>
             <span>•</span>
-            <span><%= @session_stats.request_count %> requests</span>
+            <span>{@session_stats.request_count} requests</span>
           <% end %>
         </div>
       </div>
@@ -32,7 +32,7 @@
                 value={provider.id}
                 selected={@selected_provider == provider.id}
               >
-                <%= provider.name %>
+                {provider.name}
                 <%= if Map.get(@provider_health, provider.id) do %>
                   <%= case @provider_health[provider.id] do %>
                     <% %{healthy: true} -> %>
@@ -47,8 +47,8 @@
             <% end %>
           </select>
         </div>
-
-        <!-- Settings Button -->
+        
+<!-- Settings Button -->
         <button
           type="button"
           class="p-2 text-gray-500 rounded-lg hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700"
@@ -56,8 +56,8 @@
         >
           <.icon name="hero-cog-6-tooth" class="w-5 h-5" />
         </button>
-
-        <!-- Clear Button -->
+        
+<!-- Clear Button -->
         <button
           type="button"
           class="p-2 text-gray-500 rounded-lg hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700"
@@ -68,8 +68,8 @@
         </button>
       </div>
     </div>
-
-    <!-- Settings Panel -->
+    
+<!-- Settings Panel -->
     <%= if @show_settings do %>
       <div class="mt-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
         <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-3">Chat Settings</h3>
@@ -78,7 +78,7 @@
           <!-- Temperature -->
           <div>
             <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Temperature: <%= @temperature %>
+              Temperature: {@temperature}
             </label>
             <input
               type="range"
@@ -95,8 +95,8 @@
               <span>Creative</span>
             </div>
           </div>
-
-          <!-- Max Tokens -->
+          
+<!-- Max Tokens -->
           <div>
             <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
               Max Tokens
@@ -113,10 +113,12 @@
             />
           </div>
         </div>
-
-        <!-- Export Options -->
+        
+<!-- Export Options -->
         <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-600">
-          <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Export Conversation</h4>
+          <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
+            Export Conversation
+          </h4>
           <div class="flex space-x-2">
             <button
               type="button"
@@ -147,18 +149,18 @@
       </div>
     <% end %>
   </div>
-
-  <!-- Error Display -->
+  
+<!-- Error Display -->
   <%= if @error do %>
     <div class="mx-4 mt-4 p-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400">
       <div class="flex items-center">
         <.icon name="hero-exclamation-circle" class="w-4 h-4 mr-2" />
-        <%= @error %>
+        {@error}
       </div>
     </div>
   <% end %>
-
-  <!-- Chat Messages -->
+  
+<!-- Chat Messages -->
   <div class="flex-1 overflow-y-auto px-4 py-4 space-y-4" id="chat-messages">
     <%= if @messages == [] do %>
       <!-- Welcome Message -->
@@ -168,8 +170,8 @@
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
           Start a conversation with your selected AI provider
         </p>
-
-        <!-- Provider Health Status -->
+        
+<!-- Provider Health Status -->
         <div class="mt-4 space-y-2">
           <%= for provider <- @providers do %>
             <% health = Map.get(@provider_health, provider.id, %{}) %>
@@ -181,8 +183,9 @@
                   %{available: true} -> "bg-yellow-500"
                   _ -> "bg-red-500"
                 end
-              ]}></div>
-              <span class="text-gray-600 dark:text-gray-400"><%= provider.name %></span>
+              ]}>
+              </div>
+              <span class="text-gray-600 dark:text-gray-400">{provider.name}</span>
               <span class={[
                 "text-xs",
                 case health do
@@ -225,10 +228,10 @@
           ]}>
             <!-- Message Content -->
             <div class="text-sm">
-              <%= message.content %>
+              {message.content}
             </div>
-
-            <!-- Message Metadata -->
+            
+<!-- Message Metadata -->
             <div class={[
               "flex items-center justify-between mt-2 text-xs",
               if message.type == :user do
@@ -239,22 +242,22 @@
             ]}>
               <div class="flex items-center space-x-2">
                 <%= if message.type == :assistant and Map.get(message, :provider) do %>
-                  <span class="font-medium"><%= message.provider %></span>
+                  <span class="font-medium">{message.provider}</span>
                 <% end %>
 
                 <%= if Map.get(message.metadata, :duration_ms) do %>
-                  <span>• <%= format_duration(message.metadata.duration_ms) %></span>
+                  <span>• {format_duration(message.metadata.duration_ms)}</span>
                 <% end %>
 
                 <%= if Map.get(message.metadata, :word_count) do %>
-                  <span>• <%= message.metadata.word_count %> words</span>
+                  <span>• {message.metadata.word_count} words</span>
                 <% end %>
               </div>
 
               <div class="flex items-center space-x-1">
-                <span><%= Calendar.strftime(message.timestamp, "%H:%M") %></span>
-
-                <!-- Retry Button (for user messages) -->
+                <span>{Calendar.strftime(message.timestamp, "%H:%M")}</span>
+                
+<!-- Retry Button (for user messages) -->
                 <%= if message.type == :user do %>
                   <button
                     type="button"
@@ -272,41 +275,49 @@
         </div>
       <% end %>
     <% end %>
-
-    <!-- Streaming Response -->
+    
+<!-- Streaming Response -->
     <%= if @is_streaming and @streaming_response do %>
       <div class="flex justify-start">
         <div class="max-w-xs lg:max-w-md px-4 py-2 rounded-lg shadow-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700">
           <div class="text-sm">
-            <%= @streaming_response %>
+            {@streaming_response}
             <span class="inline-block w-2 h-4 bg-gray-400 animate-pulse ml-1"></span>
           </div>
           <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
-            <span class="font-medium"><%= @selected_provider %></span>
+            <span class="font-medium">{@selected_provider}</span>
             <span>• streaming...</span>
           </div>
         </div>
       </div>
     <% end %>
-
-    <!-- Typing Indicator -->
+    
+<!-- Typing Indicator -->
     <%= if @is_streaming and is_nil(@streaming_response) do %>
       <div class="flex justify-start">
         <div class="max-w-xs px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
           <div class="flex items-center space-x-1 text-gray-500">
             <div class="flex space-x-1">
               <div class="w-1 h-1 bg-gray-400 rounded-full animate-bounce"></div>
-              <div class="w-1 h-1 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
-              <div class="w-1 h-1 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+              <div
+                class="w-1 h-1 bg-gray-400 rounded-full animate-bounce"
+                style="animation-delay: 0.1s"
+              >
+              </div>
+              <div
+                class="w-1 h-1 bg-gray-400 rounded-full animate-bounce"
+                style="animation-delay: 0.2s"
+              >
+              </div>
             </div>
-            <span class="text-xs ml-2"><%= @selected_provider %> is thinking...</span>
+            <span class="text-xs ml-2">{@selected_provider} is thinking...</span>
           </div>
         </div>
       </div>
     <% end %>
   </div>
-
-  <!-- Message Input -->
+  
+<!-- Message Input -->
   <div class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 px-4 py-4">
     <form phx-submit="send_message" class="flex space-x-2">
       <div class="flex-1 relative">
@@ -320,10 +331,10 @@
           disabled={@is_streaming}
           maxlength={@max_message_length}
         ></textarea>
-
-        <!-- Character Counter -->
+        
+<!-- Character Counter -->
         <div class="absolute bottom-2 right-2 text-xs text-gray-400">
-          <%= String.length(@current_message) %>/<%= @max_message_length %>
+          {String.length(@current_message)}/{@max_message_length}
         </div>
       </div>
 
@@ -339,14 +350,22 @@
         <% end %>
       </button>
     </form>
-
-    <!-- Typing Indicator -->
+    
+<!-- Typing Indicator -->
     <%= if @is_typing do %>
       <div class="mt-2 text-xs text-gray-500 dark:text-gray-400 flex items-center">
         <div class="flex space-x-1 mr-2">
           <div class="w-1 h-1 bg-gray-400 rounded-full animate-pulse"></div>
-          <div class="w-1 h-1 bg-gray-400 rounded-full animate-pulse" style="animation-delay: 0.1s"></div>
-          <div class="w-1 h-1 bg-gray-400 rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+          <div
+            class="w-1 h-1 bg-gray-400 rounded-full animate-pulse"
+            style="animation-delay: 0.1s"
+          >
+          </div>
+          <div
+            class="w-1 h-1 bg-gray-400 rounded-full animate-pulse"
+            style="animation-delay: 0.2s"
+          >
+          </div>
         </div>
         <span>Typing...</span>
       </div>

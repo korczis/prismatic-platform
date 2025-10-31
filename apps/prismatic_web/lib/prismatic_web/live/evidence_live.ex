@@ -143,9 +143,9 @@ defmodule PrismaticWeb.EvidenceLive do
       {:ok, entry} ->
         socket =
           push_event(socket, "download-file", %{
-            data: Base.encode64(entry.content),
-            filename: entry.filename || "evidence_#{entry_id}.dat",
-            mimetype: entry.content_type || "application/octet-stream"
+            data: Base.encode64(Map.get(entry, :content, "")),
+            filename: Map.get(entry, :filename, "evidence_#{entry_id}.dat"),
+            mimetype: Map.get(entry, :content_type, "application/octet-stream")
           })
 
         {:noreply, socket}

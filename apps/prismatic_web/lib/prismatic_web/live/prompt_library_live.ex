@@ -111,25 +111,20 @@ defmodule PrismaticWeb.PromptLibraryLive do
 
   @impl true
   def handle_info(:load_prompts, socket) do
-    case PromptEngine.list_prompts() do
-      {:ok, prompts} ->
-        socket =
-          socket
-          |> assign(:prompts, prompts)
-          |> filter_prompts()
+    {:ok, prompts} = PromptEngine.list_prompts()
 
-        {:noreply, socket}
+    socket =
+      socket
+      |> assign(:prompts, prompts)
+      |> filter_prompts()
 
-      {:error, reason} ->
-        Logger.error("Failed to load prompts: #{inspect(reason)}")
-        {:noreply, put_flash(socket, :error, "Failed to load prompts")}
-    end
+    {:noreply, socket}
   end
 
   @impl true
   def handle_info(:execute_prompt, socket) do
     selected = socket.assigns.selected_prompt
-    params = convert_params(socket.assigns.params_form)
+    params = convert_params(socket.assigns.params_form, selected.required_params)
 
     case PromptEngine.run(selected.name, params) do
       {:ok, result} ->
@@ -158,28 +153,23 @@ defmodule PrismaticWeb.PromptLibraryLive do
   # Private Functions
 
   defp load_prompt_details(socket, prompt_name) do
-    case PromptEngine.get_metadata(prompt_name) do
-      {:ok, metadata} ->
-        # Initialize params form with required params
-        params_form =
-          Enum.reduce(metadata.required_params, %{}, fn param, acc ->
-            Map.put(acc, param, "")
-          end)
+    {:ok, metadata} = PromptEngine.get_metadata(prompt_name)
+    # Initialize params form with required params (safely access with default)
+    required_params = Map.get(metadata, :required_params, [])
 
-        # Load execution history
-        {:ok, history} = PromptEngine.get_history(prompt_name, limit: 5)
+    params_form =
+      Enum.reduce(required_params, %{}, fn param, acc ->
+        Map.put(acc, param, "")
+      end)
 
-        socket
-        |> assign(:selected_prompt, metadata)
-        |> assign(:params_form, params_form)
-        |> assign(:execution_history, history)
-        |> assign(:result, nil)
+    # Load execution history
+    {:ok, history} = PromptEngine.get_history(prompt_name, limit: 5)
 
-      {:error, _} ->
-        socket
-        |> assign(:selected_prompt, nil)
-        |> put_flash(:error, "Prompt not found")
-    end
+    socket
+    |> assign(:selected_prompt, metadata)
+    |> assign(:params_form, params_form)
+    |> assign(:execution_history, history)
+    |> assign(:result, nil)
   end
 
   defp filter_prompts(socket) do
@@ -211,9 +201,25 @@ defmodule PrismaticWeb.PromptLibraryLive do
     end)
   end
 
-  defp convert_params(params_form) do
+  defp convert_params(params_form, required_params) do
+    # Only convert parameters that are in the required params list
+    # Use String.to_existing_atom/1 to ensure atoms already exist
     Enum.reduce(params_form, %{}, fn {key, value}, acc ->
-      Map.put(acc, String.to_atom(key), value)
+      if key in required_params do
+        try do
+          atom_key = String.to_existing_atom(key)
+          Map.put(acc, atom_key, value)
+        rescue
+          ArgumentError ->
+            # Atom doesn't exist yet - keep as string key
+            Logger.warning("Parameter atom not found, using string key: #{key}")
+            Map.put(acc, key, value)
+        end
+      else
+        # Skip parameters not in required list
+        Logger.warning("Ignoring unexpected parameter: #{key}")
+        acc
+      end
     end)
   end
 

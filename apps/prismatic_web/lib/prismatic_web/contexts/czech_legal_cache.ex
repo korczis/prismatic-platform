@@ -30,8 +30,8 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
 
   """
   def create_cached_entity(attrs) do
-    attrs
-    |> CachedEntity.create_changeset()
+    %CachedEntity{}
+    |> CachedEntity.create_changeset(attrs)
     |> Repo.insert()
   end
 
@@ -41,7 +41,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
   Returns `{:ok, entity}` on success or `{:error, changeset}` on failure.
   """
   def upsert_cached_entity(attrs) do
-    changeset = CachedEntity.create_changeset(attrs)
+    changeset = CachedEntity.create_changeset(%CachedEntity{}, attrs)
 
     Repo.insert(changeset,
       on_conflict: {:replace_all_except, [:id, :inserted_at]},
@@ -171,7 +171,10 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
   """
   def track_access(%CachedEntity{} = entity) do
     entity
-    |> CachedEntity.access_changeset()
+    |> CachedEntity.access_changeset(%{
+      access_count: (entity.access_count || 0) + 1,
+      last_accessed: DateTime.utc_now()
+    })
     |> Repo.update()
   end
 

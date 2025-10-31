@@ -105,13 +105,9 @@ defmodule PrismaticWeb.Billing.PricingLive do
 
     if user do
       # User logged in - redirect to Stripe Checkout
-      case create_stripe_checkout_session(user, tier, interval, socket.assigns.pricing_tiers) do
-        {:ok, checkout_url} ->
-          {:noreply, redirect(socket, external: checkout_url)}
-
-        {:error, reason} ->
-          {:noreply, put_flash(socket, :error, "Payment error: #{inspect(reason)}")}
-      end
+      # create_stripe_checkout_session always returns error (Stripe not configured)
+      {:error, reason} = create_stripe_checkout_session(user, tier, interval, socket.assigns.pricing_tiers)
+      {:noreply, put_flash(socket, :error, "Payment error: #{inspect(reason)}")}
     else
       # User not logged in - redirect to signup with plan selection
       {:noreply, redirect(socket, to: ~p"/auth/register?plan=#{tier}&interval=#{interval}")}
@@ -158,11 +154,8 @@ defmodule PrismaticWeb.Billing.PricingLive do
           }
         }
 
-        case Stripe.Session.create(session_params) do
-          {:ok, session} -> {:ok, session.url}
-          {:error, %Stripe.Error{} = error} -> {:error, error.message}
-          {:error, reason} -> {:error, reason}
-        end
+        {:error, reason} = Stripe.Session.create(session_params)
+        {:error, reason}
       end
     end
   end

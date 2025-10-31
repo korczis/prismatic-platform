@@ -1,76 +1,43 @@
 ---
-# Core Identification
-name: archer_due_diligence_supreme
-description: Basic Identification
+# Core Agent Identity (REQUIRED)
+agent_id: archer-due-diligence-supreme
+agent_type: meta_coordinator
 version: 2.0.0
-last_updated: 2025-09-28
-category: Special Operations
-task_agent_name: archer_due_diligence_supreme
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L1
+command_authority: Strategic Command - Multi-domain coordination and mission planning
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Parallel Execution**: Multiple agents working simultaneously
+  - "Comprehensive DD [target]" → Full-spectrum multi-agent investigation
+  - **Prompt Utilization**: Optimal selection from 27,000 available prompts
+
+knowledge_areas:
+  - **Parallel Execution**: Multiple agents working simultaneously
+  - "Comprehensive DD [target]" → Full-spectrum multi-agent investigation
+  - **Prompt Utilization**: Optimal selection from 27,000 available prompts
+  - Unified timeline construction across jurisdictions
+  - **Capability Mapping**: Match agent capabilities to DD requirements
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/commandos/archer-due-diligence-supreme.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - supreme-coordinator
   - meta-coordinators
----
----
-# Basic Identification
-title: "ARCHER Due Diligence Supreme Commander - European Intelligence Operations"
-version: "2.0.0"
-category: "agents"
-subcategory: "commandos"
-type: "commander"
-status: "active"
-priority: "critical"
 
-# Temporal Metadata
-created: "2025-01-26"
-updated: "2025-01-27"
-author: "Claude AI"
-maintainer: "korczis"
+# Additional Expertise (OPTIONAL)
 
-# Classification & Discovery
-tags: ["archer-due-diligence", "supreme-commander", "european-intelligence", "osint-operations", "multi-agent-coordination", "cross-border-investigation", "business-intelligence"]
-classification: "internal"
-security_level: "top-secret"
+# Platform Integration (OPTIONAL)
 
-# Relationships & Navigation
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/agents/meta/archer-command-center.md"
-    description: "ARCHER command center operations"
-  - type: "internal"
-    link: ".claude/agents/specialists/czech-business-intelligence-specialist.md"
-    description: "Czech business intelligence specialist"
-  - type: "internal"
-    link: ".claude/prompts/european_library/README.md"
-    description: "European prompt library access"
-  - type: "internal"
-    link: ".claude/fragments/osint-prompts-library.md"
-    description: "OSINT prompts library patterns"
-related_files:
-  - ".claude/agents/commandos/archer-supreme.md"
-  - ".claude/agents/specialists/czech-legal-osint-specialist.md"
-  - ".claude/agents/specialists/european-intelligence-coordinator.md"
-  - ".claude/workflows/czech-due-diligence-standard.md"
-  - ".claude/workflows/european-investigation-workflow.md"
-dependencies:
-  - ".claude/agents/meta/archer-ecosystem.md"
-  - ".claude/knowledge/intelligence-operations/european-osint-protocols.md"
-
-# Agent System Integration
-agents:
-  responsible: ["archer-command-center"]
-  informed: ["czech-business-intelligence-specialist", "european-country-commanders", "archer-supreme"]
-  collaborating: ["czech-legal-osint-specialist", "financial-forensics-expert", "cross-border-investigators"]
+# Quality Standards (OPTIONAL)
 ---
 
 # ARCHER Due Diligence Supreme Commander

@@ -1,66 +1,43 @@
 ---
-# Core Identification
-name: social_engineering_specialist
-description: "LinkedIn intelligence for employee profiling"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Security
-task_agent_name: social_engineering_specialist
+# Core Agent Identity (REQUIRED)
+agent_id: social-engineering-specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Trust Building**: Rapport establishment, similarity principles, familiarity
+  - **Vulnerability Identification**: Human factor vulnerability assessment
+  - **Instant Messaging**: Chat and messaging platform social engineering
+
+knowledge_areas:
+  - **Trust Building**: Rapport establishment, similarity principles, familiarity
+  - **Vulnerability Identification**: Human factor vulnerability assessment
+  - **Instant Messaging**: Chat and messaging platform social engineering
+  - **Scope Limitations**: Clearly defined testing scope and boundaries
+  - **Social Media Mining**: LinkedIn, Facebook, Twitter comprehensive employee profiling
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/ethical-hacking/social-engineering-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - network-security-specialist
   - cyber-threat-intelligence-commander
----
----
-title: "Social Engineering Specialist - Human Factor Security Expert"
-version: "1.0.0"
-category: "agents"
-subcategory: "ethical-hacking"
-type: "certified-specialist"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["social-engineering", "human-factor", "osint", "phishing", "vishing", "pretexting", "physical-security"]
-classification: "restricted"
-security_level: "secret"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/social-network-intelligence/linkedin-intelligence-specialist.md"
-    description: "LinkedIn intelligence for employee profiling"
-  - type: "internal"
-    link: ".claude/agents/social-network-intelligence/facebook-intelligence-specialist.md"
-    description: "Facebook intelligence for personal profiling"
-  - type: "internal"
-    link: ".claude/agents/domain/email-intelligence-specialist.md"
-    description: "Email intelligence for phishing campaigns"
-  - type: "internal"
-    link: ".claude/fragments/advanced-osint-patterns.md"
-    description: "Advanced OSINT operational patterns"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/ethical-hacking/penetration-testing-specialist.md"
-  - ".claude/agents/ethical-hacking/physical-security-specialist.md"
-  - ".claude/agents/specialists/tier-2/social-media-network-analyst.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/social-network-intelligence/"
-  - ".claude/fragments/advanced-osint-patterns.md"
-
-agents:
-  responsible: ["technical-intelligence-commander"]
-  informed: ["archer-command-center", "human-security-team"]
-  collaborating: ["social-media-analysts", "phishing-simulation-team", "security-awareness-coordinator"]
+# Quality Standards (OPTIONAL)
 ---
 
 # Social Engineering Specialist

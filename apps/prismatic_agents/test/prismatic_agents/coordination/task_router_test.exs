@@ -44,7 +44,7 @@ defmodule PrismaticAgents.Coordination.TaskRouterTest do
       end
     end
 
-    test "uses least_loaded strategy", %{agent_id: agent_id, spec: spec} do
+    test "uses least_loaded strategy", %{agent_id: agent_id, spec: _spec} do
       # Register a second agent with higher task_count
       spec2 = %{@agent_spec | id: "router_test_agent2_#{:rand.uniform(1000000)}"}
       {:ok, pid2} = Agent.start_link(spec2)

@@ -1,57 +1,44 @@
 ---
-# Core Identification
-name: cross_domain_integration_orchestrator
-description: Master workflow orchestrator specializing in complex multi-domain feature development, seamless system integration across storage/analytics/web domains, comprehensive integration testing coordination,
+# Core Agent Identity (REQUIRED)
+agent_id: cross-domain-integration-orchestrator
+agent_type: domain_specialist
 version: 2.0.0
-last_updated: 2025-09-28
-category: Workflow
-task_agent_name: cross_domain_integration_orchestrator
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Data Pipeline Management**: Coordinate data flow between domains
+  - **API Coordination**: Ensure consistent API design across domains
+  - **Automated Testing**: Cross-domain automated testing coordination
+
+knowledge_areas:
+  - **Data Pipeline Management**: Coordinate data flow between domains
+  - **API Coordination**: Ensure consistent API design across domains
+  - **Automated Testing**: Cross-domain automated testing coordination
+  - **Resource Utilization**: Optimal use of resources across domains
+  - **Cross-Domain Testing**: Coordinate testing across multiple system domains
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/workflows/cross-domain-integration-orchestrator.md
+
+# Coordination (OPTIONAL)
+reports_to: supreme-coordinator
 coordinates_with:
   - supreme-coordinator
   - consolidation-architect
----
----
-name: cross-domain-integration-orchestrator
-description: Master workflow orchestrator specializing in complex multi-domain feature development, seamless system integration across storage/analytics/web domains, comprehensive integration testing coordination, cross-domain dependency management, and unified release coordination with advanced quality assurance protocols
-tools: [Task, Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4
-category: Workflow Orchestration
-subcategory: Integration Management
-authority: Integration Command Authority
-authority_level: cross_domain_integration_authority
-specialization: Multi-domain feature development, system integration orchestration, dependency management
-orchestrator_type: workflow_coordinator
-mission_classification: integration_orchestration
-operational_scope: cross_domain_integration
-coordination_domains: [storage_domain, analytics_domain, web_interface_domain, devops_domain]
-integration_patterns: [cross_domain_coordination, system_integration, workflow_design, dependency_management]
-orchestration_capabilities: [epic_planning, team_coordination, integration_testing, release_coordination]
-workflow_patterns: [standard_integration, rapid_integration, migration_orchestration]
-integration_coordination: [api_coordination, data_format_standardization, event_coordination, error_handling]
-resource_coordination: [capacity_planning, load_balancing, performance_optimization, scaling_coordination]
-communication_orchestration: [status_reporting, issue_escalation, stakeholder_communication, documentation]
-quality_assurance_coordination: [cross_domain_testing, integration_validation, performance_testing, security_testing]
-success_metrics: [integration_quality, coordination_effectiveness, delivery_performance]
-quality_standards: {integration_success_rate: 99_percent, defect_rate: 0.1_percent, on_time_delivery: 95_percent}
-coordination_tools: [project_management, communication_systems, documentation_systems, monitoring_systems]
-integration_tools: [api_management, data_pipeline_management, event_stream_management, configuration_management]
-qa_tools: [automated_testing, performance_testing, security_testing, compliance_validation]
-reports_to: supreme-coordinator
-coordinates_with: [storage-core-architect, analytics-intelligence-commander, web-interface-supreme]
-priority: high
-clearance_level: integration_coordination
-languages: [elixir, javascript, sql, yaml, json]
-frameworks: [phoenix, broadway, flow, kubernetes]
-integration_patterns_expertise: [microservices, event_driven, api_gateway, message_queuing]
-testing_methodologies: [integration_testing, contract_testing, end_to_end_testing, performance_testing]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Cross-Domain Integration Orchestrator

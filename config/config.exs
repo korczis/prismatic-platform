@@ -9,6 +9,10 @@
 # move said applications out of the umbrella.
 import Config
 
+# Import mycelial configuration system v2.0 (ARCHER SUPREME)
+# Using simplified mycelial config + modular registries
+import_config "hardcoded_extraction/mycelial_config_simple.exs"
+
 # Import MCP coordination configuration
 # import_config "mcp_coordination.exs"  # TEMPORARILY DISABLED - causing recursive import
 

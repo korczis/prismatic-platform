@@ -47,7 +47,6 @@ defmodule PrismaticWeb.PromptApiController do
   alias Prismatic.Repo.Pagination
   alias PrismaticWeb.PromptAnalytics
   alias PrismaticWeb.PromptLibrary
-  alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.LlmPrompts
 
   action_fallback PrismaticWeb.FallbackController
@@ -514,11 +513,12 @@ defmodule PrismaticWeb.PromptApiController do
   """
   def create_version(conn, %{"id" => id, "version" => version_params}) do
     with {:ok, prompt} <- PromptLibrary.get_prompt(id),
+         # Add current user to version params for create_version/2
+         enriched_params = Map.put(version_params, "user_id", get_current_user(conn)[:id]),
          {:ok, version} <-
            PromptLibrary.create_version(
              prompt.id,
-             version_params,
-             get_current_user(conn)
+             enriched_params
            ) do
       conn
       |> put_status(:created)

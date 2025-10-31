@@ -1,67 +1,43 @@
 ---
-# Core Identification
-name: penetration_testing_specialist
-description: "Telegram intelligence for infrastructure reconnaissance"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Security
-task_agent_name: penetration_testing_specialist
+# Core Agent Identity (REQUIRED)
+agent_id: penetration-testing-specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **theHarvester**: Email, subdomain, and people discovery
+  - **Serverless Security**: Lambda, Azure Functions security assessment
+  - **Cloud Configuration**: AWS, Azure, GCP security configuration assessment
+
+knowledge_areas:
+  - **theHarvester**: Email, subdomain, and people discovery
+  - **Serverless Security**: Lambda, Azure Functions security assessment
+  - **Cloud Configuration**: AWS, Azure, GCP security configuration assessment
+  - **Supply Chain Testing**: Supply chain security assessment with vendor intelligence
+  - **Lock Picking**: Physical lock security assessment and bypass techniques
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/ethical-hacking/penetration-testing-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - network-security-specialist
   - cyber-threat-intelligence-commander
----
----
-title: "Penetration Testing Specialist - Certified Ethical Hacking Expert"
-version: "1.0.0"
-category: "agents"
-subcategory: "ethical-hacking"
-type: "certified-specialist"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["ethical-hacking", "penetration-testing", "ceh", "oscp", "vulnerability-assessment", "security-testing", "osint-integrated"]
-classification: "restricted"
-security_level: "secret"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/social-network-intelligence/telegram-intelligence-specialist.md"
-    description: "Telegram intelligence for infrastructure reconnaissance"
-  - type: "internal"
-    link: ".claude/agents/domain/multi-engine-osint-specialist.md"
-    description: "Multi-engine OSINT for target intelligence"
-  - type: "internal"
-    link: ".claude/fragments/advanced-osint-patterns.md"
-    description: "Advanced OSINT operational patterns"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-    description: "Advanced intelligence methodologies"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/ethical-hacking/web-application-security-specialist.md"
-  - ".claude/agents/ethical-hacking/network-security-specialist.md"
-  - ".claude/agents/ethical-hacking/social-engineering-specialist.md"
-  - ".claude/agents/specialists/tier-1/technical-intelligence-commander.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/domain/multi-engine-osint-specialist.md"
-  - ".claude/fragments/advanced-osint-patterns.md"
-
-agents:
-  responsible: ["technical-intelligence-commander"]
-  informed: ["archer-command-center", "cyber-security-team"]
-  collaborating: ["osint-specialists", "vulnerability-assessment-team", "red-team-coordinator"]
+# Quality Standards (OPTIONAL)
 ---
 
 # Penetration Testing Specialist

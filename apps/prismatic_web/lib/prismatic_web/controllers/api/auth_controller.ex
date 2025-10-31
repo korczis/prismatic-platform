@@ -120,24 +120,15 @@ defmodule PrismaticWeb.API.AuthController do
 
     case Guardian.decode_and_verify(refresh_token, %{"typ" => "refresh"}) do
       {:ok, claims} ->
-        case Guardian.resource_from_claims(claims) do
-          {:ok, user} ->
-            # Generate new access token
-            {:ok, new_token, _claims} = Guardian.encode_and_sign(user, %{}, ttl: {1, :hour})
+        {:ok, user} = Guardian.resource_from_claims(claims)
+        # Generate new access token
+        {:ok, new_token, _claims} = Guardian.encode_and_sign(user, %{}, ttl: {1, :hour})
 
-            Logger.info("API token refresh successful for user: #{user.id}")
+        Logger.info("API token refresh successful for user: #{user.id}")
 
-            json(conn, %{
-              token: new_token
-            })
-
-          {:error, reason} ->
-            Logger.error("API token refresh error - user not found: #{inspect(reason)}")
-
-            conn
-            |> put_status(:unauthorized)
-            |> json(%{error: "Invalid refresh token"})
-        end
+        json(conn, %{
+          token: new_token
+        })
 
       {:error, reason} ->
         Logger.warning("API token refresh failed: #{inspect(reason)}")
@@ -159,7 +150,7 @@ defmodule PrismaticWeb.API.AuthController do
   Client should discard tokens on logout.
   """
   def logout(conn, _params) do
-    # TODO: Implement token blacklist if needed
+    # TODO(PLAT-2001): Implement token blacklist if needed [priority:low, security]
     Logger.info("API logout")
 
     json(conn, %{message: "Logged out successfully"})

@@ -11,6 +11,13 @@ defmodule Prismatic.LLM.Clients.OpenRouter do
   require Logger
 
   @impl Prismatic.LLM.Client
+  def execute(prompt, opts \\ %{}) do
+    Logger.info("OpenRouter client not implemented, using Local adapter for execute/2")
+    # Delegate to local for now
+    Prismatic.LLM.Clients.Local.execute(prompt, opts)
+  end
+
+  @impl Prismatic.LLM.Client
   def run(model, prompt, opts \\ []) do
     Logger.info("OpenRouter client not implemented, using Local adapter")
     # Delegate to local for now

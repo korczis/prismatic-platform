@@ -107,6 +107,26 @@ defmodule Prismatic.Societies do
   def get_society!(id), do: Repo.get!(Society, id)
 
   @doc """
+  Gets a society by ID (safe version).
+
+  ## Examples
+
+      iex> get_society("valid-id")
+      {:ok, %Society{}}
+
+      iex> get_society("nonexistent")
+      {:error, :not_found}
+
+  """
+  @spec get_society(binary()) :: {:ok, Society.t()} | {:error, :not_found}
+  def get_society(id) do
+    case Repo.get(Society, id) do
+      nil -> {:error, :not_found}
+      society -> {:ok, society}
+    end
+  end
+
+  @doc """
   Gets a society by name.
 
   ## Examples
@@ -402,6 +422,18 @@ defmodule Prismatic.Societies do
     |> Repo.all()
   end
 
+  @doc """
+  Gets society members by society ID (convenience function).
+  """
+  @spec get_society_members(String.t()) :: {:ok, [SocietyMember.t()]} | {:error, term()}
+  def get_society_members(society_id) do
+    case get_society!(society_id) do
+      society -> {:ok, list_members(society)}
+    end
+  rescue
+    Ecto.NoResultsError -> {:error, :not_found}
+  end
+
   ## Task Management
 
   @doc """
@@ -459,6 +491,50 @@ defmodule Prismatic.Societies do
     query
     |> order_by([t], desc: t.inserted_at)
     |> Repo.all()
+  end
+
+  @doc """
+  Lists society members by society ID (convenience function).
+  """
+  @spec list_society_members(String.t()) :: [SocietyMember.t()]
+  def list_society_members(society_id) do
+    case get_society!(society_id) do
+      society -> list_members(society)
+    end
+  rescue
+    Ecto.NoResultsError -> []
+  end
+
+  @doc """
+  Lists society tasks by society ID (convenience function).
+  """
+  @spec list_society_tasks(String.t()) :: [SocietyTask.t()]
+  def list_society_tasks(society_id) do
+    case get_society!(society_id) do
+      society -> list_tasks(society)
+    end
+  rescue
+    Ecto.NoResultsError -> []
+  end
+
+  @doc """
+  Lists society runs by society ID (convenience function).
+  """
+  @spec list_society_runs(String.t()) :: [map()]
+  def list_society_runs(society_id) do
+    # TODO(PLAT-002): Implement society runs tracking [priority:medium]
+    _ = society_id
+    []
+  end
+
+  @doc """
+  Lists society artifacts by society ID (convenience function).
+  """
+  @spec list_society_artifacts(String.t()) :: [map()]
+  def list_society_artifacts(society_id) do
+    # TODO(PLAT-003): Implement society artifacts tracking [priority:medium]
+    _ = society_id
+    []
   end
 
   ## Runtime Management

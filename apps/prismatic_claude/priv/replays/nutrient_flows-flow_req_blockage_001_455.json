@@ -1,0 +1,35 @@
+{
+  "scope": "nutrient_flows",
+  "value": {
+    "started_at": "2025-10-31T05:19:34.791575Z",
+    "metadata": {},
+    "request_id": "req_blockage_001",
+    "flow_id": "flow_req_blockage_001_455",
+    "entry_point": "unknown",
+    "completed_at": "2025-10-31T05:19:34.791587Z",
+    "pathway": [
+      {
+        "metadata": {},
+        "component": "fast_component",
+        "completed_at": "2025-10-31T05:19:34.791581Z",
+        "entered_at": "2025-10-31T05:19:34.791581Z",
+        "energy_cost": 0.1,
+        "transformation": {}
+      },
+      {
+        "metadata": {},
+        "component": "slow_component",
+        "completed_at": "2025-10-31T05:19:34.791584Z",
+        "entered_at": "2025-10-31T05:19:34.791584Z",
+        "energy_cost": 50.0,
+        "transformation": {}
+      }
+    ],
+    "total_energy_cost": 50.1,
+    "final_state": "success",
+    "offspring": []
+  },
+  "key": "flow_req_blockage_001_455",
+  "storage_type": "disk_fallback",
+  "stored_at": "2025-10-31T05:19:34.791634Z"
+}

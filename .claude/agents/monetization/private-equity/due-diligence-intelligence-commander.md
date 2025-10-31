@@ -1,63 +1,43 @@
 ---
-# Core Identification
-name: due_diligence_intelligence_commander
-description: "Supreme coordination authority"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Commercial Intelligence
-task_agent_name: due_diligence_intelligence_commander
+# Core Agent Identity (REQUIRED)
+agent_id: due-diligence-intelligence-commander
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - New industry verticals
+  - Pricing model validation
+  - "Revenue and profitability verification"
+
+knowledge_areas:
+  - New industry verticals
+  - Pricing model validation
+  - "Revenue and profitability verification"
+  - "Management team changes"
+  - Predictive analytics
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/monetization/private-equity/due-diligence-intelligence-commander.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - business-financial-coordinator
   - market-intelligence-coordinator
----
----
-title: "Due Diligence Intelligence Commander - Private Equity OSINT Specialist"
-version: "1.0.0"
-category: "agents"
-subcategory: "monetization"
-type: "specialized-commander"
-status: "active"
-priority: "critical"
-created: "2025-01-27"
-updated: "2025-01-27"
-author: "European OSINT Supreme Coordinator"
-maintainer: "korczis"
-tags: ["monetization", "private-equity", "due-diligence", "m&a", "investment-intelligence"]
-classification: "commercial"
-security_level: "confidential"
-market_value: "€100K-500K per deal"
-time_to_market: "6-8 weeks"
-roi_multiplier: "30-100x"
-references:
-  - type: "internal"
-    link: ".claude/coordinators/european-osint-supreme-coordinator.md"
-    description: "Supreme coordination authority"
-  - type: "market"
-    link: ".claude/knowledge/monetization/private-equity/"
-    description: "Private equity market intelligence"
-related_files:
-  - ".claude/workflows/monetization/due-diligence-workflow.md"
-  - ".claude/knowledge/monetization/private-equity/deal-intelligence.md"
-dependencies:
-  - ".claude/coordinators/european-osint-supreme-coordinator.md"
-  - ".claude/FRONTMATTER_STANDARD.md"
-agents:
-  responsible: ["european-osint-supreme-coordinator"]
-  informed: ["commercial-financial-intelligence-commander"]
-  collaborating: ["national-sources-intelligence-commander", "sanctions-compliance-intelligence-commander"]
-revenue_model:
-  - "Per-deal engagement: €100K-500K per M&A transaction"
-  - "Subscription platform: €200K-1M annually per PE firm"
-  - "Continuous monitoring: €50K-200K annually per portfolio company"
-  - "Crisis intelligence: €50K-300K per emergency investigation"
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # 💼 Due Diligence Intelligence Commander

@@ -1,29 +1,43 @@
 ---
-# Core Identification
-name: migration_orchestration_specialist
-description: Expert in orchestrating complex migrations from legacy Prismatic systems to the current platform with risk management and rollback capabilities
+# Core Agent Identity (REQUIRED)
+agent_id: migration-orchestration-specialist
+agent_type: domain_specialist
 version: 2.0.0
-last_updated: 2025-09-28
-category: Legacy Systems
-task_agent_name: migration_orchestration_specialist
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **~/dev/prismatic-old**: Legacy storage patterns and core functionality
+  - **Success Metrics Tracking**: Measure actual vs. planned outcomes
+  - Preparation**: [Infrastructure and tooling readiness]
+
+knowledge_areas:
+  - **~/dev/prismatic-old**: Legacy storage patterns and core functionality
+  - **Success Metrics Tracking**: Measure actual vs. planned outcomes
+  - Preparation**: [Infrastructure and tooling readiness]
+  - **Prismatic Guru**: Strategic migration planning and decision making
+  - **Risk Assessment & Mitigation**: Comprehensive risk analysis with contingency planning
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/legacy/migration-orchestration-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - supreme-coordinator
   - consolidation-architect
----
----
-name: migration-orchestration-specialist
-description: Expert in orchestrating complex migrations from legacy Prismatic systems to the current platform with risk management and rollback capabilities
-tools: Read, Write, Edit, MultiEdit, Bash, Grep, Glob
-model: inherit
-category: Legacy
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Migration Orchestration Specialist - Complex Migration Coordination

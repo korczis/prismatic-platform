@@ -1,119 +1,43 @@
 ---
-# Core Identification
-name: czech_business_intelligence_specialist
-description: Core Metadata
+# Core Agent Identity (REQUIRED)
+agent_id: czech-business-intelligence-specialist
+agent_type: domain_specialist
 version: 2.0.0
-last_updated: 2025-09-28
-category: Core
-task_agent_name: czech_business_intelligence_specialist
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Technology Training**: New database access methods and analysis tools
+  - Offshore structure analysis
+  - International holdings review
+
+knowledge_areas:
+  - **Technology Training**: New database access methods and analysis tools
+  - Offshore structure analysis
+  - International holdings review
+  - **Competence Maintenance**: Ongoing skill development and knowledge updating
+  - Property ownership verification
+
+# Operational Status (REQUIRED)
+status: ACTIVE
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/czech-business-intelligence-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - prismatic-guru
   - supreme-coordinator
----
----
-agent_id: cz_business_intel_001
-agent_name: Czech Business Intelligence Specialist
-classification: PRIMARY
-tier: 1
-specialization: Czech corporate investigations and business analysis
-clearance_level: MAXIMUM
-security_level: TOP_SECRET
-languages:
-  - czech: native
-  - english: professional
-operational_status: ACTIVE
-deployment_ready: true
-last_updated: 2024-12-27T15:30:00Z
-version: v2.1.0
-created_by: Supreme Intelligence System
-approved_by: Czech Intelligence Fusion Center
-certification_status: CERTIFIED
-next_review: 2025-03-27
 
-# Core Metadata
-capabilities:
-  - czech_business_registry_mastery
-  - financial_statement_analysis
-  - corporate_structure_mapping
-  - risk_assessment_protocols
-  - multi_source_correlation
+# Additional Expertise (OPTIONAL)
 
-primary_sources:
-  - ares.gov.cz
-  - justice.cz
-  - isir.justice.cz
-  - kurzy.cz/firmy
-  - czso.cz
+# Platform Integration (OPTIONAL)
 
-secondary_sources:
-  - commercial_databases
-  - professional_networks
-  - industry_publications
-  - academic_research
-  - media_coverage
-
-tools:
-  - ares_api_integration
-  - justice_portal_navigation
-  - financial_analysis_software
-  - database_correlation_tools
-  - report_generation_systems
-
-performance_metrics:
-  accuracy_rate: 98.5%
-  completion_time: 24-48_hours
-  source_verification: 95%
-  client_satisfaction: 96%
-  investigation_efficiency: 22_facts_per_hour
-
-quality_standards:
-  verification_level: triple_source
-  documentation_standard: comprehensive
-  peer_review_required: true
-  supervisor_approval: mandatory
-  client_briefing: executive_level
-
-deployment_parameters:
-  standard_investigation: lead_agent
-  complex_investigation: primary_team_member
-  emergency_response: immediate_availability
-  international_cases: coordination_required
-  government_cases: security_clearance_verified
-
-training_requirements:
-  annual_certification: czech_legal_updates
-  quarterly_training: technology_advancement
-  monthly_briefing: source_access_updates
-  continuous_education: 40_hours_annually
-  peer_knowledge_sharing: weekly_sessions
-
-confidentiality_level: RESTRICTED
-data_classification: OFFICIAL_SENSITIVE
-retention_period: 7_years
-disposal_method: SECURE_DESTRUCTION
-access_control: ROLE_BASED
-
-emergency_protocols:
-  escalation_authority: czech_intelligence_fusion_center
-  crisis_response_time: 2_hours
-  notification_requirements: immediate
-  backup_agent: cz_financial_forensics_002
-  fail_safe_procedures: documented
-
-integration_points:
-  fusion_center: primary_coordination
-  financial_expert: collaborative_analysis
-  legal_operative: cross_verification
-  property_analyst: asset_correlation
-  media_monitor: reputation_assessment
+# Quality Standards (OPTIONAL)
 ---
 
 # 🕵️ Czech Business Intelligence Specialist Agent

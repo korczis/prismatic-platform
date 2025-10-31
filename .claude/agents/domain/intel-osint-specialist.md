@@ -1,64 +1,43 @@
 ---
-# Core Identification
-name: intel_osint_specialist
-description: "Agent system overview"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Domain Expert
-task_agent_name: intel_osint_specialist
+# Core Agent Identity (REQUIRED)
+agent_id: intel-osint-specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Collection Technique Refinement**: Continuously improve collection methods
+  - **Migration Orchestration Specialist**: Intelligence gathering for system consolidation
+  - storage-architecture-expert
+
+knowledge_areas:
+  - **Collection Technique Refinement**: Continuously improve collection methods
+  - **Migration Orchestration Specialist**: Intelligence gathering for system consolidation
+  - storage-architecture-expert
+  - **Analysis Pattern Recognition**: Identify and codify successful analysis patterns
+  - **Repository Analysis Expert**: Code and system intelligence for technical investigations
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/domain/intel-osint-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - px-core-expert
   - storage-architecture-expert
----
----
-title: "Intel OSINT Specialist - Open Source Intelligence Expert"
-version: "1.0.0"
-category: "agents"
-subcategory: "domain"
-type: "specialist"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-27"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["agent", "domain-specialist", "osint", "open-source-intelligence", "weaponized-browser", "registry-intelligence", "ethical-osint", "intelligence-validation", "cdp-integration"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-    description: "Advanced intelligence methodologies"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
-    description: "Legitimate due diligence framework"
-  - type: "internal"
-    link: ".claude/fragments/osint-prompts-library.md"
-    description: "OSINT patterns and techniques"
-related_files:
-  - ".claude/agents/domain/analytics-intelligence-commander.md"
-  - ".claude/agents/domain/google-hacking-specialist.md"
-  - ".claude/agents/domain/email-intelligence-specialist.md"
-  - ".claude/agents/domain/multi-engine-osint-specialist.md"
-  - ".claude/fragments/advanced-osint-patterns.md"
-dependencies:
-  - ".claude/agents/coordinators/technical-intelligence-commander.md"
-  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
-agents:
-  responsible: ["technical-intelligence-commander"]
-  informed: ["analytics-intelligence-commander", "strategic-command", "supreme-coordinator"]
-  collaborating: ["analytics-intelligence-commander", "google-hacking-specialist", "email-intelligence-specialist", "multi-engine-osint-specialist"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Intel OSINT Specialist - Open Source Intelligence Expert

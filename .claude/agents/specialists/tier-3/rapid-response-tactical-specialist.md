@@ -1,67 +1,43 @@
 ---
-# Core Identification
-name: rapid_response_tactical_specialist
-description: "Agent system overview"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Tier-3 Specialist
-task_agent_name: rapid_response_tactical_specialist
+# Core Agent Identity (REQUIRED)
+agent_id: rapid-response-tactical-specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Reputation Management**: Crisis communication and reputation protection
+  - **Emergency Documentation**: Critical evidence preservation under time constraints
+  - Emergency Operations & Rapid Response Expert
+
+knowledge_areas:
+  - **Reputation Management**: Crisis communication and reputation protection
+  - **Emergency Documentation**: Critical evidence preservation under time constraints
+  - Emergency Operations & Rapid Response Expert
+  - **Satellite Intelligence**: Emergency satellite intelligence and communication
+  - **Equipment Maintenance**: Continuous equipment readiness and maintenance
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/specialists/tier-3/rapid-response-tactical-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - investigation-intelligence-commander
   - risk-intelligence-commander
----
----
-title: "Rapid Response Tactical Specialist - Tier-3 Emergency Operations Expert"
-version: "1.0.0"
-category: "agents"
-subcategory: "specialists"
-type: "tactical-specialist"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["rapid-response", "tier-3-specialist", "emergency-operations", "crisis-response", "tactical-intelligence", "immediate-deployment", "high-priority-ops"]
-classification: "internal"
-security_level: "confidential"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/agents/specialists/README.md"
-    description: "Specialist agents overview"
-  - type: "internal"
-    link: ".claude/agents/commandos/archer-supreme.md"
-    description: "ARCHER Supreme commander"
-  - type: "internal"
-    link: ".claude/fragments/archer-communication-protocols.md"
-    description: "ARCHER tactical communication protocols"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/commandos/hit-and-run-specialist.md"
-  - ".claude/agents/commandos/search-and-destroy-commando.md"
-  - ".claude/agents/specialists/tier-1/investigation-intelligence-commander.md"
-  - ".claude/agents/specialists/tier-1/technical-intelligence-commander.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/meta/archer-command-center.md"
-  - ".claude/fragments/tactical-communication-protocols.md"
-
-agents:
-  responsible: ["archer-supreme"]
-  informed: ["archer-command-center", "rapid-deployment-coordinator"]
-  collaborating: ["hit-and-run-specialist", "emergency-response-coordinator", "crisis-management-specialist"]
+# Quality Standards (OPTIONAL)
 ---
 
 # Rapid Response Tactical Specialist

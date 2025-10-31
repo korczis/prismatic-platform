@@ -30,6 +30,12 @@ if config_env() == :prod do
     deepgram_api_key: System.get_env("DEEPGRAM_API_KEY"),
     assemblyai_api_key: System.get_env("ASSEMBLYAI_API_KEY")
 
+  # Configuration for PrismaticClaude Runtime.Adapter
+  config :prismatic_claude,
+    ollama_base_url: System.get_env("OLLAMA_BASE_URL", "http://localhost:11434"),
+    lmstudio_base_url: System.get_env("LMSTUDIO_BASE_URL", "http://localhost:1234"),
+    anthropic_api_key: System.get_env("ANTHROPIC_API_KEY")
+
   # ============================================================================
   # SECURITY: PRODUCTION SECRETS - MUST BE SET VIA ENVIRONMENT VARIABLES
   # ============================================================================
@@ -91,6 +97,22 @@ if config_env() == :prod do
     # Fallback to local adapter if Mailgun not configured
     config :prismatic, Prismatic.Mailer, adapter: Swoosh.Adapters.Local
   end
+
+  # ============================================================================
+  # REDIS CONFIGURATION (PLAT-2040)
+  # ============================================================================
+  # Redis for caching, session storage, and distributed state
+  config :prismatic_web, :redis,
+    host: System.get_env("REDIS_HOST") || "localhost",
+    port: String.to_integer(System.get_env("REDIS_PORT") || "6379"),
+    password: System.get_env("REDIS_PASSWORD"),
+    database: String.to_integer(System.get_env("REDIS_DATABASE") || "0"),
+    pool_size: String.to_integer(System.get_env("REDIS_POOL_SIZE") || "10"),
+    timeout: String.to_integer(System.get_env("REDIS_TIMEOUT") || "5000"),
+    # Connection options
+    socket_opts: [:inet6],
+    sync_connect: false,
+    exit_on_disconnection: false
 
   # ============================================================================
   # SECURITY CONFIGURATION

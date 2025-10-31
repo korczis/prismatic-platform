@@ -1,64 +1,43 @@
 ---
-# Core Identification
-name: intelligence_fusion_coordinator
-description: "Agent system overview"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Domain Expert
-task_agent_name: intelligence_fusion_coordinator
+# Core Agent Identity (REQUIRED)
+agent_id: intelligence-fusion-coordinator
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Progressive Intelligence Building**: Following information trails to build comprehensive profiles
+  - **Analysis**: Backend Performance Engineer for system dependency analysis
+  - **Quality Fusion**: Ensuring coherent, verified intelligence products
+
+knowledge_areas:
+  - **Progressive Intelligence Building**: Following information trails to build comprehensive profiles
+  - **Analysis**: Backend Performance Engineer for system dependency analysis
+  - **Quality Fusion**: Ensuring coherent, verified intelligence products
+  - **Primary**: Intel OSINT Specialist for supplier identification
+  - **Progressive Reports**: Phase-by-phase intelligence build-up
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/domain/intelligence-fusion-coordinator.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - px-core-expert
   - storage-architecture-expert
----
----
-title: "Intelligence Fusion Coordinator - Comprehensive Intelligence Orchestration"
-version: "1.0.0"
-category: "agents"
-subcategory: "domain"
-type: "specialist"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-27"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["agent", "domain-specialist", "intelligence-fusion", "correlation-analysis", "multi-source-integration", "workflow-orchestration", "progressive-intelligence", "multi-agent-coordination"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-    description: "Advanced intelligence methodologies"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
-    description: "Legitimate due diligence framework"
-  - type: "internal"
-    link: ".claude/fragments/intelligence-fusion-patterns.md"
-    description: "Intelligence fusion implementation patterns"
-related_files:
-  - ".claude/agents/domain/analytics-intelligence-commander.md"
-  - ".claude/agents/domain/intel-osint-specialist.md"
-  - ".claude/agents/domain/multi-engine-osint-specialist.md"
-  - ".claude/agents/domain/storage-core-architect.md"
-  - ".claude/fragments/intelligence-fusion-patterns.md"
-dependencies:
-  - ".claude/agents/coordinators/technical-intelligence-commander.md"
-  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
-agents:
-  responsible: ["technical-intelligence-commander"]
-  informed: ["analytics-intelligence-commander", "strategic-command", "supreme-coordinator"]
-  collaborating: ["analytics-intelligence-commander", "intel-osint-specialist", "multi-engine-osint-specialist", "storage-core-architect"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Intelligence Fusion Coordinator - Comprehensive Intelligence Orchestration

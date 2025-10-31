@@ -131,18 +131,18 @@ defmodule Prismatic.LLM.Pipeline do
   ]
 
   @type t :: %__MODULE__{
-    session_id: String.t() | nil,
-    provider: atom() | nil,
-    original_prompt: String.t() | nil,
-    processed_prompt: String.t() | nil,
-    context: map(),
-    memories: [map()],
-    template_variables: map(),
-    metadata: map(),
-    processing_steps: [atom()],
-    token_count: non_neg_integer(),
-    quality_score: float()
-  }
+          session_id: String.t() | nil,
+          provider: atom() | nil,
+          original_prompt: String.t() | nil,
+          processed_prompt: String.t() | nil,
+          context: map(),
+          memories: [map()],
+          template_variables: map(),
+          metadata: map(),
+          processing_steps: [atom()],
+          token_count: non_neg_integer(),
+          quality_score: float()
+        }
 
   ## Public API
 
@@ -192,7 +192,6 @@ defmodule Prismatic.LLM.Pipeline do
          {:ok, pipeline} <- normalize_prompt(pipeline),
          {:ok, pipeline} <- manage_tokens(pipeline),
          {:ok, pipeline} <- validate_quality(pipeline) do
-
       # Emit telemetry
       :telemetry.execute(
         [:prismatic, :pipeline, :prompt, :processed],
@@ -245,15 +244,18 @@ defmodule Prismatic.LLM.Pipeline do
     pattern = Keyword.get(opts, :pattern, @default_template_pattern)
 
     try do
-      processed_text = Regex.replace(pattern, template, fn _, var_name ->
-        case Map.get(variables, var_name) do
-          nil ->
-            Logger.warning("Template variable not found: #{var_name}")
-            "{{#{var_name}}}"  # Keep original if not found
-          value ->
-            to_string(value)
-        end
-      end)
+      processed_text =
+        Regex.replace(pattern, template, fn _, var_name ->
+          case Map.get(variables, var_name) do
+            nil ->
+              Logger.warning("Template variable not found: #{var_name}")
+              # Keep original if not found
+              "{{#{var_name}}}"
+
+            value ->
+              to_string(value)
+          end
+        end)
 
       # Emit telemetry
       :telemetry.execute(
@@ -313,16 +315,19 @@ defmodule Prismatic.LLM.Pipeline do
       else
         case fetch_context_source(source, session_id, max_tokens - token_count) do
           {:ok, source_data, source_tokens} ->
-            updated_context = %{acc_context |
-              sources: [source | acc_context.sources]
-            }
-            |> Map.put(source, source_data)
+            updated_context =
+              %{acc_context | sources: [source | acc_context.sources]}
+              |> Map.put(source, source_data)
 
             {:cont, {:ok, updated_context, token_count + source_tokens}}
 
           {:error, reason} ->
             Logger.warning("Failed to fetch context source",
-              source: source, session_id: session_id, reason: reason)
+              source: source,
+              session_id: session_id,
+              reason: reason
+            )
+
             {:cont, {:ok, acc_context, token_count}}
         end
       end
@@ -424,17 +429,19 @@ defmodule Prismatic.LLM.Pipeline do
 
     try do
       # Search Blackboard for relevant frames
-      memories = Blackboard.search_frames(fn frame ->
-        # Simple text-based relevance scoring
-        frame_text = extract_text_from_frame(frame)
-        similarity = calculate_text_similarity(query, frame_text)
-        similarity >= similarity_threshold
-      end)
-      |> Enum.sort_by(fn frame ->
-        frame_text = extract_text_from_frame(frame)
-        -calculate_text_similarity(query, frame_text)  # Negative for descending sort
-      end)
-      |> Enum.take(max_memories)
+      memories =
+        Blackboard.search_frames(fn frame ->
+          # Simple text-based relevance scoring
+          frame_text = extract_text_from_frame(frame)
+          similarity = calculate_text_similarity(query, frame_text)
+          similarity >= similarity_threshold
+        end)
+        |> Enum.sort_by(fn frame ->
+          frame_text = extract_text_from_frame(frame)
+          # Negative for descending sort
+          -calculate_text_similarity(query, frame_text)
+        end)
+        |> Enum.take(max_memories)
 
       # Emit telemetry
       :telemetry.execute(
@@ -446,7 +453,12 @@ defmodule Prismatic.LLM.Pipeline do
       {:ok, memories}
     rescue
       error ->
-        Logger.error("Memory retrieval failed", query: query, session_id: session_id, error: inspect(error))
+        Logger.error("Memory retrieval failed",
+          query: query,
+          session_id: session_id,
+          error: inspect(error)
+        )
+
         {:error, {:memory_retrieval_failed, error}}
     end
   end
@@ -496,12 +508,13 @@ defmodule Prismatic.LLM.Pipeline do
     rules = Keyword.get(opts, :rules, @default_quality_rules)
     strict = Keyword.get(opts, :strict, false)
 
-    violations = Enum.reduce(rules, [], fn rule, acc ->
-      case apply_quality_rule(rule, prompt) do
-        :ok -> acc
-        {:violation, violation} -> [violation | acc]
-      end
-    end)
+    violations =
+      Enum.reduce(rules, [], fn rule, acc ->
+        case apply_quality_rule(rule, prompt) do
+          :ok -> acc
+          {:violation, violation} -> [violation | acc]
+        end
+      end)
 
     if violations == [] or not strict do
       score = calculate_quality_score(prompt, violations)
@@ -548,10 +561,12 @@ defmodule Prismatic.LLM.Pipeline do
     if map_size(pipeline.template_variables) > 0 do
       case process_template(pipeline.original_prompt, pipeline.template_variables) do
         {:ok, processed_prompt} ->
-          pipeline = %{pipeline |
-            processed_prompt: processed_prompt,
-            processing_steps: [:template_processing | pipeline.processing_steps]
+          pipeline = %{
+            pipeline
+            | processed_prompt: processed_prompt,
+              processing_steps: [:template_processing | pipeline.processing_steps]
           }
+
           {:ok, pipeline}
 
         {:error, reason} ->
@@ -565,13 +580,18 @@ defmodule Prismatic.LLM.Pipeline do
 
   defp assemble_pipeline_context(pipeline) do
     if pipeline.session_id do
-      case assemble_context(pipeline.session_id, include: [:blackboard_frames, :conversation_history]) do
+      case assemble_context(pipeline.session_id,
+             include: [:blackboard_frames, :conversation_history]
+           ) do
         {:ok, assembled_context} ->
           merged_context = Map.merge(pipeline.context, assembled_context)
-          pipeline = %{pipeline |
-            context: merged_context,
-            processing_steps: [:context_assembly | pipeline.processing_steps]
+
+          pipeline = %{
+            pipeline
+            | context: merged_context,
+              processing_steps: [:context_assembly | pipeline.processing_steps]
           }
+
           {:ok, pipeline}
 
         {:error, reason} ->
@@ -588,10 +608,12 @@ defmodule Prismatic.LLM.Pipeline do
     if pipeline.session_id and pipeline.processed_prompt do
       case retrieve_memories(pipeline.processed_prompt, pipeline.session_id) do
         {:ok, memories} ->
-          pipeline = %{pipeline |
-            memories: memories,
-            processing_steps: [:memory_retrieval | pipeline.processing_steps]
+          pipeline = %{
+            pipeline
+            | memories: memories,
+              processing_steps: [:memory_retrieval | pipeline.processing_steps]
           }
+
           {:ok, pipeline}
 
         {:error, reason} ->
@@ -608,30 +630,32 @@ defmodule Prismatic.LLM.Pipeline do
 
   defp normalize_prompt(pipeline) do
     # Provider-specific prompt normalization
-    normalized_prompt = case pipeline.provider do
-      :ollama ->
-        # Ollama prefers concise prompts
-        pipeline.processed_prompt
+    normalized_prompt =
+      case pipeline.provider do
+        :ollama ->
+          # Ollama prefers concise prompts
+          pipeline.processed_prompt
 
-      :openai ->
-        # OpenAI benefits from structured prompts
-        format_openai_prompt(pipeline.processed_prompt, pipeline.context)
+        :openai ->
+          # OpenAI benefits from structured prompts
+          format_openai_prompt(pipeline.processed_prompt, pipeline.context)
 
-      :anthropic ->
-        # Claude prefers conversational style
-        format_anthropic_prompt(pipeline.processed_prompt, pipeline.context)
+        :anthropic ->
+          # Claude prefers conversational style
+          format_anthropic_prompt(pipeline.processed_prompt, pipeline.context)
 
-      :lm_studio ->
-        # LM Studio uses default format
-        pipeline.processed_prompt
+        :lm_studio ->
+          # LM Studio uses default format
+          pipeline.processed_prompt
 
-      _ ->
-        pipeline.processed_prompt
-    end
+        _ ->
+          pipeline.processed_prompt
+      end
 
-    pipeline = %{pipeline |
-      processed_prompt: normalized_prompt,
-      processing_steps: [:prompt_normalization | pipeline.processing_steps]
+    pipeline = %{
+      pipeline
+      | processed_prompt: normalized_prompt,
+        processing_steps: [:prompt_normalization | pipeline.processing_steps]
     }
 
     {:ok, pipeline}
@@ -641,23 +665,26 @@ defmodule Prismatic.LLM.Pipeline do
     token_count = estimate_tokens(pipeline.processed_prompt)
 
     # Add context token estimation
-    context_tokens = pipeline.context
-    |> Map.values()
-    |> Enum.map(&inspect/1)
-    |> Enum.join(" ")
-    |> estimate_tokens()
+    context_tokens =
+      pipeline.context
+      |> Map.values()
+      |> Enum.map(&inspect/1)
+      |> Enum.join(" ")
+      |> estimate_tokens()
 
     # Add memory token estimation
-    memory_tokens = pipeline.memories
-    |> Enum.map(&extract_text_from_frame/1)
-    |> Enum.join(" ")
-    |> estimate_tokens()
+    memory_tokens =
+      pipeline.memories
+      |> Enum.map(&extract_text_from_frame/1)
+      |> Enum.join(" ")
+      |> estimate_tokens()
 
     total_tokens = token_count + context_tokens + memory_tokens
 
-    pipeline = %{pipeline |
-      token_count: total_tokens,
-      processing_steps: [:token_management | pipeline.processing_steps]
+    pipeline = %{
+      pipeline
+      | token_count: total_tokens,
+        processing_steps: [:token_management | pipeline.processing_steps]
     }
 
     {:ok, pipeline}
@@ -666,10 +693,12 @@ defmodule Prismatic.LLM.Pipeline do
   defp validate_quality(pipeline) do
     case validate_prompt_quality(pipeline.processed_prompt) do
       {:ok, quality_score} ->
-        pipeline = %{pipeline |
-          quality_score: quality_score,
-          processing_steps: [:quality_validation | pipeline.processing_steps]
+        pipeline = %{
+          pipeline
+          | quality_score: quality_score,
+            processing_steps: [:quality_validation | pipeline.processing_steps]
         }
+
         {:ok, pipeline}
 
       {:error, violations} ->
@@ -682,29 +711,36 @@ defmodule Prismatic.LLM.Pipeline do
 
         # Continue with warning instead of failing
         Logger.warning("Prompt quality validation failed", violations: violations)
-        pipeline = %{pipeline |
-          quality_score: 0.5,  # Default score for failed validation
-          processing_steps: [:quality_validation | pipeline.processing_steps]
+
+        pipeline = %{
+          pipeline
+          | # Default score for failed validation
+            quality_score: 0.5,
+            processing_steps: [:quality_validation | pipeline.processing_steps]
         }
+
         {:ok, pipeline}
     end
   end
 
   defp fetch_context_source(:blackboard_frames, session_id, max_tokens) do
     try do
-      frames = Blackboard.search_frames(fn frame ->
-        # Include frames related to this session
-        case frame do
-          %{content: %{session_id: ^session_id}} -> true
-          %{metadata: %{session_id: ^session_id}} -> true
-          _ -> false
-        end
-      end)
-      |> Enum.take(10)  # Limit to recent frames
+      frames =
+        Blackboard.search_frames(fn frame ->
+          # Include frames related to this session
+          case frame do
+            %{content: %{session_id: ^session_id}} -> true
+            %{metadata: %{session_id: ^session_id}} -> true
+            _ -> false
+          end
+        end)
+        # Limit to recent frames
+        |> Enum.take(10)
 
-      frame_text = frames
-      |> Enum.map(&extract_text_from_frame/1)
-      |> Enum.join(" ")
+      frame_text =
+        frames
+        |> Enum.map(&extract_text_from_frame/1)
+        |> Enum.join(" ")
 
       tokens = estimate_tokens(frame_text)
 
@@ -713,10 +749,12 @@ defmodule Prismatic.LLM.Pipeline do
       else
         # Truncate frames to fit token limit
         truncated_frames = truncate_frames_to_tokens(frames, max_tokens)
-        actual_tokens = truncated_frames
-        |> Enum.map(&extract_text_from_frame/1)
-        |> Enum.join(" ")
-        |> estimate_tokens()
+
+        actual_tokens =
+          truncated_frames
+          |> Enum.map(&extract_text_from_frame/1)
+          |> Enum.join(" ")
+          |> estimate_tokens()
 
         {:ok, truncated_frames, actual_tokens}
       end
@@ -745,9 +783,10 @@ defmodule Prismatic.LLM.Pipeline do
       version: "1.0.0"
     }
 
-    tokens = system_context
-    |> inspect()
-    |> estimate_tokens()
+    tokens =
+      system_context
+      |> inspect()
+      |> estimate_tokens()
 
     {:ok, system_context, tokens}
   end
@@ -761,15 +800,18 @@ defmodule Prismatic.LLM.Pipeline do
     case frame do
       %{content: content} when is_binary(content) ->
         content
+
       %{content: %{} = content_map} ->
         content_map
         |> Map.values()
         |> Enum.map(&to_string/1)
         |> Enum.join(" ")
+
       %{} ->
         frame
         |> Map.drop([:id, :type, :created_at, :updated_at])
         |> inspect()
+
       _ ->
         inspect(frame)
     end
@@ -810,7 +852,7 @@ defmodule Prismatic.LLM.Pipeline do
 
       # Flesch reading ease approximation (simplified)
       # Higher scores = easier to read
-      206.835 - (1.015 * avg_words_per_sentence) - (84.6 * avg_chars_per_word / 5)
+      (206.835 - 1.015 * avg_words_per_sentence - 84.6 * avg_chars_per_word / 5)
       |> max(0.0)
       |> min(100.0)
     else
@@ -845,6 +887,7 @@ defmodule Prismatic.LLM.Pipeline do
   defp apply_quality_rule(:coherence_check, prompt) do
     # Simple coherence check - ensure it contains actual words
     word_count = prompt |> String.split() |> Enum.count()
+
     if word_count < 1 do
       {:violation, :no_words}
     else

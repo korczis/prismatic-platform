@@ -429,11 +429,14 @@ defmodule Prismatic.LLM.RuntimeAdapter do
   @impl true
   def init(opts) do
     # Create ETS table for session storage
-    sessions_table = :ets.new(@sessions_table, [
-      :named_table, :set, :public,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    sessions_table =
+      :ets.new(@sessions_table, [
+        :named_table,
+        :set,
+        :public,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
     # Load configuration with defaults
     config = %{
@@ -445,13 +448,14 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     }
 
     # Initialize circuit breaker
-    circuit_breaker = Map.merge(
-      @default_circuit_breaker,
-      Keyword.get(opts, :circuit_breaker, %{})
-    )
-    |> Map.put(:status, :closed)
-    |> Map.put(:failure_count, 0)
-    |> Map.put(:last_failure, nil)
+    circuit_breaker =
+      Map.merge(
+        @default_circuit_breaker,
+        Keyword.get(opts, :circuit_breaker, %{})
+      )
+      |> Map.put(:status, :closed)
+      |> Map.put(:failure_count, 0)
+      |> Map.put(:last_failure, nil)
 
     # Initialize provider statistics
     provider_stats = %{
@@ -484,6 +488,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     case check_circuit_breaker(state.circuit_breaker) do
       :ok ->
         handle_send_request(opts, state)
+
       {:error, :circuit_open} ->
         {:reply, {:error, :circuit_open}, state}
     end
@@ -494,6 +499,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     case check_circuit_breaker(state.circuit_breaker) do
       :ok ->
         handle_stream_request(opts, state)
+
       {:error, :circuit_open} ->
         {:reply, {:error, :circuit_open}, state}
     end
@@ -505,11 +511,12 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     active_since = Keyword.get(opts, :active_since)
     provider_filter = Keyword.get(opts, :provider)
 
-    sessions = :ets.tab2list(state.sessions_table)
-    |> Enum.map(fn {_id, session} -> session end)
-    |> filter_sessions(active_since, provider_filter)
-    |> sort_sessions_by_activity()
-    |> maybe_limit(limit)
+    sessions =
+      :ets.tab2list(state.sessions_table)
+      |> Enum.map(fn {_id, session} -> session end)
+      |> filter_sessions(active_since, provider_filter)
+      |> sort_sessions_by_activity()
+      |> maybe_limit(limit)
 
     {:reply, sessions, state}
   end
@@ -519,38 +526,45 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     sessions = :ets.tab2list(state.sessions_table)
     now = DateTime.utc_now()
 
-    active_sessions = Enum.count(sessions, fn {_id, session} ->
-      DateTime.diff(now, session.last_activity, :second) < 300  # Active in last 5 minutes
-    end)
+    active_sessions =
+      Enum.count(sessions, fn {_id, session} ->
+        # Active in last 5 minutes
+        DateTime.diff(now, session.last_activity, :second) < 300
+      end)
 
     # Calculate provider statistics
-    provider_summary = Enum.map(state.provider_stats, fn {provider, stats} ->
-      avg_time = if stats.requests > 0 do
-        stats.total_time_ms / stats.requests
-      else
-        0
-      end
+    provider_summary =
+      Enum.map(state.provider_stats, fn {provider, stats} ->
+        avg_time =
+          if stats.requests > 0 do
+            stats.total_time_ms / stats.requests
+          else
+            0
+          end
 
-      success_rate = if stats.requests > 0 do
-        (stats.requests - stats.failures) / stats.requests
-      else
-        1.0
-      end
+        success_rate =
+          if stats.requests > 0 do
+            (stats.requests - stats.failures) / stats.requests
+          else
+            1.0
+          end
 
-      {provider, %{
-        requests: stats.requests,
-        avg_time_ms: round(avg_time),
-        success_rate: Float.round(success_rate, 3)
-      }}
-    end)
-    |> Enum.into(%{})
+        {provider,
+         %{
+           requests: stats.requests,
+           avg_time_ms: round(avg_time),
+           success_rate: Float.round(success_rate, 3)
+         }}
+      end)
+      |> Enum.into(%{})
 
     # Get blackboard frame count
-    blackboard_frames = try do
-      Blackboard.get_stats().total_frames
-    rescue
-      _ -> 0
-    end
+    blackboard_frames =
+      try do
+        Blackboard.get_stats().total_frames
+      rescue
+        _ -> 0
+      end
 
     stats = %{
       total_sessions: length(sessions),
@@ -572,35 +586,39 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     issues = []
 
     # Check LLM module availability
-    issues = if Code.ensure_loaded?(Prismatic.LLM) do
-      issues
-    else
-      [:llm_module_unavailable | issues]
-    end
+    issues =
+      if Code.ensure_loaded?(Prismatic.LLM) do
+        issues
+      else
+        [:llm_module_unavailable | issues]
+      end
 
     # Check Blackboard if enabled
-    issues = if state.config.blackboard_enabled do
-      case Blackboard.ping() do
-        :ok -> issues
-        _ -> [:blackboard_unavailable | issues]
+    issues =
+      if state.config.blackboard_enabled do
+        case Blackboard.ping() do
+          :ok -> issues
+          _ -> [:blackboard_unavailable | issues]
+        end
+      else
+        issues
       end
-    else
-      issues
-    end
 
     # Check ETS table
-    issues = if :ets.info(state.sessions_table, :size) != :undefined do
-      issues
-    else
-      [:sessions_table_unavailable | issues]
-    end
+    issues =
+      if :ets.info(state.sessions_table, :size) != :undefined do
+        issues
+      else
+        [:sessions_table_unavailable | issues]
+      end
 
     # Check circuit breaker status
-    issues = if state.circuit_breaker.status == :open do
-      [:circuit_breaker_open | issues]
-    else
-      issues
-    end
+    issues =
+      if state.circuit_breaker.status == :open do
+        [:circuit_breaker_open | issues]
+      else
+        issues
+      end
 
     case issues do
       [] -> {:reply, :ok, state}
@@ -635,6 +653,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
           error: inspect(error),
           response_data: inspect(response_data)
         )
+
         {:reply, {:error, :handler_error}, state}
     end
   end
@@ -644,6 +663,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     if state.config.ui_broadcast_enabled do
       broadcast_to_ui(session_id, data)
     end
+
     {:reply, :ok, state}
   end
 
@@ -678,6 +698,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     case validate_request_params(provider, prompt, session_id) do
       :ok ->
         execute_send_request(provider, prompt, session_id, context, opts, state)
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -703,8 +724,9 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     end
 
     # Send request to LLM provider
-    llm_opts = Keyword.take(opts, [:model, :temperature, :max_tokens])
-    |> Keyword.put(:provider, provider)
+    llm_opts =
+      Keyword.take(opts, [:model, :temperature, :max_tokens])
+      |> Keyword.put(:provider, provider)
 
     case LLM.chat(prompt, context, llm_opts) do
       {:ok, response} ->
@@ -741,10 +763,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
           %{provider: provider, session_id: session_id, request_id: request_id, status: :success}
         )
 
-        new_state = %{state |
-          provider_stats: new_stats,
-          circuit_breaker: new_circuit_breaker
-        }
+        new_state = %{state | provider_stats: new_stats, circuit_breaker: new_circuit_breaker}
 
         {:reply, {:ok, response_data}, new_state}
 
@@ -762,10 +781,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
           %{provider: provider, session_id: session_id, request_id: request_id, reason: reason}
         )
 
-        new_state = %{state |
-          provider_stats: new_stats,
-          circuit_breaker: new_circuit_breaker
-        }
+        new_state = %{state | provider_stats: new_stats, circuit_breaker: new_circuit_breaker}
 
         {:reply, {:error, reason}, new_state}
     end
@@ -780,6 +796,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     case validate_request_params(provider, prompt, session_id) do
       :ok ->
         execute_stream_request(provider, prompt, session_id, context, opts, state)
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -797,29 +814,31 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     end
 
     # Create streaming request
-    llm_opts = Keyword.take(opts, [:model, :temperature, :max_tokens])
-    |> Keyword.put(:provider, provider)
+    llm_opts =
+      Keyword.take(opts, [:model, :temperature, :max_tokens])
+      |> Keyword.put(:provider, provider)
 
     case LLM.stream(prompt, context, llm_opts) do
       {:ok, stream} ->
         # Wrap stream to add broadcasting and telemetry
-        enhanced_stream = Stream.map(stream, fn chunk ->
-          chunk_data = %{
-            request_id: request_id,
-            session_id: session_id,
-            provider: provider,
-            content: chunk,
-            timestamp: DateTime.utc_now(),
-            type: :chunk
-          }
+        enhanced_stream =
+          Stream.map(stream, fn chunk ->
+            chunk_data = %{
+              request_id: request_id,
+              session_id: session_id,
+              provider: provider,
+              content: chunk,
+              timestamp: DateTime.utc_now(),
+              type: :chunk
+            }
 
-          # Broadcast chunk to UI if enabled
-          if state.config.ui_broadcast_enabled do
-            broadcast_to_ui(session_id, chunk_data)
-          end
+            # Broadcast chunk to UI if enabled
+            if state.config.ui_broadcast_enabled do
+              broadcast_to_ui(session_id, chunk_data)
+            end
 
-          chunk_data
-        end)
+            chunk_data
+          end)
 
         {:reply, {:ok, enhanced_stream}, state}
 
@@ -846,11 +865,13 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     case :ets.lookup(sessions_table, session_id) do
       [{^session_id, existing_session}] ->
         # Update existing session
-        updated_session = %{existing_session |
-          last_activity: now,
-          request_count: existing_session.request_count + 1,
-          provider_stats: Map.update(existing_session.provider_stats, provider, 1, &(&1 + 1))
+        updated_session = %{
+          existing_session
+          | last_activity: now,
+            request_count: existing_session.request_count + 1,
+            provider_stats: Map.update(existing_session.provider_stats, provider, 1, &(&1 + 1))
         }
+
         :ets.insert(sessions_table, {session_id, updated_session})
         updated_session
 
@@ -863,6 +884,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
           request_count: 1,
           provider_stats: %{provider => 1}
         }
+
         :ets.insert(sessions_table, {session_id, new_session})
 
         # Emit telemetry for new session
@@ -902,14 +924,19 @@ defmodule Prismatic.LLM.RuntimeAdapter do
             %{count: 1},
             %{type: :request, request_id: request_id}
           )
+
         {:error, reason} ->
           Logger.warning("Failed to store request to blackboard",
-            request_id: request_id, reason: reason)
+            request_id: request_id,
+            reason: reason
+          )
       end
     rescue
       error ->
         Logger.error("Error storing request to blackboard",
-          request_id: request_id, error: inspect(error))
+          request_id: request_id,
+          error: inspect(error)
+        )
     end
   end
 
@@ -937,19 +964,25 @@ defmodule Prismatic.LLM.RuntimeAdapter do
       case Blackboard.post_frame(frame) do
         :ok ->
           Blackboard.add_dependency("response_#{request_id}", "request_#{request_id}")
+
           :telemetry.execute(
             [:prismatic, :runtime_adapter, :blackboard, :stored],
             %{count: 1},
             %{type: :response, request_id: request_id}
           )
+
         {:error, reason} ->
           Logger.warning("Failed to store response to blackboard",
-            request_id: request_id, reason: reason)
+            request_id: request_id,
+            reason: reason
+          )
       end
     rescue
       error ->
         Logger.error("Error storing response to blackboard",
-          request_id: request_id, error: inspect(error))
+          request_id: request_id,
+          error: inspect(error)
+        )
     end
   end
 
@@ -973,24 +1006,29 @@ defmodule Prismatic.LLM.RuntimeAdapter do
       nil ->
         # Provider not tracked, add it
         new_provider_stats = %{requests: 1, failures: 0, total_time_ms: duration_ms}
-        new_provider_stats = if result == :failure do
-          %{new_provider_stats | failures: 1}
-        else
-          new_provider_stats
-        end
+
+        new_provider_stats =
+          if result == :failure do
+            %{new_provider_stats | failures: 1}
+          else
+            new_provider_stats
+          end
+
         Map.put(stats, provider, new_provider_stats)
 
       existing_stats ->
-        updated_stats = %{existing_stats |
-          requests: existing_stats.requests + 1,
-          total_time_ms: existing_stats.total_time_ms + duration_ms
+        updated_stats = %{
+          existing_stats
+          | requests: existing_stats.requests + 1,
+            total_time_ms: existing_stats.total_time_ms + duration_ms
         }
 
-        updated_stats = if result == :failure do
-          %{updated_stats | failures: updated_stats.failures + 1}
-        else
-          updated_stats
-        end
+        updated_stats =
+          if result == :failure do
+            %{updated_stats | failures: updated_stats.failures + 1}
+          else
+            updated_stats
+          end
 
         Map.put(stats, provider, updated_stats)
     end
@@ -998,13 +1036,18 @@ defmodule Prismatic.LLM.RuntimeAdapter do
 
   defp check_circuit_breaker(circuit_breaker) do
     case circuit_breaker.status do
-      :closed -> :ok
+      :closed ->
+        :ok
+
       :open ->
         # Check if recovery timeout has passed
         if circuit_breaker.last_failure do
-          time_since_failure = DateTime.diff(DateTime.utc_now(), circuit_breaker.last_failure, :millisecond)
+          time_since_failure =
+            DateTime.diff(DateTime.utc_now(), circuit_breaker.last_failure, :millisecond)
+
           if time_since_failure > circuit_breaker.recovery_timeout do
-            :ok  # Allow one test request
+            # Allow one test request
+            :ok
           else
             {:error, :circuit_open}
           end
@@ -1023,16 +1066,14 @@ defmodule Prismatic.LLM.RuntimeAdapter do
         threshold: circuit_breaker.failure_threshold
       )
 
-      %{circuit_breaker |
-        status: :open,
-        failure_count: new_failure_count,
-        last_failure: DateTime.utc_now()
+      %{
+        circuit_breaker
+        | status: :open,
+          failure_count: new_failure_count,
+          last_failure: DateTime.utc_now()
       }
     else
-      %{circuit_breaker |
-        failure_count: new_failure_count,
-        last_failure: DateTime.utc_now()
-      }
+      %{circuit_breaker | failure_count: new_failure_count, last_failure: DateTime.utc_now()}
     end
   end
 
@@ -1041,23 +1082,24 @@ defmodule Prismatic.LLM.RuntimeAdapter do
       Logger.info("Circuit breaker reset after successful request")
     end
 
-    %{circuit_breaker |
-      status: :closed,
-      failure_count: 0,
-      last_failure: nil
-    }
+    %{circuit_breaker | status: :closed, failure_count: 0, last_failure: nil}
   end
 
   defp cleanup_inactive_sessions(sessions_table, timeout_ms) do
     cutoff_time = DateTime.add(DateTime.utc_now(), -timeout_ms, :millisecond)
 
-    sessions_to_delete = :ets.foldl(fn {session_id, session}, acc ->
-      if DateTime.compare(session.last_activity, cutoff_time) == :lt do
-        [session_id | acc]
-      else
-        acc
-      end
-    end, [], sessions_table)
+    sessions_to_delete =
+      :ets.foldl(
+        fn {session_id, session}, acc ->
+          if DateTime.compare(session.last_activity, cutoff_time) == :lt do
+            [session_id | acc]
+          else
+            acc
+          end
+        end,
+        [],
+        sessions_table
+      )
 
     Enum.each(sessions_to_delete, fn session_id ->
       :ets.delete(sessions_table, session_id)
@@ -1067,16 +1109,19 @@ defmodule Prismatic.LLM.RuntimeAdapter do
   end
 
   defp filter_sessions(sessions, nil, nil), do: sessions
+
   defp filter_sessions(sessions, active_since, nil) do
     Enum.filter(sessions, fn session ->
       DateTime.compare(session.last_activity, active_since) != :lt
     end)
   end
+
   defp filter_sessions(sessions, nil, provider) do
     Enum.filter(sessions, fn session ->
       Map.has_key?(session.provider_stats, provider)
     end)
   end
+
   defp filter_sessions(sessions, active_since, provider) do
     sessions
     |> filter_sessions(active_since, nil)

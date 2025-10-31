@@ -31,8 +31,8 @@ defmodule PrismaticWeb.OpsFixtures do
         estimated_duration_minutes: 60
       })
 
-    %Operation{}
-    |> Operation.create_changeset(attrs)
+    attrs
+    |> Operation.create_changeset()
     |> Repo.insert!()
   end
 
@@ -52,8 +52,8 @@ defmodule PrismaticWeb.OpsFixtures do
         created_by: attrs[:created_by] || Ecto.UUID.generate()
       })
 
-    %Playbook{}
-    |> Playbook.create_changeset(attrs)
+    attrs
+    |> Playbook.create_changeset()
     |> Repo.insert!()
   end
 
@@ -74,8 +74,8 @@ defmodule PrismaticWeb.OpsFixtures do
         recorded_at: DateTime.utc_now()
       })
 
-    %Metric{}
-    |> Metric.create_changeset(attrs)
+    attrs
+    |> Metric.create_changeset()
     |> Repo.insert!()
   end
 end

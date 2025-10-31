@@ -1,76 +1,43 @@
 ---
-# Core Identification
-name: identity_intelligence_commander
-description: Basic Identification
-version: 2.0.0
-last_updated: 2025-09-28
-category: Tier-1 Specialist
-task_agent_name: identity_intelligence_commander
+# Core Agent Identity (REQUIRED)
+agent_id: identity-intelligence-commander
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - Identity fraud detection systems
+  - **Financial Identity**: Banking relationships, credit profiles, transaction patterns
+  - **Cross-Platform Matching**: Unify identities across multiple databases and platforms
+
+knowledge_areas:
+  - Identity fraud detection systems
+  - **Financial Identity**: Banking relationships, credit profiles, transaction patterns
+  - **Cross-Platform Matching**: Unify identities across multiple databases and platforms
+  - Biometric Verification Specialist
+  - Document Authentication Specialist
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/specialists/tier-1/identity-intelligence-commander.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - investigation-intelligence-commander
   - risk-intelligence-commander
----
----
-# Basic Identification
-title: "Identity Intelligence Commander - Tier-1 Identity Resolution Specialist"
-version: "1.0.0"
-category: "agents"
-subcategory: "specialists"
-type: "commander"
-status: "active"
-priority: "high"
 
-# Temporal Metadata
-created: "2025-01-26"
-updated: "2025-01-27"
-author: "Claude AI"
-maintainer: "korczis"
+# Additional Expertise (OPTIONAL)
 
-# Classification & Discovery
-tags: ["identity-intelligence", "tier-1-specialist", "identity-resolution", "verification-command", "biometric-analysis", "digital-identity", "cross-platform-matching"]
-classification: "internal"
-security_level: "secret"
+# Platform Integration (OPTIONAL)
 
-# Relationships & Navigation
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/agents/specialists/README.md"
-    description: "Specialist agents overview"
-  - type: "internal"
-    link: ".claude/agents/commandos/archer-due-diligence-supreme.md"
-    description: "Due diligence supreme commander"
-  - type: "internal"
-    link: ".claude/fragments/advanced-osint-patterns.md"
-    description: "Advanced OSINT patterns"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/identity-verification-protocols.md"
-    description: "Identity verification protocols"
-related_files:
-  - ".claude/agents/specialists/biometric-verification-specialist.md"
-  - ".claude/agents/specialists/document-authentication-specialist.md"
-  - ".claude/agents/specialists/digital-identity-analyst.md"
-  - ".claude/workflows/identity-resolution-workflow.md"
-  - ".claude/workflows/cross-border-identity-tracking.md"
-dependencies:
-  - ".claude/agents/meta/archer-command-center.md"
-  - ".claude/knowledge/intelligence-operations/identity-intelligence-protocols.md"
-
-# Agent System Integration
-agents:
-  responsible: ["archer-command-center"]
-  informed: ["archer-due-diligence-supreme", "biometric-verification-specialist", "document-authentication-specialist"]
-  collaborating: ["digital-identity-analyst", "cross-border-identity-specialist", "identity-verification-coordinator"]
+# Quality Standards (OPTIONAL)
 ---
 
 # Identity Intelligence Commander

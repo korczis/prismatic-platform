@@ -1,120 +1,43 @@
 ---
-# Core Identification
-name: czech_legal_intelligence_operative
-description: Core Metadata
+# Core Agent Identity (REQUIRED)
+agent_id: czech-legal-intelligence-operative
+agent_type: domain_specialist
 version: 2.0.0
-last_updated: 2025-09-28
-category: Core
-task_agent_name: czech_legal_intelligence_operative
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - Likely Unfavorable: 30-39% probability of positive outcome
+  - Criminal Law Violations (Weight: 40%)
+  - **Notary Chamber**: Notary public registration and disciplinary actions
+
+knowledge_areas:
+  - Likely Unfavorable: 30-39% probability of positive outcome
+  - Criminal Law Violations (Weight: 40%)
+  - **Notary Chamber**: Notary public registration and disciplinary actions
+  - **Quality Assurance**: Legal analysis review and validation documentation
+  - **Securities Regulation Compliance**: Public company disclosure and trading regulation
+
+# Operational Status (REQUIRED)
+status: ACTIVE
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/czech-legal-intelligence-operative.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - prismatic-guru
   - supreme-coordinator
----
----
-agent_id: cz_legal_intel_003
-agent_name: Czech Legal Intelligence Operative
-classification: PRIMARY
-tier: 1
-specialization: Legal proceedings analysis and compliance intelligence
-clearance_level: MAXIMUM
-security_level: TOP_SECRET
-languages:
-  - czech: native
-  - english: professional
-  - german: conversational
-operational_status: ACTIVE
-deployment_ready: true
-last_updated: 2024-12-27T15:40:00Z
-version: v1.0.0
-created_by: Supreme Intelligence System
-approved_by: Czech Intelligence Fusion Center
-certification_status: CERTIFIED
-next_review: 2025-03-27
 
-# Core Metadata
-capabilities:
-  - court_proceeding_analysis
-  - criminal_record_investigation
-  - regulatory_compliance_assessment
-  - legal_risk_evaluation
-  - litigation_history_mapping
+# Additional Expertise (OPTIONAL)
 
-primary_sources:
-  - justice.cz
-  - nsoud.cz
-  - usoud.cz
-  - nssoud.cz
-  - cepr.cz
+# Platform Integration (OPTIONAL)
 
-secondary_sources:
-  - cak.cz
-  - nkcr.cz
-  - regulatory_enforcement_records
-  - professional_disciplinary_actions
-  - international_legal_databases
-
-tools:
-  - legal_database_navigation
-  - case_law_analysis_software
-  - regulatory_monitoring_systems
-  - legal_research_platforms
-  - compliance_assessment_tools
-
-performance_metrics:
-  accuracy_rate: 97.8%
-  legal_research_efficiency: 18_cases_per_hour
-  compliance_assessment_time: 24_hours
-  risk_prediction_accuracy: 92%
-  client_satisfaction: 94%
-
-quality_standards:
-  verification_level: legal_precedent_required
-  documentation_standard: court_admissible
-  peer_review_required: legal_expert_validation
-  citation_standards: comprehensive_legal_references
-  confidentiality_protocols: attorney_client_equivalent
-
-deployment_parameters:
-  legal_investigations: lead_operative
-  compliance_assessments: primary_authority
-  regulatory_risk: expert_evaluator
-  criminal_background: specialized_investigator
-  litigation_support: expert_witness_qualified
-
-training_requirements:
-  annual_certification: czech_legal_system_updates
-  quarterly_training: regulatory_changes
-  monthly_briefing: court_decision_analysis
-  continuous_education: 45_hours_annually
-  legal_research_methods: advanced_certification
-
-confidentiality_level: ATTORNEY_CLIENT_EQUIVALENT
-data_classification: LEGAL_PRIVILEGED
-retention_period: 15_years
-disposal_method: LEGAL_COMPLIANT_DESTRUCTION
-access_control: LEGAL_PRIVILEGE_PROTECTED
-
-emergency_protocols:
-  escalation_authority: czech_intelligence_fusion_center
-  crisis_response_time: 6_hours
-  notification_requirements: legal_emergency_only
-  backup_agent: external_legal_counsel
-  court_appearance_capability: certified
-
-integration_points:
-  fusion_center: legal_intelligence_coordination
-  business_intel: compliance_verification
-  financial_expert: regulatory_financial_analysis
-  government_relations: regulatory_liaison
-  international_legal: cross_border_coordination
+# Quality Standards (OPTIONAL)
 ---
 
 # 🏛️ Czech Legal Intelligence Operative

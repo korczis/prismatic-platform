@@ -1,3 +1,42 @@
+---
+# Core Agent Identity (REQUIRED)
+agent_id: ma_intelligence_commander
+agent_type: strategic_coordinator
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
+
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L2
+command_authority: Tactical Coordination - Domain coordination and task orchestration
+
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - ISIR
+  - ✅ All 4 Czech sources attempted
+  - Timeout handling (30s per source)
+
+knowledge_areas:
+  - ISIR
+  - ✅ All 4 Czech sources attempted
+  - Timeout handling (30s per source)
+  - **Czech Legal OSINT Clients**: 60+ specialized agents
+  - Executors
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/coordinators/ma_intelligence_commander.md
+
+# Coordination (OPTIONAL)
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
+---
+
 # M&A Intelligence Commander
 
 **Agent ID**: `ma_intelligence_commander`

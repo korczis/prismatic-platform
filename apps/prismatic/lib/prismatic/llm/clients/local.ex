@@ -19,6 +19,20 @@ defmodule Prismatic.LLM.Clients.Local do
   ]
 
   @impl Prismatic.LLM.Client
+  def execute(prompt, opts \\ %{}) do
+    Logger.debug("Local LLM processing via execute/2 interface")
+
+    case validate_prompt(prompt) do
+      :ok ->
+        response = generate_response(prompt, opts)
+        {:ok, response}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @impl Prismatic.LLM.Client
   def run(model, prompt, opts \\ []) do
     Logger.debug("Local LLM processing prompt with model #{model}")
 
@@ -117,5 +131,46 @@ defmodule Prismatic.LLM.Clients.Local do
   defp estimate_tokens(text) do
     # Rough token estimation (1 token ≈ 4 characters)
     (String.length(text) / 4) |> round() |> max(1)
+  end
+
+  # Helper functions for execute/2 interface
+  defp validate_prompt(%{prompt: prompt_text}) when is_binary(prompt_text) do
+    if String.trim(prompt_text) == "" do
+      {:error, :invalid_prompt}
+    else
+      :ok
+    end
+  end
+
+  defp validate_prompt(_), do: {:error, :invalid_format}
+
+  defp generate_response(%{prompt: prompt_text}, opts) do
+    timeout = Map.get(opts, :timeout, 1000)
+    simulate_delay = Map.get(opts, :simulate_delay, true)
+
+    if simulate_delay do
+      # Simulate network delay
+      delay = min(timeout, Enum.random(100..500))
+      Process.sleep(delay)
+    end
+
+    response_text = select_response(prompt_text)
+    tokens_in = estimate_tokens(prompt_text)
+    tokens_out = estimate_tokens(response_text)
+
+    %{
+      response: response_text,
+      metadata: %{
+        model: "local-mock-v1.0",
+        provider: "prismatic-local",
+        usage: %{
+          input_tokens: tokens_in,
+          output_tokens: tokens_out,
+          total_tokens: tokens_in + tokens_out
+        },
+        processing_time_ms: if(simulate_delay, do: Enum.random(100..500), else: 0),
+        timestamp: DateTime.utc_now()
+      }
+    }
   end
 end

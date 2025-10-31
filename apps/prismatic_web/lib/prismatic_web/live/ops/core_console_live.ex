@@ -144,33 +144,26 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     Logger.info("Generating audit bundle for command #{command_id}")
 
     try do
-      case AuditStore.create_audit_bundle(command_id) do
-        {:ok, bundle} ->
-          # Generate filename with timestamp
-          timestamp = DateTime.to_unix(DateTime.utc_now())
-          filename = "audit-bundle-#{command_id}-#{timestamp}.json"
+      {:ok, bundle} = AuditStore.create_audit_bundle(command_id)
+      # Generate filename with timestamp
+      timestamp = DateTime.to_unix(DateTime.utc_now())
+      filename = "audit-bundle-#{command_id}-#{timestamp}.json"
 
-          # Convert bundle to JSON
-          json_content = Jason.encode!(bundle, pretty: true)
+      # Convert bundle to JSON
+      json_content = Jason.encode!(bundle, pretty: true)
 
-          # Create download via JavaScript push_event
-          socket =
-            socket
-            |> put_flash(:info, "Audit bundle generated successfully")
-            |> push_event("download_file", %{
-              filename: filename,
-              content: json_content,
-              mime_type: "application/json"
-            })
+      # Create download via JavaScript push_event
+      socket =
+        socket
+        |> put_flash(:info, "Audit bundle generated successfully")
+        |> push_event("download_file", %{
+          filename: filename,
+          content: json_content,
+          mime_type: "application/json"
+        })
 
-          Logger.info("Audit bundle download triggered: #{filename}")
-          {:noreply, socket}
-
-        {:error, reason} ->
-          Logger.error("Failed to create audit bundle: #{inspect(reason)}")
-          socket = put_flash(socket, :error, "Failed to create bundle: #{inspect(reason)}")
-          {:noreply, socket}
-      end
+      Logger.info("Audit bundle download triggered: #{filename}")
+      {:noreply, socket}
     rescue
       error ->
         Logger.error("Error generating audit bundle: #{inspect(error)}")

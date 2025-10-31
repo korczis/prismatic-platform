@@ -1,64 +1,43 @@
 ---
-# Core Identification
-name: multi_engine_osint_specialist
-description: "Agent system overview"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Domain Expert
-task_agent_name: multi_engine_osint_specialist
+# Core Agent Identity (REQUIRED)
+agent_id: multi-engine-osint-specialist
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Historical Analysis**: Timeline reconstruction and trend analysis
+  - **Threat Correlation**: Multi-source threat intelligence fusion
+  - **Shodan**: Network device and service discovery
+
+knowledge_areas:
+  - **Historical Analysis**: Timeline reconstruction and trend analysis
+  - **Threat Correlation**: Multi-source threat intelligence fusion
+  - **Shodan**: Network device and service discovery
+  - Conduct malware and threat analysis using VirusTotal
+  - **Threat Modeling**: Attack vector identification and mapping
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/domain/multi-engine-osint-specialist.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - px-core-expert
   - storage-architecture-expert
----
----
-title: "Multi-Engine OSINT Specialist - Comprehensive Technical Intelligence Operations"
-version: "1.0.0"
-category: "agents"
-subcategory: "domain"
-type: "specialist"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-27"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["agent", "domain-specialist", "multi-engine-osint", "shodan", "censys", "virustotal", "technical-intelligence", "infrastructure-analysis", "threat-intelligence", "precision-osint"]
-classification: "internal"
-security_level: "confidential"
-references:
-  - type: "internal"
-    link: ".claude/agents/README.md"
-    description: "Agent system overview"
-  - type: "internal"
-    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
-    description: "Advanced intelligence methodologies"
-  - type: "internal"
-    link: ".claude/fragments/osint-prompts-library.md"
-    description: "OSINT patterns and techniques"
-  - type: "internal"
-    link: ".claude/fragments/advanced-osint-patterns.md"
-    description: "Advanced OSINT implementation patterns"
-related_files:
-  - ".claude/agents/domain/analytics-intelligence-commander.md"
-  - ".claude/agents/domain/intel-osint-specialist.md"
-  - ".claude/agents/domain/google-hacking-specialist.md"
-  - ".claude/agents/domain/intelligence-fusion-coordinator.md"
-  - ".claude/fragments/advanced-osint-patterns.md"
-dependencies:
-  - ".claude/agents/coordinators/technical-intelligence-commander.md"
-  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
-agents:
-  responsible: ["analytics-intelligence-commander"]
-  informed: ["technical-intelligence-commander", "strategic-command"]
-  collaborating: ["intel-osint-specialist", "google-hacking-specialist", "intelligence-fusion-coordinator"]
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # Multi-Engine OSINT Specialist

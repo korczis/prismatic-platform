@@ -165,17 +165,17 @@ defmodule Prismatic.KnowledgeSaver do
   ]
 
   @type t :: %__MODULE__{
-    session_id: String.t(),
-    storage_dir: String.t(),
-    session_dir: String.t(),
-    events_file: File.io_device() | nil,
-    metadata: map(),
-    format: atom(),
-    events_count: non_neg_integer(),
-    snapshots_count: non_neg_integer(),
-    started_at: DateTime.t() | nil,
-    last_event_at: DateTime.t() | nil
-  }
+          session_id: String.t(),
+          storage_dir: String.t(),
+          session_dir: String.t(),
+          events_file: File.io_device() | nil,
+          metadata: map(),
+          format: atom(),
+          events_count: non_neg_integer(),
+          snapshots_count: non_neg_integer(),
+          started_at: DateTime.t() | nil,
+          last_event_at: DateTime.t() | nil
+        }
 
   ## Public API
 
@@ -215,7 +215,6 @@ defmodule Prismatic.KnowledgeSaver do
          {:ok, events_file} <- open_events_file(session_dir, config.format),
          {:ok, session_metadata} <- prepare_session_metadata(metadata, session_id),
          :ok <- write_metadata_file(session_dir, session_metadata, config.format) do
-
       # Store session state in ETS for fast access
       session_state = %__MODULE__{
         session_id: session_id,
@@ -236,7 +235,10 @@ defmodule Prismatic.KnowledgeSaver do
         %{session_id: session_id, user_id: metadata[:user_id]}
       )
 
-      Logger.info("Knowledge recording started", session_id: session_id, user_id: metadata[:user_id])
+      Logger.info("Knowledge recording started",
+        session_id: session_id,
+        user_id: metadata[:user_id]
+      )
 
       {:ok, session_id}
     else
@@ -290,10 +292,12 @@ defmodule Prismatic.KnowledgeSaver do
         case write_event(session_state, event) do
           :ok ->
             # Update session state
-            updated_state = %{session_state |
-              events_count: session_state.events_count + 1,
-              last_event_at: event.timestamp
+            updated_state = %{
+              session_state
+              | events_count: session_state.events_count + 1,
+                last_event_at: event.timestamp
             }
+
             :ets.insert(:knowledge_saver_sessions, {session_id, updated_state})
 
             # Check if snapshot is needed
@@ -310,7 +314,11 @@ defmodule Prismatic.KnowledgeSaver do
 
           {:error, reason} = error ->
             Logger.error("Failed to record event",
-              session_id: session_id, event_type: event_type, reason: reason)
+              session_id: session_id,
+              event_type: event_type,
+              reason: reason
+            )
+
             error
         end
 
@@ -347,25 +355,28 @@ defmodule Prismatic.KnowledgeSaver do
       [{^session_id, session_state}] ->
         timestamp = DateTime.utc_now()
 
-        enriched_events = events
-        |> Enum.with_index(session_state.events_count + 1)
-        |> Enum.map(fn {{event_type, event_data}, sequence} ->
-          %{
-            id: generate_event_id(),
-            type: event_type,
-            data: event_data,
-            timestamp: timestamp,
-            sequence: sequence
-          }
-        end)
+        enriched_events =
+          events
+          |> Enum.with_index(session_state.events_count + 1)
+          |> Enum.map(fn {{event_type, event_data}, sequence} ->
+            %{
+              id: generate_event_id(),
+              type: event_type,
+              data: event_data,
+              timestamp: timestamp,
+              sequence: sequence
+            }
+          end)
 
         case write_events(session_state, enriched_events) do
           :ok ->
             # Update session state
-            updated_state = %{session_state |
-              events_count: session_state.events_count + length(events),
-              last_event_at: timestamp
+            updated_state = %{
+              session_state
+              | events_count: session_state.events_count + length(events),
+                last_event_at: timestamp
             }
+
             :ets.insert(:knowledge_saver_sessions, {session_id, updated_state})
 
             # Check if snapshot is needed
@@ -382,7 +393,11 @@ defmodule Prismatic.KnowledgeSaver do
 
           {:error, reason} = error ->
             Logger.error("Failed to record events batch",
-              session_id: session_id, events_count: length(events), reason: reason)
+              session_id: session_id,
+              events_count: length(events),
+              reason: reason
+            )
+
             error
         end
 
@@ -431,19 +446,17 @@ defmodule Prismatic.KnowledgeSaver do
           }
         }
 
-        snapshot_file = Path.join([
-          session_state.session_dir,
-          "snapshots",
-          "#{String.pad_leading(Integer.to_string(session_state.snapshots_count + 1), 5, "0")}#{@format_extensions[session_state.format]}"
-        ])
+        snapshot_file =
+          Path.join([
+            session_state.session_dir,
+            "snapshots",
+            "#{String.pad_leading(Integer.to_string(session_state.snapshots_count + 1), 5, "0")}#{@format_extensions[session_state.format]}"
+          ])
 
         with :ok <- ensure_directory(Path.dirname(snapshot_file)),
              :ok <- write_file(snapshot_file, snapshot, session_state.format) do
-
           # Update session state
-          updated_state = %{session_state |
-            snapshots_count: session_state.snapshots_count + 1
-          }
+          updated_state = %{session_state | snapshots_count: session_state.snapshots_count + 1}
           :ets.insert(:knowledge_saver_sessions, {session_id, updated_state})
 
           # Emit telemetry
@@ -458,8 +471,7 @@ defmodule Prismatic.KnowledgeSaver do
           {:ok, snapshot_id}
         else
           {:error, reason} = error ->
-            Logger.error("Failed to save snapshot",
-              session_id: session_id, reason: reason)
+            Logger.error("Failed to save snapshot", session_id: session_id, reason: reason)
             error
         end
 
@@ -517,7 +529,6 @@ defmodule Prismatic.KnowledgeSaver do
              :ok <- update_metadata_with_completion(session_state, summary),
              :ok <- close_events_file(session_state),
              :ok <- update_session_index(session_state, summary) do
-
           # Remove from ETS
           :ets.delete(:knowledge_saver_sessions, session_id)
 
@@ -580,10 +591,11 @@ defmodule Prismatic.KnowledgeSaver do
     config = get_config()
 
     try do
-      sessions = scan_session_directories(config.storage_dir)
-      |> filter_sessions(opts)
-      |> sort_sessions()
-      |> apply_pagination(opts)
+      sessions =
+        scan_session_directories(config.storage_dir)
+        |> filter_sessions(opts)
+        |> sort_sessions()
+        |> apply_pagination(opts)
 
       {:ok, sessions}
     rescue
@@ -628,7 +640,6 @@ defmodule Prismatic.KnowledgeSaver do
            {:ok, events_info} <- get_events_info(session_dir),
            {:ok, snapshots_info} <- get_snapshots_info(session_dir),
            {:ok, size_info} <- get_session_size(session_dir) do
-
         session_info = %{
           session_id: session_id,
           metadata: metadata,
@@ -651,7 +662,6 @@ defmodule Prismatic.KnowledgeSaver do
   end
 
   ## Private Functions
-
 
   defp get_config do
     config = Application.get_env(:prismatic, __MODULE__, [])
@@ -685,13 +695,14 @@ defmodule Prismatic.KnowledgeSaver do
     month = Date.to_string(date) |> String.slice(5, 2)
     day = Date.to_string(date) |> String.slice(8, 2)
 
-    session_dir = Path.join([
-      config.storage_dir,
-      year,
-      month,
-      day,
-      session_id
-    ])
+    session_dir =
+      Path.join([
+        config.storage_dir,
+        year,
+        month,
+        day,
+        session_id
+      ])
 
     case ensure_directory(session_dir) do
       :ok -> {:ok, session_dir}
@@ -739,11 +750,12 @@ defmodule Prismatic.KnowledgeSaver do
   end
 
   defp write_file(file_path, data, format) do
-    encoded_data = case format do
-      :json -> Jason.encode!(data, pretty: true)
-      :msgpack -> Msgpax.pack!(data)
-      :etf -> :erlang.term_to_binary(data)
-    end
+    encoded_data =
+      case format do
+        :json -> Jason.encode!(data, pretty: true)
+        :msgpack -> Msgpax.pack!(data)
+        :etf -> :erlang.term_to_binary(data)
+      end
 
     case File.write(file_path, encoded_data) do
       :ok -> :ok
@@ -776,9 +788,10 @@ defmodule Prismatic.KnowledgeSaver do
   end
 
   defp write_events(session_state, events) do
-    event_lines = events
-    |> Enum.map(&(Jason.encode!(&1) <> "\n"))
-    |> Enum.join("")
+    event_lines =
+      events
+      |> Enum.map(&(Jason.encode!(&1) <> "\n"))
+      |> Enum.join("")
 
     case IO.write(session_state.events_file, event_lines) do
       :ok -> :ok
@@ -801,11 +814,17 @@ defmodule Prismatic.KnowledgeSaver do
       }
 
       case save_snapshot(session_state.session_id, state_data) do
-        {:ok, _snapshot_id} -> :ok
+        {:ok, _snapshot_id} ->
+          :ok
+
         {:error, reason} ->
           Logger.warning("Failed to save automatic snapshot",
-            session_id: session_state.session_id, reason: reason)
-          :ok  # Don't fail the main operation
+            session_id: session_state.session_id,
+            reason: reason
+          )
+
+          # Don't fail the main operation
+          :ok
       end
     else
       :ok
@@ -816,10 +835,13 @@ defmodule Prismatic.KnowledgeSaver do
     if Map.has_key?(completion_data, :final_state) do
       save_snapshot(session_state.session_id, completion_data.final_state)
       |> case do
-        {:ok, _} -> :ok
+        {:ok, _} ->
+          :ok
+
         {:error, reason} ->
           Logger.warning("Failed to save final snapshot", reason: reason)
-          :ok  # Don't fail completion
+          # Don't fail completion
+          :ok
       end
     else
       :ok
@@ -827,18 +849,20 @@ defmodule Prismatic.KnowledgeSaver do
   end
 
   defp update_metadata_with_completion(session_state, summary) do
-    metadata_file = Path.join(session_state.session_dir, "metadata#{@format_extensions[session_state.format]}")
+    metadata_file =
+      Path.join(session_state.session_dir, "metadata#{@format_extensions[session_state.format]}")
 
     case read_file(metadata_file, session_state.format) do
       {:ok, metadata} ->
-        updated_metadata = Map.merge(metadata, %{
-          completed_at: summary.completed_at,
-          duration_ms: summary.duration_ms,
-          events_count: summary.events_count,
-          snapshots_count: summary.snapshots_count,
-          completion_reason: summary.completion_reason,
-          statistics: summary.statistics
-        })
+        updated_metadata =
+          Map.merge(metadata, %{
+            completed_at: summary.completed_at,
+            duration_ms: summary.duration_ms,
+            events_count: summary.events_count,
+            snapshots_count: summary.snapshots_count,
+            completion_reason: summary.completion_reason,
+            statistics: summary.statistics
+          })
 
         write_file(metadata_file, updated_metadata, session_state.format)
 
@@ -931,15 +955,16 @@ defmodule Prismatic.KnowledgeSaver do
     if File.exists?(snapshots_dir) do
       case File.ls(snapshots_dir) do
         {:ok, files} ->
-          total_size = files
-          |> Enum.map(&Path.join(snapshots_dir, &1))
-          |> Enum.map(fn file ->
-            case File.stat(file) do
-              {:ok, %File.Stat{size: size}} -> size
-              _ -> 0
-            end
-          end)
-          |> Enum.sum()
+          total_size =
+            files
+            |> Enum.map(&Path.join(snapshots_dir, &1))
+            |> Enum.map(fn file ->
+              case File.stat(file) do
+                {:ok, %File.Stat{size: size}} -> size
+                _ -> 0
+              end
+            end)
+            |> Enum.sum()
 
           {:ok, %{files: files, size: total_size}}
 
@@ -971,8 +996,10 @@ defmodule Prismatic.KnowledgeSaver do
           case File.stat(path) do
             {:ok, %File.Stat{type: :directory}} ->
               calculate_directory_size(path)
+
             {:ok, %File.Stat{type: :regular, size: size}} ->
               size
+
             _ ->
               0
           end
@@ -983,5 +1010,4 @@ defmodule Prismatic.KnowledgeSaver do
         0
     end
   end
-
 end

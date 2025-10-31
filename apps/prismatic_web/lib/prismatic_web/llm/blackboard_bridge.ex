@@ -109,6 +109,22 @@ defmodule PrismaticWeb.LLM.BlackboardBridge do
   """
   @callback search_facts(map()) :: {:ok, list(map())} | {:error, term()}
 
+  @doc """
+  Lists all available scopes in the Blackboard.
+
+  Returns a list of all registered scopes that can be used for
+  storing and retrieving facts.
+
+  ## Examples
+
+      {:ok, scopes} = BlackboardBridge.list_scopes()
+      # => {:ok, [
+      #      %{type: :agent, id: "agent-123", fact_count: 42},
+      #      %{type: :conversation, id: "conv-456", fact_count: 15}
+      #    ]}
+  """
+  @callback list_scopes() :: {:ok, list(map())} | {:error, term()}
+
   # Implementation selection based on configuration
   @impl_module Application.compile_env(
                  :prismatic_web,
@@ -124,4 +140,5 @@ defmodule PrismaticWeb.LLM.BlackboardBridge do
   defdelegate consolidate_memory(agent_id), to: @impl_module
   defdelegate get_agent_memory_timeline(agent_id), to: @impl_module
   defdelegate search_facts(query), to: @impl_module
+  defdelegate list_scopes(), to: @impl_module
 end

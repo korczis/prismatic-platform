@@ -157,19 +157,19 @@ defmodule Prismatic.KnowledgeLoader do
   ]
 
   @type t :: %__MODULE__{
-    session_id: String.t(),
-    events: [map()],
-    snapshots: [map()],
-    metadata: map(),
-    current_position: non_neg_integer(),
-    replay_mode: atom(),
-    speed: float(),
-    subscriber: pid() | nil,
-    timer_ref: reference() | nil,
-    started_at: DateTime.t() | nil,
-    paused: boolean(),
-    event_cache: map()
-  }
+          session_id: String.t(),
+          events: [map()],
+          snapshots: [map()],
+          metadata: map(),
+          current_position: non_neg_integer(),
+          replay_mode: atom(),
+          speed: float(),
+          subscriber: pid() | nil,
+          timer_ref: reference() | nil,
+          started_at: DateTime.t() | nil,
+          paused: boolean(),
+          event_cache: map()
+        }
 
   ## Public API
 
@@ -269,7 +269,11 @@ defmodule Prismatic.KnowledgeLoader do
               )
 
               Logger.info("Replay started",
-                replay_id: replay_id, session_id: session_id, mode: mode, speed: speed)
+                replay_id: replay_id,
+                session_id: session_id,
+                mode: mode,
+                speed: speed
+              )
 
               {:ok, replay_id}
 
@@ -460,25 +464,31 @@ defmodule Prismatic.KnowledgeLoader do
   def reconstruct_state(session_id, position) do
     case load_session(session_id) do
       {:ok, session_data} ->
-        events_up_to_position = session_data.events
-        |> Enum.filter(fn event -> event.sequence <= position end)
-        |> Enum.sort_by(& &1.sequence)
+        events_up_to_position =
+          session_data.events
+          |> Enum.filter(fn event -> event.sequence <= position end)
+          |> Enum.sort_by(& &1.sequence)
 
         # Find the latest snapshot before this position
-        applicable_snapshot = session_data.snapshots
-        |> Enum.filter(fn snapshot -> snapshot.sequence <= position end)
-        |> Enum.max_by(& &1.sequence, fn -> nil end)
+        applicable_snapshot =
+          session_data.snapshots
+          |> Enum.filter(fn snapshot -> snapshot.sequence <= position end)
+          |> Enum.max_by(& &1.sequence, fn -> nil end)
 
-        state = if applicable_snapshot do
-          # Start from snapshot and apply remaining events
-          events_after_snapshot = Enum.filter(events_up_to_position,
-            fn event -> event.sequence > applicable_snapshot.sequence end)
+        state =
+          if applicable_snapshot do
+            # Start from snapshot and apply remaining events
+            events_after_snapshot =
+              Enum.filter(
+                events_up_to_position,
+                fn event -> event.sequence > applicable_snapshot.sequence end
+              )
 
-          apply_events_to_state(applicable_snapshot.state, events_after_snapshot)
-        else
-          # No snapshot, apply all events from empty state
-          apply_events_to_state(%{}, events_up_to_position)
-        end
+            apply_events_to_state(applicable_snapshot.state, events_after_snapshot)
+          else
+            # No snapshot, apply all events from empty state
+            apply_events_to_state(%{}, events_up_to_position)
+          end
 
         # Emit telemetry
         :telemetry.execute(
@@ -518,9 +528,10 @@ defmodule Prismatic.KnowledgeLoader do
   def get_events_by_type(session_id, event_type) do
     case load_session(session_id) do
       {:ok, session_data} ->
-        matching_events = Enum.filter(session_data.events, fn event ->
-          event.type == event_type
-        end)
+        matching_events =
+          Enum.filter(session_data.events, fn event ->
+            event.type == event_type
+          end)
 
         {:ok, matching_events}
 
@@ -561,10 +572,11 @@ defmodule Prismatic.KnowledgeLoader do
 
     case load_session(session_id) do
       {:ok, session_data} ->
-        matching_events = session_data.events
-        |> filter_by_types(event_types)
-        |> filter_by_query(query)
-        |> apply_limit(limit)
+        matching_events =
+          session_data.events
+          |> filter_by_types(event_types)
+          |> filter_by_query(query)
+          |> apply_limit(limit)
 
         {:ok, matching_events}
 
@@ -703,11 +715,12 @@ defmodule Prismatic.KnowledgeLoader do
       mode: state.replay_mode,
       speed: state.speed,
       paused: state.paused,
-      progress: if length(state.events) > 0 do
-        state.current_position / length(state.events)
-      else
-        0.0
-      end,
+      progress:
+        if length(state.events) > 0 do
+          state.current_position / length(state.events)
+        else
+          0.0
+        end,
       started_at: state.started_at
     }
 
@@ -810,7 +823,6 @@ defmodule Prismatic.KnowledgeLoader do
     with {:ok, metadata} <- load_metadata(session_dir, config.format),
          {:ok, events} <- load_events(session_dir),
          {:ok, snapshots} <- load_snapshots(session_dir, config.format) do
-
       session_data = %{
         session_id: session_id,
         metadata: metadata,
@@ -837,8 +849,7 @@ defmodule Prismatic.KnowledgeLoader do
       {:ok, session_data}
     else
       {:error, reason} = error ->
-        Logger.error("Failed to load session",
-          session_id: session_id, reason: reason)
+        Logger.error("Failed to load session", session_id: session_id, reason: reason)
         error
     end
   end
@@ -857,18 +868,19 @@ defmodule Prismatic.KnowledgeLoader do
 
     if File.exists?(events_file) do
       try do
-        events = File.stream!(events_file)
-        |> Stream.map(&String.trim/1)
-        |> Stream.reject(&(&1 == ""))
-        |> Stream.map(fn line ->
-          case Jason.decode(line) do
-            {:ok, event} -> event
-            {:error, _} -> nil
-          end
-        end)
-        |> Stream.reject(&is_nil/1)
-        |> Enum.to_list()
-        |> Enum.sort_by(& &1["sequence"])
+        events =
+          File.stream!(events_file)
+          |> Stream.map(&String.trim/1)
+          |> Stream.reject(&(&1 == ""))
+          |> Stream.map(fn line ->
+            case Jason.decode(line) do
+              {:ok, event} -> event
+              {:error, _} -> nil
+            end
+          end)
+          |> Stream.reject(&is_nil/1)
+          |> Enum.to_list()
+          |> Enum.sort_by(& &1["sequence"])
 
         {:ok, events}
       rescue
@@ -886,18 +898,19 @@ defmodule Prismatic.KnowledgeLoader do
     if File.exists?(snapshots_dir) do
       case File.ls(snapshots_dir) do
         {:ok, snapshot_files} ->
-          snapshots = snapshot_files
-          |> Enum.filter(&String.ends_with?(&1, @format_extensions[format]))
-          |> Enum.sort()
-          |> Enum.map(fn filename ->
-            snapshot_file = Path.join(snapshots_dir, filename)
+          snapshots =
+            snapshot_files
+            |> Enum.filter(&String.ends_with?(&1, @format_extensions[format]))
+            |> Enum.sort()
+            |> Enum.map(fn filename ->
+              snapshot_file = Path.join(snapshots_dir, filename)
 
-            case read_file(snapshot_file, format) do
-              {:ok, snapshot} -> snapshot
-              {:error, _} -> nil
-            end
-          end)
-          |> Enum.reject(&is_nil/1)
+              case read_file(snapshot_file, format) do
+                {:ok, snapshot} -> snapshot
+                {:error, _} -> nil
+              end
+            end)
+            |> Enum.reject(&is_nil/1)
 
           {:ok, snapshots}
 
@@ -928,6 +941,7 @@ defmodule Prismatic.KnowledgeLoader do
   end
 
   defp filter_events(events, nil), do: events
+
   defp filter_events(events, event_filter) when is_list(event_filter) do
     Enum.filter(events, fn event -> event.type in event_filter end)
   end
@@ -956,11 +970,13 @@ defmodule Prismatic.KnowledgeLoader do
   end
 
   defp filter_by_types(events, nil), do: events
+
   defp filter_by_types(events, types) when is_list(types) do
     Enum.filter(events, fn event -> event.type in types end)
   end
 
   defp filter_by_query(events, ""), do: events
+
   defp filter_by_query(events, query) when is_binary(query) do
     query_lower = String.downcase(query)
 
@@ -971,6 +987,7 @@ defmodule Prismatic.KnowledgeLoader do
   end
 
   defp apply_limit(events, nil), do: events
+
   defp apply_limit(events, limit) when is_integer(limit) do
     Enum.take(events, limit)
   end
@@ -981,11 +998,13 @@ defmodule Prismatic.KnowledgeLoader do
     %{
       storage_dir: Keyword.get(config, :storage_dir, @default_storage_dir),
       default_speed: Keyword.get(config, :default_speed, @default_speed),
-      max_concurrent_replays: Keyword.get(config, :max_concurrent_replays, @max_concurrent_replays),
+      max_concurrent_replays:
+        Keyword.get(config, :max_concurrent_replays, @max_concurrent_replays),
       event_cache_size: Keyword.get(config, :event_cache_size, @event_cache_size),
       performance_monitoring: Keyword.get(config, :performance_monitoring, true),
       preload_snapshots: Keyword.get(config, :preload_snapshots, true),
-      format: :json  # Always use JSON for compatibility
+      # Always use JSON for compatibility
+      format: :json
     }
   end
 end

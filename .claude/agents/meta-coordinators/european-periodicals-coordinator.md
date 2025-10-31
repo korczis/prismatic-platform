@@ -1,71 +1,43 @@
 ---
-# Core Identification
-name: european_periodicals_coordinator
-description: "European OSINT Supreme Commander"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Coordination
-task_agent_name: european_periodicals_coordinator
+# Core Agent Identity (REQUIRED)
+agent_id: european-periodicals-coordinator
+agent_type: strategic_coordinator
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L2
+command_authority: Tactical Coordination - Domain coordination and task orchestration
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Multi-Source Analysis**: Cross-media story correlation, source comparison, narrative consistency
+  - Estonian Media Intelligence
+  - **Integration Success**: Seamless integration with other intelligence meta-coordinators
+
+knowledge_areas:
+  - **Multi-Source Analysis**: Cross-media story correlation, source comparison, narrative consistency
+  - Estonian Media Intelligence
+  - **Integration Success**: Seamless integration with other intelligence meta-coordinators
+  - **Intelligence Value**: French left-wing perspective, social movements, cultural trends
+  - **Circulation**: 180,000
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/meta-coordinators/european-periodicals-coordinator.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - supreme-coordinator
   - consolidation-architect
----
----
-title: "European Periodicals Meta-Coordinator - 347 European Media Intelligence Sources"
-version: "1.0.0"
-category: "agents"
-subcategory: "meta-coordinators"
-type: "meta-coordinator"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["european-periodicals", "meta-coordinator", "347-sources", "media-intelligence", "press-monitoring", "journalistic-sources"]
-classification: "secret"
-security_level: "nato-secret"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/commandos/european-osint-supreme-commander.md"
-    description: "European OSINT Supreme Commander"
-  - type: "internal"
-    link: ".claude/agents/european-periodicals/german-media-specialist.md"
-    description: "German media intelligence specialist (10 sources)"
-  - type: "internal"
-    link: ".claude/agents/european-periodicals/french-media-specialist.md"
-    description: "French media intelligence specialist (10 sources)"
-  - type: "internal"
-    link: ".claude/agents/european-periodicals/british-media-specialist.md"
-    description: "British media intelligence specialist (12 sources)"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/european-periodicals/italian-media-specialist.md"
-  - ".claude/agents/european-periodicals/spanish-media-specialist.md"
-  - ".claude/agents/european-periodicals/nordic-media-specialist.md"
-  - ".claude/workflows/european-periodicals-intelligence.md"
-  - ".claude/fragments/media-bias-analysis-patterns.md"
-  - ".claude/prompts/european-media-monitoring.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/commandos/european-osint-supreme-commander.md"
-  - ".claude/knowledge/european-osint-sources/periodicals-databases.md"
-  - ".claude/fragments/cross-media-verification-patterns.md"
-  - ".claude/agents/meta-coordinators/investigative-media-coordinator.md"
-
-agents:
-  responsible: ["european-osint-supreme-commander"]
-  informed: ["archer-command-center", "strategic-command"]
-  collaborating: ["all-periodical-specialists", "investigative-media-coordinator", "fact-checking-coordinator", "national-sources-coordinator"]
+# Quality Standards (OPTIONAL)
 ---
 
 # European Periodicals Meta-Coordinator

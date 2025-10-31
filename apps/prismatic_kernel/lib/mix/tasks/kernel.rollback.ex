@@ -89,7 +89,7 @@ defmodule Mix.Tasks.Kernel.Rollback do
       length(args) == 1 ->
         rollback_operation(List.first(args), opts)
 
-      length(args) == 0 and not opts[:list] and not opts[:last] ->
+      Enum.empty?(args) and not opts[:list] and not opts[:last] ->
         rollback_last_operation(opts)
 
       true ->

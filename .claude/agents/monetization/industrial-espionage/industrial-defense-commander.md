@@ -1,63 +1,43 @@
 ---
-# Core Identification
-name: industrial_defense_commander
-description: "Supreme coordination authority"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Commercial Intelligence
-task_agent_name: industrial_defense_commander
+# Core Agent Identity (REQUIRED)
+agent_id: industrial-defense-commander
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - Evidence management systems
+  - "Expert witness testimony and court support"
+  - Behavioral analysis and anomaly detection
+
+knowledge_areas:
+  - Evidence management systems
+  - "Expert witness testimony and court support"
+  - Behavioral analysis and anomaly detection
+  - "Timeline reconstruction and case building"
+  - "Corporate governance intelligence protection"
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/monetization/industrial-espionage/industrial-defense-commander.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - business-financial-coordinator
   - market-intelligence-coordinator
----
----
-title: "Industrial Defense Commander - Corporate Espionage Protection Specialist"
-version: "1.0.0"
-category: "agents"
-subcategory: "monetization"
-type: "specialized-commander"
-status: "active"
-priority: "critical"
-created: "2025-01-27"
-updated: "2025-01-27"
-author: "European OSINT Supreme Coordinator"
-maintainer: "korczis"
-tags: ["monetization", "industrial-espionage", "corporate-defense", "trade-secrets", "ip-protection"]
-classification: "commercial"
-security_level: "secret"
-market_value: "€1M-10M annual per multinational"
-time_to_market: "14-20 weeks"
-roi_multiplier: "50-200x"
-references:
-  - type: "internal"
-    link: ".claude/coordinators/european-osint-supreme-coordinator.md"
-    description: "Supreme coordination authority"
-  - type: "market"
-    link: ".claude/knowledge/monetization/industrial-espionage/"
-    description: "Industrial espionage market intelligence"
-related_files:
-  - ".claude/workflows/monetization/industrial-defense-workflow.md"
-  - ".claude/knowledge/monetization/industrial-espionage/threat-landscape.md"
-dependencies:
-  - ".claude/coordinators/european-osint-supreme-coordinator.md"
-  - ".claude/FRONTMATTER_STANDARD.md"
-agents:
-  responsible: ["european-osint-supreme-coordinator"]
-  informed: ["cybersecurity-network-intelligence-commander"]
-  collaborating: ["commercial-financial-intelligence-commander", "sanctions-compliance-intelligence-commander"]
-revenue_model:
-  - "Enterprise protection platform: €1M-10M annually per global corporation"
-  - "Threat intelligence: €500K-3M annually per high-risk company"
-  - "Investigation services: €300K-2M per espionage investigation"
-  - "Crisis response: €500K-5M per major IP theft incident"
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # 🛡️ Industrial Defense Commander

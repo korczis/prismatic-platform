@@ -1,62 +1,43 @@
 ---
-# Core Identification
-name: healthcare_intelligence_platform
-description: "Palantir/Maltego user complaint analysis"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Market Intelligence
-task_agent_name: healthcare_intelligence_platform
+# Core Agent Identity (REQUIRED)
+agent_id: healthcare-intelligence-platform
+agent_type: domain_specialist
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Medium
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L3
+command_authority: Domain Expertise - Specialized knowledge with tactical autonomy
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Healthcare Payer**: $5M/year - Insurance and claims intelligence
+  - **International Compliance**: GDPR healthcare, other international regulations
+  - **Clinical Decision Support**: AI-powered diagnosis assistance, treatment recommendations
+
+knowledge_areas:
+  - **Healthcare Payer**: $5M/year - Insurance and claims intelligence
+  - **International Compliance**: GDPR healthcare, other international regulations
+  - **Clinical Decision Support**: AI-powered diagnosis assistance, treatment recommendations
+  - **ROI**: $10B+ annual fraud prevention, 25% claims processing efficiency
+  - **Pharmaceutical Companies**: Big pharma, biotech companies
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/market-penetration/healthcare-intelligence-platform.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - business-financial-coordinator
   - market-intelligence-coordinator
----
----
-title: "Healthcare Intelligence Platform - Medical Data & Compliance Specialist"
-version: "1.0.0"
-category: "agents"
-subcategory: "market-penetration"
-type: "platform-agent"
-status: "active"
-priority: "high"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["market-penetration", "healthcare-intelligence", "medical-data", "hipaa-compliance", "patient-analytics", "competitive-advantage"]
-classification: "internal"
-security_level: "confidential"
 
-references:
-  - type: "internal"
-    link: ".claude/knowledge/market-intelligence/palantir-maltego-user-complaints.md"
-    description: "Palantir/Maltego user complaint analysis"
-  - type: "internal"
-    link: ".claude/agents/market-penetration/financial-crime-intelligence-platform.md"
-    description: "Financial crime intelligence platform"
-  - type: "internal"
-    link: ".claude/fragments/business-intelligence-patterns.md"
-    description: "Business intelligence patterns"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/market-penetration/no-code-intelligence-platform.md"
-  - ".claude/agents/market-penetration/rapid-deployment-intelligence-cloud.md"
-  - ".claude/agents/market-penetration/data-integration-engine.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/coordinators/market-penetration-coordinator.md"
-
-agents:
-  responsible: ["market-penetration-coordinator"]
-  informed: ["healthcare-intelligence-team", "compliance-specialists"]
-  collaborating: ["data-integration-specialist", "compliance-automation-expert"]
+# Quality Standards (OPTIONAL)
 ---
 
 # Healthcare Intelligence Platform

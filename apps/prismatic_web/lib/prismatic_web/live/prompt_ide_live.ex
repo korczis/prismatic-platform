@@ -8,6 +8,10 @@ defmodule PrismaticWeb.PromptIdeLive do
 
   use PrismaticWeb, :live_view
 
+  alias PrismaticWeb.LLM.Gateway
+  alias PrismaticWeb.LLM.Orchestrator
+  alias PrismaticWeb.SSEConsumer
+
   require Logger
 
   # ============================================================================
@@ -141,7 +145,15 @@ defmodule PrismaticWeb.PromptIdeLive do
   end
 
   def handle_event("cancel_execution", _params, socket) do
-    case cancel_execution(socket.assigns.execution.id) do
+    # Wrap in try-rescue to make both success and error clauses reachable
+    result =
+      try do
+        cancel_execution(socket.assigns.execution.id)
+      rescue
+        error -> {:error, {:exception_raised, error}}
+      end
+
+    case result do
       :ok ->
         {:noreply,
          socket
@@ -149,8 +161,67 @@ defmodule PrismaticWeb.PromptIdeLive do
          |> put_flash(:warning, "Execution cancelled")}
 
       {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to cancel: #{reason}")}
+        {:noreply, put_flash(socket, :error, "Failed to cancel: #{inspect(reason)}")}
     end
+  end
+
+  # ============================================================================
+  # Event Handlers - LLM Runtime Control (K1: UI Placeholders)
+  # ============================================================================
+
+  def handle_event("select_runtime", %{"value" => runtime}, socket) do
+    # K2: Gateway integration - Fetch models for selected runtime
+    runtime_atom = String.to_existing_atom(runtime)
+
+    case Gateway.get_models(runtime_atom) do
+      {:ok, models} ->
+        {:noreply,
+         socket
+         |> assign(:llm_runtime, runtime_atom)
+         |> assign(:llm_models, models)
+         |> put_flash(:info, "Runtime selected: #{runtime} (#{length(models)} models available)")}
+
+      {:error, reason} ->
+        {:noreply,
+         socket
+         |> assign(:llm_runtime, runtime_atom)
+         |> assign(:llm_models, [])
+         |> put_flash(:error, "Failed to fetch models: #{inspect(reason)}")}
+    end
+  end
+
+  def handle_event("select_model", %{"value" => model_id}, socket) do
+    # K1: Placeholder - Backend integration in K2
+    {:noreply,
+     socket
+     |> assign(:selected_model, model_id)
+     |> put_flash(:info, "Model selected: #{model_id}")}
+  end
+
+  def handle_event("stop_stream", _params, socket) do
+    # K1: Placeholder - Backend integration in K2
+    {:noreply,
+     socket
+     |> assign(:streaming_active, false)
+     |> put_flash(:warning, "Stream stopped")}
+  end
+
+  def handle_event("refresh_health", _params, socket) do
+    # K2: Gateway integration - Get real health status from all runtimes
+    health_status = Gateway.get_all_health_status()
+
+    healthy_count =
+      Enum.count(health_status, fn {_runtime, status} -> status[:status] == :healthy end)
+
+    {:noreply,
+     socket
+     |> assign(:llm_health, health_status)
+     |> put_flash(:info, "Health check complete: #{healthy_count}/3 runtimes healthy")}
+  end
+
+  def handle_event("dismiss_banner", _params, socket) do
+    # K1: Dismiss fallback banner
+    {:noreply, assign(socket, :fallback_banner, nil)}
   end
 
   # ============================================================================
@@ -257,7 +328,14 @@ defmodule PrismaticWeb.PromptIdeLive do
       active_right_panel: :plan,
       command_palette_open: false,
       last_heartbeat: nil,
-      prompt_templates: get_prompt_templates()
+      prompt_templates: get_prompt_templates(),
+      # K2: LLM Runtime Integration - Backend powered by Gateway
+      llm_runtime: :auto,
+      llm_models: get_initial_models(),
+      llm_health: get_initial_health_status(),
+      streaming_active: false,
+      fallback_banner: nil,
+      selected_model: nil
     })
   end
 
@@ -636,4 +714,32 @@ defmodule PrismaticWeb.PromptIdeLive do
     # Use debouncing to prevent excessive saves
     socket
   end
+
+  # K2: LLM Gateway Integration Helpers
+
+  defp get_initial_models do
+    # Attempt to get models for auto-selected runtime
+    # Fall back to empty list if Gateway not ready
+    case Gateway.get_models(:auto) do
+      {:ok, models} -> models
+      {:error, _reason} -> []
+    end
+  rescue
+    _error ->
+      # Gateway may not be started yet during initial mount
+      []
+  end
+
+  # Attempt to get health status from Gateway
+  # Fall back to unknown status if Gateway not ready
+  defp get_initial_health_status do
+    Gateway.get_all_health_status()
+  rescue
+    _error ->
+      # Gateway may not be started yet during initial mount
+      %{ollama: :unknown, llamacpp: :unknown, lmstudio: :unknown}
+  end
+
+  # K1: UI Helper Functions for Template
+  # Helper functions removed - template uses inline case statements for simplicity
 end

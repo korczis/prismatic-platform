@@ -90,10 +90,10 @@ defmodule PrismaticWeb.Auth do
 
   ## Examples
 
-      iex> PrismaticWeb.Auth.authenticate("admin", "correct_password")
-      {:ok, %User{id: 1, username: "admin", role: :admin}}
+      iex> PrismaticWeb.Auth.authenticate("user@example.com", "correct_password")
+      {:ok, %User{id: "...", email: "user@example.com"}}
 
-      iex> PrismaticWeb.Auth.authenticate("admin", "wrong_password")
+      iex> PrismaticWeb.Auth.authenticate("user@example.com", "wrong_password")
       {:error, :invalid_credentials}
   """
   @spec authenticate(String.t(), String.t()) :: {:ok, User.t()} | {:error, term()}
@@ -134,24 +134,14 @@ defmodule PrismaticWeb.Auth do
   ## Examples
 
       iex> PrismaticWeb.Auth.get_current_user("valid_session_token")
-      {:ok, %User{id: 1, username: "admin"}}
+      {:ok, %User{id: "...", email: "user@example.com"}}
 
       iex> PrismaticWeb.Auth.get_current_user("invalid_token")
-      {:error, :session_not_found}
+      {:error, :not_found}
   """
   @spec get_current_user(String.t()) :: {:ok, User.t()} | {:error, term()}
   def get_current_user(session_token) do
-    case Session.get_by_token(session_token) do
-      {:ok, session} ->
-        if Session.valid?(session) do
-          User.get_by_id(session.user_id)
-        else
-          {:error, :session_expired}
-        end
-
-      error ->
-        error
-    end
+    Session.get_by_token(session_token)
   end
 
   @doc """

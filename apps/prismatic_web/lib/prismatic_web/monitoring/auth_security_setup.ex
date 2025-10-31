@@ -182,16 +182,10 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
   defp setup_prometheus do
     # Prometheus is optional - only setup if dependency is available
     if Code.ensure_loaded?(Prometheus) do
-      case PrometheusExporter.setup() do
-        :ok ->
-          Logger.info("[AuthSecuritySetup] ✓ Prometheus exporter configured")
-          :ok
-
-        {:error, reason} ->
-          Logger.warning("[AuthSecuritySetup] ⚠ Prometheus exporter failed: #{inspect(reason)}")
-
-          :error
-      end
+      # PrometheusExporter.setup() always returns :ok
+      :ok = PrometheusExporter.setup()
+      Logger.info("[AuthSecuritySetup] ✓ Prometheus exporter configured")
+      :ok
     else
       Logger.info("[AuthSecuritySetup] ℹ Prometheus not available (optional) - skipping exporter setup")
 

@@ -297,8 +297,7 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
     status =
       try do
         case OperationExecutor.health_check() do
-          {:ok, :healthy} -> :healthy
-          {:ok, status} -> status
+          :ok -> :healthy
           _ -> :unknown
         end
       catch

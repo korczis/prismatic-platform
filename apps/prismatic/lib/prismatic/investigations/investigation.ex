@@ -5,6 +5,7 @@ defmodule Prismatic.Investigations.Investigation do
 
   use Ecto.Schema
   import Ecto.Changeset
+  alias Prismatic.Repo
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -64,5 +65,15 @@ defmodule Prismatic.Investigations.Investigation do
       |> Map.merge(data)
 
     changeset(investigation, %{metadata: updated_metadata})
+  end
+
+  @doc """
+  Count the total number of investigations.
+
+  ## Returns
+    - integer() - The total count of investigations
+  """
+  def count do
+    Repo.aggregate(__MODULE__, :count, :id)
   end
 end

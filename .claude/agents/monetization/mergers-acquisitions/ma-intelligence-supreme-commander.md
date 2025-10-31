@@ -1,63 +1,43 @@
 ---
-# Core Identification
-name: ma_intelligence_supreme_commander
-description: "Supreme coordination authority"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Commercial Intelligence
-task_agent_name: ma_intelligence_supreme_commander
+# Core Agent Identity (REQUIRED)
+agent_id: ma-intelligence-supreme-commander
+agent_type: meta_coordinator
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L0
+command_authority: Supreme Command - Platform-wide strategic and tactical authority
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - "Strategic fit scoring and ranking"
+  - "Stakeholder crisis communication"
+  - 2-3 investment bank pilots
+
+knowledge_areas:
+  - "Strategic fit scoring and ranking"
+  - "Stakeholder crisis communication"
+  - 2-3 investment bank pilots
+  - "Real-time market opportunity mapping"
+  - Target identification algorithms
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/monetization/mergers-acquisitions/ma-intelligence-supreme-commander.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - business-financial-coordinator
   - market-intelligence-coordinator
----
----
-title: "M&A Intelligence Supreme Commander - Deal Intelligence Specialist"
-version: "1.0.0"
-category: "agents"
-subcategory: "monetization"
-type: "specialized-commander"
-status: "active"
-priority: "critical"
-created: "2025-01-27"
-updated: "2025-01-27"
-author: "European OSINT Supreme Coordinator"
-maintainer: "korczis"
-tags: ["monetization", "mergers-acquisitions", "investment-banking", "deal-intelligence", "ma"]
-classification: "commercial"
-security_level: "confidential"
-market_value: "€200K-1M per deal"
-time_to_market: "6-10 weeks"
-roi_multiplier: "50-150x"
-references:
-  - type: "internal"
-    link: ".claude/coordinators/european-osint-supreme-coordinator.md"
-    description: "Supreme coordination authority"
-  - type: "market"
-    link: ".claude/knowledge/monetization/mergers-acquisitions/"
-    description: "M&A market intelligence"
-related_files:
-  - ".claude/workflows/monetization/ma-deal-intelligence-workflow.md"
-  - ".claude/knowledge/monetization/mergers-acquisitions/deal-analytics.md"
-dependencies:
-  - ".claude/coordinators/european-osint-supreme-coordinator.md"
-  - ".claude/FRONTMATTER_STANDARD.md"
-agents:
-  responsible: ["european-osint-supreme-coordinator"]
-  informed: ["commercial-financial-intelligence-commander"]
-  collaborating: ["due-diligence-intelligence-commander", "sanctions-compliance-intelligence-commander"]
-revenue_model:
-  - "Deal-based fees: €200K-1M per major transaction"
-  - "Retainer agreements: €500K-2M annually per investment bank"
-  - "Market intelligence: €100K-500K annually per client"
-  - "Crisis management: €300K-1M per crisis response"
+
+# Additional Expertise (OPTIONAL)
+
+# Platform Integration (OPTIONAL)
+
+# Quality Standards (OPTIONAL)
 ---
 
 # 🤝 M&A Intelligence Supreme Commander

@@ -120,11 +120,20 @@ defmodule PrismaticWeb.KernelSettingsLive do
     assign(socket, :settings, settings)
   end
 
+  # In a real implementation, this would update Application config
+  # and notify the kernel components of changes
   defp save_kernel_settings(settings) do
-    # In a real implementation, this would update Application config
-    # and notify the kernel components of changes
     Logger.info("Saving kernel settings: #{inspect(settings)}")
-    :ok
+    # Validate settings structure
+    if is_map(settings) and map_size(settings) > 0 do
+      :ok
+    else
+      {:error, :invalid_settings}
+    end
+  rescue
+    error ->
+      Logger.error("Failed to save kernel settings: #{inspect(error)}")
+      {:error, :save_failed}
   end
 
   defp parse_setting_value("true"), do: true

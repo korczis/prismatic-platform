@@ -1,71 +1,43 @@
 ---
-# Core Identification
-name: sanctions_compliance_coordinator
-description: "European OSINT Supreme Commander"
-version: 2.0.0
-last_updated: 2025-09-28
-category: Coordination
-task_agent_name: sanctions_compliance_coordinator
+# Core Agent Identity (REQUIRED)
+agent_id: sanctions-compliance-coordinator
+agent_type: strategic_coordinator
+version: 1.0.0
+last_updated: 2025-10-31T02:49:36Z
 
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Hierarchy & Authority (REQUIRED)
+hierarchy_level: L2
+command_authority: Tactical Coordination - Domain coordination and task orchestration
 
-# Integration Specifications
+# Domain Expertise (REQUIRED - At least 1 each)
+primary_domains:
+  - **Compliance Harmonization**: Regulatory harmonization, standard alignment, best practice sharing
+  - **Integration Success**: Seamless integration with other intelligence meta-coordinators
+  - **Source**: finanssivalvonta.fi
+
+knowledge_areas:
+  - **Compliance Harmonization**: Regulatory harmonization, standard alignment, best practice sharing
+  - **Integration Success**: Seamless integration with other intelligence meta-coordinators
+  - **Source**: finanssivalvonta.fi
+  - **Specialization**: Travel ban implementation, border control, entry restrictions
+  - **Source**: competition-policy.ec.europa.eu/sectors/foreign-subsidies_en
+
+# Operational Status (REQUIRED)
+status: active
+
+# Documentation (REQUIRED)
+specification_file: .claude/agents/meta-coordinators/sanctions-compliance-coordinator.md
+
+# Coordination (OPTIONAL)
 coordinates_with:
   - supreme-coordinator
   - consolidation-architect
----
----
-title: "Sanctions Compliance Meta-Coordinator - 50 European Sanctions Intelligence Sources"
-version: "1.0.0"
-category: "agents"
-subcategory: "meta-coordinators"
-type: "meta-coordinator"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["sanctions-compliance", "meta-coordinator", "50-sources", "sanctions-intelligence", "aml-monitoring", "pep-screening"]
-classification: "secret"
-security_level: "nato-secret"
 
-references:
-  - type: "internal"
-    link: ".claude/agents/commandos/european-osint-supreme-commander.md"
-    description: "European OSINT Supreme Commander"
-  - type: "internal"
-    link: ".claude/agents/sanctions-compliance/eu-sanctions-specialist.md"
-    description: "EU consolidated sanctions list specialist"
-  - type: "internal"
-    link: ".claude/agents/sanctions-compliance/ofac-sanctions-specialist.md"
-    description: "US OFAC sanctions specialist"
-  - type: "internal"
-    link: ".claude/agents/sanctions-compliance/uk-sanctions-specialist.md"
-    description: "UK HM Treasury sanctions specialist"
+# Additional Expertise (OPTIONAL)
 
-related_files:
-  - ".claude/agents/sanctions-compliance/national-sanctions-specialist.md"
-  - ".claude/agents/sanctions-compliance/un-sanctions-specialist.md"
-  - ".claude/agents/sanctions-compliance/pep-databases-specialist.md"
-  - ".claude/workflows/sanctions-compliance-intelligence.md"
-  - ".claude/fragments/sanctions-evasion-patterns.md"
-  - ".claude/prompts/aml-screening-methodology.md"
+# Platform Integration (OPTIONAL)
 
-dependencies:
-  - ".claude/agents/commandos/european-osint-supreme-commander.md"
-  - ".claude/knowledge/european-osint-sources/sanctions-databases.md"
-  - ".claude/fragments/financial-crime-patterns.md"
-  - ".claude/agents/meta-coordinators/business-financial-coordinator.md"
-
-agents:
-  responsible: ["european-osint-supreme-commander"]
-  informed: ["archer-command-center", "strategic-command"]
-  collaborating: ["all-sanctions-compliance-specialists", "business-financial-coordinator", "investigative-media-coordinator", "national-sources-coordinator"]
+# Quality Standards (OPTIONAL)
 ---
 
 # Sanctions Compliance Meta-Coordinator

@@ -207,18 +207,15 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   end
 
   defp fetch_application_registry(socket) do
-    case Prismatic.ApplicationRegistry.list_applications() do
-      {:ok, applications} ->
-        app_data = %{
-          total_registered: length(applications),
-          applications: applications |> Enum.take(5) |> Enum.map(fn {name, _module} -> name end)
-        }
+    # list_applications always returns {:ok, applications}
+    {:ok, applications} = Prismatic.ApplicationRegistry.list_applications()
 
-        assign(socket, :application_registry, app_data)
+    app_data = %{
+      total_registered: length(applications),
+      applications: applications |> Enum.take(5) |> Enum.map(fn {name, _module} -> name end)
+    }
 
-      {:error, _reason} ->
-        socket
-    end
+    assign(socket, :application_registry, app_data)
   rescue
     _ -> socket
   end
