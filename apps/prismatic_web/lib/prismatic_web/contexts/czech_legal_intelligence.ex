@@ -352,72 +352,42 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
   # ČÚZK Integration
   defp fetch_cuzk_data(:ico, ico) do
-    case Cuzk.search_by_ico(ico) do
-      {:ok, data} ->
-        {:cuzk, data}
-
-      {:error, reason} ->
-        Logger.warning("ČÚZK fetch failed for IČO #{ico}: #{inspect(reason)}")
-        {:cuzk, %{error: reason, ico: ico}}
-    end
+    # Cuzk.search_by_ico always returns {:ok, data}
+    {:ok, data} = Cuzk.search_by_ico(ico)
+    {:cuzk, data}
   end
 
   defp fetch_cuzk_data(:person, opts) do
-    case Cuzk.search_by_person(opts) do
-      {:ok, data} ->
-        {:cuzk, data}
-
-      {:error, reason} ->
-        Logger.warning("ČÚZK person fetch failed: #{inspect(reason)}")
-        {:cuzk, %{error: reason}}
-    end
+    # Cuzk.search_by_person always returns {:ok, data}
+    {:ok, data} = Cuzk.search_by_person(opts)
+    {:cuzk, data}
   end
 
   # RŽP Integration
   defp fetch_rzp_data(ico) do
-    case Rzp.get_trade_licenses(ico) do
-      {:ok, data} ->
-        {:rzp, data}
-
-      {:error, reason} ->
-        Logger.warning("RŽP fetch failed for #{ico}: #{inspect(reason)}")
-        {:rzp, %{error: reason, ico: ico}}
-    end
+    # Rzp.get_trade_licenses always returns {:ok, data}
+    {:ok, data} = Rzp.get_trade_licenses(ico)
+    {:rzp, data}
   end
 
   # InfoSoud.cz Integration
   defp fetch_infosoud_data(:ico, ico) do
-    case InfoSoud.search_by_ico(ico) do
-      {:ok, data} ->
-        {:infosoud, data}
-
-      {:error, reason} ->
-        Logger.warning("InfoSoud fetch failed for IČO #{ico}: #{inspect(reason)}")
-        {:infosoud, %{error: reason, ico: ico}}
-    end
+    # InfoSoud.search_by_ico always returns {:ok, data}
+    {:ok, data} = InfoSoud.search_by_ico(ico)
+    {:infosoud, data}
   end
 
   defp fetch_infosoud_data(:person, opts) do
-    case InfoSoud.search_by_person(opts) do
-      {:ok, data} ->
-        {:infosoud, data}
-
-      {:error, reason} ->
-        Logger.warning("InfoSoud person fetch failed: #{inspect(reason)}")
-        {:infosoud, %{error: reason}}
-    end
+    # InfoSoud.search_by_person always returns {:ok, data}
+    {:ok, data} = InfoSoud.search_by_person(opts)
+    {:infosoud, data}
   end
 
   # ISIR Integration
   defp fetch_isir_data(:company, ico) do
-    case Isir.search_by_ico(ico) do
-      {:ok, data} ->
-        {:isir, data}
-
-      {:error, reason} ->
-        Logger.warning("ISIR fetch failed for IČO #{ico}: #{inspect(reason)}")
-        {:isir, %{error: reason, ico: ico}}
-    end
+    # Isir.search_by_ico always returns {:ok, data}
+    {:ok, data} = Isir.search_by_ico(ico)
+    {:isir, data}
   end
 
   defp fetch_isir_data(:person, opts) do
