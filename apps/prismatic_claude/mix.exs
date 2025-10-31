@@ -44,6 +44,7 @@ defmodule PrismaticClaude.MixProject do
       {:ex_json_schema, "~> 0.10"},
       {:elixir_uuid, "~> 1.1"},
       {:telemetry, "~> 1.0"},
+      {:phoenix_pubsub, "~> 2.1"},
       {:finch, "~> 0.16"},
       {:plug, "~> 1.15"}
     ]
