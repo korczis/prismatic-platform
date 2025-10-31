@@ -26,7 +26,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
   alias PrismaticClaude.Societies.Audit
   alias PrismaticClaude.Guardrails
 
-  @irc_storage_base "evolution/irc"
+  # @irc_storage_base "evolution/irc"  # TODO(PLAT-IRC): Re-enable when IRC storage is implemented
   @default_rate_limit_window 60_000  # 1 minute
   @default_rate_limit_count 10
   @anti_loop_token_ttl 300_000  # 5 minutes

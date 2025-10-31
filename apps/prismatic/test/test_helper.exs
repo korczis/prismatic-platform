@@ -46,6 +46,10 @@ case Registry.start_link(keys: :unique, name: Prismatic.Agents.Eliminator.Regist
   {:error, reason} -> IO.puts("⚠️  Eliminator Agent Registry start failed: #{inspect(reason)}")
 end
 
+# Configure Mox for behavior mocking
+Mox.defmock(Prismatic.LLM.Mock, for: Prismatic.LLM.Behaviour)
+Mox.defmock(Prismatic.Blackboard.Mock, for: Prismatic.Blackboard.Behaviour)
+
 # Load test support modules
 Code.require_file("test/support/llm_test_config.exs", File.cwd!())
 

@@ -40,7 +40,7 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
       {:ok, _view, html} = live(conn, ~p"/biological-systems")
 
       assert html =~ "Biological Systems Dashboard"
-      assert html =~ "Mycelial organism subsystems"
+      assert html =~ "Real-time monitoring of mycelial organism subsystems"
     end
 
     test "shows loading state initially", %{conn: conn} do
@@ -98,11 +98,9 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
     test "switches to nutrient flow tab", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/biological-systems")
 
-      {:ok, view, _html} =
-        view
-        |> element("button", "NutrientFlow")
-        |> render_click()
-        |> follow_redirect(conn)
+      view
+      |> element("button", "NutrientFlow")
+      |> render_click()
 
       assert has_element?(view, "table")
     end
@@ -146,11 +144,9 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
     test "switches to energy tab", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/biological-systems")
 
-      {:ok, view, _html} =
-        view
-        |> element("button", "Energy")
-        |> render_click()
-        |> follow_redirect(conn)
+      view
+      |> element("button", "Energy")
+      |> render_click()
 
       assert has_element?(view, "dt", "Total Energy")
     end
@@ -197,11 +193,9 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
     test "switches to symbiosis tab", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/biological-systems")
 
-      {:ok, view, _html} =
-        view
-        |> element("button", "Symbiosis")
-        |> render_click()
-        |> follow_redirect(conn)
+      view
+      |> element("button", "Symbiosis")
+      |> render_click()
 
       assert has_element?(view, "table")
     end

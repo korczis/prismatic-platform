@@ -400,20 +400,17 @@ defmodule PrismaticClaude.Societies.Audit do
     # List all files associated with this session
     session_pattern = "#{session_id}/*"
 
-    case Storage.list(@storage_base, session_pattern) do
-      {:ok, files} ->
-        files
-        |> Enum.map(fn path ->
-          %{
-            path: path,
-            type: determine_artifact_type(path),
-            size: get_file_size(path)
-          }
-        end)
+    # Storage.list always returns {:ok, files}
+    {:ok, files} = Storage.list(@storage_base, session_pattern)
 
-      {:error, _} ->
-        []
-    end
+    files
+    |> Enum.map(fn path ->
+      %{
+        path: path,
+        type: determine_artifact_type(path),
+        size: get_file_size(path)
+      }
+    end)
   end
 
   defp determine_artifact_type(path) do

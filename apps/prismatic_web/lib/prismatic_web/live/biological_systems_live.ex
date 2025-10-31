@@ -102,16 +102,16 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
   defp load_nutrient_flow_metrics(socket) do
     if Process.whereis(NutrientFlow) do
       # Use Task.async with timeout to prevent hanging
-      state_task = Task.async(fn -> NutrientFlow.get_state() end)
+      stats_task = Task.async(fn -> NutrientFlow.get_stats() end)
 
-      case Task.yield(state_task, 1000) || Task.shutdown(state_task) do
-        {:ok, state} ->
+      case Task.yield(stats_task, 1000) || Task.shutdown(stats_task) do
+        {:ok, stats} ->
           metrics = %{
-            total_flows: map_size(state.active_flows),
-            completed_flows: length(state.flow_history),
-            avg_lifespan_ms: calculate_avg_lifespan(state.flow_history),
-            common_pathways: identify_common_pathways(state.flow_history),
-            recent_flows: Enum.take(state.flow_history, 10)
+            total_flows: Map.get(stats, :active_flows, 0),
+            completed_flows: Map.get(stats, :completed_flows, 0),
+            avg_lifespan_ms: Map.get(stats, :avg_lifespan_ms, 0),
+            common_pathways: Map.get(stats, :common_pathways, []),
+            recent_flows: Map.get(stats, :recent_flows, [])
           }
 
           assign(socket, :nutrient_flow, metrics)
@@ -264,11 +264,12 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     |> Enum.take(5)
   end
 
-  defp health_color(:healthy), do: "text-green-600"
-  defp health_color(:degraded), do: "text-yellow-600"
-  defp health_color(:unhealthy), do: "text-orange-600"
-  defp health_color(:critical), do: "text-red-600"
-  defp health_color(_), do: "text-gray-600"
+  # TODO(PLAT-UI): Re-enable when needed for template rendering
+  # defp health_color(:healthy), do: "text-green-600"
+  # defp health_color(:degraded), do: "text-yellow-600"
+  # defp health_color(:unhealthy), do: "text-orange-600"
+  # defp health_color(:critical), do: "text-red-600"
+  # defp health_color(_), do: "text-gray-600"
 
   defp health_badge(:healthy), do: "bg-green-100 text-green-800"
   defp health_badge(:degraded), do: "bg-yellow-100 text-yellow-800"

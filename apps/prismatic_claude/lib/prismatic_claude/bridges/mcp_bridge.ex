@@ -26,7 +26,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   alias PrismaticClaude.Societies.Audit
   alias PrismaticClaude.Guardrails
 
-  @mcp_storage_base "evolution/mcp"
+  # @mcp_storage_base "evolution/mcp"  # TODO(PLAT-MCP): Re-enable when MCP storage is implemented
   @default_evidence_size_limit 1024 * 1024  # 1MB
   @default_rate_limit_window 60_000  # 1 minute
   @default_rate_limit_count 50
@@ -345,12 +345,9 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   defp initialize_mcp_connections(tool_whitelist) do
     # TODO: Initialize actual MCP connections to whitelisted tools
     Enum.reduce(tool_whitelist, %{}, fn tool, acc ->
-      case connect_to_mcp_tool(tool) do
-        {:ok, connection} -> Map.put(acc, tool, connection)
-        {:error, reason} ->
-          Logger.warning("Failed to connect to MCP tool #{tool}: #{inspect(reason)}")
-          acc
-      end
+      # connect_to_mcp_tool always returns {:ok, connection}
+      {:ok, connection} = connect_to_mcp_tool(tool)
+      Map.put(acc, tool, connection)
     end)
   end
 

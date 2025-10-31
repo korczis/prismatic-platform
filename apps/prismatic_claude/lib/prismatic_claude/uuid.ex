@@ -3,7 +3,7 @@ defmodule UUID do
   Simple UUID generation for Prismatic organism.
   """
 
-  use Bitwise
+  import Bitwise
 
   @doc """
   Generates a UUID v4 string.

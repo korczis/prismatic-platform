@@ -561,10 +561,11 @@ defmodule PrismaticWeb.ReplayTimelineLive do
       %{id: event_type, name: to_string(event_type), icon: "document", color: "gray"}
   end
 
-  defp replay_mode_info(mode) do
-    Enum.find(@replay_modes, fn m -> m.id == mode end) ||
-      %{id: mode, name: to_string(mode), description: ""}
-  end
+  # TODO(PLAT-UI): Re-enable when needed for template rendering
+  # defp replay_mode_info(mode) do
+  #   Enum.find(@replay_modes, fn m -> m.id == mode end) ||
+  #     %{id: mode, name: to_string(mode), description: ""}
+  # end
 
   defp calculate_progress(current_position, total_events) when total_events > 0 do
     Float.round(current_position / total_events * 100, 1)
@@ -572,15 +573,16 @@ defmodule PrismaticWeb.ReplayTimelineLive do
 
   defp calculate_progress(_, _), do: 0.0
 
-  defp truncate_text(text, max_length \\ 100)
+  # TODO(PLAT-UI): Re-enable when needed (unused default value warning)
+  # defp truncate_text(text, max_length \\ 100)
 
-  defp truncate_text(text, max_length) when is_binary(text) do
-    if String.length(text) > max_length do
-      String.slice(text, 0, max_length) <> "..."
-    else
-      text
-    end
-  end
+  # defp truncate_text(text, max_length) when is_binary(text) do
+  #   if String.length(text) > max_length do
+  #     String.slice(text, 0, max_length) <> "..."
+  #   else
+  #     text
+  #   end
+  # end
 
   defp truncate_text(_, _), do: ""
 

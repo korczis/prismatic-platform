@@ -21,6 +21,14 @@
           {Credo.Check.Design.TagFIXME, false},  # Disabled - FIXME tags are acceptable documentation
           {Credo.Check.Design.TagTODO, false},   # Disabled - TODO tags are acceptable documentation
 
+          ## Custom P0 Checks - LLM Architecture Enforcement
+          {Prismatic.LLM.Credo.Check.LLMAdapterEnforcement,
+           [
+             priority: :high,
+             exclude_paths: ["test/", "priv/", ".iex.exs"],
+             whitelist_modules: []
+           ]},
+
           ## Readability Checks
           {Credo.Check.Readability.AliasOrder, false},
           {Credo.Check.Readability.FunctionNames, []},

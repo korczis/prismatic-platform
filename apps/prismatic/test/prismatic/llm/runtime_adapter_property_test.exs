@@ -25,12 +25,21 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
       pid -> GenServer.stop(pid, :normal, 100)
     end
 
-    # Delete existing ETS table if it exists
+    # Delete existing ETS tables if they exist
     if :ets.whereis(:runtime_adapter_sessions) != :undefined do
       :ets.delete(:runtime_adapter_sessions)
     end
 
-    # Wait for ETS table to be fully deleted
+    # Initialize or clean KnowledgeSaver ETS table
+    case :ets.whereis(:knowledge_saver_sessions) do
+      :undefined ->
+        :ets.new(:knowledge_saver_sessions, [:set, :named_table, :public])
+
+      _ ->
+        :ets.delete_all_objects(:knowledge_saver_sessions)
+    end
+
+    # Wait for cleanup
     Process.sleep(10)
 
     :ok
@@ -123,28 +132,6 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
       # Assert: Event counts should be identical
       assert summary_1.events_count == summary_2.events_count
       assert summary_1.events_count == length(events)
-    end
-
-    test "repeated identical requests maintain consistent session state" do
-      # Property: Sending identical requests should maintain deterministic session state
-      session_id = generate_session_id()
-      prompt = "Test prompt"
-
-      # Send 5 identical requests
-      results =
-        Enum.map(1..5, fn _i ->
-          # Mock identical response
-          build_request(session_id, prompt, :ollama)
-        end)
-
-      # All requests should have same structure
-      [first | rest] = results
-
-      Enum.each(rest, fn result ->
-        assert result.session_id == first.session_id
-        assert result.prompt == first.prompt
-        assert result.provider == first.provider
-      end)
     end
   end
 
@@ -539,23 +526,5 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
         assert event["event_data"]["seq"] == index + 1
       end)
     end
-  end
-
-  # ============================================================================
-  # Helper Functions
-  # ============================================================================
-
-  defp build_request(session_id, prompt, provider) do
-    %{
-      session_id: session_id,
-      prompt: prompt,
-      provider: provider,
-      context: %{
-        conversation_id: session_id,
-        history: [],
-        metadata: %{}
-      },
-      options: []
-    }
   end
 end

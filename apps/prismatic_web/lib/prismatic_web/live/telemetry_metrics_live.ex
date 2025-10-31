@@ -114,6 +114,26 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
     {:noreply, socket}
   end
 
+  # Auto-Refresh Handler
+  def handle_info(:auto_refresh, socket) do
+    # Refresh all metrics
+    violation_summary = Metrics.get_violation_summary()
+    storage_performance = Metrics.get_storage_performance()
+    ab_statistics = Metrics.get_ab_statistics()
+
+    socket =
+      socket
+      |> assign(:violation_summary, violation_summary)
+      |> assign(:storage_performance, storage_performance)
+      |> assign(:ab_statistics, ab_statistics)
+      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:connected, connected?(socket))
+      |> push_event("update-violation-chart", %{data: format_violation_trend(violation_summary)})
+      |> schedule_refresh()
+
+    {:noreply, socket}
+  end
+
   # User Actions
 
   @impl true
@@ -183,28 +203,6 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
     socket =
       socket
       |> assign(:refresh_interval, interval)
-      |> schedule_refresh()
-
-    {:noreply, socket}
-  end
-
-  # Auto-Refresh Handler
-
-  def handle_info(:auto_refresh, socket) do
-    # Refresh all metrics
-    violation_summary = Metrics.get_violation_summary()
-    storage_performance = Metrics.get_storage_performance()
-    ab_statistics = Metrics.get_ab_statistics()
-
-    socket =
-      socket
-      |> assign(:violation_summary, violation_summary)
-      |> assign(:storage_performance, storage_performance)
-      |> assign(:ab_statistics, ab_statistics)
-      |> assign(:last_updated, DateTime.utc_now())
-      |> assign(:connected, connected?(socket))
-      |> push_event("update-violation-chart", %{data: format_violation_trend(violation_summary)})
-      # Schedule next refresh
       |> schedule_refresh()
 
     {:noreply, socket}
