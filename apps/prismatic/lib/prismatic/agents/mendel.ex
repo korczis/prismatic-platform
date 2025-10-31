@@ -460,7 +460,7 @@ defmodule Prismatic.Agents.Mendel do
           |> Enum.max_by(& &1.fitness, fn -> %{config: get_default_config()} end)
           |> Map.get(:config)
 
-        Logger.warn(
+        Logger.warning(
           "🧬 Mendel: Performance degraded by #{Float.round(degradation * 100, 1)}%, rolling back"
         )
 

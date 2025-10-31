@@ -323,7 +323,7 @@ defmodule Prismatic.PubSub.Bridge do
           {:ok, "Replay started"}
 
         unknown ->
-          Logger.warn("Unknown command: #{inspect(unknown)}")
+          Logger.warning("Unknown command: #{inspect(unknown)}")
           {:error, "Unknown command"}
       end
 
@@ -443,7 +443,7 @@ defmodule Prismatic.PubSub.Bridge do
     avg_latency = Enum.sum(samples) / length(samples)
 
     if avg_latency > @target_latency_ms do
-      Logger.warn(
+      Logger.warning(
         "PubSub Bridge latency above target: #{avg_latency}ms > #{@target_latency_ms}ms"
       )
     end
