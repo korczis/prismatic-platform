@@ -29,6 +29,20 @@ window.addEventListener('phx:page-loading-stop', (_info) => topbar.hide());
 // connect if there are any LiveViews on the page
 liveSocket.connect();
 
+// Handle download events from LiveView (e.g., JSON export)
+window.addEventListener('phx:download', (event) => {
+  const { filename, content, mime_type } = event.detail;
+  const blob = new Blob([content], { type: mime_type || 'application/octet-stream' });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename || 'download';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.URL.revokeObjectURL(url);
+});
+
 // expose liveSocket on window for web console debug logs and latency simulation:
 // >> liveSocket.enableDebug()
 // >> liveSocket.enableLatencySim(1000)  // enabled for duration of browser session

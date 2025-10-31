@@ -14,16 +14,21 @@ defmodule PrismaticClaude.Mendel.TelemetryHandler do
   Call this once during application startup.
   """
   def attach! do
-    :telemetry.attach_many(
-      "mendel-ab",
-      [
-        [:mendel, :plan, :created],
-        [:mendel, :run, :finished],
-        [:mendel, :eval, :completed]
-      ],
-      &__MODULE__.handle/4,
-      %{}
-    )
+    if Code.ensure_loaded?(:telemetry) do
+      :telemetry.attach_many(
+        "mendel-ab",
+        [
+          [:mendel, :plan, :created],
+          [:mendel, :run, :finished],
+          [:mendel, :eval, :completed]
+        ],
+        &__MODULE__.handle/4,
+        %{}
+      )
+    else
+      Logger.warning("Telemetry not available, skipping Mendel handler attachment")
+      :ok
+    end
   end
 
   @doc false

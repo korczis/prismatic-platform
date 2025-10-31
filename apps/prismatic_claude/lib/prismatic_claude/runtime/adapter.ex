@@ -173,7 +173,11 @@ defmodule PrismaticClaude.Runtime.Adapter do
         payload: %{
           "messages" => [
             %{"role" => "system", "content" => p.input.system},
-            %{"role" => "user", "content" => PrismaticClaude.Runtime.Adapter.Local.render_user(p.input.user, p.input.vars)}
+            %{
+              "role" => "user",
+              "content" =>
+                PrismaticClaude.Runtime.Adapter.Local.render_user(p.input.user, p.input.vars)
+            }
           ],
           "temperature" => p.policy.temperature,
           "max_tokens" => p.policy.max_tokens
@@ -199,7 +203,8 @@ defmodule PrismaticClaude.Runtime.Adapter do
           "messages" => [
             %{
               "role" => "user",
-              "content" => PrismaticClaude.Runtime.Adapter.Local.render_user(p.input.user, p.input.vars)
+              "content" =>
+                PrismaticClaude.Runtime.Adapter.Local.render_user(p.input.user, p.input.vars)
             }
           ],
           "max_tokens" => p.policy.max_tokens

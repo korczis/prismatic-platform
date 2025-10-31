@@ -9,7 +9,7 @@ defmodule PrismaticClaude.Exporter do
     File.mkdir_p!(Path.join(out_dir, "flows"))
 
     Enum.each(agents, &write_agent(&1, out_dir))
-    Enum.each(flows,  &write_flow(&1, out_dir))
+    Enum.each(flows, &write_flow(&1, out_dir))
     :ok
   end
 

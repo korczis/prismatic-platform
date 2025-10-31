@@ -5,7 +5,11 @@ defmodule PrismaticClaude.TranslatorTest do
   test "agent import minimal" do
     doc = %{
       "agent" => %{"name" => "Demo", "model" => "llama3.1", "traits" => ["terse"]},
-      "prompt" => %{"system" => "You are terse.", "user" => "Hi", "vars" => %{"FOO" => %{"type"=>"string"}}}
+      "prompt" => %{
+        "system" => "You are terse.",
+        "user" => "Hi",
+        "vars" => %{"FOO" => %{"type" => "string"}}
+      }
     }
 
     :ok = Validator.validate_all([%{path: "mem://a.yml", sha256: "x", kind: :agent, doc: doc}])

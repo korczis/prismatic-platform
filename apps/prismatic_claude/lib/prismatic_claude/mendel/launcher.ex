@@ -48,7 +48,11 @@ defmodule PrismaticClaude.Mendel.Launcher do
       # Persist plan if STORAGE_KEYS provided
       maybe_persist_plan(full, run_id)
 
-      :telemetry.execute([:mendel, :plan, :created], %{}, %{run_id: run_id, plan: plan, mode: mode})
+      :telemetry.execute([:mendel, :plan, :created], %{}, %{
+        run_id: run_id,
+        plan: plan,
+        mode: mode
+      })
 
       sample_size = plan["sample_size"] || plan[:sample_size] || 10
 
@@ -91,7 +95,10 @@ defmodule PrismaticClaude.Mendel.Launcher do
           max_concurrency: max_conc,
           timeout: timeout
         )
-        |> Enum.map(fn {:ok, res} -> res; other -> other end)
+        |> Enum.map(fn
+          {:ok, res} -> res
+          other -> other
+        end)
 
       # Persist results if STORAGE_KEYS provided
       maybe_persist_results(full, run_id, results)
@@ -164,11 +171,12 @@ defmodule PrismaticClaude.Mendel.Launcher do
         plan_key = storage_keys["plan"] || storage_keys[:plan] || "plan.yaml"
         scope = "mendel/#{run_id}"
 
-        plan_yaml = try do
-          Ymlr.document!(full)
-        rescue
-          _ -> Jason.encode!(full, pretty: true)
-        end
+        plan_yaml =
+          try do
+            Ymlr.document!(full)
+          rescue
+            _ -> Jason.encode!(full, pretty: true)
+          end
 
         case Storage.write(scope, plan_key, plan_yaml) do
           :ok -> Logger.debug("Persisted plan: #{scope}/#{plan_key}")

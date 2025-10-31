@@ -23,6 +23,7 @@ defmodule PrismaticClaude.Loader do
         for p <- paths do
           {:ok, bin} = File.read(p)
           {:ok, doc} = YamlElixir.read_from_string(bin)
+
           %{
             path: p,
             sha256: Util.sha256(bin),

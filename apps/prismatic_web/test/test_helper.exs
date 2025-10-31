@@ -1,3 +1,7 @@
+# Start applications to ensure Repos are available
+Application.ensure_all_started(:prismatic)
+Application.ensure_all_started(:prismatic_web)
+
 # Configure ExUnit
 ExUnit.start()
 

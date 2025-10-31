@@ -16,6 +16,17 @@ defmodule Prismatic.Health do
   - `ok`: All components operational
   - `degraded`: Non-critical components failed, core system functional
   - `down`: Critical components failed, system non-operational
+
+  ## Configuration
+
+  All hard-coded values have been extracted to configuration files.
+  See `config/hardcoded_extraction/timeouts.exs` for timeout configurations.
+
+  ## Documentation
+
+  Extended documentation: `priv/docs/distributed/health.md`
+
+  @vsn "2.0.0"
   """
 
   require Logger

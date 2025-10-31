@@ -41,13 +41,13 @@ defmodule PrismaticClaude.UIBindings do
 
   defp push_live_events(socket, %{"live_events" => list}) when is_list(list) do
     Enum.reduce(list, socket, fn %{"name" => name, "payload" => payload}, sock ->
-      Phoenix.LiveView.push_event(sock, name, payload)
+      push_event_safe(sock, name, payload)
     end)
   end
 
   defp push_live_events(socket, %{live_events: list}) when is_list(list) do
     Enum.reduce(list, socket, fn %{name: name, payload: payload}, sock ->
-      Phoenix.LiveView.push_event(sock, name, payload)
+      push_event_safe(sock, name, payload)
     end)
   end
 
@@ -56,14 +56,14 @@ defmodule PrismaticClaude.UIBindings do
   defp refresh_panes(socket, %{"panes" => list}) when is_list(list) do
     Enum.reduce(list, socket, fn pane, sock ->
       action = pane["action"] || pane[:action] || "refresh"
-      Phoenix.LiveView.push_event(sock, "pane:" <> to_string(action), pane)
+      push_event_safe(sock, "pane:" <> to_string(action), pane)
     end)
   end
 
   defp refresh_panes(socket, %{panes: list}) when is_list(list) do
     Enum.reduce(list, socket, fn pane, sock ->
       action = pane[:action] || "refresh"
-      Phoenix.LiveView.push_event(sock, "pane:" <> to_string(action), pane)
+      push_event_safe(sock, "pane:" <> to_string(action), pane)
     end)
   end
 
@@ -71,15 +71,24 @@ defmodule PrismaticClaude.UIBindings do
 
   defp show_toasts(socket, %{"toasts" => list}) when is_list(list) do
     Enum.reduce(list, socket, fn toast, sock ->
-      Phoenix.LiveView.push_event(sock, "toast", toast)
+      push_event_safe(sock, "toast", toast)
     end)
   end
 
   defp show_toasts(socket, %{toasts: list}) when is_list(list) do
     Enum.reduce(list, socket, fn toast, sock ->
-      Phoenix.LiveView.push_event(sock, "toast", toast)
+      push_event_safe(sock, "toast", toast)
     end)
   end
 
   defp show_toasts(socket, _), do: socket
+
+  # Safe Phoenix.LiveView.push_event that works when module not available
+  defp push_event_safe(socket, event, payload) do
+    if Code.ensure_loaded?(Phoenix.LiveView) do
+      apply(Phoenix.LiveView, :push_event, [socket, event, payload])
+    else
+      socket
+    end
+  end
 end

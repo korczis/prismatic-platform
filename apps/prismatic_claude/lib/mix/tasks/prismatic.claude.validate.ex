@@ -6,9 +6,11 @@ defmodule Mix.Tasks.Prismatic.Claude.Validate do
   @impl true
   def run([path]) do
     Mix.Task.run("app.start")
+
     case PrismaticClaude.load_and_validate(path) do
       {:ok, items} ->
         Mix.shell().info("OK: #{length(items)} manifest(s) valid")
+
       {:error, errs} ->
         shell = Mix.shell()
         Enum.each(errs, &shell.error/1)

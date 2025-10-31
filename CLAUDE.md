@@ -119,6 +119,151 @@ See [AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md) Section "MANDATORY CONTEXT MA
 **Context Requirement**: ALL agents MUST load context before starting and save context after completing
 See [AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md) for complete specs.
 
+### 2.5. MCP Auto-Loading & Integration (PRODUCTION-READY)
+
+**Claude Code AUTOMATICALLY connects to 14+ MCP servers on startup** 🚀
+
+#### Overview
+
+The Prismatic Platform features a **production-grade, self-healing MCP ecosystem** that automatically:
+- Loads MCP servers from `.claude/mcp-servers.json` on startup
+- Monitors server health every 30 seconds
+- Auto-recovers failed servers with exponential backoff
+- Provides bidirectional Claude ↔ Prismatic integration
+
+#### Quick Start
+
+```bash
+# Setup MCP servers (one-time)
+./scripts/setup-mcp-servers.sh
+
+# Edit .env.mcp to add API keys
+vim .env.mcp
+
+# Start server (MCP servers auto-load)
+mix phx.server
+
+# Verify status
+mix mcp.status
+```
+
+#### Pre-Configured MCP Servers
+
+**Auto-Loaded on Startup**:
+1. **prismatic-mcp** (Priority 1) - Internal coordination, diagnostics, testing
+2. **context7** (Priority 2) - Up-to-date documentation for any library
+3. **github** (Priority 4) - Repository management, PRs, issues
+4. **gitlab** (Priority 13) - Repository, merge requests, CI/CD
+5. **postgres** (Priority 5) - Natural language database queries
+6. **filesystem** (Priority 3) - Enhanced file operations
+7. **memory** (Priority 10) - Persistent knowledge base across sessions
+
+**Optional Servers** (enable as needed):
+- **slack** - Team communication
+- **linear** - Project management
+- **sentry** - Error monitoring
+- **puppeteer** - Browser automation
+- **brave-search** - Web search
+- **google-drive** - Document management
+
+#### Usage in Claude Code
+
+```bash
+# Example 1: Use context7 for up-to-date docs
+"use context7 to show me the latest Phoenix LiveView 1.0 form handling"
+
+# Example 2: Query database with natural language
+"query the users table for all admins created in the last 30 days"
+
+# Example 3: Execute Prismatic diagnostic
+"run a compile scan to check for warnings"
+
+# Example 4: GitHub integration
+"create a GitHub issue for the new authentication feature"
+```
+
+#### CLI Tools
+
+```bash
+# Show MCP server status
+mix mcp.status
+mix mcp.status --detailed
+mix mcp.status --json
+
+# Load/reload servers
+mix mcp.load                # Load all enabled servers
+mix mcp.load context7       # Load specific server
+mix mcp.load --force        # Force reload
+
+# Manage configuration
+mix mcp.config              # Show config
+mix mcp.config --validate   # Validate config
+mix mcp.config --enable slack          # Enable server
+mix mcp.config --disable linear        # Disable server
+mix mcp.config --set-priority github 3 # Set priority
+```
+
+#### Programmatic API
+
+```elixir
+# McpAutoLoader
+PrismaticClaude.McpAutoLoader.load_all()
+PrismaticClaude.McpAutoLoader.load_server("context7")
+PrismaticClaude.McpAutoLoader.health_status()
+PrismaticClaude.McpAutoLoader.toggle_server("slack", true)
+
+# McpConnector (Prismatic MCP Bridge)
+PrismaticClaude.Bridges.McpConnector.describe()
+PrismaticClaude.Bridges.McpConnector.exec_tool("compile_scan", %{})
+PrismaticClaude.Bridges.McpConnector.status()
+```
+
+#### Configuration
+
+Edit `.claude/mcp-servers.json` to customize:
+- Enable/disable servers
+- Set loading priority (1 = highest)
+- Configure auto-loading behavior
+- Add custom MCP servers
+
+Edit `.env.mcp` to add API keys:
+```bash
+MCP_TOKEN=<***REMOVED***>              # Required
+CONTEXT7_API_KEY=<your-key>         # Optional
+GITHUB_TOKEN=<***REMOVED***>           # Optional
+GITLAB_TOKEN=<***REMOVED***>           # Optional
+DATABASE_URL=<postgres-url>         # Optional
+```
+
+#### Health Monitoring
+
+MCP servers are automatically health-checked every 30 seconds:
+- `:healthy` - Server responding normally
+- `:degraded` - Server responding slowly
+- `:unhealthy` - Server not responding (auto-recovery triggered)
+- `:not_loaded` - Server not loaded
+
+#### Telemetry
+
+MCP operations emit telemetry events:
+```elixir
+[:prismatic_claude, :mcp_auto_loader, :servers_loaded]
+[:prismatic_claude, :mcp_auto_loader, :server_loaded]
+[:prismatic_claude, :mcp_auto_loader, :server_failed]
+[:prismatic_claude, :mcp_connector, :connected]
+[:prismatic_claude, :mcp_connector, :tool_executed]
+```
+
+#### Documentation
+
+- **[MCP-INTEGRATION.md](.claude/docs/MCP-INTEGRATION.md)** - Complete integration guide
+- **[MCP-USAGE-GUIDE.md](.claude/mcp/MCP-USAGE-GUIDE.md)** - Multi-instance coordination
+- **[MCP-SETUP.md](.claude/docs/MCP-SETUP.md)** - Detailed setup instructions
+
+**ENFORCEMENT**: MCP auto-loading is MANDATORY and runs on every `mix phx.server` startup.
+
+---
+
 ### 3. MCP Coordination Protocol (MANDATORY)
 
 **ALL agent operations use Model Context Protocol for coordination**

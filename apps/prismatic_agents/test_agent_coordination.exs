@@ -14,7 +14,7 @@ Application.ensure_all_started(:phoenix_pubsub)
 # Start dependencies
 IO.puts("📦 Starting PubSub...")
 {:ok, _} = Supervisor.start_link(
-  [{Phoenix.PubSub, name: Prismatic.PubSub}],
+  [{Phoenix.PubSub, name: PrismaticAgents.PubSub}],
   strategy: :one_for_one
 )
 

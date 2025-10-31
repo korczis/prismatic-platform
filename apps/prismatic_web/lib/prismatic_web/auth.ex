@@ -90,28 +90,27 @@ defmodule PrismaticWeb.Auth do
 
   ## Examples
 
-      iex> PrismaticWeb.Auth.authenticate("admin", "correct_password")
-      {:ok, %User{id: 1, username: "admin", role: :admin}}
+      iex> PrismaticWeb.Auth.authenticate("user@example.com", "correct_password")
+      {:ok, %User{id: "...", email: "user@example.com"}}
 
-      iex> PrismaticWeb.Auth.authenticate("admin", "wrong_password")
+      iex> PrismaticWeb.Auth.authenticate("user@example.com", "wrong_password")
       {:error, :invalid_credentials}
   """
   @spec authenticate(String.t(), String.t()) :: {:ok, User.t()} | {:error, term()}
-  def authenticate(username, _password) do
-    # TODO(PLAT-AUTH-001): Uncomment when User.get_by_username/1 is fully implemented
-    # {:ok, user} ->
-    #   if User.verify_password(user, password) do
-    #     {:ok, user}
-    #   else
-    #     {:error, :invalid_credentials}
-    #   end
-    # TODO(PLAT-AUTH-001): Uncomment when User.get_by_username/1 is fully implemented
-    # {:error, :not_found} ->
-    #   # Prevent timing attacks by still hashing
-    #   Bcrypt.no_user_verify()
-    #   {:error, :invalid_credentials}
-    {:error, :not_implemented} = User.get_by_username(username)
-    {:error, :not_implemented}
+  def authenticate(username, password) do
+    case User.get_by_username(username) do
+      {:ok, user} ->
+        if User.verify_password(user, password) do
+          {:ok, user}
+        else
+          {:error, :invalid_credentials}
+        end
+
+      {:error, :not_found} ->
+        # Prevent timing attacks by still hashing
+        Bcrypt.no_user_verify()
+        {:error, :invalid_credentials}
+    end
   end
 
   @doc """
@@ -135,28 +134,14 @@ defmodule PrismaticWeb.Auth do
   ## Examples
 
       iex> PrismaticWeb.Auth.get_current_user("valid_session_token")
-      {:ok, %User{id: 1, username: "admin"}}
+      {:ok, %User{id: "...", email: "user@example.com"}}
 
       iex> PrismaticWeb.Auth.get_current_user("invalid_token")
-      {:error, :session_not_found}
+      {:error, :not_found}
   """
   @spec get_current_user(String.t()) :: {:ok, User.t()} | {:error, term()}
   def get_current_user(session_token) do
-    case Session.get_by_token(session_token) do
-      # TODO(PLAT-AUTH-001): Uncomment when Session.get_by_token/1 is fully implemented
-      # {:ok, session} ->
-      #   if Session.valid?(session) do
-      #     User.get_by_id(session.user_id)
-      #   else
-      #     {:error, :session_expired}
-      #   end
-
-      {:error, :not_implemented} ->
-        {:error, :not_implemented}
-
-      error ->
-        error
-    end
+    Session.get_by_token(session_token)
   end
 
   @doc """

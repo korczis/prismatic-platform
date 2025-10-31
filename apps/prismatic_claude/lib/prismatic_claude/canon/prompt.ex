@@ -6,6 +6,8 @@ defmodule PrismaticClaude.Canon.Prompt do
   @type t :: %__MODULE__{
           system: String.t(),
           user: String.t(),
-          vars: %{optional(String.t()) => %{type: String.t(), required: boolean(), default: any()}}
+          vars: %{
+            optional(String.t()) => %{type: String.t(), required: boolean(), default: any()}
+          }
         }
 end

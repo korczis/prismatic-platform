@@ -411,7 +411,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
 
   defp broadcast_mcp_event(event_type, data) do
     Phoenix.PubSub.broadcast(
-      Prismatic.PubSub,
+      PrismaticAgents.PubSub,
       "mcp:coordination",
       {:strategic_command, event_type, data}
     )

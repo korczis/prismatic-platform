@@ -5,9 +5,9 @@ defmodule PrismaticAgents.Application do
   Starts the supervision tree with:
   - Agent Registry (Elixir Registry)
   - Dynamic Supervisor for agent processes
+  - PubSub for agent coordination (unique name to avoid conflicts)
   - Health Monitor GenServer
   - Telemetry event handlers
-  - PubSub for agent coordination
 
   ## Supervision Tree
 
@@ -15,9 +15,11 @@ defmodule PrismaticAgents.Application do
   PrismaticAgents.Supervisor
   ├── Registry (PrismaticAgents.Registry)
   ├── DynamicSupervisor (PrismaticAgents.DynamicSupervisor)
+  ├── Phoenix.PubSub (PrismaticAgents.PubSub)
   ├── Health.Monitor
-  ├── Coordination.TaskRouter
-  └── Phoenix.PubSub (Prismatic.AgentPubSub)
+  ├── Coordination.Orchestrator
+  ├── SupremeCoordination.TacticalCommand
+  └── Coordination.TaskRouter
   ```
   """
 
@@ -36,8 +38,8 @@ defmodule PrismaticAgents.Application do
       # DynamicSupervisor for spawning agent processes
       {DynamicSupervisor, name: PrismaticAgents.DynamicSupervisor, strategy: :one_for_one},
 
-      # PubSub for agent coordination (used by TacticalCommand and agents)
-      {Phoenix.PubSub, name: Prismatic.PubSub},
+      # PubSub for agent coordination with UNIQUE name to avoid conflicts
+      {Phoenix.PubSub, name: PrismaticAgents.PubSub},
 
       # Health monitoring system
       PrismaticAgents.Health.Monitor,

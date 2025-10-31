@@ -30,6 +30,12 @@ if config_env() == :prod do
     deepgram_api_key: System.get_env("DEEPGRAM_API_KEY"),
     assemblyai_api_key: System.get_env("ASSEMBLYAI_API_KEY")
 
+  # Configuration for PrismaticClaude Runtime.Adapter
+  config :prismatic_claude,
+    ollama_base_url: System.get_env("OLLAMA_BASE_URL", "http://localhost:11434"),
+    lmstudio_base_url: System.get_env("LMSTUDIO_BASE_URL", "http://localhost:1234"),
+    anthropic_api_key: System.get_env("ANTHROPIC_API_KEY")
+
   # ============================================================================
   # SECURITY: PRODUCTION SECRETS - MUST BE SET VIA ENVIRONMENT VARIABLES
   # ============================================================================

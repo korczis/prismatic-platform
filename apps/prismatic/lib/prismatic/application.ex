@@ -19,6 +19,11 @@ defmodule Prismatic.Application do
       {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Prismatic.PubSub},
 
+      # Biological Systems - Mycelial Organism
+      PrismaticClaude.NutrientFlow,
+      PrismaticClaude.Energy,
+      PrismaticClaude.Symbiosis,
+
       # Reference Data - Country metadata, IP geolocation, etc.
       Prismatic.ReferenceData.Cache,
       Prismatic.ReferenceData.Loader,
@@ -47,6 +52,16 @@ defmodule Prismatic.Application do
 
       # MCP SSE Supervisor - DynamicSupervisor for Server-Sent Events connections
       Prismatic.MCP.Events.SSESupervisor,
+
+      # ARCHER SUPREME: Agent Orchestration System - The Living Heart
+      {Task.Supervisor, name: Prismatic.TaskSupervisor},
+      Prismatic.PubSub.Bridge,
+      PrismaticAgents.Orchestrator,
+      Prismatic.Agents.Mendel,
+
+      # MYCELIAL INTEGRATION: Runtime Coordination - The Unified Pulse
+      Prismatic.Runtime.Coordinator,
+      Prismatic.Runtime.ReplayManager,
 
       # MCP Core - JSON-RPC 2.0 Server (commented out - module doesn't exist)
       # Prismatic.MCP.Server,

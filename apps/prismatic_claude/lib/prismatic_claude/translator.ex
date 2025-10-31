@@ -5,11 +5,23 @@ defmodule PrismaticClaude.Translator do
   - proměnné v promptu mapujeme na EEx-like strukturu (bez runtime vazby)
   """
   alias PrismaticClaude.Util
+
   alias PrismaticClaude.Canon.{
-    AgentSpec, FlowSpec, ToolSpec, Prompt, PolicySpec, EvalSpec, Traits, ModalityProfile
+    AgentSpec,
+    FlowSpec,
+    ToolSpec,
+    Prompt,
+    PolicySpec,
+    EvalSpec,
+    Traits,
+    ModalityProfile
   }
 
-  @spec to_canonical([map()]) :: %{agents: [AgentSpec.t()], flows: [FlowSpec.t()], tools: [ToolSpec.t()]}
+  @spec to_canonical([map()]) :: %{
+          agents: [AgentSpec.t()],
+          flows: [FlowSpec.t()],
+          tools: [ToolSpec.t()]
+        }
   def to_canonical(items) do
     Enum.reduce(items, %{agents: [], flows: [], tools: []}, fn it, acc ->
       source_ref = %{
@@ -37,12 +49,12 @@ defmodule PrismaticClaude.Translator do
       end
     end)
     |> Map.update!(:agents, &Enum.reverse/1)
-    |> Map.update!(:flows,  &Enum.reverse/1)
+    |> Map.update!(:flows, &Enum.reverse/1)
   end
 
   defp build_agent(%{"agent" => a, "prompt" => p} = _doc, source_ref) do
     name = a["name"] || "unnamed"
-    uid  = Util.uuid7()
+    uid = Util.uuid7()
     slug = Util.slug(name)
 
     %AgentSpec{
@@ -68,7 +80,7 @@ defmodule PrismaticClaude.Translator do
 
   defp build_flow(%{"flow" => f} = doc, source_ref) do
     name = f["name"] || "unnamed_flow"
-    uid  = Util.uuid7()
+    uid = Util.uuid7()
     slug = Util.slug(name)
 
     %FlowSpec{

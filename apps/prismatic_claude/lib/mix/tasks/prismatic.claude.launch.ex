@@ -22,10 +22,11 @@ defmodule Mix.Tasks.Prismatic.Claude.Launch do
   def run(args) do
     Mix.Task.run("app.start")
 
-    {parsed_args, _remaining, _invalid} = OptionParser.parse(args,
-      switches: [real: :boolean],
-      aliases: [r: :real]
-    )
+    {parsed_args, _remaining, _invalid} =
+      OptionParser.parse(args,
+        switches: [real: :boolean],
+        aliases: [r: :real]
+      )
 
     mode = if parsed_args[:real], do: :real, else: :dry
 
@@ -47,6 +48,7 @@ defmodule Mix.Tasks.Prismatic.Claude.Launch do
       :ok ->
         mode_desc = if mode == :real, do: "real LLM calls", else: "dry-run simulation"
         Mix.shell().info("Mendel A/B launch complete (#{mode_desc}).")
+
       {:error, reason} ->
         Mix.raise("Launch failed: #{inspect(reason)}")
     end

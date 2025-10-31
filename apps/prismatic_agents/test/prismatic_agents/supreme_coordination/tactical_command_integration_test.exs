@@ -12,12 +12,12 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommandIntegrationTest do
     Application.ensure_all_started(:phoenix_pubsub)
 
     # Start PubSub if needed using Supervisor
-    case Process.whereis(Prismatic.PubSub) do
+    case Process.whereis(PrismaticAgents.PubSub) do
       nil ->
         {:ok, _} =
           Supervisor.start_link(
             [
-              {Phoenix.PubSub, name: Prismatic.PubSub}
+              {Phoenix.PubSub, name: PrismaticAgents.PubSub}
             ],
             strategy: :one_for_one
           )

@@ -15,12 +15,14 @@ defmodule PrismaticClaude.MixProject do
   end
 
   def cli do
-    [preferred_envs: [
-      "prismatic.claude.validate": :test,
-      "prismatic.claude.import": :dev,
-      "prismatic.claude.export": :dev,
-      "prismatic.claude.merge": :dev
-    ]]
+    [
+      preferred_envs: [
+        "prismatic.claude.validate": :test,
+        "prismatic.claude.import": :dev,
+        "prismatic.claude.export": :dev,
+        "prismatic.claude.merge": :dev
+      ]
+    ]
   end
 
   def application do
@@ -38,7 +40,8 @@ defmodule PrismaticClaude.MixProject do
       {:ex_json_schema, "~> 0.10"},
       {:elixir_uuid, "~> 1.1"},
       {:telemetry, "~> 1.0"},
-      {:finch, "~> 0.16"}
+      {:finch, "~> 0.16"},
+      {:plug, "~> 1.15"}
     ]
   end
 

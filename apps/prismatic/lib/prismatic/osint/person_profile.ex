@@ -103,12 +103,21 @@ defmodule Prismatic.OSINT.PersonProfile do
     field :created_by, :binary_id
 
     # Associations
-    has_many :business_connections, Prismatic.OSINT.PersonBusinessConnection, foreign_key: :person_id
-    has_many :property_ownerships, Prismatic.OSINT.PersonPropertyOwnership, foreign_key: :person_id
+    has_many :business_connections, Prismatic.OSINT.PersonBusinessConnection,
+      foreign_key: :person_id
+
+    has_many :property_ownerships, Prismatic.OSINT.PersonPropertyOwnership,
+      foreign_key: :person_id
+
     has_many :court_involvements, Prismatic.OSINT.PersonCourtInvolvement, foreign_key: :person_id
     has_many :media_mentions, Prismatic.OSINT.PersonMediaMention, foreign_key: :person_id
-    has_many :political_activities, Prismatic.OSINT.PersonPoliticalActivity, foreign_key: :person_id
-    has_many :financial_declarations, Prismatic.OSINT.PersonFinancialDeclaration, foreign_key: :person_id
+
+    has_many :political_activities, Prismatic.OSINT.PersonPoliticalActivity,
+      foreign_key: :person_id
+
+    has_many :financial_declarations, Prismatic.OSINT.PersonFinancialDeclaration,
+      foreign_key: :person_id
+
     has_many :timeline_events, Prismatic.OSINT.PersonTimelineEvent, foreign_key: :person_id
     has_many :evidence, Prismatic.OSINT.PersonInvestigationEvidence, foreign_key: :person_id
     has_many :alerts, Prismatic.OSINT.PersonMonitoringAlert, foreign_key: :person_id

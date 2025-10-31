@@ -47,6 +47,7 @@ import {
 import {
   ObservabilityChart
 } from './observability-charts.js';
+import { Sparkline } from './hooks/sparkline.js';
 import {
   KeyboardNavigation,
   PerformanceOptimizer,
@@ -3093,6 +3094,11 @@ Object.assign(Hooks, {
   DashboardScoreTrendingChart
 });
 
+// Add A/B Results Sparkline hook (Mycelial Finish Pass #1)
+Object.assign(Hooks, {
+  Sparkline
+});
+
 // Generic Chart Hook for Flowbite Chart Container Component
 Hooks.Chart = {
   mounted() {
@@ -3149,6 +3155,290 @@ Hooks.Chart = {
     }
   }
 };
+
+// Telemetry Metrics Hooks
+
+Hooks.ViolationChart = {
+  mounted() {
+    this.initChart();
+
+    // Listen for real-time chart updates from LiveView
+    this.handleEvent('update-violation-chart', ({data}) => {
+      this.updateChart(data);
+    });
+  },
+
+  initChart() {
+    const canvas = this.el;
+    if (!canvas) {
+      console.error('Violation chart canvas not found');
+      return;
+    }
+
+    const ctx = canvas.getContext('2d');
+    const trendData = JSON.parse(this.el.dataset.trend || '{"labels": [], "data": []}');
+
+    try {
+      this.chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: trendData.labels || [],
+          datasets: [{
+            label: 'Violations per Minute',
+            data: trendData.data || [],
+            borderColor: 'rgb(239, 68, 68)',
+            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+            tension: 0.4,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false,
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              }
+            }
+          },
+          interaction: {
+            mode: 'nearest',
+            axis: 'x',
+            intersect: false
+          }
+        }
+      });
+    } catch (error) {
+      console.error('Error initializing violation chart:', error);
+    }
+  },
+
+  updateChart(data) {
+    if (!this.chart) {
+      console.error('Violation chart not initialized');
+      return;
+    }
+
+    try {
+      if (data.labels) {
+        this.chart.data.labels = data.labels;
+      }
+      if (data.data) {
+        this.chart.data.datasets[0].data = data.data;
+      }
+      this.chart.update('none'); // Update without animation for real-time feel
+    } catch (error) {
+      console.error('Error updating violation chart:', error);
+    }
+  },
+
+  destroyed() {
+    if (this.chart) {
+      this.chart.destroy();
+      this.chart = null;
+    }
+  }
+};
+
+// Heartbeat Indicator Hook - The System Pulse
+const HeartbeatIndicator = {
+  mounted() {
+    this.dot = this.el.querySelector(`#${this.el.id}-dot`);
+    this.ring = this.el.querySelector(`#${this.el.id}-ring`);
+    this.status = this.el.querySelector(`#${this.el.id}-status`);
+    this.details = this.el.querySelector(`#${this.el.id}-details`);
+    this.activeCount = this.el.querySelector(`#${this.el.id}-active-count`);
+    this.latency = this.el.querySelector(`#${this.el.id}-latency`);
+
+    this.society = this.el.dataset.society;
+    this.lastHeartbeat = null;
+    this.isAlive = false;
+
+    // Initialize as inactive
+    this.setSystemState('inactive', 'Waiting for system pulse...');
+
+    // Monitor heartbeat timeout
+    this.heartbeatTimeout = setInterval(() => {
+      this.checkHeartbeatTimeout();
+    }, 2000); // Check every 2 seconds
+
+    console.log(`HeartbeatIndicator mounted for society: ${this.society || 'all'}`);
+  },
+
+  // Handle heartbeat events from Phoenix
+  handleEvent(event, payload) {
+    if (event === 'heartbeat') {
+      this.updateFromHeartbeat(payload);
+    } else if (event === 'step_started' || event === 'step_finished' || event === 'run_started') {
+      this.animatePulse();
+    }
+  },
+
+  updateFromHeartbeat(payload) {
+    const timestamp = payload.ts || payload.timestamp;
+    const agents = payload.agents || {};
+
+    this.lastHeartbeat = new Date(timestamp);
+    this.isAlive = true;
+
+    // Filter agents by society if specified
+    const relevantAgents = this.society ?
+      Object.entries(agents).filter(([_, agentData]) =>
+        agentData.society === this.society
+      ) : Object.entries(agents);
+
+    const activeCount = relevantAgents.filter(([_, agentData]) =>
+      agentData.status === 'active' || agentData.status === :active
+    ).length;
+
+    const totalAgents = relevantAgents.length;
+
+    // Calculate average latency if available
+    const latencies = relevantAgents
+      .map(([_, agentData]) => agentData.avg_latency_ms)
+      .filter(lat => lat && lat > 0);
+    const avgLatency = latencies.length > 0 ?
+      Math.round(latencies.reduce((sum, lat) => sum + lat, 0) / latencies.length) : 0;
+
+    // Update UI based on activity
+    if (activeCount > 0) {
+      this.setSystemState('active', `${activeCount} agent${activeCount === 1 ? '' : 's'} working`);
+      this.animatePulse();
+    } else if (totalAgents > 0) {
+      this.setSystemState('idle', `${totalAgents} agent${totalAgents === 1 ? '' : 's'} ready`);
+    } else {
+      this.setSystemState('idle', 'System ready');
+    }
+
+    // Update details
+    const timeStr = this.lastHeartbeat.toLocaleTimeString();
+    if (this.details) {
+      this.details.textContent = `Last pulse: ${timeStr}`;
+    }
+
+    // Update metrics if detailed view
+    if (this.activeCount) {
+      this.activeCount.textContent = activeCount.toString();
+    }
+    if (this.latency && avgLatency > 0) {
+      this.latency.textContent = `${avgLatency}ms`;
+    }
+  },
+
+  setSystemState(state, statusText) {
+    const colors = {
+      active: '#10b981',    // green-500
+      idle: '#6b7280',      // gray-500
+      inactive: '#ef4444',  // red-500
+      error: '#f59e0b'      // amber-500
+    };
+
+    if (this.dot) {
+      this.dot.style.backgroundColor = colors[state] || colors.inactive;
+    }
+
+    if (this.status) {
+      this.status.textContent = statusText;
+    }
+
+    // Add pulsing class for active state
+    if (state === 'active') {
+      this.dot?.classList.add('animate-pulse');
+    } else {
+      this.dot?.classList.remove('animate-pulse');
+    }
+  },
+
+  animatePulse() {
+    if (!this.ring) return;
+
+    // Reset animation
+    this.ring.style.animation = 'none';
+    this.ring.offsetHeight; // Trigger reflow
+
+    // Start pulse animation
+    this.ring.style.animation = 'heartbeat-pulse 0.6s ease-out';
+
+    // Clear animation after completion
+    setTimeout(() => {
+      if (this.ring) {
+        this.ring.style.animation = 'none';
+      }
+    }, 600);
+  },
+
+  checkHeartbeatTimeout() {
+    const now = new Date();
+    const timeoutThreshold = 3000; // 3 seconds without heartbeat = timeout
+
+    if (this.lastHeartbeat && (now - this.lastHeartbeat) > timeoutThreshold) {
+      if (this.isAlive) {
+        this.isAlive = false;
+        this.setSystemState('error', 'Heartbeat lost');
+        if (this.details) {
+          this.details.textContent = 'System may be unresponsive';
+        }
+      }
+    } else if (!this.lastHeartbeat && this.isAlive === false) {
+      // Still waiting for first heartbeat - this is normal on startup
+      this.setSystemState('inactive', 'Initializing system...');
+    }
+  },
+
+  destroyed() {
+    if (this.heartbeatTimeout) {
+      clearInterval(this.heartbeatTimeout);
+    }
+  }
+};
+
+// Add CSS for pulse animation
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes heartbeat-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.8);
+      opacity: 0.3;
+    }
+    100% {
+      transform: scale(2.2);
+      opacity: 0;
+    }
+  }
+
+  .heartbeat-ring {
+    pointer-events: none;
+  }
+
+  .heartbeat-dot {
+    box-shadow: 0 0 0 rgba(16, 185, 129, 0.4);
+    transition: box-shadow 0.3s ease;
+  }
+
+  .heartbeat-dot.animate-pulse {
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+  }
+`;
+document.head.appendChild(style);
+
+// Add to hooks
+Hooks.HeartbeatIndicator = HeartbeatIndicator;
 
 export { ChartUtils };
 export default Hooks;

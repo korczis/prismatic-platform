@@ -5,6 +5,15 @@ defmodule Prismatic.Societies.Runtime.SocietySupervisor do
   This supervisor manages the lifecycle of society coordinator processes,
   ensuring they are properly started, monitored, and restarted if they crash.
 
+  ## Configuration
+
+  All hard-coded values have been extracted to configuration files.
+  See `config/hardcoded_extraction/timeouts.exs` for supervisor configurations.
+
+  ## Documentation
+
+  Extended documentation: `priv/docs/distributed/society_supervisor.md`
+
   ## Usage
 
       # Start a coordinator
@@ -16,6 +25,7 @@ defmodule Prismatic.Societies.Runtime.SocietySupervisor do
       # List all running coordinators
       children = SocietySupervisor.list_coordinators()
 
+  @vsn "2.0.0"
   """
 
   use DynamicSupervisor

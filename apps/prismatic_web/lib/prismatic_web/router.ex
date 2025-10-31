@@ -198,6 +198,7 @@ defmodule PrismaticWeb.Router do
 
     # Telemetry Infrastructure Dashboard
     live "/telemetry/dashboard", TelemetryDashboardLive, :index
+    live "/telemetry/metrics", TelemetryMetricsLive, :index
 
     # Prompt Queue Dashboard
     live "/queue/dashboard", PromptQueueDashboardLive, :index
@@ -328,6 +329,9 @@ defmodule PrismaticWeb.Router do
     live "/kernel/adr", KernelAdrLive, :index
     live "/kernel/adr/:id", KernelAdrLive, :show
     live "/kernel/settings", KernelSettingsLive, :index
+
+    # Biological Systems Dashboard
+    live "/biological-systems", BiologicalSystemsLive, :index
 
     # AI Platform (keep existing)
     live "/kernel/ai-platform", KernelAiPlatformLive, :index
@@ -549,6 +553,12 @@ defmodule PrismaticWeb.Router do
 
     live "/ops/defensive/vulnerability-assessment/:execution_id", Ops.OperationExecutionLive, :show,
       private: %{operation_category: "defensive", operation_id: "vulnerability_assessment"}
+
+    # Claude Import & Diff - Mycelial 3-way merge with preview/apply
+    live "/claude-import", ClaudeImportLive, :index
+
+    # A/B Test Results - Mendel evolutionary testing results dashboard
+    live "/ab-results", AbResultsLive, :index
 
     # Crawler Dashboard - Real-time idner.cz crawler monitoring
     live "/crawler", CrawlerLive, :index

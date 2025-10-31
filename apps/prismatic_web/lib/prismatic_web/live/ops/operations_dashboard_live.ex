@@ -1300,87 +1300,81 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
 
   # Mock operations for incidents
   defp acknowledge_incident(_user, incident_id) do
-    try do
-      if is_binary(incident_id) and String.length(incident_id) > 0 do
-        {:ok, %{id: incident_id, status: :acknowledged}}
-      else
-        {:error, :invalid_incident_id}
-      end
-    rescue
-      error ->
-        require Logger
-        Logger.error("Failed to acknowledge incident: #{inspect(error)}")
-        {:error, :operation_failed}
+    if is_binary(incident_id) and String.length(incident_id) > 0 do
+      {:ok, %{id: incident_id, status: :acknowledged}}
+    else
+      {:error, :invalid_incident_id}
     end
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to acknowledge incident: #{inspect(error)}")
+      {:error, :operation_failed}
   end
 
   defp escalate_incident(_user, incident_id) do
-    try do
-      if is_binary(incident_id) and String.length(incident_id) > 0 do
-        {:ok, %{id: incident_id, status: :escalated}}
-      else
-        {:error, :invalid_incident_id}
-      end
-    rescue
-      error ->
-        require Logger
-        Logger.error("Failed to escalate incident: #{inspect(error)}")
-        {:error, :operation_failed}
+    if is_binary(incident_id) and String.length(incident_id) > 0 do
+      {:ok, %{id: incident_id, status: :escalated}}
+    else
+      {:error, :invalid_incident_id}
     end
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to escalate incident: #{inspect(error)}")
+      {:error, :operation_failed}
   end
 
   defp resolve_incident(_user, incident_id) do
-    try do
-      if is_binary(incident_id) and String.length(incident_id) > 0 do
-        {:ok, %{id: incident_id, status: :resolved}}
-      else
-        {:error, :invalid_incident_id}
-      end
-    rescue
-      error ->
-        require Logger
-        Logger.error("Failed to resolve incident: #{inspect(error)}")
-        {:error, :operation_failed}
+    if is_binary(incident_id) and String.length(incident_id) > 0 do
+      {:ok, %{id: incident_id, status: :resolved}}
+    else
+      {:error, :invalid_incident_id}
     end
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to resolve incident: #{inspect(error)}")
+      {:error, :operation_failed}
   end
 
   # Mock operations for queue management
   defp pause_operations_queue(_user) do
-    try do
-      {:ok, %{status: :paused}}
-    rescue
-      error ->
-        require Logger
-        Logger.error("Failed to pause operations queue: #{inspect(error)}")
-        {:error, :operation_failed}
-    end
+    {:ok, %{status: :paused}}
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to pause operations queue: #{inspect(error)}")
+      {:error, :operation_failed}
   end
 
   defp resume_operations_queue(_user) do
-    try do
-      {:ok, %{status: :active}}
-    rescue
-      error ->
-        require Logger
-        Logger.error("Failed to resume operations queue: #{inspect(error)}")
-        {:error, :operation_failed}
-    end
+    {:ok, %{status: :active}}
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to resume operations queue: #{inspect(error)}")
+      {:error, :operation_failed}
   end
 
   defp reorder_queue_item(_user, old_index, new_index) do
-    try do
-      # Validate indices
-      if is_binary(old_index) and is_binary(new_index) do
-        {:ok, []}
-      else
-        {:error, :invalid_indices}
-      end
-    rescue
-      error ->
-        require Logger
-        Logger.error("Failed to reorder queue: #{inspect(error)}")
-        {:error, :operation_failed}
+    # Validate indices
+    if is_binary(old_index) and is_binary(new_index) do
+      {:ok, []}
+    else
+      {:error, :invalid_indices}
     end
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to reorder queue: #{inspect(error)}")
+      {:error, :operation_failed}
   end
 
   defp update_incident_in_list(incidents, updated_incident) do
