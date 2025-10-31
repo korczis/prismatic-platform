@@ -26,7 +26,6 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
   alias PrismaticClaude.Societies.Audit
   alias PrismaticClaude.Guardrails
 
-  @irc_storage_base "evolution/irc"
   @default_rate_limit_window 60_000  # 1 minute
   @default_rate_limit_count 10
   @anti_loop_token_ttl 300_000  # 5 minutes

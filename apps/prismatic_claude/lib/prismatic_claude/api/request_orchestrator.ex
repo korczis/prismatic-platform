@@ -151,16 +151,10 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
   end
 
   @impl true
-  def list_models(tenant, opts) do
-    # List available models through delegation or fallback
-    case delegate_list_models(tenant, opts) do
-      {:ok, models} ->
-        {:ok, models}
-
-      {:error, _reason} ->
-        # Fallback to static model list
-        {:ok, get_fallback_models()}
-    end
+  def list_models(_tenant, _opts) do
+    # delegate_list_models always returns {:error, :not_implemented}
+    # Use fallback static model list (stub for future dynamic model listing)
+    {:ok, get_fallback_models()}
   end
 
   # ===== Private Delegation Functions =====
@@ -212,16 +206,6 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
 
       :error ->
         {:error, {:service_unavailable, :runtime_adapter_not_available}}
-    end
-  end
-
-  defp delegate_list_models(tenant, opts) do
-    case find_runtime_adapter() do
-      {:ok, {module, :list_models}} ->
-        safe_delegate(module, :list_models, [tenant, opts])
-
-      _ ->
-        {:error, :not_implemented}
     end
   end
 

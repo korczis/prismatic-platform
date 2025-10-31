@@ -17,7 +17,6 @@ defmodule PrismaticClaude.Diff.Strategies do
   alias PrismaticClaude.Societies.Audit
 
   @diff_storage_base "evolution/diffs"
-  @conflict_resolver_base "evolution/conflicts"
 
   @type merge_strategy :: :prefer_proposed | :prefer_existing | :union_unique_by_key_path | :manual_resolve | :append | :prepend
   @type diff_entry :: %{
@@ -656,7 +655,7 @@ defmodule PrismaticClaude.Diff.Strategies do
   defp validate_rollback_data(nil), do: {:error, :no_rollback_data}
   defp validate_rollback_data(rollback_data), do: {:ok, rollback_data}
 
-  defp restore_from_snapshot(rollback_data) do
+  defp restore_from_snapshot(_rollback_data) do
     # TODO: Implement snapshot restoration
     %{
       restored_count: 0,

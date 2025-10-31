@@ -32,7 +32,7 @@ defmodule PrismaticClaude.Gateway do
 
   use Plug.Router
 
-  alias PrismaticClaude.{RuntimeAdapter, TaskContext, Blackboard, Telemetry}
+  alias PrismaticClaude.TaskContext
   alias PrismaticClaude.API.RequestOrchestrator
 
   plug Plug.Logger

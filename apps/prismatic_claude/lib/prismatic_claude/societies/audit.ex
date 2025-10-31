@@ -426,12 +426,12 @@ defmodule PrismaticClaude.Societies.Audit do
     end
   end
 
-  defp get_file_size(path) do
+  defp get_file_size(_path) do
     # TODO: Implement file size retrieval from storage
     0
   end
 
-  defp collect_bundle_data(session_id, include_results, include_diffs) do
+  defp collect_bundle_data(_session_id, _include_results, _include_diffs) do
     # TODO: Implement bundle data collection
     {:ok, []}
   end
@@ -455,7 +455,7 @@ defmodule PrismaticClaude.Societies.Audit do
     {:ok, 0}
   end
 
-  defp calculate_file_checksum(path) do
+  defp calculate_file_checksum(_path) do
     # TODO: Implement SHA256 checksum calculation
     "sha256:placeholder"
   end
@@ -465,17 +465,17 @@ defmodule PrismaticClaude.Societies.Audit do
     {:ok, []}
   end
 
-  defp filter_cleanup_candidates(sessions, cutoff_date, preserve_completed) do
+  defp filter_cleanup_candidates(_sessions, _cutoff_date, _preserve_completed) do
     # TODO: Implement cleanup candidate filtering
     []
   end
 
-  defp estimate_cleanup_bytes(candidates) do
+  defp estimate_cleanup_bytes(_candidates) do
     # TODO: Implement size estimation
     0
   end
 
-  defp perform_cleanup(candidates) do
+  defp perform_cleanup(_candidates) do
     # TODO: Implement actual cleanup
     {0, 0}
   end

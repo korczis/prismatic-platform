@@ -26,7 +26,6 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   alias PrismaticClaude.Societies.Audit
   alias PrismaticClaude.Guardrails
 
-  @mcp_storage_base "evolution/mcp"
   @default_evidence_size_limit 1024 * 1024  # 1MB
   @default_rate_limit_window 60_000  # 1 minute
   @default_rate_limit_count 50
