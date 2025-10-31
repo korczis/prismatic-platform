@@ -931,7 +931,7 @@ defmodule PrismaticAgents.Coordination.QueryRefinementCoordinator do
 
   defp calculate_consensus_score(refinements, synthesized_query) do
     # Calculate how well synthesized query represents all refinements
-    if length(refinements) == 0 do
+    if Enum.empty?(refinements) do
       0.0
     else
       similarities =

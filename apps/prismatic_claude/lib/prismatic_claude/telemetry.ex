@@ -616,7 +616,7 @@ defmodule PrismaticClaude.Telemetry do
     all_events = :ets.tab2list(@metrics_table)
     recent_events = Enum.filter(all_events, fn {timestamp, _} -> timestamp >= cutoff end)
 
-    if length(recent_events) == 0 do
+    if Enum.empty?(recent_events) do
       0.0
     else
       error_events = Enum.count(recent_events, fn {_, metric} ->

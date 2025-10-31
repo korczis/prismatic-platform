@@ -32,8 +32,24 @@ defmodule OrchstratorMycelialTest do
     # Execute a simple task through orchestrator
     Logger.info("\n🚀 Executing test task through orchestrator...")
 
+    # Register a test agent first
+    test_agent_id = "test_mycelial_agent"
+    agent_spec = %{
+      id: test_agent_id,
+      type: "test",
+      capabilities: ["mycelial_test"],
+      status: :idle,
+      metadata: %{description: "Test agent for mycelial integration"}
+    }
+
+    Logger.info("📝 Registering test agent...")
+    case PrismaticAgents.Registry.register_agent(self(), agent_spec) do
+      {:ok, _} -> Logger.info("✓ Test agent registered")
+      {:error, reason} -> Logger.warning("⚠️  Agent registration: #{inspect(reason)}")
+    end
+
     task_opts = [
-      agent_id: "test_agent_#{:rand.uniform(1000)}",
+      agent_id: test_agent_id,
       context: %{
         test: true,
         message: "Test mycelial integration",

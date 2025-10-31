@@ -404,7 +404,7 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
     # Calculate how much emotional content has leaked into isolated modalities
     isolated_modalities = Enum.filter(@modalities, &emotionally_isolated_modality?/1)
 
-    if length(isolated_modalities) == 0 do
+    if Enum.empty?(isolated_modalities) do
       0.0
     else
       total_contamination =

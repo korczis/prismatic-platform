@@ -265,7 +265,7 @@ defmodule PrismaticWeb.Conversation.Analyzer do
 
     # Clean reasoning (no fallacies)
     highlights =
-      if length(analysis[:fallacies] || []) == 0 do
+      if Enum.empty?(analysis[:fallacies] || []) do
         highlights ++ [%{type: :reasoning, message: "Logical and well-reasoned discussion"}]
       else
         highlights

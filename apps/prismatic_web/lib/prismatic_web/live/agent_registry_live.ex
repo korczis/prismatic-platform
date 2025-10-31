@@ -111,7 +111,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
     )
 
     socket =
-      if length(filtered_agents) == 0 and query != "" do
+      if Enum.empty?(filtered_agents) and query != "" do
         put_toast(socket, :warning, "No agents found matching '#{query}'", duration: 3000)
       else
         if query == "" do

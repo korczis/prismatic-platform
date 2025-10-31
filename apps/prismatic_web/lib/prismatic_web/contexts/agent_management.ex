@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   defp calculate_health_score(agent_id) do
     executions = get_agent_executions(agent_id, limit: 100)
 
-    if length(executions) == 0 do
+    if Enum.empty?(executions) do
       1.0
     else
       success_rate = Enum.count(executions, &(&1.status == "completed")) / length(executions)

@@ -144,8 +144,8 @@ config :prismatic_storage, PrismaticStorage.Telemetry.SystemCollector,
 config :prismatic_web, PrismaticWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4002],
   secret_key_base: "***REMOVED***",
-  # Enable server for E2E tests (check System.get_env("E2E") or test tags)
-  server: true
+  # Disable server by default, enable only for E2E tests with server: true tag
+  server: false
 
 # Database configuration for PrismaticWeb app (LLM Hub) - Test
 config :prismatic_web, PrismaticWeb.Repo,

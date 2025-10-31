@@ -428,7 +428,7 @@ defmodule PrismaticAgents.Orchestrator do
         end
       _ ->
         # Check if agent exists and is available
-        case Registry.get_agent(agent_id) do
+        case Registry.get_agent_metadata(agent_id) do
           {:ok, _agent} -> :ok
           {:error, reason} -> {:error, reason}
         end

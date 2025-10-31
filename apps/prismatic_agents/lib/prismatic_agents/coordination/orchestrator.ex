@@ -214,7 +214,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
     Logger.info("Executing parallel strategy with #{length(agents)} agents")
 
     # Handle empty agents list
-    if length(agents) == 0 do
+    if Enum.empty?(agents) do
       Logger.warning("No agents available for parallel strategy")
       {:ok, []}
     else

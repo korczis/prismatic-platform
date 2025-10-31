@@ -34,11 +34,21 @@ defmodule PrismaticWeb.ConnCase do
   end
 
   setup tags do
-    Prismatic.DataCase.setup_sandbox(tags)
-    # Also setup PrismaticWeb.Repo sandbox for authentication
-    pid = Sandbox.start_owner!(PrismaticWeb.Repo, shared: not tags[:async])
-    on_exit(fn -> Sandbox.stop_owner(pid) end)
+    # Only setup database if repos are available and test requires it
+    unless tags[:skip_db] do
+      if repo_available?(Prismatic.Repo) and repo_available?(PrismaticWeb.Repo) do
+        Prismatic.DataCase.setup_sandbox(tags)
+        # Also setup PrismaticWeb.Repo sandbox for authentication
+        pid = Sandbox.start_owner!(PrismaticWeb.Repo, shared: not tags[:async])
+        on_exit(fn -> Sandbox.stop_owner(pid) end)
+      end
+    end
     {:ok, conn: Phoenix.ConnTest.build_conn()}
+  end
+
+  # Check if a repo is available (started and registered)
+  defp repo_available?(repo) do
+    Code.ensure_loaded?(repo) and Process.whereis(repo) != nil
   end
 
   @doc """

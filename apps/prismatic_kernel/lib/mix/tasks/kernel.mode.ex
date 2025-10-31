@@ -83,11 +83,11 @@ defmodule Mix.Tasks.Kernel.Mode do
       opts[:history] ->
         show_mode_history()
 
-      length(args) == 1 ->
+      match?([_], args) ->
         new_mode = parse_mode(List.first(args))
         change_mode(new_mode, opts)
 
-      length(args) == 0 ->
+      Enum.empty?(args) ->
         show_current_mode()
 
       true ->

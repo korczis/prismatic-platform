@@ -408,9 +408,9 @@ defmodule Prismatic.Scoring do
   defp status_score(_), do: 40.0
 
   # Completion bonus based on steps executed
-  defp completion_score(steps) when length(steps) == 0, do: 0.0
-  defp completion_score(steps) when length(steps) >= 3, do: 20.0
-  defp completion_score(steps) when length(steps) >= 1, do: 10.0
+  defp completion_score([]), do: 0.0
+  defp completion_score([_, _, _ | _]), do: 20.0
+  defp completion_score([_ | _]), do: 10.0
 
   # Retry penalty (deduct points for multiple attempts)
   defp retry_penalty(1), do: 0.0

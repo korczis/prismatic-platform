@@ -92,7 +92,7 @@ defmodule PrismaticWeb.SocietiesLive do
   end
 
   def handle_event("launch_society", params, socket) do
-    if length(socket.assigns.selected_agents) == 0 do
+    if Enum.empty?(socket.assigns.selected_agents) do
       {:noreply, put_flash(socket, :error, "Please select at least one agent")}
     else
       # Start society launch

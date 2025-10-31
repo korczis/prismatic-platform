@@ -42,6 +42,7 @@ defmodule PrismaticAgents.MixProject do
   defp deps do
     [
       {:prismatic_core, in_umbrella: true},
+      # {:prismatic, in_umbrella: true},  # Removed to break circular dependency
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.0"},
       {:telemetry_metrics, "~> 1.0"},

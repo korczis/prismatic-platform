@@ -14,14 +14,17 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
   alias PrismaticClaude.NutrientFlow
   alias PrismaticClaude.Symbiosis
 
-  setup do
+  setup %{conn: conn} do
     # Biological systems are already started by application supervision tree
     # Just reset their state for clean tests
     NutrientFlow.reset_state()
     Energy.reset_state()
     Symbiosis.reset_state()
 
-    :ok
+    # Authenticate for protected route
+    %{conn: authenticated_conn, user: user} = register_and_log_in_user(%{conn: conn})
+
+    {:ok, conn: authenticated_conn, user: user}
   end
 
   describe "mount and initial render" do

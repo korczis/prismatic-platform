@@ -1,6 +1,33 @@
-# Start applications to ensure Repos are available
-Application.ensure_all_started(:prismatic)
-Application.ensure_all_started(:prismatic_web)
+# Start applications to ensure Repos and GenServers are available
+IO.puts("Starting :prismatic_claude application...")
+case Application.ensure_all_started(:prismatic_claude) do
+  {:ok, apps} ->
+    IO.puts("✓ Started :prismatic_claude and dependencies: #{inspect(apps)}")
+  {:error, reason} ->
+    IO.puts("✗ Failed to start :prismatic_claude: #{inspect(reason)}")
+end
+
+IO.puts("Starting :prismatic application...")
+case Application.ensure_all_started(:prismatic) do
+  {:ok, apps} ->
+    IO.puts("✓ Started :prismatic and dependencies: #{inspect(apps)}")
+  {:error, reason} ->
+    IO.puts("✗ Failed to start :prismatic: #{inspect(reason)}")
+end
+
+IO.puts("Starting :prismatic_web application...")
+case Application.ensure_all_started(:prismatic_web) do
+  {:ok, apps} ->
+    IO.puts("✓ Started :prismatic_web and dependencies: #{inspect(apps)}")
+  {:error, reason} ->
+    IO.puts("✗ Failed to start :prismatic_web: #{inspect(reason)}")
+end
+
+# Verify biological systems are running
+IO.puts("\nVerifying biological systems GenServers...")
+IO.puts("  NutrientFlow: #{inspect(Process.whereis(PrismaticClaude.NutrientFlow))}")
+IO.puts("  Energy: #{inspect(Process.whereis(PrismaticClaude.Energy))}")
+IO.puts("  Symbiosis: #{inspect(Process.whereis(PrismaticClaude.Symbiosis))}")
 
 # Configure ExUnit
 ExUnit.start()
