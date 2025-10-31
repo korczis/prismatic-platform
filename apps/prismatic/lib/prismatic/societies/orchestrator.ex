@@ -44,6 +44,7 @@ defmodule Prismatic.Societies.Orchestrator do
 
   require Logger
 
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias Prismatic.Repo
   alias Prismatic.Societies.Schema.{Society, SocietyTask}
   alias Prismatic.Societies.TechTeam
@@ -237,6 +238,20 @@ defmodule Prismatic.Societies.Orchestrator do
 
         case create_task(task_attrs) do
           {:ok, task} ->
+            # Emit mycelial step_enqueued event
+            RuntimeAdapter.step_enqueued(
+              task.id,
+              task.id,
+              :societies_orchestrator,
+              "society-#{society_type}-#{task.id}",
+              %{
+                society_type: society_type,
+                priority: task.priority,
+                title: Map.get(task_params, :title),
+                requirements: Map.get(task_params, :requirements, %{})
+              }
+            )
+
             # Add to queue
             new_queue = :queue.in({task.id, task.priority}, state.task_queue)
 
@@ -410,6 +425,32 @@ defmodule Prismatic.Societies.Orchestrator do
         {:noreply, state}
 
       task ->
+        # Calculate duration
+        duration_ms =
+          if task.started_at do
+            DateTime.diff(DateTime.utc_now(), task.started_at, :millisecond)
+          else
+            0
+          end
+
+        # Load society for context
+        society = Repo.get!(Society, task.society_id)
+
+        # Emit mycelial step_finished event
+        RuntimeAdapter.step_finished(
+          task_id,
+          task_id,
+          "ok",
+          %{
+            society_type: society.type,
+            title: task.title,
+            result_summary: summarize_result(result)
+          },
+          duration_ms,
+          :societies_orchestrator,
+          "society-#{society.type}-#{task_id}"
+        )
+
         task
         |> Ecto.Changeset.change(%{
           status: :completed,
@@ -436,6 +477,22 @@ defmodule Prismatic.Societies.Orchestrator do
         {:noreply, state}
 
       task ->
+        # Load society for context
+        society = Repo.get!(Society, task.society_id)
+
+        # Emit mycelial step_failed event
+        RuntimeAdapter.step_failed(
+          task_id,
+          task_id,
+          error,
+          %{
+            society_type: society.type,
+            title: task.title
+          },
+          :societies_orchestrator,
+          "society-#{society.type}-#{task_id}"
+        )
+
         task
         |> Ecto.Changeset.change(%{
           status: :failed,
@@ -498,6 +555,22 @@ defmodule Prismatic.Societies.Orchestrator do
       # Load task
       task = Repo.get!(SocietyTask, task_id)
 
+      # Load society to get type
+      society = Repo.get!(Society, task.society_id)
+
+      # Emit mycelial step_started event
+      RuntimeAdapter.step_started(
+        task_id,
+        task_id,
+        :societies_orchestrator,
+        "society-#{society.type}-#{task_id}",
+        %{
+          society_type: society.type,
+          title: task.title,
+          priority: task.priority
+        }
+      )
+
       # Execute task (simplified - real implementation would delegate to society)
       try do
         result = execute_task_with_society(task)
@@ -550,4 +623,12 @@ defmodule Prismatic.Societies.Orchestrator do
   defp society_type_to_name(:operations_team), do: "Operations Team"
   defp society_type_to_name(:security_team), do: "Security Team"
   defp society_type_to_name(type), do: to_string(type) |> String.capitalize()
+
+  defp summarize_result(result) when is_map(result) do
+    # Extract key information for telemetry
+    Map.take(result, [:status, :summary, :key_findings, :deliverables])
+    |> Enum.into(%{})
+  end
+
+  defp summarize_result(_result), do: %{}
 end

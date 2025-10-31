@@ -218,7 +218,7 @@ defmodule PrismaticClaude.Gateway do
 
   defp create_task_context(params, protocol, task_type) do
     %TaskContext{
-      uuid: UUID.uuid4(),
+      uuid: PrismaticClaude.UuidV4.uuid4(),
       content: extract_content(params, protocol, task_type),
       origin: protocol,
       purpose: task_type,
@@ -335,7 +335,7 @@ defmodule PrismaticClaude.Gateway do
     content = extract_response_content(agent_response)
     usage = meta[:usage] || %{}
     %{
-      "id" => "chatcmpl-#{UUID.uuid4()}",
+      "id" => "chatcmpl-#{PrismaticClaude.UuidV4.uuid4()}",
       "object" => "chat.completion",
       "created" => DateTime.utc_now() |> DateTime.to_unix(),
       "model" => extract_model_name(agent_response) || "prismatic-organism",

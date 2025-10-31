@@ -429,4 +429,66 @@ defmodule PrismaticClaude.Storage do
         {:error, reason}
     end
   end
+
+  # ===== Unified API compatibility functions =====
+
+  @doc """
+  Get a value from storage (wrapper for read/2).
+  """
+  @spec get(String.t(), keyword()) :: {:ok, term()} | {:error, term()}
+  def get(scope_path, _opts \\ []) do
+    [scope | rest] = String.split(scope_path, "/", parts: 2)
+    file_key = List.first(rest) || scope_path
+
+    read(scope, file_key)
+  end
+
+  @doc """
+  Put a value into storage (wrapper for write/3).
+  """
+  @spec put(String.t(), term(), keyword()) :: :ok | {:error, term()}
+  def put(scope_path, value, _opts \\ []) do
+    [scope | rest] = String.split(scope_path, "/", parts: 2)
+    file_key = List.first(rest) || scope_path
+
+    content =
+      case value do
+        v when is_binary(v) -> v
+        v -> Jason.encode!(v)
+      end
+
+    write(scope, file_key, content)
+  end
+
+  @doc """
+  Append to a list in storage.
+  Currently not supported by file-based backend.
+  """
+  @spec append(String.t(), term(), keyword()) :: {:error, :not_supported}
+  def append(_scope_path, _value, _opts \\ []) do
+    {:error, :not_supported}
+  end
+
+  @doc """
+  List keys matching a pattern in storage.
+  """
+  @spec list(String.t(), String.t()) :: {:ok, list(String.t())} | {:error, term()}
+  def list(scope, pattern \\ "*") do
+    dir = Path.join(@root, scope)
+
+    case File.ls(dir) do
+      {:ok, files} ->
+        matching =
+          files
+          |> Enum.filter(&String.match?(&1, ~r/#{Regex.escape(pattern)}/))
+
+        {:ok, matching}
+
+      {:error, :enoent} ->
+        {:ok, []}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
 end

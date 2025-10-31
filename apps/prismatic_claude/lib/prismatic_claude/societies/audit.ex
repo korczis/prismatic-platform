@@ -109,7 +109,7 @@ defmodule PrismaticClaude.Societies.Audit do
         result =
           case format do
             :list -> filtered_events
-            :stream -> Stream.from_enumerable(filtered_events)
+            :stream -> Stream.map(filtered_events, & &1)
           end
 
         {:ok, result}

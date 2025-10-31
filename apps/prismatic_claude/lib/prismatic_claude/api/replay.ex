@@ -30,7 +30,7 @@ defmodule PrismaticClaude.API.Replay do
   """
   @spec start(String.t(), map()) :: String.t()
   def start(route, metadata) do
-    request_id = metadata[:request_id] || UUID.uuid4()
+    request_id = metadata[:request_id] || PrismaticClaude.UuidV4.uuid4()
 
     replay_data = %{
       request_id: request_id,
@@ -71,7 +71,7 @@ defmodule PrismaticClaude.API.Replay do
     timestamp = DateTime.utc_now()
 
     frame = %{
-      frame_id: UUID.uuid4(),
+      frame_id: PrismaticClaude.UuidV4.uuid4(),
       timestamp: timestamp,
       data: sanitize_frame_data(frame_data),
       sequence: System.unique_integer([:positive])

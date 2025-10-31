@@ -74,6 +74,8 @@ defmodule Prismatic.MixProject do
       # Caching
       {:ets, "~> 0.9.0"},
       {:cachex, "~> 3.6"},
+      {:redix, "~> 1.5"},
+      {:castore, "~> 1.0"},
 
       # Pagination
       {:scrivener_ecto, "~> 2.7"},
