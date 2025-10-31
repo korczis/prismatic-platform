@@ -26,9 +26,9 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    # Subscribe to real-time updates
+    # Subscribe to real-time updates (use PrismaticWeb.PubSub which is always available)
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "biological_systems")
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "biological_systems")
       :timer.send_interval(@refresh_interval, self(), :refresh)
     end
 

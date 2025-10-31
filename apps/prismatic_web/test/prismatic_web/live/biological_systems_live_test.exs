@@ -109,8 +109,10 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
 
     test "displays flow statistics", %{conn: conn} do
       # Create a test flow
-      {:ok, flow_id} = NutrientFlow.start_flow("test_entry")
-      NutrientFlow.complete_flow(flow_id, [:component_a, :component_b], 100)
+      {:ok, flow_id} = NutrientFlow.start_tracking("test_request_1", entry_point: "test_entry")
+      NutrientFlow.record_step(flow_id, :component_a, energy_cost: 10.0)
+      NutrientFlow.record_step(flow_id, :component_b, energy_cost: 20.0)
+      NutrientFlow.complete(flow_id, final_state: :success)
 
       {:ok, _view, html} = live(conn, ~p"/biological-systems?tab=nutrient_flow")
 
@@ -121,11 +123,14 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
 
     test "shows recent flows table", %{conn: conn} do
       # Create multiple flows
-      {:ok, flow1} = NutrientFlow.start_flow("entry1")
-      {:ok, flow2} = NutrientFlow.start_flow("entry2")
+      {:ok, flow1} = NutrientFlow.start_tracking("request_1", entry_point: "entry1")
+      {:ok, flow2} = NutrientFlow.start_tracking("request_2", entry_point: "entry2")
 
-      NutrientFlow.complete_flow(flow1, [:comp_a], 50)
-      NutrientFlow.complete_flow(flow2, [:comp_b], 75)
+      NutrientFlow.record_step(flow1, :comp_a, energy_cost: 5.0)
+      NutrientFlow.record_step(flow2, :comp_b, energy_cost: 7.5)
+
+      NutrientFlow.complete(flow1, final_state: :success)
+      NutrientFlow.complete(flow2, final_state: :success)
 
       {:ok, _view, html} = live(conn, ~p"/biological-systems?tab=nutrient_flow")
 

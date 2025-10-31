@@ -235,7 +235,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
     end
   end
 
-  defp adapt_legacy_run_interface(module, [tenant, model_id, messages, opts]) do
+  defp adapt_legacy_run_interface(module, [_tenant, model_id, messages, _opts]) do
     # Convert new interface to legacy RuntimeAdapter.run interface
     try do
       # Create agent spec from model_id

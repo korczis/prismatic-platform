@@ -298,7 +298,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
     {:reply, {:ok, markdown}, state}
   end
 
-  def handle_call(:reset, _from, state) do
+  def handle_call(:reset, _from, _state) do
     new_state = %{
       violations: [],
       storage_ops: [],

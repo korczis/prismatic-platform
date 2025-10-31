@@ -1155,7 +1155,7 @@ defmodule Prismatic.Analytics do
     try do
       # Get disk usage for the current working directory
       case File.stat(File.cwd!()) do
-        {:ok, stat} ->
+        {:ok, _stat} ->
           # Query filesystem stats if available
           case :disksup.get_disk_data() do
             disk_data when is_list(disk_data) ->

@@ -889,9 +889,13 @@ defmodule PrismaticWeb.Components.Navigation do
 
   defp count_active_agents do
     # Count agents from blackboard "agents" frame
-    case Blackboard.frame_stats("agents") do
-      {:ok, stats} -> Map.get(stats, :total, 0)
-      {:error, _} -> 0
+    if Process.whereis(Blackboard) do
+      case Blackboard.frame_stats("agents") do
+        {:ok, stats} -> Map.get(stats, :total, 0)
+        {:error, _} -> 0
+      end
+    else
+      0
     end
   rescue
     _ -> 0
@@ -899,12 +903,16 @@ defmodule PrismaticWeb.Components.Navigation do
 
   defp count_mcp_alerts do
     # Count coordination alerts from blackboard
-    case Blackboard.query("coordination",
-           filter: %{"type" => "alert"},
-           limit: 100
-         ) do
-      {:ok, entries} -> length(entries)
-      {:error, _} -> 0
+    if Process.whereis(Blackboard) do
+      case Blackboard.query("coordination",
+             filter: %{"type" => "alert"},
+             limit: 100
+           ) do
+        {:ok, entries} -> length(entries)
+        {:error, _} -> 0
+      end
+    else
+      0
     end
   rescue
     _ -> 0

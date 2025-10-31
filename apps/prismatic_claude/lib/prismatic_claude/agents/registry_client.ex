@@ -151,36 +151,22 @@ defmodule PrismaticClaude.Agents.RegistryClient do
 
   @impl true
   def handle_call(:list_agents, _from, state) do
-    case maybe_refresh_cache(state) do
-      {:ok, updated_state} ->
-        {:reply, {:ok, updated_state.agents}, updated_state}
-
-      {:error, reason} ->
-        # Return cached data even if refresh failed
-        {:reply, {:error, reason}, state}
-    end
+    # maybe_refresh_cache always returns {:ok, updated_state}
+    {:ok, updated_state} = maybe_refresh_cache(state)
+    {:reply, {:ok, updated_state.agents}, updated_state}
   end
 
   def handle_call({:find_by_slug, slug}, _from, state) do
-    case maybe_refresh_cache(state) do
-      {:ok, updated_state} ->
-        result = Enum.find(updated_state.agents, fn agent ->
-          agent.slug == slug
-        end)
+    # maybe_refresh_cache always returns {:ok, updated_state}
+    {:ok, updated_state} = maybe_refresh_cache(state)
 
-        case result do
-          nil -> {:reply, {:error, :not_found}, updated_state}
-          agent -> {:reply, {:ok, agent}, updated_state}
-        end
+    result = Enum.find(updated_state.agents, fn agent ->
+      agent.slug == slug
+    end)
 
-      {:error, _reason} ->
-        # Try with stale cache
-        result = Enum.find(state.agents, &(&1.slug == slug))
-
-        case result do
-          nil -> {:reply, {:error, :not_found}, state}
-          agent -> {:reply, {:ok, agent}, state}
-        end
+    case result do
+      nil -> {:reply, {:error, :not_found}, updated_state}
+      agent -> {:reply, {:ok, agent}, updated_state}
     end
   end
 

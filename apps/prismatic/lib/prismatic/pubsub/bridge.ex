@@ -356,7 +356,7 @@ defmodule Prismatic.PubSub.Bridge do
         %{"cmd" => "configure_agent", "agent_id" => _agent_id, "config" => _config} ->
           {:ok, "Agent configured"}
 
-        unknown ->
+        _unknown ->
           {:error, "Unknown agent command"}
       end
 
@@ -391,7 +391,7 @@ defmodule Prismatic.PubSub.Bridge do
         %{"cmd" => "set_speed", "replay_id" => _replay_id, "speed" => _speed} ->
           {:ok, "Replay speed updated"}
 
-        unknown ->
+        _unknown ->
           {:error, "Unknown replay command"}
       end
 

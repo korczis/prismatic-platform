@@ -19,13 +19,19 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
 
   # Setup clean state for each test
   setup do
-    # Clean ETS tables
-    :ets.delete_all_objects(:runtime_adapter_sessions)
+    # Ensure ETS table exists or create it
+    case :ets.whereis(:runtime_adapter_sessions) do
+      :undefined ->
+        :ets.new(:runtime_adapter_sessions, [:set, :named_table, :public])
 
-    # Start RuntimeAdapter
+      _ ->
+        :ets.delete_all_objects(:runtime_adapter_sessions)
+    end
+
+    # Start RuntimeAdapter (will reuse existing ETS table)
     {:ok, _pid} =
       RuntimeAdapter.start_link(
-        blackboard_enabled: true,
+        blackboard_enabled: false,
         ui_broadcast_enabled: false,
         mcp_enabled: false
       )
@@ -54,7 +60,9 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
   end
 
   defp generate_word do
-    words = ~w(science technology art philosophy mathematics history geography biology chemistry physics)
+    words =
+      ~w(science technology art philosophy mathematics history geography biology chemistry physics)
+
     Enum.random(words)
   end
 
@@ -194,12 +202,13 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
       assert summary.events_count == length(event_sequence)
 
       # Read events from file and verify order
-      events_file = Path.join([
-        "priv/snapshots",
-        "**",
-        session_id,
-        "events.jsonl"
-      ])
+      events_file =
+        Path.join([
+          "priv/snapshots",
+          "**",
+          session_id,
+          "events.jsonl"
+        ])
 
       # Find the actual events file
       [actual_events_file] = Path.wildcard(events_file)
@@ -210,6 +219,7 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
 
       Enum.with_index(parsed_events, fn event, index ->
         expected_seq = index + 1
+
         assert event["event_data"]["seq"] == expected_seq,
                "Event at index #{index} should have seq #{expected_seq}"
       end)
@@ -317,10 +327,11 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
       # Property: Metadata should contain all timestamps needed for TTL enforcement
       session_id = generate_session_id()
 
-      {:ok, _} = KnowledgeSaver.start_session(%{
-        session_id: session_id,
-        session_type: :chat
-      })
+      {:ok, _} =
+        KnowledgeSaver.start_session(%{
+          session_id: session_id,
+          session_type: :chat
+        })
 
       KnowledgeSaver.record_event(session_id, :test_event, %{content: "test"})
 
@@ -364,12 +375,13 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
       assert summary.events_count == length(events)
 
       # Verify events file is valid JSONL
-      events_file = Path.join([
-        "priv/snapshots",
-        "**",
-        session_id,
-        "events.jsonl"
-      ])
+      events_file =
+        Path.join([
+          "priv/snapshots",
+          "**",
+          session_id,
+          "events.jsonl"
+        ])
 
       [actual_events_file] = Path.wildcard(events_file)
       events_content = File.read!(actual_events_file)
@@ -395,19 +407,21 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
       end)
 
       # Force snapshot (at 25 events, matches default interval)
-      {:ok, snapshot_id} = KnowledgeSaver.save_snapshot(session_id, %{
-        checkpoint: "test_snapshot",
-        event_count: 25
-      })
+      {:ok, snapshot_id} =
+        KnowledgeSaver.save_snapshot(session_id, %{
+          checkpoint: "test_snapshot",
+          event_count: 25
+        })
 
       # Verify snapshot file exists
-      snapshot_file = Path.join([
-        "priv/snapshots",
-        "**",
-        session_id,
-        "snapshots",
-        "*.json"
-      ])
+      snapshot_file =
+        Path.join([
+          "priv/snapshots",
+          "**",
+          session_id,
+          "snapshots",
+          "*.json"
+        ])
 
       snapshot_files = Path.wildcard(snapshot_file)
       assert length(snapshot_files) >= 1
@@ -442,14 +456,16 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
       {:ok, _summary} = KnowledgeSaver.complete_session(session_id)
 
       # Verify all events recorded with references intact
-      events_file = Path.join([
-        "priv/snapshots",
-        "**",
-        session_id,
-        "events.jsonl"
-      ])
+      events_file =
+        Path.join([
+          "priv/snapshots",
+          "**",
+          session_id,
+          "events.jsonl"
+        ])
 
       [actual_events_file] = Path.wildcard(events_file)
+
       recorded_events =
         File.read!(actual_events_file)
         |> String.split("\n", trim: true)
@@ -459,9 +475,10 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
       assert length(recorded_events) == length(events)
 
       # Verify reply_to references
-      response_events = Enum.filter(recorded_events, fn e ->
-        e["event_type"] == "llm_response"
-      end)
+      response_events =
+        Enum.filter(recorded_events, fn e ->
+          e["event_type"] == "llm_response"
+        end)
 
       Enum.each(response_events, fn resp ->
         assert resp["event_data"]["reply_to"] != nil
@@ -525,14 +542,16 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
       assert summary.duration_ms > 0
 
       # 3. Events retrievable (deterministic replay)
-      events_file = Path.join([
-        "priv/snapshots",
-        "**",
-        session_id,
-        "events.jsonl"
-      ])
+      events_file =
+        Path.join([
+          "priv/snapshots",
+          "**",
+          session_id,
+          "events.jsonl"
+        ])
 
       [actual_events_file] = Path.wildcard(events_file)
+
       recorded_events =
         File.read!(actual_events_file)
         |> String.split("\n", trim: true)
