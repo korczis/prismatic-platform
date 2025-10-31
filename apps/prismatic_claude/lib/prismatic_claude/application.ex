@@ -10,6 +10,11 @@ defmodule PrismaticClaude.Application do
       {Task.Supervisor, name: PrismaticClaude.TaskSup}
     ]
 
-    Supervisor.start_link(children, strategy: :one_for_one, name: __MODULE__)
+    result = Supervisor.start_link(children, strategy: :one_for_one, name: __MODULE__)
+
+    # Attach Mendel telemetry handler
+    PrismaticClaude.Mendel.TelemetryHandler.attach!()
+
+    result
   end
 end
