@@ -398,19 +398,25 @@ defmodule PrismaticClaude.Societies.Audit do
 
   defp list_session_artifacts(session_id) do
     # List all files associated with this session
-    session_pattern = "#{session_id}/*"
+    session_scope = "#{@storage_base}/#{session_id}"
 
-    # Storage.list always returns {:ok, files}
-    {:ok, files} = Storage.list(@storage_base, session_pattern)
+    # Storage.list_keys/1 returns {:ok, [filenames]} for files in scope directory
+    case Storage.list_keys(session_scope) do
+      {:ok, files} ->
+        files
+        |> Enum.map(fn filename ->
+          full_path = "#{session_scope}/#{filename}"
+          %{
+            path: full_path,
+            type: determine_artifact_type(filename),
+            size: get_file_size(full_path)
+          }
+        end)
 
-    files
-    |> Enum.map(fn path ->
-      %{
-        path: path,
-        type: determine_artifact_type(path),
-        size: get_file_size(path)
-      }
-    end)
+      {:error, _reason} ->
+        # Directory doesn't exist or is inaccessible
+        []
+    end
   end
 
   defp determine_artifact_type(path) do
