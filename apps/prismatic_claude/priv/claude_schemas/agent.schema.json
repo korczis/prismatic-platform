@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Claude Agent (Prismatic bridge minimal)",
+  "type": "object",
+  "required": ["agent", "prompt"],
+  "properties": {
+    "agent": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {"type":"string"},
+        "description":{"type":"string"},
+        "persona":{"type":["string","object"]},
+        "provider":{"type":"string"},
+        "model":{"type":"string"},
+        "traits":{"type":["array","object"]},
+        "modalities":{"type":["object","array"]},
+        "tools":{"type":"array"}
+      }
+    },
+    "prompt": {
+      "type": "object",
+      "required": ["system","user"],
+      "properties": {
+        "system":{"type":"string"},
+        "user":{"type":"string"},
+        "vars":{"type":"object"}
+      }
+    },
+    "policy":{"type":"object"},
+    "eval":{"type":"object"}
+  }
+}

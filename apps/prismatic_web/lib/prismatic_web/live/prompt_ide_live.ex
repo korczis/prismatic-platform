@@ -161,7 +161,7 @@ defmodule PrismaticWeb.PromptIdeLive do
          |> put_flash(:warning, "Execution cancelled")}
 
       {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to cancel: #{reason}")}
+        {:noreply, put_flash(socket, :error, "Failed to cancel: #{inspect(reason)}")}
     end
   end
 

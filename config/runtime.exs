@@ -93,6 +93,22 @@ if config_env() == :prod do
   end
 
   # ============================================================================
+  # REDIS CONFIGURATION (PLAT-2040)
+  # ============================================================================
+  # Redis for caching, session storage, and distributed state
+  config :prismatic_web, :redis,
+    host: System.get_env("REDIS_HOST") || "localhost",
+    port: String.to_integer(System.get_env("REDIS_PORT") || "6379"),
+    password: System.get_env("REDIS_PASSWORD"),
+    database: String.to_integer(System.get_env("REDIS_DATABASE") || "0"),
+    pool_size: String.to_integer(System.get_env("REDIS_POOL_SIZE") || "10"),
+    timeout: String.to_integer(System.get_env("REDIS_TIMEOUT") || "5000"),
+    # Connection options
+    socket_opts: [:inet6],
+    sync_connect: false,
+    exit_on_disconnection: false
+
+  # ============================================================================
   # SECURITY CONFIGURATION
   # ============================================================================
   config :prismatic_web, :security,

@@ -322,20 +322,86 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
   defp execute_tactical_operation(operation, _state) do
     Logger.info("Executing #{operation.type} operation on #{operation.target}")
 
-    # Simulate tactical execution
-    # TODO(PLAT-2008): Implement actual agent coordination and execution [priority:high, feature]
-    %{
-      status: :completed,
-      completed_at: DateTime.utc_now(),
-      results: %{
-        success: true,
-        agents_used: operation.agents_deployed,
-        metrics: %{
-          duration_ms: 1000,
-          quality_score: 95
+    start_time = System.monotonic_time(:millisecond)
+
+    # Coordinate agents via Orchestrator
+    result =
+      case length(operation.agents_deployed) do
+        0 ->
+          # No agents deployed - log and return success with empty results
+          Logger.warning("No agents deployed for operation #{operation.operation_id}")
+          {:ok, []}
+
+        _count ->
+          # Route task to deployed agents (parse agent types from agent_id strings)
+          agent_types =
+            operation.agents_deployed
+            |> Enum.map(fn agent_id ->
+              # Extract type from agent_id (e.g., "qa_review-123" -> :qa_review)
+              agent_id
+              |> String.split("-")
+              |> List.first()
+              |> String.to_atom()
+            end)
+            |> Enum.uniq()
+
+          # Use orchestrator for coordination
+          PrismaticAgents.Coordination.Orchestrator.coordinate(agent_types, %{
+            task: operation.type,
+            strategy: :parallel,
+            priority: operation.priority,
+            timeout: :timer.minutes(10),
+            target: operation.target
+          })
+      end
+
+    duration_ms = System.monotonic_time(:millisecond) - start_time
+
+    case result do
+      {:ok, agent_results} ->
+        # Aggregate results from all agents
+        success_count = Enum.count(agent_results, &match?(%{status: :success}, &1))
+        total_count = length(agent_results)
+
+        quality_score =
+          if total_count > 0 do
+            (success_count / total_count * 100) |> round()
+          else
+            100
+          end
+
+        %{
+          status: :completed,
+          completed_at: DateTime.utc_now(),
+          results: %{
+            success: success_count == total_count,
+            agents_used: operation.agents_deployed,
+            agent_results: agent_results,
+            metrics: %{
+              duration_ms: duration_ms,
+              quality_score: quality_score,
+              success_rate: success_count / max(total_count, 1)
+            }
+          }
         }
-      }
-    }
+
+      {:error, reason} ->
+        Logger.error("Tactical operation #{operation.operation_id} failed: #{inspect(reason)}")
+
+        %{
+          status: :failed,
+          completed_at: DateTime.utc_now(),
+          results: %{
+            success: false,
+            agents_used: operation.agents_deployed,
+            error: reason,
+            metrics: %{
+              duration_ms: duration_ms,
+              quality_score: 0
+            }
+          }
+        }
+    end
   end
 
   defp select_emergency_agents(:build_failure) do

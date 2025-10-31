@@ -170,7 +170,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         {:noreply,
          socket
          |> assign(:form_loading, false)
-         |> assign(:form_errors, %{general: "Failed to create adapter: #{reason}"})}
+         |> assign(:form_errors, %{general: "Failed to create adapter: #{inspect(reason)}"})}
     end
   end
 

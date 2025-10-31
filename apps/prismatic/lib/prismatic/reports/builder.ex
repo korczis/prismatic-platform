@@ -93,9 +93,9 @@ defmodule Prismatic.Reports.Builder do
     case render_template(template_path, assigns) do
       {:ok, html} ->
         {:ok, html}
-        # NOTE: render_template/2 currently always returns {:ok, html}
-        # This clause is here for future error handling when template rendering is implemented
-        # {:error, reason} -> {:error, {:render_failed, reason}}
+
+      {:error, reason} ->
+        {:error, {:render_failed, reason}}
     end
   end
 
@@ -180,13 +180,50 @@ defmodule Prismatic.Reports.Builder do
   end
 
   defp get_default_template(%Template{metadata: metadata}) do
-    get_in(metadata, ["template"]) || "reports/default.html.heex"
+    get_in(metadata, ["template"]) || "default/investigation_report.html.eex"
   end
 
-  defp render_template(_template_path, assigns) do
-    # TODO(PLAT-1206): Implement proper template rendering [priority:high, reporting]
-    # For now, return basic HTML structure
-    html = """
+  defp render_template(template_path, assigns) do
+    # Resolve template file path
+    template_file = resolve_template_path(template_path)
+
+    # Check if template file exists
+    if File.exists?(template_file) do
+      try do
+        # Render EEx template with assigns
+        html =
+          EEx.eval_file(template_file,
+            assigns: Map.put(assigns, :render_section_content, &render_section_content/1)
+          )
+
+        {:ok, html}
+      rescue
+        error ->
+          Logger.error("Template rendering failed: #{inspect(error)}")
+          {:error, {:template_render_failed, error}}
+      end
+    else
+      Logger.warning("Template file not found: #{template_file}, using fallback")
+      {:ok, render_fallback_template(assigns)}
+    end
+  end
+
+  defp resolve_template_path(template_path) do
+    cond do
+      # Absolute path
+      String.starts_with?(template_path, "/") ->
+        template_path
+
+      # Relative to priv/reports/templates
+      true ->
+        priv_dir = Application.app_dir(:prismatic, "priv")
+        Path.join([priv_dir, "reports", "templates", template_path])
+    end
+  end
+
+  defp render_fallback_template(assigns) do
+    # Fallback HTML when template file not found
+    """
     <!DOCTYPE html>
     <html>
     <head>
@@ -214,8 +251,6 @@ defmodule Prismatic.Reports.Builder do
     </body>
     </html>
     """
-
-    {:ok, html}
   end
 
   defp render_sections(sections) do
@@ -389,15 +424,122 @@ defmodule Prismatic.Reports.Builder do
   end
 
   defp convert_to_pdf(html, output_path) do
-    # TODO(PLAT-1207): Implement PDF conversion [priority:high, reporting]
-    # Options:
-    # 1. wkhtmltopdf via System.cmd
-    # 2. Puppeteer/Chrome headless via ports
-    # 3. External service (PDFShift, DocRaptor)
+    # Save HTML to temporary file first
+    temp_html =
+      Path.join(System.tmp_dir!(), "prismatic_report_#{System.unique_integer([:positive])}.html")
 
-    # For now, save as HTML with .pdf extension (placeholder)
-    Logger.warning("PDF conversion not implemented, saving as HTML")
-    File.write!(output_path, html)
-    {:ok, output_path}
+    File.write!(temp_html, html)
+
+    try do
+      # Try Chrome headless first (best quality)
+      case generate_pdf_with_chrome(temp_html, output_path) do
+        {:ok, path} ->
+          {:ok, path}
+
+        {:error, :chrome_not_found} ->
+          # Fallback to wkhtmltopdf
+          case generate_pdf_with_wkhtmltopdf(temp_html, output_path) do
+            {:ok, path} ->
+              {:ok, path}
+
+            {:error, :wkhtmltopdf_not_found} ->
+              # Last fallback: save as HTML with warning
+              Logger.warning(
+                "No PDF generation tool found (chrome or wkhtmltopdf), saving as HTML"
+              )
+
+              File.cp!(temp_html, String.replace(output_path, ".pdf", ".html"))
+              {:ok, String.replace(output_path, ".pdf", ".html")}
+
+            {:error, reason} ->
+              {:error, {:pdf_generation_failed, reason}}
+          end
+
+        {:error, reason} ->
+          {:error, {:pdf_generation_failed, reason}}
+      end
+    after
+      # Clean up temporary HTML file
+      File.rm(temp_html)
+    end
+  end
+
+  defp generate_pdf_with_chrome(html_path, output_path) do
+    # Try to find Chrome/Chromium executable
+    chrome_paths = [
+      # macOS
+      "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      # Linux
+      "/usr/bin/google-chrome",
+      # Linux (Chromium)
+      "/usr/bin/chromium-browser",
+      # Windows
+      "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+    ]
+
+    chrome_binary = Enum.find(chrome_paths, &File.exists?/1)
+
+    if chrome_binary do
+      args = [
+        "--headless",
+        "--disable-gpu",
+        "--print-to-pdf=#{output_path}",
+        "--no-margins",
+        "file://#{html_path}"
+      ]
+
+      case System.cmd(chrome_binary, args, stderr_to_stdout: true) do
+        {_output, 0} ->
+          {:ok, output_path}
+
+        {output, exit_code} ->
+          Logger.error("Chrome PDF generation failed (exit #{exit_code}): #{output}")
+          {:error, {:chrome_failed, exit_code}}
+      end
+    else
+      {:error, :chrome_not_found}
+    end
+  rescue
+    error ->
+      Logger.error("Chrome PDF generation exception: #{inspect(error)}")
+      {:error, {:chrome_exception, error}}
+  end
+
+  defp generate_pdf_with_wkhtmltopdf(html_path, output_path) do
+    # Check if wkhtmltopdf is available
+    case System.find_executable("wkhtmltopdf") do
+      nil ->
+        {:error, :wkhtmltopdf_not_found}
+
+      wkhtmltopdf_binary ->
+        args = [
+          "--page-size",
+          "A4",
+          "--margin-top",
+          "10mm",
+          "--margin-bottom",
+          "10mm",
+          "--margin-left",
+          "10mm",
+          "--margin-right",
+          "10mm",
+          "--enable-local-file-access",
+          html_path,
+          output_path
+        ]
+
+        case System.cmd(wkhtmltopdf_binary, args, stderr_to_stdout: true) do
+          {_output, 0} ->
+            {:ok, output_path}
+
+          {output, exit_code} ->
+            Logger.error("wkhtmltopdf failed (exit #{exit_code}): #{output}")
+            {:error, {:wkhtmltopdf_failed, exit_code}}
+        end
+    end
+  rescue
+    error ->
+      Logger.error("wkhtmltopdf exception: #{inspect(error)}")
+      {:error, {:wkhtmltopdf_exception, error}}
   end
 end

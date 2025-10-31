@@ -166,36 +166,76 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
 
   # Private Functions
 
-  defp discover_agents(agent_types) do
-    # TODO(PLAT-004): Integrate with Prismatic.Agents.Registry once fully initialized [priority:medium]
-    # Temporary stub returning empty results until registry integration complete
-    Enum.map(agent_types, fn agent_type ->
-      Logger.warning("Agent discovery not yet implemented for type: #{agent_type}")
-      nil
+  defp discover_agents(agent_types) when is_list(agent_types) do
+    alias PrismaticAgents.Registry
+
+    Logger.info("Discovering agents for types: #{inspect(agent_types)}")
+
+    # Convert agent types to strings if atoms
+    type_strings = Enum.map(agent_types, fn
+      type when is_atom(type) -> Atom.to_string(type)
+      type when is_binary(type) -> type
     end)
-    |> Enum.reject(&is_nil/1)
+
+    # Get all registered agents
+    {:ok, all_agents} = Registry.list_all_agents()
+
+    # Filter agents by matching capabilities
+    matching_agents =
+      Enum.filter(all_agents, fn agent ->
+        agent_caps = Enum.map(agent.capabilities, &to_string/1)
+
+        # Match if agent has any of the requested capabilities
+        Enum.any?(type_strings, fn type ->
+          Enum.any?(agent_caps, fn cap ->
+            String.contains?(cap, type) || String.contains?(type, cap)
+          end)
+        end)
+      end)
+
+    # Convert to simplified agent format for execution
+    discovered =
+      Enum.map(matching_agents, fn agent ->
+        %{
+          id: agent.id,
+          type: agent.type,
+          capabilities: agent.capabilities,
+          status: agent.status,
+          pid: agent.pid
+        }
+      end)
+
+    Logger.info("Discovered #{length(discovered)} agents for #{length(type_strings)} requested types")
+
+    discovered
   end
 
   defp execute_strategy(:parallel, agents, params) do
     Logger.info("Executing parallel strategy with #{length(agents)} agents")
 
-    task_definition = create_task_definition(params)
+    # Handle empty agents list
+    if length(agents) == 0 do
+      Logger.warning("No agents available for parallel strategy")
+      {:ok, []}
+    else
+      task_definition = create_task_definition(params)
 
-    results =
-      agents
-      |> Task.async_stream(
-        fn agent ->
-          execute_agent_task(agent, task_definition, params)
-        end,
-        max_concurrency: length(agents),
-        timeout: params[:timeout] || :timer.minutes(5)
-      )
-      |> Enum.map(fn
-        {:ok, result} -> result
-        {:exit, reason} -> {:error, {:agent_crashed, reason}}
-      end)
+      results =
+        agents
+        |> Task.async_stream(
+          fn agent ->
+            execute_agent_task(agent, task_definition, params)
+          end,
+          max_concurrency: length(agents),
+          timeout: params[:timeout] || :timer.minutes(5)
+        )
+        |> Enum.map(fn
+          {:ok, result} -> result
+          {:exit, reason} -> {:error, {:agent_crashed, reason}}
+        end)
 
-    {:ok, results}
+      {:ok, results}
+    end
   end
 
   defp execute_strategy(:sequential, agents, params) do
@@ -282,19 +322,94 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
     }
   end
 
-  defp execute_agent_task(agent, task, _params) do
-    Logger.debug("Executing task on agent: #{agent.id}")
+  defp execute_agent_task(agent, task, params) do
+    Logger.debug("Executing task on agent: #{agent.id} (#{agent.type})")
 
-    # Call agent's execute function
-    # For now, simulate successful execution
-    # TODO(PLAT-2009): Implement actual agent execution via AgentBehaviour [priority:high, feature]
-    {:ok,
-     %{
-       agent_id: agent.id,
-       agent_type: agent.type,
-       result: %{success: true, task_type: task.type},
-       duration_ms: :rand.uniform(100)
-     }}
+    start_time = System.monotonic_time(:millisecond)
+
+    try do
+      # Execute task via GenServer call to agent process
+      timeout = params[:timeout] || task.timeout || :timer.minutes(5)
+
+      result =
+        case agent.pid do
+          pid when is_pid(pid) ->
+            # Agent is a GenServer - call it directly
+            GenServer.call(pid, {:execute_task, task}, timeout)
+
+          nil ->
+            # Agent metadata exists but no PID - agent not started
+            {:error, :agent_not_started}
+        end
+
+      duration_ms = System.monotonic_time(:millisecond) - start_time
+
+      case result do
+        {:ok, task_result} ->
+          {:ok,
+           %{
+             agent_id: agent.id,
+             agent_type: agent.type,
+             result: task_result,
+             duration_ms: duration_ms,
+             status: :success
+           }}
+
+        {:error, reason} ->
+          Logger.warning("Agent #{agent.id} task failed: #{inspect(reason)}")
+
+          {:error,
+           %{
+             agent_id: agent.id,
+             agent_type: agent.type,
+             error: reason,
+             duration_ms: duration_ms,
+             status: :failed
+           }}
+
+        unexpected ->
+          Logger.warning("Agent #{agent.id} returned unexpected result: #{inspect(unexpected)}")
+
+          {:ok,
+           %{
+             agent_id: agent.id,
+             agent_type: agent.type,
+             result: unexpected,
+             duration_ms: duration_ms,
+             status: :success
+           }}
+      end
+    rescue
+      error ->
+        duration_ms = System.monotonic_time(:millisecond) - start_time
+
+        Logger.error(
+          "Agent #{agent.id} task execution raised error: #{inspect(error)}\n#{Exception.format_stacktrace()}"
+        )
+
+        {:error,
+         %{
+           agent_id: agent.id,
+           agent_type: agent.type,
+           error: {:execution_exception, error},
+           duration_ms: duration_ms,
+           status: :exception
+         }}
+    catch
+      :exit, reason ->
+        duration_ms = System.monotonic_time(:millisecond) - start_time
+
+        Logger.error("Agent #{agent.id} task execution exited: #{inspect(reason)}")
+
+        {:error,
+         %{
+           agent_id: agent.id,
+           agent_type: agent.type,
+           error: {:execution_exit, reason},
+           duration_ms: duration_ms,
+           status: :exit
+         }}
+    end
   end
 
   defp find_consensus([]), do: nil

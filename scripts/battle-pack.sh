@@ -1,406 +1,279 @@
-#! /usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env bash
+# Prismatic Battle Pack — robust, portable archiver (macOS/Linux)
+set -Eeuo pipefail
+IFS=$'\n\t'; LC_ALL=C
 
-# =========================
-# PRISMATIC "ULTRA BATTLE" PACKER
-# =========================
-# Vytvoří:
-#  - archives/prismatic-platform-<ts>-src.zip (+ SHA256, manifest, integrity test)
-#  - volitelně archives/prismatic-platform-<ts>-rel.zip (pokud je _build/prod/rel nebo --build-release)
-#
-# Přepínače:
-#   --src                 Vytvoř jen source ZIP (default, pokud není zadáno nic jiného)
-#   --rel                 Vytvoř i release ZIP (pokud existuje _build/prod/rel/, nebo s --build-release)
-#   --build-release       Před balením zkusí vyrobit release (mix do env prod)
-#   --no-git-check        Nepožaduje čistý git working tree
-#   --no-data             Vynechá složku data/ úplně (jinak se balí bez geonames *.zip)
-#   --with-static         Přibalí priv/static i do source ZIPu (default: ne)
-#   --outdir <path>       Cílová složka (default: archives)
-#   --dry-run             Jen ukáže co by zabalil
-#   --tag                 Vytvoří git tag v0-<ts>-pack
-#   -v / --verbose        Upovídaný výstup
-#   -h / --help           Tahle nápověda
-#
-# Předpoklady: zip, shasum, find, sed, awk, du, stat, grep
-# Volitelně: git, mix
+# ───────── Defaults
+PROJECT_NAME_DEFAULT="prismatic-platform"
+OUTDIR_DEFAULT="archives"
+FORMAT_DEFAULT="zip"   # zip | tar.gz
+WITH_DATA=false
+WITH_LOGS=false
+GIT_CHECK=true
+DRY_RUN=false
+CUSTOM_NAME=""
+VERIFY_PATH=""
+DEBUG=false
 
-# ---------- CONFIG ----------
-OUTDIR="archives"
-DO_SRC=1
-DO_REL=0
-BUILD_REL=0
-CHECK_GIT=1
-INCLUDE_DATA=1
-INCLUDE_STATIC_IN_SRC=0
-DRY_RUN=0
-MAKE_GIT_TAG=0
-VERBOSE=0
+# ───────── CLI
+usage() {
+  cat <<'EOF'
+Prismatic Battle Pack
+Create a reproducible, versioned archive with a manifest and SHA256 checksum.
 
-# Co určitě zahrnout (kořenové položky + složky se zdrojáky)
-INCLUDE_DIRS=(
-  "AGENTS.md"
-  "ALPHA_SQUAD_MISSION_COMPLETE.md"
-  "ARCHER_SUPREME_*"
-  "ARCHITECTURE_*.md"
-  "BLACKBOARD_*.md"
-  "CHANGELOG.md"
-  "EMERGENCY_PROCEDURES.md"
-  "ENFORCEMENT_DOCUMENTATION.md"
-  "IMPLEMENTATION_SUMMARY*.md"
-  "INTELLIGENCE_NAV_FIX.md"
-  "justfile"
-  "Dockerfile"
-  "Dockerfile.*"
-  "docker-compose*.yml"
-  "apps"
-  "bin"
-  "cheetah"
-  "config"
-  "deploy"
-  "docker"
-  "docs"
-  "escript"
-  "examples"
-  "lib"
-  "scripts"
-  "test"
-)
+Usage:
+  battle-pack.sh [options]
 
-# Přípony / typy souborů, které ve source ZIPu bereme
-INCLUDE_GLOBS=(
-  "*.ex" "*.exs" "*.heex" "*.leex" "*.eex"
-  "*.md" "*.txt" "*.json" "*.yaml" "*.yml" "*.toml" "*.lock"
-  "*.sh" "*.py" "*.sql" "*.cypher" "*.graphql"
-  "*.js" "*.ts" "*.tsx" "*.css" "*.html" "*.svg"
-)
-
-# Vyloučení všeobecných bordelů
-EXCLUDE_PATTERNS=(
-  "*/_build/*"
-  "*/deps/*"
-  "*/cover/*"
-  "*/logs/*"
-  "*/tmp/*"
-  "archives/*" "*/archives/*"
-  "*/node_modules/*"
-  "*.dump" "erl_crash.dump"
-  "*/.DS_Store" "*/.git/*" "*/.idea/*" "*~" "*.swp"
-)
-
-# Speciální vyloučení pro data/
-EXCLUDE_DATA_PATTERNS=(
-  "data/geonames/*.zip"
-  "data/geonames/fc_files/*"
-)
-
-# ---------- LOG/UTIL ----------
-c_info()  { printf "\033[1;36m[INFO]\033[0m %s\n" "$*"; }
-c_ok()    { printf "\033[1;32m[ OK ]\033[0m %s\n" "$*"; }
-c_warn()  { printf "\033[1;33m[WARN]\033[0m %s\n" "$*"; }
-c_err()   { printf "\033[1;31m[ERR ]\033[0m %s\n" "$*" >&2; }
-c_dbg()   { [[ $VERBOSE -eq 1 ]] && printf "\033[2;37m[DBG ] %s\033[0m\n" "$*"; }
-
-die() { c_err "$1"; exit 1; }
-
-need() { command -v "$1" >/dev/null 2>&1 || die "Missing required tool: $1"; }
-
-ts() { date +%Y%m%d-%H%M; }
-
-# GNU vs BSD stat wrapper
-filesize() {
-  local f="$1"
-  if stat -f%z "$f" >/dev/null 2>&1; then stat -f%z "$f"; else stat -c%s "$f"; fi
+Options:
+  --name <str>        Custom project name prefix (default: prismatic-platform)
+  --outdir <path>     Output directory (default: archives)
+  --format <f>        zip | tar.gz (default: zip)
+  --with-data         Include ./data/
+  --with-logs         Include logs under apps/*/logs and prismatic_web/logs
+  --no-git-check      Do not require a clean git working tree
+  --dry-run           Show what would be archived; do not create files
+  --verify <archive>  Verify integrity & list of an existing archive
+  --debug             Print detailed progress
+  -h | --help         Show help
+EOF
 }
 
-# ---------- ARGS ----------
+OUTDIR="$OUTDIR_DEFAULT"; FORMAT="$FORMAT_DEFAULT"
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --src) DO_SRC=1 ;;
-    --rel) DO_REL=1 ;;
-    --build-release) BUILD_REL=1; DO_REL=1 ;;
-    --no-git-check) CHECK_GIT=0 ;;
-    --no-data) INCLUDE_DATA=0 ;;
-    --with-static) INCLUDE_STATIC_IN_SRC=1 ;;
-    --outdir) OUTDIR="${2:-archives}"; shift ;;
-    --dry-run) DRY_RUN=1 ;;
-    --tag) MAKE_GIT_TAG=1 ;;
-    -v|--verbose) VERBOSE=1 ;;
-    -h|--help)
-      grep -E '^#( |$)' "$0" | sed 's/^# \{0,1\}//'
-      exit 0
-      ;;
-    *) die "Unknown option: $1" ;;
+    --name) CUSTOM_NAME="${2:?}"; shift 2 ;;
+    --outdir) OUTDIR="${2:?}"; shift 2 ;;
+    --format) FORMAT="${2:?}"; shift 2 ;;
+    --with-data) WITH_DATA=true; shift ;;
+    --with-logs) WITH_LOGS=true; shift ;;
+    --no-git-check) GIT_CHECK=false; shift ;;
+    --dry-run) DRY_RUN=true; shift ;;
+    --verify) VERIFY_PATH="${2:?}"; shift 2 ;;
+    --debug) DEBUG=true; shift ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "[ERR] Unknown argument: $1"; usage; exit 2 ;;
   esac
-  shift
 done
 
-# ---------- CHECKS ----------
-need zip
-need shasum
-need find
-need sed
-need awk
-need du
-need stat
-need grep
-
-[[ -d "$OUTDIR" ]] || mkdir -p "$OUTDIR"
-
-if [[ $CHECK_GIT -eq 1 ]] && command -v git >/dev/null 2>&1; then
-  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    if [[ -n "$(git status --porcelain)" ]]; then
-      die "Git working tree is not clean. Commit/stash or use --no-git-check."
-    fi
-    c_ok "Git tree clean."
-  fi
-fi
-
-STAMP="$(ts)"
-SRC_ZIP="$OUTDIR/prismatic-platform-${STAMP}-src.zip"
-REL_ZIP="$OUTDIR/prismatic-platform-${STAMP}-rel.zip"
-MANIFEST="$OUTDIR/manifest-${STAMP}.txt"
-
-# ---------- MAKE SOURCELIST ----------
-build_find_prune_args() {
-  local prune=()
-  # obecné pruny
-  prune+=( -path './.git' -o -path './_build' -o -path './deps' -o -path './archives' )
-  prune+=( -o -path './**/cover' -o -path './**/logs' -o -path './**/tmp' )
-  prune+=( -o -path './**/node_modules' )
-  # priv/static jen když chceme
-  if [[ $INCLUDE_STATIC_IN_SRC -eq 0 ]]; then
-    prune+=( -o -path './**/priv/static' )
-  fi
-  # data/ – buď celé ven, nebo jen speciální vyloučení
-  if [[ $INCLUDE_DATA -eq 0 ]]; then
-    prune+=( -o -path './data' )
-  fi
-  printf "%s " "${prune[@]}"
+# ───────── Helpers
+now_iso() { date -u +"%Y%m%dT%H%M%SZ"; }
+git_short() { git rev-parse --short HEAD 2>/dev/null || echo "nogit"; }
+git_branch() { git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "nogit"; }
+git_dirty() { [[ -n "$(git status --porcelain 2>/dev/null || true)" ]]; }
+sha256_file() {
+  local f="$1"
+  if command -v shasum >/dev/null 2>&1; then shasum -a 256 "$f" | awk '{print $1}'
+  elif command -v sha256sum >/dev/null 2>&1; then sha256sum "$f" | awk '{print $1}'
+  else openssl dgst -sha256 "$f" | awk '{print $2}'; fi
+}
+human_size() {
+  local s=$1; local u=(B KB MB GB TB); local i=0
+  while (( s>1024 && i<${#u[@]}-1 )); do s=$(( (s+512)/1024 )); ((i++)); done
+  echo "${s} ${u[$i]}"
 }
 
-is_included_dir() {
-  local path="$1"
-  for inc in "${INCLUDE_DIRS[@]}"; do
-    if [[ "$path" == $inc ]]; then return 0; fi
-    # hvězdička v kořenových položkách
-    if [[ "$inc" == *"*"* ]] && [[ "$path" == $inc ]]; then return 0; fi
+hr() { printf '%s\n' "===================================================================================================================="; }
+
+# ───────── Verify mode
+if [[ -n "$VERIFY_PATH" ]]; then
+  [[ -f "$VERIFY_PATH" ]] || { echo "[ERR] Archive not found: $VERIFY_PATH"; exit 1; }
+  echo "[INFO] Verifying: $VERIFY_PATH"
+  if [[ "$VERIFY_PATH" == *.zip ]]; then
+    command -v unzip >/dev/null || { echo "[ERR] unzip required"; exit 1; }
+    unzip -t "$VERIFY_PATH" >/dev/null && echo "[OK] ZIP integrity OK."
+    echo "[INFO] Listing (top 50):"; unzip -l "$VERIFY_PATH" | sed -n '1,55p'
+  else
+    command -v tar >/dev/null || { echo "[ERR] tar required"; exit 1; }
+    tar -tzf "$VERIFY_PATH" >/dev/null && echo "[OK] TAR.GZ integrity OK."
+    echo "[INFO] Listing (top 50):"; tar -tzf "$VERIFY_PATH" | head -n 50
+  fi
+  if command -v shasum >/dev/null 2>&1; then
+    echo "[INFO] SHA256: $(shasum -a 256 "$VERIFY_PATH" | awk '{print $1}')"
+  elif command -v sha256sum >/dev/null 2>&1; then
+    echo "[INFO] SHA256: $(sha256sum "$VERIFY_PATH" | awk '{print $1}')"
+  fi
+  exit 0
+fi
+
+# ───────── Header
+TITLE="${CUSTOM_NAME:-$PROJECT_NAME_DEFAULT}"
+STAMP="$(now_iso)"; GIT_HASH="$(git_short)"; GIT_BRANCH="$(git_branch)"
+ARCHIVE_DIR="$OUTDIR"
+ARCHIVE_BASENAME="${TITLE}-${STAMP}-${GIT_HASH}"
+ARCHIVE_PATH_ZIP="${ARCHIVE_DIR}/${ARCHIVE_BASENAME}.zip"
+ARCHIVE_PATH_TGZ="${ARCHIVE_DIR}/${ARCHIVE_BASENAME}.tar.gz"
+
+hr
+printf "  PRISMATIC BATTLE PACK  •  %s  •  branch: %s  •  commit: %s\n" "$STAMP" "$GIT_BRANCH" "$GIT_HASH"
+hr
+
+# ───────── Git hygiene
+if $GIT_CHECK; then
+  if git_dirty; then
+    echo "[ERR] Git working tree is not clean. Commit/stash or use --no-git-check."
+    exit 1
+  fi
+  echo "[OK] Git working tree is clean."
+else
+  echo "[WARN] Skipping git cleanliness check (--no-git-check)."
+fi
+
+# ───────── Include / exclude model (arrays)
+DIR_INCLUDES=(
+  "./config" "./lib" "./priv" "./scripts" "./apps" "./docs" "./examples" "./escript" "./deploy"
+)
+FILE_GLOBS=(
+  "./AGENTS.md" "./CHANGELOG.md" "./LICENSE"* "./README"* "./justfile"
+  "./Dockerfile"* "./docker-compose"*.yml "./deploy.sh"
+  "./flowbite_landing_components.ex" "./fix_"*.sh "./fix_"*.py
+)
+$WITH_DATA && DIR_INCLUDES+=("./data")
+$WITH_LOGS && DIR_INCLUDES+=("./apps"/*/logs "./apps/prismatic_web/logs")
+
+# Patterns to exclude (shell patterns, not regex)
+EXCLUDE_PATTERNS=(
+  "./.git/*" "./.git"
+  "./_build/*" "./_build"
+  "./deps/*" "./deps"
+  "./node_modules/*" "./node_modules"
+  "./tmp/*" "./tmp"
+  "./apps/"*"/tmp/*" "./apps/"*"/tmp"
+  "./apps/"*"/assets/node_modules/*" "./apps/"*"/assets/node_modules"
+  "./*.dump" "./erl_crash.dump" "./*.beam"
+  "./archives/*" "./archives"
+  "./benchmarks/output/*"
+  "./.DS_Store" "./*/.DS_Store"
+)
+
+$DEBUG && {
+  echo "[DBG] DIR_INCLUDES: ${#DIR_INCLUDES[@]}"
+  printf '       - %s\n' "${DIR_INCLUDES[@]}"
+  echo "[DBG] FILE_GLOBS:   ${#FILE_GLOBS[@]}"
+  printf '       - %s\n' "${FILE_GLOBS[@]}"
+  echo "[DBG] EXCLUDES:     ${#EXCLUDE_PATTERNS[@]}"
+  printf '       - %s\n' "${EXCLUDE_PATTERNS[@]}"
+}
+
+# ───────── Gather files (no eval; safe find + glob)
+shopt -s nullglob dotglob globstar
+
+declare -a CANDIDATES=()
+# Collect from directories; each dir may be literal or globbed (e.g., ./apps/*/logs)
+for root in "${DIR_INCLUDES[@]}"; do
+  for expanded in $root; do
+    [[ -e "$expanded" ]] || continue
+    if [[ -d "$expanded" ]]; then
+      while IFS= read -r -d '' f; do CANDIDATES+=("$f"); done < <(find "$expanded" -type f -print0)
+    elif [[ -f "$expanded" ]]; then
+      CANDIDATES+=("$expanded")
+    fi
+  done
+done
+# Collect file globs
+for g in "${FILE_GLOBS[@]}"; do
+  for f in $g; do [[ -f "$f" ]] && CANDIDATES+=("$f"); done
+done
+
+$DEBUG && echo "[DBG] Candidates before exclude: ${#CANDIDATES[@]}"
+
+# Deduplicate early (by path string)
+# macOS sort lacks -z reliably; paths with newlines are exotic; acceptable tradeoff.
+mapfile -t CANDIDATES < <(printf '%s\n' "${CANDIDATES[@]}" | sort -u)
+
+# Exclude by shell patterns
+FILES=()
+is_excluded() {
+  local p="$1"
+  for pat in "${EXCLUDE_PATTERNS[@]}"; do
+    if [[ "$p" == $pat ]]; then return 0; fi
   done
   return 1
 }
+for p in "${CANDIDATES[@]}"; do
+  # normalize leading ./ for consistency
+  [[ "$p" != ./* ]] && p="./${p}"
+  if ! is_excluded "$p"; then FILES+=("${p#./}"); fi
+done
 
-gen_source_list() {
-  local prune_args
-  prune_args="$(build_find_prune_args)"
-  c_dbg "Prune args: $prune_args"
-
-  # Sestavíme seznam explicitně přes find + filtry na přípony
-  # Navíc respektujeme INCLUDE_DIRS: pro kořenové wildcardy si je rozšíříme.
-  local roots=()
-  for r in "${INCLUDE_DIRS[@]}"; do
-    # expand globs safely
-    shopt -s nullglob
-    local expanded=( $r )
-    shopt -u nullglob
-    if [[ ${#expanded[@]} -eq 0 ]]; then
-      roots+=( "$r" )
-    else
-      roots+=( "${expanded[@]}" )
-    fi
-  done
-
-  # Pokud kořen neexistuje, ignoruj (třeba ARCHER_SUPREME_* když není)
-  local valid_roots=()
-  for r in "${roots[@]}"; do
-    if [[ -e "$r" ]]; then valid_roots+=( "$r" ); fi
-  done
-  printf "%s\n" "${valid_roots[@]}" | sed 's|^\./||' >"$OUTDIR/.roots-${STAMP}.lst"
-
-  # Sestavíme find výčet
-  {
-    while read -r root; do
-      if [[ -f "$root" ]]; then
-        echo "$root"
-        continue
-      fi
-      if [[ -d "$root" ]]; then
-        # find s pruny
-        find "$root" \
-          \( $(build_find_prune_args) \) -prune -o \
-          -type f -print
-      fi
-    done <"$OUTDIR/.roots-${STAMP}.lst"
-  } | sed 's|^\./||' >"$OUTDIR/.all-${STAMP}.lst"
-
-  # Aplikuj globy na přípony + všeobecné exclude + data/geonames exclude
-  local grep_include="$(printf '%s\n' "${INCLUDE_GLOBS[@]}" | sed 's/\./\\./g; s/\*/.*/g' | awk '{printf "%s%s", (NR>1?"|":""), $0}')"
-  local grep_exclude="$(printf '%s\n' "${EXCLUDE_PATTERNS[@]}" "${EXCLUDE_DATA_PATTERNS[@]}" | sed 's/\./\\./g; s/\*/.*/g' | awk '{printf "%s%s", (NR>1?"|":""), $0}')"
-
-  if [[ $INCLUDE_DATA -eq 1 ]]; then
-    # EXCLUDE_DATA_PATTERNS platí, ale data/ není celé pryč
-    :
-  else
-    # když je --no-data, data/ je už odříznuté v prune
-    :
-  fi
-
-  awk '{print}' "$OUTDIR/.all-${STAMP}.lst" \
-    | grep -E "$grep_include" \
-    | grep -Ev "$grep_exclude" \
-    | sort -u >"$OUTDIR/.src-${STAMP}.lst"
-
-  local count
-  count=$(wc -l <"$OUTDIR/.src-${STAMP}.lst" | tr -d ' ')
-  c_ok "Souborů pro source ZIP: $count"
-}
-
-# ---------- ZIP HELPERS ----------
-zip_from_list() {
-  local listfile="$1"
-  local zipname="$2"
-
-  if [[ $DRY_RUN -eq 1 ]]; then
-    c_info "[DRY-RUN] Zabalil bych do $zipname tyto soubory:"
-    head -n 30 "$listfile" || true
-    local total
-    total=$(wc -l <"$listfile" | tr -d ' ')
-    [[ "$total" -gt 30 ]] && echo "... ($total celkem)"
-    return 0
-  fi
-
-  # zip čte seznam souborů ze stdin pomocí -@
-  (cd . && zip -q --symlinks -@ "$zipname") <"$listfile"
-}
-
-write_manifest() {
-  local listfile="$1"
-  local manifest="$2"
-  if [[ $DRY_RUN -eq 1 ]]; then
-    c_info "[DRY-RUN] Vygeneroval bych manifest $manifest"
-    return 0
-  fi
-  {
-    echo "# Manifest for $listfile"
-    echo "# Generated: $(date -Iseconds)"
-    echo "# PWD: $(pwd)"
-    echo
-    echo "## Files:"
-    cat "$listfile"
-    echo
-    echo "## Checksums (sha256):"
-    # Opatrně: velké množství souborů => děláme po dávkách
-    while IFS= read -r f; do
-      if [[ -f "$f" ]]; then
-        printf "%s  %s\n" "$(shasum -a 256 "$f" | awk '{print $1}')" "$f"
-      fi
-    done <"$listfile"
-  } >"$manifest"
-}
-
-zip_integrity() {
-  local zipname="$1"
-  [[ $DRY_RUN -eq 1 ]] && return 0
-  unzip -tq "$zipname" >/dev/null
-}
-
-zip_checksum() {
-  local zipname="$1"
-  [[ $DRY_RUN -eq 1 ]] && return 0
-  shasum -a 256 "$zipname" | tee "${zipname}.sha256"
-}
-
-size_report() {
-  local zipname="$1"
-  [[ $DRY_RUN -eq 1 ]] && return 0
-  local bytes
-  bytes=$(filesize "$zipname")
-  local human
-  human=$(du -h "$zipname" | awk '{print $1}')
-  c_ok "ZIP: $zipname ($human, ${bytes}B)"
-  # žluté varování, když přes 150 MB
-  if [[ "$bytes" -gt $((150*1024*1024)) ]]; then
-    c_warn "Velký balík (>150MB). Zvaž --no-data nebo další exclude."
-  fi
-}
-
-# ---------- RELEASE ----------
-build_release() {
-  command -v mix >/dev/null 2>&1 || die "mix not found, cannot build release. Use --rel only when release exists."
-  c_info "Build release (prod)..."
-  MIX_ENV=prod mix do deps.get, compile, release
-  c_ok "Release build hotovo."
-}
-
-pack_release_zip() {
-  local zipname="$1"
-
-  if [[ $DRY_RUN -eq 1 ]]; then
-    c_info "[DRY-RUN] Release ZIP bych vytvářel z _build/prod/rel a priv/static"
-    return 0
-  fi
-
-  if [[ ! -d "_build/prod/rel" ]]; then
-    c_warn "Nenalezen _build/prod/rel — release ZIP přeskočen."
-    return 0
-  fi
-
-  # priv/static se bere z web appky, pokud existuje
-  local static_dir="apps/prismatic_web/priv/static"
-  if [[ -d "$static_dir" ]]; then
-    zip -rq "$zipname" _build/prod/rel/ "$static_dir" \
-      -x '*/logs/*' '*/tmp/*' '*.dump' 'erl_crash.dump'
-  else
-    zip -rq "$zipname" _build/prod/rel/ \
-      -x '*/logs/*' '*/tmp/*' '*.dump' 'erl_crash.dump'
-  fi
-
-  zip_integrity "$zipname"
-  zip_checksum "$zipname" >/dev/null
-  size_report "$zipname"
-}
-
-# ---------- MAIN ----------
-c_info "Prismatic Ultra Battle Packer @ $(pwd)"
-c_info "Timestamp: $STAMP"
-c_info "Outdir:    $OUTDIR"
-
-gen_source_list
-
-# Manifest pro audity
-write_manifest "$OUTDIR/.src-${STAMP}.lst" "$MANIFEST"
-c_ok "Manifest: $MANIFEST"
-
-# Source ZIP
-if [[ $DO_SRC -eq 1 ]]; then
-  c_info "Balení SOURCE ZIP -> $SRC_ZIP"
-  zip_from_list "$OUTDIR/.src-${STAMP}.lst" "$SRC_ZIP"
-  if [[ $DRY_RUN -eq 0 ]]; then
-    zip_integrity "$SRC_ZIP"
-    zip_checksum "$SRC_ZIP" >/dev/null
-    size_report "$SRC_ZIP"
-  fi
+TOTAL_FILES="${#FILES[@]}"
+if (( TOTAL_FILES == 0 )); then
+  echo "[ERR] No files matched include/exclude rules. Adjust your selection."
+  echo "Include roots:"; printf '  - %s\n' "${DIR_INCLUDES[@]}"
+  echo "File globs:";   printf '  - %s\n' "${FILE_GLOBS[@]}"
+  echo "Excludes:";     printf '  - %s\n' "${EXCLUDE_PATTERNS[@]}"
+  exit 1
 fi
 
-# Release ZIP (volitelné)
-if [[ $DO_REL -eq 1 ]]; then
-  if [[ $BUILD_REL -eq 1 ]]; then
-    build_release
-  fi
-  c_info "Balení RELEASE ZIP -> $REL_ZIP"
-  pack_release_zip "$REL_ZIP"
+echo "[OK] Files found: ${TOTAL_FILES}"
+$DEBUG && { printf '  %s\n' "${FILES[@]:0:50}"; [[ $TOTAL_FILES -gt 50 ]] && echo "  …"; }
+
+if $DRY_RUN; then
+  echo "[DRY-RUN] Preview (first 50 shown):"
+  printf '  %s\n' "${FILES[@]:0:50}"
+  echo "[DRY-RUN] Nothing written."; exit 0
 fi
 
-# Git tag (volitelně)
-if [[ $MAKE_GIT_TAG -eq 1 ]] && command -v git >/dev/null 2>&1; then
-  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    local_tag="v0-${STAMP}-pack"
-    if [[ $DRY_RUN -eq 1 ]]; then
-      c_info "[DRY-RUN] Vytvořil bych git tag ${local_tag}"
-    else
-      git tag -a "$local_tag" -m "Pack artifacts at ${STAMP}"
-      c_ok "Git tag $local_tag vytvořen."
-    fi
-  fi
-fi
+# ───────── Prepare outdir & manifest
+mkdir -p "$ARCHIVE_DIR"
+MANIFEST="$(mktemp -t prismatic_manifest.XXXXXX)"
+cat > "$MANIFEST" <<EOF
+Prismatic Battle Pack Manifest
+==============================
+Project     : ${TITLE}
+Timestamp   : ${STAMP} (UTC)
+Git Branch  : ${GIT_BRANCH}
+Git Commit  : ${GIT_HASH}
+Format      : ${FORMAT}
+With data   : ${WITH_DATA}
+With logs   : ${WITH_LOGS}
 
-c_ok "HOTOVO."
+Included directories:
+$(printf '  - %s\n' "${DIR_INCLUDES[@]}")
+
+Included file globs:
+$(printf '  - %s\n' "${FILE_GLOBS[@]}")
+
+Excluded patterns:
+$(printf '  - %s\n' "${EXCLUDE_PATTERNS[@]}")
+
+Files total : ${TOTAL_FILES}
+EOF
+
+# ───────── Create archive
+echo "[INFO] Creating archive (${FORMAT})…"
+ARCHIVE_PATH=""
+case "$FORMAT" in
+  zip)
+    ARCHIVE_PATH="$ARCHIVE_PATH_ZIP"
+    cp "$MANIFEST" "./BATTLE_MANIFEST.txt"
+    [[ -f "$ARCHIVE_PATH" ]] && rm -f "$ARCHIVE_PATH"
+    zip -q -X "$ARCHIVE_PATH" "BATTLE_MANIFEST.txt"
+    rm -f "./BATTLE_MANIFEST.txt"
+    printf '%s\n' "${FILES[@]}" | zip -q -X -@ "$ARCHIVE_PATH"
+    ;;
+  tar.gz|tgz)
+    ARCHIVE_PATH="$ARCHIVE_PATH_TGZ"
+    cp "$MANIFEST" "./BATTLE_MANIFEST.txt"
+    tar -czf "$ARCHIVE_PATH" "BATTLE_MANIFEST.txt" $(printf ' %q' "${FILES[@]}")
+    rm -f "./BATTLE_MANIFEST.txt"
+    ;;
+  *)
+    rm -f "$MANIFEST"; echo "[ERR] Unknown format: $FORMAT"; exit 2 ;;
+esac
+rm -f "$MANIFEST"
+[[ -f "$ARCHIVE_PATH" ]] || { echo "[ERR] Archive was not created."; exit 1; }
+
+# ───────── Checksum & stats
+CHECKSUM="$(sha256_file "$ARCHIVE_PATH")"
+SIZE_BYTES="$(stat -f%z "$ARCHIVE_PATH" 2>/dev/null || stat -c%s "$ARCHIVE_PATH")"
+SIZE_HUMAN="$(human_size "$SIZE_BYTES")"
+
+# ───────── Footer
+hr
+printf "Output file : %s\n" "$ARCHIVE_PATH"
+printf "Size        : %s (%s bytes)\n" "$SIZE_HUMAN" "$SIZE_BYTES"
+printf "SHA256      : %s\n" "$CHECKSUM"
+printf "Files       : %s\n" "$TOTAL_FILES"
+hr
+echo "Done. Safe to ship."
 

@@ -36,11 +36,15 @@ defmodule PrismaticAgents.Application do
       # DynamicSupervisor for spawning agent processes
       {DynamicSupervisor, name: PrismaticAgents.DynamicSupervisor, strategy: :one_for_one},
 
-      # PubSub for agent coordination
-      {Phoenix.PubSub, name: Prismatic.AgentPubSub},
+      # PubSub for agent coordination (used by TacticalCommand and agents)
+      {Phoenix.PubSub, name: Prismatic.PubSub},
 
       # Health monitoring system
       PrismaticAgents.Health.Monitor,
+
+      # Agent coordination systems (PLAT-2008/2009)
+      PrismaticAgents.Coordination.Orchestrator,
+      PrismaticAgents.SupremeCoordination.TacticalCommand,
 
       # Task coordination and routing
       PrismaticAgents.Coordination.TaskRouter,

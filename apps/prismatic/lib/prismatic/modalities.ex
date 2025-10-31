@@ -620,9 +620,49 @@ defmodule Prismatic.Modalities do
     0.3
   end
 
-  defp get_last_change_time(_entity_type, _entity_id) do
-    # TODO(PLAT-1155): Query latest modality event [priority:high, data, testing]
-    DateTime.add(DateTime.utc_now(), -1800, :second)
+  defp get_last_change_time(entity_type, entity_id) do
+    # Query ETS table from Modalities.Engine for the latest modality update timestamp
+    try do
+      case :ets.whereis(:modalities_state) do
+        :undefined ->
+          # Engine not started or ETS table doesn't exist
+          # Return default (30 minutes ago)
+          DateTime.add(DateTime.utc_now(), -1800, :second)
+
+        _table_ref ->
+          # Lookup modalities for the entity
+          key = {entity_type, entity_id}
+
+          case :ets.lookup(:modalities_state, key) do
+            [{^key, modalities}] when is_list(modalities) ->
+              # Find the most recent updated_at timestamp across all modalities
+              timestamps =
+                modalities
+                |> Enum.map(fn modality ->
+                  Map.get(modality, :updated_at) || Map.get(modality, :last_updated)
+                end)
+                |> Enum.filter(&(&1 != nil))
+
+              case timestamps do
+                [] ->
+                  # No timestamps found, return default
+                  DateTime.add(DateTime.utc_now(), -1800, :second)
+
+                timestamps ->
+                  # Return the most recent timestamp
+                  Enum.max(timestamps, DateTime)
+              end
+
+            [] ->
+              # Entity not found in ETS, return default
+              DateTime.add(DateTime.utc_now(), -1800, :second)
+          end
+      end
+    rescue
+      _error ->
+        # Fallback on any error
+        DateTime.add(DateTime.utc_now(), -1800, :second)
+    end
   end
 
   defp calculate_change_frequency(_entity_type, _entity_id, _timeframe) do

@@ -108,7 +108,10 @@ defmodule PrismaticWeb.MixProject do
 
       # Payment processing
       {:stripity_stripe, "~> 3.0"},
-      {:money, "~> 1.12"}
+      {:money, "~> 1.12"},
+
+      # Redis client for caching and session storage (PLAT-2040)
+      {:redix, "~> 1.2"}
     ]
   end
 
