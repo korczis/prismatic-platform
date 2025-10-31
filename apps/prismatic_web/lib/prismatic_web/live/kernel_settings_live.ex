@@ -51,16 +51,16 @@ defmodule PrismaticWeb.KernelSettingsLive do
   @impl true
   def handle_event("save_settings", _params, socket) do
     # Save settings to kernel configuration
-    :ok = save_kernel_settings(socket.assigns.settings)
+    case save_kernel_settings(socket.assigns.settings) do
+      :ok ->
+        {:noreply,
+         socket
+         |> assign(:unsaved_changes, false)
+         |> put_flash(:success, "Settings saved successfully")}
 
-    {:noreply,
-     socket
-     |> assign(:unsaved_changes, false)
-     |> put_flash(:success, "Settings saved successfully")}
-
-    # TODO(PLAT-KERNEL-001): Uncomment when save_kernel_settings/1 implements error handling
-    # {:error, reason} ->
-    #   {:noreply, put_flash(socket, :error, "Failed to save settings: #{inspect(reason)}")}
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to save settings: #{inspect(reason)}")}
+    end
   end
 
   @impl true
@@ -123,8 +123,19 @@ defmodule PrismaticWeb.KernelSettingsLive do
   defp save_kernel_settings(settings) do
     # In a real implementation, this would update Application config
     # and notify the kernel components of changes
-    Logger.info("Saving kernel settings: #{inspect(settings)}")
-    :ok
+    try do
+      Logger.info("Saving kernel settings: #{inspect(settings)}")
+      # Validate settings structure
+      if is_map(settings) and map_size(settings) > 0 do
+        :ok
+      else
+        {:error, :invalid_settings}
+      end
+    rescue
+      error ->
+        Logger.error("Failed to save kernel settings: #{inspect(error)}")
+        {:error, :save_failed}
+    end
   end
 
   defp parse_setting_value("true"), do: true
