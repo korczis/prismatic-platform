@@ -11,9 +11,27 @@ if config_env() == :prod do
   mailgun_api_key = System.get_env("MAILGUN_API_KEY")
   mailgun_domain = System.get_env("MAILGUN_DOMAIN") || "prismatic.app"
 
+  # ARCHER SUPREME: Redis configuration from REDIS_URL
+  redis_url = System.get_env("REDIS_URL")
+
   config :prismatic, Prismatic.Repo,
     url: database_url,
     pool_size: String.to_integer(System.get_env("DB_POOL_SIZE") || "15")
+
+  if redis_url && System.get_env("PRISMATIC_DISABLE_REDIS") != "true" do
+    redis_uri = URI.parse(redis_url)
+
+    config :prismatic_web, :redis,
+      host: redis_uri.host || "localhost",
+      port: redis_uri.port || 6379,
+      password: redis_uri.userinfo && redis_uri.userinfo |> String.split(":") |> List.last(),
+      database: (redis_uri.path && redis_uri.path |> String.trim_leading("/") |> String.to_integer()) || 0,
+      pool_size: String.to_integer(System.get_env("REDIS_POOL_SIZE") || "10"),
+      timeout: 5000,
+      socket_opts: [:inet6],
+      sync_connect: false,
+      exit_on_disconnection: false
+  end
 
   # MCP Token - REQUIRED for Model Context Protocol authentication
   config :prismatic, :mcp,

@@ -290,7 +290,6 @@ defmodule PrismaticKernel.Health.Monitor do
   @per_check_timeout 10_000
   @slow_check_threshold 5_000
 
-
   defp run_diagnostic_checks(enabled_checks) do
     enabled_checks
     |> Enum.map(fn check_type ->

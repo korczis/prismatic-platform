@@ -15,6 +15,8 @@ defmodule PrismaticWeb.SocietiesLive do
 
   alias PrismaticWeb.Components.SocietyForm
 
+  require Logger
+
   @impl true
   def mount(_params, _session, socket) do
     # Subscribe to real-time updates

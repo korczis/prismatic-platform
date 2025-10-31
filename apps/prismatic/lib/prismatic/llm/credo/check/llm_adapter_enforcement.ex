@@ -166,9 +166,11 @@ defmodule Prismatic.LLM.Credo.Check.LLMAdapterEnforcement do
       module_parts
       |> Enum.map(fn
         atom when is_atom(atom) -> Atom.to_string(atom)
-        {:__MODULE__, _, _} -> "__MODULE__"  # Handle __MODULE__ special form
+        # Handle __MODULE__ special form
+        {:__MODULE__, _, _} -> "__MODULE__"
         other when is_binary(other) -> other
-        other -> inspect(other)  # Fallback for any other AST node
+        # Fallback for any other AST node
+        other -> inspect(other)
       end)
       |> Enum.join(".")
 

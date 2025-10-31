@@ -141,7 +141,7 @@ defmodule PrismaticBrowser.Telemetry do
   def span(operation, metadata, fun) when is_function(fun, 0) do
     start_time = System.monotonic_time()
     emit_start(operation, metadata)
-    
+
     try do
       result = fun.()
       emit_stop(operation, start_time, Map.put(metadata, :result, :ok))

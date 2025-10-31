@@ -564,6 +564,5 @@ defmodule PrismaticWeb.ChatLive do
   # defp word_count(text) when is_binary(text) do
   #   text |> String.split() |> length()
   # end
-
-  defp word_count(_), do: 0
+  # defp word_count(_), do: 0
 end

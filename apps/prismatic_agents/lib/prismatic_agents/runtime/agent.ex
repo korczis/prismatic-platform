@@ -385,7 +385,6 @@ defmodule PrismaticAgents.Runtime.Agent do
      }}
   end
 
-
   defp calculate_success_rate(state) do
     if state.task_count > 0 do
       state.success_count / state.task_count * 100.0

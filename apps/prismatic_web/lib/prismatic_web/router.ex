@@ -936,58 +936,58 @@ defmodule PrismaticWeb.Router do
     #       delete "/cases/:case_id", InvestigationApiController, :archive_case
     #       get "/cases/:case_id/state", InvestigationApiController, :get_case_state
     #       post "/cases/:case_id/advance", InvestigationApiController, :advance_phase
-    # 
+    #
     #       # Source Template Registry
     #       get "/sources/templates", InvestigationApiController, :list_templates
     #       get "/sources/templates/:template_id", InvestigationApiController, :get_template
     #       post "/sources/templates/:template_id/probe", InvestigationApiController, :probe_template
-    # 
+    #
     #       # Case Source Management
     #       get "/cases/:case_id/sources", InvestigationApiController, :list_case_sources
     #       post "/cases/:case_id/sources/attach", InvestigationApiController, :attach_source
     #       delete "/cases/:case_id/sources/:template_id", InvestigationApiController, :detach_source
     #       post "/cases/:case_id/sources/:template_id/dry-run", InvestigationApiController, :dry_run_source
     #       post "/cases/:case_id/sources/validate", InvestigationApiController, :validate_source_config
-    # 
+    #
     #       # Evidence Vault
     #       get "/cases/:case_id/evidence", InvestigationApiController, :list_evidence
     #       post "/cases/:case_id/evidence", InvestigationApiController, :upload_evidence
     #       get "/cases/:case_id/evidence/:evidence_id", InvestigationApiController, :get_evidence
     #       delete "/cases/:case_id/evidence/:evidence_id", InvestigationApiController, :delete_evidence
     #       post "/cases/:case_id/evidence/package", InvestigationApiController, :create_evidence_package
-    # 
+    #
     #       # Graph Data
     #       get "/cases/:case_id/graph", InvestigationApiController, :get_graph_data
     #       get "/cases/:case_id/graph/nodes", InvestigationApiController, :list_graph_nodes
     #       get "/cases/:case_id/graph/edges", InvestigationApiController, :list_graph_edges
     #       post "/cases/:case_id/graph/analyze", InvestigationApiController, :analyze_graph
-    # 
+    #
     #       # Legal Workflow
     #       get "/cases/:case_id/legal", InvestigationApiController, :get_legal_status
     #       post "/cases/:case_id/legal/signoff", InvestigationApiController, :request_legal_signoff
     #       put "/cases/:case_id/legal/signoff/:signoff_id", InvestigationApiController, :approve_signoff
     #       get "/cases/:case_id/legal/audit", InvestigationApiController, :get_legal_audit
-    # 
+    #
     #       # Disclosure Pipeline
     #       get "/cases/:case_id/disclosure", InvestigationApiController, :get_disclosure_status
     #       post "/cases/:case_id/disclosure/stage", InvestigationApiController, :stage_disclosure
     #       post "/cases/:case_id/disclosure/release", InvestigationApiController, :release_disclosure
-    # 
+    #
     #       # Metrics and Monitoring
     #       get "/cases/:case_id/metrics", InvestigationApiController, :get_case_metrics
     #       get "/cases/:case_id/quota", InvestigationApiController, :get_quota_status
     #       get "/monitoring/global", InvestigationApiController, :get_global_metrics
-    # 
+    #
     #       # Audit and Compliance
     #       get "/audit", InvestigationApiController, :get_audit_log
     #       get "/cases/:case_id/audit", InvestigationApiController, :get_case_audit
     #       post "/audit/export", InvestigationApiController, :export_audit
-    # 
+    #
     #       # Namespace and Isolation
     #       get "/cases/:case_id/namespace", InvestigationApiController, :get_namespace_status
     #       post "/cases/:case_id/namespace/validate", InvestigationApiController, :validate_namespace_isolation
     #     end
-    # 
+    #
     # Due Diligence Investigations API
     post "/investigations", Api.InvestigationsController, :create
     get "/investigations/:id", Api.InvestigationsController, :show

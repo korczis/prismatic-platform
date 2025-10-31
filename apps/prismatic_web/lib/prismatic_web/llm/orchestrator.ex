@@ -29,6 +29,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
 
   use GenServer
 
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias PrismaticWeb.LLM.CostTracker
   alias PrismaticWeb.LLM.MemoryManager
   alias PrismaticWeb.LLM.Providers.AnthropicAdapter
@@ -183,6 +184,22 @@ defmodule PrismaticWeb.LLM.Orchestrator do
       new_queue = enqueue_by_priority(state.request_queue, queued_request)
       new_state = %{state | request_queue: new_queue}
 
+      # Emit mycelial event - request enqueued
+      provider = request.agent.provider
+
+      RuntimeAdapter.step_enqueued(
+        request_id,
+        request_id,
+        provider,
+        "#{request_id}-#{provider}",
+        %{
+          priority: priority,
+          provider: provider,
+          model: request.agent.model,
+          conversation_id: request[:conversation_id]
+        }
+      )
+
       Logger.debug("Request #{request_id} queued with priority #{priority}")
       {:noreply, new_state}
     else
@@ -261,6 +278,16 @@ defmodule PrismaticWeb.LLM.Orchestrator do
         {:noreply, state}
 
       {request_info, new_active} ->
+        # Calculate execution time from start_time
+        execution_time =
+          case Map.get(request_info, :start_time) do
+            nil ->
+              0
+
+            start_time ->
+              System.monotonic_time(:millisecond) - start_time
+          end
+
         # Update metrics
         duration = DateTime.diff(DateTime.utc_now(), request_info.started_at, :millisecond)
 
@@ -270,6 +297,30 @@ defmodule PrismaticWeb.LLM.Orchestrator do
         # Update circuit breaker
         new_breakers =
           update_circuit_breaker(state.circuit_breakers, request_info.provider, result)
+
+        # Emit mycelial event based on result
+        case result do
+          {:ok, response} ->
+            RuntimeAdapter.step_finished(
+              request_id,
+              request_id,
+              "ok",
+              response,
+              execution_time,
+              request_info.provider,
+              "#{request_id}-#{request_info.provider}"
+            )
+
+          {:error, reason} ->
+            RuntimeAdapter.step_failed(
+              request_id,
+              request_id,
+              inspect(reason),
+              %{provider: request_info.provider},
+              request_info.provider,
+              "#{request_id}-#{request_info.provider}"
+            )
+        end
 
         # Reply to caller if still waiting
         if request_info.from do
@@ -488,17 +539,34 @@ defmodule PrismaticWeb.LLM.Orchestrator do
           send(__MODULE__, {:request_completed, request_id, result})
         end)
 
+        # Track start time for latency calculation
+        start_time = System.monotonic_time(:millisecond)
+
         # Track active request
         request_info = %{
           id: request_id,
           provider: selected_provider,
           started_at: DateTime.utc_now(),
+          start_time: start_time,
           # Since we're replying immediately
           from: nil
         }
 
         new_active = Map.put(state.active_requests, request_id, request_info)
         new_state = %{state | active_requests: new_active}
+
+        # Emit mycelial event - request started
+        RuntimeAdapter.step_started(
+          request_id,
+          request_id,
+          selected_provider,
+          "#{request_id}-#{selected_provider}",
+          %{
+            provider: selected_provider,
+            model: request.agent.model,
+            conversation_id: request[:conversation_id]
+          }
+        )
 
         # For immediate processing, we'll return a placeholder and send the real result later
         # In a real implementation, this would be handled with proper async patterns

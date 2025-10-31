@@ -236,7 +236,6 @@ defmodule Mix.Tasks.Kernel.Mode do
     "User-guided fix selection and application"
   end
 
-
   defp print_help do
     Mix.shell().info("""
     mix kernel.mode - Manage kernel operational modes
