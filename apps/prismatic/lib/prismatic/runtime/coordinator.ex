@@ -524,7 +524,7 @@ defmodule Prismatic.Runtime.Coordinator do
       if state.metrics.completed_count > 0 do
         state.metrics.total_latency / state.metrics.completed_count
       else
-        0
+        0.0
       end
 
     %{

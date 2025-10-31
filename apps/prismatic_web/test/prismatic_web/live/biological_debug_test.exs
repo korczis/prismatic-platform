@@ -21,6 +21,7 @@ defmodule PrismaticWeb.BiologicalDebugTest do
     assert symbiosis_pid != nil, "Symbiosis should be running"
 
     IO.puts("\n=== Trying to call reset_state on NutrientFlow ===")
+
     try do
       result = PrismaticClaude.NutrientFlow.reset_state()
       IO.puts("reset_state result: #{inspect(result)}")

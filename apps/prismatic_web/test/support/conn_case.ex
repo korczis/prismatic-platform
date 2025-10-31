@@ -35,7 +35,7 @@ defmodule PrismaticWeb.ConnCase do
 
   setup tags do
     # Only setup database if repos are available and test requires it
-    unless tags[:skip_db] do
+    if !tags[:skip_db] do
       if repo_available?(Prismatic.Repo) and repo_available?(PrismaticWeb.Repo) do
         Prismatic.DataCase.setup_sandbox(tags)
         # Also setup PrismaticWeb.Repo sandbox for authentication
@@ -43,6 +43,7 @@ defmodule PrismaticWeb.ConnCase do
         on_exit(fn -> Sandbox.stop_owner(pid) end)
       end
     end
+
     {:ok, conn: Phoenix.ConnTest.build_conn()}
   end
 

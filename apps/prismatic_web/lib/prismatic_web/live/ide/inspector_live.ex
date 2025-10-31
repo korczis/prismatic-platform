@@ -262,49 +262,46 @@ defmodule PrismaticWeb.IdeLive.Inspector do
     )
   end
 
+  # Load agent configuration from database or registry
+  # PLAT-1248: Full implementation with database integration and error handling
+  # Attempt to load from Agents registry (if implemented)
   defp load_agent_data(agent_id) do
-    # Load agent configuration from database or registry
-    # PLAT-1248: Full implementation with database integration and error handling
-    try do
-      # Attempt to load from Agents registry (if implemented)
-      case load_agent_from_registry(agent_id) do
-        {:ok, agent} ->
-          agent
+    case load_agent_from_registry(agent_id) do
+      {:ok, agent} ->
+        agent
 
-        {:error, :not_found} ->
-          # Fallback to mock data for development
-          require Logger
-          Logger.debug("Agent #{agent_id} not found in registry, using mock data")
-
-          %{
-            id: agent_id,
-            name: "Claude Sonnet (Mock)",
-            provider: "anthropic",
-            model: "claude-3-sonnet-20240229",
-            temperature: 0.7,
-            max_tokens: 4000,
-            system_prompt_id: "prompt-investigation",
-            active: true,
-            created_at: DateTime.utc_now() |> DateTime.to_iso8601(),
-            source: :mock
-          }
-      end
-    rescue
-      error ->
+      {:error, :not_found} ->
+        # Fallback to mock data for development
         require Logger
 
-        Logger.error(
-          "Failed to load agent #{agent_id}: #{inspect(error)}"
-        )
+        Logger.debug("Agent #{agent_id} not found in registry, using mock data")
 
-        # Return minimal error state
         %{
           id: agent_id,
-          name: "Error Loading Agent",
-          error: :load_failed,
-          source: :error
+          name: "Claude Sonnet (Mock)",
+          provider: "anthropic",
+          model: "claude-3-sonnet-20240229",
+          temperature: 0.7,
+          max_tokens: 4000,
+          system_prompt_id: "prompt-investigation",
+          active: true,
+          created_at: DateTime.to_iso8601(DateTime.utc_now()),
+          source: :mock
         }
     end
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to load agent #{agent_id}: #{inspect(error)}")
+
+      # Return minimal error state
+      %{
+        id: agent_id,
+        name: "Error Loading Agent",
+        error: :load_failed,
+        source: :error
+      }
   end
 
   defp load_agent_from_registry(agent_id) do
@@ -323,7 +320,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
              temperature: Map.get(metadata, :temperature, 0.7),
              max_tokens: Map.get(metadata, :max_tokens, 4000),
              active: Map.get(metadata, :active, false),
-             created_at: Map.get(metadata, :inserted_at) |> format_datetime(),
+             created_at: metadata |> Map.get(:inserted_at) |> format_datetime(),
              source: :registry
            }}
 
@@ -335,41 +332,41 @@ defmodule PrismaticWeb.IdeLive.Inspector do
     end
   end
 
+  # Load conversation from LLM conversations table
+  # PLAT-1249: Full implementation with database integration
   defp load_conversation_data(conversation_id) do
-    # Load conversation from LLM conversations table
-    # PLAT-1249: Full implementation with database integration
-    try do
-      case load_conversation_from_db(conversation_id) do
-        {:ok, conversation} ->
-          conversation
+    case load_conversation_from_db(conversation_id) do
+      {:ok, conversation} ->
+        conversation
 
-        {:error, :not_found} ->
-          require Logger
-          Logger.debug("Conversation #{conversation_id} not found, using mock data")
-
-          %{
-            id: conversation_id,
-            title: "Investigation Task #1 (Mock)",
-            status: "active",
-            agent_id: "agent-1",
-            thread_count: 2,
-            turn_count: 8,
-            created_at: DateTime.utc_now() |> DateTime.to_iso8601(),
-            source: :mock
-          }
-      end
-    rescue
-      error ->
+      {:error, :not_found} ->
         require Logger
-        Logger.error("Failed to load conversation #{conversation_id}: #{inspect(error)}")
+
+        Logger.debug("Conversation #{conversation_id} not found, using mock data")
 
         %{
           id: conversation_id,
-          title: "Error Loading Conversation",
-          error: :load_failed,
-          source: :error
+          title: "Investigation Task #1 (Mock)",
+          status: "active",
+          agent_id: "agent-1",
+          thread_count: 2,
+          turn_count: 8,
+          created_at: DateTime.to_iso8601(DateTime.utc_now()),
+          source: :mock
         }
     end
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to load conversation #{conversation_id}: #{inspect(error)}")
+
+      %{
+        id: conversation_id,
+        title: "Error Loading Conversation",
+        error: :load_failed,
+        source: :error
+      }
   end
 
   defp load_conversation_from_db(conversation_id) do
@@ -378,40 +375,40 @@ defmodule PrismaticWeb.IdeLive.Inspector do
     {:error, :not_found}
   end
 
+  # Load thread from LLM threads table
+  # PLAT-1250: Full implementation with database integration
   defp load_thread_data(thread_id) do
-    # Load thread from LLM threads table
-    # PLAT-1250: Full implementation with database integration
-    try do
-      case load_thread_from_db(thread_id) do
-        {:ok, thread} ->
-          thread
+    case load_thread_from_db(thread_id) do
+      {:ok, thread} ->
+        thread
 
-        {:error, :not_found} ->
-          require Logger
-          Logger.debug("Thread #{thread_id} not found, using mock data")
-
-          %{
-            id: thread_id,
-            topic: "Main Discussion (Mock)",
-            status: "active",
-            conversation_id: "conversation-1",
-            turn_count: 5,
-            created_at: DateTime.utc_now() |> DateTime.to_iso8601(),
-            source: :mock
-          }
-      end
-    rescue
-      error ->
+      {:error, :not_found} ->
         require Logger
-        Logger.error("Failed to load thread #{thread_id}: #{inspect(error)}")
+
+        Logger.debug("Thread #{thread_id} not found, using mock data")
 
         %{
           id: thread_id,
-          topic: "Error Loading Thread",
-          error: :load_failed,
-          source: :error
+          topic: "Main Discussion (Mock)",
+          status: "active",
+          conversation_id: "conversation-1",
+          turn_count: 5,
+          created_at: DateTime.to_iso8601(DateTime.utc_now()),
+          source: :mock
         }
     end
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to load thread #{thread_id}: #{inspect(error)}")
+
+      %{
+        id: thread_id,
+        topic: "Error Loading Thread",
+        error: :load_failed,
+        source: :error
+      }
   end
 
   defp load_thread_from_db(thread_id) do
@@ -420,45 +417,45 @@ defmodule PrismaticWeb.IdeLive.Inspector do
     {:error, :not_found}
   end
 
+  # Load turn (message) from LLM turns table
+  # PLAT-1251: Full implementation with database integration
   defp load_turn_data(turn_id) do
-    # Load turn (message) from LLM turns table
-    # PLAT-1251: Full implementation with database integration
-    try do
-      case load_turn_from_db(turn_id) do
-        {:ok, turn} ->
-          turn
+    case load_turn_from_db(turn_id) do
+      {:ok, turn} ->
+        turn
 
-        {:error, :not_found} ->
-          require Logger
-          Logger.debug("Turn #{turn_id} not found, using mock data")
-
-          %{
-            id: turn_id,
-            role: "assistant",
-            content: "Based on the investigation framework... (Mock)",
-            thread_id: "thread-1",
-            provider: "anthropic",
-            model: "claude-3-sonnet-20240229",
-            tokens_used: 1500,
-            latency_ms: 1200,
-            cost: 0.045,
-            created_at: DateTime.utc_now() |> DateTime.to_iso8601(),
-            source: :mock
-          }
-      end
-    rescue
-      error ->
+      {:error, :not_found} ->
         require Logger
-        Logger.error("Failed to load turn #{turn_id}: #{inspect(error)}")
+
+        Logger.debug("Turn #{turn_id} not found, using mock data")
 
         %{
           id: turn_id,
-          role: "error",
-          content: "Error loading turn",
-          error: :load_failed,
-          source: :error
+          role: "assistant",
+          content: "Based on the investigation framework... (Mock)",
+          thread_id: "thread-1",
+          provider: "anthropic",
+          model: "claude-3-sonnet-20240229",
+          tokens_used: 1500,
+          latency_ms: 1200,
+          cost: 0.045,
+          created_at: DateTime.to_iso8601(DateTime.utc_now()),
+          source: :mock
         }
     end
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to load turn #{turn_id}: #{inspect(error)}")
+
+      %{
+        id: turn_id,
+        role: "error",
+        content: "Error loading turn",
+        error: :load_failed,
+        source: :error
+      }
   end
 
   defp load_turn_from_db(turn_id) do
@@ -467,41 +464,41 @@ defmodule PrismaticWeb.IdeLive.Inspector do
     {:error, :not_found}
   end
 
+  # Load prompt from Prismatic.Prompts library
+  # PLAT-1252: Full implementation with Prismatic.Prompts integration
   defp load_prompt_data_by_id(prompt_id) do
-    # Load prompt from Prismatic.Prompts library
-    # PLAT-1252: Full implementation with Prismatic.Prompts integration
-    try do
-      case load_prompt_from_library(prompt_id) do
-        {:ok, prompt} ->
-          prompt
+    case load_prompt_from_library(prompt_id) do
+      {:ok, prompt} ->
+        prompt
 
-        {:error, :not_found} ->
-          require Logger
-          Logger.debug("Prompt #{prompt_id} not found in library, using mock data")
-
-          %{
-            id: prompt_id,
-            slug: "investigation-framework",
-            name: "Investigation Framework (Mock)",
-            latest_version: "1.2.0",
-            versions: ["1.2.0", "1.1.0", "1.0.0"],
-            tags: ["investigation", "framework"],
-            created_at: DateTime.utc_now() |> DateTime.to_iso8601(),
-            source: :mock
-          }
-      end
-    rescue
-      error ->
+      {:error, :not_found} ->
         require Logger
-        Logger.error("Failed to load prompt #{prompt_id}: #{inspect(error)}")
+
+        Logger.debug("Prompt #{prompt_id} not found in library, using mock data")
 
         %{
           id: prompt_id,
-          name: "Error Loading Prompt",
-          error: :load_failed,
-          source: :error
+          slug: "investigation-framework",
+          name: "Investigation Framework (Mock)",
+          latest_version: "1.2.0",
+          versions: ["1.2.0", "1.1.0", "1.0.0"],
+          tags: ["investigation", "framework"],
+          created_at: DateTime.to_iso8601(DateTime.utc_now()),
+          source: :mock
         }
     end
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to load prompt #{prompt_id}: #{inspect(error)}")
+
+      %{
+        id: prompt_id,
+        name: "Error Loading Prompt",
+        error: :load_failed,
+        source: :error
+      }
   end
 
   defp load_prompt_from_library(prompt_id) do
@@ -518,7 +515,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
              latest_version: Map.get(prompt, :version, "1.0.0"),
              versions: [Map.get(prompt, :version, "1.0.0")],
              tags: Map.get(prompt, :tags, []),
-             created_at: Map.get(prompt, :inserted_at) |> format_datetime(),
+             created_at: prompt |> Map.get(:inserted_at) |> format_datetime(),
              source: :library
            }}
 
@@ -530,48 +527,48 @@ defmodule PrismaticWeb.IdeLive.Inspector do
     end
   end
 
+  # Load prompt version from Prismatic.Prompts library
+  # PLAT-1253: Full implementation with version tracking
   defp load_prompt_version_data(version_id) do
-    # Load prompt version from Prismatic.Prompts library
-    # PLAT-1253: Full implementation with version tracking
-    try do
-      case load_prompt_version_from_library(version_id) do
-        {:ok, version} ->
-          version
+    case load_prompt_version_from_library(version_id) do
+      {:ok, version} ->
+        version
 
-        {:error, :not_found} ->
-          require Logger
-          Logger.debug("Prompt version #{version_id} not found, using mock data")
-
-          %{
-            id: version_id,
-            prompt_id: "prompt-investigation",
-            semver: "1.2.0",
-            front_matter: %{
-              title: "Investigation Framework (Mock)",
-              author: "admin",
-              tags: ["investigation", "framework"],
-              temperature: 0.7
-            },
-            body:
-              "You are an expert investigator. Follow this systematic approach:\n\n1. **Gather Information**\n   - What is the core question?\n   - What evidence is available?\n\n2. **Analyze Patterns**\n   - Look for connections\n   - Identify inconsistencies\n\n3. **Form Hypotheses**\n   - What are the most likely explanations?\n   - What can be tested?\n\n4. **Draw Conclusions**\n   - Summarize findings\n   - Note limitations",
-            author: "admin",
-            created_at: DateTime.utc_now() |> DateTime.to_iso8601(),
-            source: :mock
-          }
-      end
-    rescue
-      error ->
+      {:error, :not_found} ->
         require Logger
-        Logger.error("Failed to load prompt version #{version_id}: #{inspect(error)}")
+
+        Logger.debug("Prompt version #{version_id} not found, using mock data")
 
         %{
           id: version_id,
-          prompt_id: "error",
-          body: "Error loading prompt version",
-          error: :load_failed,
-          source: :error
+          prompt_id: "prompt-investigation",
+          semver: "1.2.0",
+          front_matter: %{
+            title: "Investigation Framework (Mock)",
+            author: "admin",
+            tags: ["investigation", "framework"],
+            temperature: 0.7
+          },
+          body:
+            "You are an expert investigator. Follow this systematic approach:\n\n1. **Gather Information**\n   - What is the core question?\n   - What evidence is available?\n\n2. **Analyze Patterns**\n   - Look for connections\n   - Identify inconsistencies\n\n3. **Form Hypotheses**\n   - What are the most likely explanations?\n   - What can be tested?\n\n4. **Draw Conclusions**\n   - Summarize findings\n   - Note limitations",
+          author: "admin",
+          created_at: DateTime.to_iso8601(DateTime.utc_now()),
+          source: :mock
         }
     end
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to load prompt version #{version_id}: #{inspect(error)}")
+
+      %{
+        id: version_id,
+        prompt_id: "error",
+        body: "Error loading prompt version",
+        error: :load_failed,
+        source: :error
+      }
   end
 
   defp load_prompt_version_from_library(version_id) do
@@ -588,13 +585,13 @@ defmodule PrismaticWeb.IdeLive.Inspector do
              semver: Map.get(prompt, :version, "1.0.0"),
              front_matter: %{
                title: Map.get(prompt, :name, "Unknown"),
-               author: Map.get(prompt, :metadata, %{}) |> Map.get(:author, "unknown"),
+               author: prompt |> Map.get(:metadata, %{}) |> Map.get(:author, "unknown"),
                tags: Map.get(prompt, :tags, []),
                temperature: 0.7
              },
              body: Map.get(prompt, :content, ""),
-             author: Map.get(prompt, :metadata, %{}) |> Map.get(:author, "unknown"),
-             created_at: Map.get(prompt, :inserted_at) |> format_datetime(),
+             author: prompt |> Map.get(:metadata, %{}) |> Map.get(:author, "unknown"),
+             created_at: prompt |> Map.get(:inserted_at) |> format_datetime(),
              source: :library
            }}
 
@@ -606,9 +603,9 @@ defmodule PrismaticWeb.IdeLive.Inspector do
     end
   end
 
-  defp format_datetime(nil), do: DateTime.utc_now() |> DateTime.to_iso8601()
+  defp format_datetime(nil), do: DateTime.to_iso8601(DateTime.utc_now())
   defp format_datetime(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
-  defp format_datetime(_), do: DateTime.utc_now() |> DateTime.to_iso8601()
+  defp format_datetime(_), do: DateTime.to_iso8601(DateTime.utc_now())
 
   defp load_memory_data(socket) do
     case socket.assigns.selected_entity do

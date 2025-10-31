@@ -7,6 +7,8 @@ defmodule PrismaticWeb.Health do
   cache, and external services.
   """
 
+  alias Prismatic.Cache.Redis
+
   require Logger
 
   @doc """
@@ -201,119 +203,96 @@ defmodule PrismaticWeb.Health do
       %{status: :unhealthy, message: "ETS adapter exception", error: Exception.message(exception)}
   end
 
+  # PLAT-001: Full implementation with PrismaticStorageEcto integration
+  # Check if module is available
   defp check_ecto_adapter do
-    # PLAT-001: Full implementation with PrismaticStorageEcto integration
-    try do
-      # Check if module is available
-      if Code.ensure_loaded?(PrismaticStorageEcto) do
-        # Initialize adapter with default repo
-        adapter = PrismaticStorageEcto.new(repo: Prismatic.Repo)
+    if Code.ensure_loaded?(PrismaticStorageEcto) do
+      # Initialize adapter with default repo
+      adapter = PrismaticStorageEcto.new(repo: Prismatic.Repo)
 
-        case PrismaticStorageEcto.health_check(adapter) do
-          :ok ->
-            %{status: :healthy, message: "Ecto adapter operational"}
+      case PrismaticStorageEcto.health_check(adapter) do
+        :ok ->
+          %{status: :healthy, message: "Ecto adapter operational"}
 
-          {:error, {:database_connection_failed, reason}} ->
-            %{
-              status: :unhealthy,
-              message: "Ecto database connection failed",
-              error: inspect(reason)
-            }
+        {:error, {:database_connection_failed, reason}} ->
+          %{
+            status: :unhealthy,
+            message: "Ecto database connection failed",
+            error: inspect(reason)
+          }
 
-          {:error, {:query_execution_failed, reason}} ->
-            %{
-              status: :unhealthy,
-              message: "Ecto query execution failed",
-              error: inspect(reason)
-            }
+        {:error, {:query_execution_failed, reason}} ->
+          %{
+            status: :unhealthy,
+            message: "Ecto query execution failed",
+            error: inspect(reason)
+          }
 
-          {:error, {:write_read_failed, reason}} ->
-            %{
-              status: :degraded,
-              message: "Ecto write/read operations failed",
-              error: inspect(reason)
-            }
+        {:error, {:write_read_failed, reason}} ->
+          %{
+            status: :degraded,
+            message: "Ecto write/read operations failed",
+            error: inspect(reason)
+          }
 
-          {:error, reason} ->
-            %{status: :unhealthy, message: "Ecto health check failed", error: inspect(reason)}
-        end
-      else
-        # Module not available - this is acceptable in environments without Ecto adapter
-        %{status: :degraded, message: "Ecto adapter not loaded (optional dependency)"}
+        {:error, reason} ->
+          %{status: :unhealthy, message: "Ecto health check failed", error: inspect(reason)}
       end
-    rescue
-      exception ->
-        %{
-          status: :unhealthy,
-          message: "Ecto adapter exception",
-          error: Exception.message(exception)
-        }
+    else
+      # Module not available - this is acceptable in environments without Ecto adapter
+      %{status: :degraded, message: "Ecto adapter not loaded (optional dependency)"}
     end
+  rescue
+    exception ->
+      %{
+        status: :unhealthy,
+        message: "Ecto adapter exception",
+        error: Exception.message(exception)
+      }
   end
 
+  # PLAT-2040: Redis cache layer health check using Prismatic.Cache.Redis
+  # Redis is optional, so degraded rather than unhealthy when unavailable
+  # Check if module is available
   defp check_redis_adapter do
-    # PLAT-002: Full implementation with PrismaticStorageRedis integration
-    # Redis is optional, so degraded rather than unhealthy when unavailable
-    try do
-      # Check if module is available
-      if Code.ensure_loaded?(PrismaticStorageRedis) do
-        # Initialize adapter with default configuration
-        # Note: This assumes Redis is configured via application config
-        case PrismaticStorageRedis.new() do
-          {:ok, adapter} ->
-            case PrismaticStorageRedis.health_check(adapter) do
-              :ok ->
-                %{status: :healthy, message: "Redis adapter operational"}
+    if Code.ensure_loaded?(Redis) do
+      case Redis.health_check() do
+        :ok ->
+          %{status: :healthy, message: "Redis cache operational"}
 
-              {:error, {:ping_failed, reason}} ->
-                %{
-                  status: :degraded,
-                  message: "Redis PING failed (cache unavailable)",
-                  error: inspect(reason)
-                }
+        {:error, {:unhealthy, :redis_unavailable}} ->
+          %{
+            status: :degraded,
+            message: "Redis unavailable (cache degraded, using fallback)",
+            error: "Connection failed"
+          }
 
-              {:error, {:write_read_failed, reason}} ->
-                %{
-                  status: :degraded,
-                  message: "Redis write/read operations failed",
-                  error: inspect(reason)
-                }
+        {:error, {:unhealthy, reason}} ->
+          %{
+            status: :degraded,
+            message: "Redis health check failed (cache degraded)",
+            error: inspect(reason)
+          }
 
-              {:error, {:memory_check_failed, reason}} ->
-                %{
-                  status: :degraded,
-                  message: "Redis memory check failed",
-                  error: inspect(reason)
-                }
-
-              {:error, reason} ->
-                %{
-                  status: :degraded,
-                  message: "Redis health check failed (non-critical)",
-                  error: inspect(reason)
-                }
-            end
-
-          {:error, reason} ->
-            %{
-              status: :degraded,
-              message: "Redis adapter initialization failed (cache unavailable)",
-              error: inspect(reason)
-            }
-        end
-      else
-        # Module not available - this is acceptable as Redis is optional
-        %{status: :degraded, message: "Redis adapter not loaded (optional dependency)"}
+        {:error, reason} ->
+          %{
+            status: :degraded,
+            message: "Redis health check error (non-critical)",
+            error: inspect(reason)
+          }
       end
-    rescue
-      exception ->
-        # Redis failures are non-critical, return degraded not unhealthy
-        %{
-          status: :degraded,
-          message: "Redis adapter exception (cache unavailable)",
-          error: Exception.message(exception)
-        }
+    else
+      # Module not loaded - Redis is optional caching layer
+      %{status: :degraded, message: "Redis cache not loaded (optional dependency)"}
     end
+  rescue
+    exception ->
+      # Redis failures are non-critical, return degraded not unhealthy
+      %{
+        status: :degraded,
+        message: "Redis cache exception (using fallback)",
+        error: Exception.message(exception)
+      }
   end
 
   @doc """

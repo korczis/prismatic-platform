@@ -42,6 +42,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
 
   alias Prismatic.AgentCoordination.{Protocol, LoadBalancer}
   alias Prismatic.AgentCoordination.Workflow
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
 
   @type workflow_id :: String.t()
   @type task_id :: String.t()
@@ -267,6 +268,18 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
         workflow = Workflow.new(workflow_def, opts)
         updated_state = %{state | workflows: Map.put(state.workflows, workflow.id, workflow)}
 
+        # Emit mycelial event - workflow enqueued
+        RuntimeAdapter.step_enqueued(
+          workflow.id,
+          workflow.id,
+          :workflow_orchestrator,
+          "#{workflow.id}-coordination",
+          %{
+            task_count: length(workflow_def.tasks || []),
+            priority: Keyword.get(opts, :priority, :normal)
+          }
+        )
+
         # Start workflow execution
         send(self(), {:execute_workflow, workflow.id})
 
@@ -426,7 +439,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
   end
 
   @impl true
-  def handle_info({:task_completed, workflow_id, task_id, result}, state) do
+  def handle_info({:task_completed, workflow_id, task_id, {result, execution_time}}, state) do
     case Map.fetch(state.workflows, workflow_id) do
       {:ok, workflow} ->
         updated_workflow = Workflow.mark_task_completed(workflow, task_id, result)
@@ -435,6 +448,17 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
           state
           | workflows: Map.put(state.workflows, workflow_id, updated_workflow)
         }
+
+        # Emit mycelial event - task finished
+        RuntimeAdapter.step_finished(
+          workflow_id,
+          task_id,
+          "ok",
+          result,
+          execution_time,
+          :workflow_orchestrator,
+          "#{workflow_id}-coordination"
+        )
 
         # Check if workflow is complete
         if Workflow.completed?(updated_workflow) do
@@ -451,7 +475,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
   end
 
   @impl true
-  def handle_info({:task_failed, workflow_id, task_id, error}, state) do
+  def handle_info({:task_failed, workflow_id, task_id, {error, _execution_time}}, state) do
     case Map.fetch(state.workflows, workflow_id) do
       {:ok, workflow} ->
         # Handle task failure with retry or workflow failure
@@ -464,6 +488,19 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
               | workflows: Map.put(state.workflows, workflow_id, updated_workflow)
             }
 
+            # Emit mycelial event - task retry
+            retry_count = get_task_retry_count(updated_workflow, task_id)
+
+            RuntimeAdapter.step_retry(
+              workflow_id,
+              task_id,
+              task_id,
+              retry_count,
+              %{error: inspect(error)},
+              :workflow_orchestrator,
+              "#{workflow_id}-coordination"
+            )
+
             send(self(), {:execute_workflow, workflow_id})
             {:noreply, updated_state}
 
@@ -474,6 +511,16 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
               state
               | workflows: Map.put(state.workflows, workflow_id, updated_workflow)
             }
+
+            # Emit mycelial event - task failed permanently
+            RuntimeAdapter.step_failed(
+              workflow_id,
+              task_id,
+              inspect(error),
+              %{workflow_id: workflow_id, task_id: task_id},
+              :workflow_orchestrator,
+              "#{workflow_id}-coordination"
+            )
 
             handle_workflow_failure(workflow_id, updated_workflow, error, updated_state)
         end
@@ -632,14 +679,31 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
   end
 
   defp execute_workflow_task(task, workflow_id) do
+    # Track start time for latency calculation
+    start_time = System.monotonic_time(:millisecond)
+
     # Find suitable agent and execute task
     case LoadBalancer.select_agent_for_task(task.action, agent: task.agent) do
       {:ok, agent_id} ->
+        # Emit mycelial event - task started
+        RuntimeAdapter.step_started(
+          workflow_id,
+          task.id,
+          "workflow_orchestrator",
+          "#{workflow_id}-coordination",
+          %{
+            agent_id: agent_id,
+            action: task.action
+          }
+        )
+
         result = execute_agent_task(agent_id, task)
-        send(__MODULE__, {:task_completed, workflow_id, task.id, result})
+        execution_time = System.monotonic_time(:millisecond) - start_time
+        send(__MODULE__, {:task_completed, workflow_id, task.id, {result, execution_time}})
 
       {:error, reason} ->
-        send(__MODULE__, {:task_failed, workflow_id, task.id, reason})
+        execution_time = System.monotonic_time(:millisecond) - start_time
+        send(__MODULE__, {:task_failed, workflow_id, task.id, {reason, execution_time}})
     end
   end
 
@@ -775,5 +839,17 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
 
   defp generate_task_id do
     "task_#{:crypto.strong_rand_bytes(8) |> Base.url_encode64(padding: false)}"
+  end
+
+  defp get_task_retry_count(workflow, task_id) do
+    # Try to get retry count from workflow state, default to 1
+    try do
+      case Workflow.get_task_retry_count(workflow, task_id) do
+        {:ok, count} -> count
+        _ -> 1
+      end
+    rescue
+      _ -> 1
+    end
   end
 end

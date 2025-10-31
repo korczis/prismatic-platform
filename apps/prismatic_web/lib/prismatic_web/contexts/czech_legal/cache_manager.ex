@@ -668,52 +668,48 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
     end
   end
 
+  # Mock implementation with error handling support
+  # Validate connection and cache key
   defp mock_redis_get(conn, cache_key) do
-    # Mock implementation with error handling support
-    try do
-      # Validate connection and cache key
-      if is_nil(conn) do
-        {:error, :redis_connection_failed}
+    if is_nil(conn) do
+      {:error, :redis_connection_failed}
+    else
+      if is_binary(cache_key) and String.length(cache_key) > 0 do
+        # Return miss for now (placeholder for actual Redis implementation)
+        {:ok, nil}
       else
-        if is_binary(cache_key) and String.length(cache_key) > 0 do
-          # Return miss for now (placeholder for actual Redis implementation)
-          {:ok, nil}
-        else
-          {:error, :invalid_cache_key}
-        end
+        {:error, :invalid_cache_key}
       end
-    rescue
-      error ->
-        Logger.error("mock_redis_get failed: #{inspect(error)}")
-        {:error, :operation_failed}
     end
+  rescue
+    error ->
+      Logger.error("mock_redis_get failed: #{inspect(error)}")
+      {:error, :operation_failed}
   end
 
+  # Mock implementation with error handling support
+  # Validate inputs
   defp mock_redis_setex(conn, cache_key, ttl_seconds, json) do
-    # Mock implementation with error handling support
-    try do
-      # Validate inputs
-      cond do
-        is_nil(conn) ->
-          {:error, :redis_connection_failed}
+    cond do
+      is_nil(conn) ->
+        {:error, :redis_connection_failed}
 
-        not is_binary(cache_key) or String.length(cache_key) == 0 ->
-          {:error, :invalid_cache_key}
+      not is_binary(cache_key) or String.length(cache_key) == 0 ->
+        {:error, :invalid_cache_key}
 
-        not is_integer(ttl_seconds) or ttl_seconds <= 0 ->
-          {:error, :invalid_ttl}
+      not is_integer(ttl_seconds) or ttl_seconds <= 0 ->
+        {:error, :invalid_ttl}
 
-        not is_binary(json) ->
-          {:error, :invalid_data}
+      not is_binary(json) ->
+        {:error, :invalid_data}
 
-        true ->
-          # Return success for now (placeholder for actual Redis implementation)
-          {:ok, "OK"}
-      end
-    rescue
-      error ->
-        Logger.error("mock_redis_setex failed: #{inspect(error)}")
-        {:error, :operation_failed}
+      true ->
+        # Return success for now (placeholder for actual Redis implementation)
+        {:ok, "OK"}
     end
+  rescue
+    error ->
+      Logger.error("mock_redis_setex failed: #{inspect(error)}")
+      {:error, :operation_failed}
   end
 end

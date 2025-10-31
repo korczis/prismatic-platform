@@ -1,24 +1,30 @@
 # Start applications to ensure Repos and GenServers are available
 IO.puts("Starting :prismatic_claude application...")
+
 case Application.ensure_all_started(:prismatic_claude) do
   {:ok, apps} ->
     IO.puts("✓ Started :prismatic_claude and dependencies: #{inspect(apps)}")
+
   {:error, reason} ->
     IO.puts("✗ Failed to start :prismatic_claude: #{inspect(reason)}")
 end
 
 IO.puts("Starting :prismatic application...")
+
 case Application.ensure_all_started(:prismatic) do
   {:ok, apps} ->
     IO.puts("✓ Started :prismatic and dependencies: #{inspect(apps)}")
+
   {:error, reason} ->
     IO.puts("✗ Failed to start :prismatic: #{inspect(reason)}")
 end
 
 IO.puts("Starting :prismatic_web application...")
+
 case Application.ensure_all_started(:prismatic_web) do
   {:ok, apps} ->
     IO.puts("✓ Started :prismatic_web and dependencies: #{inspect(apps)}")
+
   {:error, reason} ->
     IO.puts("✗ Failed to start :prismatic_web: #{inspect(reason)}")
 end
