@@ -412,29 +412,25 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   # Load turn (message) from LLM turns table
   # PLAT-1251: Full implementation with database integration
   defp load_turn_data(turn_id) do
-    case load_turn_from_db(turn_id) do
-      {:ok, turn} ->
-        turn
+    # load_turn_from_db always returns {:error, :not_found} (stub)
+    {:error, :not_found} = load_turn_from_db(turn_id)
 
-      {:error, :not_found} ->
-        require Logger
+    require Logger
+    Logger.debug("Turn #{turn_id} not found, using mock data")
 
-        Logger.debug("Turn #{turn_id} not found, using mock data")
-
-        %{
-          id: turn_id,
-          role: "assistant",
-          content: "Based on the investigation framework... (Mock)",
-          thread_id: "thread-1",
-          provider: "anthropic",
-          model: "claude-3-sonnet-20240229",
-          tokens_used: 1500,
-          latency_ms: 1200,
-          cost: 0.045,
-          created_at: DateTime.to_iso8601(DateTime.utc_now()),
-          source: :mock
-        }
-    end
+    %{
+      id: turn_id,
+      role: "assistant",
+      content: "Based on the investigation framework... (Mock)",
+      thread_id: "thread-1",
+      provider: "anthropic",
+      model: "claude-3-sonnet-20240229",
+      tokens_used: 1500,
+      latency_ms: 1200,
+      cost: 0.045,
+      created_at: DateTime.to_iso8601(DateTime.utc_now()),
+      source: :mock
+    }
   rescue
     error ->
       require Logger
