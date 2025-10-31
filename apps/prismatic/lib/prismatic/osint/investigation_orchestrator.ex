@@ -62,6 +62,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   use GenServer
   require Logger
 
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias Prismatic.OSINT.Investigation
 
   alias Prismatic.DataSources.Registry, as: SourceRegistry
@@ -181,6 +182,20 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
       {:ok, validated_params} ->
         investigation = initialize_investigation(investigation_id, validated_params)
 
+        # Emit mycelial step_enqueued event
+        RuntimeAdapter.step_enqueued(
+          investigation_id,
+          investigation_id,
+          :investigation_orchestrator,
+          "investigation-#{investigation_id}",
+          %{
+            type: investigation.type,
+            target: investigation.target,
+            operation_profile: investigation.operation_profile,
+            priority: investigation.priority
+          }
+        )
+
         # Store in ETS for fast lookup
         :ets.insert(:osint_investigations, {investigation_id, investigation})
 
@@ -252,6 +267,29 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
         broadcast_event(investigation.pubsub_topic, {:investigation_stopped, investigation_id})
 
+        # Calculate duration
+        duration_ms =
+          DateTime.diff(
+            updated_investigation.completed_at,
+            investigation.started_at,
+            :millisecond
+          )
+
+        # Emit mycelial step_failed event (investigation was stopped/cancelled)
+        RuntimeAdapter.step_failed(
+          investigation_id,
+          investigation_id,
+          "stopped",
+          %{
+            type: investigation.type,
+            progress: investigation.progress,
+            source_count: map_size(investigation.source_results),
+            duration_ms: duration_ms
+          },
+          :investigation_orchestrator,
+          "investigation-#{investigation_id}"
+        )
+
         new_state = %{
           state
           | investigations:
@@ -296,6 +334,20 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
         Logger.info("Starting investigation #{investigation_id} with #{length(sources)} sources",
           type: investigation.type,
           target: investigation.target
+        )
+
+        # Emit mycelial step_started event
+        RuntimeAdapter.step_started(
+          investigation_id,
+          investigation_id,
+          :investigation_orchestrator,
+          "investigation-#{investigation_id}",
+          %{
+            type: investigation.type,
+            target: investigation.target,
+            source_count: length(sources),
+            operation_profile: investigation.operation_profile
+          }
         )
 
         # Start parallel source queries
@@ -396,6 +448,29 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
         # Persist to database
         persist_investigation_results(final_investigation)
+
+        # Calculate duration
+        duration_ms =
+          DateTime.diff(
+            final_investigation.completed_at,
+            final_investigation.started_at,
+            :millisecond
+          )
+
+        # Emit mycelial step_finished event
+        RuntimeAdapter.step_finished(
+          investigation_id,
+          investigation_id,
+          "ok",
+          %{
+            type: final_investigation.type,
+            source_count: map_size(final_investigation.source_results),
+            result_count: length(results_with_confidence)
+          },
+          duration_ms,
+          :investigation_orchestrator,
+          "investigation-#{investigation_id}"
+        )
 
         new_state = %{
           state
