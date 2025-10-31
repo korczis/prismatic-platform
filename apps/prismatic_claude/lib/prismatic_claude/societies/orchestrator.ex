@@ -320,34 +320,10 @@ defmodule PrismaticClaude.Societies.Orchestrator do
       storage_path: "#{@storage_base}/#{session.society_id}/#{run_spec.agent_id}/#{run_id}"
     }
 
-    case Launcher.start_run(launcher_params) do
-      {:ok, launcher_pid} ->
-        run = %{
-          run_id: run_id,
-          agent_id: run_spec.agent_id,
-          agent_name: run_spec.agent_name,
-          cohort: run_spec.cohort,
-          sample_size: run_spec.sample_size,
-          status: "running",
-          launcher_pid: launcher_pid,
-          started_at: DateTime.utc_now(),
-          completed: 0,
-          total: run_spec.sample_size
-        }
-
-        # Record audit event
-        Audit.record_event(session.id, "society.run.started", %{
-          run_id: run_id,
-          agent_id: run_spec.agent_id,
-          cohort: run_spec.cohort
-        })
-
-        {:ok, run}
-
-      {:error, reason} ->
-        Logger.error("Failed to start run for #{run_spec.agent_id}:#{run_spec.cohort}: #{inspect(reason)}")
-        {:error, reason}
-    end
+    # Launcher.start_run is a stub that always returns {:error, :not_implemented}
+    {:error, reason} = Launcher.start_run(launcher_params)
+    Logger.error("Failed to start run for #{run_spec.agent_id}:#{run_spec.cohort}: #{inspect(reason)}")
+    {:error, reason}
   end
 
   defp generate_run_id(session_id, agent_id, cohort) do
