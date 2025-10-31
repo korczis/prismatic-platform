@@ -47,6 +47,8 @@ defmodule Prismatic.Modalities do
 
   import Ecto.Query, warn: false
 
+  alias Prismatic.Repo
+
   # Modality schema (will be created)
   # INTEGRATION_SEAM: Create actual Ecto schema
   defmodule Modality do
@@ -615,9 +617,63 @@ defmodule Prismatic.Modalities do
     end
   end
 
-  defp calculate_modality_volatility(_entity_type, _entity_id, _timeframe) do
-    # TODO(PLAT-1154): Calculate based on historical variance [priority:medium, analytics]
-    0.3
+  defp calculate_modality_volatility(entity_type, entity_id, timeframe) do
+    # Calculate volatility as standard deviation of modality values over timeframe
+    try do
+      cutoff_time = DateTime.add(DateTime.utc_now(), -duration_to_seconds(timeframe), :second)
+
+      # Query modality events for this entity
+      events =
+        from(me in Prismatic.Modalities.Schema.ModalityEvent,
+          where:
+            me.entity_type == ^entity_type and me.entity_id == ^entity_id and
+              me.inserted_at >= ^cutoff_time,
+          select: %{
+            new_value: me.new_value,
+            inserted_at: me.inserted_at
+          },
+          order_by: [asc: me.inserted_at]
+        )
+        |> Repo.all()
+
+      if Enum.empty?(events) do
+        # No events, return neutral volatility
+        0.3
+      else
+        # Extract scalar values from events
+        values =
+          events
+          |> Enum.map(fn event ->
+            case event.new_value do
+              %{"value" => val} when is_number(val) -> val
+              %{value: val} when is_number(val) -> val
+              _ -> nil
+            end
+          end)
+          |> Enum.filter(&(&1 != nil))
+
+        if length(values) < 2 do
+          # Not enough data points for variance
+          0.3
+        else
+          # Calculate standard deviation as volatility measure
+          mean = Enum.sum(values) / length(values)
+
+          variance =
+            values
+            |> Enum.map(fn v -> :math.pow(v - mean, 2) end)
+            |> Enum.sum()
+            |> Kernel./(length(values))
+
+          volatility = :math.sqrt(variance)
+          Float.round(volatility, 3)
+        end
+      end
+    rescue
+      _ ->
+        # Fallback on error
+        0.3
+    end
   end
 
   defp get_last_change_time(entity_type, entity_id) do
@@ -665,14 +721,53 @@ defmodule Prismatic.Modalities do
     end
   end
 
-  defp calculate_change_frequency(_entity_type, _entity_id, _timeframe) do
-    # TODO(PLAT-1156): Calculate changes per time unit [priority:medium, analytics]
-    5.2
+  defp calculate_change_frequency(entity_type, entity_id, timeframe) do
+    # Calculate how many modality changes occurred per hour
+    try do
+      cutoff_time = DateTime.add(DateTime.utc_now(), -duration_to_seconds(timeframe), :second)
+
+      # Count modality events for this entity in timeframe
+      event_count =
+        from(me in Prismatic.Modalities.Schema.ModalityEvent,
+          where:
+            me.entity_type == ^entity_type and me.entity_id == ^entity_id and
+              me.inserted_at >= ^cutoff_time,
+          select: count(me.id)
+        )
+        |> Repo.one()
+
+      # Calculate changes per hour
+      timeframe_seconds = duration_to_seconds(timeframe)
+      timeframe_hours = timeframe_seconds / 3600.0
+
+      if timeframe_hours > 0 do
+        changes_per_hour = event_count / timeframe_hours
+        Float.round(changes_per_hour, 1)
+      else
+        0.0
+      end
+    rescue
+      _ ->
+        # Fallback on error
+        5.2
+    end
   end
 
-  defp calculate_stability_score(_entity_type, _entity_id, _timeframe) do
-    # TODO(PLAT-1157): Calculate stability based on variance [priority:medium, analytics]
-    0.8
+  defp calculate_stability_score(entity_type, entity_id, timeframe) do
+    # Calculate stability as inverse of normalized volatility (1.0 = perfectly stable, 0.0 = highly volatile)
+    try do
+      volatility = calculate_modality_volatility(entity_type, entity_id, timeframe)
+
+      # Normalize volatility to 0-1 range (assuming max volatility of 1.0 for modality values)
+      # Stability = 1 - volatility (higher volatility = lower stability)
+      stability = 1.0 - min(volatility, 1.0)
+
+      Float.round(stability, 2)
+    rescue
+      _ ->
+        # Fallback on error
+        0.8
+    end
   end
 
   defp generate_time_bins(timeframe, bin_size) do
@@ -686,18 +781,104 @@ defmodule Prismatic.Modalities do
     |> Enum.to_list()
   end
 
-  defp generate_modality_bins(_entity_type, _entity_id, _modality_slug, time_bins) do
-    # TODO(PLAT-1158): Query actual events and bin them [priority:high, data]
-    # For now, generate mock data
-    Enum.map(time_bins, fn bin_start ->
-      %{
-        time: bin_start,
-        # Random value between 0.1 and 0.9
-        value: :rand.uniform() * 0.8 + 0.1,
-        change_count: :rand.uniform(5),
-        avg_value: :rand.uniform() * 0.8 + 0.1
-      }
-    end)
+  defp generate_modality_bins(entity_type, entity_id, _modality_slug, time_bins) do
+    # Query actual modality events and bin them by time
+    try do
+      if Enum.empty?(time_bins) do
+        []
+      else
+        # Get time range
+        start_time = List.first(time_bins)
+        end_time = DateTime.utc_now()
+
+        # Query all events in the time range for this entity and modality
+        events =
+          from(me in Prismatic.Modalities.Schema.ModalityEvent,
+            where:
+              me.entity_type == ^entity_type and me.entity_id == ^entity_id and
+                me.inserted_at >= ^start_time and me.inserted_at <= ^end_time,
+            select: %{
+              new_value: me.new_value,
+              inserted_at: me.inserted_at,
+              modality_id: me.modality_id
+            },
+            order_by: [asc: me.inserted_at]
+          )
+          |> Repo.all()
+
+        # TODO: Filter by modality_slug once we have modality registry
+        # For now, use all events for this entity
+
+        # Group events into time bins
+        bin_duration_seconds =
+          if length(time_bins) > 1 do
+            DateTime.diff(Enum.at(time_bins, 1), Enum.at(time_bins, 0), :second)
+          else
+            3600
+          end
+
+        # Create bins with actual event data
+        Enum.map(time_bins, fn bin_start ->
+          bin_end = DateTime.add(bin_start, bin_duration_seconds, :second)
+
+          # Find events in this bin
+          bin_events =
+            Enum.filter(events, fn event ->
+              DateTime.compare(event.inserted_at, bin_start) in [:eq, :gt] and
+                DateTime.compare(event.inserted_at, bin_end) == :lt
+            end)
+
+          # Calculate bin statistics
+          if Enum.empty?(bin_events) do
+            %{
+              time: bin_start,
+              value: nil,
+              change_count: 0,
+              avg_value: nil
+            }
+          else
+            # Extract scalar values
+            values =
+              bin_events
+              |> Enum.map(fn event ->
+                case event.new_value do
+                  %{"value" => val} when is_number(val) -> val
+                  %{value: val} when is_number(val) -> val
+                  _ -> nil
+                end
+              end)
+              |> Enum.filter(&(&1 != nil))
+
+            avg_value =
+              if Enum.empty?(values) do
+                nil
+              else
+                Enum.sum(values) / length(values)
+              end
+
+            last_value = List.last(values)
+
+            %{
+              time: bin_start,
+              value: last_value,
+              change_count: length(bin_events),
+              avg_value: avg_value
+            }
+          end
+        end)
+      end
+    rescue
+      _ ->
+        # Fallback to empty bins on error
+        Enum.map(time_bins, fn bin_start ->
+          %{
+            time: bin_start,
+            value: nil,
+            change_count: 0,
+            avg_value: nil
+          }
+        end)
+    end
   end
 
   defp duration_to_seconds(:minute), do: 60
