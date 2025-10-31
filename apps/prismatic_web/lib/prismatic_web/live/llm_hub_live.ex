@@ -309,7 +309,7 @@ defmodule PrismaticWeb.LlmHubLive do
           agent_id: agent.id,
           title: title,
           status: :active,
-          created_by: socket.assigns[:current_user]&.id || "system"
+          created_by: get_in(socket.assigns, [:current_user, :id]) || "system"
         }
 
         case create_conversation(attrs) do
@@ -472,7 +472,7 @@ defmodule PrismaticWeb.LlmHubLive do
           agent_id: agent.id,
           title: title,
           status: :active,
-          created_by: socket.assigns[:current_user]&.id || "system"
+          created_by: get_in(socket.assigns, [:current_user, :id]) || "system"
         }
 
         case create_conversation(attrs) do

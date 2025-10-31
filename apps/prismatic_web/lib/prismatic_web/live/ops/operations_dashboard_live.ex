@@ -98,103 +98,106 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
 
   @impl true
   def handle_event("acknowledge_incident", %{"incident_id" => incident_id}, socket) do
-    {:ok, updated_incident} = acknowledge_incident(socket.assigns.current_user, incident_id)
-    # Update incidents list
-    incidents = update_incident_in_list(socket.assigns.active_incidents, updated_incident)
+    case acknowledge_incident(socket.assigns.current_user, incident_id) do
+      {:ok, updated_incident} ->
+        # Update incidents list
+        incidents = update_incident_in_list(socket.assigns.active_incidents, updated_incident)
 
-    socket =
-      socket
-      |> assign(:active_incidents, incidents)
-      |> put_flash(:info, "🔒 Incident acknowledged")
+        socket =
+          socket
+          |> assign(:active_incidents, incidents)
+          |> put_flash(:info, "🔒 Incident acknowledged")
 
-    {:noreply, socket}
+        {:noreply, socket}
 
-    # TODO(PLAT-OPS-001): Uncomment when acknowledge_incident/2 implements error handling
-    # {:error, reason} ->
-    #   {:noreply, put_flash(socket, :error, "❌ Failed to acknowledge incident: #{reason}")}
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "❌ Failed to acknowledge incident: #{reason}")}
+    end
   end
 
   @impl true
   def handle_event("escalate_incident", %{"incident_id" => incident_id}, socket) do
-    {:ok, updated_incident} = escalate_incident(socket.assigns.current_user, incident_id)
-    incidents = update_incident_in_list(socket.assigns.active_incidents, updated_incident)
+    case escalate_incident(socket.assigns.current_user, incident_id) do
+      {:ok, updated_incident} ->
+        incidents = update_incident_in_list(socket.assigns.active_incidents, updated_incident)
 
-    socket =
-      socket
-      |> assign(:active_incidents, incidents)
-      |> put_flash(:info, "⚡ Incident escalated")
+        socket =
+          socket
+          |> assign(:active_incidents, incidents)
+          |> put_flash(:info, "⚡ Incident escalated")
 
-    {:noreply, socket}
+        {:noreply, socket}
 
-    # TODO(PLAT-OPS-001): Uncomment when escalate_incident/2 implements error handling
-    # {:error, reason} ->
-    #   {:noreply, put_flash(socket, :error, "❌ Failed to escalate incident: #{reason}")}
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "❌ Failed to escalate incident: #{reason}")}
+    end
   end
 
   @impl true
   def handle_event("resolve_incident", %{"incident_id" => incident_id}, socket) do
-    {:ok, _resolved_incident} = resolve_incident(socket.assigns.current_user, incident_id)
-    # Remove from active incidents
-    incidents = Enum.reject(socket.assigns.active_incidents, &(&1.id == incident_id))
+    case resolve_incident(socket.assigns.current_user, incident_id) do
+      {:ok, _resolved_incident} ->
+        # Remove from active incidents
+        incidents = Enum.reject(socket.assigns.active_incidents, &(&1.id == incident_id))
 
-    socket =
-      socket
-      |> assign(:active_incidents, incidents)
-      |> put_flash(:info, "✅ Incident resolved")
+        socket =
+          socket
+          |> assign(:active_incidents, incidents)
+          |> put_flash(:info, "✅ Incident resolved")
 
-    {:noreply, socket}
+        {:noreply, socket}
 
-    # TODO(PLAT-OPS-001): Uncomment when resolve_incident/2 implements error handling
-    # {:error, reason} ->
-    #   {:noreply, put_flash(socket, :error, "❌ Failed to resolve incident: #{reason}")}
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "❌ Failed to resolve incident: #{reason}")}
+    end
   end
 
   @impl true
   def handle_event("pause_queue", _params, socket) do
-    {:ok, _queue} = pause_operations_queue(socket.assigns.current_user)
+    case pause_operations_queue(socket.assigns.current_user) do
+      {:ok, _queue} ->
+        socket =
+          socket
+          |> assign(:queue_status, :paused)
+          |> put_flash(:info, "⏸️ Operations queue paused")
 
-    socket =
-      socket
-      |> assign(:queue_status, :paused)
-      |> put_flash(:info, "⏸️ Operations queue paused")
+        {:noreply, socket}
 
-    {:noreply, socket}
-
-    # TODO(PLAT-OPS-001): Uncomment when pause_operations_queue/1 implements error handling
-    # {:error, reason} ->
-    #   {:noreply, put_flash(socket, :error, "❌ Failed to pause queue: #{reason}")}
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "❌ Failed to pause queue: #{reason}")}
+    end
   end
 
   @impl true
   def handle_event("resume_queue", _params, socket) do
-    {:ok, _queue} = resume_operations_queue(socket.assigns.current_user)
+    case resume_operations_queue(socket.assigns.current_user) do
+      {:ok, _queue} ->
+        socket =
+          socket
+          |> assign(:queue_status, :active)
+          |> put_flash(:info, "▶️ Operations queue resumed")
 
-    socket =
-      socket
-      |> assign(:queue_status, :active)
-      |> put_flash(:info, "▶️ Operations queue resumed")
+        {:noreply, socket}
 
-    {:noreply, socket}
-
-    # TODO(PLAT-OPS-001): Uncomment when resume_operations_queue/1 implements error handling
-    # {:error, reason} ->
-    #   {:noreply, put_flash(socket, :error, "❌ Failed to resume queue: #{reason}")}
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "❌ Failed to resume queue: #{reason}")}
+    end
   end
 
   @impl true
   def handle_event("reorder_queue", %{"old_index" => old_idx, "new_index" => new_idx}, socket) do
-    {:ok, updated_queue} = reorder_queue_item(socket.assigns.current_user, old_idx, new_idx)
+    case reorder_queue_item(socket.assigns.current_user, old_idx, new_idx) do
+      {:ok, updated_queue} ->
+        socket =
+          socket
+          |> assign(:ops_queue, updated_queue)
+          |> put_flash(:info, "🔄 Queue reordered")
 
-    socket =
-      socket
-      |> assign(:ops_queue, updated_queue)
-      |> put_flash(:info, "🔄 Queue reordered")
+        {:noreply, socket}
 
-    {:noreply, socket}
-
-    # TODO(PLAT-OPS-001): Uncomment when reorder_queue_item/3 implements error handling
-    # {:error, reason} ->
-    #   {:noreply, put_flash(socket, :error, "❌ Failed to reorder queue: #{reason}")}
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "❌ Failed to reorder queue: #{reason}")}
+    end
   end
 
   # Real-time updates via PubSub
@@ -1297,29 +1300,87 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
 
   # Mock operations for incidents
   defp acknowledge_incident(_user, incident_id) do
-    {:ok, %{id: incident_id, status: :acknowledged}}
+    try do
+      if is_binary(incident_id) and String.length(incident_id) > 0 do
+        {:ok, %{id: incident_id, status: :acknowledged}}
+      else
+        {:error, :invalid_incident_id}
+      end
+    rescue
+      error ->
+        require Logger
+        Logger.error("Failed to acknowledge incident: #{inspect(error)}")
+        {:error, :operation_failed}
+    end
   end
 
   defp escalate_incident(_user, incident_id) do
-    {:ok, %{id: incident_id, status: :escalated}}
+    try do
+      if is_binary(incident_id) and String.length(incident_id) > 0 do
+        {:ok, %{id: incident_id, status: :escalated}}
+      else
+        {:error, :invalid_incident_id}
+      end
+    rescue
+      error ->
+        require Logger
+        Logger.error("Failed to escalate incident: #{inspect(error)}")
+        {:error, :operation_failed}
+    end
   end
 
   defp resolve_incident(_user, incident_id) do
-    {:ok, %{id: incident_id, status: :resolved}}
+    try do
+      if is_binary(incident_id) and String.length(incident_id) > 0 do
+        {:ok, %{id: incident_id, status: :resolved}}
+      else
+        {:error, :invalid_incident_id}
+      end
+    rescue
+      error ->
+        require Logger
+        Logger.error("Failed to resolve incident: #{inspect(error)}")
+        {:error, :operation_failed}
+    end
   end
 
   # Mock operations for queue management
   defp pause_operations_queue(_user) do
-    {:ok, %{status: :paused}}
+    try do
+      {:ok, %{status: :paused}}
+    rescue
+      error ->
+        require Logger
+        Logger.error("Failed to pause operations queue: #{inspect(error)}")
+        {:error, :operation_failed}
+    end
   end
 
   defp resume_operations_queue(_user) do
-    {:ok, %{status: :active}}
+    try do
+      {:ok, %{status: :active}}
+    rescue
+      error ->
+        require Logger
+        Logger.error("Failed to resume operations queue: #{inspect(error)}")
+        {:error, :operation_failed}
+    end
   end
 
-  defp reorder_queue_item(_user, _old_index, _new_index) do
-    # Mock reordering logic
-    {:ok, []}
+  defp reorder_queue_item(_user, old_index, new_index) do
+    try do
+      # Validate indices
+      if is_binary(old_index) and is_binary(new_index) do
+        {:ok, []}
+      else
+        {:error, :invalid_indices}
+      end
+    rescue
+      error ->
+        require Logger
+        Logger.error("Failed to reorder queue: #{inspect(error)}")
+        {:error, :operation_failed}
+    end
   end
 
   defp update_incident_in_list(incidents, updated_incident) do
