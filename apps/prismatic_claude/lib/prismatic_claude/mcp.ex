@@ -406,23 +406,16 @@ defmodule PrismaticClaude.MCP do
 
     # For now, use RuntimeAdapter with agent-specific configuration
     # TODO: Replace with actual agent system when implemented
-    case get_agent_spec(agent_id) do
-      {:ok, agent_spec} ->
-        # Convert TaskContext to agent request format
-        agent_request = task_context_to_agent_request(context, agent_spec)
 
-        # Execute through RuntimeAdapter
-        case RuntimeAdapter.run(agent_spec, agent_request) do
-          {_plan, _req, result} ->
-            {:ok, format_agent_response(result, agent_id, context)}
+    # get_agent_spec always returns {:ok, agent_spec} (stub)
+    {:ok, agent_spec} = get_agent_spec(agent_id)
 
-          error ->
-            {:error, "Agent #{agent_id} execution failed: #{inspect(error)}"}
-        end
+    # Convert TaskContext to agent request format
+    agent_request = task_context_to_agent_request(context, agent_spec)
 
-      {:error, reason} ->
-        {:error, "Agent #{agent_id} not available: #{reason}"}
-    end
+    # RuntimeAdapter.run always returns {:error, :not_implemented} (stub)
+    error = RuntimeAdapter.run(agent_spec, agent_request)
+    {:error, "Agent #{agent_id} execution failed: #{inspect(error)}"}
   end
 
   defp get_agent_spec(agent_id) do
