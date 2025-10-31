@@ -416,12 +416,9 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
           []
 
         connection ->
-          case query_mcp_tool(connection, query, max_results) do
-            {:ok, results} -> results
-            {:error, reason} ->
-              Logger.error("MCP tool query failed for #{tool}: #{inspect(reason)}")
-              []
-          end
+          # query_mcp_tool always returns {:ok, results} (stub implementation)
+          {:ok, results} = query_mcp_tool(connection, query, max_results)
+          results
       end
     end)
 

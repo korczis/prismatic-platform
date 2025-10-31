@@ -13,6 +13,7 @@ defmodule Prismatic.Prompts.PromptQueue do
 
   alias Prismatic.Repo
   alias Prismatic.Prompts.{QueueItem, QueueRun, Scorer}
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
 
   @table :prompt_queue_cache
   @dequeue_batch_size 25
@@ -74,6 +75,9 @@ defmodule Prismatic.Prompts.PromptQueue do
       {:ok, item} ->
         # Update ETS cache
         :ets.insert(@table, {item.uuid, item})
+
+        # Emit mycelial event
+        emit_item_enqueued(item)
 
         # Emit telemetry
         :telemetry.execute(
@@ -142,6 +146,9 @@ defmodule Prismatic.Prompts.PromptQueue do
           # Update cache
           :ets.insert(@table, {locked_item.uuid, locked_item})
 
+          # Emit mycelial event
+          emit_item_started(locked_item, worker_id)
+
           # Emit telemetry
           :telemetry.execute(
             [:prismatic, :prompt_queue, :dequeue],
@@ -199,6 +206,9 @@ defmodule Prismatic.Prompts.PromptQueue do
       # Update cache
       :ets.insert(@table, {uuid, updated_item})
 
+      # Emit mycelial event
+      emit_item_finished(item, metrics_with_score)
+
       # Emit telemetry with score
       :telemetry.execute(
         [:prismatic, :prompt_queue, :finish],
@@ -239,6 +249,9 @@ defmodule Prismatic.Prompts.PromptQueue do
       # Update cache
       :ets.insert(@table, {uuid, updated_item})
 
+      # Emit mycelial event
+      emit_item_failed(item, error, metrics_with_score)
+
       # Emit telemetry with score
       :telemetry.execute(
         [:prismatic, :prompt_queue, :finish],
@@ -270,6 +283,9 @@ defmodule Prismatic.Prompts.PromptQueue do
 
       # Update cache
       :ets.insert(@table, {uuid, updated_item})
+
+      # Emit mycelial event
+      emit_item_retry(item, updated_item)
 
       # Emit telemetry
       :telemetry.execute(
@@ -584,5 +600,101 @@ defmodule Prismatic.Prompts.PromptQueue do
         Logger.warning("Failed to calculate score for #{item.uuid}: #{inspect(reason)}")
         Map.put(metrics, :score, 0.0)
     end
+  end
+
+  ## Mycelial Event Emission Functions
+
+  defp emit_item_enqueued(item) do
+    RuntimeAdapter.step_enqueued(
+      item.uuid,
+      item.uuid,
+      %{
+        source: item.source,
+        client: item.client,
+        priority: item.priority,
+        payload_size: byte_size(inspect(item.payload))
+      },
+      :prompt_queue_orchestrator,
+      "prompt-queue"
+    )
+
+    :ok
+  end
+
+  defp emit_item_started(item, worker_id) do
+    RuntimeAdapter.step_started(
+      item.uuid,
+      item.uuid,
+      %{
+        worker_id: to_string(worker_id),
+        attempt: item.attempt,
+        source: item.source,
+        client: item.client
+      },
+      :prompt_queue_orchestrator,
+      "prompt-queue"
+    )
+
+    :ok
+  end
+
+  defp emit_item_finished(item, metrics) do
+    RuntimeAdapter.step_finished(
+      item.uuid,
+      item.uuid,
+      :success,
+      %{
+        source: item.source,
+        client: item.client,
+        latency_ms: Map.get(metrics, :latency_ms) || 0,
+        tokens_used: Map.get(metrics, :tokens_used),
+        cost_cents: Map.get(metrics, :cost_cents),
+        score: Map.get(metrics, :score) || 0.0,
+        attempt: item.attempt
+      },
+      Map.get(metrics, :latency_ms) || 0,
+      :prompt_queue_orchestrator,
+      "prompt-queue"
+    )
+
+    :ok
+  end
+
+  defp emit_item_failed(item, error, metrics) do
+    RuntimeAdapter.step_failed(
+      item.uuid,
+      item.uuid,
+      error,
+      %{
+        source: item.source,
+        client: item.client,
+        attempt: item.attempt,
+        latency_ms: Map.get(metrics, :latency_ms) || 0,
+        score: 0.0
+      },
+      :prompt_queue_orchestrator,
+      "prompt-queue"
+    )
+
+    :ok
+  end
+
+  defp emit_item_retry(original_item, updated_item) do
+    RuntimeAdapter.step_retry(
+      updated_item.uuid,
+      updated_item.uuid,
+      original_item.uuid,
+      updated_item.attempt,
+      %{
+        source: updated_item.source,
+        client: updated_item.client,
+        priority: updated_item.priority,
+        reason: "automatic_retry"
+      },
+      :prompt_queue_orchestrator,
+      "prompt-queue"
+    )
+
+    :ok
   end
 end

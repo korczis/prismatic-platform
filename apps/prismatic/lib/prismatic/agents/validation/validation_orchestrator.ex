@@ -93,9 +93,10 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
   use Prismatic.Agents.Agent
   require Logger
 
-  alias PrismaticCore.Schema.ValidationSession
-  alias Prismatic.Repo
   alias Prismatic.Blackboard
+  alias Prismatic.Repo
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
+  alias PrismaticCore.Schema.ValidationSession
 
   # Agent configuration
   @agent_capabilities [
@@ -240,12 +241,40 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
       "Starting validation orchestration for investigation #{investigation_id} with #{length(findings)} findings"
     )
 
+    # Generate session ID for tracking
+    session_id = "validation-#{investigation_id}-#{System.unique_integer([:positive])}"
+
+    # Emit mycelial step_enqueued event
+    RuntimeAdapter.step_enqueued(
+      session_id,
+      session_id,
+      :validation_orchestrator,
+      "validation-#{investigation_id}",
+      %{
+        investigation_id: investigation_id,
+        validation_type: validation_type,
+        findings_count: length(findings),
+        requirements: requirements
+      }
+    )
+
     start_time = System.monotonic_time(:millisecond)
 
     with {:ok, session} <-
            create_validation_session(investigation_id, validation_type, requirements),
          {:ok, workflow} <-
            select_validation_workflow(validation_type, requirements, custom_state),
+         _ <- RuntimeAdapter.step_started(
+           session_id,
+           session_id,
+           :validation_orchestrator,
+           "validation-#{investigation_id}",
+           %{
+             workflow_name: workflow.name,
+             workflow_type: validation_type,
+             findings_count: length(findings)
+           }
+         ),
          {:ok, orchestration_result} <-
            execute_validation_workflow(session, workflow, findings, requirements, custom_state),
          {:ok, aggregated_result} <-
@@ -254,6 +283,23 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
          {:ok, _} <-
            publish_orchestration_to_blackboard(investigation_id, session, aggregated_result) do
       orchestration_time = System.monotonic_time(:millisecond) - start_time
+
+      # Emit mycelial step_finished event
+      RuntimeAdapter.step_finished(
+        session_id,
+        session_id,
+        "ok",
+        %{
+          investigation_id: investigation_id,
+          validation_type: validation_type,
+          overall_status: aggregated_result.overall_status,
+          combined_confidence: aggregated_result.combined_confidence,
+          findings_validated: length(findings)
+        },
+        orchestration_time,
+        :validation_orchestrator,
+        "validation-#{investigation_id}"
+      )
 
       updated_metrics =
         update_performance_metrics(
@@ -288,6 +334,20 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     else
       {:error, reason} ->
         Logger.error("Validation orchestration failed: #{inspect(reason)}")
+
+        # Emit mycelial step_failed event
+        RuntimeAdapter.step_failed(
+          session_id,
+          session_id,
+          inspect(reason),
+          %{
+            investigation_id: investigation_id,
+            validation_type: validation_type,
+            findings_count: length(findings)
+          },
+          :validation_orchestrator,
+          "validation-#{investigation_id}"
+        )
 
         # Update error recovery count
         updated_custom_state = %{

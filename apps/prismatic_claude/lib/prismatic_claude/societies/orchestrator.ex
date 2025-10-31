@@ -27,6 +27,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   alias PrismaticClaude.Launcher
   alias PrismaticClaude.Replay.Aggregator
   alias PrismaticClaude.Societies.Audit
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
 
   @storage_base "evolution/societies"
   @max_concurrent_runs_default 2
@@ -58,6 +59,9 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   def launch_society(plan) do
     with :ok <- validate_plan(plan),
          {:ok, session_id} <- start_orchestration_session(plan) do
+      # Emit mycelial event
+      emit_session_enqueued(session_id, plan)
+
       # Emit telemetry
       :telemetry.execute([:society, :launch, :started], %{}, %{
         society: plan.society_id,
@@ -132,6 +136,9 @@ defmodule PrismaticClaude.Societies.Orchestrator do
         updated_session = %{session | status: "cancelled", cancelled_at: DateTime.utc_now()}
         persist_session_status(session_id, updated_session)
 
+        # Emit mycelial session_failed event (cancellation is a type of failure)
+        emit_session_failed(session_id, session, "cancelled_by_user")
+
         # Remove from active sessions
         new_active_sessions = Map.delete(state.active_sessions, session_id)
 
@@ -186,6 +193,9 @@ defmodule PrismaticClaude.Societies.Orchestrator do
         {:noreply, state}
 
       session ->
+        # Emit session started event
+        emit_session_started(session_id, session)
+
         # Begin orchestration
         updated_session = start_agent_runs(session)
         new_active_sessions = Map.put(state.active_sessions, session_id, updated_session)
@@ -399,17 +409,23 @@ defmodule PrismaticClaude.Societies.Orchestrator do
     # Persist final report
     Storage.put(@storage_base, "#{session.id}/eval_report.json", Jason.encode!(eval_report))
 
+    # Calculate duration
+    duration_ms = DateTime.diff(DateTime.utc_now(), session.started_at, :millisecond)
+
+    # Emit mycelial session_completed event
+    emit_session_completed(session.id, session, duration_ms)
+
     # Record completion audit
     Audit.record_event(session.id, "society.session.completed", %{
       session_id: session.id,
       total_runs: length(session.completed_runs),
-      duration_ms: DateTime.diff(DateTime.utc_now(), session.started_at, :millisecond)
+      duration_ms: duration_ms
     })
 
     # Emit telemetry
     :telemetry.execute([:society, :launch, :completed], %{
       runs_total: length(session.completed_runs),
-      duration_ms: DateTime.diff(DateTime.utc_now(), session.started_at, :millisecond)
+      duration_ms: duration_ms
     }, %{
       society: session.society_id
     })
@@ -470,5 +486,82 @@ defmodule PrismaticClaude.Societies.Orchestrator do
     else
       0
     end
+  end
+
+  ## Private Functions - Mycelial Event Emissions
+
+  defp emit_session_enqueued(session_id, plan) do
+    RuntimeAdapter.step_enqueued(
+      session_id,
+      session_id,
+      %{
+        society_id: plan.society_id,
+        agents_count: length(plan.agents),
+        sample_size: plan.plan_config[:sample_size] || @default_sample_size,
+        max_concurrent_runs: plan.plan_config[:max_concurrent_runs] || @max_concurrent_runs_default,
+        launch_mode: plan.launch_mode,
+        irc_enabled: plan.irc_enabled,
+        mcp_enabled: plan.mcp_enabled
+      },
+      :societies_orchestrator,
+      plan.society_id
+    )
+
+    :ok
+  end
+
+  defp emit_session_started(session_id, session) do
+    RuntimeAdapter.step_started(
+      session_id,
+      session_id,
+      %{
+        society_id: session.society_id,
+        agents_count: length(session.agents),
+        total_planned_runs: session.total_planned_runs,
+        launch_mode: session.launch_mode,
+        phase: :agent_runs_orchestration
+      },
+      :societies_orchestrator,
+      session.society_id
+    )
+
+    :ok
+  end
+
+  defp emit_session_completed(session_id, session, duration_ms) do
+    RuntimeAdapter.step_finished(
+      session_id,
+      session_id,
+      :success,
+      %{
+        society_id: session.society_id,
+        total_runs: length(session.completed_runs),
+        agents_count: length(session.agents),
+        progress_percent: 100
+      },
+      duration_ms,
+      :societies_orchestrator,
+      session.society_id
+    )
+
+    :ok
+  end
+
+  defp emit_session_failed(session_id, session, reason) do
+    RuntimeAdapter.step_failed(
+      session_id,
+      session_id,
+      reason,
+      %{
+        society_id: session.society_id,
+        completed_runs: length(session.completed_runs),
+        cancelled_runs: length(session.active_runs),
+        reason: reason
+      },
+      :societies_orchestrator,
+      session.society_id
+    )
+
+    :ok
   end
 end

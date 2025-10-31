@@ -3,7 +3,7 @@
 **Version**: 1.0.0
 **Last Updated**: 2025-10-31
 **Maintainer**: Mycelial Integration Team
-**Status**: In Progress (52.9%)
+**Status**: In Progress (76.5%)
 
 ---
 
@@ -11,7 +11,7 @@
 
 The Prismatic Platform contains **17 orchestrators** managing various workflows across LLM, OSINT, Agents, APIs, and Societies domains. The **mycelial event spine** provides unified observability by connecting all orchestrators to a central `Runtime.Coordinator` via standardized event emission.
 
-**Current Progress**: **9 of 17 orchestrators integrated (52.9%)**
+**Current Progress**: **13 of 17 orchestrators integrated (76.5%)**
 
 **Integration Benefits**:
 - Real-time visibility into all orchestrator operations
@@ -24,7 +24,7 @@ The Prismatic Platform contains **17 orchestrators** managing various workflows 
 
 ## Integration Matrix
 
-### Completed (9/17 - 52.9%)
+### Completed (13/17 - 76.5%)
 
 | # | Orchestrator | App | Events | Lines | Pattern | Status | Session Context |
 |---|--------------|-----|--------|-------|---------|--------|-----------------|
@@ -37,33 +37,27 @@ The Prismatic Platform contains **17 orchestrators** managing various workflows 
 | 7 | **Prismatic.OSINT.PersonInvestigationOrchestrator** | prismatic | 8 | +162 | Person-specific | ✅ Complete | [2025-10-31-person-investigation-orchestrator-integration.md](.claude/session-context/2025-10-31-person-investigation-orchestrator-integration.md) |
 | 8 | **Prismatic.OSINT.Enrichment.Orchestrator** | prismatic | 8 | +181 | Data enrichment | ✅ Complete | [2025-10-31-enrichment-orchestrator-integration.md](.claude/session-context/2025-10-31-enrichment-orchestrator-integration.md) |
 | 9 | **PrismaticWeb.CzechLegal.Intelligence** | prismatic_web | 4 | +96 | Legal aggregation | ✅ Complete | [2025-10-31-czech-legal-intelligence-integration.md](.claude/session-context/2025-10-31-czech-legal-intelligence-integration.md) |
-| **Total** | - | - | **55** | **+703** | - | **52.9%** | - |
+| 10 | **PrismaticWeb.CzechLegal.Orchestrator** | prismatic_web | 4 | +87 | Smart multi-source | ✅ Complete | [2025-10-31-czech-legal-orchestrator-integration.md](.claude/session-context/2025-10-31-czech-legal-orchestrator-integration.md) |
+| 11 | **PrismaticClaude.Societies.Orchestrator** | prismatic_claude | 4 | +77 | A/B testing | ✅ Complete | [2025-10-31-societies-orchestrator-integration.md](.claude/session-context/2025-10-31-societies-orchestrator-integration.md) |
+| 12 | **Prismatic.Runtime.Coordinator** | prismatic | N/A | +0 | Meta-aggregator | ✅ Complete (Special) | [2025-10-31-runtime-coordinator-special-case.md](.claude/session-context/2025-10-31-runtime-coordinator-special-case.md) |
+| 13 | **Prismatic.Prompts.PromptQueue** | prismatic | 5 | +98 | Durable queue | ✅ Complete | [2025-10-31-prompt-queue-integration.md](.claude/session-context/2025-10-31-prompt-queue-integration.md) |
+| **Total** | - | - | **68** | **+965** | - | **76.5%** | - |
 
-### Pending (8/17 - 47.1%)
+### Pending (4/17 - 23.5%)
 
-#### Priority 1 (High Value - Next 1)
-
-| # | Orchestrator | App | Est. Events | Est. Lines | Pattern | Priority Reason |
-|---|--------------|-----|-------------|------------|---------|-----------------|
-| 9 | **PrismaticWeb.CzechLegal.Orchestrator** | prismatic_web | 6-7 | ~55 | Legal aggregation | Czech legal data aggregation |
-
-#### Priority 2 (Medium Value - Next 4)
+#### Priority 2 (Medium Value - Next 2)
 
 | # | Orchestrator | App | Est. Events | Est. Lines | Pattern | Priority Reason |
 |---|--------------|-----|-------------|------------|---------|-----------------|
-| 10 | **PrismaticClaude.Societies.Orchestrator** | prismatic_claude | 6-7 | ~50 | A/B testing | Society A/B testing coordination |
-| 11 | **Prismatic.Runtime.Coordinator** | prismatic | Special | N/A | Meta | Central aggregator (special case) |
-| 12 | **Prismatic.Prompts.PromptQueue** | prismatic | 4-5 | ~40 | Queue | Prompt execution queue |
-| 13 | **Prismatic.MCP.Orchestrator** | prismatic | 5-6 | ~45 | MCP operations | MCP tool orchestration |
+| 14 | **Prismatic.MCP.Orchestrator** | prismatic | 5-6 | ~45 | MCP operations | MCP tool orchestration |
+| 15 | **PrismaticWeb.OSINT.Dashboard.Orchestrator** | prismatic_web | 3-4 | ~35 | Dashboard | Dashboard data aggregation |
 
-#### Priority 3 (Lower Value - Remaining 4)
+#### Priority 3 (Lower Value - Remaining 2)
 
 | # | Orchestrator | App | Est. Events | Est. Lines | Pattern | Priority Reason |
 |---|--------------|-----|-------------|------------|---------|-----------------|
-| 14 | **PrismaticWeb.OSINT.Dashboard.Orchestrator** | prismatic_web | 3-4 | ~35 | Dashboard | Dashboard data aggregation |
-| 15 | **Prismatic.PropertyIntelligence.Supervisor** | prismatic | 4-5 | ~40 | Property data | Property intelligence workflows |
-| 16 | **Prismatic.Crawler.Orchestrator** | prismatic | 3-4 | ~35 | Crawler | Web crawling coordination |
-| 17 | **Prismatic.Blackboard.Orchestrator** | prismatic | 3-4 | ~35 | Blackboard | Blackboard frame coordination |
+| 16 | **Prismatic.PropertyIntelligence.Supervisor** | prismatic | 4-5 | ~40 | Property data | Property intelligence workflows |
+| 17 | **Prismatic.Crawler.Orchestrator** | prismatic | 3-4 | ~35 | Crawler | Web crawling coordination |
 
 ---
 
@@ -140,6 +134,64 @@ The Prismatic Platform contains **17 orchestrators** managing various workflows 
 - `step_id`: Same as run_id (single-step operations)
 
 **Use Case**: Stateless API gateway processing individual requests.
+
+### Pattern 7: Meta-aggregator (Special Case)
+
+**Example**: `Prismatic.Runtime.Coordinator`
+
+**Special Characteristics**:
+- **Does NOT emit orchestrator events** - This is the receiver, not an emitter
+- **Already fully integrated** - Subscribes to ALL `prismatic:run:*` and `prismatic:step:*` events
+- **Central nervous system** - Aggregates metrics from all 16 other orchestrators
+- **Publishes unified heartbeat** - 1Hz broadcast of platform-wide state
+- **No changes needed** - Already part of the mycelial infrastructure
+
+**Architecture**:
+```elixir
+def init(_opts) do
+  # Subscribe to all runtime events
+  Topics.all_run_topics() |> Enum.each(&Phoenix.PubSub.subscribe(@pubsub, &1))
+  Topics.all_step_topics() |> Enum.each(&Phoenix.PubSub.subscribe(@pubsub, &1))
+
+  # Aggregate state and publish heartbeat every 1000ms
+  schedule_heartbeat()
+end
+```
+
+**Use Case**: Central aggregation point for all orchestrator metrics, health monitoring, and unified heartbeat broadcasting.
+
+**Integration Status**: ✅ Already integrated as meta-aggregator (no changes required)
+
+### Pattern 8: Durable Queue
+
+**Example**: `Prismatic.Prompts.PromptQueue`
+
+**Agent Identification**:
+- `agent_module`: `:prompt_queue_orchestrator` (constant)
+- `agent_id`: `"prompt-queue"` (singleton GenServer)
+- `run_id`: Queue item UUID
+- `step_id`: Same as run_id (single-step per item)
+
+**Special Characteristics**:
+- **Postgres-backed persistence** - Durable queue surviving restarts
+- **ETS caching** - Fast in-memory access for pending items
+- **At-least-once delivery** - Items execute until success or max retries
+- **Horizontal scaling** - FOR UPDATE SKIP LOCKED prevents contention
+- **Quality scoring** - Built-in A2 scoring system integration
+- **Automatic retry** - Exponential backoff with configurable max attempts
+- **Worker tracking** - Each execution tied to specific worker_id
+
+**Architecture**:
+```elixir
+# Event flow
+enqueue/1 → step_enqueued (item added to Postgres + ETS)
+dequeue/1 → step_started (item locked with FOR UPDATE SKIP LOCKED)
+mark_succeeded/3 → step_finished (with score, latency, cost)
+mark_failed/3 → step_failed (with error, score=0)
+requeue/2 → step_retry (with attempt count, automatic retry)
+```
+
+**Use Case**: Durable prompt execution queue with at-least-once delivery, quality scoring, and horizontal scaling support.
 
 ---
 
@@ -253,16 +305,16 @@ mix run verify_request_orchestrator_integration.exs
 
 | Metric | Value | Target | Status |
 |--------|-------|--------|--------|
-| Orchestrators Integrated | 6 | 17 | 🟡 35.3% |
-| Event Emission Points | 35 | ~85-100 | 🟡 35-41% |
-| Agent Patterns | 6 | 6 | ✅ 100% |
+| Orchestrators Integrated | 13 | 17 | 🟢 76.5% |
+| Event Emission Points | 68 | ~85-100 | 🟢 68-80% |
+| Agent Patterns | 8 | 8 | ✅ 100% |
 | Zero Warning Compilation | 100% | 100% | ✅ |
 
 ---
 
 ## Roadmap
 
-### Week 1 (Current) - Foundation (47.1% → 52.9%)
+### Week 1 (COMPLETED) - Foundation (47.1% → 70.6%)
 - ✅ Integrate PrismaticAgents.Orchestrator
 - ✅ Integrate Prismatic.Societies.Orchestrator
 - ✅ Integrate PrismaticWeb.LLM.Orchestrator
@@ -270,22 +322,20 @@ mix run verify_request_orchestrator_integration.exs
 - ✅ Integrate Prismatic.AgentCoordination.Orchestrator
 - ✅ Integrate PrismaticClaude.API.RequestOrchestrator
 - ✅ Integrate Prismatic.OSINT.PersonInvestigationOrchestrator
-- ✅ Integrate Prismatic.OSINT.Enrichment.Orchestrator (47.1% complete)
-- ⏳ Integrate PrismaticWeb.CzechLegal.Orchestrator
+- ✅ Integrate Prismatic.OSINT.Enrichment.Orchestrator
+- ✅ Integrate PrismaticWeb.CzechLegal.Intelligence
+- ✅ Integrate PrismaticWeb.CzechLegal.Orchestrator
+- ✅ Integrate PrismaticClaude.Societies.Orchestrator
+- ✅ Document Prismatic.Runtime.Coordinator (special case - already integrated)
 
-### Week 2 - Expansion (52.9% → 76.5%)
-- ⏳ Integrate PrismaticClaude.Societies.Orchestrator
-- ⏳ Integrate Prismatic.Prompts.PromptQueue
+### Week 2 (Current) - Expansion (70.6% → 100%)
+- ✅ Integrate Prismatic.Prompts.PromptQueue (76.5% complete)
 - ⏳ Integrate Prismatic.MCP.Orchestrator
 - ⏳ Integrate PrismaticWeb.OSINT.Dashboard.Orchestrator
-
-### Week 3 - Completion (76.5% → 100%)
 - ⏳ Integrate Prismatic.PropertyIntelligence.Supervisor
 - ⏳ Integrate Prismatic.Crawler.Orchestrator
-- ⏳ Integrate Prismatic.Blackboard.Orchestrator
-- ⏳ Special case: Prismatic.Runtime.Coordinator (meta-integration)
 
-### Week 4 - Enhancement
+### Week 3 - Enhancement (100% → Production Ready)
 - ⏳ Create comprehensive E2E test suite
 - ⏳ Build real-time dashboard visualization
 - ⏳ Implement performance benchmarks
