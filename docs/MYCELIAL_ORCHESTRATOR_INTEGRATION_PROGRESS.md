@@ -3,7 +3,7 @@
 **Version**: 1.0.0
 **Last Updated**: 2025-10-31
 **Maintainer**: Mycelial Integration Team
-**Status**: In Progress (47.1%)
+**Status**: In Progress (52.9%)
 
 ---
 
@@ -11,7 +11,7 @@
 
 The Prismatic Platform contains **17 orchestrators** managing various workflows across LLM, OSINT, Agents, APIs, and Societies domains. The **mycelial event spine** provides unified observability by connecting all orchestrators to a central `Runtime.Coordinator` via standardized event emission.
 
-**Current Progress**: **8 of 17 orchestrators integrated (47.1%)**
+**Current Progress**: **9 of 17 orchestrators integrated (52.9%)**
 
 **Integration Benefits**:
 - Real-time visibility into all orchestrator operations
@@ -24,7 +24,7 @@ The Prismatic Platform contains **17 orchestrators** managing various workflows 
 
 ## Integration Matrix
 
-### Completed (8/17 - 47.1%)
+### Completed (9/17 - 52.9%)
 
 | # | Orchestrator | App | Events | Lines | Pattern | Status | Session Context |
 |---|--------------|-----|--------|-------|---------|--------|-----------------|
@@ -36,9 +36,10 @@ The Prismatic Platform contains **17 orchestrators** managing various workflows 
 | 6 | **PrismaticClaude.API.RequestOrchestrator** | prismatic_claude | 6 | +46 | API Gateway | ✅ Complete | [2025-10-31-request-orchestrator-mycelial-integration.md](.claude/session-context/2025-10-31-request-orchestrator-mycelial-integration.md) |
 | 7 | **Prismatic.OSINT.PersonInvestigationOrchestrator** | prismatic | 8 | +162 | Person-specific | ✅ Complete | [2025-10-31-person-investigation-orchestrator-integration.md](.claude/session-context/2025-10-31-person-investigation-orchestrator-integration.md) |
 | 8 | **Prismatic.OSINT.Enrichment.Orchestrator** | prismatic | 8 | +181 | Data enrichment | ✅ Complete | [2025-10-31-enrichment-orchestrator-integration.md](.claude/session-context/2025-10-31-enrichment-orchestrator-integration.md) |
-| **Total** | - | - | **51** | **+607** | - | **47.1%** | - |
+| 9 | **PrismaticWeb.CzechLegal.Intelligence** | prismatic_web | 4 | +96 | Legal aggregation | ✅ Complete | [2025-10-31-czech-legal-intelligence-integration.md](.claude/session-context/2025-10-31-czech-legal-intelligence-integration.md) |
+| **Total** | - | - | **55** | **+703** | - | **52.9%** | - |
 
-### Pending (9/17 - 52.9%)
+### Pending (8/17 - 47.1%)
 
 #### Priority 1 (High Value - Next 1)
 

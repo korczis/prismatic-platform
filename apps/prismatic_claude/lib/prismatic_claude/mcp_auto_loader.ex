@@ -28,8 +28,6 @@ defmodule PrismaticClaude.McpAutoLoader do
   use GenServer
   require Logger
 
-  alias PrismaticClaude.Mcp
-
   @config_path ".claude/mcp-servers.json"
   @health_check_interval 30_000  # 30 seconds
   @retry_max_attempts 3
