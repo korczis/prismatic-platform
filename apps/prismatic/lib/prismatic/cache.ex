@@ -201,7 +201,8 @@ defmodule Prismatic.Cache do
       # Stored as "tenant-1:user:123" in Redis
   """
   @spec put(namespace(), key(), value(), keyword()) :: :ok | {:error, term()}
-  def put(namespace, key, value, opts) when is_binary(namespace) and is_binary(key) and is_list(opts) do
+  def put(namespace, key, value, opts)
+      when is_binary(namespace) and is_binary(key) and is_list(opts) do
     namespaced_key = build_namespaced_key(namespace, key)
     put(namespaced_key, value, opts)
   end
