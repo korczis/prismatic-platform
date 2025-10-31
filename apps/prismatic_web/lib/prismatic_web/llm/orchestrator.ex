@@ -29,6 +29,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
 
   use GenServer
 
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias PrismaticWeb.LLM.CostTracker
   alias PrismaticWeb.LLM.MemoryManager
   alias PrismaticWeb.LLM.Providers.AnthropicAdapter
@@ -169,6 +170,21 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     priority = Keyword.get(opts, :priority, :normal)
     timeout = Keyword.get(opts, :timeout, 30_000)
 
+    # Emit mycelial step_enqueued event
+    RuntimeAdapter.step_enqueued(
+      request_id,
+      request_id,
+      :llm_orchestrator,
+      "llm-orchestrator-#{request_id}",
+      %{
+        provider: request.agent.provider,
+        model: request.agent.model,
+        priority: priority,
+        conversation_id: Map.get(request, :conversation_id),
+        message_count: length(Map.get(request, :messages, []))
+      }
+    )
+
     # Check if we should queue or process immediately
     if should_queue_request?(state, priority) do
       queued_request = %{
@@ -270,6 +286,37 @@ defmodule PrismaticWeb.LLM.Orchestrator do
         # Update circuit breaker
         new_breakers =
           update_circuit_breaker(state.circuit_breakers, request_info.provider, result)
+
+        # Emit mycelial step_finished or step_failed event
+        case result do
+          {:ok, response} ->
+            RuntimeAdapter.step_finished(
+              request_id,
+              request_id,
+              "ok",
+              %{
+                provider: request_info.provider,
+                tokens: Map.get(response, :total_tokens, 0),
+                model: Map.get(response, :model)
+              },
+              duration,
+              :llm_orchestrator,
+              "llm-orchestrator-#{request_id}"
+            )
+
+          {:error, reason} ->
+            RuntimeAdapter.step_failed(
+              request_id,
+              request_id,
+              inspect(reason),
+              %{
+                provider: request_info.provider,
+                duration_ms: duration
+              },
+              :llm_orchestrator,
+              "llm-orchestrator-#{request_id}"
+            )
+        end
 
         # Reply to caller if still waiting
         if request_info.from do
@@ -481,6 +528,19 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     case get_available_provider(provider, state.circuit_breakers) do
       {:ok, selected_provider} ->
         adapter_module = state.providers[selected_provider]
+
+        # Emit mycelial step_started event
+        RuntimeAdapter.step_started(
+          request_id,
+          request_id,
+          :llm_orchestrator,
+          "llm-orchestrator-#{request_id}",
+          %{
+            provider: selected_provider,
+            adapter: adapter_module,
+            conversation_id: Map.get(request, :conversation_id)
+          }
+        )
 
         # Start async request processing
         spawn_link(fn ->
