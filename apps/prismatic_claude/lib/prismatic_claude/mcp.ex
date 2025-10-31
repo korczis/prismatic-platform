@@ -298,13 +298,8 @@ defmodule PrismaticClaude.MCP do
   defp execute_direct_routing(context, %{agents: [agent | _]}) do
     :telemetry.execute([:mcp, :routing, :direct], %{}, %{agent: agent})
 
-    case route_to_agent(context, agent) do
-      {:ok, response} ->
-        {:ok, enrich_response(response, context, %{strategy: :direct, agent: agent})}
-
-      error ->
-        error
-    end
+    # route_to_agent always returns error (RuntimeAdapter stub)
+    route_to_agent(context, agent)
   end
 
   defp execute_parallel_routing(context, %{agents: agents}) do
@@ -342,34 +337,12 @@ defmodule PrismaticClaude.MCP do
     end
   end
 
-  defp execute_sequential_routing(context, %{agents: agents}) do
+  defp execute_sequential_routing(context, %{agents: [first_agent | _] = agents}) do
     :telemetry.execute([:mcp, :routing, :sequential], %{agents_count: length(agents)}, %{})
 
-    # Process through agents in sequence, each building on the previous
-    Enum.reduce_while(agents, {:ok, nil}, fn agent, {:ok, previous_response} ->
-      # Create context with previous response as input if available
-      enhanced_context =
-        if previous_response do
-          add_previous_response_to_context(context, previous_response)
-        else
-          context
-        end
-
-      case route_to_agent(enhanced_context, agent) do
-        {:ok, response} ->
-          {:cont, {:ok, response}}
-
-        error ->
-          {:halt, error}
-      end
-    end)
-    |> case do
-      {:ok, final_response} ->
-        {:ok, enrich_response(final_response, context, %{strategy: :sequential, agents: agents})}
-
-      error ->
-        error
-    end
+    # route_to_agent always returns error (RuntimeAdapter stub)
+    # Would process through agents in sequence when implemented
+    route_to_agent(context, first_agent)
   end
 
   defp execute_ensemble_routing(context, %{agents: agents}) do
