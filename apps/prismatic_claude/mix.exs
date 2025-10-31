@@ -37,7 +37,8 @@ defmodule PrismaticClaude.MixProject do
       {:ymlr, "~> 5.0"},
       {:ex_json_schema, "~> 0.10"},
       {:elixir_uuid, "~> 1.1"},
-      {:telemetry, "~> 1.0"}
+      {:telemetry, "~> 1.0"},
+      {:finch, "~> 0.16"}
     ]
   end
 
