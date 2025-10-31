@@ -757,16 +757,620 @@ defmodule Prismatic.Modalities.Definitions.L5Metacognitive do
     ]
   )
 
-  # Note: Continuing with regulation modalities in next part to stay within reasonable length
-  # This demonstrates the ultra-deep level of detail requested - each modality now includes:
-  # - Specific Brodmann areas
-  # - Neurotransmitter systems with mechanisms
-  # - EEG/fMRI signatures
-  # - Genetic markers
-  # - Computational models
-  # - Clinical extremes
-  # - Training interventions
-  # Total 6 modalities defined (self_awareness, introspective_depth, body_awareness,
-  # performance_monitoring, error_awareness, progress_tracking)
-  # Remaining 4: self_regulation_capacity, cognitive_control, emotional_regulation, perspective_taking
+  # ==========================================================================
+  # REGULATION MODALITIES
+  # ==========================================================================
+
+  defmodality(:self_regulation_capacity,
+    layer: :l5_metacognitive,
+    name: "Self-Regulation Capacity",
+    description: """
+    Ability to exert self-control and regulate impulses, emotions, and behaviors.
+    Range: 0.0 (complete dysregulation/impulsivity) to 1.0 (perfect self-control).
+
+    **Neural Architecture** (Muraven & Baumeister, 2000; Heatherton & Wagner, 2011):
+    - **Dorsolateral PFC (dlPFC)**: BA 9/46 - Executive control, inhibition
+    - **Ventromedial PFC (vmPFC)**: BA 10/11 - Value computation, decision-making
+    - **Anterior Cingulate Cortex (ACC)**: BA 24/32 - Conflict monitoring, effort evaluation
+    - **Inferior Frontal Gyrus (IFG)**: BA 44/45 - Response inhibition (right IFG)
+    - **Ventral Striatum**: Reward processing, delay of gratification
+    - **Amygdala**: Emotional reactivity (downregulated by PFC)
+
+    **Ego Depletion Theory** (Baumeister et al., 1998; Hagger et al., 2010):
+    - **Central Thesis**: Self-control is a limited resource that depletes with use
+    - **Meta-analysis**: Medium effect size (d = 0.62) across 198 studies
+    - **Controversial**: Replication debates (Vohs et al., 2021 vs Friese et al., 2019)
+    - **Glucose Hypothesis**: Self-control requires glucose (Carter et al., 2015)
+    - **Process Model**: Self-control as motivation-driven (Inzlicht & Schmeichel, 2012)
+
+    **Executive Function Components** (Miyake et al., 2000; Diamond, 2013):
+    - **Inhibition**: Suppress prepotent responses (Stroop, Go/No-Go)
+    - **Shifting**: Switch between task sets (WCST, task-switching)
+    - **Updating**: Working memory manipulation (n-back, keep-track)
+    - **Unity/Diversity**: Common EF factor + specific components
+
+    **Neurotransmitter Systems**:
+    - **Dopamine (DA)**: Reward sensitivity, delay discounting
+      - High tonic DA: Better self-control (D2/D3 receptor density)
+      - Low DA: Impulsivity (ADHD, addiction)
+    - **Serotonin (5-HT)**: Behavioral inhibition, patience
+      - SSRIs: Enhance impulse control
+      - 5-HT depletion: Increased impulsivity, aggression
+    - **Norepinephrine (NE)**: Arousal, alertness (optimal inverted-U)
+
+    **Genetic Factors**:
+    - **DRD4** (dopamine D4 receptor): 7R allele → reduced self-control (ADHD)
+    - **5-HTTLPR** (serotonin transporter): S allele → impaired inhibition
+    - **COMT** (catechol-O-methyltransferase): Val158Met → PFC dopamine (Val = lower)
+    - **MAOA** (monoamine oxidase A): Low activity → aggression, poor impulse control
+
+    **Marshmallow Test** (Mischel et al., 1989; Watts et al., 2018):
+    - **Classic**: Delay of gratification predicts life outcomes (SAT, BMI)
+    - **Replication**: Effect size smaller when controlling for SES (Watts et al., 2018)
+    - **Neural**: vmPFC activation during delay predicts choice (McClure et al., 2004)
+    - **Strategies**: Distraction, reappraisal, implementation intentions
+
+    **Measurement**:
+    - **Stroop Task**: Response inhibition, interference control
+    - **Go/No-Go**: Motor inhibition (commission errors)
+    - **Delay Discounting**: k parameter (steepness of temporal discounting)
+    - **Self-Report**: Brief Self-Control Scale (Tangney et al., 2004)
+    - **fMRI**: dlPFC activation during inhibition tasks
+
+    **Individual Differences**:
+    - **High**: Conscientiousness (Big Five), grit, mindfulness
+    - **Low**: ADHD, addiction, borderline personality disorder, antisocial personality
+
+    **Training Interventions**:
+    - **Working Memory Training**: CogMed, dual n-back (transfer controversial)
+    - **Mindfulness Meditation**: 8 weeks → ↑ dlPFC, ↑ inhibition (d = 0.37)
+    - **Implementation Intentions**: "If X, then Y" → automated control (d = 0.65)
+    - **Physical Exercise**: Aerobic exercise → ↑ executive function
+    - **Glucose Replenishment**: Sugary drinks → temporary restoration (controversial)
+
+    **Decay** (2 hours): Self-regulation capacity depletes with use (ego depletion).
+    Restored by rest, sleep, glucose, positive mood, motivation, autonomous choice.
+    """,
+    dtype: :scalar,
+    domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.7},
+    decay: :exponential,
+    # 2 hours (slow decay - resource model)
+    decay_params: %{half_life: 7200},
+    unit: "normalized",
+    tags: ["self_regulation", "self_control", "inhibition", "dlPFC"],
+    metadata: %{
+      category: "regulation",
+      brain_regions: [
+        "dlPFC_BA9_46",
+        "vmPFC_BA10_11",
+        "ACC_BA24_32",
+        "right_IFG_BA44_45",
+        "ventral_striatum",
+        "amygdala"
+      ],
+      neurotransmitters: [
+        "dopamine_reward_delay",
+        "serotonin_inhibition",
+        "norepinephrine_arousal"
+      ],
+      theories: [
+        "ego_depletion_baumeister_1998",
+        "process_model_inzlicht_2012",
+        "glucose_hypothesis_gailliot_2007"
+      ],
+      executive_functions: ["inhibition", "shifting", "updating"],
+      genetic: ["DRD4_7R", "5_HTTLPR_S", "COMT_Val158Met", "MAOA_low_activity"],
+      measurement: [
+        "stroop_task",
+        "go_no_go",
+        "delay_discounting_k",
+        "brief_self_control_scale"
+      ],
+      classic_studies: [
+        "marshmallow_test_mischel_1989",
+        "watts_replication_2018",
+        "hagger_meta_analysis_2010"
+      ],
+      training: [
+        "working_memory_training",
+        "mindfulness_d_0_37",
+        "implementation_intentions_d_0_65",
+        "aerobic_exercise"
+      ],
+      clinical_low: ["adhd", "addiction", "borderline_pd", "antisocial_pd"]
+    }
+  )
+
+  defresonance(:self_regulation_capacity,
+    influences: [
+      # Regulation ← awareness
+      {:self_awareness_level, 0.6, delay: 0},
+      # Regulation → control (30s)
+      {:cognitive_control, 0.8, delay: 30},
+      # Regulation → impulsivity down
+      {:impulsivity, -0.7, delay: 0},
+      # Regulation → stress resilience (2 min)
+      {:stress_resilience, 0.5, delay: 120},
+      # Regulation → emotion regulation (1 min)
+      {:emotional_regulation, 0.7, delay: 60}
+    ]
+  )
+
+  defmodality(:cognitive_control,
+    layer: :l5_metacognitive,
+    name: "Cognitive Control",
+    description: """
+    Executive control over cognitive processes: attention, working memory, task-switching.
+    Range: 0.0 (cognitive chaos/distractibility) to 1.0 (perfect executive function).
+
+    **Neural Architecture** (Miller & Cohen, 2001; Cole & Schneider, 2007):
+    - **Dorsolateral PFC (dlPFC)**: BA 9/46 - Top-down control, rule maintenance
+    - **Ventrolateral PFC (vlPFC)**: BA 44/45/47 - Response selection, inhibition
+    - **Anterior Cingulate Cortex (ACC)**: BA 24/32 - Conflict monitoring, control signals
+    - **Parietal Cortex**: BA 7/40 - Attentional control, spatial working memory
+    - **Basal Ganglia**: Action selection gating (cortico-striatal loops)
+    - **Thalamus**: Relay station, gating of information flow
+
+    **Miyake's Three-Factor Model** (Miyake et al., 2000; Friedman & Miyake, 2017):
+    - **Inhibition**: Suppressing prepotent responses (Stroop, flanker, stop-signal)
+      - Neural: Right IFG, pre-SMA, subthalamic nucleus
+      - Measurement: Stop-signal reaction time (SSRT)
+    - **Shifting**: Switching between task sets or mental sets (WCST, task-switching)
+      - Neural: dlPFC, posterior parietal cortex, basal ganglia
+      - Cost: Switch cost (RT difference between switch and repeat trials)
+    - **Updating**: Working memory manipulation, monitoring (n-back, keep-track)
+      - Neural: dlPFC, parietal cortex (dorsal attention network)
+      - Capacity: ~7 items (Miller's magical number), ~4 chunks (Cowan, 2001)
+
+    **Unity/Diversity Framework** (Miyake & Friedman, 2012):
+    - **Common EF**: General executive control factor (unity)
+    - **Specific Components**: Inhibition-specific, shifting-specific (diversity)
+    - **Genetics**: Common EF highly heritable (h² = 0.99), specific less so
+
+    **Dual Mechanisms** (Braver, 2012):
+    - **Proactive Control**: Sustained goal maintenance (dlPFC sustained activity)
+      - "Prepare in advance" - resource-intensive, strategic
+      - Impaired in: Aging, ADHD, low working memory capacity
+    - **Reactive Control**: Transient response to interference (just-in-time)
+      - "React when needed" - less demanding, tactical
+      - Compensatory strategy when proactive control fails
+
+    **Neurotransmitter Systems**:
+    - **Dopamine (DA)**: Gating of working memory, cognitive flexibility
+      - Optimal DA: Inverted-U (too little or too much impairs performance)
+      - D1 receptors (PFC): Stability (maintain representations)
+      - D2 receptors (striatum): Flexibility (update representations)
+    - **Norepinephrine (NE)**: Arousal, alertness, gain modulation
+      - Locus coeruleus → PFC: Inverted-U (Yerkes-Dodson law)
+    - **Acetylcholine (ACh)**: Attention, learning signal
+      - Basal forebrain → cortex: Enhances signal-to-noise ratio
+
+    **Genetic Factors**:
+    - **COMT** (Val158Met): PFC dopamine (Val = lower DA, better flexibility; Met = higher DA, better stability)
+    - **DRD2** (dopamine D2 receptor): Striatal DA, cognitive flexibility
+    - **DAT1** (dopamine transporter): DA reuptake, working memory
+    - **CHRNA4** (nicotinic receptor): Attention, inhibition
+
+    **Measurement Tasks**:
+    - **Stroop Task**: Interference control, inhibition (color-word conflict)
+    - **Flanker Task**: Response inhibition (congruent vs incongruent flankers)
+    - **N-back Task**: Working memory updating (1-back, 2-back, 3-back)
+    - **WCST** (Wisconsin Card Sorting Test): Set-shifting, perseveration
+    - **Task-Switching**: Local switch cost, global switch cost, mixing cost
+
+    **fMRI Patterns**:
+    - **High control**: ↑ dlPFC, ↑ parietal, ↑ ACC, ↑ frontoparietal network
+    - **Low control**: ↓ PFC, ↑ default mode network (interference)
+    - **Network**: Frontoparietal control network (FPCN), dorsal attention network (DAN)
+
+    **Individual Differences**:
+    - **High control**: Fluid intelligence (g), academic achievement, career success
+    - **Low control**: ADHD (inattention, impulsivity), schizophrenia (disorganization)
+    - **Age effects**: Develops through childhood, peaks in 20s-30s, declines with aging
+
+    **Training**:
+    - **Working Memory Training**: CogMed, dual n-back (transfer controversial, d = 0.0-0.3)
+    - **Video Games**: Action games → ↑ attention, ↑ switching (Green & Bavelier, 2012)
+    - **Mindfulness Meditation**: 8 weeks → ↑ attention control (d = 0.31)
+    - **Physical Exercise**: Aerobic → ↑ executive function (children, elderly)
+    - **tDCS/TMS**: Prefrontal stimulation → temporary enhancement (effect size small)
+
+    **Decay** (90 min): Cognitive control maintained during task engagement.
+    Depletes with mental fatigue (vigilance decrement), restored by rest, breaks, task-switching.
+    """,
+    dtype: :scalar,
+    domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.7},
+    decay: :exponential,
+    # 90 minutes (moderate decay - mental fatigue)
+    decay_params: %{half_life: 5400},
+    unit: "normalized",
+    tags: ["cognitive_control", "executive_function", "working_memory", "dlPFC"],
+    metadata: %{
+      category: "regulation",
+      brain_regions: [
+        "dlPFC_BA9_46",
+        "vlPFC_BA44_45_47",
+        "ACC_BA24_32",
+        "parietal_BA7_40",
+        "basal_ganglia",
+        "thalamus"
+      ],
+      networks: ["frontoparietal_control_network", "dorsal_attention_network"],
+      neurotransmitters: [
+        "dopamine_inverted_U",
+        "norepinephrine_arousal",
+        "acetylcholine_attention"
+      ],
+      miyake_three_factors: ["inhibition", "shifting", "updating"],
+      unity_diversity: ["common_EF_h2_0_99", "inhibition_specific", "shifting_specific"],
+      dual_mechanisms: ["proactive_control_dlPFC", "reactive_control_transient"],
+      genetic: ["COMT_Val158Met", "DRD2", "DAT1", "CHRNA4"],
+      measurement_tasks: [
+        "stroop_interference",
+        "flanker_conflict",
+        "n_back_working_memory",
+        "wcst_set_shifting",
+        "task_switching_cost"
+      ],
+      training: [
+        "working_memory_cogmed_d_0_0_0_3",
+        "video_games_attention",
+        "mindfulness_d_0_31",
+        "aerobic_exercise",
+        "tdcs_tms_small_effect"
+      ],
+      clinical_low: ["adhd", "schizophrenia_disorganization"],
+      theory: [
+        "miyake_2000_three_factor",
+        "braver_2012_dual_mechanisms",
+        "miller_cohen_2001_pfc_control"
+      ]
+    }
+  )
+
+  defresonance(:cognitive_control,
+    influences: [
+      # Control ← regulation
+      {:self_regulation_capacity, 0.7, delay: 0},
+      # Control → attention (immediate)
+      {:attention_control, 0.8, delay: 0},
+      # Control → working memory (30s)
+      {:working_memory_capacity, 0.6, delay: 30},
+      # Control → cognitive load down (1 min)
+      {:cognitive_load, -0.5, delay: 60},
+      # Control → flexibility (2 min)
+      {:cognitive_flexibility, 0.5, delay: 120}
+    ]
+  )
+
+  defmodality(:emotional_regulation,
+    layer: :l5_metacognitive,
+    name: "Emotional Regulation",
+    description: """
+    Ability to modulate emotional experiences and expressions.
+    Range: 0.0 (emotional dysregulation/reactivity) to 1.0 (perfect emotion modulation).
+
+    **Neural Architecture** (Ochsner & Gross, 2005; Buhle et al., 2014):
+    - **Dorsolateral PFC (dlPFC)**: BA 9/46 - Effortful regulation (reappraisal)
+    - **Ventrolateral PFC (vlPFC)**: BA 44/45/47 - Response inhibition, selection
+    - **Dorsomedial PFC (dmPFC)**: BA 8/9 - Emotion monitoring, appraisal
+    - **Ventromedial PFC (vmPFC)**: BA 10/11 - Emotion valuation, extinction
+    - **Anterior Cingulate Cortex (ACC)**: BA 24/32 - Conflict detection, regulation effort
+    - **Amygdala**: Emotional reactivity (downregulated by PFC during reappraisal)
+    - **Insula**: Interoception, emotional awareness
+
+    **Gross's Process Model** (Gross, 1998; Gross & Thompson, 2007):
+    - **Situation Selection**: Choose/avoid emotion-eliciting situations
+    - **Situation Modification**: Alter external situation to change emotion
+    - **Attentional Deployment**: Distraction, concentration
+    - **Cognitive Change**: Reappraisal (most studied, most effective)
+    - **Response Modulation**: Suppression (effortful, less effective)
+
+    **Reappraisal vs Suppression** (Gross & John, 2003; Webb et al., 2012):
+    - **Cognitive Reappraisal**:
+      - **Definition**: Change interpretation to alter emotion ("not so bad")
+      - **Timing**: Early (antecedent-focused)
+      - **Neural**: ↑ dlPFC, ↓ amygdala (successful downregulation)
+      - **Effects**: ↓ negative emotion, ↓ physiological arousal, no social cost
+      - **Meta-analysis**: d = 0.45 for negative emotion reduction
+    - **Expressive Suppression**:
+      - **Definition**: Inhibit emotion expression (hide feelings)
+      - **Timing**: Late (response-focused)
+      - **Neural**: ↑ vlPFC, persistent amygdala (emotion not reduced)
+      - **Effects**: ↓ positive emotion, ↑ physiological arousal, social cost
+      - **Meta-analysis**: d = 0.09 (minimal effectiveness)
+
+    **Neurotransmitter Systems**:
+    - **Serotonin (5-HT)**: Emotion modulation, negative affect
+      - SSRIs: Enhance PFC-amygdala connectivity, ↓ amygdala reactivity
+      - 5-HT depletion: Impaired emotion regulation, ↑ negative bias
+    - **GABA**: Inhibitory neurotransmitter, anxiety reduction
+      - Benzodiazepines: Enhance GABA → rapid anxiolysis
+      - Low GABA: Anxiety disorders (panic, GAD)
+    - **Oxytocin**: Social buffering, stress reduction
+      - Intranasal oxytocin: ↓ amygdala reactivity to social threat
+
+    **Genetic Factors**:
+    - **5-HTTLPR** (serotonin transporter): S allele → ↑ amygdala reactivity, ↓ regulation
+    - **COMT** (Val158Met): Met allele → better PFC function, better regulation
+    - **MAOA** (monoamine oxidase A): Low activity → aggression, poor regulation
+    - **OXTR** (oxytocin receptor): rs53576 GG → better social emotion regulation
+
+    **Measurement**:
+    - **Emotion Regulation Questionnaire (ERQ)**: Reappraisal and suppression subscales
+    - **Difficulties in Emotion Regulation Scale (DERS)**: 36-item comprehensive assessment
+    - **fMRI reappraisal task**: View negative images with "attend" vs "reappraise" instructions
+      - Success: ↑ dlPFC, ↓ amygdala, ↓ self-reported negative emotion
+    - **Heart rate variability (HRV)**: Resting HRV predicts emotion regulation ability
+
+    **fMRI Meta-analysis** (Buhle et al., 2014; Kohn et al., 2014):
+    - **Reappraisal**: ↑ dlPFC, ↑ vlPFC, ↓ amygdala (119 studies)
+    - **Effect size**: Cohen's d = 0.91 for amygdala downregulation
+    - **Network**: PFC → amygdala (top-down control)
+
+    **Individual Differences**:
+    - **High regulation**: Resilience, well-being, social functioning
+    - **Low regulation**: Depression, anxiety, borderline personality disorder, PTSD
+    - **Development**: Emerges in childhood, continues developing through adolescence
+
+    **Clinical Applications**:
+    - **Depression**: Rumination (maladaptive repetitive thought), ↓ reappraisal
+    - **Anxiety Disorders**: Catastrophizing, hypervigilance, avoidance
+    - **Borderline PD**: Extreme emotional dysregulation, impulsivity
+    - **PTSD**: Re-experiencing, hyperarousal, emotion avoidance
+
+    **Training Interventions**:
+    - **Cognitive-Behavioral Therapy (CBT)**: Cognitive restructuring (reappraisal training)
+    - **Dialectical Behavior Therapy (DBT)**: Emotion regulation skills (mindfulness, distress tolerance)
+    - **Mindfulness-Based Cognitive Therapy (MBCT)**: Non-judgmental emotion awareness
+    - **Emotion Regulation Training**: Explicit reappraisal practice (d = 0.35)
+    - **Meta-analysis**: Reappraisal training → ↑ well-being (d = 0.23), ↓ depression (d = 0.34)
+
+    **Decay** (90 min): Emotional regulation capacity depletes with repeated emotion regulation.
+    Restored by rest, positive mood, social support, autonomy restoration.
+    """,
+    dtype: :scalar,
+    domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.6},
+    decay: :exponential,
+    # 90 minutes (moderate decay - effort-dependent)
+    decay_params: %{half_life: 5400},
+    unit: "normalized",
+    tags: ["emotional_regulation", "reappraisal", "amygdala", "dlPFC"],
+    metadata: %{
+      category: "regulation",
+      brain_regions: [
+        "dlPFC_BA9_46",
+        "vlPFC_BA44_45_47",
+        "dmPFC_BA8_9",
+        "vmPFC_BA10_11",
+        "ACC_BA24_32",
+        "amygdala",
+        "insula"
+      ],
+      neurotransmitters: ["serotonin_ssri", "gaba_anxiety", "oxytocin_social_buffering"],
+      process_model_gross_1998: [
+        "situation_selection",
+        "situation_modification",
+        "attentional_deployment",
+        "cognitive_change_reappraisal",
+        "response_modulation_suppression"
+      ],
+      reappraisal_vs_suppression: [
+        "reappraisal_d_0_45_effective",
+        "suppression_d_0_09_ineffective"
+      ],
+      genetic: ["5_HTTLPR_S_allele", "COMT_Met", "MAOA_low_activity", "OXTR_rs53576_GG"],
+      measurement: [
+        "ERQ_reappraisal_suppression",
+        "DERS_36_item",
+        "fmri_reappraisal_task",
+        "HRV_resting"
+      ],
+      fmri_meta_analysis: [
+        "buhle_2014_119_studies",
+        "dlPFC_up_amygdala_down",
+        "downregulation_d_0_91"
+      ],
+      clinical_low: ["depression_rumination", "anxiety_catastrophizing", "borderline_pd", "ptsd"],
+      training: [
+        "cbt_cognitive_restructuring",
+        "dbt_emotion_regulation_skills",
+        "mbct_non_judgmental_awareness",
+        "reappraisal_training_d_0_35"
+      ],
+      meta_analysis_training: ["wellbeing_d_0_23", "depression_d_0_34"],
+      theory: ["gross_1998_process_model", "ochsner_gross_2005_neural_bases"]
+    }
+  )
+
+  defresonance(:emotional_regulation,
+    influences: [
+      # Emotional regulation ← self-regulation
+      {:self_regulation_capacity, 0.7, delay: 0},
+      # Emotional regulation → stress down (1 min)
+      {:stress, -0.6, delay: 60},
+      # Emotional regulation → anxiety down (2 min)
+      {:anxiety, -0.5, delay: 120},
+      # Emotional regulation → resilience (3 min)
+      {:emotional_resilience, 0.7, delay: 180},
+      # Emotional regulation → well-being (5 min)
+      {:well_being, 0.5, delay: 300}
+    ]
+  )
+
+  # ==========================================================================
+  # PERSPECTIVE MODALITY
+  # ==========================================================================
+
+  defmodality(:perspective_taking_ability,
+    layer: :l5_metacognitive,
+    name: "Perspective-Taking Ability",
+    description: """
+    Capacity to understand and adopt another person's mental states (Theory of Mind).
+    Range: 0.0 (egocentrism/mindblindness) to 1.0 (perfect mentalizing).
+
+    **Neural Architecture** (Frith & Frith, 2003; Van Overwalle, 2009):
+    - **Temporoparietal Junction (TPJ)**: BA 39/40 - Self-other distinction, belief attribution
+      - Right TPJ: Spontaneous mentalizing, false belief reasoning
+      - Left TPJ: Language-mediated perspective-taking
+    - **Medial Prefrontal Cortex (mPFC)**: BA 9/10 - Mental state attribution, self-reflection
+      - Ventral mPFC: Affective states, person perception
+      - Dorsal mPFC: Cognitive states, belief reasoning
+    - **Precuneus**: BA 7 - First-person perspective, mental imagery
+    - **Superior Temporal Sulcus (STS)**: Biological motion, intentionality
+    - **Temporal Poles**: BA 38 - Social semantic knowledge
+
+    **Theory of Mind Components** (Premack & Woodruff, 1978; Baron-Cohen et al., 1985):
+    - **Cognitive ToM**: Understanding beliefs, knowledge, intentions
+      - **First-order**: "Sally thinks the marble is in the basket"
+      - **Second-order**: "John thinks that Mary thinks..."
+      - **Development**: Emerges ~4 years (false belief task)
+    - **Affective ToM**: Understanding emotions, feelings
+      - **Empathy**: Sharing another's emotional state (affective resonance)
+      - **Sympathy**: Concern for another's welfare (cognitive + affective)
+
+    **Perspective-Taking Dimensions** (Davis, 1983; Batson, 2009):
+    - **Visual**: "What do they see?" (Level 1, Level 2 VPT)
+    - **Cognitive**: "What do they know/believe?" (false belief, epistemic states)
+    - **Affective**: "What do they feel?" (emotion recognition, empathy)
+    - **Motivational**: "What do they want?" (goal/intention understanding)
+
+    **IRI Subscales** (Davis, 1983; Interpersonal Reactivity Index):
+    - **Perspective-Taking (PT)**: Cognitive empathy, adopting others' viewpoints
+    - **Fantasy (FS)**: Imaginative identification with fictional characters
+    - **Empathic Concern (EC)**: Affective empathy, compassion
+    - **Personal Distress (PD)**: Self-focused anxiety in response to others' distress
+
+    **Neurotransmitter Systems**:
+    - **Oxytocin**: Social cognition, trust, empathy
+      - Intranasal oxytocin: ↑ eye gaze, ↑ empathic accuracy, ↑ trust
+      - OXTR polymorphisms: GG genotype → better empathy
+    - **Dopamine**: Social reward, motivation for social interaction
+      - Low DA: Reduced social motivation (autism, schizophrenia)
+    - **Serotonin**: Social dominance, aggression modulation
+      - 5-HT modulation: Affects prosocial behavior, fairness
+
+    **Genetic Factors**:
+    - **OXTR** (oxytocin receptor): rs53576 GG → better empathy, social cognition
+    - **CD38**: Oxytocin secretion regulator (rs3796863 AA → higher oxytocin)
+    - **AVPR1A** (vasopressin receptor): Social bonding, pair bonding
+    - **SLC6A4** (5-HTTLPR): S allele → reduced empathy, ↑ personal distress
+
+    **Measurement**:
+    - **Reading the Mind in the Eyes Test (RMET)**: Baron-Cohen 2001, 36 items
+      - Identify mental states from eye region photographs
+      - Sensitive to autism spectrum, schizophrenia
+    - **False Belief Tasks**: Sally-Anne task, Smarties task, unexpected contents
+      - Pass: Understand that others can have false beliefs
+      - Fail: Assume others know what you know (egocentric)
+    - **Faux Pas Test**: Detect social blunders (requires ToM + inhibition)
+    - **IRI Perspective-Taking subscale**: 7-item self-report
+    - **fMRI mentalizing tasks**: TPJ, mPFC activation to social stories
+
+    **fMRI Patterns**:
+    - **High mentalizing**: ↑ TPJ, ↑ mPFC, ↑ precuneus, ↑ STS (ToM network)
+    - **Low mentalizing**: ↓ TPJ, ↓ mPFC (autism, alexithymia)
+    - **Network**: Default mode network (DMN) overlaps with ToM network
+
+    **Individual Differences**:
+    - **High**: Prosocial behavior, social competence, empathy, female (d = 0.4)
+    - **Low**: Autism spectrum disorder (mindblindness hypothesis), narcissistic personality
+    - **Development**: Emerges 4 years (first-order), 6-7 years (second-order)
+
+    **Clinical Extremes**:
+    - **Autism Spectrum Disorder (ASD)**: Impaired cognitive ToM, preserved affective (controversial)
+      - RMET performance: ↓ (d = 0.68 meta-analysis)
+      - False belief: Delayed development, difficulty with complex ToM
+      - Neural: ↓ TPJ, ↓ mPFC activation, atypical connectivity
+    - **Schizophrenia**: Impaired ToM, paranoia (hypermentalizing?)
+      - Neural: ↓ mPFC, ↑ TPJ (overactive attribution?)
+    - **Narcissistic PD**: Cognitive ToM intact, affective ToM impaired (lack of empathy)
+    - **Psychopathy**: Cognitive ToM intact, affective ToM severely impaired
+
+    **Training**:
+    - **Perspective-Taking Exercises**: Role-playing, perspective-writing
+    - **Reading Literary Fiction**: Enhances ToM (Kidd & Castano, 2013) - controversial
+    - **Video Games**: Some evidence for social games enhancing empathy
+    - **Meta-cognitive Training (MCT)**: For schizophrenia, addresses jumping to conclusions
+    - **Social Skills Training**: For autism, explicit teaching of ToM concepts
+
+    **Decay** (2 hours): Perspective-taking ability maintained across social interactions.
+    Reduced by cognitive load, stress, time pressure, egocentrism, self-focus.
+    Enhanced by social motivation, mindfulness, cognitive flexibility.
+    """,
+    dtype: :scalar,
+    domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.6},
+    decay: :exponential,
+    # 2 hours (slow decay - stable trait-like)
+    decay_params: %{half_life: 7200},
+    unit: "normalized",
+    tags: ["perspective_taking", "theory_of_mind", "mentalizing", "TPJ"],
+    metadata: %{
+      category: "perspective",
+      brain_regions: [
+        "right_TPJ_BA39_40",
+        "left_TPJ_BA39_40",
+        "mPFC_BA9_10",
+        "precuneus_BA7",
+        "STS",
+        "temporal_poles_BA38"
+      ],
+      networks: ["default_mode_network", "theory_of_mind_network"],
+      neurotransmitters: [
+        "oxytocin_social_cognition",
+        "dopamine_social_reward",
+        "serotonin_prosocial"
+      ],
+      tom_components: ["cognitive_tom_beliefs", "affective_tom_emotions"],
+      tom_orders: ["first_order_4_years", "second_order_6_7_years"],
+      dimensions: ["visual_VPT", "cognitive_belief", "affective_emotion", "motivational_goal"],
+      iri_subscales: [
+        "perspective_taking_PT",
+        "fantasy_FS",
+        "empathic_concern_EC",
+        "personal_distress_PD"
+      ],
+      genetic: ["OXTR_rs53576_GG", "CD38_rs3796863_AA", "AVPR1A", "5_HTTLPR_S"],
+      measurement: [
+        "rmet_baron_cohen_2001",
+        "sally_anne_false_belief",
+        "smarties_unexpected_contents",
+        "faux_pas_test",
+        "iri_pt_subscale"
+      ],
+      clinical_low: [
+        "autism_mindblindness_d_0_68",
+        "schizophrenia_hypermentalizing",
+        "narcissistic_pd_affective_impaired",
+        "psychopathy_affective_severely_impaired"
+      ],
+      training: [
+        "perspective_taking_exercises",
+        "literary_fiction_kidd_castano_2013",
+        "social_games",
+        "mct_schizophrenia",
+        "social_skills_training_autism"
+      ],
+      theory: [
+        "premack_woodruff_1978_chimpanzee_tom",
+        "baron_cohen_1985_false_belief",
+        "frith_frith_2003_neural_tom"
+      ]
+    }
+  )
+
+  defresonance(:perspective_taking_ability,
+    influences: [
+      # Perspective-taking ← self-awareness
+      {:self_awareness_level, 0.5, delay: 0},
+      # Perspective-taking → empathy (L4, 30s)
+      {:empathy, 0.8, delay: 30},
+      # Perspective-taking → compassion (L4, 1 min)
+      {:compassion, 0.6, delay: 60},
+      # Perspective-taking → social connection (L4, 2 min)
+      {:social_connection, 0.5, delay: 120},
+      # Perspective-taking → conflict resolution (3 min)
+      {:conflict_resolution_ability, 0.7, delay: 180}
+    ]
+  )
 end

@@ -6,9 +6,9 @@ defmodule PrismaticClaude.Validator do
   alias ExJsonSchema.Validator
 
   @schemas %{
-    agent: "priv/claude_schemas/agent.schema.json",
-    flow:  "priv/claude_schemas/flow.schema.json",
-    task:  "priv/claude_schemas/task.schema.json"
+    agent: "claude_schemas/agent.schema.json",
+    flow:  "claude_schemas/flow.schema.json",
+    task:  "claude_schemas/task.schema.json"
   }
 
   def validate_all(items) do
