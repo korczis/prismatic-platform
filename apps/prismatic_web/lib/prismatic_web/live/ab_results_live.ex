@@ -254,8 +254,8 @@ defmodule PrismaticWeb.AbResultsLive do
     end
   end
 
-  defp load_run_data(mendel_root, run_id) do
-    run_dir = Path.join(mendel_root, run_id)
+  defp load_run_data(_mendel_root, run_id) do
+    # run_dir = Path.join(mendel_root, run_id) # Unused - storage uses logical paths
 
     with {:ok, eval_data} <- Storage.read("mendel/#{run_id}", "eval.json"),
          {:ok, eval} <- Jason.decode(eval_data) do

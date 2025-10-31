@@ -209,7 +209,7 @@ defmodule PrismaticWeb.ChatLive do
   @impl true
   def handle_event("export_conversation", %{"format" => format}, socket) do
     case export_conversation(socket.assigns.messages, format) do
-      {:ok, content} ->
+      {:ok, _content} ->
         # In a real implementation, this would trigger a download
         Logger.info("Conversation exported to #{format}")
         {:noreply, socket}

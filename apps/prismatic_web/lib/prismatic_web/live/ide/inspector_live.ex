@@ -458,7 +458,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
       }
   end
 
-  defp load_turn_from_db(turn_id) do
+  defp load_turn_from_db(_turn_id) do
     # TODO(PLAT-XXXX): Query from llm_turns table when schema is created
     # Example: Repo.get_by(LLM.Turn, id: turn_id)
     {:error, :not_found}

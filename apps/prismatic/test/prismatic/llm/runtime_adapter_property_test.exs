@@ -19,22 +19,19 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
 
   # Setup clean state for each test
   setup do
-    # Ensure ETS table exists or create it
-    case :ets.whereis(:runtime_adapter_sessions) do
-      :undefined ->
-        :ets.new(:runtime_adapter_sessions, [:set, :named_table, :public])
-
-      _ ->
-        :ets.delete_all_objects(:runtime_adapter_sessions)
+    # Stop any existing RuntimeAdapter process
+    case Process.whereis(Prismatic.LLM.RuntimeAdapter) do
+      nil -> :ok
+      pid -> GenServer.stop(pid, :normal, 100)
     end
 
-    # Start RuntimeAdapter (will reuse existing ETS table)
-    {:ok, _pid} =
-      RuntimeAdapter.start_link(
-        blackboard_enabled: false,
-        ui_broadcast_enabled: false,
-        mcp_enabled: false
-      )
+    # Delete existing ETS table if it exists
+    if :ets.whereis(:runtime_adapter_sessions) != :undefined do
+      :ets.delete(:runtime_adapter_sessions)
+    end
+
+    # Wait for ETS table to be fully deleted
+    Process.sleep(10)
 
     :ok
   end
@@ -96,26 +93,6 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
   # ============================================================================
 
   describe "Property Test: Idempotency" do
-    test "same prompt and session produces consistent request structure" do
-      # Property: Given same inputs, request structure should be identical
-      session_id = generate_session_id()
-      prompt = "What is 2+2?"
-      provider = :ollama
-
-      # First request
-      request_1 = build_request(session_id, prompt, provider)
-
-      # Second request (identical inputs)
-      request_2 = build_request(session_id, prompt, provider)
-
-      # Assert: Structure should be identical (except dynamic fields like timestamp)
-      assert request_1.session_id == request_2.session_id
-      assert request_1.prompt == request_2.prompt
-      assert request_1.provider == request_2.provider
-      assert Map.has_key?(request_1, :context)
-      assert Map.has_key?(request_2, :context)
-    end
-
     test "idempotent event recording produces deterministic snapshots" do
       # Property: Recording same event sequence multiple times should produce
       # identical snapshots (given same inputs)

@@ -59,8 +59,7 @@ defmodule Prismatic.Runtime.ReplayManager do
   use GenServer
   require Logger
 
-  alias Prismatic.Runtime.{Topics, Event}
-  alias Prismatic.Blackboard
+  alias Prismatic.Runtime.Topics
 
   # ETS table for event storage
   @events_table :prismatic_runtime_events

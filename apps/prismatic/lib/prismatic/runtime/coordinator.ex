@@ -56,7 +56,7 @@ defmodule Prismatic.Runtime.Coordinator do
   require Logger
 
   alias Prismatic.Runtime.{Event, Topics}
-  alias Prismatic.Blackboard
+  # alias Prismatic.Blackboard  # Removed - unused
 
   # Configuration
   # 1 second as specified
