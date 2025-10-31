@@ -172,13 +172,14 @@ defmodule Prismatic.MCP.Orchestrator do
             RuntimeAdapter.step_enqueued(
               task_id,
               task_id,
-              :mcp_orchestrator,
-              "mcp-orchestrator-#{task_id}",
               %{
                 task_type: Map.get(task, :type),
                 worker_id: worker_id,
-                requirements: Map.get(task, :requirements, %{})
-              }
+                requirements: Map.get(task, :requirements, %{}),
+                assigned_by: state.instance_id
+              },
+              :mcp_orchestrator,
+              "mcp-orchestrator"
             )
 
             # Broadcast task assignment
@@ -218,6 +219,19 @@ defmodule Prismatic.MCP.Orchestrator do
 
     new_term = state.election_term + 1
 
+    # Emit mycelial event for election start
+    RuntimeAdapter.step_enqueued(
+      "election-#{new_term}",
+      "election-#{new_term}",
+      %{
+        instance_id: state.instance_id,
+        term: new_term,
+        previous_leader: state.leader_id
+      },
+      :mcp_orchestrator,
+      "mcp-orchestrator"
+    )
+
     # Broadcast election candidacy
     PubSub.broadcast_coordination(:election_started, %{
       instance_id: state.instance_id,
@@ -236,14 +250,31 @@ defmodule Prismatic.MCP.Orchestrator do
       # Become leader
       Logger.info("Becoming leader (term #{term})")
 
+      elected_at = DateTime.utc_now()
+
       Context.put(
         "orchestrator:leader",
         %{
           instance_id: state.instance_id,
           term: term,
-          elected_at: DateTime.utc_now()
+          elected_at: elected_at
         },
         namespace: "config"
+      )
+
+      # Emit mycelial event for leader election
+      RuntimeAdapter.step_finished(
+        "election-#{term}",
+        "election-#{term}",
+        :success,
+        %{
+          role: :leader,
+          term: term,
+          instance_id: state.instance_id
+        },
+        System.monotonic_time(:millisecond) - :erlang.system_time(:millisecond),
+        :mcp_orchestrator,
+        "mcp-orchestrator"
       )
 
       PubSub.broadcast_coordination(:leader_elected, %{
@@ -336,6 +367,20 @@ defmodule Prismatic.MCP.Orchestrator do
     if leader_id != state.instance_id and term >= state.election_term do
       Logger.info("Leader elected: #{leader_id} (term #{term})")
 
+      # Emit mycelial event for becoming worker
+      RuntimeAdapter.step_started(
+        "worker-role-#{state.instance_id}",
+        "worker-role-#{state.instance_id}",
+        %{
+          role: :worker,
+          leader_id: leader_id,
+          term: term,
+          instance_id: state.instance_id
+        },
+        :mcp_orchestrator,
+        "mcp-orchestrator"
+      )
+
       # Become worker and send heartbeat
       schedule_worker_heartbeat()
 
@@ -363,6 +408,7 @@ defmodule Prismatic.MCP.Orchestrator do
   defp handle_worker_heartbeat(data, state) do
     if state.role == :leader do
       worker_id = data.worker_id
+      is_new_worker = not Map.has_key?(state.workers, worker_id)
 
       worker_info = %{
         last_heartbeat: DateTime.utc_now(),
@@ -370,6 +416,22 @@ defmodule Prismatic.MCP.Orchestrator do
       }
 
       updated_workers = Map.put(state.workers, worker_id, worker_info)
+
+      # Emit mycelial event for new worker registration
+      if is_new_worker do
+        RuntimeAdapter.step_started(
+          "worker-#{worker_id}",
+          "worker-#{worker_id}",
+          %{
+            worker_id: worker_id,
+            capabilities: Map.get(data, :capabilities, []),
+            leader: state.instance_id,
+            term: state.election_term
+          },
+          :mcp_orchestrator,
+          "mcp-orchestrator"
+        )
+      end
 
       {:noreply, %{state | workers: updated_workers}}
     else

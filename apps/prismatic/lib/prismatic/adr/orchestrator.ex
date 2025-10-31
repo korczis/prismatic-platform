@@ -166,13 +166,13 @@ defmodule Prismatic.ADR.Orchestrator do
     RuntimeAdapter.step_enqueued(
       plan.id,
       plan.id,
-      :adr_orchestrator,
-      "adr-plan-#{plan.id}",
       %{
         adr_id: adr_id,
         params: params,
         step_count: length(plan.steps)
-      }
+      },
+      :adr_orchestrator,
+      "adr-plan-#{plan.id}"
     )
 
     # Emit telemetry
@@ -214,13 +214,13 @@ defmodule Prismatic.ADR.Orchestrator do
     RuntimeAdapter.step_started(
       run_id,
       run_id,
-      :adr_orchestrator,
-      "adr-run-#{run_id}",
       %{
         adr_id: plan.adr_id,
         plan_id: plan.id,
         params: plan.params
-      }
+      },
+      :adr_orchestrator,
+      "adr-run-#{run_id}"
     )
 
     # Start async execution

@@ -140,14 +140,14 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
     RuntimeAdapter.step_enqueued(
       coordination_id,
       coordination_id,
-      :coordination_orchestrator,
-      "coordination-#{coordination_id}",
       %{
         agent_types: agent_types,
         task: params[:task],
         strategy: params[:strategy] || :parallel,
         agent_count: length(agent_types)
-      }
+      },
+      :coordination_orchestrator,
+      "coordination-#{coordination_id}"
     )
 
     # Discover and validate agents
@@ -157,12 +157,12 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
     RuntimeAdapter.step_started(
       coordination_id,
       coordination_id,
-      :coordination_orchestrator,
-      "coordination-#{coordination_id}",
       %{
         discovered_agents: length(agents),
         strategy: params[:strategy] || :parallel
-      }
+      },
+      :coordination_orchestrator,
+      "coordination-#{coordination_id}"
     )
 
     start_time = System.monotonic_time(:millisecond)

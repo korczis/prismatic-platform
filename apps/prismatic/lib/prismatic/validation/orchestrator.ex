@@ -199,13 +199,13 @@ defmodule Prismatic.Validation.Orchestrator do
     RuntimeAdapter.step_enqueued(
       session_id,
       session_id,
-      :validation_orchestrator,
-      "validation-#{session_id}",
       %{
         investigation_id: request.investigation_id,
         validation_type: request.validation_type,
         adapters: determine_adapters(request.validation_type)
-      }
+      },
+      :validation_orchestrator,
+      "validation-#{session_id}"
     )
 
     # Check idempotency (simplified - always create new session for tests)
@@ -297,12 +297,12 @@ defmodule Prismatic.Validation.Orchestrator do
     RuntimeAdapter.step_started(
       session_id,
       session_id,
-      :validation_orchestrator,
-      "validation-#{session_id}",
       %{
         investigation_id: request.investigation_id,
         validation_type: request.validation_type
-      }
+      },
+      :validation_orchestrator,
+      "validation-#{session_id}"
     )
 
     # Determine which adapters to run
