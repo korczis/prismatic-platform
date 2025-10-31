@@ -456,7 +456,7 @@ defmodule PrismaticClaude.Diff.Strategies do
     end
   end
 
-  defp detect_key_conflicts(current, proposed) do
+  defp detect_key_conflicts(_current, _proposed) do
     # TODO: Implement key-based conflict detection for YAML/JSON
     []
   end
@@ -472,12 +472,12 @@ defmodule PrismaticClaude.Diff.Strategies do
     end
   end
 
-  defp merge_by_unique_keys(current, proposed) do
+  defp merge_by_unique_keys(_current, proposed) do
     # TODO: Implement intelligent key-based merging for structured content
     proposed
   end
 
-  defp write_resolved_content(file_path, content) do
+  defp write_resolved_content(_file_path, _content) do
     # TODO: Implement actual file writing via storage adapter
     :ok
   end
@@ -577,7 +577,7 @@ defmodule PrismaticClaude.Diff.Strategies do
     end
   end
 
-  defp create_rollback_snapshot(batch) do
+  defp create_rollback_snapshot(_batch) do
     # TODO: Implement rollback snapshot creation
     rollback_id = "rollback_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
     {:ok, rollback_id}
@@ -590,7 +590,7 @@ defmodule PrismaticClaude.Diff.Strategies do
     end
   end
 
-  defp generate_diff_visualization(conflict) do
+  defp generate_diff_visualization(_conflict) do
     # TODO: Implement visual diff generation
     "--- current\n+++ proposed\n@@ -1,3 +1,3 @@\n content diff here"
   end
