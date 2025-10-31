@@ -726,13 +726,13 @@ defmodule Prismatic.LLM.Pipeline do
     end
   end
 
-  defp fetch_context_source(:conversation_history, session_id, max_tokens) do
+  defp fetch_context_source(:conversation_history, _session_id, _max_tokens) do
     # This would integrate with a conversation history system
     # For now, return empty history
     {:ok, [], 0}
   end
 
-  defp fetch_context_source(:user_memories, session_id, max_tokens) do
+  defp fetch_context_source(:user_memories, _session_id, _max_tokens) do
     # This would integrate with user-specific memory system
     # For now, return empty memories
     {:ok, [], 0}
@@ -793,8 +793,8 @@ defmodule Prismatic.LLM.Pipeline do
   defp calculate_response_quality_metrics(response) do
     %{
       length: String.length(response),
-      word_count: String.split(response) |> length(),
-      sentence_count: String.split(response, ~r/[.!?]/) |> length(),
+      word_count: String.split(response) |> Enum.count(),
+      sentence_count: String.split(response, ~r/[.!?]/) |> Enum.count(),
       readability_score: calculate_readability_score(response)
     }
   end
@@ -804,9 +804,9 @@ defmodule Prismatic.LLM.Pipeline do
     words = String.split(text)
     sentences = String.split(text, ~r/[.!?]/)
 
-    if length(sentences) > 0 and length(words) > 0 do
-      avg_words_per_sentence = length(words) / length(sentences)
-      avg_chars_per_word = String.length(text) / length(words)
+    if Enum.count(sentences) > 0 and Enum.count(words) > 0 do
+      avg_words_per_sentence = Enum.count(words) / Enum.count(sentences)
+      avg_chars_per_word = String.length(text) / Enum.count(words)
 
       # Flesch reading ease approximation (simplified)
       # Higher scores = easier to read
@@ -844,7 +844,7 @@ defmodule Prismatic.LLM.Pipeline do
 
   defp apply_quality_rule(:coherence_check, prompt) do
     # Simple coherence check - ensure it contains actual words
-    word_count = prompt |> String.split() |> length()
+    word_count = prompt |> String.split() |> Enum.count()
     if word_count < 1 do
       {:violation, :no_words}
     else
