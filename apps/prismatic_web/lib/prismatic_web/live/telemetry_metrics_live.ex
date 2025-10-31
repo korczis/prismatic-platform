@@ -172,25 +172,22 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
   end
 
   def handle_event("reset_metrics", _params, socket) do
-    case Metrics.reset() do
-      :ok ->
-        violation_summary = Metrics.get_violation_summary()
-        storage_performance = Metrics.get_storage_performance()
-        ab_statistics = Metrics.get_ab_statistics()
+    # Metrics.reset() always returns :ok
+    :ok = Metrics.reset()
 
-        socket =
-          socket
-          |> assign(:violation_summary, violation_summary)
-          |> assign(:storage_performance, storage_performance)
-          |> assign(:ab_statistics, ab_statistics)
-          |> assign(:last_updated, DateTime.utc_now())
-          |> put_flash(:info, "Metrics reset successfully")
+    violation_summary = Metrics.get_violation_summary()
+    storage_performance = Metrics.get_storage_performance()
+    ab_statistics = Metrics.get_ab_statistics()
 
-        {:noreply, socket}
+    socket =
+      socket
+      |> assign(:violation_summary, violation_summary)
+      |> assign(:storage_performance, storage_performance)
+      |> assign(:ab_statistics, ab_statistics)
+      |> assign(:last_updated, DateTime.utc_now())
+      |> put_flash(:info, "Metrics reset successfully")
 
-      {:error, _reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to reset metrics")}
-    end
+    {:noreply, socket}
   end
 
   def handle_event("set_refresh_interval", %{"interval" => interval_str}, socket) do

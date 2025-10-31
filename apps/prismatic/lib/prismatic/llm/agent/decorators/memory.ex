@@ -379,27 +379,24 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
       max_results = decorator_state[:rag_max_results] || 5
 
       # Generate embedding for current query
-      case generate_embedding(current_query, embedding_model) do
-        {:ok, _query_embedding} ->
-          # Calculate similarity scores for all previous turns
-          scored_turns =
-            all_turns
-            |> Enum.with_index()
-            |> Enum.map(fn {turn, index} ->
-              # Use simple TF-IDF approximation as fallback to actual embeddings
-              similarity = calculate_text_similarity(current_query, turn.user_message.content)
+      # generate_embedding always returns {:ok, embedding}
+      {:ok, _query_embedding} = generate_embedding(current_query, embedding_model)
 
-              {turn, index, similarity}
-            end)
-            |> Enum.sort_by(fn {_turn, _index, similarity} -> similarity end, :desc)
-            |> Enum.take(max_results)
-            |> Enum.map(fn {turn, _index, _similarity} -> turn end)
+      # Calculate similarity scores for all previous turns
+      scored_turns =
+        all_turns
+        |> Enum.with_index()
+        |> Enum.map(fn {turn, index} ->
+          # Use simple TF-IDF approximation as fallback to actual embeddings
+          similarity = calculate_text_similarity(current_query, turn.user_message.content)
 
-          {:ok, scored_turns}
+          {turn, index, similarity}
+        end)
+        |> Enum.sort_by(fn {_turn, _index, similarity} -> similarity end, :desc)
+        |> Enum.take(max_results)
+        |> Enum.map(fn {turn, _index, _similarity} -> turn end)
 
-        {:error, reason} ->
-          {:error, {:embedding_failed, reason}}
-      end
+      {:ok, scored_turns}
     rescue
       error -> {:error, {:exception, error}}
     end

@@ -38,7 +38,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
 
   @impl true
   def chat_completion(tenant, model_id, messages, opts) do
-    request_id = opts[:request_id] || UUID.uuid4()
+    request_id = opts[:request_id] || PrismaticClaude.UuidV4.uuid4()
     route = opts[:route] || "/v1/chat/completions"
     started = System.monotonic_time()
 
@@ -82,7 +82,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
 
   @impl true
   def embeddings(tenant, model_id, inputs, opts) do
-    request_id = opts[:request_id] || UUID.uuid4()
+    request_id = opts[:request_id] || PrismaticClaude.UuidV4.uuid4()
     route = opts[:route] || "/v1/embeddings"
     started = System.monotonic_time()
 
@@ -122,16 +122,10 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
   end
 
   @impl true
-  def list_models(tenant, opts) do
-    # List available models through delegation or fallback
-    case delegate_list_models(tenant, opts) do
-      {:ok, models} ->
-        {:ok, models}
-
-      {:error, _reason} ->
-        # Fallback to static model list
-        {:ok, get_fallback_models()}
-    end
+  def list_models(_tenant, _opts) do
+    # delegate_list_models always returns {:error, :not_implemented}
+    # Use fallback static model list
+    {:ok, get_fallback_models()}
   end
 
   # ===== Private Delegation Functions =====
@@ -158,14 +152,10 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
     end
   end
 
-  defp delegate_list_models(tenant, opts) do
-    case find_runtime_adapter() do
-      {:ok, {module, :list_models}} ->
-        safe_delegate(module, :list_models, [tenant, opts])
-
-      _ ->
-        {:error, :not_implemented}
-    end
+  defp delegate_list_models(_tenant, _opts) do
+    # find_runtime_adapter never returns {:ok, {module, :list_models}}
+    # Only returns :chat_completion, :run, or :route_via_mcp
+    {:error, :not_implemented}
   end
 
   defp find_runtime_adapter do
@@ -286,7 +276,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
     try do
       # Create TaskContext from request
       task_context = %TaskContext{
-        uuid: opts[:request_id] || UUID.uuid4(),
+        uuid: opts[:request_id] || PrismaticClaude.UuidV4.uuid4(),
         content: %{
           messages: messages,
           model: model_id,
