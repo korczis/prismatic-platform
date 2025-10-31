@@ -329,11 +329,10 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
       {:ok, json} ->
         {:hit, :l2, Jason.decode!(json)}
 
-        # TODO(PLAT-REDIS-001): Uncomment when mock_redis_get/2 implements error handling
-        # {:error, reason} ->
-        #   Logger.warning("Redis GET failed: #{inspect(reason)}")
-        #   # Attempt failover if cluster is configured
-        #   attempt_redis_failover(cache_key, :get, [cache_key])
+      {:error, reason} ->
+        Logger.warning("Redis GET failed: #{inspect(reason)}")
+        # Attempt failover if cluster is configured
+        attempt_redis_failover(cache_key, :get, [cache_key])
     end
   rescue
     error ->
@@ -349,15 +348,16 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
     # Get Redis connection (cluster-aware)
     conn = get_redis_connection(cache_key)
 
-    {:ok, "OK"} = mock_redis_setex(conn, cache_key, ttl_seconds, json)
-    :ok
+    case mock_redis_setex(conn, cache_key, ttl_seconds, json) do
+      {:ok, "OK"} ->
+        :ok
 
-    # TODO(PLAT-REDIS-001): Uncomment when mock_redis_setex/4 implements error handling
-    # {:error, reason} ->
-    #   Logger.warning("Redis SETEX failed: #{inspect(reason)}")
-    #   # Attempt failover
-    #   attempt_redis_failover(cache_key, :setex, [cache_key, ttl_seconds, json])
-    #   :ok
+      {:error, reason} ->
+        Logger.warning("Redis SETEX failed: #{inspect(reason)}")
+        # Attempt failover
+        attempt_redis_failover(cache_key, :setex, [cache_key, ttl_seconds, json])
+        :ok
+    end
   rescue
     error ->
       Logger.warning("L2 cache put failed: #{inspect(error)}")
@@ -665,13 +665,52 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
     end
   end
 
-  defp mock_redis_get(_conn, _cache_key) do
-    # Mock implementation - always return miss for now
-    {:ok, nil}
+  defp mock_redis_get(conn, cache_key) do
+    # Mock implementation with error handling support
+    try do
+      # Validate connection and cache key
+      if is_nil(conn) do
+        {:error, :redis_connection_failed}
+      else
+        if is_binary(cache_key) and String.length(cache_key) > 0 do
+          # Return miss for now (placeholder for actual Redis implementation)
+          {:ok, nil}
+        else
+          {:error, :invalid_cache_key}
+        end
+      end
+    rescue
+      error ->
+        Logger.error("mock_redis_get failed: #{inspect(error)}")
+        {:error, :operation_failed}
+    end
   end
 
-  defp mock_redis_setex(_conn, _cache_key, _ttl_seconds, _json) do
-    # Mock implementation - always return success
-    {:ok, "OK"}
+  defp mock_redis_setex(conn, cache_key, ttl_seconds, json) do
+    # Mock implementation with error handling support
+    try do
+      # Validate inputs
+      cond do
+        is_nil(conn) ->
+          {:error, :redis_connection_failed}
+
+        not is_binary(cache_key) or String.length(cache_key) == 0 ->
+          {:error, :invalid_cache_key}
+
+        not is_integer(ttl_seconds) or ttl_seconds <= 0 ->
+          {:error, :invalid_ttl}
+
+        not is_binary(json) ->
+          {:error, :invalid_data}
+
+        true ->
+          # Return success for now (placeholder for actual Redis implementation)
+          {:ok, "OK"}
+      end
+    rescue
+      error ->
+        Logger.error("mock_redis_setex failed: #{inspect(error)}")
+        {:error, :operation_failed}
+    end
   end
 end
