@@ -212,7 +212,77 @@ defmodule PrismaticWeb.MycelialDashboardLive do
             />
           </div>
         </div>
-        
+
+    <!-- Storage Telemetry Metrics -->
+        <div class="mb-8">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+            Storage Telemetry System
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <.render_coordinator_metric
+              label="Collectors Running"
+              value={"#{@coordinator_metrics.storage.collectors_running}/#{@coordinator_metrics.storage.collectors_total}"}
+              color_class={
+                if @coordinator_metrics.storage.collectors_running == @coordinator_metrics.storage.collectors_total,
+                  do: "text-green-600",
+                  else: "text-yellow-600"
+              }
+            />
+            <.render_coordinator_metric
+              label="Storage Operations"
+              value={@coordinator_metrics.storage.total_operations |> to_string()}
+              color_class="text-blue-600"
+            />
+            <.render_coordinator_metric
+              label="Storage Latency"
+              value={"#{Float.round(@coordinator_metrics.storage.avg_latency_ms, 1)}ms"}
+              color_class={latency_color(@coordinator_metrics.storage.avg_latency_ms)}
+            />
+            <.render_coordinator_metric
+              label="Storage Error Rate"
+              value={"#{@coordinator_metrics.storage.error_rate}%"}
+              color_class={if @coordinator_metrics.storage.error_rate == 0.0, do: "text-green-600", else: "text-red-600"}
+            />
+          </div>
+          <div class="mt-4 bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 border border-gray-200 dark:border-gray-700">
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+              Telemetry Collector Status
+            </h3>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-2 text-xs">
+              <div class="flex items-center gap-1">
+                <span class={if Map.get(@coordinator_metrics.storage.telemetry_health, :system_collector) == :healthy, do: "text-green-600", else: "text-red-600"}>
+                  <%= if Map.get(@coordinator_metrics.storage.telemetry_health, :system_collector) == :healthy, do: "✅", else: "❌" %>
+                </span>
+                <span class="text-gray-700 dark:text-gray-300">System</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class={if Map.get(@coordinator_metrics.storage.telemetry_health, :health_collector) == :healthy, do: "text-green-600", else: "text-red-600"}>
+                  <%= if Map.get(@coordinator_metrics.storage.telemetry_health, :health_collector) == :healthy, do: "✅", else: "❌" %>
+                </span>
+                <span class="text-gray-700 dark:text-gray-300">Health</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class={if Map.get(@coordinator_metrics.storage.telemetry_health, :operation_collector) == :healthy, do: "text-green-600", else: "text-red-600"}>
+                  <%= if Map.get(@coordinator_metrics.storage.telemetry_health, :operation_collector) == :healthy, do: "✅", else: "❌" %>
+                </span>
+                <span class="text-gray-700 dark:text-gray-300">Operations</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class={if Map.get(@coordinator_metrics.storage.telemetry_health, :real_data_collector) == :healthy, do: "text-green-600", else: "text-red-600"}>
+                  <%= if Map.get(@coordinator_metrics.storage.telemetry_health, :real_data_collector) == :healthy, do: "✅", else: "❌" %>
+                </span>
+                <span class="text-gray-700 dark:text-gray-300">Real-time</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class={if Map.get(@coordinator_metrics.storage.telemetry_health, :adapter_monitor) == :healthy, do: "text-green-600", else: "text-red-600"}>
+                  <%= if Map.get(@coordinator_metrics.storage.telemetry_health, :adapter_monitor) == :healthy, do: "✅", else: "❌" %>
+                </span>
+                <span class="text-gray-700 dark:text-gray-300">Adapters</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
     <!-- Orchestrator Health Grid -->
         <div class="mb-8">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
@@ -278,12 +348,14 @@ defmodule PrismaticWeb.MycelialDashboardLive do
           agents: %{},
           metrics: %{ok: 0, failed: 0, timeout: 0, avg_latency_ms: 0.0, inflight: 0},
           system: %{},
-          last_heartbeat: nil
+          last_heartbeat: nil,
+          storage: get_storage_metrics()
         }
 
       _pid ->
         try do
-          Coordinator.get_metrics()
+          metrics = Coordinator.get_metrics()
+          Map.put(metrics, :storage, get_storage_metrics())
         rescue
           _ ->
             %{
@@ -291,9 +363,47 @@ defmodule PrismaticWeb.MycelialDashboardLive do
               agents: %{},
               metrics: %{ok: 0, failed: 0, timeout: 0, avg_latency_ms: 0.0, inflight: 0},
               system: %{},
-              last_heartbeat: nil
+              last_heartbeat: nil,
+              storage: get_storage_metrics()
             }
         end
+    end
+  end
+
+  defp get_storage_metrics do
+    try do
+      # Get metrics from OperationCollector
+      operation_metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
+
+      # Get health status from TelemetrySupervisor
+      telemetry_health = Prismatic.Storage.TelemetrySupervisor.health_status()
+
+      # Get storage supervisor health
+      storage_health = Prismatic.Storage.Supervisor.health_status()
+
+      %{
+        telemetry_health: telemetry_health,
+        storage_health: storage_health,
+        operations: operation_metrics[:operation_counts] || %{},
+        total_operations: Map.values(operation_metrics[:operation_counts] || %{}) |> Enum.sum(),
+        error_rate: operation_metrics[:error_rate] || 0.0,
+        avg_latency_ms: operation_metrics[:avg_latency_ms] || 0.0,
+        collectors_running: telemetry_health[:running] || 0,
+        collectors_total: telemetry_health[:total_collectors] || 5
+      }
+    rescue
+      error ->
+        %{
+          telemetry_health: %{running: 0, total_collectors: 5},
+          storage_health: %{overall_status: :unknown},
+          operations: %{},
+          total_operations: 0,
+          error_rate: 0.0,
+          avg_latency_ms: 0.0,
+          collectors_running: 0,
+          collectors_total: 5,
+          error: inspect(error)
+        }
     end
   end
 
