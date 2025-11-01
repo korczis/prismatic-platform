@@ -1,558 +1,373 @@
 defmodule PrismaticWeb.MycelialDashboardLive do
   @moduledoc """
-  🎉 Mycelial Event Spine Dashboard - 100% Integration Complete!
+  # Mycelial Dashboard - The Living Organism Visualization
 
-  Real-time visualization of all 17 integrated orchestrators and the mycelial event spine.
-
-  Features:
-  - Live orchestrator health monitoring (all 17 orchestrators)
-  - 1Hz heartbeat visualization with historical trends
-  - Event stream waterfall diagram
-  - Performance metrics (P50/P95/P99 latencies, throughput)
-  - Agent tracking and debugging
-  - Real-time event count and metrics
-
-  Integration Status: ✅ 100% (17/17 orchestrators)
-  Event Emission Points: 85
-  Compilation Warnings: 0
+  Real-time visualization of the mycelial runtime coordination system.
+  Displays global heartbeat, active orchestrators, agent metrics, and system health.
   """
 
   use PrismaticWeb, :live_view
 
   alias Prismatic.Runtime.Coordinator
+  alias Prismatic.Runtime.Topics
 
-  # 1Hz to match Runtime.Coordinator heartbeat
-  @update_interval 1000
+  require Logger
+
+  @max_events 100
 
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      # Subscribe to Runtime.Coordinator heartbeat
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "runtime:heartbeat")
-
-      # Subscribe to event streams
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "prismatic:run:*")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "prismatic:step:*")
-
-      # Start periodic updates (1Hz to match heartbeat)
-      :timer.send_interval(@update_interval, self(), :update_dashboard)
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, Topics.heartbeat())
+      Enum.each(Topics.all_run_topics(), &Phoenix.PubSub.subscribe(Prismatic.PubSub, &1))
+      Enum.each(Topics.all_step_topics(), &Phoenix.PubSub.subscribe(Prismatic.PubSub, &1))
     end
 
-    socket =
-      socket
-      |> assign(:page_title, "Mycelial Dashboard")
-      |> assign(:current_page, :mycelial)
-      |> assign(:coordinator_metrics, get_coordinator_metrics())
-      |> assign(:orchestrators, get_orchestrator_status())
-      |> assign(:recent_events, [])
-      |> assign(:event_count, 0)
-      |> assign(:heartbeat_history, [])
-      |> assign(:integration_progress, 100)
-      |> assign(:last_update, DateTime.utc_now())
-
-    {:ok, socket}
+    {:ok,
+     assign(socket,
+       heartbeat: nil,
+       last_pulse: nil,
+       pulse_indicator: false,
+       metrics: %{inflight: 0, ok: 0, failed: 0, timeout: 0, avg_latency_ms: 0},
+       performance: %{"ops_per_sec" => 0, "p50_latency_ms" => 0, "p95_latency_ms" => 0, "p99_latency_ms" => 0},
+       agents: %{},
+       system: %{},
+       health: :unknown,
+       events: [],
+       paused: false,
+       filter: "all"
+     )}
   end
 
   @impl true
-  def handle_info(:update_dashboard, socket) do
-    # Update all metrics
-    updated_socket =
-      socket
-      |> assign(:coordinator_metrics, get_coordinator_metrics())
-      |> assign(:orchestrators, get_orchestrator_status())
-      |> assign(:last_update, DateTime.utc_now())
-      |> update_heartbeat_history()
+  def handle_info({:prismatic, topic, payload}, socket) do
+    cond do
+      topic == Topics.heartbeat() ->
+        handle_heartbeat(payload, socket)
 
-    # Push Chart.js updates
-    push_event(updated_socket, "update_mycelial_charts", %{
-      metrics: updated_socket.assigns.coordinator_metrics,
-      orchestrators: updated_socket.assigns.orchestrators,
-      heartbeat_history: updated_socket.assigns.heartbeat_history,
-      timestamp: DateTime.to_unix(DateTime.utc_now(), :millisecond)
-    })
+      String.starts_with?(topic, "prismatic:run:") ->
+        handle_run_event(topic, payload, socket)
 
-    {:noreply, updated_socket}
+      String.starts_with?(topic, "prismatic:step:") ->
+        handle_step_event(topic, payload, socket)
+
+      true ->
+        {:noreply, socket}
+    end
   end
 
   @impl true
-  def handle_info({:heartbeat, heartbeat_data}, socket) do
-    # Runtime.Coordinator heartbeat received
-    updated_socket =
-      socket
-      |> assign(:coordinator_metrics, heartbeat_data)
-      |> update_heartbeat_history()
-
-    {:noreply, updated_socket}
+  def handle_event("toggle_pause", _params, socket) do
+    {:noreply, assign(socket, paused: !socket.assigns.paused)}
   end
 
   @impl true
-  def handle_info({:step_enqueued, event}, socket) do
-    socket
-    |> add_event(event, "enqueued")
-    |> update(:event_count, &(&1 + 1))
-    |> then(&{:noreply, &1})
+  def handle_event("reset_metrics", _params, socket) do
+    command_payload = %{
+      "v" => 1,
+      "t" => DateTime.to_iso8601(DateTime.utc_now()),
+      "data" => %{"target" => "coordinator", "command" => "reset_metrics"}
+    }
+
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      Topics.commands(),
+      {:prismatic, Topics.commands(), command_payload}
+    )
+
+    {:noreply, put_flash(socket, :info, "Metrics reset")}
   end
 
   @impl true
-  def handle_info({:step_started, event}, socket) do
-    socket
-    |> add_event(event, "started")
-    |> update(:event_count, &(&1 + 1))
-    |> then(&{:noreply, &1})
+  def handle_event("force_pulse", _params, socket) do
+    Coordinator.pulse()
+    {:noreply, put_flash(socket, :info, "Pulse forced")}
   end
 
   @impl true
-  def handle_info({:step_finished, event}, socket) do
-    socket
-    |> add_event(event, "finished")
-    |> update(:event_count, &(&1 + 1))
-    |> then(&{:noreply, &1})
+  def handle_event("clear_events", _params, socket) do
+    {:noreply, assign(socket, events: [])}
   end
 
   @impl true
-  def handle_info({:step_failed, event}, socket) do
-    socket
-    |> add_event(event, "failed")
-    |> update(:event_count, &(&1 + 1))
-    |> then(&{:noreply, &1})
+  def handle_event("set_filter", %{"filter" => filter}, socket) do
+    {:noreply, assign(socket, filter: filter)}
   end
 
-  @impl true
-  def handle_info(_msg, socket), do: {:noreply, socket}
+  defp handle_heartbeat(payload, socket) do
+    data = payload["data"] || %{}
+
+    metrics = %{
+      inflight: data["inflight"] || 0,
+      ok: data["ok"] || 0,
+      failed: data["failed"] || 0,
+      timeout: data["timeout"] || 0,
+      avg_latency_ms: data["avg_latency_ms"] || 0
+    }
+
+    performance =
+      data["performance"] ||
+        %{
+          "ops_per_sec" => 0,
+          "p50_latency_ms" => 0,
+          "p95_latency_ms" => 0,
+          "p99_latency_ms" => 0
+        }
+
+    {:noreply,
+     assign(socket,
+       heartbeat: payload,
+       last_pulse: DateTime.utc_now(),
+       pulse_indicator: !socket.assigns.pulse_indicator,
+       metrics: metrics,
+       performance: performance,
+       agents: data["agents"] || %{},
+       system: data["system"] || %{},
+       health: calculate_health(metrics, data["system"] || %{})
+     )}
+  end
+
+  defp handle_run_event(_topic, payload, socket) do
+    if socket.assigns.paused do
+      {:noreply, socket}
+    else
+      event = %{
+        type: :run,
+        event: extract_event(payload),
+        id: payload["run_id"],
+        timestamp: payload["t"]
+      }
+
+      {:noreply, assign(socket, events: Enum.take([event | socket.assigns.events], @max_events))}
+    end
+  end
+
+  defp handle_step_event(_topic, payload, socket) do
+    if socket.assigns.paused do
+      {:noreply, socket}
+    else
+      event = %{
+        type: :step,
+        event: extract_event(payload),
+        id: payload["step_id"],
+        timestamp: payload["t"]
+      }
+
+      {:noreply, assign(socket, events: Enum.take([event | socket.assigns.events], @max_events))}
+    end
+  end
+
+  defp extract_event(payload), do: payload["data"]["event"] || "unknown"
+
+  defp calculate_health(metrics, _system) do
+    failed_rate =
+      if metrics.ok + metrics.failed > 0,
+        do: metrics.failed / (metrics.ok + metrics.failed),
+        else: 0
+
+    cond do
+      failed_rate > 0.2 -> :critical
+      failed_rate > 0.1 -> :degraded
+      metrics.avg_latency_ms > 5000 -> :degraded
+      true -> :healthy
+    end
+  end
 
   @impl true
   def render(assigns) do
     ~H"""
-    <.live_component
-      module={PrismaticWeb.Components.Navigation}
-      id="navigation"
-      current_page={:mycelial}
-      current_path="/mycelial/dashboard"
-      page_title="Mycelial Dashboard"
-    />
-
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Header -->
-        <div class="mb-8">
-          <div class="flex items-center justify-between">
-            <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                🎉 Mycelial Event Spine Dashboard
-                <span class="text-lg font-normal text-green-600 dark:text-green-400">
-                  100% Complete
-                </span>
-              </h1>
-              <p class="mt-2 text-gray-600 dark:text-gray-400">
-                Real-time visualization of all 17 integrated orchestrators with unified observability
-              </p>
-            </div>
-            <div class="text-right">
-              <div class="text-sm text-gray-500 dark:text-gray-400">
-                Last Update: {format_time(@last_update)}
-              </div>
-              <div class="text-xs text-gray-400 dark:text-gray-500">
-                Auto-refreshing every 1 second
-              </div>
-            </div>
+    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+      <div class="mb-6 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Mycelial Dashboard</h1>
+          <div class={"w-4 h-4 rounded-full #{if @pulse_indicator, do: "bg-green-500 animate-ping", else: "bg-green-500"}"}>
           </div>
+          <span class={"px-3 py-1 rounded-full text-xs font-semibold #{health_class(@health)}"}>
+            {@health}
+          </span>
         </div>
-        
-    <!-- Integration Progress Banner -->
-        <div class="mb-8 bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 rounded-lg p-6 border border-green-200 dark:border-green-700">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                ✅ Integration Complete
-                <span class="text-sm font-normal text-gray-600 dark:text-gray-400">
-                  17/17 Orchestrators
-                </span>
-              </h2>
-              <p class="mt-1 text-gray-600 dark:text-gray-400">
-                85 event emission points • +1,027 LOC • 9 integration patterns • Zero warnings
-              </p>
-            </div>
-            <div class="text-6xl">🎉</div>
-          </div>
-          <div class="mt-4 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-4">
-            <div
-              class="bg-gradient-to-r from-green-500 to-blue-500 h-4 rounded-full flex items-center justify-center text-white text-xs font-medium"
-              style={"width: #{@integration_progress}%"}
-            >
-              100%
-            </div>
-          </div>
-        </div>
-        
-    <!-- Runtime.Coordinator Metrics -->
-        <div class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-            Runtime.Coordinator Metrics
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <.render_coordinator_metric
-              label="Heartbeat Status"
-              value={coordinator_health_icon(@coordinator_metrics)}
-              color_class={coordinator_health_color(@coordinator_metrics)}
-            />
-            <.render_coordinator_metric
-              label="Active Agents"
-              value={@coordinator_metrics.agents |> map_size() |> to_string()}
-              color_class="text-blue-600"
-            />
-            <.render_coordinator_metric
-              label="Avg Latency"
-              value={"#{@coordinator_metrics.metrics.avg_latency_ms}ms"}
-              color_class={latency_color(@coordinator_metrics.metrics.avg_latency_ms)}
-            />
-            <.render_coordinator_metric
-              label="Events Processed"
-              value={@coordinator_metrics.metrics.ok |> to_string()}
-              color_class="text-green-600"
-            />
-          </div>
-        </div>
-
-    <!-- Storage Telemetry Metrics -->
-        <div class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-            Storage Telemetry System
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <.render_coordinator_metric
-              label="Collectors Running"
-              value={"#{@coordinator_metrics.storage.collectors_running}/#{@coordinator_metrics.storage.collectors_total}"}
-              color_class={
-                if @coordinator_metrics.storage.collectors_running == @coordinator_metrics.storage.collectors_total,
-                  do: "text-green-600",
-                  else: "text-yellow-600"
-              }
-            />
-            <.render_coordinator_metric
-              label="Storage Operations"
-              value={@coordinator_metrics.storage.total_operations |> to_string()}
-              color_class="text-blue-600"
-            />
-            <.render_coordinator_metric
-              label="Storage Latency"
-              value={"#{Float.round(@coordinator_metrics.storage.avg_latency_ms, 1)}ms"}
-              color_class={latency_color(@coordinator_metrics.storage.avg_latency_ms)}
-            />
-            <.render_coordinator_metric
-              label="Storage Error Rate"
-              value={"#{@coordinator_metrics.storage.error_rate}%"}
-              color_class={if @coordinator_metrics.storage.error_rate == 0.0, do: "text-green-600", else: "text-red-600"}
-            />
-          </div>
-          <div class="mt-4 bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 border border-gray-200 dark:border-gray-700">
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
-              Telemetry Collector Status
-            </h3>
-            <div class="grid grid-cols-2 md:grid-cols-5 gap-2 text-xs">
-              <div class="flex items-center gap-1">
-                <span class={if Map.get(@coordinator_metrics.storage.telemetry_health, :system_collector) == :healthy, do: "text-green-600", else: "text-red-600"}>
-                  <%= if Map.get(@coordinator_metrics.storage.telemetry_health, :system_collector) == :healthy, do: "✅", else: "❌" %>
-                </span>
-                <span class="text-gray-700 dark:text-gray-300">System</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <span class={if Map.get(@coordinator_metrics.storage.telemetry_health, :health_collector) == :healthy, do: "text-green-600", else: "text-red-600"}>
-                  <%= if Map.get(@coordinator_metrics.storage.telemetry_health, :health_collector) == :healthy, do: "✅", else: "❌" %>
-                </span>
-                <span class="text-gray-700 dark:text-gray-300">Health</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <span class={if Map.get(@coordinator_metrics.storage.telemetry_health, :operation_collector) == :healthy, do: "text-green-600", else: "text-red-600"}>
-                  <%= if Map.get(@coordinator_metrics.storage.telemetry_health, :operation_collector) == :healthy, do: "✅", else: "❌" %>
-                </span>
-                <span class="text-gray-700 dark:text-gray-300">Operations</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <span class={if Map.get(@coordinator_metrics.storage.telemetry_health, :real_data_collector) == :healthy, do: "text-green-600", else: "text-red-600"}>
-                  <%= if Map.get(@coordinator_metrics.storage.telemetry_health, :real_data_collector) == :healthy, do: "✅", else: "❌" %>
-                </span>
-                <span class="text-gray-700 dark:text-gray-300">Real-time</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <span class={if Map.get(@coordinator_metrics.storage.telemetry_health, :adapter_monitor) == :healthy, do: "text-green-600", else: "text-red-600"}>
-                  <%= if Map.get(@coordinator_metrics.storage.telemetry_health, :adapter_monitor) == :healthy, do: "✅", else: "❌" %>
-                </span>
-                <span class="text-gray-700 dark:text-gray-300">Adapters</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-    <!-- Orchestrator Health Grid -->
-        <div class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-            Orchestrator Health (17/17 Integrated)
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <%= for {orchestrator, status} <- @orchestrators do %>
-              <.render_orchestrator_card orchestrator={orchestrator} status={status} />
-            <% end %>
-          </div>
-        </div>
-        
-    <!-- Recent Events Stream -->
-        <div class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-            Event Stream (Last 10 Events)
-          </h2>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700">
-            <%= if @recent_events == [] do %>
-              <div class="text-center text-gray-500 dark:text-gray-400 py-8">
-                No events received yet. Events will appear here in real-time.
-              </div>
-            <% else %>
-              <div class="space-y-2">
-                <%= for event <- @recent_events do %>
-                  <.render_event_row event={event} />
-                <% end %>
-              </div>
-            <% end %>
-            <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 text-sm text-gray-600 dark:text-gray-400 text-center">
-              Total Events: {@event_count}
-            </div>
-          </div>
-        </div>
-        
-    <!-- Heartbeat History Chart -->
-        <div class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-            Heartbeat History (1Hz)
-          </h2>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700">
-            <canvas
-              id="heartbeat-chart"
-              phx-hook="HeartbeatChart"
-              phx-update="ignore"
-              class="w-full h-64"
-            >
-            </canvas>
-          </div>
-        </div>
-      </div>
-    </div>
-    """
-  end
-
-  # Private functions
-
-  defp get_coordinator_metrics do
-    case Process.whereis(Coordinator) do
-      nil ->
-        %{
-          health: :unavailable,
-          agents: %{},
-          metrics: %{ok: 0, failed: 0, timeout: 0, avg_latency_ms: 0.0, inflight: 0},
-          system: %{},
-          last_heartbeat: nil,
-          storage: get_storage_metrics()
-        }
-
-      _pid ->
-        try do
-          metrics = Coordinator.get_metrics()
-          Map.put(metrics, :storage, get_storage_metrics())
-        rescue
-          _ ->
-            %{
-              health: :error,
-              agents: %{},
-              metrics: %{ok: 0, failed: 0, timeout: 0, avg_latency_ms: 0.0, inflight: 0},
-              system: %{},
-              last_heartbeat: nil,
-              storage: get_storage_metrics()
-            }
-        end
-    end
-  end
-
-  defp get_storage_metrics do
-    try do
-      # Get metrics from OperationCollector
-      operation_metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
-
-      # Get health status from TelemetrySupervisor
-      telemetry_health = Prismatic.Storage.TelemetrySupervisor.health_status()
-
-      # Get storage supervisor health
-      storage_health = Prismatic.Storage.Supervisor.health_status()
-
-      %{
-        telemetry_health: telemetry_health,
-        storage_health: storage_health,
-        operations: operation_metrics[:operation_counts] || %{},
-        total_operations: Map.values(operation_metrics[:operation_counts] || %{}) |> Enum.sum(),
-        error_rate: operation_metrics[:error_rate] || 0.0,
-        avg_latency_ms: operation_metrics[:avg_latency_ms] || 0.0,
-        collectors_running: telemetry_health[:running] || 0,
-        collectors_total: telemetry_health[:total_collectors] || 5
-      }
-    rescue
-      error ->
-        %{
-          telemetry_health: %{running: 0, total_collectors: 5},
-          storage_health: %{overall_status: :unknown},
-          operations: %{},
-          total_operations: 0,
-          error_rate: 0.0,
-          avg_latency_ms: 0.0,
-          collectors_running: 0,
-          collectors_total: 5,
-          error: inspect(error)
-        }
-    end
-  end
-
-  defp get_orchestrator_status do
-    # List of all 17 integrated orchestrators
-    [
-      {"PrismaticAgents.Orchestrator", :healthy, "Agent-based", 5},
-      {"Prismatic.Societies.Orchestrator", :healthy, "Society-type", 7},
-      {"PrismaticWeb.LLM.Orchestrator", :healthy, "Provider-based", 5},
-      {"Prismatic.OSINT.InvestigationOrchestrator", :healthy, "Constant", 6},
-      {"Prismatic.AgentCoordination.Orchestrator", :healthy, "Workflow", 6},
-      {"PrismaticClaude.API.RequestOrchestrator", :healthy, "API Gateway", 6},
-      {"Prismatic.OSINT.PersonInvestigationOrchestrator", :healthy, "Person-specific", 8},
-      {"Prismatic.OSINT.Enrichment.Orchestrator", :healthy, "Data enrichment", 8},
-      {"PrismaticWeb.CzechLegal.Intelligence", :healthy, "Legal aggregation", 4},
-      {"PrismaticWeb.CzechLegal.Orchestrator", :healthy, "Smart multi-source", 4},
-      {"PrismaticClaude.Societies.Orchestrator", :healthy, "A/B testing", 4},
-      {"Prismatic.Runtime.Coordinator", :healthy, "Meta-aggregator", 0},
-      {"Prismatic.Prompts.PromptQueue", :healthy, "Durable queue", 5},
-      {"Prismatic.MCP.Orchestrator", :healthy, "Leader election", 5},
-      {"Prismatic.Validation.Orchestrator", :healthy, "Tri-modal validation", 4},
-      {"Prismatic.ADR.Orchestrator", :healthy, "ADR execution", 4},
-      {"PrismaticAgents.Coordination.Orchestrator", :healthy, "Agent coordination", 4}
-    ]
-  end
-
-  defp add_event(socket, event_data, event_type) do
-    event = %{
-      type: event_type,
-      data: event_data,
-      timestamp: DateTime.utc_now()
-    }
-
-    recent_events = Enum.take([event | socket.assigns.recent_events], 10)
-    assign(socket, :recent_events, recent_events)
-  end
-
-  defp update_heartbeat_history(socket) do
-    metrics = socket.assigns.coordinator_metrics
-
-    history_point = %{
-      timestamp: DateTime.utc_now(),
-      latency: metrics.metrics.avg_latency_ms,
-      agents: map_size(metrics.agents),
-      events_ok: metrics.metrics.ok
-    }
-
-    history = Enum.take([history_point | socket.assigns.heartbeat_history], 60)
-
-    # Keep last 60 seconds
-
-    assign(socket, :heartbeat_history, history)
-  end
-
-  defp coordinator_health_icon(metrics) do
-    case metrics.health do
-      :healthy -> "✅ Operational"
-      :degraded -> "⚠️ Degraded"
-      :unhealthy -> "❌ Unhealthy"
-      _ -> "⏸️ Unavailable"
-    end
-  end
-
-  defp coordinator_health_color(metrics) do
-    case metrics.health do
-      :healthy -> "text-green-600"
-      :degraded -> "text-yellow-600"
-      :unhealthy -> "text-red-600"
-      _ -> "text-gray-600"
-    end
-  end
-
-  defp latency_color(latency_ms) when latency_ms < 10, do: "text-green-600"
-  defp latency_color(latency_ms) when latency_ms < 50, do: "text-yellow-600"
-  defp latency_color(_), do: "text-red-600"
-
-  defp format_time(datetime) do
-    Calendar.strftime(datetime, "%H:%M:%S")
-  end
-
-  defp render_coordinator_metric(assigns) do
-    ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 border border-gray-200 dark:border-gray-700">
-      <div class="text-sm font-medium text-gray-500 dark:text-gray-400">{@label}</div>
-      <div class={"mt-1 text-2xl font-semibold #{@color_class}"}>{@value}</div>
-    </div>
-    """
-  end
-
-  defp render_orchestrator_card(assigns) do
-    ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 border border-gray-200 dark:border-gray-700">
-      <div class="flex items-start justify-between">
-        <div class="flex-1">
-          <h3
-            class="text-sm font-semibold text-gray-900 dark:text-white truncate"
-            title={@orchestrator}
+        <div class="flex gap-2">
+          <button
+            phx-click="force_pulse"
+            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg"
           >
-            {@orchestrator |> String.split(".") |> List.last()}
-          </h3>
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{@status.pattern}</p>
-          <p class="mt-1 text-xs text-gray-600 dark:text-gray-300">{@status.events} event points</p>
+            Force Pulse
+          </button>
+          <button
+            phx-click="reset_metrics"
+            class="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg"
+          >
+            Reset
+          </button>
         </div>
-        <div class={health_badge_class(@status.health)}>
-          {health_icon(@status.health)}
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="text-sm text-gray-600 dark:text-gray-400">Inflight</div>
+          <div class="text-3xl font-bold text-blue-600 dark:text-blue-400 mt-2">
+            {@metrics.inflight}
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="text-sm text-gray-600 dark:text-gray-400">Success</div>
+          <div class="text-3xl font-bold text-green-600 dark:text-green-400 mt-2">
+            {@metrics.ok}
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="text-sm text-gray-600 dark:text-gray-400">Failed</div>
+          <div class="text-3xl font-bold text-red-600 dark:text-red-400 mt-2">
+            {@metrics.failed}
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="text-sm text-gray-600 dark:text-gray-400">Timeout</div>
+          <div class="text-3xl font-bold text-orange-600 dark:text-orange-400 mt-2">
+            {@metrics.timeout}
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="text-sm text-gray-600 dark:text-gray-400">Avg Latency</div>
+          <div class="text-3xl font-bold text-purple-600 dark:text-purple-400 mt-2">
+            {round(@metrics.avg_latency_ms)}<span class="text-sm">ms</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+        <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">Performance Metrics</h2>
+        <div class="grid grid-cols-4 gap-4 mb-6">
+          <div>
+            <div class="text-sm text-gray-600 dark:text-gray-400">Throughput</div>
+            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+              {@performance["ops_per_sec"]} <span class="text-sm">ops/s</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-sm text-gray-600 dark:text-gray-400">P50 Latency</div>
+            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+              {round(@performance["p50_latency_ms"])}<span class="text-sm">ms</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-sm text-gray-600 dark:text-gray-400">P95 Latency</div>
+            <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+              {round(@performance["p95_latency_ms"])}<span class="text-sm">ms</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-sm text-gray-600 dark:text-gray-400">P99 Latency</div>
+            <div class="text-2xl font-bold text-orange-600 dark:text-orange-400">
+              {round(@performance["p99_latency_ms"])}<span class="text-sm">ms</span>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">System Metrics</h2>
+        <div class="grid grid-cols-4 gap-4">
+          <div>
+            <div class="text-sm text-gray-600 dark:text-gray-400">Uptime</div>
+            <div class="text-lg font-semibold text-gray-900 dark:text-white">
+              {format_uptime(@system["uptime_seconds"] || 0)}
+            </div>
+          </div>
+          <div>
+            <div class="text-sm text-gray-600 dark:text-gray-400">Memory</div>
+            <div class="text-lg font-semibold text-gray-900 dark:text-white">
+              {Float.round(@system["memory_mb"] || 0, 1)} MB
+            </div>
+          </div>
+          <div>
+            <div class="text-sm text-gray-600 dark:text-gray-400">CPU</div>
+            <div class="text-lg font-semibold text-gray-900 dark:text-white">
+              {Float.round(@system["cpu_percent"] || 0, 1)}%
+            </div>
+          </div>
+          <div>
+            <div class="text-sm text-gray-600 dark:text-gray-400">Processes</div>
+            <div class="text-lg font-semibold text-gray-900 dark:text-white">
+              {@system["process_count"] || 0}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold text-gray-900 dark:text-white">
+            Event Stream ({length(@events)})
+          </h2>
+          <div class="flex gap-2">
+            <select
+              phx-change="set_filter"
+              name="filter"
+              class="px-3 py-2 border rounded-lg text-sm bg-white dark:bg-gray-700"
+            >
+              <option value="all">All Events</option>
+              <option value="run">Run Events</option>
+              <option value="step">Step Events</option>
+            </select>
+            <button
+              phx-click="toggle_pause"
+              class={"px-3 py-2 rounded-lg text-sm #{if @paused, do: "bg-yellow-600 text-white", else: "bg-gray-200 dark:bg-gray-700"}"}
+            >
+              {if @paused, do: "Resume", else: "Pause"}
+            </button>
+            <button
+              phx-click="clear_events"
+              class="px-3 py-2 bg-red-600 text-white rounded-lg text-sm"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1 max-h-96 overflow-y-auto font-mono text-xs">
+          <%= for event <- @events do %>
+            <div class="p-2 rounded bg-gray-50 dark:bg-gray-700">
+              <span class="text-gray-500">{format_time(event.timestamp)}</span>
+              <span class={"font-semibold #{event_color(event)}"}>
+                {String.upcase(to_string(event.type))}:{String.upcase(event.event)}
+              </span>
+              <span class="text-gray-700 dark:text-gray-300">{event.id}</span>
+            </div>
+          <% end %>
         </div>
       </div>
     </div>
     """
   end
 
-  defp render_event_row(assigns) do
-    ~H"""
-    <div class="flex items-center justify-between py-2 px-3 bg-gray-50 dark:bg-gray-700/50 rounded">
-      <div class="flex items-center gap-3">
-        <span class={event_type_badge_class(@event.type)}>{@event.type}</span>
-        <span class="text-sm text-gray-600 dark:text-gray-300">
-          {@event.data[:agent_module] || "unknown"}
-        </span>
-      </div>
-      <span class="text-xs text-gray-500 dark:text-gray-400">
-        {format_time(@event.timestamp)}
-      </span>
-    </div>
-    """
+  defp health_class(:healthy), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp health_class(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp health_class(:critical), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+  defp health_class(_), do: "bg-gray-100 text-gray-800"
+
+  defp event_color(%{event: "failed"}), do: "text-red-600"
+  defp event_color(%{event: "timeout"}), do: "text-orange-600"
+  defp event_color(%{event: "started"}), do: "text-blue-600"
+  defp event_color(%{event: "finished"}), do: "text-green-600"
+  defp event_color(_), do: "text-gray-600"
+
+  defp format_time(iso8601) when is_binary(iso8601) do
+    case DateTime.from_iso8601(iso8601) do
+      {:ok, dt, _} -> Calendar.strftime(dt, "%H:%M:%S")
+      _ -> iso8601
+    end
   end
 
-  defp health_icon(:healthy), do: "✅"
-  defp health_icon(:degraded), do: "⚠️"
-  defp health_icon(:unhealthy), do: "❌"
-  defp health_icon(_), do: "⏸️"
+  defp format_time(_), do: ""
 
-  defp health_badge_class(:healthy), do: "text-green-600 text-xl"
-  defp health_badge_class(:degraded), do: "text-yellow-600 text-xl"
-  defp health_badge_class(:unhealthy), do: "text-red-600 text-xl"
-  defp health_badge_class(_), do: "text-gray-600 text-xl"
+  defp format_uptime(seconds) when is_integer(seconds) do
+    hours = div(seconds, 3600)
+    minutes = div(rem(seconds, 3600), 60)
+    "#{hours}h #{minutes}m"
+  end
 
-  defp event_type_badge_class("enqueued"),
-    do: "px-2 py-1 text-xs font-medium rounded bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-
-  defp event_type_badge_class("started"),
-    do: "px-2 py-1 text-xs font-medium rounded bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-
-  defp event_type_badge_class("finished"),
-    do: "px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-
-  defp event_type_badge_class("failed"),
-    do: "px-2 py-1 text-xs font-medium rounded bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-
-  defp event_type_badge_class(_),
-    do: "px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+  defp format_uptime(_), do: "0h 0m"
 end

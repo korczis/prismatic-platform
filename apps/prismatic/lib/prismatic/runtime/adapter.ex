@@ -162,6 +162,8 @@ defmodule Prismatic.Runtime.Adapter do
   - `context`: Step context (prompt, parameters, etc.)
   """
   def step_enqueued(run_id, step_id, agent_module, agent_id, context \\ %{})
+
+  def step_enqueued(run_id, step_id, agent_module, agent_id, context)
       when is_binary(run_id) and is_binary(step_id) and
              is_atom(agent_module) and is_binary(agent_id) do
     data = build_step_data(agent_module, agent_id, context, "enqueued")
@@ -169,6 +171,16 @@ defmodule Prismatic.Runtime.Adapter do
     safe_emit(:step, "enqueued", [run_id, step_id], fn ->
       Event.step(:enqueued, run_id, step_id, data)
     end)
+  end
+
+  # Simplified step_enqueued for linter-generated code.
+  # Maps (workflow_id, step_id, metadata, source, label) →
+  # step_enqueued(run_id, step_id, agent_module, agent_id, context)
+  def step_enqueued(workflow_id, step_id, metadata, source, label)
+      when is_binary(workflow_id) and is_binary(step_id) and is_atom(source) and
+             is_binary(label) do
+    # Use source as agent_module, label as agent_id
+    step_enqueued(workflow_id, step_id, source, label, metadata)
   end
 
   @doc """
@@ -182,6 +194,8 @@ defmodule Prismatic.Runtime.Adapter do
   - `context`: Step context
   """
   def step_started(run_id, step_id, agent_module, agent_id, context \\ %{})
+
+  def step_started(run_id, step_id, agent_module, agent_id, context)
       when is_binary(run_id) and is_binary(step_id) and
              is_atom(agent_module) and is_binary(agent_id) do
     data = build_step_data(agent_module, agent_id, context, "started")
@@ -189,6 +203,15 @@ defmodule Prismatic.Runtime.Adapter do
     safe_emit(:step, "started", [run_id, step_id], fn ->
       Event.step(:started, run_id, step_id, data)
     end)
+  end
+
+  # Simplified step_started for linter-generated code.
+  # Maps (workflow_id, step_id, metadata, source, label) →
+  # step_started(run_id, step_id, agent_module, agent_id, context)
+  def step_started(workflow_id, step_id, metadata, source, label)
+      when is_binary(workflow_id) and is_binary(step_id) and is_atom(source) and
+             is_binary(label) do
+    step_started(workflow_id, step_id, source, label, metadata)
   end
 
   @doc """
@@ -212,6 +235,8 @@ defmodule Prismatic.Runtime.Adapter do
         agent_module \\ nil,
         agent_id \\ nil
       )
+
+  def step_finished(run_id, step_id, status, result, latency_ms, agent_module, agent_id)
       when is_binary(run_id) and is_binary(step_id) and is_binary(status) do
     data =
       build_step_data(agent_module, agent_id, result, "finished")
@@ -222,6 +247,17 @@ defmodule Prismatic.Runtime.Adapter do
     safe_emit(:step, "finished", [run_id, step_id, status], fn ->
       Event.step(:finished, run_id, step_id, data)
     end)
+  end
+
+  # Simplified step_finished for linter-generated code.
+  # Maps (workflow_id, step_id, status, metadata, duration_ms, source, label) →
+  # step_finished(run_id, step_id, status, result, latency_ms, agent_module, agent_id)
+  def step_finished(workflow_id, step_id, status, metadata, duration_ms, source, label)
+      when is_binary(workflow_id) and is_binary(step_id) and is_atom(status) and
+             is_integer(duration_ms) and is_atom(source) and is_binary(label) do
+    # Convert atom status to string for existing API
+    status_str = Atom.to_string(status)
+    step_finished(workflow_id, step_id, status_str, metadata, duration_ms, source, label)
   end
 
   @doc """
@@ -236,6 +272,8 @@ defmodule Prismatic.Runtime.Adapter do
   - `agent_id`: Agent instance ID (optional)
   """
   def step_failed(run_id, step_id, error, context \\ %{}, agent_module \\ nil, agent_id \\ nil)
+
+  def step_failed(run_id, step_id, error, context, agent_module, agent_id)
       when is_binary(run_id) and is_binary(step_id) do
     data =
       build_step_data(agent_module, agent_id, context, "failed")
@@ -244,6 +282,15 @@ defmodule Prismatic.Runtime.Adapter do
     safe_emit(:step, "failed", [run_id, step_id], fn ->
       Event.step(:failed, run_id, step_id, data)
     end)
+  end
+
+  # Simplified step_failed for linter-generated code.
+  # Maps (workflow_id, step_id, reason, metadata, source, label) →
+  # step_failed(run_id, step_id, error, context, agent_module, agent_id)
+  def step_failed(workflow_id, step_id, reason, metadata, source, label)
+      when is_binary(workflow_id) and is_binary(step_id) and is_binary(reason) and
+             is_atom(source) and is_binary(label) do
+    step_failed(workflow_id, step_id, reason, metadata, source, label)
   end
 
   @doc """
@@ -296,6 +343,8 @@ defmodule Prismatic.Runtime.Adapter do
         agent_module \\ nil,
         agent_id \\ nil
       )
+
+  def step_retry(run_id, step_id, original_step_id, attempt, context, agent_module, agent_id)
       when is_binary(run_id) and is_binary(step_id) and
              is_binary(original_step_id) and is_integer(attempt) do
     data =
@@ -306,6 +355,24 @@ defmodule Prismatic.Runtime.Adapter do
     safe_emit(:step, "retry", [run_id, step_id, attempt], fn ->
       Event.step(:retry, run_id, step_id, data)
     end)
+  end
+
+  # Simplified step_retry for linter-generated code.
+  # Maps (workflow_id, step_id, attempt, reason, metadata, source, label) →
+  # step_retry(run_id, step_id, original_step_id, attempt, context, agent_module, agent_id)
+  def step_retry(workflow_id, step_id, attempt, reason, metadata, source, label)
+      when is_binary(workflow_id) and is_binary(step_id) and is_integer(attempt) and
+             is_binary(reason) and is_atom(source) and is_binary(label) do
+    # Use step_id as original_step_id (assuming retry uses same ID)
+    step_retry(
+      workflow_id,
+      step_id,
+      step_id,
+      attempt,
+      Map.put(metadata, :reason, reason),
+      source,
+      label
+    )
   end
 
   ## Health and Diagnostics
@@ -426,12 +493,9 @@ defmodule Prismatic.Runtime.Adapter do
   ## These functions provide a simpler API for auto-generated mycelial event emissions.
   ## They map to the full step_* functions above with sensible defaults.
 
-  @doc """
-  Simplified step_enqueued for linter-generated code.
-
-  Maps (workflow_id, step_id, metadata, source, label) →
-  step_enqueued(run_id, step_id, agent_module, agent_id, context)
-  """
+  # Simplified step_enqueued for linter-generated code.
+  # Maps (workflow_id, step_id, metadata, source, label) →
+  # step_enqueued(run_id, step_id, agent_module, agent_id, context)
   def step_enqueued(workflow_id, step_id, metadata, source, label)
       when is_binary(workflow_id) and is_binary(step_id) and is_atom(source) and
              is_binary(label) do
@@ -439,24 +503,18 @@ defmodule Prismatic.Runtime.Adapter do
     step_enqueued(workflow_id, step_id, source, label, metadata)
   end
 
-  @doc """
-  Simplified step_started for linter-generated code.
-
-  Maps (workflow_id, step_id, metadata, source, label) →
-  step_started(run_id, step_id, agent_module, agent_id, context)
-  """
+  # Simplified step_started for linter-generated code.
+  # Maps (workflow_id, step_id, metadata, source, label) →
+  # step_started(run_id, step_id, agent_module, agent_id, context)
   def step_started(workflow_id, step_id, metadata, source, label)
       when is_binary(workflow_id) and is_binary(step_id) and is_atom(source) and
              is_binary(label) do
     step_started(workflow_id, step_id, source, label, metadata)
   end
 
-  @doc """
-  Simplified step_finished for linter-generated code.
-
-  Maps (workflow_id, step_id, status, metadata, duration_ms, source, label) →
-  step_finished(run_id, step_id, status, result, latency_ms, agent_module, agent_id)
-  """
+  # Simplified step_finished for linter-generated code.
+  # Maps (workflow_id, step_id, status, metadata, duration_ms, source, label) →
+  # step_finished(run_id, step_id, status, result, latency_ms, agent_module, agent_id)
   def step_finished(workflow_id, step_id, status, metadata, duration_ms, source, label)
       when is_binary(workflow_id) and is_binary(step_id) and is_atom(status) and
              is_integer(duration_ms) and is_atom(source) and is_binary(label) do
@@ -465,24 +523,18 @@ defmodule Prismatic.Runtime.Adapter do
     step_finished(workflow_id, step_id, status_str, metadata, duration_ms, source, label)
   end
 
-  @doc """
-  Simplified step_failed for linter-generated code.
-
-  Maps (workflow_id, step_id, reason, metadata, source, label) →
-  step_failed(run_id, step_id, error, context, agent_module, agent_id)
-  """
+  # Simplified step_failed for linter-generated code.
+  # Maps (workflow_id, step_id, reason, metadata, source, label) →
+  # step_failed(run_id, step_id, error, context, agent_module, agent_id)
   def step_failed(workflow_id, step_id, reason, metadata, source, label)
       when is_binary(workflow_id) and is_binary(step_id) and is_binary(reason) and
              is_atom(source) and is_binary(label) do
     step_failed(workflow_id, step_id, reason, metadata, source, label)
   end
 
-  @doc """
-  Simplified step_retry for linter-generated code.
-
-  Maps (workflow_id, step_id, attempt, reason, metadata, source, label) →
-  step_retry(run_id, step_id, original_step_id, attempt, context, agent_module, agent_id)
-  """
+  # Simplified step_retry for linter-generated code.
+  # Maps (workflow_id, step_id, attempt, reason, metadata, source, label) →
+  # step_retry(run_id, step_id, original_step_id, attempt, context, agent_module, agent_id)
   def step_retry(workflow_id, step_id, attempt, reason, metadata, source, label)
       when is_binary(workflow_id) and is_binary(step_id) and is_integer(attempt) and
              is_binary(reason) and is_atom(source) and is_binary(label) do

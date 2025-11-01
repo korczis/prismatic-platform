@@ -32,20 +32,18 @@ defmodule PrismaticClaude.Gateway do
 
   use Plug.Router
 
-  alias PrismaticClaude.TaskContext
   alias PrismaticClaude.API.RequestOrchestrator
+  alias PrismaticClaude.TaskContext
 
-  plug Plug.Logger
-  plug :match
-  plug Plug.Parsers, parsers: [:json], pass: ["*/*"], json_decoder: Jason
-  plug :dispatch
+  plug(Plug.Logger)
+  plug(:match)
+  plug(Plug.Parsers, parsers: [:json], pass: ["*/*"], json_decoder: Jason)
+  plug(:dispatch)
 
   # ===== OpenAI API Compatibility Mask =====
 
-  @doc """
-  OpenAI Chat Completions endpoint - primary inference route
-  POST /v1/chat/completions
-  """
+  # OpenAI Chat Completions endpoint - primary inference route
+  # POST /v1/chat/completions
   post "/v1/chat/completions" do
     :telemetry.execute([:api, :inflow], %{protocol: "openai"}, %{endpoint: "chat_completions"})
 
@@ -64,10 +62,8 @@ defmodule PrismaticClaude.Gateway do
     end
   end
 
-  @doc """
-  OpenAI Models listing - exposes agents as "models"
-  GET /v1/models
-  """
+  # OpenAI Models listing - exposes agents as "models"
+  # GET /v1/models
   get "/v1/models" do
     :telemetry.execute([:api, :inflow], %{protocol: "openai"}, %{endpoint: "models"})
 
@@ -83,10 +79,8 @@ defmodule PrismaticClaude.Gateway do
     |> send_resp(200, Jason.encode!(response))
   end
 
-  @doc """
-  OpenAI Embeddings endpoint
-  POST /v1/embeddings
-  """
+  # OpenAI Embeddings endpoint
+  # POST /v1/embeddings
   post "/v1/embeddings" do
     :telemetry.execute([:api, :inflow], %{protocol: "openai"}, %{endpoint: "embeddings"})
 
@@ -103,10 +97,8 @@ defmodule PrismaticClaude.Gateway do
 
   # ===== Ollama API Compatibility Mask =====
 
-  @doc """
-  Ollama Generate endpoint - primary inference route
-  POST /api/generate
-  """
+  # Ollama Generate endpoint - primary inference route
+  # POST /api/generate
   post "/api/generate" do
     :telemetry.execute([:api, :inflow], %{protocol: "ollama"}, %{endpoint: "generate"})
 
@@ -125,10 +117,8 @@ defmodule PrismaticClaude.Gateway do
     end
   end
 
-  @doc """
-  Ollama Chat endpoint
-  POST /api/chat
-  """
+  # Ollama Chat endpoint
+  # POST /api/chat
   post "/api/chat" do
     :telemetry.execute([:api, :inflow], %{protocol: "ollama"}, %{endpoint: "chat"})
 
@@ -147,10 +137,8 @@ defmodule PrismaticClaude.Gateway do
     end
   end
 
-  @doc """
-  Ollama Tags/Models listing - exposes agents as "models"
-  GET /api/tags
-  """
+  # Ollama Tags/Models listing - exposes agents as "models"
+  # GET /api/tags
   get "/api/tags" do
     :telemetry.execute([:api, :inflow], %{protocol: "ollama"}, %{endpoint: "tags"})
 
@@ -165,10 +153,8 @@ defmodule PrismaticClaude.Gateway do
     |> send_resp(200, Jason.encode!(response))
   end
 
-  @doc """
-  Ollama Embeddings endpoint
-  POST /api/embeddings
-  """
+  # Ollama Embeddings endpoint
+  # POST /api/embeddings
   post "/api/embeddings" do
     :telemetry.execute([:api, :inflow], %{protocol: "ollama"}, %{endpoint: "embeddings"})
 
@@ -185,10 +171,8 @@ defmodule PrismaticClaude.Gateway do
 
   # ===== Health & Diagnostics =====
 
-  @doc """
-  Health check - organism vitals
-  GET /health
-  """
+  # Health check - organism vitals
+  # GET /health
   get "/health" do
     vitals = get_organism_vitals()
 
@@ -197,10 +181,8 @@ defmodule PrismaticClaude.Gateway do
     |> send_resp(200, Jason.encode!(vitals))
   end
 
-  @doc """
-  Organism metrics - biological parameters
-  GET /metrics
-  """
+  # Organism metrics - biological parameters
+  # GET /metrics
   get "/metrics" do
     metrics = get_biological_metrics()
 
@@ -279,30 +261,28 @@ defmodule PrismaticClaude.Gateway do
     params["stream"] == true
   end
 
+  # This is where the magic happens - request enters the living organism
+  # Convert TaskContext to orchestrator format
   defp process_organism_request(%TaskContext{} = task_context) do
-    # This is where the magic happens - request enters the living organism
-    try do
-      # Convert TaskContext to orchestrator format
-      tenant = %{id: task_context.metadata[:tenant] || "default"}
-      model_id = extract_model_id(task_context)
-      messages = extract_messages(task_context)
-      opts = build_orchestrator_opts(task_context)
+    tenant = %{id: task_context.metadata[:tenant] || "default"}
+    model_id = extract_model_id(task_context)
+    messages = extract_messages(task_context)
+    opts = build_orchestrator_opts(task_context)
 
-      # Delegate to RequestOrchestrator
-      case RequestOrchestrator.chat_completion(tenant, model_id, messages, opts) do
-        {:ok, response_stream, meta} ->
-          # Convert stream to single response for non-streaming
-          response = Enum.reduce(response_stream, %{}, fn frame, _acc -> frame end)
-          formatted_response = format_organism_response(response, task_context, meta)
-          {:ok, formatted_response}
+    # Delegate to RequestOrchestrator
+    case RequestOrchestrator.chat_completion(tenant, model_id, messages, opts) do
+      {:ok, response_stream, meta} ->
+        # Convert stream to single response for non-streaming
+        response = Enum.reduce(response_stream, %{}, fn frame, _acc -> frame end)
+        formatted_response = format_organism_response(response, task_context, meta)
+        {:ok, formatted_response}
 
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      e ->
-        {:error, "Organism processing error: #{inspect(e)}"}
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    e ->
+      {:error, "Organism processing error: #{inspect(e)}"}
   end
 
   defp extract_model_id(%TaskContext{content: content}) do
@@ -334,10 +314,11 @@ defmodule PrismaticClaude.Gateway do
   defp format_as_openai_response(agent_response, meta \\ %{}) do
     content = extract_response_content(agent_response)
     usage = meta[:usage] || %{}
+
     %{
       "id" => "chatcmpl-#{PrismaticClaude.UuidV4.uuid4()}",
       "object" => "chat.completion",
-      "created" => DateTime.utc_now() |> DateTime.to_unix(),
+      "created" => DateTime.to_unix(DateTime.utc_now()),
       "model" => extract_model_name(agent_response) || "prismatic-organism",
       "choices" => [
         %{
@@ -362,7 +343,7 @@ defmodule PrismaticClaude.Gateway do
       is_map(response) and Map.has_key?(response, "choices") ->
         # OpenAI format response
         get_in(response, ["choices", Access.at(0), "delta", "content"]) ||
-        get_in(response, ["choices", Access.at(0), "message", "content"]) || ""
+          get_in(response, ["choices", Access.at(0), "message", "content"]) || ""
 
       is_map(response) and Map.has_key?(response, "response") ->
         # Ollama format response
@@ -392,9 +373,10 @@ defmodule PrismaticClaude.Gateway do
   defp format_as_ollama_response(agent_response, meta \\ %{}) do
     content = extract_response_content(agent_response)
     usage = meta[:usage] || %{}
+
     %{
       "model" => extract_model_name(agent_response) || "prismatic-organism",
-      "created_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "created_at" => DateTime.to_iso8601(DateTime.utc_now()),
       "response" => content,
       "done" => true,
       "total_duration" => (meta[:latency_ms] || 100) * 1_000_000,
@@ -414,7 +396,7 @@ defmodule PrismaticClaude.Gateway do
       %{
         "id" => agent.id,
         "object" => "model",
-        "created" => DateTime.utc_now() |> DateTime.to_unix(),
+        "created" => DateTime.to_unix(DateTime.utc_now()),
         "owned_by" => "prismatic-organism",
         "permission" => [],
         "root" => agent.id,
@@ -430,9 +412,10 @@ defmodule PrismaticClaude.Gateway do
     Enum.map(agent_models, fn agent ->
       %{
         "name" => agent.id,
-        "modified_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
-        "size" => 4_200_000_000,  # Fake size - we're a living organism!
-        "digest" => "sha256:#{:crypto.hash(:sha256, agent.id) |> Base.encode16(case: :lower)}",
+        "modified_at" => DateTime.to_iso8601(DateTime.utc_now()),
+        # Fake size - we're a living organism!
+        "size" => 4_200_000_000,
+        "digest" => "sha256:#{:sha256 |> :crypto.hash(agent.id) |> Base.encode16(case: :lower)}",
         "details" => %{
           "format" => "gguf",
           "family" => "prismatic",

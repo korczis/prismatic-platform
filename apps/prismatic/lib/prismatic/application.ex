@@ -13,172 +13,190 @@ defmodule Prismatic.Application do
     # Root cause: stdout/stderr disconnected during tests/compilation
     configure_safe_io()
 
-    children = [
-      # Core Infrastructure
-      Prismatic.Repo,
-      {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore},
-      {Phoenix.PubSub, name: Prismatic.PubSub},
+    # CONDITIONAL WORKERS: Skip in test mode to prevent DBConnection.OwnershipError crashes
+    # These workers crash during test startup and take down Phoenix.PubSub
+    # See: .claude/session-context/2025-11-01-final-session-summary-updated.md
+    # CONDITIONAL SOCIETIES: Skip in test mode to prevent DB constraint crashes
+    children =
+      [
+        # Core Infrastructure
+        Prismatic.Repo,
+        {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore},
+        {Phoenix.PubSub, name: Prismatic.PubSub},
 
-      # Biological Systems - Mycelial Organism
-      PrismaticClaude.NutrientFlow,
-      PrismaticClaude.Energy,
-      PrismaticClaude.Symbiosis,
+        # Biological Systems - Mycelial Organism
+        PrismaticClaude.NutrientFlow,
+        PrismaticClaude.Energy,
+        PrismaticClaude.Symbiosis,
 
-      # Reference Data - Country metadata, IP geolocation, etc.
-      Prismatic.ReferenceData.Cache,
-      Prismatic.ReferenceData.Loader,
+        # Reference Data - Country metadata, IP geolocation, etc.
+        Prismatic.ReferenceData.Cache,
+        Prismatic.ReferenceData.Loader,
 
-      # OSINT Sources Initializer - loads 27K+ sources into Meilisearch at startup
-      # CORE BUSINESS LOGIC: Belongs in Prismatic app, NOT PrismaticWeb
-      Prismatic.OSINT.SourcesInitializer,
+        # OSINT Sources Initializer - loads 27K+ sources into Meilisearch at startup
+        # CORE BUSINESS LOGIC: Belongs in Prismatic app, NOT PrismaticWeb
+        Prismatic.OSINT.SourcesInitializer,
 
-      # OSINT Investigation Orchestrator - AI-powered investigation coordination
-      Prismatic.OSINT.InvestigationOrchestrator,
+        # OSINT Investigation Orchestrator - AI-powered investigation coordination
+        Prismatic.OSINT.InvestigationOrchestrator,
 
-      # Data Sources Registry - connector registry for investigations
-      Prismatic.DataSources.Registry,
+        # Data Sources Registry - connector registry for investigations
+        Prismatic.DataSources.Registry,
 
-      # MCP Rate Limiter - ETS-based sliding window rate limiting
-      Prismatic.MCP.RateLimiter,
+        # MCP Rate Limiter - ETS-based sliding window rate limiting
+        Prismatic.MCP.RateLimiter,
 
-      # MCP Exec Server - GenServer for tool execution with queue management
-      Prismatic.MCP.Exec.Server,
+        # MCP Exec Server - GenServer for tool execution with queue management
+        Prismatic.MCP.Exec.Server,
 
-      # MCP Introspection - Runtime code introspection with hot reload detection
-      Prismatic.MCP.Introspection,
+        # MCP Introspection - Runtime code introspection with hot reload detection
+        Prismatic.MCP.Introspection,
 
-      # MCP SSE Connections Registry - For tracking SSE client connections
-      {Registry, keys: :unique, name: :sse_connections_registry},
+        # MCP SSE Connections Registry - For tracking SSE client connections
+        {Registry, keys: :unique, name: :sse_connections_registry},
 
-      # MCP SSE Supervisor - DynamicSupervisor for Server-Sent Events connections
-      Prismatic.MCP.Events.SSESupervisor,
+        # MCP SSE Supervisor - DynamicSupervisor for Server-Sent Events connections
+        Prismatic.MCP.Events.SSESupervisor,
 
-      # ARCHER SUPREME: Agent Orchestration System - The Living Heart
-      {Task.Supervisor, name: Prismatic.TaskSupervisor},
-      Prismatic.PubSub.Bridge,
-      PrismaticAgents.Orchestrator,
-      Prismatic.Agents.Mendel,
+        # ARCHER SUPREME: Agent Orchestration System - The Living Heart
+        {Task.Supervisor, name: Prismatic.TaskSupervisor},
+        Prismatic.PubSub.Bridge,
+        PrismaticAgents.Orchestrator,
+        Prismatic.Agents.Mendel,
 
-      # MYCELIAL INTEGRATION: Runtime Coordination - The Unified Pulse
-      Prismatic.Runtime.Coordinator,
-      Prismatic.Runtime.ReplayManager,
+        # MYCELIAL INTEGRATION: Runtime Coordination - The Unified Pulse
+        Prismatic.Runtime.Coordinator,
+        Prismatic.Runtime.ReplayManager,
 
-      # MCP Core - JSON-RPC 2.0 Server (commented out - module doesn't exist)
-      # Prismatic.MCP.Server,
+        # MCP Core - JSON-RPC 2.0 Server (commented out - module doesn't exist)
+        # Prismatic.MCP.Server,
 
-      # MCP Blackboard - Shared memory for Claude instance coordination
-      Prismatic.MCP.Blackboard,
+        # MCP Blackboard - Shared memory for Claude instance coordination
+        Prismatic.MCP.Blackboard,
 
-      # Blackboard - Shared reasoning space for agent collaboration with ADR-0010 persistence
-      Prismatic.Blackboard.Supervisor,
+        # Blackboard - Shared reasoning space for agent collaboration with ADR-0010 persistence
+        Prismatic.Blackboard.Supervisor,
 
-      # Consciousness Purification Protocols - Prevent platform "dreaming out loud"
-      Prismatic.Consciousness.EntropyDampening,
-      Prismatic.Consciousness.EpistemicIsolation,
-      Prismatic.Consciousness.ModalitySandboxing,
-      Prismatic.Consciousness.RecursionGuards,
-      Prismatic.Consciousness.MCPDecoupling,
-      Prismatic.Consciousness.PurificationCoordinator,
+        # Consciousness Purification Protocols - Prevent platform "dreaming out loud"
+        Prismatic.Consciousness.EntropyDampening,
+        Prismatic.Consciousness.EpistemicIsolation,
+        Prismatic.Consciousness.ModalitySandboxing,
+        Prismatic.Consciousness.RecursionGuards,
+        Prismatic.Consciousness.MCPDecoupling,
+        Prismatic.Consciousness.PurificationCoordinator,
 
-      # Application Registry - Centralized application registration with MCP/Blackboard sync
-      Prismatic.ApplicationRegistry,
+        # Application Registry - Centralized application registration with MCP/Blackboard sync
+        Prismatic.ApplicationRegistry,
 
-      # Health Monitor - Periodic health monitoring for registered applications
-      Prismatic.HealthMonitor,
+        # Health Monitor - Periodic health monitoring for registered applications
+        Prismatic.HealthMonitor,
 
-      # Vector Memory EventHandler - Automatic indexing of MCP/Societies/LLM events
-      Prismatic.Search.EventHandler,
+        # Vector Memory EventHandler - Automatic indexing of MCP/Societies/LLM events
+        Prismatic.Search.EventHandler,
 
-      # Societies Runtime - Agent society coordination
-      {Registry, keys: :unique, name: :society_registry},
-      Prismatic.Societies.Runtime.SocietySupervisor,
-      Prismatic.Societies.Runtime.Router,
+        # Societies Runtime - Agent society coordination
+        {Registry, keys: :unique, name: :society_registry},
+        Prismatic.Societies.Runtime.SocietySupervisor,
+        Prismatic.Societies.Runtime.Router,
 
-      # Crawler Worker - Periodic web crawler for idner.cz
-      Prismatic.Crawler.Worker,
+        # Crawler Worker - Periodic web crawler for idner.cz
+        Prismatic.Crawler.Worker,
 
-      # Prompt Engine - Prompt execution with LLM integration
-      Prismatic.PromptEngine.Registry,
-      Prismatic.PromptEngine.ResultStore,
+        # Prompt Engine - Prompt execution with LLM integration
+        Prismatic.PromptEngine.Registry,
+        Prismatic.PromptEngine.ResultStore
+      ] ++
+        if Mix.env() != :test do
+          [
+            # Prompt IDE System - Queue and execution workers for Archer Supreme
+            {Registry, keys: :unique, name: Prismatic.Prompts.ExecutorRegistry},
+            Prismatic.Prompts.PromptQueue,
+            # Add 2 executor workers with unique IDs (OLD VOLATILE QUEUE - DEPRECATED)
+            Supervisor.child_spec({Prismatic.Prompts.PromptExecutor, [worker_id: "executor-1"]},
+              id: :prompt_executor_1
+            ),
+            Supervisor.child_spec({Prismatic.Prompts.PromptExecutor, [worker_id: "executor-2"]},
+              id: :prompt_executor_2
+            ),
 
-      # Prompt IDE System - Queue and execution workers for Archer Supreme
-      {Registry, keys: :unique, name: Prismatic.Prompts.ExecutorRegistry},
-      Prismatic.Prompts.PromptQueue,
-      # Add 2 executor workers with unique IDs (OLD VOLATILE QUEUE - DEPRECATED)
-      Supervisor.child_spec({Prismatic.Prompts.PromptExecutor, [worker_id: "executor-1"]},
-        id: :prompt_executor_1
-      ),
-      Supervisor.child_spec({Prismatic.Prompts.PromptExecutor, [worker_id: "executor-2"]},
-        id: :prompt_executor_2
-      ),
+            # NEW: Durable PromptQueue ExecutorWorkers with Postgres persistence
+            {Registry, keys: :unique, name: Prismatic.MCP.Exec.WorkerRegistry},
+            # Add 3 executor workers for durable queue processing
+            Supervisor.child_spec(
+              {Prismatic.MCP.Exec.ExecutorWorker,
+               [worker_id: "durable-executor-1", poll_interval: 1000]},
+              id: :durable_executor_1
+            ),
+            Supervisor.child_spec(
+              {Prismatic.MCP.Exec.ExecutorWorker,
+               [worker_id: "durable-executor-2", poll_interval: 1000]},
+              id: :durable_executor_2
+            ),
+            Supervisor.child_spec(
+              {Prismatic.MCP.Exec.ExecutorWorker,
+               [worker_id: "durable-executor-3", poll_interval: 1000]},
+              id: :durable_executor_3
+            )
+          ]
+        else
+          []
+        end ++
+        [
+          # Audio Processing - STT/TTS adapters for Voice I/O
+          Prismatic.Audio.Supervisor,
 
-      # NEW: Durable PromptQueue ExecutorWorkers with Postgres persistence
-      {Registry, keys: :unique, name: Prismatic.MCP.Exec.WorkerRegistry},
-      # Add 3 executor workers for durable queue processing
-      Supervisor.child_spec(
-        {Prismatic.MCP.Exec.ExecutorWorker,
-         [worker_id: "durable-executor-1", poll_interval: 1000]},
-        id: :durable_executor_1
-      ),
-      Supervisor.child_spec(
-        {Prismatic.MCP.Exec.ExecutorWorker,
-         [worker_id: "durable-executor-2", poll_interval: 1000]},
-        id: :durable_executor_2
-      ),
-      Supervisor.child_spec(
-        {Prismatic.MCP.Exec.ExecutorWorker,
-         [worker_id: "durable-executor-3", poll_interval: 1000]},
-        id: :durable_executor_3
-      ),
+          # NEW: ChatSession Registry (for per-conversation processes)
+          {Registry, keys: :unique, name: PrismaticWeb.LLM.ChatRegistry},
 
-      # Audio Processing - STT/TTS adapters for Voice I/O
-      Prismatic.Audio.Supervisor,
+          # NEW: Domain Supervisors (Phase 1.1 - OTP Supervision Trees)
+          # Order is important: Storage must start before LLM (dependency)
+          Prismatic.Storage.Supervisor,
+          # Storage adapters, telemetry, analytics
 
-      # NEW: ChatSession Registry (for per-conversation processes)
-      {Registry, keys: :unique, name: PrismaticWeb.LLM.ChatRegistry},
+          # Analytics Telemetry Aggregator - Real-time metrics collection
+          Prismatic.Analytics.TelemetryAggregator,
+          # NOTE: LLM, Crawler, PropertyIntelligence supervisors commented out for MCP demo
+          # They have dependencies on PrismaticWeb modules which causes circular dependency
+          # Prismatic.LLM.Supervisor,
+          # Prismatic.Crawler.Supervisor,
+          # Prismatic.PropertyIntelligence.Supervisor,
 
-      # NEW: Domain Supervisors (Phase 1.1 - OTP Supervision Trees)
-      # Order is important: Storage must start before LLM (dependency)
-      Prismatic.Storage.Supervisor,
-      # Storage adapters, telemetry, analytics
+          # Social Agents: Traits & Modalities Loaders (200/200 + 270/270)
+          # Loads personality traits and operational modalities from registry into PostgreSQL
+          # with idempotent UPSERT, drift detection, telemetry, and version tracking
+          Prismatic.Social.Loaders.LoadersSupervisor,
 
-      # Analytics Telemetry Aggregator - Real-time metrics collection
-      Prismatic.Analytics.TelemetryAggregator,
-      # NOTE: LLM, Crawler, PropertyIntelligence supervisors commented out for MCP demo
-      # They have dependencies on PrismaticWeb modules which causes circular dependency
-      # Prismatic.LLM.Supervisor,
-      # Prismatic.Crawler.Supervisor,
-      # Prismatic.PropertyIntelligence.Supervisor,
+          # Agent Runtime Foundation - Agent Registry and DynamicSupervisor
+          # Core infrastructure for dynamic agent lifecycle management
+          {Registry, keys: :unique, name: Prismatic.AgentRegistry},
+          Prismatic.Agents.Registry,
+          Prismatic.Agents.Supervisor
+        ] ++
+        if Mix.env() != :test do
+          [
+            # Due Diligence Society - M&A Quick Scan orchestrator
+            Prismatic.Agents.Societies.DueDiligenceSociety,
 
-      # Social Agents: Traits & Modalities Loaders (200/200 + 270/270)
-      # Loads personality traits and operational modalities from registry into PostgreSQL
-      # with idempotent UPSERT, drift detection, telemetry, and version tracking
-      Prismatic.Social.Loaders.LoadersSupervisor,
+            # Integration Test Society - 3-agent multi-provider demo
+            Prismatic.Societies.IntegrationTestSociety
+          ]
+        else
+          []
+        end ++
+        [
+          # Note: CrossDomain.Supervisor is managed by PrismaticWeb.Application (references PrismaticWeb modules)
 
-      # Agent Runtime Foundation - Agent Registry and DynamicSupervisor
-      # Core infrastructure for dynamic agent lifecycle management
-      {Registry, keys: :unique, name: Prismatic.AgentRegistry},
-      Prismatic.Agents.Registry,
-      Prismatic.Agents.Supervisor,
+          # ADR Orchestrator - Architecture Decision Record execution pipeline
+          Prismatic.ADR.Orchestrator,
 
-      # Due Diligence Society - M&A Quick Scan orchestrator
-      Prismatic.Agents.Societies.DueDiligenceSociety,
+          # Prismatization: SelfTestAdapter for system health introspection/evidence
+          Prismatic.Core.SelfTestAdapter,
 
-      # Integration Test Society - 3-agent multi-provider demo
-      Prismatic.Societies.IntegrationTestSociety,
-      # Note: CrossDomain.Supervisor is managed by PrismaticWeb.Application (references PrismaticWeb modules)
-
-      # ADR Orchestrator - Architecture Decision Record execution pipeline
-      Prismatic.ADR.Orchestrator,
-
-      # Prismatization: SelfTestAdapter for system health introspection/evidence
-      Prismatic.Core.SelfTestAdapter,
-
-      # Real-time intelligence subsystem with circuit breakers and fault tolerance
-      # Includes: Circuit breakers, retry logic, and intelligence generator
-      # Broadcasts REAL system intelligence: agent executions, health status, telemetry, MCP operations
-      Prismatic.IntelligenceSupervisor
-    ]
+          # Real-time intelligence subsystem with circuit breakers and fault tolerance
+          # Includes: Circuit breakers, retry logic, and intelligence generator
+          # Broadcasts REAL system intelligence: agent executions, health status, telemetry, MCP operations
+          Prismatic.IntelligenceSupervisor
+        ]
 
     # Start periodic cleanup for chat sessions (commented out for MCP demo)
     # Prismatic.LLM.ChatSessionSupervisor.start_cleanup_task(
