@@ -664,7 +664,7 @@ defmodule Prismatic.Prompts.PromptQueue do
     RuntimeAdapter.step_failed(
       item.uuid,
       item.uuid,
-      error,
+      inspect(error),
       %{
         source: item.source,
         client: item.client,
