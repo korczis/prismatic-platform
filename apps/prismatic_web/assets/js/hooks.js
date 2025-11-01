@@ -48,6 +48,7 @@ import {
   ObservabilityChart
 } from './observability-charts.js';
 import { Sparkline } from './hooks/sparkline.js';
+import { MycelialHeartbeatChart } from './hooks/mycelial-heartbeat-chart.js';
 import {
   KeyboardNavigation,
   PerformanceOptimizer,
@@ -3097,6 +3098,11 @@ Object.assign(Hooks, {
 // Add A/B Results Sparkline hook (Mycelial Finish Pass #1)
 Object.assign(Hooks, {
   Sparkline
+});
+
+// Add Mycelial Dashboard Heartbeat Chart hook (100% integration complete)
+Object.assign(Hooks, {
+  MycelialHeartbeatChart
 });
 
 // Generic Chart Hook for Flowbite Chart Container Component

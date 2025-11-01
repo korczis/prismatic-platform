@@ -200,6 +200,9 @@ defmodule PrismaticWeb.Router do
     live "/telemetry/dashboard", TelemetryDashboardLive, :index
     live "/telemetry/metrics", TelemetryMetricsLive, :index
 
+    # Mycelial Event Spine Dashboard - Real-time orchestrator monitoring (100% integration complete)
+    live "/mycelial/dashboard", MycelialDashboardLive, :index
+
     # Prompt Queue Dashboard
     live "/queue/dashboard", PromptQueueDashboardLive, :index
 

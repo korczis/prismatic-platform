@@ -41,8 +41,8 @@ defmodule Prismatic.PubSub.Bridge do
   use GenServer
   require Logger
 
-  alias Prismatic.Blackboard
-  alias PrismaticAgents.Orchestrator
+  # alias Prismatic.Blackboard  # TODO: Re-enable when Blackboard integration complete
+  # alias PrismaticAgents.Orchestrator  # TODO: Re-enable when orchestrator calls uncommented
 
   # Topic patterns following the specification
   @topics %{
@@ -301,29 +301,29 @@ defmodule Prismatic.PubSub.Bridge do
 
     result =
       case command do
-        %{"cmd" => "pause_run", "run_id" => run_id} ->
+        %{"cmd" => "pause_run", "run_id" => _run_id} ->
           # Forward to orchestrator
           # Orchestrator.pause_run(run_id)
           {:ok, "Run paused"}
 
-        %{"cmd" => "resume_run", "run_id" => run_id} ->
+        %{"cmd" => "resume_run", "run_id" => _run_id} ->
           # Orchestrator.resume_run(run_id)
           {:ok, "Run resumed"}
 
-        %{"cmd" => "cancel_run", "run_id" => run_id} ->
+        %{"cmd" => "cancel_run", "run_id" => _run_id} ->
           # Orchestrator.cancel_run(run_id)
           {:ok, "Run cancelled"}
 
-        %{"cmd" => "inject_input", "run_id" => run_id, "step_id" => step_id, "input" => input} ->
+        %{"cmd" => "inject_input", "run_id" => _run_id, "step_id" => _step_id, "input" => _input} ->
           # Orchestrator.inject_input(run_id, step_id, input)
           {:ok, "Input injected"}
 
-        %{"cmd" => "replay", "run_id" => run_id, "speed" => speed} ->
+        %{"cmd" => "replay", "run_id" => _run_id, "speed" => _speed} ->
           # Start replay via Replay.Manager
           {:ok, "Replay started"}
 
-        unknown ->
-          Logger.warning("Unknown command: #{inspect(unknown)}")
+        _unknown ->
+          Logger.warning("Unknown command: #{inspect(command)}")
           {:error, "Unknown command"}
       end
 
@@ -347,16 +347,16 @@ defmodule Prismatic.PubSub.Bridge do
     # Handle agent-specific commands like enable/disable, configure, etc.
     result =
       case command do
-        %{"cmd" => "enable_agent", "agent_id" => agent_id} ->
+        %{"cmd" => "enable_agent", "agent_id" => _agent_id} ->
           {:ok, "Agent enabled"}
 
-        %{"cmd" => "disable_agent", "agent_id" => agent_id} ->
+        %{"cmd" => "disable_agent", "agent_id" => _agent_id} ->
           {:ok, "Agent disabled"}
 
-        %{"cmd" => "configure_agent", "agent_id" => agent_id, "config" => config} ->
+        %{"cmd" => "configure_agent", "agent_id" => _agent_id, "config" => _config} ->
           {:ok, "Agent configured"}
 
-        unknown ->
+        _unknown ->
           {:error, "Unknown agent command"}
       end
 
@@ -379,19 +379,19 @@ defmodule Prismatic.PubSub.Bridge do
     # Handle replay control commands
     result =
       case command do
-        %{"cmd" => "start_replay", "run_id" => run_id, "options" => options} ->
+        %{"cmd" => "start_replay", "run_id" => _run_id, "options" => _options} ->
           {:ok, "Replay started"}
 
-        %{"cmd" => "pause_replay", "replay_id" => replay_id} ->
+        %{"cmd" => "pause_replay", "replay_id" => _replay_id} ->
           {:ok, "Replay paused"}
 
-        %{"cmd" => "stop_replay", "replay_id" => replay_id} ->
+        %{"cmd" => "stop_replay", "replay_id" => _replay_id} ->
           {:ok, "Replay stopped"}
 
-        %{"cmd" => "set_speed", "replay_id" => replay_id, "speed" => speed} ->
+        %{"cmd" => "set_speed", "replay_id" => _replay_id, "speed" => _speed} ->
           {:ok, "Replay speed updated"}
 
-        unknown ->
+        _unknown ->
           {:error, "Unknown replay command"}
       end
 

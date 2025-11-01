@@ -402,7 +402,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
     end
   end
 
-  defp generate_embedding(text, _model) do
+  defp generate_embedding(_text, _model) do
     # Placeholder for actual embedding generation
     # In production, this would call OpenAI/Anthropic embedding API
     # For now, return a mock embedding

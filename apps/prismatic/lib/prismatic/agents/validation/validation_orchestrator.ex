@@ -264,17 +264,18 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
            create_validation_session(investigation_id, validation_type, requirements),
          {:ok, workflow} <-
            select_validation_workflow(validation_type, requirements, custom_state),
-         _ <- RuntimeAdapter.step_started(
-           session_id,
-           session_id,
-           :validation_orchestrator,
-           "validation-#{investigation_id}",
-           %{
-             workflow_name: workflow.name,
-             workflow_type: validation_type,
-             findings_count: length(findings)
-           }
-         ),
+         _ <-
+           RuntimeAdapter.step_started(
+             session_id,
+             session_id,
+             :validation_orchestrator,
+             "validation-#{investigation_id}",
+             %{
+               workflow_name: workflow.name,
+               workflow_type: validation_type,
+               findings_count: length(findings)
+             }
+           ),
          {:ok, orchestration_result} <-
            execute_validation_workflow(session, workflow, findings, requirements, custom_state),
          {:ok, aggregated_result} <-

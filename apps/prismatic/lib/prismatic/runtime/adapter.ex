@@ -105,7 +105,7 @@ defmodule Prismatic.Runtime.Adapter do
       })
 
     safe_emit(:run, "started", [run_id, data], fn ->
-      Event.run("started", run_id, data)
+      Event.run(:started, run_id, data)
     end)
   end
 
@@ -126,7 +126,7 @@ defmodule Prismatic.Runtime.Adapter do
       })
 
     safe_emit(:run, "finished", [run_id, status], fn ->
-      Event.run("finished", run_id, data)
+      Event.run(:finished, run_id, data)
     end)
   end
 
@@ -145,7 +145,7 @@ defmodule Prismatic.Runtime.Adapter do
       })
 
     safe_emit(:run, "status", [run_id], fn ->
-      Event.run("status", run_id, data)
+      Event.run(:status, run_id, data)
     end)
   end
 
@@ -167,7 +167,7 @@ defmodule Prismatic.Runtime.Adapter do
     data = build_step_data(agent_module, agent_id, context, "enqueued")
 
     safe_emit(:step, "enqueued", [run_id, step_id], fn ->
-      Event.step("enqueued", run_id, step_id, data)
+      Event.step(:enqueued, run_id, step_id, data)
     end)
   end
 
@@ -187,7 +187,7 @@ defmodule Prismatic.Runtime.Adapter do
     data = build_step_data(agent_module, agent_id, context, "started")
 
     safe_emit(:step, "started", [run_id, step_id], fn ->
-      Event.step("started", run_id, step_id, data)
+      Event.step(:started, run_id, step_id, data)
     end)
   end
 
@@ -220,7 +220,7 @@ defmodule Prismatic.Runtime.Adapter do
     data = if latency_ms, do: Map.put(data, "latency_ms", latency_ms), else: data
 
     safe_emit(:step, "finished", [run_id, step_id, status], fn ->
-      Event.step("finished", run_id, step_id, data)
+      Event.step(:finished, run_id, step_id, data)
     end)
   end
 
@@ -242,7 +242,7 @@ defmodule Prismatic.Runtime.Adapter do
       |> Map.put("error", to_string(error))
 
     safe_emit(:step, "failed", [run_id, step_id], fn ->
-      Event.step("failed", run_id, step_id, data)
+      Event.step(:failed, run_id, step_id, data)
     end)
   end
 
@@ -271,7 +271,7 @@ defmodule Prismatic.Runtime.Adapter do
       |> Map.put("timeout_ms", timeout_ms)
 
     safe_emit(:step, "timeout", [run_id, step_id], fn ->
-      Event.step("timeout", run_id, step_id, data)
+      Event.step(:timeout, run_id, step_id, data)
     end)
   end
 
@@ -304,7 +304,7 @@ defmodule Prismatic.Runtime.Adapter do
       |> Map.put("attempt", attempt)
 
     safe_emit(:step, "retry", [run_id, step_id, attempt], fn ->
-      Event.step("retry", run_id, step_id, data)
+      Event.step(:retry, run_id, step_id, data)
     end)
   end
 
@@ -410,7 +410,9 @@ defmodule Prismatic.Runtime.Adapter do
 
   # Build step data with agent information
   defp build_step_data(agent_module, agent_id, context, event) do
-    base_data = Map.merge(context, %{"event" => event})
+    # Handle nil context gracefully
+    context_map = context || %{}
+    base_data = Map.merge(context_map, %{"event" => event})
 
     if agent_module && agent_id do
       Event.with_agent(base_data, agent_module, agent_id)
@@ -485,6 +487,14 @@ defmodule Prismatic.Runtime.Adapter do
       when is_binary(workflow_id) and is_binary(step_id) and is_integer(attempt) and
              is_binary(reason) and is_atom(source) and is_binary(label) do
     # Use step_id as original_step_id (assuming retry uses same ID)
-    step_retry(workflow_id, step_id, step_id, attempt, Map.put(metadata, :reason, reason), source, label)
+    step_retry(
+      workflow_id,
+      step_id,
+      step_id,
+      attempt,
+      Map.put(metadata, :reason, reason),
+      source,
+      label
+    )
   end
 end

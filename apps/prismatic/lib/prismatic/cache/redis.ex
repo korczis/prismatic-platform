@@ -241,7 +241,7 @@ defmodule Prismatic.Cache.Redis do
     :redis
   end
 
-  defp get_connection(pool_name) do
+  defp get_connection(_pool_name) do
     config = get_config([])
     pool_size = config[:pool_size]
 

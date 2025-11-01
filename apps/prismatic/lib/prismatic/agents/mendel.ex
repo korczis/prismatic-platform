@@ -57,8 +57,8 @@ defmodule Prismatic.Agents.Mendel do
   use GenServer
   require Logger
 
-  alias Prismatic.Agents.Orchestrator
-  alias Prismatic.Blackboard
+  # alias Prismatic.Agents.Orchestrator  # TODO: Re-enable when used
+  # alias Prismatic.Blackboard  # TODO: Re-enable when used
 
   # Configuration
   # 30 seconds
@@ -430,7 +430,7 @@ defmodule Prismatic.Agents.Mendel do
     min + random_step * step
   end
 
-  defp check_rollback_needed(state, new_config, current_fitness) do
+  defp check_rollback_needed(state, new_config, _current_fitness) do
     if length(state.performance_history) < 3 do
       # Not enough history for rollback decision
       {new_config, false}

@@ -250,7 +250,7 @@ defmodule Prismatic.OSINT.Enrichment.Orchestrator do
 
       {:ok, file_path}
     else
-      {:error, reason} = error ->
+      {:error, reason} = _error ->
         duration_ms = System.monotonic_time(:millisecond) - start_time
 
         # Emit file failed
@@ -521,7 +521,7 @@ defmodule Prismatic.OSINT.Enrichment.Orchestrator do
     :ok
   end
 
-  defp emit_file_failed(job_id, batch_num, file_path, reason, duration_ms) do
+  defp emit_file_failed(job_id, batch_num, file_path, reason, _duration_ms) do
     step_id = file_step_id(job_id, batch_num, file_path)
 
     RuntimeAdapter.step_failed(

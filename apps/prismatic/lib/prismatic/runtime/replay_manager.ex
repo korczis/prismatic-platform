@@ -59,8 +59,9 @@ defmodule Prismatic.Runtime.ReplayManager do
   use GenServer
   require Logger
 
-  alias Prismatic.Runtime.{Topics, Event}
-  alias Prismatic.Blackboard
+  alias Prismatic.Runtime.Topics
+  # alias Prismatic.Runtime.Event  # TODO: Re-enable when used
+  # alias Prismatic.Blackboard  # TODO: Re-enable when used
 
   # ETS table for event storage
   @events_table :prismatic_runtime_events
@@ -443,7 +444,7 @@ defmodule Prismatic.Runtime.ReplayManager do
       replay ->
         # Process next event(s) based on speed
         events_to_process = calculate_batch_size(replay.speed)
-        {new_replay, events_processed} = process_replay_events(replay, events_to_process)
+        {new_replay, _events_processed} = process_replay_events(replay, events_to_process)
 
         if new_replay.current_index >= new_replay.total_events do
           # Replay complete
@@ -485,7 +486,7 @@ defmodule Prismatic.Runtime.ReplayManager do
     }
   end
 
-  defp matches_filters?(event, []), do: true
+  defp matches_filters?(_event, []), do: true
 
   defp matches_filters?(event, filters) do
     Enum.all?(filters, fn {key, value} ->
