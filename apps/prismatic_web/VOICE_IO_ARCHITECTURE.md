@@ -637,7 +637,7 @@ defmodule PrismaticWeb.VoiceTestLive do
     if connected?(socket) do
       # Subscribe to conversation updates
       conversation_id = Ecto.UUID.generate()
-      PubSub.subscribe(PrismaticWeb.PubSub, "conversation:#{conversation_id}")
+      PubSub.subscribe(Prismatic.PubSub, "conversation:#{conversation_id}")
       
       {:ok,
        socket

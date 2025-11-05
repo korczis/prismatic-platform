@@ -422,7 +422,7 @@ The Due Diligence MVP is implemented as a **thin orchestration layer** on top of
 
 ### Technology Stack (100% Internal)
 
-- **Backend**: Elixir 1.18+ with OTP supervision trees
+- **Backend**: Elixir 1.19+ with OTP supervision trees
 - **Web**: Phoenix LiveView 0.20+ with PubSub streaming
 - **UI**: Flowbite + TailwindCSS (existing design system)
 - **API**: Phoenix JSON endpoints with proper error handling

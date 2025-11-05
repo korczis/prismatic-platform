@@ -35,8 +35,6 @@ defmodule PrismaticWeb.Components.Telemetry.ConnectionHeartbeatComponent do
   """
   use Phoenix.Component
 
-  import PrismaticWeb.CoreComponents
-
   attr :connected, :boolean, required: true, doc: "WebSocket connection status"
   attr :last_heartbeat, DateTime, required: true, doc: "Last heartbeat timestamp"
   attr :class, :string, default: "", doc: "Additional CSS classes"

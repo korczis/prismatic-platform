@@ -20,8 +20,8 @@ defmodule PrismaticWeb.CognitionEntityLive do
   def mount(%{"entity_type" => entity_type, "entity_id" => entity_id}, _session, socket) do
     if connected?(socket) do
       # Subscribe to entity-specific events
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "cognition:entity:#{entity_type}:#{entity_id}")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "modalities:#{entity_type}:#{entity_id}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cognition:entity:#{entity_type}:#{entity_id}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "modalities:#{entity_type}:#{entity_id}")
 
       # Start periodic updates
       :timer.send_interval(2000, self(), :update_entity_state)

@@ -19,9 +19,9 @@ defmodule PrismaticWeb.Ops.OperationLive do
   @impl true
   def mount(%{"slug" => slug}, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:operations")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:executions")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:operations")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:executions")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:metrics")
     end
 
     case Ops.get_operation(socket.assigns.current_user, slug) do

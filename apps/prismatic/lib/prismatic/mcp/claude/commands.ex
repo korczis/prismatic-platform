@@ -151,10 +151,58 @@ defmodule Prismatic.MCP.Claude.Commands do
       {:ok, %{result: ..., execution_time_ms: 1234}}
   """
   @spec execute(map()) :: {:ok, map()} | {:error, term()}
-  def execute(%{command: _command} = _params) do
-    # TODO(PLAT-1146): Implement command execution via MCP exec infrastructure [priority:high, infrastructure, operations]
-    # For now, return not implemented error
-    {:error, :not_implemented}
+  def execute(%{command: command} = params) do
+    normalized_command = normalize_command_name(command)
+    args = Map.get(params, :args, %{})
+    timeout_ms = Map.get(params, :timeout_ms, 30_000)
+
+    # Validate command exists
+    case get(normalized_command) do
+      {:ok, _command_spec} ->
+        # Execute via MCP exec infrastructure
+        execute_via_mcp(normalized_command, args, timeout_ms)
+
+      {:error, :not_found} ->
+        {:error, {:command_not_found, command}}
+    end
+  end
+
+  # Execute command via MCP exec.run tool
+  defp execute_via_mcp(command, args, timeout_ms) do
+    try do
+      Logger.info("Executing command via MCP", command: command, args: args)
+
+      # Execute via MCP Exec.Server
+      case Prismatic.MCP.Exec.Server.execute(
+             "exec.run",
+             %{
+               command: command,
+               args: args,
+               timeout_ms: timeout_ms
+             },
+             timeout: timeout_ms + 5_000
+           ) do
+        {:ok, result} ->
+          Logger.info("Command executed successfully", command: command, result: result)
+          {:ok, result}
+
+        {:error, reason} = error ->
+          Logger.error("Command execution failed", command: command, reason: reason)
+          error
+      end
+    rescue
+      e in [RuntimeError, FunctionClauseError, ArgumentError] ->
+        Logger.error("Command execution exception",
+          command: command,
+          exception: Exception.message(e)
+        )
+
+        {:error, {:execution_exception, Exception.message(e)}}
+    catch
+      :exit, reason ->
+        Logger.error("Command execution exit", command: command, reason: reason)
+        {:error, {:execution_exit, reason}}
+    end
   end
 
   @doc """

@@ -47,14 +47,14 @@ defmodule PrismaticWeb.BlackboardLive do
 
     if connected?(socket) do
       # Subscribe to blackboard events (existing)
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:frames")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:activations")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:system")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:frames")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:activations")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:system")
 
       # Alpine-Mycelial Integration: Enhanced PubSub subscriptions
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:frames:global")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:telemetry")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:system:health")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:frames:global")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:telemetry")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:system:health")
 
       # Subscribe to real-time updates
       :timer.send_interval(5000, self(), :update_metrics)
@@ -353,10 +353,10 @@ defmodule PrismaticWeb.BlackboardLive do
 
     # Dynamic PubSub subscription management
     if old_namespace && old_namespace != namespace do
-      Phoenix.PubSub.unsubscribe(PrismaticWeb.PubSub, "blackboard:frames:#{old_namespace}")
+      Phoenix.PubSub.unsubscribe(Prismatic.PubSub, "blackboard:frames:#{old_namespace}")
     end
 
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:frames:#{namespace}")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:frames:#{namespace}")
 
     {:noreply, assign(socket, :selected_namespace, namespace)}
   end

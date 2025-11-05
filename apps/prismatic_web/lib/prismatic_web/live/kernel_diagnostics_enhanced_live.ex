@@ -605,7 +605,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       "Compiling comprehensive report"
     ]
 
-    Enum.with_index(steps, fn step, index ->
+    Enum.each(Enum.with_index(steps), fn {step, index} ->
       :timer.sleep(2000)
       progress = div((index + 1) * 100, length(steps))
 

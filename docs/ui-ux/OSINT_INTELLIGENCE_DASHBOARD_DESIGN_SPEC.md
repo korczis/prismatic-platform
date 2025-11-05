@@ -1321,7 +1321,7 @@ defmodule PrismaticWebWeb.OsintDashboardLive do
   def mount(_params, _session, socket) do
     # Subscribe to real-time intelligence updates
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "osint:intelligence_updates")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:intelligence_updates")
       schedule_chart_update()
     end
 

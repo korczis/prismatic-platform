@@ -17,8 +17,8 @@ defmodule PrismaticWeb.OsintInvestigateLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to investigation updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "investigations")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "osint_updates")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "investigations")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint_updates")
     end
 
     socket =

@@ -66,7 +66,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   def init(opts) do
     # Subscribe to blackboard events
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:*")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "llm_hub:knowledge")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_hub:knowledge")
     Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:knowledge")
 
     state = %{

@@ -468,7 +468,7 @@ defmodule PrismaticWeb.Labs.BlackboardInspector do
   
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:*")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:*")
     end
     
     socket =
@@ -724,7 +724,7 @@ defmodule PrismaticWeb.Labs.Collaboration do
   
   def broadcast_operation(session_id, operation) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "labs:collaboration:#{session_id}",
       {:operation, operation}
     )

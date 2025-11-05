@@ -315,7 +315,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
       end
 
     Enum.each(authority_topics, fn topic ->
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, topic)
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
     end)
 
     Logger.debug("Subscribed to PubSub topics: #{inspect(authority_topics)}")
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
 
   defp broadcast_carousel_event(socket, event_type, data) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "landing:carousel:events",
       {:carousel_coordination,
        Map.merge(data, %{

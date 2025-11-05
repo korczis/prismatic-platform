@@ -9,7 +9,7 @@ defmodule SocialUi.MixProject do
       config_path: "../../config/config.exs",
       deps_path: "../../deps",
       lockfile: "../../mix.lock",
-      elixir: "~> 1.18",
+      elixir: "~> 1.19",
       start_permanent: Mix.env() == :prod,
       deps: deps()
     ]
@@ -27,7 +27,7 @@ defmodule SocialUi.MixProject do
   defp deps do
     [
       # Phoenix Framework (match versions from prismatic_web)
-      {:phoenix, "~> 1.7"},
+      {:phoenix, "~> 1.8.1"},
       {:phoenix_live_view, "~> 1.1.0"},
       {:plug_cowboy, "~> 2.7"},
 

@@ -75,7 +75,7 @@ defmodule Prismatic.RealtimeDemoGenerator do
     event_type = Enum.random(event_types)
 
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "mcp:system",
       {:pubsub_event, event_type,
        %{
@@ -86,7 +86,7 @@ defmodule Prismatic.RealtimeDemoGenerator do
     )
 
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "mcp:broadcast",
       {:pubsub_event, event_type,
        %{
@@ -117,7 +117,7 @@ defmodule Prismatic.RealtimeDemoGenerator do
     ]
 
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "mcp:chat",
       {:chat_message,
        %{
@@ -142,7 +142,7 @@ defmodule Prismatic.RealtimeDemoGenerator do
     progress = Enum.random(10..100)
 
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "mcp:agents",
       {:agent_progress,
        %{
@@ -157,7 +157,7 @@ defmodule Prismatic.RealtimeDemoGenerator do
 
   defp broadcast_mcp_coordination do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "mcp:coordination",
       {:coordination_message,
        %{
@@ -174,7 +174,7 @@ defmodule Prismatic.RealtimeDemoGenerator do
     artifacts = ["report.md", "analysis.json", "data.csv", "summary.txt", "results.pdf"]
 
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "mcp:artifacts",
       {:artifact_created,
        %{
@@ -194,7 +194,7 @@ defmodule Prismatic.RealtimeDemoGenerator do
     levels = [:raw, :intermediate, :abstract, :final]
 
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "blackboard:frames",
       {:frame_created,
        %{
@@ -216,7 +216,7 @@ defmodule Prismatic.RealtimeDemoGenerator do
     statuses = [:completed, :active, :failed]
 
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "blackboard:activations",
       {Enum.random([:activation_completed, :activation_failed]),
        %{

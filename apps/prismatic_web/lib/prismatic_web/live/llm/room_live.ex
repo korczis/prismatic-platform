@@ -93,13 +93,13 @@ defmodule PrismaticWeb.LLM.RoomLive do
     if connected?(socket) do
       # Subscribe to channel messages
       Phoenix.PubSub.subscribe(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "llm:#{provider}:#{society_id}:#{channel_id}"
       )
 
       # Subscribe to presence updates
       Phoenix.PubSub.subscribe(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "llm:presence:#{provider}:#{society_id}:#{channel_id}"
       )
 
@@ -158,7 +158,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
   def handle_event("typing", _params, socket) do
     # Broadcast typing notification
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "llm:presence:#{socket.assigns.provider}:#{socket.assigns.society_id}:#{socket.assigns.channel_id}",
       {:user_typing, socket.assigns.current_user}
     )
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
   def handle_info(:typing_timeout, socket) do
     # Broadcast stop typing
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "llm:presence:#{socket.assigns.provider}:#{socket.assigns.society_id}:#{socket.assigns.channel_id}",
       {:user_stopped_typing, socket.assigns.current_user}
     )

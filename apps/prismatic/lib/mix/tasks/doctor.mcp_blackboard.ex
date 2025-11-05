@@ -302,7 +302,7 @@ defmodule Mix.Tasks.Doctor.McpBlackboard do
     IO.puts("\n📢 Checking PubSub...")
 
     result =
-      case Process.whereis(PrismaticWeb.PubSub) do
+      case Process.whereis(Prismatic.PubSub) do
         nil ->
           {:error, "PubSub not running"}
 
@@ -310,8 +310,8 @@ defmodule Mix.Tasks.Doctor.McpBlackboard do
           # Test publish/subscribe
           test_topic = "doctor:test:#{System.system_time()}"
 
-          Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, test_topic)
-          Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, test_topic, :test)
+          Phoenix.PubSub.subscribe(Prismatic.PubSub, test_topic)
+          Phoenix.PubSub.broadcast(Prismatic.PubSub, test_topic, :test)
 
           receive do
             :test -> {:ok, "PubSub operational"}

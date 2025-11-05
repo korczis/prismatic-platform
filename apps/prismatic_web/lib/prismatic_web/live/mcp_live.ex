@@ -29,13 +29,13 @@ defmodule PrismaticWeb.McpLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to all MCP PubSub topics
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:broadcast")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:system")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:blackboard")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:agents")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:chat")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:coordination")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:artifacts")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:broadcast")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:system")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:blackboard")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:agents")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:chat")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:coordination")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:artifacts")
 
       # Schedule periodic refresh for metrics
       :timer.send_interval(2_000, self(), :refresh_stats)

@@ -89,6 +89,22 @@ defmodule PrismaticStorage.Telemetry do
   end
 
   @doc """
+  Emits a generic telemetry event.
+
+  ## Examples
+
+      PrismaticStorage.Telemetry.emit_event(
+        [:prismatic_storage, :failover, :degraded_mode],
+        %{count: 1},
+        %{primary_adapter: :meilisearch, fallback_adapter: :ets}
+      )
+
+  """
+  def emit_event(event_name, measurements, metadata) do
+    :telemetry.execute(event_name, measurements, metadata)
+  end
+
+  @doc """
   Emits a telemetry event for adapter health check.
   """
   def emit_health_check(adapter, status, details, duration_microseconds) do

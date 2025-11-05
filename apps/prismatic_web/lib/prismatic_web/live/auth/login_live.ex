@@ -20,7 +20,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
   def mount(_params, session, socket) do
     # Alpine-Mycelial: Subscribe to blackboard topic for cross-module coordination
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, @blackboard_topic)
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, @blackboard_topic)
     end
 
     # Alpine-Mycelial: Telemetry event for login page mount
@@ -75,7 +75,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
 
         # Alpine-Mycelial: Broadcast login success event for cross-module awareness
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           @blackboard_topic,
           {:user_logged_in, %{user_id: user.id, email: email, timestamp: DateTime.utc_now()}}
         )
@@ -101,7 +101,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
 
         # Alpine-Mycelial: Broadcast login failure event (for security monitoring)
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           @blackboard_topic,
           {:login_failed, %{email: email, timestamp: DateTime.utc_now(), reason: :invalid_credentials}}
         )

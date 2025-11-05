@@ -186,7 +186,7 @@ defmodule PrismaticWeb.MCPPubSubController do
            {:ok, event} <- build_pubsub_event(params) do
         # Broadcast to PubSub
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           validated_topic,
           {:pubsub_event, event[:event_type], event}
         )

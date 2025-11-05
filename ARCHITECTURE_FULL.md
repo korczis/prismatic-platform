@@ -119,7 +119,7 @@ Prismatic používá **4 vrstvy PubSubu**, propojené pomocí multiplexu (`Phoen
 ```mermaid
 graph TD
     subgraph PubSub["PubSub Systems"]
-        P1[PrismaticWeb.PubSub]
+        P1[Prismatic.PubSub]
         P2[Prismatic.AgentPubSub]
         P3[PrismaticKernel.PubSub]
         P4[Prismatic.PubSub]
@@ -144,7 +144,7 @@ graph TD
 
 | Systém                     | Typické topic prefixy                     |
 | -------------------------- | ----------------------------------------- |
-| **PrismaticWeb.PubSub**    | `system:*`, `analytics:*`, `telemetry:*`  |
+| **Prismatic.PubSub**    | `system:*`, `analytics:*`, `telemetry:*`  |
 | **Prismatic.AgentPubSub**  | `agents:{id}`, `societies:{id}`           |
 | **PrismaticKernel.PubSub** | `kernel:*`, `ai_platform:*`               |
 | **Prismatic.PubSub**       | `mcp:*`, `blackboard:*`, `applications:*` |

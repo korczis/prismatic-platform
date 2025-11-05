@@ -17,8 +17,8 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time metric updates
-      PrismaticWeb.PubSub.subscribe("observability_metrics")
-      PrismaticWeb.PubSub.subscribe("observability_alerts")
+      Prismatic.PubSub.subscribe("observability_metrics")
+      Prismatic.PubSub.subscribe("observability_alerts")
 
       :timer.send_interval(5_000, self(), :refresh_metrics)
     end

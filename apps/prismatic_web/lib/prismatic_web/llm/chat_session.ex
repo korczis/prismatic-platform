@@ -81,7 +81,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   Subscribe to live updates for a conversation.
   """
   def subscribe(conversation_id) do
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "chat:#{conversation_id}")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "chat:#{conversation_id}")
   end
 
   # GenServer Callbacks
@@ -852,6 +852,6 @@ defmodule PrismaticWeb.LLM.ChatSession do
   end
 
   defp broadcast_update(conversation_id, event, data) do
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "chat:#{conversation_id}", {event, data})
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "chat:#{conversation_id}", {event, data})
   end
 end

@@ -38,6 +38,9 @@ defmodule Prismatic.MCP.Application do
       # Discovery Service - Instance registry (GenServer + ETS)
       {Prismatic.MCP.Discovery, []},
 
+      # Health Checker - Periodic health monitoring for MCP instances
+      {Prismatic.MCP.HealthChecker, []},
+
       # Cooperation Framework - Multi-agent coordination protocol
       {PrismaticMcp.Cooperation, []},
 

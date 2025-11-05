@@ -124,13 +124,13 @@ defmodule PrismaticWeb.Components.Navigation do
         
     <!-- Desktop Navigation with Dropdown Categories -->
         <div class="hidden md:flex md:items-center md:gap-x-1">
-          <!-- SIMPLIFIED 6 MAIN DROPDOWNS (Optimal 7±2 Principle) -->
+          <!-- ARCHER SUPREME IA: 5 MAIN CATEGORIES (Mission Specification) -->
 
-          <!-- 1. Dashboard & System -->
+          <!-- 1. Home (Dashboard & Core Navigation) -->
           <.nav_dropdown
-            id="dashboard-dropdown"
-            label="Dashboard"
-            icon="chart-bar"
+            id="home-dropdown"
+            label="Home"
+            icon="home"
             current_page={@current_page}
             items={[
               %{label: "System Overview", href: "/dashboard", description: "Main system dashboard"},
@@ -167,10 +167,10 @@ defmodule PrismaticWeb.Components.Navigation do
             ]}
           />
           
-    <!-- 2. Intelligence & OSINT -->
+    <!-- 2. Analyze (OSINT, LLM tools, MCP actions) -->
           <.nav_dropdown
-            id="intelligence-dropdown"
-            label="Intelligence"
+            id="analyze-dropdown"
+            label="Analyze"
             icon="search-circle"
             current_page={@current_page}
             badge="27k"
@@ -190,32 +190,27 @@ defmodule PrismaticWeb.Components.Navigation do
               %{label: "Due Diligence", href: "/dd", description: "48-hour M&A intelligence reports"},
               %{label: "OSINT Hub", href: "/osint", description: "Main OSINT operations center"},
               %{
-                label: "Analysis Hub",
-                href: "/osint/analyze",
-                description: "Intelligence analysis tools"
+                label: "LLM Hub",
+                href: "/llm",
+                description: "Browse and execute 27k+ prompts"
+              },
+              %{
+                label: "MCP Dashboard",
+                href: "/mcp",
+                description: "Model Context Protocol monitoring"
               },
               %{
                 label: "Knowledge Graph",
                 href: "/osint/graph",
                 description: "Interactive OSINT entity visualization"
-              },
-              %{
-                label: "EU OSINT Providers",
-                href: "/osint/eu/providers",
-                description: "27k European intelligence sources"
-              },
-              %{
-                label: "Google Dorks",
-                href: "/osint/google-dorks",
-                description: "Advanced Google search queries"
               }
             ]}
           />
           
-    <!-- 3. AI & Agents -->
+    <!-- 3. Agents (správa agentů, profily, stavy) -->
           <.nav_dropdown
-            id="ai-dropdown"
-            label="AI"
+            id="agents-dropdown"
+            label="Agents"
             icon="cpu-chip"
             current_page={@current_page}
             badge="AI"
@@ -225,12 +220,6 @@ defmodule PrismaticWeb.Components.Navigation do
                 label: "🌟 PRISMATIC SINGULARITY",
                 href: "/singularity",
                 description: "Transcendent consciousness interface"
-              },
-              %{label: "LLM Hub", href: "/llm", description: "Browse and execute 27k+ prompts"},
-              %{
-                label: "Prompt IDE",
-                href: "/prompt-ide",
-                description: "Interactive prompt engineering & execution"
               },
               %{
                 label: "Agent Registry",
@@ -243,9 +232,9 @@ defmodule PrismaticWeb.Components.Navigation do
                 description: "Create, configure, and manage agents"
               },
               %{
-                label: "Eliminator Agent",
-                href: "/eliminator",
-                description: "Knowledge auditor with conflict detection"
+                label: "Agent Societies",
+                href: "/societies",
+                description: "Agent societies coordination"
               },
               %{
                 label: "Multi-Agent Chat",
@@ -253,80 +242,18 @@ defmodule PrismaticWeb.Components.Navigation do
                 description: "IRC-style live chat with agents"
               },
               %{
-                label: "Agent Societies",
-                href: "/societies",
-                description: "Agent societies coordination"
-              },
-              %{
                 label: "Validation Orchestrator",
                 href: "/validation",
                 description: "Tri-modal validation system"
               },
-              %{label: "Blackboard System", href: "/blackboard", description: "Knowledge system"},
-              %{
-                label: "MCP Dashboard",
-                href: "/mcp",
-                description: "Model Context Protocol monitoring"
-              },
-              %{
-                label: "MCP Monitoring",
-                href: "/mcp/monitoring",
-                description: "Real-time MCP metrics & visualization"
-              }
+              %{label: "Blackboard System", href: "/blackboard", description: "Knowledge system"}
             ]}
           />
           
-    <!-- 4. Operations & Enterprise -->
+    <!-- 4. Data (Storage, Indexy: Kuzu, Meili, Ecto datasets) -->
           <.nav_dropdown
-            id="operations-dropdown"
-            label="Operations"
-            icon="shield-exclamation"
-            current_page={@current_page}
-            badge="OPS"
-            badge_color="purple"
-            items={[
-              %{
-                label: "Operations Dashboard",
-                href: "/ops",
-                description: "Monitor and manage operational tasks"
-              },
-              %{
-                label: "Tactical Ops",
-                href: "/ops?taxonomy=tactical",
-                description: "Field operations and immediate response"
-              },
-              %{
-                label: "Strategic Ops",
-                href: "/ops?taxonomy=strategic",
-                description: "Long-term planning and coordination"
-              },
-              %{
-                label: "Financial Intelligence",
-                href: "/enterprise/financial",
-                description: "Comprehensive financial analytics"
-              },
-              %{
-                label: "Revenue Analytics",
-                href: "/enterprise/revenue",
-                description: "Revenue forecasting and analysis"
-              },
-              %{
-                label: "Risk Management",
-                href: "/enterprise/risk",
-                description: "Enterprise risk assessment"
-              },
-              %{
-                label: "Market Intelligence",
-                href: "/enterprise/market",
-                description: "Market analysis and positioning"
-              }
-            ]}
-          />
-          
-    <!-- 5. Platform & Storage -->
-          <.nav_dropdown
-            id="platform-dropdown"
-            label="Platform"
+            id="data-dropdown"
+            label="Data"
             icon="database"
             current_page={@current_page}
             items={[
@@ -343,6 +270,48 @@ defmodule PrismaticWeb.Components.Navigation do
                 description: "Browse and launch all applications"
               },
               %{
+                label: "Knowledge Graph",
+                href: "/osint/graph",
+                description: "Interactive OSINT entity visualization"
+              },
+              %{
+                label: "EU OSINT Providers",
+                href: "/osint/eu/providers",
+                description: "27k European intelligence sources"
+              },
+              %{
+                label: "API Documentation",
+                href: "/swaggerui",
+                description: "OpenAPI Swagger documentation"
+              }
+            ]}
+          />
+          
+    <!-- 5. System (Settings, Jobs, Telemetry, Logs) -->
+          <.nav_dropdown
+            id="system-dropdown"
+            label="System"
+            icon="shield-check"
+            current_page={@current_page}
+            badge="OPS"
+            badge_color="green"
+            items={[
+              %{
+                label: "Operations Dashboard",
+                href: "/ops",
+                description: "Monitor and manage operational tasks"
+              },
+              %{
+                label: "MCP Servers",
+                href: "/mcp/servers",
+                description: "Manage 14+ MCP servers with auto-loading"
+              },
+              %{
+                label: "Observability",
+                href: "/admin/observability",
+                description: "Telemetry monitoring"
+              },
+              %{
                 label: "Kernel Dashboard",
                 href: "/kernel",
                 description: "Self-healing kernel overview"
@@ -353,62 +322,19 @@ defmodule PrismaticWeb.Components.Navigation do
                 description: "Infrastructure health"
               },
               %{
-                label: "API Documentation",
-                href: "/swaggerui",
-                description: "OpenAPI Swagger documentation"
-              }
-            ]}
-          />
-          
-    <!-- 6. Admin & Quality -->
-          <.nav_dropdown
-            id="admin-dropdown"
-            label="Admin"
-            icon="shield-check"
-            current_page={@current_page}
-            badge="QA"
-            badge_color="green"
-            items={[
-              %{
-                label: "Quality Gates Overview",
-                href: "/admin/quality-gates",
-                description: "Quality metrics overview"
-              },
-              %{
-                label: "Hygiene Scanner",
-                href: "/admin/hygiene",
-                description: "Code quality analysis"
-              },
-              %{
-                label: "Rollout Campaign",
-                href: "/admin/rollout",
-                description: "Batch progress tracking"
-              },
-              %{label: "Chaos Testing", href: "/admin/chaos", description: "Resilience testing"},
-              %{
-                label: "Observability",
-                href: "/admin/observability",
-                description: "Telemetry monitoring"
-              },
-              %{
                 label: "LLM-PVM REPL",
                 href: "/admin/llm-pvm-repl",
                 description: "Interactive Prompt Virtual Machine"
               },
               %{
-                label: "System Configuration",
-                href: "/settings/system",
-                description: "System-wide settings"
+                label: "Financial Intelligence",
+                href: "/enterprise/financial",
+                description: "Comprehensive financial analytics"
               },
               %{
-                label: "User Management",
-                href: "/settings/users",
-                description: "User accounts and roles"
-              },
-              %{
-                label: "Security Settings",
-                href: "/settings/security",
-                description: "Security configuration"
+                label: "Risk Management",
+                href: "/enterprise/risk",
+                description: "Enterprise risk assessment"
               }
             ]}
           />

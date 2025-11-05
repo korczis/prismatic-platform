@@ -814,7 +814,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     memory_usage = get_memory_usage()
 
     # Broadcast metrics for real-time updates
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "llm_metrics", %{
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "llm_metrics", %{
       orchestrator_metrics: state.metrics,
       memory_usage: memory_usage,
       timestamp: DateTime.utc_now()

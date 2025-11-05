@@ -384,7 +384,10 @@ defmodule PrismaticClaude.Blackboard do
 
     (hot_memories ++ warm_memories ++ cold_memories)
     |> Enum.sort_by(fn {_key, entry} ->
-      DateTime.to_unix(entry.recorded_at || entry.absorbed_at || entry.traced_at || entry.archived_at || entry.evolved_at || entry.emergent_at)
+      DateTime.to_unix(
+        entry.recorded_at || entry.absorbed_at || entry.traced_at ||
+          entry.archived_at || entry.evolved_at || entry.emergent_at
+      )
     end, :desc)
   end
 
@@ -402,6 +405,25 @@ defmodule PrismaticClaude.Blackboard do
   """
   def get_memory_status do
     GenServer.call(__MODULE__, {:get_memory_status})
+  end
+
+  @doc """
+  Performs health check on the Blackboard system.
+
+  Returns the current memory status including distribution, lifecycle,
+  and utilization metrics.
+
+  ## Examples
+
+      iex> PrismaticClaude.Blackboard.health_check()
+      %{
+        memory_distribution: %{hot: 100, warm: 50, cold: 20, patterns: 30, total: 170},
+        lifecycle: %{...},
+        utilization: %{...}
+      }
+  """
+  def health_check do
+    get_memory_status()
   end
 
   @doc """
@@ -515,7 +537,10 @@ defmodule PrismaticClaude.Blackboard do
 
     :ets.tab2list(table)
     |> Enum.filter(fn {_key, entry} ->
-      entry_time = entry.recorded_at || entry.absorbed_at || entry.traced_at || entry.archived_at || entry.evolved_at || entry.emergent_at
+      entry_time =
+        entry.recorded_at || entry.absorbed_at || entry.traced_at ||
+          entry.archived_at || entry.evolved_at || entry.emergent_at
+
       entry.type == type and DateTime.compare(entry_time, cutoff) == :gt
     end)
   end

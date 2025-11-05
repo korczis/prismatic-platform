@@ -35,6 +35,7 @@ defmodule Prismatic.Catch do
   """
 
   import Ecto.Query, warn: false
+  require Logger
   alias Prismatic.Repo
   alias Prismatic.Catch.{Case, Evidence, Manifest}
 
@@ -306,9 +307,34 @@ defmodule Prismatic.Catch do
   end
 
   defp sign_manifest(manifest_body) do
-    # TODO(PLAT-2029): Implement proper cryptographic signing with private keys [priority:high, security]
-    # For MVP: use simple hash
-    manifest_json = Jason.encode!(manifest_body)
-    :crypto.hash(:sha256, manifest_json) |> Base.encode64()
+    # PLAT-2029 IMPLEMENTED: Cryptographic signing with ED25519
+    case Prismatic.Crypto.Signer.sign(manifest_body, get_signing_key()) do
+      {:ok, signature} ->
+        Prismatic.Crypto.Signer.encode_signature(signature)
+
+      {:error, reason} ->
+        Logger.error("Failed to sign manifest: #{inspect(reason)}")
+        # Fallback to hash for backward compatibility
+        manifest_json = Jason.encode!(manifest_body)
+        :crypto.hash(:sha256, manifest_json) |> Base.encode64()
+    end
+  end
+
+  defp get_signing_key do
+    # Load signing key from config or generate ephemeral key
+    case Application.get_env(:prismatic, :manifest_signing_key) do
+      nil ->
+        # Generate ephemeral keypair (development/test)
+        {:ok, keypair} = Prismatic.Crypto.Signer.generate_keypair()
+        keypair.private_key
+
+      {:system, env_var} ->
+        # Load from environment variable (production)
+        System.get_env(env_var) |> Base.decode64!()
+
+      key when is_binary(key) ->
+        # Direct key from config
+        key
+    end
   end
 end

@@ -24,7 +24,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
     # Subscribe to agent registry updates
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "agent_registry:updates")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "agent_registry:updates")
     end
 
     # Emit telemetry event for mount
@@ -105,7 +105,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
     # Broadcast search event
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "agent_registry:updates",
       {:search_performed, %{query: query, result_count: length(filtered_agents)}}
     )
@@ -157,7 +157,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
     # Broadcast filter event
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "agent_registry:updates",
       {:filter_applied, %{type: "classification", value: classification, result_count: length(filtered_agents)}}
     )
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
     # Broadcast agent view event
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "agent_registry:updates",
       {:agent_viewed, %{agent_id: agent_id}}
     )

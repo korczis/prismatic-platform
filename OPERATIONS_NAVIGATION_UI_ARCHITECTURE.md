@@ -71,8 +71,8 @@ PrismaticWeb.Ops.NavigatorLive
 def mount(_params, _session, socket) do
   if connected?(socket) do
     # Subscribe to operation updates
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:operations")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:metrics")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:operations")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:metrics")
     
     # Start real-time updates
     schedule_periodic_refresh()

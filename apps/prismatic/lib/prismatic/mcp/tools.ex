@@ -93,7 +93,21 @@ defmodule Prismatic.MCP.Tools do
       mcp_pubsub_sub_tool(),
       mcp_pubsub_unsub_tool(),
       mcp_agent_invoke_tool(),
-      mcp_chat_post_tool()
+      mcp_chat_post_tool(),
+
+      # Society tools - Due Diligence Investigation Management
+      society_create_tool(),
+      society_status_tool(),
+      society_agents_list_tool(),
+      society_agents_add_tool(),
+      society_agents_remove_tool(),
+
+      # Investigation tools - Case Management and Execution
+      investigation_create_tool(),
+      investigation_plan_tool(),
+      investigation_step_tool(),
+      investigation_autorun_tool(),
+      investigation_snapshot_tool()
     ]
   end
 
@@ -1673,6 +1687,320 @@ defmodule Prismatic.MCP.Tools do
           channel: %{type: "string"},
           timestamp: %{type: "string", format: "date-time"},
           visible_to_users: %{type: "boolean", description: "Whether message is visible in UI"}
+        }
+      }
+    }
+  end
+
+  # Society Tools - Due Diligence Investigation Management
+
+  defp society_create_tool do
+    %{
+      name: "society.create",
+      description: "Create a new investigation society with agents and configuration",
+      category: "society",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          case_id: %{type: "string", description: "Unique case identifier"},
+          name: %{type: "string", description: "Human-readable society name"},
+          type: %{type: "string", enum: ["osint", "compliance", "research"], default: "osint"},
+          agents: %{
+            type: "array",
+            items: %{
+              type: "object",
+              properties: %{
+                agent_name: %{type: "string"},
+                role: %{type: "string"},
+                capabilities: %{type: "array", items: %{type: "string"}}
+              },
+              required: ["agent_name", "role"]
+            }
+          },
+          configuration: %{type: "object", description: "Society-specific config"}
+        },
+        required: ["case_id", "name"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          society_id: %{type: "string"},
+          case_id: %{type: "string"},
+          room_url: %{type: "string"},
+          status: %{type: "string"}
+        }
+      }
+    }
+  end
+
+  defp society_status_tool do
+    %{
+      name: "society.status",
+      description: "Get society status, agents, and metrics",
+      category: "society",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          society_id: %{type: "string", description: "Society identifier"}
+        },
+        required: ["society_id"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          society_id: %{type: "string"},
+          name: %{type: "string"},
+          status: %{type: "string"},
+          agents: %{type: "array", items: %{type: "object"}},
+          metrics: %{type: "object"},
+          health: %{type: "string"}
+        }
+      }
+    }
+  end
+
+  defp society_agents_list_tool do
+    %{
+      name: "society.agents.list",
+      description: "List all agents in a society",
+      category: "society",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          society_id: %{type: "string", description: "Society identifier"}
+        },
+        required: ["society_id"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          agents: %{
+            type: "array",
+            items: %{
+              type: "object",
+              properties: %{
+                agent_name: %{type: "string"},
+                role: %{type: "string"},
+                status: %{type: "string"},
+                capabilities: %{type: "array", items: %{type: "string"}},
+                health: %{type: "string"}
+              }
+            }
+          }
+        }
+      }
+    }
+  end
+
+  defp society_agents_add_tool do
+    %{
+      name: "society.agents.add",
+      description: "Add an agent to a society",
+      category: "society",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          society_id: %{type: "string", description: "Society identifier"},
+          agent_spec: %{
+            type: "object",
+            properties: %{
+              agent_name: %{type: "string"},
+              role: %{type: "string"},
+              capabilities: %{type: "array", items: %{type: "string"}}
+            },
+            required: ["agent_name", "role"]
+          }
+        },
+        required: ["society_id", "agent_spec"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          success: %{type: "boolean"},
+          agent_id: %{type: "string"},
+          message: %{type: "string"}
+        }
+      }
+    }
+  end
+
+  defp society_agents_remove_tool do
+    %{
+      name: "society.agents.remove",
+      description: "Remove an agent from a society",
+      category: "society",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          society_id: %{type: "string", description: "Society identifier"},
+          agent_name: %{type: "string", description: "Agent to remove"}
+        },
+        required: ["society_id", "agent_name"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          success: %{type: "boolean"},
+          message: %{type: "string"}
+        }
+      }
+    }
+  end
+
+  # Investigation Tools - Case Management and Execution
+
+  defp investigation_create_tool do
+    %{
+      name: "investigation.create",
+      description: "Create new investigation case with society",
+      category: "investigation",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          subject: %{type: "string", description: "Investigation subject (company, person, etc.)"},
+          scope: %{type: "string", description: "Investigation scope and objectives"},
+          providers: %{
+            type: "array",
+            items: %{type: "string"},
+            description: "OSINT providers to use (ares, isir, justice, cuzk)"
+          }
+        },
+        required: ["subject", "scope"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          case_id: %{type: "string"},
+          society_id: %{type: "string"},
+          room_url: %{type: "string"}
+        }
+      }
+    }
+  end
+
+  defp investigation_plan_tool do
+    %{
+      name: "investigation.plan",
+      description: "Generate or refine investigation plan (LLM-IR)",
+      category: "investigation",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          society_id: %{type: "string", description: "Society identifier"},
+          user_input: %{type: "string", description: "Optional refinement instructions"}
+        },
+        required: ["society_id"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          ir_version: %{type: "string"},
+          plan: %{type: "object"},
+          steps: %{type: "array", items: %{type: "object"}},
+          validation: %{type: "object"}
+        }
+      }
+    }
+  end
+
+  defp investigation_step_tool do
+    %{
+      name: "investigation.step",
+      description: "Execute single investigation step",
+      category: "investigation",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          society_id: %{type: "string", description: "Society identifier"},
+          step_id: %{type: "string", description: "Step to execute"}
+        },
+        required: ["society_id", "step_id"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          step_id: %{type: "string"},
+          status: %{type: "string"},
+          result: %{type: "object"},
+          findings: %{type: "array", items: %{type: "object"}},
+          next_steps: %{type: "array", items: %{type: "string"}}
+        }
+      }
+    }
+  end
+
+  defp investigation_autorun_tool do
+    %{
+      name: "investigation.autorun",
+      description: "Execute investigation plan with DAG executor",
+      category: "investigation",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          society_id: %{type: "string", description: "Society identifier"},
+          from_step: %{type: "string", description: "Optional starting step"}
+        },
+        required: ["society_id"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          run_id: %{type: "string"},
+          status: %{type: "string"},
+          progress: %{type: "object"},
+          estimated_completion: %{type: "string"}
+        }
+      }
+    }
+  end
+
+  defp investigation_snapshot_tool do
+    %{
+      name: "investigation.snapshot",
+      description: "Create atomic snapshot of investigation state",
+      category: "investigation",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          society_id: %{type: "string", description: "Society identifier"}
+        },
+        required: ["society_id"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          snapshot_id: %{type: "string"},
+          hash: %{type: "string"},
+          timestamp: %{type: "string"},
+          components: %{
+            type: "object",
+            properties: %{
+              ir: %{type: "boolean"},
+              chat: %{type: "boolean"},
+              findings: %{type: "boolean"},
+              graph_state: %{type: "boolean"}
+            }
+          }
         }
       }
     }

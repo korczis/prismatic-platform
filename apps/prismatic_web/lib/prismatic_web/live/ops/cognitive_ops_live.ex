@@ -19,11 +19,11 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:cognitive_ops")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:audit_events")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "cognitive_ops:executions")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "cognitive_ops:metrics")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "cognitive_ops:resources")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:cognitive_ops")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:audit_events")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cognitive_ops:executions")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cognitive_ops:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cognitive_ops:resources")
     end
 
     # Test user (Tomas Korcak) with AI/ML engineer privileges
@@ -138,7 +138,9 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
 
     {:noreply, socket}
 
-    # TODO(ARCHER-SUPREME-003): Uncomment error clauses when execute_authorized_cognitive_operation/2 can return errors [priority:medium, error-handling]
+    # TODO(ARCHER-SUPREME-003): Uncomment error clauses when
+    # execute_authorized_cognitive_operation/2 can return errors
+    # [priority:medium, error-handling]
     # Currently this function only returns {:ok, result}, making error clauses unreachable
     # {:error, reason} when is_binary(reason) ->
     #   {:noreply, put_flash(socket, :error, "❌ Operation failed: #{reason}")}

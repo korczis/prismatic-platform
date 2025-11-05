@@ -167,7 +167,7 @@ def start(_type, _args) do
     Prismatic.Storage.Meili.Client,
     Prismatic.Storage.Kuzu.Client,
     # 2) PubSub
-    {Phoenix.PubSub, name: PrismaticWeb.PubSub},
+    {Phoenix.PubSub, name: Prismatic.PubSub},
     {Phoenix.PubSub, name: Prismatic.AgentPubSub},
     {Phoenix.PubSub, name: PrismaticKernel.PubSub},
     # 3) Blackboard
@@ -224,7 +224,7 @@ Doporučené reporty: `Prometheus + Grafana` nebo `LiveDashboard` panely.
 * `mix prismatic.blackboard.inspect --stats`
 * `mix prismatic.mcp.describe --json`
 * `mix prismatic.agents.ps` / `mix prismatic.agents.restart --id <agent>`
-* `mix prismatic.pubsub.trace --topic societies:*`
+* `mix Prismatic.PubSub.trace --topic societies:*`
 
 ---
 

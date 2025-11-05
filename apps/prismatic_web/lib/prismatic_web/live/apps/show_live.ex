@@ -17,8 +17,8 @@ defmodule PrismaticWeb.Apps.ShowLive do
   def mount(%{"id" => app_id}, _session, socket) do
     if connected?(socket) do
       # Subscribe to app-specific events
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:#{app_id}")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:metrics:#{app_id}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:#{app_id}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:metrics:#{app_id}")
 
       # Start periodic updates
       :timer.send_interval(5000, self(), :update_app_metrics)

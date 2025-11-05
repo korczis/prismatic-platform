@@ -116,7 +116,13 @@ defmodule PrismaticWeb.Alerts.Alert do
   """
   @spec resolve(t(), String.t(), String.t() | nil) :: t()
   def resolve(alert, user_id, resolution_note \\ nil) do
-    %{alert | status: :resolved, resolved_at: DateTime.utc_now(), resolved_by: user_id, resolution_note: resolution_note}
+    %{
+      alert
+      | status: :resolved,
+        resolved_at: DateTime.utc_now(),
+        resolved_by: user_id,
+        resolution_note: resolution_note
+    }
   end
 
   @doc """

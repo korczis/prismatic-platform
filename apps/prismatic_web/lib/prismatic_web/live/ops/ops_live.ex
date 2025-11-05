@@ -21,8 +21,8 @@ defmodule PrismaticWeb.Ops.OpsLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:operations")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:operations")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:metrics")
     end
 
     socket =

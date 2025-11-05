@@ -179,7 +179,7 @@ defmodule PrismaticClaude.API.Replay do
   Lists recent replay sessions with optional filtering.
   """
   @spec list_recent(keyword()) :: [map()]
-  def list_recent(opts \\ []) do
+  def list_recent(_opts \\ []) do
     # This is a placeholder - in production you'd want proper indexing
     # For now, return empty list since we don't have a scan mechanism
     []

@@ -459,7 +459,7 @@ defmodule PrismaticWeb.ObservabilityController do
   end
 
   defp check_pubsub_health do
-    case Process.whereis(PrismaticWeb.PubSub) do
+    case Process.whereis(Prismatic.PubSub) do
       nil ->
         %{status: "unhealthy", details: %{error: "PubSub not running"}}
 

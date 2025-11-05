@@ -49,6 +49,7 @@ import {
 } from './observability-charts.js';
 import { Sparkline } from './hooks/sparkline.js';
 import { MycelialHeartbeatChart } from './hooks/mycelial-heartbeat-chart.js';
+import { Download } from './hooks/download.js';
 import {
   KeyboardNavigation,
   PerformanceOptimizer,
@@ -74,6 +75,7 @@ import { VoiceIO } from './voice_io_hook.js';
 import VoiceTestHook from './voice_test_hook.js';
 import KernelHooks from './kernel-hooks.js';
 import MCPHooks from './mcp-hooks.js';
+import SocietyChatHooks from './hooks/society_chat.js';
 
 const {
   ChatInterface,
@@ -3102,7 +3104,8 @@ Object.assign(Hooks, {
 
 // Add Mycelial Dashboard Heartbeat Chart hook (100% integration complete)
 Object.assign(Hooks, {
-  MycelialHeartbeatChart
+  MycelialHeartbeatChart,
+  Download
 });
 
 // Generic Chart Hook for Flowbite Chart Container Component
@@ -3445,6 +3448,13 @@ document.head.appendChild(style);
 
 // Add to hooks
 Hooks.HeartbeatIndicator = HeartbeatIndicator;
+
+// Add Society Chat hooks
+Hooks.AutoScroll = SocietyChatHooks.AutoScroll;
+Hooks.CommandInput = SocietyChatHooks.CommandInput;
+Hooks.MessageNotifications = SocietyChatHooks.MessageNotifications;
+Hooks.ProgressVisualization = SocietyChatHooks.ProgressVisualization;
+Hooks.AgentStatusIndicator = SocietyChatHooks.AgentStatus;
 
 export { ChartUtils };
 export default Hooks;

@@ -333,7 +333,8 @@ defmodule PrismaticStorage.TelemetryCoordinator do
                 # Get all metrics and extract data for this adapter
                 _metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
 
-                # TODO(PLAT-348): Filter metrics by adapter once adapter tracking is implemented [priority:medium, telemetry]
+                # TODO(PLAT-348): Filter metrics by adapter once adapter tracking is
+                # implemented [priority:medium, telemetry]
                 # For now, return empty map
                 %{}
             end

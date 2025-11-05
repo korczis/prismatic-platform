@@ -22,6 +22,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
   alias Prismatic.Societies
   alias Prismatic.Societies.Events
   alias Prismatic.Societies.Schema.Society
+  alias PrismaticWeb.Helpers.MCPExecution
 
   @impl true
   def mount(_params, _session, socket) do
@@ -120,22 +121,74 @@ defmodule PrismaticWeb.Societies.IndexLive do
 
   @impl true
   def handle_event("create_society", %{"society" => society_params}, socket) do
-    case Societies.create_society(society_params) do
-      {:ok, society} ->
-        socket =
-          socket
-          |> assign(:show_create_modal, false)
-          |> assign(:form, to_form(%{}, as: :society))
-          |> put_flash(:info, "Society '#{society.name}' created successfully")
-          |> load_societies()
-          |> load_stats()
+    # Generate unique case ID for the society
+    case_id = "case-#{System.unique_integer([:positive])}"
 
-        {:noreply, socket}
+    # Use real MCP tool for society creation
+    result =
+      MCPExecution.execute_society_tool("society.create", %{
+        case_id: case_id,
+        name: society_params["name"],
+        type: society_params["type"] || "osint",
+        # Will be added later via agent management UI
+        agents: [],
+        configuration: society_params
+      })
 
-      {:error, changeset} ->
-        form = to_form(changeset, as: :society)
-        {:noreply, assign(socket, :form, form)}
-    end
+    socket =
+      case result do
+        {:ok, mcp_result} ->
+          # MCP tool succeeded - also create local database record for UI
+          fallback_result =
+            Societies.create_society(
+              Map.merge(society_params, %{
+                "case_id" => mcp_result.case_id,
+                "society_id" => mcp_result.society_id,
+                "room_url" => mcp_result.room_url,
+                "mcp_integration" => true
+              })
+            )
+
+          case fallback_result do
+            {:ok, _society} ->
+              socket
+              |> assign(:show_create_modal, false)
+              |> assign(:form, to_form(%{}, as: :society))
+              |> assign(:mcp_result, mcp_result)
+              |> put_flash(:info, mcp_result.ui_message || "Society '#{society_params["name"]}' created successfully")
+              |> load_societies()
+              |> load_stats()
+
+            {:error, changeset} ->
+              # Local DB creation failed but MCP succeeded - show warning
+              form = to_form(changeset, as: :society)
+
+              socket
+              |> assign(:form, form)
+              |> put_flash(:warning, "Society created in backend but local sync failed. Please refresh.")
+          end
+
+        {:error, reason} ->
+          # MCP tool failed - fall back to direct creation for backward compatibility
+          case Societies.create_society(society_params) do
+            {:ok, society} ->
+              socket
+              |> assign(:show_create_modal, false)
+              |> assign(:form, to_form(%{}, as: :society))
+              |> put_flash(:info, "Society '#{society.name}' created successfully (local mode)")
+              |> load_societies()
+              |> load_stats()
+
+            {:error, changeset} ->
+              form = to_form(changeset, as: :society)
+
+              socket
+              |> assign(:form, form)
+              |> put_flash(:error, "Society creation failed: #{reason}")
+          end
+      end
+
+    {:noreply, socket}
   end
 
   @impl true

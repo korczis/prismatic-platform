@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.PubSub do
+defmodule Prismatic.PubSub do
   @moduledoc """
   Phoenix PubSub wrapper for Prismatic Web application.
 
@@ -10,8 +10,8 @@ defmodule PrismaticWeb.PubSub do
 
   ## Examples
 
-      PrismaticWeb.PubSub.subscribe("observability_metrics")
-      PrismaticWeb.PubSub.subscribe(["observability_metrics", "observability_alerts"])
+      Prismatic.PubSub.subscribe("observability_metrics")
+      Prismatic.PubSub.subscribe(["observability_metrics", "observability_alerts"])
   """
   def subscribe(topics) when is_list(topics) do
     Enum.each(topics, &subscribe/1)
@@ -26,7 +26,7 @@ defmodule PrismaticWeb.PubSub do
 
   ## Examples
 
-      PrismaticWeb.PubSub.broadcast("observability_metrics", {:metric, %{cpu: 85}})
+      Prismatic.PubSub.broadcast("observability_metrics", {:metric, %{cpu: 85}})
   """
   def broadcast(topic, message) do
     Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, message)
@@ -37,7 +37,7 @@ defmodule PrismaticWeb.PubSub do
 
   ## Examples
 
-      PrismaticWeb.PubSub.broadcast("agents:coordination", "agent_status", %{agent_id: "test", status: :active})
+      Prismatic.PubSub.broadcast("agents:coordination", "agent_status", %{agent_id: "test", status: :active})
   """
   def broadcast(topic, event, payload) do
     Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, {event, payload})

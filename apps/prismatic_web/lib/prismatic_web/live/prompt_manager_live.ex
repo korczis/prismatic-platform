@@ -30,7 +30,7 @@ defmodule PrismaticWeb.PromptManagerLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to prompt updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "prompts")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "prompts")
     end
 
     socket =

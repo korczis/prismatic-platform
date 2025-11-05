@@ -20,7 +20,7 @@ defmodule PrismaticWeb.LlmHubProviderIntegrationTest do
 
   setup do
     # Subscribe to LLM events
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "llm:*")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm:*")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:*")
     :ok
   end

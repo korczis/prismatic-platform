@@ -2,7 +2,8 @@ defmodule PrismaticWeb.AbResultsLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
-  alias PrismaticClaude.Storage
+  # Note: PrismaticClaude.Storage called dynamically via apply/3
+  # to avoid compile-time dependency warnings (cross-app compilation order)
 
   require Logger
 
@@ -10,7 +11,7 @@ defmodule PrismaticWeb.AbResultsLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to live updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mycelium:runs")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mycelium:runs")
     end
 
     {:ok,
@@ -254,10 +255,10 @@ defmodule PrismaticWeb.AbResultsLive do
     end
   end
 
-  defp load_run_data(mendel_root, run_id) do
-    run_dir = Path.join(mendel_root, run_id)
+  defp load_run_data(_mendel_root, run_id) do
+    # run_dir would be: Path.join(mendel_root, run_id) - reserved for future use
 
-    with {:ok, eval_data} <- Storage.read("mendel/#{run_id}", "eval.json"),
+    with {:ok, eval_data} <- safe_storage_read("mendel/#{run_id}", "eval.json"),
          {:ok, eval} <- Jason.decode(eval_data) do
       %{
         run_id: run_id,
@@ -334,5 +335,15 @@ defmodule PrismaticWeb.AbResultsLive do
 
   defp count_by_status(runs, status) do
     Enum.count(runs, &(&1.status == status))
+  end
+
+  # Safe PrismaticClaude Calls - Cross-App Defensive Pattern
+
+  defp safe_storage_read(path, key) do
+    if Code.ensure_loaded?(PrismaticClaude.Storage) do
+      apply(PrismaticClaude.Storage, :read, [path, key])
+    else
+      {:error, :module_not_available}
+    end
   end
 end

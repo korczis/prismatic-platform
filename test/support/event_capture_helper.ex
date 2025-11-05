@@ -289,7 +289,7 @@ defmodule Prismatic.Test.EventCaptureHelper do
     end
   end
 
-  defp collect_events_until(count, timeout, acc) when length(acc) >= count do
+  defp collect_events_until(count, _timeout, acc) when length(acc) >= count do
     Enum.reverse(acc)
   end
 

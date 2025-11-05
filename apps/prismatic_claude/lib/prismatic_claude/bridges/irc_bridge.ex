@@ -153,7 +153,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
 
     # Subscribe to society events if enabled
     if config.enabled do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "societies")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies")
     end
 
     state = %{
@@ -287,9 +287,9 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
     # Update subscriptions if enabled status changed
     if state.config.enabled != updated_config.enabled do
       if updated_config.enabled do
-        Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "societies")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies")
       else
-        Phoenix.PubSub.unsubscribe(PrismaticWeb.PubSub, "societies")
+        Phoenix.PubSub.unsubscribe(Prismatic.PubSub, "societies")
       end
     end
 

@@ -21,9 +21,9 @@ defmodule PrismaticWeb.CognitionDashboardLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to cognition events
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "cognition:traits")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "cognition:modalities")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "cognition:entities")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cognition:traits")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cognition:modalities")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cognition:entities")
 
       # Start periodic updates
       :timer.send_interval(3000, self(), :update_cognitive_state)

@@ -902,7 +902,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   defp broadcast_adapter_created(adapter) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "adapters",
       {:adapter_created, adapter}
     )
@@ -910,7 +910,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   defp broadcast_adapter_updated(adapter) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "adapters",
       {:adapter_updated, adapter}
     )
@@ -918,7 +918,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   defp broadcast_adapter_deleted(adapter_id) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "adapters",
       {:adapter_deleted, adapter_id}
     )

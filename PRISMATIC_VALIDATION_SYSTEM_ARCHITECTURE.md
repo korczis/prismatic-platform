@@ -1134,9 +1134,9 @@ defmodule PrismaticWeb.ValidationLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to validation events
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "validation:requests")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "validation:results")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "validation:agents")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "validation:requests")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "validation:results")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "validation:agents")
       
       # Real-time updates
       :timer.send_interval(3000, self(), :update_metrics)
@@ -1671,7 +1671,7 @@ defmodule PrismaticWeb.InvestigationsLive.ValidationEnhanced do
     
     # Add validation subscriptions
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "validation:investigation:#{socket.assigns.investigation.id}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "validation:investigation:#{socket.assigns.investigation.id}")
     end
     
     # Load validation data

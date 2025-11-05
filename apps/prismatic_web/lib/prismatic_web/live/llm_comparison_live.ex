@@ -44,7 +44,7 @@ defmodule PrismaticWeb.LlmComparisonLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to health updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "llm:health")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm:health")
 
       # Schedule periodic health checks
       :timer.send_interval(@update_interval, self(), :update_health)

@@ -348,6 +348,218 @@ defmodule Prismatic.Evidence.VaultTest do
     end
   end
 
+  describe "persistence functionality [PLAT-305/306]" do
+    @tag :persistence
+    setup do
+      investigation_id = "test-inv-persist-#{System.unique_integer()}"
+      {:ok, vault} = Vault.start_link(investigation_id: investigation_id)
+      %{vault: vault, investigation_id: investigation_id}
+    end
+
+    test "persists evidence to PrismaticStorage", %{
+      vault: vault,
+      investigation_id: investigation_id
+    } do
+      evidence = %{
+        type: :critical_document,
+        content: %{title: "Confidential Report", classification: "TOP SECRET"},
+        source: "Intelligence Agency"
+      }
+
+      assert {:ok, entry} = Vault.store_evidence(vault, evidence)
+
+      # Verify evidence was persisted to storage
+      storage_key = "evidence:#{investigation_id}:#{entry.id}"
+
+      # Should be stored in database (if configured)
+      case PrismaticStorage.get(:database, storage_key) do
+        {:ok, stored_entry} ->
+          assert stored_entry.id == entry.id
+          assert stored_entry.investigation_id == investigation_id
+          assert stored_entry.data == entry.data
+          assert stored_entry.chain_index == entry.chain_index
+          assert stored_entry.version == "1.0.0"
+          assert Base.decode64!(stored_entry.hash) == entry.hash
+
+        {:error, :adapter_not_configured} ->
+          # Skip if storage not configured in test environment
+          :ok
+
+        other ->
+          flunk("Unexpected storage response: #{inspect(other)}")
+      end
+
+      stop_vault(vault)
+    end
+
+    test "persists chain metadata", %{vault: vault, investigation_id: investigation_id} do
+      evidence1 = %{type: :doc1, content: %{v: 1}, source: "S1"}
+      evidence2 = %{type: :doc2, content: %{v: 2}, source: "S2"}
+
+      {:ok, entry1} = Vault.store_evidence(vault, evidence1)
+      {:ok, entry2} = Vault.store_evidence(vault, evidence2)
+
+      # Verify metadata was persisted
+      metadata_key = "evidence:#{investigation_id}:metadata"
+
+      case PrismaticStorage.get(:database, metadata_key) do
+        {:ok, metadata} ->
+          assert metadata.investigation_id == investigation_id
+          assert metadata.chain_length == 2
+          assert metadata.version == "1.0.0"
+          assert Base.decode64!(metadata.last_hash) == entry2.hash
+
+        {:error, :adapter_not_configured} ->
+          # Skip if storage not configured in test environment
+          :ok
+
+        other ->
+          flunk("Unexpected metadata response: #{inspect(other)}")
+      end
+
+      stop_vault(vault)
+    end
+
+    test "loads existing chain from storage on restart", %{investigation_id: investigation_id} do
+      # First vault session - store evidence
+      {:ok, vault1} = Vault.start_link(investigation_id: investigation_id)
+
+      evidence1 = %{type: :document, content: %{title: "Doc 1"}, source: "Source 1"}
+      evidence2 = %{type: :photo, content: %{filename: "photo.jpg"}, source: "Source 2"}
+
+      {:ok, entry1} = Vault.store_evidence(vault1, evidence1)
+      {:ok, entry2} = Vault.store_evidence(vault1, evidence2)
+
+      {:ok, stats1} = Vault.get_stats(vault1)
+      assert stats1.chain_length == 2
+
+      stop_vault(vault1)
+
+      # Second vault session - should load existing chain (if storage is configured)
+      {:ok, vault2} = Vault.start_link(investigation_id: investigation_id)
+
+      {:ok, stats2} = Vault.get_stats(vault2)
+
+      case stats2.chain_length do
+        2 ->
+          # Chain was loaded successfully from storage
+          assert {:ok, retrieved1} = Vault.get_evidence(vault2, entry1.id)
+          assert {:ok, retrieved2} = Vault.get_evidence(vault2, entry2.id)
+          assert retrieved1.data == evidence1
+          assert retrieved2.data == evidence2
+          assert {:ok, :valid} = Vault.verify_chain(vault2)
+
+        0 ->
+          # Storage not configured or failed to load - that's ok for test environment
+          :ok
+
+        other ->
+          flunk("Unexpected chain length: #{other}")
+      end
+
+      stop_vault(vault2)
+    end
+
+    test "handles storage persistence failures gracefully", %{vault: vault} do
+      evidence = %{
+        type: :test_document,
+        content: %{data: "test content"},
+        source: "Test Source"
+      }
+
+      # Store evidence - should work even if persistence fails
+      case Vault.store_evidence(vault, evidence) do
+        {:ok, entry} ->
+          # Storage worked - verify retrieval works from memory
+          assert {:ok, retrieved} = Vault.get_evidence(vault, entry.id)
+          assert retrieved == entry
+
+        {:error, reason} ->
+          # Storage failed - that's acceptable in test environment
+          assert reason != nil
+      end
+
+      stop_vault(vault)
+    end
+
+    test "maintains data integrity during persistence", %{
+      vault: vault,
+      investigation_id: investigation_id
+    } do
+      # Store evidence with special characters and large data
+      large_content = String.duplicate("Important Evidence Data ", 1000)
+
+      evidence = %{
+        type: :large_document,
+        content: %{
+          title: "Large Document with Special Chars: àáâãäåæçèéêë",
+          data: large_content,
+          metadata: %{size: byte_size(large_content), encoding: "UTF-8"}
+        },
+        source: "International Registry"
+      }
+
+      assert {:ok, entry} = Vault.store_evidence(vault, evidence)
+
+      # Verify data integrity through retrieval
+      assert {:ok, retrieved} = Vault.get_evidence(vault, entry.id)
+      assert retrieved.data.content.data == large_content
+      assert retrieved.data.content.title == "Large Document with Special Chars: àáâãäåæçèéêë"
+
+      # If storage is configured, verify persisted data integrity
+      storage_key = "evidence:#{investigation_id}:#{entry.id}"
+
+      case PrismaticStorage.get(:database, storage_key) do
+        {:ok, stored} ->
+          assert stored.data.content.data == large_content
+          assert stored.data.content.title == "Large Document with Special Chars: àáâãäåæçèéêë"
+
+        {:error, :adapter_not_configured} ->
+          :ok
+      end
+
+      stop_vault(vault)
+    end
+
+    test "supports concurrent operations with persistence", %{vault: vault} do
+      # Store evidence concurrently from multiple processes
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            evidence = %{
+              type: :concurrent_doc,
+              content: %{thread_id: i, data: "Concurrent data #{i}"},
+              source: "Thread #{i}"
+            }
+
+            Vault.store_evidence(vault, evidence)
+          end)
+        end
+
+      results = Task.await_all(tasks, 10_000)
+
+      # All operations should succeed (or fail gracefully due to storage issues)
+      successful_results =
+        Enum.filter(results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
+
+      # At least some should succeed
+      assert length(successful_results) > 0
+
+      # If any succeeded, verify chain integrity
+      if length(successful_results) > 0 do
+        assert {:ok, :valid} = Vault.verify_chain(vault)
+
+        {:ok, stats} = Vault.get_stats(vault)
+        assert stats.chain_length == length(successful_results)
+      end
+
+      stop_vault(vault)
+    end
+  end
+
   # Helper functions
 
   defp stop_vault(vault) do

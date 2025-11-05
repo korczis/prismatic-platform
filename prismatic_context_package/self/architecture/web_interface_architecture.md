@@ -45,7 +45,7 @@ The application implements a comprehensive LiveView architecture with 8 speciali
 # Real-time subscription pattern in DashboardLive
 def mount(_params, _session, socket) do
   if connected?(socket) do
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "storage_metrics")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "storage_metrics")
     Process.send_after(self(), :update_metrics, 1000)
   end
 end

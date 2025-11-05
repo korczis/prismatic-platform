@@ -81,7 +81,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
 
   require Logger
 
-  @pubsub_name PrismaticWeb.PubSub
+  @pubsub_name Prismatic.PubSub
 
   # Define domain-specific topics
   @topics %{

@@ -17,7 +17,7 @@ defmodule PrismaticWeb.DashboardLive do
     if connected?(socket) do
       # Subscribe to real-time updates (5 topics total)
       try do
-        Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "storage_metrics")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "storage_metrics")
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:system")
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:adapters")
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "quality:gates")

@@ -52,7 +52,7 @@ defmodule PrismaticWeb.Intelligence.AggregatorTest do
       # Mock PubSub to capture broadcast messages
       test_pid = self()
 
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "intelligence_export")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "intelligence_export")
 
       {:ok, _intelligence} = Aggregator.scan_all(broadcast: true)
 

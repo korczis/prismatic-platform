@@ -22,9 +22,9 @@ defmodule PrismaticWeb.Apps.AppsLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:registry")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:health")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:registry")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:health")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:metrics")
     end
 
     socket =

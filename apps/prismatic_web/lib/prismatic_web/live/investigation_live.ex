@@ -73,7 +73,9 @@ defmodule PrismaticWeb.InvestigationLive do
     # Create new investigation society
     result = InvestigationPlatform.create_investigation_society(name, %{ico: subject})
 
-    # TODO(ARCHER-SUPREME-001): Uncomment success clause when InvestigationPlatform.create_investigation_society/2 is fully implemented [priority:high, feature]
+    # TODO(ARCHER-SUPREME-001): Uncomment success clause when
+    # InvestigationPlatform.create_investigation_society/2 is fully implemented
+    # [priority:high, feature]
     # Currently this function only returns {:error, :not_implemented}, making the success clause unreachable
     # {:ok, society_id, _config} ->
     #   # Alpine-Mycelial Integration: Telemetry event for investigation created
@@ -217,7 +219,9 @@ defmodule PrismaticWeb.InvestigationLive do
     # Create evidence package
     result = InvestigationPlatform.create_evidence_package(investigation_id)
 
-    # TODO(ARCHER-SUPREME-002): Uncomment success clause when InvestigationPlatform.create_evidence_package/1 is fully implemented [priority:high, feature]
+    # TODO(ARCHER-SUPREME-002): Uncomment success clause when
+    # InvestigationPlatform.create_evidence_package/1 is fully implemented
+    # [priority:high, feature]
     # Currently this function only returns {:error, :not_implemented}, making the success clause unreachable
     # {:ok, package} ->
     #   # Alpine-Mycelial Integration: Telemetry event for evidence package created

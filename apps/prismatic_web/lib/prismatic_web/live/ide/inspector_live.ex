@@ -365,7 +365,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
       }
   end
 
-  defp load_conversation_from_db(conversation_id) do
+  defp load_conversation_from_db(_conversation_id) do
     # TODO(PLAT-XXXX): Query from llm_conversations table when schema is created
     # Example: Repo.get_by(LLM.Conversation, id: conversation_id)
     {:error, :not_found}
@@ -403,7 +403,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
       }
   end
 
-  defp load_thread_from_db(thread_id) do
+  defp load_thread_from_db(_thread_id) do
     # TODO(PLAT-XXXX): Query from llm_threads table when schema is created
     # Example: Repo.get_by(LLM.Thread, id: thread_id)
     {:error, :not_found}
@@ -446,7 +446,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
       }
   end
 
-  defp load_turn_from_db(turn_id) do
+  defp load_turn_from_db(_turn_id) do
     # TODO(PLAT-XXXX): Query from llm_turns table when schema is created
     # Example: Repo.get_by(LLM.Turn, id: turn_id)
     {:error, :not_found}

@@ -358,7 +358,7 @@ defmodule PrismaticWeb.ValidationLive do
   
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "validation:updates")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "validation:updates")
     end
     
     socket = 

@@ -20,8 +20,8 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "test_results")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "doc_generation")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "test_results")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "doc_generation")
     end
 
     {:ok,
@@ -1447,7 +1447,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       end
 
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "test_results",
       {:test_results_updated, results}
     )
@@ -1463,7 +1463,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       status: :excellent
     }
 
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "doc_generation", {:docs_generated, status})
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "doc_generation", {:docs_generated, status})
   end
 
   defp run_performance_benchmarks do
@@ -1502,6 +1502,6 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       ]
     }
 
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "benchmarks", {:benchmarks_completed, results})
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "benchmarks", {:benchmarks_completed, results})
   end
 end

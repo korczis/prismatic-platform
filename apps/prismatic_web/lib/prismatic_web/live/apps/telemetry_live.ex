@@ -17,8 +17,8 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
   def mount(%{"id" => app_id}, _session, socket) do
     if connected?(socket) do
       # Subscribe to telemetry events
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:telemetry:#{app_id}")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:metrics:#{app_id}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:telemetry:#{app_id}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:metrics:#{app_id}")
 
       # Start periodic updates
       :timer.send_interval(1000, self(), :update_telemetry_data)

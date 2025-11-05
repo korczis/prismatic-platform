@@ -8,7 +8,7 @@ defmodule PrismaticWeb.Ops.PubSub do
 
   alias Phoenix.PubSub
 
-  @pubsub_name PrismaticWeb.PubSub
+  @pubsub_name Prismatic.PubSub
 
   @doc """
   Broadcasts operation creation event.

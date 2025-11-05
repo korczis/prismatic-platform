@@ -428,7 +428,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
       "Updating knowledge base"
     ]
 
-    Enum.with_index(steps, fn step, index ->
+    Enum.each(Enum.with_index(steps), fn {step, index} ->
       :timer.sleep(1500)
       progress = div((index + 1) * 100, length(steps))
 

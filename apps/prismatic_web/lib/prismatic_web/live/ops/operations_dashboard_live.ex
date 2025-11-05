@@ -20,12 +20,12 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:system_health")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:incidents")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:metrics")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:queue")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:resources")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:audit_events")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:system_health")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:incidents")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:queue")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:resources")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:audit_events")
 
       # Start periodic refresh for real-time updates
       schedule_periodic_refresh()

@@ -45,7 +45,7 @@ defmodule PrismaticWeb.LlmHubLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "llm_hub")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_hub")
     end
 
     socket =
@@ -830,7 +830,12 @@ defmodule PrismaticWeb.LlmHubLive do
       Repo.all(
         from(t in LlmTurns,
           where: t.conversation_id == ^conversation_id,
-          select: %{input_tokens: t.input_tokens, output_tokens: t.output_tokens, cost: t.cost, latency_ms: t.latency_ms}
+          select: %{
+            input_tokens: t.input_tokens,
+            output_tokens: t.output_tokens,
+            cost: t.cost,
+            latency_ms: t.latency_ms
+          }
         )
       )
 

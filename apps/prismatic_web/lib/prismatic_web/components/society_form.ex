@@ -13,9 +13,9 @@ defmodule PrismaticWeb.Components.SocietyForm do
   use Phoenix.Component
   use PrismaticWeb, :verified_routes
 
-  import PrismaticWeb.CoreComponents
+  # import PrismaticWeb.CoreComponents  # TODO: Re-enable when used
 
-  alias Phoenix.LiveView.JS
+  # alias Phoenix.LiveView.JS  # TODO: Re-enable when used
 
   attr :society, :map, required: true
   attr :available_agents, :list, default: []

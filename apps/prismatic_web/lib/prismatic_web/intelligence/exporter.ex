@@ -168,7 +168,8 @@ defmodule PrismaticWeb.Intelligence.Exporter do
 
   @impl true
   def handle_call({:get_content, export_id}, _from, state) do
-    # TODO(ARCHER-SUPREME-004): Uncomment success clause when load_export_content/1 is fully implemented [priority:medium, feature]
+    # TODO(ARCHER-SUPREME-004): Uncomment success clause when load_export_content/1 is
+    # fully implemented [priority:medium, feature]
     # Currently this function only returns {:error, :not_implemented}, making the success clause unreachable
     # {:ok, content} -> {:reply, {:ok, content}, state}
     {:error, reason} = load_export_content(export_id)
@@ -177,7 +178,8 @@ defmodule PrismaticWeb.Intelligence.Exporter do
 
   @impl true
   def handle_call({:delete_export, export_id}, _from, state) do
-    # TODO(ARCHER-SUPREME-005): Uncomment success clause when delete_export_files/1 is fully implemented [priority:medium, feature]
+    # TODO(ARCHER-SUPREME-005): Uncomment success clause when delete_export_files/1 is
+    # fully implemented [priority:medium, feature]
     # Currently this function only returns {:error, :not_implemented}, making the success clause unreachable
     # :ok -> {:reply, :ok, state}
     {:error, reason} = delete_export_files(export_id)
@@ -198,7 +200,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
         # Broadcast completion
         broadcast_mcp_event(:export_completed, %{export_id: export_id, result: result})
 
-        PubSub.broadcast(PrismaticWeb.PubSub, "intelligence_export", {:export_completed, export_id, result})
+        PubSub.broadcast(Prismatic.PubSub, "intelligence_export", {:export_completed, export_id, result})
 
         {:noreply, %{state | active_exports: active_exports}}
     end
@@ -217,7 +219,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
 
         broadcast_mcp_event(:export_failed, %{export_id: export_id, error: error})
 
-        PubSub.broadcast(PrismaticWeb.PubSub, "intelligence_export", {:export_failed, export_id, error})
+        PubSub.broadcast(Prismatic.PubSub, "intelligence_export", {:export_failed, export_id, error})
 
         {:noreply, %{state | active_exports: active_exports}}
     end
@@ -417,7 +419,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   end
 
   defp broadcast_progress(export_id, stage, progress) do
-    PubSub.broadcast(PrismaticWeb.PubSub, "intelligence_export", {:export_progress, export_id, stage, progress})
+    PubSub.broadcast(Prismatic.PubSub, "intelligence_export", {:export_progress, export_id, stage, progress})
   end
 
   defp broadcast_mcp_event(event_type, data) do
@@ -428,7 +430,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
       source: "intelligence_export_system"
     }
 
-    PubSub.broadcast(PrismaticWeb.PubSub, "mcp:intelligence", mcp_message)
+    PubSub.broadcast(Prismatic.PubSub, "mcp:intelligence", mcp_message)
   end
 
   defp schedule_cleanup do

@@ -1,417 +1,560 @@
 defmodule PrismaticWeb.TelemetryDashboardLive do
   @moduledoc """
-  Consolidated Telemetry Infrastructure Monitoring Dashboard.
+  Real-Time Telemetry Dashboard - Comprehensive System Monitoring
 
-  Real-time monitoring of all 6+ telemetry collectors with GenStage stream processing:
-  - StreamAggregator (GenStage backpressure-aware processing)
-  - AdapterMonitor, OperationCollector, HealthCollector, SystemCollector
-  - AuthMetrics, Observability telemetry
-  - Circuit breaker status across all adapters
-  - Chart.js integration with 2-second real-time updates
+  Integrates data from all telemetry systems:
+  - Phase 2 (HEARTBEAT): System health and operation metrics
+  - Phase 3 (MCP_HEALTH): MCP instance health monitoring
+  - Phase 4 (STORAGE_FALLBACK): Storage adapter status
+  - Phase 5 (CRAWLER_PATH): Crawler ingestion pipeline
+
+  PubSub Topics:
+  - "telemetry:heartbeat" - System heartbeat every 5s
+  - "mcp:health" - MCP health checks every 30s
+  - "storage:adapter_status" - Storage adapter health events
+  - "crawler:ingestion" - Crawler pipeline events
+
+  Updates dashboard in real-time via LiveView and Chart.js integration.
   """
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticStorage.Telemetry.HealthCollector
-  alias PrismaticStorage.Telemetry.OperationCollector
-  alias PrismaticStorage.Telemetry.StreamAggregator
-  alias PrismaticStorage.Telemetry.SystemCollector
-  alias PrismaticWeb.Metrics.Collector
-  alias PrismaticWeb.Telemetry.AuthMetrics
+  alias PrismaticWeb.Components.SystemStatusComponent
 
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      # Subscribe to all telemetry streams
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:dashboard")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:operations")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:system")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:adapters")
+      # Subscribe to all telemetry PubSub topics
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "telemetry:heartbeat")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:health")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "storage:adapter_status")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "crawler:ingestion")
 
-      # Start periodic updates every 2 seconds for Chart.js
-      :timer.send_interval(2000, self(), :update_telemetry_dashboard)
+      # Start periodic refresh for chart updates every 5 seconds
+      :timer.send_interval(5000, self(), :refresh_dashboard)
     end
 
     socket =
       socket
-      |> assign(:page_title, "Telemetry Infrastructure Dashboard")
+      |> assign(:page_title, "System Telemetry Dashboard")
       |> assign(:current_page, :telemetry)
-      |> assign(:telemetry_collectors, get_collector_status())
-      |> assign(:genstage_metrics, get_genstage_metrics())
-      |> assign(:circuit_breakers, get_circuit_breaker_status())
-      |> assign(:chart_data, get_chart_data())
-      |> assign(:performance_metrics, get_performance_metrics())
+      |> assign(:last_update, DateTime.utc_now())
+      |> assign_system_health()
+      |> assign_mcp_status()
+      |> assign_storage_adapters()
+      |> assign_crawler_pipeline()
+      |> assign_chart_data()
 
     {:ok, socket}
   end
 
   @impl true
-  def handle_info(:update_telemetry_dashboard, socket) do
-    # Real-time updates for Chart.js integration
-    updated_socket =
+  def handle_info({:heartbeat, metadata}, socket) do
+    # Update system health from heartbeat
+    socket =
       socket
-      |> assign(:telemetry_collectors, get_collector_status())
-      |> assign(:genstage_metrics, get_genstage_metrics())
-      |> assign(:circuit_breakers, get_circuit_breaker_status())
-      |> assign(:chart_data, get_chart_data())
-      |> assign(:performance_metrics, get_performance_metrics())
+      |> assign(:system_health, %{
+        status: metadata.system_health,
+        uptime_seconds: metadata.uptime_seconds,
+        active_processes: metadata.active_processes,
+        memory_mb: metadata.memory_mb,
+        timestamp: metadata.timestamp,
+        node: metadata.node
+      })
+      |> assign(:last_update, DateTime.utc_now())
+      |> update_chart_data(:heartbeat, metadata)
 
-    # Push Chart.js updates
-    push_event(updated_socket, "update_telemetry_charts", %{
-      collectors: updated_socket.assigns.telemetry_collectors,
-      genstage: updated_socket.assigns.genstage_metrics,
-      circuit_breakers: updated_socket.assigns.circuit_breakers,
-      performance: updated_socket.assigns.performance_metrics,
-      timestamp: DateTime.to_unix(DateTime.utc_now(), :millisecond)
-    })
-
-    {:noreply, updated_socket}
+    {:noreply, socket}
   end
 
   @impl true
-  def handle_info({:update_dashboard_metrics, data}, socket) do
-    {:noreply, assign(socket, :chart_data, data)}
+  def handle_info({:mcp_health_event, event_type, data}, socket) do
+    # Update MCP status from health events
+    socket = update_mcp_status(socket, event_type, data)
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:storage_adapter_status, adapter, status}, socket) do
+    # Update storage adapter status
+    socket = update_storage_adapter(socket, adapter, status)
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:crawler_event, event_type, data}, socket) do
+    # Update crawler pipeline metrics
+    socket = update_crawler_metrics(socket, event_type, data)
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info(:refresh_dashboard, socket) do
+    # Periodic refresh to update UI and push chart data
+    socket =
+      socket
+      |> assign(:last_update, DateTime.utc_now())
+      |> push_chart_updates()
+
+    {:noreply, socket}
   end
 
   @impl true
   def render(assigns) do
     ~H"""
-    <.live_component
-      module={PrismaticWeb.Components.Navigation}
-      id="navigation"
-      current_page={:telemetry}
-      current_path="/telemetry/dashboard"
-      page_title="Telemetry Infrastructure Dashboard"
-    />
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {# Header #}
+        <div class="mb-8">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                📊 Real-Time System Telemetry
+              </h1>
+              <p class="mt-2 text-gray-600 dark:text-gray-400">
+                Comprehensive monitoring of all platform systems
+              </p>
+            </div>
+            <div class="text-right">
+              <div class="text-sm text-gray-500 dark:text-gray-400">Last Update</div>
+              <div class="text-lg font-semibold text-gray-900 dark:text-white">
+                {Calendar.strftime(@last_update, "%H:%M:%S")}
+              </div>
+            </div>
+          </div>
+        </div>
 
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Header -->
-        <div class="mb-8">
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-            📊 Telemetry Infrastructure Dashboard
-          </h1>
-          <p class="mt-2 text-gray-600 dark:text-gray-400">
-            Real-time monitoring of GenStage processors, circuit breakers, and storage adapter telemetry
-          </p>
-        </div>
-        
-    <!-- Telemetry Collectors Status -->
-        <div class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-            Telemetry Collectors (6+ Active)
+        {# System Health Section #}
+        <section class="mb-8">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+            <span class="mr-2">💚</span> System Health
           </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <.collector_card
-              :for={collector <- @telemetry_collectors}
-              collector={collector}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+            <SystemStatusComponent.metric_card
+              label="System Status"
+              value={format_status(@system_health.status)}
+              color={status_color(@system_health.status)}
+            />
+            <SystemStatusComponent.metric_card
+              label="Uptime"
+              value={format_uptime(@system_health.uptime_seconds)}
+              color={:blue}
+            />
+            <SystemStatusComponent.metric_card
+              label="Active Processes"
+              value={@system_health.active_processes}
+              color={:purple}
+            />
+            <SystemStatusComponent.metric_card
+              label="Memory Usage"
+              value={@system_health.memory_mb}
+              unit="MB"
+              color={:orange}
             />
           </div>
-        </div>
-        
-    <!-- GenStage Stream Processing -->
-        <div class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-            GenStage Stream Processing
+
+          <SystemStatusComponent.status_indicator
+            status={@system_health.status}
+            label="Overall System Health"
+            timestamp={@system_health.timestamp}
+            details={"Node: #{@system_health.node}"}
+          />
+        </section>
+
+        {# MCP Status Section #}
+        <section class="mb-8">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+            <span class="mr-2">🔌</span> MCP Instance Health
           </h2>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <.genstage_metrics metrics={@genstage_metrics} />
-          </div>
-        </div>
-        
-    <!-- Circuit Breakers Status -->
-        <div class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-            Circuit Breaker Infrastructure
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <.circuit_breaker_card
-              :for={breaker <- @circuit_breakers}
-              breaker={breaker}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <SystemStatusComponent.metric_card
+              label="Total Instances"
+              value={@mcp_status.total_instances}
+              color={:blue}
+            />
+            <SystemStatusComponent.metric_card
+              label="Online Instances"
+              value={@mcp_status.online_instances}
+              color={:green}
             />
           </div>
-        </div>
-        
-    <!-- Real-time Chart.js Integration -->
-        <div class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-            Real-time Performance Charts (2s Updates)
+
+          <div class="space-y-2">
+            <SystemStatusComponent.status_indicator
+              :for={instance <- @mcp_status.instances}
+              status={instance.status}
+              label={instance.name}
+              timestamp={instance.last_check}
+              details={instance.url}
+            />
+          </div>
+        </section>
+
+        {# Storage Adapters Section #}
+        <section class="mb-8">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+            <span class="mr-2">💾</span> Storage Adapters
           </h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div
+              :for={adapter <- @storage_adapters}
+              class="bg-white dark:bg-gray-800 rounded-lg shadow p-4"
+            >
+              <div class="flex items-center justify-between mb-2">
+                <div class={["w-3 h-3 rounded-full", adapter_dot_class(adapter.status)]} />
+                <span class="text-xs font-medium text-gray-500 dark:text-gray-400">
+                  {adapter_badge(adapter.status)}
+                </span>
+              </div>
+              <div class="font-semibold text-gray-900 dark:text-white">{adapter.name}</div>
+              <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                {adapter.type}
+              </div>
+              <div
+                :if={adapter.fallback_count > 0}
+                class="text-xs text-orange-600 dark:text-orange-400 mt-2"
+              >
+                Fallbacks: {adapter.fallback_count}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {# Crawler Pipeline Section #}
+        <section class="mb-8">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+            <span class="mr-2">🕷️</span> Crawler Ingestion Pipeline
+          </h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+            <SystemStatusComponent.metric_card
+              label="Active Jobs"
+              value={@crawler_pipeline.active_jobs}
+              color={:blue}
+            />
+            <SystemStatusComponent.metric_card
+              label="Completed Today"
+              value={@crawler_pipeline.completed_jobs}
+              color={:green}
+            />
+            <SystemStatusComponent.metric_card
+              label="Success Rate"
+              value={@crawler_pipeline.success_rate}
+              unit="%"
+              color={:purple}
+            />
+            <SystemStatusComponent.metric_card
+              label="Avg Duration"
+              value={@crawler_pipeline.avg_duration_ms}
+              unit="ms"
+              color={:orange}
+            />
+          </div>
+
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+            <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+              Recent Completions
+            </h3>
+            <div class="space-y-2">
+              <div
+                :for={job <- @crawler_pipeline.recent_jobs}
+                class="flex items-center justify-between text-sm py-2 border-b border-gray-200 dark:border-gray-700 last:border-0"
+              >
+                <div class="flex items-center space-x-2">
+                  <div class={["w-2 h-2 rounded-full", job_status_dot(job.status)]} />
+                  <span class="text-gray-600 dark:text-gray-300 truncate max-w-md">{job.url}</span>
+                </div>
+                <span class="text-xs text-gray-400">{format_duration(job.duration_ms)}ms</span>
+              </div>
+            </div>
+            <div
+              :if={length(@crawler_pipeline.recent_jobs) == 0}
+              class="text-center text-gray-400 py-4"
+            >
+              No recent jobs
+            </div>
+          </div>
+        </section>
+
+        {# Real-time Charts Section #}
+        <section class="mb-8">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+            <span class="mr-2">📈</span> Real-Time Metrics
+          </h2>
+
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Operations Chart -->
+            {# System Health Timeline #}
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-                Operations Per Second
+                System Health Timeline
               </h3>
               <div class="h-64">
                 <canvas
-                  id="operations-chart"
+                  id="health-timeline-chart"
                   phx-hook="TelemetryOperationsChart"
+                  phx-update="ignore"
                   class="w-full h-full"
-                >
-                </canvas>
+                />
               </div>
             </div>
-            
-    <!-- Latency Chart -->
+
+            {# Memory Usage #}
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-                Average Latency (ms)
+                Memory Usage
               </h3>
               <div class="h-64">
                 <canvas
-                  id="latency-chart"
+                  id="memory-chart"
                   phx-hook="TelemetryLatencyChart"
+                  phx-update="ignore"
                   class="w-full h-full"
-                >
-                </canvas>
+                />
               </div>
             </div>
-            
-    <!-- GenStage Throughput -->
+
+            {# Adapter Availability #}
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-                GenStage Events Processing
+                Storage Adapter Availability
               </h3>
               <div class="h-64">
                 <canvas
-                  id="genstage-chart"
-                  phx-hook="TelemetryGenStageChart"
-                  class="w-full h-full"
-                >
-                </canvas>
-              </div>
-            </div>
-            
-    <!-- Circuit Breaker Health -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-                Circuit Breaker Health
-              </h3>
-              <div class="h-64">
-                <canvas
-                  id="circuit-breaker-chart"
+                  id="adapter-availability-chart"
                   phx-hook="TelemetryCircuitBreakerChart"
+                  phx-update="ignore"
                   class="w-full h-full"
-                >
-                </canvas>
+                />
+              </div>
+            </div>
+
+            {# Crawler Throughput #}
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+                Crawler Throughput
+              </h3>
+              <div class="h-64">
+                <canvas
+                  id="crawler-throughput-chart"
+                  phx-hook="TelemetryGenStageChart"
+                  phx-update="ignore"
+                  class="w-full h-full"
+                />
               </div>
             </div>
           </div>
-        </div>
+        </section>
       </div>
     </div>
     """
   end
 
-  # Component functions
-  defp collector_card(assigns) do
-    ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white">
-          {String.split(@collector.name, ".") |> List.last()}
-        </h3>
-        <span class={[
-          "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-          collector_status_class(@collector.status)
-        ]}>
-          {String.upcase(to_string(@collector.status))}
-        </span>
-      </div>
-      <div class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-        <p>
-          Events Processed:
-          <span class="font-medium text-gray-900 dark:text-white">{@collector.events_processed}</span>
-        </p>
-        <p>
-          Collection Interval:
-          <span class="font-medium text-gray-900 dark:text-white">{@collector.interval}ms</span>
-        </p>
-        <p>
-          Last Updated:
-          <span class="font-medium text-gray-900 dark:text-white">
-            {format_timestamp(@collector.last_updated)}
-          </span>
-        </p>
-      </div>
-    </div>
-    """
+  # Private Functions - Initial Assignments
+
+  defp assign_system_health(socket) do
+    assign(socket, :system_health, %{
+      status: :healthy,
+      uptime_seconds: 0,
+      active_processes: 0,
+      memory_mb: 0.0,
+      timestamp: DateTime.utc_now(),
+      node: node()
+    })
   end
 
-  defp genstage_metrics(assigns) do
-    ~H"""
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <div class="text-center">
-        <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
-          {@metrics.events_processed}
-        </div>
-        <div class="text-sm text-gray-500">Events Processed</div>
-      </div>
-      <div class="text-center">
-        <div class="text-2xl font-bold text-green-600 dark:text-green-400">
-          {@metrics.events_aggregated}
-        </div>
-        <div class="text-sm text-gray-500">Events Aggregated</div>
-      </div>
-      <div class="text-center">
-        <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
-          {@metrics.broadcasts_sent}
-        </div>
-        <div class="text-sm text-gray-500">Dashboard Broadcasts</div>
-      </div>
-      <div class="text-center">
-        <div class="text-2xl font-bold text-orange-600 dark:text-orange-400">
-          {@metrics.backpressure_events}
-        </div>
-        <div class="text-sm text-gray-500">Backpressure Events</div>
-      </div>
-    </div>
-    """
+  defp assign_mcp_status(socket) do
+    assign(socket, :mcp_status, %{
+      total_instances: 0,
+      online_instances: 0,
+      instances: []
+    })
   end
 
-  defp circuit_breaker_card(assigns) do
-    ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-      <div class="flex items-center justify-between mb-2">
-        <h4 class="text-sm font-medium text-gray-900 dark:text-white">{@breaker.name}</h4>
-        <span class={[
-          "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium",
-          breaker_status_class(@breaker.state)
-        ]}>
-          {String.upcase(to_string(@breaker.state))}
-        </span>
-      </div>
-      <div class="text-xs text-gray-500 dark:text-gray-400">
-        <p>Failures: {Map.get(@breaker, :failures, 0)}</p>
-        <p>Success Rate: {Map.get(@breaker, :success_rate, 100)}%</p>
-      </div>
-    </div>
-    """
+  defp assign_storage_adapters(socket) do
+    adapters = [
+      %{name: "ETS", type: "In-Memory", status: :healthy, fallback_count: 0},
+      %{name: "PostgreSQL", type: "Relational", status: :healthy, fallback_count: 0},
+      %{name: "Meilisearch", type: "Search", status: :healthy, fallback_count: 0},
+      %{name: "KuzuDB", type: "Graph", status: :healthy, fallback_count: 0},
+      %{name: "Redis", type: "Cache", status: :healthy, fallback_count: 0}
+    ]
+
+    assign(socket, :storage_adapters, adapters)
   end
 
-  # Helper functions
-  defp get_collector_status do
-    [
+  defp assign_crawler_pipeline(socket) do
+    assign(socket, :crawler_pipeline, %{
+      active_jobs: 0,
+      completed_jobs: 0,
+      success_rate: 100.0,
+      avg_duration_ms: 0,
+      recent_jobs: []
+    })
+  end
+
+  defp assign_chart_data(socket) do
+    assign(socket, :chart_data, %{
+      health_timeline: [],
+      memory_usage: [],
+      adapter_availability: [],
+      crawler_throughput: []
+    })
+  end
+
+  # Private Functions - PubSub Event Handlers
+
+  defp update_mcp_status(socket, :instance_healthy, data) do
+    update(socket, :mcp_status, fn status ->
+      instances = update_instance_list(status.instances, data.instance_id, :online, data.timestamp)
+      online_count = Enum.count(instances, &(&1.status == :online))
+
+      %{status | instances: instances, online_instances: online_count, total_instances: length(instances)}
+    end)
+  end
+
+  defp update_mcp_status(socket, :instance_unhealthy, data) do
+    update(socket, :mcp_status, fn status ->
+      instances = update_instance_list(status.instances, data.instance_id, :offline, data.timestamp)
+      online_count = Enum.count(instances, &(&1.status == :online))
+
+      %{status | instances: instances, online_instances: online_count, total_instances: length(instances)}
+    end)
+  end
+
+  defp update_mcp_status(socket, _event_type, _data), do: socket
+
+  defp update_instance_list(instances, instance_id, new_status, timestamp) do
+    case Enum.find_index(instances, &(&1.id == instance_id)) do
+      nil ->
+        # Add new instance
+        instances ++
+          [
+            %{
+              id: instance_id,
+              name: "MCP Instance #{instance_id}",
+              url: "http://localhost:4000",
+              status: new_status,
+              last_check: timestamp
+            }
+          ]
+
+      index ->
+        # Update existing instance
+        List.update_at(instances, index, fn instance ->
+          %{instance | status: new_status, last_check: timestamp}
+        end)
+    end
+  end
+
+  defp update_storage_adapter(socket, adapter_name, new_status) do
+    update(socket, :storage_adapters, fn adapters ->
+      Enum.map(adapters, fn adapter ->
+        if matches_adapter?(adapter.name, adapter_name) do
+          %{adapter | status: new_status}
+        else
+          adapter
+        end
+      end)
+    end)
+  end
+
+  defp matches_adapter?("ETS", :ets), do: true
+  defp matches_adapter?("PostgreSQL", :ecto), do: true
+  defp matches_adapter?("Meilisearch", :meilisearch), do: true
+  defp matches_adapter?("KuzuDB", :kuzudb), do: true
+  defp matches_adapter?("Redis", :redis), do: true
+  defp matches_adapter?(_, _), do: false
+
+  defp update_crawler_metrics(socket, :job_completed, data) do
+    update(socket, :crawler_pipeline, fn pipeline ->
+      recent_jobs = [
+        %{url: data.url, status: :completed, duration_ms: data.duration_ms}
+        | Enum.take(pipeline.recent_jobs, 9)
+      ]
+
       %{
-        name: "PrismaticStorage.Telemetry.StreamAggregator",
-        status: get_process_status(StreamAggregator),
-        events_processed: get_collector_events(StreamAggregator),
-        interval: 2000,
-        last_updated: DateTime.utc_now()
-      },
-      %{
-        name: "PrismaticStorage.Telemetry.SystemCollector",
-        status: get_process_status(SystemCollector),
-        events_processed: get_collector_events(SystemCollector),
-        interval: 5000,
-        last_updated: DateTime.utc_now()
-      },
-      %{
-        name: "PrismaticStorage.Telemetry.OperationCollector",
-        status: get_process_status(OperationCollector),
-        events_processed: get_collector_events(OperationCollector),
-        interval: 5000,
-        last_updated: DateTime.utc_now()
-      },
-      %{
-        name: "PrismaticStorage.Telemetry.HealthCollector",
-        status: get_process_status(HealthCollector),
-        events_processed: get_collector_events(HealthCollector),
-        interval: 10_000,
-        last_updated: DateTime.utc_now()
-      },
-      %{
-        name: "PrismaticWeb.Telemetry.AuthMetrics",
-        status: get_process_status(AuthMetrics),
-        events_processed: get_collector_events(AuthMetrics),
-        interval: 30_000,
-        last_updated: DateTime.utc_now()
-      },
-      %{
-        name: "PrismaticWeb.Metrics.Collector",
-        status: get_process_status(Collector),
-        events_processed: get_collector_events(Collector),
-        interval: 5000,
-        last_updated: DateTime.utc_now()
+        pipeline
+        | completed_jobs: pipeline.completed_jobs + 1,
+          recent_jobs: recent_jobs
       }
-    ]
+    end)
   end
 
-  defp get_genstage_metrics do
-    case StreamAggregator.get_processing_stats() do
-      stats when is_map(stats) ->
-        Map.put(stats, :backpressure_events, Map.get(stats, :backpressure_events, 0))
+  defp update_crawler_metrics(socket, :job_started, _data) do
+    update(socket, :crawler_pipeline, fn pipeline ->
+      %{pipeline | active_jobs: pipeline.active_jobs + 1}
+    end)
+  end
 
-      _ ->
-        %{events_processed: 0, events_aggregated: 0, broadcasts_sent: 0, backpressure_events: 0}
+  defp update_crawler_metrics(socket, _event, _data), do: socket
+
+  defp update_chart_data(socket, :heartbeat, metadata) do
+    update(socket, :chart_data, fn chart_data ->
+      %{
+        chart_data
+        | health_timeline: append_chart_point(chart_data.health_timeline, health_score(metadata.system_health)),
+          memory_usage: append_chart_point(chart_data.memory_usage, metadata.memory_mb)
+      }
+    end)
+  end
+
+  defp append_chart_point(list, value) do
+    Enum.take(list ++ [value], -20)
+  end
+
+  defp health_score(:healthy), do: 100
+  defp health_score(:warning), do: 75
+  defp health_score(:degraded), do: 50
+  defp health_score(:offline), do: 0
+  defp health_score(_), do: 50
+
+  defp push_chart_updates(socket) do
+    push_event(socket, "update_telemetry_charts", %{
+      health_timeline: socket.assigns.chart_data.health_timeline,
+      memory_usage: socket.assigns.chart_data.memory_usage,
+      timestamp: DateTime.to_unix(DateTime.utc_now(), :millisecond)
+    })
+  end
+
+  # Private Functions - Formatting Helpers
+
+  defp format_status(status) when is_atom(status) do
+    status |> to_string() |> String.upcase()
+  end
+
+  defp format_uptime(seconds) when is_integer(seconds) do
+    cond do
+      seconds >= 86_400 -> "#{div(seconds, 86_400)}d"
+      seconds >= 3600 -> "#{div(seconds, 3600)}h"
+      seconds >= 60 -> "#{div(seconds, 60)}m"
+      true -> "#{seconds}s"
     end
-  rescue
-    _ -> %{events_processed: 0, events_aggregated: 0, broadcasts_sent: 0, backpressure_events: 0}
   end
 
-  defp get_circuit_breaker_status do
-    [
-      %{name: "Meilisearch", state: get_breaker_status(:meilisearch), failures: 0, success_rate: 100},
-      %{name: "KuzuDB", state: get_breaker_status(:kuzudb), failures: 0, success_rate: 100},
-      %{name: "External API", state: get_breaker_status(:external_api), failures: 0, success_rate: 100},
-      %{name: "Czech Legal", state: :closed, failures: 0, success_rate: 100},
-      %{name: "STT Providers", state: :closed, failures: 0, success_rate: 100},
-      %{name: "MCP Workers", state: :closed, failures: 0, success_rate: 100}
-    ]
-  end
+  defp format_duration(ms) when is_number(ms), do: round(ms)
+  defp format_duration(_), do: 0
 
-  defp get_chart_data do
-    %{
-      operations: Enum.map(1..20, fn i -> %{x: i, y: :rand.uniform(100)} end),
-      latency: Enum.map(1..20, fn i -> %{x: i, y: :rand.uniform(50) + 10} end),
-      genstage: Enum.map(1..20, fn i -> %{x: i, y: :rand.uniform(1000)} end),
-      circuit_breakers: %{healthy: 6, unhealthy: 0}
-    }
-  end
+  defp status_color(:healthy), do: :green
+  defp status_color(:warning), do: :orange
+  defp status_color(:degraded), do: :orange
+  defp status_color(:offline), do: :red
+  defp status_color(_), do: :blue
 
-  defp get_performance_metrics do
-    %{
-      throughput: %{current: 150.5, trend: "up"},
-      latency: %{current: 23.2, trend: "stable"},
-      error_rate: %{current: 0.1, trend: "down"},
-      system_health: %{score: 98, status: "healthy"}
-    }
-  end
+  defp adapter_dot_class(:healthy), do: "bg-green-500 animate-pulse"
+  defp adapter_dot_class(:degraded), do: "bg-yellow-500"
+  defp adapter_dot_class(:offline), do: "bg-red-500"
+  defp adapter_dot_class(_), do: "bg-gray-400"
 
-  defp get_process_status(module) do
-    case Process.whereis(module) do
-      nil -> :stopped
-      _pid -> :running
-    end
-  end
+  defp adapter_badge(:healthy), do: "ONLINE"
+  defp adapter_badge(:degraded), do: "DEGRADED"
+  defp adapter_badge(:offline), do: "OFFLINE"
+  defp adapter_badge(_), do: "UNKNOWN"
 
-  defp get_collector_events(_module) do
-    # Mock data - in production would call actual collector stats
-    :rand.uniform(10_000)
-  end
-
-  defp get_breaker_status(breaker_name) do
-    case PrismaticStorage.CircuitBreaker.status(breaker_name) do
-      :ok -> :closed
-      :blown -> :open
-      {:error, :not_found} -> :not_configured
-      _ -> :unknown
-    end
-  rescue
-    _ -> :unknown
-  end
-
-  defp collector_status_class(:running), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-  defp collector_status_class(:stopped), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-  defp collector_status_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-
-  defp breaker_status_class(:closed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-  defp breaker_status_class(:open), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-  defp breaker_status_class(:half_open), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-  defp breaker_status_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-
-  defp format_timestamp(datetime) do
-    Calendar.strftime(datetime, "%H:%M:%S")
-  end
+  defp job_status_dot(:completed), do: "bg-green-500"
+  defp job_status_dot(:failed), do: "bg-red-500"
+  defp job_status_dot(:processing), do: "bg-blue-500"
+  defp job_status_dot(_), do: "bg-gray-400"
 end

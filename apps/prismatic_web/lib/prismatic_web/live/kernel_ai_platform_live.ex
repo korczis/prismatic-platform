@@ -39,7 +39,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       # Subscribe to AI platform events
       Phoenix.PubSub.subscribe(PubSub, "ai_platform:*")
       Phoenix.PubSub.subscribe(PubSub, "kernel:ai_integration")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "llm_hub")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_hub")
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:*")
       Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:*")
 

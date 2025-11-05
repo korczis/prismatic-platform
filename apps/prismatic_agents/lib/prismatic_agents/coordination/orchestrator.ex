@@ -37,8 +37,6 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
   use GenServer
   require Logger
 
-  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
-
   @type coordination_strategy :: :parallel | :sequential | :competitive | :consensus
   @type coordination_params :: %{
           task: atom(),
@@ -136,34 +134,40 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
     # Generate coordination ID
     coordination_id = "coord-#{:rand.uniform(100000)}"
 
-    # Emit mycelial step_enqueued event
-    RuntimeAdapter.step_enqueued(
-      coordination_id,
-      coordination_id,
-      %{
-        agent_types: agent_types,
-        task: params[:task],
-        strategy: params[:strategy] || :parallel,
-        agent_count: length(agent_types)
-      },
-      :coordination_orchestrator,
-      "coordination-#{coordination_id}"
-    )
+    # Emit mycelial step_enqueued event (optional)
+    # Using apply/3 to avoid compile-time dependency warnings
+    if Code.ensure_loaded?(Prismatic.Runtime.Adapter) do
+      apply(Prismatic.Runtime.Adapter, :step_enqueued, [
+        coordination_id,
+        coordination_id,
+        %{
+          agent_types: agent_types,
+          task: params[:task],
+          strategy: params[:strategy] || :parallel,
+          agent_count: length(agent_types)
+        },
+        :coordination_orchestrator,
+        "coordination-#{coordination_id}"
+      ])
+    end
 
     # Discover and validate agents
     agents = discover_agents(agent_types)
 
-    # Emit mycelial step_started event
-    RuntimeAdapter.step_started(
-      coordination_id,
-      coordination_id,
-      %{
-        discovered_agents: length(agents),
-        strategy: params[:strategy] || :parallel
-      },
-      :coordination_orchestrator,
-      "coordination-#{coordination_id}"
-    )
+    # Emit mycelial step_started event (optional)
+    # Using apply/3 to avoid compile-time dependency warnings
+    if Code.ensure_loaded?(Prismatic.Runtime.Adapter) do
+      apply(Prismatic.Runtime.Adapter, :step_started, [
+        coordination_id,
+        coordination_id,
+        %{
+          discovered_agents: length(agents),
+          strategy: params[:strategy] || :parallel
+        },
+        :coordination_orchestrator,
+        "coordination-#{coordination_id}"
+      ])
+    end
 
     start_time = System.monotonic_time(:millisecond)
 
@@ -173,36 +177,39 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
 
     duration_ms = System.monotonic_time(:millisecond) - start_time
 
-    # Emit mycelial completion events
-    case result do
-      {:ok, results} ->
-        RuntimeAdapter.step_finished(
-          coordination_id,
-          coordination_id,
-          "ok",
-          %{
-            strategy: strategy,
-            results_count: length(results),
-            successful_agents: count_successful(results)
-          },
-          duration_ms,
-          :coordination_orchestrator,
-          "coordination-#{coordination_id}"
-        )
+    # Emit mycelial completion events (optional)
+    # Using apply/3 to avoid compile-time dependency warnings
+    if Code.ensure_loaded?(Prismatic.Runtime.Adapter) do
+      case result do
+        {:ok, results} ->
+          apply(Prismatic.Runtime.Adapter, :step_finished, [
+            coordination_id,
+            coordination_id,
+            "ok",
+            %{
+              strategy: strategy,
+              results_count: length(results),
+              successful_agents: count_successful(results)
+            },
+            duration_ms,
+            :coordination_orchestrator,
+            "coordination-#{coordination_id}"
+          ])
 
-      {:error, reason} ->
-        RuntimeAdapter.step_failed(
-          coordination_id,
-          coordination_id,
-          inspect(reason),
-          %{
-            strategy: strategy,
-            agent_types: agent_types,
-            duration_ms: duration_ms
-          },
-          :coordination_orchestrator,
-          "coordination-#{coordination_id}"
-        )
+        {:error, reason} ->
+          apply(Prismatic.Runtime.Adapter, :step_failed, [
+            coordination_id,
+            coordination_id,
+            inspect(reason),
+            %{
+              strategy: strategy,
+              agent_types: agent_types,
+              duration_ms: duration_ms
+            },
+            :coordination_orchestrator,
+            "coordination-#{coordination_id}"
+          ])
+      end
     end
 
     # Update metrics

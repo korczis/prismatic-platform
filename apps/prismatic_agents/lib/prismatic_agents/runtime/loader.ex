@@ -145,17 +145,81 @@ defmodule PrismaticAgents.Runtime.Loader do
 
     case File.dir?(agents_path) do
       true ->
-        files =
-          Path.join(agents_path, @agent_file_pattern)
-          |> Path.wildcard()
-          |> Enum.filter(&File.regular?/1)
+        # Recursively find all .md files in agents directory and subdirectories
+        files = find_agent_files_recursive(agents_path)
 
+        Logger.info("Found #{length(files)} agent files in #{agents_path}")
         {:ok, files}
 
       false ->
         Logger.warning("Agents directory not found: #{agents_path}")
         {:error, :agents_directory_not_found}
     end
+  end
+
+  defp find_agent_files_recursive(directory) do
+    # Get all .md files in current directory
+    current_files =
+      Path.join(directory, @agent_file_pattern)
+      |> Path.wildcard()
+      |> Enum.filter(&File.regular?/1)
+      |> Enum.filter(&is_agent_spec_file?/1)
+
+    # Get all subdirectories
+    subdirs =
+      Path.join(directory, "*")
+      |> Path.wildcard()
+      |> Enum.filter(&File.dir?/1)
+
+    # Recursively get files from subdirectories
+    subdir_files =
+      subdirs
+      |> Enum.flat_map(&find_agent_files_recursive/1)
+
+    current_files ++ subdir_files
+  end
+
+  defp is_agent_spec_file?(file_path) do
+    # Exclude non-agent files (documentation, guides, templates, etc.)
+    basename = Path.basename(file_path)
+
+    # Exclude files that are clearly not agent specifications
+    not Enum.any?(
+      [
+        # Documentation files
+        "README",
+        "GUIDE",
+        "INDEX",
+        "CATALOG",
+        "TEMPLATE",
+        "_MIGRATION",
+
+        # Registry and meta files
+        "REGISTRY",
+        "FRONTMATTER",
+        "STANDARD",
+
+        # Architecture and planning docs
+        "ARCHITECTURE",
+        "DEPLOYMENT",
+        "OPTIMIZATION",
+        "COORDINATION",
+        "IMPLEMENTATION",
+
+        # Completion and status files
+        "COMPLETION",
+        "SUMMARY",
+        "PHASE",
+        "SPECIFICATION",
+
+        # Mendel-specific docs (not agent specs)
+        "MENDEL_DEPLOYMENT_GUIDE",
+        "MENDEL_FILES_INDEX"
+      ],
+      fn excluded_pattern ->
+        String.contains?(String.upcase(basename), excluded_pattern)
+      end
+    )
   end
 
   defp find_agent_file(agent_id) do

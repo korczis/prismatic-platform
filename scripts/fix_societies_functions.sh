@@ -24,7 +24,7 @@ FILE="apps/prismatic_web/lib/prismatic_web/live/admin/deploy_live.ex"
 if [ -f "$FILE" ]; then
   echo "Fixing PubSub.subscribe call in: $FILE"
   # Change PubSub.subscribe(PubSub, topic) to Phoenix.PubSub.subscribe(PubSub, topic)
-  sed -i.bak 's/PrismaticWeb\.PubSub\.subscribe(PrismaticWeb\.PubSub,/Phoenix.PubSub.subscribe(PrismaticWeb.PubSub,/g' "$FILE"
+  sed -i.bak 's/PrismaticWeb\.PubSub\.subscribe(PrismaticWeb\.PubSub,/Phoenix.PubSub.subscribe(Prismatic.PubSub,/g' "$FILE"
   rm "${FILE}.bak"
   echo "  ✓ Fixed PubSub.subscribe call"
 else
@@ -61,7 +61,7 @@ else
   echo "✓ subscribe_to_society warning resolved"
 fi
 
-if mix compile --force 2>&1 | grep -q "PrismaticWeb.PubSub.subscribe/2 is undefined"; then
+if mix compile --force 2>&1 | grep -q "Prismatic.PubSub.subscribe/2 is undefined"; then
   echo "✗ PubSub.subscribe warning still present"
   WARNINGS=$((WARNINGS + 1))
 else

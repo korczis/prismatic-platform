@@ -677,7 +677,7 @@ defmodule Prismatic.Runtime.Coordinator do
           percentile(latencies, 0.99)
         }
       else
-        {0, 0, 0}
+        {0.0, 0.0, 0.0}
       end
 
     # Calculate throughput (ops per second)
@@ -715,6 +715,7 @@ defmodule Prismatic.Runtime.Coordinator do
   defp calculate_avg_latency(%{completed_count: 0}), do: 0.0
 
   defp calculate_avg_latency(%{total_latency: total, completed_count: count}) do
-    total / count
+    # Ensure float division to avoid Float.round/2 errors
+    total / count * 1.0
   end
 end

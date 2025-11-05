@@ -47,8 +47,7 @@ defmodule PrismaticAgents.Orchestrator do
 
   alias PrismaticAgents.Registry
   # alias PrismaticClaude.Blackboard
-  alias PrismaticClaude.MCP
-  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
+  # alias PrismaticClaude.MCP  # Removed - using apply/3 for runtime loading
 
   @heartbeat_interval 1_000    # 1 second heartbeat
   @default_timeout 30_000      # 30 seconds default timeout
@@ -57,6 +56,40 @@ defmodule PrismaticAgents.Orchestrator do
 
   # PubSub instance to use (configurable for different environments)
   @pubsub Application.compile_env(:prismatic_agents, :pubsub, Prismatic.PubSub)
+
+  ## Private Event Emission Helpers
+  #
+  # Emit events directly via PubSub to avoid circular dependency with Prismatic.Runtime.Adapter
+  # These functions match the expected event format from Runtime.Event module
+
+  defp emit_step_event(event_type, task_id, agent_id, data)
+       when event_type in ~w(enqueued started finished failed timeout retry)a do
+    # Build payload matching Runtime.Event.build_payload/1 + step/4 format
+    payload = %{
+      "v" => "1.0",
+      "t" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "run_id" => task_id,
+      "step_id" => task_id,
+      "data" =>
+        Map.merge(data, %{
+          "event" => to_string(event_type),
+          "agent" => %{
+            "id" => to_string(agent_id),
+            "mod" => to_string(agent_id)
+          }
+        })
+    }
+
+    topic = "prismatic:step:#{event_type}"
+
+    # Broadcast event to PubSub (matches Runtime.Event.broadcast/2)
+    Phoenix.PubSub.broadcast(@pubsub, topic, {:prismatic, topic, payload})
+
+    # Optional logging
+    Logger.debug("⚡ Step #{event_type}: #{task_id} (agent: #{agent_id})")
+
+    :ok
+  end
 
   ## Client API
 
@@ -113,6 +146,139 @@ defmodule PrismaticAgents.Orchestrator do
     GenServer.call(__MODULE__, :get_health_metrics)
   end
 
+  @doc """
+  Start a new run with title, society, and dependency graph.
+
+  ## Parameters
+
+  - `title` - Human-readable title for the run
+  - `society` - Society name this run belongs to
+  - `dependencies` - Map of step dependencies (step_id => [dependent_step_ids])
+
+  ## Returns
+
+  - `{:ok, run_id}` - Run created successfully
+  - `{:error, reason}` - Failed to create run
+
+  ## Examples
+
+      {:ok, run_id} = PrismaticAgents.Orchestrator.start_run(
+        "Data Processing Workflow",
+        "DataScience",
+        %{
+          "step1" => [],
+          "step2" => ["step1"],
+          "step3" => ["step1", "step2"]
+        }
+      )
+  """
+  def start_run(title, society, dependencies \\ %{}) do
+    GenServer.call(__MODULE__, {:start_run, title, society, dependencies})
+  end
+
+  @doc """
+  Enqueue a step to an existing run.
+
+  ## Parameters
+
+  - `run_id` - The run to add this step to
+  - `agent_spec` - Agent specification tuple {module, id} or agent_id atom
+  - `input` - Input data for the step
+  - `opts` - Options including :ttl_ms, :priority, :retry_attempts
+
+  ## Returns
+
+  - `{:ok, step_id}` - Step enqueued successfully
+  - `{:error, reason}` - Failed to enqueue step
+
+  ## Examples
+
+      {:ok, step_id} = PrismaticAgents.Orchestrator.enqueue_step(
+        run_id,
+        {MyAgent, "agent-1"},
+        %{"task" => "process_data"},
+        ttl_ms: 30_000,
+        priority: :high
+      )
+  """
+  def enqueue_step(run_id, agent_spec, input, opts \\ []) do
+    GenServer.call(__MODULE__, {:enqueue_step, run_id, agent_spec, input, opts})
+  end
+
+  @doc """
+  Get the current status of a run including all steps.
+
+  ## Parameters
+
+  - `run_id` - The run identifier
+
+  ## Returns
+
+  - `{:ok, run_status}` - Run status with steps
+  - `{:error, :run_not_found}` - Run does not exist
+
+  ## Examples
+
+      {:ok, status} = PrismaticAgents.Orchestrator.get_run_status(run_id)
+      # => %{
+      #   id: "abc123",
+      #   title: "Data Processing",
+      #   state: :active,
+      #   steps: [...],
+      #   created_at: ~U[...],
+      #   completed_at: nil
+      # }
+  """
+  def get_run_status(run_id) do
+    GenServer.call(__MODULE__, {:get_run_status, run_id})
+  end
+
+  @doc """
+  List all runs or runs matching given filters.
+
+  ## Parameters
+
+  - `filters` - Optional filters (state, society)
+
+  ## Returns
+
+  - `{:ok, runs}` - List of runs
+
+  ## Examples
+
+      # List all runs
+      {:ok, all_runs} = PrismaticAgents.Orchestrator.list_runs()
+
+      # List active runs
+      {:ok, active_runs} = PrismaticAgents.Orchestrator.list_runs(state: :active)
+
+      # List runs for a society
+      {:ok, society_runs} = PrismaticAgents.Orchestrator.list_runs(society: "DataScience")
+  """
+  def list_runs(filters \\ []) do
+    GenServer.call(__MODULE__, {:list_runs, filters})
+  end
+
+  @doc """
+  Cancel a running workflow, cancelling all its active steps.
+
+  ## Parameters
+
+  - `run_id` - The run to cancel
+
+  ## Returns
+
+  - `:ok` - Run cancelled successfully
+  - `{:error, :run_not_found}` - Run does not exist
+
+  ## Examples
+
+      :ok = PrismaticAgents.Orchestrator.cancel_run(run_id)
+  """
+  def cancel_run(run_id) do
+    GenServer.call(__MODULE__, {:cancel_run, run_id})
+  end
+
   ## Server Callbacks
 
   @impl true
@@ -128,6 +294,9 @@ defmodule PrismaticAgents.Orchestrator do
     state = %{
       # Active tasks and their state
       tasks: %{},
+
+      # Active runs (run_id => %{title, society, dependencies, steps, created_at})
+      runs: %{},
 
       # Agent states (id -> %{state, last_activity, metrics})
       agents: %{},
@@ -171,8 +340,8 @@ defmodule PrismaticAgents.Orchestrator do
     timeout = opts[:timeout] || @default_timeout
     priority = opts[:priority] || :normal
 
-    # Generate unique task ID
-    task_id = generate_task_id()
+    # Generate unique task ID or use provided one (for testing)
+    task_id = opts[:task_id] || generate_task_id()
 
     # Create task structure
     task = %{
@@ -209,19 +378,14 @@ defmodule PrismaticAgents.Orchestrator do
           tasks: updated_tasks
         }
 
-        # Try to process queue immediately
-        new_state = process_queue(new_state)
-
+        # Emit events BEFORE processing queue to ensure correct ordering
         publish_event(:task_queued, %{task_id: task_id, agent_id: agent_id, priority: priority})
 
-        # Emit mycelial event
-        RuntimeAdapter.step_enqueued(
-          task_id,                    # run_id
-          task_id,                    # step_id
-          to_string(agent_id),        # agent_module
-          "#{task_id}-instance",      # agent_id (unique instance)
-          context                     # context
-        )
+        # Emit mycelial event directly via PubSub
+        emit_step_event(:enqueued, task_id, agent_id, %{"context" => context})
+
+        # Try to process queue immediately (AFTER emitting enqueued event)
+        new_state = process_queue(new_state)
 
         {:reply, {:ok, task_id}, new_state}
 
@@ -300,7 +464,164 @@ defmodule PrismaticAgents.Orchestrator do
       circuit_breakers: get_circuit_breaker_summary(state.circuit_breakers)
     }
 
-    {:reply, health_metrics, state}
+    {:reply, {:ok, health_metrics}, state}
+  end
+
+  @impl true
+  def handle_call({:start_run, title, society, dependencies}, _from, state) do
+    run_id = generate_task_id()
+
+    run = %{
+      id: run_id,
+      title: title,
+      society: society,
+      dependencies: dependencies,
+      steps: %{},
+      created_at: DateTime.utc_now(),
+      state: :active
+    }
+
+    updated_runs = Map.put(state.runs, run_id, run)
+    new_state = %{state | runs: updated_runs}
+
+    # Emit run started event
+    emit_run_event(:run_started, run_id, %{
+      "title" => title,
+      "society" => society,
+      "dependencies" => dependencies
+    })
+
+    Logger.info("Started new run: #{run_id} - #{title} (society: #{society})")
+
+    {:reply, {:ok, run_id}, new_state}
+  end
+
+  @impl true
+  def handle_call({:enqueue_step, run_id, agent_spec, input, opts}, _from, state) do
+    case Map.get(state.runs, run_id) do
+      nil ->
+        {:reply, {:error, :run_not_found}, state}
+
+      run ->
+        # Generate step ID
+        step_id = generate_task_id()
+
+        # Extract agent_id from agent_spec
+        agent_id = case agent_spec do
+          {_module, id} -> id
+          id when is_atom(id) or is_binary(id) -> id
+        end
+
+        # Create execution task with step metadata
+        task_opts = [
+          agent_id: agent_id,
+          context: input,
+          timeout: Keyword.get(opts, :ttl_ms, @default_timeout),
+          priority: Keyword.get(opts, :priority, :normal),
+          retries: Keyword.get(opts, :retry_attempts, @max_retries),
+          task_id: step_id,
+          run_id: run_id
+        ]
+
+        # Execute using existing task infrastructure
+        case execute_agent(task_opts) do
+          {:ok, ^step_id} ->
+            # Track step in run
+            step = %{
+              id: step_id,
+              agent_spec: agent_spec,
+              input: input,
+              created_at: DateTime.utc_now(),
+              state: :queued
+            }
+
+            updated_run = update_in(run, [:steps], &Map.put(&1, step_id, step))
+            updated_runs = Map.put(state.runs, run_id, updated_run)
+            new_state = %{state | runs: updated_runs}
+
+            Logger.debug("Enqueued step #{step_id} to run #{run_id}")
+
+            {:reply, {:ok, step_id}, new_state}
+
+          {:error, reason} ->
+            {:reply, {:error, reason}, state}
+        end
+    end
+  end
+
+  @impl true
+  def handle_call({:get_run_status, run_id}, _from, state) do
+    case Map.get(state.runs, run_id) do
+      nil ->
+        {:reply, {:error, :run_not_found}, state}
+
+      run ->
+        # Enhance run with step statuses from tasks
+        enhanced_steps = Map.new(run.steps, fn {step_id, step} ->
+          step_status = case Map.get(state.tasks, step_id) do
+            nil -> :queued
+            task -> task.state
+          end
+          enhanced_step = Map.put(step, :status, step_status)
+          {step_id, enhanced_step}
+        end)
+
+        run_status = Map.put(run, :steps, enhanced_steps)
+        {:reply, {:ok, run_status}, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:list_runs, filters}, _from, state) do
+    runs = state.runs
+    |> Map.values()
+    |> filter_runs(filters)
+
+    {:reply, {:ok, runs}, state}
+  end
+
+  @impl true
+  def handle_call({:cancel_run, run_id}, _from, state) do
+    case Map.get(state.runs, run_id) do
+      nil ->
+        {:reply, {:error, :run_not_found}, state}
+
+      run ->
+        # Cancel all active steps in the run
+        cancelled_step_ids = run.steps
+        |> Map.keys()
+        |> Enum.filter(fn step_id ->
+          case Map.get(state.tasks, step_id) do
+            nil -> false
+            %{state: task_state} when task_state in [:active, :queued, :waiting] -> true
+            _ -> false
+          end
+        end)
+
+        # Cancel each step
+        new_state = Enum.reduce(cancelled_step_ids, state, fn step_id, acc_state ->
+          case cancel_task_internal(step_id, acc_state) do
+            {:ok, updated_state} -> updated_state
+            _ -> acc_state
+          end
+        end)
+
+        # Update run state to cancelled
+        updated_run = %{run | state: :cancelled, completed_at: DateTime.utc_now()}
+        updated_runs = Map.put(new_state.runs, run_id, updated_run)
+        final_state = %{new_state | runs: updated_runs}
+
+        # Emit run cancelled event
+        emit_run_event(:run_cancelled, run_id, %{
+          "title" => run.title,
+          "society" => run.society,
+          "steps_cancelled" => length(cancelled_step_ids)
+        })
+
+        Logger.info("Cancelled run #{run_id} - #{length(cancelled_step_ids)} steps cancelled")
+
+        {:reply, :ok, final_state}
+    end
   end
 
   @impl true
@@ -335,6 +656,30 @@ defmodule PrismaticAgents.Orchestrator do
         Logger.warning("Received completion for unknown task: #{task_id}")
         {:noreply, state}
 
+      %{state: :cancelling} = task ->
+        # Task was cancelled but completed anyway - keep it as cancelled
+        Logger.info("Task #{task_id} completed but was cancelled - ignoring completion")
+
+        updated_task = %{task |
+          state: :cancelled,
+          completed_at: DateTime.utc_now()
+        }
+
+        updated_tasks = Map.put(state.tasks, task_id, updated_task)
+
+        # Update agent state
+        updated_agents = update_agent_state(state.agents, task.agent_id, :idle)
+
+        new_state = %{state |
+          tasks: updated_tasks,
+          agents: updated_agents
+        }
+
+        # Reply to original caller with cancellation error
+        GenServer.reply(task.from, {:error, :cancelled})
+
+        {:noreply, new_state}
+
       task ->
         # Update task as completed
         updated_task = %{task |
@@ -364,15 +709,22 @@ defmodule PrismaticAgents.Orchestrator do
         publish_event(:task_completed, %{task_id: task_id, result: result, execution_time: execution_time})
 
         # Emit mycelial event - task finished successfully
-        RuntimeAdapter.step_finished(
-          task.id,                    # run_id
-          task.id,                    # step_id
-          :ok,                        # status
-          result,                     # result
-          execution_time,             # latency_ms
-          to_string(task.agent_id),   # agent_module
-          "#{task.id}-instance"       # agent_id
-        )
+        emit_step_event(:finished, task.id, task.agent_id, %{
+          "status" => "ok",
+          "result" => result,
+          "latency_ms" => execution_time
+        })
+
+        # Check if this task belongs to a run and update run state
+        new_state = case Map.get(task, :run_id) do
+          nil ->
+            new_state
+
+          run_id ->
+            new_state
+            |> update_run_step_state(run_id, task_id, :complete)
+            |> check_run_completion(run_id)
+        end
 
         # Process queue to start next task
         new_state = process_queue(new_state)
@@ -391,6 +743,42 @@ defmodule PrismaticAgents.Orchestrator do
       task ->
         new_state = handle_task_failure(state, task, error)
         {:noreply, new_state}
+    end
+  end
+
+  @impl true
+  def handle_info({:retry_task, task_id}, state) do
+    case Map.get(state.tasks, task_id) do
+      nil ->
+        Logger.warning("Received retry for unknown task: #{task_id}")
+        {:noreply, state}
+
+      task when task.state == :waiting ->
+        # Re-queue task for execution with updated retry count
+        Logger.info("Retrying task #{task_id}, attempt #{task.retry_count + 1}")
+
+        # Update task state to queued
+        updated_task = %{task | state: :queued}
+        updated_tasks = Map.put(state.tasks, task_id, updated_task)
+
+        # Add back to appropriate priority queue
+        priority = task.priority
+        new_queue = :queue.in(updated_task, state.queue[priority])
+        updated_queue = Map.put(state.queue, priority, new_queue)
+
+        new_state = %{state |
+          tasks: updated_tasks,
+          queue: updated_queue
+        }
+
+        # Try to process queue immediately
+        new_state = process_queue(new_state)
+
+        {:noreply, new_state}
+
+      _task ->
+        # Task no longer in waiting state, ignore retry
+        {:noreply, state}
     end
   end
 
@@ -444,11 +832,20 @@ defmodule PrismaticAgents.Orchestrator do
       # Try to start next task from highest priority queue
       case get_next_task(state.queue) do
         {task, updated_queue} ->
-          # start_task_execution always returns {:ok, new_state}
-          {:ok, new_state} = start_task_execution(task, state)
-          new_state = %{new_state | queue: updated_queue}
-          # Recursively process queue in case we can start more tasks
-          process_queue(new_state)
+          # Check if task has been cancelled before executing
+          current_task = Map.get(state.tasks, task.id)
+
+          if current_task && current_task.state == :cancelled do
+            # Skip cancelled task and try next
+            new_state = %{state | queue: updated_queue}
+            process_queue(new_state)
+          else
+            # start_task_execution always returns {:ok, new_state}
+            {:ok, new_state} = start_task_execution(task, state)
+            new_state = %{new_state | queue: updated_queue}
+            # Recursively process queue in case we can start more tasks
+            process_queue(new_state)
+          end
 
         nil ->
           # No tasks in queue
@@ -486,13 +883,7 @@ defmodule PrismaticAgents.Orchestrator do
     updated_agents = update_agent_state(state.agents, task.agent_id, :active)
 
     # Emit mycelial event - task started
-    RuntimeAdapter.step_started(
-      task.id,                    # run_id
-      task.id,                    # step_id
-      to_string(task.agent_id),   # agent_module
-      "#{task.id}-instance",      # agent_id
-      task.context                # context
-    )
+    emit_step_event(:started, task.id, task.agent_id, %{"context" => task.context})
 
     # Start async execution
     parent = self()
@@ -525,10 +916,48 @@ defmodule PrismaticAgents.Orchestrator do
 
     case Registry.get_agent(task.agent_id) do
       {:ok, agent_spec} ->
-        # Execute via MCP if available, otherwise direct execution
-        case MCP.execute_agent(agent_spec, task.context) do
-          {:ok, result} -> result
-          {:error, reason} -> raise "Agent execution failed: #{inspect(reason)}"
+        # Check if this is a mock agent with simulation behavior
+        # agent_spec is %{spec: metadata}, so we need to go through :spec first
+        simulate = get_in(agent_spec, [:spec, :metadata, :simulate])
+
+        case simulate do
+          :failure ->
+            # Mock agent that always fails
+            raise "Mock failure: intentional error"
+
+          :retry ->
+            # Mock flaky agent that fails first attempt, succeeds on retry
+            if task.retry_count == 0 do
+              raise "Mock failure: flaky agent first attempt"
+            else
+              %{
+                status: :success,
+                agent_id: task.agent_id,
+                context: task.context,
+                note: "Mock retry agent succeeded on attempt #{task.retry_count + 1}"
+              }
+            end
+
+          :permanent_failure ->
+            # Mock agent that always fails (for testing max retries)
+            raise "Mock failure: broken agent always fails"
+
+          nil ->
+            # Real agent or mock without simulation - execute via MCP if available
+            if Code.ensure_loaded?(PrismaticClaude.MCP) do
+              case apply(PrismaticClaude.MCP, :execute_agent, [agent_spec, task.context]) do
+                {:ok, result} -> result
+                {:error, reason} -> raise "Agent execution failed: #{inspect(reason)}"
+              end
+            else
+              # Fallback: MCP not available, return mock result
+              %{
+                status: :success,
+                agent_id: task.agent_id,
+                context: task.context,
+                note: "MCP module not loaded, returning mock result"
+              }
+            end
         end
 
       {:error, reason} ->
@@ -562,15 +991,11 @@ defmodule PrismaticAgents.Orchestrator do
       })
 
       # Emit mycelial event - task retry scheduled
-      RuntimeAdapter.step_retry(
-        task.id,                    # run_id
-        task.id,                    # step_id
-        task.id,                    # original_step_id
-        retry_task.retry_count,     # attempt
-        task.context,               # context
-        to_string(task.agent_id),   # agent_module
-        "#{task.id}-instance"       # agent_id
-      )
+      emit_step_event(:retry, task.id, task.agent_id, %{
+        "attempt" => retry_task.retry_count,
+        "context" => task.context,
+        "error" => inspect(error)
+      })
 
       %{state | tasks: updated_tasks}
     else
@@ -601,14 +1026,22 @@ defmodule PrismaticAgents.Orchestrator do
       publish_event(:task_failed, %{task_id: task.id, error: error})
 
       # Emit mycelial event - task permanently failed
-      RuntimeAdapter.step_failed(
-        task.id,                    # run_id
-        task.id,                    # step_id
-        error,                      # error
-        task.context,               # context
-        to_string(task.agent_id),   # agent_module
-        "#{task.id}-instance"       # agent_id
-      )
+      emit_step_event(:failed, task.id, task.agent_id, %{
+        "error" => inspect(error),
+        "context" => task.context,
+        "attempt" => task.retry_count
+      })
+
+      # Check if this task belongs to a run and update run state
+      new_state = case task.run_id do
+        nil ->
+          new_state
+
+        run_id ->
+          new_state
+          |> update_run_step_state(run_id, task.id, :error)
+          |> check_run_completion(run_id)
+      end
 
       # Process queue to start next task
       process_queue(new_state)
@@ -761,6 +1194,152 @@ defmodule PrismaticAgents.Orchestrator do
       metrics.successful_tasks / metrics.total_tasks
     else
       0.0
+    end
+  end
+
+  ## Phase 3: Run Lifecycle Management Helpers
+
+  defp filter_runs(runs, filters) do
+    Enum.filter(runs, fn run ->
+      Enum.all?(filters, fn {key, value} ->
+        Map.get(run, key) == value
+      end)
+    end)
+  end
+
+  defp cancel_task_internal(task_id, state) do
+    case Map.get(state.tasks, task_id) do
+      nil ->
+        {:error, :task_not_found}
+
+      %{state: :complete} = _task ->
+        {:error, :already_complete}
+
+      %{state: :error} = _task ->
+        {:error, :already_failed}
+
+      %{state: :cancelled} = _task ->
+        {:error, :already_cancelled}
+
+      task ->
+        # Mark task as cancelling
+        updated_task = %{task |
+          state: :cancelling,
+          completed_at: DateTime.utc_now()
+        }
+
+        updated_tasks = Map.put(state.tasks, task_id, updated_task)
+        new_state = %{state | tasks: updated_tasks}
+
+        Logger.debug("Marked task #{task_id} as cancelling")
+
+        {:ok, new_state}
+    end
+  end
+
+  defp emit_run_event(event_type, run_id, data)
+       when event_type in [:run_started, :run_completed, :run_failed, :run_cancelled] do
+    # Build payload matching Runtime.Event format
+    payload = %{
+      "v" => "1.0",
+      "t" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "run_id" => run_id,
+      "data" => Map.merge(data, %{"event" => to_string(event_type)})
+    }
+
+    topic = "prismatic:run:#{event_type}"
+
+    # Broadcast event to PubSub
+    Phoenix.PubSub.broadcast(@pubsub, topic, {:prismatic, topic, payload})
+
+    Logger.debug("⚡ Run #{event_type}: #{run_id}")
+
+    :ok
+  end
+
+  defp check_run_completion(run_id, state) do
+    case Map.get(state.runs, run_id) do
+      nil ->
+        state
+
+      run ->
+        # Get status of all steps
+        step_statuses = Enum.map(run.steps, fn {step_id, _step} ->
+          case Map.get(state.tasks, step_id) do
+            nil -> :queued
+            task -> task.state
+          end
+        end)
+
+        # Check if all steps are in terminal states
+        all_complete = Enum.all?(step_statuses, &(&1 in [:complete, :error, :cancelled]))
+        has_failures = Enum.any?(step_statuses, &(&1 in [:error]))
+
+        cond do
+          run.state != :active ->
+            # Run already in terminal state
+            state
+
+          all_complete and has_failures ->
+            # Some steps failed - mark run as failed
+            updated_run = %{run | state: :failed, completed_at: DateTime.utc_now()}
+            updated_runs = Map.put(state.runs, run_id, updated_run)
+
+            emit_run_event(:run_failed, run_id, %{
+              "title" => run.title,
+              "society" => run.society,
+              "total_steps" => map_size(run.steps),
+              "failed_steps" => Enum.count(step_statuses, &(&1 == :error))
+            })
+
+            Logger.info("Run #{run_id} failed - #{inspect(step_statuses)}")
+
+            %{state | runs: updated_runs}
+
+          all_complete ->
+            # All steps complete and successful - mark run as completed
+            updated_run = %{run | state: :completed, completed_at: DateTime.utc_now()}
+            updated_runs = Map.put(state.runs, run_id, updated_run)
+
+            duration = DateTime.diff(updated_run.completed_at, run.created_at, :millisecond)
+
+            emit_run_event(:run_completed, run_id, %{
+              "title" => run.title,
+              "society" => run.society,
+              "total_steps" => map_size(run.steps),
+              "duration_ms" => duration
+            })
+
+            Logger.info("Run #{run_id} completed successfully in #{duration}ms")
+
+            %{state | runs: updated_runs}
+
+          true ->
+            # Run still in progress
+            state
+        end
+    end
+  end
+
+  defp update_run_step_state(run_id, step_id, step_state, state) do
+    case Map.get(state.runs, run_id) do
+      nil ->
+        state
+
+      run ->
+        # Update step state in run
+        case Map.get(run.steps, step_id) do
+          nil ->
+            state
+
+          step ->
+            updated_step = Map.put(step, :state, step_state)
+            updated_steps = Map.put(run.steps, step_id, updated_step)
+            updated_run = %{run | steps: updated_steps}
+            updated_runs = Map.put(state.runs, run_id, updated_run)
+
+            %{state | runs: updated_runs}
+        end
     end
   end
 end

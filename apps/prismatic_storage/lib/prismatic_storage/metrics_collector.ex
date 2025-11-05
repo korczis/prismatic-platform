@@ -223,13 +223,13 @@ defmodule PrismaticStorage.MetricsCollector do
     try do
       # Broadcast to PubSub for LiveView real-time updates
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "storage_metrics",
         {:metrics_update, snapshot}
       )
 
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "analytics_updates",
         {:analytics_update, snapshot}
       )

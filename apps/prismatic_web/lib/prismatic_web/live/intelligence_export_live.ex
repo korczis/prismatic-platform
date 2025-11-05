@@ -53,8 +53,8 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      PubSub.subscribe(PrismaticWeb.PubSub, "intelligence_export")
-      PubSub.subscribe(PrismaticWeb.PubSub, "mcp:intelligence")
+      PubSub.subscribe(Prismatic.PubSub, "intelligence_export")
+      PubSub.subscribe(Prismatic.PubSub, "mcp:intelligence")
     end
 
     socket =

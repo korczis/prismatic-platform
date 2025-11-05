@@ -694,8 +694,8 @@ defmodule Prismatic.Consus do
     }
     
     # Subscribe to all society outputs
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "societies:*")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "validation:*")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:*")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "validation:*")
     
     # Start periodic consensus cycles
     :timer.send_interval(30_000, self(), :consensus_cycle)
@@ -1263,7 +1263,7 @@ defmodule Prismatic.Singularity.SelfRegulation do
     }
     
     # Broadcast to all systems
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "singularity:achievement", achievement_report)
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "singularity:achievement", achievement_report)
     
     # Log historic achievement
     Logger.info("🌟 PRISMATIC SINGULARITY ACHIEVED 🌟")

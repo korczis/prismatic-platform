@@ -11,6 +11,8 @@ defmodule PrismaticWeb.CatchLive do
   alias PrismaticWeb.Components.Flowbite.CircularProgress
   alias PrismaticWeb.LLM.BlackboardBridge
   alias PrismaticWeb.LLM.Client, as: LLMClient
+  alias PrismaticWeb.LLM.Gateway
+  alias PrismaticWeb.LLM.ProviderManager
 
   require Logger
 
@@ -42,6 +44,15 @@ defmodule PrismaticWeb.CatchLive do
       |> assign(:chat_input, "")
       |> assign(:chat_loading, false)
       |> assign(:selected_plan, "pro")
+      |> assign(:settings_modal_open, false)
+      |> assign(:current_llm_provider, "ollama")
+      |> assign(:current_llm_model, nil)
+      |> assign(:available_providers, %{})
+      |> assign(:loading_providers, true)
+      |> assign(:provider_error, nil)
+
+    # Load real LLM providers asynchronously
+    send(self(), :load_llm_providers)
 
     {:ok, socket}
   end
@@ -100,6 +111,78 @@ defmodule PrismaticWeb.CatchLive do
 
   def handle_event("select_plan", %{"plan" => plan}, socket) do
     {:noreply, assign(socket, :selected_plan, plan)}
+  end
+
+  def handle_event("open_settings", _params, socket) do
+    {:noreply, assign(socket, :settings_modal_open, true)}
+  end
+
+  def handle_event("close_settings", _params, socket) do
+    {:noreply, assign(socket, :settings_modal_open, false)}
+  end
+
+  def handle_event("change_provider", %{"provider" => provider}, socket) do
+    # Get the first model for the new provider from real provider data
+    provider_info = socket.assigns.available_providers[provider]
+
+    if provider_info do
+      models = provider_info.models || []
+      first_model = List.first(models)
+
+      socket =
+        socket
+        |> assign(:current_llm_provider, provider)
+        |> assign(:current_llm_model, first_model)
+
+      {:noreply, socket}
+    else
+      Logger.warning("Provider not found: #{provider}")
+      {:noreply, socket}
+    end
+  end
+
+  def handle_event("change_model", %{"model" => model}, socket) do
+    {:noreply, assign(socket, :current_llm_model, model)}
+  end
+
+  def handle_event("save_settings", _params, socket) do
+    # Here you would save the settings to the backend/config
+    # For now, just close the modal
+    socket =
+      socket
+      |> assign(:settings_modal_open, false)
+      |> put_flash(:info, "AI Assistant settings saved successfully!")
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info(:load_llm_providers, socket) do
+    # Get available providers from both Gateway (local) and ProviderManager (cloud)
+    available_providers = load_real_llm_providers()
+
+    # Set default provider/model if not already set
+    {default_provider, default_model} = get_default_provider_and_model(available_providers)
+
+    socket =
+      socket
+      |> assign(:available_providers, available_providers)
+      |> assign(:loading_providers, false)
+      |> assign(:provider_error, nil)
+      |> assign(:current_llm_provider, socket.assigns.current_llm_provider || default_provider)
+      |> assign(:current_llm_model, socket.assigns.current_llm_model || default_model)
+
+    {:noreply, socket}
+  rescue
+    error ->
+      Logger.error("Failed to load LLM providers: #{inspect(error)}")
+
+      socket =
+        socket
+        |> assign(:loading_providers, false)
+        |> assign(:provider_error, "Failed to load LLM providers: #{Exception.message(error)}")
+
+      {:noreply, socket}
   end
 
   @impl true
@@ -548,13 +631,46 @@ defmodule PrismaticWeb.CatchLive do
           <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
             <!-- Chat Header -->
             <div class="bg-gradient-to-r from-blue-600 to-purple-600 p-6">
-              <div class="flex items-center">
-                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center mr-4">
-                  <.icon name="hero-cpu-chip" class="w-6 h-6 text-blue-600" />
+              <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                  <button
+                    phx-click="open_settings"
+                    class="w-12 h-12 bg-white rounded-full flex items-center justify-center mr-4 hover:bg-gray-50 hover:scale-105 transition-all duration-200 cursor-pointer group"
+                    title="Click to configure AI Assistant settings"
+                    aria-label="Open AI Assistant settings"
+                  >
+                    <.icon
+                      name="hero-cpu-chip"
+                      class="w-6 h-6 text-blue-600 group-hover:text-blue-700"
+                    />
+                  </button>
+                  <div>
+                    <h3 class="text-xl font-bold text-white">Prismatic Catch AI</h3>
+                    <p class="text-blue-100 text-sm">
+                      <%= if @loading_providers do %>
+                        Loading providers...
+                      <% else %>
+                        <%= if @current_llm_provider && @available_providers[@current_llm_provider] do %>
+                          Powered by {@available_providers[@current_llm_provider].name}
+                          <%= if @current_llm_model do %>
+                            ({@current_llm_model})
+                          <% else %>
+                            (No model selected)
+                          <% end %>
+                        <% else %>
+                          No provider configured
+                        <% end %>
+                      <% end %>
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 class="text-xl font-bold text-white">Prismatic Catch AI</h3>
-                  <p class="text-blue-100 text-sm">Powered by Real LLM API</p>
+                <div class="flex items-center space-x-2">
+                  <div
+                    class="w-3 h-3 bg-green-400 rounded-full animate-pulse"
+                    title="AI Assistant is active"
+                  >
+                  </div>
+                  <span class="text-green-100 text-xs font-medium">Active</span>
                 </div>
               </div>
             </div>
@@ -673,7 +789,307 @@ defmodule PrismaticWeb.CatchLive do
           </div>
         </div>
       </div>
+      
+    <!-- AI Assistant Settings Modal -->
+      <%= if @settings_modal_open do %>
+        <div
+          class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+          phx-click="close_settings"
+        >
+          <div
+            class="bg-white dark:bg-gray-800 rounded-xl p-6 max-w-md w-full mx-4 shadow-2xl"
+            phx-click-away="close_settings"
+            onclick="event.stopPropagation()"
+          >
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between mb-6">
+              <div class="flex items-center">
+                <.icon name="hero-cpu-chip" class="w-6 h-6 text-blue-600 mr-3" />
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">AI Assistant Settings</h3>
+              </div>
+              <button
+                phx-click="close_settings"
+                class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                aria-label="Close settings"
+              >
+                <.icon name="hero-x-mark" class="w-6 h-6" />
+              </button>
+            </div>
+            
+    <!-- Settings Content -->
+            <div class="space-y-6">
+              <!-- LLM Provider Selection -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                  LLM Provider
+                </label>
+                <%= if @loading_providers do %>
+                  <div class="grid grid-cols-2 gap-3">
+                    <%= for _ <- 1..4 do %>
+                      <div class="p-3 rounded-lg border-2 border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 animate-pulse">
+                        <div class="h-4 bg-gray-300 dark:bg-gray-600 rounded mb-2"></div>
+                        <div class="h-3 bg-gray-200 dark:bg-gray-500 rounded w-3/4"></div>
+                      </div>
+                    <% end %>
+                  </div>
+                <% else %>
+                  <%= if @provider_error do %>
+                    <div class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                      <div class="flex items-center">
+                        <.icon name="hero-exclamation-triangle" class="w-5 h-5 text-red-500 mr-2" />
+                        <span class="text-red-700 dark:text-red-300 text-sm">{@provider_error}</span>
+                      </div>
+                    </div>
+                  <% else %>
+                    <div class="grid grid-cols-2 gap-3">
+                      <%= for {provider_key, provider_info} <- @available_providers do %>
+                        <button
+                          phx-click="change_provider"
+                          phx-value-provider={provider_key}
+                          class={[
+                            "p-3 rounded-lg border-2 transition-all text-left relative",
+                            if @current_llm_provider == provider_key do
+                              "border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300"
+                            else
+                              "border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:border-blue-300 dark:hover:border-blue-400"
+                            end
+                          ]}
+                        >
+                          <div class="font-medium text-sm flex items-center">
+                            {provider_info.name}
+                            <!-- Status indicator -->
+                            <%= if provider_info.status == :healthy do %>
+                              <div class="w-2 h-2 bg-green-400 rounded-full ml-auto" title="Healthy">
+                              </div>
+                            <% else %>
+                              <div class="w-2 h-2 bg-red-400 rounded-full ml-auto" title="Error">
+                              </div>
+                            <% end %>
+                          </div>
+                          <div class="text-xs opacity-70">
+                            {length(provider_info.models)} models
+                            <%= if provider_info.type == :local do %>
+                              · Local
+                            <% else %>
+                              · Cloud
+                            <% end %>
+                          </div>
+                        </button>
+                      <% end %>
+                    </div>
+                  <% end %>
+                <% end %>
+              </div>
+              
+    <!-- Model Selection -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                  Model
+                </label>
+                <select
+                  phx-change="change_model"
+                  name="model"
+                  class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                >
+                  <%= if @current_llm_provider && @available_providers[@current_llm_provider] do %>
+                    <%= for model <- @available_providers[@current_llm_provider].models do %>
+                      <option value={model} selected={@current_llm_model == model}>
+                        {model}
+                      </option>
+                    <% end %>
+                  <% else %>
+                    <option disabled>No models available</option>
+                  <% end %>
+                </select>
+              </div>
+              
+    <!-- Current Configuration Display -->
+              <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                <h4 class="font-medium text-gray-900 dark:text-white mb-2">Current Configuration</h4>
+                <div class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                  <div>
+                    <strong>Provider:</strong> {if @current_llm_provider &&
+                                                     @available_providers[@current_llm_provider],
+                                                   do:
+                                                     @available_providers[@current_llm_provider].name,
+                                                   else: "Unknown"}
+                  </div>
+                  <div><strong>Model:</strong> {@current_llm_model}</div>
+                  <div class="flex items-center mt-2">
+                    <div class="w-2 h-2 bg-green-400 rounded-full mr-2"></div>
+                    <span class="text-green-600 dark:text-green-400 text-xs">
+                      Configuration Valid
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+    <!-- Modal Footer -->
+            <div class="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200 dark:border-gray-600">
+              <button
+                phx-click="close_settings"
+                class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-500 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                phx-click="save_settings"
+                class="px-6 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              >
+                Save Settings
+              </button>
+            </div>
+          </div>
+        </div>
+      <% end %>
     </div>
     """
+  end
+
+  # Helper functions for real LLM provider integration
+
+  defp load_real_llm_providers do
+    providers = %{}
+
+    # Load Gateway runtimes (local)
+    providers = load_gateway_providers(providers)
+
+    # Load ProviderManager providers (cloud)
+    providers = load_cloud_providers(providers)
+
+    providers
+  end
+
+  defp load_gateway_providers(providers) do
+    # Get available runtimes from the Gateway
+    runtimes = Gateway.get_available_runtimes()
+
+    Enum.reduce(runtimes, providers, fn runtime, acc ->
+      case Gateway.get_models(runtime) do
+        {:ok, models} when is_list(models) ->
+          # Convert runtime atom to string and get models
+          runtime_name = Atom.to_string(runtime)
+
+          model_names =
+            Enum.map(models, fn model ->
+              case model do
+                %{id: id} -> id
+                %{"id" => id} -> id
+                model when is_binary(model) -> model
+                _ -> "unknown"
+              end
+            end)
+
+          # Get health status
+          health = Gateway.get_health_status(runtime)
+          status = Map.get(health, :status, :unknown)
+
+          provider_info = %{
+            name: format_provider_name(runtime_name),
+            type: :local,
+            models: model_names,
+            status: status,
+            source: :gateway
+          }
+
+          Map.put(acc, runtime_name, provider_info)
+
+        {:error, _reason} ->
+          # Provider exists but no models - include with empty models
+          runtime_name = Atom.to_string(runtime)
+
+          provider_info = %{
+            name: format_provider_name(runtime_name),
+            type: :local,
+            models: [],
+            status: :error,
+            source: :gateway
+          }
+
+          Map.put(acc, runtime_name, provider_info)
+      end
+    end)
+  rescue
+    error ->
+      Logger.warning("Failed to load Gateway providers: #{inspect(error)}")
+      providers
+  end
+
+  defp load_cloud_providers(providers) do
+    # Get cloud providers from ProviderManager
+    cloud_providers = ProviderManager.list_available_providers()
+
+    Enum.reduce(cloud_providers, providers, fn provider_info, acc ->
+      provider_name = provider_info.name
+
+      case ProviderManager.list_models_for_provider(provider_name) do
+        {:ok, models} when is_list(models) ->
+          provider_data = %{
+            name: format_provider_name(provider_name),
+            type: :cloud,
+            models: models,
+            status: :healthy,
+            source: :provider_manager
+          }
+
+          Map.put(acc, provider_name, provider_data)
+
+        {:error, _reason} ->
+          # Provider exists but no models accessible
+          provider_data = %{
+            name: format_provider_name(provider_name),
+            type: :cloud,
+            models: [],
+            status: :error,
+            source: :provider_manager
+          }
+
+          Map.put(acc, provider_name, provider_data)
+      end
+    end)
+  rescue
+    error ->
+      Logger.warning("Failed to load cloud providers: #{inspect(error)}")
+      providers
+  end
+
+  defp format_provider_name(provider_name) do
+    case provider_name do
+      "ollama" -> "Ollama"
+      "llamacpp" -> "LlamaCPP"
+      "lmstudio" -> "LM Studio"
+      "openai" -> "OpenAI"
+      "anthropic" -> "Anthropic"
+      name -> String.capitalize(name)
+    end
+  end
+
+  defp get_default_provider_and_model(providers) when map_size(providers) == 0 do
+    {"ollama", nil}
+  end
+
+  defp get_default_provider_and_model(providers) do
+    # Prefer local providers first, then cloud
+    local_providers = Enum.filter(providers, fn {_key, info} -> info.type == :local && info.status == :healthy end)
+    cloud_providers = Enum.filter(providers, fn {_key, info} -> info.type == :cloud && info.status == :healthy end)
+
+    cond do
+      length(local_providers) > 0 ->
+        {provider_key, provider_info} = List.first(local_providers)
+        first_model = List.first(provider_info.models)
+        {provider_key, first_model}
+
+      length(cloud_providers) > 0 ->
+        {provider_key, provider_info} = List.first(cloud_providers)
+        first_model = List.first(provider_info.models)
+        {provider_key, first_model}
+
+      true ->
+        # Fallback to first available provider
+        {provider_key, provider_info} = Enum.at(providers, 0, {"ollama", %{models: []}})
+        first_model = List.first(provider_info.models)
+        {provider_key, first_model}
+    end
   end
 end

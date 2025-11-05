@@ -151,7 +151,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
     if check_id == state.last_check_id do
       # Broadcast completion
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "docs_health_updates",
         {:health_check_completed, report}
       )

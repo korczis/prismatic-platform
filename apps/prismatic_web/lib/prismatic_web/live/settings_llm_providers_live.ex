@@ -20,7 +20,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to provider health check updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "llm_providers")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_providers")
 
       # Schedule periodic health checks
       Process.send_after(self(), :health_check_all, 5_000)

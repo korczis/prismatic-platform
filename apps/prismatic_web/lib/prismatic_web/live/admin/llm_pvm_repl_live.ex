@@ -25,7 +25,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
   def mount(_params, _session, socket) do
     # Subscribe to real-time logs (if needed in future)
     if connected?(socket) do
-      PrismaticWeb.PubSub.subscribe("llm_pvm_logs")
+      Prismatic.PubSub.subscribe("llm_pvm_logs")
 
       # Register with MCP for agent coordination
       register_with_mcp(socket)

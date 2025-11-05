@@ -999,7 +999,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
 
     # Emit to PubSub
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "prismatic:blackboard:events",
       {:blackboard_event, event}
     )

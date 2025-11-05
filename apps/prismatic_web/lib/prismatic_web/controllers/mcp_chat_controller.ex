@@ -117,14 +117,14 @@ defmodule PrismaticWeb.MCPChatController do
         {:ok, _stored_message} ->
           # Broadcast to PubSub for real-time UI updates
           Phoenix.PubSub.broadcast(
-            PrismaticWeb.PubSub,
+            Prismatic.PubSub,
             channel,
             {:chat_message, message_data}
           )
 
           # Also broadcast to general mcp:chat topic
           Phoenix.PubSub.broadcast(
-            PrismaticWeb.PubSub,
+            Prismatic.PubSub,
             "mcp:chat",
             {:chat_message, message_data}
           )

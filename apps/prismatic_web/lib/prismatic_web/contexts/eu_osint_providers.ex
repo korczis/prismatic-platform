@@ -867,7 +867,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
 
   defp broadcast_provider_update(provider_id, event) do
     PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "eu_osint_provider:#{provider_id}",
       {:provider_update, provider_id, event}
     )

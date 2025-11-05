@@ -39,8 +39,6 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
 
   use Phoenix.Component
 
-  import PrismaticWeb.CoreComponents
-
   attr :heartbeat, :map, required: true, doc: "Heartbeat data from coordinator"
   attr :size, :string, default: "normal", values: ~w(small normal large)
   attr :show_metrics, :boolean, default: true
@@ -354,6 +352,6 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
   """
   def handle_heartbeat_event(payload, socket, assign_key) do
     heartbeat = extract_heartbeat_data(payload)
-    Phoenix.LiveView.assign(socket, assign_key, heartbeat)
+    assign(socket, assign_key, heartbeat)
   end
 end

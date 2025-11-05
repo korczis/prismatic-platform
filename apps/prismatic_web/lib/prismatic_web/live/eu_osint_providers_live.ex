@@ -75,7 +75,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     EuOsintProviders.init()
 
     # Subscribe to provider updates
-    PubSub.subscribe(PrismaticWeb.PubSub, "eu_osint_providers")
+    PubSub.subscribe(Prismatic.PubSub, "eu_osint_providers")
 
     # Initialize socket assigns
     socket =
@@ -330,7 +330,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     case EuOsintProviders.test_provider(provider_id) do
       {:ok, :test_started} ->
         # Subscribe to provider-specific updates
-        PubSub.subscribe(PrismaticWeb.PubSub, "eu_osint_provider:#{provider_id}")
+        PubSub.subscribe(Prismatic.PubSub, "eu_osint_provider:#{provider_id}")
 
         socket =
           socket

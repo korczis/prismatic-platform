@@ -241,7 +241,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
 
     # Broadcast abort notification
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "ops:black_ops:#{state.execution_id}",
       {:execution_aborted, aborted_state}
     )
@@ -263,7 +263,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
 
     # Broadcast completion
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "ops:black_ops:#{state.execution_id}",
       {:execution_completed, completed_state}
     )
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
 
   defp broadcast_progress_update(execution_id, state) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "ops:black_ops:#{execution_id}",
       {:progress_update,
        %{

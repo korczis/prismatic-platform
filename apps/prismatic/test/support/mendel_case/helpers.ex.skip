@@ -1,0 +1,544 @@
+defmodule Prismatic.MendelCase.Helpers do
+  @moduledoc """
+  🧬 Mendel Test Helpers - Mycelial Testing Utilities
+
+  Essential utilities for testing the Mendel ecosystem with comprehensive
+  helpers for mocking, data generation, and test orchestration.
+
+  ## Helper Categories
+
+  ### Process Management
+  - Start/stop test processes with isolation
+  - Process state inspection and manipulation
+  - Timeout and synchronization helpers
+
+  ### Data Generation
+  - Realistic test data factories
+  - Property-based test generators
+  - Performance data simulation
+
+  ### Mocking & Stubbing
+  - Component behavior simulation
+  - External service mocking
+  - Failure scenario injection
+
+  ### Assertion Helpers
+  - State verification utilities
+  - Event sequence validation
+  - Performance benchmarking
+  """
+
+  alias Prismatic.Mendel.{Planner, Assignment}
+
+  # ===== Process Management Helpers =====
+
+  @doc """
+  Start a supervised test process with automatic cleanup.
+  """
+  def start_test_process(module, args \\ [], opts \\ []) do
+    name = Keyword.get(opts, :name, generate_test_name(module))
+    start_supervised({module, Keyword.put(args, :name, name)})
+  end
+
+  @doc """
+  Stop a test process gracefully.
+  """
+  def stop_test_process(pid_or_name, reason \\ :normal, timeout \\ 5000) do
+    case pid_or_name do
+      pid when is_pid(pid) ->
+        ref = Process.monitor(pid)
+        Process.exit(pid, reason)
+        receive do
+          {:DOWN, ^ref, :process, ^pid, _} -> :ok
+        after
+          timeout -> {:error, :timeout}
+        end
+
+      name when is_atom(name) ->
+        case Process.whereis(name) do
+          nil -> {:error, :not_found}
+          pid -> stop_test_process(pid, reason, timeout)
+        end
+    end
+  end
+
+  @doc """
+  Wait for a GenServer to be ready and responsive.
+  """
+  def wait_for_ready(pid_or_name, timeout \\ 5000) do
+    deadline = System.monotonic_time(:millisecond) + timeout
+
+    wait_loop = fn loop ->
+      if System.monotonic_time(:millisecond) > deadline do
+        {:error, :timeout}
+      else
+        try do
+          case GenServer.call(pid_or_name, :health, 1000) do
+            health when is_map(health) -> {:ok, health}
+            _ -> {:ok, :ready}
+          end
+        rescue
+          _ ->
+            Process.sleep(50)
+            loop.(loop)
+        catch
+          :exit, _ ->
+            Process.sleep(50)
+            loop.(loop)
+        end
+      end
+    end
+
+    wait_loop.(wait_loop)
+  end
+
+  @doc """
+  Execute function with timeout and return result or timeout error.
+  """
+  def with_timeout(fun, timeout \\ 5000) do
+    task = Task.async(fun)
+
+    case Task.yield(task, timeout) do
+      {:ok, result} -> result
+      nil ->
+        Task.shutdown(task, :brutal_kill)
+        {:error, :timeout}
+    end
+  end
+
+  # ===== Data Generation Helpers =====
+
+  @doc """
+  Generate a valid DAG (Directed Acyclic Graph) for testing planners.
+  """
+  def generate_dag(num_nodes \\ 5) do
+    nodes = for i <- 1..num_nodes, do: "task_#{i}"
+
+    # Generate dependencies ensuring no cycles
+    dependencies = generate_dag_dependencies(nodes)
+
+    tasks = Enum.map(nodes, fn node ->
+      deps = Map.get(dependencies, node, [])
+      %{
+        id: node,
+        type: Enum.random([:analysis, :processing, :reporting, :notification]),
+        description: "Test task #{node}",
+        priority: Enum.random([:critical, :high, :normal, :low]),
+        dependencies: deps,
+        estimated_duration_ms: Enum.random(1000..10000),
+        requirements: generate_task_requirements()
+      }
+    end)
+
+    {tasks, dependencies}
+  end
+
+  defp generate_dag_dependencies(nodes) do
+    # Create a topologically sorted dependency structure
+    Enum.with_index(nodes)
+    |> Enum.reduce(%{}, fn {node, index}, acc ->
+      # Node can only depend on nodes that come before it
+      potential_deps = Enum.take(nodes, index)
+      dep_count = Enum.random(0..min(2, length(potential_deps)))
+      deps = Enum.take_random(potential_deps, dep_count)
+      Map.put(acc, node, deps)
+    end)
+  end
+
+  defp generate_task_requirements do
+    %{
+      capabilities: Enum.take_random([:data_analysis, :text_processing, :image_processing, :api_calls, :file_operations], Enum.random(1..3)),
+      resources: %{
+        cpu: Enum.random(10..80) / 100,
+        memory: Enum.random(128..2048),
+        network: Enum.random(0..1) == 1
+      },
+      constraints: %{
+        max_parallel: Enum.random(1..5),
+        affinity: Enum.random([:cpu_bound, :memory_bound, :io_bound, :none])
+      }
+    }
+  end
+
+  @doc """
+  Generate realistic execution scenarios for load testing.
+  """
+  def generate_execution_scenarios(count \\ 10) do
+    Enum.map(1..count, fn i ->
+      %{
+        id: "scenario_#{i}",
+        task_count: Enum.random(3..15),
+        concurrency_level: Enum.random(1..5),
+        failure_rate: Enum.random(0..20) / 100,
+        execution_pattern: Enum.random([:burst, :steady, :gradual_increase, :random]),
+        duration_ms: Enum.random(5000..30000)
+      }
+    end)
+  end
+
+  @doc """
+  Generate time-series metrics data for testing telemetry.
+  """
+  def generate_metrics_data(metric_name, points \\ 100, opts \\ []) do
+    base_value = Keyword.get(opts, :base_value, 50.0)
+    variance = Keyword.get(opts, :variance, 10.0)
+    trend = Keyword.get(opts, :trend, :stable)
+
+    start_time = DateTime.utc_now()
+
+    Enum.map(0..(points - 1), fn i ->
+      timestamp = DateTime.add(start_time, i * 60, :second)  # 1 minute intervals
+
+      # Apply trend
+      trend_value = case trend do
+        :increasing -> base_value + (i * 0.5)
+        :decreasing -> base_value - (i * 0.5)
+        :stable -> base_value
+        :cyclical -> base_value + 20 * :math.sin(i * 0.2)
+      end
+
+      # Add random variance
+      noise = (Enum.random(-100..100) / 100) * variance
+      value = max(0, trend_value + noise)
+
+      %{
+        metric: metric_name,
+        value: Float.round(value, 2),
+        timestamp: timestamp,
+        metadata: %{
+          trend: trend,
+          point: i
+        }
+      }
+    end)
+  end
+
+  # ===== Mocking & Stubbing Helpers =====
+
+  @doc """
+  Create a mock MCP tool that simulates various behaviors.
+  """
+  def mock_mcp_tool(name, behavior \\ :success) do
+    %{
+      name: name,
+      type: :mcp_tool,
+      capabilities: [:mock_capability],
+      health: :healthy,
+      execute: fn arguments ->
+        case behavior do
+          :success ->
+            Process.sleep(Enum.random(50..200))  # Simulate processing time
+            {:ok, %{result: "Mock result for #{name}", arguments: arguments}}
+
+          :slow ->
+            Process.sleep(Enum.random(2000..5000))
+            {:ok, %{result: "Slow mock result for #{name}", arguments: arguments}}
+
+          :failure ->
+            Process.sleep(Enum.random(50..200))
+            {:error, "Mock failure for #{name}"}
+
+          :timeout ->
+            Process.sleep(10000)  # Will likely timeout
+            {:ok, %{result: "Should not reach here"}}
+
+          :random ->
+            case Enum.random(1..10) do
+              n when n <= 7 -> mock_mcp_tool(name, :success).execute.(arguments)
+              8 -> mock_mcp_tool(name, :slow).execute.(arguments)
+              9 -> mock_mcp_tool(name, :failure).execute.(arguments)
+              10 -> mock_mcp_tool(name, :timeout).execute.(arguments)
+            end
+        end
+      end
+    }
+  end
+
+  @doc """
+  Create a mock LLM adapter with configurable response patterns.
+  """
+  def mock_llm_adapter(runtime, behavior \\ :success) do
+    %{
+      runtime: runtime,
+      type: :llm_adapter,
+      health: :healthy,
+      execute: fn request ->
+        case behavior do
+          :success ->
+            Process.sleep(Enum.random(100..500))
+            {:ok, %{
+              response: "Mock LLM response from #{runtime}",
+              model: "mock-model",
+              tokens_used: Enum.random(50..200),
+              latency_ms: Enum.random(100..500)
+            }}
+
+          :high_latency ->
+            Process.sleep(Enum.random(3000..8000))
+            {:ok, %{response: "Slow response from #{runtime}"}}
+
+          :error ->
+            Process.sleep(Enum.random(100..300))
+            {:error, "Mock error from #{runtime}"}
+
+          :quota_exceeded ->
+            {:error, "Rate limit exceeded for #{runtime}"}
+        end
+      end
+    }
+  end
+
+  @doc """
+  Inject failures into a component for testing resilience.
+  """
+  def inject_failure(pid, failure_type \\ :crash, delay_ms \\ 0) do
+    if delay_ms > 0 do
+      Process.send_after(self(), {:inject_failure, pid, failure_type}, delay_ms)
+    else
+      do_inject_failure(pid, failure_type)
+    end
+  end
+
+  defp do_inject_failure(pid, failure_type) do
+    case failure_type do
+      :crash ->
+        Process.exit(pid, :kill)
+
+      :timeout ->
+        # Send a message that will cause the process to hang
+        send(pid, {:hang_forever})
+
+      :memory_leak ->
+        # Send a message to consume memory
+        send(pid, {:consume_memory, 100_000_000})
+
+      :high_cpu ->
+        # Send a message to spin CPU
+        send(pid, {:spin_cpu, 5000})
+    end
+  end
+
+  # ===== Performance Testing Helpers =====
+
+  @doc """
+  Benchmark a function and return execution statistics.
+  """
+  def benchmark(fun, opts \\ []) do
+    iterations = Keyword.get(opts, :iterations, 100)
+    warmup = Keyword.get(opts, :warmup, 10)
+
+    # Warmup
+    Enum.each(1..warmup, fn _ -> fun.() end)
+
+    # Actual benchmarking
+    measurements = Enum.map(1..iterations, fn _ ->
+      start_time = System.monotonic_time(:microsecond)
+      result = fun.()
+      end_time = System.monotonic_time(:microsecond)
+      duration = end_time - start_time
+      {result, duration}
+    end)
+
+    durations = Enum.map(measurements, fn {_, duration} -> duration end)
+    results = Enum.map(measurements, fn {result, _} -> result end)
+
+    %{
+      iterations: iterations,
+      total_time_us: Enum.sum(durations),
+      avg_time_us: Enum.sum(durations) / iterations,
+      min_time_us: Enum.min(durations),
+      max_time_us: Enum.max(durations),
+      median_time_us: calculate_median(durations),
+      std_dev_us: calculate_std_dev(durations),
+      results: results
+    }
+  end
+
+  @doc """
+  Load test a system with configurable patterns.
+  """
+  def load_test(target_fun, opts \\ []) do
+    concurrent_users = Keyword.get(opts, :concurrent_users, 10)
+    duration_ms = Keyword.get(opts, :duration_ms, 10000)
+    ramp_up_ms = Keyword.get(opts, :ramp_up_ms, 1000)
+
+    collector_pid = self()
+    start_time = System.monotonic_time(:millisecond)
+
+    # Start concurrent workers
+    workers = Enum.map(1..concurrent_users, fn user_id ->
+      spawn_link(fn ->
+        # Stagger start times for ramp-up
+        delay = div(ramp_up_ms * user_id, concurrent_users)
+        Process.sleep(delay)
+
+        user_start_time = System.monotonic_time(:millisecond)
+        run_load_test_user(user_id, target_fun, duration_ms - delay, collector_pid, user_start_time)
+      end)
+    end)
+
+    # Collect results
+    results = collect_load_test_results(length(workers), [])
+    end_time = System.monotonic_time(:millisecond)
+
+    %{
+      total_duration_ms: end_time - start_time,
+      concurrent_users: concurrent_users,
+      total_requests: length(results),
+      successful_requests: Enum.count(results, fn r -> r.success end),
+      failed_requests: Enum.count(results, fn r -> not r.success end),
+      avg_response_time_ms: calculate_avg_response_time(results),
+      throughput_rps: length(results) / ((end_time - start_time) / 1000),
+      errors: Enum.filter(results, fn r -> not r.success end)
+    }
+  end
+
+  defp run_load_test_user(user_id, target_fun, duration_ms, collector_pid, start_time) do
+    end_time = start_time + duration_ms
+
+    run_requests = fn loop ->
+      current_time = System.monotonic_time(:millisecond)
+      if current_time < end_time do
+        request_start = System.monotonic_time(:millisecond)
+
+        result = try do
+          target_fun.()
+          true
+        rescue
+          error -> {:error, error}
+        catch
+          :exit, reason -> {:exit, reason}
+        end
+
+        request_end = System.monotonic_time(:millisecond)
+
+        send(collector_pid, {:load_test_result, %{
+          user_id: user_id,
+          success: result == true,
+          error: if(result == true, do: nil, else: result),
+          response_time_ms: request_end - request_start,
+          timestamp: request_start
+        }})
+
+        # Small delay between requests
+        Process.sleep(Enum.random(10..50))
+        loop.(loop)
+      end
+    end
+
+    run_requests.(run_requests)
+  end
+
+  defp collect_load_test_results(remaining_workers, results) do
+    if remaining_workers == 0 do
+      results
+    else
+      receive do
+        {:load_test_result, result} ->
+          collect_load_test_results(remaining_workers, [result | results])
+      after
+        30000 ->  # 30 second timeout
+          results
+      end
+    end
+  end
+
+  # ===== Statistical Helpers =====
+
+  defp calculate_median(list) do
+    sorted = Enum.sort(list)
+    length = length(sorted)
+
+    if rem(length, 2) == 0 do
+      # Even number of elements
+      mid1 = Enum.at(sorted, div(length, 2) - 1)
+      mid2 = Enum.at(sorted, div(length, 2))
+      (mid1 + mid2) / 2
+    else
+      # Odd number of elements
+      Enum.at(sorted, div(length, 2))
+    end
+  end
+
+  defp calculate_std_dev(list) do
+    mean = Enum.sum(list) / length(list)
+    variance = Enum.reduce(list, 0, fn x, acc ->
+      acc + :math.pow(x - mean, 2)
+    end) / length(list)
+    :math.sqrt(variance)
+  end
+
+  defp calculate_avg_response_time(results) do
+    if length(results) > 0 do
+      Enum.sum(Enum.map(results, fn r -> r.response_time_ms end)) / length(results)
+    else
+      0
+    end
+  end
+
+  # ===== Utility Helpers =====
+
+  defp generate_test_name(module) do
+    base_name = module |> Module.split() |> List.last() |> Macro.underscore()
+    test_id = :crypto.strong_rand_bytes(4) |> Base.url_encode64(padding: false)
+    :"#{base_name}_test_#{test_id}"
+  end
+
+  @doc """
+  Capture logs during test execution for verification.
+  """
+  def capture_logs(fun) do
+    ExUnit.CaptureLog.capture_log(fun)
+  end
+
+  @doc """
+  Assert that a function completes within the specified time.
+  """
+  def assert_completes_within(fun, max_time_ms) do
+    start_time = System.monotonic_time(:millisecond)
+    result = fun.()
+    end_time = System.monotonic_time(:millisecond)
+    duration = end_time - start_time
+
+    if duration > max_time_ms do
+      ExUnit.Assertions.flunk("Function took #{duration}ms, expected <= #{max_time_ms}ms")
+    end
+
+    result
+  end
+
+  @doc """
+  Retry a function until it succeeds or max attempts reached.
+  """
+  def retry_until_success(fun, max_attempts \\ 5, delay_ms \\ 100) do
+    retry_loop = fn attempt, loop ->
+      if attempt > max_attempts do
+        {:error, :max_attempts_reached}
+      else
+        try do
+          case fun.() do
+            {:ok, result} -> {:ok, result}
+            {:error, _} = error ->
+              if attempt < max_attempts do
+                Process.sleep(delay_ms)
+                loop.(attempt + 1, loop)
+              else
+                error
+              end
+            result -> {:ok, result}
+          end
+        rescue
+          _error ->
+            if attempt < max_attempts do
+              Process.sleep(delay_ms)
+              loop.(attempt + 1, loop)
+            else
+              {:error, :function_failed}
+            end
+        end
+      end
+    end
+
+    retry_loop.(1, retry_loop)
+  end
+end

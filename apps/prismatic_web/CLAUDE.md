@@ -204,7 +204,7 @@ config :prismatic_web, PrismaticWebWeb.Endpoint,
     formats: [html: PrismaticWebWeb.ErrorHTML, json: PrismaticWebWeb.ErrorJSON],
     layout: false
   ],
-  pubsub_server: PrismaticWeb.PubSub,
+  pubsub_server: Prismatic.PubSub,
   live_view: [signing_salt: "secret"]
 
 # Authentication
@@ -271,7 +271,7 @@ defmodule PrismaticWebWeb.MetricsLive do
 
   def mount(_params, _session, socket) do
     # Subscribe to telemetry events
-    PrismaticWeb.PubSub.subscribe("metrics")
+    Prismatic.PubSub.subscribe("metrics")
 
     {:ok, assign(socket, :metrics, get_current_metrics())}
   end

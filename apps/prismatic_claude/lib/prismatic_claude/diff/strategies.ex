@@ -18,7 +18,13 @@ defmodule PrismaticClaude.Diff.Strategies do
 
   @diff_storage_base "evolution/diffs"
 
-  @type merge_strategy :: :prefer_proposed | :prefer_existing | :union_unique_by_key_path | :manual_resolve | :append | :prepend
+  @type merge_strategy ::
+          :prefer_proposed
+          | :prefer_existing
+          | :union_unique_by_key_path
+          | :manual_resolve
+          | :append
+          | :prepend
   @type diff_entry :: %{
     agent_id: String.t(),
     file_path: String.t(),

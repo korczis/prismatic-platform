@@ -44,12 +44,8 @@ jobs:
 
     strategy:
       matrix:
-        elixir: ['1.15.7', '1.16.3', '1.17.3']
-        otp: ['25.3', '26.2', '27.1']
-        exclude:
-          # OTP 25 is not supported by Elixir 1.17+
-          - elixir: '1.17.3'
-            otp: '25.3'
+        elixir: ['1.19.0']
+        otp: ['28.0']
 
     steps:
     - name: Checkout code
@@ -132,8 +128,8 @@ jobs:
     - name: Set up Elixir
       uses: erlef/setup-beam@v1
       with:
-        elixir-version: '1.17.3'
-        otp-version: '27.1'
+        elixir-version: '1.19.0'
+        otp-version: '28.0'
 
     - name: Cache dependencies
       uses: actions/cache@v3
@@ -180,8 +176,8 @@ jobs:
     - name: Set up Elixir
       uses: erlef/setup-beam@v1
       with:
-        elixir-version: '1.17.3'
-        otp-version: '27.1'
+        elixir-version: '1.19.0'
+        otp-version: '28.0'
 
     - name: Cache dependencies
       uses: actions/cache@v3
@@ -257,8 +253,8 @@ jobs:
     - name: Set up Elixir
       uses: erlef/setup-beam@v1
       with:
-        elixir-version: '1.17.3'
-        otp-version: '27.1'
+        elixir-version: '1.19.0'
+        otp-version: '28.0'
 
     - name: Cache dependencies
       uses: actions/cache@v3
@@ -288,6 +284,15 @@ jobs:
         MEILISEARCH_HOST: http://localhost:7700
         MEILISEARCH_API_KEY: test_key
 
+    - name: Test Mendel seed task
+      run: |
+        echo "🧬 Testing Mendel seed task..."
+        mix prismatic.seed.mendel --society "CI Test Society" --runs 1
+        echo "✅ Mendel seed task completed"
+      env:
+        DATABASE_URL: postgres://postgres:postgres@localhost:5432/prismatic_test
+        REDIS_URL: redis://localhost:6379
+
   e2e_tests:
     name: End-to-End Tests
     runs-on: ubuntu-latest
@@ -314,8 +319,8 @@ jobs:
     - name: Set up Elixir
       uses: erlef/setup-beam@v1
       with:
-        elixir-version: '1.17.3'
-        otp-version: '27.1'
+        elixir-version: '1.19.0'
+        otp-version: '28.0'
 
     - name: Cache dependencies
       uses: actions/cache@v3
@@ -353,8 +358,8 @@ jobs:
     - name: Set up Elixir
       uses: erlef/setup-beam@v1
       with:
-        elixir-version: '1.17.3'
-        otp-version: '27.1'
+        elixir-version: '1.19.0'
+        otp-version: '28.0'
 
     - name: Cache dependencies
       uses: actions/cache@v3
@@ -398,8 +403,8 @@ jobs:
     - name: Set up Elixir
       uses: erlef/setup-beam@v1
       with:
-        elixir-version: '1.17.3'
-        otp-version: '27.1'
+        elixir-version: '1.19.0'
+        otp-version: '28.0'
 
     - name: Cache dependencies
       uses: actions/cache@v3
@@ -437,8 +442,8 @@ jobs:
     - name: Set up Elixir
       uses: erlef/setup-beam@v1
       with:
-        elixir-version: '1.17.3'
-        otp-version: '27.1'
+        elixir-version: '1.19.0'
+        otp-version: '28.0'
 
     - name: Cache dependencies
       uses: actions/cache@v3

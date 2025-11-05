@@ -75,8 +75,8 @@ defmodule PrismaticWeb.LLM.HubLive do
 
     if connected?(socket) do
       # Subscribe to presence updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "llm:presence")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "llm:societies")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm:presence")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm:societies")
     end
 
     socket =

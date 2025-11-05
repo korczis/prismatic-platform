@@ -302,7 +302,7 @@ defmodule PrismaticClaude.Gateway do
     }
   end
 
-  defp format_organism_response(agent_response, %TaskContext{origin: protocol}, meta \\ %{}) do
+  defp format_organism_response(agent_response, %TaskContext{origin: protocol}, meta) do
     # Transform internal mycelial response back to external API format
     case protocol do
       "openai" -> format_as_openai_response(agent_response, meta)
@@ -311,7 +311,7 @@ defmodule PrismaticClaude.Gateway do
     end
   end
 
-  defp format_as_openai_response(agent_response, meta \\ %{}) do
+  defp format_as_openai_response(agent_response, meta) do
     content = extract_response_content(agent_response)
     usage = meta[:usage] || %{}
 
@@ -370,7 +370,7 @@ defmodule PrismaticClaude.Gateway do
     end
   end
 
-  defp format_as_ollama_response(agent_response, meta \\ %{}) do
+  defp format_as_ollama_response(agent_response, meta) do
     content = extract_response_content(agent_response)
     usage = meta[:usage] || %{}
 

@@ -174,7 +174,7 @@ def start(_type, _args) do
     PrismaticWeb.Repo,
 
     # Then PubSub
-    {Phoenix.PubSub, name: PrismaticWeb.PubSub},
+    {Phoenix.PubSub, name: Prismatic.PubSub},
 
     # Then Endpoint
     PrismaticWebWeb.Endpoint

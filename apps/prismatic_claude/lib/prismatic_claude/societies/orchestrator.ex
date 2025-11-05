@@ -110,7 +110,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   @impl true
   def init(_opts) do
     # Subscribe to launcher events for progress tracking
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "launcher:progress")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "launcher:progress")
 
     state = %{
       active_sessions: %{},
@@ -454,7 +454,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
       active_runs_count: length(session.active_runs)
     }
 
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "societies", {:society_progress, progress})
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "societies", {:society_progress, progress})
 
     # Emit telemetry
     :telemetry.execute([:society, :run, :progress], %{

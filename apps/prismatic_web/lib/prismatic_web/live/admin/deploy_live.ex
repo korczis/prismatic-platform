@@ -8,7 +8,7 @@ defmodule PrismaticWeb.Admin.DeployLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "deployment_events")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "deployment_events")
     end
 
     {:ok,

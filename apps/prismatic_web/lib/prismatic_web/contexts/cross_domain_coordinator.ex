@@ -378,7 +378,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       timestamp: DateTime.utc_now()
     }
 
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "cross_domain:osint", event)
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "cross_domain:osint", event)
 
     %{
       canonical_id: canonical_id,
@@ -408,7 +408,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       timestamp: DateTime.utc_now()
     }
 
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "cross_domain:enterprise", event)
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "cross_domain:enterprise", event)
 
     %{
       canonical_id: canonical_id,
@@ -440,7 +440,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       timestamp: DateTime.utc_now()
     }
 
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "cross_domain:legal", event)
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "cross_domain:legal", event)
 
     %{
       canonical_id: canonical_id,
@@ -470,7 +470,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       timestamp: DateTime.utc_now()
     }
 
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "cross_domain:ai", event)
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "cross_domain:ai", event)
 
     %{
       canonical_id: canonical_id,
@@ -854,7 +854,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       timestamp: DateTime.utc_now()
     }
 
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "cross_domain:metrics", event)
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "cross_domain:metrics", event)
   end
 
   defp schedule_health_check do

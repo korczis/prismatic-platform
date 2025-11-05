@@ -16,12 +16,13 @@ defmodule Prismatic.MycelialCase do
   end
 
   setup tags do
-    # Ensure PubSub is started
-    start_pubsub()
+    # Verify PubSub is available (should be started by application)
+    :ok = verify_pubsub()
 
-    # Ensure Runtime.Coordinator is started if not async
+    # Verify Coordinator is running (should be started by application)
+    # DO NOT start a new one - use the existing one from the application
     unless tags[:async] do
-      start_coordinator()
+      :ok = verify_coordinator()
     end
 
     # Subscribe to event topics if needed
@@ -32,32 +33,53 @@ defmodule Prismatic.MycelialCase do
     :ok
   end
 
-  def start_pubsub do
+  def verify_pubsub do
+    # Verify PubSub is available (should be started by application in test_helper.exs)
     case Process.whereis(Prismatic.PubSub) do
       nil ->
-        {:ok, _pid} =
-          Phoenix.PubSub.start_link(
-            name: Prismatic.PubSub,
-            adapter: Phoenix.PubSub.PG2
-          )
+        raise """
+        Prismatic.PubSub not found!
 
-        :ok
+        The application should start PubSub automatically in test_helper.exs.
+        Make sure test_helper.exs calls Application.ensure_all_started(:prismatic).
+        """
 
-      _pid ->
-        :ok
+      pid when is_pid(pid) ->
+        if Process.alive?(pid) do
+          # PubSub is running and healthy
+          :ok
+        else
+          raise "Prismatic.PubSub process exists but is not alive"
+        end
     end
   end
 
-  def start_coordinator do
+  def verify_coordinator do
     alias Prismatic.Runtime.Coordinator
 
+    # Verify Coordinator is running (should be started by application)
+    # DO NOT try to start a new one - that causes PubSub Registry visibility issues
     case Process.whereis(Coordinator) do
       nil ->
-        {:ok, _pid} = Coordinator.start_link([])
-        :ok
+        raise """
+        Prismatic.Runtime.Coordinator not found!
 
-      _pid ->
-        :ok
+        The application should start the Coordinator automatically.
+        Make sure test_helper.exs calls Application.ensure_all_started(:prismatic).
+
+        If you need to test Coordinator in isolation, use the coordinator directly
+        instead of starting a new instance.
+        """
+
+      pid when is_pid(pid) ->
+        if Process.alive?(pid) do
+          # Coordinator is running and healthy
+          # Give it a moment to fully initialize if just started
+          Process.sleep(50)
+          :ok
+        else
+          raise "Prismatic.Runtime.Coordinator process exists but is not alive"
+        end
     end
   end
 

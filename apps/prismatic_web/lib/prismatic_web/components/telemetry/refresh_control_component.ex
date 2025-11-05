@@ -42,8 +42,6 @@ defmodule PrismaticWeb.Components.Telemetry.RefreshControlComponent do
   """
   use Phoenix.Component
 
-  import PrismaticWeb.CoreComponents
-
   @doc """
   Renders the auto-refresh control panel with interval selection buttons.
 

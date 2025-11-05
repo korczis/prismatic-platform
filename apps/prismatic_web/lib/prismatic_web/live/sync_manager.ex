@@ -36,7 +36,7 @@ defmodule PrismaticWeb.SyncManager do
 
   require Logger
 
-  @pubsub PrismaticWeb.PubSub
+  @pubsub Prismatic.PubSub
 
   # Client API
 

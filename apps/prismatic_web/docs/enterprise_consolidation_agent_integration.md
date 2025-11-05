@@ -374,7 +374,7 @@ defmodule Enterprise.RealtimeAggregation do
 
   defp broadcast_update(subscribers, data) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "enterprise_updates",
       {:data_update, data}
     )
@@ -479,7 +479,7 @@ defmodule EnterpriseWeb.AgentIntegrationTest do
       {:ok, view, _html} = live(conn, ~p"/enterprise/risk")
 
       # Subscribe to PubSub updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "enterprise_updates")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "enterprise_updates")
 
       # Trigger data update
       Enterprise.RealtimeAggregation.trigger_update(:risk)
@@ -723,12 +723,12 @@ defmodule Enterprise.EventBus do
   """
 
   def subscribe(page_type) do
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "enterprise:#{page_type}")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "enterprise:#{page_type}")
   end
 
   def publish_agent_update(page_type, agent_id, data) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "enterprise:#{page_type}",
       {:agent_update, agent_id, data}
     )
@@ -736,7 +736,7 @@ defmodule Enterprise.EventBus do
 
   def publish_aggregated_data(page_type, aggregated_data) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "enterprise:#{page_type}",
       {:data_update, aggregated_data}
     )

@@ -39,7 +39,7 @@ curl -H "Authorization: Bearer $TOKEN" http://localhost:4000/api/observability/h
 Process.whereis(PrismaticWeb.Metrics.Collector)
 
 # Check PubSub subscriptions
-Phoenix.PubSub.subscribers(PrismaticWeb.PubSub, "observability_metrics")
+Phoenix.PubSub.subscribers(Prismatic.PubSub, "observability_metrics")
 ```
 
 **Solutions:**
@@ -288,10 +288,10 @@ top -p $(pgrep beam.smp)
 **Diagnosis:**
 ```elixir
 # Check PubSub status
-Process.whereis(PrismaticWeb.PubSub)
+Process.whereis(Prismatic.PubSub)
 
 # Test broadcasting
-Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "test", {:test, "message"})
+Phoenix.PubSub.broadcast(Prismatic.PubSub, "test", {:test, "message"})
 ```
 
 **Solutions:**

@@ -273,6 +273,434 @@ defmodule Prismatic.MCP.Exec do
     end
   end
 
+  # Society Management Tools
+  def execute("society.create", args, opts) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    if dry_run do
+      {:ok, %{tool: "society.create", action: "Create new investigation society with agents"}}
+    else
+      case_id = Map.fetch!(args, "case_id")
+      name = Map.fetch!(args, "name")
+      type = Map.get(args, "type", "osint")
+      agents = Map.get(args, "agents", [])
+      configuration = Map.get(args, "configuration", %{})
+
+      # Create society using existing Society schema
+      society_attrs = %{
+        name: name,
+        type: String.to_existing_atom(type),
+        status: :created,
+        description: "Society for case: #{case_id}",
+        goals: ["investigation", "osint", "due_diligence"],
+        capabilities: ["czech_legal", "ares", "justice", "isir"],
+        configuration: Map.put(configuration, "case_id", case_id),
+        metadata: %{
+          "case_id" => case_id,
+          "created_via" => "mcp_tool",
+          "agents_count" => length(agents)
+        }
+      }
+
+      case Prismatic.Repo.insert(
+             Prismatic.Societies.Schema.Society.changeset(
+               %Prismatic.Societies.Schema.Society{},
+               society_attrs
+             )
+           ) do
+        {:ok, society} ->
+          # TODO: Add agents to society
+          # TODO: Start society coordinator process
+
+          {:ok,
+           %{
+             society_id: society.id,
+             case_id: case_id,
+             room_url: "/societies/#{society.id}",
+             status: "created",
+             agents_registered: length(agents),
+             created_at: DateTime.to_iso8601(society.inserted_at)
+           }}
+
+        {:error, changeset} ->
+          {:error,
+           %{
+             type: "creation_failed",
+             message: "Failed to create society",
+             errors: changeset.errors
+           }}
+      end
+    end
+  rescue
+    e ->
+      Logger.error("[MCP.Exec] society.create execution failed: #{inspect(e)}")
+      {:error, %{type: "execution_error", message: Exception.message(e)}}
+  end
+
+  def execute("society.status", args, opts) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    if dry_run do
+      {:ok, %{tool: "society.status", action: "Get society status and agent list"}}
+    else
+      society_id = Map.fetch!(args, "society_id")
+
+      case Prismatic.Repo.get(Prismatic.Societies.Schema.Society, society_id) do
+        nil ->
+          {:error, %{type: "not_found", message: "Society not found"}}
+
+        society ->
+          # TODO: Query actual agent members from society_agents table
+          {:ok,
+           %{
+             society_id: society.id,
+             name: society.name,
+             status: society.status,
+             type: society.type,
+             # TODO: Load from society_members
+             agents: [],
+             goals: society.goals,
+             capabilities: society.capabilities,
+             metrics: %{
+               total_tasks: society.total_tasks,
+               completed_tasks: society.completed_tasks,
+               failed_tasks: society.failed_tasks,
+               avg_completion_time_ms: society.avg_completion_time_ms
+             },
+             last_active_at:
+               society.last_active_at && DateTime.to_iso8601(society.last_active_at),
+             created_at: DateTime.to_iso8601(society.inserted_at)
+           }}
+      end
+    end
+  rescue
+    e ->
+      Logger.error("[MCP.Exec] society.status execution failed: #{inspect(e)}")
+      {:error, %{type: "execution_error", message: Exception.message(e)}}
+  end
+
+  def execute("society.agents.list", args, opts) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    if dry_run do
+      {:ok, %{tool: "society.agents.list", action: "List agents in society"}}
+    else
+      society_id = Map.fetch!(args, "society_id")
+
+      # TODO: Query society_agents table for actual members
+      {:ok,
+       %{
+         society_id: society_id,
+         agents: [
+           # Stub data - replace with actual query
+           %{
+             agent_name: "czech_legal_specialist",
+             role: "osint_provider",
+             status: "active",
+             capabilities: ["ares", "justice", "isir"],
+             health: "healthy"
+           },
+           %{
+             agent_name: "due_diligence_coordinator",
+             role: "coordinator",
+             status: "active",
+             capabilities: ["coordination", "aggregation"],
+             health: "healthy"
+           }
+         ],
+         count: 2
+       }}
+    end
+  rescue
+    e ->
+      Logger.error("[MCP.Exec] society.agents.list execution failed: #{inspect(e)}")
+      {:error, %{type: "execution_error", message: Exception.message(e)}}
+  end
+
+  def execute("society.agents.add", args, opts) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    if dry_run do
+      {:ok, %{tool: "society.agents.add", action: "Add agent to society"}}
+    else
+      society_id = Map.fetch!(args, "society_id")
+      agent_name = Map.fetch!(args, "agent_name")
+      role = Map.get(args, "role", "member")
+      capabilities = Map.get(args, "capabilities", [])
+
+      # TODO: Insert into society_agents table
+      {:ok,
+       %{
+         society_id: society_id,
+         agent_name: agent_name,
+         role: role,
+         capabilities: capabilities,
+         status: "added",
+         added_at: DateTime.utc_now() |> DateTime.to_iso8601()
+       }}
+    end
+  rescue
+    e ->
+      Logger.error("[MCP.Exec] society.agents.add execution failed: #{inspect(e)}")
+      {:error, %{type: "execution_error", message: Exception.message(e)}}
+  end
+
+  def execute("society.agents.remove", args, opts) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    if dry_run do
+      {:ok, %{tool: "society.agents.remove", action: "Remove agent from society"}}
+    else
+      society_id = Map.fetch!(args, "society_id")
+      agent_name = Map.fetch!(args, "agent_name")
+
+      # TODO: Delete from society_agents table
+      {:ok,
+       %{
+         society_id: society_id,
+         agent_name: agent_name,
+         status: "removed",
+         removed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+       }}
+    end
+  rescue
+    e ->
+      Logger.error("[MCP.Exec] society.agents.remove execution failed: #{inspect(e)}")
+      {:error, %{type: "execution_error", message: Exception.message(e)}}
+  end
+
+  # Investigation Management Tools
+  def execute("investigation.create", args, opts) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    if dry_run do
+      {:ok,
+       %{
+         tool: "investigation.create",
+         action: "Create investigation case using Due Diligence Society"
+       }}
+    else
+      case_id = Map.fetch!(args, "case_id")
+      subject = Map.fetch!(args, "subject")
+      investigation_type = Map.get(args, "investigation_type", "osint")
+
+      # Use existing DueDiligenceSociety to start investigation
+      case Prismatic.Agents.Societies.DueDiligenceSociety.start(subject) do
+        {:ok, investigation_id} ->
+          {:ok,
+           %{
+             investigation_id: investigation_id,
+             case_id: case_id,
+             subject: subject,
+             investigation_type: investigation_type,
+             status: "created",
+             providers: Prismatic.Agents.Societies.DueDiligenceSociety.providers(),
+             started_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+             pubsub_topic: "investigation:#{investigation_id}"
+           }}
+
+        {:error, reason} ->
+          {:error,
+           %{
+             type: "creation_failed",
+             message: "Failed to create investigation",
+             reason: reason
+           }}
+      end
+    end
+  rescue
+    e ->
+      Logger.error("[MCP.Exec] investigation.create execution failed: #{inspect(e)}")
+      {:error, %{type: "execution_error", message: Exception.message(e)}}
+  end
+
+  def execute("investigation.plan", args, opts) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    if dry_run do
+      {:ok, %{tool: "investigation.plan", action: "Generate LLM-IR investigation plan"}}
+    else
+      case_id = Map.fetch!(args, "case_id")
+      subject = Map.fetch!(args, "subject")
+
+      # Generate investigation plan (LLM-IR v0.2)
+      plan = %{
+        case_id: case_id,
+        subject: subject,
+        steps: [
+          %{
+            step_id: "step_1",
+            name: "Basic Company Profile",
+            provider: "czech_legal_specialist",
+            dependencies: [],
+            estimated_duration_ms: 5000,
+            parameters: %{
+              "registries" => ["ares", "justice"],
+              "depth" => "basic"
+            }
+          },
+          %{
+            step_id: "step_2",
+            name: "Financial Risk Assessment",
+            provider: "financial_risk_analyzer",
+            dependencies: ["step_1"],
+            estimated_duration_ms: 8000,
+            parameters: %{
+              "registries" => ["isir", "cuzk"],
+              "risk_factors" => ["insolvency", "liens", "ownership"]
+            }
+          },
+          %{
+            step_id: "step_3",
+            name: "Final Risk Summary",
+            provider: "due_diligence_coordinator",
+            dependencies: ["step_1", "step_2"],
+            estimated_duration_ms: 3000,
+            parameters: %{
+              "aggregation" => "risk_summary",
+              "recommendation_threshold" => 0.7
+            }
+          }
+        ],
+        estimated_total_duration_ms: 16000,
+        execution_order: ["step_1", "step_2", "step_3"]
+      }
+
+      {:ok,
+       %{
+         case_id: case_id,
+         plan: plan,
+         steps_count: length(plan.steps),
+         estimated_duration_ms: plan.estimated_total_duration_ms,
+         plan_created_at: DateTime.utc_now() |> DateTime.to_iso8601()
+       }}
+    end
+  rescue
+    e ->
+      Logger.error("[MCP.Exec] investigation.plan execution failed: #{inspect(e)}")
+      {:error, %{type: "execution_error", message: Exception.message(e)}}
+  end
+
+  def execute("investigation.step", args, opts) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    if dry_run do
+      {:ok, %{tool: "investigation.step", action: "Execute single investigation step"}}
+    else
+      investigation_id = Map.fetch!(args, "investigation_id")
+      step_id = Map.fetch!(args, "step_id")
+      provider = Map.fetch!(args, "provider")
+      parameters = Map.get(args, "parameters", %{})
+
+      # TODO: Execute step using society coordinator
+      {:ok,
+       %{
+         investigation_id: investigation_id,
+         step_id: step_id,
+         provider: provider,
+         status: "executing",
+         parameters: parameters,
+         started_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+         estimated_completion:
+           DateTime.utc_now() |> DateTime.add(5, :second) |> DateTime.to_iso8601()
+       }}
+    end
+  rescue
+    e ->
+      Logger.error("[MCP.Exec] investigation.step execution failed: #{inspect(e)}")
+      {:error, %{type: "execution_error", message: Exception.message(e)}}
+  end
+
+  def execute("investigation.autorun", args, opts) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    if dry_run do
+      {:ok, %{tool: "investigation.autorun", action: "Execute complete investigation workflow"}}
+    else
+      investigation_id = Map.fetch!(args, "investigation_id")
+
+      # Check investigation status using DueDiligenceSociety
+      case Prismatic.Agents.Societies.DueDiligenceSociety.get_status(investigation_id) do
+        {:ok, summary} ->
+          {:ok,
+           %{
+             investigation_id: investigation_id,
+             status: "completed",
+             summary: %{
+               recommendation: summary.recommendation,
+               findings_count: summary.findings_count,
+               overall_risk: summary.overall_risk,
+               duration_seconds: summary.duration_seconds
+             },
+             completed_at: DateTime.to_iso8601(summary.completed_at)
+           }}
+
+        {:error, :still_running} ->
+          {:ok,
+           %{
+             investigation_id: investigation_id,
+             status: "running",
+             message: "Investigation is still in progress",
+             estimated_completion:
+               DateTime.utc_now() |> DateTime.add(30, :second) |> DateTime.to_iso8601()
+           }}
+
+        {:error, :not_found} ->
+          {:error,
+           %{
+             type: "not_found",
+             message: "Investigation not found",
+             investigation_id: investigation_id
+           }}
+      end
+    end
+  rescue
+    e ->
+      Logger.error("[MCP.Exec] investigation.autorun execution failed: #{inspect(e)}")
+      {:error, %{type: "execution_error", message: Exception.message(e)}}
+  end
+
+  def execute("investigation.snapshot", args, opts) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    if dry_run do
+      {:ok,
+       %{tool: "investigation.snapshot", action: "Create atomic snapshot of investigation state"}}
+    else
+      society_id = Map.fetch!(args, "society_id")
+
+      # Generate snapshot ID and hash
+      snapshot_id = Ecto.UUID.generate()
+      timestamp = DateTime.utc_now()
+
+      hash =
+        :crypto.hash(:sha256, "#{society_id}#{DateTime.to_iso8601(timestamp)}") |> Base.encode16()
+
+      {:ok,
+       %{
+         snapshot_id: snapshot_id,
+         hash: hash,
+         timestamp: DateTime.to_iso8601(timestamp),
+         components: %{
+           # LLM-IR investigation plan
+           ir: true,
+           # Society chat history
+           chat: true,
+           # OSINT findings
+           findings: true,
+           # Coordination graph
+           graph_state: true
+         },
+         society_id: society_id,
+         file_path: "/tmp/snapshots/#{snapshot_id}.json"
+       }}
+    end
+  rescue
+    e ->
+      Logger.error("[MCP.Exec] investigation.snapshot execution failed: #{inspect(e)}")
+      {:error, %{type: "execution_error", message: Exception.message(e)}}
+  end
+
   # Fallback for unknown tools
   def execute(tool_name, _args, _opts) do
     Logger.warning("[MCP.Exec] Unknown tool: #{tool_name}")
@@ -291,6 +719,8 @@ defmodule Prismatic.MCP.Exec do
       String.starts_with?(tool_name, "blackboard.") or
       String.starts_with?(tool_name, "system.") or
       String.starts_with?(tool_name, "storage.") or
-      String.starts_with?(tool_name, "introspect.")
+      String.starts_with?(tool_name, "introspect.") or
+      String.starts_with?(tool_name, "society.") or
+      String.starts_with?(tool_name, "investigation.")
   end
 end

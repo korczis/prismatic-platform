@@ -40,7 +40,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
       Enum.each(navigator_topics, fn topic ->
         # Send message to topic and verify it's handled
         test_message = {:test_message, "test_data"}
-        PubSub.broadcast(PrismaticWeb.PubSub, topic, test_message)
+        PubSub.broadcast(Prismatic.PubSub, topic, test_message)
 
         :timer.sleep(50)
         # Navigator should still be alive (even if it doesn't handle the test message)
@@ -64,7 +64,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
       Enum.each(dashboard_topics, fn topic ->
         # Send test message to verify subscription
         test_message = {:test_message, "dashboard_test"}
-        PubSub.broadcast(PrismaticWeb.PubSub, topic, test_message)
+        PubSub.broadcast(Prismatic.PubSub, topic, test_message)
 
         :timer.sleep(50)
         # Dashboard should still be alive
@@ -88,7 +88,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         execution_time_ms: 250
       }
 
-      PubSub.broadcast(PrismaticWeb.PubSub, "ops:operations", {:operation_completed, execution})
+      PubSub.broadcast(Prismatic.PubSub, "ops:operations", {:operation_completed, execution})
 
       :timer.sleep(100)
 
@@ -108,7 +108,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         "Redis" => %{health: :healthy, metrics: %{memory_usage: 45}}
       }
 
-      PubSub.broadcast(PrismaticWeb.PubSub, "ops:system_health", {:system_health_updated, health_data})
+      PubSub.broadcast(Prismatic.PubSub, "ops:system_health", {:system_health_updated, health_data})
 
       :timer.sleep(100)
 
@@ -137,7 +137,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         sla_progress: 10
       }
 
-      PubSub.broadcast(PrismaticWeb.PubSub, "ops:incidents", {:incident_created, incident})
+      PubSub.broadcast(Prismatic.PubSub, "ops:incidents", {:incident_created, incident})
 
       :timer.sleep(100)
 
@@ -175,7 +175,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         }
       ]
 
-      PubSub.broadcast(PrismaticWeb.PubSub, "ops:metrics", {:metrics_updated, metrics})
+      PubSub.broadcast(Prismatic.PubSub, "ops:metrics", {:metrics_updated, metrics})
 
       :timer.sleep(100)
 
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         }
       ]
 
-      PubSub.broadcast(PrismaticWeb.PubSub, "ops:queue", {:queue_updated, updated_queue})
+      PubSub.broadcast(Prismatic.PubSub, "ops:queue", {:queue_updated, updated_queue})
 
       :timer.sleep(100)
 
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         storage_percentage: 82.3
       }
 
-      PubSub.broadcast(PrismaticWeb.PubSub, "ops:resources", {:resources_updated, resources})
+      PubSub.broadcast(Prismatic.PubSub, "ops:resources", {:resources_updated, resources})
 
       :timer.sleep(100)
 
@@ -258,7 +258,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         classification_level: "top_secret"
       }
 
-      PubSub.broadcast(PrismaticWeb.PubSub, "ops:audit_events", {:audit_event, event})
+      PubSub.broadcast(Prismatic.PubSub, "ops:audit_events", {:audit_event, event})
 
       :timer.sleep(100)
 
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
 
       Enum.each(["ops:operations", "ops:metrics", "ops:executions"], fn topic ->
         Enum.each(invalid_messages, fn msg ->
-          PubSub.broadcast(PrismaticWeb.PubSub, topic, msg)
+          PubSub.broadcast(Prismatic.PubSub, topic, msg)
         end)
       end)
 
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
 
       Enum.each(topics, fn topic ->
         Enum.each(malformed_messages, fn msg ->
-          PubSub.broadcast(PrismaticWeb.PubSub, topic, msg)
+          PubSub.broadcast(Prismatic.PubSub, topic, msg)
         end)
       end)
 
@@ -372,7 +372,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
           inserted_at: DateTime.utc_now()
         }
 
-        PubSub.broadcast(PrismaticWeb.PubSub, "ops:operations", {:operation_completed, execution})
+        PubSub.broadcast(Prismatic.PubSub, "ops:operations", {:operation_completed, execution})
       end)
 
       :timer.sleep(500)
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
           }
         ]
 
-        PubSub.broadcast(PrismaticWeb.PubSub, "ops:metrics", {:metrics_updated, metrics})
+        PubSub.broadcast(Prismatic.PubSub, "ops:metrics", {:metrics_updated, metrics})
       end)
 
       :timer.sleep(500)
@@ -421,15 +421,15 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
           Task.async(fn ->
             # Health update
             health = %{"Service_#{i}" => %{health: :healthy, metrics: %{value: i}}}
-            PubSub.broadcast(PrismaticWeb.PubSub, "ops:system_health", {:system_health_updated, health})
+            PubSub.broadcast(Prismatic.PubSub, "ops:system_health", {:system_health_updated, health})
 
             # Incident update
             incident = %{id: "INC-#{i}", title: "Test Incident #{i}", severity: :low}
-            PubSub.broadcast(PrismaticWeb.PubSub, "ops:incidents", {:incident_created, incident})
+            PubSub.broadcast(Prismatic.PubSub, "ops:incidents", {:incident_created, incident})
 
             # Resource update
             resources = %{cpu_percentage: rem(i * 10, 100), memory_percentage: rem(i * 15, 100)}
-            PubSub.broadcast(PrismaticWeb.PubSub, "ops:resources", {:resources_updated, resources})
+            PubSub.broadcast(Prismatic.PubSub, "ops:resources", {:resources_updated, resources})
           end)
         end)
 
@@ -464,7 +464,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
 
       # Send in order
       Enum.each(executions, fn execution ->
-        PubSub.broadcast(PrismaticWeb.PubSub, "ops:operations", {:operation_completed, execution})
+        PubSub.broadcast(Prismatic.PubSub, "ops:operations", {:operation_completed, execution})
         # Small delay to ensure ordering
         :timer.sleep(10)
       end)
@@ -495,7 +495,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
       ]
 
       Enum.each(updates, fn {msg_type, incident} ->
-        PubSub.broadcast(PrismaticWeb.PubSub, "ops:incidents", {msg_type, incident})
+        PubSub.broadcast(Prismatic.PubSub, "ops:incidents", {msg_type, incident})
         :timer.sleep(20)
       end)
 
@@ -530,7 +530,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         inserted_at: DateTime.utc_now()
       }
 
-      PubSub.broadcast(PrismaticWeb.PubSub, "ops:operations", {:operation_completed, execution})
+      PubSub.broadcast(Prismatic.PubSub, "ops:operations", {:operation_completed, execution})
 
       :timer.sleep(100)
 
@@ -551,7 +551,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         "Database" => %{health: :warning, metrics: %{slow_queries: 8}}
       }
 
-      PubSub.broadcast(PrismaticWeb.PubSub, "ops:system_health", {:system_health_updated, health_data})
+      PubSub.broadcast(Prismatic.PubSub, "ops:system_health", {:system_health_updated, health_data})
 
       :timer.sleep(150)
 
@@ -594,7 +594,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
 
       # Send many rapid messages
       Enum.each(1..100, fn i ->
-        PubSub.broadcast(PrismaticWeb.PubSub, "ops:metrics", {:metrics_updated, [%{id: i}]})
+        PubSub.broadcast(Prismatic.PubSub, "ops:metrics", {:metrics_updated, [%{id: i}]})
       end)
 
       :timer.sleep(500)
@@ -620,7 +620,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
       ]
 
       Enum.each(dashboard_only_messages, fn {topic, message} ->
-        PubSub.broadcast(PrismaticWeb.PubSub, topic, message)
+        PubSub.broadcast(Prismatic.PubSub, topic, message)
       end)
 
       :timer.sleep(100)
@@ -644,7 +644,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
       ]
 
       Enum.each(events, fn event ->
-        PubSub.broadcast(PrismaticWeb.PubSub, "ops:audit_events", {:audit_event, event})
+        PubSub.broadcast(Prismatic.PubSub, "ops:audit_events", {:audit_event, event})
       end)
 
       :timer.sleep(100)
@@ -678,7 +678,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         }
       ]
 
-      PubSub.broadcast(PrismaticWeb.PubSub, "ops:metrics", {:metrics_updated, metrics})
+      PubSub.broadcast(Prismatic.PubSub, "ops:metrics", {:metrics_updated, metrics})
 
       :timer.sleep(100)
 
@@ -707,7 +707,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
       ]
 
       Enum.each(health_updates, fn health ->
-        PubSub.broadcast(PrismaticWeb.PubSub, "ops:system_health", {:system_health_updated, health})
+        PubSub.broadcast(Prismatic.PubSub, "ops:system_health", {:system_health_updated, health})
         :timer.sleep(50)
       end)
 
@@ -741,7 +741,7 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         }
 
         # Simulate backend publishing completion
-        PubSub.broadcast(PrismaticWeb.PubSub, "ops:operations", {:operation_completed, execution_result})
+        PubSub.broadcast(Prismatic.PubSub, "ops:operations", {:operation_completed, execution_result})
 
         :timer.sleep(100)
 

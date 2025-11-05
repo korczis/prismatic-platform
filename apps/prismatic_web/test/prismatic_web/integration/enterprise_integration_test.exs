@@ -139,7 +139,7 @@ defmodule PrismaticWeb.EnterpriseIntegrationTest do
 
       # Simulate enterprise-wide update
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "enterprise_updates",
         {:enterprise_metrics_update, %{timestamp: DateTime.utc_now()}}
       )

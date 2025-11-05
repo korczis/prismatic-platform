@@ -19,8 +19,8 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:black_ops")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:audit_events")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:black_ops")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:audit_events")
     end
 
     # Test user (Tomas Korcak) with admin privileges

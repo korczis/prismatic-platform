@@ -258,7 +258,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
 
     search_results = execute_search_intelligence(target_email, operation_profile)
 
-    # Phase 2: Business Intelligence  
+    # Phase 2: Business Intelligence
     send(
       parent_pid,
       {:investigation_progress, analysis_id, 25,

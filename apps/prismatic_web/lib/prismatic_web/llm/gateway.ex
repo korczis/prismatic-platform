@@ -273,6 +273,90 @@ defmodule PrismaticWeb.LLM.Gateway do
     GenServer.call(__MODULE__, {:stop_stream, stream_ref})
   end
 
+  @doc """
+  Execute a request on a specific runtime.
+
+  ## Parameters
+
+    * `runtime` - Runtime identifier (string or atom)
+    * `arguments` - Request arguments map
+
+  ## Returns
+
+    * `{:ok, result}` - Request executed successfully
+    * `{:error, reason}` - Failed to execute request
+
+  ## Examples
+
+      iex> PrismaticWeb.LLM.Gateway.execute_request("ollama", %{prompt: "Hello"})
+      {:ok, %{response: "Hi there!"}}
+  """
+  @spec execute_request(binary() | runtime(), map()) :: {:ok, term()} | {:error, term()}
+  def execute_request(runtime, arguments) when is_binary(runtime) do
+    # Convert string runtime to atom safely
+    runtime_atom =
+      case runtime do
+        "ollama" -> :ollama
+        "llamacpp" -> :llamacpp
+        "lmstudio" -> :lmstudio
+        "auto" -> :auto
+        _ -> {:error, :invalid_runtime}
+      end
+
+    case runtime_atom do
+      {:error, _} = error -> error
+      atom -> execute_request(atom, arguments)
+    end
+  end
+
+  def execute_request(runtime, arguments) when runtime in [:ollama, :llamacpp, :lmstudio, :auto] do
+    GenServer.call(__MODULE__, {:execute_request, runtime, arguments}, 10_000)
+  end
+
+  @doc """
+  Get overall Gateway health status.
+
+  ## Returns
+
+    Health status map with aggregated runtime health
+
+  ## Examples
+
+      iex> PrismaticWeb.LLM.Gateway.health_check()
+      %{
+        status: :healthy,
+        runtimes: %{
+          ollama: %{status: :healthy, latency_ms: 45},
+          llamacpp: %{status: :unknown},
+          lmstudio: %{status: :unknown}
+        },
+        gateway_uptime_seconds: 3600
+      }
+  """
+  @spec health_check() :: map()
+  def health_check do
+    all_health = get_all_health_status()
+
+    # Determine overall status
+    overall_status =
+      cond do
+        Enum.any?(all_health, fn {_runtime, health} -> health[:status] == :healthy end) ->
+          :healthy
+
+        Enum.all?(all_health, fn {_runtime, health} -> health[:status] == :unknown end) ->
+          :unknown
+
+        true ->
+          :degraded
+      end
+
+    %{
+      status: overall_status,
+      runtimes: all_health,
+      checked_at: DateTime.utc_now()
+    }
+  end
+
   # Server Callbacks
 
   @impl true
@@ -515,6 +599,52 @@ defmodule PrismaticWeb.LLM.Gateway do
 
         updated_state = %{state | active_streams: remaining_streams}
         {:reply, :ok, updated_state}
+    end
+  end
+
+  @impl true
+  def handle_call({:execute_request, runtime, arguments}, _from, state) do
+    case get_adapter_for_runtime(runtime, state) do
+      {:ok, {adapter_module, adapter_state}} ->
+        # Execute request using the adapter's chat function
+        prompt = Map.get(arguments, "prompt", Map.get(arguments, :prompt, ""))
+
+        case adapter_module.chat(prompt, %{}, adapter_state: adapter_state) do
+          {:ok, response} ->
+            {:reply, {:ok, %{response: response}}, state}
+
+          {:error, reason} = error ->
+            Logger.warning("[LLM.Gateway] Request execution failed: #{inspect(reason)}")
+
+            :telemetry.execute(
+              [:llm_gateway, :error],
+              %{},
+              %{
+                operation: :execute_request,
+                error_type: :execution_failed,
+                runtime: runtime,
+                details: %{reason: reason}
+              }
+            )
+
+            {:reply, error, state}
+        end
+
+      {:error, reason} = error ->
+        Logger.warning("[LLM.Gateway] Runtime not found: #{inspect(reason)}")
+
+        :telemetry.execute(
+          [:llm_gateway, :error],
+          %{},
+          %{
+            operation: :execute_request,
+            error_type: :runtime_not_found,
+            runtime: runtime,
+            details: %{reason: reason}
+          }
+        )
+
+        {:reply, error, state}
     end
   end
 

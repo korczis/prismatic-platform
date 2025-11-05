@@ -18,9 +18,9 @@ defmodule PrismaticWeb.Apps.AppLive do
   @impl true
   def mount(%{"slug" => slug}, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:registry")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:health")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:registry")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:health")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:metrics")
     end
 
     user = socket.assigns[:current_user]
@@ -65,7 +65,7 @@ defmodule PrismaticWeb.Apps.AppLive do
     case result do
       {:ok, app} ->
         if connected?(socket) do
-          Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:app:#{app.id}")
+          Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:app:#{app.id}")
         end
 
         socket =

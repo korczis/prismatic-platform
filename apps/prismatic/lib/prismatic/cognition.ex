@@ -1454,8 +1454,10 @@ defmodule Prismatic.Cognition do
     {from_time, to_time} = calculate_time_range(timeframe)
 
     # Count inter-agent collaboration events
+    # Using string table name to avoid cross-app schema dependency
+    # (prismatic compiles before prismatic_web, so schema module unavailable at compile time)
     collaboration_count =
-      from(c in Prismatic.Societies.Schema.SocietyCollaboration,
+      from(c in "society_collaborations",
         where:
           c.society_id == ^society_id and
             c.started_at >= ^from_time and
@@ -1628,8 +1630,8 @@ defmodule Prismatic.Cognition do
     try do
       # Check if blackboard module is available (from prismatic_claude)
       if Code.ensure_loaded?(PrismaticClaude.Blackboard) do
-        # Get all frame data
-        frames = PrismaticClaude.Blackboard.list_frames()
+        # Get all frame data (using apply/3 for cross-app safety)
+        frames = apply(PrismaticClaude.Blackboard, :list_frames, [])
 
         %{
           frames: frames,

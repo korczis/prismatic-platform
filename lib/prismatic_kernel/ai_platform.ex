@@ -101,7 +101,7 @@ defmodule Prismatic.Kernel.AiPlatform do
   def init(opts) do
     # Subscribe to system events
     Phoenix.PubSub.subscribe(Prismatic.Kernel.PubSub, "kernel:*")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "llm_hub")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_hub")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:*")
     Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:*")
 

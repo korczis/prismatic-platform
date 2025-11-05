@@ -687,7 +687,7 @@ defmodule Prismatic.Agents.Mendel do
       changes: changes
     }
 
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "prismatic:mendel", event)
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "prismatic:mendel", event)
   end
 
   ## Persistence

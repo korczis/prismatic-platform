@@ -143,7 +143,7 @@ defmodule PrismaticWeb.LLM.Client.Stub do
     topic = "llm:#{provider}:#{society_id}:#{channel_id}"
 
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       topic,
       {:new_message, message}
     )

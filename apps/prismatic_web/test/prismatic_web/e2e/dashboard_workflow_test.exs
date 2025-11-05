@@ -22,7 +22,11 @@ defmodule PrismaticWeb.E2E.DashboardWorkflowTest do
       # assert_redirect dashboard_view, ~p"/dashboard"
 
       # Step 3: Navigate to adapters
-      # {:ok, adapters_view, _html} = dashboard_view |> element("a", "Adapters") |> render_click() |> follow_redirect(conn)
+      # {:ok, adapters_view, _html} =
+      #   dashboard_view
+      #   |> element("a", "Adapters")
+      #   |> render_click()
+      #   |> follow_redirect(conn)
       # assert has_element?(adapters_view, "h1", "Adapters")
 
       # Simplified assertion for demonstration

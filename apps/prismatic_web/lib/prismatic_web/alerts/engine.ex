@@ -13,9 +13,9 @@ defmodule PrismaticWeb.Alerts.Engine do
 
   use GenServer
 
+  alias Prismatic.PubSub
   alias PrismaticWeb.Alerts.Alert
   alias PrismaticWeb.Alerts.Rule
-  alias PrismaticWeb.PubSub
   alias PrismaticWeb.Telemetry.Observability
 
   require Logger

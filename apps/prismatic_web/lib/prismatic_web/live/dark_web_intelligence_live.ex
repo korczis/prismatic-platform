@@ -50,9 +50,9 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     socket =
       if connected?(socket) do
         # Subscribe to dark web intelligence updates
-        Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "darkweb_threats")
-        Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "threat_intelligence")
-        Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "credential_leaks")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "darkweb_threats")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "threat_intelligence")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "credential_leaks")
 
         # Schedule periodic updates for threat data
         :timer.send_interval(@update_interval, self(), :update_threat_data)

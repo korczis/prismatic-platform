@@ -14,9 +14,8 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticClaude.Energy
-  alias PrismaticClaude.NutrientFlow
-  alias PrismaticClaude.Symbiosis
+  # Note: PrismaticClaude modules called dynamically via apply/3
+  # to avoid compile-time dependency warnings (cross-app compilation order)
 
   require Logger
 
@@ -64,7 +63,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     comp_a_atom = String.to_existing_atom(comp_a)
     comp_b_atom = String.to_existing_atom(comp_b)
 
-    case Symbiosis.optimize_mutualism({comp_a_atom, comp_b_atom}) do
+    case safe_optimize_mutualism({comp_a_atom, comp_b_atom}) do
       :ok ->
         socket =
           socket
@@ -100,7 +99,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
   end
 
   defp load_nutrient_flow_metrics(socket) do
-    state = NutrientFlow.get_state()
+    state = safe_get_nutrient_flow_state()
 
     metrics = %{
       total_flows: map_size(state.active_flows),
@@ -123,8 +122,8 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
   end
 
   defp load_energy_metrics(socket) do
-    state = Energy.get_state()
-    {:ok, ecosystem_efficiency} = Energy.measure_efficiency()
+    state = safe_get_energy_state()
+    {:ok, ecosystem_efficiency} = safe_measure_energy_efficiency()
 
     metrics = %{
       total_energy: state.total_energy,
@@ -157,8 +156,8 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
   end
 
   defp load_symbiosis_metrics(socket) do
-    {:ok, ecosystem} = Symbiosis.ecosystem_health()
-    {:ok, relationships} = Symbiosis.list_relationships()
+    {:ok, ecosystem} = safe_get_ecosystem_health()
+    {:ok, relationships} = safe_list_relationships()
 
     # Group relationships by type
     relationship_types =
@@ -215,12 +214,6 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     |> Enum.take(5)
   end
 
-  defp health_color(:healthy), do: "text-green-600"
-  defp health_color(:degraded), do: "text-yellow-600"
-  defp health_color(:unhealthy), do: "text-orange-600"
-  defp health_color(:critical), do: "text-red-600"
-  defp health_color(_), do: "text-gray-600"
-
   defp health_badge(:healthy), do: "bg-green-100 text-green-800"
   defp health_badge(:degraded), do: "bg-yellow-100 text-yellow-800"
   defp health_badge(:unhealthy), do: "bg-orange-100 text-orange-800"
@@ -238,6 +231,81 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     |> Atom.to_string()
     |> String.split("_")
     |> Enum.map_join(" ", &String.capitalize/1)
+  end
+
+  # Safe PrismaticClaude Calls - Cross-App Defensive Pattern
+  #
+  # Using apply/3 to avoid compile-time dependency warnings between
+  # prismatic_web and prismatic_claude apps (compilation order issue).
+
+  defp safe_get_nutrient_flow_state do
+    if Code.ensure_loaded?(PrismaticClaude.NutrientFlow) do
+      apply(PrismaticClaude.NutrientFlow, :get_state, [])
+    else
+      # Safe default structure
+      %{active_flows: %{}, flow_history: []}
+    end
+  end
+
+  defp safe_get_energy_state do
+    if Code.ensure_loaded?(PrismaticClaude.Energy) do
+      apply(PrismaticClaude.Energy, :get_state, [])
+    else
+      # Safe default structure
+      %{
+        total_energy: 0,
+        reserves: 0,
+        allocated: 0,
+        consumed: 0,
+        production_rate: 0,
+        consumption_rate: 0,
+        energy_saving_mode: false,
+        component_allocation: %{}
+      }
+    end
+  end
+
+  defp safe_measure_energy_efficiency do
+    if Code.ensure_loaded?(PrismaticClaude.Energy) do
+      apply(PrismaticClaude.Energy, :measure_efficiency, [])
+    else
+      # Safe default structure
+      {:ok, %{efficiency_score: 0.0, utilization: 0.0}}
+    end
+  end
+
+  defp safe_get_ecosystem_health do
+    if Code.ensure_loaded?(PrismaticClaude.Symbiosis) do
+      apply(PrismaticClaude.Symbiosis, :ecosystem_health, [])
+    else
+      # Safe default structure
+      {:ok,
+       %{
+         total_relationships: 0,
+         healthy: 0,
+         degraded: 0,
+         unhealthy: 0,
+         broken: 0,
+         overall_health: :unknown
+       }}
+    end
+  end
+
+  defp safe_list_relationships do
+    if Code.ensure_loaded?(PrismaticClaude.Symbiosis) do
+      apply(PrismaticClaude.Symbiosis, :list_relationships, [])
+    else
+      # Safe default structure
+      {:ok, %{}}
+    end
+  end
+
+  defp safe_optimize_mutualism(pair) do
+    if Code.ensure_loaded?(PrismaticClaude.Symbiosis) do
+      apply(PrismaticClaude.Symbiosis, :optimize_mutualism, [pair])
+    else
+      {:error, :module_not_available}
+    end
   end
 
   # ===== Render Function =====

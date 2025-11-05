@@ -203,7 +203,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
 
     # Broadcast to PubSub
     PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       @pubsub_topic,
       {:violation_recorded, entry}
     )
@@ -223,7 +223,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
 
     # Broadcast to PubSub
     PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       @pubsub_topic,
       {:storage_op_recorded, entry}
     )
@@ -244,7 +244,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
 
     # Broadcast to PubSub
     PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       @pubsub_topic,
       {:ab_result_recorded, entry}
     )
@@ -298,7 +298,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
     {:reply, {:ok, markdown}, state}
   end
 
-  def handle_call(:reset, _from, state) do
+  def handle_call(:reset, _from, _state) do
     new_state = %{
       violations: [],
       storage_ops: [],

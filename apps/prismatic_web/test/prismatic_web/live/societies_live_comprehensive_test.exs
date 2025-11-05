@@ -30,7 +30,7 @@ defmodule PrismaticWeb.SocietiesLiveComprehensiveTest do
       {:ok, _view, _html} = live(conn, ~p"/societies")
 
       # Verify subscriptions by broadcasting and checking state updates
-      Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "societies", {:society_progress, %{completed: 5, total: 10}})
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, "societies", {:society_progress, %{completed: 5, total: 10}})
 
       # If subscribed, the view should receive the message
       assert true

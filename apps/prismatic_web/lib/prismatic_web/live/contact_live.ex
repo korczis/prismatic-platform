@@ -21,7 +21,7 @@ defmodule PrismaticWeb.ContactLive do
   def mount(_params, session, socket) do
     # Alpine-Mycelial: Subscribe to blackboard topic for cross-module coordination
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, @blackboard_topic)
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, @blackboard_topic)
     end
 
     # Alpine-Mycelial: Telemetry event for contact page mount
@@ -75,7 +75,7 @@ defmodule PrismaticWeb.ContactLive do
 
         # Alpine-Mycelial: Broadcast inquiry submitted event for cross-module awareness
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           @blackboard_topic,
           {:inquiry_submitted,
            %{
@@ -111,7 +111,7 @@ defmodule PrismaticWeb.ContactLive do
 
         # Alpine-Mycelial: Broadcast inquiry error event (for analytics)
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           @blackboard_topic,
           {:inquiry_failed,
            %{

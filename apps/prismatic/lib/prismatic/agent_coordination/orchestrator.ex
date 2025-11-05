@@ -844,8 +844,8 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
   defp get_task_retry_count(workflow, task_id) do
     # Try to get retry count from workflow state, default to 1
     try do
-      case Workflow.get_task_retry_count(workflow, task_id) do
-        {:ok, count} -> count
+      case Workflow.get_task(workflow, task_id) do
+        %{retry_count: count} -> count
         _ -> 1
       end
     rescue

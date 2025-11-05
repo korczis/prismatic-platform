@@ -759,6 +759,85 @@ defmodule PrismaticStorage do
   end
 
   @doc """
+  Performs a search operation with automatic Meilisearch → ETS failover.
+
+  If Meilisearch is unavailable or unhealthy, automatically falls back to ETS
+  for degraded-mode search functionality.
+
+  ## Examples
+
+      # Full-text search with automatic failover
+      iex> PrismaticStorage.search("user query", filters: %{category: "docs"})
+      {:ok, results, %{adapter_used: :meilisearch, degraded: false}}
+
+      # When Meilisearch is down, falls back to ETS
+      iex> PrismaticStorage.search("user query")
+      {:ok, results, %{adapter_used: :ets, degraded: true, primary_error: :adapter_unhealthy}}
+
+  """
+  @spec search(binary(), keyword()) :: {:ok, term(), map()} | {:error, error()}
+  def search(query_string, opts \\ []) do
+    search_spec = Keyword.get(opts, :filters, %{}) |> Map.put(:query, query_string)
+
+    Router.execute_with_failover(
+      :meilisearch,
+      [:ets],
+      :query,
+      [search_spec, opts]
+    )
+  end
+
+  @doc """
+  Performs a graph traversal operation with automatic KuzuDB → Ecto failover.
+
+  If KuzuDB is unavailable or unhealthy, automatically falls back to Ecto (PostgreSQL)
+  for degraded-mode graph operations.
+
+  ## Examples
+
+      # Graph traversal with automatic failover
+      iex> PrismaticStorage.graph_query({:traverse, start_node: "user:1", depth: 3})
+      {:ok, graph_data, %{adapter_used: :kuzudb, degraded: false}}
+
+      # When KuzuDB is down, falls back to Ecto
+      iex> PrismaticStorage.graph_query({:traverse, start_node: "user:1", depth: 2})
+      {:ok, graph_data, %{adapter_used: :ecto, degraded: true, primary_error: :connection_failed}}
+
+  """
+  @spec graph_query(term(), keyword()) :: {:ok, term(), map()} | {:error, error()}
+  def graph_query(graph_spec, opts \\ []) do
+    Router.execute_with_failover(
+      :kuzudb,
+      [:ecto],
+      :query,
+      [graph_spec, opts]
+    )
+  end
+
+  @doc """
+  Performs a query operation with custom primary → fallback configuration.
+
+  Generic failover function that allows specifying custom adapter chains.
+
+  ## Examples
+
+      # Custom failover chain
+      iex> PrismaticStorage.query_with_failover(:meilisearch, [:ets, :ecto], {:search, "query"})
+      {:ok, results, %{adapter_used: :ets, degraded: true}}
+
+  """
+  @spec query_with_failover(adapter_name(), [adapter_name()], term(), keyword()) ::
+          {:ok, term(), map()} | {:error, error()}
+  def query_with_failover(primary_adapter, fallback_adapters, query_spec, opts \\ []) do
+    Router.execute_with_failover(
+      primary_adapter,
+      fallback_adapters,
+      :query,
+      [query_spec, opts]
+    )
+  end
+
+  @doc """
   Enables or disables an adapter.
 
   Manages adapter state transitions gracefully.

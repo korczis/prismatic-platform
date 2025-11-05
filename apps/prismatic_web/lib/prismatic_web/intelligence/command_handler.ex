@@ -294,7 +294,7 @@ defmodule PrismaticWeb.Intelligence.CommandHandler do
       timestamp: DateTime.utc_now()
     }
 
-    PubSub.broadcast(PrismaticWeb.PubSub, "intelligence_export", {event_type, event_data})
+    PubSub.broadcast(Prismatic.PubSub, "intelligence_export", {event_type, event_data})
   end
 
   defp success_response(export_id, parsed_args) do

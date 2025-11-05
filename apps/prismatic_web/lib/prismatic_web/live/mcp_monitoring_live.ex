@@ -25,9 +25,9 @@ defmodule PrismaticWeb.MCPMonitoringLive do
     if connected?(socket) do
       # Subscribe to MCP-related PubSub topics
       try do
-        Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:system")
-        Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:agents")
-        Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:coordination")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:system")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:agents")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:coordination")
 
         # Schedule periodic metric updates
         Process.send_after(self(), :update_metrics, 1000)

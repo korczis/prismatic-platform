@@ -239,7 +239,7 @@ defmodule PrismaticWeb.Prompts.Executor do
       payload: payload
     }
 
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, topic, {:prompt_execution, event})
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, {:prompt_execution, event})
   end
 
   @doc """

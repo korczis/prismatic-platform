@@ -9,7 +9,7 @@ defmodule RealtimeTest do
     # Test 1: MCP System Events
     IO.puts("1️⃣  Testing MCP system events...")
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "mcp:broadcast",
       {:pubsub_event, "test_event", %{
         message: "🏹 ARCHER SUPREME - Real-time test event",
@@ -23,7 +23,7 @@ defmodule RealtimeTest do
     # Test 2: Chat Messages
     IO.puts("\n2️⃣  Testing chat messages...")
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "mcp:chat",
       {:chat_message, %{
         from: "ARCHER SUPREME",
@@ -40,7 +40,7 @@ defmodule RealtimeTest do
     IO.puts("\n3️⃣  Testing agent progress updates...")
     for progress <- [25, 50, 75, 100] do
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "mcp:agents",
         {:agent_progress, %{
           agent_id: "test-agent-#{:rand.uniform(1000)}",
@@ -57,7 +57,7 @@ defmodule RealtimeTest do
     # Test 4: Blackboard Frames
     IO.puts("\n4️⃣  Testing blackboard frame events...")
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "blackboard:frames",
       {:frame_created, %{
         id: "frame-#{System.unique_integer([:positive])}",
@@ -73,7 +73,7 @@ defmodule RealtimeTest do
     # Test 5: Activations
     IO.puts("\n5️⃣  Testing activation events...")
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "blackboard:activations",
       {:activation_completed, %{
         id: "activation-#{System.unique_integer([:positive])}",

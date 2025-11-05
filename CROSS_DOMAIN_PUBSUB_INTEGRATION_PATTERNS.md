@@ -16,14 +16,14 @@ The prismatic-platform implements a sophisticated multi-layered PubSub architect
 
 | PubSub System | Application | Purpose | Topic Count |
 |---------------|-------------|---------|-------------|
-| **PrismaticWeb.PubSub** | prismatic_web | Main web application coordination | 80+ |
+| **Prismatic.PubSub** | prismatic_web | Main web application coordination | 80+ |
 | **Prismatic.AgentPubSub** | prismatic_agents | Multi-agent coordination | 15+ |
 | **PrismaticKernel.PubSub** | prismatic_kernel | AI platform coordination | 20+ |
 | **Prismatic.PubSub** | Cross-platform | General platform coordination | 50+ |
 
 ### 1.2 Complete Topic Inventory by Domain
 
-#### **Web Application Domain (PrismaticWeb.PubSub)**
+#### **Web Application Domain (Prismatic.PubSub)**
 
 **Core System Topics:**
 ```
@@ -185,7 +185,7 @@ metrics:storage
 ```elixir
 # In LiveView
 Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:updates")
-Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "agents:#{agent_id}")
+Phoenix.PubSub.subscribe(Prismatic.PubSub, "agents:#{agent_id}")
 
 # Agent broadcasts completion
 Phoenix.PubSub.broadcast(Prismatic.AgentPubSub, "agent:updates", {:task_completed, result})
@@ -316,7 +316,7 @@ this.handleEvent('dashboard_update', (data) => {
 
 ```mermaid
 graph TD
-    A[PrismaticWeb.PubSub] --> B[Client LiveViews]
+    A[Prismatic.PubSub] --> B[Client LiveViews]
     A --> C[Real-time Dashboards]
     A --> D[System Monitoring]
     
@@ -448,7 +448,7 @@ metrics = %{
 
 # Broadcast to monitoring dashboards
 Phoenix.PubSub.broadcast(
-  PrismaticWeb.PubSub,
+  Prismatic.PubSub,
   "system:metrics",
   {:metrics_update, metrics}
 )
@@ -484,7 +484,7 @@ end
 ```elixir
 def terminate(_reason, socket) do
   # Clean up subscriptions
-  Phoenix.PubSub.unsubscribe(PrismaticWeb.PubSub, "topic")
+  Phoenix.PubSub.unsubscribe(Prismatic.PubSub, "topic")
   :ok
 end
 ```

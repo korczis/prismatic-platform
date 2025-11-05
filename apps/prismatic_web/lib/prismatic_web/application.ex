@@ -33,7 +33,8 @@ defmodule PrismaticWeb.Application do
     children = [
       PrismaticWeb.Telemetry,
       PrismaticWeb.Repo,
-      {Phoenix.PubSub, name: PrismaticWeb.PubSub},
+      # Phoenix.PubSub already started by prismatic app - reuse it
+      # {Phoenix.PubSub, name: Prismatic.PubSub},
       # Redis connection pool for caching and session storage (PLAT-2040)
       PrismaticWeb.Redis,
       # User authentication ETS cache (10x performance improvement)

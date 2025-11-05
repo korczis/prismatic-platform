@@ -39,8 +39,8 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       channel_topic = "llm:#{@provider}:#{@society_id}:#{@channel_id}"
       presence_topic = "llm:presence:#{@provider}:#{@society_id}:#{@channel_id}"
 
-      assert PrismaticWeb.PubSub |> Phoenix.PubSub.subscribers(channel_topic) |> length() > 0
-      assert PrismaticWeb.PubSub |> Phoenix.PubSub.subscribers(presence_topic) |> length() > 0
+      assert Prismatic.PubSub |> Phoenix.PubSub.subscribers(channel_topic) |> length() > 0
+      assert Prismatic.PubSub |> Phoenix.PubSub.subscribers(presence_topic) |> length() > 0
     end
 
     test "tracks user presence on mount", %{conn: conn} do
@@ -288,7 +288,7 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       }
 
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "llm:#{@provider}:#{@society_id}:#{@channel_id}",
         {:new_message, message}
       )

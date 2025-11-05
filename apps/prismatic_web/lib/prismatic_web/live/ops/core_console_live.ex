@@ -21,8 +21,8 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:commands")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:system")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:commands")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:system")
     end
 
     socket =
@@ -695,7 +695,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
   defp check_pubsub_health do
     # Verify PubSub is running
-    if Process.whereis(PrismaticWeb.PubSub), do: :healthy, else: :unhealthy
+    if Process.whereis(Prismatic.PubSub), do: :healthy, else: :unhealthy
   rescue
     _ -> :unhealthy
   end

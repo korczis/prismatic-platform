@@ -853,7 +853,7 @@ defmodule PrismaticWeb.McpController do
     with {:ok, topic} <- validate_topic(params["topic"]),
          {:ok, event} <- build_pubsub_event(params) do
       # Broadcast to PubSub
-      Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, topic, {:pubsub_event, event[:event_type], event})
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, {:pubsub_event, event[:event_type], event})
 
       duration = System.monotonic_time() - start_time
       emit_telemetry(:pub, :stop, %{duration: duration, topic: topic}, %{})
@@ -1919,14 +1919,14 @@ defmodule PrismaticWeb.McpController do
       {:ok, _stored_message} ->
         # Broadcast to PubSub for real-time UI updates
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           channel,
           {:chat_message, message_data}
         )
 
         # Also broadcast to general mcp:chat topic
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           "mcp:chat",
           {:chat_message, message_data}
         )

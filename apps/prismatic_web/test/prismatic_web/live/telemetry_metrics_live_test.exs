@@ -46,7 +46,7 @@ defmodule PrismaticWeb.TelemetryMetricsLiveTest do
 
       # Broadcasting to telemetry:metrics topic should update the view
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "telemetry:metrics",
         {:violation_recorded, %{channel: :irc, reason: "test", timestamp: DateTime.utc_now()}}
       )
@@ -291,7 +291,7 @@ defmodule PrismaticWeb.TelemetryMetricsLiveTest do
 
       # Directly broadcast to PubSub topic
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "telemetry:metrics",
         {:violation_recorded, %{channel: :irc, reason: "PubSub test", timestamp: DateTime.utc_now()}}
       )
@@ -309,7 +309,7 @@ defmodule PrismaticWeb.TelemetryMetricsLiveTest do
 
       # Broadcast storage operation
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "telemetry:metrics",
         {:storage_op_recorded, %{operation: :write, key: "test", latency: 3.5, timestamp: DateTime.utc_now()}}
       )
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.TelemetryMetricsLiveTest do
 
       # Broadcast A/B result
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "telemetry:metrics",
         {:ab_result_recorded,
          %{run_id: "run_123", cohort: "experimental", fitness_score: 0.93, timestamp: DateTime.utc_now()}}

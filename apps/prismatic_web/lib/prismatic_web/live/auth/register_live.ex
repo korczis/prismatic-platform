@@ -21,7 +21,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
   def mount(_params, session, socket) do
     # Alpine-Mycelial: Subscribe to blackboard topic for cross-module coordination
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, @blackboard_topic)
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, @blackboard_topic)
     end
 
     # Alpine-Mycelial: Telemetry event for registration page mount
@@ -67,7 +67,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
 
         # Alpine-Mycelial: Broadcast registration event for cross-module awareness
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           @blackboard_topic,
           {:user_registered, %{user_id: user.id, email: user.email, name: user.name}}
         )

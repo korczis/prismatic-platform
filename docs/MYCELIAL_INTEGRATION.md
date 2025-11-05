@@ -1034,7 +1034,7 @@ assign(socket, :loading, true)  # May re-render entire page unnecessarily
 def mount(_params, _session, socket) do
   if connected?(socket) do
     # Subscribe to 7 topics
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "storage_metrics")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "storage_metrics")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:system")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:adapters")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "quality:gates")
@@ -1096,7 +1096,7 @@ def handle_event("search", %{"search" => %{"query" => query}}, socket) do
 
   # PubSub broadcast
   Phoenix.PubSub.broadcast(
-    PrismaticWeb.PubSub,
+    Prismatic.PubSub,
     "agent_registry:updates",
     {:search_performed, %{query: query, result_count: length(filtered_agents)}}
   )

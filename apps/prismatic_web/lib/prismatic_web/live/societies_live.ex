@@ -13,13 +13,16 @@ defmodule PrismaticWeb.SocietiesLive do
   """
   use PrismaticWeb, :live_view
 
+  alias PrismaticClaude.Agents.RegistryClient
   alias PrismaticWeb.Components.SocietyForm
+
+  require Logger
 
   @impl true
   def mount(_params, _session, socket) do
     # Subscribe to real-time updates
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "societies")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ab_results")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "ab_results")
 
     socket =
       socket
@@ -412,7 +415,7 @@ defmodule PrismaticWeb.SocietiesLive do
 
   defp load_available_agents do
     # Load from actual agent registry
-    case PrismaticClaude.Agents.RegistryClient.list_agents() do
+    case safe_list_agents() do
       {:ok, agents} ->
         # Convert to format expected by UI
         Enum.map(agents, fn agent ->
@@ -508,6 +511,16 @@ defmodule PrismaticWeb.SocietiesLive do
       diff < 3600 -> "#{div(diff, 60)}m ago"
       diff < 86_400 -> "#{div(diff, 3600)}h ago"
       true -> "#{div(diff, 86_400)}d ago"
+    end
+  end
+
+  # Safe PrismaticClaude Calls - Cross-App Defensive Pattern
+
+  defp safe_list_agents do
+    if Code.ensure_loaded?(RegistryClient) do
+      apply(RegistryClient, :list_agents, [])
+    else
+      {:error, :module_not_available}
     end
   end
 end

@@ -183,7 +183,7 @@ Repo.insert!(investigation)
 
 # Broadcast update
 Phoenix.PubSub.broadcast(
-  PrismaticWeb.PubSub,
+  Prismatic.PubSub,
   "investigations:updates",
   {:investigation_created, investigation}
 )

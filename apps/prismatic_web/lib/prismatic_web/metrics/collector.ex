@@ -20,7 +20,7 @@ defmodule PrismaticWeb.Metrics.Collector do
 
   require Logger
 
-  @pubsub_name PrismaticWeb.PubSub
+  @pubsub_name Prismatic.PubSub
 
   # 1 second
   @update_interval 1_000
@@ -274,7 +274,11 @@ defmodule PrismaticWeb.Metrics.Collector do
       timestamp: DateTime.utc_now()
     }
 
-    PubSub.broadcast(@pubsub_name, "observability_metrics", {:metrics_update, metrics})
+    # Safely broadcast - handle case where PubSub is shutting down
+    case PubSub.broadcast(@pubsub_name, "observability_metrics", {:metrics_update, metrics}) do
+      :ok -> :ok
+      {:error, _reason} -> :ok
+    end
 
     {:noreply, state}
   end

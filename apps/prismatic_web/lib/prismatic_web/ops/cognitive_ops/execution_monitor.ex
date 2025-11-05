@@ -224,7 +224,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
 
     # Broadcast metrics update
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "cognitive_ops:metrics",
       {:training_metrics, execution_id, metric_entry, convergence_status}
     )
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
 
     # Broadcast resource update
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "cognitive_ops:resources",
       {:resource_utilization, execution_id, utilization_entry}
     )
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
 
   defp broadcast_execution_event(event_type, data) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "cognitive_ops:executions",
       {String.to_atom(event_type), data}
     )

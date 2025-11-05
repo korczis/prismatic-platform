@@ -32,6 +32,8 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
   """
   use PrismaticWeb, :live_view
 
+  # Note: PrismaticClaude.Telemetry.Metrics is called dynamically via apply/3
+  # to avoid compile-time dependency warnings (cross-app compilation order)
   alias PrismaticClaude.Telemetry.Metrics
   alias PrismaticWeb.Components.Telemetry.AbStatisticsComponent
   alias PrismaticWeb.Components.Telemetry.ConnectionHeartbeatComponent
@@ -43,13 +45,14 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to telemetry metrics updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "telemetry:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "telemetry:metrics")
     end
 
     # Load initial metrics (nutrient acquisition)
-    violation_summary = Metrics.get_violation_summary()
-    storage_performance = Metrics.get_storage_performance()
-    ab_statistics = Metrics.get_ab_statistics()
+    # Using apply/3 to avoid compile-time dependency warnings
+    violation_summary = safe_get_violation_summary()
+    storage_performance = safe_get_storage_performance()
+    ab_statistics = safe_get_ab_statistics()
 
     socket =
       socket
@@ -78,7 +81,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
 
   @impl true
   def handle_info({:violation_recorded, _entry}, socket) do
-    violation_summary = Metrics.get_violation_summary()
+    violation_summary = safe_get_violation_summary()
 
     socket =
       socket
@@ -91,7 +94,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
   end
 
   def handle_info({:storage_op_recorded, _entry}, socket) do
-    storage_performance = Metrics.get_storage_performance()
+    storage_performance = safe_get_storage_performance()
 
     socket =
       socket
@@ -103,7 +106,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
   end
 
   def handle_info({:ab_result_recorded, _entry}, socket) do
-    ab_statistics = Metrics.get_ab_statistics()
+    ab_statistics = safe_get_ab_statistics()
 
     socket =
       socket
@@ -114,11 +117,32 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
     {:noreply, socket}
   end
 
+  # Auto-Refresh Handler
+  def handle_info(:auto_refresh, socket) do
+    # Refresh all metrics
+    violation_summary = safe_get_violation_summary()
+    storage_performance = safe_get_storage_performance()
+    ab_statistics = safe_get_ab_statistics()
+
+    socket =
+      socket
+      |> assign(:violation_summary, violation_summary)
+      |> assign(:storage_performance, storage_performance)
+      |> assign(:ab_statistics, ab_statistics)
+      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:connected, connected?(socket))
+      |> push_event("update-violation-chart", %{data: format_violation_trend(violation_summary)})
+      # Schedule next refresh
+      |> schedule_refresh()
+
+    {:noreply, socket}
+  end
+
   # User Actions
 
   @impl true
   def handle_event("export_json", _params, socket) do
-    case Metrics.export_json() do
+    case safe_export_json() do
       {:ok, json} ->
         socket =
           push_event(socket, "phx:download", %{
@@ -135,7 +159,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
   end
 
   def handle_event("export_markdown", _params, socket) do
-    case Metrics.export_markdown() do
+    case safe_export_markdown() do
       {:ok, markdown} ->
         socket =
           push_event(socket, "phx:download", %{
@@ -152,11 +176,11 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
   end
 
   def handle_event("reset_metrics", _params, socket) do
-    case Metrics.reset() do
+    case safe_reset_metrics() do
       :ok ->
-        violation_summary = Metrics.get_violation_summary()
-        storage_performance = Metrics.get_storage_performance()
-        ab_statistics = Metrics.get_ab_statistics()
+        violation_summary = safe_get_violation_summary()
+        storage_performance = safe_get_storage_performance()
+        ab_statistics = safe_get_ab_statistics()
 
         socket =
           socket
@@ -183,28 +207,6 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
     socket =
       socket
       |> assign(:refresh_interval, interval)
-      |> schedule_refresh()
-
-    {:noreply, socket}
-  end
-
-  # Auto-Refresh Handler
-
-  def handle_info(:auto_refresh, socket) do
-    # Refresh all metrics
-    violation_summary = Metrics.get_violation_summary()
-    storage_performance = Metrics.get_storage_performance()
-    ab_statistics = Metrics.get_ab_statistics()
-
-    socket =
-      socket
-      |> assign(:violation_summary, violation_summary)
-      |> assign(:storage_performance, storage_performance)
-      |> assign(:ab_statistics, ab_statistics)
-      |> assign(:last_updated, DateTime.utc_now())
-      |> assign(:connected, connected?(socket))
-      |> push_event("update-violation-chart", %{data: format_violation_trend(violation_summary)})
-      # Schedule next refresh
       |> schedule_refresh()
 
     {:noreply, socket}
@@ -333,5 +335,82 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
   defp cancel_refresh(socket) do
     # No timer to cancel
     socket
+  end
+
+  # Safe Telemetry.Metrics Calls - Cross-App Defensive Pattern
+  #
+  # Using apply/3 to avoid compile-time dependency warnings between
+  # prismatic_web and prismatic_claude apps (compilation order issue).
+  #
+  # Pattern: Check if module is loaded, call dynamically, provide safe defaults.
+
+  defp safe_get_violation_summary do
+    if Code.ensure_loaded?(Metrics) do
+      apply(Metrics, :get_violation_summary, [])
+    else
+      # Safe default structure
+      %{
+        violations: [],
+        total_count: 0,
+        by_type: %{},
+        trend: [],
+        recent: []
+      }
+    end
+  end
+
+  defp safe_get_storage_performance do
+    if Code.ensure_loaded?(Metrics) do
+      apply(Metrics, :get_storage_performance, [])
+    else
+      # Safe default structure
+      %{
+        total_operations: 0,
+        average_latency_ms: 0,
+        success_rate: 100.0,
+        by_adapter: %{},
+        recent_operations: []
+      }
+    end
+  end
+
+  defp safe_get_ab_statistics do
+    if Code.ensure_loaded?(Metrics) do
+      apply(Metrics, :get_ab_statistics, [])
+    else
+      # Safe default structure
+      %{
+        total_tests: 0,
+        total_evaluations: 0,
+        average_score: 0.0,
+        by_test: %{},
+        recent_results: []
+      }
+    end
+  end
+
+  defp safe_export_json do
+    if Code.ensure_loaded?(Metrics) do
+      apply(Metrics, :export_json, [])
+    else
+      {:error, :module_not_available}
+    end
+  end
+
+  defp safe_export_markdown do
+    if Code.ensure_loaded?(Metrics) do
+      apply(Metrics, :export_markdown, [])
+    else
+      {:error, :module_not_available}
+    end
+  end
+
+  defp safe_reset_metrics do
+    if Code.ensure_loaded?(Metrics) do
+      apply(Metrics, :reset, [])
+    else
+      # Idempotent - return success even if module not available
+      :ok
+    end
   end
 end

@@ -68,9 +68,9 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   @impl true
   def init(opts) do
     # Subscribe to society and agent events
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "societies:*")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:*")
     Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:*")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "llm_hub:societies")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_hub:societies")
 
     state = %{
       status: :initializing,
@@ -1049,7 +1049,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   defp notify_societies(message, societies) do
     Enum.each(societies, fn {society_id, _society} ->
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "societies:#{society_id}",
         {:coordinator_message, message}
       )

@@ -39,7 +39,7 @@ defmodule PrismaticWeb.Intelligence.Aggregator do
     broadcast_progress = Keyword.get(opts, :broadcast, false)
 
     if broadcast_progress do
-      PubSub.broadcast(PrismaticWeb.PubSub, "intelligence_export", {:progress, %{stage: "discovery", progress: 0}})
+      PubSub.broadcast(Prismatic.PubSub, "intelligence_export", {:progress, %{stage: "discovery", progress: 0}})
     end
 
     with {:ok, file_tree} <- discover_files(),
@@ -57,7 +57,7 @@ defmodule PrismaticWeb.Intelligence.Aggregator do
 
       if broadcast_progress do
         PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           "intelligence_export",
           {:progress, %{stage: "complete", progress: 100, intelligence: intelligence}}
         )
@@ -126,7 +126,7 @@ defmodule PrismaticWeb.Intelligence.Aggregator do
               progress = round(index / total_files * 100)
 
               PubSub.broadcast(
-                PrismaticWeb.PubSub,
+                Prismatic.PubSub,
                 "intelligence_export",
                 {:progress, %{stage: "analysis", progress: progress, current_file: file.path}}
               )
