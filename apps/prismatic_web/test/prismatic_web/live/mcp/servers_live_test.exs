@@ -12,11 +12,16 @@ defmodule PrismaticWeb.Mcp.ServersLiveTest do
   """
   use PrismaticWeb.ConnCase
 
+  import Mox
   import Phoenix.LiveViewTest
 
-  alias PrismaticClaude.McpAutoLoader
+  # Use mock instead of real implementation
+  alias PrismaticClaude.McpAutoLoaderMock, as: McpAutoLoader
 
   @moduletag :live_view
+
+  # Set up mocks before each test
+  setup :verify_on_exit!
 
   setup do
     # Mock MCP configuration
