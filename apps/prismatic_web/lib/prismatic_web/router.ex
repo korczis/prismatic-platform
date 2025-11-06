@@ -142,9 +142,17 @@ defmodule PrismaticWeb.Router do
   scope "/", PrismaticWeb do
     pipe_through :browser
 
-    # Root route - Prismatic Catch landing page (public, no navigation)
+    # Root route - Investigation Platform (Slack-like OSINT interface with top navbar)
+    # Uses full-width layout to accommodate fixed sidebar
+    live_session :default,
+      root_layout: {PrismaticWeb.Layouts, :root},
+      layout: {PrismaticWeb.Layouts, :app_fullwidth} do
+      live "/", InvestigationDashboardLive, :index
+    end
+
+    # Prismatic Catch landing page (public, no navigation)
     live_session :landing, root_layout: {PrismaticWeb.Layouts, :landing} do
-      live "/", CatchLive, :index
+      live "/catch", CatchLive, :index
       live "/contact", ContactLive, :index
       # Enhanced Alpine-Mycelial Framework 2.0 Landing Page
       live "/landing-enhanced", LandingLiveEnhanced, :index
@@ -177,9 +185,6 @@ defmodule PrismaticWeb.Router do
 
     # Prometheus metrics endpoint for monitoring (less strict rate limiting)
     get "/metrics", MetricsController, :index
-
-    # Prismatic Catch - Trust verification landing page (public access)
-    live "/catch", CatchLive, :index
   end
 
   # Monitoring routes
@@ -362,6 +367,10 @@ defmodule PrismaticWeb.Router do
     live "/mcp/monitoring", MCPMonitoringLive, :index
     live "/mcp/servers", Mcp.ServersLive, :index
     live "/mcp/servers/:id", Mcp.ServerDetailLive, :show
+    live "/mcp/tools", Mcp.ToolsLive, :index
+    live "/mcp/runs", Mcp.RunsLive, :index
+    live "/mcp/events", Mcp.EventsLive, :index
+    live "/mcp/blackboard", Mcp.BlackboardLive, :index
     live "/mcp/health", Mcp.HealthLive, :index
     live "/mcp/config", Mcp.ConfigLive, :index
 
@@ -569,6 +578,17 @@ defmodule PrismaticWeb.Router do
 
     # Crawler Dashboard - Real-time idner.cz crawler monitoring
     live "/crawler", CrawlerLive, :index
+
+    # Czech Crawler Dashboard - Real-time Czech public data crawler monitoring
+    live "/czech-crawler", CzechCrawlerLive, :index
+
+    # Czech Entities Search - Entity search and exploration UI
+    live "/czech-entities", CzechEntitiesLive, :index
+    get "/czech-entities/export/csv", CzechEntitiesController, :export_csv
+    get "/czech-entities/export/json", CzechEntitiesController, :export_json
+
+    # Investigation Platform routes (root is /, also accessible via /investigations)
+    # NOTE: Primary route is defined earlier at line ~352
 
     # Agent System Monitoring
     live "/agents/monitoring", AgentMonitoringLive, :index

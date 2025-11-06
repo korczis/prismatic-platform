@@ -76,6 +76,7 @@ import VoiceTestHook from './voice_test_hook.js';
 import KernelHooks from './kernel-hooks.js';
 import MCPHooks from './mcp-hooks.js';
 import SocietyChatHooks from './hooks/society_chat.js';
+import CzechCrawlerCharts from './hooks/czech_crawler_charts.js';
 
 const {
   ChatInterface,
@@ -3455,6 +3456,12 @@ Hooks.CommandInput = SocietyChatHooks.CommandInput;
 Hooks.MessageNotifications = SocietyChatHooks.MessageNotifications;
 Hooks.ProgressVisualization = SocietyChatHooks.ProgressVisualization;
 Hooks.AgentStatusIndicator = SocietyChatHooks.AgentStatus;
+
+// Add Czech Crawler Chart hooks
+Hooks.EntityTimelineChart = CzechCrawlerCharts.EntityTimelineChart;
+Hooks.SourceActivityChart = CzechCrawlerCharts.SourceActivityChart;
+Hooks.RateLimitGaugeChart = CzechCrawlerCharts.RateLimitGaugeChart;
+Hooks.ProcessingPerformanceChart = CzechCrawlerCharts.ProcessingPerformanceChart;
 
 export { ChartUtils };
 export default Hooks;

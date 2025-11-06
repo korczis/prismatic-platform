@@ -250,7 +250,44 @@ defmodule PrismaticWeb.Components.Navigation do
             ]}
           />
           
-    <!-- 4. Data (Storage, Indexy: Kuzu, Meili, Ecto datasets) -->
+    <!-- 4. MCP (Model Context Protocol) -->
+          <.nav_dropdown
+            id="mcp-dropdown"
+            label="MCP"
+            icon="server-stack"
+            current_page={@current_page}
+            badge="LIVE"
+            badge_color="green"
+            items={[
+              %{
+                label: "MCP Servers",
+                href: "/mcp/servers",
+                description: "Server registry and health monitoring"
+              },
+              %{
+                label: "MCP Tools",
+                href: "/mcp/tools",
+                description: "Available tool registry and execution"
+              },
+              %{
+                label: "MCP Runs",
+                href: "/mcp/runs",
+                description: "Execution history and results"
+              },
+              %{
+                label: "MCP Events",
+                href: "/mcp/events",
+                description: "Real-time event stream"
+              },
+              %{
+                label: "Blackboard",
+                href: "/mcp/blackboard",
+                description: "Shared knowledge coordination"
+              }
+            ]}
+          />
+          
+    <!-- 5. Data (Storage, Indexy: Kuzu, Meili, Ecto datasets) -->
           <.nav_dropdown
             id="data-dropdown"
             label="Data"
@@ -1457,6 +1494,12 @@ defmodule PrismaticWeb.Components.Navigation do
           current_page={@current_page}
         />
         <.quick_nav_link href="/osint" icon="🌐" label="OSINT Hub" current_page={@current_page} />
+        <.quick_nav_link
+          href="/czech-crawler"
+          icon="🇨🇿"
+          label="Czech Crawler"
+          current_page={@current_page}
+        />
         
     <!-- AI & Automation -->
         <.quick_nav_link href="/llm" icon="🤖" label="AI Hub" current_page={@current_page} />
@@ -1497,6 +1540,12 @@ defmodule PrismaticWeb.Components.Navigation do
     <!-- Platform Management -->
         <.quick_nav_link href="/adapters" icon="🔧" label="Storage" current_page={@current_page} />
         <.quick_nav_link href="/kernel" icon="🛡️" label="Kernel" current_page={@current_page} />
+        <.quick_nav_link
+          href="/mcp/servers"
+          icon="🔌"
+          label="MCP"
+          current_page={@current_page}
+        />
         <.quick_nav_link
           href="/blackboard"
           icon="🧠"

@@ -41,6 +41,13 @@ ExUnit.start()
 # Configure Mox for mocking
 Mox.defmock(PrismaticWeb.Test.AgentRegistryMock, for: PrismaticWeb.Test.AgentRegistryBehavior)
 
+# Define stubs for MCP modules used in LiveView tests
+# These allow tests to use expect/stub without requiring full behavior implementations
+Mox.defmock(Prismatic.MCP.Tools.BlackboardMock, for: Prismatic.MCP.Tools.BlackboardBehavior)
+Mox.defmock(Prismatic.MCP.ServerMock, for: Prismatic.MCP.ServerBehavior)
+Mox.defmock(PrismaticClaude.McpAutoLoaderMock, for: PrismaticClaude.McpAutoLoaderBehavior)
+Mox.defmock(Prismatic.MCP.ExecutionHistoryMock, for: Prismatic.MCP.ExecutionHistoryBehavior)
+
 # Configure Ecto Sandbox for concurrent test isolation
 Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, :manual)
 Ecto.Adapters.SQL.Sandbox.mode(PrismaticWeb.Repo, :manual)
