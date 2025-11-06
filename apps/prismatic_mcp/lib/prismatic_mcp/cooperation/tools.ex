@@ -86,7 +86,7 @@ defmodule PrismaticMcp.Cooperation.Tools do
     }
 
     case Blackboard.post_frame(frame) do
-      :ok ->
+      {:ok, _result} ->
         Logger.info("Posted cooperation event to blackboard: #{event_id}")
         {:ok, event_id}
 

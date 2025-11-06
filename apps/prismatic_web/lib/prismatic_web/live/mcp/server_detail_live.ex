@@ -11,7 +11,14 @@ defmodule PrismaticWeb.Mcp.ServerDetailLive do
   """
   use PrismaticWeb, :live_view
 
-  alias PrismaticClaude.McpAutoLoader
+  # Dependency injection for testability
+  # In tests, this will be PrismaticClaude.McpAutoLoaderMock
+  # In production, this will be PrismaticClaude.McpAutoLoader
+  @mcp_auto_loader Application.compile_env(
+                     :prismatic_web,
+                     :mcp_auto_loader,
+                     PrismaticClaude.McpAutoLoader
+                   )
 
   @impl true
   def mount(%{"id" => server_name}, _session, socket) do
@@ -31,7 +38,7 @@ defmodule PrismaticWeb.Mcp.ServerDetailLive do
 
   @impl true
   def handle_event("reload_server", _, socket) do
-    case McpAutoLoader.load_server(socket.assigns.server_name) do
+    case @mcp_auto_loader.load_server(socket.assigns.server_name) do
       {:ok, _} ->
         socket =
           socket
@@ -52,8 +59,8 @@ defmodule PrismaticWeb.Mcp.ServerDetailLive do
   end
 
   defp load_server_details(socket, server_name) do
-    config = McpAutoLoader.get_config()
-    health = McpAutoLoader.health_status()
+    config = @mcp_auto_loader.get_config()
+    health = @mcp_auto_loader.health_status()
 
     server_config = get_in(config, ["mcpServers", server_name]) || %{}
     server_health = Map.get(health, server_name, :not_loaded)

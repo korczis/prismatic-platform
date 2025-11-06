@@ -12,9 +12,16 @@ defmodule PrismaticWeb.Mcp.ServersLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticClaude.McpAutoLoader
-
+  # Dependency injection for testability
+  # In tests, this will be PrismaticClaude.McpAutoLoaderMock
+  # In production, this will be PrismaticClaude.McpAutoLoader
   require Logger
+
+  @mcp_auto_loader Application.compile_env(
+                     :prismatic_web,
+                     :mcp_auto_loader,
+                     PrismaticClaude.McpAutoLoader
+                   )
 
   @impl true
   def mount(_params, _session, socket) do
@@ -55,7 +62,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   def handle_event("toggle_server", %{"server" => server_name, "enabled" => enabled_str}, socket) do
     enabled = enabled_str == "true"
 
-    case McpAutoLoader.toggle_server(server_name, enabled) do
+    case @mcp_auto_loader.toggle_server(server_name, enabled) do
       {:ok, _status} ->
         socket =
           socket
@@ -73,7 +80,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
 
   @impl true
   def handle_event("reload_server", %{"server" => server_name}, socket) do
-    case McpAutoLoader.load_server(server_name) do
+    case @mcp_auto_loader.load_server(server_name) do
       {:ok, data} ->
         socket =
           socket
@@ -103,7 +110,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
 
   @impl true
   def handle_event("reload_all", _params, socket) do
-    case McpAutoLoader.load_all(force: true) do
+    case @mcp_auto_loader.load_all(force: true) do
       {:ok, results} ->
         success_count = Enum.count(results, fn {_name, result} -> match?({:ok, _}, result) end)
 
@@ -437,7 +444,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   # Private helper functions
 
   defp load_servers(socket) do
-    config = McpAutoLoader.get_config()
+    config = @mcp_auto_loader.get_config()
 
     servers =
       config
@@ -461,14 +468,14 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   end
 
   defp load_config(socket) do
-    config = McpAutoLoader.get_config()
+    config = @mcp_auto_loader.get_config()
     policy = Map.get(config, "policy", %{})
 
     assign(socket, :config, policy)
   end
 
   defp load_health_status(socket) do
-    health_status = McpAutoLoader.health_status()
+    health_status = @mcp_auto_loader.health_status()
     assign(socket, :health_status, health_status)
   end
 

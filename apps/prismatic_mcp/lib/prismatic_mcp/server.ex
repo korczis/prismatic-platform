@@ -61,9 +61,7 @@ defmodule Prismatic.MCP.Server do
     {:error, "Invalid JSON-RPC 2.0 request"}
   end
 
-  defp process_request(%{"method" => method, "id" => id} = _request) do
-    _params = %{}
-
+  defp process_request(%{"method" => method, "id" => id} = request) do
     case method do
       "ping" ->
         success_response(id, "pong")
@@ -83,8 +81,23 @@ defmodule Prismatic.MCP.Server do
         })
 
       "tools/list" ->
-        success_response(id, %{
-          "tools" => [
+        # Combine built-in tools with Blackboard tools and Claude self-check tools
+        blackboard_tools =
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.Blackboard) do
+            Prismatic.MCP.Tools.Blackboard.tool_definitions()
+          else
+            []
+          end
+
+        claude_tools =
+          if Code.ensure_loaded?(Prismatic.MCP.ClaudeClient) do
+            Prismatic.MCP.ClaudeClient.tool_definitions()
+          else
+            []
+          end
+
+        all_tools =
+          [
             %{
               "name" => "search_osint",
               "description" => "Search OSINT data sources",
@@ -97,8 +110,9 @@ defmodule Prismatic.MCP.Server do
                 "required" => ["query"]
               }
             }
-          ]
-        })
+          ] ++ blackboard_tools ++ claude_tools
+
+        success_response(id, %{"tools" => all_tools})
 
       "resources/list" ->
         success_response(id, %{
@@ -129,9 +143,56 @@ defmodule Prismatic.MCP.Server do
           ]
         })
 
+      "tools/call" ->
+        # Tool execution endpoint
+        tool_name = get_in(request, ["params", "name"])
+        tool_params = get_in(request, ["params", "arguments"]) || %{}
+
+        case execute_tool(tool_name, tool_params) do
+          {:ok, result} ->
+            success_response(id, result)
+
+          {:error, error} ->
+            error_response(id, -32000, "Tool execution failed", error)
+        end
+
       _ ->
         error_response(id, -32601, "Method not found", "Unknown method: #{method}")
     end
+  end
+
+  defp execute_tool(tool_name, params) when is_binary(tool_name) do
+    cond do
+      String.starts_with?(tool_name, "blackboard.") ->
+        # Route to Blackboard tools
+        if Code.ensure_loaded?(Prismatic.MCP.Tools.Blackboard) do
+          Prismatic.MCP.Tools.Blackboard.execute_tool(tool_name, params)
+        else
+          {:error,
+           %{"code" => "MODULE_NOT_LOADED", "message" => "Blackboard tools not available"}}
+        end
+
+      String.starts_with?(tool_name, "claude.") ->
+        # Route to Claude self-check tools
+        if Code.ensure_loaded?(Prismatic.MCP.ClaudeClient) do
+          # Extract tool name without prefix (e.g., "claude.compile_check" -> "compile_check")
+          check_name = String.replace_prefix(tool_name, "claude.", "")
+          Prismatic.MCP.ClaudeClient.execute_self_check(check_name)
+        else
+          {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "Claude tools not available"}}
+        end
+
+      tool_name == "search_osint" ->
+        # Built-in OSINT search tool
+        {:ok, %{"results" => [], "query" => params["query"]}}
+
+      true ->
+        {:error, %{"code" => "UNKNOWN_TOOL", "message" => "Tool not found: #{tool_name}"}}
+    end
+  end
+
+  defp execute_tool(_invalid, _params) do
+    {:error, %{"code" => "INVALID_TOOL_NAME", "message" => "Tool name must be a string"}}
   end
 
   defp success_response(id, result) do

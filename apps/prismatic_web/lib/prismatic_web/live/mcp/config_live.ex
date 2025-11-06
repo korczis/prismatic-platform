@@ -13,9 +13,16 @@ defmodule PrismaticWeb.Mcp.ConfigLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticClaude.McpAutoLoader
-
+  # Dependency injection for testability
+  # In tests, this will be PrismaticClaude.McpAutoLoaderMock
+  # In production, this will be PrismaticClaude.McpAutoLoader
   require Logger
+
+  @mcp_auto_loader Application.compile_env(
+                     :prismatic_web,
+                     :mcp_auto_loader,
+                     PrismaticClaude.McpAutoLoader
+                   )
 
   @impl true
   def mount(_params, _session, socket) do
@@ -73,7 +80,7 @@ defmodule PrismaticWeb.Mcp.ConfigLive do
   end
 
   defp load_config(socket) do
-    config = McpAutoLoader.get_config()
+    config = @mcp_auto_loader.get_config()
     assign(socket, :config, config)
   end
 end

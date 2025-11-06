@@ -12,9 +12,16 @@ defmodule PrismaticWeb.Mcp.HealthLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticClaude.McpAutoLoader
-
+  # Dependency injection for testability
+  # In tests, this will be PrismaticClaude.McpAutoLoaderMock
+  # In production, this will be PrismaticClaude.McpAutoLoader
   require Logger
+
+  @mcp_auto_loader Application.compile_env(
+                     :prismatic_web,
+                     :mcp_auto_loader,
+                     PrismaticClaude.McpAutoLoader
+                   )
 
   @impl true
   def mount(_params, _session, socket) do
@@ -176,7 +183,7 @@ defmodule PrismaticWeb.Mcp.HealthLive do
   end
 
   defp load_servers(socket) do
-    config = McpAutoLoader.get_config()
+    config = @mcp_auto_loader.get_config()
 
     servers =
       config
@@ -195,7 +202,7 @@ defmodule PrismaticWeb.Mcp.HealthLive do
   end
 
   defp load_health_status(socket) do
-    health_status = McpAutoLoader.health_status()
+    health_status = @mcp_auto_loader.health_status()
     assign(socket, :health_status, health_status)
   end
 
