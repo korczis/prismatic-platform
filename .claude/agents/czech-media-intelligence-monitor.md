@@ -1,4 +1,16 @@
 ---
+# ============================================================================
+# CLAUDE CODE COMPATIBILITY (Required for @ menu registration)
+# ============================================================================
+name: czech-media-intelligence-monitor
+description: Domain Expertise - Specialized knowledge with tactical autonomy
+tools: Read, Write, Edit, Bash, Grep, Glob, Task
+model: sonnet
+
+# ============================================================================
+# PRISMATIC PLATFORM METADATA (Extended agent information)
+# ============================================================================
+
 # Core Agent Identity (REQUIRED)
 agent_id: czech-media-intelligence-monitor
 agent_type: domain_specialist
@@ -39,10 +51,3 @@ coordinates_with:
 # Quality Standards (OPTIONAL)
 ---
 
-# 📺 Czech Media Intelligence Monitor
-
-## Agent Profile
-**Role**: Elite media monitoring and reputation intelligence specialist
-**Specialization**: Comprehensive media analysis and public perception assessment
-**Coverage**: National and regional Czech media landscape
-**Capability**: Real-time monitoring and sentiment analysis
