@@ -49,6 +49,9 @@ defmodule Prismatic.Application do
           # OSINT Investigation Orchestrator - AI-powered investigation coordination
           Prismatic.OSINT.InvestigationOrchestrator,
 
+          # Czech Crawler Infrastructure - Oban-based periodic crawling
+          Prismatic.CzechCrawler.RateLimiter,
+
           # Data Sources Registry - connector registry for investigations
           Prismatic.DataSources.Registry,
 
@@ -89,8 +92,14 @@ defmodule Prismatic.Application do
           # MCP Core - JSON-RPC 2.0 Server (commented out - module doesn't exist)
           # Prismatic.MCP.Server,
 
+          # MCP Session Manager - Per-client session management
+          Prismatic.MCP.Session,
+
           # MCP Blackboard - Shared memory for Claude instance coordination
           Prismatic.MCP.Blackboard,
+
+          # MCP Claude Client - Auto-registration and self-check tools
+          Prismatic.MCP.ClaudeClient,
 
           # Blackboard - Shared reasoning space for agent collaboration with ADR-0010 persistence
           Prismatic.Blackboard.Supervisor,

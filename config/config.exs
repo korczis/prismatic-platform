@@ -11,6 +11,8 @@ import Config
 
 # Import mycelial configuration system v2.0 (ARCHER SUPREME)
 # Using simplified mycelial config + modular registries
+alias Prismatic.CzechCrawler.DiscoveryJob
+
 import_config "hardcoded_extraction/mycelial_config_simple.exs"
 
 # Import MCP coordination configuration
@@ -80,6 +82,41 @@ config :mime, :types, %{
 
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
+
+# Configure Oban for Czech Crawler background jobs
+config :prismatic, Oban,
+  repo: Prismatic.Repo,
+  plugins: [
+    # Periodic discovery jobs for Czech sources
+    {Oban.Plugins.Cron,
+     crontab: [
+       # Daily discovery for justice system (6 AM daily)
+       {"0 6 * * *", DiscoveryJob, args: %{source: "justice", endpoint: "daily"}},
+
+       # Weekly business registry updates (2 AM Monday)
+       {"0 2 * * 1", DiscoveryJob, args: %{source: "ares", endpoint: "updates"}},
+
+       # Monthly tax data refresh (1 AM first of month)
+       {"0 1 1 * *", DiscoveryJob, args: %{source: "tax_admin", endpoint: "monthly"}},
+
+       # Weekly real estate updates (3 AM Sunday)
+       {"0 3 * * 0", DiscoveryJob, args: %{source: "cuzk", endpoint: "updates"}}
+     ]},
+
+    # Error handling and retries
+    {Oban.Plugins.Lifeline, rescue_after: to_timeout(minute: 30)},
+
+    # Rate limiting and job management
+    {Oban.Plugins.Gossip, interval: to_timeout(second: 10)}
+  ],
+  queues: [
+    # 2 concurrent discovery workers
+    discovery: 2,
+    # 10 concurrent extraction workers
+    extraction: 10,
+    # 5 concurrent processing workers
+    processing: 5
+  ]
 
 # Configure STT Mock Adapter
 config :prismatic, Prismatic.Audio.STT.Mock,

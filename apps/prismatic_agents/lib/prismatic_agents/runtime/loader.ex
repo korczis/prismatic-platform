@@ -141,19 +141,47 @@ defmodule PrismaticAgents.Runtime.Loader do
   ## Private Functions
 
   defp find_agent_files do
-    agents_path = Path.join(File.cwd!(), @agents_directory)
+    # In umbrella projects, find the umbrella root directory
+    agents_path = find_agents_directory()
 
-    case File.dir?(agents_path) do
-      true ->
+    case agents_path do
+      {:ok, path} when is_binary(path) ->
         # Recursively find all .md files in agents directory and subdirectories
-        files = find_agent_files_recursive(agents_path)
+        files = find_agent_files_recursive(path)
 
-        Logger.info("Found #{length(files)} agent files in #{agents_path}")
+        Logger.info("Found #{length(files)} agent files in #{path}")
         {:ok, files}
 
-      false ->
-        Logger.warning("Agents directory not found: #{agents_path}")
+      {:error, :not_found} ->
+        Logger.warning("Agents directory not found in any expected location")
         {:error, :agents_directory_not_found}
+    end
+  end
+
+  # Find agents directory in umbrella project or standalone project
+  defp find_agents_directory do
+    cwd = File.cwd!()
+
+    # Try various possible locations for umbrella projects
+    possible_paths = [
+      # Umbrella root (when running from umbrella root)
+      Path.join(cwd, @agents_directory),
+      # Umbrella root (when running from apps/*)
+      Path.join([cwd, "..", "..", @agents_directory]),
+      # Umbrella root (when running from _build)
+      Path.join([cwd, "..", "..", "..", @agents_directory])
+    ]
+
+    # Normalize paths and find first existing directory
+    possible_paths
+    |> Enum.map(&Path.expand/1)
+    |> Enum.uniq()
+    |> Enum.find(fn path ->
+      File.dir?(path) && path =~ ~r/\.claude\/agents$/
+    end)
+    |> case do
+      nil -> {:error, :not_found}
+      path -> {:ok, path}
     end
   end
 

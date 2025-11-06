@@ -50,6 +50,9 @@ defmodule Prismatic.MixProject do
       # Agent system
       {:prismatic_agents, in_umbrella: true},
 
+      # MCP system
+      {:prismatic_mcp, in_umbrella: true},
+
       # Property intelligence
       {:prismatic_property_intelligence, in_umbrella: true},
 
@@ -89,6 +92,9 @@ defmodule Prismatic.MixProject do
 
       # Authentication
       {:bcrypt_elixir, "~> 3.0"},
+
+      # Background job processing
+      {:oban, "~> 2.18"},
 
       # Distributed systems support
       {:horde, "~> 0.9.0"},

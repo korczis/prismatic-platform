@@ -57,8 +57,8 @@ defmodule PrismaticMcp.MixProject do
       {:excoveralls, "~> 0.18", only: :test},
 
       # Umbrella dependencies
-      {:prismatic_kernel, in_umbrella: true},
-      {:prismatic, in_umbrella: true}
+      {:prismatic_core, in_umbrella: true},
+      {:prismatic_kernel, in_umbrella: true}
     ]
   end
 
