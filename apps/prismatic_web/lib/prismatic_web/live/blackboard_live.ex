@@ -189,46 +189,32 @@ defmodule PrismaticWeb.BlackboardLive do
       try do
         module = String.to_existing_atom("Elixir.#{module_name}")
 
-        case Blackboard.register_ks(module) do
-          {:ok, _registration_info} ->
-            # Emit telemetry event for KS registration
-            :telemetry.execute(
-              [:prismatic_web, :blackboard, :ks_registered],
-              %{timestamp: System.system_time()},
-              %{
-                user_id: socket.assigns[:current_user][:id],
-                module_name: module_name
-              }
-            )
+        # register_ks always returns {:ok, binary()}
+        {:ok, _registration_info} = Blackboard.register_ks(module)
 
-            # Broadcast KS registration event
-            Phoenix.PubSub.broadcast(
-              Prismatic.PubSub,
-              "blackboard:system",
-              {:ks_registered, %{module_name: module_name, user_id: socket.assigns[:current_user][:id]}}
-            )
+        # Emit telemetry event for KS registration
+        :telemetry.execute(
+          [:prismatic_web, :blackboard, :ks_registered],
+          %{timestamp: System.system_time()},
+          %{
+            user_id: socket.assigns[:current_user][:id],
+            module_name: module_name
+          }
+        )
 
-            socket =
-              socket
-              |> put_flash(:info, "Knowledge Source registered: #{module_name}")
-              |> load_knowledge_sources()
+        # Broadcast KS registration event
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "blackboard:system",
+          {:ks_registered, %{module_name: module_name, user_id: socket.assigns[:current_user][:id]}}
+        )
 
-            {:noreply, socket}
+        socket =
+          socket
+          |> put_flash(:info, "Knowledge Source registered: #{module_name}")
+          |> load_knowledge_sources()
 
-          {:error, reason} ->
-            # Emit telemetry event for KS registration error
-            :telemetry.execute(
-              [:prismatic_web, :blackboard, :error],
-              %{timestamp: System.system_time()},
-              %{
-                user_id: socket.assigns[:current_user][:id],
-                error: reason,
-                action: "register_ks"
-              }
-            )
-
-            {:noreply, put_flash(socket, :error, "Failed to register KS: #{inspect(reason)}")}
-        end
+        {:noreply, socket}
       rescue
         ArgumentError ->
           # Emit telemetry event for invalid module error
@@ -265,18 +251,15 @@ defmodule PrismaticWeb.BlackboardLive do
   def handle_event("unregister_ks", %{"ks_id" => ks_id}, socket) do
     ks_atom = String.to_existing_atom(ks_id)
 
-    case Blackboard.unregister_ks(ks_atom) do
-      {:ok, _unregistration_info} ->
-        socket =
-          socket
-          |> put_flash(:info, "Knowledge Source unregistered: #{ks_id}")
-          |> load_knowledge_sources()
+    # unregister_ks always returns :ok
+    :ok = Blackboard.unregister_ks(ks_atom)
 
-        {:noreply, socket}
+    socket =
+      socket
+      |> put_flash(:info, "Knowledge Source unregistered: #{ks_id}")
+      |> load_knowledge_sources()
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to unregister KS: #{inspect(reason)}")}
-    end
+    {:noreply, socket}
   end
 
   @impl true
@@ -409,7 +392,7 @@ defmodule PrismaticWeb.BlackboardLive do
 
   # Alpine-Mycelial: Import frames event
   @impl true
-  def handle_event("import_frames", %{"data" => _data}, socket) do
+  def handle_event("import_frames", %{"data" => data}, socket) do
     socket = assign(socket, :importing, true)
 
     :telemetry.execute(
@@ -420,11 +403,30 @@ defmodule PrismaticWeb.BlackboardLive do
       }
     )
 
-    # TODO(PLAT-2015): Implement Blackboard state import from JSON/MessagePack [priority:medium, feature]
+    # Implementation: Parse and import Blackboard state from JSON/MessagePack
+    result =
+      case parse_import_data(data) do
+        {:ok, frames} ->
+          import_count = import_frames_to_blackboard(frames)
+          {:ok, import_count}
+
+        {:error, reason} ->
+          {:error, reason}
+      end
+
     socket =
-      socket
-      |> assign(:importing, false)
-      |> put_flash(:info, "Import functionality coming soon")
+      case result do
+        {:ok, count} ->
+          socket
+          |> assign(:importing, false)
+          |> put_flash(:info, "Successfully imported #{count} frames")
+          |> load_initial_data()
+
+        {:error, reason} ->
+          socket
+          |> assign(:importing, false)
+          |> put_flash(:error, "Import failed: #{reason}")
+      end
 
     {:noreply, socket}
   end
@@ -635,72 +637,215 @@ defmodule PrismaticWeb.BlackboardLive do
     """
   end
 
-  # Overview Tab
+  # Overview Tab - Enhanced with Real-time Memory Visualization
   defp overview_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <!-- System Status Cards -->
+      <!-- Living Memory Status Banner -->
+      <div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg shadow-lg p-6 text-white">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-bold mb-2">🧮 Living Memory Substrate</h2>
+            <p class="text-purple-100">
+              Blackboard breathes: {Map.get(@memory_status, :lifecycle, %{})
+              |> Map.get(:breathing_cycles_completed, 0)} cycles completed
+            </p>
+          </div>
+          <div class="text-right">
+            <div class="text-3xl font-bold">
+              {Map.get(@memory_status, :memory_distribution, %{}) |> Map.get(:total, 0)}
+            </div>
+            <div class="text-sm text-purple-100">Total Memories</div>
+          </div>
+        </div>
+      </div>
+      
+    <!-- Memory Distribution Cards -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <.simple_stat_card
-          title="System Status"
-          value={@system_status.status |> to_string() |> String.upcase()}
-          icon="🟢"
-          color="green"
+        <.memory_temperature_card
+          title="Hot Memory"
+          value={Map.get(@memory_status, :memory_distribution, %{}) |> Map.get(:hot, 0)}
+          subtitle="0-24h, Full Fidelity"
+          icon="🔥"
+          color="red"
+          percentage={calculate_percentage(@memory_status, :hot)}
         />
-        <.simple_stat_card
-          title="Active Frames"
-          value={@frame_count}
-          subtitle={"#{@recent_frames |> length()} recent"}
-          icon="📄"
+        <.memory_temperature_card
+          title="Warm Memory"
+          value={Map.get(@memory_status, :memory_distribution, %{}) |> Map.get(:warm, 0)}
+          subtitle="1-7d, Compressed"
+          icon="🌡️"
+          color="orange"
+          percentage={calculate_percentage(@memory_status, :warm)}
+        />
+        <.memory_temperature_card
+          title="Cold Memory"
+          value={Map.get(@memory_status, :memory_distribution, %{}) |> Map.get(:cold, 0)}
+          subtitle="7d+, Patterns Only"
+          icon="❄️"
           color="blue"
+          percentage={calculate_percentage(@memory_status, :cold)}
         />
-        <.simple_stat_card
-          title="Knowledge Sources"
-          value={@knowledge_sources |> length()}
-          subtitle={"#{@knowledge_sources |> Enum.count(& &1.status == :active)} active"}
-          icon="🧩"
-          color="indigo"
+        <.memory_temperature_card
+          title="Patterns"
+          value={Map.get(@memory_status, :memory_distribution, %{}) |> Map.get(:patterns, 0)}
+          subtitle="Learned Behaviors"
+          icon="🧬"
+          color="purple"
+          percentage={
+            Float.round(
+              (Map.get(@memory_status, :utilization, %{}) |> Map.get(:pattern_density, 0.0)) * 100,
+              1
+            )
+          }
         />
-        <.simple_stat_card
-          title="Activations"
-          value={@completed_activations + @failed_activations}
-          subtitle={"#{@failed_activations} failed"}
-          icon="⚡"
-          color="yellow"
-        />
+      </div>
+      
+    <!-- Memory Health & Lifecycle -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Memory Health Status -->
+        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+          <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+            🫀 Memory Health
+          </h3>
+          <div class="space-y-4">
+            <!-- Health Score -->
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-gray-500 dark:text-gray-400">Overall Health</span>
+                <span class="font-medium text-gray-900 dark:text-white">
+                  {Float.round(
+                    (Map.get(@memory_status, :lifecycle, %{}) |> Map.get(:memory_health, 0.0)) * 100,
+                    1
+                  )}%
+                </span>
+              </div>
+              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                <div
+                  class="bg-green-600 h-3 rounded-full transition-all duration-500"
+                  style={"width: #{Float.round((Map.get(@memory_status, :lifecycle, %{}) |> Map.get(:memory_health, 0.0)) * 100, 1)}%"}
+                >
+                </div>
+              </div>
+            </div>
+            <!-- Storage Efficiency -->
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-gray-500 dark:text-gray-400">Storage Efficiency</span>
+                <span class="font-medium text-gray-900 dark:text-white">
+                  {Float.round(
+                    (Map.get(@memory_status, :utilization, %{}) |> Map.get(:storage_efficiency, 0.0)) *
+                      100,
+                    1
+                  )}%
+                </span>
+              </div>
+              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                <div
+                  class="bg-blue-600 h-3 rounded-full transition-all duration-500"
+                  style={"width: #{Float.round((Map.get(@memory_status, :utilization, %{}) |> Map.get(:storage_efficiency, 0.0)) * 100, 1)}%"}
+                >
+                </div>
+              </div>
+            </div>
+            <!-- Memory Usage -->
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-gray-500 dark:text-gray-400">Memory Usage</span>
+                <span class="font-medium text-gray-900 dark:text-white">
+                  {Float.round(
+                    Map.get(@memory_status, :utilization, %{}) |> Map.get(:memory_usage_mb, 0.0),
+                    2
+                  )} MB
+                </span>
+              </div>
+              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                <div
+                  class="bg-purple-600 h-3 rounded-full transition-all duration-500"
+                  style={"width: #{min(Float.round((Map.get(@memory_status, :utilization, %{}) |> Map.get(:memory_usage_mb, 0.0)) / 10, 1), 100)}%"}
+                >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Lifecycle Statistics -->
+        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+          <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+            🌱 Lifecycle Statistics
+          </h3>
+          <dl class="space-y-3">
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500 dark:text-gray-400">Total Entries Processed</dt>
+              <dd class="text-sm font-medium text-gray-900 dark:text-white">
+                {Map.get(@memory_status, :lifecycle, %{}) |> Map.get(:total_entries_processed, 0)}
+              </dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500 dark:text-gray-400">Breathing Cycles</dt>
+              <dd class="text-sm font-medium text-gray-900 dark:text-white">
+                {Map.get(@memory_status, :lifecycle, %{}) |> Map.get(:breathing_cycles_completed, 0)}
+              </dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500 dark:text-gray-400">Last Cleanup</dt>
+              <dd class="text-sm font-medium text-gray-900 dark:text-white">
+                {format_timestamp(
+                  Map.get(@memory_status, :lifecycle, %{})
+                  |> Map.get(:last_cleanup, DateTime.utc_now())
+                )}
+              </dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500 dark:text-gray-400">Pattern Density</dt>
+              <dd class="text-sm font-medium text-gray-900 dark:text-white">
+                {Float.round(
+                  (Map.get(@memory_status, :utilization, %{}) |> Map.get(:pattern_density, 0.0)) * 100,
+                  2
+                )}%
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+      
+    <!-- Pattern Analysis Dashboard -->
+      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+          🧬 Pattern Analysis
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Routing Patterns -->
+          <div class="border-l-4 border-blue-500 pl-4">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Routing Patterns</h4>
+            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+              {Map.get(@pattern_analysis, :routing, %{}) |> Map.get(:total_routing_decisions, 0)}
+            </div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">Decisions Tracked</div>
+          </div>
+          <!-- Agent Performance -->
+          <div class="border-l-4 border-green-500 pl-4">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Agent Performance</h4>
+            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+              {Map.get(@pattern_analysis, :agents, %{}) |> Map.get(:total_agent_traces, 0)}
+            </div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">Traces Recorded</div>
+          </div>
+          <!-- Response Quality -->
+          <div class="border-l-4 border-purple-500 pl-4">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Response Quality</h4>
+            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+              {Map.get(@pattern_analysis, :quality, %{}) |> Map.get(:total_responses, 0)}
+            </div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">Responses Analyzed</div>
+          </div>
+        </div>
       </div>
       
     <!-- Real-time Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <.activity_card title="Recent Frames" items={@recent_frames} type="frame" />
         <.activity_card title="Recent Activations" items={@recent_activations} type="activation" />
-      </div>
-      
-    <!-- Performance Overview -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
-          Performance Overview
-        </h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="text-center">
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
-              {@system_status.avg_execution_time_ms}ms
-            </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Avg Execution Time</div>
-          </div>
-          <div class="text-center">
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
-              {Float.round((1 - @system_status.error_rate) * 100, 1)}%
-            </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Success Rate</div>
-          </div>
-          <div class="text-center">
-            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
-              {@system_status.memory_usage_mb |> Float.round(1)}MB
-            </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Memory Usage</div>
-          </div>
-        </div>
       </div>
     </div>
     """
@@ -1463,6 +1608,12 @@ defmodule PrismaticWeb.BlackboardLive do
   # Helper Functions
 
   defp load_initial_data(socket) do
+    # Load memory status from real Blackboard API
+    memory_status = PrismaticClaude.Blackboard.get_memory_status()
+
+    # Load pattern analysis from real Blackboard API
+    pattern_analysis = PrismaticClaude.Blackboard.get_pattern_analysis()
+
     # Load system status
     system_status = get_system_status()
 
@@ -1476,6 +1627,8 @@ defmodule PrismaticWeb.BlackboardLive do
     socket
     |> assign(:loading, false)
     |> assign(:error, nil)
+    |> assign(:memory_status, memory_status)
+    |> assign(:pattern_analysis, pattern_analysis)
     |> assign(:system_status, system_status)
     |> assign(:recent_frames, recent_frames)
     |> assign(:all_frames, recent_frames)
@@ -1491,7 +1644,11 @@ defmodule PrismaticWeb.BlackboardLive do
   rescue
     error ->
       Logger.error("Failed to load initial data: #{inspect(error)}")
-      assign(socket, :error, "Failed to load dashboard data")
+
+      socket
+      |> assign(:error, "Failed to load dashboard data")
+      |> assign(:memory_status, default_memory_status())
+      |> assign(:pattern_analysis, default_pattern_analysis())
   end
 
   defp get_system_status do
@@ -1755,5 +1912,158 @@ defmodule PrismaticWeb.BlackboardLive do
     |> Enum.map(&extract_namespace(&1.id))
     |> Enum.uniq()
     |> Enum.sort()
+  end
+
+  # Parse import data from JSON or MessagePack format
+  defp parse_import_data(data) when is_binary(data) do
+    # Try JSON first
+    case Jason.decode(data) do
+      {:ok, frames} when is_list(frames) ->
+        {:ok, frames}
+
+      {:ok, %{"frames" => frames}} when is_list(frames) ->
+        {:ok, frames}
+
+      {:error, _} ->
+        # MessagePack support requires msgpax dependency - JSON only for now
+        {:error, "Invalid JSON format. Expected array of frames or object with 'frames' key."}
+    end
+  end
+
+  defp parse_import_data(_), do: {:error, "Data must be a string"}
+
+  # Import parsed frames to Blackboard
+  defp import_frames_to_blackboard(frames) when is_list(frames) do
+    Enum.reduce(frames, 0, fn frame_data, count ->
+      case import_single_frame(frame_data) do
+        :ok ->
+          count + 1
+
+        {:error, reason} ->
+          Logger.warning("Failed to import frame: #{inspect(reason)}")
+          count
+      end
+    end)
+  end
+
+  # Import a single frame with validation
+  defp import_single_frame(frame_data) when is_map(frame_data) do
+    with {:ok, frame_id} <- Map.fetch(frame_data, "id"),
+         {:ok, frame_type} <- Map.fetch(frame_data, "type"),
+         {:ok, content} <- Map.fetch(frame_data, "content") do
+      frame = %{
+        id: frame_id,
+        type: String.to_existing_atom(frame_type),
+        content: content,
+        source: "import",
+        metadata: Map.get(frame_data, "metadata", %{})
+      }
+
+      Blackboard.post_frame(frame)
+    else
+      :error -> {:error, "Missing required frame fields (id, type, content)"}
+    end
+  rescue
+    ArgumentError -> {:error, "Invalid frame type atom"}
+  end
+
+  defp import_single_frame(_), do: {:error, "Frame data must be a map"}
+
+  # Default memory status for error handling
+  defp default_memory_status do
+    %{
+      memory_distribution: %{hot: 0, warm: 0, cold: 0, patterns: 0, total: 0},
+      lifecycle: %{
+        total_entries_processed: 0,
+        breathing_cycles_completed: 0,
+        last_cleanup: DateTime.utc_now(),
+        memory_health: 0.0
+      },
+      utilization: %{
+        memory_usage_mb: 0.0,
+        storage_efficiency: 0.0,
+        pattern_density: 0.0
+      }
+    }
+  end
+
+  # Default pattern analysis for error handling
+  defp default_pattern_analysis do
+    %{
+      routing: %{total_routing_decisions: 0, strategy_distribution: %{}, entropy_strategy_correlation: %{}},
+      agents: %{total_agent_traces: 0, agent_efficiency: %{}, stage_performance: %{}},
+      quality: %{total_responses: 0, agent_quality: %{}, quality_latency_correlation: 0.0},
+      evolution: %{total_cycles: 0, fitness_trend: 0.0, diversity_trend: 0.0, evolution_health: 0.0},
+      analyzed_at: DateTime.utc_now()
+    }
+  end
+
+  # Calculate percentage for memory distribution
+  defp calculate_percentage(memory_status, type) do
+    distribution = Map.get(memory_status, :memory_distribution, %{})
+    total = Map.get(distribution, :total, 1)
+    value = Map.get(distribution, type, 0)
+
+    if total > 0, do: Float.round(value / total * 100, 1), else: 0.0
+  end
+
+  # Memory Temperature Card Component - Enhanced with percentage
+  defp memory_temperature_card(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center flex-1">
+            <div class="flex-shrink-0">
+              <span class="text-3xl">{@icon}</span>
+            </div>
+            <div class="ml-5 w-0 flex-1">
+              <dl>
+                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                  {@title}
+                </dt>
+                <dd class={[
+                  "text-2xl font-bold",
+                  case @color do
+                    "red" -> "text-red-600 dark:text-red-400"
+                    "orange" -> "text-orange-600 dark:text-orange-400"
+                    "green" -> "text-green-600 dark:text-green-400"
+                    "blue" -> "text-blue-600 dark:text-blue-400"
+                    "purple" -> "text-purple-600 dark:text-purple-400"
+                    "yellow" -> "text-yellow-600 dark:text-yellow-400"
+                    "indigo" -> "text-indigo-600 dark:text-indigo-400"
+                    _ -> "text-gray-900 dark:text-white"
+                  end
+                ]}>
+                  {@value}
+                </dd>
+                <dd class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  {@subtitle}
+                </dd>
+              </dl>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class={[
+              "text-xl font-bold",
+              case @color do
+                "red" -> "text-red-600 dark:text-red-400"
+                "orange" -> "text-orange-600 dark:text-orange-400"
+                "green" -> "text-green-600 dark:text-green-400"
+                "blue" -> "text-blue-600 dark:text-blue-400"
+                "purple" -> "text-purple-600 dark:text-purple-400"
+                "yellow" -> "text-yellow-600 dark:text-yellow-400"
+                "indigo" -> "text-indigo-600 dark:text-indigo-400"
+                _ -> "text-gray-900 dark:text-white"
+              end
+            ]}>
+              {@percentage}%
+            </div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">of total</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
   end
 end

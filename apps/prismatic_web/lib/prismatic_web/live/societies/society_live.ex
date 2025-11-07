@@ -40,6 +40,9 @@ defmodule PrismaticWeb.Societies.SocietyLive do
 
   require Logger
 
+  # Require authentication for society access
+  on_mount {PrismaticWeb.AuthHooks, :require_authenticated_user}
+
   @impl true
   def mount(%{"society_id" => society_id}, _session, socket) do
     if connected?(socket) do
@@ -358,10 +361,12 @@ defmodule PrismaticWeb.Societies.SocietyLive do
   defp send_chat_message(content, socket) do
     society_id = socket.assigns.society_id
 
+    # Get authenticated user ID from socket assigns
+    user_id = socket.assigns.current_user.id
+
     message_params = %{
       sender_type: :user,
-      # TODO: Real user ID from session
-      sender_id: "user-#{:rand.uniform(1000)}",
+      sender_id: "user-#{user_id}",
       content: content,
       timestamp: DateTime.utc_now()
     }

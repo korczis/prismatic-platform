@@ -1651,23 +1651,15 @@ defmodule PrismaticWeb.McpController do
 
     emit_telemetry(:blackboard_query, :start, %{}, %{frame: frame})
 
-    case Blackboard.query(frame, opts) do
-      {:ok, messages} ->
-        duration = System.monotonic_time() - start_time
-        emit_telemetry(:blackboard_query, :stop, %{duration: duration}, %{frame: frame, count: length(messages)})
+    # query always returns {:ok, _}
+    {:ok, messages} = Blackboard.query(frame, opts)
 
-        conn
-        |> put_status(:ok)
-        |> json(%{success: true, messages: messages, count: length(messages)})
+    duration = System.monotonic_time() - start_time
+    emit_telemetry(:blackboard_query, :stop, %{duration: duration}, %{frame: frame, count: length(messages)})
 
-      {:error, reason} ->
-        duration = System.monotonic_time() - start_time
-        emit_telemetry(:blackboard_query, :exception, %{duration: duration}, %{error: reason})
-
-        conn
-        |> put_status(:bad_request)
-        |> json(%{error: %{type: "query_error", message: to_string(reason)}})
-    end
+    conn
+    |> put_status(:ok)
+    |> json(%{success: true, messages: messages, count: length(messages)})
   end
 
   defp build_blackboard_opts(params) do

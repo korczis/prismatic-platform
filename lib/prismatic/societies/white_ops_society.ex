@@ -221,15 +221,25 @@ defmodule Prismatic.Societies.WhiteOpsSociety do
   end
 
   defp execute_agent_task(agent, task) do
-    # Simulate agent task execution
-    Process.sleep(100)  # Simulated processing time
+    # Simulate agent task execution with non-blocking async delay
+    # Use deadline-based timeout pattern proven in PLAT-4001/4002/4003
+    ref = make_ref()
+    processing_delay = 100
 
-    {:ok, %{
-      agent_id: agent.id,
-      result: "Task completed by #{agent.role}",
-      confidence: 0.95,
-      sources: ["public_record_1", "news_article_2", "academic_paper_3"]
-    }}
+    # Send async message to self for non-blocking coordination
+    Process.send_after(self(), {:agent_task_complete, ref}, processing_delay)
+
+    receive do
+      {:agent_task_complete, ^ref} ->
+        {:ok, %{
+          agent_id: agent.id,
+          result: "Task completed by #{agent.role}",
+          confidence: 0.95,
+          sources: ["public_record_1", "news_article_2", "academic_paper_3"]
+        }}
+    after
+      processing_delay + 1000 -> {:error, :task_timeout}
+    end
   end
 
   defp aggregate_results(results) do

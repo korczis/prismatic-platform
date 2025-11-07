@@ -13,8 +13,6 @@ defmodule PrismaticWeb.InvestigationLive do
 
   use PrismaticWeb, :live_view
 
-  # TODO(ARCHER-SUPREME-021): Blackboard alias unused - removed
-  # alias Prismatic.Blackboard
   alias Prismatic.Societies.Events
 
   @impl true
@@ -73,7 +71,7 @@ defmodule PrismaticWeb.InvestigationLive do
     # Create new investigation society
     result = InvestigationPlatform.create_investigation_society(name, %{ico: subject})
 
-    # TODO(ARCHER-SUPREME-001): Uncomment success clause when
+    # TODO(ARCHER-SUPREME-001): Uncomment success clause when implemented [priority:medium, feature]
     # InvestigationPlatform.create_investigation_society/2 is fully implemented
     # [priority:high, feature]
     # Currently this function only returns {:error, :not_implemented}, making the success clause unreachable
@@ -219,7 +217,7 @@ defmodule PrismaticWeb.InvestigationLive do
     # Create evidence package
     result = InvestigationPlatform.create_evidence_package(investigation_id)
 
-    # TODO(ARCHER-SUPREME-002): Uncomment success clause when
+    # TODO(ARCHER-SUPREME-002): Uncomment success clause when implemented [priority:medium, feature]
     # InvestigationPlatform.create_evidence_package/1 is fully implemented
     # [priority:high, feature]
     # Currently this function only returns {:error, :not_implemented}, making the success clause unreachable

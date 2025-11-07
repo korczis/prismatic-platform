@@ -491,11 +491,60 @@ defmodule Prismatic.LLM.Agent do
     }
   end
 
-  defp build_context_messages(conversation, _config) do
-    # For now, return all messages in context window
-    # TODO(PLAT-1144): Implement context window truncation based on token limits [priority:high, misc]
-    conversation.context_window
+  defp build_context_messages(conversation, config) do
+    # Get maximum context window from config or use default
+    max_context_tokens = Map.get(config, :max_context_tokens, 8000)
+
+    # If no truncation needed, return all messages
+    if length(conversation.context_window) <= 10 do
+      conversation.context_window
+    else
+      # Implement sliding window truncation strategy
+      truncate_context_window(conversation.context_window, max_context_tokens)
+    end
   end
+
+  # Truncates context window to fit within token limits using sliding window strategy.
+  # Strategy:
+  # 1. Always preserve the first message (system/context)
+  # 2. Always preserve the last N messages (recent conversation)
+  # 3. Fill middle with most recent messages that fit in token budget
+  defp truncate_context_window(messages, max_tokens) when is_list(messages) do
+    case messages do
+      [] ->
+        []
+
+      [single_message] ->
+        [single_message]
+
+      [first | rest] ->
+        # Reserve tokens for first message and estimate tokens per message
+        # Conservative estimate
+        estimated_tokens_per_message = div(max_tokens, 20)
+
+        # Always keep first message (system prompt) and last 5 messages (recent context)
+        {recent_messages, older_messages} = Enum.split(Enum.reverse(rest), 5)
+        recent_messages = Enum.reverse(recent_messages)
+
+        # Calculate how many older messages we can include
+        reserved_tokens =
+          length(recent_messages) * estimated_tokens_per_message + estimated_tokens_per_message
+
+        remaining_tokens = max(0, max_tokens - reserved_tokens)
+        max_older_messages = div(remaining_tokens, estimated_tokens_per_message)
+
+        # Take most recent of the older messages that fit in budget
+        selected_older =
+          older_messages
+          |> Enum.reverse()
+          |> Enum.take(max_older_messages)
+
+        # Reconstruct: [first_message] ++ selected_older ++ recent_messages
+        [first | selected_older] ++ recent_messages
+    end
+  end
+
+  defp truncate_context_window(messages, _max_tokens), do: messages
 
   defp build_llm_opts(config, opts) do
     base_opts = [

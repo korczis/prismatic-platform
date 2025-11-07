@@ -350,7 +350,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
   # Private Implementation
 
   defp load_irc_policy do
-    # TODO: Load from .claude/policies/irc_policy.yaml
+    # TODO(PLAT-2074): Load from .claude/policies/irc_policy.yaml [priority:low, configuration]
     %{
       enabled: false,
       channels: ["#prismatic-ops"],
@@ -380,7 +380,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
     channel = hd(state.config.channels)
     case Guardrails.check_irc(:publish, %{channel: channel, message: message_with_token}) do
       {:allow, _reason} ->
-        # TODO: Implement actual IRC client sending
+        # TODO(PLAT-2075): Implement actual IRC client sending [priority:medium, integration]
         Logger.info("IRC Bridge: Would send to #{inspect(state.config.channels)}: #{message_with_token}")
         :ok
 

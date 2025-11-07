@@ -1,0 +1,330 @@
+defmodule PrismaticWeb.Repo.Migrations.AddComprehensiveBillingSystem do
+  use Ecto.Migration
+
+  def up do
+    # Enhance tenants table with Stripe integration fields
+    alter table(:tenants) do
+      add_if_not_exists(:stripe_customer_id, :string)
+      add_if_not_exists(:stripe_subscription_id, :string)
+      add_if_not_exists(:billing_email, :string)
+    end
+
+    create_if_not_exists(
+      unique_index(:tenants, [:stripe_customer_id], where: "stripe_customer_id IS NOT NULL")
+    )
+
+    create_if_not_exists(
+      unique_index(:tenants, [:stripe_subscription_id],
+        where: "stripe_subscription_id IS NOT NULL"
+      )
+    )
+
+    # Enhanced subscriptions table (production-ready)
+    create_if_not_exists table(:subscriptions, primary_key: false) do
+      add(:id, :binary_id, primary_key: true)
+      add(:tenant_id, references(:tenants, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
+
+      # Stripe integration
+      add(:stripe_customer_id, :string, null: false)
+      add(:stripe_subscription_id, :string, null: false)
+      add(:stripe_price_id, :string, null: false)
+      add(:stripe_invoice_id, :string)
+
+      # Subscription configuration
+      add(:tier, :string, null: false)
+      add(:billing_interval, :string, null: false, default: "annual")
+      add(:status, :string, null: false, default: "trialing")
+
+      # Trial management
+      add(:trial_start, :utc_datetime)
+      add(:trial_end, :utc_datetime)
+      add(:trial_extended_days, :integer, default: 0)
+
+      # Billing periods
+      add(:current_period_start, :utc_datetime, null: false)
+      add(:current_period_end, :utc_datetime, null: false)
+      add(:billing_cycle_anchor, :utc_datetime)
+
+      # Cancellation management
+      add(:cancel_at_period_end, :boolean, default: false)
+      add(:canceled_at, :utc_datetime)
+      add(:cancellation_reason, :text)
+      add(:cancellation_feedback, :map)
+
+      # Payment method
+      add(:default_payment_method_id, :string)
+      add(:payment_method_type, :string)
+
+      # Feature limits (cached from tier)
+      add(:max_users, :integer, null: false)
+      add(:max_investigations, :integer, null: false)
+      add(:max_storage_bytes, :bigint, null: false)
+      add(:api_rate_limit_per_hour, :integer, null: false)
+
+      # Current usage (updated daily)
+      add(:current_users, :integer, default: 0)
+      add(:current_investigations, :integer, default: 0)
+      add(:current_storage_bytes, :bigint, default: 0)
+      add(:current_api_calls_today, :integer, default: 0)
+
+      # Usage metering (for overage billing)
+      add(:metered_users_total, :integer, default: 0)
+      add(:metered_storage_gb_months, :decimal, precision: 12, scale: 2, default: 0)
+      add(:metered_api_calls_total, :bigint, default: 0)
+      add(:last_metered_at, :utc_datetime)
+
+      # Financial tracking
+      add(:amount_cents, :bigint, null: false)
+      add(:currency, :string, default: "USD")
+      add(:discount_percent, :decimal, precision: 5, scale: 2)
+      add(:discount_code, :string)
+      add(:tax_percent, :decimal, precision: 5, scale: 2)
+      add(:total_amount_cents, :bigint)
+
+      # Metadata and settings
+      add(:metadata, :map, default: %{})
+      add(:settings, :map, default: %{})
+
+      # Audit fields
+      add(:created_by_id, :binary_id)
+      add(:updated_by_id, :binary_id)
+
+      timestamps(type: :utc_datetime)
+    end
+
+    create_if_not_exists(unique_index(:subscriptions, [:tenant_id]))
+    create_if_not_exists(unique_index(:subscriptions, [:stripe_customer_id]))
+    create_if_not_exists(unique_index(:subscriptions, [:stripe_subscription_id]))
+    create_if_not_exists(index(:subscriptions, [:status]))
+    create_if_not_exists(index(:subscriptions, [:tier]))
+    create_if_not_exists(index(:subscriptions, [:trial_end], where: "trial_end IS NOT NULL"))
+    create_if_not_exists(index(:subscriptions, [:current_period_end]))
+    create_if_not_exists(index(:subscriptions, [:cancel_at_period_end], where: "cancel_at_period_end = true"))
+
+    # Billing events table (audit trail)
+    create_if_not_exists table(:billing_events, primary_key: false) do
+      add(:id, :binary_id, primary_key: true)
+      add(:tenant_id, references(:tenants, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
+
+      add(:subscription_id, references(:subscriptions, type: :binary_id, on_delete: :nilify_all))
+
+      # Event identification
+      add(:event_type, :string, null: false)
+      add(:event_source, :string, null: false)
+      add(:stripe_event_id, :string)
+
+      # Event data
+      add(:event_data, :map, null: false)
+      add(:previous_state, :map)
+      add(:new_state, :map)
+
+      # Processing status
+      add(:status, :string, null: false, default: "pending")
+      add(:processed_at, :utc_datetime)
+      add(:error_message, :text)
+      add(:retry_count, :integer, default: 0)
+
+      # Context
+      add(:user_id, :binary_id)
+      add(:ip_address, :inet)
+      add(:user_agent, :text)
+
+      # Timestamps
+      add(:occurred_at, :utc_datetime, null: false, default: fragment("NOW()"))
+      timestamps(type: :utc_datetime, updated_at: false)
+    end
+
+    create_if_not_exists(unique_index(:billing_events, [:stripe_event_id], where: "stripe_event_id IS NOT NULL"))
+    create_if_not_exists(index(:billing_events, [:tenant_id]))
+    create_if_not_exists(index(:billing_events, [:subscription_id]))
+    create_if_not_exists(index(:billing_events, [:event_type]))
+    create_if_not_exists(index(:billing_events, [:status]))
+    create_if_not_exists(index(:billing_events, [:occurred_at]))
+
+    # Usage records table (metering)
+    create_if_not_exists table(:usage_records, primary_key: false) do
+      add(:id, :binary_id, primary_key: true)
+      add(:tenant_id, references(:tenants, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
+
+      add(:subscription_id, references(:subscriptions, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
+
+      # Usage tracking
+      add(:usage_type, :string, null: false)
+      add(:quantity, :decimal, precision: 15, scale: 2, null: false)
+      add(:unit, :string, null: false)
+
+      # Billing period
+      add(:period_start, :utc_datetime, null: false)
+      add(:period_end, :utc_datetime, null: false)
+
+      # Stripe integration
+      add(:stripe_usage_record_id, :string)
+      add(:stripe_subscription_item_id, :string)
+      add(:reported_to_stripe_at, :utc_datetime)
+
+      # Aggregation
+      add(:is_aggregated, :boolean, default: false)
+      add(:aggregated_from, {:array, :binary_id})
+
+      # Metadata
+      add(:metadata, :map, default: %{})
+
+      # Timestamps
+      add(:recorded_at, :utc_datetime, null: false, default: fragment("NOW()"))
+      timestamps(type: :utc_datetime, updated_at: false)
+    end
+
+    create_if_not_exists(index(:usage_records, [:tenant_id]))
+    create_if_not_exists(index(:usage_records, [:subscription_id]))
+    create_if_not_exists(index(:usage_records, [:usage_type]))
+    create_if_not_exists(index(:usage_records, [:period_start]))
+    create_if_not_exists(index(:usage_records, [:period_end]))
+
+    create_if_not_exists(
+      index(:usage_records, [:reported_to_stripe_at], where: "reported_to_stripe_at IS NOT NULL")
+    )
+
+    create_if_not_exists(index(:usage_records, [:is_aggregated]))
+
+    # Payment methods table
+    create_if_not_exists table(:payment_methods, primary_key: false) do
+      add(:id, :binary_id, primary_key: true)
+      add(:tenant_id, references(:tenants, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
+
+      add(:subscription_id, references(:subscriptions, type: :binary_id, on_delete: :nilify_all))
+
+      # Stripe integration
+      add(:stripe_payment_method_id, :string, null: false)
+      add(:stripe_customer_id, :string, null: false)
+
+      # Payment method details
+      add(:type, :string, null: false)
+      add(:brand, :string)
+      add(:last4, :string)
+      add(:exp_month, :integer)
+      add(:exp_year, :integer)
+
+      # Bank details (if applicable)
+      add(:bank_name, :string)
+      add(:account_holder_type, :string)
+      add(:routing_number, :string)
+
+      # Status
+      add(:is_default, :boolean, default: false)
+      add(:is_verified, :boolean, default: false)
+      add(:status, :string, default: "active")
+
+      # Billing address
+      add(:billing_email, :string)
+      add(:billing_name, :string)
+      add(:billing_address_line1, :string)
+      add(:billing_address_line2, :string)
+      add(:billing_city, :string)
+      add(:billing_state, :string)
+      add(:billing_postal_code, :string)
+      add(:billing_country, :string, size: 2)
+
+      # Metadata
+      add(:metadata, :map, default: %{})
+
+      # Timestamps
+      add(:last_used_at, :utc_datetime)
+      add(:expires_at, :utc_datetime)
+      timestamps(type: :utc_datetime)
+    end
+
+    create_if_not_exists(unique_index(:payment_methods, [:stripe_payment_method_id]))
+    create_if_not_exists(index(:payment_methods, [:tenant_id]))
+    create_if_not_exists(index(:payment_methods, [:subscription_id]))
+    create_if_not_exists(index(:payment_methods, [:stripe_customer_id]))
+    create_if_not_exists(index(:payment_methods, [:is_default], where: "is_default = true"))
+    create_if_not_exists(index(:payment_methods, [:status]))
+
+    # Invoices table
+    create_if_not_exists table(:invoices, primary_key: false) do
+      add(:id, :binary_id, primary_key: true)
+      add(:tenant_id, references(:tenants, type: :binary_id, on_delete: :delete_all),
+        null: false
+      )
+
+      add(:subscription_id, references(:subscriptions, type: :binary_id, on_delete: :nilify_all))
+
+      # Stripe integration
+      add(:stripe_invoice_id, :string, null: false)
+      add(:stripe_payment_intent_id, :string)
+      add(:stripe_charge_id, :string)
+
+      # Invoice details
+      add(:invoice_number, :string)
+      add(:invoice_pdf_url, :text)
+      add(:hosted_invoice_url, :text)
+
+      # Financial details
+      add(:amount_due_cents, :bigint, null: false)
+      add(:amount_paid_cents, :bigint, default: 0)
+      add(:amount_remaining_cents, :bigint)
+      add(:currency, :string, default: "USD")
+
+      # Tax and discounts
+      add(:subtotal_cents, :bigint, null: false)
+      add(:tax_cents, :bigint, default: 0)
+      add(:discount_cents, :bigint, default: 0)
+      add(:total_cents, :bigint, null: false)
+
+      # Status
+      add(:status, :string, null: false)
+      add(:paid, :boolean, default: false)
+
+      # Dates
+      add(:period_start, :utc_datetime, null: false)
+      add(:period_end, :utc_datetime, null: false)
+      add(:due_date, :utc_datetime)
+      add(:paid_at, :utc_datetime)
+
+      # Attempt tracking
+      add(:attempt_count, :integer, default: 0)
+      add(:next_payment_attempt_at, :utc_datetime)
+
+      # Line items (denormalized)
+      add(:line_items, :map)
+
+      # Metadata
+      add(:metadata, :map, default: %{})
+
+      timestamps(type: :utc_datetime)
+    end
+
+    create_if_not_exists(unique_index(:invoices, [:stripe_invoice_id]))
+    create_if_not_exists(index(:invoices, [:tenant_id]))
+    create_if_not_exists(index(:invoices, [:subscription_id]))
+    create_if_not_exists(index(:invoices, [:status]))
+    create_if_not_exists(index(:invoices, [:paid]))
+    create_if_not_exists(index(:invoices, [:due_date], where: "due_date IS NOT NULL"))
+    create_if_not_exists(index(:invoices, [:period_start]))
+    create_if_not_exists(index(:invoices, [:period_end]))
+  end
+
+  def down do
+    drop_if_exists(table(:invoices))
+    drop_if_exists(table(:payment_methods))
+    drop_if_exists(table(:usage_records))
+    drop_if_exists(table(:billing_events))
+    drop_if_exists(table(:subscriptions))
+
+    alter table(:tenants) do
+      remove_if_exists(:stripe_customer_id, :string)
+      remove_if_exists(:stripe_subscription_id, :string)
+      remove_if_exists(:billing_email, :string)
+    end
+  end
+end

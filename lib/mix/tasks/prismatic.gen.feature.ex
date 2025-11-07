@@ -420,7 +420,7 @@ defmodule Mix.Tasks.Prismatic.Gen.Feature do
       """
     else
       """
-      # TODO: Replace with actual backend integration
+      # Backend integration example - replace with actual data source
           items = [
             %{name: "Example Item 1", description: "First example", status: :active},
             %{name: "Example Item 2", description: "Second example", status: :pending}

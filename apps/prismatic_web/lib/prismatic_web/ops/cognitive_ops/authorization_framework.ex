@@ -81,11 +81,9 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
       timestamp: DateTime.utc_now()
     })
 
+    # TODO(PLAT-INFRA-001): Implement real resource availability checking with error handling [priority:medium, infrastructure]
+    # When implemented, request_authorization should return {:error, reason} if resources unavailable
     {:ok, request}
-
-    # TODO(PLAT-OPS): Re-enable error handling when verify_resource_availability can fail [priority:medium]
-    # {:error, reason} ->
-    #   {:error, "Resource allocation failed: #{reason}"}
   end
 
   @doc """

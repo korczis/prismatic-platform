@@ -395,25 +395,147 @@ defmodule Prismatic.Runtime.Alerting do
   defp send_to_channel(_, _, _), do: :ok
 
   defp send_slack_notification(alert, slack_config) do
-    # TODO: Implement Slack webhook call
-    Logger.info("Slack notification: #{alert.message}")
-    _ = slack_config
-    :ok
+    # PLAT-3019: Implement Slack webhook call
+    webhook_url = slack_config[:webhook_url]
+
+    if webhook_url do
+      payload = %{
+        text: alert.message,
+        attachments: [
+          %{
+            color: severity_color(alert.severity),
+            fields: [
+              %{title: "Severity", value: to_string(alert.severity), short: true},
+              %{title: "Component", value: alert.component, short: true},
+              %{title: "Timestamp", value: DateTime.to_iso8601(alert.timestamp), short: false}
+            ]
+          }
+        ]
+      }
+
+      case Req.post(webhook_url, json: payload) do
+        {:ok, %{status: status}} when status in 200..299 ->
+          Logger.debug("Slack notification sent successfully")
+          :ok
+
+        {:ok, %{status: status}} ->
+          Logger.warning("Slack notification failed with status #{status}")
+          :ok
+
+        {:error, reason} ->
+          Logger.error("Slack notification error: #{inspect(reason)}")
+          :ok
+      end
+    else
+      Logger.info("Slack notification: #{alert.message} (webhook_url not configured)")
+      :ok
+    end
   end
 
+  defp severity_color(:critical), do: "danger"
+  defp severity_color(:warning), do: "warning"
+  defp severity_color(:info), do: "good"
+  defp severity_color(_), do: "#808080"
+
   defp send_email_notification(alert, email_config) do
-    # TODO: Implement email sending
-    Logger.info("Email notification: #{alert.message}")
-    _ = email_config
-    :ok
+    # PLAT-3020: Implement email sending using Swoosh
+    to_address = email_config[:to] || email_config[:recipients]
+    from_address = email_config[:from] || "alerts@prismatic.platform"
+
+    if to_address do
+      import Swoosh.Email
+
+      email =
+        new()
+        |> to(to_address)
+        |> from(from_address)
+        |> subject(
+          "[#{String.upcase(to_string(alert.severity))}] #{alert.component}: #{alert.message}"
+        )
+        |> html_body("""
+        <h2>#{alert.component} Alert</h2>
+        <p><strong>Severity:</strong> #{alert.severity}</p>
+        <p><strong>Message:</strong> #{alert.message}</p>
+        <p><strong>Timestamp:</strong> #{DateTime.to_iso8601(alert.timestamp)}</p>
+        <hr>
+        <p><small>This is an automated alert from Prismatic Platform</small></p>
+        """)
+        |> text_body("""
+        #{alert.component} Alert
+
+        Severity: #{alert.severity}
+        Message: #{alert.message}
+        Timestamp: #{DateTime.to_iso8601(alert.timestamp)}
+
+        ---
+        This is an automated alert from Prismatic Platform
+        """)
+
+      case Prismatic.Mailer.deliver(email) do
+        {:ok, _metadata} ->
+          Logger.debug("Email notification sent successfully to #{to_address}")
+          :ok
+
+        {:error, reason} ->
+          Logger.error("Email notification error: #{inspect(reason)}")
+          :ok
+      end
+    else
+      Logger.info("Email notification: #{alert.message} (recipients not configured)")
+      :ok
+    end
   end
 
   defp send_pagerduty_notification(alert, pagerduty_config) do
-    # TODO: Implement PagerDuty API call
-    Logger.info("PagerDuty notification: #{alert.message}")
-    _ = pagerduty_config
-    :ok
+    # PLAT-3021: Implement PagerDuty API call for incident management
+    routing_key = pagerduty_config[:routing_key] || pagerduty_config[:integration_key]
+
+    if routing_key do
+      # PagerDuty Events API v2
+      api_url = "https://events.pagerduty.com/v2/enqueue"
+
+      payload = %{
+        routing_key: routing_key,
+        event_action: "trigger",
+        dedup_key: "#{alert.component}_#{DateTime.to_unix(alert.timestamp)}",
+        payload: %{
+          summary: "[#{alert.component}] #{alert.message}",
+          severity: pagerduty_severity(alert.severity),
+          source: alert.component,
+          timestamp: DateTime.to_iso8601(alert.timestamp),
+          component: alert.component,
+          custom_details: %{
+            severity: to_string(alert.severity),
+            message: alert.message,
+            platform: "Prismatic"
+          }
+        }
+      }
+
+      case Req.post(api_url, json: payload) do
+        {:ok, %{status: status, body: body}} when status in 200..299 ->
+          Logger.debug("PagerDuty incident created: #{inspect(body)}")
+          :ok
+
+        {:ok, %{status: status, body: body}} ->
+          Logger.warning("PagerDuty API error (#{status}): #{inspect(body)}")
+          :ok
+
+        {:error, reason} ->
+          Logger.error("PagerDuty notification error: #{inspect(reason)}")
+          :ok
+      end
+    else
+      Logger.info("PagerDuty notification: #{alert.message} (routing_key not configured)")
+      :ok
+    end
   end
+
+  # Map Prismatic severities to PagerDuty severities
+  defp pagerduty_severity(:critical), do: "critical"
+  defp pagerduty_severity(:warning), do: "warning"
+  defp pagerduty_severity(:info), do: "info"
+  defp pagerduty_severity(_), do: "error"
 
   ## Telemetry Handler
 

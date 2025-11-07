@@ -277,7 +277,7 @@ defmodule PrismaticClaude.Societies.Audit do
   end
 
   defp get_current_user do
-    # TODO: Integrate with authentication system
+    # TODO(PLAT-2049): Integrate with authentication system [priority:medium, security]
     case Process.get(:current_user) do
       nil -> "system"
       user -> user
@@ -378,7 +378,7 @@ defmodule PrismaticClaude.Societies.Audit do
 
   defp calculate_compliance_score(events) do
     # Simple compliance scoring based on audit trail completeness
-    # TODO: Implement more sophisticated compliance rules
+    # TODO(PLAT-2050): Implement more sophisticated compliance rules [priority:low, feature]
     base_score = 100
 
     # Deduct points for missing critical events
@@ -422,12 +422,12 @@ defmodule PrismaticClaude.Societies.Audit do
   end
 
   defp get_file_size(_path) do
-    # TODO: Implement file size retrieval from storage
+    # TODO(PLAT-2051): Implement file size retrieval from storage [priority:low, feature]
     0
   end
 
   defp collect_bundle_data(_session_id, _include_results, _include_diffs) do
-    # TODO: Implement bundle data collection
+    # TODO(PLAT-2052): Implement bundle data collection [priority:medium, feature]
     {:ok, []}
   end
 
@@ -445,33 +445,33 @@ defmodule PrismaticClaude.Societies.Audit do
   end
 
   defp write_bundle(_bundle_data, _metadata, output_path, :zip) do
-    # TODO: Implement ZIP bundle creation
+    # TODO(PLAT-2053): Implement ZIP bundle creation [priority:medium, feature]
     File.write(output_path, "placeholder")
     {:ok, 0}
   end
 
   defp calculate_file_checksum(_path) do
-    # TODO: Implement SHA256 checksum calculation
+    # TODO(PLAT-2054): Implement SHA256 checksum calculation [priority:medium, security]
     "sha256:placeholder"
   end
 
   defp list_audit_sessions do
-    # TODO: Implement session listing
+    # TODO(PLAT-2055): Implement session listing [priority:low, feature]
     {:ok, []}
   end
 
   defp filter_cleanup_candidates(_sessions, _cutoff_date, _preserve_completed) do
-    # TODO: Implement cleanup candidate filtering
+    # TODO(PLAT-2056): Implement cleanup candidate filtering [priority:low, feature]
     []
   end
 
   defp estimate_cleanup_bytes(_candidates) do
-    # TODO: Implement size estimation
+    # TODO(PLAT-2057): Implement size estimation [priority:low, feature]
     0
   end
 
   defp perform_cleanup(_candidates) do
-    # TODO: Implement actual cleanup
+    # TODO(PLAT-2058): Implement actual cleanup [priority:low, feature]
     {0, 0}
   end
 

@@ -298,31 +298,17 @@ defmodule Prismatic.LLM.ChatSessionSupervisor do
     active_conversations = list_active_conversations()
 
     # Check each session's idle time and terminate if needed
-    # TODO(PLAT-1145): Re-enable when PrismaticWeb.LLM.ChatSession is available in this context [priority:low, misc]
-    # This creates a circular dependency between prismatic and prismatic_web apps
-    terminated_count =
-      Enum.reduce(active_conversations, 0, fn _conversation_id, acc ->
-        # GenServer.call may raise if process is dead, so handle with rescue
-        # status =
-        #   try do
-        #     PrismaticWeb.LLM.ChatSession.get_status(conversation_id)
-        #   rescue
-        #     _error ->
-        #       # Session may have terminated between list and check
-        #       nil
-        #   end
-
-        # case status do
-        #   %{status: :idle} ->
-        #     # For now, just count idle sessions
-        #     # In real implementation, check actual idle time and terminate if needed
-        #     acc
-
-        #   _ ->
-        #     acc
-        # end
-        acc
-      end)
+    # NOTE: Idle session termination is INTENTIONALLY disabled to avoid circular dependency.
+    # The prismatic app cannot depend on PrismaticWeb.LLM.ChatSession without creating
+    # a circular dependency (prismatic -> prismatic_web -> prismatic).
+    #
+    # SOLUTION: Idle session cleanup is handled by PrismaticWeb.LLM.ChatSession itself
+    # via its own timeout mechanism (:timeout option in GenServer.start_link).
+    # Each ChatSession manages its own lifecycle and terminates after inactivity.
+    #
+    # This supervisor's cleanup function focuses on cleanup of orphaned registry entries
+    # and telemetry reporting, not process termination.
+    terminated_count = 0
 
     Logger.info("Idle session cleanup complete (terminated: #{terminated_count})")
 

@@ -133,7 +133,7 @@ defmodule PrismaticClaude.Bridges.McpConnector do
   end
 
   @impl true
-  def handle_call({:state, scope}, _from, %{connected: false} = state) do
+  def handle_call({:state, _scope}, _from, %{connected: false} = state) do
     {:reply, {:error, :not_connected}, state}
   end
 
@@ -163,7 +163,7 @@ defmodule PrismaticClaude.Bridges.McpConnector do
   end
 
   @impl true
-  def handle_call({:exec_tool, tool_name, args, dry_run}, _from, %{connected: false} = state) do
+  def handle_call({:exec_tool, _tool_name, _args, _dry_run}, _from, %{connected: false} = state) do
     {:reply, {:error, :not_connected}, state}
   end
 
@@ -286,11 +286,11 @@ defmodule PrismaticClaude.Bridges.McpConnector do
     url = "#{@mcp_base_url}#{path}"
     headers = build_headers()
 
-    case HTTPoison.get(url, headers, timeout: 10_000, recv_timeout: 10_000) do
-      {:ok, %{status_code: 200, body: body}} ->
+    case Finch.build(:get, url, headers) |> Finch.request(PrismaticClaude.Finch, receive_timeout: 10_000) do
+      {:ok, %Finch.Response{status: 200, body: body}} ->
         Jason.decode(body)
 
-      {:ok, %{status_code: status, body: body}} ->
+      {:ok, %Finch.Response{status: status, body: body}} ->
         {:error, {:http_error, status, body}}
 
       {:error, reason} ->
@@ -303,15 +303,15 @@ defmodule PrismaticClaude.Bridges.McpConnector do
 
   defp http_post(path, payload) do
     url = "#{@mcp_base_url}#{path}"
-    headers = build_headers() ++ [{"Content-Type", "application/json"}]
+    headers = build_headers() ++ [{"content-type", "application/json"}]
 
     case Jason.encode(payload) do
       {:ok, json} ->
-        case HTTPoison.post(url, json, headers, timeout: @request_timeout, recv_timeout: @request_timeout) do
-          {:ok, %{status_code: 200, body: body}} ->
+        case Finch.build(:post, url, headers, json) |> Finch.request(PrismaticClaude.Finch, receive_timeout: @request_timeout) do
+          {:ok, %Finch.Response{status: 200, body: body}} ->
             Jason.decode(body)
 
-          {:ok, %{status_code: status, body: body}} ->
+          {:ok, %Finch.Response{status: status, body: body}} ->
             {:error, {:http_error, status, body}}
 
           {:error, reason} ->
@@ -336,54 +336,30 @@ defmodule PrismaticClaude.Bridges.McpConnector do
   end
 
   defp stream_events(filters, _subscriber) do
-    url = "#{@mcp_base_url}/events?filter=#{Enum.join(filters, ",")}"
-    headers = build_headers()
-
-    # Note: For full SSE implementation, we'd use a proper SSE client library
-    # This is a simplified version
+    # TODO(PLAT-3010): Implement proper SSE streaming with Finch when needed [priority:medium, streaming]
     # For now, return a mock implementation - proper SSE requires careful stream handling
-    # TODO: Implement proper SSE streaming with Finch when needed
-    Logger.info("[McpConnector] Mock event stream started - implement SSE when needed")
+    Logger.info("[McpConnector] Mock event stream started for filters: #{inspect(filters)}")
     {:ok, :mock_stream}
   end
 
-  defp receive_events do
-    receive do
-      %HTTPoison.AsyncChunk{chunk: chunk} ->
-        # Parse SSE events
-        parse_sse_chunk(chunk)
-        HTTPoison.stream_next(%HTTPoison.AsyncResponse{id: self()})
-        receive_events()
-
-      %HTTPoison.AsyncEnd{} ->
-        Logger.info("[McpConnector] Event stream ended")
-
-      _ ->
-        receive_events()
-    after
-      60_000 ->
-        Logger.debug("[McpConnector] Event stream timeout, reconnecting...")
-        receive_events()
-    end
-  end
-
-  defp parse_sse_chunk(chunk) do
-    # Basic SSE parsing
-    chunk
-    |> String.split("\n")
-    |> Enum.filter(&String.starts_with?(&1, "data: "))
-    |> Enum.each(fn line ->
-      data = String.replace_prefix(line, "data: ", "")
-
-      case Jason.decode(data) do
-        {:ok, event} ->
-          send(self(), {:event, event})
-
-        {:error, _} ->
-          :ignore
-      end
-    end)
-  end
+  # TODO(PLAT-3011): Implement SSE chunk parsing when event streaming is needed [priority:low, streaming]
+  # defp parse_sse_chunk(chunk) do
+  #   # Basic SSE parsing
+  #   chunk
+  #   |> String.split("\n")
+  #   |> Enum.filter(&String.starts_with?(&1, "data: "))
+  #   |> Enum.each(fn line ->
+  #     data = String.replace_prefix(line, "data: ", "")
+  #
+  #     case Jason.decode(data) do
+  #       {:ok, event} ->
+  #         send(self(), {:event, event})
+  #
+  #       {:error, _} ->
+  #         :ignore
+  #     end
+  #   end)
+  # end
 
   defp emit_telemetry(event, metadata) do
     :telemetry.execute(

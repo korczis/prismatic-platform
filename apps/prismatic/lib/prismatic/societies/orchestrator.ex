@@ -47,7 +47,7 @@ defmodule Prismatic.Societies.Orchestrator do
   alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias Prismatic.Repo
   alias Prismatic.Societies.Schema.{Society, SocietyTask}
-  alias Prismatic.Societies.TechTeam
+  alias Prismatic.Societies.{TechTeam, BlackboardBridge}
 
   @type task_id :: binary()
   @type society_type :: atom()
@@ -252,6 +252,9 @@ defmodule Prismatic.Societies.Orchestrator do
               }
             )
 
+            # Post task start to Blackboard for agent coordination
+            BlackboardBridge.post_task_started(task.id, society_type, task_params)
+
             # Add to queue
             new_queue = :queue.in({task.id, task.priority}, state.task_queue)
 
@@ -450,6 +453,9 @@ defmodule Prismatic.Societies.Orchestrator do
           :societies_orchestrator,
           "society-#{society.type}-#{task_id}"
         )
+
+        # Post task completion to Blackboard for agent learning
+        BlackboardBridge.post_task_completion(task_id, society.type, result, duration_ms)
 
         task
         |> Ecto.Changeset.change(%{

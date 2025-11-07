@@ -233,7 +233,7 @@ defmodule PrismaticClaude.MCP do
 
   defp select_adaptive_agents(agents, context) do
     # Use Mendel's learned preferences (placeholder for now)
-    # TODO: Integrate with Mendel evolution data
+    # TODO(PLAT-2086): Integrate with Mendel evolution data [priority:medium, integration]
     select_best_agent(agents, context)
     |> List.wrap()
   end
@@ -352,7 +352,7 @@ defmodule PrismaticClaude.MCP do
     execute_parallel_routing(context, %{agents: agents})
     |> case do
       {:ok, response} ->
-        # TODO: Add consensus scoring and confidence metrics
+        # TODO(PLAT-2087): Add consensus scoring and confidence metrics [priority:low, feature]
         enhanced = Map.put(response, :consensus_score, 0.85)
         {:ok, enrich_response(enhanced, context, %{strategy: :ensemble, agents: agents})}
 
@@ -480,7 +480,7 @@ defmodule PrismaticClaude.MCP do
     })
 
     # For now, use RuntimeAdapter with agent-specific configuration
-    # TODO: Replace with actual agent system when implemented
+    # TODO(PLAT-2088): Replace with actual agent system when implemented [priority:high, integration]
 
     # get_agent_spec always returns {:ok, agent_spec} (stub)
     {:ok, agent_spec} = get_agent_spec(agent_id)

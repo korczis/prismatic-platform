@@ -566,17 +566,17 @@ defmodule PrismaticWeb.Mcp.ServerLive do
   end
 
   defp get_loaded_server_data(_server_name) do
-    # TODO: Get actual loaded data from McpAutoLoader
+    # TODO(PLAT-517): Get actual loaded data from McpAutoLoader [priority:medium, mcp]
     nil
   end
 
   defp test_http_connection(socket) do
-    # TODO: Implement HTTP connection test
+    # TODO(PLAT-518): Implement HTTP connection test [priority:medium, mcp]
     put_flash(socket, :info, "HTTP connection test successful")
   end
 
   defp test_stdio_connection(socket) do
-    # TODO: Implement stdio connection test
+    # TODO(PLAT-519): Implement stdio connection test [priority:medium, mcp]
     put_flash(socket, :info, "STDIO connection test successful")
   end
 

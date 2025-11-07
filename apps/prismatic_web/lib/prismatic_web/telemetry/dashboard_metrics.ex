@@ -101,26 +101,31 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
 
     state =
       try do
-        case Blackboard.get_frame("dashboard:metrics:daily:#{today}") do
-          {:ok, frame} ->
-            %{
-              peak_ops_today: frame.content[:peak_ops_today] || 0,
-              best_latency_today: frame.content[:best_latency_today] || 999_999,
-              latency_samples: frame.content[:latency_samples] || [],
-              last_reset: frame.content[:last_reset] || DateTime.utc_now(),
-              current_date: today
-            }
+        # get_frame currently always returns nil (stub implementation)
+        _frame = Blackboard.get_frame("dashboard:metrics:daily:#{today}")
 
-          _ ->
-            # Handle both {:error, _} and nil cases
-            %{
-              peak_ops_today: 0,
-              best_latency_today: 999_999,
-              latency_samples: [],
-              last_reset: DateTime.utc_now(),
-              current_date: today
-            }
-        end
+        # Always use default state until get_frame is fully implemented
+        %{
+          peak_ops_today: 0,
+          best_latency_today: 999_999,
+          latency_samples: [],
+          last_reset: DateTime.utc_now(),
+          current_date: today
+        }
+
+        # Future implementation when get_frame returns actual frames:
+        # case Blackboard.get_frame("dashboard:metrics:daily:#{today}") do
+        #   frame when is_map(frame) ->
+        #     content = Map.get(frame, :content, %{})
+        #     %{
+        #       peak_ops_today: Map.get(content, :peak_ops_today, 0),
+        #       best_latency_today: Map.get(content, :best_latency_today, 999_999),
+        #       latency_samples: Map.get(content, :latency_samples, []),
+        #       last_reset: Map.get(content, :last_reset, DateTime.utc_now()),
+        #       current_date: today
+        #     }
+        #   nil -> %{...defaults...}
+        # end
       rescue
         ArgumentError ->
           # ETS table not yet initialized (startup order issue)

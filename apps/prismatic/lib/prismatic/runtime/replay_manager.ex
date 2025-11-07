@@ -60,8 +60,6 @@ defmodule Prismatic.Runtime.ReplayManager do
   require Logger
 
   alias Prismatic.Runtime.Topics
-  # alias Prismatic.Runtime.Event  # TODO: Re-enable when used
-  # alias Prismatic.Blackboard  # TODO: Re-enable when used
 
   # ETS table for event storage
   @events_table :prismatic_runtime_events

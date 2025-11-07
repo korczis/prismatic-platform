@@ -138,7 +138,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
 
     {:noreply, socket}
 
-    # TODO(ARCHER-SUPREME-003): Uncomment error clauses when
+    # TODO(ARCHER-SUPREME-003): Uncomment error clauses when implemented [priority:medium, feature]
     # execute_authorized_cognitive_operation/2 can return errors
     # [priority:medium, error-handling]
     # Currently this function only returns {:ok, result}, making error clauses unreachable

@@ -41,8 +41,8 @@ defmodule Prismatic.PubSub.Bridge do
   use GenServer
   require Logger
 
-  # alias Prismatic.Blackboard  # TODO: Re-enable when Blackboard integration complete
-  # alias PrismaticAgents.Orchestrator  # TODO: Re-enable when orchestrator calls uncommented
+  # alias Prismatic.Blackboard  # TODO(PLAT-521): Re-enable when Blackboard integration complete [priority:medium, integration]
+  # alias PrismaticAgents.Orchestrator  # TODO(PLAT-522): Re-enable when orchestrator calls uncommented [priority:medium, integration]
 
   # Topic patterns following the specification
   @topics %{

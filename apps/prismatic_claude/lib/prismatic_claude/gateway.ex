@@ -261,6 +261,11 @@ defmodule PrismaticClaude.Gateway do
     params["stream"] == true
   end
 
+  defp generate_request_id do
+    # Generate a random request ID for streaming chunks
+    :rand.uniform(1_000_000_000) |> Integer.to_string(36) |> String.downcase()
+  end
+
   # This is where the magic happens - request enters the living organism
   # Convert TaskContext to orchestrator format
   defp process_organism_request(%TaskContext{} = task_context) do
@@ -492,8 +497,87 @@ defmodule PrismaticClaude.Gateway do
   end
 
   defp send_openai_streaming_response(conn, response) do
-    # TODO: Implement SSE streaming for OpenAI
-    send_openai_response(conn, response)
+    # PLAT-2060 IMPLEMENTED: SSE streaming for OpenAI compatible clients
+    conn
+    |> put_resp_content_type("text/plain")
+    |> put_resp_header("cache-control", "no-cache")
+    |> put_resp_header("connection", "keep-alive")
+    |> put_resp_header("access-control-allow-origin", "*")
+    |> put_resp_header("access-control-allow-headers", "Cache-Control")
+    |> send_chunked(200)
+    |> stream_openai_response_chunks(response)
+  end
+
+  defp stream_openai_response_chunks(conn, response) do
+    # OpenAI streaming format: data: {json}\n\ndata: [DONE]\n\n
+    try do
+      # Convert response to streaming chunks
+      chunks = create_openai_streaming_chunks(response)
+
+      # Stream each chunk
+      Enum.each(chunks, fn chunk ->
+        chunk_data = "data: #{Jason.encode!(chunk)}\n\n"
+        case chunk(conn, chunk_data) do
+          {:ok, conn} -> conn
+          {:error, :closed} -> throw(:connection_closed)
+        end
+      end)
+
+      # Send completion marker
+      case chunk(conn, "data: [DONE]\n\n") do
+        {:ok, conn} -> conn
+        {:error, :closed} -> throw(:connection_closed)
+      end
+
+      conn
+    rescue
+      e ->
+        # Log error but don't crash the connection
+        require Logger
+        Logger.warning("OpenAI streaming error: #{inspect(e)}")
+        conn
+    catch
+      :connection_closed ->
+        # Client disconnected, clean termination
+        conn
+    end
+  end
+
+  defp create_openai_streaming_chunks(response) do
+    # Extract content from the response
+    content = case response do
+      %{"choices" => [%{"message" => %{"content" => text}} | _]} -> text
+      %{"choices" => [%{"text" => text} | _]} -> text
+      %{"content" => text} -> text
+      _ -> "Generated response"
+    end
+
+    # Split content into word-based chunks for streaming
+    words = String.split(content, ~r/(\s+)/, include_captures: true)
+    chunk_size = 3  # 3 words per chunk for smooth streaming
+
+    words
+    |> Enum.chunk_every(chunk_size)
+    |> Enum.with_index()
+    |> Enum.map(fn {word_chunk, index} ->
+      chunk_text = Enum.join(word_chunk, "")
+
+      %{
+        "id" => "chatcmpl-#{generate_request_id()}",
+        "object" => "chat.completion.chunk",
+        "created" => System.system_time(:second),
+        "model" => response["model"] || "prismatic-organism",
+        "choices" => [
+          %{
+            "index" => 0,
+            "delta" => %{
+              "content" => chunk_text
+            },
+            "finish_reason" => if(index == length(words) - 1, do: "stop", else: nil)
+          }
+        ]
+      }
+    end)
   end
 
   defp send_openai_error(conn, reason) do
@@ -539,7 +623,7 @@ defmodule PrismaticClaude.Gateway do
   end
 
   defp send_ollama_streaming_response(conn, response) do
-    # TODO: Implement NDJSON streaming for Ollama
+    # TODO(PLAT-2061): Implement NDJSON streaming for Ollama [priority:high, feature]
     send_ollama_response(conn, response)
   end
 

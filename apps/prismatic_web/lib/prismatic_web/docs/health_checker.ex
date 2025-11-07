@@ -174,14 +174,25 @@ defmodule PrismaticWeb.Docs.HealthChecker do
     try do
       # Step 1: Scan all documentation
       Logger.info("Starting documentation scan for check #{check_id}")
+      scan_start = System.monotonic_time(:millisecond)
       {:ok, scan_result} = Scanner.scan_documentation(opts)
+      scan_duration = System.monotonic_time(:millisecond) - scan_start
 
       # Step 2: Validate all links
       Logger.info("Starting link validation for check #{check_id}")
+      validation_start = System.monotonic_time(:millisecond)
       {:ok, validation_result} = LinkValidator.validate_links(scan_result.documents, opts)
+      validation_duration = System.monotonic_time(:millisecond) - validation_start
 
-      # Step 3: Generate comprehensive report
-      report = generate_health_report(scan_result, validation_result, check_id)
+      # Step 3: Generate comprehensive report with timing data
+      report =
+        generate_health_report(
+          scan_result,
+          validation_result,
+          check_id,
+          scan_duration,
+          validation_duration
+        )
 
       duration = System.monotonic_time(:millisecond) - start_time
 
@@ -205,7 +216,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
     end
   end
 
-  defp generate_health_report(scan_result, validation_result, check_id) do
+  defp generate_health_report(scan_result, validation_result, check_id, scan_duration, validation_duration) do
     # Combine scan and validation results
     documents_with_validation =
       Enum.map(scan_result.documents, fn doc ->
@@ -248,9 +259,9 @@ defmodule PrismaticWeb.Docs.HealthChecker do
       validation_summary: validation_result.summary,
       summary: summary,
       generated_at: DateTime.utc_now(),
-      # TODO(PLAT-329): Track individual durations [priority:low, telemetry]
-      scan_duration: nil,
-      validation_duration: nil
+      # Actual timing data tracked for performance monitoring (PLAT-329)
+      scan_duration: scan_duration,
+      validation_duration: validation_duration
     }
   end
 

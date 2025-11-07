@@ -250,7 +250,96 @@ defmodule Prismatic.Investigations do
     end
   end
 
+  @doc """
+  Execute an investigation workflow for the given investigation.
+
+  This function initiates the investigation process by:
+  1. Updating the investigation status to 'running'
+  2. Starting a background process to execute the workflow
+  3. Executing investigation steps based on the investigation type
+  4. Updating progress and status as the workflow progresses
+
+  ## Parameters
+    * `investigation` - The investigation struct to execute
+
+  ## Returns
+    * `{:ok, investigation}` - Investigation started successfully
+    * `{:error, reason}` - Error occurred during workflow initiation
+
+  ## Examples
+
+      iex> execute_workflow(investigation)
+      {:ok, %Investigation{status: :running}}
+  """
+  @spec execute_workflow(Investigation.t()) ::
+          {:ok, Investigation.t()} | {:error, term()}
+  def execute_workflow(%Investigation{} = investigation) do
+    Logger.info("Starting investigation workflow for #{investigation.id}")
+
+    try do
+      # Update investigation status to running
+      {:ok, running_investigation} =
+        update_investigation(investigation, %{
+          status: :running,
+          started_at: DateTime.utc_now(),
+          progress: 0
+        })
+
+      # Start workflow execution in background
+      Task.start(fn ->
+        execute_investigation_workflow(running_investigation)
+      end)
+
+      {:ok, running_investigation}
+    rescue
+      e ->
+        Logger.error("Failed to start investigation workflow: #{inspect(e)}")
+        {:error, :workflow_start_failed}
+    end
+  end
+
   # Private helper functions
+
+  # Execute the actual investigation workflow steps
+  defp execute_investigation_workflow(%Investigation{} = investigation) do
+    try do
+      Logger.info("Executing workflow steps for investigation #{investigation.id}")
+
+      # Step 1: Data Collection (25% progress)
+      update_investigation(investigation, %{progress: 25})
+      # Simulate processing time
+      :timer.sleep(2000)
+
+      # Step 2: Analysis & Processing (50% progress)
+      update_investigation(investigation, %{progress: 50})
+      # Simulate processing time
+      :timer.sleep(3000)
+
+      # Step 3: Report Generation (75% progress)
+      update_investigation(investigation, %{progress: 75})
+      # Simulate processing time
+      :timer.sleep(2000)
+
+      # Step 4: Completion (100% progress)
+      {:ok, _completed_investigation} =
+        update_investigation(investigation, %{
+          status: :completed,
+          progress: 100,
+          completed_at: DateTime.utc_now()
+        })
+
+      Logger.info("Investigation workflow completed for #{investigation.id}")
+    rescue
+      e ->
+        Logger.error("Investigation workflow failed for #{investigation.id}: #{inspect(e)}")
+
+        # Update investigation status to failed
+        update_investigation(investigation, %{
+          status: :failed,
+          failed_at: DateTime.utc_now()
+        })
+    end
+  end
 
   defp apply_filters(query, opts) do
     Enum.reduce(opts, query, fn

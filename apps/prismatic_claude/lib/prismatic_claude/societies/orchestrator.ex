@@ -438,7 +438,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   end
 
   defp start_next_runs(session) do
-    # TODO: Implement run queue management for backpressure
+    # TODO(PLAT-2059): Implement run queue management for backpressure [priority:medium, performance]
     session
   end
 

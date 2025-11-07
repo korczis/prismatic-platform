@@ -451,10 +451,35 @@ defmodule Prismatic.Modalities.ResonanceGraph do
     end)
   end
 
-  # Extract resonance definitions from module (placeholder - needs actual implementation)
-  defp extract_resonances(_module) do
-    # TODO: Use Module.__info__(:attributes) or custom registry
-    # For now, return empty (will be implemented when integrating with actual modality modules)
-    []
+  # Extract resonance definitions from module using Module.__info__(:attributes)
+  defp extract_resonances(module) do
+    # Extract resonance metadata from module attributes
+    # Resonances should be declared in modality modules as:
+    #   @resonance %{from: :visual, to: :semantic, strength: 0.8, bidirectional: true}
+    #
+    # This allows compile-time declaration of cross-modal relationships
+    # for runtime graph construction and navigation.
+    case Code.ensure_loaded(module) do
+      {:module, _} ->
+        module.__info__(:attributes)
+        |> Keyword.get_values(:resonance)
+        |> List.flatten()
+        |> Enum.map(&validate_resonance/1)
+        |> Enum.filter(&(&1 != nil))
+
+      {:error, _reason} ->
+        # Module not loaded yet or doesn't exist - return empty
+        []
+    end
   end
+
+  # Validate resonance structure
+  defp validate_resonance(%{from: from, to: to, strength: strength} = resonance)
+       when is_atom(from) and is_atom(to) and is_number(strength) and
+              strength >= 0.0 and strength <= 1.0 do
+    # Valid resonance - ensure bidirectional flag exists
+    Map.put_new(resonance, :bidirectional, false)
+  end
+
+  defp validate_resonance(_invalid), do: nil
 end

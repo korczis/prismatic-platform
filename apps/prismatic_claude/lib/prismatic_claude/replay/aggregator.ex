@@ -13,7 +13,7 @@ defmodule PrismaticClaude.Replay.Aggregator do
   - Performance metrics and bottlenecks
   - Success/failure analysis
 
-  ## TODO
+  ## TODO(PLAT-2084): Complete Replay Aggregator implementation [priority:low, reporting]
   - TODO(PLAT-2049): Implement `generate_society_report/1` - Create society execution report
   - TODO(PLAT-2050): Add multi-run comparison analytics
   - TODO(PLAT-2051): Implement performance trend analysis

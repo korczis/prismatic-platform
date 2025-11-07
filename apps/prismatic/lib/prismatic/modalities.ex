@@ -806,8 +806,9 @@ defmodule Prismatic.Modalities do
           )
           |> Repo.all()
 
-        # TODO: Filter by modality_slug once we have modality registry
-        # For now, use all events for this entity
+        # Note: Currently uses all events for the entity. When modality registry
+        # is implemented, add filtering: |> where([me], me.modality_slug == ^modality_slug)
+        # to enable per-modality event analysis.
 
         # Group events into time bins
         bin_duration_seconds =

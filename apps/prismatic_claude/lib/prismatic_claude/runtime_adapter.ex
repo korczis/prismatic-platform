@@ -12,7 +12,7 @@ defmodule PrismaticClaude.RuntimeAdapter do
   - Future: Remote runtime clusters
   - Future: Sandboxed execution environments
 
-  ## TODO
+  ## TODO(PLAT-2083): Complete RuntimeAdapter implementation [priority:low, infrastructure]
   - TODO(PLAT-2045): Implement `run/2` - Execute task on specified runtime
   - TODO(PLAT-2046): Add runtime discovery and selection logic
   - TODO(PLAT-2047): Implement runtime health checks

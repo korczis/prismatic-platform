@@ -57,7 +57,7 @@ defmodule PrismaticWeb.Components.Navigation do
       @class
     ]}>
       <nav
-        class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 lg:px-8"
+        class="flex h-16 w-full items-center justify-between px-4 lg:px-8"
         aria-label="Global"
       >
         <!-- Logo and Brand -->
@@ -851,24 +851,22 @@ defmodule PrismaticWeb.Components.Navigation do
   end
 
   defp count_active_agents do
-    # Count agents from blackboard "agents" frame
-    case Blackboard.frame_stats("agents") do
-      {:ok, stats} -> Map.get(stats, :total, 0)
-      {:error, _} -> 0
-    end
+    # Count agents from blackboard "agents" frame (frame_stats always returns {:ok, _})
+    {:ok, stats} = Blackboard.frame_stats("agents")
+    Map.get(stats, :total, 0)
   rescue
     _ -> 0
   end
 
   defp count_mcp_alerts do
-    # Count coordination alerts from blackboard
-    case Blackboard.query("coordination",
-           filter: %{"type" => "alert"},
-           limit: 100
-         ) do
-      {:ok, entries} -> length(entries)
-      {:error, _} -> 0
-    end
+    # Count coordination alerts from blackboard (query always returns {:ok, _})
+    {:ok, entries} =
+      Blackboard.query("coordination",
+        filter: %{"type" => "alert"},
+        limit: 100
+      )
+
+    length(entries)
   rescue
     _ -> 0
   end

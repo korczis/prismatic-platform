@@ -16,6 +16,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
   alias Prismatic.LlmPvm.Compiler
   alias Prismatic.LlmPvm.Examples
   alias Prismatic.LlmPvm.MacroRegistry
+  alias Prismatic.MCP.Exec
 
   require Logger
 
@@ -180,6 +181,105 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
     {:noreply, socket}
   end
 
+  # MCP Tool Integration Event Handlers
+
+  def handle_event("toggle_mcp_mode", _params, socket) do
+    new_mode = not socket.assigns.mcp_mode
+
+    socket =
+      socket
+      |> assign(:mcp_mode, new_mode)
+      |> assign(:tool_result, nil)
+      |> assign(:compilation_error, nil)
+
+    # Auto-estimate tokens when entering MCP mode
+    socket =
+      if new_mode and String.trim(socket.assigns.editor_content) != "" do
+        estimate_tokens(socket, socket.assigns.editor_content)
+      else
+        socket
+      end
+
+    {:noreply, socket}
+  end
+
+  def handle_event("select_tool", %{"tool" => tool_id}, socket) do
+    socket = assign(socket, :selected_tool, tool_id)
+    {:noreply, socket}
+  end
+
+  def handle_event("execute_mcp_tool", %{"code" => code}, socket) do
+    tool_id = socket.assigns.selected_tool
+
+    Logger.info("LLM-PVM REPL: Executing MCP tool #{tool_id} (#{String.length(code)} chars)")
+
+    socket =
+      socket
+      |> assign(:compiling, true)
+      |> assign(:compilation_error, nil)
+      |> assign(:tool_result, nil)
+
+    # Execute the MCP tool
+    task = Task.async(fn -> execute_mcp_tool_async(tool_id, code) end)
+
+    case Task.await(task, 30_000) do
+      {:ok, result} ->
+        socket =
+          socket
+          |> assign(:compiling, false)
+          |> assign(:tool_result, result)
+          |> assign(:compilation_error, nil)
+
+        # Auto-update token estimate for certain tools
+        socket =
+          if tool_id == "pvm.tokenize" and result.estimated_tokens do
+            assign(socket, :token_estimate, result)
+          else
+            socket
+          end
+
+        {:noreply, socket}
+
+      {:error, error} ->
+        socket =
+          socket
+          |> assign(:compiling, false)
+          |> assign(:compilation_error, format_mcp_error(error))
+          |> assign(:tool_result, nil)
+
+        {:noreply, socket}
+    end
+  end
+
+  def handle_event("estimate_tokens", %{"code" => code}, socket) do
+    socket = estimate_tokens(socket, code)
+    {:noreply, socket}
+  end
+
+  def handle_event("get_live_suggestions", %{"partial" => partial}, socket) do
+    if String.length(partial) >= 2 do
+      task =
+        Task.async(fn ->
+          case Exec.execute("pvm.macro_suggestions", %{"partial" => partial}, []) do
+            {:ok, result} -> result.suggestions
+            {:error, _} -> []
+          end
+        end)
+
+      suggestions =
+        case Task.await(task, 5_000) do
+          suggestions when is_list(suggestions) -> suggestions
+          _ -> []
+        end
+
+      socket = assign(socket, :macro_suggestions, suggestions)
+      {:noreply, socket}
+    else
+      socket = assign(socket, :macro_suggestions, [])
+      {:noreply, socket}
+    end
+  end
+
   # Private Functions
 
   defp assign_initial_state(socket) do
@@ -196,6 +296,14 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
     |> assign(:macro_suggestions, [])
     |> assign(:show_logs, false)
     |> assign(:logs, [])
+    # MCP Tool Integration
+    |> assign(:mcp_mode, false)
+    |> assign(:selected_tool, "pvm.compile")
+    |> assign(:tool_result, nil)
+    |> assign(:token_estimate, nil)
+    |> assign(:available_tools, get_available_pvm_tools())
+    |> assign(:show_token_panel, true)
+    |> assign(:show_macro_suggestions, true)
   end
 
   defp load_examples(socket) do
@@ -348,5 +456,61 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
     })
 
     Logger.info("LLM-PVM REPL registered with MCP coordination")
+  end
+
+  defp get_available_pvm_tools do
+    [
+      %{id: "pvm.compile", name: "Compile", description: "Compile PVM bytecode to IR JSON", icon: "hero-cog-6-tooth"},
+      %{id: "pvm.validate_macros", name: "Validate", description: "Validate macro usage", icon: "hero-check-circle"},
+      %{id: "pvm.examples", name: "Examples", description: "Get example workflows", icon: "hero-academic-cap"},
+      %{id: "pvm.tokenize", name: "Tokenize", description: "Estimate token count", icon: "hero-calculator"},
+      %{id: "pvm.macro_registry", name: "Registry", description: "Get all available macros", icon: "hero-book-open"},
+      %{id: "pvm.macro_suggestions", name: "Suggest", description: "Get macro suggestions", icon: "hero-light-bulb"}
+    ]
+  end
+
+  # MCP Tool Execution Helper Functions
+
+  defp execute_mcp_tool_async(tool_id, code) do
+    case Exec.execute(tool_id, %{"code" => code}, []) do
+      {:ok, result} -> {:ok, result}
+      {:error, error} -> {:error, error}
+    end
+  rescue
+    e ->
+      Logger.error("MCP tool execution failed: #{inspect(e)}")
+      {:error, %{type: "execution_failed", message: Exception.message(e)}}
+  end
+
+  defp estimate_tokens(socket, code) do
+    case Exec.execute("pvm.tokenize", %{"text" => code}, []) do
+      {:ok, result} ->
+        assign(socket, :token_estimate, result)
+
+      {:error, _error} ->
+        # Gracefully handle tokenization failure
+        socket
+    end
+  rescue
+    _e ->
+      # Graceful fallback - don't crash on tokenization failure
+      socket
+  end
+
+  defp format_mcp_error(error) when is_map(error) do
+    case error do
+      %{message: message} -> message
+      %{type: type, message: message} -> "#{type}: #{message}"
+      %{error: error_msg} -> error_msg
+      _ -> "An error occurred during MCP tool execution"
+    end
+  end
+
+  defp format_mcp_error(error) when is_binary(error) do
+    error
+  end
+
+  defp format_mcp_error(error) do
+    inspect(error)
   end
 end

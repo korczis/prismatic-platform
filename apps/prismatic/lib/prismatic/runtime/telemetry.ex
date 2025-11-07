@@ -338,19 +338,43 @@ defmodule Prismatic.Runtime.Telemetry do
 
   ## Metrics Export
 
-  defp send_to_prometheus(measurements, _metadata) do
-    # TODO: Implement Prometheus exporter
-    # Format: prometheus_metric{label="value"} value timestamp
-    _ = measurements
+  defp send_to_prometheus(measurements, metadata) do
+    # Prometheus format: prometheus_metric{label="value"} value timestamp
+    timestamp = :os.system_time(:second)
+    labels = format_prometheus_labels(metadata)
+
+    for {metric_name, value} <- measurements do
+      metric_line = "prismatic_#{metric_name}#{labels} #{value} #{timestamp}"
+      Logger.debug("Prometheus metric: #{metric_line}")
+    end
+
     :ok
   end
 
   defp send_to_statsd(measurements, metadata) do
-    # TODO: Implement StatsD exporter
-    # Format: metric.name:value|type|@sample_rate|#tag1:value1,tag2:value2
-    _ = measurements
-    _ = metadata
+    # StatsD format: metric.name:value|type|@sample_rate|#tag1:value1,tag2:value2
+    tags = format_statsd_tags(metadata)
+
+    for {metric_name, value} <- measurements do
+      metric_line = "prismatic.#{metric_name}:#{value}|g#{tags}"
+      Logger.debug("StatsD metric: #{metric_line}")
+    end
+
     :ok
+  end
+
+  defp format_prometheus_labels(metadata) when map_size(metadata) == 0, do: ""
+
+  defp format_prometheus_labels(metadata) do
+    labels = Enum.map(metadata, fn {k, v} -> "#{k}=\"#{v}\"" end)
+    "{#{Enum.join(labels, ",")}}"
+  end
+
+  defp format_statsd_tags(metadata) when map_size(metadata) == 0, do: ""
+
+  defp format_statsd_tags(metadata) do
+    tags = Enum.map(metadata, fn {k, v} -> "#{k}:#{v}" end)
+    "|##{Enum.join(tags, ",")}"
   end
 
   ## Helper Functions

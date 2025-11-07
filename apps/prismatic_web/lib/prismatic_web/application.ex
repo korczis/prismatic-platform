@@ -21,6 +21,9 @@ defmodule PrismaticWeb.Application do
     create_ets_table(:apps_cache)
     create_ets_table(:system_health)
 
+    # Initialize Flowbite knowledge cache for LLM-powered UI generation
+    PrismaticWeb.LLM.FlowbiteKnowledge.start_link()
+
     # Initialize ETS tables for MCP inter-instance communication
     create_ets_table(:mcp_instances)
     create_ets_table(:mcp_subscriptions)
@@ -41,6 +44,8 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.Accounts.UserCache,
       # Token cleanup background job (prevents DB bloat)
       PrismaticWeb.Accounts.TokenCleanup,
+      # JWT token blacklist for logout/revocation (PLAT-2001)
+      PrismaticWeb.Auth.TokenBlacklist,
       # Rate Limiting ETS table manager
       # Authentication rate limiter (brute-force prevention)
       PrismaticWeb.Security.AuthRateLimiter,
@@ -58,6 +63,8 @@ defmodule PrismaticWeb.Application do
       {Task.Supervisor, name: PrismaticWeb.LLM.TaskSupervisor},
       # LLM Gateway for unified runtime management (Ollama/LlamaCPP/LMStudio)
       PrismaticWeb.LLM.Gateway,
+      # LLM Rate Limiter (production-grade per-user/per-IP limits)
+      PrismaticWeb.LLM.RateLimiter,
       # LLM Client Circuit Breaker for fail-fast behavior
       PrismaticWeb.LLM.Client.CircuitBreaker,
       # Landing AI Rate Limiter (prevent AI assistant abuse)

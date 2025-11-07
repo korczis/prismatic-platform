@@ -141,17 +141,17 @@ defmodule PrismaticWeb.SocietiesLive do
   end
 
   def handle_event("preview_diff", %{"diff-id" => diff_id}, socket) do
-    # TODO: Open diff preview modal
+    # TODO(PLAT-501): Open diff preview modal [priority:medium, ui]
     {:noreply, put_flash(socket, :info, "Opening diff preview for #{diff_id}")}
   end
 
   def handle_event("resolve_diff", %{"diff-id" => diff_id}, socket) do
-    # TODO: Open conflict resolver
+    # TODO(PLAT-502): Open conflict resolver [priority:medium, ui]
     {:noreply, put_flash(socket, :info, "Opening resolver for #{diff_id}")}
   end
 
   def handle_event("export_audit", _params, socket) do
-    # TODO: Generate audit bundle
+    # TODO(PLAT-503): Generate audit bundle [priority:medium, export]
     {:noreply, put_flash(socket, :info, "Generating audit bundle...")}
   end
 

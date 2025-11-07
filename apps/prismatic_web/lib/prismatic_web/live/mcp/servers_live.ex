@@ -530,7 +530,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   end
 
   defp health_is_healthy(_server_name) do
-    # TODO: Check actual health status from McpAutoLoader
+    # TODO(PLAT-520): Check actual health status from McpAutoLoader [priority:medium, mcp]
     true
   end
 

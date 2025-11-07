@@ -108,17 +108,35 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   Falls back to simple string extraction if Floki is not available.
   """
   def parse_html(html) when is_binary(html) do
-    # Simple text extraction for now
-    # TODO(PLAT-1168): Add Floki dependency for proper HTML parsing [priority:medium, misc]
-    {:ok, html}
+    # Parse HTML with Floki for proper DOM structure access
+    case Floki.parse_document(html) do
+      {:ok, document} -> {:ok, document}
+      {:error, reason} -> {:error, reason}
+    end
   end
 
   @doc """
-  Extract text content from HTML element.
+  Extract text content from HTML element using Floki.
   """
-  def extract_text(html, _selector) when is_binary(html) do
-    # Simple implementation - will be enhanced with Floki
-    String.trim(html)
+  def extract_text(html, selector) when is_binary(html) and is_binary(selector) do
+    case parse_html(html) do
+      {:ok, document} ->
+        document
+        |> Floki.find(selector)
+        |> Floki.text(deep: true)
+        |> String.trim()
+
+      {:error, _} ->
+        # Fallback to simple text extraction
+        String.trim(html)
+    end
+  end
+
+  def extract_text(document, selector) when is_list(document) and is_binary(selector) do
+    document
+    |> Floki.find(selector)
+    |> Floki.text(deep: true)
+    |> String.trim()
   end
 
   # Build request headers with User-Agent and Accept headers.

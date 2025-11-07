@@ -750,7 +750,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
 
   defp perform_capability_inference(state) do
     # Enhanced capability inference based on usage patterns
-    # TODO: Implement sophisticated capability learning
+    # TODO(PLAT-3013): Implement sophisticated capability learning from usage patterns [priority:low, mcp]
     Logger.debug("🧬 MCP Registry: Performing capability inference")
     state
   end

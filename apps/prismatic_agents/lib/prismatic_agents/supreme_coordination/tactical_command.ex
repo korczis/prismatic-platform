@@ -189,7 +189,22 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
       last_activity: DateTime.utc_now()
     }
 
-    # TODO(PLAT-006): Register with Agent Registry once integration complete [priority:medium]
+    # Register with Agent Registry
+    agent_metadata = %{
+      type: :tactical_command,
+      classification: "COORDINATOR",
+      capabilities: ["task_execution", "resource_allocation", "squad_coordination"],
+      status: "ACTIVE",
+      specialization: "Real-time tactical execution and coordination",
+      mission_statement: "Execute strategic plans through precise tactical coordination"
+    }
+
+    case PrismaticAgents.Registry.register_agent(agent_id, agent_metadata) do
+      {:ok, _} -> Logger.info("Tactical Command registered with Agent Registry")
+      {:error, reason} -> Logger.warning("Failed to register Tactical Command: #{inspect(reason)}")
+    end
+
+    # TODO: Commented out old registration code - remove after verification
     # Registry.register_agent(agent_id, %{
     #   type: :tactical_command,
     #   pid: self(),

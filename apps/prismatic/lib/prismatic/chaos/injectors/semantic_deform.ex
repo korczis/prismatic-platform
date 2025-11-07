@@ -454,7 +454,7 @@ defmodule Prismatic.Chaos.Injectors.SemanticDeform do
     }
 
     case Blackboard.update_frame(frame.id, updates) do
-      {:ok, updated_frame} -> {:ok, updated_frame}
+      :ok -> {:ok, Map.merge(frame, updates)}
       {:error, reason} -> {:error, {:blackboard_update_failed, reason}}
     end
   end
@@ -647,7 +647,7 @@ defmodule Prismatic.Chaos.Injectors.SemanticDeform do
     }
 
     case Blackboard.update_frame(injection.target_frame_id, updates) do
-      {:ok, _frame} -> :ok
+      :ok -> :ok
       {:error, reason} -> {:error, {:restoration_failed, reason}}
     end
   end

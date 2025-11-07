@@ -112,7 +112,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
     operation = socket.assigns.operation
     user = socket.assigns.current_user
 
-    # TODO(PLAT-010): Re-enable full case handling when Ops.update_operation is implemented
+    # TODO(PLAT-010): Re-enable full case handling when Ops.update_operation is implemented [priority:medium, feature]
     {:error, :not_implemented} = Ops.update_operation(user, operation, %{assigned_to: user.id})
     {:noreply, put_flash(socket, :info, "Operation assignment coming soon - feature not yet implemented")}
 

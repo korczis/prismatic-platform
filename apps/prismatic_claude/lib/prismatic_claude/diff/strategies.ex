@@ -360,7 +360,7 @@ defmodule PrismaticClaude.Diff.Strategies do
   """
   @spec list_pending_diffs(String.t()) :: {:ok, [map()]} | {:error, term()}
   def list_pending_diffs(session_id) do
-    # TODO: Implement batch listing from storage
+    # TODO(PLAT-2064): Implement batch listing from storage [priority:medium, feature]
     batches = []
 
     pending_batches = Enum.filter(batches, fn batch ->
@@ -462,7 +462,7 @@ defmodule PrismaticClaude.Diff.Strategies do
   end
 
   defp detect_key_conflicts(_current, _proposed) do
-    # TODO: Implement key-based conflict detection for YAML/JSON
+    # TODO(PLAT-2065): Implement key-based conflict detection for YAML/JSON [priority:medium, feature]
     []
   end
 
@@ -478,12 +478,12 @@ defmodule PrismaticClaude.Diff.Strategies do
   end
 
   defp merge_by_unique_keys(_current, proposed) do
-    # TODO: Implement intelligent key-based merging for structured content
+    # TODO(PLAT-2066): Implement intelligent key-based merging for structured content [priority:medium, feature]
     proposed
   end
 
   defp write_resolved_content(_file_path, _content) do
-    # TODO: Implement actual file writing via storage adapter
+    # TODO(PLAT-2067): Implement actual file writing via storage adapter [priority:high, feature]
     :ok
   end
 
@@ -494,7 +494,7 @@ defmodule PrismaticClaude.Diff.Strategies do
   defp calculate_impact_analysis(resolved_entries) do
     %{
       files_changed: length(resolved_entries),
-      total_size_change: 0,  # TODO: Calculate actual size changes
+      total_size_change: 0,  # TODO(PLAT-2068): Calculate actual size changes [priority:low, feature]
       critical_files_affected: count_critical_files(resolved_entries),
       estimated_risk_level: assess_risk_level(resolved_entries)
     }
@@ -583,7 +583,7 @@ defmodule PrismaticClaude.Diff.Strategies do
   end
 
   defp create_rollback_snapshot(_batch) do
-    # TODO: Implement rollback snapshot creation
+    # TODO(PLAT-2069): Implement rollback snapshot creation [priority:high, feature]
     rollback_id = "rollback_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
     {:ok, rollback_id}
   end
@@ -596,7 +596,7 @@ defmodule PrismaticClaude.Diff.Strategies do
   end
 
   defp generate_diff_visualization(_conflict) do
-    # TODO: Implement visual diff generation
+    # TODO(PLAT-2070): Implement visual diff generation [priority:low, feature]
     "--- current\n+++ proposed\n@@ -1,3 +1,3 @@\n content diff here"
   end
 
@@ -635,7 +635,7 @@ defmodule PrismaticClaude.Diff.Strategies do
     %{
       file_type: determine_file_type(file_path),
       importance: assess_file_importance(file_path),
-      dependencies: []  # TODO: Analyze file dependencies
+      dependencies: []  # TODO(PLAT-2071): Analyze file dependencies [priority:low, feature]
     }
   end
 
@@ -662,7 +662,7 @@ defmodule PrismaticClaude.Diff.Strategies do
   defp validate_rollback_data(rollback_data), do: {:ok, rollback_data}
 
   defp restore_from_snapshot(_rollback_data) do
-    # TODO: Implement snapshot restoration
+    # TODO(PLAT-2072): Implement snapshot restoration [priority:high, feature]
     %{
       restored_count: 0,
       rollback_completed_at: DateTime.utc_now()

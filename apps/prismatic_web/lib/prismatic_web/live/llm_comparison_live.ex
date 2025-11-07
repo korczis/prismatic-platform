@@ -131,7 +131,7 @@ defmodule PrismaticWeb.LlmComparisonLive do
 
   @impl true
   def handle_event("export_results", _params, socket) do
-    # TODO: Implement export functionality
+    # TODO(PLAT-516): Implement export functionality [priority:medium, export]
     {:noreply, put_flash(socket, :info, "Export feature coming soon")}
   end
 

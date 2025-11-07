@@ -15,7 +15,9 @@ defmodule PrismaticWeb.MixProject do
       aliases: aliases(),
       deps: deps(),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
-      listeners: [Phoenix.CodeReloader]
+      listeners: [Phoenix.CodeReloader],
+      # Ensure llm directory is included in build artifacts for Flowbite knowledge base
+      priv_paths: ["priv/llm"]
     ]
   end
 

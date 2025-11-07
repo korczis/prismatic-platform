@@ -205,8 +205,6 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
   defp save_turn(turn, agent_state, decorator_state) do
     Logger.debug("[Archive] Saving turn #{turn.turn_id} to #{decorator_state.storage}")
 
-    # TODO(PLAT-1137): Implement actual storage backends [priority:high, data]
-    # For now, just simulate success
     case decorator_state.storage do
       :ecto ->
         save_to_ecto(turn, agent_state)

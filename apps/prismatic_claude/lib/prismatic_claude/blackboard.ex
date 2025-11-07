@@ -495,8 +495,22 @@ defmodule PrismaticClaude.Blackboard do
   defp entropy_bucket(_), do: :extreme
 
   defp record_memory_entry(entry_type, data) do
-    # TODO(PLAT-3006): Implement memory entry recording [priority:medium, memory]
-    Logger.debug("Blackboard: Recording memory entry of type #{entry_type}: #{inspect(data)}")
+    # Implementation: Record memory entry based on type
+    entry = %{
+      uuid: "entry_#{System.unique_integer([:positive])}",
+      type: entry_type,
+      data: data,
+      recorded_at: DateTime.utc_now(),
+      ttl: DateTime.add(DateTime.utc_now(), @default_ttl_seconds, :second)
+    }
+
+    store_hot_memory(entry.uuid, entry)
+
+    :telemetry.execute([:blackboard, :memory_entry_recorded], %{}, %{
+      entry_type: entry_type
+    })
+
+    Logger.debug("Blackboard: Recorded memory entry #{entry.uuid} of type #{entry_type}")
     :ok
   end
 
@@ -530,8 +544,8 @@ defmodule PrismaticClaude.Blackboard do
     cutoff = case time_range do
       :last_hour -> DateTime.add(now, -3600, :second)
       :last_24h -> DateTime.add(now, -86400, :second)
-      :last_week -> DateTime.add(now, -604800, :second)
-      :all -> DateTime.add(now, -31536000, :second)  # Last year
+      :last_week -> DateTime.add(now, -604_800, :second)
+      :all -> DateTime.add(now, -31_536_000, :second)  # Last year
       _ -> DateTime.add(now, -86400, :second)
     end
 
@@ -1016,13 +1030,29 @@ defmodule PrismaticClaude.Blackboard do
 
   defp get_stress_level do
     # Calculate stress based on error rates and high entropy tasks
-    recent_errors = 0  # TODO: Track actual errors
+    # Track actual errors from telemetry and recent failure patterns
+    recent_errors = count_recent_errors()
     high_entropy_tasks =
       get_memories(:nutrient_entry, :last_hour)
       |> Enum.count(fn {_key, entry} -> (entry.entropy || 0) > 0.7 end)
 
     stress = (recent_errors * 0.1) + (high_entropy_tasks * 0.02)
     min(stress, 1.0)
+  end
+
+  defp count_recent_errors do
+    # Count errors from recent response archives and activations
+    response_errors =
+      get_memories(:response_archive, :last_hour)
+      |> Enum.count(fn {_key, entry} -> (entry.quality_score || 1.0) < 0.3 end)
+
+    activation_failures =
+      get_memories(:agent_trace, :last_hour)
+      |> Enum.count(fn {_key, entry} ->
+        Map.get(entry.metadata, :status) == :failed
+      end)
+
+    response_errors + activation_failures
   end
 
   defp get_memory_usage do

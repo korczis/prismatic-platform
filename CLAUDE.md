@@ -264,6 +264,95 @@ MCP operations emit telemetry events:
 
 ---
 
+### 2.6. TODO Elimination Requirement (MANDATORY - STRICTLY ENFORCED)
+
+**EVERY agent operation and Claude Code session MUST eliminate at least 5 existing TODOs from the codebase.**
+
+#### Overview
+
+**Current State**: 382 files contain TODO comments (as of 2025-11-07)
+**Target State**: < 100 files with TODOs by Q1 2026
+**Reduction Rate**: Minimum 5 TODOs per session
+
+**This is a NON-NEGOTIABLE requirement enforced at the platform level.**
+
+#### Enforcement Rules
+
+**BEFORE marking ANY task as complete**:
+
+1. ✅ **Scan** codebase for TODOs (find all TODOs in project)
+2. ✅ **Select** ≥ 5 TODOs for elimination (prioritize related files)
+3. ✅ **Implement** solutions for all selected TODOs
+4. ✅ **Remove** TODO comments from code
+5. ✅ **Verify** all quality gates pass (compile, credo, test, quality.gates)
+6. ✅ **Document** in `.claude/todo-eliminations/YYYY-MM-DD-{agent}-eliminations.md`
+7. ✅ **Confirm** elimination count (must be ≥ 5)
+
+**If ANY checkbox is unchecked → Task is INCOMPLETE**
+
+#### Quick Workflow
+
+```bash
+# 1. Find TODOs
+find . -name "*.ex" -o -name "*.exs" | xargs grep -n "# TODO" > todos-current.txt
+
+# 2. Select 5+ TODOs from the list
+# Prioritize: TODOs in files being modified, quick fixes, related domains
+
+# 3. For each TODO:
+#    - Implement solution
+#    - Remove TODO comment
+#    - Run quality gates
+#    - Document in elimination report
+
+# 4. Create elimination report
+cp .claude/todo-eliminations/templates/elimination-report-template.md \
+   .claude/todo-eliminations/$(date +%Y-%m-%d)-{agent-name}-eliminations.md
+
+# 5. Fill in all required sections
+# 6. Verify ≥ 5 eliminations documented
+# 7. Task is NOW complete
+```
+
+#### TODO Categories
+
+**Quick Fixes** (< 15 minutes):
+- Add missing docstrings
+- Write simple unit tests
+- Add basic error handling
+- Remove dead code
+
+**Medium Work** (15-45 minutes):
+- Refactor duplicated code
+- Optimize slow queries
+- Add comprehensive tests
+- Implement missing features
+
+**Complex Tasks** (45+ minutes):
+- Convert to ticket (PLAT-####)
+- Replace TODO with ticket reference
+- Counts toward elimination quota
+
+#### Exemptions
+
+**ONLY exempt if ALL are true**:
+1. Emergency hotfix (P0 incident)
+2. Task duration < 30 minutes total
+3. Task touches < 3 files
+4. Explicit approval from Supreme Commander
+
+**Even with exemption**: Must plan TODO elimination for next session.
+
+#### Documentation
+
+**Protocol**: [TODO-ELIMINATION-PROTOCOL.md](.claude/protocols/TODO-ELIMINATION-PROTOCOL.md)
+**Tracking**: `.claude/todo-eliminations/`
+**Template**: `.claude/todo-eliminations/templates/elimination-report-template.md`
+
+**Enforcement**: ABSOLUTE - P0 Priority - 100% Required - No Exceptions
+
+---
+
 ### 3. MCP Coordination Protocol (MANDATORY)
 
 **ALL agent operations use Model Context Protocol for coordination**

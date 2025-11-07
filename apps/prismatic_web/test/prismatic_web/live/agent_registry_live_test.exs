@@ -1,13 +1,14 @@
 defmodule PrismaticWeb.AgentRegistryLiveTest do
   use PrismaticWeb.ConnCase, async: false
 
-  import Mock
+  import Mox
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.Contexts.AgentRegistry
+  alias PrismaticWeb.Test.AgentRegistryMock
 
   # Use shared test authentication helper from ConnCase
-  setup [:register_and_log_in_user]
+  setup [:register_and_log_in_user, :verify_on_exit!]
 
   setup do
     # Mock agents for testing
@@ -56,35 +57,34 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
       }
     ]
 
-    # Mock the AgentRegistry functions
-    with_mocks([
-      {AgentRegistry, [:passthrough],
-       [
-         list_agents: fn -> test_agents end,
-         get_agent: fn agent_id ->
-           Enum.find(test_agents, &(&1.id == agent_id))
-         end,
-         get_agent_stats: fn ->
-           %{
-             total: 2,
-             by_classification: %{"STANDARD" => 1, "COORDINATOR" => 1},
-             by_status: %{"ACTIVE" => 1, "INACTIVE" => 1},
-             by_tier: %{1 => 1, 2 => 1}
-           }
-         end,
-         search_agents: fn query ->
-           Enum.filter(test_agents, &String.contains?(String.downcase(&1.name), String.downcase(query)))
-         end,
-         get_agents_by_classification: fn classification ->
-           Enum.filter(test_agents, &(&1.classification == classification))
-         end,
-         get_agents_by_tier: fn tier ->
-           Enum.filter(test_agents, &(&1.tier == tier))
-         end
-       ]}
-    ]) do
-      {:ok, %{agents: test_agents}}
-    end
+    test_stats = %{
+      total: 2,
+      by_classification: %{"STANDARD" => 1, "COORDINATOR" => 1},
+      by_status: %{"ACTIVE" => 1, "INACTIVE" => 1},
+      by_tier: %{1 => 1, 2 => 1}
+    }
+
+    # Setup default stub responses for all tests
+    stub(AgentRegistryMock, :list_agents, fn -> test_agents end)
+    stub(AgentRegistryMock, :get_agent_stats, fn -> test_stats end)
+
+    stub(AgentRegistryMock, :get_agent, fn agent_id ->
+      Enum.find(test_agents, &(&1.id == agent_id))
+    end)
+
+    stub(AgentRegistryMock, :search_agents, fn query ->
+      Enum.filter(test_agents, &String.contains?(String.downcase(&1.name), String.downcase(query)))
+    end)
+
+    stub(AgentRegistryMock, :get_agents_by_classification, fn classification ->
+      Enum.filter(test_agents, &(&1.classification == classification))
+    end)
+
+    stub(AgentRegistryMock, :get_agents_by_tier, fn tier ->
+      Enum.filter(test_agents, &(&1.tier == tier))
+    end)
+
+    {:ok, %{agents: test_agents, stats: test_stats}}
   end
 
   describe "Agent Registry" do
@@ -325,29 +325,28 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
         coordinates_with: nil
       }
 
-      with_mock(AgentRegistry, [:passthrough],
-        list_agents: fn -> [test_agent] end,
-        get_agent: fn _agent_id -> test_agent end,
-        get_agent_stats: fn ->
-          %{total: 1, by_classification: %{"STANDARD" => 1}, by_status: %{"ACTIVE" => 1}, by_tier: %{1 => 1}}
-        end
-      ) do
-        {:ok, view, _html} = live(conn, "/agents")
+      stub(AgentRegistryMock, :list_agents, fn -> [test_agent] end)
+      stub(AgentRegistryMock, :get_agent, fn _agent_id -> test_agent end)
 
-        view
-        |> element("[phx-click='show_agent'][phx-value-agent_id='minimal_hierarchy']")
-        |> render_click()
+      stub(AgentRegistryMock, :get_agent_stats, fn ->
+        %{total: 1, by_classification: %{"STANDARD" => 1}, by_status: %{"ACTIVE" => 1}, by_tier: %{1 => 1}}
+      end)
 
-        # Should show hierarchy section with only reports_to
-        assert render(view) =~ "Agent Hierarchy"
-        assert render(view) =~ "Reports To:"
-        assert render(view) =~ "big-boss"
+      {:ok, view, _html} = live(conn, "/agents")
 
-        # Should not show empty sections
-        refute render(view) =~ "Manages:"
-        refute render(view) =~ "Peers:"
-        refute render(view) =~ "Coordinates With:"
-      end
+      view
+      |> element("[phx-click='show_agent'][phx-value-agent_id='minimal_hierarchy']")
+      |> render_click()
+
+      # Should show hierarchy section with only reports_to
+      assert render(view) =~ "Agent Hierarchy"
+      assert render(view) =~ "Reports To:"
+      assert render(view) =~ "big-boss"
+
+      # Should not show empty sections
+      refute render(view) =~ "Manages:"
+      refute render(view) =~ "Peers:"
+      refute render(view) =~ "Coordinates With:"
     end
 
     test "handles agent with coordinates_with as string", %{conn: conn} do
@@ -373,23 +372,22 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
         coordinates_with: "single-coordinator"
       }
 
-      with_mock(AgentRegistry, [:passthrough],
-        list_agents: fn -> [test_agent] end,
-        get_agent: fn _agent_id -> test_agent end,
-        get_agent_stats: fn ->
-          %{total: 1, by_classification: %{"STANDARD" => 1}, by_status: %{"ACTIVE" => 1}, by_tier: %{1 => 1}}
-        end
-      ) do
-        {:ok, view, _html} = live(conn, "/agents")
+      stub(AgentRegistryMock, :list_agents, fn -> [test_agent] end)
+      stub(AgentRegistryMock, :get_agent, fn _agent_id -> test_agent end)
 
-        view
-        |> element("[phx-click='show_agent'][phx-value-agent_id='string_coordinates']")
-        |> render_click()
+      stub(AgentRegistryMock, :get_agent_stats, fn ->
+        %{total: 1, by_classification: %{"STANDARD" => 1}, by_status: %{"ACTIVE" => 1}, by_tier: %{1 => 1}}
+      end)
 
-        # Should show coordinates_with as string
-        assert render(view) =~ "Coordinates With:"
-        assert render(view) =~ "single-coordinator"
-      end
+      {:ok, view, _html} = live(conn, "/agents")
+
+      view
+      |> element("[phx-click='show_agent'][phx-value-agent_id='string_coordinates']")
+      |> render_click()
+
+      # Should show coordinates_with as string
+      assert render(view) =~ "Coordinates With:"
+      assert render(view) =~ "single-coordinator"
     end
 
     test "handles agent with empty hierarchy arrays", %{conn: conn} do
@@ -415,53 +413,55 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
         coordinates_with: []
       }
 
-      with_mock(AgentRegistry, [:passthrough],
-        list_agents: fn -> [test_agent] end,
-        get_agent: fn _agent_id -> test_agent end,
-        get_agent_stats: fn ->
-          %{total: 1, by_classification: %{"STANDARD" => 1}, by_status: %{"ACTIVE" => 1}, by_tier: %{1 => 1}}
-        end
-      ) do
-        {:ok, view, _html} = live(conn, "/agents")
+      stub(AgentRegistryMock, :list_agents, fn -> [test_agent] end)
+      stub(AgentRegistryMock, :get_agent, fn _agent_id -> test_agent end)
 
-        view
-        |> element("[phx-click='show_agent'][phx-value-agent_id='empty_arrays']")
-        |> render_click()
+      stub(AgentRegistryMock, :get_agent_stats, fn ->
+        %{total: 1, by_classification: %{"STANDARD" => 1}, by_status: %{"ACTIVE" => 1}, by_tier: %{1 => 1}}
+      end)
 
-        # Should not show hierarchy section at all when everything is empty
-        refute render(view) =~ "Agent Hierarchy"
-      end
+      {:ok, view, _html} = live(conn, "/agents")
+
+      view
+      |> element("[phx-click='show_agent'][phx-value-agent_id='empty_arrays']")
+      |> render_click()
+
+      # Should not show hierarchy section at all when everything is empty
+      refute render(view) =~ "Agent Hierarchy"
     end
   end
 
   describe "error handling" do
     test "handles no agents gracefully", %{conn: conn} do
       # Override mock to return empty list
-      with_mock(AgentRegistry, [:passthrough],
-        list_agents: fn -> [] end,
-        get_agent_stats: fn ->
-          %{
-            total: 0,
-            by_classification: %{},
-            by_status: %{},
-            by_tier: %{}
-          }
-        end
-      ) do
-        {:ok, _view, html} = live(conn, "/agents")
+      stub(AgentRegistryMock, :list_agents, fn -> [] end)
 
-        assert html =~ "No agents found"
-        assert html =~ "Total Agents"
-        assert html =~ "0"
-      end
+      stub(AgentRegistryMock, :get_agent_stats, fn ->
+        %{
+          total: 0,
+          by_classification: %{},
+          by_status: %{},
+          by_tier: %{}
+        }
+      end)
+
+      {:ok, _view, html} = live(conn, "/agents")
+
+      assert html =~ "No agents found"
+      assert html =~ "Total Agents"
+      assert html =~ "0"
     end
 
     test "handles agent loading errors", %{conn: conn} do
       # Override mock to simulate error
-      with_mock(AgentRegistry, [:passthrough], list_agents: fn -> raise "Failed to load agents" end) do
-        assert_raise RuntimeError, "Failed to load agents", fn ->
-          live(conn, "/agents")
-        end
+      stub(AgentRegistryMock, :list_agents, fn -> raise "Failed to load agents" end)
+
+      stub(AgentRegistryMock, :get_agent_stats, fn ->
+        %{total: 0, by_classification: %{}, by_status: %{}, by_tier: %{}}
+      end)
+
+      assert_raise RuntimeError, "Failed to load agents", fn ->
+        live(conn, "/agents")
       end
     end
   end

@@ -443,7 +443,7 @@ defmodule PrismaticClaude.NutrientFlow do
   defp perform_pattern_analysis(_state) do
     # Load recent completed flows from storage
     # For now, return placeholder analysis
-    # TODO: Implement actual pattern detection
+    # TODO(PLAT-2062): Implement actual pattern detection [priority:low, feature]
 
     %{
       common_pathways: [],
@@ -456,7 +456,7 @@ defmodule PrismaticClaude.NutrientFlow do
 
   defp detect_processing_blockages(_state) do
     # Analyze flows to find components with high processing times
-    # TODO: Implement actual blockage detection
+    # TODO(PLAT-2063): Implement actual blockage detection [priority:low, feature]
 
     []
   end

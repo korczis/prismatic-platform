@@ -26,11 +26,12 @@ defmodule PrismaticClaude.Application do
   def start(_type, _args) do
     children = [
       {Task.Supervisor, name: PrismaticClaude.TaskSup},
-      {Finch, name: PrismaticClaude.Finch}
-      # MCP Auto-Loader: Temporarily disabled due to function clause error
-      # PrismaticClaude.McpAutoLoader
-      # MCP Connector: Bidirectional bridge to Prismatic MCP server (temporarily disabled)
-      # PrismaticClaude.Bridges.McpConnector
+      {Finch, name: PrismaticClaude.Finch},
+      PrismaticClaude.Blackboard,
+      # MCP Auto-Loader: Automatic MCP server discovery and loading
+      PrismaticClaude.McpAutoLoader,
+      # MCP Connector: Bidirectional bridge to Prismatic MCP server
+      PrismaticClaude.Bridges.McpConnector
     ]
 
     result = Supervisor.start_link(children, strategy: :one_for_one, name: __MODULE__)

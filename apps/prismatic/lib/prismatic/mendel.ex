@@ -415,25 +415,25 @@ defmodule Prismatic.Mendel do
   end
 
   defp calculate_plan_complexity(_plan) do
-    # TODO: Implement plan complexity calculation
+    # TODO(PLAT-507): Implement plan complexity calculation [priority:medium, intelligence]
     0.5
   end
 
   defp execute_ready_tasks(_plan, state) do
-    # TODO: Implement task execution logic
+    # TODO(PLAT-508): Implement task execution logic [priority:high, intelligence]
     Logger.debug("🧬 Mendel: Executing ready tasks (stub)")
     state
   end
 
   defp log_decision(decision_type, data, state) do
     if state.decision_log.enabled do
-      # TODO: Integration with Blackboard
+      # TODO(PLAT-509): Integration with Blackboard [priority:medium, intelligence]
       Logger.debug("🧬 Mendel: Decision logged - #{decision_type}: #{inspect(data)}")
     end
   end
 
   defp update_learning_from_result(learning_engine, _execution_result) do
-    # TODO: Implement learning update
+    # TODO(PLAT-510): Implement learning update [priority:medium, intelligence]
     learning_engine
   end
 
@@ -444,31 +444,31 @@ defmodule Prismatic.Mendel do
   defp summarize_plan(nil), do: nil
 
   defp summarize_plan(_plan) do
-    # TODO: Implement plan summary
+    # TODO(PLAT-511): Implement plan summary [priority:medium, intelligence]
     %{status: :active, tasks: 0}
   end
 
   defp summarize_learning_engine(learning_engine) do
     %{
       bandit_arms: map_size(learning_engine.bandit_state),
-      # TODO: Implement
+      # TODO(PLAT-512): Implement genetic generation tracking [priority:low, intelligence]
       genetic_generation: 0,
       last_evolution: learning_engine.last_evolution
     }
   end
 
   defp get_uptime_seconds do
-    # TODO: Calculate actual uptime
+    # TODO(PLAT-513): Calculate actual uptime [priority:low, intelligence]
     0
   end
 
   defp get_last_tick_time(_state) do
-    # TODO: Track last tick time
+    # TODO(PLAT-514): Track last tick time [priority:low, intelligence]
     DateTime.utc_now()
   end
 
   defp force_evolution_cycle(learning_engine) do
-    # TODO: Implement forced evolution
+    # TODO(PLAT-515): Implement forced evolution [priority:medium, intelligence]
     %{learning_engine | last_evolution: DateTime.utc_now()}
   end
 

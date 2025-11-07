@@ -301,10 +301,10 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
       end
     end
 
-    case Prismatic.Blackboard.search_frames(filter_fn) do
-      {:ok, [%{slots: %{result: result}} | _]} -> result
-      _ -> "Result not available"
-    end
+    # search_frames currently returns [] (stub implementation)
+    # When fully implemented, it will return frames matching the filter
+    _frames = Prismatic.Blackboard.search_frames(filter_fn)
+    "Result not available (stub implementation)"
   end
 
   defp get_user_id(_socket), do: "user-#{:erlang.unique_integer()}"

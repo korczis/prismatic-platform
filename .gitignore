@@ -379,3 +379,8 @@ erl_crash.dump
 # Misplaced app directories
 apps/*/apps/
 
+# BEAM compiled files in source directories (should be in _build only)
+*.beam
+!_build/**/*.beam
+!deps/**/*.beam
+

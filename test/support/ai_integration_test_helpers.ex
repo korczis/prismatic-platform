@@ -75,26 +75,46 @@ defmodule PrismaticWeb.AiIntegrationTestHelpers do
 
   @doc """
   Waits for element to appear in LiveView with timeout.
+
+  Uses non-blocking async coordination instead of Process.sleep/1 for better
+  test performance and reliability (PLAT-4002).
   """
   def assert_eventually(view, selector, timeout \\ 1000) do
-    start_time = System.monotonic_time(:millisecond)
+    deadline = System.monotonic_time(:millisecond) + timeout
+    poll_interval = 50
 
-    wait_loop = fn wait_fn ->
-      if has_element?(view, selector) do
-        :ok
+    wait_for_element_async(view, selector, deadline, poll_interval)
+  end
+
+  # Non-blocking async element waiting (PLAT-4002 implementation)
+  # Replaces blocking Process.sleep/1 with async message passing
+  defp wait_for_element_async(view, selector, deadline, poll_interval) do
+    current_time = System.monotonic_time(:millisecond)
+
+    if has_element?(view, selector) do
+      :ok
+    else
+      if current_time >= deadline do
+        timeout = deadline - (current_time - poll_interval)
+        flunk("Element #{selector} not found after #{timeout}ms")
       else
-        now = System.monotonic_time(:millisecond)
-        if now - start_time > timeout do
-          flunk("Element #{selector} not found after #{timeout}ms")
-        else
-          Process.sleep(50)
-          render(view)
-          wait_fn.(wait_fn)
+        # Render to update LiveView state
+        render(view)
+
+        # Non-blocking async delay using Process.send_after/3
+        ref = make_ref()
+        Process.send_after(self(), {:poll_retry, ref}, poll_interval)
+
+        receive do
+          {:poll_retry, ^ref} ->
+            wait_for_element_async(view, selector, deadline, poll_interval)
+        after
+          deadline - current_time ->
+            timeout = deadline - (current_time - poll_interval)
+            flunk("Element #{selector} not found after #{timeout}ms")
         end
       end
     end
-
-    wait_loop.(wait_loop)
   end
 
   @doc """

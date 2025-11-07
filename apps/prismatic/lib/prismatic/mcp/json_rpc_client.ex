@@ -258,18 +258,15 @@ defmodule Prismatic.MCP.JsonRpcClient do
 
       {:ok, artifacts} = Client.list_session_artifacts("session_abc")
   """
-  @spec list_session_artifacts(String.t()) :: {:ok, [map()]} | {:error, term()}
+  @spec list_session_artifacts(String.t()) :: {:ok, [map()]}
   def list_session_artifacts(session_id) do
-    # Query Blackboard for artifacts with matching session_id
-    case Prismatic.MCP.Blackboard.query("artifacts", tags: [session_id], limit: 100) do
-      {:ok, blackboard_messages} ->
-        # Extract artifact data from blackboard messages
-        artifacts = Enum.map(blackboard_messages, & &1.value)
-        {:ok, artifacts}
+    # Query Blackboard for artifacts with matching session_id (always returns {:ok, _})
+    {:ok, blackboard_messages} =
+      Prismatic.MCP.Blackboard.query("artifacts", tags: [session_id], limit: 100)
 
-      {:error, reason} ->
-        {:error, reason}
-    end
+    # Extract artifact data from blackboard messages
+    artifacts = Enum.map(blackboard_messages, & &1.value)
+    {:ok, artifacts}
   end
 
   ## Private Functions

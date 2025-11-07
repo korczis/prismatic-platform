@@ -305,7 +305,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   end
 
   defp load_agent_from_registry(agent_id) do
-    # TODO(PLAT-XXXX): Implement actual PrismaticAgents.Registry.get_agent/1
+    # TODO(PLAT-2091): Implement actual PrismaticAgents.Registry.get_agent/1 [priority:medium, feature]
     # For now, check if module exists and has the function
     if Code.ensure_loaded?(PrismaticAgents.Registry) and
          function_exported?(PrismaticAgents.Registry, :get_agent_metadata, 1) do
@@ -366,7 +366,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   end
 
   defp load_conversation_from_db(_conversation_id) do
-    # TODO(PLAT-XXXX): Query from llm_conversations table when schema is created
+    # TODO(PLAT-2092): Query from llm_conversations table when schema is created [priority:medium, schema]
     # Example: Repo.get_by(LLM.Conversation, id: conversation_id)
     {:error, :not_found}
   end
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   end
 
   defp load_thread_from_db(_thread_id) do
-    # TODO(PLAT-XXXX): Query from llm_threads table when schema is created
+    # TODO(PLAT-2093): Query from llm_threads table when schema is created [priority:medium, schema]
     # Example: Repo.get_by(LLM.Thread, id: thread_id)
     {:error, :not_found}
   end
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   end
 
   defp load_turn_from_db(_turn_id) do
-    # TODO(PLAT-XXXX): Query from llm_turns table when schema is created
+    # TODO(PLAT-2094): Query from llm_turns table when schema is created [priority:medium, schema]
     # Example: Repo.get_by(LLM.Turn, id: turn_id)
     {:error, :not_found}
   end
@@ -560,7 +560,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   end
 
   defp load_prompt_version_from_library(version_id) do
-    # TODO(PLAT-XXXX): Implement version-specific prompt retrieval
+    # TODO(PLAT-2095): Implement version-specific prompt retrieval [priority:low, feature]
     # For now, try to load the base prompt
     if Code.ensure_loaded?(Prismatic.Prompts) and
          function_exported?(Prismatic.Prompts, :get, 1) do
@@ -741,8 +741,10 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           "1.0.0"
       end
 
-    # Create new prompt version
-    attrs = %{
+    # TODO(PLAT-4015): Implement prompt versioning database schema and persistence
+    # Create new prompt version - currently not implemented
+    # When implemented, this will save prompt versions to database with the following attributes:
+    _attrs_for_future_implementation = %{
       slug: slug,
       title: title,
       category: category,
@@ -757,9 +759,10 @@ defmodule PrismaticWeb.IdeLive.Inspector do
     }
 
     # create_or_update_version always returns {:error, :not_implemented}
-    {:error, changeset} = PromptLibrary.create_or_update_version(slug, attrs)
-    Logger.error("Failed to save prompt: #{inspect(changeset)}")
-    {:error, "Failed to save prompt version"}
+    # TODO: Uncomment when PromptLibrary.create_or_update_version is implemented
+    # {:error, changeset} = PromptLibrary.create_or_update_version(slug, attrs)
+    # Logger.error("Failed to save prompt: #{inspect(changeset)}")
+    {:error, "Not yet implemented - PromptLibrary.create_or_update_version"}
   rescue
     error ->
       Logger.error("Prompt save error: #{inspect(error)}")

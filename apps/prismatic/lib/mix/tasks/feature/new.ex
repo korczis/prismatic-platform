@@ -349,7 +349,7 @@ defmodule Mix.Tasks.Feature.New do
     mix feature.report --slug #{context.slug}
     ```
 
-    ## TODO
+    ## TODO(PLAT-2048): Complete new feature implementation [priority:low, documentation]
 
     - [ ] Implement core functionality
     - [ ] Add comprehensive tests

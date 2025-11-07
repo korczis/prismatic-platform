@@ -500,6 +500,23 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   pubsub_server: Prismatic.PubSub,
   live_view: [signing_salt: "ilo7Cqhy"]
 
+# LLM Rate Limiter Configuration
+# ============================================================================
+# Production-grade rate limiting for LLM requests
+config :prismatic_web, PrismaticWeb.LLM.RateLimiter,
+  # Enable rate limiting (set to false to disable)
+  enabled: true,
+  # Per-user limit (requests per minute)
+  per_user_limit: 100,
+  # Per-IP limit (requests per minute)
+  per_ip_limit: 1000,
+  # Burst allowance (extra tokens for bursts)
+  burst_allowance: 10,
+  # Cleanup interval (milliseconds)
+  cleanup_interval: 60_000,
+  # Token refill rate (tokens per second)
+  token_refill_rate: 100 / 60
+
 config :prismatic_web, PrismaticWeb.Plugs.AuthRateLimiter,
   # Maximum failed login attempts per IP address before lockout
   max_attempts_per_ip: 5,

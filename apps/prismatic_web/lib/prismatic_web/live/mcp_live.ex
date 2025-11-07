@@ -463,18 +463,16 @@ defmodule PrismaticWeb.McpLive do
     frames = Blackboard.list_frames()
 
     Map.new(frames, fn frame ->
-      case Blackboard.frame_stats(frame) do
-        {:ok, stats} -> {frame, stats}
-        {:error, _} -> {frame, %{total: 0, by_priority: %{}}}
-      end
+      # frame_stats always returns {:ok, _}
+      {:ok, stats} = Blackboard.frame_stats(frame)
+      {frame, stats}
     end)
   end
 
   defp load_recent_chat_messages do
-    case Blackboard.query("chat", limit: 50, order_by: :timestamp) do
-      {:ok, messages} -> Enum.map(messages, & &1.value)
-      {:error, _} -> []
-    end
+    # query always returns {:ok, _}
+    {:ok, messages} = Blackboard.query("chat", limit: 50, order_by: :timestamp)
+    Enum.map(messages, & &1.value)
   end
 
   defp total_blackboard_messages(stats) do
@@ -497,74 +495,62 @@ defmodule PrismaticWeb.McpLive do
 
   # Missing helper functions for MCP dashboard
   defp load_agent_activity do
-    # Load active agents from blackboard "agents" frame
-    case Blackboard.query("agents", limit: 20, order_by: :timestamp) do
-      {:ok, entries} ->
-        Enum.map(entries, fn entry ->
-          value = entry.value || %{}
+    # Load active agents from blackboard "agents" frame (query always returns {:ok, _})
+    {:ok, entries} = Blackboard.query("agents", limit: 20, order_by: :timestamp)
 
-          %{
-            id: Map.get(value, "agent_id", "unknown"),
-            name: Map.get(value, "agent_name", "Unknown Agent"),
-            status: Map.get(value, "status", "active"),
-            progress: Map.get(value, "progress", 0),
-            current_step: Map.get(value, "current_step", ""),
-            started_at: entry.timestamp || DateTime.utc_now()
-          }
-        end)
+    Enum.map(entries, fn entry ->
+      value = entry.value || %{}
 
-      {:error, _} ->
-        []
-    end
+      %{
+        id: Map.get(value, "agent_id", "unknown"),
+        name: Map.get(value, "agent_name", "Unknown Agent"),
+        status: Map.get(value, "status", "active"),
+        progress: Map.get(value, "progress", 0),
+        current_step: Map.get(value, "current_step", ""),
+        started_at: entry.timestamp || DateTime.utc_now()
+      }
+    end)
   rescue
     _ -> []
   end
 
   defp load_task_queue do
-    # Load tasks from blackboard "tasks" frame
-    case Blackboard.query("tasks", limit: 50, order_by: :priority) do
-      {:ok, entries} ->
-        Enum.map(entries, fn entry ->
-          value = entry.value || %{}
+    # Load tasks from blackboard "tasks" frame (query always returns {:ok, _})
+    {:ok, entries} = Blackboard.query("tasks", limit: 50, order_by: :priority)
 
-          %{
-            id: entry.id,
-            title: Map.get(value, "title", "Untitled Task"),
-            priority: entry.priority || :normal,
-            status: Map.get(value, "status", "pending"),
-            assigned_to: Map.get(value, "assigned_to"),
-            created_at: entry.timestamp || DateTime.utc_now()
-          }
-        end)
+    Enum.map(entries, fn entry ->
+      value = entry.value || %{}
 
-      {:error, _} ->
-        []
-    end
+      %{
+        id: entry.id,
+        title: Map.get(value, "title", "Untitled Task"),
+        priority: entry.priority || :normal,
+        status: Map.get(value, "status", "pending"),
+        assigned_to: Map.get(value, "assigned_to"),
+        created_at: entry.timestamp || DateTime.utc_now()
+      }
+    end)
   rescue
     _ -> []
   end
 
   defp load_artifacts do
-    # Load artifacts from blackboard "artifacts" frame
-    case Blackboard.query("artifacts", limit: 100, order_by: :timestamp) do
-      {:ok, entries} ->
-        Enum.map(entries, fn entry ->
-          value = entry.value || %{}
+    # Load artifacts from blackboard "artifacts" frame (query always returns {:ok, _})
+    {:ok, entries} = Blackboard.query("artifacts", limit: 100, order_by: :timestamp)
 
-          %{
-            id: entry.id,
-            name: Map.get(value, "artifact_name", "Unnamed Artifact"),
-            type: Map.get(value, "artifact_type", "unknown"),
-            path: Map.get(value, "path"),
-            agent: Map.get(value, "agent"),
-            created_at: entry.timestamp || DateTime.utc_now(),
-            size: Map.get(value, "size")
-          }
-        end)
+    Enum.map(entries, fn entry ->
+      value = entry.value || %{}
 
-      {:error, _} ->
-        []
-    end
+      %{
+        id: entry.id,
+        name: Map.get(value, "artifact_name", "Unnamed Artifact"),
+        type: Map.get(value, "artifact_type", "unknown"),
+        path: Map.get(value, "path"),
+        agent: Map.get(value, "agent"),
+        created_at: entry.timestamp || DateTime.utc_now(),
+        size: Map.get(value, "size")
+      }
+    end)
   rescue
     _ -> []
   end

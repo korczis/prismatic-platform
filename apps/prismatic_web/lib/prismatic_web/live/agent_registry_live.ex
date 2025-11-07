@@ -12,6 +12,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   import PrismaticWeb.Components.Flowbite.ToastNotification
   import PrismaticWeb.CoreComponents
 
+  alias PrismaticAgents.Health.Monitor
   alias PrismaticWeb.Contexts.AgentRegistry
 
   # Allow dependency injection for testing
@@ -22,10 +23,19 @@ defmodule PrismaticWeb.AgentRegistryLive do
     agents = @agent_registry.list_agents()
     stats = @agent_registry.get_agent_stats()
 
-    # Subscribe to agent registry updates
+    # Subscribe to agent registry updates and performance metrics
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "agent_registry:updates")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "agent_performance")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "orchestrator")
+
+      # Schedule real-time performance updates
+      schedule_performance_update()
     end
+
+    # Load initial performance data
+    performance_data = load_performance_data(agents)
+    health_data = load_health_data()
 
     # Emit telemetry event for mount
     :telemetry.execute(
@@ -47,16 +57,21 @@ defmodule PrismaticWeb.AgentRegistryLive do
      |> assign(:selected_agent, nil)
      |> assign(:classifications, get_unique_classifications(agents))
      |> assign(:tiers, get_unique_tiers(agents))
-     |> assign(:sort_by, "name")
+     |> assign(:sort_by, nil)
      |> assign(:sort_order, "asc")
      |> assign(:page, 1)
      |> assign(:per_page, 20)
      |> assign(:view_mode, "table")
      |> assign(:toasts, [])
      |> assign(:loading, false)
+     |> assign(:filters_expanded, true)
      |> assign(:chart_data, load_chart_data(stats))
+     |> assign(:performance_data, performance_data)
+     |> assign(:health_data, health_data)
+     |> assign(:performance_tab, "overview")
+     |> assign(:last_performance_update, DateTime.utc_now())
      |> stream_configure(:agents_stream, dom_id: fn agent -> "agent-#{agent.id || "unknown"}" end)
-     |> stream(:agents_stream, paginate_and_sort_agents(agents, 1, 20, "name", "asc"))}
+     |> stream(:agents_stream, paginate_and_sort_agents(agents, 1, 20, nil, "asc"))}
   end
 
   @impl true
@@ -357,17 +372,75 @@ defmodule PrismaticWeb.AgentRegistryLive do
   end
 
   @impl true
+  def handle_event("dismiss_toast", %{"id" => toast_id}, socket) do
+    toasts = Enum.reject(socket.assigns.toasts, &(&1.id == toast_id))
+    {:noreply, assign(socket, :toasts, toasts)}
+  end
+
+  @impl true
+  def handle_event("toggle_filters", _params, socket) do
+    {:noreply, assign(socket, :filters_expanded, !Map.get(socket.assigns, :filters_expanded, true))}
+  end
+
+  @impl true
+  def handle_event("switch_performance_tab", %{"tab" => tab}, socket) do
+    {:noreply, assign(socket, :performance_tab, tab)}
+  end
+
+  @impl true
+  def handle_event("refresh_performance", _params, socket) do
+    performance_data = load_performance_data(socket.assigns.agents)
+    health_data = load_health_data()
+
+    {:noreply,
+     socket
+     |> assign(:performance_data, performance_data)
+     |> assign(:health_data, health_data)
+     |> assign(:last_performance_update, DateTime.utc_now())
+     |> put_toast(:success, "Performance data refreshed", duration: 2000)}
+  end
+
+  @impl true
+  def handle_info(:update_performance, socket) do
+    # Real-time performance update
+    performance_data = load_performance_data(socket.assigns.agents)
+    health_data = load_health_data()
+
+    # Schedule next update
+    schedule_performance_update()
+
+    {:noreply,
+     socket
+     |> assign(:performance_data, performance_data)
+     |> assign(:health_data, health_data)
+     |> assign(:last_performance_update, DateTime.utc_now())}
+  end
+
+  @impl true
+  def handle_info({:performance_update, data}, socket) do
+    # Handle PubSub performance updates
+    {:noreply, update_performance_metrics(socket, data)}
+  end
+
+  @impl true
+  def handle_info({:agent_health_changed, agent_id, status}, socket) do
+    # Handle PubSub health status changes
+    {:noreply, update_agent_health(socket, agent_id, status)}
+  end
+
+  @impl true
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <!-- Breadcrumbs -->
+      <!-- Breadcrumbs with enhanced accessibility -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <nav class="flex" aria-label="Breadcrumb">
-          <ol class="inline-flex items-center space-x-1 md:space-x-3">
+        <nav aria-label="Breadcrumb navigation">
+          <ol class="inline-flex items-center space-x-1 md:space-x-3" role="list">
             <li class="inline-flex items-center">
               <a
                 href="/"
-                class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
+                class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded-sm dark:text-gray-400 dark:hover:text-white transition-colors"
+                aria-label="Home page"
               >
                 <svg
                   class="w-3 h-3 mr-2.5"
@@ -407,53 +480,118 @@ defmodule PrismaticWeb.AgentRegistryLive do
         </nav>
       </div>
       
-    <!-- Page Header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-            🤖 Agent Registry
-          </h1>
-          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            Comprehensive directory of all Prismatic Platform agents
-          </p>
+    <!-- Page Header with proper ARIA labels -->
+      <header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="sm:flex sm:items-center sm:justify-between">
+          <div>
+            <h1
+              id="page-title"
+              class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white"
+              tabindex="-1"
+            >
+              Agent Registry
+            </h1>
+            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+              Comprehensive directory of all Prismatic Platform agents
+            </p>
+          </div>
+          <!-- Loading indicator -->
+          <%= if @loading do %>
+            <div role="status" aria-live="polite" class="mt-4 sm:mt-0">
+              <svg
+                class="animate-spin h-8 w-8 text-blue-600"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                >
+                </circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                >
+                </path>
+              </svg>
+              <span class="sr-only">Loading agent data...</span>
+            </div>
+          <% end %>
         </div>
-      </div>
+      </header>
       
-    <!-- Stats Overview -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div class="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+    <!-- Stats Overview with accessibility enhancements -->
+      <section
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6"
+        aria-labelledby="stats-heading"
+      >
+        <h2 id="stats-heading" class="sr-only">Agent statistics</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div
+            class="bg-white dark:bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow"
+            role="article"
+            aria-label="Total agents count"
+          >
+            <div class="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400">
               {@stats.total}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Total Agents</div>
+            <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Total Agents</div>
           </div>
-          <div class="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+          <div
+            class="bg-white dark:bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow"
+            role="article"
+            aria-label="Active agents count"
+          >
+            <div class="text-2xl sm:text-3xl font-bold text-green-600 dark:text-green-400">
               {@stats.by_status["ACTIVE"] || 0}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Active</div>
+            <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Active</div>
           </div>
-          <div class="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
-            <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+          <div
+            class="bg-white dark:bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow"
+            role="article"
+            aria-label="Classifications count"
+          >
+            <div class="text-2xl sm:text-3xl font-bold text-indigo-600 dark:text-indigo-400">
               {map_size(@stats.by_classification)}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Classifications</div>
+            <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Classifications</div>
           </div>
-          <div class="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
-            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+          <div
+            class="bg-white dark:bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow"
+            role="article"
+            aria-label="Filtered results count"
+          >
+            <div class="text-2xl sm:text-3xl font-bold text-purple-600 dark:text-purple-400">
               {length(@filtered_agents)}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Filtered Results</div>
+            <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Filtered Results</div>
           </div>
         </div>
         
-    <!-- Agent Distribution Chart -->
-        <div class="mt-6 bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+    <!-- Agent Distribution Chart with accessibility -->
+        <div
+          class="mt-6 bg-white dark:bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700"
+          role="region"
+          aria-labelledby="chart-title"
+        >
+          <h3
+            id="chart-title"
+            class="text-base sm:text-lg font-medium text-gray-900 dark:text-white mb-4"
+          >
             Agent Distribution by Classification
           </h3>
-          <div class="h-64">
+          <div
+            class="h-48 sm:h-64"
+            aria-label="Chart showing agent distribution across classifications"
+          >
             <.chart_container
               id="agent-classification-chart"
               type="doughnut"
@@ -464,28 +602,63 @@ defmodule PrismaticWeb.AgentRegistryLive do
             />
           </div>
         </div>
-      </div>
+      </section>
       
     <!-- Main Content Area -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Advanced Filters and Controls -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 mb-6">
+        <section
+          class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 mb-6"
+          aria-labelledby="filters-heading"
+        >
           <!-- Filter Header -->
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <div class="flex items-center justify-between">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white">
-                Agent Filters & Controls
-              </h3>
-              <div class="flex items-center space-x-3">
-                <!-- View Mode Toggle -->
-                <div class="flex rounded-md shadow-sm" role="group">
+          <div class="px-4 sm:px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+              <div class="flex items-center gap-2">
+                <h2
+                  id="filters-heading"
+                  class="text-base sm:text-lg font-medium text-gray-900 dark:text-white"
+                >
+                  Filters & Controls
+                </h2>
+                <!-- Mobile collapse toggle -->
+                <button
+                  type="button"
+                  phx-click="toggle_filters"
+                  class="lg:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500"
+                  aria-expanded={to_string(@filters_expanded)}
+                  aria-controls="filter-content"
+                  aria-label="Toggle filters visibility"
+                >
+                  <svg
+                    class={"h-5 w-5 transform transition-transform #{if @filters_expanded, do: "rotate-180", else: "rotate-0"}"}
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </button>
+              </div>
+              <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <!-- View Mode Toggle with accessibility -->
+                <div class="flex rounded-md shadow-sm" role="group" aria-label="View mode selection">
                   <button
                     type="button"
                     phx-click="toggle_view"
                     phx-value-mode="table"
                     data-testid="view-mode-table"
+                    aria-label="Table view"
+                    aria-pressed={to_string(@view_mode == "table")}
                     class={[
-                      "px-4 py-2 text-sm font-medium border rounded-l-lg focus:z-10 focus:ring-2 focus:ring-blue-500",
+                      "px-3 sm:px-4 py-2 text-sm font-medium border rounded-l-lg focus:z-10 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-colors",
                       if(@view_mode == "table",
                         do: "bg-blue-600 text-white border-blue-600",
                         else:
@@ -494,14 +667,17 @@ defmodule PrismaticWeb.AgentRegistryLive do
                     ]}
                   >
                     <.icon name="hero-table-cells" class="w-4 h-4" />
+                    <span class="sr-only">Table view</span>
                   </button>
                   <button
                     type="button"
                     phx-click="toggle_view"
                     phx-value-mode="grid"
                     data-testid="view-mode-grid"
+                    aria-label="Grid view"
+                    aria-pressed={to_string(@view_mode == "grid")}
                     class={[
-                      "px-4 py-2 text-sm font-medium border-t border-b border-r rounded-r-lg focus:z-10 focus:ring-2 focus:ring-blue-500",
+                      "px-3 sm:px-4 py-2 text-sm font-medium border-t border-b border-r rounded-r-lg focus:z-10 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-colors",
                       if(@view_mode == "grid",
                         do: "bg-blue-600 text-white border-blue-600",
                         else:
@@ -510,14 +686,18 @@ defmodule PrismaticWeb.AgentRegistryLive do
                     ]}
                   >
                     <.icon name="hero-squares-2x2" class="w-4 h-4" />
+                    <span class="sr-only">Grid view</span>
                   </button>
                 </div>
                 
-    <!-- Per Page Selector -->
+    <!-- Per Page Selector with accessibility -->
+                <label for="per-page-select" class="sr-only">Items per page</label>
                 <select
+                  id="per-page-select"
                   phx-change="change_per_page"
                   name="per_page"
-                  class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm focus:border-blue-500 focus:ring-blue-500"
+                  aria-label="Select number of items per page"
+                  class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm focus:border-blue-500 focus:ring-blue-500 focus:ring-2 focus:outline-none"
                 >
                   <option value="10" selected={@per_page == 10}>10 per page</option>
                   <option value="20" selected={@per_page == 20}>20 per page</option>
@@ -528,105 +708,176 @@ defmodule PrismaticWeb.AgentRegistryLive do
             </div>
           </div>
           
-    <!-- Filters -->
-          <div class="p-6">
-            <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
-              <!-- Search -->
-              <div class="lg:col-span-2">
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Search Agents
-                </label>
-                <form id="search-form" phx-submit="search" phx-change="search">
-                  <input
-                    type="text"
-                    name="search[query]"
-                    value={@search_query}
-                    placeholder="Search by name, specialization, or capabilities..."
-                    class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                  />
-                </form>
-              </div>
-              
+    <!-- Collapsible Filters Section -->
+          <div
+            id="filter-content"
+            class={[
+              "transition-all duration-300 ease-in-out overflow-hidden",
+              if(@filters_expanded,
+                do: "max-h-screen opacity-100",
+                else: "max-h-0 opacity-0 lg:max-h-screen lg:opacity-100"
+              )
+            ]}
+          >
+            <div class="p-4 sm:p-6">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <!-- Search -->
+                <div class="sm:col-span-2 lg:col-span-2">
+                  <label
+                    for="agent-search"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                  >
+                    Search Agents
+                  </label>
+                  <form id="search-form" phx-submit="search" phx-change="search">
+                    <div class="relative">
+                      <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg
+                          class="h-5 w-5 text-gray-400"
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 20 20"
+                          fill="currentColor"
+                          aria-hidden="true"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                            clip-rule="evenodd"
+                          />
+                        </svg>
+                      </div>
+                      <input
+                        type="search"
+                        id="agent-search"
+                        name="search[query]"
+                        value={@search_query}
+                        placeholder="Search by name, specialization, or capabilities..."
+                        aria-label="Search agents"
+                        class="w-full pl-10 pr-3 py-2 rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:ring-2 focus:outline-none"
+                      />
+                    </div>
+                  </form>
+                </div>
+                
     <!-- Classification Filter -->
-              <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Classification
-                </label>
-                <select
-                  phx-change="filter_classification"
-                  name="classification"
-                  class="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
-                  data-testid="classification-filter"
-                >
-                  <option value="all" selected={@selected_classification == "all"}>
-                    All Classifications
-                  </option>
-                  <%= for classification <- @classifications do %>
-                    <option
-                      value={classification}
-                      selected={@selected_classification == classification}
-                    >
-                      {classification}
+                <div>
+                  <label
+                    for="classification-filter"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                  >
+                    Classification
+                  </label>
+                  <select
+                    id="classification-filter"
+                    phx-change="filter_classification"
+                    name="classification"
+                    aria-label="Filter by classification"
+                    class="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:border-blue-500 focus:ring-blue-500 focus:ring-2 focus:outline-none"
+                    data-testid="classification-filter"
+                  >
+                    <option value="all" selected={@selected_classification == "all"}>
+                      All Classifications
                     </option>
-                  <% end %>
-                </select>
-              </div>
-              
+                    <%= for classification <- @classifications do %>
+                      <option
+                        value={classification}
+                        selected={@selected_classification == classification}
+                      >
+                        {classification}
+                      </option>
+                    <% end %>
+                  </select>
+                </div>
+                
     <!-- Tier Filter -->
-              <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Tier
-                </label>
-                <select
-                  phx-change="filter_tier"
-                  name="tier"
-                  class="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
-                  data-testid="tier-filter"
-                >
-                  <option value="all" selected={@selected_tier == "all"}>All Tiers</option>
-                  <%= for tier <- @tiers do %>
-                    <option value={tier} selected={@selected_tier == to_string(tier)}>
-                      Tier {tier}
+                <div>
+                  <label
+                    for="tier-filter"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                  >
+                    Tier
+                  </label>
+                  <select
+                    id="tier-filter"
+                    phx-change="filter_tier"
+                    name="tier"
+                    aria-label="Filter by tier"
+                    class="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:border-blue-500 focus:ring-blue-500 focus:ring-2 focus:outline-none"
+                    data-testid="tier-filter"
+                  >
+                    <option value="all" selected={@selected_tier == "all"}>All Tiers</option>
+                    <%= for tier <- @tiers do %>
+                      <option value={tier} selected={@selected_tier == to_string(tier)}>
+                        Tier {tier}
+                      </option>
+                    <% end %>
+                  </select>
+                </div>
+                
+    <!-- Status Filter -->
+                <div>
+                  <label
+                    for="status-filter"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                  >
+                    Status
+                  </label>
+                  <select
+                    id="status-filter"
+                    phx-change="filter_status"
+                    name="status"
+                    aria-label="Filter by status"
+                    class="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:border-blue-500 focus:ring-blue-500 focus:ring-2 focus:outline-none"
+                    data-testid="status-filter"
+                  >
+                    <option value="all" selected={@selected_status == "all"}>All Statuses</option>
+                    <option value="ACTIVE" selected={@selected_status == "ACTIVE"}>Active</option>
+                    <option value="PENDING_CREATION" selected={@selected_status == "PENDING_CREATION"}>
+                      Pending Creation
                     </option>
-                  <% end %>
-                </select>
+                    <option value="INACTIVE" selected={@selected_status == "INACTIVE"}>
+                      Inactive
+                    </option>
+                  </select>
+                </div>
               </div>
               
-    <!-- Status Filter -->
-              <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Status
-                </label>
-                <select
-                  phx-change="filter_status"
-                  name="status"
-                  class="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
-                  data-testid="status-filter"
-                >
-                  <option value="all" selected={@selected_status == "all"}>All Statuses</option>
-                  <option value="ACTIVE" selected={@selected_status == "ACTIVE"}>Active</option>
-                  <option value="PENDING_CREATION" selected={@selected_status == "PENDING_CREATION"}>
-                    Pending Creation
-                  </option>
-                  <option value="INACTIVE" selected={@selected_status == "INACTIVE"}>Inactive</option>
-                </select>
-              </div>
-            </div>
-            
     <!-- Filter Actions -->
-            <div class="mt-4 flex justify-between items-center">
-              <div class="text-sm text-gray-500 dark:text-gray-400">
-                Showing {get_pagination_info(@filtered_agents, @page, @per_page)} agents
+              <div class="mt-4 sm:mt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div
+                  class="text-sm text-gray-500 dark:text-gray-400"
+                  role="status"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
+                  Showing {get_pagination_info(@filtered_agents, @page, @per_page)} agents
+                </div>
+                <button
+                  type="button"
+                  phx-click="clear_filters"
+                  aria-label="Clear all active filters"
+                  class="inline-flex items-center px-3 py-2 text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+                >
+                  <svg
+                    class="w-4 h-4 mr-1.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M6 18L18 6M6 6l12 12"
+                    />
+                  </svg>
+                  Clear all filters
+                </button>
               </div>
-              <button
-                phx-click="clear_filters"
-                class="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium"
-              >
-                Clear all filters
-              </button>
             </div>
           </div>
-        </div>
+        </section>
         
     <!-- Content Display -->
         <%= if @view_mode == "table" do %>
@@ -652,54 +903,113 @@ defmodule PrismaticWeb.AgentRegistryLive do
           per_page={@per_page}
         />
         
-    <!-- Empty State -->
+    <!-- Empty State with accessibility -->
         <%= if length(@filtered_agents) == 0 do %>
-          <div class="text-center py-12">
-            <div class="text-gray-400 dark:text-gray-500 text-6xl mb-4">🤖</div>
+          <div
+            class="text-center py-12 px-4"
+            role="status"
+            aria-live="polite"
+          >
+            <div class="text-gray-400 dark:text-gray-500 text-5xl sm:text-6xl mb-4" aria-hidden="true">
+              🤖
+            </div>
             <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
               No agents found
             </h3>
-            <p class="text-gray-500 dark:text-gray-400 mb-4">
-              Try adjusting your search criteria or filters.
+            <p class="text-sm sm:text-base text-gray-500 dark:text-gray-400 mb-6">
+              Try adjusting your search criteria or filters to find more agents.
             </p>
             <button
+              type="button"
               phx-click="clear_filters"
-              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+              class="inline-flex items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800 transition-colors"
+              aria-label="Clear all filters and show all agents"
             >
+              <svg
+                class="w-4 h-4 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
+              </svg>
               Clear all filters
             </button>
           </div>
         <% end %>
-      </div>
+      </main>
       
-    <!-- Agent Details Modal -->
+    <!-- Agent Details Modal with enhanced accessibility -->
       <%= if @show_details && @selected_agent do %>
         <div
-          class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50"
+          id="agent-modal"
+          tabindex="-1"
+          aria-labelledby="modal-title"
+          aria-modal="true"
+          role="dialog"
+          class="fixed inset-0 bg-gray-900 bg-opacity-50 dark:bg-opacity-80 overflow-y-auto h-full w-full z-50 flex items-start justify-center p-4 sm:p-6 md:p-8"
           phx-click="close_details"
+          phx-window-keydown="close_details"
+          phx-key="Escape"
         >
           <div
-            class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white dark:bg-gray-800"
+            class="relative w-full max-w-4xl bg-white dark:bg-gray-800 rounded-lg shadow-xl mt-4 sm:mt-8 md:mt-12 max-h-[90vh] overflow-y-auto"
             phx-click="stop_propagation"
+            role="document"
           >
-            <div class="mt-3">
-              <!-- Modal Header -->
-              <div class="flex items-center justify-between mb-6">
-                <h3 class="text-2xl font-bold text-gray-900 dark:text-white">
-                  {@selected_agent.name}
-                </h3>
-                <button
-                  phx-click="close_details"
-                  class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            <!-- Modal Header - Sticky on scroll -->
+            <div class="sticky top-0 z-10 flex items-center justify-between p-4 sm:p-5 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+              <h3
+                id="modal-title"
+                class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white truncate pr-4"
+              >
+                {@selected_agent.name}
+              </h3>
+              <button
+                type="button"
+                phx-click="close_details"
+                aria-label="Close modal"
+                class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 sm:w-10 sm:h-10 inline-flex items-center justify-center dark:hover:bg-gray-600 dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600"
+              >
+                <svg
+                  class="w-4 h-4 sm:w-5 sm:h-5"
+                  aria-hidden="true"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 14 14"
                 >
-                  <.icon name="hero-x-mark" class="w-6 h-6" />
-                </button>
-              </div>
-              
-    <!-- Agent Details -->
-              <div data-testid="agent-detail-modal">
-                <.agent_detail_view agent={@selected_agent} />
-              </div>
+                  <path
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+                  />
+                </svg>
+                <span class="sr-only">Close modal</span>
+              </button>
+            </div>
+            
+    <!-- Modal Body -->
+            <div class="p-4 sm:p-6" data-testid="agent-detail-modal">
+              <.agent_detail_view agent={@selected_agent} />
+            </div>
+            
+    <!-- Modal Footer -->
+            <div class="flex items-center justify-end p-4 sm:p-5 border-t border-gray-200 dark:border-gray-700 gap-3">
+              <button
+                type="button"
+                phx-click="close_details"
+                class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700"
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>
@@ -714,63 +1024,113 @@ defmodule PrismaticWeb.AgentRegistryLive do
   # Component for agent detail view
   defp agent_detail_view(assigns) do
     ~H"""
-    <div class="space-y-6">
+    <div class="space-y-6 sm:space-y-8">
       <!-- Basic Information -->
-      <div>
-        <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Agent Information</h4>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Classification:</span>
-            <span class="ml-2 text-sm text-gray-900 dark:text-white">{@agent.classification}</span>
+      <section aria-labelledby="agent-info-heading">
+        <h2
+          id="agent-info-heading"
+          class="text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-3 sm:mb-4"
+        >
+          Agent Information
+        </h2>
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <div class="bg-gray-50 dark:bg-gray-700 px-3 py-2 rounded-md">
+            <dt class="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400">
+              Classification
+            </dt>
+            <dd class="mt-1 text-sm sm:text-base text-gray-900 dark:text-white">
+              {@agent.classification}
+            </dd>
           </div>
-          <div>
-            <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Status:</span>
-            <span class={["ml-2 text-sm", status_text_class(@agent.status)]}>{@agent.status}</span>
+          <div class="bg-gray-50 dark:bg-gray-700 px-3 py-2 rounded-md">
+            <dt class="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400">Status</dt>
+            <dd class={["mt-1 text-sm sm:text-base font-medium", status_text_class(@agent.status)]}>
+              {@agent.status}
+            </dd>
           </div>
           <%= if @agent.tier do %>
-            <div>
-              <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Tier:</span>
-              <span class="ml-2 text-sm text-gray-900 dark:text-white">Tier {@agent.tier}</span>
+            <div class="bg-gray-50 dark:bg-gray-700 px-3 py-2 rounded-md">
+              <dt class="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400">Tier</dt>
+              <dd class="mt-1 text-sm sm:text-base text-gray-900 dark:text-white">
+                Tier {@agent.tier}
+              </dd>
             </div>
           <% end %>
-          <div>
-            <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Authority Level:</span>
-            <span class="ml-2 text-sm text-gray-900 dark:text-white">
+          <div class="bg-gray-50 dark:bg-gray-700 px-3 py-2 rounded-md">
+            <dt class="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400">
+              Authority Level
+            </dt>
+            <dd class="mt-1 text-sm sm:text-base text-gray-900 dark:text-white">
               {@agent.authority_level || @agent.clearance_level || "Standard"}
-            </span>
+            </dd>
           </div>
-        </div>
-      </div>
+        </dl>
+      </section>
       
     <!-- Specialization -->
       <%= if @agent.specialization do %>
-        <div>
-          <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Specialization</h4>
-          <p class="text-sm text-gray-600 dark:text-gray-300">{@agent.specialization}</p>
-        </div>
+        <section aria-labelledby="specialization-heading">
+          <h2
+            id="specialization-heading"
+            class="text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-3"
+          >
+            Specialization
+          </h2>
+          <p class="text-sm sm:text-base text-gray-600 dark:text-gray-300 leading-relaxed">
+            {@agent.specialization}
+          </p>
+        </section>
       <% end %>
       
     <!-- Mission Statement -->
       <%= if @agent.mission_statement do %>
-        <div>
-          <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Mission Statement</h4>
-          <p class="text-sm text-gray-600 dark:text-gray-300 italic">{@agent.mission_statement}</p>
-        </div>
+        <section
+          aria-labelledby="mission-heading"
+          class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border-l-4 border-blue-500"
+        >
+          <h2
+            id="mission-heading"
+            class="text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-2"
+          >
+            Mission Statement
+          </h2>
+          <p class="text-sm sm:text-base text-gray-700 dark:text-gray-200 italic leading-relaxed">
+            {@agent.mission_statement}
+          </p>
+        </section>
       <% end %>
       
     <!-- Capabilities -->
       <%= if @agent.capabilities && length(@agent.capabilities) > 0 do %>
-        <div>
-          <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Core Capabilities</h4>
-          <ul class="space-y-2">
+        <section aria-labelledby="capabilities-heading">
+          <h2
+            id="capabilities-heading"
+            class="text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-3"
+          >
+            Core Capabilities
+          </h2>
+          <ul class="space-y-2" role="list">
             <%= for capability <- @agent.capabilities do %>
-              <li class="flex items-start">
-                <span class="text-green-500 dark:text-green-400 mr-2">•</span>
-                <span class="text-sm text-gray-600 dark:text-gray-300">{capability}</span>
+              <li class="flex items-start gap-2">
+                <svg
+                  class="w-5 h-5 text-green-500 dark:text-green-400 flex-shrink-0 mt-0.5"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                <span class="text-sm sm:text-base text-gray-600 dark:text-gray-300">
+                  {capability}
+                </span>
               </li>
             <% end %>
           </ul>
-        </div>
+        </section>
       <% end %>
       
     <!-- Primary Sources -->
@@ -825,11 +1185,9 @@ defmodule PrismaticWeb.AgentRegistryLive do
           <% end %>
         </div>
       </div>
-      
-    <!-- Agent Hierarchy -->
-      <%= if @agent.reports_to || (@agent.manages && length(@agent.manages) > 0) ||
-             (@agent.peers && length(@agent.peers) > 0) ||
-             (@agent.coordinates_with && (is_binary(@agent.coordinates_with) || (is_list(@agent.coordinates_with) && length(@agent.coordinates_with) > 0))) do %>
+
+      <%= if has_hierarchy?(@agent) do %>
+        <!-- Agent Hierarchy Section -->
         <div>
           <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
             Agent Hierarchy & Relationships
@@ -1022,6 +1380,26 @@ defmodule PrismaticWeb.AgentRegistryLive do
     ceil(total / per_page)
   end
 
+  defp has_hierarchy?(agent) do
+    # Check if agent has any hierarchy information to display
+    # Use very explicit checks to ensure nil and empty values return false
+
+    reports_to_present? =
+      not is_nil(agent.reports_to) and agent.reports_to != ""
+
+    manages_present? =
+      is_list(agent.manages) and agent.manages != []
+
+    peers_present? =
+      is_list(agent.peers) and agent.peers != []
+
+    coordinates_with_present? =
+      (is_binary(agent.coordinates_with) and agent.coordinates_with != "") or
+        (is_list(agent.coordinates_with) and agent.coordinates_with != [])
+
+    reports_to_present? or manages_present? or peers_present? or coordinates_with_present?
+  end
+
   # Component functions
 
   defp agents_table(assigns) do
@@ -1073,7 +1451,11 @@ defmodule PrismaticWeb.AgentRegistryLive do
       
     <!-- Enhanced Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+        <table
+          class="w-full text-sm text-left text-gray-500 dark:text-gray-400"
+          data-sort-field={@sort_by}
+          data-sort-order={@sort_order}
+        >
           <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
             <tr>
               <!-- Agent Info Column -->
@@ -1434,8 +1816,11 @@ defmodule PrismaticWeb.AgentRegistryLive do
     assigns = assign(assigns, :total_pages, total_pages)
 
     ~H"""
-    <%= if @total_pages > 1 do %>
-      <div class="bg-white dark:bg-gray-800 px-4 py-3 flex items-center justify-between border-t border-gray-200 dark:border-gray-700 sm:px-6 rounded-b-lg mt-6">
+    <div
+      class="bg-white dark:bg-gray-800 px-4 py-3 flex items-center justify-between border-t border-gray-200 dark:border-gray-700 sm:px-6 rounded-b-lg mt-6"
+      data-testid="pagination-controls"
+    >
+      <%= if @total_pages > 1 do %>
         <div class="flex-1 flex justify-between sm:hidden">
           <%= if @page > 1 do %>
             <button
@@ -1497,6 +1882,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
                           "bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600"
                       )
                     ]}
+                    {if page_num == @page, do: [{"data-current-page", page_num}], else: []}
                   >
                     {page_num}
                   </button>
@@ -1516,8 +1902,16 @@ defmodule PrismaticWeb.AgentRegistryLive do
             </nav>
           </div>
         </div>
-      </div>
-    <% end %>
+      <% end %>
+      <!-- Show current page info even when only 1 page -->
+      <%= if @total_pages == 1 do %>
+        <div class="flex items-center justify-center">
+          <p class="text-sm text-gray-700 dark:text-gray-400" data-current-page="1">
+            Showing page <span class="font-medium">1</span> of <span class="font-medium">1</span>
+          </p>
+        </div>
+      <% end %>
+    </div>
     """
   end
 
@@ -1623,5 +2017,130 @@ defmodule PrismaticWeb.AgentRegistryLive do
         }
       ]
     }
+  end
+
+  # Performance monitoring helpers
+  defp schedule_performance_update do
+    Process.send_after(self(), :update_performance, 5_000)
+  end
+
+  defp load_performance_data(agents) do
+    # Get performance data from PrismaticAgents.Orchestrator
+    orchestrator_metrics =
+      case apply(PrismaticAgents.Orchestrator, :get_health_metrics, []) do
+        {:ok, metrics} -> metrics
+        _ -> %{}
+      end
+
+    # Get health data from PrismaticAgents.Health.Monitor
+    health_data =
+      case apply(Monitor, :system_performance, []) do
+        {:ok, perf} -> perf
+        _ -> %{}
+      end
+
+    # Calculate agent-level performance metrics
+    agent_metrics =
+      Enum.map(agents, fn agent ->
+        %{
+          id: agent.id,
+          name: agent.name,
+          response_time_avg: calculate_avg_response_time(agent),
+          success_rate: calculate_success_rate(agent),
+          load_factor: calculate_load_factor(agent),
+          health_status: get_agent_health_status(agent.id)
+        }
+      end)
+
+    %{
+      orchestrator: orchestrator_metrics,
+      health: health_data,
+      agents: agent_metrics,
+      summary: %{
+        total_tasks: orchestrator_metrics[:total_tasks] || 0,
+        success_rate: orchestrator_metrics[:success_rate] || 0.0,
+        avg_execution_time: orchestrator_metrics[:average_execution_time] || 0,
+        active_agents: orchestrator_metrics[:agent_states][:active] || 0
+      }
+    }
+  end
+
+  defp load_health_data do
+    case apply(Monitor, :system_health, []) do
+      {:ok, health} ->
+        %{
+          overall_status: health[:overall_status] || :unknown,
+          total_agents: health[:total_agents] || 0,
+          healthy: health[:healthy_agents] || 0,
+          degraded: health[:degraded_agents] || 0,
+          unhealthy: health[:unhealthy_agents] || 0,
+          stale: health[:stale_agents] || 0
+        }
+
+      _ ->
+        %{
+          overall_status: :unknown,
+          total_agents: 0,
+          healthy: 0,
+          degraded: 0,
+          unhealthy: 0,
+          stale: 0
+        }
+    end
+  end
+
+  defp calculate_avg_response_time(agent) do
+    # Calculate from agent metadata (task_count, total_duration)
+    if agent.task_count > 0 and Map.has_key?(agent, :total_duration) do
+      round(agent.total_duration / agent.task_count)
+    else
+      0
+    end
+  end
+
+  defp calculate_success_rate(agent) do
+    # Calculate from agent metadata (success_count, task_count)
+    if agent.task_count > 0 do
+      success_count = Map.get(agent, :success_count, 0)
+      Float.round(success_count / agent.task_count * 100, 1)
+    else
+      100.0
+    end
+  end
+
+  defp calculate_load_factor(agent) do
+    # Simple load calculation based on task count and status
+    base_load = min(agent.task_count / 100.0, 1.0)
+
+    status_factor =
+      case agent.status do
+        "ACTIVE" -> 0.5
+        _ -> 0.0
+      end
+
+    Float.round(base_load + status_factor, 2)
+  end
+
+  defp get_agent_health_status(agent_id) do
+    case apply(Monitor, :check_agent, [agent_id]) do
+      {:ok, health} -> Map.get(health, :status, :unknown)
+      _ -> :unknown
+    end
+  end
+
+  defp update_performance_metrics(socket, data) do
+    # Merge new performance data
+    current_perf = socket.assigns.performance_data
+    updated_perf = Map.merge(current_perf, data)
+
+    assign(socket, :performance_data, updated_perf)
+  end
+
+  defp update_agent_health(socket, agent_id, status) do
+    # Update health status for specific agent
+    current_health = socket.assigns.health_data
+    updated_health = Map.update(current_health, agent_id, status, fn _ -> status end)
+
+    assign(socket, :health_data, updated_health)
   end
 end

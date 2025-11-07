@@ -618,8 +618,9 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
   defp guess_capabilities(_), do: [:chat]
 
   @impl true
-  def chat_stream(_messages, _options) do
-    # TODO(PLAT-LLM): Implement streaming chat for OpenAI
-    {:error, :not_implemented}
+  def chat_stream(messages, options) do
+    # Convenience wrapper for streaming chat - delegates to chat with stream?: true
+    stream_options = Keyword.put(options, :stream?, true)
+    chat(messages, stream_options)
   end
 end

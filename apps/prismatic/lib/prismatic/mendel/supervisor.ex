@@ -135,7 +135,7 @@ defmodule Prismatic.Mendel.Supervisor do
   end
 
   defp get_uptime_seconds do
-    # TODO: Track actual supervisor uptime
+    # TODO(PLAT-3012): Track actual supervisor uptime using Process.info [priority:low, monitoring]
     0
   end
 end

@@ -90,6 +90,20 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
   end
 
   @impl true
+  def handle_info({:pubsub_event, "system.health", payload}, socket) do
+    Logger.debug("Received system.health pubsub event: #{inspect(payload)}")
+
+    socket = assign(socket, :system_health, payload)
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:pubsub_event, _topic, _payload}, socket) do
+    {:noreply, socket}
+  end
+
+  @impl true
   def render(assigns) do
     ~H"""
     <div class="p-6 space-y-6">

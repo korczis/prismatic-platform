@@ -381,12 +381,28 @@ defmodule PrismaticWeb.Contexts.Prompts do
 
     success_rate = if total_runs > 0, do: successful_runs / total_runs, else: 0.0
 
+    # Calculate average latency from completed runs
+    avg_latency_ms =
+      if total_runs > 0 do
+        case Repo.aggregate(
+               from(r in base_query,
+                 where: r.status == :completed and not is_nil(r.latency_ms)
+               ),
+               :avg,
+               :latency_ms
+             ) do
+          nil -> 0
+          avg -> Float.round(avg, 1)
+        end
+      else
+        0
+      end
+
     %{
       total_runs: total_runs,
       successful_runs: successful_runs,
       success_rate: success_rate,
-      # TODO(PLAT-323): Calculate from run data [priority:medium, telemetry]
-      avg_latency_ms: 0,
+      avg_latency_ms: avg_latency_ms,
       # TODO(PLAT-324): Calculate from usage data [priority:medium, telemetry]
       total_cost_usd: 0.0,
       # TODO(PLAT-325): Implement daily breakdown [priority:low, telemetry]

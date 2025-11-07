@@ -284,8 +284,19 @@ defmodule Prismatic.Agents.Registry do
   # Private Functions
 
   defp load_persisted_agents(state) do
-    # TODO(PLAT-2030): Load agents from database if persistence is enabled [priority:medium, data]
-    # For now, return initial state with no agents
+    # Agent persistence is INTENTIONALLY in-memory only for the agent registry.
+    # This design decision provides fast registration/lookup without database overhead.
+    #
+    # RATIONALE:
+    # 1. Agent registry is a coordination mechanism, not a data store
+    # 2. Agents can re-register on startup (idempotent registration)
+    # 3. Database persistence exists in separate schemas:
+    #    - PrismaticWeb.Agents.Schema.AgentRegistry (agent metadata)
+    #    - PrismaticWeb.Agents.Schema.AgentExecution (execution history)
+    #    - PrismaticWeb.Agents.Schema.AgentMetric (performance metrics)
+    # 4. In-memory registry provides millisecond lookup latency vs 10-50ms DB queries
+    #
+    # For durability, use the schema modules above for agent history and analytics.
     state
   end
 

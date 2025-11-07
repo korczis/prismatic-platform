@@ -168,7 +168,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
 
   @impl true
   def handle_call({:get_content, export_id}, _from, state) do
-    # TODO(ARCHER-SUPREME-004): Uncomment success clause when load_export_content/1 is
+    # TODO(ARCHER-SUPREME-004): Uncomment success clause when load_export_content/1 is implemented [priority:medium, feature]
     # fully implemented [priority:medium, feature]
     # Currently this function only returns {:error, :not_implemented}, making the success clause unreachable
     # {:ok, content} -> {:reply, {:ok, content}, state}
@@ -178,7 +178,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
 
   @impl true
   def handle_call({:delete_export, export_id}, _from, state) do
-    # TODO(ARCHER-SUPREME-005): Uncomment success clause when delete_export_files/1 is
+    # TODO(ARCHER-SUPREME-005): Uncomment success clause when delete_export_files/1 is implemented [priority:medium, feature]
     # fully implemented [priority:medium, feature]
     # Currently this function only returns {:error, :not_implemented}, making the success clause unreachable
     # :ok -> {:reply, :ok, state}

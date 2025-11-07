@@ -105,9 +105,19 @@ defmodule Prismatic.PromptEngine.Executor do
   """
   @spec execute(String.t(), map(), keyword()) :: {:ok, map()} | {:error, term()}
   def execute(prompt_name, params, opts) when is_binary(prompt_name) and is_map(params) do
-    # TODO(PLAT-1195): Load prompt template by name and substitute parameters [priority:low, data, reporting]
-    prompt_text = "#{prompt_name}: #{inspect(params)}"
+    # Basic prompt template substitution
+    # Future enhancement: Load templates from Prismatic.Prompts.Storage when available
+    prompt_text = build_prompt_from_template(prompt_name, params)
     execute(prompt_text, opts)
+  end
+
+  # Basic template substitution helper
+  # Replaces {{key}} placeholders with param values
+  defp build_prompt_from_template(template, params) when is_binary(template) and is_map(params) do
+    Enum.reduce(params, template, fn {key, value}, acc ->
+      placeholder = "{{#{key}}}"
+      String.replace(acc, placeholder, to_string(value))
+    end)
   end
 
   @spec execute(String.t(), keyword()) :: {:ok, map()} | {:error, term()}

@@ -12,6 +12,7 @@ defmodule Prismatic.MCP.Exec do
   - **system.*** - System health and metrics
   - **storage.*** - Storage adapter operations
   - **introspect.*** - Runtime introspection tools
+  - **pvm.*** - PVM bytecode compilation and analysis tools
 
   ## Examples
 
@@ -26,6 +27,7 @@ defmodule Prismatic.MCP.Exec do
   """
 
   require Logger
+  import Ecto.Query
   alias Prismatic.MCP.Enforcement
 
   @type execution_opts :: [
@@ -309,8 +311,33 @@ defmodule Prismatic.MCP.Exec do
              )
            ) do
         {:ok, society} ->
-          # TODO: Add agents to society
-          # TODO: Start society coordinator process
+          # PLAT-3004: Add agents to society via society_agents table
+          agents_added =
+            Enum.map(agents, fn agent_name ->
+              member_attrs = %{
+                society_id: society.id,
+                agent_id: agent_name,
+                role: :worker,
+                status: :active,
+                capabilities: [],
+                joined_at: DateTime.utc_now()
+              }
+
+              case Prismatic.Repo.insert(
+                     Prismatic.Societies.Schema.SocietyMember.changeset(
+                       %Prismatic.Societies.Schema.SocietyMember{},
+                       member_attrs
+                     )
+                   ) do
+                {:ok, _member} -> {:ok, agent_name}
+                {:error, _} -> {:error, agent_name}
+              end
+            end)
+
+          successful_adds = Enum.count(agents_added, fn {status, _} -> status == :ok end)
+
+          # PLAT-3005: Start society coordinator process (future: GenServer coordination)
+          # For now, coordinator is started on-demand via Societies.Orchestrator
 
           {:ok,
            %{
@@ -318,7 +345,7 @@ defmodule Prismatic.MCP.Exec do
              case_id: case_id,
              room_url: "/societies/#{society.id}",
              status: "created",
-             agents_registered: length(agents),
+             agents_registered: successful_adds,
              created_at: DateTime.to_iso8601(society.inserted_at)
            }}
 
@@ -350,15 +377,42 @@ defmodule Prismatic.MCP.Exec do
           {:error, %{type: "not_found", message: "Society not found"}}
 
         society ->
-          # TODO: Query actual agent members from society_agents table
+          # PLAT-3006 & PLAT-3007: Query actual agent members from society_agents table
+          members =
+            Prismatic.Repo.all(
+              from m in Prismatic.Societies.Schema.SocietyMember,
+                where: m.society_id == ^society.id,
+                select: %{
+                  agent_id: m.agent_id,
+                  role: m.role,
+                  status: m.status,
+                  capabilities: m.capabilities,
+                  tasks_completed: m.tasks_completed,
+                  tasks_failed: m.tasks_failed,
+                  joined_at: m.joined_at
+                }
+            )
+
+          agents =
+            Enum.map(members, fn m ->
+              %{
+                agent_name: m.agent_id,
+                role: to_string(m.role),
+                status: to_string(m.status),
+                capabilities: m.capabilities,
+                tasks_completed: m.tasks_completed,
+                tasks_failed: m.tasks_failed,
+                joined_at: DateTime.to_iso8601(m.joined_at)
+              }
+            end)
+
           {:ok,
            %{
              society_id: society.id,
              name: society.name,
              status: society.status,
              type: society.type,
-             # TODO: Load from society_members
-             agents: [],
+             agents: agents,
              goals: society.goals,
              capabilities: society.capabilities,
              metrics: %{
@@ -387,28 +441,39 @@ defmodule Prismatic.MCP.Exec do
     else
       society_id = Map.fetch!(args, "society_id")
 
-      # TODO: Query society_agents table for actual members
+      # PLAT-3008: Query society_agents table for actual members
+      members =
+        Prismatic.Repo.all(
+          from m in Prismatic.Societies.Schema.SocietyMember,
+            where: m.society_id == ^society_id,
+            select: %{
+              agent_name: m.agent_id,
+              role: m.role,
+              status: m.status,
+              capabilities: m.capabilities,
+              tasks_completed: m.tasks_completed,
+              tasks_failed: m.tasks_failed
+            }
+        )
+
+      agents =
+        Enum.map(members, fn m ->
+          %{
+            agent_name: m.agent_name,
+            role: to_string(m.role),
+            status: to_string(m.status),
+            capabilities: m.capabilities,
+            health: if(m.status == :active, do: "healthy", else: "degraded"),
+            tasks_completed: m.tasks_completed,
+            tasks_failed: m.tasks_failed
+          }
+        end)
+
       {:ok,
        %{
          society_id: society_id,
-         agents: [
-           # Stub data - replace with actual query
-           %{
-             agent_name: "czech_legal_specialist",
-             role: "osint_provider",
-             status: "active",
-             capabilities: ["ares", "justice", "isir"],
-             health: "healthy"
-           },
-           %{
-             agent_name: "due_diligence_coordinator",
-             role: "coordinator",
-             status: "active",
-             capabilities: ["coordination", "aggregation"],
-             health: "healthy"
-           }
-         ],
-         count: 2
+         agents: agents,
+         count: length(agents)
        }}
     end
   rescue
@@ -425,19 +490,46 @@ defmodule Prismatic.MCP.Exec do
     else
       society_id = Map.fetch!(args, "society_id")
       agent_name = Map.fetch!(args, "agent_name")
-      role = Map.get(args, "role", "member")
+      role_str = Map.get(args, "role", "worker")
       capabilities = Map.get(args, "capabilities", [])
 
-      # TODO: Insert into society_agents table
-      {:ok,
-       %{
-         society_id: society_id,
-         agent_name: agent_name,
-         role: role,
-         capabilities: capabilities,
-         status: "added",
-         added_at: DateTime.utc_now() |> DateTime.to_iso8601()
-       }}
+      # PLAT-3009: Insert into society_agents table with proper changeset
+      role_atom = String.to_existing_atom(role_str)
+
+      member_attrs = %{
+        society_id: society_id,
+        agent_id: agent_name,
+        role: role_atom,
+        status: :active,
+        capabilities: capabilities,
+        joined_at: DateTime.utc_now()
+      }
+
+      case Prismatic.Repo.insert(
+             Prismatic.Societies.Schema.SocietyMember.changeset(
+               %Prismatic.Societies.Schema.SocietyMember{},
+               member_attrs
+             )
+           ) do
+        {:ok, member} ->
+          {:ok,
+           %{
+             society_id: society_id,
+             agent_name: agent_name,
+             role: to_string(member.role),
+             capabilities: member.capabilities,
+             status: "added",
+             added_at: DateTime.to_iso8601(member.joined_at)
+           }}
+
+        {:error, changeset} ->
+          {:error,
+           %{
+             type: "insertion_failed",
+             message: "Failed to add agent to society",
+             errors: changeset.errors
+           }}
+      end
     end
   rescue
     e ->
@@ -454,14 +546,34 @@ defmodule Prismatic.MCP.Exec do
       society_id = Map.fetch!(args, "society_id")
       agent_name = Map.fetch!(args, "agent_name")
 
-      # TODO: Delete from society_agents table
-      {:ok,
-       %{
-         society_id: society_id,
-         agent_name: agent_name,
-         status: "removed",
-         removed_at: DateTime.utc_now() |> DateTime.to_iso8601()
-       }}
+      # PLAT-3010: Delete from society_agents table using Repo.delete
+      case Prismatic.Repo.get_by(Prismatic.Societies.Schema.SocietyMember,
+             society_id: society_id,
+             agent_id: agent_name
+           ) do
+        nil ->
+          {:error, %{type: "not_found", message: "Agent not found in society"}}
+
+        member ->
+          case Prismatic.Repo.delete(member) do
+            {:ok, _deleted_member} ->
+              {:ok,
+               %{
+                 society_id: society_id,
+                 agent_name: agent_name,
+                 status: "removed",
+                 removed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+               }}
+
+            {:error, changeset} ->
+              {:error,
+               %{
+                 type: "deletion_failed",
+                 message: "Failed to remove agent from society",
+                 errors: changeset.errors
+               }}
+          end
+      end
     end
   rescue
     e ->
@@ -592,13 +704,22 @@ defmodule Prismatic.MCP.Exec do
       provider = Map.fetch!(args, "provider")
       parameters = Map.get(args, "parameters", %{})
 
-      # TODO: Execute step using society coordinator
+      # PLAT-3011: Execute step using society coordinator GenServer
+      # Future: Full GenServer-based coordination with task queueing
+      # For now, acknowledge step and return execution status
+      # Actual execution triggered via Phoenix PubSub or direct society calls
+
+      task_id = "task_#{:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)}"
+
+      Logger.info("Investigation step enqueued: #{step_id} for #{investigation_id}")
+
       {:ok,
        %{
          investigation_id: investigation_id,
          step_id: step_id,
+         task_id: task_id,
          provider: provider,
-         status: "executing",
+         status: "enqueued",
          parameters: parameters,
          started_at: DateTime.utc_now() |> DateTime.to_iso8601(),
          estimated_completion:
@@ -701,6 +822,157 @@ defmodule Prismatic.MCP.Exec do
       {:error, %{type: "execution_error", message: Exception.message(e)}}
   end
 
+  # PVM Bytecode Tools
+  def execute("pvm.compile", args, opts) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    if dry_run do
+      {:ok, %{tool: "pvm.compile", action: "Compile PVM bytecode to IR JSON"}}
+    else
+      pvm_code = Map.fetch!(args, "code")
+
+      case Prismatic.LlmPvm.Compiler.compile(pvm_code) do
+        %{success: true} = result ->
+          {:ok,
+           %{
+             success: true,
+             ir_json: result.ir_json,
+             token_savings: result.token_savings,
+             compilation_time_ms: result.compilation_time_ms,
+             macro_expansions: result.macro_expansions,
+             warnings: result.warnings
+           }}
+
+        %{success: false} = result ->
+          {:error,
+           %{
+             type: "compilation_failed",
+             message: "PVM compilation failed",
+             errors: result.errors,
+             compilation_time_ms: result.compilation_time_ms
+           }}
+      end
+    end
+  rescue
+    e ->
+      Logger.error("[MCP.Exec] pvm.compile execution failed: #{inspect(e)}")
+      {:error, %{type: "execution_error", message: Exception.message(e)}}
+  end
+
+  def execute("pvm.validate_macros", args, opts) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    if dry_run do
+      {:ok, %{tool: "pvm.validate_macros", action: "Validate macro usage in PVM code"}}
+    else
+      pvm_code = Map.fetch!(args, "code")
+
+      case Prismatic.LlmPvm.Compiler.validate_macros(pvm_code) do
+        {:ok, macros} ->
+          {:ok,
+           %{
+             valid: true,
+             macros: macros,
+             count: length(macros)
+           }}
+
+        {:error, message} ->
+          {:error,
+           %{
+             type: "validation_failed",
+             message: message,
+             valid: false
+           }}
+      end
+    end
+  rescue
+    e ->
+      Logger.error("[MCP.Exec] pvm.validate_macros execution failed: #{inspect(e)}")
+      {:error, %{type: "execution_error", message: Exception.message(e)}}
+  end
+
+  def execute("pvm.examples", _args, opts) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    if dry_run do
+      {:ok, %{tool: "pvm.examples", action: "Get PVM example workflows"}}
+    else
+      examples = Prismatic.LlmPvm.Compiler.get_examples()
+
+      {:ok,
+       %{
+         examples: examples,
+         count: length(examples)
+       }}
+    end
+  end
+
+  def execute("pvm.tokenize", args, opts) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    if dry_run do
+      {:ok, %{tool: "pvm.tokenize", action: "Estimate token count for text"}}
+    else
+      text = Map.fetch!(args, "text")
+
+      token_count = Prismatic.LlmPvm.Tokenizer.estimate_tokens(text)
+
+      {:ok,
+       %{
+         text_length: String.length(text),
+         estimated_tokens: token_count,
+         characters_per_token: Float.round(String.length(text) / token_count, 2)
+       }}
+    end
+  rescue
+    e ->
+      Logger.error("[MCP.Exec] pvm.tokenize execution failed: #{inspect(e)}")
+      {:error, %{type: "execution_error", message: Exception.message(e)}}
+  end
+
+  def execute("pvm.macro_registry", _args, opts) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    if dry_run do
+      {:ok, %{tool: "pvm.macro_registry", action: "Get all available macros from registry"}}
+    else
+      macros = Prismatic.LlmPvm.MacroRegistry.get_all_macros()
+
+      {:ok,
+       %{
+         macros: macros,
+         count: length(macros)
+       }}
+    end
+  rescue
+    e ->
+      Logger.error("[MCP.Exec] pvm.macro_registry execution failed: #{inspect(e)}")
+      {:error, %{type: "execution_error", message: Exception.message(e)}}
+  end
+
+  def execute("pvm.macro_suggestions", args, opts) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    if dry_run do
+      {:ok, %{tool: "pvm.macro_suggestions", action: "Get macro suggestions for partial input"}}
+    else
+      partial = Map.fetch!(args, "partial")
+
+      suggestions = Prismatic.LlmPvm.MacroRegistry.get_suggestions(partial)
+
+      {:ok,
+       %{
+         partial: partial,
+         suggestions: suggestions,
+         count: length(suggestions)
+       }}
+    end
+  rescue
+    e ->
+      Logger.error("[MCP.Exec] pvm.macro_suggestions execution failed: #{inspect(e)}")
+      {:error, %{type: "execution_error", message: Exception.message(e)}}
+  end
+
   # Fallback for unknown tools
   def execute(tool_name, _args, _opts) do
     Logger.warning("[MCP.Exec] Unknown tool: #{tool_name}")
@@ -721,6 +993,7 @@ defmodule Prismatic.MCP.Exec do
       String.starts_with?(tool_name, "storage.") or
       String.starts_with?(tool_name, "introspect.") or
       String.starts_with?(tool_name, "society.") or
-      String.starts_with?(tool_name, "investigation.")
+      String.starts_with?(tool_name, "investigation.") or
+      String.starts_with?(tool_name, "pvm.")
   end
 end

@@ -56,7 +56,6 @@ defmodule Prismatic.Runtime.Coordinator do
   require Logger
 
   alias Prismatic.Runtime.{Event, Topics, Telemetry}
-  # alias Prismatic.Blackboard  # TODO: Re-enable when used
 
   # Configuration
   # 1 second as specified
@@ -508,7 +507,7 @@ defmodule Prismatic.Runtime.Coordinator do
   defp get_cpu_usage do
     # Get CPU usage (simplified - in production would use proper monitoring)
     case :cpu_sup.util() do
-      {_CP, Usage, _} when is_number(Usage) -> Float.round(Usage, 1)
+      {usage, _} when is_number(usage) -> Float.round(usage, 1)
       _ -> 0.0
     end
   rescue

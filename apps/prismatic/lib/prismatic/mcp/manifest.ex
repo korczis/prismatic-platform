@@ -483,9 +483,18 @@ defmodule Prismatic.MCP.Manifest do
   defp get_blackboard_topics do
     try do
       case blackboard_available?() do
-        # TODO(PLAT-1147): Implement when Blackboard messaging is available [priority:high, misc]
-        true -> []
-        false -> []
+        true ->
+          # Get all frames from blackboard and extract unique types as topics
+          frames = Prismatic.Blackboard.get_all_frames()
+
+          frames
+          |> Enum.map(& &1[:type])
+          |> Enum.uniq()
+          |> Enum.filter(&is_binary/1)
+          |> Enum.sort()
+
+        false ->
+          []
       end
     rescue
       _ -> []
@@ -495,9 +504,13 @@ defmodule Prismatic.MCP.Manifest do
   defp count_blackboard_messages do
     try do
       case blackboard_available?() do
-        # TODO(PLAT-1148): Implement when Blackboard messaging is available [priority:high, misc]
-        true -> 0
-        false -> 0
+        true ->
+          # Count all frames in the blackboard as messages
+          frames = Prismatic.Blackboard.get_all_frames()
+          length(frames)
+
+        false ->
+          0
       end
     rescue
       _ -> 0

@@ -125,12 +125,13 @@ defmodule Prismatic.E2E.SocietyDueDiligenceE2ETest do
       assert {:ok, status} = Exec.execute("society.status", %{"society_id" => society_id})
 
       # Validate status structure
+      # Note: agents list is empty in initial state, will be populated when
+      # agent assignment is implemented in the society lifecycle
       assert %{
                society_id: ^society_id,
                name: name,
                status: :created,
                type: :custom,
-               # TODO: Will be populated when agent management implemented
                agents: [],
                goals: ["investigation", "osint", "due_diligence"],
                capabilities: ["czech_legal", "ares", "justice", "isir"],

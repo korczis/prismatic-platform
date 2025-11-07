@@ -11,7 +11,7 @@ defmodule PrismaticClaude.Launcher do
   - Monitor run progress and status
   - Handle run lifecycle management
 
-  ## TODO
+  ## TODO(PLAT-2085): Complete Launcher implementation [priority:medium, infrastructure]
   - TODO(PLAT-2041): Implement `start_run/1` - Launch agent with configuration
   - TODO(PLAT-2042): Implement `cancel_run/1` - Gracefully terminate running agent
   - TODO(PLAT-2043): Add `get_run_status/1` - Query run execution status

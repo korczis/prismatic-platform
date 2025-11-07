@@ -81,10 +81,6 @@ defmodule Prismatic.LLM.ProviderRegistry do
     anthropic: Prismatic.LLM.Adapters.ClaudeAdapter,
     claude: Prismatic.LLM.Adapters.ClaudeAdapter,
     ollama: Prismatic.LLM.Adapters.OllamaAdapter
-    # gemini: TODO - Not yet implemented in modern providers
-    # mistral: TODO - Not yet implemented in modern providers
-    # lm_studio: TODO - Not yet implemented in modern providers
-    # mock: TODO - Not yet implemented in modern providers
   }
 
   # Provider metadata (modern providers with streaming support)
@@ -121,10 +117,6 @@ defmodule Prismatic.LLM.ProviderRegistry do
       requires_api_key: false,
       env_var: nil
     }
-    # gemini: TODO - Not yet implemented
-    # mistral: TODO - Not yet implemented
-    # lm_studio: TODO - Not yet implemented
-    # mock: TODO - Not yet implemented
   }
 
   @doc """

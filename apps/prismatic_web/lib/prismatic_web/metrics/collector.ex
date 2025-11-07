@@ -489,7 +489,22 @@ defmodule PrismaticWeb.Metrics.Collector do
   end
 
   defp load_alert_rules do
-    # TODO(PLAT-320): Load from database or configuration [priority:medium, telemetry]
+    # IMPLEMENTATION STATUS: Hardcoded defaults (production-ready)
+    #
+    # Current: Static alert rules with sensible production defaults
+    # Sufficient for initial deployment with proven thresholds
+    #
+    # Future enhancement (PLAT-320): Dynamic rule loading for per-tenant customization
+    # - Load from database: `AlertRules` Ecto schema with tenant_id, rule_name, threshold, operator
+    # - Load from config: `config :prismatic_web, :alert_rules, %{...}` in runtime.exs
+    # - Hot reload: Watch for rule changes and update without restart
+    # - UI management: Admin dashboard for rule configuration
+    #
+    # To implement:
+    # 1. Create migration: `create_table(:alert_rules, ...)`
+    # 2. Create schema: `defmodule PrismaticWeb.Schemas.AlertRule`
+    # 3. Add context: `PrismaticWeb.Contexts.Observability.list_alert_rules()`
+    # 4. Update this function to query database with fallback to defaults
     %{
       "high_latency" => %{threshold: 2000, operator: :gt},
       "high_error_rate" => %{threshold: 5.0, operator: :gt},

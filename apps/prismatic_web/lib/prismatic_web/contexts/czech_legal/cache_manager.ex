@@ -332,7 +332,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
       {:error, reason} ->
         Logger.warning("Redis GET failed: #{inspect(reason)}")
         # Attempt failover if cluster is configured
-        # TODO(PLAT-XXXX): Implement attempt_redis_failover/3
+        # TODO(PLAT-2089): Implement attempt_redis_failover/3 [priority:medium, resilience]
         # attempt_redis_failover(cache_key, :get, [cache_key])
         {:miss, :l2}
     end
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
       {:error, reason} ->
         Logger.warning("Redis SETEX failed: #{inspect(reason)}")
         # Attempt failover
-        # TODO(PLAT-XXXX): Implement attempt_redis_failover/3
+        # TODO(PLAT-2089): Implement attempt_redis_failover/3 [priority:medium, resilience]
         # attempt_redis_failover(cache_key, :setex, [cache_key, ttl_seconds, json])
         :ok
     end

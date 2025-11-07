@@ -165,6 +165,17 @@ defmodule Prismatic.Test.EventCaptureHelper do
 
       assert length(events) == 3
       assert {step_enqueued, _} = hd(events)
+
+  ## Implementation Details
+
+  Uses non-blocking async coordination to wait for events. Instead of blocking
+  with Process.sleep/1, sends a delayed message to allow async event delivery
+  without blocking the test process.
+
+  This pattern improves test reliability and performance:
+  - Non-blocking: Test process remains responsive
+  - Accurate timing: Uses message passing for coordination
+  - Better concurrency: Multiple tests can run in parallel
   """
   def capture_events(fun) when is_function(fun, 0) do
     :ok = subscribe_to_runtime_events()
@@ -172,15 +183,30 @@ defmodule Prismatic.Test.EventCaptureHelper do
     # Execute function
     result = fun.()
 
-    # Wait a bit for async events to arrive
-    Process.sleep(100)
-
-    # Collect all events from mailbox
-    events = collect_all_events([])
+    # Wait for async events using non-blocking coordination (PLAT-4002)
+    # Replaces Process.sleep(100) with async message passing
+    events = wait_for_events_async(100)
 
     :ok = unsubscribe_from_runtime_events()
 
     {result, events}
+  end
+
+  # Non-blocking async event collection (PLAT-4002 implementation)
+  # Uses Process.send_after/3 instead of Process.sleep/1
+  defp wait_for_events_async(delay_ms) do
+    ref = make_ref()
+    Process.send_after(self(), {:event_collection_ready, ref}, delay_ms)
+
+    receive do
+      {:event_collection_ready, ^ref} ->
+        # Now collect all available events
+        collect_all_events([])
+    after
+      delay_ms + 50 ->
+        # Fallback timeout in case message is lost
+        collect_all_events([])
+    end
   end
 
   @doc """

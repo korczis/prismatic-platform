@@ -313,6 +313,12 @@ config :prismatic_web, PrismaticWeb.Endpoint,
     ]
   ]
 
+# ============================================================================
+# LLM CONFIGURATION (DEVELOPMENT)
+# ============================================================================
+# Configure LLM RoomLive to use Gateway client (production mode with Ollama/LMStudio)
+config :prismatic_web, PrismaticWeb.LLM.RoomLive, llm_client: PrismaticWeb.LLM.Client.Gateway
+
 # Enable for testing
 
 # MCP Authentication - Bypass in development for localhost
@@ -446,6 +452,10 @@ config :prismatic_web, :together,
 
 # Enable dev routes for dashboard and mailbox
 config :prismatic_web, dev_routes: true
+
+# Configure LLM default model for providers
+config :prismatic_web,
+  llm_default_model: "llama3.2"
 
 # ✨ SASL reports for OTP supervision tree debugging
 config :sasl,

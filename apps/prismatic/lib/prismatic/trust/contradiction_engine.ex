@@ -240,15 +240,66 @@ defmodule Prismatic.Trust.ContradictionEngine do
   - Time-range overlaps
   """
   @spec detect_temporal_contradictions([map()]) :: {:ok, [contradiction()]} | {:error, term()}
-  def detect_temporal_contradictions(timeline) do
-    # TODO(CATCH-11): Implement timeline graph analysis
-    # - Extract temporal claims from text using LLM
-    # - Build timeline graph with KuzuDB
-    # - Detect impossible overlaps
-    # - Return structured contradictions
-
-    Logger.info("Temporal contradiction detection: #{length(timeline)} timeline entries")
+  def detect_temporal_contradictions([]) do
+    Logger.info("Temporal contradiction detection: empty timeline")
     {:ok, []}
+  end
+
+  def detect_temporal_contradictions(timeline) do
+    Logger.info("Temporal contradiction detection: #{length(timeline)} timeline entries")
+
+    # Build prompt for temporal analysis
+    timeline_text =
+      timeline
+      |> Enum.with_index(1)
+      |> Enum.map_join("\n", fn {entry, idx} ->
+        """
+        [#{idx}] #{entry.timestamp}
+        Source: #{entry.source_id}
+        Text: #{String.slice(entry.text || "", 0, 500)}
+        """
+      end)
+
+    prompt = """
+    Analyze the following timeline for temporal contradictions.
+
+    Timeline entries:
+    #{timeline_text}
+
+    Detect contradictions where:
+    - Same person/entity appears in multiple places at same time
+    - Events have impossible chronology (effect before cause)
+    - Time ranges overlap impossibly
+
+    Return a JSON array of contradictions in this format:
+    [
+      {
+        "id": "temp-contradiction-1",
+        "type": "temporal",
+        "statement_a": {"source_id": "entry-1", "excerpt": "excerpt from first entry"},
+        "statement_b": {"source_id": "entry-2", "excerpt": "excerpt from second entry"},
+        "explanation": "Detailed explanation of the temporal impossibility",
+        "severity": "high",
+        "citations": [{"source_id": "entry-1", "char_range": [0, 100]}]
+      }
+    ]
+
+    If no contradictions found, return empty array: []
+    """
+
+    case call_llm_for_detection(prompt, "anthropic/claude-3.5-sonnet") do
+      {:ok, contradictions} when is_list(contradictions) ->
+        Logger.info("Found #{length(contradictions)} temporal contradictions")
+        {:ok, contradictions}
+
+      {:ok, _} ->
+        Logger.warning("LLM returned non-list response for temporal detection")
+        {:ok, []}
+
+      {:error, reason} ->
+        Logger.error("Temporal contradiction detection failed: #{inspect(reason)}")
+        {:error, reason}
+    end
   end
 
   @doc """
@@ -260,15 +311,65 @@ defmodule Prismatic.Trust.ContradictionEngine do
   - Incompatible facts
   """
   @spec detect_logical_contradictions([map()]) :: {:ok, [contradiction()]} | {:error, term()}
-  def detect_logical_contradictions(timeline) do
-    # TODO(CATCH-12): Implement logical contradiction detection
-    # - Use LLM to parse claims
-    # - Build fact graph
-    # - Detect mutual exclusivity
-    # - Return structured contradictions
-
-    Logger.info("Logical contradiction detection: #{length(timeline)} timeline entries")
+  def detect_logical_contradictions([]) do
+    Logger.info("Logical contradiction detection: empty timeline")
     {:ok, []}
+  end
+
+  def detect_logical_contradictions(timeline) do
+    Logger.info("Logical contradiction detection: #{length(timeline)} timeline entries")
+
+    # Build prompt for logical analysis
+    statements =
+      timeline
+      |> Enum.with_index(1)
+      |> Enum.map_join("\n", fn {entry, idx} ->
+        """
+        [#{idx}] Source: #{entry.source_id}
+        Statement: #{String.slice(entry.text || "", 0, 500)}
+        """
+      end)
+
+    prompt = """
+    Analyze the following statements for logical contradictions.
+
+    Statements:
+    #{statements}
+
+    Detect contradictions where:
+    - Mutually exclusive claims (e.g., "I never met her" vs "We talked last week")
+    - Direct negations (e.g., "It happened" vs "It never happened")
+    - Incompatible facts that cannot both be true
+
+    Return a JSON array of contradictions in this format:
+    [
+      {
+        "id": "logic-contradiction-1",
+        "type": "logical",
+        "statement_a": {"source_id": "entry-1", "excerpt": "excerpt from first statement"},
+        "statement_b": {"source_id": "entry-2", "excerpt": "excerpt from second statement"},
+        "explanation": "Detailed explanation of the logical incompatibility",
+        "severity": "high",
+        "citations": [{"source_id": "entry-1", "char_range": [0, 100]}]
+      }
+    ]
+
+    If no contradictions found, return empty array: []
+    """
+
+    case call_llm_for_detection(prompt, "anthropic/claude-3.5-sonnet") do
+      {:ok, contradictions} when is_list(contradictions) ->
+        Logger.info("Found #{length(contradictions)} logical contradictions")
+        {:ok, contradictions}
+
+      {:ok, _} ->
+        Logger.warning("LLM returned non-list response for logical detection")
+        {:ok, []}
+
+      {:error, reason} ->
+        Logger.error("Logical contradiction detection failed: #{inspect(reason)}")
+        {:error, reason}
+    end
   end
 
   @doc """
@@ -280,15 +381,66 @@ defmodule Prismatic.Trust.ContradictionEngine do
   - Inconsistent preferences
   """
   @spec detect_semantic_contradictions([map()]) :: {:ok, [contradiction()]} | {:error, term()}
-  def detect_semantic_contradictions(timeline) do
-    # TODO(CATCH-13): Implement semantic contradiction detection
-    # - Extract commitments/values from text
-    # - Compare across timeline
-    # - Detect unexplained shifts
-    # - Return structured contradictions
-
-    Logger.info("Semantic contradiction detection: #{length(timeline)} timeline entries")
+  def detect_semantic_contradictions([]) do
+    Logger.info("Semantic contradiction detection: empty timeline")
     {:ok, []}
+  end
+
+  def detect_semantic_contradictions(timeline) do
+    Logger.info("Semantic contradiction detection: #{length(timeline)} timeline entries")
+
+    # Build prompt for semantic analysis
+    statements =
+      timeline
+      |> Enum.with_index(1)
+      |> Enum.map_join("\n", fn {entry, idx} ->
+        """
+        [#{idx}] #{entry.timestamp} - Source: #{entry.source_id}
+        Statement: #{String.slice(entry.text || "", 0, 500)}
+        """
+      end)
+
+    prompt = """
+    Analyze the following statements over time for semantic contradictions.
+
+    Timeline of statements:
+    #{statements}
+
+    Detect contradictions where:
+    - Values or commitments change without explanation
+    - Preferences shift inconsistently
+    - Core beliefs contradict over time
+    - Priorities or positions reverse without justification
+
+    Return a JSON array of contradictions in this format:
+    [
+      {
+        "id": "semantic-contradiction-1",
+        "type": "semantic",
+        "statement_a": {"source_id": "entry-1", "excerpt": "earlier commitment or value"},
+        "statement_b": {"source_id": "entry-2", "excerpt": "later contradictory position"},
+        "explanation": "Detailed explanation of the value/commitment shift",
+        "severity": "medium",
+        "citations": [{"source_id": "entry-1", "char_range": [0, 100]}]
+      }
+    ]
+
+    If no contradictions found, return empty array: []
+    """
+
+    case call_llm_for_detection(prompt, "anthropic/claude-3.5-sonnet") do
+      {:ok, contradictions} when is_list(contradictions) ->
+        Logger.info("Found #{length(contradictions)} semantic contradictions")
+        {:ok, contradictions}
+
+      {:ok, _} ->
+        Logger.warning("LLM returned non-list response for semantic detection")
+        {:ok, []}
+
+      {:error, reason} ->
+        Logger.error("Semantic contradiction detection failed: #{inspect(reason)}")
+        {:error, reason}
+    end
   end
 
   @doc """
@@ -300,14 +452,120 @@ defmodule Prismatic.Trust.ContradictionEngine do
   - Broken commitments
   """
   @spec detect_behavioral_contradictions([map()]) :: {:ok, [contradiction()]} | {:error, term()}
-  def detect_behavioral_contradictions(timeline) do
-    # TODO(CATCH-14): Implement behavioral contradiction detection
-    # - Extract stated intentions
-    # - Extract actual behaviors
-    # - Compare actions vs claims
-    # - Return structured contradictions
-
-    Logger.info("Behavioral contradiction detection: #{length(timeline)} timeline entries")
+  def detect_behavioral_contradictions([]) do
+    Logger.info("Behavioral contradiction detection: empty timeline")
     {:ok, []}
   end
+
+  def detect_behavioral_contradictions(timeline) do
+    Logger.info("Behavioral contradiction detection: #{length(timeline)} timeline entries")
+
+    # Build prompt for behavioral analysis
+    statements =
+      timeline
+      |> Enum.with_index(1)
+      |> Enum.map_join("\n", fn {entry, idx} ->
+        """
+        [#{idx}] #{entry.timestamp} - Source: #{entry.source_id}
+        Statement: #{String.slice(entry.text || "", 0, 500)}
+        """
+      end)
+
+    prompt = """
+    Analyze the following statements over time for behavioral contradictions.
+
+    Timeline of statements:
+    #{statements}
+
+    Detect contradictions where:
+    - Actions contradict stated plans or intentions
+    - Behavior is inconsistent with stated values or principles
+    - Commitments are broken without explanation
+    - What person does differs from what they said they would do
+
+    Return a JSON array of contradictions in this format:
+    [
+      {
+        "id": "behavioral-contradiction-1",
+        "type": "behavioral",
+        "statement_a": {"source_id": "entry-1", "excerpt": "stated intention or commitment"},
+        "statement_b": {"source_id": "entry-2", "excerpt": "contradictory action or behavior"},
+        "explanation": "Detailed explanation of how the action contradicts the stated intention",
+        "severity": "medium",
+        "citations": [{"source_id": "entry-1", "char_range": [0, 100]}]
+      }
+    ]
+
+    If no contradictions found, return empty array: []
+    """
+
+    case call_llm_for_detection(prompt, "anthropic/claude-3.5-sonnet") do
+      {:ok, contradictions} when is_list(contradictions) ->
+        Logger.info("Found #{length(contradictions)} behavioral contradictions")
+        {:ok, contradictions}
+
+      {:ok, _} ->
+        Logger.warning("LLM returned non-list response for behavioral detection")
+        {:ok, []}
+
+      {:error, reason} ->
+        Logger.error("Behavioral contradiction detection failed: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  # Helper function for LLM-based contradiction detection
+  defp call_llm_for_detection(prompt, model) do
+    messages = [
+      %{role: "user", content: prompt}
+    ]
+
+    opts = [
+      model: model,
+      stream?: false,
+      params: %{
+        max_tokens: 4096,
+        temperature: 0.3
+      }
+    ]
+
+    # Call LLM via same infrastructure as call_llm/2
+    try do
+      case apply(PrismaticWeb.LLM.Orchestrator, :chat, [messages, opts]) do
+        {:ok, response} when is_binary(response) ->
+          parse_contradiction_response(response)
+
+        {:error, reason} ->
+          {:error, {:llm_error, reason}}
+      end
+    rescue
+      UndefinedFunctionError ->
+        Logger.error("PrismaticWeb.LLM.Orchestrator not available")
+        {:error, :orchestrator_unavailable}
+    end
+  end
+
+  defp parse_contradiction_response(response) when is_binary(response) do
+    # Extract JSON from response (LLM might wrap it in markdown code blocks)
+    json_str =
+      response
+      |> String.replace(~r/```json\n/, "")
+      |> String.replace(~r/```\n?/, "")
+      |> String.trim()
+
+    case Jason.decode(json_str, keys: :atoms) do
+      {:ok, contradictions} when is_list(contradictions) ->
+        {:ok, contradictions}
+
+      {:ok, _} ->
+        Logger.warning("LLM response was not a list")
+        {:ok, []}
+
+      {:error, reason} ->
+        Logger.error("Failed to parse contradiction response: #{inspect(reason)}")
+        {:error, {:json_parse_error, reason}}
+    end
+  end
+
+  defp parse_contradiction_response(_), do: {:error, :invalid_llm_response}
 end

@@ -205,9 +205,15 @@ defmodule Prismatic.Societies.IntegrationTestSociety do
           end
 
         {:error, reason} ->
-          Logger.error(
-            "[IntegrationTestSociety] Failed to add agent #{agent_config.code_id}: #{inspect(reason)}"
-          )
+          if is_binary(reason) and String.contains?(reason, "is already a member") do
+            Logger.debug(
+              "[IntegrationTestSociety] Agent #{agent_config.code_id} already registered (expected on restart)"
+            )
+          else
+            Logger.error(
+              "[IntegrationTestSociety] Failed to add agent #{agent_config.code_id}: #{inspect(reason)}"
+            )
+          end
       end
     end)
   end

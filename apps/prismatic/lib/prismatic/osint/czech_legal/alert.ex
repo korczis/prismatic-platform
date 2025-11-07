@@ -115,7 +115,7 @@ defmodule Prismatic.OSINT.CzechLegal.Alert do
           priority: priority(),
           case_id: Ecto.UUID.t() | nil,
           # entity_id: Ecto.UUID.t() | nil,
-          # TODO(PLAT-1165): Add when CourtEntity schema is created
+          # TODO(PLAT-1165): Add when CourtEntity schema is created [priority:medium, schema]
           # [priority:medium, misc]
           court_id: Ecto.UUID.t() | nil,
           is_active: boolean(),

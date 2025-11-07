@@ -179,7 +179,7 @@ defmodule PrismaticClaude.McpAutoLoader do
         {:reply, {:error, :server_not_found}, state}
 
       server_config ->
-        result = load_single_server(server_name, server_config, state)
+        result = load_single_server(server_name, server_config, state, false)
 
         new_state = case result do
           {:ok, data} ->
@@ -355,7 +355,7 @@ defmodule PrismaticClaude.McpAutoLoader do
     end)
   end
 
-  defp load_single_server(name, server_config, state, force \\ false) do
+  defp load_single_server(name, server_config, state, force) do
     # Check if already loaded
     if !force && Map.has_key?(state.loaded_servers, name) do
       {:ok, Map.get(state.loaded_servers, name)}
@@ -436,10 +436,11 @@ defmodule PrismaticClaude.McpAutoLoader do
   defp load_http_server(name, server_config) do
     base_url = Map.get(server_config, "baseUrl")
     health_endpoint = get_in(server_config, ["endpoints", "health"]) || "/health"
+    url = "#{base_url}#{health_endpoint}"
 
-    # Check server health
-    case HTTPoison.get("#{base_url}#{health_endpoint}", [], timeout: 5_000) do
-      {:ok, %{status_code: 200}} ->
+    # Check server health using Finch
+    case Finch.build(:get, url) |> Finch.request(PrismaticClaude.Finch, receive_timeout: 5_000) do
+      {:ok, %Finch.Response{status: 200}} ->
         {:ok, %{
           server: name,
           type: :http,
@@ -449,7 +450,7 @@ defmodule PrismaticClaude.McpAutoLoader do
           capabilities: Map.get(server_config, "capabilities", [])
         }}
 
-      {:ok, %{status_code: status}} ->
+      {:ok, %Finch.Response{status: status}} ->
         {:error, {:http_error, status}}
 
       {:error, reason} ->
@@ -510,9 +511,9 @@ defmodule PrismaticClaude.McpAutoLoader do
   defp check_http_health(server_data) do
     health_url = "#{server_data.base_url}/health"
 
-    case HTTPoison.get(health_url, [], timeout: 5_000) do
-      {:ok, %{status_code: 200}} -> :healthy
-      {:ok, %{status_code: status}} when status >= 500 -> :unhealthy
+    case Finch.build(:get, health_url) |> Finch.request(PrismaticClaude.Finch, receive_timeout: 5_000) do
+      {:ok, %Finch.Response{status: 200}} -> :healthy
+      {:ok, %Finch.Response{status: status}} when status >= 500 -> :unhealthy
       {:ok, _} -> :degraded
       {:error, _} -> :unhealthy
     end

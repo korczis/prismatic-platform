@@ -180,6 +180,10 @@ defmodule Prismatic.Application do
           Prismatic.Storage.Supervisor,
           # Storage adapters, telemetry, analytics
 
+          # PHASE 2: Stream Processing Supervisor (PLAT-4010/4011/4012)
+          # GenStage/Broadway/Flow pipeline for event-driven coordination
+          Prismatic.StreamProcessing.Supervisor,
+
           # Analytics Telemetry Aggregator - Real-time metrics collection
           Prismatic.Analytics.TelemetryAggregator,
           # NOTE: LLM, Crawler, PropertyIntelligence supervisors commented out for MCP demo

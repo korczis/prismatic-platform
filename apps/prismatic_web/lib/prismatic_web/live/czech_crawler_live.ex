@@ -20,6 +20,8 @@ defmodule PrismaticWeb.CzechCrawlerLive do
   alias Prismatic.CzechCrawler.Pipeline
   alias Prismatic.Repo
 
+  require Logger
+
   @topic "czech_crawler:progress"
   @refresh_interval to_timeout(second: 5)
 

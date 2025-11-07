@@ -374,13 +374,13 @@ defmodule Prismatic.Mendel.Planner do
 
   defp infer_dependencies(_task, _tasks) do
     # Simple dependency inference based on content similarity
-    # TODO: Implement sophisticated dependency analysis
+    # TODO(PLAT-3001): Implement sophisticated dependency analysis [priority:medium, planning]
     []
   end
 
   defp find_cycles(_task_ids, _dependencies) do
     # Simple cycle detection using DFS
-    # TODO: Implement comprehensive cycle detection
+    # TODO(PLAT-3002): Implement comprehensive cycle detection [priority:medium, planning]
     []
   end
 
@@ -587,7 +587,7 @@ defmodule Prismatic.Mendel.Planner do
       dependency_risk: assess_dependency_risk(dependencies),
       strategy_risk: assess_strategy_risk(strategy, tasks),
       external_service_risk: assess_external_service_risk(tasks),
-      # TODO: Calculate overall risk
+      # TODO(PLAT-3003): Calculate overall risk from component risks [priority:low, planning]
       overall_risk: :medium
     }
   end

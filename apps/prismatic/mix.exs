@@ -73,6 +73,7 @@ defmodule Prismatic.MixProject do
       # Streaming and parallel processing
       {:flow, "~> 1.2"},
       {:gen_stage, "~> 1.2"},
+      {:broadway, "~> 1.1"},
 
       # Caching
       {:ets, "~> 0.9.0"},

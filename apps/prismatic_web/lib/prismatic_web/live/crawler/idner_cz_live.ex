@@ -63,7 +63,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   def handle_event("trigger_full_crawl", params, socket) do
     max_pages = String.to_integer(params["max_pages"] || "500")
 
-    # TODO(PLAT-009): Re-enable full case handling when IdnerCzWorker is implemented
+    # TODO(PLAT-009): Re-enable full case handling when IdnerCzWorker is implemented [priority:medium, feature]
     {:error, :not_implemented} = __MODULE__.IdnerCzWorker.enqueue_full_crawl(max_pages: max_pages)
     {:noreply, put_flash(socket, :info, "Crawler feature coming soon - not yet implemented")}
 
@@ -73,7 +73,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
 
   @impl true
   def handle_event("trigger_incremental_crawl", _params, socket) do
-    # TODO(PLAT-009): Re-enable full case handling when IdnerCzWorker is implemented
+    # TODO(PLAT-009): Re-enable full case handling when IdnerCzWorker is implemented [priority:medium, feature]
     {:error, :not_implemented} = __MODULE__.IdnerCzWorker.enqueue_incremental_crawl()
     {:noreply, put_flash(socket, :info, "Crawler feature coming soon - not yet implemented")}
 

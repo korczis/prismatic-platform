@@ -369,10 +369,16 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
 
           String.starts_with?(line, "  - ") ->
             # List item
-            _value = String.trim_leading(line, "  - ")
-            # Append to last key (assumes list follows key)
-            # TODO(PLAT-DISCOVERY-001): Implement proper YAML list parsing
-            acc
+            value = String.trim_leading(line, "  - ")
+            # Append to last key (proper YAML list parsing)
+            case List.last(Map.keys(acc)) do
+              nil ->
+                acc
+              last_key ->
+                current_value = Map.get(acc, last_key, [])
+                list_value = if is_list(current_value), do: current_value ++ [value], else: [value]
+                Map.put(acc, last_key, list_value)
+            end
 
           true ->
             acc

@@ -122,6 +122,12 @@ defmodule PrismaticWeb.Router do
     plug RBAC, action: :read_dashboards
   end
 
+  # LLM-specific pipeline with rate limiting
+  pipeline :llm_protected do
+    plug :secure_authenticated_browser
+    plug PrismaticWeb.Plugs.LLMRateLimit
+  end
+
   # SSE-compatible secure protected API pipeline
   pipeline :secure_sse_protected_api do
     plug :secure_sse_authenticated_api
@@ -227,6 +233,9 @@ defmodule PrismaticWeb.Router do
     # Real-time Intelligence Dashboard - Live intelligence from RealtimeIntelligenceGenerator
     live "/intelligence", IntelligenceDashboardLive, :index
 
+    # Customer Discovery Dashboard - Beta Launch Initiative Week 2
+    live "/customer-discovery", CustomerDiscoveryLive, :index
+
     # Voice I/O Test Page
     live "/voice-test", VoiceTestLive, :index
 
@@ -235,6 +244,9 @@ defmodule PrismaticWeb.Router do
 
     # One-Click Demo Run - 90-second time-to-value demonstration
     live "/demo-run", DemoRunLive, :index
+
+    # End-to-End Streaming Demo - LLM → Agent → Society → Blackboard → UI
+    live "/demo/end-to-end", Demo.EndToEndStreamingLive, :index
 
     # Cross-Domain Integration Dashboard - Ultimate Platform Oversight
     # live "/cross-domain", CrossDomainDashboardLive, :index
@@ -710,6 +722,13 @@ defmodule PrismaticWeb.Router do
     live "/agent-builder", AgentBuilderLive, :index
     live "/agents/:id", AgentRegistryLive, :show
 
+    # AI ASSISTANT - Production-grade AI Assistant with streaming and society integration
+    live "/ai-assistant", AiAssistantLive, :index
+
+    # SOCIETIES DASHBOARD - Comprehensive society management and task orchestration
+    live "/societies", SocietiesDashboardLive, :index
+    live "/societies/:tab", SocietiesDashboardLive, :tab
+
     live "/eliminator", EliminatorLive, :index
 
     # OPERATIONS COMMAND CENTER - Enhanced with 90 Operations
@@ -743,8 +762,8 @@ defmodule PrismaticWeb.Router do
     live "/routes/status", RouteStatusLive, :index
 
     # AGENT SOCIETIES AND COLLABORATION routes
-    live "/societies", Societies.IndexLive, :index
-    live "/societies/:id", Societies.ShowLive, :show
+    live "/societies/detail", Societies.IndexLive, :index
+    live "/societies/detail/:id", Societies.ShowLive, :show
     live "/societies/:society_id/room", Societies.SocietyLive, :show
     live "/societies/:id/investigations", Societies.InvestigationLive, :index
     live "/societies/:id/investigations/:investigation_id", Societies.InvestigationLive, :show
@@ -840,6 +859,15 @@ defmodule PrismaticWeb.Router do
       get "/metrics/change_failure", CIMetricsController, :change_failure
       get "/metrics/health", CIMetricsController, :health
       post "/deployments", CIMetricsController, :record_deployment
+    end
+
+    # Flowbite UI Generation API - LLM-powered component generation
+    scope "/flowbite" do
+      post "/generate", FlowbiteController, :generate
+      post "/enhance", FlowbiteController, :enhance
+      get "/components", FlowbiteController, :list_components
+      get "/knowledge", FlowbiteController, :get_knowledge
+      get "/health", FlowbiteController, :health
     end
 
     # Mirror diagnostic endpoints - HTTP/SSE/WS echo with chaos engineering
@@ -948,69 +976,53 @@ defmodule PrismaticWeb.Router do
       get "/export.csv", PromptQueueExportController, :export_csv
     end
 
-    # TODO(PLAT-ROUTES): Investigation Platform API routes commented out - controller not yet implemented
-    #     # Investigation Platform API - OSINT Case Management with Multi-Tenant Architecture
-    #     scope "/investigations" do
-    #       # Case Management
-    #       get "/cases", InvestigationApiController, :list_cases
-    #       post "/cases", InvestigationApiController, :create_case
-    #       get "/cases/:case_id", InvestigationApiController, :get_case
-    #       put "/cases/:case_id", InvestigationApiController, :update_case
-    #       delete "/cases/:case_id", InvestigationApiController, :archive_case
-    #       get "/cases/:case_id/state", InvestigationApiController, :get_case_state
-    #       post "/cases/:case_id/advance", InvestigationApiController, :advance_phase
-    #
-    #       # Source Template Registry
-    #       get "/sources/templates", InvestigationApiController, :list_templates
-    #       get "/sources/templates/:template_id", InvestigationApiController, :get_template
-    #       post "/sources/templates/:template_id/probe", InvestigationApiController, :probe_template
-    #
-    #       # Case Source Management
-    #       get "/cases/:case_id/sources", InvestigationApiController, :list_case_sources
-    #       post "/cases/:case_id/sources/attach", InvestigationApiController, :attach_source
-    #       delete "/cases/:case_id/sources/:template_id", InvestigationApiController, :detach_source
-    #       post "/cases/:case_id/sources/:template_id/dry-run", InvestigationApiController, :dry_run_source
-    #       post "/cases/:case_id/sources/validate", InvestigationApiController, :validate_source_config
-    #
-    #       # Evidence Vault
-    #       get "/cases/:case_id/evidence", InvestigationApiController, :list_evidence
-    #       post "/cases/:case_id/evidence", InvestigationApiController, :upload_evidence
-    #       get "/cases/:case_id/evidence/:evidence_id", InvestigationApiController, :get_evidence
-    #       delete "/cases/:case_id/evidence/:evidence_id", InvestigationApiController, :delete_evidence
-    #       post "/cases/:case_id/evidence/package", InvestigationApiController, :create_evidence_package
-    #
-    #       # Graph Data
-    #       get "/cases/:case_id/graph", InvestigationApiController, :get_graph_data
-    #       get "/cases/:case_id/graph/nodes", InvestigationApiController, :list_graph_nodes
-    #       get "/cases/:case_id/graph/edges", InvestigationApiController, :list_graph_edges
-    #       post "/cases/:case_id/graph/analyze", InvestigationApiController, :analyze_graph
-    #
-    #       # Legal Workflow
-    #       get "/cases/:case_id/legal", InvestigationApiController, :get_legal_status
-    #       post "/cases/:case_id/legal/signoff", InvestigationApiController, :request_legal_signoff
-    #       put "/cases/:case_id/legal/signoff/:signoff_id", InvestigationApiController, :approve_signoff
-    #       get "/cases/:case_id/legal/audit", InvestigationApiController, :get_legal_audit
-    #
-    #       # Disclosure Pipeline
-    #       get "/cases/:case_id/disclosure", InvestigationApiController, :get_disclosure_status
-    #       post "/cases/:case_id/disclosure/stage", InvestigationApiController, :stage_disclosure
-    #       post "/cases/:case_id/disclosure/release", InvestigationApiController, :release_disclosure
-    #
-    #       # Metrics and Monitoring
-    #       get "/cases/:case_id/metrics", InvestigationApiController, :get_case_metrics
-    #       get "/cases/:case_id/quota", InvestigationApiController, :get_quota_status
-    #       get "/monitoring/global", InvestigationApiController, :get_global_metrics
-    #
-    #       # Audit and Compliance
-    #       get "/audit", InvestigationApiController, :get_audit_log
-    #       get "/cases/:case_id/audit", InvestigationApiController, :get_case_audit
-    #       post "/audit/export", InvestigationApiController, :export_audit
-    #
-    #       # Namespace and Isolation
-    #       get "/cases/:case_id/namespace", InvestigationApiController, :get_namespace_status
-    #       post "/cases/:case_id/namespace/validate", InvestigationApiController, :validate_namespace_isolation
-    #     end
-    #
+    # Investigation Platform API - OSINT Case Management with Multi-Tenant Architecture
+    scope "/investigations" do
+      # Case Management
+      get "/cases", Api.InvestigationApiController, :list_cases
+      post "/cases", Api.InvestigationApiController, :create_case
+      get "/cases/:case_id", Api.InvestigationApiController, :get_case
+      put "/cases/:case_id", Api.InvestigationApiController, :update_case
+      delete "/cases/:case_id", Api.InvestigationApiController, :archive_case
+      get "/cases/:case_id/state", Api.InvestigationApiController, :get_case_state
+      post "/cases/:case_id/advance", Api.InvestigationApiController, :advance_phase
+
+      # Source Template Registry
+      get "/sources/templates", Api.InvestigationApiController, :list_templates
+      get "/sources/templates/:template_id", Api.InvestigationApiController, :get_template
+      post "/sources/templates/:template_id/probe", Api.InvestigationApiController, :probe_template
+
+      # Case Source Management
+      get "/cases/:case_id/sources", Api.InvestigationApiController, :list_case_sources
+      post "/cases/:case_id/sources/attach", Api.InvestigationApiController, :attach_source
+      delete "/cases/:case_id/sources/:template_id", Api.InvestigationApiController, :detach_source
+      post "/cases/:case_id/sources/:template_id/dry-run", Api.InvestigationApiController, :dry_run_source
+      post "/cases/:case_id/sources/validate", Api.InvestigationApiController, :validate_source_config
+
+      # Evidence Vault
+      get "/cases/:case_id/evidence", Api.InvestigationApiController, :list_evidence
+      post "/cases/:case_id/evidence", Api.InvestigationApiController, :upload_evidence
+      get "/cases/:case_id/evidence/:evidence_id", Api.InvestigationApiController, :get_evidence
+      delete "/cases/:case_id/evidence/:evidence_id", Api.InvestigationApiController, :delete_evidence
+      post "/cases/:case_id/evidence/package", Api.InvestigationApiController, :create_evidence_package
+
+      # Graph Data
+      get "/cases/:case_id/graph", Api.InvestigationApiController, :get_graph_data
+      get "/cases/:case_id/graph/nodes", Api.InvestigationApiController, :list_graph_nodes
+      get "/cases/:case_id/graph/edges", Api.InvestigationApiController, :list_graph_edges
+      post "/cases/:case_id/graph/analyze", Api.InvestigationApiController, :analyze_graph
+
+      # Legal Workflow
+      get "/cases/:case_id/legal", Api.InvestigationApiController, :get_legal_status
+      post "/cases/:case_id/legal/signoff", Api.InvestigationApiController, :request_legal_signoff
+
+      # TODO(INVEST-127): Additional legal workflow endpoints (approve, audit) [priority:low, feature]
+      # TODO(INVEST-128): Disclosure pipeline endpoints [priority:low, feature]
+      # TODO(INVEST-129): Metrics and monitoring endpoints [priority:medium, metrics]
+      # TODO(INVEST-130): Audit and compliance endpoints [priority:medium, compliance]
+      # TODO(INVEST-131): Namespace isolation endpoints [priority:low, security]
+    end
+
     # Due Diligence Investigations API
     post "/investigations", Api.InvestigationsController, :create
     get "/investigations/:id", Api.InvestigationsController, :show

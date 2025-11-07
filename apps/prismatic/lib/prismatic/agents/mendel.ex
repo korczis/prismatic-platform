@@ -57,8 +57,8 @@ defmodule Prismatic.Agents.Mendel do
   use GenServer
   require Logger
 
-  # alias Prismatic.Agents.Orchestrator  # TODO: Re-enable when used
-  # alias Prismatic.Blackboard  # TODO: Re-enable when used
+  # alias Prismatic.Agents.Orchestrator  # TODO(PLAT-3015): Re-enable when Orchestrator integration added [priority:low, agents]
+  # alias Prismatic.Blackboard  # TODO(PLAT-3016): Re-enable when Blackboard persistence used [priority:low, agents]
 
   # Configuration
   # 30 seconds
