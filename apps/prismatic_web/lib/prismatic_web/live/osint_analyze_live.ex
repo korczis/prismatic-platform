@@ -205,14 +205,29 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   end
 
   def handle_event("export_current", _params, socket) do
-    if socket.assigns[:analysis_results] do
-      _export_data =
-        prepare_export_data(socket.assigns.analysis_results, socket.assigns.analysis_id)
+    socket =
+      if socket.assigns[:analysis_results] do
+        export_data =
+          prepare_export_data(socket.assigns.analysis_results, socket.assigns.analysis_id)
 
-      # TODO(PLAT-1293): Trigger download or save to file [priority:low, data, reporting]
-    end
+        # Generate JSON content
+        json_content = Jason.encode!(export_data, pretty: true)
 
-    socket = put_flash(socket, :info, "📤 Current data exported successfully")
+        # Generate filename with timestamp
+        timestamp = DateTime.to_iso8601(DateTime.utc_now(), :basic)
+        filename = "osint_analysis_#{socket.assigns.analysis_id}_#{timestamp}.json"
+
+        # Trigger download via JavaScript event
+        socket
+        |> push_event("download_file", %{
+          content: json_content,
+          filename: filename,
+          mime_type: "application/json"
+        })
+        |> put_flash(:info, "📤 Analysis data exported to #{filename}")
+      else
+        put_flash(socket, :warning, "No analysis results available to export")
+      end
 
     {:noreply, socket}
   end

@@ -3709,5 +3709,32 @@ Hooks.UsageChart = {
   }
 };
 
+// File Download Hook - Triggers browser download of file content
+Hooks.FileDownload = {
+  mounted() {
+    this.handleEvent("download_file", ({ content, filename, mime_type }) => {
+      // Create blob from content
+      const blob = new Blob([content], { type: mime_type });
+
+      // Create download link
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = url;
+      a.download = filename;
+
+      // Trigger download
+      document.body.appendChild(a);
+      a.click();
+
+      // Cleanup
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      console.log(`📥 Downloaded file: ${filename}`);
+    });
+  }
+};
+
 export { ChartUtils };
 export default Hooks;

@@ -295,8 +295,44 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   @impl true
   def handle_event("download_report", %{"format" => format}, socket) do
-    # TODO(PLAT-1241): Generate and download report [priority:low, data, reporting]
-    socket = put_flash(socket, :info, "Downloading #{format} report...")
+    # Generate report data from investigation
+    report_data = %{
+      investigation_id: socket.assigns.investigation_id,
+      generated_at: DateTime.utc_now(),
+      summary: socket.assigns[:summary],
+      findings: socket.assigns[:findings] || [],
+      status: socket.assigns[:status],
+      format_version: "1.0"
+    }
+
+    socket =
+      case format do
+        "json" ->
+          # Generate JSON report
+          json_content = Jason.encode!(report_data, pretty: true)
+          timestamp = DateTime.to_iso8601(DateTime.utc_now(), :basic)
+          filename = "due_diligence_report_#{socket.assigns.investigation_id}_#{timestamp}.json"
+
+          socket
+          |> push_event("download_file", %{
+            content: json_content,
+            filename: filename,
+            mime_type: "application/json"
+          })
+          |> put_flash(:info, "📥 Downloaded JSON report: #{filename}")
+
+        "pdf" ->
+          # Placeholder for future PDF generation
+          put_flash(socket, :info, "PDF export coming soon. Use JSON format for now.")
+
+        "csv" ->
+          # Placeholder for future CSV generation
+          put_flash(socket, :info, "CSV export coming soon. Use JSON format for now.")
+
+        _ ->
+          put_flash(socket, :warning, "Unsupported format: #{format}")
+      end
+
     {:noreply, socket}
   end
 

@@ -420,6 +420,7 @@ defmodule PrismaticWeb.Router do
     live "/legal/compliance", LegalComplianceLive, :index
     live "/legal/compliance/:id", LegalComplianceLive, :show
     live "/legal/documents", LegalDocumentsLive, :index
+    live "/legal/documents/:id/preview", LegalDocumentsLive, :preview
 
     # Operations routes (legacy)
     live "/operations/devops", OperationsLive, :devops
