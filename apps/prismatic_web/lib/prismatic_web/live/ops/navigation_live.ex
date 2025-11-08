@@ -368,8 +368,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
         case :ets.lookup(:ops_navigation_recent, :recent_operations) do
           [{:recent_operations, operations}] ->
             # Return most recent 5 operations with timestamps
-            operations
-            |> Enum.take(5)
+            Enum.take(operations, 5)
 
           [] ->
             []

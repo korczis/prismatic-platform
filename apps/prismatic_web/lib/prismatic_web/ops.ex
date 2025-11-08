@@ -116,14 +116,12 @@ defmodule PrismaticWeb.Ops do
   """
   def update_operation(user, operation_id, attrs) do
     with {:ok, operation} <- get_operation(user, operation_id),
-         changeset <- Operation.update_changeset(operation, attrs),
+         changeset = Operation.update_changeset(operation, attrs),
          {:ok, updated_operation} <- Repo.update(changeset) do
       # Broadcast operation update event
       PubSub.broadcast_operation_updated(updated_operation)
 
       {:ok, updated_operation}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 

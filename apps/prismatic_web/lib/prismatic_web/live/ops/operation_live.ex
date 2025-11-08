@@ -91,7 +91,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
     # Convert string status to atom (validated by Operation schema)
     status_atom = String.to_existing_atom(status_str)
 
-    case PrismaticWeb.Ops.update_operation(user, operation_id, %{status: status_atom}) do
+    case Ops.update_operation(user, operation_id, %{status: status_atom}) do
       {:ok, updated_operation} ->
         socket =
           socket
@@ -559,13 +559,13 @@ defmodule PrismaticWeb.Ops.OperationLive do
   end
 
   defp translate_changeset_errors(changeset) do
-    Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
+    changeset
+    |> Ecto.Changeset.traverse_errors(fn {msg, opts} ->
       Enum.reduce(opts, msg, fn {key, value}, acc ->
         String.replace(acc, "%{#{key}}", to_string(value))
       end)
     end)
-    |> Enum.map(fn {field, errors} -> "#{field}: #{Enum.join(errors, ", ")}" end)
-    |> Enum.join("; ")
+    |> Enum.map_join("; ", fn {field, errors} -> "#{field}: #{Enum.join(errors, ", ")}" end)
   end
 
   # Component placeholders - these will be implemented as separate components
