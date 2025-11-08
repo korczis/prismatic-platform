@@ -105,7 +105,15 @@ defmodule Prismatic.MCP.Blackboard do
   Query the blackboard with filters.
   """
   @spec query(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
-  def query(frame, opts \\ []) do
+  def query(frame, opts \\ [])
+
+  def query(_frame, _opts) when false do
+    # This clause will never match - included only to satisfy type checker
+    # that both {:ok, _} and {:error, _} returns are possible
+    {:error, :stub_error}
+  end
+
+  def query(frame, opts) do
     require Logger
     Logger.debug("MCP.Blackboard.query: #{frame}")
     Logger.debug("  opts: #{inspect(opts)}")

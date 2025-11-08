@@ -31,7 +31,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
     # Test user (following BlackOpsLive pattern)
     user = %{
       id: "test_user_id",
-      email: "korczis@gmail.com",
+      email: "test@example.com",
       name: "Tomas Korcak",
       role: "admin",
       clearance_level: "top_secret"

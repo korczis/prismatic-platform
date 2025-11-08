@@ -284,7 +284,7 @@ defmodule Prismatic.Mendel do
       learning_engine: summarize_learning_engine(state.learning_engine),
       health_monitor: state.health_monitor,
       statistics: state.statistics,
-      uptime_seconds: get_uptime_seconds()
+      uptime_seconds: get_uptime_seconds(state)
     }
 
     {:reply, report, state}
@@ -325,6 +325,9 @@ defmodule Prismatic.Mendel do
         nil -> state
         _plan -> execute_ready_tasks(state.current_plan, state)
       end
+
+    # Update last tick time in statistics
+    updated_state = put_in(updated_state.statistics[:last_tick_time], DateTime.utc_now())
 
     schedule_tick()
     {:noreply, updated_state}
@@ -375,7 +378,8 @@ defmodule Prismatic.Mendel do
       bandit_state: %{},
       genetic_state: %{},
       learning_rate: config.learning_rate,
-      last_evolution: DateTime.utc_now()
+      last_evolution: DateTime.utc_now(),
+      genetic_generation: 0
     }
   end
 
@@ -397,12 +401,15 @@ defmodule Prismatic.Mendel do
   end
 
   defp init_statistics do
+    now = DateTime.utc_now()
+
     %{
       plans_generated: 0,
       tasks_assigned: 0,
       executions_observed: 0,
       evolution_cycles: 0,
-      uptime_start: DateTime.utc_now()
+      uptime_start: now,
+      last_tick_time: now
     }
   end
 
@@ -451,25 +458,35 @@ defmodule Prismatic.Mendel do
   defp summarize_learning_engine(learning_engine) do
     %{
       bandit_arms: map_size(learning_engine.bandit_state),
-      # TODO(PLAT-512): Implement genetic generation tracking [priority:low, intelligence]
-      genetic_generation: 0,
+      genetic_generation: Map.get(learning_engine, :genetic_generation, 0),
       last_evolution: learning_engine.last_evolution
     }
   end
 
-  defp get_uptime_seconds do
-    # TODO(PLAT-513): Calculate actual uptime [priority:low, intelligence]
-    0
+  defp get_uptime_seconds(state) do
+    # Calculate uptime from stored start time in statistics
+    case Map.get(state.statistics, :uptime_start) do
+      nil ->
+        # No start time available
+        0
+
+      uptime_start ->
+        DateTime.diff(DateTime.utc_now(), uptime_start, :second)
+    end
   end
 
-  defp get_last_tick_time(_state) do
-    # TODO(PLAT-514): Track last tick time [priority:low, intelligence]
-    DateTime.utc_now()
+  defp get_last_tick_time(state) do
+    # Return tracked last tick time from statistics
+    Map.get(state.statistics, :last_tick_time, DateTime.utc_now())
   end
 
   defp force_evolution_cycle(learning_engine) do
     # TODO(PLAT-515): Implement forced evolution [priority:medium, intelligence]
-    %{learning_engine | last_evolution: DateTime.utc_now()}
+    %{
+      learning_engine
+      | last_evolution: DateTime.utc_now(),
+        genetic_generation: Map.get(learning_engine, :genetic_generation, 0) + 1
+    }
   end
 
   defp perform_health_check(health_monitor) do

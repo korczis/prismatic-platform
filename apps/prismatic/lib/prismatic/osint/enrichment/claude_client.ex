@@ -123,8 +123,14 @@ defmodule Prismatic.OSINT.Enrichment.ClaudeClient do
         if attempt < @max_retries do
           wait_time = calculate_backoff(attempt)
           Logger.warning("Rate limited, retrying in #{wait_time}ms (attempt #{attempt})")
-          Process.sleep(wait_time)
-          make_request_with_retry(url, headers, body, timeout, attempt + 1)
+          # Non-blocking retry with Process.send_after
+          ref = make_ref()
+          Process.send_after(self(), {:retry_complete, ref}, wait_time)
+
+          receive do
+            {:retry_complete, ^ref} ->
+              make_request_with_retry(url, headers, body, timeout, attempt + 1)
+          end
         else
           {:error, {:rate_limited, response}}
         end
@@ -137,8 +143,14 @@ defmodule Prismatic.OSINT.Enrichment.ClaudeClient do
             "Server error #{status_code}, retrying in #{wait_time}ms (attempt #{attempt})"
           )
 
-          Process.sleep(wait_time)
-          make_request_with_retry(url, headers, body, timeout, attempt + 1)
+          # Non-blocking retry with Process.send_after
+          ref = make_ref()
+          Process.send_after(self(), {:retry_complete, ref}, wait_time)
+
+          receive do
+            {:retry_complete, ^ref} ->
+              make_request_with_retry(url, headers, body, timeout, attempt + 1)
+          end
         else
           {:error, {:server_error, response}}
         end
@@ -150,8 +162,14 @@ defmodule Prismatic.OSINT.Enrichment.ClaudeClient do
         if attempt < @max_retries do
           wait_time = calculate_backoff(attempt)
           Logger.warning("HTTP error: #{inspect(reason)}, retrying in #{wait_time}ms")
-          Process.sleep(wait_time)
-          make_request_with_retry(url, headers, body, timeout, attempt + 1)
+          # Non-blocking retry with Process.send_after
+          ref = make_ref()
+          Process.send_after(self(), {:retry_complete, ref}, wait_time)
+
+          receive do
+            {:retry_complete, ^ref} ->
+              make_request_with_retry(url, headers, body, timeout, attempt + 1)
+          end
         else
           {:error, {:http_error, reason}}
         end

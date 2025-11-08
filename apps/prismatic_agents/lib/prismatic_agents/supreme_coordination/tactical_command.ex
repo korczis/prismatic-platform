@@ -191,6 +191,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
 
     # Register with Agent Registry
     agent_metadata = %{
+      id: agent_id,
       type: :tactical_command,
       classification: "COORDINATOR",
       capabilities: ["task_execution", "resource_allocation", "squad_coordination"],
@@ -199,19 +200,8 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
       mission_statement: "Execute strategic plans through precise tactical coordination"
     }
 
-    case PrismaticAgents.Registry.register_agent(agent_id, agent_metadata) do
-      {:ok, _} -> Logger.info("Tactical Command registered with Agent Registry")
-      {:error, reason} -> Logger.warning("Failed to register Tactical Command: #{inspect(reason)}")
-    end
-
-    # TODO: Commented out old registration code - remove after verification
-    # Registry.register_agent(agent_id, %{
-    #   type: :tactical_command,
-    #   pid: self(),
-    #   capabilities: capabilities(),
-    #   status: :active,
-    #   authority_level: :supreme_tactical
-    # })
+    PrismaticAgents.Registry.register_agent(self(), agent_metadata)
+    Logger.info("Tactical Command registered with Agent Registry")
 
     # Broadcast activation via MCP
     broadcast_mcp_event(:agent_activated, %{

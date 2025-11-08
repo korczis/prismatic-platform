@@ -17,6 +17,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
   alias Prismatic.Modalities
   alias Prismatic.Traits
 
+  require Logger
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
@@ -64,34 +66,89 @@ defmodule PrismaticWeb.CognitionDashboardLive do
 
   @impl true
   def handle_event("create_trait", %{"trait" => trait_params}, socket) do
-    {:ok, trait} = Traits.create_trait(trait_params)
+    # Start telemetry span
+    start_time = System.monotonic_time(:millisecond)
 
-    socket =
-      socket
-      |> put_flash(:info, "Trait created successfully: #{trait.name}")
-      |> load_traits()
+    # NOTE: Traits.create_trait/1 currently only returns {:ok, trait}
+    # TODO(PLAT-3100): Add error handling for:
+    #   - {:error, %Ecto.Changeset{}} - Validation errors
+    #   - {:error, :database_unavailable} - Database connection issues
+    #   - {:error, :duplicate_trait} - Duplicate trait name
+    # When adding, implement telemetry, logging, and user-friendly error messages
+    case Traits.create_trait(trait_params) do
+      {:ok, trait} ->
+        # Emit success telemetry
+        duration = System.monotonic_time(:millisecond) - start_time
 
-    {:noreply, socket}
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :trait_created],
+          %{duration: duration},
+          %{trait_name: trait.name, user: "dashboard_user"}
+        )
 
-    # TODO(PLAT-COGNITION): Re-enable error handling when create_trait can fail [priority:medium]
-    # {:error, reason} ->
-    #   {:noreply, put_flash(socket, :error, "Failed to create trait: #{inspect(reason)}")}
+        socket =
+          socket
+          |> put_flash(:info, "Trait created successfully: #{trait.name}")
+          |> load_traits()
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        # Generic error handling (TODO: Make specific when Traits.create_trait/1 implements error types)
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :trait_creation_failed],
+          %{duration: System.monotonic_time(:millisecond) - start_time},
+          %{reason: :unknown, details: inspect(reason)}
+        )
+
+        Logger.error("Trait creation failed: #{inspect(reason)}")
+
+        {:noreply, put_flash(socket, :error, "Failed to create trait: #{format_error(reason)}")}
+    end
   end
 
   @impl true
   def handle_event("create_modality", %{"modality" => modality_params}, socket) do
-    {:ok, modality} = Modalities.create_modality(modality_params)
+    # Start telemetry span
+    start_time = System.monotonic_time(:millisecond)
 
-    socket =
-      socket
-      |> put_flash(:info, "Modality created successfully: #{modality.name}")
-      |> load_modalities()
+    # NOTE: Modalities.create_modality/1 currently only returns {:ok, modality}
+    # TODO(PLAT-3101): Add error handling for:
+    #   - {:error, %Ecto.Changeset{}} - Validation errors
+    #   - {:error, :database_unavailable} - Database connection issues
+    #   - {:error, :invalid_dtype} - Invalid data type
+    #   - {:error, :duplicate_modality} - Duplicate modality slug
+    # When adding, implement telemetry, logging, and user-friendly error messages
+    case Modalities.create_modality(modality_params) do
+      {:ok, modality} ->
+        # Emit success telemetry
+        duration = System.monotonic_time(:millisecond) - start_time
 
-    {:noreply, socket}
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :modality_created],
+          %{duration: duration},
+          %{modality_name: modality.name, dtype: modality.dtype, user: "dashboard_user"}
+        )
 
-    # TODO(PLAT-COGNITION): Re-enable error handling when create_modality can fail [priority:medium]
-    # {:error, reason} ->
-    #   {:noreply, put_flash(socket, :error, "Failed to create modality: #{inspect(reason)}")}
+        socket =
+          socket
+          |> put_flash(:info, "Modality created successfully: #{modality.name}")
+          |> load_modalities()
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        # Generic error handling (TODO: Make specific when Modalities.create_modality/1 implements error types)
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :modality_creation_failed],
+          %{duration: System.monotonic_time(:millisecond) - start_time},
+          %{reason: :unknown, details: inspect(reason)}
+        )
+
+        Logger.error("Modality creation failed: #{inspect(reason)}")
+
+        {:noreply, put_flash(socket, :error, "Failed to create modality: #{format_error(reason)}")}
+    end
   end
 
   @impl true
@@ -127,7 +184,26 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         _ -> []
       end
 
+    # Start telemetry span
+    start_time = System.monotonic_time(:millisecond)
+
+    # NOTE: Cognition.create_snapshot/1 currently only returns {:ok, snapshot}
+    # TODO(PLAT-3102): Add error handling when Cognition.create_snapshot/1 implements error returns:
+    #   - {:error, :storage_unavailable} - Storage backend issues
+    #   - {:error, :insufficient_storage} - Not enough storage space
+    #   - {:error, :no_entities_found} - No entities to snapshot
+    #   - {:error, :snapshot_timeout} - Operation timeout
+    # When adding, implement telemetry, logging, and user-friendly error messages
     {:ok, snapshot} = Cognition.create_snapshot(entities: entities_list, include_history: true)
+
+    # Emit success telemetry
+    duration = System.monotonic_time(:millisecond) - start_time
+
+    :telemetry.execute(
+      [:prismatic_web, :cognition, :snapshot_created],
+      %{duration: duration, snapshot_size_bytes: calculate_snapshot_size(snapshot) * 1024},
+      %{snapshot_id: snapshot.snapshot_id, entity_count: count_entities_in_snapshot(snapshot), user: "dashboard_user"}
+    )
 
     socket =
       socket
@@ -135,10 +211,6 @@ defmodule PrismaticWeb.CognitionDashboardLive do
       |> update(:recent_snapshots, fn snapshots -> [snapshot | Enum.take(snapshots, 9)] end)
 
     {:noreply, socket}
-
-    # TODO(PLAT-COGNITION): Re-enable error handling when create_snapshot can fail [priority:medium]
-    # {:error, reason} ->
-    #   {:noreply, put_flash(socket, :error, "Failed to create snapshot: #{inspect(reason)}")}
   end
 
   @impl true
@@ -1167,4 +1239,31 @@ defmodule PrismaticWeb.CognitionDashboardLive do
     </div>
     """
   end
+
+  # Error Formatting Helpers
+
+  # TODO(PLAT-3100): Restore when error handling is re-added
+  # defp extract_changeset_errors(changeset) do
+  #   Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
+  #     Enum.reduce(opts, msg, fn {key, value}, acc ->
+  #       String.replace(acc, "%{#{key}}", to_string(value))
+  #     end)
+  #   end)
+  # end
+
+  # defp format_validation_errors(errors) when is_map(errors) do
+  #   Enum.map_join(errors, "; ", fn {field, messages} ->
+  #     "#{field}: #{Enum.join(messages, ", ")}"
+  #   end)
+  # end
+
+  defp format_error(reason) when is_atom(reason) do
+    reason
+    |> Atom.to_string()
+    |> String.replace("_", " ")
+    |> String.capitalize()
+  end
+
+  defp format_error(reason) when is_binary(reason), do: reason
+  defp format_error(reason), do: inspect(reason)
 end

@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Repo.Migrations.EnhanceOpsSystemFor90Operations do
     INSERT INTO users (id, email, inserted_at, updated_at)
     VALUES (
       gen_random_uuid(),
-      'korczis@gmail.com',
+      'test@example.com',
       now(),
       now()
     )

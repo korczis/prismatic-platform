@@ -31,7 +31,7 @@ form = Floki.find(document, "form[phx-submit='start_email_analysis']")
 IO.puts("Form found: #{!Enum.empty?(form)}")
 
 # Test the form submission simulation
-test_email = "korczis@gmail.com"
+test_email = "test@example.com"
 form_data = %{
   "email_investigation" => %{
     "target_email" => test_email,

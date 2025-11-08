@@ -630,21 +630,40 @@ defmodule PrismaticWeb.PromptManagerLive do
       per_page: socket.assigns.per_page
     }
 
-    {:ok, prompts} = PromptLibrary.list_prompts(filters)
+    start_time = System.monotonic_time(:millisecond)
 
-    socket
-    |> assign(:prompts, prompts.data)
-    |> assign(:total_prompts, prompts.total)
-    |> assign(:loading, false)
+    # NOTE: PromptLibrary.list_prompts/1 currently only returns {:ok, prompts}
+    # TODO(PLAT-3100): Implement error handling when PromptLibrary.list_prompts/1 returns database errors [priority:medium, data-layer]
+    case PromptLibrary.list_prompts(filters) do
+      {:ok, prompts} ->
+        duration = System.monotonic_time(:millisecond) - start_time
 
-    # TODO(PLAT-PROMPT): Re-enable error handling when list_prompts can fail [priority:medium]
-    # {:error, reason} ->
-    #   Logger.error("Failed to load prompts: #{inspect(reason)}")
-    #
-    #   socket
-    #   |> assign(:prompts, [])
-    #   |> assign(:total_prompts, 0)
-    #   |> put_flash(:error, "Failed to load prompts")
+        :telemetry.execute(
+          [:prismatic_web, :prompts, :list_loaded],
+          %{duration: duration, count: length(prompts.data)},
+          %{filters: filters}
+        )
+
+        socket
+        |> assign(:prompts, prompts.data)
+        |> assign(:total_prompts, prompts.total)
+        |> assign(:loading, false)
+
+      {:error, reason} ->
+        :telemetry.execute(
+          [:prismatic_web, :prompts, :list_failed],
+          %{duration: System.monotonic_time(:millisecond) - start_time},
+          %{reason: :unknown, details: inspect(reason)}
+        )
+
+        Logger.error("Failed to load prompts: #{inspect(reason)}")
+
+        socket
+        |> assign(:prompts, [])
+        |> assign(:total_prompts, 0)
+        |> assign(:loading, false)
+        |> put_flash(:error, "Failed to load prompts. Please try again.")
+    end
   end
 
   defp load_and_select_prompt(socket, prompt_id) do
@@ -672,12 +691,35 @@ defmodule PrismaticWeb.PromptManagerLive do
 
   defp load_versions(socket) do
     if socket.assigns.selected_prompt do
-      {:ok, versions} = PromptLibrary.list_versions(socket.assigns.selected_prompt.id)
-      assign(socket, :versions, versions)
+      start_time = System.monotonic_time(:millisecond)
 
-      # TODO(PLAT-PROMPT): Re-enable error handling when list_versions can fail [priority:medium]
-      # {:error, _reason} ->
-      #   assign(socket, :versions, [])
+      # NOTE: PromptLibrary.list_versions/1 currently only returns {:ok, versions}
+      # TODO(PLAT-3101): Implement error handling when PromptLibrary.list_versions/1 returns database errors [priority:medium, data-layer]
+      case PromptLibrary.list_versions(socket.assigns.selected_prompt.id) do
+        {:ok, versions} ->
+          duration = System.monotonic_time(:millisecond) - start_time
+
+          :telemetry.execute(
+            [:prismatic_web, :prompts, :versions_loaded],
+            %{duration: duration, count: length(versions)},
+            %{prompt_id: socket.assigns.selected_prompt.id}
+          )
+
+          assign(socket, :versions, versions)
+
+        {:error, reason} ->
+          :telemetry.execute(
+            [:prismatic_web, :prompts, :versions_failed],
+            %{duration: System.monotonic_time(:millisecond) - start_time},
+            %{reason: :unknown, details: inspect(reason), prompt_id: socket.assigns.selected_prompt.id}
+          )
+
+          Logger.error("Failed to load versions: #{inspect(reason)}")
+
+          socket
+          |> assign(:versions, [])
+          |> put_flash(:warning, "Could not load version history.")
+      end
     else
       socket
     end
@@ -685,13 +727,41 @@ defmodule PrismaticWeb.PromptManagerLive do
 
   defp maybe_load_tab_data(socket, :analytics) do
     if socket.assigns.selected_prompt && !socket.assigns.analytics do
-      # Note: PromptAnalytics.get_analytics/2 currently only returns {:ok, analytics}
-      # TODO(ARCHER-SUPREME-006): Uncomment error clause when function can return errors [priority:low, error-handling]
-      {:ok, analytics} = PromptAnalytics.get_analytics(socket.assigns.selected_prompt.id)
-      assign(socket, :analytics, analytics)
+      start_time = System.monotonic_time(:millisecond)
 
-      # {:error, _reason} ->
-      #   assign(socket, :analytics, nil)
+      # NOTE: PromptAnalytics.get_analytics/1 currently only returns {:ok, analytics}
+      # TODO(PLAT-3102): Implement error handling when PromptAnalytics.get_analytics/1 returns database errors [priority:medium, data-layer]
+      case PromptAnalytics.get_analytics(socket.assigns.selected_prompt.id) do
+        {:ok, analytics} ->
+          duration = System.monotonic_time(:millisecond) - start_time
+
+          :telemetry.execute(
+            [:prismatic_web, :prompts, :analytics_loaded],
+            %{duration: duration, timestamp: System.system_time()},
+            %{prompt_id: socket.assigns.selected_prompt.id}
+          )
+
+          assign(socket, :analytics, analytics)
+
+        {:error, reason} ->
+          :telemetry.execute(
+            [:prismatic_web, :prompts, :analytics_failed],
+            %{duration: System.monotonic_time(:millisecond) - start_time},
+            %{reason: :unknown, details: inspect(reason), prompt_id: socket.assigns.selected_prompt.id}
+          )
+
+          Logger.error("Failed to load analytics: #{inspect(reason)}")
+
+          socket
+          |> assign(:analytics, %{
+            total_tests: 0,
+            total_executions: 0,
+            avg_execution_time_ms: 0,
+            success_rate: 0,
+            error_message: "Failed to load analytics"
+          })
+          |> put_flash(:error, "Failed to load analytics. Please try again.")
+      end
     else
       socket
     end

@@ -26,7 +26,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
     # Test user (Tomas Korcak) with admin privileges
     user = %{
       id: "test_user_id",
-      email: "korczis@gmail.com",
+      email: "test@example.com",
       name: "Tomas Korcak",
       role: "admin",
       clearance_level: "top_secret"

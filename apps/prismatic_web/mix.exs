@@ -72,6 +72,7 @@ defmodule PrismaticWeb.MixProject do
       {:timex, "~> 3.7"},
       {:req, "~> 0.5.0"},
       {:finch, "~> 0.18"},
+      {:httpoison, "~> 2.2"},
       {:floki, "~> 0.38.0"},
       {:number, "~> 1.0"},
       {:earmark, "~> 1.4"},

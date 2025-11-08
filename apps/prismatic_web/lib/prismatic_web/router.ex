@@ -236,6 +236,12 @@ defmodule PrismaticWeb.Router do
     # Customer Discovery Dashboard - Beta Launch Initiative Week 2
     live "/customer-discovery", CustomerDiscoveryLive, :index
 
+    # Billing & Subscription Management
+    live "/billing", Billing.DashboardLive, :index
+    live "/billing/analytics", Billing.AnalyticsLive, :index
+    live "/billing/success", Billing.SuccessLive, :index
+    live "/pricing", Billing.PricingLive, :index
+
     # Voice I/O Test Page
     live "/voice-test", VoiceTestLive, :index
 
@@ -268,6 +274,8 @@ defmodule PrismaticWeb.Router do
 
     # LLM - Comprehensive LLM management and chat interface
     live "/llm", LlmPromptLibraryLive, :index
+    live "/llm/dashboard", LLM.DashboardLive, :index
+    live "/llm/control", LLM.RoutingControlLive, :index
     live "/llm/prompts", LlmPromptLibraryLive, :prompts
     live "/llm/manager", PromptManagerLive, :index
     live "/llm/manager/:id", PromptManagerLive, :show
@@ -376,6 +384,7 @@ defmodule PrismaticWeb.Router do
 
     # Model Context Protocol (MCP) Dashboard - Comprehensive MCP monitoring
     live "/mcp", McpLive, :index
+    live "/mcp/live-coordinator", Mcp.LiveCoordinatorLive, :index
     live "/mcp/monitoring", MCPMonitoringLive, :index
     live "/mcp/servers", Mcp.ServersLive, :index
     live "/mcp/servers/:id", Mcp.ServerDetailLive, :show
@@ -584,6 +593,9 @@ defmodule PrismaticWeb.Router do
 
     # Claude Import & Diff - Mycelial 3-way merge with preview/apply
     live "/claude-import", ClaudeImportLive, :index
+
+    # Database Performance Dashboard - Real-time database monitoring
+    live "/database/performance", Admin.DatabasePerformanceLive, :index
 
     # A/B Test Results - Mendel evolutionary testing results dashboard
     live "/ab-results", AbResultsLive, :index
@@ -873,6 +885,12 @@ defmodule PrismaticWeb.Router do
     # Mirror diagnostic endpoints - HTTP/SSE/WS echo with chaos engineering
     match :*, "/mirror/echo", MirrorController, :echo
     get "/mirror/stream", MirrorController, :stream
+
+    # Billing Health Endpoints - Monitoring and diagnostics
+    scope "/billing" do
+      get "/health", BillingHealthController, :health
+      get "/health/supervisor", BillingHealthController, :supervisor_status
+    end
   end
 
   scope "/mcp", PrismaticWeb do
@@ -1016,11 +1034,12 @@ defmodule PrismaticWeb.Router do
       get "/cases/:case_id/legal", Api.InvestigationApiController, :get_legal_status
       post "/cases/:case_id/legal/signoff", Api.InvestigationApiController, :request_legal_signoff
 
-      # TODO(INVEST-127): Additional legal workflow endpoints (approve, audit) [priority:low, feature]
-      # TODO(INVEST-128): Disclosure pipeline endpoints [priority:low, feature]
-      # TODO(INVEST-129): Metrics and monitoring endpoints [priority:medium, metrics]
-      # TODO(INVEST-130): Audit and compliance endpoints [priority:medium, compliance]
-      # TODO(INVEST-131): Namespace isolation endpoints [priority:low, security]
+      # Future API Endpoints (documented in PLAT backlog):
+      # - INVEST-127: Legal workflow (approve, audit)
+      # - INVEST-128: Disclosure pipeline
+      # - INVEST-129: Metrics and monitoring
+      # - INVEST-130: Audit and compliance
+      # - INVEST-131: Namespace isolation
     end
 
     # Due Diligence Investigations API
@@ -1231,6 +1250,13 @@ defmodule PrismaticWeb.Router do
 
     # Health check endpoints for deployment validation
     get "/health/ready", Admin.DeployController, :get_health_ready
+  end
+
+  # Stripe webhook endpoint (no authentication - Stripe signature verification)
+  scope "/webhooks", PrismaticWeb do
+    pipe_through :api
+
+    post "/stripe", StripeWebhookController, :handle_webhook
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development

@@ -973,6 +973,93 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   end
 
   @doc """
+  Deploys an agent for task execution.
+
+  This function provides a coordination interface for agent deployment. It:
+  1. Validates the agent type exists in the registry
+  2. Extracts relevant metadata and capabilities
+  3. Returns deployment instructions for coordination systems
+
+  Note: This is a coordination helper function. Actual agent process management
+  is handled by the agent runtime supervisor system.
+
+  ## Parameters
+  - `agent_type` - Agent identifier (string) from the agent registry
+  - `params` - Deployment parameters map:
+    - `:task` - Task description (string)
+    - `:priority` - Task priority (:low | :normal | :high | :critical)
+    - `:timeout` - Task timeout in milliseconds
+    - `:metadata` - Additional metadata map
+
+  ## Returns
+  - `{:ok, deployment_info}` - Deployment information map containing:
+    - `:agent_id` - Unique deployment ID
+    - `:agent_type` - Agent type
+    - `:capabilities` - Agent capabilities list
+    - `:specialization` - Agent specialization
+    - `:status` - Initial status (:deploying)
+  - `{:error, :agent_not_found}` - Agent type not in registry
+  - `{:error, :invalid_params}` - Invalid deployment parameters
+
+  ## Examples
+
+      AgentRegistry.deploy_agent("qa-specialist", %{
+        task: "Review code quality",
+        priority: :high
+      })
+      # => {:ok, %{agent_id: "qa-specialist-abc123", status: :deploying, ...}}
+
+      AgentRegistry.deploy_agent("unknown-agent", %{task: "test"})
+      # => {:error, :agent_not_found}
+  """
+  @spec deploy_agent(String.t(), map()) ::
+          {:ok, map()} | {:error, :agent_not_found | :invalid_params}
+  def deploy_agent(agent_type, params) when is_binary(agent_type) and is_map(params) do
+    # Validate agent exists in registry
+    case get_agent(agent_type) do
+      nil ->
+        {:error, :agent_not_found}
+
+      agent ->
+        # Validate required parameters
+        if Map.has_key?(params, :task) && is_binary(params.task) do
+          # Generate unique deployment ID
+          deployment_id = generate_deployment_id(agent_type)
+
+          # Build deployment info
+          deployment_info = %{
+            agent_id: deployment_id,
+            agent_type: agent_type,
+            agent_name: agent.name,
+            capabilities: agent.capabilities || [],
+            specialization: agent.specialization,
+            classification: agent.classification,
+            authority_level: agent.authority_level,
+            status: :deploying,
+            task: params.task,
+            priority: Map.get(params, :priority, :normal),
+            timeout: Map.get(params, :timeout, 300_000),
+            metadata: Map.get(params, :metadata, %{}),
+            deployed_at: DateTime.utc_now()
+          }
+
+          # Broadcast deployment event for coordination
+          Phoenix.PubSub.broadcast(
+            Prismatic.PubSub,
+            "agents:lifecycle",
+            {:agent_deploying, deployment_info}
+          )
+
+          {:ok, deployment_info}
+        else
+          {:error, :invalid_params}
+        end
+    end
+  end
+
+  def deploy_agent(_agent_type, _params), do: {:error, :invalid_params}
+
+  @doc """
   Generates a comprehensive agent registry report.
   """
   def generate_registry_report do
@@ -1044,5 +1131,12 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
     Enum.map_join(stats, "\n", fn {status, count} ->
       "- **#{status}**: #{count} agents"
     end)
+  end
+
+  defp generate_deployment_id(agent_type) do
+    # Generate unique deployment ID with timestamp and random component
+    timestamp = System.system_time(:millisecond)
+    random = 4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
+    "#{agent_type}-#{timestamp}-#{random}"
   end
 end

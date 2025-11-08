@@ -15,9 +15,9 @@ Application.ensure_all_started(:prismatic_web)
 alias PrismaticWeb.Contexts.{OsintEmailAnalysis, OsintEmailStorage, OsintEmailPerformance}
 
 # Test 1: Basic Email Analysis
-IO.puts("\n1. Starting email analysis for korczis@gmail.com...")
+IO.puts("\n1. Starting email analysis for test@example.com...")
 
-case OsintEmailAnalysis.analyze_email("korczis@gmail.com", operation_profile: "comprehensive") do
+case OsintEmailAnalysis.analyze_email("test@example.com", operation_profile: "comprehensive") do
   {:ok, analysis_id} ->
     IO.puts("✅ Analysis started with ID: #{analysis_id}")
     
@@ -148,7 +148,7 @@ end
 IO.puts("\n8. Testing Email Validation...")
 
 test_emails = [
-  "korczis@gmail.com",
+  "test@example.com",
   "test@example.com",
   "invalid-email",
   "user@domain",
@@ -177,4 +177,4 @@ IO.puts("   - ✅ Email Validation: Comprehensive")
 
 IO.puts("\n🌟 The OSINT Email Investigation system is ready for production use!")
 IO.puts("   Navigate to: http://localhost:4000/osint/email")
-IO.puts("   Test with: korczis@gmail.com\n")
+IO.puts("   Test with: test@example.com\n")

@@ -381,15 +381,14 @@ defmodule PrismaticWeb.Contexts.Prompts do
 
     success_rate = if total_runs > 0, do: successful_runs / total_runs, else: 0.0
 
-    # Calculate average latency from completed runs
+    # Calculate average latency from completed runs (stored in usage map)
     avg_latency_ms =
       if total_runs > 0 do
-        case Repo.aggregate(
+        case Repo.one(
                from(r in base_query,
-                 where: r.status == :completed and not is_nil(r.latency_ms)
-               ),
-               :avg,
-               :latency_ms
+                 where: r.status == :completed and fragment("?->>'latency_ms' IS NOT NULL", r.usage),
+                 select: avg(fragment("(?->>'latency_ms')::float", r.usage))
+               )
              ) do
           nil -> 0
           avg -> Float.round(avg, 1)
@@ -398,15 +397,47 @@ defmodule PrismaticWeb.Contexts.Prompts do
         0
       end
 
+    # Calculate total cost from usage data
+    total_cost_usd =
+      if total_runs > 0 do
+        case Repo.one(
+               from(r in base_query,
+                 where: r.status == :completed and fragment("?->>'cost_usd' IS NOT NULL", r.usage),
+                 select: sum(fragment("(?->>'cost_usd')::numeric", r.usage))
+               )
+             ) do
+          nil -> 0.0
+          %Decimal{} = total -> Decimal.to_float(total)
+          total when is_number(total) -> Float.round(total, 4)
+        end
+      else
+        0.0
+      end
+
+    # Calculate daily breakdown - shows runs per day over the period
+    runs_by_day =
+      if total_runs > 0 do
+        Repo.all(
+          from(r in base_query,
+            group_by: fragment("DATE(?)", r.inserted_at),
+            select: %{
+              date: fragment("DATE(?)", r.inserted_at),
+              runs: count(r.id)
+            },
+            order_by: [asc: fragment("DATE(?)", r.inserted_at)]
+          )
+        )
+      else
+        []
+      end
+
     %{
       total_runs: total_runs,
       successful_runs: successful_runs,
       success_rate: success_rate,
       avg_latency_ms: avg_latency_ms,
-      # TODO(PLAT-324): Calculate from usage data [priority:medium, telemetry]
-      total_cost_usd: 0.0,
-      # TODO(PLAT-325): Implement daily breakdown [priority:low, telemetry]
-      runs_by_day: [],
+      total_cost_usd: total_cost_usd,
+      runs_by_day: runs_by_day,
       period_days: days
     }
   end

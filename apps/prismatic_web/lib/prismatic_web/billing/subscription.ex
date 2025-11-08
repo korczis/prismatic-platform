@@ -15,6 +15,7 @@ defmodule PrismaticWeb.Billing.Subscription do
 
   schema "subscriptions" do
     belongs_to(:user, PrismaticWeb.Accounts.User)
+    belongs_to(:customer, PrismaticWeb.Billing.Customer)
 
     # Stripe references
     field(:stripe_customer_id, :string)
@@ -46,6 +47,20 @@ defmodule PrismaticWeb.Billing.Subscription do
   @tiers ["starter", "professional", "enterprise"]
   @statuses ["trialing", "active", "past_due", "canceled", "unpaid", "incomplete", "incomplete_expired"]
   @intervals ["monthly", "annual"]
+
+  @doc """
+  Creates a changeset for a new subscription.
+  """
+  def create_changeset(subscription, attrs) do
+    changeset(subscription, attrs)
+  end
+
+  @doc """
+  Updates a changeset for an existing subscription.
+  """
+  def update_changeset(subscription, attrs) do
+    changeset(subscription, attrs)
+  end
 
   @doc """
   Creates a changeset for a new subscription.
@@ -121,6 +136,68 @@ defmodule PrismaticWeb.Billing.Subscription do
       api_calls_per_day: :unlimited
     }
   end
+
+  @doc """
+  Returns comprehensive tier configuration including pricing, features, and limits.
+  """
+  def tier_config("starter") do
+    %{
+      name: "Starter",
+      # $29/month
+      price_cents: 2900,
+      features: %{
+        investigations: 50,
+        users: 1,
+        api_access: false,
+        api_calls_per_day: 0,
+        advanced_reports: false,
+        multi_user: false,
+        support: "Community"
+      },
+      display_price: "$29",
+      billing_interval: "monthly"
+    }
+  end
+
+  def tier_config("professional") do
+    %{
+      name: "Professional",
+      # $99/month
+      price_cents: 9900,
+      features: %{
+        investigations: 500,
+        users: 5,
+        api_access: true,
+        api_calls_per_day: 1000,
+        advanced_reports: true,
+        multi_user: true,
+        support: "Email + Priority"
+      },
+      display_price: "$99",
+      billing_interval: "monthly"
+    }
+  end
+
+  def tier_config("enterprise") do
+    %{
+      name: "Enterprise",
+      # $299/month
+      price_cents: 29_900,
+      features: %{
+        investigations: :unlimited,
+        users: :unlimited,
+        api_access: true,
+        api_calls_per_day: :unlimited,
+        advanced_reports: true,
+        multi_user: true,
+        support: "Phone + Dedicated Success Manager"
+      },
+      display_price: "$299",
+      billing_interval: "monthly"
+    }
+  end
+
+  def tier_config(_), do: tier_config("starter")
 
   @doc """
   Checks if a subscription is active (trialing or active status).

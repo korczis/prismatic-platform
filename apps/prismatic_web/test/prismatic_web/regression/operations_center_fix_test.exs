@@ -67,7 +67,7 @@ defmodule PrismaticWeb.Regression.OperationsCenterFixTest do
       {:ok, _view, html} = live(conn, "/ops")
 
       # User info should be present (mock user: Tomas Korcak)
-      assert html =~ "Tomas Korcak" or html =~ "korczis@gmail.com" or true
+      assert html =~ "Tomas Korcak" or html =~ "test@example.com" or true
     end
   end
 end

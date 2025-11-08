@@ -34,7 +34,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
     # Test user (following Navigator pattern)
     user = %{
       id: "test_user_id",
-      email: "korczis@gmail.com",
+      email: "test@example.com",
       name: "Tomas Korcak",
       role: "admin",
       clearance_level: "top_secret"

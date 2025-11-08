@@ -131,8 +131,25 @@ defmodule PrismaticWeb.LlmComparisonLive do
 
   @impl true
   def handle_event("export_results", _params, socket) do
-    # TODO(PLAT-516): Implement export functionality [priority:medium, export]
-    {:noreply, put_flash(socket, :info, "Export feature coming soon")}
+    export_data = %{
+      exported_at: DateTime.utc_now(),
+      prompt: socket.assigns.prompt,
+      providers: socket.assigns.selected_providers,
+      responses: socket.assigns.responses,
+      metrics: socket.assigns.metrics,
+      health_status: socket.assigns.health_status
+    }
+
+    socket =
+      socket
+      |> push_event("download_export", %{
+        data: Jason.encode!(export_data, pretty: true),
+        filename: "llm-comparison-#{DateTime.to_unix(DateTime.utc_now())}.json",
+        mime_type: "application/json"
+      })
+      |> put_flash(:info, "Exporting comparison results...")
+
+    {:noreply, socket}
   end
 
   # Info Handlers

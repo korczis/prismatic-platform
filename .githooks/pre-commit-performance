@@ -1,0 +1,147 @@
+#!/bin/bash
+set -e
+
+# PERFORMANCE PRE-COMMIT HOOK
+# Prevents compilation time regressions and new warnings
+
+echo "🔍 Running performance verification gates..."
+echo ""
+
+# ==============================================================================
+# 1. MEASURE COMPILATION TIME
+# ==============================================================================
+
+echo "📊 Measuring compilation performance..."
+COMPILE_START=$(perl -MTime::HiRes=time -e 'printf "%.0f\n", time * 1000')
+
+# Compile with timing
+mix compile --force 2>&1 | tee /tmp/compile_check.log > /dev/null
+
+COMPILE_END=$(perl -MTime::HiRes=time -e 'printf "%.0f\n", time * 1000')
+COMPILE_MS=$((COMPILE_END - COMPILE_START))
+
+echo "   Compilation time: ${COMPILE_MS}ms"
+
+# ==============================================================================
+# 2. CHECK COMPILATION TIME REGRESSION
+# ==============================================================================
+
+BASELINE_MS=22200   # 22.2 seconds baseline
+THRESHOLD_MS=23000  # Allow 800ms variance (3.6%)
+
+if [ $COMPILE_MS -gt $THRESHOLD_MS ]; then
+  echo ""
+  echo "❌ PERFORMANCE REGRESSION DETECTED"
+  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  echo "Compilation time: ${COMPILE_MS}ms"
+  echo "Baseline:         ${BASELINE_MS}ms"
+  echo "Threshold:        ${THRESHOLD_MS}ms"
+  echo "Regression:       $((COMPILE_MS - BASELINE_MS))ms over baseline"
+  echo ""
+  echo "🔧 Action Required:"
+  echo "   1. Review your changes for performance impact"
+  echo "   2. Check for circular dependencies or heavy imports"
+  echo "   3. Run 'mix xref graph' to analyze dependencies"
+  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  exit 1
+fi
+
+# ==============================================================================
+# 3. CHECK WARNING COUNT
+# ==============================================================================
+
+echo "📋 Checking compilation warnings..."
+WARNING_COUNT=$(grep -c "warning:" /tmp/compile_check.log || echo "0")
+BASELINE_WARNINGS=52
+
+echo "   Warning count: ${WARNING_COUNT} (baseline: ${BASELINE_WARNINGS})"
+
+if [ "$WARNING_COUNT" -gt "$BASELINE_WARNINGS" ]; then
+  echo ""
+  echo "❌ NEW WARNINGS INTRODUCED"
+  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  echo "Warning count: $WARNING_COUNT"
+  echo "Baseline:      $BASELINE_WARNINGS"
+  echo "New warnings:  $((WARNING_COUNT - BASELINE_WARNINGS))"
+  echo ""
+  echo "🔧 Action Required:"
+  echo "   1. Fix all new warnings before committing"
+  echo "   2. Run 'mix compile --warnings-as-errors' to see details"
+  echo "   3. Follow zero-warning policy (MANDATORY)"
+  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+  # Show new warnings
+  echo ""
+  echo "New warnings detected:"
+  grep "warning:" /tmp/compile_check.log | head -10
+
+  exit 1
+fi
+
+# ==============================================================================
+# 4. CHECK WARNING TYPES (HIGH IMPACT)
+# ==============================================================================
+
+echo "🎯 Analyzing warning impact..."
+
+# Count high-impact warnings (type inference violations)
+NEVER_MATCH_COUNT=$(grep -c "will never match" /tmp/compile_check.log || echo "0")
+TYPING_VIOLATION_COUNT=$(grep -c "typing violation" /tmp/compile_check.log || echo "0")
+HIGH_IMPACT_COUNT=$((NEVER_MATCH_COUNT + TYPING_VIOLATION_COUNT))
+
+echo "   High-impact warnings: ${HIGH_IMPACT_COUNT}"
+
+if [ "$HIGH_IMPACT_COUNT" -gt 40 ]; then
+  echo "   ⚠️  WARNING: High type inference impact detected"
+  echo "   Consider prioritizing these warnings for elimination"
+fi
+
+# ==============================================================================
+# 5. PERFORMANCE IMPROVEMENT TRACKING
+# ==============================================================================
+
+# Check if this commit is reducing warnings
+if [ "$WARNING_COUNT" -lt "$BASELINE_WARNINGS" ]; then
+  WARNINGS_FIXED=$((BASELINE_WARNINGS - WARNING_COUNT))
+  echo ""
+  echo "🎉 PERFORMANCE IMPROVEMENT DETECTED"
+  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  echo "Warnings eliminated: ${WARNINGS_FIXED}"
+  echo "New warning count:   ${WARNING_COUNT}"
+  echo "Progress:            $((100 - (WARNING_COUNT * 100 / 52)))% toward zero warnings"
+  echo ""
+  echo "📝 Consider updating baseline in .githooks/pre-commit-performance:"
+  echo "   BASELINE_WARNINGS=${WARNING_COUNT}"
+  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+fi
+
+# Check if compilation got faster
+if [ "$COMPILE_MS" -lt "$BASELINE_MS" ]; then
+  SPEEDUP_MS=$((BASELINE_MS - COMPILE_MS))
+  SPEEDUP_PCT=$(awk "BEGIN {printf \"%.1f\", ($SPEEDUP_MS / $BASELINE_MS) * 100}")
+  echo ""
+  echo "🚀 COMPILATION SPEEDUP ACHIEVED"
+  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  echo "Time saved:    ${SPEEDUP_MS}ms"
+  echo "Speedup:       ${SPEEDUP_PCT}%"
+  echo "New time:      ${COMPILE_MS}ms"
+  echo ""
+  echo "📝 Consider updating baseline:"
+  echo "   BASELINE_MS=${COMPILE_MS}"
+  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+fi
+
+# ==============================================================================
+# 6. FINAL VERDICT
+# ==============================================================================
+
+echo ""
+echo "✅ Performance verification gates passed"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "Compilation: ${COMPILE_MS}ms (baseline: ${BASELINE_MS}ms)"
+echo "Warnings:    ${WARNING_COUNT} (baseline: ${BASELINE_WARNINGS})"
+echo "Status:      ✅ PASS"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""
+
+exit 0

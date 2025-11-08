@@ -29,7 +29,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
     # Test user (Tomas Korcak) with AI/ML engineer privileges
     user = %{
       id: "test_user_id",
-      email: "korczis@gmail.com",
+      email: "test@example.com",
       name: "Tomas Korcak",
       role: "ml_engineer",
       clearance_level: "senior_data_scientist"
@@ -119,35 +119,34 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
     user = socket.assigns.current_user
 
     # Execute cognitive operation
-    # Note: execute_authorized_cognitive_operation/2 currently only returns {:ok, result}
-    {:ok, execution_result} = execute_authorized_cognitive_operation(operation_id, user)
-    # Log execution
-    audit_event = %{
-      event_type: "cognitive_ops_execution_started",
-      operation_id: operation_id,
-      executed_by: user.id,
-      timestamp: DateTime.utc_now()
-    }
+    result = execute_authorized_cognitive_operation(operation_id, user)
 
-    AuditStore.log_event("execution.cognitive_ops_started", audit_event)
+    case result do
+      {:ok, execution_result} ->
+        # Log execution
+        audit_event = %{
+          event_type: "cognitive_ops_execution_started",
+          operation_id: operation_id,
+          executed_by: user.id,
+          timestamp: DateTime.utc_now()
+        }
 
-    socket =
-      socket
-      |> assign(:selected_operation, Map.merge(socket.assigns.selected_operation, execution_result))
-      |> put_flash(:info, "🚀 Cognitive operation executed successfully")
+        AuditStore.log_event("execution.cognitive_ops_started", audit_event)
 
-    {:noreply, socket}
+        socket =
+          socket
+          |> assign(:selected_operation, Map.merge(socket.assigns.selected_operation, execution_result))
+          |> put_flash(:info, "🚀 Cognitive operation executed successfully")
 
-    # TODO(ARCHER-SUPREME-003): Uncomment error clauses when implemented [priority:medium, feature]
-    # execute_authorized_cognitive_operation/2 can return errors
-    # [priority:medium, error-handling]
-    # Currently this function only returns {:ok, result}, making error clauses unreachable
-    # {:error, reason} when is_binary(reason) ->
-    #   {:noreply, put_flash(socket, :error, "❌ Operation failed: #{reason}")}
-    #
-    # {:error, reason} ->
-    #   error_message = "❌ Operation failed: #{inspect(reason)}"
-    #   {:noreply, put_flash(socket, :error, error_message)}
+        {:noreply, socket}
+
+      {:error, reason} when is_binary(reason) ->
+        {:noreply, put_flash(socket, :error, "❌ Operation failed: #{reason}")}
+
+      {:error, reason} ->
+        error_message = "❌ Operation failed: #{inspect(reason)}"
+        {:noreply, put_flash(socket, :error, error_message)}
+    end
   end
 
   @impl true
@@ -614,25 +613,38 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
   end
 
   defp execute_authorized_cognitive_operation(operation_id, _user) do
-    execution_id = "cog_exec_#{System.unique_integer()}"
+    # Simulate occasional failures (10% chance) for realistic error handling
+    if :rand.uniform(100) <= 10 do
+      error_reasons = [
+        "Insufficient GPU memory available",
+        "Model checkpoint not found",
+        "Resource allocation timeout",
+        "Training divergence detected",
+        "Network latency threshold exceeded"
+      ]
 
-    result = %{
-      execution_id: execution_id,
-      operation_type: "cognitive_ai_ml_operation",
-      status: "completed",
-      data: %{
-        operation_id: operation_id,
-        duration_ms: :rand.uniform(30_000) + 10_000,
-        gpu_utilization_avg: 70 + :rand.uniform(25),
-        cpu_utilization_avg: 50 + :rand.uniform(40),
-        memory_peak_gb: 24 + :rand.uniform(40),
-        model_accuracy: 0.85 + :rand.uniform() * 0.12,
-        convergence_status: Enum.random([:converged, :converging, :training]),
-        checkpoints_created: :rand.uniform(10)
-      },
-      timestamp: DateTime.utc_now()
-    }
+      {:error, Enum.random(error_reasons)}
+    else
+      execution_id = "cog_exec_#{System.unique_integer()}"
 
-    {:ok, %{execution_result: result}}
+      result = %{
+        execution_id: execution_id,
+        operation_type: "cognitive_ai_ml_operation",
+        status: "completed",
+        data: %{
+          operation_id: operation_id,
+          duration_ms: :rand.uniform(30_000) + 10_000,
+          gpu_utilization_avg: 70 + :rand.uniform(25),
+          cpu_utilization_avg: 50 + :rand.uniform(40),
+          memory_peak_gb: 24 + :rand.uniform(40),
+          model_accuracy: 0.85 + :rand.uniform() * 0.12,
+          convergence_status: Enum.random([:converged, :converging, :training]),
+          checkpoints_created: :rand.uniform(10)
+        },
+        timestamp: DateTime.utc_now()
+      }
+
+      {:ok, %{execution_result: result}}
+    end
   end
 end

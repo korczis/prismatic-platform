@@ -353,7 +353,7 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
   ## Examples
 
       # Search all email investigations
-      search("korczis@gmail.com", filter: "target_type = 'email'")
+      search("test@example.com", filter: "target_type = 'email'")
 
       # Search high-priority cases
       search("", filter: "priority IN ['high', 'critical']", sort: ["risk_score:desc"])

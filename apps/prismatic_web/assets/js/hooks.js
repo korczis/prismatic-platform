@@ -3310,7 +3310,7 @@ const HeartbeatIndicator = {
       ) : Object.entries(agents);
 
     const activeCount = relevantAgents.filter(([_, agentData]) =>
-      agentData.status === 'active' || agentData.status === :active
+      agentData.status === 'active' || agentData.status === 'active'
     ).length;
 
     const totalAgents = relevantAgents.length;
@@ -3462,6 +3462,252 @@ Hooks.EntityTimelineChart = CzechCrawlerCharts.EntityTimelineChart;
 Hooks.SourceActivityChart = CzechCrawlerCharts.SourceActivityChart;
 Hooks.RateLimitGaugeChart = CzechCrawlerCharts.RateLimitGaugeChart;
 Hooks.ProcessingPerformanceChart = CzechCrawlerCharts.ProcessingPerformanceChart;
+
+// Billing Usage Chart Hook - Real-time billing metrics visualization
+Hooks.UsageChart = {
+  mounted() {
+    console.log('💰 Mounting UsageChart for billing dashboard');
+    this.initializeChart();
+
+    // Listen for real-time updates from LiveView
+    this.handleEvent('update_usage_chart', (data) => {
+      this.updateUsageData(data);
+    });
+  },
+
+  initializeChart() {
+    const ctx = this.el.getContext('2d');
+
+    // Configure Chart.js for real-time usage display
+    this.chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: this.generateTimeLabels(),
+        datasets: [
+          {
+            label: 'API Calls',
+            data: new Array(24).fill(0), // 24 hours of data
+            borderColor: '#3B82F6',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 3,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Storage (GB)',
+            data: new Array(24).fill(0),
+            borderColor: '#10B981',
+            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 3,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Investigations',
+            data: new Array(24).fill(0),
+            borderColor: '#8B5CF6',
+            backgroundColor: 'rgba(139, 92, 246, 0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 3,
+            pointHoverRadius: 6,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          intersect: false,
+          mode: 'index'
+        },
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            labels: {
+              color: 'rgb(107, 114, 128)',
+              font: { family: 'Inter, sans-serif', size: 12 },
+              usePointStyle: true
+            }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(17, 24, 39, 0.9)',
+            titleColor: 'rgb(243, 244, 246)',
+            bodyColor: 'rgb(209, 213, 219)',
+            borderColor: 'rgba(75, 85, 99, 0.5)',
+            borderWidth: 1,
+            cornerRadius: 8,
+            mode: 'index',
+            intersect: false,
+            callbacks: {
+              label: function(context) {
+                const label = context.dataset.label;
+                const value = context.parsed.y;
+
+                if (label === 'Storage (GB)') {
+                  return `${label}: ${value.toFixed(2)} GB`;
+                } else if (label === 'API Calls') {
+                  return `${label}: ${value.toLocaleString()}`;
+                } else {
+                  return `${label}: ${value}`;
+                }
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            display: true,
+            grid: {
+              color: 'rgba(75, 85, 99, 0.1)',
+              drawBorder: false
+            },
+            ticks: {
+              color: 'rgb(107, 114, 128)',
+              font: { size: 11 }
+            }
+          },
+          y: {
+            beginAtZero: true,
+            display: true,
+            grid: {
+              color: 'rgba(75, 85, 99, 0.1)',
+              drawBorder: false
+            },
+            ticks: {
+              color: 'rgb(107, 114, 128)',
+              font: { size: 11 },
+              callback: function(value, index, values) {
+                // Format Y-axis labels based on scale
+                if (value >= 1000000) {
+                  return (value / 1000000).toFixed(1) + 'M';
+                } else if (value >= 1000) {
+                  return (value / 1000).toFixed(1) + 'k';
+                } else {
+                  return value.toString();
+                }
+              }
+            }
+          }
+        },
+        elements: {
+          point: {
+            hoverRadius: 8
+          }
+        },
+        animation: {
+          duration: 750,
+          easing: 'easeInOutQuart'
+        }
+      }
+    });
+
+    // Initialize with current usage data from the LiveView assigns
+    this.loadInitialData();
+  },
+
+  generateTimeLabels() {
+    const labels = [];
+    const now = new Date();
+    for (let i = 23; i >= 0; i--) {
+      const time = new Date(now.getTime() - i * 3600000); // 1-hour intervals
+      labels.push(time.getHours().toString().padStart(2, '0') + ':00');
+    }
+    return labels;
+  },
+
+  loadInitialData() {
+    // Generate realistic mock data for the past 24 hours
+    // In real implementation, this would come from the server
+    const apiCalls = this.generateMockUsageData(50, 500, 24);
+    const storage = this.generateMockUsageData(2.0, 2.5, 24);
+    const investigations = this.generateMockUsageData(1, 5, 24);
+
+    this.chart.data.datasets[0].data = apiCalls;
+    this.chart.data.datasets[1].data = storage;
+    this.chart.data.datasets[2].data = investigations;
+    this.chart.update('none');
+  },
+
+  generateMockUsageData(min, max, hours) {
+    const data = [];
+    const now = Date.now();
+
+    for (let i = 0; i < hours; i++) {
+      // Create realistic usage patterns with daily cycles
+      const hourOfDay = new Date(now - (hours - i - 1) * 3600000).getHours();
+      const activityMultiplier = this.getDailyActivityMultiplier(hourOfDay);
+
+      const baseValue = min + Math.random() * (max - min);
+      const value = baseValue * activityMultiplier;
+      data.push(Math.round(value * 100) / 100);
+    }
+
+    return data;
+  },
+
+  getDailyActivityMultiplier(hour) {
+    // Simulate realistic daily usage patterns
+    // Lower activity during night hours, higher during business hours
+    if (hour >= 1 && hour <= 6) {
+      return 0.2; // Low activity at night
+    } else if (hour >= 7 && hour <= 9) {
+      return 0.7; // Morning ramp up
+    } else if (hour >= 10 && hour <= 16) {
+      return 1.0; // Peak business hours
+    } else if (hour >= 17 && hour <= 19) {
+      return 0.8; // Evening wind down
+    } else {
+      return 0.4; // Night activity
+    }
+  },
+
+  updateUsageData(data) {
+    if (!this.chart) return;
+
+    // Update with real-time data from LiveView
+    const { api_calls, storage_gb, investigations, timestamp } = data;
+
+    // Get current hour label
+    const now = new Date(timestamp || Date.now());
+    const hourLabel = now.getHours().toString().padStart(2, '0') + ':00';
+
+    // Shift data and add new values
+    const datasets = this.chart.data.datasets;
+    const labels = this.chart.data.labels;
+
+    // Add new data points
+    datasets[0].data.shift(); // API calls
+    datasets[0].data.push(api_calls || 0);
+
+    datasets[1].data.shift(); // Storage
+    datasets[1].data.push(storage_gb || 0);
+
+    datasets[2].data.shift(); // Investigations
+    datasets[2].data.push(investigations || 0);
+
+    // Update time labels
+    labels.shift();
+    labels.push(hourLabel);
+
+    // Update the chart
+    this.chart.update('none'); // Smooth update without animation
+
+    console.log(`💰 Usage updated: API=${api_calls}, Storage=${storage_gb}GB, Investigations=${investigations}`);
+  },
+
+  destroyed() {
+    if (this.chart) {
+      this.chart.destroy();
+    }
+  }
+};
 
 export { ChartUtils };
 export default Hooks;

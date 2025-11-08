@@ -298,21 +298,43 @@ defmodule Prismatic.LLM.IR.V2 do
     {:ok, %{ir | roles: updated_roles, updated_at: DateTime.utc_now()}}
   end
 
+  # Valid specialist domains - explicit whitelist for memory safety
+  @valid_domains ~w(legal financial technical operational compliance risk audit security privacy regulatory)a
+
   def assign_role(ir, :specialist, agent_id, opts) do
     domain = Keyword.get(opts, :domain)
 
     if domain do
-      # Ensure domain is an atom for consistency
+      # Safe domain atom conversion with whitelist validation
       domain_atom =
         cond do
-          is_atom(domain) -> domain
-          is_binary(domain) -> String.to_atom(domain)
-          true -> domain
+          is_atom(domain) ->
+            if domain in @valid_domains do
+              domain
+            else
+              nil
+            end
+
+          is_binary(domain) ->
+            try do
+              # Only convert if atom already exists
+              candidate = String.to_existing_atom(domain)
+              if candidate in @valid_domains, do: candidate, else: nil
+            rescue
+              ArgumentError -> nil
+            end
+
+          true ->
+            nil
         end
 
-      updated_specialists = Map.put(ir.roles.specialists, domain_atom, agent_id)
-      updated_roles = Map.put(ir.roles, :specialists, updated_specialists)
-      {:ok, %{ir | roles: updated_roles, updated_at: DateTime.utc_now()}}
+      if domain_atom do
+        updated_specialists = Map.put(ir.roles.specialists, domain_atom, agent_id)
+        updated_roles = Map.put(ir.roles, :specialists, updated_specialists)
+        {:ok, %{ir | roles: updated_roles, updated_at: DateTime.utc_now()}}
+      else
+        {:error, {:invalid_domain, domain, allowed: @valid_domains}}
+      end
     else
       {:error, :domain_required_for_specialist}
     end
@@ -664,8 +686,19 @@ defmodule Prismatic.LLM.IR.V2 do
   end
 
   defp atomize_keys(map) when is_map(map) do
+    # Safe key atomization - only convert existing atoms
+    # This is used for JSON deserialization of specialist domains
     Map.new(map, fn {k, v} ->
-      {String.to_atom(k), v}
+      key_atom =
+        try do
+          String.to_existing_atom(k)
+        rescue
+          ArgumentError ->
+            # If atom doesn't exist, keep as string (will fail validation)
+            k
+        end
+
+      {key_atom, v}
     end)
   end
 end

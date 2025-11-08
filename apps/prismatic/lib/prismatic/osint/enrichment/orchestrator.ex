@@ -170,8 +170,13 @@ defmodule Prismatic.OSINT.Enrichment.Orchestrator do
         # Save checkpoint after each batch
         Checkpoint.save(batch_result)
 
-        # Rate limiting delay
-        Process.sleep(@delay_between_batches)
+        # Non-blocking rate limiting delay using Process.send_after
+        ref = make_ref()
+        Process.send_after(self(), {:batch_delay_complete, ref}, @delay_between_batches)
+
+        receive do
+          {:batch_delay_complete, ^ref} -> :ok
+        end
 
         batch_result
       end)

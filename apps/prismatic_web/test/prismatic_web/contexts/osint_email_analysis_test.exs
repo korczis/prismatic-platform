@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysisTest do
 
   describe "analysis pipeline" do
     test "completes full analysis cycle for valid email" do
-      email = "korczis@gmail.com"
+      email = "test@example.com"
       {:ok, analysis_id} = OsintEmailAnalysis.analyze_email(email, modules: ["email_validation"])
 
       # Wait for analysis to complete (since it's a test, we'll wait longer)

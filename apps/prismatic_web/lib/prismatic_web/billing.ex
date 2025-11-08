@@ -18,9 +18,14 @@ defmodule PrismaticWeb.Billing do
   Gets a subscription by user ID.
 
   Returns `{:ok, subscription}` if found, `{:error, :not_found}` otherwise.
+
+  Note: This function looks up subscription by tenant_id (from user's tenant association).
   """
   def get_subscription_by_user(user_id) do
-    case Repo.get_by(Subscription, user_id: user_id) do
+    # Get tenant_id from user, then get subscription by tenant_id
+    # This needs to be implemented based on your user-tenant relationship
+    # For now, keeping the parameter name for API compatibility
+    case Repo.get_by(Subscription, tenant_id: user_id) do
       nil -> {:error, :not_found}
       subscription -> {:ok, subscription}
     end
@@ -51,7 +56,7 @@ defmodule PrismaticWeb.Billing do
   """
   def create_subscription(attrs \\ %{}) do
     %Subscription{}
-    |> Subscription.changeset(attrs)
+    |> Subscription.create_changeset(attrs)
     |> Repo.insert()
   end
 
@@ -60,7 +65,7 @@ defmodule PrismaticWeb.Billing do
   """
   def update_subscription(%Subscription{} = subscription, attrs) do
     subscription
-    |> Subscription.changeset(attrs)
+    |> Subscription.update_changeset(attrs)
     |> Repo.update()
   end
 
@@ -103,12 +108,15 @@ defmodule PrismaticWeb.Billing do
   @doc """
   Checks if a user has reached their investigation limit.
 
-  Returns `{:ok, :within_limit}` if they can create more investigations,
-  `{:error, :limit_reached}` if they've hit their limit.
+  Returns `{:ok, :unlimited}` for enterprise tier (999,999 limit),
+  `{:ok, :within_limit, remaining}` if they can create more investigations,
+  `{:error, :limit_reached, limit}` if they've hit their limit.
+
+  Note: Enterprise tier has max_investigations = 999,999 which is treated as unlimited.
   """
   def check_investigation_limit(user_id, current_count) do
     case get_subscription_by_user(user_id) do
-      {:ok, %Subscription{investigations_limit: -1}} ->
+      {:ok, %Subscription{investigations_limit: limit}} when limit >= 999_999 ->
         {:ok, :unlimited}
 
       {:ok, %Subscription{investigations_limit: limit}} ->
@@ -128,7 +136,7 @@ defmodule PrismaticWeb.Billing do
   """
   def list_active_subscriptions do
     Subscription
-    |> where([s], s.status in ["trialing", "active"])
+    |> where([s], s.status in [:trialing, :active])
     |> Repo.all()
   end
 
@@ -142,7 +150,7 @@ defmodule PrismaticWeb.Billing do
     now = DateTime.utc_now()
 
     Subscription
-    |> where([s], s.status == "trialing")
+    |> where([s], s.status == :trialing)
     |> where([s], s.trial_end >= ^now)
     |> where([s], s.trial_end <= ^cutoff_date)
     |> Repo.all()
@@ -153,7 +161,7 @@ defmodule PrismaticWeb.Billing do
   """
   def list_subscriptions_with_payment_issues do
     Subscription
-    |> where([s], s.status in ["past_due", "incomplete"])
+    |> where([s], s.status in [:past_due, :incomplete])
     |> Repo.all()
   end
 
@@ -166,7 +174,7 @@ defmodule PrismaticWeb.Billing do
     with {:ok, subscription} <- get_subscription_by_stripe_id(subscription_id),
          {:ok, stripe_sub} <- Stripe.Subscription.retrieve(subscription_id) do
       update_subscription(subscription, %{
-        status: stripe_sub.status,
+        status: String.to_existing_atom(stripe_sub.status),
         current_period_start: DateTime.from_unix!(stripe_sub.current_period_start),
         current_period_end: DateTime.from_unix!(stripe_sub.current_period_end),
         trial_end: stripe_sub.trial_end && DateTime.from_unix!(stripe_sub.trial_end)
@@ -193,30 +201,107 @@ defmodule PrismaticWeb.Billing do
   Immediately cancels a subscription.
   """
   def cancel_subscription_immediately(%Subscription{} = subscription) do
-    # TODO(PLAT-004): Implement Stripe subscription cancellation [priority:medium]
-    # Correct API is likely Stripe.Subscription.cancel/2 or similar
-    # Reference: https://hexdocs.pm/stripity_stripe/Stripe.Subscription.html
-    update_subscription(subscription, %{status: "canceled"})
+    with {:ok, _stripe_sub} <-
+           Stripe.Subscription.cancel(subscription.stripe_subscription_id) do
+      update_subscription(subscription, %{
+        status: :canceled,
+        canceled_at: DateTime.utc_now()
+      })
+    end
+  end
+
+  @doc """
+  Gets subscription by tenant ID.
+  """
+  def get_subscription_by_tenant(tenant_id) do
+    case Repo.get_by(Subscription, tenant_id: tenant_id) do
+      nil -> {:error, :not_found}
+      subscription -> {:ok, subscription}
+    end
+  end
+
+  @doc """
+  Lists invoices for a tenant.
+  """
+  def list_invoices_by_tenant(tenant_id, opts \\ []) do
+    limit = Keyword.get(opts, :limit, 50)
+
+    Repo.all(
+      from(i in PrismaticWeb.Billing.Schemas.Invoice,
+        where: i.tenant_id == ^tenant_id,
+        order_by: [desc: i.invoice_date],
+        limit: ^limit
+      )
+    )
+  end
+
+  @doc """
+  Lists payment methods for a tenant.
+  """
+  def list_payment_methods(tenant_id) do
+    Repo.all(
+      from(pm in PrismaticWeb.Billing.Schemas.PaymentMethod,
+        where: pm.tenant_id == ^tenant_id and pm.active == true,
+        order_by: [desc: pm.is_default, desc: pm.inserted_at]
+      )
+    )
+  end
+
+  @doc """
+  Upgrades subscription to new tier.
+  """
+  def upgrade_subscription(%Subscription{} = subscription, new_tier) do
+    with {:ok, _stripe_sub} <-
+           Stripe.Subscription.update(subscription.stripe_subscription_id, %{
+             items: [
+               %{
+                 id: subscription.stripe_subscription_id,
+                 price: get_price_id_for_tier(new_tier)
+               }
+             ],
+             proration_behavior: "create_prorations"
+           }) do
+      update_subscription(subscription, %{
+        tier: new_tier,
+        stripe_price_id: get_price_id_for_tier(new_tier)
+      })
+    end
+  end
+
+  defp get_price_id_for_tier(tier) do
+    # Get from config or environment
+    config = Application.get_env(:prismatic_web, :stripe, %{})
+    price_ids = config[:price_ids] || %{}
+
+    case tier do
+      :starter -> price_ids[:starter_annual] || "price_starter"
+      :professional -> price_ids[:professional_annual] || "price_professional"
+      :enterprise -> price_ids[:enterprise_annual] || "price_enterprise"
+      _ -> "price_professional"
+    end
   end
 
   # Private functions
 
   defp check_feature_access(%Subscription{} = subscription, feature) do
+    tier_config = Subscription.tier_config(subscription.tier)
+    features = tier_config.features
+
     cond do
       not Subscription.active?(subscription) ->
         false
 
       feature == :api ->
-        subscription.api_enabled
+        Map.get(features, :api_access, false)
 
       feature == :investigations ->
         true
 
       feature == :advanced_reports ->
-        subscription.tier in ["professional", "enterprise"]
+        subscription.tier in [:professional, :enterprise]
 
       feature == :multi_user ->
-        subscription.tier in ["professional", "enterprise"]
+        subscription.tier in [:professional, :enterprise]
 
       true ->
         false

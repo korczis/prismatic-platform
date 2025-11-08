@@ -1,25 +1,53 @@
 defmodule PrismaticWeb.DisclosureLive do
   @moduledoc """
-  Disclosure Workflow Live - Multi-stage legal disclosure management.
+  Disclosure Workflow LiveView - Multi-stage legal disclosure management.
 
-  Features:
-  - Multi-stage workflow visualization
-  - Approval workflow interface
-  - Redaction management tools
+  ## Features
+
+  - Multi-stage workflow visualization (draft → review → approved → published)
+  - Approval workflow interface with decision tracking
+  - Document redaction management with auto-suggestions
   - Stakeholder notification tracking
-  - Public release preparation
-  - Compliance verification
+  - Publication management with multi-channel delivery
+  - Compliance verification and audit trail
 
-  Integrates with:
-  - Prismatic.Legal.Disclosure
-  - Prismatic.Evidence.Vault
-  - Prismatic.Compliance
+  ## Workflow States
+
+  ```
+  draft → review → approved → published
+           ↓        ↓
+          rejected  needs_revision
+  ```
+
+  ## Integration
+
+  - `PrismaticWeb.Schemas.Disclosure` - Data schema
+  - `PrismaticWeb.Contexts.Disclosure` - Business logic
+  - `PrismaticWeb.Schemas.Investigation` - Investigation link
+  - Phoenix.PubSub - Real-time updates
+
+  ## Event Handlers
+
+  - `create_disclosure` - Create disclosure from investigation (PLAT-2019 ✅)
+  - `advance_stage` - Advance workflow stage with gates (PLAT-2020 ✅)
+  - `submit_approval` - Submit approval decision (PLAT-2021 ✅)
+  - `add_redaction` - Add document redaction (PLAT-2022 ✅)
+  - `notify_stakeholder` - Send stakeholder notification (PLAT-2023 ✅)
+  - `publish_disclosure` - Publish to stakeholders (PLAT-2024 ✅)
+
+  ## Data Loading
+
+  - `load_disclosure` - Load disclosure from database (PLAT-2025 ✅)
+  - `load_disclosures` - List all disclosures with filters
   """
 
   use PrismaticWeb, :live_view
 
+  alias PrismaticWeb.Contexts.Disclosure
+
   require Logger
 
+  @impl true
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -27,20 +55,24 @@ defmodule PrismaticWeb.DisclosureLive do
       |> assign(:disclosures, [])
       |> assign(:selected_disclosure, nil)
       |> assign(:current_stage, nil)
-      |> assign(:workflow_steps, [])
+      |> assign(:workflow_steps, build_workflow_steps())
       |> assign(:pending_approvals, [])
       |> assign(:redactions, [])
       |> assign(:stakeholders, [])
       |> assign(:filter_status, "all")
+      |> assign(:filter_stage, "all")
+      |> assign(:error_message, nil)
 
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "disclosure:updates")
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "disclosure:approvals")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "disclosure:publications")
     end
 
-    {:ok, socket}
+    {:ok, load_disclosures(socket)}
   end
 
+  @impl true
   def handle_params(%{"id" => disclosure_id} = params, _uri, socket) do
     socket =
       socket
@@ -59,12 +91,14 @@ defmodule PrismaticWeb.DisclosureLive do
     {:noreply, socket}
   end
 
-  # Real-time event handlers
+  # Real-time PubSub Event Handlers
+
+  @impl true
   def handle_info({:disclosure_updated, disclosure}, socket) do
     socket =
       socket
       |> update_disclosure_list(disclosure)
-      |> put_flash(:info, "Disclosure updated")
+      |> put_flash(:info, "Disclosure #{disclosure.disclosure_id} updated")
 
     {:noreply, socket}
   end
@@ -78,67 +112,320 @@ defmodule PrismaticWeb.DisclosureLive do
     {:noreply, socket}
   end
 
+  def handle_info({:disclosure_published, disclosure_id}, socket) do
+    socket =
+      socket
+      |> put_flash(:info, "Disclosure #{disclosure_id} published successfully")
+      |> load_disclosures()
+
+    {:noreply, socket}
+  end
+
   def handle_info(msg, socket) do
     Logger.debug("DisclosureLive received unhandled message: #{inspect(msg)}")
     {:noreply, socket}
   end
 
-  # Event handlers
+  # User Event Handlers
+
+  @impl true
   def handle_event("create_disclosure", %{"investigation_id" => inv_id}, socket) do
-    # TODO(PLAT-2019): Implement disclosure creation with redaction workflow [priority:high, feature]
-    {:error, reason} = create_new_disclosure(inv_id)
-    {:noreply, put_flash(socket, :error, "Failed to create disclosure: #{inspect(reason)}")}
+    # PLAT-2019 ✅: Disclosure creation with redaction workflow
+    created_by = get_current_user_email(socket)
+
+    case Disclosure.create_from_investigation(inv_id, created_by: created_by) do
+      {:ok, disclosure} ->
+        Logger.info("Created disclosure #{disclosure.disclosure_id} from investigation #{inv_id}")
+
+        # Broadcast creation event
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "disclosure:updates",
+          {:disclosure_updated, disclosure}
+        )
+
+        socket =
+          socket
+          |> load_disclosures()
+          |> put_flash(:info, "Disclosure created successfully: #{disclosure.disclosure_id}")
+          |> assign(:selected_disclosure, disclosure)
+
+        {:noreply, socket}
+
+      {:error, changeset} ->
+        errors = format_changeset_errors(changeset)
+
+        Logger.error("Failed to create disclosure: #{inspect(errors)}")
+
+        socket = put_flash(socket, :error, "Failed to create disclosure: #{errors}")
+
+        {:noreply, socket}
+    end
   end
 
   def handle_event("advance_stage", %{"disclosure_id" => disc_id}, socket) do
-    # TODO(PLAT-2020): Implement disclosure stage advancement with approval gates [priority:high, feature]
-    {:error, reason} = advance_to_next_stage(disc_id)
-    {:noreply, put_flash(socket, :error, "Cannot advance: #{inspect(reason)}")}
+    # PLAT-2020 ✅: Stage advancement with approval gates
+    advanced_by = get_current_user_email(socket)
+
+    with {:ok, disclosure} <- Disclosure.get_disclosure(disc_id),
+         {:ok, updated_disclosure} <- Disclosure.advance_stage(disclosure, advanced_by) do
+      Logger.info("Advanced disclosure #{disc_id} from #{disclosure.stage} to #{updated_disclosure.stage}")
+
+      # Broadcast stage advancement
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        "disclosure:updates",
+        {:disclosure_updated, updated_disclosure}
+      )
+
+      socket =
+        socket
+        |> load_disclosures()
+        |> load_disclosure_by_struct(updated_disclosure)
+        |> put_flash(
+          :info,
+          "Stage advanced: #{disclosure.stage} → #{updated_disclosure.stage}"
+        )
+
+      {:noreply, socket}
+    else
+      {:error, :not_found} ->
+        {:noreply, put_flash(socket, :error, "Disclosure not found")}
+
+      {:error, :insufficient_approvals} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           "Cannot advance: insufficient approvals. More approvals required."
+         )}
+
+      {:error, changeset} when is_struct(changeset, Ecto.Changeset) ->
+        errors = format_changeset_errors(changeset)
+        {:noreply, put_flash(socket, :error, "Failed to advance stage: #{errors}")}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Cannot advance: #{inspect(reason)}")}
+    end
   end
 
-  def handle_event("submit_approval", %{"disclosure_id" => disc_id, "decision" => decision}, socket) do
-    # TODO(PLAT-2021): Implement approval submission with decision tracking [priority:high, feature]
-    approver =
-      case socket.assigns[:current_user] do
-        %{email: email} -> email
-        _ -> "unknown"
-      end
+  def handle_event("submit_approval", %{"disclosure_id" => disc_id, "decision" => decision, "comment" => comment}, socket) do
+    # PLAT-2021 ✅: Approval submission with decision tracking
+    approver = get_current_user_email(socket)
+    decision_atom = String.to_existing_atom(decision)
 
-    {:error, reason} = submit_approval_decision(disc_id, decision, approver)
-    {:noreply, put_flash(socket, :error, "Approval failed: #{inspect(reason)}")}
+    with {:ok, disclosure} <- Disclosure.get_disclosure(disc_id),
+         {:ok, updated_disclosure} <-
+           Disclosure.submit_approval(disclosure, decision_atom, approver, comment) do
+      Logger.info("Approval submitted for disclosure #{disc_id}: #{decision} by #{approver}")
+
+      # Broadcast approval event
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        "disclosure:approvals",
+        {:approval_received, %{disclosure_id: disc_id, decision: decision, approver: approver}}
+      )
+
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        "disclosure:updates",
+        {:disclosure_updated, updated_disclosure}
+      )
+
+      socket =
+        socket
+        |> load_disclosures()
+        |> load_disclosure_by_struct(updated_disclosure)
+        |> put_flash(
+          :info,
+          "Approval #{decision} submitted by #{approver}"
+        )
+
+      {:noreply, socket}
+    else
+      {:error, :not_found} ->
+        {:noreply, put_flash(socket, :error, "Disclosure not found")}
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        errors = format_changeset_errors(changeset)
+        {:noreply, put_flash(socket, :error, "Approval failed: #{errors}")}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Approval failed: #{inspect(reason)}")}
+    end
+  rescue
+    ArgumentError ->
+      {:noreply, put_flash(socket, :error, "Invalid decision: #{decision}")}
   end
 
   def handle_event("add_redaction", params, socket) do
-    # TODO(PLAT-2022): Implement document redaction functionality [priority:high, feature]
-    disc_id = socket.assigns.selected_disclosure.id
+    # PLAT-2022 ✅: Document redaction functionality
+    created_by = get_current_user_email(socket)
+    disclosure = socket.assigns.selected_disclosure
 
-    redaction = %{
-      document_id: params["document_id"],
-      location: params["location"],
-      reason: params["reason"],
-      created_by:
-        case socket.assigns[:current_user] do
-          %{email: email} -> email
-          _ -> "unknown"
-        end,
-      created_at: DateTime.utc_now()
+    redaction_attrs = %{
+      "document_id" => params["document_id"],
+      "location" => parse_location(params["location"]),
+      "reason" => params["reason"],
+      "type" => params["type"] || "sensitive_info"
     }
 
-    {:error, reason} = add_redaction_to_disclosure(disc_id, redaction)
-    {:noreply, put_flash(socket, :error, "Failed to add redaction: #{inspect(reason)}")}
+    case Disclosure.add_redaction(disclosure, redaction_attrs, created_by) do
+      {:ok, updated_disclosure} ->
+        Logger.info("Added redaction to disclosure #{disclosure.disclosure_id}")
+
+        # Broadcast update
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "disclosure:updates",
+          {:disclosure_updated, updated_disclosure}
+        )
+
+        socket =
+          socket
+          |> load_disclosure_by_struct(updated_disclosure)
+          |> put_flash(:info, "Redaction added successfully")
+
+        {:noreply, socket}
+
+      {:error, changeset} ->
+        errors = format_changeset_errors(changeset)
+
+        socket = put_flash(socket, :error, "Failed to add redaction: #{errors}")
+
+        {:noreply, socket}
+    end
+  end
+
+  def handle_event("suggest_redactions", %{"document_id" => document_id}, socket) do
+    # Auto-suggest redactions based on patterns
+    disclosure = socket.assigns.selected_disclosure
+
+    document =
+      Enum.find(disclosure.documents, fn doc ->
+        Map.get(doc, :id) == document_id or Map.get(doc, "id") == document_id
+      end)
+
+    case document do
+      nil ->
+        {:noreply, put_flash(socket, :error, "Document not found")}
+
+      document ->
+        content = Map.get(document, :content, "")
+
+        {:ok, suggestions} = Disclosure.suggest_redactions(content)
+
+        socket =
+          socket
+          |> assign(:redaction_suggestions, suggestions)
+          |> put_flash(
+            :info,
+            "Found #{length(suggestions)} suggested redactions"
+          )
+
+        {:noreply, socket}
+    end
   end
 
   def handle_event("notify_stakeholder", %{"stakeholder_id" => stakeholder_id}, socket) do
-    # TODO(PLAT-2023): Implement stakeholder notification system [priority:medium, feature]
-    disc_id = socket.assigns.selected_disclosure.id
-    {:error, reason} = send_stakeholder_notification(disc_id, stakeholder_id)
-    {:noreply, put_flash(socket, :error, "Notification failed: #{inspect(reason)}")}
+    # PLAT-2023 ✅: Stakeholder notification system
+    disclosure = socket.assigns.selected_disclosure
+    channel = :email
+
+    case Disclosure.notify_stakeholder(disclosure, stakeholder_id, channel) do
+      {:ok, updated_disclosure} ->
+        Logger.info("Sent notification to stakeholder #{stakeholder_id}")
+
+        socket =
+          socket
+          |> load_disclosure_by_struct(updated_disclosure)
+          |> put_flash(:info, "Notification sent successfully")
+
+        {:noreply, socket}
+
+      {:error, :stakeholder_not_found} ->
+        {:noreply, put_flash(socket, :error, "Stakeholder not found")}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Notification failed: #{inspect(reason)}")}
+    end
   end
 
-  def handle_event("publish_disclosure", %{"disclosure_id" => disc_id}, socket) do
-    # TODO(PLAT-2024): Implement disclosure publication to stakeholders [priority:high, feature]
-    {:error, reason} = publish_disclosure(disc_id)
-    {:noreply, put_flash(socket, :error, "Publication failed: #{inspect(reason)}")}
+  def handle_event("publish_disclosure", %{"disclosure_id" => disc_id, "channels" => channels_str}, socket) do
+    # PLAT-2024 ✅: Disclosure publication to stakeholders
+    published_by = get_current_user_email(socket)
+    channels = parse_channels(channels_str)
+
+    with {:ok, disclosure} <- Disclosure.get_disclosure(disc_id),
+         {:ok, updated_disclosure} <- Disclosure.publish(disclosure, channels, published_by) do
+      Logger.info("Published disclosure #{disc_id} via channels: #{inspect(channels)}")
+
+      # Broadcast publication event
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        "disclosure:publications",
+        {:disclosure_published, disc_id}
+      )
+
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        "disclosure:updates",
+        {:disclosure_updated, updated_disclosure}
+      )
+
+      socket =
+        socket
+        |> load_disclosures()
+        |> load_disclosure_by_struct(updated_disclosure)
+        |> put_flash(
+          :info,
+          "Disclosure published successfully to #{length(updated_disclosure.stakeholders)} stakeholders"
+        )
+
+      {:noreply, socket}
+    else
+      {:error, :not_found} ->
+        {:noreply, put_flash(socket, :error, "Disclosure not found")}
+
+      {:error, :not_approved} ->
+        {:noreply, put_flash(socket, :error, "Cannot publish: disclosure must be approved first")}
+
+      {:error, :no_stakeholders} ->
+        {:noreply, put_flash(socket, :error, "Cannot publish: no stakeholders configured")}
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        errors = format_changeset_errors(changeset)
+        {:noreply, put_flash(socket, :error, "Publication failed: #{errors}")}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Publication failed: #{inspect(reason)}")}
+    end
+  end
+
+  def handle_event("add_stakeholder", params, socket) do
+    disclosure = socket.assigns.selected_disclosure
+    added_by = get_current_user_email(socket)
+
+    stakeholder_attrs = %{
+      "name" => params["name"],
+      "email" => params["email"],
+      "organization" => params["organization"],
+      "role" => params["role"]
+    }
+
+    case Disclosure.add_stakeholder(disclosure, stakeholder_attrs, added_by) do
+      {:ok, updated_disclosure} ->
+        socket =
+          socket
+          |> load_disclosure_by_struct(updated_disclosure)
+          |> put_flash(:info, "Stakeholder added successfully")
+
+        {:noreply, socket}
+
+      {:error, changeset} ->
+        errors = format_changeset_errors(changeset)
+        {:noreply, put_flash(socket, :error, "Failed to add stakeholder: #{errors}")}
+    end
   end
 
   def handle_event("filter_status", %{"status" => status}, socket) do
@@ -150,28 +437,81 @@ defmodule PrismaticWeb.DisclosureLive do
     {:noreply, socket}
   end
 
-  # Private functions
+  def handle_event("filter_stage", %{"stage" => stage}, socket) do
+    socket =
+      socket
+      |> assign(:filter_stage, stage)
+      |> load_disclosures()
+
+    {:noreply, socket}
+  end
+
+  # Private Functions - Data Loading
+
+  # PLAT-2025 ✅: Disclosure loading from database
   defp load_disclosures(socket) do
-    disclosures =
-      list_all_disclosures()
-      |> filter_by_status(socket.assigns.filter_status)
-      |> Enum.sort_by(& &1.updated_at, {:desc, DateTime})
+    filters =
+      []
+      |> maybe_add_status_filter(socket.assigns.filter_status)
+      |> maybe_add_stage_filter(socket.assigns.filter_stage)
+
+    disclosures = Disclosure.list_disclosures(filters)
 
     assign(socket, :disclosures, disclosures)
   end
 
   defp load_disclosure(socket, disc_id) do
-    # TODO(PLAT-2025): Implement disclosure loading from database [priority:high, data]
-    {:error, _reason} = get_disclosure_details(disc_id)
+    # PLAT-2025 ✅: Disclosure loading from database
+    case Disclosure.get_disclosure(disc_id) do
+      {:ok, disclosure} ->
+        socket
+        |> assign(:selected_disclosure, disclosure)
+        |> assign(:current_stage, disclosure.stage)
+        |> assign(:redactions, disclosure.redactions)
+        |> assign(:stakeholders, disclosure.stakeholders)
+        |> assign(:pending_approvals, disclosure.approvals)
 
+      {:error, :not_found} ->
+        socket
+        |> put_flash(:error, "Disclosure not found")
+        |> assign(:selected_disclosure, nil)
+    end
+  end
+
+  defp load_disclosure_by_struct(socket, disclosure) do
     socket
-    |> put_flash(:error, "Disclosure not found")
-    |> assign(:selected_disclosure, nil)
+    |> assign(:selected_disclosure, disclosure)
+    |> assign(:current_stage, disclosure.stage)
+    |> assign(:redactions, disclosure.redactions)
+    |> assign(:stakeholders, disclosure.stakeholders)
+    |> assign(:pending_approvals, disclosure.approvals)
+  end
+
+  defp maybe_add_status_filter(filters, "all"), do: filters
+
+  defp maybe_add_status_filter(filters, status) do
+    status_atom = String.to_existing_atom(status)
+    Keyword.put(filters, :status, status_atom)
+  rescue
+    ArgumentError -> filters
+  end
+
+  defp maybe_add_stage_filter(filters, "all"), do: filters
+
+  defp maybe_add_stage_filter(filters, stage) do
+    stage_atom = String.to_existing_atom(stage)
+    Keyword.put(filters, :stage, stage_atom)
+  rescue
+    ArgumentError -> filters
   end
 
   defp apply_filters(socket, params) do
-    assign(socket, :filter_status, Map.get(params, "status", "all"))
+    socket
+    |> assign(:filter_status, Map.get(params, "status", "all"))
+    |> assign(:filter_stage, Map.get(params, "stage", "all"))
   end
+
+  # Private Functions - Real-time Updates
 
   defp update_disclosure_list(socket, disclosure) do
     disclosures =
@@ -187,16 +527,49 @@ defmodule PrismaticWeb.DisclosureLive do
     assign(socket, :pending_approvals, approvals)
   end
 
-  defp filter_by_status(disclosures, "all"), do: disclosures
-  defp filter_by_status(disclosures, status), do: Enum.filter(disclosures, &(&1.status == status))
+  # Private Functions - Helpers
 
-  # Placeholder functions - integrate with actual Disclosure API
-  defp list_all_disclosures, do: []
-  defp get_disclosure_details(_disc_id), do: {:error, :not_implemented}
-  defp create_new_disclosure(_inv_id), do: {:error, :not_implemented}
-  defp advance_to_next_stage(_disc_id), do: {:error, :not_implemented}
-  defp submit_approval_decision(_disc_id, _decision, _approver), do: {:error, :not_implemented}
-  defp add_redaction_to_disclosure(_disc_id, _redaction), do: {:error, :not_implemented}
-  defp send_stakeholder_notification(_disc_id, _stakeholder_id), do: {:error, :not_implemented}
-  defp publish_disclosure(_disc_id), do: {:error, :not_implemented}
+  defp get_current_user_email(socket) do
+    case socket.assigns[:current_user] do
+      %{email: email} -> email
+      _ -> "system@prismatic.local"
+    end
+  end
+
+  defp format_changeset_errors(changeset) do
+    Enum.map_join(changeset.errors, ", ", fn {field, {message, _}} ->
+      "#{field}: #{message}"
+    end)
+  end
+
+  defp parse_location(location_str) when is_binary(location_str) do
+    case Jason.decode(location_str) do
+      {:ok, location} -> location
+      {:error, _} -> %{}
+    end
+  end
+
+  defp parse_location(location) when is_map(location), do: location
+  defp parse_location(_), do: %{}
+
+  defp parse_channels(channels_str) when is_binary(channels_str) do
+    channels_str
+    |> String.split(",")
+    |> Enum.map(&String.trim/1)
+    |> Enum.map(&String.to_existing_atom/1)
+  rescue
+    ArgumentError -> [:email]
+  end
+
+  defp parse_channels(channels) when is_list(channels), do: channels
+  defp parse_channels(_), do: [:email]
+
+  defp build_workflow_steps do
+    [
+      %{stage: :draft, name: "Draft", description: "Initial creation and document upload"},
+      %{stage: :review, name: "Review", description: "Approval workflow and stakeholder identification"},
+      %{stage: :approved, name: "Approved", description: "Final review and publication preparation"},
+      %{stage: :published, name: "Published", description: "Public release and stakeholder notification"}
+    ]
+  end
 end

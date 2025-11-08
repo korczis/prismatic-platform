@@ -32,8 +32,19 @@ defmodule Prismatic.Societies.BlackboardBridge do
 
   require Logger
 
-  # Conditionally use Blackboard if available
-  @blackboard_available Code.ensure_loaded?(PrismaticClaude.Blackboard)
+  # Conditionally use Blackboard if available (checked at runtime to avoid compile warnings)
+  defp blackboard_available? do
+    Code.ensure_loaded?(PrismaticClaude.Blackboard)
+  end
+
+  # Safe wrapper for Blackboard calls that avoids compile-time warnings
+  defp call_blackboard(function, args) do
+    if blackboard_available?() do
+      apply(PrismaticClaude.Blackboard, function, args)
+    else
+      :ok
+    end
+  end
 
   @doc """
   Posts a society task start event to the Blackboard.
@@ -54,20 +65,18 @@ defmodule Prismatic.Societies.BlackboardBridge do
     }
 
     # Post to Blackboard as agent trace (if available)
-    if @blackboard_available do
-      PrismaticClaude.Blackboard.record_agent_trace(
-        task_id,
-        "society_#{society_type}",
-        :task_started,
-        # Duration 0 at start
-        0,
-        %{
-          society_context: task_context,
-          coordination_type: :society_task,
-          availability: :coordinating
-        }
-      )
-    end
+    call_blackboard(:record_agent_trace, [
+      task_id,
+      "society_#{society_type}",
+      :task_started,
+      # Duration 0 at start
+      0,
+      %{
+        society_context: task_context,
+        coordination_type: :society_task,
+        availability: :coordinating
+      }
+    ])
 
     # Emit telemetry for monitoring
     :telemetry.execute(
@@ -110,21 +119,19 @@ defmodule Prismatic.Societies.BlackboardBridge do
     }
 
     # Record in Blackboard (if available)
-    if @blackboard_available do
-      PrismaticClaude.Blackboard.record_response_archive(task_id, response, quality_score)
+    call_blackboard(:record_response_archive, [task_id, response, quality_score])
 
-      # Post pattern emergence for learning
-      if quality_score > 0.8 do
-        PrismaticClaude.Blackboard.record_pattern_emergence(
-          :high_quality_society_task,
-          %{
-            society_type: society_type,
-            task_pattern: extract_task_pattern(result),
-            quality_indicators: extract_quality_indicators(result)
-          },
-          quality_score
-        )
-      end
+    # Post pattern emergence for learning
+    if quality_score > 0.8 do
+      call_blackboard(:record_pattern_emergence, [
+        :high_quality_society_task,
+        %{
+          society_type: society_type,
+          task_pattern: extract_task_pattern(result),
+          quality_indicators: extract_quality_indicators(result)
+        },
+        quality_score
+      ])
     end
 
     # Emit telemetry
@@ -187,10 +194,10 @@ defmodule Prismatic.Societies.BlackboardBridge do
     }
 
     # Record coordination decision in Blackboard (if available)
-    if @blackboard_available do
+    if blackboard_available?() do
       # Convert to minimal TaskContext structure that Blackboard expects
       minimal_context = struct(PrismaticClaude.TaskContext, context_data)
-      PrismaticClaude.Blackboard.record_routing_decision(minimal_context, routing_plan)
+      call_blackboard(:record_routing_decision, [minimal_context, routing_plan])
     end
 
     # Broadcast coordination request
@@ -217,23 +224,26 @@ defmodule Prismatic.Societies.BlackboardBridge do
   """
   @spec get_coordination_context(binary()) :: {:ok, map()} | {:error, term()}
   def get_coordination_context(society_id) do
-    if @blackboard_available do
+    if blackboard_available?() do
       # Get recent society activity from Blackboard
       society_memories =
-        PrismaticClaude.Blackboard.get_memories(:agent_trace, :last_24h)
+        apply(PrismaticClaude.Blackboard, :get_memories, [:agent_trace, :last_24h])
         |> Enum.filter(fn {_key, entry} ->
           String.starts_with?(entry.agent_id || "", "society_")
         end)
 
       # Get coordination patterns
       coordination_patterns =
-        PrismaticClaude.Blackboard.search_patterns(:routing_strategy, %{
-          strategy: :society_coordination
-        })
+        apply(PrismaticClaude.Blackboard, :search_patterns, [
+          :routing_strategy,
+          %{
+            strategy: :society_coordination
+          }
+        ])
 
       # Get quality metrics
       quality_patterns =
-        PrismaticClaude.Blackboard.search_patterns(:response_quality)
+        apply(PrismaticClaude.Blackboard, :search_patterns, [:response_quality])
         |> Enum.filter(fn pattern ->
           String.starts_with?(pattern.agent || "", "society_")
         end)
@@ -290,8 +300,8 @@ defmodule Prismatic.Societies.BlackboardBridge do
     try do
       # Test Blackboard connectivity (if available)
       blackboard_status =
-        if @blackboard_available do
-          PrismaticClaude.Blackboard.health_check()
+        if blackboard_available?() do
+          apply(PrismaticClaude.Blackboard, :health_check, [])
         else
           %{status: :not_available, message: "Blackboard module not loaded"}
         end
@@ -304,7 +314,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
 
       status = %{
         blackboard: blackboard_status,
-        blackboard_available: @blackboard_available,
+        blackboard_available: blackboard_available?(),
         pubsub: pubsub_test,
         metrics: metrics,
         status: :healthy,

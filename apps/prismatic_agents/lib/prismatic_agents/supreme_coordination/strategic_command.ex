@@ -193,6 +193,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
 
     # Register with Agent Registry
     agent_metadata = %{
+      id: agent_id,
       type: :strategic_command,
       classification: "INTELLIGENCE_COMMANDER",
       capabilities: ["strategic_planning", "mission_design", "risk_assessment", "phase_coordination"],
@@ -201,19 +202,8 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
       mission_statement: "Design and coordinate complex multi-phase strategic operations"
     }
 
-    case PrismaticAgents.Registry.register_agent(agent_id, agent_metadata) do
-      {:ok, _} -> Logger.info("Strategic Command registered with Agent Registry")
-      {:error, reason} -> Logger.warning("Failed to register Strategic Command: #{inspect(reason)}")
-    end
-
-    # TODO: Commented out old registration code - remove after verification
-    # Registry.register_agent(agent_id, %{
-    #   type: :strategic_command,
-    #   pid: self(),
-    #   capabilities: capabilities(),
-    #   status: :active,
-    #   authority_level: :cosmic_clearance
-    # })
+    PrismaticAgents.Registry.register_agent(self(), agent_metadata)
+    Logger.info("Strategic Command registered with Agent Registry")
 
     # Broadcast agent activation via MCP
     broadcast_mcp_event(:agent_activated, %{

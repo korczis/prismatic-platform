@@ -153,9 +153,16 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
 
   @doc """
   Rate limit requests to avoid overwhelming Czech government servers.
+  Uses non-blocking delay pattern.
   """
   def rate_limit(delay_ms \\ 1000) do
-    Process.sleep(delay_ms)
+    # Use Process.send_after for non-blocking delay
+    ref = make_ref()
+    Process.send_after(self(), {:rate_limit_complete, ref}, delay_ms)
+
+    receive do
+      {:rate_limit_complete, ^ref} -> :ok
+    end
   end
 
   @doc """

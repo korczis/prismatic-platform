@@ -14,6 +14,9 @@ defmodule PrismaticWeb.InvestigationLive do
   use PrismaticWeb, :live_view
 
   alias Prismatic.Societies.Events
+  alias PrismaticWeb.Contexts.InvestigationPlatform
+
+  require Logger
 
   @impl true
   def mount(_params, _session, socket) do
@@ -68,62 +71,124 @@ defmodule PrismaticWeb.InvestigationLive do
     # Set loading state
     socket = assign(socket, :creating_loading, true)
 
-    # Create new investigation society
-    result = InvestigationPlatform.create_investigation_society(name, %{ico: subject})
+    # Create new investigation society with comprehensive error handling
+    case InvestigationPlatform.create_investigation_society(name, %{ico: subject}) do
+      {:ok, society_id, _config} ->
+        # Alpine-Mycelial Integration: Telemetry event for investigation created
+        :telemetry.execute(
+          [:prismatic_web, :investigation, :created],
+          %{
+            timestamp: System.system_time(),
+            investigation_id: society_id
+          },
+          %{
+            user_id: socket.assigns[:current_user][:id],
+            name: name,
+            subject: subject
+          }
+        )
 
-    # TODO(ARCHER-SUPREME-001): Uncomment success clause when implemented [priority:medium, feature]
-    # InvestigationPlatform.create_investigation_society/2 is fully implemented
-    # [priority:high, feature]
-    # Currently this function only returns {:error, :not_implemented}, making the success clause unreachable
-    # {:ok, society_id, _config} ->
-    #   # Alpine-Mycelial Integration: Telemetry event for investigation created
-    #   :telemetry.execute(
-    #     [:prismatic_web, :investigation, :created],
-    #     %{
-    #       timestamp: System.system_time(),
-    #       investigation_id: society_id
-    #     },
-    #     %{
-    #       user_id: socket.assigns[:current_user][:id],
-    #       name: name,
-    #       subject: subject
-    #     }
-    #   )
-    #
-    #   # PubSub broadcast for real-time updates
-    #   Phoenix.PubSub.broadcast(Prismatic.PubSub, "investigations:global", {
-    #     :investigation_created,
-    #     %{id: society_id, name: name, subject: subject, user_id: socket.assigns[:current_user][:id]}
-    #   })
-    #
-    #   socket =
-    #     socket
-    #     |> assign(:creating, false)
-    #     |> assign(:creating_loading, false)
-    #     |> push_navigate(to: ~p"/investigations/#{society_id}")
-    #
-    #   {:noreply, socket}
-    {:error, reason} = result
-    # Alpine-Mycelial Integration: Telemetry event for error
-    :telemetry.execute(
-      [:prismatic_web, :investigation, :error],
-      %{
-        timestamp: System.system_time()
-      },
-      %{
-        user_id: socket.assigns[:current_user][:id],
-        error: reason,
-        action: "create_investigation"
-      }
-    )
+        # PubSub broadcast for real-time updates
+        Phoenix.PubSub.broadcast(Prismatic.PubSub, "investigations:global", {
+          :investigation_created,
+          %{id: society_id, name: name, subject: subject, user_id: socket.assigns[:current_user][:id]}
+        })
 
-    socket =
-      socket
-      |> assign(:creating, false)
-      |> assign(:creating_loading, false)
-      |> put_flash(:error, "Failed to create investigation: #{inspect(reason)}")
+        socket =
+          socket
+          |> assign(:creating, false)
+          |> assign(:creating_loading, false)
+          |> push_navigate(to: ~p"/investigations/#{society_id}")
 
-    {:noreply, socket}
+        {:noreply, socket}
+
+      {:error, :invalid_subject} ->
+        # Subject validation failed (invalid IČO format)
+        :telemetry.execute(
+          [:prismatic_web, :investigation, :creation_failed],
+          %{timestamp: System.system_time()},
+          %{
+            user_id: socket.assigns[:current_user][:id],
+            reason: :invalid_subject,
+            subject: subject
+          }
+        )
+
+        socket =
+          socket
+          |> assign(:creating_loading, false)
+          |> put_flash(:error, "Invalid subject IČO format. Please provide a valid 8-digit company ID.")
+
+        {:noreply, socket}
+
+      {:error, :subject_not_found} ->
+        # Subject doesn't exist in registries
+        :telemetry.execute(
+          [:prismatic_web, :investigation, :creation_failed],
+          %{timestamp: System.system_time()},
+          %{
+            user_id: socket.assigns[:current_user][:id],
+            reason: :subject_not_found,
+            subject: subject
+          }
+        )
+
+        socket =
+          socket
+          |> assign(:creating_loading, false)
+          |> put_flash(:error, "Company IČO #{subject} not found in Czech registries. Please verify the ID.")
+
+        {:noreply, socket}
+
+      {:error, :name_already_exists} ->
+        # Investigation name collision
+        socket =
+          socket
+          |> assign(:creating_loading, false)
+          |> put_flash(:error, "Investigation named '#{name}' already exists. Please choose a different name.")
+
+        {:noreply, socket}
+
+      {:error, :society_creation_failed} ->
+        # Internal society creation error
+        Logger.error("Failed to create investigation society",
+          name: name,
+          subject: subject,
+          user_id: socket.assigns[:current_user][:id]
+        )
+
+        :telemetry.execute(
+          [:prismatic_web, :investigation, :creation_failed],
+          %{timestamp: System.system_time()},
+          %{
+            user_id: socket.assigns[:current_user][:id],
+            reason: :society_creation_failed,
+            name: name
+          }
+        )
+
+        socket =
+          socket
+          |> assign(:creating_loading, false)
+          |> put_flash(:error, "Failed to create investigation. Please try again or contact support.")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        # Unexpected error
+        Logger.error("Unexpected error creating investigation",
+          reason: inspect(reason),
+          name: name,
+          subject: subject
+        )
+
+        socket =
+          socket
+          |> assign(:creating_loading, false)
+          |> put_flash(:error, "An unexpected error occurred. Please try again.")
+
+        {:noreply, socket}
+    end
   end
 
   def handle_event("toggle_create_form", _params, socket) do
@@ -214,59 +279,114 @@ defmodule PrismaticWeb.InvestigationLive do
     # Set loading state
     socket = assign(socket, :evidence_loading, true)
 
-    # Create evidence package
-    result = InvestigationPlatform.create_evidence_package(investigation_id)
+    # Create evidence package with comprehensive error handling
+    case InvestigationPlatform.create_evidence_package(investigation_id) do
+      {:ok, package} ->
+        # Alpine-Mycelial Integration: Telemetry event for evidence package created
+        :telemetry.execute(
+          [:prismatic_web, :investigation, :evidence_package_created],
+          %{
+            timestamp: System.system_time(),
+            investigation_id: investigation_id,
+            package_id: package.package_id
+          },
+          %{
+            user_id: socket.assigns[:current_user][:id]
+          }
+        )
 
-    # TODO(ARCHER-SUPREME-002): Uncomment success clause when implemented [priority:medium, feature]
-    # InvestigationPlatform.create_evidence_package/1 is fully implemented
-    # [priority:high, feature]
-    # Currently this function only returns {:error, :not_implemented}, making the success clause unreachable
-    # {:ok, package} ->
-    #   # Alpine-Mycelial Integration: Telemetry event for evidence package created
-    #   :telemetry.execute(
-    #     [:prismatic_web, :investigation, :evidence_package_created],
-    #     %{
-    #       timestamp: System.system_time(),
-    #       investigation_id: investigation_id,
-    #       package_id: package.package_id
-    #     },
-    #     %{
-    #       user_id: socket.assigns[:current_user][:id]
-    #     }
-    #   )
-    #
-    #   # PubSub broadcast for real-time updates
-    #   Phoenix.PubSub.broadcast(Prismatic.PubSub, "investigations:#{investigation_id}", {
-    #     :evidence_package_created,
-    #     %{package_id: package.package_id, investigation_id: investigation_id}
-    #   })
-    #
-    #   socket =
-    #     socket
-    #     |> assign(:evidence_loading, false)
-    #     |> put_flash(:success, "Evidence package created: #{package.package_id}")
-    #
-    #   {:noreply, socket}
-    {:error, reason} = result
-    # Alpine-Mycelial Integration: Telemetry event for error
-    :telemetry.execute(
-      [:prismatic_web, :investigation, :error],
-      %{
-        timestamp: System.system_time()
-      },
-      %{
-        user_id: socket.assigns[:current_user][:id],
-        error: reason,
-        action: "create_evidence_package"
-      }
-    )
+        # PubSub broadcast for real-time updates
+        Phoenix.PubSub.broadcast(Prismatic.PubSub, "investigations:#{investigation_id}", {
+          :evidence_package_created,
+          %{package_id: package.package_id, investigation_id: investigation_id}
+        })
 
-    socket =
-      socket
-      |> assign(:evidence_loading, false)
-      |> put_flash(:error, "Failed to create package: #{inspect(reason)}")
+        socket =
+          socket
+          |> assign(:evidence_loading, false)
+          |> put_flash(:info, "Evidence package created: #{package.package_id}")
 
-    {:noreply, socket}
+        {:noreply, socket}
+
+      {:error, :investigation_not_found} ->
+        # Investigation doesn't exist
+        Logger.warning("Attempted to create evidence package for non-existent investigation",
+          investigation_id: investigation_id
+        )
+
+        socket =
+          socket
+          |> assign(:evidence_loading, false)
+          |> put_flash(:error, "Investigation not found. It may have been deleted.")
+
+        {:noreply, socket}
+
+      {:error, :insufficient_findings} ->
+        # Not enough data collected yet
+        :telemetry.execute(
+          [:prismatic_web, :investigation, :evidence_package_failed],
+          %{timestamp: System.system_time()},
+          %{
+            investigation_id: investigation_id,
+            reason: :insufficient_findings
+          }
+        )
+
+        socket =
+          socket
+          |> assign(:evidence_loading, false)
+          |> put_flash(
+            :error,
+            "Insufficient findings to create evidence package. Please execute investigation phases first."
+          )
+
+        {:noreply, socket}
+
+      {:error, :investigation_incomplete} ->
+        # Investigation phases not completed
+        socket =
+          socket
+          |> assign(:evidence_loading, false)
+          |> put_flash(:error, "Investigation is incomplete. Complete all phases before generating evidence package.")
+
+        {:noreply, socket}
+
+      {:error, :packaging_failed} ->
+        # Internal packaging error
+        Logger.error("Evidence package creation failed",
+          investigation_id: investigation_id
+        )
+
+        :telemetry.execute(
+          [:prismatic_web, :investigation, :evidence_package_failed],
+          %{timestamp: System.system_time()},
+          %{
+            investigation_id: investigation_id,
+            reason: :packaging_failed
+          }
+        )
+
+        socket =
+          socket
+          |> assign(:evidence_loading, false)
+          |> put_flash(:error, "Failed to create evidence package. Please try again or contact support.")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        # Unexpected error
+        Logger.error("Unexpected error creating evidence package",
+          investigation_id: investigation_id,
+          reason: inspect(reason)
+        )
+
+        socket =
+          socket
+          |> assign(:evidence_loading, false)
+          |> put_flash(:error, "An unexpected error occurred. Please try again.")
+
+        {:noreply, socket}
+    end
   end
 
   # Memory-safe phase validation
@@ -787,25 +907,4 @@ defmodule PrismaticWeb.InvestigationLive do
         "Finding: #{finding.id}"
     end
   end
-end
-
-# TODO(PLAT-001): Implement InvestigationPlatform module with full investigation workflow [priority:high]
-defmodule InvestigationPlatform do
-  @moduledoc """
-  Placeholder module for investigation platform functionality.
-  This module provides stub implementations until the full investigation
-  workflow system is integrated.
-  """
-
-  @doc "Stub: Get investigation findings"
-  def get_findings(_investigation_id), do: []
-
-  @doc "Stub: Create investigation society"
-  def create_investigation_society(_name, _params), do: {:error, :not_implemented}
-
-  @doc "Stub: Execute investigation phase"
-  def execute_phase(_investigation_id, _phase), do: {:error, :not_implemented}
-
-  @doc "Stub: Create evidence package"
-  def create_evidence_package(_investigation_id), do: {:error, :not_implemented}
 end

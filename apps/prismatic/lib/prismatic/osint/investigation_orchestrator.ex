@@ -655,8 +655,15 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
         )
 
         if attempt < max_attempts do
-          Process.sleep(1000 * attempt)
-          query_source_with_retry(investigation, source_name, profile_config, attempt + 1)
+          # Non-blocking exponential backoff
+          backoff_ms = 1000 * attempt
+          ref = make_ref()
+          Process.send_after(self(), {:retry_source_complete, ref}, backoff_ms)
+
+          receive do
+            {:retry_source_complete, ^ref} ->
+              query_source_with_retry(investigation, source_name, profile_config, attempt + 1)
+          end
         else
           result = {:error, {:max_retries, error}}
           send(self(), {:source_result, investigation.investigation_id, source_name, result})

@@ -88,6 +88,8 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.Docs.HealthChecker,
       # Intelligence Export System - Archer Supreme Intelligence Operations
       PrismaticWeb.Intelligence.Exporter,
+      # Billing Subsystem - Stripe integration with fault tolerance
+      PrismaticWeb.Billing.Supervisor,
       # Start to serve requests, typically the last entry
       PrismaticWeb.Endpoint
     ]

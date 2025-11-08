@@ -18,7 +18,7 @@ defmodule PrismaticWeb.EmailInvestigationLiveTest do
 
   alias PrismaticWeb.Contexts.Osint
 
-  @valid_email "korczis@gmail.com"
+  @valid_email "test@example.com"
   @invalid_email "invalid-email"
   @test_email "test@example.com"
 

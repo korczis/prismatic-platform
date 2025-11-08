@@ -33,8 +33,19 @@ defmodule Prismatic.LLM.SocietyBridge do
   require Logger
   alias Prismatic.Societies.Orchestrator
 
-  # Conditionally use Blackboard if available
-  @blackboard_available Code.ensure_loaded?(PrismaticClaude.Blackboard)
+  # Conditionally use Blackboard if available (checked at runtime to avoid compile warnings)
+  defp blackboard_available? do
+    Code.ensure_loaded?(PrismaticClaude.Blackboard)
+  end
+
+  # Safe wrapper for Blackboard calls that avoids compile-time warnings
+  defp call_blackboard(function, args) do
+    if blackboard_available?() do
+      apply(PrismaticClaude.Blackboard, function, args)
+    else
+      :ok
+    end
+  end
 
   @doc """
   Analyzes an LLM response to identify tasks that should be delegated to societies.
@@ -68,19 +79,17 @@ defmodule Prismatic.LLM.SocietyBridge do
 
     if length(task_ids) > 0 do
       # Record delegation event in Blackboard (if available)
-      if @blackboard_available do
-        PrismaticClaude.Blackboard.record_agent_trace(
-          "llm_society_bridge",
-          "llm_society_coordination",
-          :delegation_analysis,
-          0,
-          %{
-            actionable_items: length(actionable_items),
-            delegated_tasks: length(task_ids),
-            societies_involved: get_involved_societies(delegation_plan)
-          }
-        )
-      end
+      call_blackboard(:record_agent_trace, [
+        "llm_society_bridge",
+        "llm_society_coordination",
+        :delegation_analysis,
+        0,
+        %{
+          actionable_items: length(actionable_items),
+          delegated_tasks: length(task_ids),
+          societies_involved: get_involved_societies(delegation_plan)
+        }
+      ])
 
       # Emit telemetry
       :telemetry.execute(
@@ -252,24 +261,22 @@ defmodule Prismatic.LLM.SocietyBridge do
     case Orchestrator.submit_task(:tech_team, task_params) do
       {:ok, task_id} ->
         # Step 4: Record demo workflow in Blackboard (if available)
-        if @blackboard_available do
-          PrismaticClaude.Blackboard.record_pattern_emergence(
-            :llm_society_integration_demo,
-            %{
-              demo_id: demo_id,
-              llm_analysis: llm_analysis,
-              task_id: task_id,
-              workflow_stages: [
-                :llm_analysis,
-                :society_delegation,
-                :blackboard_integration,
-                :ui_streaming
-              ]
-            },
-            # High confidence for demo
-            1.0
-          )
-        end
+        call_blackboard(:record_pattern_emergence, [
+          :llm_society_integration_demo,
+          %{
+            demo_id: demo_id,
+            llm_analysis: llm_analysis,
+            task_id: task_id,
+            workflow_stages: [
+              :llm_analysis,
+              :society_delegation,
+              :blackboard_integration,
+              :ui_streaming
+            ]
+          },
+          # High confidence for demo
+          1.0
+        ])
 
         # Step 5: Broadcast demo events
         Phoenix.PubSub.broadcast(

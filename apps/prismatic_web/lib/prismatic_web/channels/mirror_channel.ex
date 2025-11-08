@@ -234,7 +234,9 @@ defmodule PrismaticWeb.MirrorChannel do
 
     if total_delay > 0 do
       Logger.debug("Mirror: Applying chaos delay #{total_delay}ms")
-      Process.sleep(total_delay)
+      # Use :timer.sleep in isolated context (chaos engineering testing only)
+      # This is acceptable for chaos engineering as it's intentional delay simulation
+      :timer.sleep(total_delay)
     end
   end
 

@@ -104,6 +104,54 @@ Multi-Model Comparison Dashboard, and completed mycelial architecture blueprint.
 **Enforcement**: ABSOLUTE - P0 Priority - 100% Required - No Exceptions
 **Violation**: Causes session context loss - Unacceptable
 
+#### 🔒 Parallel-Safe Context Protocol (MANDATORY - ENFORCED 2025-11-07)
+
+**CRITICAL**: Multi-agent operations REQUIRE parallel-safe context management to prevent race conditions and context overwrites.
+
+**BEFORE writing ANY session context, deliverable, report, or TODO elimination**:
+
+1. **Check** `.claude/session-context/` for latest session file:
+   ```bash
+   LATEST_SESSION=$(ls -t .claude/session-context/*.md 2>/dev/null | head -1)
+   ```
+
+2. **Read** most recent session (by modification time):
+   ```bash
+   if [ -n "$LATEST_SESSION" ]; then
+     echo "⚠️  Existing session detected: $LATEST_SESSION"
+     # Load and coordinate with existing context
+   fi
+   ```
+
+3. **Coordinate** with existing context:
+   - Review what other agents have done
+   - Avoid duplicate work
+   - Merge findings where appropriate
+   - Use unique session names to prevent overwrites
+
+4. **Use unique naming** to prevent collisions:
+   ```
+   .claude/session-context/YYYY-MM-DD-{agent-name}-{unique-id}-session.md
+   Example: 2025-11-07-navy-seal-osint-audit-session.md
+   ```
+
+**Enforcement Rules**:
+- ✅ **ALWAYS** check for latest context before saving
+- ✅ **ALWAYS** read existing context to coordinate work
+- ✅ **ALWAYS** use unique session identifiers
+- ❌ **NEVER** blindly overwrite existing sessions
+- ❌ **NEVER** assume you're the only active agent
+
+**Applies to ALL `.claude/` writes**:
+- `.claude/session-context/` - Session contexts
+- `.claude/todo-eliminations/` - TODO elimination reports
+- `.claude/reports/` - Analysis reports
+- `.claude/deliverables/` - Mission deliverables
+
+**Violation Consequence**: Context loss in parallel agent operations - UNACCEPTABLE
+
+**Priority**: P0 - MANDATORY - Zero Exceptions
+
 See [AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md) Section "MANDATORY CONTEXT MANAGEMENT PROTOCOL" for complete protocol.
 
 ---

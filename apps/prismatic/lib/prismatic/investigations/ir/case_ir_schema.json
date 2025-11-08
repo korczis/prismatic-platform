@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Case IR Schema",
+  "description": "JSON schema for Investigation Case Intermediate Representation",
+  "type": "object",
+  "required": ["title", "entities", "relations"],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Case title or name"
+    },
+    "entities": {
+      "type": "array",
+      "description": "List of entities in the case",
+      "items": {
+        "$ref": "#/definitions/entity"
+      }
+    },
+    "relations": {
+      "type": "array",
+      "description": "List of relations between entities",
+      "items": {
+        "$ref": "#/definitions/relation"
+      }
+    },
+    "notes": {
+      "type": ["string", "null"],
+      "description": "Additional notes or free-text information"
+    }
+  },
+  "definitions": {
+    "entity": {
+      "type": "object",
+      "required": ["type", "value", "normalized"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["email", "company", "person", "url", "phone"],
+          "description": "Type of entity"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Original entity value"
+        },
+        "normalized": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Normalized entity value"
+        },
+        "metadata": {
+          "type": "object",
+          "description": "Additional entity metadata",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "relation": {
+      "type": "object",
+      "required": ["from", "to", "type"],
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source entity identifier"
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Target entity identifier"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["relates_to", "owns", "mentions"],
+          "description": "Type of relation"
+        },
+        "confidence": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Confidence score for the relation"
+        },
+        "metadata": {
+          "type": "object",
+          "description": "Additional relation metadata",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

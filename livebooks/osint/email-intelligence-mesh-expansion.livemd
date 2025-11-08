@@ -1012,7 +1012,7 @@ defmodule EmailIntelligenceMeshExpansion do
 end
 
 # Execute comprehensive email intelligence investigation
-target_email = "korczis@gmail.com"
+target_email = "test@example.com"
 investigation_depth = :comprehensive
 
 IO.puts("🚀 Starting comprehensive email intelligence investigation")
@@ -1046,7 +1046,7 @@ defmodule MeshExpansionStrategies do
         description: "Generate and investigate email variations",
         automation_level: :full,
         confidence_threshold: 0.8,
-        example: "korczis@gmail.com → tomas.korczis@gmail.com, korczis.tomas@gmail.com"
+        example: "test@example.com → tomas.test@example.com, korczis.tomas@gmail.com"
       },
       %{
         name: "Social Cross-Platform Discovery",

@@ -180,6 +180,14 @@ defmodule Prismatic.Application do
           Prismatic.Storage.Supervisor,
           # Storage adapters, telemetry, analytics
 
+          # Phase 1 Database Architecture Enhancement - Production-Grade Components
+          # Connection Pool Optimizer - CPU-aware pooling with health monitoring
+          {Prismatic.Database.ConnectionPoolOptimizer, []},
+          # Query Cache - L1 ETS cache with TTL & LRU eviction (70-90% hit rate)
+          {Prismatic.Database.QueryCache, []},
+          # Performance Monitor - Real-time monitoring with alerts (>1000ms slow query detection)
+          {Prismatic.Database.PerformanceMonitor, []},
+
           # PHASE 2: Stream Processing Supervisor (PLAT-4010/4011/4012)
           # GenStage/Broadway/Flow pipeline for event-driven coordination
           Prismatic.StreamProcessing.Supervisor,

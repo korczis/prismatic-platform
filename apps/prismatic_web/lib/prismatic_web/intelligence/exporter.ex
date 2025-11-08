@@ -168,22 +168,18 @@ defmodule PrismaticWeb.Intelligence.Exporter do
 
   @impl true
   def handle_call({:get_content, export_id}, _from, state) do
-    # TODO(ARCHER-SUPREME-004): Uncomment success clause when load_export_content/1 is implemented [priority:medium, feature]
-    # fully implemented [priority:medium, feature]
-    # Currently this function only returns {:error, :not_implemented}, making the success clause unreachable
-    # {:ok, content} -> {:reply, {:ok, content}, state}
-    {:error, reason} = load_export_content(export_id)
-    {:reply, {:error, reason}, state}
+    case load_export_content(export_id) do
+      {:ok, content} -> {:reply, {:ok, content}, state}
+      {:error, reason} -> {:reply, {:error, reason}, state}
+    end
   end
 
   @impl true
   def handle_call({:delete_export, export_id}, _from, state) do
-    # TODO(ARCHER-SUPREME-005): Uncomment success clause when delete_export_files/1 is implemented [priority:medium, feature]
-    # fully implemented [priority:medium, feature]
-    # Currently this function only returns {:error, :not_implemented}, making the success clause unreachable
-    # :ok -> {:reply, :ok, state}
-    {:error, reason} = delete_export_files(export_id)
-    {:reply, {:error, reason}, state}
+    case delete_export_files(export_id) do
+      :ok -> {:reply, :ok, state}
+      {:error, reason} -> {:reply, {:error, reason}, state}
+    end
   end
 
   @impl true
@@ -445,11 +441,200 @@ defmodule PrismaticWeb.Intelligence.Exporter do
     Logger.info("Cleaning up exports older than #{@default_retention_days} days")
   end
 
-  # Placeholder implementations for file operations
-  defp load_export_history, do: %{}
-  defp find_completed_export(_export_id), do: nil
-  defp list_available_exports(_limit, _offset), do: []
-  defp load_export_content(_export_id), do: {:error, :not_implemented}
-  defp delete_export_files(_export_id), do: {:error, :not_implemented}
+  # File operation implementations
+  defp load_export_history do
+    # Load export history from a JSON manifest file
+    manifest_path = Path.join(@export_root, "manifest.json")
+
+    case File.read(manifest_path) do
+      {:ok, content} ->
+        case Jason.decode(content) do
+          {:ok, history} -> history
+          {:error, _reason} -> %{}
+        end
+
+      {:error, :enoent} ->
+        %{}
+
+      {:error, _reason} ->
+        Logger.warning("Failed to load export history from #{manifest_path}")
+        %{}
+    end
+  end
+
+  defp find_completed_export(export_id) do
+    # Try to find export file and return its metadata
+    case find_export_file(export_id) do
+      {:ok, file_path} ->
+        case File.stat(file_path) do
+          {:ok, stat} ->
+            %{
+              export_id: export_id,
+              status: :completed,
+              file_path: file_path,
+              file_size: stat.size,
+              completed_at: stat.mtime,
+              created_at: stat.ctime
+            }
+
+          {:error, _reason} ->
+            nil
+        end
+
+      {:error, _reason} ->
+        nil
+    end
+  end
+
+  defp list_available_exports(limit, offset) do
+    # Walk export directory and collect export metadata
+    if File.exists?(@export_root) do
+      exports =
+        @export_root
+        |> list_export_files_recursive()
+        |> Enum.map(&extract_export_metadata/1)
+        |> Enum.reject(&is_nil/1)
+        |> Enum.sort_by(& &1.completed_at, {:desc, DateTime})
+        |> Enum.drop(offset)
+        |> Enum.take(limit)
+
+      exports
+    else
+      []
+    end
+  end
+
+  defp list_export_files_recursive(directory) do
+    case File.ls(directory) do
+      {:ok, entries} ->
+        Enum.flat_map(entries, fn entry ->
+          path = Path.join(directory, entry)
+
+          cond do
+            File.regular?(path) and String.starts_with?(Path.basename(path), "prismatic-intel-export-") ->
+              [path]
+
+            File.dir?(path) ->
+              list_export_files_recursive(path)
+
+            true ->
+              []
+          end
+        end)
+
+      {:error, _reason} ->
+        []
+    end
+  end
+
+  defp extract_export_metadata(file_path) do
+    # Extract export ID from filename
+    filename = Path.basename(file_path)
+
+    case Regex.run(~r/prismatic-intel-export-(.+)\.json$/, filename) do
+      [_, export_id] ->
+        case File.stat(file_path) do
+          {:ok, stat} ->
+            %{
+              export_id: export_id,
+              status: :completed,
+              file_path: file_path,
+              file_size: stat.size,
+              completed_at: stat.mtime,
+              created_at: stat.ctime
+            }
+
+          {:error, _reason} ->
+            nil
+        end
+
+      nil ->
+        nil
+    end
+  end
+
+  defp load_export_content(export_id) do
+    with :ok <- validate_export_id(export_id),
+         {:ok, file_path} <- find_export_file(export_id),
+         {:ok, content} <- File.read(file_path) do
+      {:ok, content}
+    else
+      {:error, :invalid_export_id} -> {:error, :invalid_export_id}
+      {:error, :export_not_found} -> {:error, :export_not_found}
+      {:error, :enoent} -> {:error, :export_not_found}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp delete_export_files(export_id) do
+    with :ok <- validate_export_id(export_id),
+         {:ok, file_path} <- find_export_file(export_id) do
+      case File.rm(file_path) do
+        :ok -> :ok
+        {:error, :enoent} -> :ok
+        {:error, reason} -> {:error, reason}
+      end
+    else
+      {:error, :invalid_export_id} -> {:error, :invalid_export_id}
+      {:error, :export_not_found} -> :ok
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp validate_export_id(export_id) when is_binary(export_id) do
+    # Export ID format: timestamp-random (e.g., "1234567890-a1b2c3d4")
+    case String.split(export_id, "-") do
+      [timestamp, random] when byte_size(timestamp) > 0 and byte_size(random) > 0 ->
+        :ok
+
+      _ ->
+        {:error, :invalid_export_id}
+    end
+  end
+
+  defp validate_export_id(_), do: {:error, :invalid_export_id}
+
+  defp find_export_file(export_id) do
+    # Search for the export file in the export directory structure
+    # Format: .claude/exports/YYYY/MM/DD/prismatic-intel-export-{export_id}.json
+    filename = "prismatic-intel-export-#{export_id}.json"
+
+    # Try to find the file by walking the export directory
+    case find_file_recursive(@export_root, filename) do
+      {:ok, file_path} -> {:ok, file_path}
+      {:error, :not_found} -> {:error, :export_not_found}
+    end
+  end
+
+  defp find_file_recursive(directory, filename) do
+    if File.exists?(directory) do
+      case File.ls(directory) do
+        {:ok, entries} ->
+          Enum.find_value(entries, {:error, :not_found}, fn entry ->
+            path = Path.join(directory, entry)
+
+            cond do
+              File.regular?(path) and Path.basename(path) == filename ->
+                {:ok, path}
+
+              File.dir?(path) ->
+                case find_file_recursive(path, filename) do
+                  {:ok, found_path} -> {:ok, found_path}
+                  {:error, :not_found} -> nil
+                end
+
+              true ->
+                nil
+            end
+          end)
+
+        {:error, _reason} ->
+          {:error, :not_found}
+      end
+    else
+      {:error, :not_found}
+    end
+  end
+
   defp save_export_result(_export_id, _result), do: :ok
 end

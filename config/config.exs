@@ -542,6 +542,45 @@ config :prismatic_web, PrismaticWeb.Repo,
   migration_foreign_key: [column: :id, type: :binary_id],
   migration_timestamps: [type: :utc_datetime_usec]
 
+# ============================================================================
+# CUSTOMER DISCOVERY CALENDAR INTEGRATION
+# ============================================================================
+# Calendar API configuration for interview scheduling
+config :prismatic_web, :calendar,
+  # Calendar provider: :google_calendar or :calendly
+  provider: System.get_env("CALENDAR_PROVIDER") || "google_calendar",
+  # Google Calendar configuration
+  google_calendar: %{
+    client_id: System.get_env("GOOGLE_CALENDAR_CLIENT_ID"),
+    client_secret: System.get_env("GOOGLE_CALENDAR_CLIENT_SECRET"),
+    refresh_token: System.get_env("GOOGLE_CALENDAR_REFRESH_TOKEN"),
+    calendar_id: System.get_env("GOOGLE_CALENDAR_CALENDAR_ID") || "primary",
+    # Meeting provider: google_meet, zoom, or teams
+    meeting_provider: System.get_env("MEETING_PROVIDER") || "google_meet"
+  },
+  # Calendly configuration
+  calendly: %{
+    api_key: System.get_env("CALENDLY_API_KEY"),
+    org_uri: System.get_env("CALENDLY_ORG_URI"),
+    user_uri: System.get_env("CALENDLY_USER_URI"),
+    event_type_uuid: System.get_env("CALENDLY_EVENT_TYPE_UUID")
+  },
+  # Default interview settings
+  defaults: %{
+    duration_minutes: 30,
+    time_zone: "America/New_York",
+    interviewer_email: System.get_env("DEFAULT_INTERVIEWER_EMAIL") || "team@prismatic.com"
+  },
+  # Business hours validation (Eastern Time)
+  business_hours: %{
+    start_hour: 9,
+    # 9 AM ET
+    end_hour: 17,
+    # 5 PM ET
+    days: [1, 2, 3, 4, 5]
+    # Monday-Friday
+  }
+
 config :prismatic_web, :llm,
   # Enable/disable streaming globally
   streaming_enabled: true,

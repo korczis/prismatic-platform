@@ -16,7 +16,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
   @impl true
   def mount(params, _session, socket) do
     # Mock user for testing
-    user = %{id: "test_user_id", email: "korczis@gmail.com", name: "Tomas Korcak", role: "admin"}
+    user = %{id: "test_user_id", email: "test@example.com", name: "Tomas Korcak", role: "admin"}
 
     # Get initial category from params or default to dashboard
     category =

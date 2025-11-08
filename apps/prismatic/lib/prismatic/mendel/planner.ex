@@ -582,14 +582,14 @@ defmodule Prismatic.Mendel.Planner do
   end
 
   defp assess_risks(tasks, dependencies, strategy) do
-    %{
+    component_risks = %{
       complexity_risk: assess_complexity_risk(tasks),
       dependency_risk: assess_dependency_risk(dependencies),
       strategy_risk: assess_strategy_risk(strategy, tasks),
-      external_service_risk: assess_external_service_risk(tasks),
-      # TODO(PLAT-3003): Calculate overall risk from component risks [priority:low, planning]
-      overall_risk: :medium
+      external_service_risk: assess_external_service_risk(tasks)
     }
+
+    Map.put(component_risks, :overall_risk, calculate_overall_risk(component_risks))
   end
 
   defp assess_complexity_risk(tasks) do
@@ -637,6 +637,18 @@ defmodule Prismatic.Mendel.Planner do
       count >= 3 and count <= 5 -> :medium
       true -> :high
     end
+  end
+
+  defp calculate_overall_risk(component_risks) do
+    # Calculate overall risk as the maximum risk level across all components
+    # Risk hierarchy: :none < :low < :medium < :high
+    risk_levels = [:none, :low, :medium, :high]
+
+    component_risks
+    |> Map.values()
+    |> Enum.map(fn risk -> Enum.find_index(risk_levels, &(&1 == risk)) || 0 end)
+    |> Enum.max(fn -> 0 end)
+    |> then(&Enum.at(risk_levels, &1, :low))
   end
 
   defp generate_plan_id do

@@ -43,6 +43,9 @@ defmodule Prismatic.Mendel.Supervisor do
   def init(opts) do
     Logger.info("🧬 Mendel Supervisor: Starting unified engine ecosystem")
 
+    # Store supervisor start time for uptime calculation
+    :persistent_term.put({__MODULE__, :start_time}, System.monotonic_time(:second))
+
     children = [
       # Core Mendel Engine
       {Prismatic.Mendel, opts},
@@ -135,7 +138,14 @@ defmodule Prismatic.Mendel.Supervisor do
   end
 
   defp get_uptime_seconds do
-    # TODO(PLAT-3012): Track actual supervisor uptime using Process.info [priority:low, monitoring]
-    0
+    # Calculate supervisor uptime from stored start time
+    case :persistent_term.get({__MODULE__, :start_time}, nil) do
+      nil ->
+        # Supervisor not yet initialized or start time not stored
+        0
+
+      start_time ->
+        System.monotonic_time(:second) - start_time
+    end
   end
 end

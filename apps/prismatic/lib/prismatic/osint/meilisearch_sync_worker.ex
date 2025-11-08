@@ -320,8 +320,13 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
           "Retry attempt #{attempt}/#{@max_retries} after #{backoff}ms - reason: #{inspect(reason)}"
         )
 
-        Process.sleep(backoff)
-        retry_with_backoff(fun, attempt + 1)
+        # Non-blocking exponential backoff using Process.send_after
+        ref = make_ref()
+        Process.send_after(self(), {:retry_backoff_complete, ref}, backoff)
+
+        receive do
+          {:retry_backoff_complete, ^ref} -> retry_with_backoff(fun, attempt + 1)
+        end
 
       {:error, reason} ->
         Logger.error("Max retries (#{@max_retries}) exceeded - final error: #{inspect(reason)}")
