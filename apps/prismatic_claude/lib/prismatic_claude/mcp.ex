@@ -352,8 +352,9 @@ defmodule PrismaticClaude.MCP do
     execute_parallel_routing(context, %{agents: agents})
     |> case do
       {:ok, response} ->
-        # TODO(PLAT-2087): Add consensus scoring and confidence metrics [priority:low, feature]
-        enhanced = Map.put(response, :consensus_score, 0.85)
+        # Calculate consensus score based on successful agent responses
+        consensus_score = calculate_consensus_score(response, agents)
+        enhanced = Map.put(response, :consensus_score, consensus_score)
         {:ok, enrich_response(enhanced, context, %{strategy: :ensemble, agents: agents})}
 
       error ->
@@ -590,6 +591,19 @@ defmodule PrismaticClaude.MCP do
         agents: agents
       }
     }
+  end
+
+  defp calculate_consensus_score(response, agents) do
+    # Calculate consensus score as ratio of successful responses to total agents
+    # Score ranges from 0.0 (no consensus) to 1.0 (full consensus)
+    agent_count = Map.get(response, :agent_count, 0)
+    total_agents = length(agents)
+
+    if total_agents > 0 do
+      Float.round(agent_count / total_agents, 2)
+    else
+      0.0
+    end
   end
 
   defp enrich_response(response, %TaskContext{} = context, routing_metadata) do

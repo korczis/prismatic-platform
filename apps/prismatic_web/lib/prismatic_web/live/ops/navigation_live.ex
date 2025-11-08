@@ -318,12 +318,33 @@ defmodule PrismaticWeb.Ops.NavigationLive do
   end
 
   defp load_favorites do
-    # TODO(PLAT-1290): Load from user preferences or database [priority:low, data]
-    []
+    # Load favorites from ETS (session-local storage)
+    # In a full implementation, this would load from user preferences in database
+    case :ets.whereis(:ops_navigation_favorites) do
+      :undefined ->
+        :ets.new(:ops_navigation_favorites, [:set, :public, :named_table])
+        []
+
+      _table ->
+        case :ets.lookup(:ops_navigation_favorites, :user_favorites) do
+          [{:user_favorites, favorites}] -> favorites
+          [] -> []
+        end
+    end
   end
 
-  defp save_favorites(_favorites) do
-    # TODO(PLAT-1291): Save to user preferences or database [priority:low, data]
+  defp save_favorites(favorites) when is_list(favorites) do
+    # Save favorites to ETS (session-local storage)
+    # In a full implementation, this would persist to user preferences in database
+    case :ets.whereis(:ops_navigation_favorites) do
+      :undefined ->
+        :ets.new(:ops_navigation_favorites, [:set, :public, :named_table])
+
+      _table ->
+        :ok
+    end
+
+    :ets.insert(:ops_navigation_favorites, {:user_favorites, favorites})
     :ok
   end
 

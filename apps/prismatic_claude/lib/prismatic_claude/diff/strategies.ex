@@ -492,9 +492,16 @@ defmodule PrismaticClaude.Diff.Strategies do
   end
 
   defp calculate_impact_analysis(resolved_entries) do
+    total_size_change =
+      Enum.reduce(resolved_entries, 0, fn entry, acc ->
+        current_size = byte_size(entry.current_content || "")
+        proposed_size = byte_size(entry.proposed_content || "")
+        acc + (proposed_size - current_size)
+      end)
+
     %{
       files_changed: length(resolved_entries),
-      total_size_change: 0,  # TODO(PLAT-2068): Calculate actual size changes [priority:low, feature]
+      total_size_change: total_size_change,
       critical_files_affected: count_critical_files(resolved_entries),
       estimated_risk_level: assess_risk_level(resolved_entries)
     }

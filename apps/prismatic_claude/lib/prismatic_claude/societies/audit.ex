@@ -421,9 +421,13 @@ defmodule PrismaticClaude.Societies.Audit do
     end
   end
 
-  defp get_file_size(_path) do
-    # TODO(PLAT-2051): Implement file size retrieval from storage [priority:low, feature]
-    0
+  defp get_file_size(path) when is_binary(path) do
+    # Get file size from filesystem
+    # Returns 0 if file doesn't exist or can't be accessed
+    case File.stat(path) do
+      {:ok, %File.Stat{size: size}} -> size
+      {:error, _} -> 0
+    end
   end
 
   defp collect_bundle_data(_session_id, _include_results, _include_diffs) do
