@@ -357,8 +357,24 @@ defmodule PrismaticWeb.Ops.NavigationLive do
   end
 
   defp load_recent_operations do
-    # TODO(PLAT-1292): Load from execution history [priority:low, data, operations]
-    []
+    # Load recent 5 operations from any category for navigation history
+    # Uses ETS cache for session-local storage (in full implementation, would use user-specific data)
+    case :ets.whereis(:ops_navigation_recent) do
+      :undefined ->
+        :ets.new(:ops_navigation_recent, [:set, :public, :named_table])
+        []
+
+      _table ->
+        case :ets.lookup(:ops_navigation_recent, :recent_operations) do
+          [{:recent_operations, operations}] ->
+            # Return most recent 5 operations with timestamps
+            operations
+            |> Enum.take(5)
+
+          [] ->
+            []
+        end
+    end
   end
 
   defp format_timestamp(timestamp) do

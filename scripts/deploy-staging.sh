@@ -80,7 +80,7 @@ create_apps() {
     log_warning "App 'prismatic-staging' already exists, skipping creation"
   else
     log_info "Creating prismatic-staging app..."
-    fly apps create prismatic-staging --org personal --region fra
+    fly apps create prismatic-staging --org personal
     log_success "Created prismatic-staging"
   fi
 
@@ -88,7 +88,7 @@ create_apps() {
     log_warning "App 'prismatic-db-staging' already exists, skipping creation"
   else
     log_info "Creating prismatic-db-staging app..."
-    fly apps create prismatic-db-staging --org personal --region fra
+    fly apps create prismatic-db-staging --org personal
     log_success "Created prismatic-db-staging"
   fi
 
@@ -96,7 +96,7 @@ create_apps() {
     log_warning "App 'prismatic-meilisearch-staging' already exists, skipping creation"
   else
     log_info "Creating prismatic-meilisearch-staging app..."
-    fly apps create prismatic-meilisearch-staging --org personal --region fra
+    fly apps create prismatic-meilisearch-staging --org personal
     log_success "Created prismatic-meilisearch-staging"
   fi
 }

@@ -574,8 +574,8 @@ defmodule PrismaticWeb.Webhooks.StripeController do
         ]
       }
 
-      # TODO(PLAT-8002): Replace with actual HTTP client (Finch, HTTPoison, etc.) [priority:medium, infrastructure]
-      case mock_post_to_slack(slack_webhook_url, payload) do
+      # POST to Slack webhook using Finch HTTP client
+      case post_to_slack(slack_webhook_url, payload) do
         {:ok, _response} ->
           {:ok, %{channel: :slack, webhook: slack_webhook_url}}
 
@@ -587,13 +587,24 @@ defmodule PrismaticWeb.Webhooks.StripeController do
     end
   end
 
-  defp mock_post_to_slack(_url, _payload) do
-    # Simulate occasional failures for testing (5% chance)
-    if :rand.uniform(100) <= 5 do
-      {:error, :connection_timeout}
-    else
-      Logger.debug("Mock Slack notification sent")
-      {:ok, %{status: 200}}
+  defp post_to_slack(url, payload) do
+    headers = [{"Content-Type", "application/json"}]
+    body = Jason.encode!(payload)
+
+    request = Finch.build(:post, url, headers, body)
+
+    case Finch.request(request, PrismaticWeb.Finch) do
+      {:ok, %Finch.Response{status: status, body: response_body}} when status in 200..299 ->
+        Logger.debug("Slack notification sent successfully", status: status)
+        {:ok, %{status: status, body: response_body}}
+
+      {:ok, %Finch.Response{status: status, body: response_body}} ->
+        Logger.warning("Slack notification failed with HTTP error", status: status, body: response_body)
+        {:error, {:http_error, status, response_body}}
+
+      {:error, reason} ->
+        Logger.error("Slack notification failed with network error", reason: inspect(reason))
+        {:error, reason}
     end
   end
 

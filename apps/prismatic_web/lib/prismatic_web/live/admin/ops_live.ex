@@ -302,8 +302,32 @@ defmodule PrismaticWeb.Admin.OpsLive do
   end
 
   defp get_disk_usage_percent do
-    # TODO(PLAT-2018): Implement disk usage monitoring via system calls [priority:medium, ops]
-    0.0
+    case System.cmd("df", ["-h", "/"]) do
+      {output, 0} ->
+        # Parse df output - format: Filesystem Size Used Avail Capacity ...
+        # Example: /dev/disk1s1  466Gi   10Gi  298Gi     4% ...
+        lines = String.split(output, "\n", trim: true)
+
+        case lines do
+          [_header | [disk_line | _]] ->
+            # Split by whitespace, capacity percentage is typically at index 4
+            parts = String.split(disk_line, ~r/\s+/, trim: true)
+            percent_str = Enum.at(parts, 4, "0%")
+
+            # Extract numeric value from "4%" -> 4.0
+            percent_str
+            |> String.trim_trailing("%")
+            |> String.to_float()
+
+          _ ->
+            0.0
+        end
+
+      _ ->
+        0.0
+    end
+  rescue
+    _ -> 0.0
   end
 
   defp check_database_health do

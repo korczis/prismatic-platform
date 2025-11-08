@@ -84,12 +84,35 @@ defmodule PrismaticWeb.Ops.OperationLive do
   end
 
   @impl true
-  def handle_event("update_status", %{"status" => status}, socket) do
-    # TODO(PLAT-001): Implement update_operation_status/3 function [priority:medium]
-    _ = status
-    socket = put_flash(socket, :info, "Status update feature coming soon")
+  def handle_event("update_status", %{"status" => status_str}, socket) do
+    operation_id = socket.assigns.operation.id
+    user = socket.assigns.current_user
 
-    {:noreply, socket}
+    # Convert string status to atom (validated by Operation schema)
+    status_atom = String.to_existing_atom(status_str)
+
+    case PrismaticWeb.Ops.update_operation(user, operation_id, %{status: status_atom}) do
+      {:ok, updated_operation} ->
+        socket =
+          socket
+          |> assign(:operation, updated_operation)
+          |> put_flash(:info, "Operation status updated to #{status_str}")
+
+        {:noreply, socket}
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        errors = translate_changeset_errors(changeset)
+        socket = put_flash(socket, :error, "Failed to update status: #{errors}")
+        {:noreply, socket}
+
+      {:error, reason} ->
+        socket = put_flash(socket, :error, "Failed to update status: #{inspect(reason)}")
+        {:noreply, socket}
+    end
+  rescue
+    ArgumentError ->
+      socket = put_flash(socket, :error, "Invalid status value: #{status_str}")
+      {:noreply, socket}
   end
 
   @impl true
@@ -533,6 +556,16 @@ defmodule PrismaticWeb.Ops.OperationLive do
 
   defp format_datetime(datetime) do
     Calendar.strftime(datetime, "%Y-%m-%d %H:%M:%S UTC")
+  end
+
+  defp translate_changeset_errors(changeset) do
+    Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
+      Enum.reduce(opts, msg, fn {key, value}, acc ->
+        String.replace(acc, "%{#{key}}", to_string(value))
+      end)
+    end)
+    |> Enum.map(fn {field, errors} -> "#{field}: #{Enum.join(errors, ", ")}" end)
+    |> Enum.join("; ")
   end
 
   # Component placeholders - these will be implemented as separate components
