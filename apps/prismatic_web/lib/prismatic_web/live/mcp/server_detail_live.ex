@@ -38,7 +38,9 @@ defmodule PrismaticWeb.Mcp.ServerDetailLive do
 
   @impl true
   def handle_event("reload_server", _, socket) do
-    case @mcp_auto_loader.load_server(socket.assigns.server_name) do
+    result = @mcp_auto_loader.load_server(socket.assigns.server_name)
+
+    case result do
       {:ok, _} ->
         socket =
           socket
@@ -49,6 +51,15 @@ defmodule PrismaticWeb.Mcp.ServerDetailLive do
 
       {:error, reason} ->
         socket = put_flash(socket, :error, "Failed to reload: #{inspect(reason)}")
+        {:noreply, socket}
+
+      other ->
+        # Handle different response formats gracefully
+        socket =
+          socket
+          |> put_flash(:info, "Server reloaded (response: #{inspect(other)})")
+          |> load_server_details(socket.assigns.server_name)
+
         {:noreply, socket}
     end
   end

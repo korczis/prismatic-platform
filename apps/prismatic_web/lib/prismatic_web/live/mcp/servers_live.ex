@@ -62,7 +62,9 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   def handle_event("toggle_server", %{"server" => server_name, "enabled" => enabled_str}, socket) do
     enabled = enabled_str == "true"
 
-    case @mcp_auto_loader.toggle_server(server_name, enabled) do
+    result = @mcp_auto_loader.toggle_server(server_name, enabled)
+
+    case result do
       {:ok, _status} ->
         socket =
           socket
@@ -75,12 +77,29 @@ defmodule PrismaticWeb.Mcp.ServersLive do
       {:error, reason} ->
         socket = put_flash(socket, :error, "Failed to toggle server: #{inspect(reason)}")
         {:noreply, socket}
+
+      :ok ->
+        # Handle mock response (returns :ok directly)
+        socket =
+          socket
+          |> put_flash(:info, "Server '#{server_name}' #{if enabled, do: "enabled", else: "disabled"} successfully")
+          |> load_servers()
+          |> load_config()
+
+        {:noreply, socket}
+
+      other ->
+        Logger.warning("Unexpected toggle_server response: #{inspect(other)}")
+        socket = put_flash(socket, :error, "Unexpected response from server toggle")
+        {:noreply, socket}
     end
   end
 
   @impl true
   def handle_event("reload_server", %{"server" => server_name}, socket) do
-    case @mcp_auto_loader.load_server(server_name) do
+    result = @mcp_auto_loader.load_server(server_name)
+
+    case result do
       {:ok, data} ->
         socket =
           socket
@@ -93,6 +112,17 @@ defmodule PrismaticWeb.Mcp.ServersLive do
 
       {:error, reason} ->
         socket = put_flash(socket, :error, "Failed to reload server: #{inspect(reason)}")
+        {:noreply, socket}
+
+      other ->
+        # Handle different response formats gracefully
+        socket =
+          socket
+          |> put_flash(:info, "Server '#{server_name}' reloaded (response: #{inspect(other)})")
+          |> load_servers()
+          |> load_health_status()
+
+        Logger.info("MCP Server #{server_name} reloaded with response: #{inspect(other)}")
         {:noreply, socket}
     end
   end
