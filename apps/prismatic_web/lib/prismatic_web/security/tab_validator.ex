@@ -79,11 +79,36 @@ defmodule PrismaticWeb.Security.TabValidator do
   ]
 
   @typedoc "Valid tab type atoms"
-  @type tab_type :: :details | :edit | :test | :versions | :analytics |
-                    :overview | :settings | :logs | :health | :metrics | :status | :config |
-                    :list | :grid | :table | :timeline | :chart | :raw | :export |
-                    :users | :roles | :permissions | :audit | :security |
-                    :code | :docs | :api | :debug | :tools
+  @type tab_type ::
+          :details
+          | :edit
+          | :test
+          | :versions
+          | :analytics
+          | :overview
+          | :settings
+          | :logs
+          | :health
+          | :metrics
+          | :status
+          | :config
+          | :list
+          | :grid
+          | :table
+          | :timeline
+          | :chart
+          | :raw
+          | :export
+          | :users
+          | :roles
+          | :permissions
+          | :audit
+          | :security
+          | :code
+          | :docs
+          | :api
+          | :debug
+          | :tools
 
   @doc """
   Validates a tab string and safely converts to atom.
@@ -159,8 +184,7 @@ defmodule PrismaticWeb.Security.TabValidator do
       :overview
   """
   @spec validate_with_fallback(String.t(), tab_type()) :: tab_type()
-  def validate_with_fallback(tab_string, default_tab)
-      when is_binary(tab_string) and is_atom(default_tab) do
+  def validate_with_fallback(tab_string, default_tab) when is_binary(tab_string) and is_atom(default_tab) do
     case validate(tab_string) do
       {:ok, tab_atom} -> tab_atom
       {:error, :invalid_tab} -> default_tab

@@ -53,9 +53,22 @@ defmodule PrismaticWeb.Security.EntityTypeValidator do
   ]
 
   @typedoc "Valid entity type atoms"
-  @type entity_type :: :agent | :society | :user | :system | :task | :workflow |
-                       :coordination | :collaboration | :execution | :investigation |
-                       :analysis | :report | :evidence | :modality | :trait
+  @type entity_type ::
+          :agent
+          | :society
+          | :user
+          | :system
+          | :task
+          | :workflow
+          | :coordination
+          | :collaboration
+          | :execution
+          | :investigation
+          | :analysis
+          | :report
+          | :evidence
+          | :modality
+          | :trait
 
   @doc """
   Validates an entity type string and safely converts to atom.

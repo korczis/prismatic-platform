@@ -1,6 +1,7 @@
 defmodule PrismaticWeb.Security.EntityTypeValidatorPropertyTest do
   use ExUnit.Case, async: true
   use PropCheck
+
   import PropCheck
 
   alias PrismaticWeb.Security.EntityTypeValidator
@@ -18,7 +19,7 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorPropertyTest do
 
         # Should not increase atom count significantly
         # (small increases allowed for system activity)
-        (final_count - initial_count) <= 5
+        final_count - initial_count <= 5
       end
     end
 
@@ -73,7 +74,7 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorPropertyTest do
         results = for _i <- 1..10, do: EntityTypeValidator.validate(string)
 
         # All results should be identical
-        Enum.uniq(results) |> length() == 1
+        results |> Enum.uniq() |> length() == 1
       end
     end
 
@@ -84,7 +85,8 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorPropertyTest do
           _result = EntityTypeValidator.validate(binary)
           true
         rescue
-          _ -> true  # Allowed to raise for non-string input
+          # Allowed to raise for non-string input
+          _ -> true
         end
       end
     end
@@ -94,23 +96,25 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorPropertyTest do
         parent = self()
 
         # Spawn concurrent validations
-        tasks = for {string, id} <- [{string1, 1}, {string2, 2}, {string3, 3}] do
-          Task.async(fn ->
-            result = EntityTypeValidator.validate(string)
-            send(parent, {:result, id, result})
-            result
-          end)
-        end
+        tasks =
+          for {string, id} <- [{string1, 1}, {string2, 2}, {string3, 3}] do
+            Task.async(fn ->
+              result = EntityTypeValidator.validate(string)
+              send(parent, {:result, id, result})
+              result
+            end)
+          end
 
         # Wait for completion
         concurrent_results = Enum.map(tasks, &Task.await/1)
 
         # Collect results in order
-        ordered_results = for id <- 1..3 do
-          receive do
-            {:result, ^id, result} -> result
+        ordered_results =
+          for id <- 1..3 do
+            receive do
+              {:result, ^id, result} -> result
+            end
           end
-        end
 
         # Results should be consistent
         concurrent_results == ordered_results
@@ -139,7 +143,8 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorPropertyTest do
 
         # Only exact match should succeed
         valid_count = Enum.count(results, &match?({:ok, _}, &1))
-        valid_count == 0  # None of the malicious variants should pass
+        # None of the malicious variants should pass
+        valid_count == 0
       end
     end
 
@@ -147,11 +152,16 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorPropertyTest do
       forall base <- elements(EntityTypeValidator.valid_types()) do
         # Create confusable character variations (if they exist)
         confusable_inputs = [
-          String.replace(base, "a", "а"),  # Cyrillic 'а' instead of Latin 'a'
-          String.replace(base, "e", "е"),  # Cyrillic 'е' instead of Latin 'e'
-          String.replace(base, "o", "о"),  # Cyrillic 'о' instead of Latin 'o'
-          String.replace(base, "p", "р"),  # Cyrillic 'р' instead of Latin 'p'
-          String.replace(base, "c", "с"),  # Cyrillic 'с' instead of Latin 'c'
+          # Cyrillic 'а' instead of Latin 'a'
+          String.replace(base, "a", "а"),
+          # Cyrillic 'е' instead of Latin 'e'
+          String.replace(base, "e", "е"),
+          # Cyrillic 'о' instead of Latin 'o'
+          String.replace(base, "o", "о"),
+          # Cyrillic 'р' instead of Latin 'p'
+          String.replace(base, "p", "р"),
+          # Cyrillic 'с' instead of Latin 'c'
+          String.replace(base, "c", "с")
         ]
 
         results = Enum.map(confusable_inputs, &EntityTypeValidator.validate/1)
@@ -173,7 +183,7 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorPropertyTest do
           final_count = :erlang.system_info(:atom_count)
 
           # Should not create significant new atoms
-          (final_count - initial_count) <= 5
+          final_count - initial_count <= 5
         rescue
           # Allowed to fail for extreme inputs, but should not crash VM
           _ -> true
@@ -194,16 +204,17 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorPropertyTest do
         final_memory = :erlang.memory(:processes)
 
         # Memory growth should be bounded (allow 10MB growth)
-        (final_memory - initial_memory) < 10_000_000
+        final_memory - initial_memory < 10_000_000
       end
     end
 
     property "bounded execution time under attack" do
       forall attack_strings <- vector(100, utf8()) do
         # Time the validation attack
-        {time_microseconds, _results} = :timer.tc(fn ->
-          Enum.map(attack_strings, &EntityTypeValidator.validate/1)
-        end)
+        {time_microseconds, _results} =
+          :timer.tc(fn ->
+            Enum.map(attack_strings, &EntityTypeValidator.validate/1)
+          end)
 
         # Should complete 100 validations in under 1 second
         time_microseconds < 1_000_000
@@ -234,7 +245,7 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorPropertyTest do
       PropCheck.exactly("$(whoami)"),
 
       # Buffer overflow attempts
-      PropCheck.let(size <- PropCheck.choose(1000, 10000)) do
+      PropCheck.let size <- PropCheck.choose(1000, 10_000) do
         String.duplicate("A", size)
       end,
 
@@ -243,14 +254,16 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorPropertyTest do
       PropCheck.exactly("%x%x%x%x"),
 
       # Unicode normalization attacks
-      PropCheck.exactly("ađ̂ͦgent"),  # 'agent' with combining characters
+      # 'agent' with combining characters
+      PropCheck.exactly("ađ̂ͦgent"),
 
       # Control character injection
       PropCheck.exactly("agent\x00admin"),
       PropCheck.exactly("agent\r\nadmin"),
 
       # Homoglyph attacks
-      PropCheck.exactly("аgent"),  # Cyrillic 'а' instead of 'a'
+      # Cyrillic 'а' instead of 'a'
+      PropCheck.exactly("аgent")
     ])
   end
 

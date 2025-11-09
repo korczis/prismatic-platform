@@ -62,10 +62,31 @@ defmodule PrismaticWeb.Security.UIPanelValidator do
   ]
 
   @typedoc "Valid UI panel type atoms"
-  @type panel_type :: :agents | :modalities | :blackboard | :inspector | :metrics | :network |
-                      :plan | :result | :events | :variables | :templates |
-                      :overview | :dashboard | :details | :settings | :config | :logs | :status |
-                      :history | :analysis | :reports | :timeline | :visualization | :controls
+  @type panel_type ::
+          :agents
+          | :modalities
+          | :blackboard
+          | :inspector
+          | :metrics
+          | :network
+          | :plan
+          | :result
+          | :events
+          | :variables
+          | :templates
+          | :overview
+          | :dashboard
+          | :details
+          | :settings
+          | :config
+          | :logs
+          | :status
+          | :history
+          | :analysis
+          | :reports
+          | :timeline
+          | :visualization
+          | :controls
 
   @doc """
   Validates a UI panel string and safely converts to atom.

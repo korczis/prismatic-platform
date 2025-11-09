@@ -225,7 +225,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
           dtype: modality_params["dtype"]
         )
 
-        {:noreply, put_flash(socket, :error, "Invalid data type '#{modality_params["dtype"]}'. Please select a valid type.")}
+        {:noreply,
+         put_flash(socket, :error, "Invalid data type '#{modality_params["dtype"]}'. Please select a valid type.")}
 
       # Duplicate modality slug
       {:error, :duplicate_modality} ->
@@ -269,23 +270,24 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         socket
       ) do
     # ARCHER SUPREME SECURITY: Use centralized entity type validation
-    with {:ok, entity_type_atom} <- PrismaticWeb.Security.EntityTypeValidator.validate(entity_type) do
-      case Modalities.set_state(entity_type_atom, entity_id, modality, String.to_float(value), %{
-             actor: "dashboard_user",
-             reason: "manual_update"
-           }) do
-        {:ok, _event} ->
-          socket =
-            socket
-            |> put_flash(:info, "Modality updated: #{modality} = #{value}")
-            |> load_entities()
+    case PrismaticWeb.Security.EntityTypeValidator.validate(entity_type) do
+      {:ok, entity_type_atom} ->
+        case Modalities.set_state(entity_type_atom, entity_id, modality, String.to_float(value), %{
+               actor: "dashboard_user",
+               reason: "manual_update"
+             }) do
+          {:ok, _event} ->
+            socket =
+              socket
+              |> put_flash(:info, "Modality updated: #{modality} = #{value}")
+              |> load_entities()
 
-          {:noreply, socket}
+            {:noreply, socket}
 
-        {:error, reason} ->
-          {:noreply, put_flash(socket, :error, "Failed to update modality: #{inspect(reason)}")}
-      end
-    else
+          {:error, reason} ->
+            {:noreply, put_flash(socket, :error, "Failed to update modality: #{inspect(reason)}")}
+        end
+
       {:error, :invalid_entity_type} ->
         {:noreply, put_flash(socket, :error, "Invalid entity type: #{entity_type}")}
     end
@@ -358,7 +360,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
           entities_requested: entities_list
         )
 
-        {:noreply, put_flash(socket, :error, "Insufficient storage space. Please free up space or contact administrator.")}
+        {:noreply,
+         put_flash(socket, :error, "Insufficient storage space. Please free up space or contact administrator.")}
 
       # No entities found to snapshot
       {:error, :no_entities_found} ->

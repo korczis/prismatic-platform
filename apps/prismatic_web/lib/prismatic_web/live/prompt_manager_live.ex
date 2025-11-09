@@ -23,6 +23,7 @@ defmodule PrismaticWeb.PromptManagerLive do
   alias Prismatic.Prompts.DSL
   alias PrismaticWeb.PromptAnalytics
   alias PrismaticWeb.PromptLibrary
+  alias PrismaticWeb.Security.TabValidator
 
   require Logger
 
@@ -325,19 +326,21 @@ defmodule PrismaticWeb.PromptManagerLive do
 
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     # ARCHER SUPREME SECURITY: Validate tab before atom conversion
-    with {:ok, tab_atom} <- PrismaticWeb.Security.TabValidator.validate(tab) do
-      socket =
-        socket
-        |> assign(:active_tab, tab_atom)
-        |> maybe_load_tab_data(tab_atom)
+    case TabValidator.validate(tab) do
+      {:ok, tab_atom} ->
+        socket =
+          socket
+          |> assign(:active_tab, tab_atom)
+          |> maybe_load_tab_data(tab_atom)
 
-      {:noreply, socket}
-    else
+        {:noreply, socket}
+
       {:error, :invalid_tab} ->
         Logger.warning("Security violation: Invalid tab attempted",
           tab: tab,
-          valid_tabs: PrismaticWeb.Security.TabValidator.valid_types()
+          valid_tabs: TabValidator.valid_types()
         )
+
         {:noreply, put_flash(socket, :error, "Invalid tab selection")}
     end
   end

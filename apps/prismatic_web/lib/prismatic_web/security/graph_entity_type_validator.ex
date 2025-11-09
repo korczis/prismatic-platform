@@ -45,8 +45,19 @@ defmodule PrismaticWeb.Security.GraphEntityTypeValidator do
   ]
 
   @typedoc "Valid graph entity type atoms"
-  @type graph_entity_type :: :person | :org | :organization | :domain | :ip | :email |
-                              :phone | :address | :document | :transaction | :event | :location
+  @type graph_entity_type ::
+          :person
+          | :org
+          | :organization
+          | :domain
+          | :ip
+          | :email
+          | :phone
+          | :address
+          | :document
+          | :transaction
+          | :event
+          | :location
 
   @doc """
   Validates a graph entity type string and safely converts to atom.

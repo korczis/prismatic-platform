@@ -70,8 +70,8 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorTest do
 
       assert {:ok, :agent} = EntityTypeValidator.validate("agent")
 
-      assert_receive {:telemetry_event, [:prismatic_web, :security, :entity_type_validation],
-                     %{count: 1}, %{entity_type: "agent", result: :valid}}
+      assert_receive {:telemetry_event, [:prismatic_web, :security, :entity_type_validation], %{count: 1},
+                      %{entity_type: "agent", result: :valid}}
 
       :telemetry.detach("test-handler")
     end
@@ -89,8 +89,8 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorTest do
 
       assert {:error, :invalid_entity_type} = EntityTypeValidator.validate("malicious")
 
-      assert_receive {:telemetry_event, [:prismatic_web, :security, :entity_type_validation],
-                     %{count: 1}, %{entity_type: "malicious", result: :invalid, severity: :warning}}
+      assert_receive {:telemetry_event, [:prismatic_web, :security, :entity_type_validation], %{count: 1},
+                      %{entity_type: "malicious", result: :invalid, severity: :warning}}
 
       :telemetry.detach("test-handler")
     end
@@ -101,7 +101,8 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorTest do
       types = EntityTypeValidator.valid_types()
 
       assert is_list(types)
-      assert length(types) >= 15  # Should have at least the core types plus extras
+      # Should have at least the core types plus extras
+      assert length(types) >= 15
       assert "agent" in types
       assert "user" in types
       assert "system" in types
@@ -153,7 +154,7 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorTest do
       # Should not have created significant new atoms
       # Allow for test framework overhead, system activity, and the bounded whitelist atoms we create
       # The key point is that we don't create atoms for the 1000 invalid strings
-      assert (final_atom_count - initial_atom_count) < 250
+      assert final_atom_count - initial_atom_count < 250
     end
 
     test "uses existing atoms for valid types" do
@@ -171,18 +172,20 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorTest do
     import ExUnit.CaptureLog
 
     test "logs security violations" do
-      log_output = capture_log(fn ->
-        EntityTypeValidator.validate("malicious_input")
-      end)
+      log_output =
+        capture_log(fn ->
+          EntityTypeValidator.validate("malicious_input")
+        end)
 
       assert log_output =~ "SECURITY: Invalid entity type validation attempted"
       assert log_output =~ "malicious_input"
     end
 
     test "does not log valid validations at warning level" do
-      log_output = capture_log(fn ->
-        EntityTypeValidator.validate("agent")
-      end)
+      log_output =
+        capture_log(fn ->
+          EntityTypeValidator.validate("agent")
+        end)
 
       # Should not contain warning logs for valid validations
       refute log_output =~ "SECURITY"
@@ -195,24 +198,26 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorTest do
       # Spawn multiple processes doing validations simultaneously
       parent = self()
 
-      tasks = for i <- 1..100 do
-        Task.async(fn ->
-          # Mix of valid and invalid requests
-          entity_type = if rem(i, 2) == 0, do: "agent", else: "invalid_#{i}"
-          result = EntityTypeValidator.validate(entity_type)
-          send(parent, {:result, i, result})
-        end)
-      end
+      tasks =
+        for i <- 1..100 do
+          Task.async(fn ->
+            # Mix of valid and invalid requests
+            entity_type = if rem(i, 2) == 0, do: "agent", else: "invalid_#{i}"
+            result = EntityTypeValidator.validate(entity_type)
+            send(parent, {:result, i, result})
+          end)
+        end
 
       # Wait for all tasks
       Enum.each(tasks, &Task.await/1)
 
       # Collect results
-      results = for i <- 1..100 do
-        receive do
-          {:result, ^i, result} -> result
+      results =
+        for i <- 1..100 do
+          receive do
+            {:result, ^i, result} -> result
+          end
         end
-      end
 
       # Should have 50 valid and 50 invalid results
       valid_results = Enum.count(results, &match?({:ok, :agent}, &1))
@@ -224,16 +229,26 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorTest do
 
     test "handles edge case string inputs safely" do
       edge_cases = [
-        "",                           # empty string
-        " ",                          # whitespace
-        "\n",                        # newline
-        "\t",                        # tab
-        "agent\x00",                 # null byte
-        "agent\r\n",                 # CRLF
-        "AGENT",                     # uppercase
-        "Agent",                     # mixed case
-        "  agent  ",                 # padded whitespace
-        "agent#{<<0, 1, 2, 3>>}",   # binary data
+        # empty string
+        "",
+        # whitespace
+        " ",
+        # newline
+        "\n",
+        # tab
+        "\t",
+        # null byte
+        "agent\x00",
+        # CRLF
+        "agent\r\n",
+        # uppercase
+        "AGENT",
+        # mixed case
+        "Agent",
+        # padded whitespace
+        "  agent  ",
+        # binary data
+        "agent#{<<0, 1, 2, 3>>}"
       ]
 
       for edge_case <- edge_cases do
@@ -243,6 +258,7 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorTest do
         case edge_case do
           "agent" ->
             assert {:ok, :agent} = result
+
           _ ->
             assert {:error, :invalid_entity_type} = result
         end
@@ -253,11 +269,12 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorTest do
   describe "performance characteristics" do
     test "validates quickly under normal load" do
       # Measure time for 1000 validations
-      {time_microseconds, _results} = :timer.tc(fn ->
-        for _i <- 1..1000 do
-          EntityTypeValidator.validate("agent")
-        end
-      end)
+      {time_microseconds, _results} =
+        :timer.tc(fn ->
+          for _i <- 1..1000 do
+            EntityTypeValidator.validate("agent")
+          end
+        end)
 
       # Should complete 1000 validations in under 100ms
       assert time_microseconds < 100_000
@@ -265,11 +282,12 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorTest do
 
     test "rejects quickly under attack load" do
       # Measure time for 1000 rejection validations
-      {time_microseconds, _results} = :timer.tc(fn ->
-        for i <- 1..1000 do
-          EntityTypeValidator.validate("malicious_#{i}")
-        end
-      end)
+      {time_microseconds, _results} =
+        :timer.tc(fn ->
+          for i <- 1..1000 do
+            EntityTypeValidator.validate("malicious_#{i}")
+          end
+        end)
 
       # Should complete 1000 rejections in under 100ms
       assert time_microseconds < 100_000

@@ -150,6 +150,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           entity_type: type,
           correlation_id: socket.assigns.correlation_id
         )
+
         {:noreply, handle_error(socket, "Invalid entity type")}
 
       {:error, reason} ->
@@ -159,6 +160,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           type: type,
           error: inspect(reason)
         )
+
         {:noreply, handle_error(socket, "Expand by type failed: #{format_error(reason)}")}
     end
   end
