@@ -515,23 +515,6 @@ defmodule PrismaticWeb.ChatLive do
     end
   end
 
-  # TODO(PLAT-UI): Re-enable when needed for template rendering
-  # defp provider_health_icon(health) do
-  #   case health do
-  #     %{healthy: true} -> "check-circle"
-  #     %{available: true} -> "exclamation-circle"
-  #     _ -> "x-circle"
-  #   end
-  # end
-
-  # defp provider_health_color(health) do
-  #   case health do
-  #     %{healthy: true} -> "text-green-500"
-  #     %{available: true} -> "text-yellow-500"
-  #     _ -> "text-red-500"
-  #   end
-  # end
-
   defp format_duration(nil), do: ""
 
   defp format_duration(duration_ms) when is_number(duration_ms) do
@@ -543,26 +526,4 @@ defmodule PrismaticWeb.ChatLive do
   end
 
   defp format_duration(_), do: ""
-
-  # TODO(PLAT-UI): Re-enable when needed for template rendering
-  # defp message_classes(message) do
-  #   base_classes = "max-w-xs lg:max-w-md px-4 py-2 rounded-lg shadow-sm"
-  #
-  #   if message.type == :user do
-  #     "#{base_classes} bg-blue-600 text-white ml-auto"
-  #   else
-  #     "#{base_classes} bg-gray-100 text-gray-900 mr-auto"
-  #   end
-  # end
-
-  # defp provider_icon_class(provider_id) do
-  #   provider = Enum.find(@providers, fn p -> p.id == provider_id end)
-  #   color = if provider, do: provider.color, else: "gray"
-  #   "text-#{color}-500"
-  # end
-
-  # defp word_count(text) when is_binary(text) do
-  #   text |> String.split() |> length()
-  # end
-  # defp word_count(_), do: 0
 end

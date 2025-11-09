@@ -8,21 +8,22 @@ defmodule Prismatic.MCP.ServerMock do
   def handle_request(%{method: method, params: params} = _request) do
     case method do
       "tools/list" ->
-        {:ok,
-         %{
-           tools: [
-             %{
-               name: "test_tool",
-               description: "Test tool for mock testing",
-               inputSchema: %{
-                 type: "object",
-                 properties: %{
-                   input: %{type: "string", description: "Test input"}
-                 }
-               }
-             }
-           ]
-         }}
+        %{
+          "result" => %{
+            "tools" => [
+              %{
+                "name" => "test_tool",
+                "description" => "Test tool for mock testing",
+                "inputSchema" => %{
+                  "type" => "object",
+                  "properties" => %{
+                    "input" => %{"type" => "string", "description" => "Test input"}
+                  }
+                }
+              }
+            ]
+          }
+        }
 
       "tools/call" ->
         tool_name = get_in(params, ["name"])

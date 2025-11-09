@@ -50,9 +50,9 @@ defmodule PrismaticWeb.UserSocket do
   channel "audio:*", PrismaticWeb.AudioChannel
   channel "mirror:*", PrismaticWeb.MirrorChannel
 
-  # TODO(PLAT-301): Add additional channels for chat and notifications in Phase 2+ [priority:medium, feature]
-  # channel "chat:*", PrismaticWeb.ChatChannel
-  # channel "notifications:*", PrismaticWeb.NotificationChannel
+  # Note: Chat and notification channels will be added in Phase 2+
+  # when the corresponding LiveView components are finalized.
+  # See PLAT-301 for implementation details.
 
   # ============================================================================
   # Socket Connection

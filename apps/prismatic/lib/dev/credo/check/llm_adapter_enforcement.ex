@@ -1,4 +1,5 @@
-defmodule Prismatic.LLM.Credo.Check.LLMAdapterEnforcement do
+if Code.ensure_loaded?(Credo.Check) do
+  defmodule Prismatic.LLM.Credo.Check.LLMAdapterEnforcement do
   @moduledoc """
   Credo custom check to enforce LLM calls go through RuntimeAdapter.
 
@@ -242,5 +243,6 @@ defmodule Prismatic.LLM.Credo.Check.LLMAdapterEnforcement do
     Enum.any?(exclude_paths, fn path ->
       String.contains?(filename, path)
     end)
+  end
   end
 end

@@ -74,15 +74,6 @@ defmodule PrismaticWeb.Mcp.ServerLive do
         socket = put_flash(socket, :error, "Failed to toggle server: #{inspect(reason)}")
         {:noreply, socket}
 
-      :ok ->
-        # Handle mock response
-        socket =
-          socket
-          |> put_flash(:info, "Server #{if enabled, do: "enabled", else: "disabled"} successfully")
-          |> load_server_data()
-
-        {:noreply, socket}
-
       other ->
         socket = put_flash(socket, :warning, "Toggle completed (response: #{inspect(other)})")
         {:noreply, socket}
