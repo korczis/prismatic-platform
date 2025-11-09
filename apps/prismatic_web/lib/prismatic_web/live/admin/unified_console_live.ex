@@ -26,10 +26,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   alias Prismatic.Agents.Registry, as: AgentRegistry
   alias Prismatic.MCP.Blackboard
   alias PrismaticClaude.McpAutoLoader
-  alias PrismaticWeb.Components.Admin.SystemDashboards
   alias PrismaticWeb.Telemetry.SystemHealth
-
-  # Import the dashboard components
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
@@ -662,7 +659,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     case AgentRegistry.list_agents() do
       agents when is_list(agents) ->
         Enum.map(agents, fn agent ->
-          health = AgentHealth.check_health(agent.id)
+          {:ok, health} = AgentHealth.check_agent(agent.id)
 
           %{
             id: agent.id,
@@ -670,7 +667,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             type: Map.get(agent, :type, :specialist),
             status: health.status,
             health_score: health.score,
-            uptime: health.metrics.uptime_seconds
+            uptime: Map.get(health.metrics, :uptime_seconds, 0)
           }
         end)
 
