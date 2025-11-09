@@ -17,6 +17,10 @@ defmodule PrismaticWeb.KernelAgentsLive do
   import PrismaticWeb.KernelLayout
 
   alias PrismaticWeb.Kernel.AgentsProvider
+  alias PrismaticWeb.Security.AgentStatusValidator
+  alias PrismaticWeb.Security.HealthStatusValidator
+
+  require Logger
 
   # 15 seconds
   @update_interval 15_000
@@ -46,7 +50,26 @@ defmodule PrismaticWeb.KernelAgentsLive do
 
   @impl true
   def handle_event("filter_status", %{"status" => status}, socket) do
-    status_atom = if status == "", do: nil, else: String.to_atom(status)
+    # ARCHER SUPREME SECURITY: Validate agent status before atom conversion
+    status_atom =
+      cond do
+        status == "" ->
+          nil
+
+        true ->
+          case AgentStatusValidator.validate(status) do
+            {:ok, valid_status} ->
+              valid_status
+
+            {:error, :invalid_agent_status} ->
+              Logger.warning("Security violation: Invalid agent status filter attempted",
+                status: status,
+                valid_statuses: AgentStatusValidator.valid_types()
+              )
+
+              nil
+          end
+      end
 
     socket =
       socket
@@ -58,7 +81,26 @@ defmodule PrismaticWeb.KernelAgentsLive do
 
   @impl true
   def handle_event("filter_health", %{"health" => health}, socket) do
-    health_atom = if health == "", do: nil, else: String.to_atom(health)
+    # ARCHER SUPREME SECURITY: Validate health status before atom conversion
+    health_atom =
+      cond do
+        health == "" ->
+          nil
+
+        true ->
+          case HealthStatusValidator.validate(health) do
+            {:ok, valid_health} ->
+              valid_health
+
+            {:error, :invalid_health_status} ->
+              Logger.warning("Security violation: Invalid health status filter attempted",
+                health: health,
+                valid_statuses: HealthStatusValidator.valid_types()
+              )
+
+              nil
+          end
+      end
 
     socket =
       socket
