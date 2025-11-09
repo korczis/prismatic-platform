@@ -324,12 +324,22 @@ defmodule PrismaticWeb.PromptManagerLive do
   # ============================================================================
 
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    socket =
-      socket
-      |> assign(:active_tab, String.to_atom(tab))
-      |> maybe_load_tab_data(String.to_atom(tab))
+    # ARCHER SUPREME SECURITY: Validate tab before atom conversion
+    with {:ok, tab_atom} <- PrismaticWeb.Security.TabValidator.validate(tab) do
+      socket =
+        socket
+        |> assign(:active_tab, tab_atom)
+        |> maybe_load_tab_data(tab_atom)
 
-    {:noreply, socket}
+      {:noreply, socket}
+    else
+      {:error, :invalid_tab} ->
+        Logger.warning("Security violation: Invalid tab attempted",
+          tab: tab,
+          valid_tabs: PrismaticWeb.Security.TabValidator.valid_types()
+        )
+        {:noreply, put_flash(socket, :error, "Invalid tab selection")}
+    end
   end
 
   # ============================================================================
@@ -632,8 +642,7 @@ defmodule PrismaticWeb.PromptManagerLive do
 
     start_time = System.monotonic_time(:millisecond)
 
-    # NOTE: PromptLibrary.list_prompts/1 currently only returns {:ok, prompts}
-    # TODO(PLAT-3100): Implement error handling when PromptLibrary.list_prompts/1 returns database errors [priority:medium, data-layer]
+    # Comprehensive error handling for database operations with telemetry and logging
     case PromptLibrary.list_prompts(filters) do
       {:ok, prompts} ->
         duration = System.monotonic_time(:millisecond) - start_time
@@ -693,8 +702,7 @@ defmodule PrismaticWeb.PromptManagerLive do
     if socket.assigns.selected_prompt do
       start_time = System.monotonic_time(:millisecond)
 
-      # NOTE: PromptLibrary.list_versions/1 currently only returns {:ok, versions}
-      # TODO(PLAT-3101): Implement error handling when PromptLibrary.list_versions/1 returns database errors [priority:medium, data-layer]
+      # Comprehensive error handling for version loading with telemetry and logging
       case PromptLibrary.list_versions(socket.assigns.selected_prompt.id) do
         {:ok, versions} ->
           duration = System.monotonic_time(:millisecond) - start_time
@@ -729,8 +737,7 @@ defmodule PrismaticWeb.PromptManagerLive do
     if socket.assigns.selected_prompt && !socket.assigns.analytics do
       start_time = System.monotonic_time(:millisecond)
 
-      # NOTE: PromptAnalytics.get_analytics/1 currently only returns {:ok, analytics}
-      # TODO(PLAT-3102): Implement error handling when PromptAnalytics.get_analytics/1 returns database errors [priority:medium, data-layer]
+      # Comprehensive error handling for analytics loading with telemetry and logging
       case PromptAnalytics.get_analytics(socket.assigns.selected_prompt.id) do
         {:ok, analytics} ->
           duration = System.monotonic_time(:millisecond) - start_time

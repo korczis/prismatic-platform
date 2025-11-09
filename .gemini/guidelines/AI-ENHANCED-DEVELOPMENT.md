@@ -1,0 +1,1 @@
+../.claude/guidelines/AI-ENHANCED-DEVELOPMENT.md

@@ -238,7 +238,14 @@ defmodule PrismaticWeb.PromptIdeLive do
   end
 
   def handle_event("switch_right_panel", %{"panel" => panel}, socket) do
-    {:noreply, assign(socket, :active_right_panel, String.to_atom(panel))}
+    # ARCHER SUPREME SECURITY: Validate UI panel before atom conversion
+    with {:ok, panel_atom} <- PrismaticWeb.Security.UIPanelValidator.validate(panel) do
+      {:noreply, assign(socket, :active_right_panel, panel_atom)}
+    else
+      {:error, :invalid_panel} ->
+        Logger.warning("Security violation: Invalid panel attempted", panel: panel)
+        {:noreply, put_flash(socket, :error, "Invalid panel selection")}
+    end
   end
 
   def handle_event("toggle_timeline", _params, socket) do
