@@ -421,7 +421,7 @@ defmodule PrismaticClaude.Storage do
   Get a value from storage (wrapper for read/2).
   """
   @spec get(String.t(), keyword()) :: {:ok, term()} | {:error, term()}
-  def get(key, opts \\ []) do
+  def get(key, _opts \\ []) do
     [scope | rest] = String.split(key, "/", parts: 2)
     file_key = List.first(rest) || key
 
@@ -465,43 +465,7 @@ defmodule PrismaticClaude.Storage do
   end
 
   # ===== Unified API compatibility functions =====
-
-  @doc """
-  Get a value from storage (wrapper for read/2).
-  """
-  @spec get(String.t(), keyword()) :: {:ok, term()} | {:error, term()}
-  def get(scope_path, _opts \\ []) do
-    [scope | rest] = String.split(scope_path, "/", parts: 2)
-    file_key = List.first(rest) || scope_path
-
-    read(scope, file_key)
-  end
-
-  @doc """
-  Put a value into storage (wrapper for write/3).
-  """
-  @spec put(String.t(), term(), keyword()) :: :ok | {:error, term()}
-  def put(scope_path, value, _opts \\ []) do
-    [scope | rest] = String.split(scope_path, "/", parts: 2)
-    file_key = List.first(rest) || scope_path
-
-    content =
-      case value do
-        v when is_binary(v) -> v
-        v -> Jason.encode!(v)
-      end
-
-    write(scope, file_key, content)
-  end
-
-  @doc """
-  Append to a list in storage.
-  Currently not supported by file-based backend.
-  """
-  @spec append(String.t(), term(), keyword()) :: {:error, :not_supported}
-  def append(_scope_path, _value, _opts \\ []) do
-    {:error, :not_supported}
-  end
+  # Note: get/2, put/3, and append/3 are defined above
 
   @doc """
   List keys matching a pattern in storage.

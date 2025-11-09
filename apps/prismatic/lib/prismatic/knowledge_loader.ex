@@ -927,7 +927,8 @@ defmodule Prismatic.KnowledgeLoader do
       {:ok, content} ->
         case format do
           :json -> Jason.decode(content)
-          :msgpack -> Msgpax.unpack(content)
+          # TODO(PLAT-2060): Add msgpax dependency and re-enable
+          :msgpack -> {:error, :msgpack_not_supported}
           :etf -> {:ok, :erlang.binary_to_term(content)}
         end
 
