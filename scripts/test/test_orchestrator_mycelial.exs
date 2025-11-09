@@ -44,6 +44,7 @@ defmodule OrchstratorMycelialTest do
 
     Logger.info("📝 Registering test agent...")
     case PrismaticAgents.Registry.register_agent(self(), agent_spec) do
+      :ok -> Logger.info("✓ Test agent registered")
       {:ok, _} -> Logger.info("✓ Test agent registered")
       {:error, reason} -> Logger.warning("⚠️  Agent registration: #{inspect(reason)}")
     end

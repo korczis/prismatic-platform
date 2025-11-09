@@ -15,8 +15,13 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
   alias PrismaticClaude.Symbiosis
 
   setup %{conn: conn} do
-    # Biological systems are already started by application supervision tree
-    # Just reset their state for clean tests
+    # Ensure biological systems are started before tests
+    # If not running, start them manually for test environment
+    ensure_genserver_started(NutrientFlow, NutrientFlow)
+    ensure_genserver_started(Energy, Energy)
+    ensure_genserver_started(Symbiosis, Symbiosis)
+
+    # Reset state for clean tests
     NutrientFlow.reset_state()
     Energy.reset_state()
     Symbiosis.reset_state()
@@ -27,12 +32,26 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
     {:ok, conn: authenticated_conn, user: user}
   end
 
+  defp ensure_genserver_started(module, name) do
+    case Process.whereis(name) do
+      nil ->
+        # GenServer not running - start it manually
+        {:ok, _pid} = module.start_link([])
+        # Wait for it to be ready
+        Process.sleep(50)
+
+      _pid ->
+        # Already running
+        :ok
+    end
+  end
+
   describe "mount and initial render" do
     test "mounts successfully with default tab", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/biological-systems")
 
       assert html =~ "Biological Systems Dashboard"
-      assert html =~ "Mycelial organism subsystems"
+      assert html =~ "Real-time monitoring of mycelial organism subsystems"
     end
 
     test "shows loading state initially", %{conn: conn} do
@@ -90,19 +109,19 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
     test "switches to nutrient flow tab", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/biological-systems")
 
-      {:ok, view, _html} =
-        view
-        |> element("button", "NutrientFlow")
-        |> render_click()
-        |> follow_redirect(conn)
+      view
+      |> element("button", "NutrientFlow")
+      |> render_click()
 
       assert has_element?(view, "table")
     end
 
     test "displays flow statistics", %{conn: conn} do
       # Create a test flow
-      {:ok, flow_id} = NutrientFlow.start_flow("test_entry")
-      NutrientFlow.complete_flow(flow_id, [:component_a, :component_b], 100)
+      {:ok, flow_id} = NutrientFlow.start_tracking("test_request_1", entry_point: "test_entry")
+      NutrientFlow.record_step(flow_id, :component_a, energy_cost: 10.0)
+      NutrientFlow.record_step(flow_id, :component_b, energy_cost: 20.0)
+      NutrientFlow.complete(flow_id, final_state: :success)
 
       {:ok, _view, html} = live(conn, ~p"/biological-systems?tab=nutrient_flow")
 
@@ -113,11 +132,14 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
 
     test "shows recent flows table", %{conn: conn} do
       # Create multiple flows
-      {:ok, flow1} = NutrientFlow.start_flow("entry1")
-      {:ok, flow2} = NutrientFlow.start_flow("entry2")
+      {:ok, flow1} = NutrientFlow.start_tracking("request_1", entry_point: "entry1")
+      {:ok, flow2} = NutrientFlow.start_tracking("request_2", entry_point: "entry2")
 
-      NutrientFlow.complete_flow(flow1, [:comp_a], 50)
-      NutrientFlow.complete_flow(flow2, [:comp_b], 75)
+      NutrientFlow.record_step(flow1, :comp_a, energy_cost: 5.0)
+      NutrientFlow.record_step(flow2, :comp_b, energy_cost: 7.5)
+
+      NutrientFlow.complete(flow1, final_state: :success)
+      NutrientFlow.complete(flow2, final_state: :success)
 
       {:ok, _view, html} = live(conn, ~p"/biological-systems?tab=nutrient_flow")
 
@@ -133,11 +155,9 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
     test "switches to energy tab", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/biological-systems")
 
-      {:ok, view, _html} =
-        view
-        |> element("button", "Energy")
-        |> render_click()
-        |> follow_redirect(conn)
+      view
+      |> element("button", "Energy")
+      |> render_click()
 
       assert has_element?(view, "dt", "Total Energy")
     end
@@ -184,11 +204,9 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
     test "switches to symbiosis tab", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/biological-systems")
 
-      {:ok, view, _html} =
-        view
-        |> element("button", "Symbiosis")
-        |> render_click()
-        |> follow_redirect(conn)
+      view
+      |> element("button", "Symbiosis")
+      |> render_click()
 
       assert has_element?(view, "table")
     end
@@ -224,10 +242,11 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
     test "allows optimizing mutualistic relationships", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/biological-systems?tab=symbiosis")
 
-      # Find and click optimize button
+      # Find and click optimize button for a specific mutualistic relationship
+      # Use phx-value-pair to select specific button (telemetry:blackboard is mutualistic)
       result =
         view
-        |> element("button", "Optimize")
+        |> element("button[phx-value-pair='telemetry:blackboard']")
         |> render_click()
 
       assert result =~ "Optimized relationship" or result

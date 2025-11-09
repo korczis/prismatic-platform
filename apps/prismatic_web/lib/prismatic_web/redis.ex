@@ -83,22 +83,30 @@ defmodule PrismaticWeb.Redis do
 
   @impl true
   def init(_opts) do
-    redis_config = Application.get_env(:prismatic_web, :redis, [])
+    # ARCHER SUPREME: Check explicit disable flag first
+    disabled? = System.get_env("PRISMATIC_DISABLE_REDIS") == "true"
 
-    # Only start pool if Redis is configured
-    children =
-      if redis_configured?(redis_config) do
-        Logger.info("Starting Redis connection pool with config: #{inspect(sanitize_config(redis_config))}")
-        build_redis_children(redis_config)
-      else
-        Logger.warning("Redis not configured - running in degraded mode without caching")
-        []
-      end
+    if disabled? do
+      Logger.info("Redis explicitly disabled via PRISMATIC_DISABLE_REDIS - skipping")
+      Supervisor.init([], strategy: :one_for_one)
+    else
+      redis_config = Application.get_env(:prismatic_web, :redis, [])
 
-    # Always start health monitor
-    children = children ++ [{Task, fn -> schedule_health_check() end}]
+      # Only start pool if Redis is configured
+      children =
+        if redis_configured?(redis_config) do
+          Logger.info("Starting Redis connection pool with config: #{inspect(sanitize_config(redis_config))}")
+          build_redis_children(redis_config)
+        else
+          Logger.info("Redis not configured - running without caching (set REDIS_URL to enable)")
+          []
+        end
 
-    Supervisor.init(children, strategy: :one_for_one)
+      # Always start health monitor
+      children = children ++ [{Task, fn -> schedule_health_check() end}]
+
+      Supervisor.init(children, strategy: :one_for_one)
+    end
   end
 
   # ============================================================================
@@ -213,12 +221,17 @@ defmodule PrismaticWeb.Redis do
 
       :healthy = PrismaticWeb.Redis.health_status()
   """
-  @spec health_status() :: :healthy | :degraded | :unavailable
+  @spec health_status() :: :healthy | :degraded | :unavailable | :disabled
   def health_status do
-    case command(["PING"]) do
-      {:ok, "PONG"} -> :healthy
-      {:error, :redis_not_configured} -> :unavailable
-      {:error, _reason} -> :degraded
+    # ARCHER SUPREME: Return :disabled if explicitly disabled
+    if System.get_env("PRISMATIC_DISABLE_REDIS") == "true" do
+      :disabled
+    else
+      case command(["PING"]) do
+        {:ok, "PONG"} -> :healthy
+        {:error, :redis_not_configured} -> :unavailable
+        {:error, _reason} -> :degraded
+      end
     end
   end
 

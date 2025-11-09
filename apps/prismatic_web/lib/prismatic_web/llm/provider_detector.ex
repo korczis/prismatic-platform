@@ -19,12 +19,32 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
   require Logger
 
   @check_interval to_timeout(second: 30)
-  @providers [
-    %{name: "ollama", url: "http://localhost:11434", type: :local, priority: 1},
-    %{name: "lmstudio", url: "http://localhost:1234/v1", type: :local, priority: 2},
-    %{name: "openai", url: nil, type: :cloud, priority: 3},
-    %{name: "anthropic", url: nil, type: :cloud, priority: 4}
-  ]
+
+  # ARCHER SUPREME: Provider list with environment variable support
+  defp providers do
+    [
+      %{name: "ollama", url: System.get_env("OLLAMA_BASE_URL", "http://localhost:11434"), type: :local, priority: 1},
+      %{
+        name: "lmstudio",
+        url: System.get_env("PRISMATIC_LMSTUDIO_URL", "http://localhost:1234/v1"),
+        type: :local,
+        priority: 2
+      },
+      %{name: "openai", url: nil, type: :cloud, priority: 3},
+      %{name: "anthropic", url: nil, type: :cloud, priority: 4}
+    ]
+  end
+
+  # ARCHER SUPREME: Check if provider is explicitly disabled
+  defp provider_disabled?(provider_name) do
+    case String.upcase(provider_name) do
+      "OLLAMA" -> System.get_env("PRISMATIC_DISABLE_OLLAMA") == "true"
+      "LMSTUDIO" -> System.get_env("PRISMATIC_DISABLE_LMSTUDIO") == "true"
+      "OPENAI" -> System.get_env("PRISMATIC_DISABLE_OPENAI") == "true"
+      "ANTHROPIC" -> System.get_env("PRISMATIC_DISABLE_ANTHROPIC") == "true"
+      _ -> false
+    end
+  end
 
   # ============================================================================
   # Client API
@@ -81,7 +101,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
 
     # Initialize circuit breakers for each provider
     circuit_breakers =
-      Map.new(@providers, fn provider ->
+      Map.new(providers(), fn provider ->
         {provider.name, CircuitBreaker.new(name: "#{provider.name}_health")}
       end)
 
@@ -106,7 +126,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
   end
 
   def handle_call({:check_provider, name}, _from, state) do
-    provider_config = Enum.find(@providers, fn p -> p.name == name end)
+    provider_config = Enum.find(providers(), fn p -> p.name == name end)
 
     result =
       if provider_config do
@@ -142,28 +162,37 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
 
   defp check_providers_with_circuit_breakers(circuit_breakers) do
     results =
-      Enum.map(@providers, fn provider ->
+      Enum.map(providers(), fn provider ->
         breaker = Map.get(circuit_breakers, provider.name)
 
-        # Check if circuit breaker allows health check
-        if CircuitBreaker.should_check?(breaker) do
-          # Perform health check
-          case check_single_provider(provider) do
-            {:ok, provider_data} ->
-              # Record success and get updated circuit breaker
-              new_breaker = CircuitBreaker.record_success(breaker)
-              {:ok, provider_data, provider.name, new_breaker}
+        # ARCHER SUPREME: Check if provider is explicitly disabled
+        cond do
+          provider_disabled?(provider.name) ->
+            Logger.info(
+              "Provider #{provider.name} explicitly disabled via PRISMATIC_DISABLE_#{String.upcase(provider.name)}"
+            )
 
-            {:error, reason} ->
-              # Record failure and get updated circuit breaker
-              Logger.debug("Provider #{provider.name} health check failed: #{inspect(reason)}")
-              new_breaker = CircuitBreaker.record_failure(breaker)
-              {:error, provider.name, new_breaker}
-          end
-        else
-          # Circuit breaker says skip this check
-          Logger.debug("Circuit breaker for #{provider.name} not allowing check yet")
-          {:skipped, provider.name, breaker}
+            {:disabled, provider.name, breaker}
+
+          CircuitBreaker.should_check?(breaker) ->
+            # Perform health check
+            case check_single_provider(provider) do
+              {:ok, provider_data} ->
+                # Record success and get updated circuit breaker
+                new_breaker = CircuitBreaker.record_success(breaker)
+                {:ok, provider_data, provider.name, new_breaker}
+
+              {:error, reason} ->
+                # Record failure and get updated circuit breaker
+                Logger.debug("Provider #{provider.name} health check failed: #{inspect(reason)}")
+                new_breaker = CircuitBreaker.record_failure(breaker)
+                {:error, provider.name, new_breaker}
+            end
+
+          true ->
+            # Circuit breaker says skip this check
+            Logger.debug("Circuit breaker for #{provider.name} not allowing check yet")
+            {:skipped, provider.name, breaker}
         end
       end)
 
@@ -180,13 +209,14 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
       |> Enum.map(fn {:ok, provider, _, _} -> provider end)
       |> Enum.sort_by(& &1.priority)
 
-    # Collect all updated circuit breakers (from successes and failures)
+    # Collect all updated circuit breakers (from successes, failures, and disabled)
     all_breaker_updates =
       Map.new(
         Enum.map(successful, fn {:ok, _, name, breaker} -> {name, breaker} end) ++
           Enum.map(failed_or_skipped, fn
             {:error, name, breaker} -> {name, breaker}
             {:skipped, name, breaker} -> {name, breaker}
+            {:disabled, name, breaker} -> {name, breaker}
           end)
       )
 
@@ -194,7 +224,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
   end
 
   defp check_providers do
-    @providers
+    providers()
     |> Task.async_stream(&check_single_provider/1,
       timeout: 3_000,
       max_concurrency: 4,

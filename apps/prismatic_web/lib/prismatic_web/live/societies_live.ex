@@ -427,7 +427,7 @@ defmodule PrismaticWeb.SocietiesLive do
         end)
 
       {:error, reason} ->
-        Logger.warning("Failed to load agents from registry: #{inspect(reason)}, using fallback")
+        Logger.warning("Failed to load agents from registry, using fallback", reason: inspect(reason))
         fallback_agents()
     end
   end

@@ -3,7 +3,6 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypes do
 Defines Archer Supreme report schemas and validation logic.
 """
 
-
   @type strategic_report :: %{
           title: String.t(),
           summary: String.t(),

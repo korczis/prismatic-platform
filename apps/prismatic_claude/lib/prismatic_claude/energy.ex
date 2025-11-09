@@ -447,7 +447,8 @@ defmodule PrismaticClaude.Energy do
       energy_saving_mode: state.energy_saving_mode,
       production_rate: state.production_rate,
       consumption_rate: state.consumption_rate,
-      efficiency: state.efficiency_score
+      efficiency: state.efficiency_score,
+      component_allocation: state.component_allocation
     }
 
     {:reply, response, state}

@@ -32,6 +32,10 @@ config :logger,
     [level_lower_than: :debug]
   ]
 
+# ARCHER SUPREME FIX: Explicitly configure LiveReloader to use Prismatic.PubSub
+# This prevents "unknown registry: Prismatic.PubSub" errors during development
+config :phoenix, :live_reloader_pubsub_server, Prismatic.PubSub
+
 # Initialize plugs at runtime for faster development compilation
 config :phoenix, :plug_init_mode, :runtime
 

@@ -127,7 +127,6 @@ defmodule PrismaticCore.Schema.ValidationResult do
     create_changeset(attrs)
   end
 
-
   @doc """
   Creates a changeset for a partial validation result.
   """
