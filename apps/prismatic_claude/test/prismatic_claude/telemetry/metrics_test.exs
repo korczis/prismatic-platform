@@ -335,7 +335,7 @@ defmodule PrismaticClaude.Telemetry.MetricsTest do
 
   describe "PubSub integration" do
     test "broadcasts violation events" do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "telemetry:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "telemetry:metrics")
 
       Metrics.record_violation(:irc, "Test violation")
 
@@ -345,7 +345,7 @@ defmodule PrismaticClaude.Telemetry.MetricsTest do
     end
 
     test "broadcasts storage operation events" do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "telemetry:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "telemetry:metrics")
 
       Metrics.record_storage_op(:write, "test", 2.5)
 
@@ -356,7 +356,7 @@ defmodule PrismaticClaude.Telemetry.MetricsTest do
     end
 
     test "broadcasts A/B result events" do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "telemetry:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "telemetry:metrics")
 
       Metrics.record_ab_result("run_001", "experimental", 0.95)
 

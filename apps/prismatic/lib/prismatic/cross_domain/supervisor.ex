@@ -186,12 +186,24 @@ defmodule Prismatic.CrossDomain.Supervisor do
          end) do
       {_id, pid, _type, _modules} when is_pid(pid) ->
         try do
-          # TODO(PLAT-1132): Implement actual state retrieval via GenServer.call [priority:high, misc]
-          %{
-            active_domains: [:storage, :analytics, :web, :llm],
-            subscriptions: 0,
-            events_broadcast: 0
-          }
+          # Retrieve actual state from CrossDomainCoordinator GenServer
+          case GenServer.call(pid, :get_state, 5000) do
+            state when is_map(state) ->
+              %{
+                active_domains:
+                  Map.get(state, :active_domains, [:storage, :analytics, :web, :llm]),
+                subscriptions: Map.get(state, :subscriptions, 0),
+                events_broadcast: Map.get(state, :events_broadcast, 0)
+              }
+
+            _other ->
+              # Fallback if state format unexpected
+              %{
+                active_domains: [:storage, :analytics, :web, :llm],
+                subscriptions: 0,
+                events_broadcast: 0
+              }
+          end
         rescue
           error -> {:error, error}
         end

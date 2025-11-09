@@ -126,7 +126,7 @@ defmodule PrismaticWeb.MCPChatControllerTest do
     test "broadcasts message to specific channel", %{conn: conn} do
       # Subscribe to the channel to verify broadcast
       channel = "mcp:test_channel"
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, channel)
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, channel)
 
       expect(Blackboard, :put, fn "chat", _id, message_data, _opts ->
         {:ok, message_data}
@@ -147,7 +147,7 @@ defmodule PrismaticWeb.MCPChatControllerTest do
 
     test "broadcasts message to general mcp:chat topic", %{conn: conn} do
       # Subscribe to general topic
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:chat")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:chat")
 
       expect(Blackboard, :put, fn "chat", _id, message_data, _opts ->
         {:ok, message_data}

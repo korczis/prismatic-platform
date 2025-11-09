@@ -24,7 +24,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "facebook_intelligence")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "facebook_intelligence")
       schedule_metrics_update()
     end
 

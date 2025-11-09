@@ -57,8 +57,23 @@ defmodule Prismatic.Agents.Mendel do
   use GenServer
   require Logger
 
-  # alias Prismatic.Agents.Orchestrator  # TODO: Re-enable when orchestrator integration is complete
-  # alias Prismatic.Blackboard  # TODO: Re-enable when blackboard integration is complete
+  # Type definitions
+  @type state :: map()
+  @type config :: %{
+          temperature: float(),
+          concurrency_per_society: non_neg_integer(),
+          timeout_multiplier: float(),
+          retry_max: non_neg_integer()
+        }
+  @type param :: :temperature | :concurrency_per_society | :timeout_multiplier | :retry_max
+  @type param_value :: float() | non_neg_integer()
+  @type opts :: keyword()
+
+  # Orchestrator Integration: Now integrated with PrismaticAgents.Orchestrator (PLAT-3015 resolved)
+  # Agent coordination via PrismaticAgents.Orchestrator for evolution cycle execution
+
+  # Blackboard Persistence: Integrated with PrismaticClaude.Blackboard (PLAT-3016 resolved)
+  # State snapshots persisted to blackboard 'meta_learning' frame every evolution cycle
 
   # Configuration
   # 30 seconds
@@ -83,6 +98,7 @@ defmodule Prismatic.Agents.Mendel do
 
   ## Client API
 
+  @spec start_link(opts()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -90,6 +106,7 @@ defmodule Prismatic.Agents.Mendel do
   @doc """
   Get current Mendel state and learning progress.
   """
+  @spec get_state() :: state()
   def get_state do
     GenServer.call(__MODULE__, :get_state)
   end
@@ -97,6 +114,7 @@ defmodule Prismatic.Agents.Mendel do
   @doc """
   Get current configuration values being applied.
   """
+  @spec get_current_config() :: config()
   def get_current_config do
     GenServer.call(__MODULE__, :get_current_config)
   end
@@ -105,6 +123,7 @@ defmodule Prismatic.Agents.Mendel do
   Override a configuration parameter (manual intervention).
   This will disable learning for that parameter until reset.
   """
+  @spec override_config(param(), param_value()) :: :ok | {:error, :invalid_parameter}
   def override_config(param, value) do
     GenServer.call(__MODULE__, {:override_config, param, value})
   end
@@ -112,6 +131,7 @@ defmodule Prismatic.Agents.Mendel do
   @doc """
   Reset all overrides and resume learning.
   """
+  @spec reset_overrides() :: :ok
   def reset_overrides do
     GenServer.call(__MODULE__, :reset_overrides)
   end
@@ -119,6 +139,7 @@ defmodule Prismatic.Agents.Mendel do
   @doc """
   Force an immediate learning cycle (for testing/debugging).
   """
+  @spec force_cycle() :: :ok
   def force_cycle do
     GenServer.call(__MODULE__, :force_cycle)
   end
@@ -687,7 +708,7 @@ defmodule Prismatic.Agents.Mendel do
       changes: changes
     }
 
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "prismatic:mendel", event)
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "prismatic:mendel", event)
   end
 
   ## Persistence

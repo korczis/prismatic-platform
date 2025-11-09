@@ -20,8 +20,24 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   # Configuration constants
   @cache_ttl to_timeout(minute: 5)
-  # @retry_attempts 3  # TODO(PLAT-114): Implement exponential backoff retry logic with circuit breaker [priority:medium, infrastructure]
-  # @timeout :timer.seconds(10)  # TODO(PLAT-115): Implement timeout handling with graceful degradation [priority:medium, infrastructure]
+
+  # Future enhancement: Implement retry logic with circuit breaker pattern
+  # When implementing, consider:
+  # - Exponential backoff: delay = base_delay * (2 ^ attempt)
+  # - Circuit breaker states: closed, open, half_open
+  # - Failure thresholds and recovery time windows
+  # - Use libraries: fuse, circuit_breaker, or implement custom with GenServer
+  # @retry_attempts 3
+  # @circuit_breaker_threshold 5
+
+  # Future enhancement: Implement timeout handling with graceful degradation
+  # When implementing, consider:
+  # - Per-adapter timeout configuration
+  # - Fallback to cached data on timeout
+  # - Partial response handling for multi-adapter calls
+  # - Use Task.async/1 with Task.await/2 timeout parameter
+  # @timeout :timer.seconds(10)
+  # @fallback_timeout :timer.seconds(2)
 
   # API function signatures
 
@@ -902,7 +918,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   defp broadcast_adapter_created(adapter) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "adapters",
       {:adapter_created, adapter}
     )
@@ -910,7 +926,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   defp broadcast_adapter_updated(adapter) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "adapters",
       {:adapter_updated, adapter}
     )
@@ -918,7 +934,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   defp broadcast_adapter_deleted(adapter_id) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "adapters",
       {:adapter_deleted, adapter_id}
     )

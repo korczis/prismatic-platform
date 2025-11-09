@@ -24,7 +24,7 @@ defmodule PrismaticWeb.Application do
     children = [
       PrismaticWeb.Telemetry,
       PrismaticWeb.Repo,
-      {Phoenix.PubSub, name: PrismaticWeb.PubSub},
+      {Phoenix.PubSub, name: Prismatic.PubSub},
       # User authentication ETS cache (10x performance improvement)
       PrismaticWeb.Accounts.UserCache,
       # Token cleanup background job (prevents DB bloat)

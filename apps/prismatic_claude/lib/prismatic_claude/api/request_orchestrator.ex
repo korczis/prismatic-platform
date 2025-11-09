@@ -33,6 +33,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
 
   alias PrismaticClaude.API.Replay
   alias PrismaticClaude.TaskContext
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
 
   require Logger
 
@@ -41,6 +42,20 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
     request_id = opts[:request_id] || PrismaticClaude.UuidV4.uuid4()
     route = opts[:route] || "/v1/chat/completions"
     started = System.monotonic_time()
+
+    # Emit mycelial step_enqueued event
+    RuntimeAdapter.step_enqueued(
+      request_id,
+      request_id,
+      :api_request_orchestrator,
+      "api-request-#{request_id}",
+      %{
+        route: route,
+        model: model_id,
+        tenant: tenant[:id],
+        message_count: length(messages)
+      }
+    )
 
     # Start telemetry and replay tracking
     :telemetry.execute([:api, :request, :start], %{
@@ -86,6 +101,20 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
     route = opts[:route] || "/v1/embeddings"
     started = System.monotonic_time()
 
+    # Emit mycelial step_enqueued event
+    RuntimeAdapter.step_enqueued(
+      request_id,
+      request_id,
+      :api_request_orchestrator,
+      "api-request-#{request_id}",
+      %{
+        route: route,
+        model: model_id,
+        tenant: tenant[:id],
+        input_count: length(inputs)
+      }
+    )
+
     # Start telemetry and replay tracking
     :telemetry.execute([:api, :request, :start], %{
       system_time: System.system_time()
@@ -123,8 +152,8 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
 
   @impl true
   def list_models(_tenant, _opts) do
-    # RuntimeAdapter doesn't implement model listing
-    # Use fallback static model list
+    # delegate_list_models always returns {:error, :not_implemented}
+    # Use fallback static model list (stub for future dynamic model listing)
     {:ok, get_fallback_models()}
   end
 
@@ -133,6 +162,20 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
   defp delegate_chat_completion(tenant, model_id, messages, opts) do
     case find_runtime_adapter() do
       {:ok, {module, function}} ->
+        # Emit mycelial step_started event
+        request_id = opts[:request_id] || PrismaticClaude.UuidV4.uuid4()
+        RuntimeAdapter.step_started(
+          request_id,
+          request_id,
+          :api_request_orchestrator,
+          "api-request-#{request_id}",
+          %{
+            module: module,
+            function: function,
+            model: model_id
+          }
+        )
+
         # Safe delegation with timeout and error handling
         safe_delegate(module, function, [tenant, model_id, messages, opts])
 
@@ -144,6 +187,20 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
   defp delegate_embeddings(tenant, model_id, inputs, opts) do
     case find_runtime_adapter() do
       {:ok, {module, function}} ->
+        # Emit mycelial step_started event
+        request_id = opts[:request_id] || PrismaticClaude.UuidV4.uuid4()
+        RuntimeAdapter.step_started(
+          request_id,
+          request_id,
+          :api_request_orchestrator,
+          "api-request-#{request_id}",
+          %{
+            module: module,
+            function: function,
+            model: model_id
+          }
+        )
+
         # Safe delegation with timeout and error handling
         safe_delegate(module, function, [tenant, model_id, inputs, opts])
 
@@ -351,6 +408,21 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
   defp finish_request(request_id, route, started, success, meta) do
     duration_ms = calculate_duration_ms(started)
 
+    # Emit mycelial step_finished event
+    RuntimeAdapter.step_finished(
+      request_id,
+      request_id,
+      "ok",
+      %{
+        route: route,
+        usage: meta[:usage] || %{},
+        mcp_switches: meta[:mcp_switches] || []
+      },
+      duration_ms,
+      :api_request_orchestrator,
+      "api-request-#{request_id}"
+    )
+
     # Emit final telemetry
     :telemetry.execute([:api, :request, :stop], %{
       duration_ms: duration_ms
@@ -373,6 +445,19 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
     duration_ms = calculate_duration_ms(started)
 
     Logger.error("Request delegation failed: #{inspect(reason)}")
+
+    # Emit mycelial step_failed event
+    RuntimeAdapter.step_failed(
+      request_id,
+      request_id,
+      inspect(reason),
+      %{
+        route: route,
+        duration_ms: duration_ms
+      },
+      :api_request_orchestrator,
+      "api-request-#{request_id}"
+    )
 
     # Emit error telemetry
     :telemetry.execute([:api, :request, :stop], %{

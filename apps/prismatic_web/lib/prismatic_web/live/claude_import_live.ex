@@ -2,6 +2,9 @@ defmodule PrismaticWeb.ClaudeImportLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
+  # Note: PrismaticClaude modules called dynamically via apply/3
+  # to avoid compile-time dependency warnings (cross-app compilation order)
+
   alias PrismaticClaude.Diff.Semantic
   alias PrismaticClaude.Mendel.Launcher
 
@@ -61,9 +64,10 @@ defmodule PrismaticWeb.ClaudeImportLive do
     if map_size(base) == 0 or map_size(patch) == 0 do
       {:noreply, put_flash(socket, :warning, "Load both canon and plan first")}
     else
-      case Semantic.merge(base, current, patch) do
+      case safe_semantic_merge(base, current, patch) do
         {:ok, merged} ->
-          diff_text = Semantic.preview(base, Semantic.diff(base, merged))
+          diff = safe_semantic_diff(base, merged)
+          diff_text = safe_semantic_preview(base, diff)
 
           {:noreply,
            socket
@@ -73,7 +77,8 @@ defmodule PrismaticWeb.ClaudeImportLive do
            |> put_flash(:info, "Diff preview generated (no conflicts)")}
 
         {:conflict, conflict_paths, partial} ->
-          diff_text = Semantic.preview(base, Semantic.diff(base, partial))
+          diff = safe_semantic_diff(base, partial)
+          diff_text = safe_semantic_preview(base, diff)
 
           {:noreply,
            socket
@@ -116,7 +121,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
 
     case parse_yaml_or_json(plan_input) do
       {:ok, plan} ->
-        case Launcher.launch(plan, mode: :dry) do
+        case safe_mendel_launch(plan, mode: :dry) do
           :ok ->
             {:noreply,
              socket
@@ -138,7 +143,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
 
     case parse_yaml_or_json(plan_input) do
       {:ok, plan} ->
-        case Launcher.launch(plan, mode: :real) do
+        case safe_mendel_launch(plan, mode: :real) do
           :ok ->
             {:noreply,
              socket
@@ -308,6 +313,40 @@ defmodule PrismaticWeb.ClaudeImportLive do
           {:ok, parsed} -> {:ok, parsed}
           {:error, _} = err -> err
         end
+    end
+  end
+
+  # Safe PrismaticClaude Calls - Cross-App Defensive Pattern
+
+  defp safe_semantic_merge(base, current, patch) do
+    if Code.ensure_loaded?(Semantic) do
+      apply(Semantic, :merge, [base, current, patch])
+    else
+      {:error, :module_not_available}
+    end
+  end
+
+  defp safe_semantic_diff(base, target) do
+    if Code.ensure_loaded?(Semantic) do
+      apply(Semantic, :diff, [base, target])
+    else
+      %{}
+    end
+  end
+
+  defp safe_semantic_preview(base, diff) do
+    if Code.ensure_loaded?(Semantic) do
+      apply(Semantic, :preview, [base, diff])
+    else
+      "Module not available - cannot preview diff"
+    end
+  end
+
+  defp safe_mendel_launch(plan, opts) do
+    if Code.ensure_loaded?(Launcher) do
+      apply(Launcher, :launch, [plan, opts])
+    else
+      {:error, :module_not_available}
     end
   end
 end

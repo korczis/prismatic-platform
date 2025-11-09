@@ -261,31 +261,41 @@ defmodule PrismaticWeb.Docs.Scanner do
   end
 
   defp extract_links(content) do
-    # Extract markdown links [text](url)
+    # Split content into lines for line number tracking (PLAT-330)
+    lines = String.split(content, "\n")
+
+    # Extract markdown links [text](url) with line numbers
     markdown_links =
-      ~r/\[([^\]]*)\]\(([^)]+)\)/
-      |> Regex.scan(content)
-      |> Enum.map(fn [_, text, href] ->
-        %{
-          type: :markdown,
-          text: text,
-          href: href,
-          # TODO(PLAT-330): Add line number tracking [priority:low, feature]
-          line: nil
-        }
+      lines
+      |> Enum.with_index(1)
+      |> Enum.flat_map(fn {line_content, line_num} ->
+        ~r/\[([^\]]*)\]\(([^)]+)\)/
+        |> Regex.scan(line_content)
+        |> Enum.map(fn [_, text, href] ->
+          %{
+            type: :markdown,
+            text: text,
+            href: href,
+            line: line_num
+          }
+        end)
       end)
 
-    # Extract HTML links <a href="url">text</a>
+    # Extract HTML links <a href="url">text</a> with line numbers
     html_links =
-      ~r/<a\s+[^>]*href\s*=\s*["\']([^"\']+)["\'][^>]*>([^<]*)<\/a>/i
-      |> Regex.scan(content)
-      |> Enum.map(fn [_, href, text] ->
-        %{
-          type: :html,
-          text: text,
-          href: href,
-          line: nil
-        }
+      lines
+      |> Enum.with_index(1)
+      |> Enum.flat_map(fn {line_content, line_num} ->
+        ~r/<a\s+[^>]*href\s*=\s*["\']([^"\']+)["\'][^>]*>([^<]*)<\/a>/i
+        |> Regex.scan(line_content)
+        |> Enum.map(fn [_, href, text] ->
+          %{
+            type: :html,
+            text: text,
+            href: href,
+            line: line_num
+          }
+        end)
       end)
 
     markdown_links ++ html_links

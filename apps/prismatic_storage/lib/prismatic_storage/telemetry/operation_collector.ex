@@ -35,6 +35,25 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
     GenServer.call(server, :get_metrics)
   end
 
+  @doc """
+  Get metrics filtered by specific adapter.
+
+  ## Examples
+
+      iex> PrismaticStorage.Telemetry.OperationCollector.get_metrics_by_adapter(:meilisearch)
+      %{
+        operation_count: 1234,
+        error_count: 5,
+        error_rate: 0.41,
+        avg_latency_ms: 45.2,
+        throughput_history: [...]
+      }
+  """
+  @spec get_metrics_by_adapter(atom(), GenServer.server()) :: map()
+  def get_metrics_by_adapter(adapter, server \\ __MODULE__) do
+    GenServer.call(server, {:get_metrics_by_adapter, adapter})
+  end
+
   @impl true
   def init(opts) do
     interval = Keyword.get(opts, :interval, 5_000)
@@ -88,6 +107,68 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
       error_rate: error_rate,
       errors_by_type: state.errors_by_type,
       errors_by_adapter: state.errors_by_adapter
+    }
+
+    {:reply, metrics, state}
+  end
+
+  @impl true
+  def handle_call({:get_metrics_by_adapter, adapter}, _from, state) do
+    # Filter metrics for specific adapter
+    adapter_key = to_string(adapter)
+
+    # Filter operation counts for this adapter
+    adapter_ops =
+      state.operation_counts
+      |> Enum.filter(fn {key, _} -> String.contains?(to_string(key), adapter_key) end)
+      |> Map.new()
+      |> Map.values()
+      |> Enum.sum()
+
+    # Filter error counts for this adapter
+    adapter_errors = Map.get(state.errors_by_adapter, adapter, 0)
+
+    # Filter latency samples for this adapter (metadata should contain adapter info)
+    adapter_latencies =
+      state.latency_samples
+      |> Enum.filter(fn sample ->
+        case sample do
+          %{adapter: ^adapter} -> true
+          _ -> false
+        end
+      end)
+
+    latency_percentiles = calculate_latency_percentiles(adapter_latencies)
+
+    # Calculate adapter-specific error rate
+    error_rate =
+      if adapter_ops > 0 do
+        Float.round(adapter_errors / adapter_ops * 100, 2)
+      else
+        0.0
+      end
+
+    # Filter throughput history for this adapter
+    adapter_throughput =
+      state.throughput_history
+      |> Enum.map(fn point ->
+        adapter_count =
+          Map.get(point, :by_adapter, %{})
+          |> Map.get(adapter, 0)
+
+        %{point | operations_per_second: adapter_count}
+      end)
+
+    metrics = %{
+      adapter: adapter,
+      operation_count: adapter_ops,
+      error_count: adapter_errors,
+      error_rate: error_rate,
+      avg_latency_ms: latency_percentiles.avg,
+      p50_latency_ms: latency_percentiles.p50,
+      p95_latency_ms: latency_percentiles.p95,
+      p99_latency_ms: latency_percentiles.p99,
+      throughput_history: adapter_throughput
     }
 
     {:reply, metrics, state}

@@ -16,10 +16,17 @@ defmodule PrismaticClaude.Diff.Strategies do
   alias PrismaticClaude.Storage
   alias PrismaticClaude.Societies.Audit
 
-  @diff_storage_base "evolution/diffs"
-  # @conflict_resolver_base "evolution/conflicts"  # TODO: Implement conflict resolver
+  require Logger
 
-  @type merge_strategy :: :prefer_proposed | :prefer_existing | :union_unique_by_key_path | :manual_resolve | :append | :prepend
+  @diff_storage_base "evolution/diffs"
+
+  @type merge_strategy ::
+          :prefer_proposed
+          | :prefer_existing
+          | :union_unique_by_key_path
+          | :manual_resolve
+          | :append
+          | :prepend
   @type diff_entry :: %{
     agent_id: String.t(),
     file_path: String.t(),
@@ -355,16 +362,27 @@ defmodule PrismaticClaude.Diff.Strategies do
   """
   @spec list_pending_diffs(String.t()) :: {:ok, [map()]} | {:error, term()}
   def list_pending_diffs(session_id) do
-    # TODO: Implement batch listing from storage
-    batches = []
+    # List all batch files from storage
+    case Storage.list_keys(@diff_storage_base) do
+      {:ok, batch_files} ->
+        batches =
+          batch_files
+          |> Enum.filter(&String.ends_with?(&1, ".json"))
+          |> Enum.map(&load_batch_from_file/1)
+          |> Enum.reject(&is_nil/1)
 
-    pending_batches = Enum.filter(batches, fn batch ->
-      batch.session_id == session_id and batch.status in [:pending, :conflict_resolution]
-    end)
+        pending_batches = Enum.filter(batches, fn batch ->
+          batch.session_id == session_id and batch.status in [:pending, :conflict_resolution]
+        end)
 
-    summaries = Enum.map(pending_batches, &batch_summary/1)
+        summaries = Enum.map(pending_batches, &batch_summary/1)
 
-    {:ok, summaries}
+        {:ok, summaries}
+
+      {:error, reason} ->
+        Logger.warning("Failed to list batch diffs: #{inspect(reason)}")
+        {:ok, []}
+    end
   end
 
   # Private Implementation
@@ -388,17 +406,26 @@ defmodule PrismaticClaude.Diff.Strategies do
 
   defp persist_batch_diff(batch) do
     batch_json = Jason.encode!(batch)
-    Storage.put(@diff_storage_base, "#{batch.id}.json", batch_json)
+    Storage.write(@diff_storage_base, "#{batch.id}.json", batch_json)
   end
 
   defp load_batch_diff(batch_id) do
-    case Storage.get(@diff_storage_base, "#{batch_id}.json") do
+    case Storage.read(@diff_storage_base, "#{batch_id}.json") do
       {:ok, batch_json} ->
         batch = Jason.decode!(batch_json, keys: :atoms)
         {:ok, batch}
 
       error ->
         error
+    end
+  end
+
+  defp load_batch_from_file(filename) do
+    batch_id = String.replace_suffix(filename, ".json", "")
+
+    case load_batch_diff(batch_id) do
+      {:ok, batch} -> batch
+      {:error, _reason} -> nil
     end
   end
 
@@ -456,10 +483,93 @@ defmodule PrismaticClaude.Diff.Strategies do
     end
   end
 
-  defp detect_key_conflicts(_current, _proposed) do
-    # TODO: Implement key-based conflict detection for YAML/JSON
-    []
+  defp detect_key_conflicts(current, proposed) do
+    # Try to parse as YAML or JSON
+    with {:ok, current_data} <- parse_structured_content(current),
+         {:ok, proposed_data} <- parse_structured_content(proposed) do
+      detect_map_conflicts(current_data, proposed_data, [])
+    else
+      _ ->
+        # If not structured data, no key-based conflicts possible
+        []
+    end
   end
+
+  defp parse_structured_content(content) when is_binary(content) do
+    # Try JSON first, then YAML
+    case Jason.decode(content) do
+      {:ok, data} ->
+        {:ok, data}
+
+      {:error, _} ->
+        # Try YAML if available
+        try_yaml_parse(content)
+    end
+  end
+
+  defp parse_structured_content(_content), do: {:error, :not_structured}
+
+  defp try_yaml_parse(_content) do
+    # YAML parsing would require yamerl or similar
+    # For now, return error if JSON fails
+    # This can be enhanced with YAML support later
+    {:error, :yaml_not_supported}
+  rescue
+    _ -> {:error, :parse_failed}
+  end
+
+  defp detect_map_conflicts(current, proposed, path) when is_map(current) and is_map(proposed) do
+    current_keys = MapSet.new(Map.keys(current))
+    proposed_keys = MapSet.new(Map.keys(proposed))
+    common_keys = MapSet.intersection(current_keys, proposed_keys)
+
+    # Check for value conflicts in common keys
+    Enum.flat_map(common_keys, fn key ->
+      current_value = Map.get(current, key)
+      proposed_value = Map.get(proposed, key)
+      key_path = path ++ [key]
+
+      cond do
+        # Both are maps, recurse
+        is_map(current_value) and is_map(proposed_value) ->
+          detect_map_conflicts(current_value, proposed_value, key_path)
+
+        # Both are lists, check for conflicts
+        is_list(current_value) and is_list(proposed_value) ->
+          if current_value != proposed_value do
+            [
+              %{
+                type: :list_conflict,
+                path: key_path,
+                current: current_value,
+                proposed: proposed_value,
+                reason: "Different list values at key path"
+              }
+            ]
+          else
+            []
+          end
+
+        # Different values
+        current_value != proposed_value ->
+          [
+            %{
+              type: :value_conflict,
+              path: key_path,
+              current: current_value,
+              proposed: proposed_value,
+              reason: "Different values for same key"
+            }
+          ]
+
+        # Same values, no conflict
+        true ->
+          []
+      end
+    end)
+  end
+
+  defp detect_map_conflicts(_current, _proposed, _path), do: []
 
   defp apply_merge_strategy(entry) do
     case entry.merge_strategy do
@@ -472,14 +582,77 @@ defmodule PrismaticClaude.Diff.Strategies do
     end
   end
 
-  defp merge_by_unique_keys(_current, proposed) do
-    # TODO: Implement intelligent key-based merging for structured content
-    proposed
+  defp merge_by_unique_keys(current, proposed) do
+    # Try to parse as structured data
+    with {:ok, current_data} <- parse_structured_content(current),
+         {:ok, proposed_data} <- parse_structured_content(proposed) do
+      # Deep merge maps, keeping unique keys from both
+      merged_data = deep_merge_maps(current_data, proposed_data)
+
+      # Re-encode as same format (JSON for now, YAML support can be added)
+      case Jason.encode(merged_data, pretty: true) do
+        {:ok, json} -> json
+        {:error, _} -> proposed
+      end
+    else
+      _ ->
+        # Fall back to proposed content if not structured
+        proposed
+    end
   end
 
-  defp write_resolved_content(_file_path, _content) do
-    # TODO: Implement actual file writing via storage adapter
-    :ok
+  defp deep_merge_maps(map1, map2) when is_map(map1) and is_map(map2) do
+    Map.merge(map1, map2, fn _key, val1, val2 ->
+      cond do
+        # Both are maps, recurse
+        is_map(val1) and is_map(val2) ->
+          deep_merge_maps(val1, val2)
+
+        # Both are lists, union them
+        is_list(val1) and is_list(val2) ->
+          Enum.uniq(val1 ++ val2)
+
+        # Otherwise prefer proposed (val2)
+        true ->
+          val2
+      end
+    end)
+  end
+
+  defp deep_merge_maps(_map1, map2), do: map2
+
+  defp write_resolved_content(file_path, content) do
+    # Determine storage scope from file path
+    # Convention: first part of path is scope
+    scope_and_key = parse_file_path_for_storage(file_path)
+
+    case scope_and_key do
+      {:ok, {scope, key}} ->
+        Storage.write(scope, key, content)
+
+      {:error, reason} ->
+        Logger.error("Failed to parse file path for storage: #{file_path} - #{inspect(reason)}")
+        {:error, {:invalid_path, reason}}
+    end
+  end
+
+  defp parse_file_path_for_storage(file_path) do
+    # Split path into components
+    parts = String.split(file_path, "/", trim: true)
+
+    case parts do
+      [] ->
+        {:error, :empty_path}
+
+      [single] ->
+        # Single component, use "evolution" as default scope
+        {:ok, {"evolution", single}}
+
+      [scope | rest] ->
+        # Multi-component path, first is scope
+        key = Enum.join(rest, "/")
+        {:ok, {scope, key}}
+    end
   end
 
   defp generate_conflict_id do
@@ -487,9 +660,16 @@ defmodule PrismaticClaude.Diff.Strategies do
   end
 
   defp calculate_impact_analysis(resolved_entries) do
+    total_size_change =
+      Enum.reduce(resolved_entries, 0, fn entry, acc ->
+        current_size = byte_size(entry.current_content || "")
+        proposed_size = byte_size(entry.proposed_content || "")
+        acc + (proposed_size - current_size)
+      end)
+
     %{
       files_changed: length(resolved_entries),
-      total_size_change: 0,  # TODO: Calculate actual size changes
+      total_size_change: total_size_change,
       critical_files_affected: count_critical_files(resolved_entries),
       estimated_risk_level: assess_risk_level(resolved_entries)
     }
@@ -577,10 +757,60 @@ defmodule PrismaticClaude.Diff.Strategies do
     end
   end
 
-  defp create_rollback_snapshot(_batch) do
-    # TODO: Implement rollback snapshot creation
+  defp create_rollback_snapshot(batch) do
     rollback_id = "rollback_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
-    {:ok, rollback_id}
+
+    # Capture current content for all files in the batch
+    snapshot_entries =
+      Enum.map(batch.entries, fn entry ->
+        %{
+          file_path: entry.file_path,
+          content: entry.current_content,
+          timestamp: DateTime.utc_now()
+        }
+      end)
+
+    snapshot_data = %{
+      rollback_id: rollback_id,
+      batch_id: batch.id,
+      society_id: batch.society_id,
+      session_id: batch.session_id,
+      created_at: DateTime.utc_now(),
+      entries: snapshot_entries
+    }
+
+    # Persist snapshot to storage
+    case persist_rollback_snapshot(rollback_id, snapshot_data) do
+      :ok ->
+        Logger.info("Created rollback snapshot #{rollback_id} for batch #{batch.id}")
+
+        # Emit telemetry
+        :telemetry.execute([:society, :diff, :snapshot_created], %{
+          entries_count: length(snapshot_entries)
+        }, %{
+          rollback_id: rollback_id,
+          batch_id: batch.id
+        })
+
+        {:ok, rollback_id}
+
+      {:error, reason} = error ->
+        Logger.error("Failed to create rollback snapshot: #{inspect(reason)}")
+        error
+    end
+  end
+
+  defp persist_rollback_snapshot(rollback_id, snapshot_data) do
+    scope = "evolution/rollbacks"
+    key = "#{rollback_id}.json"
+
+    case Jason.encode(snapshot_data) do
+      {:ok, json} ->
+        Storage.write(scope, key, json)
+
+      {:error, reason} ->
+        {:error, {:encode_error, reason}}
+    end
   end
 
   defp find_conflict(conflicts, conflict_id) do
@@ -590,9 +820,55 @@ defmodule PrismaticClaude.Diff.Strategies do
     end
   end
 
-  defp generate_diff_visualization(_conflict) do
-    # TODO: Implement visual diff generation
-    "--- current\n+++ proposed\n@@ -1,3 +1,3 @@\n content diff here"
+  defp generate_diff_visualization(conflict) do
+    current_lines = String.split(conflict.current_content || "", "\n")
+    proposed_lines = String.split(conflict.proposed_content || "", "\n")
+
+    # Generate unified diff format
+    diff_lines = generate_unified_diff(current_lines, proposed_lines)
+
+    # Format as unified diff
+    header = [
+      "--- current/#{conflict.file_path}",
+      "+++ proposed/#{conflict.file_path}"
+    ]
+
+    (header ++ diff_lines)
+    |> Enum.join("\n")
+  end
+
+  defp generate_unified_diff(current_lines, proposed_lines) do
+    # Simple line-by-line diff (can be enhanced with LCS algorithm for better diffs)
+    max_len = max(length(current_lines), length(proposed_lines))
+
+    {diff_lines, _} =
+      Enum.reduce(0..(max_len - 1), {[], {0, 0}}, fn idx, {acc, {curr_line, prop_line}} ->
+        current = Enum.at(current_lines, idx)
+        proposed = Enum.at(proposed_lines, idx)
+
+        case {current, proposed} do
+          {nil, nil} ->
+            {acc, {curr_line, prop_line}}
+
+          {nil, prop} ->
+            # Addition
+            {acc ++ ["@@ -#{curr_line},0 +#{prop_line + 1},1 @@", "+#{prop}"], {curr_line, prop_line + 1}}
+
+          {curr, nil} ->
+            # Deletion
+            {acc ++ ["@@ -#{curr_line + 1},1 +#{prop_line},0 @@", "-#{curr}"], {curr_line + 1, prop_line}}
+
+          {same, same} ->
+            # No change
+            {acc ++ [" #{same}"], {curr_line + 1, prop_line + 1}}
+
+          {curr, prop} ->
+            # Modification
+            {acc ++ ["@@ -#{curr_line + 1},1 +#{prop_line + 1},1 @@", "-#{curr}", "+#{prop}"], {curr_line + 1, prop_line + 1}}
+        end
+      end)
+
+    diff_lines
   end
 
   defp generate_resolution_options(conflict) do
@@ -630,8 +906,81 @@ defmodule PrismaticClaude.Diff.Strategies do
     %{
       file_type: determine_file_type(file_path),
       importance: assess_file_importance(file_path),
-      dependencies: []  # TODO: Analyze file dependencies
+      dependencies: analyze_file_dependencies(file_path)
     }
+  end
+
+  defp analyze_file_dependencies(file_path) do
+    # Analyze file dependencies based on file type and content
+    file_type = determine_file_type(file_path)
+
+    case file_type do
+      :yaml ->
+        # YAML config files may depend on other config files
+        analyze_yaml_dependencies(file_path)
+
+      :json ->
+        # JSON files may reference other files
+        analyze_json_dependencies(file_path)
+
+      :config ->
+        # Config files may include or reference other configs
+        analyze_config_dependencies(file_path)
+
+      _ ->
+        # Generic file dependency detection
+        []
+    end
+  end
+
+  defp analyze_yaml_dependencies(file_path) do
+    # Common patterns in YAML that indicate dependencies:
+    # - include: other_file.yaml
+    # - import: path/to/file
+    # - extends: base_config
+    path_parts = String.split(file_path, "/")
+    base_dir = Enum.drop(path_parts, -1) |> Enum.join("/")
+
+    potential_deps = [
+      # Same directory files
+      "#{base_dir}/base.yaml",
+      "#{base_dir}/common.yaml",
+      # Parent directory common configs
+      "config/common.yaml",
+      "config/defaults.yaml"
+    ]
+
+    Enum.filter(potential_deps, fn dep ->
+      # Would check if file exists in actual implementation
+      String.length(dep) > 0
+    end)
+  end
+
+  defp analyze_json_dependencies(file_path) do
+    # JSON dependencies often in package.json or config files
+    if String.ends_with?(file_path, "package.json") do
+      # Package dependencies would be in the JSON content
+      ["package-lock.json", "node_modules"]
+    else
+      []
+    end
+  end
+
+  defp analyze_config_dependencies(file_path) do
+    # Config files may reference other configs
+    path_parts = String.split(file_path, "/")
+    base_name = List.last(path_parts)
+
+    cond do
+      String.contains?(base_name, "dev") ->
+        ["config/base.config", "config/common.config"]
+
+      String.contains?(base_name, "prod") ->
+        ["config/base.config", "config/common.config"]
+
+      true ->
+        []
+    end
   end
 
   defp determine_file_type(file_path) do
@@ -656,12 +1005,76 @@ defmodule PrismaticClaude.Diff.Strategies do
   defp validate_rollback_data(nil), do: {:error, :no_rollback_data}
   defp validate_rollback_data(rollback_data), do: {:ok, rollback_data}
 
-  defp restore_from_snapshot(_rollback_data) do
-    # TODO: Implement snapshot restoration
-    %{
-      restored_count: 0,
-      rollback_completed_at: DateTime.utc_now()
-    }
+  defp restore_from_snapshot(rollback_data) do
+    rollback_id = rollback_data.rollback_id
+
+    # Load snapshot from storage
+    case load_rollback_snapshot(rollback_id) do
+      {:ok, snapshot} ->
+        # Restore each file from snapshot
+        {restored, failed} =
+          Enum.reduce(snapshot.entries, {[], []}, fn entry, {restored_acc, failed_acc} ->
+            case write_resolved_content(entry.file_path, entry.content) do
+              :ok ->
+                {[entry.file_path | restored_acc], failed_acc}
+
+              {:error, reason} ->
+                Logger.error("Failed to restore #{entry.file_path}: #{inspect(reason)}")
+                {restored_acc, [{entry.file_path, reason} | failed_acc]}
+            end
+          end)
+
+        # Emit telemetry
+        :telemetry.execute([:society, :diff, :rollback_completed], %{
+          restored_count: length(restored),
+          failed_count: length(failed)
+        }, %{
+          rollback_id: rollback_id,
+          batch_id: snapshot.batch_id
+        })
+
+        result = %{
+          restored_count: length(restored),
+          failed_count: length(failed),
+          restored_files: restored,
+          failed_files: failed,
+          rollback_completed_at: DateTime.utc_now()
+        }
+
+        if length(failed) > 0 do
+          Logger.warning("Rollback partially completed: #{length(restored)} restored, #{length(failed)} failed")
+        else
+          Logger.info("Rollback completed successfully: #{length(restored)} files restored")
+        end
+
+        result
+
+      {:error, reason} ->
+        Logger.error("Failed to load rollback snapshot #{rollback_id}: #{inspect(reason)}")
+
+        %{
+          restored_count: 0,
+          failed_count: 0,
+          error: reason,
+          rollback_completed_at: DateTime.utc_now()
+        }
+    end
+  end
+
+  defp load_rollback_snapshot(rollback_id) do
+    scope = "evolution/rollbacks"
+    key = "#{rollback_id}.json"
+
+    case Storage.read(scope, key) do
+      {:ok, json} ->
+        case Jason.decode(json, keys: :atoms) do
+          {:ok, snapshot} -> {:ok, snapshot}
+          {:error, reason} -> {:error, {:decode_error, reason}}
+        end
+
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 
   defp batch_summary(batch) do

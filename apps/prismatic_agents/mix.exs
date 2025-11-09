@@ -9,7 +9,7 @@ defmodule PrismaticAgents.MixProject do
       config_path: "../../config/config.exs",
       deps_path: "../../deps",
       lockfile: "../../mix.lock",
-      elixir: "~> 1.14",
+      elixir: "~> 1.17",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
@@ -42,7 +42,8 @@ defmodule PrismaticAgents.MixProject do
   defp deps do
     [
       {:prismatic_core, in_umbrella: true},
-      # {:prismatic, in_umbrella: true},  # Removed to break circular dependency
+      {:prismatic_mcp, in_umbrella: true},
+      # {:prismatic, in_umbrella: true},  # Circular dependency - events handled via PubSub directly
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.0"},
       {:telemetry_metrics, "~> 1.0"},

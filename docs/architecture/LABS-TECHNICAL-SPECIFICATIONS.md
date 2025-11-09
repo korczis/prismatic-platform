@@ -308,7 +308,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
       log_audit_event(session, user, "session_created", %{lab_type: params["lab_type"]})
       
       # Broadcast session created event
-      Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "labs:sessions", {:session_created, session})
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, "labs:sessions", {:session_created, session})
       
       {:ok, session}
     end
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
       
       # Broadcast execution started
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub, 
+        Prismatic.PubSub, 
         "labs:session:#{session_id}", 
         {:execution_started, execution}
       )
@@ -1136,7 +1136,7 @@ defmodule PrismaticWeb.Labs.Telemetry do
   defp send_security_alert(metadata) do
     # Implementation for security alerting
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "security:alerts",
       {:security_alert, metadata}
     )

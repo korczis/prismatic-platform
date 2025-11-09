@@ -853,7 +853,7 @@ defmodule PrismaticWeb.McpController do
     with {:ok, topic} <- validate_topic(params["topic"]),
          {:ok, event} <- build_pubsub_event(params) do
       # Broadcast to PubSub
-      Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, topic, {:pubsub_event, event[:event_type], event})
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, {:pubsub_event, event[:event_type], event})
 
       duration = System.monotonic_time() - start_time
       emit_telemetry(:pub, :stop, %{duration: duration, topic: topic}, %{})
@@ -1651,23 +1651,15 @@ defmodule PrismaticWeb.McpController do
 
     emit_telemetry(:blackboard_query, :start, %{}, %{frame: frame})
 
-    case Blackboard.query(frame, opts) do
-      {:ok, messages} ->
-        duration = System.monotonic_time() - start_time
-        emit_telemetry(:blackboard_query, :stop, %{duration: duration}, %{frame: frame, count: length(messages)})
+    # query always returns {:ok, _}
+    {:ok, messages} = Blackboard.query(frame, opts)
 
-        conn
-        |> put_status(:ok)
-        |> json(%{success: true, messages: messages, count: length(messages)})
+    duration = System.monotonic_time() - start_time
+    emit_telemetry(:blackboard_query, :stop, %{duration: duration}, %{frame: frame, count: length(messages)})
 
-      {:error, reason} ->
-        duration = System.monotonic_time() - start_time
-        emit_telemetry(:blackboard_query, :exception, %{duration: duration}, %{error: reason})
-
-        conn
-        |> put_status(:bad_request)
-        |> json(%{error: %{type: "query_error", message: to_string(reason)}})
-    end
+    conn
+    |> put_status(:ok)
+    |> json(%{success: true, messages: messages, count: length(messages)})
   end
 
   defp build_blackboard_opts(params) do
@@ -1919,14 +1911,14 @@ defmodule PrismaticWeb.McpController do
       {:ok, _stored_message} ->
         # Broadcast to PubSub for real-time UI updates
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           channel,
           {:chat_message, message_data}
         )
 
         # Also broadcast to general mcp:chat topic
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           "mcp:chat",
           {:chat_message, message_data}
         )

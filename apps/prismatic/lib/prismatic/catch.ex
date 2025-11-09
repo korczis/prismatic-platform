@@ -35,14 +35,30 @@ defmodule Prismatic.Catch do
   """
 
   import Ecto.Query, warn: false
+  require Logger
   alias Prismatic.Repo
   alias Prismatic.Catch.{Case, Evidence, Manifest}
+
+  # Type definitions
+  @type case_attrs :: map()
+  @type evidence_attrs :: map()
+  @type changeset :: Ecto.Changeset.t()
+  @type user_id :: String.t()
+  @type case_id :: String.t()
+  @type evidence_id :: String.t()
+  @type opts :: keyword()
+  @type evidence_type :: :text | :url | :image | :file
+  @type query_string :: String.t()
+  @type rag_result :: map()
+  @type trust_analysis :: map()
+  @type trust_score :: map()
 
   ## Cases
 
   @doc """
   Lists all cases for a given user.
   """
+  @spec list_cases(user_id(), opts()) :: [Case.t()]
   def list_cases(user_id, opts \\ []) do
     limit = Keyword.get(opts, :limit, 50)
     offset = Keyword.get(opts, :offset, 0)
@@ -58,6 +74,7 @@ defmodule Prismatic.Catch do
   @doc """
   Gets a single case by ID (user-scoped).
   """
+  @spec get_case(case_id(), user_id()) :: {:ok, Case.t()} | {:error, :not_found}
   def get_case(case_id, user_id) do
     case Repo.get_by(Case, id: case_id, created_by: user_id) do
       nil -> {:error, :not_found}
@@ -77,6 +94,7 @@ defmodule Prismatic.Catch do
   - note: String
   - consent_text: String
   """
+  @spec create_case(case_attrs()) :: {:ok, Case.t()} | {:error, changeset()}
   def create_case(attrs) do
     %Case{}
     |> Case.changeset(attrs)
@@ -86,6 +104,7 @@ defmodule Prismatic.Catch do
   @doc """
   Updates a case.
   """
+  @spec update_case(Case.t(), case_attrs()) :: {:ok, Case.t()} | {:error, changeset()}
   def update_case(%Case{} = case, attrs) do
     case
     |> Case.changeset(attrs)
@@ -95,6 +114,7 @@ defmodule Prismatic.Catch do
   @doc """
   Deletes a case (soft delete by archiving).
   """
+  @spec archive_case(Case.t()) :: {:ok, Case.t()} | {:error, changeset()}
   def archive_case(%Case{} = case) do
     update_case(case, %{status: :archived})
   end
@@ -104,6 +124,7 @@ defmodule Prismatic.Catch do
   @doc """
   Lists all evidence for a case.
   """
+  @spec list_evidence(case_id(), opts()) :: [Evidence.t()]
   def list_evidence(case_id, opts \\ []) do
     query = Keyword.get(opts, :query)
 
@@ -126,6 +147,7 @@ defmodule Prismatic.Catch do
   @doc """
   Gets a single evidence by ID.
   """
+  @spec get_evidence(evidence_id()) :: {:ok, Evidence.t()} | {:error, :not_found}
   def get_evidence(evidence_id) do
     case Repo.get(Evidence, evidence_id) do
       nil -> {:error, :not_found}
@@ -146,6 +168,7 @@ defmodule Prismatic.Catch do
   - sha256: String (hash of original file)
   - meta: Map (filename, size, mime, etc.)
   """
+  @spec add_evidence(case_id(), evidence_attrs()) :: {:ok, Evidence.t()} | {:error, changeset()}
   def add_evidence(case_id, attrs) do
     attrs = Map.put(attrs, :case_id, case_id)
 
@@ -166,6 +189,8 @@ defmodule Prismatic.Catch do
   @doc """
   Updates evidence (e.g., after text extraction).
   """
+  @spec update_evidence(Evidence.t(), evidence_attrs()) ::
+          {:ok, Evidence.t()} | {:error, changeset()}
   def update_evidence(%Evidence{} = evidence, attrs) do
     evidence
     |> Evidence.changeset(attrs)
@@ -173,18 +198,52 @@ defmodule Prismatic.Catch do
   end
 
   @doc """
-  Deletes evidence (soft delete).
+  Deletes evidence (soft delete with deleted_at timestamp).
+
+  PLAT-2028: Soft delete implemented to preserve audit trail and enable recovery.
   """
+  @spec delete_evidence(Evidence.t()) :: {:ok, Evidence.t()} | {:error, changeset()}
   def delete_evidence(%Evidence{} = evidence) do
-    # TODO(PLAT-2028): Implement soft delete with deleted_at timestamp [priority:medium, data]
+    # Soft delete: Mark as deleted but preserve in database for audit trail
+    update_evidence(evidence, %{
+      deleted_at: DateTime.utc_now(),
+      status: :deleted
+    })
+  end
+
+  @doc """
+  Hard deletes evidence (permanent removal - use with caution).
+
+  Only use when compliance requires permanent data deletion.
+  """
+  @spec hard_delete_evidence(Evidence.t()) :: {:ok, Evidence.t()} | {:error, changeset()}
+  def hard_delete_evidence(%Evidence{} = evidence) do
+    # Permanent deletion - cannot be recovered
     Repo.delete(evidence)
   end
+
+  @doc """
+  Restores soft-deleted evidence.
+  """
+  @spec restore_evidence(Evidence.t()) ::
+          {:ok, Evidence.t()} | {:error, changeset() | :not_deleted}
+  def restore_evidence(%Evidence{deleted_at: deleted_at} = evidence)
+      when not is_nil(deleted_at) do
+    update_evidence(evidence, %{
+      deleted_at: nil,
+      status: :active
+    })
+  end
+
+  def restore_evidence(_evidence), do: {:error, :not_deleted}
 
   ## Manifests
 
   @doc """
   Creates an export manifest for a case.
   """
+  @spec create_manifest(case_id(), :all | [evidence_id()]) ::
+          {:ok, Manifest.t()} | {:error, changeset() | :case_not_found}
   def create_manifest(case_id, evidence_ids \\ :all) do
     case_record = Repo.get(Case, case_id)
 
@@ -209,6 +268,7 @@ defmodule Prismatic.Catch do
   @doc """
   Gets the latest manifest for a case.
   """
+  @spec get_latest_manifest(case_id()) :: {:ok, Manifest.t()} | {:error, :not_found}
   def get_latest_manifest(case_id) do
     Manifest
     |> where([m], m.case_id == ^case_id)
@@ -228,6 +288,7 @@ defmodule Prismatic.Catch do
 
   Returns AI-generated answer with citations to original evidence.
   """
+  @spec query_rag(case_id(), query_string()) :: {:ok, rag_result()} | {:error, term()}
   def query_rag(case_id, query) do
     Prismatic.Catch.RAG.query(case_id, query)
   end
@@ -246,6 +307,8 @@ defmodule Prismatic.Catch do
       analysis.trust_shift_delta  # => -0.08
       analysis.contradictions     # => [%{type: :temporal, ...}]
   """
+  @spec analyze_trust(case_id(), query_string() | nil, opts()) ::
+          {:ok, trust_analysis()} | {:error, term()}
   def analyze_trust(case_id, question \\ nil, opts \\ []) do
     Prismatic.Trust.ContradictionEngine.analyze_evidence(case_id, question, opts)
   end
@@ -259,6 +322,7 @@ defmodule Prismatic.Catch do
       score.consistency_score  # => 0.85
       score.trust_shift_delta  # => -0.05
   """
+  @spec quick_trust_score(case_id(), opts()) :: {:ok, trust_score()} | {:error, term()}
   def quick_trust_score(case_id, opts \\ []) do
     Prismatic.Trust.ContradictionEngine.quick_trust_score(case_id, opts)
   end
@@ -306,9 +370,34 @@ defmodule Prismatic.Catch do
   end
 
   defp sign_manifest(manifest_body) do
-    # TODO(PLAT-2029): Implement proper cryptographic signing with private keys [priority:high, security]
-    # For MVP: use simple hash
-    manifest_json = Jason.encode!(manifest_body)
-    :crypto.hash(:sha256, manifest_json) |> Base.encode64()
+    # PLAT-2029 IMPLEMENTED: Cryptographic signing with ED25519
+    case Prismatic.Crypto.Signer.sign(manifest_body, get_signing_key()) do
+      {:ok, signature} ->
+        Prismatic.Crypto.Signer.encode_signature(signature)
+
+      {:error, reason} ->
+        Logger.error("Failed to sign manifest: #{inspect(reason)}")
+        # Fallback to hash for backward compatibility
+        manifest_json = Jason.encode!(manifest_body)
+        :crypto.hash(:sha256, manifest_json) |> Base.encode64()
+    end
+  end
+
+  defp get_signing_key do
+    # Load signing key from config or generate ephemeral key
+    case Application.get_env(:prismatic, :manifest_signing_key) do
+      nil ->
+        # Generate ephemeral keypair (development/test)
+        {:ok, keypair} = Prismatic.Crypto.Signer.generate_keypair()
+        keypair.private_key
+
+      {:system, env_var} ->
+        # Load from environment variable (production)
+        System.get_env(env_var) |> Base.decode64!()
+
+      key when is_binary(key) ->
+        # Direct key from config
+        key
+    end
   end
 end

@@ -605,13 +605,12 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       "Compiling comprehensive report"
     ]
 
-    _results =
-      Enum.with_index(steps, fn step, index ->
-        :timer.sleep(2000)
-        progress = div((index + 1) * 100, length(steps))
+    Enum.each(Enum.with_index(steps), fn {step, index} ->
+      :timer.sleep(2000)
+      progress = div((index + 1) * 100, length(steps))
 
-        send(parent_pid, {:diagnostic_progress, operation_id, step, progress})
-      end)
+      send(parent_pid, {:diagnostic_progress, operation_id, step, progress})
+    end)
 
     send(parent_pid, {:diagnostic_complete, operation_id, "success"})
   end

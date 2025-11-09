@@ -48,7 +48,7 @@ defmodule Prismatic.Societies.Runtime.SocietyRegistry do
            started_at: DateTime.utc_now(),
            society_id: society_id
          }) do
-      {:ok, pid} ->
+      {:ok, _partition_pid} ->
         # Emit telemetry
         :telemetry.execute(
           [:prismatic, :societies, :registry, :registered],
@@ -56,7 +56,8 @@ defmodule Prismatic.Societies.Runtime.SocietyRegistry do
           %{society_id: society_id}
         )
 
-        {:ok, pid}
+        # Return the actual registered process PID, not the partition PID
+        {:ok, self()}
 
       {:error, {:already_registered, pid}} ->
         {:error, {:already_registered, pid}}

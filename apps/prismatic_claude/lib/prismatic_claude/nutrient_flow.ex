@@ -440,30 +440,392 @@ defmodule PrismaticClaude.NutrientFlow do
     end
   end
 
-  defp perform_pattern_analysis(_state) do
-    # Load recent completed flows from storage
-    # For now, return placeholder analysis
-    # TODO: Implement actual pattern detection
+  defp perform_pattern_analysis(state) do
+    # Load recent completed flows from storage for analysis
+    recent_flows = load_recent_nutrient_flows(state)
+
+    # Analyze pathway frequency and efficiency patterns
+    common_pathways = analyze_pathway_frequency(recent_flows)
+    bottlenecks = identify_processing_bottlenecks(recent_flows)
+    efficiency_metrics = calculate_efficiency_metrics(recent_flows)
 
     %{
-      common_pathways: [],
-      bottlenecks: [],
-      efficiency: 0.0,
-      total_flows_analyzed: 0,
-      note: "Pattern analysis implementation pending"
+      common_pathways: common_pathways,
+      bottlenecks: bottlenecks,
+      efficiency: efficiency_metrics.overall_efficiency,
+      total_flows_analyzed: length(recent_flows),
+      pathway_analysis: %{
+        most_frequent_paths: Enum.take(common_pathways, 5),
+        average_processing_time: efficiency_metrics.avg_processing_time,
+        success_rate: efficiency_metrics.success_rate
+      },
+      recommendations: generate_optimization_recommendations(bottlenecks, common_pathways),
+      analysis_timestamp: DateTime.utc_now()
     }
   end
 
-  defp detect_processing_blockages(_state) do
-    # Analyze flows to find components with high processing times
-    # TODO: Implement actual blockage detection
+  defp detect_processing_blockages(state) do
+    # Load recent flows and analyze for blockage patterns
+    recent_flows = load_recent_nutrient_flows(state)
 
-    []
+    # Analyze processing times to identify blockages
+    processing_times = extract_processing_times(recent_flows)
+    blockage_threshold = calculate_blockage_threshold(processing_times)
+
+    # Identify components with processing times exceeding threshold
+    flow_blockages = Enum.flat_map(recent_flows, fn flow ->
+      analyze_flow_for_blockages(flow, blockage_threshold)
+    end)
+
+    # Group blockages by component for pattern analysis
+    component_blockages = group_blockages_by_component(flow_blockages)
+
+    # Generate blockage reports with severity and recommendations
+    Enum.map(component_blockages, fn {component, blockages} ->
+      %{
+        component: component,
+        blockage_count: length(blockages),
+        severity: calculate_blockage_severity(blockages),
+        average_delay: calculate_average_delay(blockages),
+        max_delay: calculate_max_delay(blockages),
+        affected_flows: get_affected_flow_ids(blockages),
+        pattern: identify_blockage_pattern(blockages),
+        recommendations: generate_blockage_recommendations(component, blockages),
+        first_detected: get_earliest_blockage_time(blockages),
+        last_detected: get_latest_blockage_time(blockages)
+      }
+    end)
   end
 
   @impl true
   def handle_info(_msg, state) do
     # Ignore unexpected messages (like telemetry events)
     {:noreply, state}
+  end
+
+  # Helper functions for pattern analysis (PLAT-2062)
+  defp load_recent_nutrient_flows(state) do
+    # Load flows from the last 24 hours for analysis
+    cutoff_time = DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
+
+    case Map.get(state, :completed_flows, []) do
+      [] ->
+        # No completed flows yet, return empty list
+        []
+
+      flows ->
+        # Filter flows to recent ones only
+        Enum.filter(flows, fn flow ->
+          flow_time = Map.get(flow, :completed_at, DateTime.utc_now())
+          DateTime.compare(flow_time, cutoff_time) == :gt
+        end)
+    end
+  end
+
+  defp analyze_pathway_frequency(flows) do
+    # Extract and count pathway patterns
+    pathways = Enum.flat_map(flows, fn flow ->
+      extract_flow_pathways(flow)
+    end)
+
+    # Count frequency of each pathway
+    pathway_counts = Enum.frequencies(pathways)
+
+    # Sort by frequency and return with percentages
+    total_pathways = length(pathways)
+
+    pathway_counts
+    |> Enum.sort_by(fn {_pathway, count} -> count end, :desc)
+    |> Enum.map(fn {pathway, count} ->
+      %{
+        pathway: pathway,
+        count: count,
+        frequency: count / max(total_pathways, 1) * 100.0
+      }
+    end)
+  end
+
+  defp identify_processing_bottlenecks(flows) do
+    # Extract component processing times
+    component_times = Enum.flat_map(flows, fn flow ->
+      extract_component_processing_times(flow)
+    end)
+
+    # Group by component and calculate statistics
+    component_stats = component_times
+    |> Enum.group_by(fn {component, _time} -> component end)
+    |> Enum.map(fn {component, times} ->
+      processing_times = Enum.map(times, fn {_component, time} -> time end)
+      avg_time = Enum.sum(processing_times) / length(processing_times)
+      max_time = Enum.max(processing_times)
+
+      %{
+        component: component,
+        average_time: avg_time,
+        max_time: max_time,
+        sample_count: length(processing_times)
+      }
+    end)
+
+    # Identify bottlenecks (components with high processing times)
+    overall_avg = calculate_overall_average_time(component_stats)
+    bottleneck_threshold = overall_avg * 2.0
+
+    Enum.filter(component_stats, fn stats ->
+      stats.average_time > bottleneck_threshold
+    end)
+  end
+
+  defp calculate_efficiency_metrics(flows) do
+    return_default = fn ->
+      %{
+        overall_efficiency: 0.0,
+        avg_processing_time: 0.0,
+        success_rate: 0.0
+      }
+    end
+
+    case flows do
+      [] ->
+        return_default.()
+
+      flows ->
+        # Calculate success rate
+        successful_flows = Enum.count(flows, fn flow ->
+          Map.get(flow, :status) == :completed
+        end)
+        success_rate = successful_flows / length(flows) * 100.0
+
+        # Calculate average processing time
+        processing_times = Enum.map(flows, fn flow ->
+          Map.get(flow, :processing_time, 0)
+        end)
+        avg_processing_time = Enum.sum(processing_times) / length(processing_times)
+
+        # Calculate overall efficiency (success rate weighted by speed)
+        efficiency = success_rate * (1.0 / max(avg_processing_time / 1000.0, 0.1))
+
+        %{
+          overall_efficiency: efficiency,
+          avg_processing_time: avg_processing_time,
+          success_rate: success_rate
+        }
+    end
+  end
+
+  defp generate_optimization_recommendations(bottlenecks, common_pathways) do
+    recommendations = []
+
+    # Add bottleneck recommendations
+    bottleneck_recs = Enum.map(bottlenecks, fn bottleneck ->
+      "Optimize #{bottleneck.component} (avg: #{Float.round(bottleneck.average_time, 1)}ms)"
+    end)
+
+    # Add pathway optimization recommendations
+    pathway_recs = case common_pathways do
+      [] -> []
+      [top_pathway | _] ->
+        ["Consider optimizing pathway: #{top_pathway.pathway} (#{Float.round(top_pathway.frequency, 1)}% of flows)"]
+    end
+
+    recommendations ++ bottleneck_recs ++ pathway_recs
+  end
+
+  # Helper functions for blockage detection (PLAT-2063)
+  defp extract_processing_times(flows) do
+    Enum.flat_map(flows, fn flow ->
+      case Map.get(flow, :component_times, []) do
+        [] -> []
+        times -> times
+      end
+    end)
+  end
+
+  defp calculate_blockage_threshold(processing_times) do
+    case processing_times do
+      [] ->
+        1000.0 # Default 1 second threshold
+
+      times ->
+        # Calculate 95th percentile as threshold
+        sorted_times = Enum.sort(times)
+        percentile_index = round(length(sorted_times) * 0.95) - 1
+        percentile_index = max(0, percentile_index)
+        Enum.at(sorted_times, percentile_index, 1000.0)
+    end
+  end
+
+  defp analyze_flow_for_blockages(flow, threshold) do
+    case Map.get(flow, :component_times, []) do
+      [] ->
+        []
+
+      component_times ->
+        Enum.filter(component_times, fn {_component, time} ->
+          time > threshold
+        end)
+        |> Enum.map(fn {component, time} ->
+          %{
+            flow_id: Map.get(flow, :id, "unknown"),
+            component: component,
+            processing_time: time,
+            threshold: threshold,
+            delay: time - threshold,
+            timestamp: Map.get(flow, :completed_at, DateTime.utc_now())
+          }
+        end)
+    end
+  end
+
+  defp group_blockages_by_component(blockages) do
+    Enum.group_by(blockages, fn blockage -> blockage.component end)
+  end
+
+  defp calculate_blockage_severity(blockages) do
+    case blockages do
+      [] ->
+        :none
+
+      blockages ->
+        max_delay = Enum.max_by(blockages, fn b -> b.delay end).delay
+        avg_delay = Enum.sum(Enum.map(blockages, fn b -> b.delay end)) / length(blockages)
+
+        cond do
+          max_delay > 5000 or avg_delay > 2000 -> :critical
+          max_delay > 2000 or avg_delay > 1000 -> :high
+          max_delay > 1000 or avg_delay > 500 -> :medium
+          true -> :low
+        end
+    end
+  end
+
+  defp calculate_average_delay(blockages) do
+    case blockages do
+      [] -> 0.0
+      blockages ->
+        delays = Enum.map(blockages, fn b -> b.delay end)
+        Enum.sum(delays) / length(delays)
+    end
+  end
+
+  defp calculate_max_delay(blockages) do
+    case blockages do
+      [] -> 0.0
+      blockages -> Enum.max_by(blockages, fn b -> b.delay end).delay
+    end
+  end
+
+  defp get_affected_flow_ids(blockages) do
+    blockages |> Enum.map(fn b -> b.flow_id end) |> Enum.uniq()
+  end
+
+  defp identify_blockage_pattern(blockages) do
+    case blockages do
+      [] ->
+        :none
+
+      blockages ->
+        # Analyze temporal patterns
+        time_distribution = analyze_blockage_time_distribution(blockages)
+
+        cond do
+          time_distribution.peak_hours_ratio > 0.6 -> :peak_hours
+          time_distribution.consistent_delay -> :persistent
+          time_distribution.random_pattern -> :sporadic
+          true -> :unknown
+        end
+    end
+  end
+
+  defp generate_blockage_recommendations(component, blockages) do
+    severity = calculate_blockage_severity(blockages)
+    avg_delay = calculate_average_delay(blockages)
+
+    base_recommendations = [
+      "Monitor #{component} component performance",
+      "Review resource allocation for #{component}"
+    ]
+
+    severity_recommendations = case severity do
+      :critical ->
+        [
+          "URGENT: #{component} requires immediate attention (avg delay: #{Float.round(avg_delay, 1)}ms)",
+          "Consider scaling #{component} resources",
+          "Implement circuit breaker for #{component}"
+        ]
+
+      :high ->
+        [
+          "High priority: Optimize #{component} processing",
+          "Review #{component} algorithm efficiency"
+        ]
+
+      :medium ->
+        [
+          "Monitor #{component} trends",
+          "Consider performance tuning for #{component}"
+        ]
+
+      _ ->
+        ["Continue monitoring #{component}"]
+    end
+
+    base_recommendations ++ severity_recommendations
+  end
+
+  defp get_earliest_blockage_time(blockages) do
+    case blockages do
+      [] -> nil
+      blockages -> Enum.min_by(blockages, fn b -> b.timestamp end).timestamp
+    end
+  end
+
+  defp get_latest_blockage_time(blockages) do
+    case blockages do
+      [] -> nil
+      blockages -> Enum.max_by(blockages, fn b -> b.timestamp end).timestamp
+    end
+  end
+
+  # Additional helper functions for pattern analysis
+  defp extract_flow_pathways(flow) do
+    # Extract pathway signature from flow
+    components = Map.get(flow, :components_used, [])
+    case components do
+      [] -> ["unknown_pathway"]
+      components -> [Enum.join(components, " -> ")]
+    end
+  end
+
+  defp extract_component_processing_times(flow) do
+    Map.get(flow, :component_times, [])
+  end
+
+  defp calculate_overall_average_time(component_stats) do
+    case component_stats do
+      [] ->
+        100.0
+
+      stats ->
+        avg_times = Enum.map(stats, fn stat -> stat.average_time end)
+        Enum.sum(avg_times) / length(avg_times)
+    end
+  end
+
+  defp analyze_blockage_time_distribution(blockages) do
+    # Analyze when blockages occur for pattern identification
+    hours = Enum.map(blockages, fn b ->
+      b.timestamp |> DateTime.to_time() |> Time.to_erl() |> elem(0)
+    end)
+
+    hour_counts = Enum.frequencies(hours)
+    peak_hour_count = if hour_counts != %{}, do: hour_counts |> Map.values() |> Enum.max(), else: 0
+    total_blockages = length(blockages)
+
+    %{
+      peak_hours_ratio: if(total_blockages > 0, do: peak_hour_count / total_blockages, else: 0),
+      consistent_delay: length(Enum.uniq(hours)) < 3 and total_blockages > 3,
+      random_pattern: length(Enum.uniq(hours)) > total_blockages * 0.7
+    }
   end
 end

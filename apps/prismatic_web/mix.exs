@@ -9,13 +9,15 @@ defmodule PrismaticWeb.MixProject do
       config_path: "../../config/config.exs",
       deps_path: "../../deps",
       lockfile: "../../mix.lock",
-      elixir: "~> 1.15",
+      elixir: "~> 1.17",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
-      listeners: [Phoenix.CodeReloader]
+      listeners: [Phoenix.CodeReloader],
+      # Ensure llm directory is included in build artifacts for Flowbite knowledge base
+      priv_paths: ["priv/llm"]
     ]
   end
 
@@ -56,12 +58,14 @@ defmodule PrismaticWeb.MixProject do
       {:gettext, "~> 0.26"},
       {:prismatic_core, in_umbrella: true},
       {:prismatic, in_umbrella: true},
+      {:prismatic_claude, in_umbrella: true},
       {:prismatic_mcp, in_umbrella: true},
       # NOTE: prismatic_audio requires Rust toolchain (rustler) - disabled for Fly.io deployment
       # {:prismatic_audio, in_umbrella: true},
       {:prismatic_crawler, in_umbrella: true},
       {:prismatic_agents, in_umbrella: true},
       {:prismatic_kernel, in_umbrella: true},
+      {:prismatic_storage_ecto, in_umbrella: true},
       {:jason, "~> 1.2"},
       {:bandit, "~> 1.5"},
       {:error_tracker, "~> 0.4.0"},
@@ -92,6 +96,9 @@ defmodule PrismaticWeb.MixProject do
 
       # JSON Schema validation
       {:ex_json_schema, "~> 0.10"},
+
+      # Background job processing
+      {:oban, "~> 2.17"},
 
       # HTTP server for mocking (test/dev only)
       {:cowboy, "~> 2.10", only: [:test, :dev]},

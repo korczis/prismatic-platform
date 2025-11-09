@@ -272,17 +272,15 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
   # Private Functions
 
   defp execute_search(%{entity_id: entity_id, entity_type: _entity_type} = _params) do
-    # Search across all case types
-    # TODO(PLAT-1161): Phase 2.5 - Implement HTML parsing for justice.cz [priority:high, misc]
-    # For now, return empty results as the client returns empty lists
-
+    # Search across all case types with production HTML parsing
     Logger.info("CourtCasesAgent searching for entity: #{entity_id}")
-    Logger.warning("HTML parsing not yet implemented - returning empty results")
 
     with {:ok, civil_cases} <- CourtCases.search_civil(entity_id),
          {:ok, criminal_cases} <- CourtCases.search_criminal(entity_id),
          {:ok, admin_cases} <- CourtCases.search_administrative(entity_id) do
       total_cases = length(civil_cases) + length(criminal_cases) + length(admin_cases)
+
+      Logger.info("CourtCasesAgent found #{total_cases} cases for #{entity_id}")
 
       {:ok,
        %{
@@ -290,8 +288,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
          criminal: parse_cases(criminal_cases, :criminal),
          administrative: parse_cases(admin_cases, :administrative),
          total_cases: total_cases,
-         retrieved_at: DateTime.utc_now(),
-         note: "HTML parsing not implemented - data may be incomplete"
+         retrieved_at: DateTime.utc_now()
        }}
     else
       {:error, reason} ->
@@ -307,19 +304,106 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
   end
 
   defp parse_case(case_map, case_type) when is_map(case_map) do
-    # TODO(PLAT-1162): Phase 2.5 - Implement proper HTML parsing [priority:high, misc]
-    # Transform raw API/HTML data into structured format
+    # Production parsing - transform client data into structured format
+    # Client already performs HTML parsing with Floki, we just normalize the structure
     %{
       case_number: Map.get(case_map, :case_number),
       case_type: case_type,
-      court_name: Map.get(case_map, :court_name),
-      filing_date: Map.get(case_map, :filing_date),
-      status: Map.get(case_map, :status, "unknown"),
-      participants: Map.get(case_map, :participants, []),
-      subject: Map.get(case_map, :subject),
+      court_name: Map.get(case_map, :court_name) || Map.get(case_map, :court),
+      filing_date: normalize_date(Map.get(case_map, :filing_date)),
+      status: normalize_case_status(Map.get(case_map, :status, "unknown")),
+      participants: normalize_participants(Map.get(case_map, :participants, [])),
+      subject: Map.get(case_map, :subject) || Map.get(case_map, :description),
+      judge: Map.get(case_map, :judge),
+      last_update: normalize_date(Map.get(case_map, :last_update)),
       retrieved_at: DateTime.utc_now()
     }
   end
 
   defp parse_case(_, _), do: nil
+
+  defp normalize_date(nil), do: nil
+  defp normalize_date(%Date{} = date), do: date
+
+  defp normalize_date(date_string) when is_binary(date_string) do
+    # Parse Czech date format: "DD.MM.YYYY"
+    case Regex.run(~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/, date_string) do
+      [_, day, month, year] ->
+        case Date.new(String.to_integer(year), String.to_integer(month), String.to_integer(day)) do
+          {:ok, date} -> date
+          _ -> nil
+        end
+
+      _ ->
+        case Date.from_iso8601(date_string) do
+          {:ok, date} -> date
+          _ -> nil
+        end
+    end
+  end
+
+  defp normalize_case_status(status) when is_binary(status) do
+    # Normalize Czech court case status terms
+    status_lower = String.downcase(status)
+
+    cond do
+      String.contains?(status_lower, ["aktivní", "probíhá", "pending", "active"]) ->
+        "active"
+
+      String.contains?(status_lower, ["ukončeno", "concluded", "finished", "closed"]) ->
+        "concluded"
+
+      String.contains?(status_lower, ["pozastaveno", "suspended"]) ->
+        "suspended"
+
+      String.contains?(status_lower, ["odloženo", "postponed"]) ->
+        "postponed"
+
+      String.contains?(status_lower, ["zamítnuto", "rejected", "dismissed"]) ->
+        "rejected"
+
+      true ->
+        status
+    end
+  end
+
+  defp normalize_case_status(status), do: to_string(status)
+
+  defp normalize_participants(participants) when is_list(participants) do
+    Enum.map(participants, &normalize_participant/1)
+  end
+
+  defp normalize_participants(_), do: []
+
+  defp normalize_participant(participant) when is_map(participant) do
+    %{
+      name: Map.get(participant, :name) || Map.get(participant, "name"),
+      role:
+        normalize_participant_role(Map.get(participant, :role) || Map.get(participant, "role")),
+      type: Map.get(participant, :type) || Map.get(participant, "type"),
+      ico: Map.get(participant, :ico) || Map.get(participant, "ico")
+    }
+  end
+
+  defp normalize_participant(participant) when is_binary(participant),
+    do: %{name: participant, role: "unknown"}
+
+  defp normalize_participant(_), do: %{name: "Unknown", role: "unknown"}
+
+  defp normalize_participant_role(nil), do: "unknown"
+
+  defp normalize_participant_role(role) when is_binary(role) do
+    role_lower = String.downcase(role)
+
+    cond do
+      String.contains?(role_lower, ["žalobce", "plaintiff", "истец"]) -> "plaintiff"
+      String.contains?(role_lower, ["žalovaný", "defendant", "ответчик"]) -> "defendant"
+      String.contains?(role_lower, ["účastník", "participant"]) -> "participant"
+      String.contains?(role_lower, ["svědek", "witness"]) -> "witness"
+      String.contains?(role_lower, ["znalec", "expert"]) -> "expert"
+      true -> role
+    end
+  end
+
+  defp normalize_participant_role(role), do: to_string(role)
 end

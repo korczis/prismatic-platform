@@ -88,7 +88,7 @@ defmodule PrismaticWeb.AdapterLive do
   defp mount_adapter_specific(adapter_type, socket) do
     if connected?(socket) do
       try do
-        Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "adapter_#{adapter_type}")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "adapter_#{adapter_type}")
         Process.send_after(self(), :update_adapter_data, 2000)
       rescue
         ArgumentError -> :ok
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.AdapterLive do
   defp mount_adapter_index(socket) do
     if connected?(socket) do
       try do
-        Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "adapters_list")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "adapters_list")
         Process.send_after(self(), :update_adapters_list, 1000)
       rescue
         ArgumentError -> :ok
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.AdapterLive do
   defp mount_adapter_show(adapter_id, socket) do
     if connected?(socket) do
       try do
-        Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "adapter_#{adapter_id}")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "adapter_#{adapter_id}")
         Process.send_after(self(), :update_adapter_data, 2000)
       rescue
         # PubSub not available in test environment

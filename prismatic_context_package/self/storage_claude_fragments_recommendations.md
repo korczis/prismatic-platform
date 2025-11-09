@@ -307,7 +307,7 @@ migration_config = PrismaticStorageCore.CanonicalMigration.new(
 ## LiveView Integration
 ```elixir
 def mount(_params, _session, socket) do
-  Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "storage_metrics")
+  Phoenix.PubSub.subscribe(Prismatic.PubSub, "storage_metrics")
 
   socket = socket
   |> assign(:metrics, %{})

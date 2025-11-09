@@ -399,7 +399,7 @@ defmodule MyApp.CustomDashboard do
   
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      PrismaticWeb.PubSub.subscribe("observability_metrics")
+      Prismatic.PubSub.subscribe("observability_metrics")
     end
     
     {:ok, assign(socket, :metrics, get_custom_metrics())}

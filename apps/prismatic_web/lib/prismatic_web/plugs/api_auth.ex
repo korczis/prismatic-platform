@@ -23,20 +23,29 @@ defmodule PrismaticWeb.Plugs.APIAuth do
   defp authenticate(conn) do
     case get_req_header(conn, "authorization") do
       ["Bearer " <> token] ->
-        case ApiTokens.verify_token(token) do
-          {user, scopes} ->
-            user = PrismaticWeb.Repo.preload(user, role_bindings: :role)
+        # PLAT-2001: Check token blacklist before verification
+        if PrismaticWeb.Auth.TokenBlacklist.blacklisted?(token) do
+          conn
+          |> put_status(401)
+          |> put_resp_content_type("application/json")
+          |> send_resp(401, Jason.encode!(%{error: "Token has been revoked"}))
+          |> halt()
+        else
+          case ApiTokens.verify_token(token) do
+            {user, scopes} ->
+              user = PrismaticWeb.Repo.preload(user, role_bindings: :role)
 
-            conn
-            |> assign(:current_user, user)
-            |> assign(:current_scopes, scopes)
+              conn
+              |> assign(:current_user, user)
+              |> assign(:current_scopes, scopes)
 
-          nil ->
-            conn
-            |> put_status(401)
-            |> put_resp_content_type("application/json")
-            |> send_resp(401, Jason.encode!(%{error: "Invalid or expired token"}))
-            |> halt()
+            nil ->
+              conn
+              |> put_status(401)
+              |> put_resp_content_type("application/json")
+              |> send_resp(401, Jason.encode!(%{error: "Invalid or expired token"}))
+              |> halt()
+          end
         end
 
       _ ->

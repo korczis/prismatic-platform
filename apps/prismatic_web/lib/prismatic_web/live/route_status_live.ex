@@ -5,8 +5,6 @@ defmodule PrismaticWeb.RouteStatusLive do
   """
 
   use PrismaticWeb, :live_view
-  # TODO(ARCHER-SUPREME-020): Routes alias unused - removed
-  # alias PrismaticWeb.Router.Helpers, as: Routes
 
   @routes_to_check [
     %{path: "/", name: "Landing Page", description: "Main landing page"},

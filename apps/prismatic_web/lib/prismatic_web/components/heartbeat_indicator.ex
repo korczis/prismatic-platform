@@ -352,6 +352,6 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
   """
   def handle_heartbeat_event(payload, socket, assign_key) do
     heartbeat = extract_heartbeat_data(payload)
-    Phoenix.LiveView.assign(socket, assign_key, heartbeat)
+    assign(socket, assign_key, heartbeat)
   end
 end

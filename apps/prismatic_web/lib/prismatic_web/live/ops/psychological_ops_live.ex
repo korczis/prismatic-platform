@@ -5,6 +5,9 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
   alias PrismaticWeb.Ops.PsychologicalOps.AuthorizationFramework
   alias PrismaticWeb.Ops.PsychologicalOps.ExecutionMonitor
   alias PrismaticWeb.Ops.PsychologicalOps.OperationsRegistry
+  alias PrismaticWeb.Security.PsychologicalOpsValidator
+
+  require Logger
 
   @impl true
   def mount(_params, _session, socket) do
@@ -35,44 +38,82 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
 
   @impl true
   def handle_event("select_operation", %{"operation_id" => operation_id_str}, socket) do
-    operation_id = String.to_atom(operation_id_str)
+    case PsychologicalOpsValidator.validate_operation_id(operation_id_str) do
+      {:ok, operation_id} ->
+        case OperationsRegistry.get_operation(operation_id) do
+          operation when not is_nil(operation) ->
+            {:noreply, assign(socket, :selected_operation, operation)}
 
-    case OperationsRegistry.get_operation(operation_id) do
-      operation when not is_nil(operation) ->
-        {:noreply, assign(socket, :selected_operation, operation)}
+          nil ->
+            {:noreply, put_flash(socket, :error, "Operation not found")}
+        end
 
-      nil ->
-        {:noreply, put_flash(socket, :error, "Operation not found")}
+      {:error, :invalid_operation_id} ->
+        Logger.warning("SECURITY: Invalid operation selection attempted", operation_id: operation_id_str)
+        {:noreply, put_flash(socket, :error, "Invalid operation")}
     end
   end
 
   @impl true
   def handle_event("execute_operation", %{"operation_id" => operation_id_str}, socket) do
-    operation_id = String.to_atom(operation_id_str)
-    user_clearance = socket.assigns.user_clearance
+    case PsychologicalOpsValidator.validate_operation_id(operation_id_str) do
+      {:ok, operation_id} ->
+        user_clearance = socket.assigns.user_clearance
 
-    if AuthorizationFramework.authorized?(user_clearance, operation_id) do
-      execute_psychological_operation(operation_id, socket)
-    else
-      {:noreply, put_flash(socket, :error, "Insufficient authorization for this operation")}
+        if AuthorizationFramework.authorized?(user_clearance, operation_id) do
+          execute_psychological_operation(operation_id, socket)
+        else
+          {:noreply, put_flash(socket, :error, "Insufficient authorization for this operation")}
+        end
+
+      {:error, :invalid_operation_id} ->
+        Logger.warning("SECURITY: Invalid operation execution attempted", operation_id: operation_id_str)
+        {:noreply, put_flash(socket, :error, "Invalid operation")}
     end
   end
 
   @impl true
   def handle_event("filter_category", %{"category" => category}, socket) do
-    category_atom = if category == "all", do: :all, else: String.to_atom(category)
+    category_atom =
+      if category == "all" do
+        :all
+      else
+        case PsychologicalOpsValidator.validate_category(category) do
+          {:ok, atom} -> atom
+          {:error, :invalid_category} -> :all
+        end
+      end
+
     {:noreply, assign(socket, :filter_category, category_atom)}
   end
 
   @impl true
   def handle_event("filter_auth_level", %{"level" => level}, socket) do
-    level_atom = if level == "all", do: :all, else: String.to_atom(level)
+    level_atom =
+      if level == "all" do
+        :all
+      else
+        case PsychologicalOpsValidator.validate_auth_level(level) do
+          {:ok, atom} -> atom
+          {:error, :invalid_auth_level} -> :all
+        end
+      end
+
     {:noreply, assign(socket, :filter_auth_level, level_atom)}
   end
 
   @impl true
   def handle_event("filter_risk_level", %{"risk" => risk}, socket) do
-    risk_atom = if risk == "all", do: :all, else: String.to_atom(risk)
+    risk_atom =
+      if risk == "all" do
+        :all
+      else
+        case PsychologicalOpsValidator.validate_risk_level(risk) do
+          {:ok, atom} -> atom
+          {:error, :invalid_risk_level} -> :all
+        end
+      end
+
     {:noreply, assign(socket, :filter_risk_level, risk_atom)}
   end
 

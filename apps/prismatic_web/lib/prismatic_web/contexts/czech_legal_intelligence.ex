@@ -47,6 +47,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
       )
   """
 
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias PrismaticWeb.Contexts.Osint
   alias PrismaticWeb.CzechLegal.Clients.Ares
   alias PrismaticWeb.CzechLegal.Clients.Cuzk
@@ -88,46 +89,64 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
   def investigate_company(ico, opts \\ []) do
     Logger.info("Starting company investigation for IČO: #{ico}")
 
-    with {:ok, report} <- create_investigation_report(:company, ico, opts),
-         {:ok, _} <- Osint.start_investigation(report.id) do
-      # Run parallel investigations
-      tasks = [
-        Task.async(fn -> fetch_ares_data(ico) end),
-        Task.async(fn -> fetch_justice_cz_data(:company, ico) end),
-        Task.async(fn -> fetch_rzp_data(ico) end),
-        Task.async(fn -> fetch_isir_data(:company, ico) end)
-      ]
+    # Define variables before with block so they're available in rescue
+    start_time = System.monotonic_time(:millisecond)
+    investigation_id = "czech-legal-company-#{ico}-#{System.unique_integer([:positive])}"
 
-      # Add conditional tasks
-      tasks =
-        if opts[:include_properties] == false do
-          tasks
-        else
-          tasks ++ [Task.async(fn -> fetch_cuzk_data(:ico, ico) end)]
-        end
+    try do
+      with {:ok, report} <- create_investigation_report(:company, ico, opts),
+           :ok <- emit_investigation_enqueued(investigation_id, :company, ico, opts),
+           {:ok, _} <- Osint.start_investigation(report.id) do
+        # Determine data sources
+        data_sources = determine_data_sources(:company, opts)
 
-      tasks =
-        if opts[:include_proceedings] == false do
-          tasks
-        else
-          tasks ++ [Task.async(fn -> fetch_infosoud_data(:ico, ico) end)]
-        end
+        # Emit sources started
+        emit_sources_started(investigation_id, :company, ico, data_sources)
 
-      # Wait for all results
-      results = Task.await_many(tasks, 30_000)
+        # Run parallel investigations
+        tasks = [
+          Task.async(fn -> fetch_ares_data(ico) end),
+          Task.async(fn -> fetch_justice_cz_data(:company, ico) end),
+          Task.async(fn -> fetch_rzp_data(ico) end),
+          Task.async(fn -> fetch_isir_data(:company, ico) end)
+        ]
 
-      # Consolidate results
-      consolidated = consolidate_company_results(ico, results, opts)
+        # Add conditional tasks
+        tasks =
+          if opts[:include_properties] == false do
+            tasks
+          else
+            tasks ++ [Task.async(fn -> fetch_cuzk_data(:ico, ico) end)]
+          end
 
-      # Update investigation progress
-      Osint.complete_investigation(report.analysis_id, consolidated)
+        tasks =
+          if opts[:include_proceedings] == false do
+            tasks
+          else
+            tasks ++ [Task.async(fn -> fetch_infosoud_data(:ico, ico) end)]
+          end
 
-      {:ok, consolidated}
+        # Wait for all results
+        results = Task.await_many(tasks, 30_000)
+
+        # Consolidate results
+        consolidated = consolidate_company_results(ico, results, opts)
+
+        # Update investigation progress
+        Osint.complete_investigation(report.analysis_id, consolidated)
+
+        duration_ms = System.monotonic_time(:millisecond) - start_time
+        emit_investigation_finished(investigation_id, :company, ico, consolidated, duration_ms)
+
+        {:ok, consolidated}
+      end
+    rescue
+      error ->
+        duration_ms = System.monotonic_time(:millisecond) - start_time
+        emit_investigation_failed(investigation_id, :company, ico, error, duration_ms)
+        Logger.error("Company investigation failed: #{inspect(error)}")
+        {:error, error}
     end
-  rescue
-    error ->
-      Logger.error("Company investigation failed: #{inspect(error)}")
-      {:error, error}
   end
 
   @doc """
@@ -165,42 +184,59 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
     Logger.info("Starting person investigation for: #{first_name} #{last_name}")
 
+    # Define variables before with block so they're available in rescue
+    start_time = System.monotonic_time(:millisecond)
     identifier = "#{first_name}_#{last_name}_#{dob || "unknown"}"
+    investigation_id = "czech-legal-person-#{identifier}-#{System.unique_integer([:positive])}"
 
-    with {:ok, report} <- create_investigation_report(:person, identifier, opts),
-         {:ok, _} <- Osint.start_investigation(report.id) do
-      # Run parallel investigations
-      tasks = [
-        Task.async(fn -> fetch_justice_cz_data(:person, opts) end),
-        Task.async(fn -> fetch_isir_data(:person, opts) end)
-      ]
+    try do
+      with {:ok, report} <- create_investigation_report(:person, identifier, opts),
+           :ok <- emit_investigation_enqueued(investigation_id, :person, identifier, opts),
+           {:ok, _} <- Osint.start_investigation(report.id) do
+        # Determine data sources
+        data_sources = determine_data_sources(:person, opts)
 
-      tasks =
-        if opts[:include_properties] == false do
-          tasks
-        else
-          tasks ++ [Task.async(fn -> fetch_cuzk_data(:person, opts) end)]
-        end
+        # Emit sources started
+        emit_sources_started(investigation_id, :person, identifier, data_sources)
 
-      tasks =
-        if opts[:include_proceedings] == false do
-          tasks
-        else
-          tasks ++ [Task.async(fn -> fetch_infosoud_data(:person, opts) end)]
-        end
+        # Run parallel investigations
+        tasks = [
+          Task.async(fn -> fetch_justice_cz_data(:person, opts) end),
+          Task.async(fn -> fetch_isir_data(:person, opts) end)
+        ]
 
-      results = Task.await_many(tasks, 30_000)
+        tasks =
+          if opts[:include_properties] == false do
+            tasks
+          else
+            tasks ++ [Task.async(fn -> fetch_cuzk_data(:person, opts) end)]
+          end
 
-      consolidated = consolidate_person_results(opts, results)
+        tasks =
+          if opts[:include_proceedings] == false do
+            tasks
+          else
+            tasks ++ [Task.async(fn -> fetch_infosoud_data(:person, opts) end)]
+          end
 
-      Osint.complete_investigation(report.analysis_id, consolidated)
+        results = Task.await_many(tasks, 30_000)
 
-      {:ok, consolidated}
+        consolidated = consolidate_person_results(opts, results)
+
+        Osint.complete_investigation(report.analysis_id, consolidated)
+
+        duration_ms = System.monotonic_time(:millisecond) - start_time
+        emit_investigation_finished(investigation_id, :person, identifier, consolidated, duration_ms)
+
+        {:ok, consolidated}
+      end
+    rescue
+      error ->
+        duration_ms = System.monotonic_time(:millisecond) - start_time
+        emit_investigation_failed(investigation_id, :person, identifier, error, duration_ms)
+        Logger.error("Person investigation failed: #{inspect(error)}")
+        {:error, error}
     end
-  rescue
-    error ->
-      Logger.error("Person investigation failed: #{inspect(error)}")
-      {:error, error}
   end
 
   @doc """
@@ -596,5 +632,94 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
       "active" -> :low
       _ -> :medium
     end
+  end
+
+  # ============================================================================
+  # MYCELIAL EVENT EMISSION FUNCTIONS
+  # ============================================================================
+
+  defp emit_investigation_enqueued(investigation_id, type, identifier, opts) do
+    RuntimeAdapter.step_enqueued(
+      investigation_id,
+      investigation_id,
+      :czech_legal_intelligence_orchestrator,
+      "czech-legal-intelligence",
+      %{
+        investigation_type: type,
+        identifier: identifier,
+        options: sanitize_opts(opts)
+      }
+    )
+
+    :ok
+  end
+
+  defp emit_sources_started(investigation_id, type, identifier, data_sources) do
+    RuntimeAdapter.step_started(
+      investigation_id,
+      "#{investigation_id}-sources",
+      :czech_legal_intelligence_orchestrator,
+      "czech-legal-intelligence",
+      %{
+        investigation_type: type,
+        identifier: identifier,
+        data_sources: data_sources,
+        source_count: length(data_sources)
+      }
+    )
+
+    :ok
+  end
+
+  defp emit_investigation_finished(investigation_id, type, identifier, consolidated, duration_ms) do
+    RuntimeAdapter.step_finished(
+      investigation_id,
+      investigation_id,
+      :success,
+      %{
+        investigation_type: type,
+        identifier: identifier,
+        data_completeness: Map.get(consolidated, :data_completeness, 0.0),
+        sources_processed: count_sources_processed(consolidated)
+      },
+      duration_ms,
+      :czech_legal_intelligence_orchestrator,
+      "czech-legal-intelligence"
+    )
+
+    :ok
+  end
+
+  defp emit_investigation_failed(investigation_id, type, identifier, error, _duration_ms) do
+    RuntimeAdapter.step_failed(
+      investigation_id,
+      investigation_id,
+      inspect(error),
+      %{
+        investigation_type: type,
+        identifier: identifier,
+        error: inspect(error)
+      },
+      :czech_legal_intelligence_orchestrator,
+      "czech-legal-intelligence"
+    )
+
+    :ok
+  end
+
+  # Helper to sanitize opts for event metadata
+  defp sanitize_opts(opts) do
+    opts
+    |> Keyword.take([:include_properties, :include_proceedings, :include_financial, :depth])
+    |> Map.new()
+  end
+
+  # Helper to count successfully processed sources
+  defp count_sources_processed(consolidated) do
+    consolidated
+    |> Map.take([:ares_data, :commercial_register, :trade_licenses, :properties, :legal_proceedings, :insolvency_status])
+    |> Enum.count(fn {_k, v} ->
+      not is_map(v) or not Map.has_key?(v, :error)
+    end)
   end
 end

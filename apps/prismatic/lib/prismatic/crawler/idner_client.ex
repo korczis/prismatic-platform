@@ -302,4 +302,202 @@ defmodule Prismatic.Crawler.IdnerClient do
       true -> "#{@base_url}/#{url}"
     end
   end
+
+  @doc """
+  Fetch articles from a specific page number.
+
+  Returns {:ok, articles} or {:error, reason}
+
+  ## Examples
+
+      {:ok, articles} = IdnerClient.fetch_articles_page(1)
+      {:ok, articles} = IdnerClient.fetch_articles_page(2)
+  """
+  def fetch_articles_page(page_num) when is_integer(page_num) and page_num > 0 do
+    Logger.info("[IdnerClient] Fetching articles page #{page_num}")
+
+    # IdnerCz pagination typically uses ?page=N parameter
+    url = "#{@base_url}?page=#{page_num}"
+
+    case Req.get(url, headers: [{"user-agent", @user_agent}], receive_timeout: 30_000) do
+      {:ok, %Req.Response{status: 200, body: body}} ->
+        articles = extract_article_urls(body)
+        Logger.info("[IdnerClient] Found #{length(articles)} articles on page #{page_num}")
+
+        # Emit telemetry
+        :telemetry.execute(
+          [:prismatic, :idner_client, :fetch_page],
+          %{article_count: length(articles)},
+          %{page: page_num}
+        )
+
+        {:ok, articles}
+
+      {:ok, %Req.Response{status: 404}} ->
+        Logger.info("[IdnerClient] Page #{page_num} not found (end of pagination)")
+        {:ok, []}
+
+      {:ok, %Req.Response{status: status}} ->
+        Logger.error("[IdnerClient] Page fetch failed with status #{status}")
+        {:error, "HTTP #{status}"}
+
+      {:error, reason} ->
+        Logger.error("[IdnerClient] Page fetch failed: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Fetch articles published since a given timestamp.
+
+  Uses incremental crawling strategy to fetch only new content.
+
+  ## Parameters
+
+    * `since` - DateTime to fetch articles from (must be in Prague timezone or UTC)
+
+  ## Examples
+
+      # Fetch articles from last 24 hours
+      since = DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
+      {:ok, articles} = IdnerClient.fetch_articles_since(since)
+
+      # Fetch articles from specific date
+      {:ok, since, _offset} = DateTime.from_iso8601("2025-11-01T00:00:00Z")
+      {:ok, articles} = IdnerClient.fetch_articles_since(since)
+  """
+  def fetch_articles_since(%DateTime{} = since) do
+    Logger.info(
+      "[IdnerClient] Fetching articles since #{Calendar.strftime(since, "%Y-%m-%d %H:%M:%S")}"
+    )
+
+    try do
+      # Convert to Prague timezone if needed (UTC+1/UTC+2 depending on DST)
+      prague_since = DateTime.shift_zone!(since, "Europe/Prague")
+
+      # Strategy: Fetch homepage and recent pages, filter by published_at >= since
+      # Most news sites show newest articles first, so we can stop when we hit older articles
+
+      all_articles = []
+      # Limit search to prevent excessive crawling
+      max_pages = 10
+
+      result =
+        Enum.reduce_while(1..max_pages, all_articles, fn page, acc ->
+          case fetch_articles_page(page) do
+            {:ok, urls} when urls != [] ->
+              # Fetch full article data to check published_at
+              articles_data =
+                Enum.map(urls, fn url ->
+                  case fetch_article(url) do
+                    {:ok, %{article: article_data}} -> article_data
+                    {:error, _} -> nil
+                  end
+                end)
+                |> Enum.reject(&is_nil/1)
+
+              # Filter articles by timestamp
+              new_articles =
+                Enum.filter(articles_data, fn article ->
+                  DateTime.compare(article.published_at, prague_since) != :lt
+                end)
+
+              # If we found no new articles, assume we've reached older content
+              if Enum.empty?(new_articles) do
+                Logger.info("[IdnerClient] No more new articles found at page #{page}, stopping")
+                {:halt, acc}
+              else
+                # Rate limiting between pages
+                Process.sleep(1000)
+                {:cont, acc ++ new_articles}
+              end
+
+            {:ok, []} ->
+              Logger.info("[IdnerClient] No articles on page #{page}, stopping")
+              {:halt, acc}
+
+            {:error, reason} ->
+              Logger.warning("[IdnerClient] Failed to fetch page #{page}: #{inspect(reason)}")
+              {:cont, acc}
+          end
+        end)
+
+      Logger.info(
+        "[IdnerClient] Found #{length(result)} articles since #{Calendar.strftime(since, "%Y-%m-%d %H:%M:%S")}"
+      )
+
+      # Emit telemetry
+      :telemetry.execute(
+        [:prismatic, :idner_client, :fetch_since],
+        %{article_count: length(result)},
+        %{since: since}
+      )
+
+      {:ok, result}
+    rescue
+      exception ->
+        Logger.error("[IdnerClient] fetch_articles_since failed: #{Exception.message(exception)}")
+        {:error, exception}
+    end
+  end
+
+  @doc """
+  Fetch articles from a specific category.
+
+  ## Parameters
+
+    * `category` - Category slug (e.g., "politics", "business", "sports")
+
+  ## Examples
+
+      {:ok, articles} = IdnerClient.fetch_category_articles("politika")
+      {:ok, articles} = IdnerClient.fetch_category_articles("ekonomika")
+  """
+  def fetch_category_articles(category) when is_binary(category) do
+    Logger.info("[IdnerClient] Fetching articles for category: #{category}")
+
+    # IdnerCz category URLs typically: /kategorie/{category}
+    category_url = "#{@base_url}/kategorie/#{category}"
+
+    case Req.get(category_url, headers: [{"user-agent", @user_agent}], receive_timeout: 30_000) do
+      {:ok, %Req.Response{status: 200, body: body}} ->
+        urls = extract_article_urls(body)
+        Logger.info("[IdnerClient] Found #{length(urls)} articles in category '#{category}'")
+
+        # Fetch full article data
+        articles =
+          Enum.map(urls, fn url ->
+            case fetch_article(url) do
+              {:ok, %{article: article_data}} ->
+                # Tag article with category
+                Map.put(article_data, :category, category)
+
+              {:error, _} ->
+                nil
+            end
+          end)
+          |> Enum.reject(&is_nil/1)
+
+        # Emit telemetry
+        :telemetry.execute(
+          [:prismatic, :idner_client, :fetch_category],
+          %{article_count: length(articles)},
+          %{category: category}
+        )
+
+        {:ok, articles}
+
+      {:ok, %Req.Response{status: 404}} ->
+        Logger.warning("[IdnerClient] Category '#{category}' not found")
+        {:error, :category_not_found}
+
+      {:ok, %Req.Response{status: status}} ->
+        Logger.error("[IdnerClient] Category fetch failed with status #{status}")
+        {:error, "HTTP #{status}"}
+
+      {:error, reason} ->
+        Logger.error("[IdnerClient] Category fetch failed: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
 end

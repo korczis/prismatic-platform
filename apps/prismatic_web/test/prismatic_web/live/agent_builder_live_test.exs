@@ -254,7 +254,7 @@ defmodule PrismaticWeb.AgentBuilderLiveTest do
       {:ok, view, _html} = live(conn, ~p"/agent-builder")
 
       # Verify subscription (in real test, check PubSub.subscribers)
-      # subscribers = Phoenix.PubSub.subscribers(PrismaticWeb.PubSub, "agent_builder:events")
+      # subscribers = Phoenix.PubSub.subscribers(Prismatic.PubSub, "agent_builder:events")
       # assert view.pid in subscribers
 
       assert true

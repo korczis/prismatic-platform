@@ -550,7 +550,7 @@ defmodule PrismaticStorageMeilisearch do
   @spec stream_into(t(), Enumerable.t(), opts()) :: :ok | {:error, term()}
   def stream_into(%__MODULE__{client: client, config: config} = adapter, stream, opts \\ []) do
     batch_size = Keyword.get(opts, :batch_size, 1000)
-    _wait = Keyword.get(opts, :wait, false)
+    wait = Keyword.get(opts, :wait, false)
     primary_key = Keyword.get(opts, :primary_key, config.primary_key)
 
     try do
@@ -568,13 +568,12 @@ defmodule PrismaticStorageMeilisearch do
         url = build_url(client.base_url, config.index_name, "documents")
 
         case make_request(client, :post, url, documents) do
-          {:ok, %{status: status, body: %{"taskUid" => _task_uid}}} when status in [200, 202] ->
+          {:ok, %{status: status, body: %{"taskUid" => task_uid}}} when status in [200, 202] ->
             update_metrics(adapter, :operation)
 
-            # TODO(PLAT-1231): Re-enable wait_for_task when function is implemented [priority:high, misc]
-            # if wait do
-            #   wait_for_task(adapter, task_uid)
-            # end
+            if wait do
+              wait_for_task(adapter, task_uid)
+            end
 
             :ok
 
@@ -687,6 +686,70 @@ defmodule PrismaticStorageMeilisearch do
   end
 
   # Private functions
+
+  # Waits for a Meilisearch task to complete.
+  #
+  # Polls the task status endpoint until the task reaches a terminal state
+  # (succeeded or failed). Uses exponential backoff between polls.
+  #
+  # Parameters:
+  #   - adapter: The Meilisearch adapter
+  #   - task_uid: The task UID to wait for
+  #   - max_attempts: Maximum number of polling attempts (default: 30)
+  #
+  # Returns:
+  #   - `:ok` if task succeeded
+  #   - `{:error, reason}` if task failed or timeout occurred
+  defp wait_for_task(%__MODULE__{client: client} = adapter, task_uid, max_attempts \\ 30) do
+    do_wait_for_task(adapter, client, task_uid, 1, max_attempts, 100)
+  end
+
+  defp do_wait_for_task(_adapter, _client, _task_uid, attempt, max_attempts, _delay)
+       when attempt > max_attempts do
+    Logger.error("[Meilisearch] Task wait timeout after #{max_attempts} attempts")
+    {:error, :task_timeout}
+  end
+
+  defp do_wait_for_task(adapter, client, task_uid, attempt, max_attempts, delay) do
+    url = "#{client.base_url}/tasks/#{task_uid}"
+
+    case make_request(client, :get, url) do
+      {:ok, %{status: 200, body: %{"status" => "succeeded"}}} ->
+        Logger.debug("[Meilisearch] Task #{task_uid} succeeded after #{attempt} attempts")
+        :ok
+
+      {:ok, %{status: 200, body: %{"status" => "failed", "error" => error}}} ->
+        Logger.error("[Meilisearch] Task #{task_uid} failed: #{inspect(error)}")
+        {:error, {:task_failed, error}}
+
+      {:ok, %{status: 200, body: %{"status" => status}}}
+      when status in ["enqueued", "processing"] ->
+        # Task still in progress, wait and retry
+        wait_time = min(delay * :math.pow(2, attempt - 1), 5000) |> trunc()
+        Logger.debug("[Meilisearch] Task #{task_uid} status: #{status}, waiting #{wait_time}ms")
+
+        Process.send_after(self(), {:task_poll_wakeup, task_uid}, wait_time)
+
+        receive do
+          {:task_poll_wakeup, ^task_uid} ->
+            do_wait_for_task(adapter, client, task_uid, attempt + 1, max_attempts, delay)
+        after
+          wait_time ->
+            do_wait_for_task(adapter, client, task_uid, attempt + 1, max_attempts, delay)
+        end
+
+      {:ok, %{status: status}} ->
+        Logger.error(
+          "[Meilisearch] Unexpected status code #{status} while polling task #{task_uid}"
+        )
+
+        {:error, {:http_error, status}}
+
+      {:error, error} ->
+        Logger.error("[Meilisearch] Error polling task #{task_uid}: #{inspect(error)}")
+        {:error, error}
+    end
+  end
 
   defp generate_adapter_id do
     "meilisearch_#{System.unique_integer([:positive])}"

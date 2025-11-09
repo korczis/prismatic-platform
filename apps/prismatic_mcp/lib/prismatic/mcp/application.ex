@@ -4,6 +4,7 @@ defmodule Prismatic.MCP.Application do
 
   Supervises:
   - MCP Server: JSON-RPC 2.0 endpoint for agent coordination
+  - Blackboard: ETS-based shared memory for agent coordination
   - Cache: ETS-based response caching
   - Context Manager: Shared state storage
   - Capability Registry: Feature discovery
@@ -23,8 +24,17 @@ defmodule Prismatic.MCP.Application do
     Prismatic.MCP.Telemetry.attach_handlers()
 
     children = [
+      # Phoenix PubSub - Required for cross-instance communication
+      {Phoenix.PubSub, [name: Prismatic.PubSub, adapter: Phoenix.PubSub.PG2]},
+
       # MCP Server - JSON-RPC 2.0 endpoint for agent coordination
       {Prismatic.MCP.Server, []},
+
+      # Blackboard - ETS-based shared memory for multi-agent coordination
+      {Prismatic.MCP.Blackboard, []},
+
+      # Claude Client - MCP tools for Claude Code integration
+      {Prismatic.MCP.ClaudeClient, []},
 
       # Cache - ETS-based response caching
       {Prismatic.MCP.Cache, []},
@@ -37,6 +47,9 @@ defmodule Prismatic.MCP.Application do
 
       # Discovery Service - Instance registry (GenServer + ETS)
       {Prismatic.MCP.Discovery, []},
+
+      # Health Checker - Periodic health monitoring for MCP instances
+      {Prismatic.MCP.HealthChecker, []},
 
       # Cooperation Framework - Multi-agent coordination protocol
       {PrismaticMcp.Cooperation, []},

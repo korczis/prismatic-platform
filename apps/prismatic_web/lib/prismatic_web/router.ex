@@ -122,6 +122,12 @@ defmodule PrismaticWeb.Router do
     plug RBAC, action: :read_dashboards
   end
 
+  # LLM-specific pipeline with rate limiting
+  pipeline :llm_protected do
+    plug :secure_authenticated_browser
+    plug PrismaticWeb.Plugs.LLMRateLimit
+  end
+
   # SSE-compatible secure protected API pipeline
   pipeline :secure_sse_protected_api do
     plug :secure_sse_authenticated_api
@@ -142,9 +148,17 @@ defmodule PrismaticWeb.Router do
   scope "/", PrismaticWeb do
     pipe_through :browser
 
-    # Root route - Prismatic Catch landing page (public, no navigation)
+    # Root route - Investigation Platform (Slack-like OSINT interface with top navbar)
+    # Uses full-width layout to accommodate fixed sidebar
+    live_session :default,
+      root_layout: {PrismaticWeb.Layouts, :root},
+      layout: {PrismaticWeb.Layouts, :app_fullwidth} do
+      live "/", InvestigationDashboardLive, :index
+    end
+
+    # Prismatic Catch landing page (public, no navigation)
     live_session :landing, root_layout: {PrismaticWeb.Layouts, :landing} do
-      live "/", CatchLive, :index
+      live "/catch", CatchLive, :index
       live "/contact", ContactLive, :index
       # Enhanced Alpine-Mycelial Framework 2.0 Landing Page
       live "/landing-enhanced", LandingLiveEnhanced, :index
@@ -177,9 +191,6 @@ defmodule PrismaticWeb.Router do
 
     # Prometheus metrics endpoint for monitoring (less strict rate limiting)
     get "/metrics", MetricsController, :index
-
-    # Prismatic Catch - Trust verification landing page (public access)
-    live "/catch", CatchLive, :index
   end
 
   # Monitoring routes
@@ -200,6 +211,12 @@ defmodule PrismaticWeb.Router do
     live "/telemetry/dashboard", TelemetryDashboardLive, :index
     live "/telemetry/metrics", TelemetryMetricsLive, :index
 
+    # Mycelial Event Spine Dashboard - Real-time orchestrator monitoring (100% integration complete)
+    live "/mycelial/dashboard", MycelialDashboardLive, :index
+
+    # Mycelial Network Dashboard - Living LLM network visualization with organic patterns
+    live "/mycelial/network", MycelialNetworkLive, :index
+
     # Prompt Queue Dashboard
     live "/queue/dashboard", PromptQueueDashboardLive, :index
 
@@ -219,6 +236,15 @@ defmodule PrismaticWeb.Router do
     # Real-time Intelligence Dashboard - Live intelligence from RealtimeIntelligenceGenerator
     live "/intelligence", IntelligenceDashboardLive, :index
 
+    # Customer Discovery Dashboard - Beta Launch Initiative Week 2
+    live "/customer-discovery", CustomerDiscoveryLive, :index
+
+    # Billing & Subscription Management
+    live "/billing", Billing.DashboardLive, :index
+    live "/billing/analytics", Billing.AnalyticsLive, :index
+    live "/billing/success", Billing.SuccessLive, :index
+    live "/pricing", Billing.PricingLive, :index
+
     # Voice I/O Test Page
     live "/voice-test", VoiceTestLive, :index
 
@@ -227,6 +253,9 @@ defmodule PrismaticWeb.Router do
 
     # One-Click Demo Run - 90-second time-to-value demonstration
     live "/demo-run", DemoRunLive, :index
+
+    # End-to-End Streaming Demo - LLM → Agent → Society → Blackboard → UI
+    live "/demo/end-to-end", Demo.EndToEndStreamingLive, :index
 
     # Cross-Domain Integration Dashboard - Ultimate Platform Oversight
     # live "/cross-domain", CrossDomainDashboardLive, :index
@@ -248,6 +277,8 @@ defmodule PrismaticWeb.Router do
 
     # LLM - Comprehensive LLM management and chat interface
     live "/llm", LlmPromptLibraryLive, :index
+    live "/llm/dashboard", LLM.DashboardLive, :index
+    live "/llm/control", LLM.RoutingControlLive, :index
     live "/llm/prompts", LlmPromptLibraryLive, :prompts
     live "/llm/manager", PromptManagerLive, :index
     live "/llm/manager/:id", PromptManagerLive, :show
@@ -255,13 +286,6 @@ defmodule PrismaticWeb.Router do
     live "/llm/society/:society_id", LlmHubLive, :society
     live "/llm/agent/:agent_id", LlmHubLive, :agent
     live "/llm/conversation/:conversation_id", LlmHubLive, :conversation
-
-    # Flow Designer - Real-time LLM request flow visualization
-    live "/flow-designer", FlowDesignerLive, :index
-
-    # Replay Timeline - Session replay and analysis
-    live "/replay", ReplayTimelineLive, :index
-    live "/replay/:session_id", ReplayTimelineLive, :show
 
     # Prompt IDE - Interactive prompt engineering environment
     live "/prompt-ide", PromptIdeLiveSimple, :index
@@ -363,7 +387,16 @@ defmodule PrismaticWeb.Router do
 
     # Model Context Protocol (MCP) Dashboard - Comprehensive MCP monitoring
     live "/mcp", McpLive, :index
+    live "/mcp/live-coordinator", Mcp.LiveCoordinatorLive, :index
     live "/mcp/monitoring", MCPMonitoringLive, :index
+    live "/mcp/servers", Mcp.ServersLive, :index
+    live "/mcp/servers/:id", Mcp.ServerDetailLive, :show
+    live "/mcp/tools", Mcp.ToolsLive, :index
+    live "/mcp/runs", Mcp.RunsLive, :index
+    live "/mcp/events", Mcp.EventsLive, :index
+    live "/mcp/blackboard", Mcp.BlackboardLive, :index
+    live "/mcp/health", Mcp.HealthLive, :index
+    live "/mcp/config", Mcp.ConfigLive, :index
 
     # Cognition Management - Traits and Modalities system interface
     live "/cognition", CognitionDashboardLive, :index
@@ -390,6 +423,7 @@ defmodule PrismaticWeb.Router do
     live "/legal/compliance", LegalComplianceLive, :index
     live "/legal/compliance/:id", LegalComplianceLive, :show
     live "/legal/documents", LegalDocumentsLive, :index
+    live "/legal/documents/:id/preview", LegalDocumentsLive, :preview
 
     # Operations routes (legacy)
     live "/operations/devops", OperationsLive, :devops
@@ -564,11 +598,25 @@ defmodule PrismaticWeb.Router do
     # Claude Import & Diff - Mycelial 3-way merge with preview/apply
     live "/claude-import", ClaudeImportLive, :index
 
+    # Database Performance Dashboard - Real-time database monitoring
+    live "/database/performance", Admin.DatabasePerformanceLive, :index
+
     # A/B Test Results - Mendel evolutionary testing results dashboard
     live "/ab-results", AbResultsLive, :index
 
     # Crawler Dashboard - Real-time idner.cz crawler monitoring
     live "/crawler", CrawlerLive, :index
+
+    # Czech Crawler Dashboard - Real-time Czech public data crawler monitoring
+    live "/czech-crawler", CzechCrawlerLive, :index
+
+    # Czech Entities Search - Entity search and exploration UI
+    live "/czech-entities", CzechEntitiesLive, :index
+    get "/czech-entities/export/csv", CzechEntitiesController, :export_csv
+    get "/czech-entities/export/json", CzechEntitiesController, :export_json
+
+    # Investigation Platform routes (root is /, also accessible via /investigations)
+    # NOTE: Primary route is defined earlier at line ~352
 
     # Agent System Monitoring
     live "/agents/monitoring", AgentMonitoringLive, :index
@@ -690,6 +738,13 @@ defmodule PrismaticWeb.Router do
     live "/agent-builder", AgentBuilderLive, :index
     live "/agents/:id", AgentRegistryLive, :show
 
+    # AI ASSISTANT - Production-grade AI Assistant with streaming and society integration
+    live "/ai-assistant", AiAssistantLive, :index
+
+    # SOCIETIES DASHBOARD - Comprehensive society management and task orchestration
+    live "/societies", SocietiesDashboardLive, :index
+    live "/societies/:tab", SocietiesDashboardLive, :tab
+
     live "/eliminator", EliminatorLive, :index
 
     # OPERATIONS COMMAND CENTER - Enhanced with 90 Operations
@@ -723,8 +778,9 @@ defmodule PrismaticWeb.Router do
     live "/routes/status", RouteStatusLive, :index
 
     # AGENT SOCIETIES AND COLLABORATION routes
-    live "/societies", Societies.IndexLive, :index
-    live "/societies/:id", Societies.ShowLive, :show
+    live "/societies/detail", Societies.IndexLive, :index
+    live "/societies/detail/:id", Societies.ShowLive, :show
+    live "/societies/:society_id/room", Societies.SocietyLive, :show
     live "/societies/:id/investigations", Societies.InvestigationLive, :index
     live "/societies/:id/investigations/:investigation_id", Societies.InvestigationLive, :show
 
@@ -756,6 +812,11 @@ defmodule PrismaticWeb.Router do
   # Admin routes for deployment management
   scope "/admin", PrismaticWeb.Admin do
     pipe_through :secure_authenticated_browser
+
+    # ARCHER SUPREME Unified Console - Total System Visibility
+    live "/", UnifiedConsoleLive, :index
+    live "/console", UnifiedConsoleLive, :index
+    live "/console/:view", UnifiedConsoleLive, :view
 
     # Block C - Deployment Management Dashboard
     live "/deploy", DeployLive, :index
@@ -821,15 +882,32 @@ defmodule PrismaticWeb.Router do
       post "/deployments", CIMetricsController, :record_deployment
     end
 
+    # Flowbite UI Generation API - LLM-powered component generation
+    scope "/flowbite" do
+      post "/generate", FlowbiteController, :generate
+      post "/enhance", FlowbiteController, :enhance
+      get "/components", FlowbiteController, :list_components
+      get "/knowledge", FlowbiteController, :get_knowledge
+      get "/health", FlowbiteController, :health
+    end
+
     # Mirror diagnostic endpoints - HTTP/SSE/WS echo with chaos engineering
     match :*, "/mirror/echo", MirrorController, :echo
     get "/mirror/stream", MirrorController, :stream
+
+    # Billing Health Endpoints - Monitoring and diagnostics
+    scope "/billing" do
+      get "/health", BillingHealthController, :health
+      get "/health/supervisor", BillingHealthController, :supervisor_status
+    end
   end
 
   scope "/mcp", PrismaticWeb do
     pipe_through :mcp_protected
 
-    # MCP Core API - Model Context Protocol introspection (protected with API key in production) - refactored to MCPProtocolController
+    # MCP Core API - Model Context Protocol introspection
+    # (protected with API key in production)
+    # Refactored to MCPProtocolController
     get "/manifest.json", MCPProtocolController, :describe
     get "/describe", MCPProtocolController, :describe
     get "/state", MCPProtocolController, :state
@@ -925,69 +1003,54 @@ defmodule PrismaticWeb.Router do
       get "/export.csv", PromptQueueExportController, :export_csv
     end
 
-    # TODO(PLAT-ROUTES): Investigation Platform API routes commented out - controller not yet implemented
-    #     # Investigation Platform API - OSINT Case Management with Multi-Tenant Architecture
-    #     scope "/investigations" do
-    #       # Case Management
-    #       get "/cases", InvestigationApiController, :list_cases
-    #       post "/cases", InvestigationApiController, :create_case
-    #       get "/cases/:case_id", InvestigationApiController, :get_case
-    #       put "/cases/:case_id", InvestigationApiController, :update_case
-    #       delete "/cases/:case_id", InvestigationApiController, :archive_case
-    #       get "/cases/:case_id/state", InvestigationApiController, :get_case_state
-    #       post "/cases/:case_id/advance", InvestigationApiController, :advance_phase
-    #
-    #       # Source Template Registry
-    #       get "/sources/templates", InvestigationApiController, :list_templates
-    #       get "/sources/templates/:template_id", InvestigationApiController, :get_template
-    #       post "/sources/templates/:template_id/probe", InvestigationApiController, :probe_template
-    #
-    #       # Case Source Management
-    #       get "/cases/:case_id/sources", InvestigationApiController, :list_case_sources
-    #       post "/cases/:case_id/sources/attach", InvestigationApiController, :attach_source
-    #       delete "/cases/:case_id/sources/:template_id", InvestigationApiController, :detach_source
-    #       post "/cases/:case_id/sources/:template_id/dry-run", InvestigationApiController, :dry_run_source
-    #       post "/cases/:case_id/sources/validate", InvestigationApiController, :validate_source_config
-    #
-    #       # Evidence Vault
-    #       get "/cases/:case_id/evidence", InvestigationApiController, :list_evidence
-    #       post "/cases/:case_id/evidence", InvestigationApiController, :upload_evidence
-    #       get "/cases/:case_id/evidence/:evidence_id", InvestigationApiController, :get_evidence
-    #       delete "/cases/:case_id/evidence/:evidence_id", InvestigationApiController, :delete_evidence
-    #       post "/cases/:case_id/evidence/package", InvestigationApiController, :create_evidence_package
-    #
-    #       # Graph Data
-    #       get "/cases/:case_id/graph", InvestigationApiController, :get_graph_data
-    #       get "/cases/:case_id/graph/nodes", InvestigationApiController, :list_graph_nodes
-    #       get "/cases/:case_id/graph/edges", InvestigationApiController, :list_graph_edges
-    #       post "/cases/:case_id/graph/analyze", InvestigationApiController, :analyze_graph
-    #
-    #       # Legal Workflow
-    #       get "/cases/:case_id/legal", InvestigationApiController, :get_legal_status
-    #       post "/cases/:case_id/legal/signoff", InvestigationApiController, :request_legal_signoff
-    #       put "/cases/:case_id/legal/signoff/:signoff_id", InvestigationApiController, :approve_signoff
-    #       get "/cases/:case_id/legal/audit", InvestigationApiController, :get_legal_audit
-    #
-    #       # Disclosure Pipeline
-    #       get "/cases/:case_id/disclosure", InvestigationApiController, :get_disclosure_status
-    #       post "/cases/:case_id/disclosure/stage", InvestigationApiController, :stage_disclosure
-    #       post "/cases/:case_id/disclosure/release", InvestigationApiController, :release_disclosure
-    #
-    #       # Metrics and Monitoring
-    #       get "/cases/:case_id/metrics", InvestigationApiController, :get_case_metrics
-    #       get "/cases/:case_id/quota", InvestigationApiController, :get_quota_status
-    #       get "/monitoring/global", InvestigationApiController, :get_global_metrics
-    #
-    #       # Audit and Compliance
-    #       get "/audit", InvestigationApiController, :get_audit_log
-    #       get "/cases/:case_id/audit", InvestigationApiController, :get_case_audit
-    #       post "/audit/export", InvestigationApiController, :export_audit
-    #
-    #       # Namespace and Isolation
-    #       get "/cases/:case_id/namespace", InvestigationApiController, :get_namespace_status
-    #       post "/cases/:case_id/namespace/validate", InvestigationApiController, :validate_namespace_isolation
-    #     end
-    #
+    # Investigation Platform API - OSINT Case Management with Multi-Tenant Architecture
+    scope "/investigations" do
+      # Case Management
+      get "/cases", Api.InvestigationApiController, :list_cases
+      post "/cases", Api.InvestigationApiController, :create_case
+      get "/cases/:case_id", Api.InvestigationApiController, :get_case
+      put "/cases/:case_id", Api.InvestigationApiController, :update_case
+      delete "/cases/:case_id", Api.InvestigationApiController, :archive_case
+      get "/cases/:case_id/state", Api.InvestigationApiController, :get_case_state
+      post "/cases/:case_id/advance", Api.InvestigationApiController, :advance_phase
+
+      # Source Template Registry
+      get "/sources/templates", Api.InvestigationApiController, :list_templates
+      get "/sources/templates/:template_id", Api.InvestigationApiController, :get_template
+      post "/sources/templates/:template_id/probe", Api.InvestigationApiController, :probe_template
+
+      # Case Source Management
+      get "/cases/:case_id/sources", Api.InvestigationApiController, :list_case_sources
+      post "/cases/:case_id/sources/attach", Api.InvestigationApiController, :attach_source
+      delete "/cases/:case_id/sources/:template_id", Api.InvestigationApiController, :detach_source
+      post "/cases/:case_id/sources/:template_id/dry-run", Api.InvestigationApiController, :dry_run_source
+      post "/cases/:case_id/sources/validate", Api.InvestigationApiController, :validate_source_config
+
+      # Evidence Vault
+      get "/cases/:case_id/evidence", Api.InvestigationApiController, :list_evidence
+      post "/cases/:case_id/evidence", Api.InvestigationApiController, :upload_evidence
+      get "/cases/:case_id/evidence/:evidence_id", Api.InvestigationApiController, :get_evidence
+      delete "/cases/:case_id/evidence/:evidence_id", Api.InvestigationApiController, :delete_evidence
+      post "/cases/:case_id/evidence/package", Api.InvestigationApiController, :create_evidence_package
+
+      # Graph Data
+      get "/cases/:case_id/graph", Api.InvestigationApiController, :get_graph_data
+      get "/cases/:case_id/graph/nodes", Api.InvestigationApiController, :list_graph_nodes
+      get "/cases/:case_id/graph/edges", Api.InvestigationApiController, :list_graph_edges
+      post "/cases/:case_id/graph/analyze", Api.InvestigationApiController, :analyze_graph
+
+      # Legal Workflow
+      get "/cases/:case_id/legal", Api.InvestigationApiController, :get_legal_status
+      post "/cases/:case_id/legal/signoff", Api.InvestigationApiController, :request_legal_signoff
+
+      # Future API Endpoints (documented in PLAT backlog):
+      # - INVEST-127: Legal workflow (approve, audit)
+      # - INVEST-128: Disclosure pipeline
+      # - INVEST-129: Metrics and monitoring
+      # - INVEST-130: Audit and compliance
+      # - INVEST-131: Namespace isolation
+    end
+
     # Due Diligence Investigations API
     post "/investigations", Api.InvestigationsController, :create
     get "/investigations/:id", Api.InvestigationsController, :show
@@ -1198,6 +1261,13 @@ defmodule PrismaticWeb.Router do
     get "/health/ready", Admin.DeployController, :get_health_ready
   end
 
+  # Stripe webhook endpoint (no authentication - Stripe signature verification)
+  scope "/webhooks", PrismaticWeb do
+    pipe_through :api
+
+    post "/stripe", StripeWebhookController, :handle_webhook
+  end
+
   # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:prismatic_web, :dev_routes) do
     # If you want to use the LiveDashboard in production, you should put
@@ -1210,7 +1280,7 @@ defmodule PrismaticWeb.Router do
     scope "/dev" do
       pipe_through :browser
 
-      live_dashboard "/phoenix-dashboard", metrics: PrismaticWeb.Telemetry
+      live_dashboard "/dashboard", metrics: PrismaticWeb.Telemetry
       forward "/mailbox", Plug.Swoosh.MailboxPreview
 
       # Mirror - Diagnostic endpoints console (HTTP/SSE/WebSocket testing)

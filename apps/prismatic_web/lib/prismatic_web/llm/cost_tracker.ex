@@ -22,4 +22,17 @@ defmodule PrismaticWeb.LLM.CostTracker do
        currency: "USD"
      }}
   end
+
+  @doc """
+  Gets cost summary metrics for the dashboard.
+  """
+  def get_summary do
+    %{
+      total_cost_today: 0.0,
+      total_cost_month: 0.0,
+      avg_cost_per_request: 0.0,
+      requests_today: 0,
+      currency: "USD"
+    }
+  end
 end

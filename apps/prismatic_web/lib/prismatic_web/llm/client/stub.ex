@@ -11,11 +11,15 @@ defmodule PrismaticWeb.LLM.Client.Stub do
   - Generates AI responses with canned content
   - Provides mock agent information
   - Broadcasts messages via PubSub for testing LiveView interactions
+  - Supports error simulation for testing error handling paths (PLAT-LLM)
 
   ## Configuration
 
       config :prismatic_web, PrismaticWeb.LLM.RoomLive,
         llm_client: PrismaticWeb.LLM.Client.Stub
+
+      # Optional: Enable error simulation for testing (default: false)
+      config :prismatic_web, :llm_stub_simulate_errors, true
   """
 
   @behaviour PrismaticWeb.LLM.Behaviours.LLMClient
@@ -50,33 +54,45 @@ defmodule PrismaticWeb.LLM.Client.Stub do
       Content: #{String.slice(message.content, 0..100)}
     """)
 
-    # Broadcast user message
-    broadcast_message(provider, society_id, channel_id, message)
+    # PLAT-LLM: ✅ IMPLEMENTED - Error simulation for testing error handling
+    if should_simulate_error?() do
+      Logger.warning("[LLMClient.Stub] Simulating send error for testing")
+      {:error, :simulated_failure}
+    else
+      # Broadcast user message
+      broadcast_message(provider, society_id, channel_id, message)
 
-    # Simulate processing delay
-    Process.sleep(Enum.random(100..500))
+      # Simulate processing delay
+      Process.sleep(Enum.random(100..500))
 
-    # Generate AI response
-    ai_message = generate_ai_response(provider, society_id, channel_id, message)
+      # Generate AI response
+      ai_message = generate_ai_response(provider, society_id, channel_id, message)
 
-    # Simulate AI thinking delay
-    spawn(fn ->
-      Process.sleep(Enum.random(500..2000))
-      broadcast_message(provider, society_id, channel_id, ai_message)
-    end)
+      # Simulate AI thinking delay
+      spawn(fn ->
+        Process.sleep(Enum.random(500..2000))
+        broadcast_message(provider, society_id, channel_id, ai_message)
+      end)
 
-    {:ok, message}
+      {:ok, message}
+    end
   end
 
   @impl true
   def list_agents(_provider, _society_id, _channel_id) do
-    # Return mock agents with randomized status
-    agents =
-      Enum.map(@agents, fn agent ->
-        %{agent | status: Enum.random([:active, :idle, :offline])}
-      end)
+    # PLAT-LLM: ✅ IMPLEMENTED - Error simulation for testing error handling
+    if should_simulate_error?() do
+      Logger.warning("[LLMClient.Stub] Simulating list_agents error for testing")
+      {:error, :simulated_failure}
+    else
+      # Return mock agents with randomized status
+      agents =
+        Enum.map(@agents, fn agent ->
+          %{agent | status: Enum.random([:active, :idle, :offline])}
+        end)
 
-    {:ok, agents}
+      {:ok, agents}
+    end
   end
 
   @impl true
@@ -143,9 +159,16 @@ defmodule PrismaticWeb.LLM.Client.Stub do
     topic = "llm:#{provider}:#{society_id}:#{channel_id}"
 
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       topic,
       {:new_message, message}
     )
+  end
+
+  # PLAT-LLM: ✅ IMPLEMENTED - Error simulation helper
+  # Returns true if errors should be simulated (for testing error handling)
+  # Set config :prismatic_web, :llm_stub_simulate_errors, true to enable
+  defp should_simulate_error? do
+    Application.get_env(:prismatic_web, :llm_stub_simulate_errors, false)
   end
 end

@@ -50,8 +50,8 @@ defmodule PrismaticWeb.OsintGraphLive do
     # Subscribe to real-time updates
     if connected?(socket) do
       try do
-        Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "osint_graph_updates")
-        Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "entity_updates")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint_graph_updates")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "entity_updates")
       rescue
         _error ->
           # PubSub not available in test environment, continue without subscription

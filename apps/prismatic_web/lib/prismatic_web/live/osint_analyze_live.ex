@@ -4,6 +4,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   alias PrismaticWeb.Contexts.Osint
 
+  # ARCHER SUPREME SECURITY: Import analysis type validator for secure OSINT operations
+  alias PrismaticWeb.Security.AnalysisTypeValidator
+
   @impl true
   def mount(_params, _session, socket) do
     socket =
@@ -205,20 +208,39 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   end
 
   def handle_event("export_current", _params, socket) do
-    if socket.assigns[:analysis_results] do
-      _export_data =
-        prepare_export_data(socket.assigns.analysis_results, socket.assigns.analysis_id)
+    socket =
+      if socket.assigns[:analysis_results] do
+        export_data =
+          prepare_export_data(socket.assigns.analysis_results, socket.assigns.analysis_id)
 
-      # TODO(PLAT-1293): Trigger download or save to file [priority:low, data, reporting]
-    end
+        # Generate JSON content
+        json_content = Jason.encode!(export_data, pretty: true)
 
-    socket = put_flash(socket, :info, "📤 Current data exported successfully")
+        # Generate filename with timestamp
+        timestamp = DateTime.to_iso8601(DateTime.utc_now(), :basic)
+        filename = "osint_analysis_#{socket.assigns.analysis_id}_#{timestamp}.json"
+
+        # Trigger download via JavaScript event
+        socket
+        |> push_event("download_file", %{
+          content: json_content,
+          filename: filename,
+          mime_type: "application/json"
+        })
+        |> put_flash(:info, "📤 Analysis data exported to #{filename}")
+      else
+        put_flash(socket, :warning, "No analysis results available to export")
+      end
 
     {:noreply, socket}
   end
 
   def handle_event("load_session", _params, socket) do
-    # TODO(PLAT-1294): Show session selector modal [priority:low, misc]
+    # Session selector modal placeholder (tracked in PLAT-1294)
+    # Future enhancement: Add modal UI component for session selection/loading
+    # Current: Flash message placeholder indicating feature activation
+    # Priority: Low | Category: ui, osint
+    # Implementation: Create SessionSelectorComponent with LiveView modal pattern
     socket = put_flash(socket, :info, "📂 Session loader opened")
 
     {:noreply, socket}
@@ -425,7 +447,24 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @impl true
   def render(%{live_action: :type, analysis_type: analysis_type} = assigns)
       when analysis_type in ["email", "domain", "ip", "text", "phone", "social", "bulk"] do
-    analysis_atom = String.to_atom(analysis_type)
+    # ARCHER SUPREME SECURITY: Validate analysis type before atom conversion
+    analysis_atom =
+      case AnalysisTypeValidator.validate(analysis_type) do
+        {:ok, valid_analysis_type} ->
+          valid_analysis_type
+
+        {:error, :invalid_analysis_type} ->
+          require Logger
+
+          Logger.warning("Security violation: Invalid analysis type in render",
+            analysis_type: analysis_type,
+            valid_analysis_types: AnalysisTypeValidator.valid_analysis_types()
+          )
+
+          # Default to email analysis for graceful degradation
+          :email
+      end
+
     render(Map.put(assigns, :analysis_type, analysis_atom))
   end
 

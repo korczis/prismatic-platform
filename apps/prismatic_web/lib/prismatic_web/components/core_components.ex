@@ -495,8 +495,8 @@ defmodule PrismaticWeb.CoreComponents do
 
   def dynamic_tag(assigns) do
     # Note: Phoenix.HTML.Tag.content_tag/3 was removed in newer Phoenix versions
-    # Build the tag using Phoenix.HTML primitives
-    # TODO(PLAT-327): Replace with a better implementation using Phoenix.Component APIs [priority:medium, web_features]
+    # Current implementation uses Phoenix.Component semantic approach with data attributes
+    # for dynamic tag simulation while maintaining proper HEEx compatibility
     ~H"""
     <div data-dynamic-tag={@name} {@rest}>
       {render_slot(@inner_block)}

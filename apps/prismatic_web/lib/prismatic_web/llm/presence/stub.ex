@@ -22,7 +22,7 @@ defmodule PrismaticWeb.LLM.Presence.Stub do
 
   use Phoenix.Presence,
     otp_app: :prismatic_web,
-    pubsub_server: PrismaticWeb.PubSub
+    pubsub_server: Prismatic.PubSub
 
   require Logger
 
@@ -154,7 +154,7 @@ defmodule PrismaticWeb.LLM.Presence.Stub do
     case list(provider, society_id, channel_id) do
       {:ok, users} ->
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           topic,
           {:presence_update, users}
         )

@@ -27,6 +27,16 @@ defmodule PrismaticStorage.Telemetry.HealthCollector do
     GenServer.call(server, :get_health)
   end
 
+  @doc """
+  Get active health alerts for adapters with degraded or unhealthy status.
+
+  Returns a list of alerts with severity, component, and details.
+  """
+  @spec get_active_alerts(GenServer.server()) :: [map()]
+  def get_active_alerts(server \\ __MODULE__) do
+    GenServer.call(server, :get_active_alerts)
+  end
+
   @impl true
   def init(opts) do
     interval = Keyword.get(opts, :interval, 10_000)
@@ -40,6 +50,12 @@ defmodule PrismaticStorage.Telemetry.HealthCollector do
   @impl true
   def handle_call(:get_health, _from, state) do
     {:reply, state.adapter_health, state}
+  end
+
+  @impl true
+  def handle_call(:get_active_alerts, _from, state) do
+    alerts = generate_alerts_from_health(state.adapter_health)
+    {:reply, alerts, state}
   end
 
   @impl true
@@ -98,5 +114,43 @@ defmodule PrismaticStorage.Telemetry.HealthCollector do
       %{adapters_total: map_size(adapter_health), adapters_healthy: healthy},
       %{collector: __MODULE__, timestamp: System.system_time()}
     )
+  end
+
+  defp generate_alerts_from_health(adapter_health) do
+    adapter_health
+    |> Enum.filter(fn {_adapter, health} -> health.status != :healthy end)
+    |> Enum.map(fn {adapter_name, health} ->
+      %{
+        id: "health_#{adapter_name}_#{System.system_time(:microsecond)}",
+        severity: determine_alert_severity(health.status),
+        component: adapter_name,
+        status: health.status,
+        message: generate_alert_message(adapter_name, health),
+        created_at: DateTime.utc_now(),
+        consecutive_failures: health.consecutive_failures,
+        last_check: health.last_check,
+        metadata: %{
+          adapter: adapter_name,
+          check_timestamp: health.last_check
+        }
+      }
+    end)
+  end
+
+  defp determine_alert_severity(:unhealthy), do: :critical
+  defp determine_alert_severity(:degraded), do: :warning
+  defp determine_alert_severity(_), do: :info
+
+  defp generate_alert_message(adapter_name, health) do
+    case health.status do
+      :unhealthy ->
+        "Adapter #{adapter_name} is unhealthy (#{health.consecutive_failures} consecutive failures)"
+
+      :degraded ->
+        "Adapter #{adapter_name} is experiencing degraded performance"
+
+      other ->
+        "Adapter #{adapter_name} status: #{other}"
+    end
   end
 end

@@ -104,10 +104,25 @@ defmodule PrismaticWeb.Ops do
 
   @doc """
   Updates an operation with new attributes.
+
+  ## Examples
+
+      iex> update_operation(user, operation_id, %{status: :in_progress})
+      {:ok, %Operation{}}
+
+      iex> update_operation(user, invalid_id, %{})
+      {:error, :not_found}
+
   """
-  def update_operation(_user, _operation_id, _attrs) do
-    # TODO(PLAT-010): Implement operation update logic [priority:medium]
-    {:error, :not_implemented}
+  def update_operation(user, operation_id, attrs) do
+    with {:ok, operation} <- get_operation(user, operation_id),
+         changeset = Operation.update_changeset(operation, attrs),
+         {:ok, updated_operation} <- Repo.update(changeset) do
+      # Broadcast operation update event
+      PubSub.broadcast_operation_updated(updated_operation)
+
+      {:ok, updated_operation}
+    end
   end
 
   @doc """

@@ -428,13 +428,12 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
       "Updating knowledge base"
     ]
 
-    _results =
-      Enum.with_index(steps, fn step, index ->
-        :timer.sleep(1500)
-        progress = div((index + 1) * 100, length(steps))
+    Enum.each(Enum.with_index(steps), fn {step, index} ->
+      :timer.sleep(1500)
+      progress = div((index + 1) * 100, length(steps))
 
-        send(parent_pid, {:healing_progress, operation_id, step, progress})
-      end)
+      send(parent_pid, {:healing_progress, operation_id, step, progress})
+    end)
 
     send(parent_pid, {:healing_complete, operation_id, "success"})
   end

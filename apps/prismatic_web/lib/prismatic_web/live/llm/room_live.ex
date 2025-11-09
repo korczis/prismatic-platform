@@ -93,13 +93,13 @@ defmodule PrismaticWeb.LLM.RoomLive do
     if connected?(socket) do
       # Subscribe to channel messages
       Phoenix.PubSub.subscribe(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "llm:#{provider}:#{society_id}:#{channel_id}"
       )
 
       # Subscribe to presence updates
       Phoenix.PubSub.subscribe(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "llm:presence:#{provider}:#{society_id}:#{channel_id}"
       )
 
@@ -119,6 +119,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
       |> assign(:message_draft, "")
       |> assign(:typing_users, [])
       |> assign(:online_users, [])
+      |> assign(:current_stream_message, nil)
       |> stream(:messages, [])
       |> load_channel_info()
       |> load_message_history()
@@ -158,7 +159,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
   def handle_event("typing", _params, socket) do
     # Broadcast typing notification
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "llm:presence:#{socket.assigns.provider}:#{socket.assigns.society_id}:#{socket.assigns.channel_id}",
       {:user_typing, socket.assigns.current_user}
     )
@@ -207,33 +208,40 @@ defmodule PrismaticWeb.LLM.RoomLive do
   end
 
   defp handle_slash_command("/agents", socket) do
+    # PLAT-LLM: ✅ IMPLEMENTED - Error handling re-enabled for LLM client failures
     # Query active agents for this channel
-    {:ok, agents} =
-      @llm_client_module.list_agents(
-        socket.assigns.provider,
-        socket.assigns.society_id,
-        socket.assigns.channel_id
-      )
+    case @llm_client_module.list_agents(
+           socket.assigns.provider,
+           socket.assigns.society_id,
+           socket.assigns.channel_id
+         ) do
+      {:ok, agents} ->
+        agents_list = Enum.map_join(agents, "\n", fn agent -> "- #{agent.name}" end)
 
-    agents_list = Enum.map_join(agents, "\n", fn agent -> "- #{agent.name}" end)
+        message = %{
+          id: generate_message_id(),
+          role: :system,
+          content: "Active agents:\n#{agents_list}",
+          timestamp: DateTime.utc_now()
+        }
 
-    message = %{
-      id: generate_message_id(),
-      role: :system,
-      content: "Active agents:\n#{agents_list}",
-      timestamp: DateTime.utc_now()
-    }
+        socket =
+          socket
+          |> stream_insert(:messages, message, at: -1)
+          |> assign(:message_draft, "")
 
-    socket =
-      socket
-      |> stream_insert(:messages, message, at: -1)
-      |> assign(:message_draft, "")
+        {:noreply, socket}
 
-    {:noreply, socket}
+      {:error, reason} ->
+        Logger.error("Failed to fetch agents: #{inspect(reason)}")
 
-    # TODO(PLAT-LLM): Re-enable error handling when real LLM client can fail [priority:medium]
-    # {:error, _} ->
-    #   {:noreply, socket |> put_flash(:error, "Failed to fetch agents") |> assign(:message_draft, "")}
+        socket =
+          socket
+          |> put_flash(:error, "Failed to fetch agents")
+          |> assign(:message_draft, "")
+
+        {:noreply, socket}
+    end
   end
 
   defp handle_slash_command("/join " <> channel_name, socket) do
@@ -311,6 +319,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
   # ----------------------------------------------------------------------------
 
   defp send_regular_message(content, socket) do
+    # PLAT-LLM: ✅ IMPLEMENTED - Error handling re-enabled for message sending failures
     message = %{
       id: generate_message_id(),
       role: :user,
@@ -324,24 +333,26 @@ defmodule PrismaticWeb.LLM.RoomLive do
     }
 
     # Send message via LLM client
-    {:ok, _} =
-      @llm_client_module.send(
-        socket.assigns.provider,
-        socket.assigns.society_id,
-        socket.assigns.channel_id,
-        message
-      )
+    case @llm_client_module.send(
+           socket.assigns.provider,
+           socket.assigns.society_id,
+           socket.assigns.channel_id,
+           message
+         ) do
+      {:ok, _} ->
+        # Message will be received via PubSub broadcast
+        {:noreply, assign(socket, :message_draft, "")}
 
-    {
-      # Message will be received via PubSub broadcast
-      :noreply,
-      assign(socket, :message_draft, "")
-    }
+      {:error, reason} ->
+        Logger.error("Failed to send message: #{inspect(reason)}")
 
-    # TODO(PLAT-LLM): Re-enable error handling when real LLM client can fail [priority:medium]
-    # {:error, reason} ->
-    #   Logger.error("Failed to send message: #{inspect(reason)}")
-    #   {:noreply, put_flash(socket, :error, "Failed to send message")}
+        socket =
+          socket
+          |> put_flash(:error, "Failed to send message")
+          |> assign(:message_draft, content)
+
+        {:noreply, socket}
+    end
   end
 
   # ----------------------------------------------------------------------------
@@ -379,12 +390,49 @@ defmodule PrismaticWeb.LLM.RoomLive do
   def handle_info(:typing_timeout, socket) do
     # Broadcast stop typing
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "llm:presence:#{socket.assigns.provider}:#{socket.assigns.society_id}:#{socket.assigns.channel_id}",
       {:user_stopped_typing, socket.assigns.current_user}
     )
 
     {:noreply, socket}
+  end
+
+  def handle_info({:stream_chunk, chunk}, socket) do
+    # Handle streaming chunk from LLM Gateway
+    # Accumulate chunks into current AI message
+    current_stream = Map.get(socket.assigns, :current_stream_message)
+
+    updated_socket =
+      if current_stream do
+        # Append chunk to existing stream message
+        updated_message = %{current_stream | content: current_stream.content <> chunk}
+
+        socket
+        |> assign(:current_stream_message, updated_message)
+        |> stream_insert(:messages, updated_message, at: -1)
+      else
+        # Start new stream message
+        stream_message = %{
+          id: "msg_stream_#{System.unique_integer([:positive, :monotonic])}",
+          role: :assistant,
+          content: chunk,
+          author: "AI Assistant",
+          author_id: "ai_assistant",
+          timestamp: DateTime.utc_now()
+        }
+
+        socket
+        |> assign(:current_stream_message, stream_message)
+        |> stream_insert(:messages, stream_message, at: -1)
+      end
+
+    {:noreply, updated_socket}
+  end
+
+  def handle_info({:stream_complete}, socket) do
+    # Streaming complete - finalize message
+    {:noreply, assign(socket, :current_stream_message, nil)}
   end
 
   # ----------------------------------------------------------------------------

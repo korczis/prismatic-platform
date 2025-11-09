@@ -75,7 +75,7 @@ defmodule PrismaticWeb.ObservabilityLive do
 
     if connected?(socket) do
       # Subscribe to comprehensive real-time updates
-      PrismaticWeb.PubSub.subscribe([
+      Prismatic.PubSub.subscribe([
         "observability:metrics:system",
         "observability:metrics:adapters",
         "observability:alerts",
@@ -139,7 +139,7 @@ defmodule PrismaticWeb.ObservabilityLive do
     metrics = Collector.get_all_metrics()
 
     # Broadcast metrics to other subscribers
-    PrismaticWeb.PubSub.broadcast(
+    Prismatic.PubSub.broadcast(
       "observability:dashboard_state",
       {:metrics_updated,
        %{
@@ -239,7 +239,7 @@ defmodule PrismaticWeb.ObservabilityLive do
     })
 
     # Broadcast alert to other sessions
-    PrismaticWeb.PubSub.broadcast(
+    Prismatic.PubSub.broadcast(
       "observability:user_actions",
       {:alert_triggered,
        %{
@@ -319,7 +319,7 @@ defmodule PrismaticWeb.ObservabilityLive do
     })
 
     # Broadcast resolution to other sessions
-    PrismaticWeb.PubSub.broadcast(
+    Prismatic.PubSub.broadcast(
       "observability:user_actions",
       {:alert_resolved,
        %{
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.ObservabilityLive do
     )
 
     # Broadcast user action
-    PrismaticWeb.PubSub.broadcast(
+    Prismatic.PubSub.broadcast(
       "observability:user_actions",
       {:refresh_triggered,
        %{
@@ -418,7 +418,7 @@ defmodule PrismaticWeb.ObservabilityLive do
         })
 
         # Broadcast action
-        PrismaticWeb.PubSub.broadcast(
+        Prismatic.PubSub.broadcast(
           "observability:user_actions",
           {:alert_acknowledged,
            %{
@@ -501,7 +501,7 @@ defmodule PrismaticWeb.ObservabilityLive do
         })
 
         # Broadcast action
-        PrismaticWeb.PubSub.broadcast(
+        Prismatic.PubSub.broadcast(
           "observability:user_actions",
           {:alert_resolved,
            %{
@@ -592,7 +592,7 @@ defmodule PrismaticWeb.ObservabilityLive do
     })
 
     # Broadcast state change
-    PrismaticWeb.PubSub.broadcast(
+    Prismatic.PubSub.broadcast(
       "observability:dashboard_state",
       {:time_range_changed,
        %{
@@ -624,7 +624,7 @@ defmodule PrismaticWeb.ObservabilityLive do
     )
 
     # Broadcast user action
-    PrismaticWeb.PubSub.broadcast(
+    Prismatic.PubSub.broadcast(
       "observability:user_actions",
       {:metric_drill_down,
        %{
@@ -675,7 +675,7 @@ defmodule PrismaticWeb.ObservabilityLive do
     })
 
     # Broadcast export action
-    PrismaticWeb.PubSub.broadcast(
+    Prismatic.PubSub.broadcast(
       "observability:user_actions",
       {:metrics_exported,
        %{

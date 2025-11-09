@@ -11,6 +11,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
   - **Term Parsing**: Convert Prolog terms to Elixir equivalents
   - **Type Inference**: Automatically detect and convert data types
   - **Error Handling**: Graceful handling of malformed Prolog output
+  - **Memory Safety**: Whitelist-based atom creation to prevent atom table exhaustion
 
   ## Examples
 
@@ -22,7 +23,32 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
 
       iex> Parser.parse_solutions(["X = alice", "X = bob"])
       [%{"X" => "alice"}, %{"X" => "bob"}]
+
+  ## Memory Safety
+
+  This parser uses whitelisted atoms and `String.to_existing_atom/1` to prevent
+  unbounded atom creation. Unknown functors and atoms are kept as strings to prevent
+  memory leaks from user-supplied Prolog code.
   """
+
+  # Common Prolog predicates and functors (whitelist for memory safety)
+  @valid_functors ~w(
+    person parent child sibling spouse ancestor descendant
+    knows likes works_at lives_in born_in
+    male female human
+    true false nil
+    and or not implies
+    fact rule query
+    head body goal clause
+  )a
+
+  # Common Prolog atoms that we allow to be created
+  @valid_atoms ~w(
+    true false nil
+    yes no
+    success failure
+    ok error
+  )a
 
   @doc """
   Parses a Prolog variable binding string into an Elixir map.
@@ -251,11 +277,21 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
   defp parse_compound_term(string) do
     case extract_functor_and_args(string) do
       {functor, []} ->
-        String.to_atom(functor)
+        # Safe atom conversion with whitelist
+        safe_atom_from_string(functor, @valid_functors)
 
       {functor, args} ->
+        # Safe atom conversion for functor
+        functor_atom = safe_atom_from_string(functor, @valid_functors)
         parsed_args = Enum.map(args, &parse_term/1)
-        List.to_tuple([String.to_atom(functor) | parsed_args])
+
+        # Only create tuple if functor is a valid atom
+        if is_atom(functor_atom) do
+          List.to_tuple([functor_atom | parsed_args])
+        else
+          # Keep as string if functor not whitelisted (safer than creating atoms)
+          {functor, parsed_args}
+        end
 
       nil ->
         string
@@ -289,12 +325,49 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
     trimmed = String.trim(string)
 
     cond do
-      trimmed == "true" -> true
-      trimmed == "false" -> false
-      trimmed == "null" -> nil
-      String.match?(trimmed, ~r/^[a-z][a-zA-Z0-9_]*$/) -> String.to_atom(trimmed)
+      trimmed == "true" ->
+        true
+
+      trimmed == "false" ->
+        false
+
+      trimmed == "null" ->
+        nil
+
+      # Safe atom conversion with whitelist
+      String.match?(trimmed, ~r/^[a-z][a-zA-Z0-9_]*$/) ->
+        safe_atom_from_string(trimmed, @valid_atoms)
+
       # Keep as string if not a valid atom
-      true -> trimmed
+      true ->
+        trimmed
+    end
+  end
+
+  # Safe atom conversion helper - prevents unbounded atom creation
+  defp safe_atom_from_string(string, whitelist) do
+    try do
+      # First try to convert to existing atom
+      existing_atom = String.to_existing_atom(string)
+
+      # Check if it's in the whitelist
+      if existing_atom in whitelist do
+        existing_atom
+      else
+        # Return as string if not whitelisted
+        string
+      end
+    rescue
+      ArgumentError ->
+        # Atom doesn't exist yet - check if we should create it
+        if String.to_atom(string) in whitelist do
+          # Only create atom if it's in our whitelist
+          # This is safe because whitelist is compile-time constant
+          String.to_atom(string)
+        else
+          # Return as string to prevent atom table exhaustion
+          string
+        end
     end
   end
 

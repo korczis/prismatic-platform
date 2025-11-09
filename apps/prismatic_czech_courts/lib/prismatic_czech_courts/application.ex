@@ -12,14 +12,17 @@ defmodule PrismaticCzechCourts.Application do
 
     children = [
       # HTTP connection pool
-      {Finch, name: PrismaticCzechCourts.Finch}
+      {Finch, name: PrismaticCzechCourts.Finch},
 
-      # TODO(PLAT-1222): Add Oban supervisor for crawlers [priority:medium, infrastructure]
-      # {Oban, oban_config()}
+      # Telemetry metrics collection and monitoring
+      PrismaticCzechCourts.Telemetry,
 
-      # TODO(PLAT-1223): Add telemetry supervisor [priority:medium, infrastructure]
-      # PrismaticCzechCourts.Telemetry
+      # Oban background job supervisor for crawlers (PLAT-1222 resolved)
+      {Oban, Application.fetch_env!(:prismatic_czech_courts, Oban)}
     ]
+
+    # Attach telemetry handlers for monitoring
+    attach_telemetry_handlers()
 
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options
@@ -27,7 +30,18 @@ defmodule PrismaticCzechCourts.Application do
     Supervisor.start_link(children, opts)
   end
 
-  # defp oban_config do
-  #   Application.fetch_env!(:prismatic_czech_courts, Oban)
-  # end
+  defp attach_telemetry_handlers do
+    # Attach telemetry handler for HTTP requests
+    :telemetry.attach_many(
+      "prismatic-czech-courts-telemetry",
+      [
+        [:finch, :request, :stop],
+        [:finch, :request, :exception],
+        [:prismatic_czech_courts, :client, :request],
+        [:prismatic_czech_courts, :rate_limiter, :throttle]
+      ],
+      &PrismaticCzechCourts.Telemetry.handle_event/4,
+      nil
+    )
+  end
 end

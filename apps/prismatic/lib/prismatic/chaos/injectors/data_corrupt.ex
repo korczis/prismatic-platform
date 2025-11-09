@@ -372,17 +372,21 @@ defmodule Prismatic.Chaos.Injectors.DataCorrupt do
   @spec select_target_frame(map()) :: {:ok, map()} | {:error, term()}
   defp select_target_frame(%{target_frame: frame_id}) when not is_nil(frame_id) do
     # Specific frame requested
-    case Blackboard.get_frame(frame_id) do
-      nil ->
-        {:error, {:frame_not_found, frame_id}}
+    # NOTE: get_frame currently returns nil (stub), so this will always return {:error, :frame_not_found}
+    # When fully implemented, this will check for protected frame types
+    _frame = Blackboard.get_frame(frame_id)
+    {:error, {:frame_not_found, frame_id}}
 
-      frame ->
-        if frame.type in @protected_frame_types do
-          {:error, {:protected_frame, frame_id}}
-        else
-          {:ok, frame}
-        end
-    end
+    # Future implementation when get_frame returns actual frames:
+    # case Blackboard.get_frame(frame_id) do
+    #   nil -> {:error, {:frame_not_found, frame_id}}
+    #   frame when is_map(frame) ->
+    #     if Map.get(frame, :type) in @protected_frame_types do
+    #       {:error, {:protected_frame, frame_id}}
+    #     else
+    #       {:ok, frame}
+    #     end
+    # end
   end
 
   defp select_target_frame(_) do

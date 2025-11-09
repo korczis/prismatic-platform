@@ -66,6 +66,7 @@ defmodule PrismaticWeb.LLM.Gateway do
   alias PrismaticWeb.LLM.Client.LlamaCPP
   alias PrismaticWeb.LLM.Client.LMStudio
   alias PrismaticWeb.LLM.Client.Ollama
+  alias PrismaticWeb.LLM.FlowbiteKnowledge
 
   require Logger
 
@@ -271,6 +272,230 @@ defmodule PrismaticWeb.LLM.Gateway do
   @spec stop_stream(stream_ref()) :: :ok | {:error, :not_found}
   def stop_stream(stream_ref) when is_reference(stream_ref) do
     GenServer.call(__MODULE__, {:stop_stream, stream_ref})
+  end
+
+  @doc """
+  Execute a request on a specific runtime.
+
+  ## Parameters
+
+    * `runtime` - Runtime identifier (string or atom)
+    * `arguments` - Request arguments map
+
+  ## Returns
+
+    * `{:ok, result}` - Request executed successfully
+    * `{:error, reason}` - Failed to execute request
+
+  ## Examples
+
+      iex> PrismaticWeb.LLM.Gateway.execute_request("ollama", %{prompt: "Hello"})
+      {:ok, %{response: "Hi there!"}}
+  """
+  @spec execute_request(binary() | runtime(), map()) :: {:ok, term()} | {:error, term()}
+  def execute_request(runtime, arguments) when is_binary(runtime) do
+    # Convert string runtime to atom safely
+    runtime_atom =
+      case runtime do
+        "ollama" -> :ollama
+        "llamacpp" -> :llamacpp
+        "lmstudio" -> :lmstudio
+        "auto" -> :auto
+        _ -> {:error, :invalid_runtime}
+      end
+
+    case runtime_atom do
+      {:error, _} = error -> error
+      atom -> execute_request(atom, arguments)
+    end
+  end
+
+  def execute_request(runtime, arguments) when runtime in [:ollama, :llamacpp, :lmstudio, :auto] do
+    GenServer.call(__MODULE__, {:execute_request, runtime, arguments}, 10_000)
+  end
+
+  @doc """
+  Get overall Gateway health status.
+
+  ## Returns
+
+    Health status map with aggregated runtime health
+
+  ## Examples
+
+      iex> PrismaticWeb.LLM.Gateway.health_check()
+      %{
+        status: :healthy,
+        runtimes: %{
+          ollama: %{status: :healthy, latency_ms: 45},
+          llamacpp: %{status: :unknown},
+          lmstudio: %{status: :unknown}
+        },
+        gateway_uptime_seconds: 3600
+      }
+  """
+  @spec health_check() :: map()
+  def health_check do
+    all_health = get_all_health_status()
+
+    # Determine overall status
+    overall_status =
+      cond do
+        Enum.any?(all_health, fn {_runtime, health} -> health[:status] == :healthy end) ->
+          :healthy
+
+        Enum.all?(all_health, fn {_runtime, health} -> health[:status] == :unknown end) ->
+          :unknown
+
+        true ->
+          :degraded
+      end
+
+    %{
+      status: overall_status,
+      runtimes: all_health,
+      checked_at: DateTime.utc_now()
+    }
+  end
+
+  @doc """
+  Enhance a prompt with Flowbite component knowledge.
+
+  Automatically detects UI-related requests and injects relevant Flowbite
+  documentation to help the LLM generate accurate, production-ready components.
+
+  ## Parameters
+
+    * `prompt` - Original user prompt (string)
+    * `opts` - Options (keyword list)
+      * `:mode` - `:auto` (detect), `:compact`, `:full`, or `:disabled`
+      * `:components` - Specific components to include (list of atoms)
+
+  ## Returns
+
+    * Enhanced prompt with Flowbite context prepended
+
+  ## Examples
+
+      iex> prompt = "Create a modal dialog with a form"
+      iex> enhanced = PrismaticWeb.LLM.Gateway.enhance_prompt_with_flowbite(prompt)
+      iex> String.contains?(enhanced, "Flowbite Component Reference")
+      true
+
+      iex> prompt = "What is 2+2?"
+      iex> enhanced = PrismaticWeb.LLM.Gateway.enhance_prompt_with_flowbite(prompt)
+      iex> enhanced == prompt  # No enhancement for non-UI prompts
+      true
+  """
+  @spec enhance_prompt_with_flowbite(binary(), keyword()) :: binary()
+  def enhance_prompt_with_flowbite(prompt, opts \\ []) do
+    mode = Keyword.get(opts, :mode, :auto)
+    components = Keyword.get(opts, :components)
+
+    case mode do
+      :disabled ->
+        prompt
+
+      :compact ->
+        summary = FlowbiteKnowledge.get_summary()
+
+        """
+        #{summary}
+
+        ---
+
+        USER REQUEST:
+        #{prompt}
+        """
+
+      :full ->
+        knowledge = FlowbiteKnowledge.get_full_knowledge()
+
+        """
+        #{knowledge}
+
+        ---
+
+        USER REQUEST:
+        #{prompt}
+        """
+
+      :auto ->
+        if ui_related?(prompt) do
+          context =
+            if components do
+              Enum.map_join(components, "\n\n---\n\n", &FlowbiteKnowledge.get_component/1)
+            else
+              FlowbiteKnowledge.get_context_for(prompt)
+            end
+
+          """
+          #{context}
+
+          ---
+
+          USER REQUEST:
+          #{prompt}
+
+          INSTRUCTIONS:
+          - Use only Flowbite components and TailwindCSS utilities
+          - Follow the patterns shown above
+          - Include proper data attributes for interactive elements
+          - Support dark mode with dark: classes
+          - Ensure accessibility with ARIA attributes
+          """
+        else
+          prompt
+        end
+    end
+  end
+
+  @doc """
+  Generate a UI component using Flowbite-enhanced prompts.
+
+  Convenience function that combines enhancement and request execution.
+
+  ## Parameters
+
+    * `prompt` - Component generation request
+    * `runtime` - LLM runtime to use (default: `:auto`)
+    * `opts` - Additional options passed to enhancement and execution
+
+  ## Returns
+
+    * `{:ok, generated_code}` - Generated component code
+    * `{:error, reason}` - Generation failed
+
+  ## Examples
+
+      iex> {:ok, code} = Gateway.generate_flowbite_component(
+      ...>   "Create a responsive navbar with dropdown",
+      ...>   :ollama,
+      ...>   model: "llama2"
+      ...> )
+      iex> String.contains?(code, "data-dropdown-toggle")
+      true
+  """
+  @spec generate_flowbite_component(binary(), runtime(), keyword()) ::
+          {:ok, binary()} | {:error, term()}
+  def generate_flowbite_component(prompt, runtime \\ :auto, opts \\ []) do
+    enhanced_prompt = enhance_prompt_with_flowbite(prompt, opts)
+
+    model = Keyword.get(opts, :model, "llama2")
+
+    request = %{
+      model: model,
+      prompt: enhanced_prompt,
+      stream: false,
+      temperature: Keyword.get(opts, :temperature, 0.7),
+      max_tokens: Keyword.get(opts, :max_tokens, 2000)
+    }
+
+    case execute_request(runtime, request) do
+      {:ok, %{response: response}} -> {:ok, response}
+      {:ok, response} when is_binary(response) -> {:ok, response}
+      error -> error
+    end
   end
 
   # Server Callbacks
@@ -519,6 +744,52 @@ defmodule PrismaticWeb.LLM.Gateway do
   end
 
   @impl true
+  def handle_call({:execute_request, runtime, arguments}, _from, state) do
+    case get_adapter_for_runtime(runtime, state) do
+      {:ok, {adapter_module, adapter_state}} ->
+        # Execute request using the adapter's chat function
+        prompt = Map.get(arguments, "prompt", Map.get(arguments, :prompt, ""))
+
+        case adapter_module.chat(prompt, %{}, adapter_state: adapter_state) do
+          {:ok, response} ->
+            {:reply, {:ok, %{response: response}}, state}
+
+          {:error, reason} = error ->
+            Logger.warning("[LLM.Gateway] Request execution failed: #{inspect(reason)}")
+
+            :telemetry.execute(
+              [:llm_gateway, :error],
+              %{},
+              %{
+                operation: :execute_request,
+                error_type: :execution_failed,
+                runtime: runtime,
+                details: %{reason: reason}
+              }
+            )
+
+            {:reply, error, state}
+        end
+
+      {:error, reason} = error ->
+        Logger.warning("[LLM.Gateway] Runtime not found: #{inspect(reason)}")
+
+        :telemetry.execute(
+          [:llm_gateway, :error],
+          %{},
+          %{
+            operation: :execute_request,
+            error_type: :runtime_not_found,
+            runtime: runtime,
+            details: %{reason: reason}
+          }
+        )
+
+        {:reply, error, state}
+    end
+  end
+
+  @impl true
   def handle_info(:health_check, state) do
     # Perform health checks on all runtimes
     Logger.debug("[LLM.Gateway] Performing periodic health checks")
@@ -530,6 +801,61 @@ defmodule PrismaticWeb.LLM.Gateway do
   end
 
   # Private Helper Functions
+
+  # Detect if a prompt is UI/component-related
+  defp ui_related?(prompt) do
+    prompt_lower = String.downcase(prompt)
+
+    ui_keywords = [
+      # Components
+      "component",
+      "button",
+      "modal",
+      "dialog",
+      "form",
+      "input",
+      "dropdown",
+      "navbar",
+      "navigation",
+      "menu",
+      "sidebar",
+      "card",
+      "table",
+      "list",
+      "alert",
+      "badge",
+      "avatar",
+      "tooltip",
+      "popover",
+      "accordion",
+      "tabs",
+      "carousel",
+      "pagination",
+      "breadcrumb",
+      "footer",
+      "header",
+      # UI actions
+      "create ui",
+      "build ui",
+      "generate ui",
+      "design",
+      "layout",
+      "interface",
+      "dashboard",
+      "page",
+      "view",
+      # Technologies
+      "html",
+      "tailwind",
+      "flowbite",
+      "css",
+      "styling",
+      "responsive",
+      "dark mode"
+    ]
+
+    Enum.any?(ui_keywords, &String.contains?(prompt_lower, &1))
+  end
 
   defp initialize_adapters do
     Logger.info("[LLM.Gateway] Initializing runtime adapters")

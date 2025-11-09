@@ -18,8 +18,11 @@ import Config
 # ==============================================================================
 
 # Import the modular configuration registries
-import_config "urls/_registry.exs"
-import_config "timeouts/_registry.exs"
+# Note: Skip in production - these contain anonymous functions that can't be serialized in releases
+if Mix.env() != :prod do
+  import_config "urls/_registry.exs"
+  import_config "timeouts/_registry.exs"
+end
 
 # MYCELIAL NETWORK REGISTRY
 # Central coordination point for the entire configuration network

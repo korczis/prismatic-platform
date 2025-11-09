@@ -26,7 +26,11 @@ defmodule PrismaticStorage.Application do
       # Built-in Registry for storing adapters (renamed to avoid conflict with our GenServer)
       {Registry, keys: :unique, name: PrismaticStorage.AdapterRegistry},
       # Our custom registry GenServer (will be deprecated in favor of DistributedRegistry)
-      PrismaticStorage.Registry
+      PrismaticStorage.Registry,
+
+      # 5. FallbackCoordinator - Manages adapter availability and fallback routing
+      # Must start after Registry but before adapters use it
+      PrismaticStorage.FallbackCoordinator
 
       # Note: MetricsCollector is managed by Prismatic.Storage.Supervisor for proper coordination
     ]

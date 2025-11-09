@@ -283,7 +283,7 @@ defmodule PrismaticWeb.Redis do
   """
   @spec flush_db() :: {:ok, String.t()} | {:error, term()}
   def flush_db do
-    if Mix.env() in [:dev, :test] do
+    if Application.get_env(:prismatic, :env, :prod) in [:dev, :test] do
       command(["FLUSHDB"])
     else
       {:error, :not_allowed_in_production}
@@ -306,7 +306,7 @@ defmodule PrismaticWeb.Redis do
   defp build_redis_children(config) do
     pool_size = Keyword.get(config, :pool_size, @pool_size)
 
-    # Create connection pool (multiple Redix processes)
+    # Create connection pool (multiple Redix processes with unique IDs)
     Enum.map(1..pool_size, fn index ->
       connection_opts = [
         host: Keyword.fetch!(config, :host),
@@ -319,7 +319,11 @@ defmodule PrismaticWeb.Redis do
         exit_on_disconnection: Keyword.get(config, :exit_on_disconnection, false)
       ]
 
-      {Redix, connection_opts}
+      # Use Supervisor.child_spec to assign unique ID to each connection
+      Supervisor.child_spec(
+        {Redix, connection_opts},
+        id: {Redix, index}
+      )
     end)
   end
 

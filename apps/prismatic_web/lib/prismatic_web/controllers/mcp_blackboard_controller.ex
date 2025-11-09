@@ -271,25 +271,18 @@ defmodule PrismaticWeb.MCPBlackboardController do
     with_telemetry(:blackboard_query, %{frame: frame, caller: get_caller_info(conn)}, fn ->
       opts = build_query_opts(params)
 
-      case Blackboard.query(frame, opts) do
-        {:ok, messages} ->
-          Logger.debug("MCP blackboard query: #{frame} - #{length(messages)} messages")
+      # query always returns {:ok, _}
+      {:ok, messages} = Blackboard.query(frame, opts)
 
-          conn
-          |> put_status(:ok)
-          |> json(%{
-            success: true,
-            messages: messages,
-            count: length(messages)
-          })
+      Logger.debug("MCP blackboard query: #{frame} - #{length(messages)} messages")
 
-        {:error, reason} ->
-          Logger.error("MCP blackboard query failed: #{frame} - #{inspect(reason)}")
-
-          conn
-          |> put_status(:bad_request)
-          |> json(error_response("query_error", to_string(reason)))
-      end
+      conn
+      |> put_status(:ok)
+      |> json(%{
+        success: true,
+        messages: messages,
+        count: length(messages)
+      })
     end)
   end
 

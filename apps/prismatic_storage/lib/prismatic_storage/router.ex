@@ -208,6 +208,75 @@ defmodule PrismaticStorage.Router do
     end
   end
 
+  @doc """
+  Executes an operation with automatic failover to fallback adapters.
+
+  If the primary adapter fails or is unhealthy, automatically falls back to the specified
+  fallback adapters in order. Emits telemetry events for degraded mode operations.
+
+  ## Failover Strategy
+
+  - **Meilisearch → ETS**: When full-text search unavailable, fall back to in-memory storage
+  - **KuzuDB → Ecto**: When graph database unavailable, fall back to PostgreSQL
+
+  ## Options
+
+  - `:check_health` - Whether to check adapter health before execution (default: true)
+  - `:emit_degraded_event` - Whether to emit degraded mode telemetry (default: true)
+
+  ## Examples
+
+      # Search operation with Meilisearch → ETS failover
+      iex> PrismaticStorage.Router.execute_with_failover(
+      ...>   :meilisearch,
+      ...>   [:ets],
+      ...>   :query,
+      ...>   [{:search, "user"}, []]
+      ...> )
+      {:ok, results, %{adapter_used: :ets, degraded: true}}
+
+      # Graph operation with KuzuDB → Ecto failover
+      iex> PrismaticStorage.Router.execute_with_failover(
+      ...>   :kuzudb,
+      ...>   [:ecto],
+      ...>   :query,
+      ...>   [{:graph_traversal, start_node: "user:1"}, []]
+      ...> )
+      {:ok, results, %{adapter_used: :ecto, degraded: true}}
+
+  """
+  @spec execute_with_failover(adapter_name(), [adapter_name()], operation(), args(), keyword()) ::
+          {:ok, result(), map()} | {:error, error()}
+  def execute_with_failover(primary_adapter, fallback_adapters, operation, args, opts \\ []) do
+    check_health = Keyword.get(opts, :check_health, true)
+    emit_degraded_event = Keyword.get(opts, :emit_degraded_event, true)
+
+    # Try primary adapter first
+    case execute_with_health_check(primary_adapter, operation, args, check_health) do
+      {:ok, result} ->
+        # Primary adapter succeeded
+        {:ok, result, %{adapter_used: primary_adapter, degraded: false}}
+
+      {:error, reason} ->
+        # Primary adapter failed, try fallbacks
+        require Logger
+
+        Logger.warning(
+          "Primary adapter #{primary_adapter} failed (#{inspect(reason)}), trying fallbacks: #{inspect(fallback_adapters)}"
+        )
+
+        execute_failover(
+          primary_adapter,
+          fallback_adapters,
+          operation,
+          args,
+          check_health,
+          emit_degraded_event,
+          reason
+        )
+    end
+  end
+
   # Private functions
 
   defp execute_until_success_impl([], _operation, _args, errors) do
@@ -284,5 +353,110 @@ defmodule PrismaticStorage.Router do
       [] -> {:error, :no_adapters}
       [first | _] -> {:ok, first}
     end
+  end
+
+  # Failover implementation
+
+  defp execute_with_health_check(adapter_name, operation, args, check_health) do
+    if check_health and not adapter_healthy?(adapter_name) do
+      {:error, :adapter_unhealthy}
+    else
+      case Registry.get_adapter(adapter_name) do
+        {:ok, adapter} ->
+          apply(adapter.__struct__, operation, [adapter | args])
+
+        error ->
+          error
+      end
+    end
+  end
+
+  defp execute_failover(
+         primary_adapter,
+         [],
+         _operation,
+         _args,
+         _check_health,
+         _emit_degraded_event,
+         primary_error
+       ) do
+    # All fallbacks exhausted
+    {:error,
+     {:all_adapters_failed,
+      %{primary_adapter: primary_adapter, primary_error: primary_error, fallbacks_exhausted: true}}}
+  end
+
+  defp execute_failover(
+         primary_adapter,
+         [fallback | rest_fallbacks],
+         operation,
+         args,
+         check_health,
+         emit_degraded_event,
+         primary_error
+       ) do
+    case execute_with_health_check(fallback, operation, args, check_health) do
+      {:ok, result} ->
+        # Fallback succeeded - emit degraded mode event
+        if emit_degraded_event do
+          emit_degraded_mode_event(primary_adapter, fallback, operation, primary_error)
+        end
+
+        {:ok, result,
+         %{
+           adapter_used: fallback,
+           degraded: true,
+           primary_adapter: primary_adapter,
+           primary_error: primary_error
+         }}
+
+      {:error, fallback_error} ->
+        require Logger
+
+        Logger.warning(
+          "Fallback adapter #{fallback} also failed (#{inspect(fallback_error)}), trying remaining fallbacks"
+        )
+
+        # Try next fallback
+        execute_failover(
+          primary_adapter,
+          rest_fallbacks,
+          operation,
+          args,
+          check_health,
+          emit_degraded_event,
+          primary_error
+        )
+    end
+  end
+
+  defp adapter_healthy?(adapter_name) do
+    case Registry.get_adapter(adapter_name) do
+      {:ok, adapter} ->
+        case PrismaticStorage.Health.check_adapter(adapter, timeout: 1000) do
+          {:ok, %{status: :healthy}} -> true
+          {:ok, %{status: :degraded}} -> true
+          _ -> false
+        end
+
+      _ ->
+        false
+    end
+  end
+
+  defp emit_degraded_mode_event(primary_adapter, fallback_adapter, operation, error) do
+    PrismaticStorage.Telemetry.emit_event(
+      [:prismatic_storage, :failover, :degraded_mode],
+      %{
+        count: 1
+      },
+      %{
+        primary_adapter: primary_adapter,
+        fallback_adapter: fallback_adapter,
+        operation: operation,
+        error: error,
+        timestamp: DateTime.utc_now()
+      }
+    )
   end
 end

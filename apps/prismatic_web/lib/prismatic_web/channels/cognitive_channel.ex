@@ -178,20 +178,14 @@ defmodule PrismaticWeb.CognitiveChannel do
   def handle_in("get_history", %{"type" => type, "id" => id, "opts" => opts}, socket) do
     case validate_entity_type(type) do
       {:ok, entity_type} ->
-        case Cognition.history(entity_type, id, opts) do
-          {:ok, timeline} ->
-            push(socket, "history_loaded", %{
-              entity_type: entity_type,
-              entity_id: id,
-              timeline: timeline
-            })
+        # Cognition.history always returns {:ok, timeline}
+        {:ok, timeline} = Cognition.history(entity_type, id, opts)
 
-          {:error, reason} ->
-            push(socket, "error", %{
-              action: "get_history",
-              reason: reason
-            })
-        end
+        push(socket, "history_loaded", %{
+          entity_type: entity_type,
+          entity_id: id,
+          timeline: timeline
+        })
 
       {:error, _} ->
         push(socket, "error", %{

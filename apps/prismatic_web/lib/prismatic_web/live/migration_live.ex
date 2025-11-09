@@ -7,8 +7,8 @@ defmodule PrismaticWeb.MigrationLive do
   @impl true
   def mount(%{"id" => migration_id}, _session, socket) when migration_id != nil do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "migrations")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "migration:#{migration_id}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "migrations")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "migration:#{migration_id}")
       Process.send_after(self(), :update_migration_details, 2000)
     end
 
@@ -27,7 +27,7 @@ defmodule PrismaticWeb.MigrationLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "migrations")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "migrations")
       Process.send_after(self(), :update_migrations, 3000)
     end
 
@@ -824,7 +824,7 @@ defmodule PrismaticWeb.MigrationLive do
 
     # Broadcast migration started event
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "migrations",
       {:migration_started, migration_id}
     )
@@ -864,13 +864,13 @@ defmodule PrismaticWeb.MigrationLive do
 
           # Broadcast cancellation event
           Phoenix.PubSub.broadcast(
-            PrismaticWeb.PubSub,
+            Prismatic.PubSub,
             "migrations",
             {:migration_cancelled, migration_id}
           )
 
           Phoenix.PubSub.broadcast(
-            PrismaticWeb.PubSub,
+            Prismatic.PubSub,
             "migration:#{migration_id}",
             {:status_updated, :cancelled}
           )
@@ -926,7 +926,7 @@ defmodule PrismaticWeb.MigrationLive do
 
           # Broadcast rollback event
           Phoenix.PubSub.broadcast(
-            PrismaticWeb.PubSub,
+            Prismatic.PubSub,
             "migrations",
             {:migration_rolled_back, migration_id}
           )
@@ -1021,7 +1021,7 @@ defmodule PrismaticWeb.MigrationLive do
 
         # Broadcast progress update
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           "migration:#{migration_id}",
           {:progress_updated, updated_state}
         )
@@ -1055,13 +1055,13 @@ defmodule PrismaticWeb.MigrationLive do
 
         # Broadcast completion event
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           "migrations",
           {:migration_completed, migration_id, final_status}
         )
 
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           "migration:#{migration_id}",
           {:status_updated, final_status}
         )

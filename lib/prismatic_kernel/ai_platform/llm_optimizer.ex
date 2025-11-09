@@ -62,8 +62,8 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   @impl true
   def init(opts) do
     # Subscribe to LLM events
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "llm_hub:*")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "prompt_executions")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_hub:*")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "prompt_executions")
 
     state = %{
       status: :initializing,

@@ -17,13 +17,15 @@ defmodule PrismaticWeb.CognitionDashboardLive do
   alias Prismatic.Modalities
   alias Prismatic.Traits
 
+  require Logger
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to cognition events
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "cognition:traits")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "cognition:modalities")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "cognition:entities")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cognition:traits")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cognition:modalities")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cognition:entities")
 
       # Start periodic updates
       :timer.send_interval(3000, self(), :update_cognitive_state)
@@ -64,34 +66,201 @@ defmodule PrismaticWeb.CognitionDashboardLive do
 
   @impl true
   def handle_event("create_trait", %{"trait" => trait_params}, socket) do
-    {:ok, trait} = Traits.create_trait(trait_params)
+    # Start telemetry span
+    start_time = System.monotonic_time(:millisecond)
 
-    socket =
-      socket
-      |> put_flash(:info, "Trait created successfully: #{trait.name}")
-      |> load_traits()
+    # Comprehensive error handling for trait creation with telemetry and logging
+    case Traits.create_trait(trait_params) do
+      {:ok, trait} ->
+        # Emit success telemetry
+        duration = System.monotonic_time(:millisecond) - start_time
 
-    {:noreply, socket}
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :trait_created],
+          %{duration: duration},
+          %{trait_name: trait.name, user: "dashboard_user"}
+        )
 
-    # TODO(PLAT-COGNITION): Re-enable error handling when create_trait can fail [priority:medium]
-    # {:error, reason} ->
-    #   {:noreply, put_flash(socket, :error, "Failed to create trait: #{inspect(reason)}")}
+        socket =
+          socket
+          |> put_flash(:info, "Trait created successfully: #{trait.name}")
+          |> load_traits()
+
+        {:noreply, socket}
+
+      # Validation errors from Ecto changeset
+      {:error, %Ecto.Changeset{} = changeset} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+        validation_errors = format_changeset_errors(changeset)
+
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :trait_creation_failed],
+          %{duration: duration},
+          %{reason: :validation_error, field_count: length(changeset.errors)}
+        )
+
+        Logger.warning("Trait creation validation failed",
+          errors: validation_errors,
+          trait_params: trait_params
+        )
+
+        {:noreply, put_flash(socket, :error, "Validation failed: #{validation_errors}")}
+
+      # Database connection issues
+      {:error, :database_unavailable} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :trait_creation_failed],
+          %{duration: duration},
+          %{reason: :database_unavailable}
+        )
+
+        Logger.error("Trait creation failed: Database unavailable")
+
+        {:noreply, put_flash(socket, :error, "Service temporarily unavailable. Please try again.")}
+
+      # Duplicate trait name
+      {:error, :duplicate_trait} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :trait_creation_failed],
+          %{duration: duration},
+          %{reason: :duplicate_trait, trait_name: trait_params["name"]}
+        )
+
+        Logger.info("Trait creation failed: Duplicate trait name",
+          trait_name: trait_params["name"]
+        )
+
+        {:noreply, put_flash(socket, :error, "Trait '#{trait_params["name"]}' already exists.")}
+
+      # Generic fallback for unexpected errors
+      {:error, reason} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :trait_creation_failed],
+          %{duration: duration},
+          %{reason: :unknown, details: inspect(reason)}
+        )
+
+        Logger.error("Trait creation failed with unexpected error",
+          reason: inspect(reason),
+          trait_params: trait_params
+        )
+
+        {:noreply, put_flash(socket, :error, "Failed to create trait. Please try again.")}
+    end
   end
 
   @impl true
   def handle_event("create_modality", %{"modality" => modality_params}, socket) do
-    {:ok, modality} = Modalities.create_modality(modality_params)
+    # Start telemetry span
+    start_time = System.monotonic_time(:millisecond)
 
-    socket =
-      socket
-      |> put_flash(:info, "Modality created successfully: #{modality.name}")
-      |> load_modalities()
+    # Comprehensive error handling for modality creation with telemetry and logging
+    case Modalities.create_modality(modality_params) do
+      {:ok, modality} ->
+        # Emit success telemetry
+        duration = System.monotonic_time(:millisecond) - start_time
 
-    {:noreply, socket}
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :modality_created],
+          %{duration: duration},
+          %{modality_name: modality.name, dtype: modality.dtype, user: "dashboard_user"}
+        )
 
-    # TODO(PLAT-COGNITION): Re-enable error handling when create_modality can fail [priority:medium]
-    # {:error, reason} ->
-    #   {:noreply, put_flash(socket, :error, "Failed to create modality: #{inspect(reason)}")}
+        socket =
+          socket
+          |> put_flash(:info, "Modality created successfully: #{modality.name}")
+          |> load_modalities()
+
+        {:noreply, socket}
+
+      # Validation errors from Ecto changeset
+      {:error, %Ecto.Changeset{} = changeset} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+        validation_errors = format_changeset_errors(changeset)
+
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :modality_creation_failed],
+          %{duration: duration},
+          %{reason: :validation_error, field_count: length(changeset.errors)}
+        )
+
+        Logger.warning("Modality creation validation failed",
+          errors: validation_errors,
+          modality_params: modality_params
+        )
+
+        {:noreply, put_flash(socket, :error, "Validation failed: #{validation_errors}")}
+
+      # Database connection issues
+      {:error, :database_unavailable} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :modality_creation_failed],
+          %{duration: duration},
+          %{reason: :database_unavailable}
+        )
+
+        Logger.error("Modality creation failed: Database unavailable")
+
+        {:noreply, put_flash(socket, :error, "Service temporarily unavailable. Please try again.")}
+
+      # Invalid data type
+      {:error, :invalid_dtype} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :modality_creation_failed],
+          %{duration: duration},
+          %{reason: :invalid_dtype, dtype: modality_params["dtype"]}
+        )
+
+        Logger.warning("Modality creation failed: Invalid data type",
+          dtype: modality_params["dtype"]
+        )
+
+        {:noreply,
+         put_flash(socket, :error, "Invalid data type '#{modality_params["dtype"]}'. Please select a valid type.")}
+
+      # Duplicate modality slug
+      {:error, :duplicate_modality} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :modality_creation_failed],
+          %{duration: duration},
+          %{reason: :duplicate_modality, slug: modality_params["slug"]}
+        )
+
+        Logger.info("Modality creation failed: Duplicate modality slug",
+          slug: modality_params["slug"]
+        )
+
+        {:noreply, put_flash(socket, :error, "Modality '#{modality_params["slug"]}' already exists.")}
+
+      # Generic fallback for unexpected errors
+      {:error, reason} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :modality_creation_failed],
+          %{duration: duration},
+          %{reason: :unknown, details: inspect(reason)}
+        )
+
+        Logger.error("Modality creation failed with unexpected error",
+          reason: inspect(reason),
+          modality_params: modality_params
+        )
+
+        {:noreply, put_flash(socket, :error, "Failed to create modality. Please try again.")}
+    end
   end
 
   @impl true
@@ -100,22 +269,27 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         %{"entity_type" => entity_type, "entity_id" => entity_id, "modality" => modality, "value" => value},
         socket
       ) do
-    entity_type_atom = String.to_existing_atom(entity_type)
+    # ARCHER SUPREME SECURITY: Use centralized entity type validation
+    case PrismaticWeb.Security.EntityTypeValidator.validate(entity_type) do
+      {:ok, entity_type_atom} ->
+        case Modalities.set_state(entity_type_atom, entity_id, modality, String.to_float(value), %{
+               actor: "dashboard_user",
+               reason: "manual_update"
+             }) do
+          {:ok, _event} ->
+            socket =
+              socket
+              |> put_flash(:info, "Modality updated: #{modality} = #{value}")
+              |> load_entities()
 
-    case Modalities.set_state(entity_type_atom, entity_id, modality, String.to_float(value), %{
-           actor: "dashboard_user",
-           reason: "manual_update"
-         }) do
-      {:ok, _event} ->
-        socket =
-          socket
-          |> put_flash(:info, "Modality updated: #{modality} = #{value}")
-          |> load_entities()
+            {:noreply, socket}
 
-        {:noreply, socket}
+          {:error, reason} ->
+            {:noreply, put_flash(socket, :error, "Failed to update modality: #{inspect(reason)}")}
+        end
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to update modality: #{inspect(reason)}")}
+      {:error, :invalid_entity_type} ->
+        {:noreply, put_flash(socket, :error, "Invalid entity type: #{entity_type}")}
     end
   end
 
@@ -127,18 +301,137 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         _ -> []
       end
 
-    {:ok, snapshot} = Cognition.create_snapshot(entities: entities_list, include_history: true)
+    # Start telemetry span
+    start_time = System.monotonic_time(:millisecond)
 
-    socket =
-      socket
-      |> put_flash(:info, "Cognitive snapshot created: #{snapshot.snapshot_id}")
-      |> update(:recent_snapshots, fn snapshots -> [snapshot | Enum.take(snapshots, 9)] end)
+    # Comprehensive error handling for snapshot creation
+    case Cognition.create_snapshot(entities: entities_list, include_history: true) do
+      {:ok, snapshot} ->
+        # Emit success telemetry
+        duration = System.monotonic_time(:millisecond) - start_time
 
-    {:noreply, socket}
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :snapshot_created],
+          %{duration: duration, snapshot_size_bytes: calculate_snapshot_size(snapshot) * 1024},
+          %{snapshot_id: snapshot.snapshot_id, entity_count: count_entities_in_snapshot(snapshot), user: "dashboard_user"}
+        )
 
-    # TODO(PLAT-COGNITION): Re-enable error handling when create_snapshot can fail [priority:medium]
-    # {:error, reason} ->
-    #   {:noreply, put_flash(socket, :error, "Failed to create snapshot: #{inspect(reason)}")}
+        Logger.info("Cognitive snapshot created successfully",
+          snapshot_id: snapshot.snapshot_id,
+          entity_count: count_entities_in_snapshot(snapshot),
+          duration_ms: duration
+        )
+
+        socket =
+          socket
+          |> put_flash(:info, "Cognitive snapshot created: #{snapshot.snapshot_id}")
+          |> update(:recent_snapshots, fn snapshots -> [snapshot | Enum.take(snapshots, 9)] end)
+
+        {:noreply, socket}
+
+      # Storage backend unavailable or connection issues
+      {:error, :storage_unavailable} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :snapshot_creation_failed],
+          %{duration: duration},
+          %{reason: :storage_unavailable, entities_requested: entities_list}
+        )
+
+        Logger.error("Snapshot creation failed: Storage backend unavailable",
+          entities_requested: entities_list,
+          duration_ms: duration
+        )
+
+        {:noreply, put_flash(socket, :error, "Storage service temporarily unavailable. Please try again in a moment.")}
+
+      # Insufficient storage space for snapshot
+      {:error, :insufficient_storage} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :snapshot_creation_failed],
+          %{duration: duration},
+          %{reason: :insufficient_storage, entities_requested: entities_list}
+        )
+
+        Logger.warning("Snapshot creation failed: Insufficient storage space",
+          entities_requested: entities_list
+        )
+
+        {:noreply,
+         put_flash(socket, :error, "Insufficient storage space. Please free up space or contact administrator.")}
+
+      # No entities found to snapshot
+      {:error, :no_entities_found} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :snapshot_creation_failed],
+          %{duration: duration},
+          %{reason: :no_entities_found, entities_requested: entities_list}
+        )
+
+        Logger.info("Snapshot creation skipped: No entities found",
+          entities_requested: entities_list
+        )
+
+        {:noreply, put_flash(socket, :info, "No entities available for snapshot.")}
+
+      # Snapshot operation timeout
+      {:error, :snapshot_timeout} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :snapshot_creation_failed],
+          %{duration: duration},
+          %{reason: :snapshot_timeout, entities_requested: entities_list}
+        )
+
+        Logger.error("Snapshot creation failed: Operation timeout",
+          entities_requested: entities_list,
+          duration_ms: duration
+        )
+
+        {:noreply, put_flash(socket, :error, "Snapshot creation timed out. Try again with fewer entities.")}
+
+      # Validation errors from snapshot creation
+      {:error, %Ecto.Changeset{} = changeset} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+        validation_errors = format_changeset_errors(changeset)
+
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :snapshot_creation_failed],
+          %{duration: duration},
+          %{reason: :validation_error, field_count: length(changeset.errors)}
+        )
+
+        Logger.warning("Snapshot creation validation failed",
+          errors: validation_errors,
+          entities_requested: entities_list
+        )
+
+        {:noreply, put_flash(socket, :error, "Snapshot validation failed: #{validation_errors}")}
+
+      # Generic fallback for unexpected errors
+      {:error, reason} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        :telemetry.execute(
+          [:prismatic_web, :cognition, :snapshot_creation_failed],
+          %{duration: duration},
+          %{reason: :unknown, details: inspect(reason)}
+        )
+
+        Logger.error("Snapshot creation failed with unexpected error",
+          reason: inspect(reason),
+          entities_requested: entities_list,
+          duration_ms: duration
+        )
+
+        {:noreply, put_flash(socket, :error, "Failed to create snapshot. Please try again.")}
+    end
   end
 
   @impl true
@@ -1167,4 +1460,14 @@ defmodule PrismaticWeb.CognitionDashboardLive do
     </div>
     """
   end
+
+  # Error Formatting Helpers
+
+  defp format_changeset_errors(%Ecto.Changeset{errors: errors}) do
+    Enum.map_join(errors, "; ", fn {field, {message, _}} ->
+      "#{field}: #{message}"
+    end)
+  end
+
+  # Security functions extracted to PrismaticWeb.Security.EntityTypeValidator
 end

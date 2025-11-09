@@ -24,7 +24,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
     case EuOsintProviders.get_provider(provider_id) do
       {:ok, provider} ->
         # Subscribe to provider-specific updates
-        PubSub.subscribe(PrismaticWeb.PubSub, "eu_osint_provider:#{provider_id}")
+        PubSub.subscribe(Prismatic.PubSub, "eu_osint_provider:#{provider_id}")
 
         socket =
           socket

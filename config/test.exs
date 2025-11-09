@@ -20,12 +20,25 @@ config :prismatic, Prismatic.Embeddings,
       api_key: "test-api-key",
       model: "text-embedding-3-small",
       dimensions: 384
+    },
+    ollama: %{
+      base_url: "http://localhost:11434",
+      model: "bge-m3",
+      dimensions: 1024,
+      timeout: 30_000
     }
   },
   cache: %{
     embedding_ttl_hours: 24,
     query_cache_size: 1000
   }
+
+# Configure Ollama embedder provider
+config :prismatic, Prismatic.Embeddings.Providers.Ollama,
+  base_url: "http://localhost:11434",
+  model: "bge-m3",
+  dimensions: 1024,
+  timeout: 30_000
 
 # In test we don't send emails
 config :prismatic, Prismatic.Mailer, adapter: Swoosh.Adapters.Test
@@ -163,6 +176,26 @@ config :prismatic_web, PrismaticWeb.Repo,
 
 # Configure test mocks for dependency injection
 config :prismatic_web, :agent_registry, PrismaticWeb.Test.AgentRegistryMock
+config :prismatic_web, :mcp_auto_loader, PrismaticClaude.McpAutoLoaderMock
+
+# MCP LiveView module mocks for testing
+config :prismatic_web, :mcp_blackboard_tools, Prismatic.MCP.Tools.BlackboardMock
+config :prismatic_web, :mcp_execution_history, Prismatic.MCP.ExecutionHistoryMock
+config :prismatic_web, :mcp_server, Prismatic.MCP.ServerMock
+
+config :prismatic_web,
+  stripe_api_key: "sk_test_fake_test_key",
+  stripe_publishable_key: "pk_test_fake_test_key",
+  stripe_webhook_secret: "whsec_fake_test_secret",
+  # Use FakeStripeClient for deterministic testing without real API calls
+  stripe_client: PrismaticWeb.Billing.FakeStripeClient
+
+# ============================================================================
+# STRIPE TEST CONFIGURATION
+# ============================================================================
+# Use FakeStripeClient in test environment for deterministic testing
+config :stripity_stripe,
+  api_key: "sk_test_fake_test_key"
 
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false

@@ -22,8 +22,6 @@ defmodule PrismaticWeb.Components.Navigation do
     router: PrismaticWeb.Router,
     statics: PrismaticWeb.static_paths()
 
-  alias Phoenix.LiveView.JS
-
   # Verified routes for ~p sigil
   alias Prismatic.MCP.Blackboard
 
@@ -57,7 +55,7 @@ defmodule PrismaticWeb.Components.Navigation do
       @class
     ]}>
       <nav
-        class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 lg:px-8"
+        class="flex h-16 w-full items-center justify-between px-4 lg:px-8"
         aria-label="Global"
       >
         <!-- Logo and Brand -->
@@ -124,13 +122,13 @@ defmodule PrismaticWeb.Components.Navigation do
         
     <!-- Desktop Navigation with Dropdown Categories -->
         <div class="hidden md:flex md:items-center md:gap-x-1">
-          <!-- SIMPLIFIED 6 MAIN DROPDOWNS (Optimal 7±2 Principle) -->
+          <!-- ARCHER SUPREME IA: 5 MAIN CATEGORIES (Mission Specification) -->
 
-          <!-- 1. Dashboard & System -->
+          <!-- 1. Home (Dashboard & Core Navigation) -->
           <.nav_dropdown
-            id="dashboard-dropdown"
-            label="Dashboard"
-            icon="chart-bar"
+            id="home-dropdown"
+            label="Home"
+            icon="home"
             current_page={@current_page}
             items={[
               %{label: "System Overview", href: "/dashboard", description: "Main system dashboard"},
@@ -167,10 +165,10 @@ defmodule PrismaticWeb.Components.Navigation do
             ]}
           />
           
-    <!-- 2. Intelligence & OSINT -->
+    <!-- 2. Analyze (OSINT, LLM tools, MCP actions) -->
           <.nav_dropdown
-            id="intelligence-dropdown"
-            label="Intelligence"
+            id="analyze-dropdown"
+            label="Analyze"
             icon="search-circle"
             current_page={@current_page}
             badge="27k"
@@ -190,32 +188,27 @@ defmodule PrismaticWeb.Components.Navigation do
               %{label: "Due Diligence", href: "/dd", description: "48-hour M&A intelligence reports"},
               %{label: "OSINT Hub", href: "/osint", description: "Main OSINT operations center"},
               %{
-                label: "Analysis Hub",
-                href: "/osint/analyze",
-                description: "Intelligence analysis tools"
+                label: "LLM Hub",
+                href: "/llm",
+                description: "Browse and execute 27k+ prompts"
+              },
+              %{
+                label: "MCP Dashboard",
+                href: "/mcp",
+                description: "Model Context Protocol monitoring"
               },
               %{
                 label: "Knowledge Graph",
                 href: "/osint/graph",
                 description: "Interactive OSINT entity visualization"
-              },
-              %{
-                label: "EU OSINT Providers",
-                href: "/osint/eu/providers",
-                description: "27k European intelligence sources"
-              },
-              %{
-                label: "Google Dorks",
-                href: "/osint/google-dorks",
-                description: "Advanced Google search queries"
               }
             ]}
           />
           
-    <!-- 3. AI & Agents -->
+    <!-- 3. Agents (správa agentů, profily, stavy) -->
           <.nav_dropdown
-            id="ai-dropdown"
-            label="AI"
+            id="agents-dropdown"
+            label="Agents"
             icon="cpu-chip"
             current_page={@current_page}
             badge="AI"
@@ -225,12 +218,6 @@ defmodule PrismaticWeb.Components.Navigation do
                 label: "🌟 PRISMATIC SINGULARITY",
                 href: "/singularity",
                 description: "Transcendent consciousness interface"
-              },
-              %{label: "LLM Hub", href: "/llm", description: "Browse and execute 27k+ prompts"},
-              %{
-                label: "Prompt IDE",
-                href: "/prompt-ide",
-                description: "Interactive prompt engineering & execution"
               },
               %{
                 label: "Agent Registry",
@@ -243,9 +230,9 @@ defmodule PrismaticWeb.Components.Navigation do
                 description: "Create, configure, and manage agents"
               },
               %{
-                label: "Eliminator Agent",
-                href: "/eliminator",
-                description: "Knowledge auditor with conflict detection"
+                label: "Agent Societies",
+                href: "/societies",
+                description: "Agent societies coordination"
               },
               %{
                 label: "Multi-Agent Chat",
@@ -253,80 +240,55 @@ defmodule PrismaticWeb.Components.Navigation do
                 description: "IRC-style live chat with agents"
               },
               %{
-                label: "Agent Societies",
-                href: "/societies",
-                description: "Agent societies coordination"
-              },
-              %{
                 label: "Validation Orchestrator",
                 href: "/validation",
                 description: "Tri-modal validation system"
               },
-              %{label: "Blackboard System", href: "/blackboard", description: "Knowledge system"},
-              %{
-                label: "MCP Dashboard",
-                href: "/mcp",
-                description: "Model Context Protocol monitoring"
-              },
-              %{
-                label: "MCP Monitoring",
-                href: "/mcp/monitoring",
-                description: "Real-time MCP metrics & visualization"
-              }
+              %{label: "Blackboard System", href: "/blackboard", description: "Knowledge system"}
             ]}
           />
           
-    <!-- 4. Operations & Enterprise -->
+    <!-- 4. MCP (Model Context Protocol) -->
           <.nav_dropdown
-            id="operations-dropdown"
-            label="Operations"
-            icon="shield-exclamation"
+            id="mcp-dropdown"
+            label="MCP"
+            icon="server-stack"
             current_page={@current_page}
-            badge="OPS"
-            badge_color="purple"
+            badge="LIVE"
+            badge_color="green"
             items={[
               %{
-                label: "Operations Dashboard",
-                href: "/ops",
-                description: "Monitor and manage operational tasks"
+                label: "MCP Servers",
+                href: "/mcp/servers",
+                description: "Server registry and health monitoring"
               },
               %{
-                label: "Tactical Ops",
-                href: "/ops?taxonomy=tactical",
-                description: "Field operations and immediate response"
+                label: "MCP Tools",
+                href: "/mcp/tools",
+                description: "Available tool registry and execution"
               },
               %{
-                label: "Strategic Ops",
-                href: "/ops?taxonomy=strategic",
-                description: "Long-term planning and coordination"
+                label: "MCP Runs",
+                href: "/mcp/runs",
+                description: "Execution history and results"
               },
               %{
-                label: "Financial Intelligence",
-                href: "/enterprise/financial",
-                description: "Comprehensive financial analytics"
+                label: "MCP Events",
+                href: "/mcp/events",
+                description: "Real-time event stream"
               },
               %{
-                label: "Revenue Analytics",
-                href: "/enterprise/revenue",
-                description: "Revenue forecasting and analysis"
-              },
-              %{
-                label: "Risk Management",
-                href: "/enterprise/risk",
-                description: "Enterprise risk assessment"
-              },
-              %{
-                label: "Market Intelligence",
-                href: "/enterprise/market",
-                description: "Market analysis and positioning"
+                label: "Blackboard",
+                href: "/mcp/blackboard",
+                description: "Shared knowledge coordination"
               }
             ]}
           />
           
-    <!-- 5. Platform & Storage -->
+    <!-- 5. Data (Storage, Indexy: Kuzu, Meili, Ecto datasets) -->
           <.nav_dropdown
-            id="platform-dropdown"
-            label="Platform"
+            id="data-dropdown"
+            label="Data"
             icon="database"
             current_page={@current_page}
             items={[
@@ -343,6 +305,48 @@ defmodule PrismaticWeb.Components.Navigation do
                 description: "Browse and launch all applications"
               },
               %{
+                label: "Knowledge Graph",
+                href: "/osint/graph",
+                description: "Interactive OSINT entity visualization"
+              },
+              %{
+                label: "EU OSINT Providers",
+                href: "/osint/eu/providers",
+                description: "27k European intelligence sources"
+              },
+              %{
+                label: "API Documentation",
+                href: "/swaggerui",
+                description: "OpenAPI Swagger documentation"
+              }
+            ]}
+          />
+          
+    <!-- 5. System (Settings, Jobs, Telemetry, Logs) -->
+          <.nav_dropdown
+            id="system-dropdown"
+            label="System"
+            icon="shield-check"
+            current_page={@current_page}
+            badge="OPS"
+            badge_color="green"
+            items={[
+              %{
+                label: "Operations Dashboard",
+                href: "/ops",
+                description: "Monitor and manage operational tasks"
+              },
+              %{
+                label: "MCP Servers",
+                href: "/mcp/servers",
+                description: "Manage 14+ MCP servers with auto-loading"
+              },
+              %{
+                label: "Observability",
+                href: "/admin/observability",
+                description: "Telemetry monitoring"
+              },
+              %{
                 label: "Kernel Dashboard",
                 href: "/kernel",
                 description: "Self-healing kernel overview"
@@ -353,62 +357,19 @@ defmodule PrismaticWeb.Components.Navigation do
                 description: "Infrastructure health"
               },
               %{
-                label: "API Documentation",
-                href: "/swaggerui",
-                description: "OpenAPI Swagger documentation"
-              }
-            ]}
-          />
-          
-    <!-- 6. Admin & Quality -->
-          <.nav_dropdown
-            id="admin-dropdown"
-            label="Admin"
-            icon="shield-check"
-            current_page={@current_page}
-            badge="QA"
-            badge_color="green"
-            items={[
-              %{
-                label: "Quality Gates Overview",
-                href: "/admin/quality-gates",
-                description: "Quality metrics overview"
-              },
-              %{
-                label: "Hygiene Scanner",
-                href: "/admin/hygiene",
-                description: "Code quality analysis"
-              },
-              %{
-                label: "Rollout Campaign",
-                href: "/admin/rollout",
-                description: "Batch progress tracking"
-              },
-              %{label: "Chaos Testing", href: "/admin/chaos", description: "Resilience testing"},
-              %{
-                label: "Observability",
-                href: "/admin/observability",
-                description: "Telemetry monitoring"
-              },
-              %{
                 label: "LLM-PVM REPL",
                 href: "/admin/llm-pvm-repl",
                 description: "Interactive Prompt Virtual Machine"
               },
               %{
-                label: "System Configuration",
-                href: "/settings/system",
-                description: "System-wide settings"
+                label: "Financial Intelligence",
+                href: "/enterprise/financial",
+                description: "Comprehensive financial analytics"
               },
               %{
-                label: "User Management",
-                href: "/settings/users",
-                description: "User accounts and roles"
-              },
-              %{
-                label: "Security Settings",
-                href: "/settings/security",
-                description: "Security configuration"
+                label: "Risk Management",
+                href: "/enterprise/risk",
+                description: "Enterprise risk assessment"
               }
             ]}
           />
@@ -504,7 +465,7 @@ defmodule PrismaticWeb.Components.Navigation do
       <!-- Clickable dropdown button -->
       <button
         type="button"
-        phx-click={JS.toggle(to: "##{@id}-menu")}
+        data-dropdown-toggle={"#{@id}-menu"}
         class="flex items-center text-sm font-medium px-3 py-2.5 rounded-lg transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
       >
         <span class="flex items-center">
@@ -543,7 +504,6 @@ defmodule PrismaticWeb.Components.Navigation do
               <li>
                 <.link
                   navigate={item.href}
-                  phx-click={JS.hide(to: "##{@id}-menu")}
                   class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white transition-colors duration-200"
                 >
                   <div class="flex flex-col">
@@ -888,32 +848,22 @@ defmodule PrismaticWeb.Components.Navigation do
   end
 
   defp count_active_agents do
-    # Count agents from blackboard "agents" frame
-    if Process.whereis(Blackboard) do
-      case Blackboard.frame_stats("agents") do
-        {:ok, stats} -> Map.get(stats, :total, 0)
-        {:error, _} -> 0
-      end
-    else
-      0
-    end
+    # Count agents from blackboard "agents" frame (frame_stats always returns {:ok, _})
+    {:ok, stats} = Blackboard.frame_stats("agents")
+    Map.get(stats, :total, 0)
   rescue
     _ -> 0
   end
 
   defp count_mcp_alerts do
-    # Count coordination alerts from blackboard
-    if Process.whereis(Blackboard) do
-      case Blackboard.query("coordination",
-             filter: %{"type" => "alert"},
-             limit: 100
-           ) do
-        {:ok, entries} -> length(entries)
-        {:error, _} -> 0
-      end
-    else
-      0
-    end
+    # Count coordination alerts from blackboard (query always returns {:ok, _})
+    {:ok, entries} =
+      Blackboard.query("coordination",
+        filter: %{"type" => "alert"},
+        limit: 100
+      )
+
+    length(entries)
   rescue
     _ -> 0
   end
@@ -1539,6 +1489,12 @@ defmodule PrismaticWeb.Components.Navigation do
           current_page={@current_page}
         />
         <.quick_nav_link href="/osint" icon="🌐" label="OSINT Hub" current_page={@current_page} />
+        <.quick_nav_link
+          href="/czech-crawler"
+          icon="🇨🇿"
+          label="Czech Crawler"
+          current_page={@current_page}
+        />
         
     <!-- AI & Automation -->
         <.quick_nav_link href="/llm" icon="🤖" label="AI Hub" current_page={@current_page} />
@@ -1579,6 +1535,12 @@ defmodule PrismaticWeb.Components.Navigation do
     <!-- Platform Management -->
         <.quick_nav_link href="/adapters" icon="🔧" label="Storage" current_page={@current_page} />
         <.quick_nav_link href="/kernel" icon="🛡️" label="Kernel" current_page={@current_page} />
+        <.quick_nav_link
+          href="/mcp/servers"
+          icon="🔌"
+          label="MCP"
+          current_page={@current_page}
+        />
         <.quick_nav_link
           href="/blackboard"
           icon="🧠"

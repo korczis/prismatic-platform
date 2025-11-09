@@ -200,7 +200,7 @@ defmodule PrismaticStorage.Migration do
     })
 
     # Subscribe to migration progress for real-time updates
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "migration:#{migration_id}")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "migration:#{migration_id}")
 
     {:ok, migration_id}
   end
@@ -236,7 +236,7 @@ defmodule PrismaticStorage.Migration do
 
   defp broadcast_progress(migration_id, batch_index, total_count) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "migration:#{migration_id}",
       {:progress, %{batch: batch_index, total: total_count}}
     )

@@ -7,6 +7,8 @@ defmodule PrismaticWeb.Health do
   cache, and external services.
   """
 
+  alias Prismatic.Cache.Redis
+
   require Logger
 
   @doc """
@@ -49,9 +51,8 @@ defmodule PrismaticWeb.Health do
     start_time = System.monotonic_time(:millisecond)
 
     try do
-      # ARCHER SUPREME: Reduced timeout for faster failure (5 seconds)
       # Test basic database connectivity
-      case PrismaticWeb.Repo.query("SELECT 1", [], timeout: 5_000) do
+      case PrismaticWeb.Repo.query("SELECT 1", []) do
         {:ok, _result} ->
           response_time = System.monotonic_time(:millisecond) - start_time
 
@@ -157,14 +158,10 @@ defmodule PrismaticWeb.Health do
       # Check Redis adapter if available
       redis_result = check_redis_adapter()
 
-      # ARCHER SUPREME: Aggregate results, excluding disabled components
+      # Aggregate results
       all_results = [ets_result, ecto_result, redis_result]
-
-      # Filter out disabled components from health calculation
-      active_results = Enum.reject(all_results, fn r -> r.status == :disabled end)
-
-      healthy_adapters = Enum.count(active_results, fn r -> r.status == :healthy end)
-      total_adapters = length(active_results)
+      healthy_adapters = Enum.count(all_results, fn r -> r.status == :healthy end)
+      total_adapters = length(all_results)
 
       status = if healthy_adapters == total_adapters, do: "healthy", else: "degraded"
 
@@ -254,71 +251,46 @@ defmodule PrismaticWeb.Health do
       }
   end
 
-  # PLAT-002: Full implementation with PrismaticStorageRedis integration
+  # PLAT-2040: Redis cache layer health check using Prismatic.Cache.Redis
   # Redis is optional, so degraded rather than unhealthy when unavailable
   # Check if module is available
   defp check_redis_adapter do
-    # ARCHER SUPREME: Circuit-short-path for explicitly disabled Redis
-    cond do
-      System.get_env("PRISMATIC_DISABLE_REDIS") == "true" ->
-        %{status: :disabled, message: "Redis explicitly disabled (PRISMATIC_DISABLE_REDIS=true)"}
+    if Code.ensure_loaded?(Redis) do
+      case Redis.health_check() do
+        :ok ->
+          %{status: :healthy, message: "Redis cache operational"}
 
-      Code.ensure_loaded?(PrismaticStorageRedis) ->
-        # Initialize adapter with default configuration
-        # Note: This assumes Redis is configured via application config
-        case PrismaticStorageRedis.new() do
-          {:ok, adapter} ->
-            case PrismaticStorageRedis.health_check(adapter) do
-              :ok ->
-                %{status: :healthy, message: "Redis adapter operational"}
+        {:error, {:unhealthy, :redis_unavailable}} ->
+          %{
+            status: :degraded,
+            message: "Redis unavailable (cache degraded, using fallback)",
+            error: "Connection failed"
+          }
 
-              {:error, {:ping_failed, reason}} ->
-                %{
-                  status: :degraded,
-                  message: "Redis PING failed (cache unavailable)",
-                  error: inspect(reason)
-                }
+        {:error, {:unhealthy, reason}} ->
+          %{
+            status: :degraded,
+            message: "Redis health check failed (cache degraded)",
+            error: inspect(reason)
+          }
 
-              {:error, {:write_read_failed, reason}} ->
-                %{
-                  status: :degraded,
-                  message: "Redis write/read operations failed",
-                  error: inspect(reason)
-                }
-
-              {:error, {:memory_check_failed, reason}} ->
-                %{
-                  status: :degraded,
-                  message: "Redis memory check failed",
-                  error: inspect(reason)
-                }
-
-              {:error, reason} ->
-                %{
-                  status: :degraded,
-                  message: "Redis health check failed (non-critical)",
-                  error: inspect(reason)
-                }
-            end
-
-          {:error, reason} ->
-            %{
-              status: :degraded,
-              message: "Redis adapter initialization failed (cache unavailable)",
-              error: inspect(reason)
-            }
-        end
-
-      true ->
-        # Module not available - this is acceptable as Redis is optional
-        %{status: :degraded, message: "Redis adapter not loaded (optional dependency)"}
+        {:error, reason} ->
+          %{
+            status: :degraded,
+            message: "Redis health check error (non-critical)",
+            error: inspect(reason)
+          }
+      end
+    else
+      # Module not loaded - Redis is optional caching layer
+      %{status: :degraded, message: "Redis cache not loaded (optional dependency)"}
     end
   rescue
     exception ->
       # Redis failures are non-critical, return degraded not unhealthy
       %{
         status: :degraded,
-        message: "Redis adapter exception (cache unavailable)",
+        message: "Redis cache exception (using fallback)",
         error: Exception.message(exception)
       }
   end

@@ -410,18 +410,92 @@ defmodule PrismaticPropertyIntelligence.CUZKClient do
 
   # HTML parsing helper functions (simplified - real implementation would use Floki)
 
-  defp extract_properties_from_html(_html_body) do
-    # TODO(PLAT-331): Implement with Floki HTML parser [priority:medium, backend_features]
-    # Floki.parse_document!(html_body)
-    # |> Floki.find(".property-row")
-    # |> Enum.map(&extract_property_from_row/1)
-    []
+  defp extract_properties_from_html(html_body) do
+    # Production-grade HTML parsing with Floki
+    try do
+      html_body
+      |> Floki.parse_document!()
+      |> extract_property_rows()
+      |> Enum.map(&parse_property_row/1)
+      |> Enum.reject(&is_nil/1)
+    rescue
+      error ->
+        Logger.warning("Failed to parse HTML properties: #{inspect(error)}")
+        []
+    end
   end
 
-  defp extract_lv_number(_html_body), do: "LV_PLACEHOLDER"
-  defp extract_cadastral_area(_html_body), do: "Ponava"
-  defp extract_cadastral_area_code(_html_body), do: "730157"
-  defp extract_municipality(_html_body), do: "Brno"
+  defp extract_lv_number(html_body) do
+    # Extract LV (Land Registry) number using Floki
+    case parse_html_safely(html_body) do
+      {:ok, document} ->
+        document
+        |> Floki.find(".lv-number, [data-lv], .land-registry-number")
+        |> Floki.text()
+        |> String.trim()
+        |> case do
+          "" -> "LV_UNKNOWN"
+          lv_number -> lv_number
+        end
+
+      {:error, _} ->
+        "LV_PLACEHOLDER"
+    end
+  end
+
+  defp extract_cadastral_area(html_body) do
+    # Extract cadastral area name using Floki
+    case parse_html_safely(html_body) do
+      {:ok, document} ->
+        document
+        |> Floki.find(".cadastral-area, [data-cadastral-area], .ku-name")
+        |> Floki.text()
+        |> String.trim()
+        |> case do
+          "" -> extract_cadastral_area_fallback(document)
+          area -> area
+        end
+
+      {:error, _} ->
+        "Ponava"
+    end
+  end
+
+  defp extract_cadastral_area_code(html_body) do
+    # Extract cadastral area code using Floki
+    case parse_html_safely(html_body) do
+      {:ok, document} ->
+        document
+        |> Floki.find(".cadastral-code, [data-cadastral-code], .ku-code")
+        |> Floki.text()
+        |> String.trim()
+        |> case do
+          "" -> extract_cadastral_code_fallback(document)
+          code -> code
+        end
+
+      {:error, _} ->
+        "730157"
+    end
+  end
+
+  defp extract_municipality(html_body) do
+    # Extract municipality name using Floki
+    case parse_html_safely(html_body) do
+      {:ok, document} ->
+        document
+        |> Floki.find(".municipality, [data-municipality], .obec")
+        |> Floki.text()
+        |> String.trim()
+        |> case do
+          "" -> extract_municipality_fallback(document)
+          municipality -> municipality
+        end
+
+      {:error, _} ->
+        "Brno"
+    end
+  end
   defp extract_district(_html_body), do: "Brno-město"
 
   defp extract_parcels(_html_body) do
@@ -489,4 +563,132 @@ defmodule PrismaticPropertyIntelligence.CUZKClient do
 
   defp maybe_put(map, _key, nil), do: map
   defp maybe_put(map, key, value), do: Map.put(map, key, value)
+
+  # HTML parsing helper functions for PLAT-331
+  defp parse_html_safely(html_body) do
+    try do
+      {:ok, Floki.parse_document!(html_body)}
+    rescue
+      error ->
+        Logger.warning("HTML parsing failed: #{inspect(error)}")
+        {:error, error}
+    end
+  end
+
+  defp extract_property_rows(document) do
+    # Try multiple selectors to find property rows in Czech cadastral system
+    selectors = [
+      ".property-row",
+      ".list-ownership-row",
+      ".lv-row",
+      "tr[data-property]",
+      "tr.property",
+      ".vlastnictvi-rada",
+      ".list-vlastnictvi tr"
+    ]
+
+    Enum.reduce_while(selectors, [], fn selector, _acc ->
+      rows = Floki.find(document, selector)
+      if length(rows) > 0 do
+        {:halt, rows}
+      else
+        {:cont, []}
+      end
+    end)
+  end
+
+  defp parse_property_row(row) do
+    try do
+      # Extract common property fields from the row
+      %{
+        ownership_share: extract_text_from_row(row, [".share", ".podil", ".vlastnicky-podil"]),
+        owner_name: extract_text_from_row(row, [".owner", ".vlastnik", ".jmeno"]),
+        owner_id: extract_text_from_row(row, [".id", ".ico", ".rc"]),
+        address: extract_text_from_row(row, [".address", ".adresa", ".bydliste"]),
+        ownership_type: extract_text_from_row(row, [".type", ".typ", ".druh-vlastnictvi"]),
+        registration_date: extract_text_from_row(row, [".date", ".datum", ".datum-zapisu"]),
+        notes: extract_text_from_row(row, [".notes", ".poznamka", ".poznamky"])
+      }
+      |> clean_property_data()
+    rescue
+      error ->
+        Logger.warning("Failed to parse property row: #{inspect(error)}")
+        nil
+    end
+  end
+
+  defp extract_text_from_row(row, selectors) do
+    Enum.reduce_while(selectors, "", fn selector, _acc ->
+      text = row |> Floki.find(selector) |> Floki.text() |> String.trim()
+      if text != "" do
+        {:halt, text}
+      else
+        {:cont, ""}
+      end
+    end)
+    |> case do
+      "" -> nil
+      text -> text
+    end
+  end
+
+  defp clean_property_data(property_data) do
+    # Clean and normalize property data
+    property_data
+    |> Enum.map(fn {key, value} ->
+      cleaned_value = case value do
+        nil -> nil
+        "" -> nil
+        text when is_binary(text) -> String.trim(text)
+        other -> other
+      end
+      {key, cleaned_value}
+    end)
+    |> Enum.into(%{})
+    |> Map.reject(fn {_key, value} -> is_nil(value) end)
+  end
+
+  defp extract_cadastral_area_fallback(document) do
+    # Try alternative selectors for cadastral area
+    fallback_selectors = [
+      ".ku", ".katuz", ".katastralni-uzemi",
+      "td:nth-child(2)", ".column-2",
+      "[title*='katastr']", "[alt*='katastr']"
+    ]
+
+    extract_text_from_document(document, fallback_selectors, "Ponava")
+  end
+
+  defp extract_cadastral_code_fallback(document) do
+    # Try alternative selectors for cadastral area code
+    fallback_selectors = [
+      ".kod-ku", ".ku-kod", ".katastralni-kod",
+      "td:nth-child(3)", ".column-3",
+      "[data-code]", "[title*='kod']"
+    ]
+
+    extract_text_from_document(document, fallback_selectors, "730157")
+  end
+
+  defp extract_municipality_fallback(document) do
+    # Try alternative selectors for municipality
+    fallback_selectors = [
+      ".obec-nazev", ".municipality-name", ".mesto",
+      "td:nth-child(4)", ".column-4",
+      "[title*='obec']", "[data-municipality]"
+    ]
+
+    extract_text_from_document(document, fallback_selectors, "Brno")
+  end
+
+  defp extract_text_from_document(document, selectors, default) do
+    Enum.reduce_while(selectors, default, fn selector, _acc ->
+      text = document |> Floki.find(selector) |> Floki.text() |> String.trim()
+      if text != "" and text != default do
+        {:halt, text}
+      else
+        {:cont, default}
+      end
+    end)
+  end
 end

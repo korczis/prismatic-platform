@@ -121,8 +121,16 @@ defmodule PrismaticWeb.OsintReportsLive do
 
     {:noreply,
      socket
-     |> put_flash(:info, "Export completed for #{format} format. Size: #{byte_size(export_data)} bytes")
-     |> assign(:last_export, %{report_id: id, format: format, size: byte_size(export_data), timestamp: DateTime.utc_now()})}
+     |> put_flash(
+       :info,
+       "Export completed for #{format} format. Size: #{byte_size(export_data)} bytes"
+     )
+     |> assign(:last_export, %{
+       report_id: id,
+       format: format,
+       size: byte_size(export_data),
+       timestamp: DateTime.utc_now()
+     })}
   end
 
   @impl true

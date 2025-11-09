@@ -1,5 +1,27 @@
-# Configure ExUnit
+# Configure ExUnit first (before starting app)
 ExUnit.start()
+
+# MINIMAL TEST ENVIRONMENT SETUP
+# DO NOT start full :prismatic application - it has worker processes that crash
+# Instead, start only the essential services needed for E2E tests
+
+IO.puts("🔧 Setting up minimal test environment (skipping full app)...")
+
+# Start Phoenix.PubSub FIRST - required for all mycelial event tests
+case Process.whereis(Prismatic.PubSub) do
+  nil ->
+    {:ok, _} =
+      Supervisor.start_link(
+        [{Phoenix.PubSub, name: Prismatic.PubSub}],
+        strategy: :one_for_one,
+        name: Prismatic.Test.PubSubSupervisor
+      )
+
+    IO.puts("✅ Started Prismatic.PubSub for event tests")
+
+  _pid ->
+    IO.puts("✅ Prismatic.PubSub already running")
+end
 
 # Configure Ecto Sandbox for concurrent test isolation (if Repo is available)
 if Code.ensure_loaded?(Prismatic.Repo) do
@@ -46,9 +68,18 @@ case Registry.start_link(keys: :unique, name: Prismatic.Agents.Eliminator.Regist
   {:error, reason} -> IO.puts("⚠️  Eliminator Agent Registry start failed: #{inspect(reason)}")
 end
 
-# Configure Mox for behavior mocking
-Mox.defmock(Prismatic.LLM.Mock, for: Prismatic.LLM.Behaviour)
-Mox.defmock(Prismatic.Blackboard.Mock, for: Prismatic.Blackboard.Behaviour)
+# Start Society Registry for society coordinator tests
+case Registry.start_link(keys: :unique, name: :society_registry) do
+  {:ok, _} -> IO.puts("✅ Society Registry started")
+  {:error, {:already_started, _}} -> IO.puts("ℹ️  Society Registry already running")
+  {:error, reason} -> IO.puts("⚠️  Society Registry start failed: #{inspect(reason)}")
+end
+
+# Verify PubSub is still available (sanity check)
+case Process.whereis(Prismatic.PubSub) do
+  nil -> IO.puts("⚠️  WARNING: Prismatic.PubSub disappeared - tests may fail")
+  _pid -> IO.puts("✅ Prismatic.PubSub verified available for tests")
+end
 
 # Load test support modules
 Code.require_file("test/support/llm_test_config.exs", File.cwd!())

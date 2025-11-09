@@ -11,7 +11,12 @@ import Config
 
 # Import mycelial configuration system v2.0 (ARCHER SUPREME)
 # Using simplified mycelial config + modular registries
+alias Prismatic.CzechCrawler.DiscoveryJob
+
 import_config "hardcoded_extraction/mycelial_config_simple.exs"
+
+# Import Oban background job configuration (PLAT-1222, PLAT-009, PLAT-008, PLAT-006)
+import_config "oban.exs"
 
 # Import MCP coordination configuration
 # import_config "mcp_coordination.exs"  # TEMPORARILY DISABLED - causing recursive import
@@ -80,6 +85,41 @@ config :mime, :types, %{
 
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
+
+# Configure Oban for Czech Crawler background jobs
+config :prismatic, Oban,
+  repo: Prismatic.Repo,
+  plugins: [
+    # Periodic discovery jobs for Czech sources
+    {Oban.Plugins.Cron,
+     crontab: [
+       # Daily discovery for justice system (6 AM daily)
+       {"0 6 * * *", DiscoveryJob, args: %{source: "justice", endpoint: "daily"}},
+
+       # Weekly business registry updates (2 AM Monday)
+       {"0 2 * * 1", DiscoveryJob, args: %{source: "ares", endpoint: "updates"}},
+
+       # Monthly tax data refresh (1 AM first of month)
+       {"0 1 1 * *", DiscoveryJob, args: %{source: "tax_admin", endpoint: "monthly"}},
+
+       # Weekly real estate updates (3 AM Sunday)
+       {"0 3 * * 0", DiscoveryJob, args: %{source: "cuzk", endpoint: "updates"}}
+     ]},
+
+    # Error handling and retries
+    {Oban.Plugins.Lifeline, rescue_after: to_timeout(minute: 30)},
+
+    # Rate limiting and job management
+    {Oban.Plugins.Gossip, interval: to_timeout(second: 10)}
+  ],
+  queues: [
+    # 2 concurrent discovery workers
+    discovery: 2,
+    # 10 concurrent extraction workers
+    extraction: 10,
+    # 5 concurrent processing workers
+    processing: 5
+  ]
 
 # Configure STT Mock Adapter
 config :prismatic, Prismatic.Audio.STT.Mock,
@@ -463,6 +503,23 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   pubsub_server: Prismatic.PubSub,
   live_view: [signing_salt: "ilo7Cqhy"]
 
+# LLM Rate Limiter Configuration
+# ============================================================================
+# Production-grade rate limiting for LLM requests
+config :prismatic_web, PrismaticWeb.LLM.RateLimiter,
+  # Enable rate limiting (set to false to disable)
+  enabled: true,
+  # Per-user limit (requests per minute)
+  per_user_limit: 100,
+  # Per-IP limit (requests per minute)
+  per_ip_limit: 1000,
+  # Burst allowance (extra tokens for bursts)
+  burst_allowance: 10,
+  # Cleanup interval (milliseconds)
+  cleanup_interval: 60_000,
+  # Token refill rate (tokens per second)
+  token_refill_rate: 100 / 60
+
 config :prismatic_web, PrismaticWeb.Plugs.AuthRateLimiter,
   # Maximum failed login attempts per IP address before lockout
   max_attempts_per_ip: 5,
@@ -487,6 +544,45 @@ config :prismatic_web, PrismaticWeb.Repo,
   migration_primary_key: [name: :id, type: :binary_id],
   migration_foreign_key: [column: :id, type: :binary_id],
   migration_timestamps: [type: :utc_datetime_usec]
+
+# ============================================================================
+# CUSTOMER DISCOVERY CALENDAR INTEGRATION
+# ============================================================================
+# Calendar API configuration for interview scheduling
+config :prismatic_web, :calendar,
+  # Calendar provider: :google_calendar or :calendly
+  provider: System.get_env("CALENDAR_PROVIDER") || "google_calendar",
+  # Google Calendar configuration
+  google_calendar: %{
+    client_id: System.get_env("GOOGLE_CALENDAR_CLIENT_ID"),
+    client_secret: System.get_env("GOOGLE_CALENDAR_CLIENT_SECRET"),
+    refresh_token: System.get_env("GOOGLE_CALENDAR_REFRESH_TOKEN"),
+    calendar_id: System.get_env("GOOGLE_CALENDAR_CALENDAR_ID") || "primary",
+    # Meeting provider: google_meet, zoom, or teams
+    meeting_provider: System.get_env("MEETING_PROVIDER") || "google_meet"
+  },
+  # Calendly configuration
+  calendly: %{
+    api_key: System.get_env("CALENDLY_API_KEY"),
+    org_uri: System.get_env("CALENDLY_ORG_URI"),
+    user_uri: System.get_env("CALENDLY_USER_URI"),
+    event_type_uuid: System.get_env("CALENDLY_EVENT_TYPE_UUID")
+  },
+  # Default interview settings
+  defaults: %{
+    duration_minutes: 30,
+    time_zone: "America/New_York",
+    interviewer_email: System.get_env("DEFAULT_INTERVIEWER_EMAIL") || "team@prismatic.com"
+  },
+  # Business hours validation (Eastern Time)
+  business_hours: %{
+    start_hour: 9,
+    # 9 AM ET
+    end_hour: 17,
+    # 5 PM ET
+    days: [1, 2, 3, 4, 5]
+    # Monday-Friday
+  }
 
 config :prismatic_web, :llm,
   # Enable/disable streaming globally

@@ -55,14 +55,15 @@ defmodule Prismatic.Runtime.Coordinator do
   use GenServer
   require Logger
 
-  alias Prismatic.Runtime.{Event, Topics}
-  # alias Prismatic.Blackboard  # Removed - unused
+  alias Prismatic.Runtime.{Event, Topics, Telemetry}
 
   # Configuration
   # 1 second as specified
   @heartbeat_interval 1000
   # Keep 60 seconds of history
   @metrics_window 60
+  # Performance window for throughput calculation
+  @perf_window_seconds 60
   @pubsub Application.compile_env(:prismatic, :pubsub, Prismatic.PubSub)
 
   ## Client API
@@ -124,12 +125,26 @@ defmodule Prismatic.Runtime.Coordinator do
       # step_id => start_time
       active_steps: %{},
 
-      # Performance window (last N seconds)
-      performance_window: [],
+      # Performance window (last N seconds) for throughput calculation
+      # [{timestamp, event_type, latency_ms}]
+      performance_window: :queue.new(),
+
+      # Performance metrics (calculated periodically)
+      performance: %{
+        ops_per_sec: 0,
+        p50_latency: 0,
+        p95_latency: 0,
+        p99_latency: 0
+      },
+
+      # Health tracking
+      health: :healthy,
+      health_history: [],
 
       # System info
       started_at: DateTime.utc_now(),
       last_heartbeat: nil,
+      heartbeat_count: 0,
 
       # Configuration
       config: load_config()
@@ -268,8 +283,20 @@ defmodule Prismatic.Runtime.Coordinator do
             completed_count: state.metrics.completed_count + 1
         }
 
+        # Add to performance window
+        performance_window =
+          add_to_performance_window(
+            state.performance_window,
+            {:step_finished, latency_ms, DateTime.utc_now()}
+          )
+
         # Update agent metrics if agent specified
-        new_state = %{state | active_steps: remaining_steps, metrics: updated_metrics}
+        new_state = %{
+          state
+          | active_steps: remaining_steps,
+            metrics: updated_metrics,
+            performance_window: performance_window
+        }
 
         case step_info.agent do
           %{"id" => agent_id} ->
@@ -354,16 +381,15 @@ defmodule Prismatic.Runtime.Coordinator do
   ## Heartbeat Publishing
 
   defp publish_heartbeat(state) do
-    # Calculate average latency
-    avg_latency_ms =
-      if state.metrics.completed_count > 0 do
-        state.metrics.total_latency / state.metrics.completed_count
-      else
-        0.0
-      end
+    # Calculate performance metrics
+    avg_latency_ms = calculate_avg_latency(state.metrics)
+    performance = calculate_performance_metrics(state)
 
     # Get system metrics
     system_metrics = get_system_metrics(state)
+
+    # Calculate current health
+    new_health = calculate_health_status(state)
 
     # Build heartbeat data
     heartbeat_data = %{
@@ -373,16 +399,37 @@ defmodule Prismatic.Runtime.Coordinator do
       "timeout" => state.metrics.timeout,
       "avg_latency_ms" => Float.round(avg_latency_ms, 2),
       "agents" => format_agent_metrics(state.agents),
-      "system" => system_metrics
+      "system" => system_metrics,
+      "performance" => %{
+        "ops_per_sec" => performance.ops_per_sec,
+        "p50_latency_ms" => performance.p50_latency,
+        "p95_latency_ms" => performance.p95_latency,
+        "p99_latency_ms" => performance.p99_latency
+      }
     }
 
     # Publish heartbeat
     Event.heartbeat(heartbeat_data)
 
+    # Emit telemetry
+    Telemetry.emit_heartbeat(state.metrics, state.agents, system_metrics)
+
+    # Detect health changes
+    if new_health != state.health do
+      Telemetry.emit_health_changed(state.health, new_health, state.metrics)
+      Logger.warning("💓 Coordinator: Health changed #{state.health} → #{new_health}")
+    end
+
     # Persist snapshot to Blackboard if available
     persist_snapshot(state, heartbeat_data)
 
-    %{state | last_heartbeat: DateTime.utc_now()}
+    %{
+      state
+      | last_heartbeat: DateTime.utc_now(),
+        heartbeat_count: state.heartbeat_count + 1,
+        health: new_health,
+        performance: performance
+    }
   end
 
   ## Metrics Management
@@ -460,7 +507,7 @@ defmodule Prismatic.Runtime.Coordinator do
   defp get_cpu_usage do
     # Get CPU usage (simplified - in production would use proper monitoring)
     case :cpu_sup.util() do
-      {_CP, Usage, _} when is_number(Usage) -> Float.round(Usage, 1)
+      {usage, _} when is_number(usage) -> Float.round(usage, 1)
       _ -> 0.0
     end
   rescue
@@ -524,7 +571,7 @@ defmodule Prismatic.Runtime.Coordinator do
       if state.metrics.completed_count > 0 do
         state.metrics.total_latency / state.metrics.completed_count
       else
-        0
+        0.0
       end
 
     %{
@@ -585,5 +632,89 @@ defmodule Prismatic.Runtime.Coordinator do
     else
       {:error, :not_available}
     end
+  end
+
+  ## Performance Calculation
+
+  defp add_to_performance_window(window, entry) do
+    # Add new entry
+    new_window = :queue.in(entry, window)
+
+    # Remove entries older than window size
+    prune_performance_window(new_window)
+  end
+
+  defp prune_performance_window(window) do
+    cutoff = DateTime.add(DateTime.utc_now(), -@perf_window_seconds, :second)
+
+    case :queue.out(window) do
+      {{:value, {_event, _latency, timestamp}}, rest} ->
+        if DateTime.compare(timestamp, cutoff) == :lt do
+          prune_performance_window(rest)
+        else
+          window
+        end
+
+      {:empty, _} ->
+        window
+    end
+  end
+
+  defp calculate_performance_metrics(state) do
+    # Extract latencies from performance window
+    latencies =
+      :queue.to_list(state.performance_window)
+      |> Enum.map(fn {_event, latency_ms, _timestamp} -> latency_ms end)
+      |> Enum.sort()
+
+    # Calculate percentiles
+    {p50, p95, p99} =
+      if length(latencies) > 0 do
+        {
+          percentile(latencies, 0.50),
+          percentile(latencies, 0.95),
+          percentile(latencies, 0.99)
+        }
+      else
+        {0.0, 0.0, 0.0}
+      end
+
+    # Calculate throughput (ops per second)
+    ops_per_sec =
+      if state.heartbeat_count > 0 do
+        # Operations completed / uptime in seconds
+        uptime_sec = DateTime.diff(DateTime.utc_now(), state.started_at)
+
+        if uptime_sec > 0 do
+          Float.round(state.metrics.ok / uptime_sec, 2)
+        else
+          0.0
+        end
+      else
+        0.0
+      end
+
+    %{
+      ops_per_sec: ops_per_sec,
+      p50_latency: Float.round(p50, 2),
+      p95_latency: Float.round(p95, 2),
+      p99_latency: Float.round(p99, 2)
+    }
+  end
+
+  defp percentile([], _p), do: 0
+
+  defp percentile(sorted_list, p) when is_list(sorted_list) and p >= 0 and p <= 1 do
+    len = length(sorted_list)
+    index = Float.ceil(len * p) - 1
+    index = max(0, round(index))
+    Enum.at(sorted_list, index, 0)
+  end
+
+  defp calculate_avg_latency(%{completed_count: 0}), do: 0.0
+
+  defp calculate_avg_latency(%{total_latency: total, completed_count: count}) do
+    # Ensure float division to avoid Float.round/2 errors
+    total / count * 1.0
   end
 end

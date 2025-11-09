@@ -19,7 +19,7 @@ defmodule PrismaticWeb.PromptIdeExecutionIntegrationTest do
 
   setup do
     # Subscribe to prompt execution events
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "prompts:*")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "prompts:*")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:events")
     :ok
   end

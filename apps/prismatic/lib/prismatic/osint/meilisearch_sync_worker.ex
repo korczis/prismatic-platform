@@ -55,9 +55,8 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   alias Prismatic.Repo
 
   @channel "investigation_changes"
-  # TODO(PLAT-1178): Use these in retry logic implementation [priority:high, misc]
-  # @max_retries 3
-  # @retry_backoff_ms 1000
+  @max_retries 3
+  @retry_backoff_ms 1000
 
   defstruct [
     :conn,
@@ -305,6 +304,35 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   end
 
   ## Private Functions
+
+  # Future implementation: Retry logic for Meilisearch operations with exponential backoff
+  # Uses module attributes @max_retries (#{@max_retries}) and @retry_backoff_ms (#{@retry_backoff_ms}ms)
+  @doc false
+  def retry_with_backoff(fun, attempt \\ 1) do
+    case fun.() do
+      {:ok, result} ->
+        {:ok, result}
+
+      {:error, reason} when attempt < @max_retries ->
+        backoff = (@retry_backoff_ms * :math.pow(2, attempt - 1)) |> round()
+
+        Logger.warning(
+          "Retry attempt #{attempt}/#{@max_retries} after #{backoff}ms - reason: #{inspect(reason)}"
+        )
+
+        # Non-blocking exponential backoff using Process.send_after
+        ref = make_ref()
+        Process.send_after(self(), {:retry_backoff_complete, ref}, backoff)
+
+        receive do
+          {:retry_backoff_complete, ^ref} -> retry_with_backoff(fun, attempt + 1)
+        end
+
+      {:error, reason} ->
+        Logger.error("Max retries (#{@max_retries}) exceeded - final error: #{inspect(reason)}")
+        {:error, {:max_retries_exceeded, reason}}
+    end
+  end
 
   defp connect_to_notifications do
     # Get database configuration from Repo

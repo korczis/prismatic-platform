@@ -13,6 +13,9 @@ defmodule PrismaticWeb.Components.SocietyForm do
   use Phoenix.Component
   use PrismaticWeb, :verified_routes
 
+  # CoreComponents and JS not currently needed - no interactive client-side JavaScript
+  # or core component usage in this form. If needed in future, uncomment as required.
+
   attr :society, :map, required: true
   attr :available_agents, :list, default: []
   attr :selected_agents, :list, default: []

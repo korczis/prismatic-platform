@@ -6,6 +6,7 @@ defmodule Prismatic.Embeddings.Client do
   - OpenAI text-embedding-3-small (384 dimensions)
   - Anthropic Claude embeddings
   - REST Embedder service (self-hosted)
+  - Ollama bge-m3 (1024 dimensions, local inference)
 
   ## Features
   - Multi-provider support with automatic failover
@@ -61,7 +62,7 @@ defmodule Prismatic.Embeddings.Client do
   Generates embedding for a single text input.
 
   ## Options
-  - `:provider` - Override default provider (:openai, :anthropic, :rest_embedder)
+  - `:provider` - Override default provider (:openai, :anthropic, :rest_embedder, :ollama)
   - `:cache` - Enable/disable caching (default: true)
   - `:timeout` - Request timeout in milliseconds (default: 10_000)
 
@@ -203,6 +204,7 @@ defmodule Prismatic.Embeddings.Client do
         :openai -> generate_openai_embedding(text, timeout)
         :anthropic -> generate_anthropic_embedding(text, timeout)
         :rest_embedder -> generate_rest_embedder_embedding(text, timeout)
+        :ollama -> Prismatic.Embeddings.Providers.Ollama.embed(text, timeout: timeout)
         _ -> {:error, :unsupported_provider}
       end
 
@@ -241,6 +243,7 @@ defmodule Prismatic.Embeddings.Client do
         :openai -> generate_openai_batch(texts, timeout)
         :anthropic -> generate_anthropic_batch(texts, timeout)
         :rest_embedder -> generate_rest_embedder_batch(texts, timeout)
+        :ollama -> Prismatic.Embeddings.Providers.Ollama.embed_batch(texts, timeout: timeout)
         _ -> {:error, :unsupported_provider}
       end
 

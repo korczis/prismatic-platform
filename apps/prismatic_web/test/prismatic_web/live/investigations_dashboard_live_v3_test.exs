@@ -72,7 +72,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
 
       # Broadcast update
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "investigations:updates",
         {:investigation_created, new_investigation}
       )

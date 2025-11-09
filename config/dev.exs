@@ -317,6 +317,12 @@ config :prismatic_web, PrismaticWeb.Endpoint,
     ]
   ]
 
+# ============================================================================
+# LLM CONFIGURATION (DEVELOPMENT)
+# ============================================================================
+# Configure LLM RoomLive to use Gateway client (production mode with Ollama/LMStudio)
+config :prismatic_web, PrismaticWeb.LLM.RoomLive, llm_client: PrismaticWeb.LLM.Client.Gateway
+
 # Enable for testing
 
 # MCP Authentication - Bypass in development for localhost
@@ -429,6 +435,21 @@ config :prismatic_web, :rate_limiting,
   requests_per_minute: 1000,
   burst_allowance: 100
 
+# ============================================================================
+# REDIS CONFIGURATION - Development Environment
+# ============================================================================
+# Redis for distributed caching, session storage, and agent state management
+config :prismatic_web, :redis,
+  host: "localhost",
+  port: 6379,
+  password: nil,
+  database: 0,
+  pool_size: 5,
+  timeout: 5000,
+  socket_opts: [],
+  sync_connect: false,
+  exit_on_disconnection: false
+
 config :prismatic_web, :stripe,
   price_ids: %{
     # Placeholder Price IDs - create products in Stripe dashboard
@@ -451,24 +472,31 @@ config :prismatic_web, :together,
 # Enable dev routes for dashboard and mailbox
 config :prismatic_web, dev_routes: true
 
+# Configure LLM default model for providers
+config :prismatic_web,
+  llm_default_model: "llama3.2"
+
+config :prismatic_web,
+  stripe_api_key: System.get_env("STRIPE_SECRET_KEY") || "sk_test_fake_development_key",
+  stripe_publishable_key: System.get_env("STRIPE_PUBLISHABLE_KEY") || "pk_test_fake_development_key",
+  stripe_webhook_secret: System.get_env("STRIPE_WEBHOOK_SECRET") || "whsec_fake_development_secret",
+  # Use FakeStripeClient in development for testing without real API calls
+  stripe_client: PrismaticWeb.Billing.FakeStripeClient
+
 # ✨ SASL reports for OTP supervision tree debugging
 config :sasl,
   sasl_error_logger: :tty,
   errlog_type: :all
 
+# ============================================================================
+# STRIPE DEVELOPMENT CONFIGURATION (TEST MODE)
+# ============================================================================
+# In development, use FakeStripeClient for testing without real API calls
 config :stripity_stripe,
-  api_key: System.get_env("STRIPE_SECRET_KEY") || "sk_test_YOUR_TEST_SECRET_KEY",
-  public_key: System.get_env("STRIPE_PUBLIC_KEY") || "pk_test_YOUR_TEST_PUBLIC_KEY",
-  # ============================================================================
-  # STRIPE DEVELOPMENT CONFIGURATION (TEST MODE)
-  # ============================================================================
-  # These are placeholder test keys - replace with actual Stripe test keys from:
-  webhook_secret: System.get_env("STRIPE_WEBHOOK_SECRET") || "whsec_YOUR_WEBHOOK_SECRET"
-
-# Disable swoosh api client as it is only required for production adapters.
-# https://dashboard.stripe.com/test/apikeys
+  api_key: System.get_env("STRIPE_SECRET_KEY") || "sk_test_fake_development_key"
 
 # Enable Swoosh mailbox preview in development
+# Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
 
 # Enterprise-scale telemetry configuration

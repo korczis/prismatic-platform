@@ -25,8 +25,8 @@ defmodule PrismaticWeb.AgentBuilderLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to agent updates
-      PrismaticWeb.PubSub.subscribe("agents:updates")
-      PrismaticWeb.PubSub.subscribe("agent_builder:events")
+      Prismatic.PubSub.subscribe("agents:updates")
+      Prismatic.PubSub.subscribe("agent_builder:events")
 
       # Emit telemetry
       :telemetry.execute(
@@ -109,7 +109,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
     )
 
     # Broadcast test start
-    PrismaticWeb.PubSub.broadcast(
+    Prismatic.PubSub.broadcast(
       "agent_builder:events",
       {:agent_test_started, %{config: socket.assigns.agent_config}}
     )
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
         )
 
         # Broadcast deployment start
-        PrismaticWeb.PubSub.broadcast(
+        Prismatic.PubSub.broadcast(
           "agent_builder:events",
           {:agent_deployment_started, %{config: socket.assigns.agent_config}}
         )
@@ -189,7 +189,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
     )
 
     # Broadcast test completion
-    PrismaticWeb.PubSub.broadcast(
+    Prismatic.PubSub.broadcast(
       "agent_builder:events",
       {:agent_test_completed, %{results: results}}
     )
@@ -222,7 +222,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
     })
 
     # Broadcast deployment completion
-    PrismaticWeb.PubSub.broadcast(
+    Prismatic.PubSub.broadcast(
       "agent_builder:events",
       {:agent_deployment_completed, %{agent: agent}}
     )

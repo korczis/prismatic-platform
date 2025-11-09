@@ -20,6 +20,8 @@ defmodule Prismatic.OSINT.Enrichment.Orchestrator do
 
   require Logger
 
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
+
   alias Prismatic.OSINT.Enrichment.{
     FileScanner,
     MetadataParser,
@@ -145,6 +147,10 @@ defmodule Prismatic.OSINT.Enrichment.Orchestrator do
 
   defp execute_enrichment(files, state, batch_size) do
     start_time = System.monotonic_time(:millisecond)
+    job_id = generate_job_id()
+
+    # Emit enrichment job started
+    emit_enrichment_started(job_id, files, state)
 
     result =
       files
@@ -153,13 +159,24 @@ defmodule Prismatic.OSINT.Enrichment.Orchestrator do
       |> Enum.reduce(state, fn {batch, batch_num}, acc_state ->
         Logger.info("Processing batch #{batch_num + 1}, files: #{length(batch)}")
 
-        batch_result = process_batch(batch, acc_state)
+        # Emit batch started
+        emit_batch_started(job_id, batch_num, batch, acc_state)
+
+        batch_result = process_batch(batch, job_id, batch_num, acc_state)
+
+        # Emit batch finished
+        emit_batch_finished(job_id, batch_num, batch_result, batch)
 
         # Save checkpoint after each batch
         Checkpoint.save(batch_result)
 
-        # Rate limiting delay
-        Process.sleep(@delay_between_batches)
+        # Non-blocking rate limiting delay using Process.send_after
+        ref = make_ref()
+        Process.send_after(self(), {:batch_delay_complete, ref}, @delay_between_batches)
+
+        receive do
+          {:batch_delay_complete, ^ref} -> :ok
+        end
 
         batch_result
       end)
@@ -175,13 +192,22 @@ defmodule Prismatic.OSINT.Enrichment.Orchestrator do
       Time: #{elapsed_time}ms
     """)
 
+    # Emit enrichment job finished
+    emit_enrichment_finished(job_id, result, elapsed_time)
+
     {:ok, result}
   end
 
-  defp process_batch(files, state) do
+  defp process_batch(files, job_id, batch_num, state) do
+    # Emit file_enqueued for each file in batch
+    Enum.each(files, fn file_path ->
+      emit_file_enqueued(job_id, batch_num, file_path)
+    end)
+
     results =
       files
-      |> Task.async_stream(&process_single_file/1,
+      |> Task.async_stream(
+        fn file_path -> process_single_file(file_path, job_id, batch_num) end,
         max_concurrency: 3,
         timeout: 120_000,
         on_timeout: :kill_task
@@ -213,13 +239,28 @@ defmodule Prismatic.OSINT.Enrichment.Orchestrator do
     end)
   end
 
-  defp process_single_file(file_path) do
+  defp process_single_file(file_path, job_id, batch_num) do
+    start_time = System.monotonic_time(:millisecond)
+
+    # Emit file started
+    emit_file_started(job_id, batch_num, file_path)
+
     with {:ok, metadata} <- MetadataParser.parse_path(file_path, @base_dir),
          {:ok, content} <- File.read(file_path),
          {:ok, _result} <- run_agent_pipeline(file_path, metadata, content) do
+      duration_ms = System.monotonic_time(:millisecond) - start_time
+
+      # Emit file finished
+      emit_file_finished(job_id, batch_num, file_path, duration_ms)
+
       {:ok, file_path}
     else
-      {:error, reason} ->
+      {:error, reason} = _error ->
+        duration_ms = System.monotonic_time(:millisecond) - start_time
+
+        # Emit file failed
+        emit_file_failed(job_id, batch_num, file_path, reason, duration_ms)
+
         {:error, file_path, reason}
     end
   end
@@ -337,4 +378,185 @@ defmodule Prismatic.OSINT.Enrichment.Orchestrator do
         Logger.error("Failed to save inventory: #{inspect(reason)}")
     end
   end
+
+  # ============================================================================
+  # MYCELIAL EVENT EMISSION FUNCTIONS
+  # ============================================================================
+
+  defp generate_job_id do
+    "enrichment-job-#{System.unique_integer([:positive])}"
+  end
+
+  defp emit_enrichment_started(job_id, files, state) do
+    RuntimeAdapter.step_started(
+      job_id,
+      job_id,
+      :osint_enrichment_orchestrator,
+      "osint-enrichment",
+      %{
+        total_files: length(files),
+        batch_size: state.config.batch_size,
+        started_at: state.started_at,
+        operation: :enrich_all
+      }
+    )
+
+    :ok
+  end
+
+  defp emit_enrichment_finished(job_id, result, duration_ms) do
+    RuntimeAdapter.step_finished(
+      job_id,
+      job_id,
+      :success,
+      %{
+        total_files: result.total_files,
+        processed: result.processed,
+        enriched: result.enriched,
+        failed: result.failed,
+        skipped: result.skipped,
+        success_rate: calculate_success_rate(result)
+      },
+      duration_ms,
+      :osint_enrichment_orchestrator,
+      "osint-enrichment"
+    )
+
+    :ok
+  end
+
+  defp emit_batch_started(job_id, batch_num, batch, state) do
+    step_id = "#{job_id}-batch-#{batch_num}"
+
+    RuntimeAdapter.step_started(
+      job_id,
+      step_id,
+      :osint_enrichment_orchestrator,
+      "osint-enrichment",
+      %{
+        batch_number: batch_num,
+        batch_size: length(batch),
+        total_processed: state.processed,
+        total_remaining: state.total_files - state.processed
+      }
+    )
+
+    :ok
+  end
+
+  defp emit_batch_finished(job_id, batch_num, batch_result, batch) do
+    step_id = "#{job_id}-batch-#{batch_num}"
+    batch_size = length(batch)
+    enriched_count = batch_result.enriched - (batch_result.enriched - batch_size)
+    failed_count = batch_result.failed - (batch_result.failed - batch_size)
+
+    RuntimeAdapter.step_finished(
+      job_id,
+      step_id,
+      :success,
+      %{
+        batch_number: batch_num,
+        batch_size: batch_size,
+        enriched: enriched_count,
+        failed: failed_count,
+        total_processed: batch_result.processed
+      },
+      0,
+      # Duration tracked at file level, not batch level
+      :osint_enrichment_orchestrator,
+      "osint-enrichment"
+    )
+
+    :ok
+  end
+
+  defp emit_file_enqueued(job_id, batch_num, file_path) do
+    step_id = file_step_id(job_id, batch_num, file_path)
+
+    RuntimeAdapter.step_enqueued(
+      job_id,
+      step_id,
+      :osint_enrichment_orchestrator,
+      "osint-enrichment",
+      %{
+        file_path: file_path,
+        batch_number: batch_num,
+        file_name: Path.basename(file_path)
+      }
+    )
+
+    :ok
+  end
+
+  defp emit_file_started(job_id, batch_num, file_path) do
+    step_id = file_step_id(job_id, batch_num, file_path)
+
+    RuntimeAdapter.step_started(
+      job_id,
+      step_id,
+      :osint_enrichment_orchestrator,
+      "osint-enrichment",
+      %{
+        file_path: file_path,
+        batch_number: batch_num,
+        file_name: Path.basename(file_path)
+      }
+    )
+
+    :ok
+  end
+
+  defp emit_file_finished(job_id, batch_num, file_path, duration_ms) do
+    step_id = file_step_id(job_id, batch_num, file_path)
+
+    RuntimeAdapter.step_finished(
+      job_id,
+      step_id,
+      :success,
+      %{
+        file_path: file_path,
+        file_name: Path.basename(file_path),
+        batch_number: batch_num
+      },
+      duration_ms,
+      :osint_enrichment_orchestrator,
+      "osint-enrichment"
+    )
+
+    :ok
+  end
+
+  defp emit_file_failed(job_id, batch_num, file_path, reason, _duration_ms) do
+    step_id = file_step_id(job_id, batch_num, file_path)
+
+    RuntimeAdapter.step_failed(
+      job_id,
+      step_id,
+      inspect(reason),
+      %{
+        file_path: file_path,
+        file_name: Path.basename(file_path),
+        batch_number: batch_num,
+        error: inspect(reason)
+      },
+      :osint_enrichment_orchestrator,
+      "osint-enrichment"
+    )
+
+    :ok
+  end
+
+  # Helper to generate consistent file step IDs
+  defp file_step_id(job_id, batch_num, file_path) do
+    # Use hash of file path for consistent step ID
+    file_hash = :crypto.hash(:md5, file_path) |> Base.encode16(case: :lower) |> String.slice(0..7)
+    "#{job_id}-batch-#{batch_num}-file-#{file_hash}"
+  end
+
+  # Calculate success rate percentage
+  defp calculate_success_rate(%{enriched: enriched, processed: processed}) when processed > 0 do
+    Float.round(enriched / processed * 100, 2)
+  end
+
+  defp calculate_success_rate(_), do: 0.0
 end

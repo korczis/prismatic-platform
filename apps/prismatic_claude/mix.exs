@@ -7,11 +7,7 @@ defmodule PrismaticClaude.MixProject do
     [
       app: :prismatic_claude,
       version: @version,
-      build_path: "../../_build",
-      config_path: "../../config/config.exs",
-      deps_path: "../../deps",
-      lockfile: "../../mix.lock",
-      elixir: "~> 1.15",
+      elixir: "~> 1.17",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       elixirc_paths: elixirc_paths(Mix.env())
@@ -38,13 +34,13 @@ defmodule PrismaticClaude.MixProject do
 
   defp deps do
     [
+      {:prismatic, in_umbrella: true},
       {:jason, "~> 1.4"},
       {:yaml_elixir, "~> 2.9"},
       {:ymlr, "~> 5.0"},
       {:ex_json_schema, "~> 0.10"},
       {:elixir_uuid, "~> 1.1"},
       {:telemetry, "~> 1.0"},
-      {:phoenix_pubsub, "~> 2.1"},
       {:finch, "~> 0.16"},
       {:plug, "~> 1.15"}
     ]

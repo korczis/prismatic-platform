@@ -434,6 +434,25 @@ defmodule Prismatic.Societies do
     Ecto.NoResultsError -> {:error, :not_found}
   end
 
+  @doc """
+  Gets all societies that an agent belongs to.
+  """
+  @spec get_agent_societies(String.t()) :: {:ok, [Society.t()]} | {:error, term()}
+  def get_agent_societies(agent_id) do
+    societies =
+      from(s in Society,
+        join: m in SocietyMember,
+        on: s.id == m.society_id,
+        where: m.agent_id == ^agent_id,
+        preload: [:members, :tasks, :relationships]
+      )
+      |> Repo.all()
+
+    {:ok, societies}
+  rescue
+    error -> {:error, error}
+  end
+
   ## Task Management
 
   @doc """
@@ -518,23 +537,98 @@ defmodule Prismatic.Societies do
   end
 
   @doc """
-  Lists society runs by society ID (convenience function).
+  Lists society runs by society ID.
+
+  Society runs are tracked through the Runtime.Coordinator's active_runs state.
+  This function queries the coordinator for historical and active runs.
+
+  ## Examples
+
+      iex> list_society_runs("white_ops_society")
+      [
+        %{run_id: "run-123", society_id: "white_ops_society", status: :completed, ...},
+        %{run_id: "run-124", society_id: "white_ops_society", status: :running, ...}
+      ]
   """
   @spec list_society_runs(String.t()) :: [map()]
   def list_society_runs(society_id) do
-    # TODO(PLAT-002): Implement society runs tracking [priority:medium]
-    _ = society_id
-    []
+    # Query Runtime.Coordinator for runs associated with this society
+    case Process.whereis(Prismatic.Runtime.Coordinator) do
+      nil ->
+        # Coordinator not running - return empty
+        []
+
+      pid ->
+        # Get coordinator state and filter runs by society_id
+        state = :sys.get_state(pid)
+
+        state.active_runs
+        |> Map.values()
+        |> Enum.filter(fn run -> run.society_id == society_id end)
+        |> Enum.map(fn run ->
+          %{
+            run_id: run.id,
+            society_id: run.society_id,
+            status: run.status,
+            started_at: run.started_at,
+            metadata: run.metadata
+          }
+        end)
+    end
   end
 
   @doc """
-  Lists society artifacts by society ID (convenience function).
+  Lists society artifacts by society ID.
+
+  Society artifacts are stored in the Runtime.Coordinator's artifacts map,
+  organized by run_id. This function retrieves all artifacts for runs
+  associated with the given society.
+
+  ## Examples
+
+      iex> list_society_artifacts("white_ops_society")
+      [
+        %{artifact_id: "art-1", run_id: "run-123", type: :report, data: ...},
+        %{artifact_id: "art-2", run_id: "run-124", type: :analysis, data: ...}
+      ]
   """
   @spec list_society_artifacts(String.t()) :: [map()]
   def list_society_artifacts(society_id) do
-    # TODO(PLAT-003): Implement society artifacts tracking [priority:medium]
-    _ = society_id
-    []
+    # Query Runtime.Coordinator for artifacts from this society's runs
+    case Process.whereis(Prismatic.Runtime.Coordinator) do
+      nil ->
+        # Coordinator not running - return empty
+        []
+
+      pid ->
+        # Get coordinator state
+        state = :sys.get_state(pid)
+
+        # Get all run_ids for this society
+        society_run_ids =
+          state.active_runs
+          |> Map.values()
+          |> Enum.filter(fn run -> run.society_id == society_id end)
+          |> Enum.map(& &1.id)
+          |> MapSet.new()
+
+        # Filter artifacts by society run_ids
+        state.artifacts
+        |> Map.values()
+        |> Enum.filter(fn artifact ->
+          MapSet.member?(society_run_ids, artifact.run_id)
+        end)
+        |> Enum.map(fn artifact ->
+          %{
+            artifact_id: artifact.id,
+            run_id: artifact.run_id,
+            society_id: society_id,
+            type: artifact.type,
+            created_at: artifact.created_at,
+            metadata: artifact.metadata
+          }
+        end)
+    end
   end
 
   ## Runtime Management

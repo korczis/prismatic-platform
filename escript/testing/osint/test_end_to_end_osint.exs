@@ -6,7 +6,7 @@ Mix.install([
 ])
 
 IO.puts("=== OSINT Email Investigation - End-to-End Test ===")
-IO.puts("Testing 'demoable as fuck' functionality for korczis@gmail.com")
+IO.puts("Testing 'demoable as fuck' functionality for test@example.com")
 
 # Test 1: Verify OSINT email page loads
 base_url = "http://localhost:4000"
@@ -33,7 +33,7 @@ IO.puts("   - Submit buttons: #{length(submit_button)}")
 IO.puts("\n🔍 Step 2: Testing backend investigation creation")
 
 # Simulate what happens when user submits the form
-test_email = "korczis@gmail.com"
+test_email = "test@example.com"
 IO.puts("Target email: #{test_email}")
 
 # Create investigation (this simulates LiveView form submission)
@@ -226,5 +226,5 @@ IO.puts("✅ Progress tracking works")
 IO.puts("✅ Results are comprehensive and detailed")
 IO.puts("✅ Data persistence verified")
 IO.puts("")
-IO.puts("🎯 Ready for demo with korczis@gmail.com!")
+IO.puts("🎯 Ready for demo with test@example.com!")
 IO.puts("=" |> String.duplicate(60))

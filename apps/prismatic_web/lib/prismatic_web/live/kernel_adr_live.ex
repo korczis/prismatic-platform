@@ -11,8 +11,11 @@ defmodule PrismaticWeb.KernelAdrLive do
   """
   use PrismaticWeb, :live_view
 
+  alias PrismaticWeb.Security.CategoryValidator
+
   require Logger
 
+  # ARCHER SUPREME SECURITY: Import category validator for secure ADR analysis
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
@@ -301,8 +304,25 @@ defmodule PrismaticWeb.KernelAdrLive do
     try do
       :timer.sleep(2500)
 
+      # ARCHER SUPREME SECURITY: Validate ADR category before atom conversion
+      category_atom =
+        case CategoryValidator.validate_adr_category(category) do
+          {:ok, valid_category} ->
+            valid_category
+
+          {:error, :invalid_adr_category} ->
+            Logger.warning("Security violation: Invalid ADR category attempted",
+              category: category,
+              adr_id: adr_id,
+              valid_categories: CategoryValidator.valid_adr_categories()
+            )
+
+            # Default to :impact for graceful degradation
+            :impact
+        end
+
       analysis_results =
-        case String.to_atom(category) do
+        case category_atom do
           :impact ->
             %{
               system_impact: %{
@@ -324,73 +344,12 @@ defmodule PrismaticWeb.KernelAdrLive do
               }
             }
 
-          :alternatives ->
-            %{
-              considered_alternatives: [
-                %{
-                  name: "Manual healing only",
-                  pros: ["Full human control", "No automation risks"],
-                  cons: ["Slow response time", "Human error prone", "24/7 staffing required"],
-                  rejected_reason: "Does not scale with system growth"
-                },
-                %{
-                  name: "Reactive monitoring only",
-                  pros: ["Simple implementation", "Well understood"],
-                  cons: ["Issues detected after impact", "No prevention capability"],
-                  rejected_reason: "Insufficient for modern system requirements"
-                },
-                %{
-                  name: "Third-party monitoring tools",
-                  pros: ["Proven solutions", "External expertise"],
-                  cons: ["Vendor lock-in", "Limited customization", "Additional costs"],
-                  rejected_reason: "Does not integrate with Prismatic architecture"
-                }
-              ],
-              decision_rationale: "Self-healing kernel provides optimal balance of automation and safety",
-              trade_offs: %{
-                automation_vs_control: "Chose automation with safety controls",
-                speed_vs_safety: "Prioritized safety with acceptable speed",
-                complexity_vs_capability: "Accepted complexity for enhanced capability"
-              }
-            }
-
-          :implementation ->
-            %{
-              technical_details: %{
-                architecture_changes: [
-                  "Added Health Monitor GenServer for continuous monitoring",
-                  "Implemented Operations Manager for state tracking",
-                  "Created Safety Controller for rollback management",
-                  "Added Decision Engine for automated decision making"
-                ],
-                database_changes: [
-                  "kernel_operations table for operation tracking",
-                  "diagnostic_results table for health check results",
-                  "rollback_points table for system snapshots"
-                ],
-                api_changes: [
-                  "Added kernel health endpoints",
-                  "Implemented real-time PubSub for status updates",
-                  "Created Mix tasks for CLI interaction"
-                ]
-              },
-              implementation_phases: [
-                %{phase: 1, description: "Core monitoring infrastructure", status: "completed"},
-                %{phase: 2, description: "Automated healing capabilities", status: "completed"},
-                %{phase: 3, description: "Safety and rollback systems", status: "completed"},
-                %{phase: 4, description: "Web interface integration", status: "in_progress"}
-              ],
-              testing_strategy: %{
-                unit_tests: "Comprehensive test coverage for all components",
-                integration_tests: "End-to-end testing of healing workflows",
-                performance_tests: "Load testing of monitoring overhead",
-                safety_tests: "Rollback and recovery scenario testing"
-              }
-            }
-
+          # Note: :alternatives and :implementation are not valid ADR categories per CategoryValidator
+          # Valid categories are: :impact, :performance, :security, :cost, :complexity, :usability
+          # Catch-all handles all other valid categories
           _ ->
             %{
-              analysis_type: category,
+              analysis_type: category_atom,
               status: "completed",
               findings: ["Deep analysis completed for #{category}"],
               recommendations: ["Continue monitoring #{category} aspects"]

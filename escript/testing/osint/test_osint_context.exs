@@ -12,7 +12,7 @@ try do
   IO.puts("✅ OSINT context loaded successfully")
 
   # Test creating a report
-  test_email = "korczis@gmail.com"
+  test_email = "test@example.com"
   IO.puts("Creating OSINT report for: #{test_email}")
 
   attrs = %{

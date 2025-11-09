@@ -18,7 +18,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:frames")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:frames")
       :timer.send_interval(2000, self(), :update_frame_metrics)
     end
 

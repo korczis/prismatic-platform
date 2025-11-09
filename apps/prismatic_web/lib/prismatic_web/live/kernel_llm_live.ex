@@ -16,6 +16,9 @@ defmodule PrismaticWeb.KernelLlmLive do
   import PrismaticWeb.KernelLayout
 
   alias PrismaticWeb.Kernel.LLMProvider
+  alias PrismaticWeb.Security.KernelLlmValidator
+
+  require Logger
 
   # 30 seconds (LLM calls are expensive)
   @update_interval 30_000
@@ -70,7 +73,15 @@ defmodule PrismaticWeb.KernelLlmLive do
 
   @impl true
   def handle_event("filter_status", %{"status" => status}, socket) do
-    status_atom = if status == "", do: nil, else: String.to_atom(status)
+    status_atom =
+      if status == "" do
+        nil
+      else
+        case KernelLlmValidator.validate_status(status) do
+          {:ok, atom} -> atom
+          {:error, :invalid_status} -> nil
+        end
+      end
 
     socket =
       socket
@@ -82,7 +93,15 @@ defmodule PrismaticWeb.KernelLlmLive do
 
   @impl true
   def handle_event("filter_config", %{"config" => config}, socket) do
-    config_atom = if config == "", do: nil, else: String.to_atom(config)
+    config_atom =
+      if config == "" do
+        nil
+      else
+        case KernelLlmValidator.validate_config(config) do
+          {:ok, atom} -> atom
+          {:error, :invalid_config} -> nil
+        end
+      end
 
     socket =
       socket
@@ -105,20 +124,26 @@ defmodule PrismaticWeb.KernelLlmLive do
 
   @impl true
   def handle_event("ping_backend", %{"backend" => backend}, socket) do
-    backend_atom = String.to_atom(backend)
+    case KernelLlmValidator.validate_backend(backend) do
+      {:ok, backend_atom} ->
+        # Mark backend as pinging
+        socket = update(socket, :pinging, &Map.put(&1, backend_atom, true))
 
-    # Mark backend as pinging
-    socket = update(socket, :pinging, &Map.put(&1, backend_atom, true))
+        # Start async ping task
+        pid = self()
 
-    # Start async ping task
-    pid = self()
+        Task.start(fn ->
+          result = LLMProvider.ping_backend(backend_atom)
+          send(pid, {:ping_result, backend_atom, result})
+        end)
 
-    Task.start(fn ->
-      result = LLMProvider.ping_backend(backend_atom)
-      send(pid, {:ping_result, backend_atom, result})
-    end)
+        {:noreply, socket}
 
-    {:noreply, socket}
+      {:error, :invalid_backend} ->
+        # Log security violation and ignore request
+        Logger.warning("SECURITY: Invalid backend ping attempted", backend: backend)
+        {:noreply, socket}
+    end
   end
 
   @impl true

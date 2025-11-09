@@ -21,7 +21,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time report updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "osint_reports")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint_reports")
     end
 
     socket =

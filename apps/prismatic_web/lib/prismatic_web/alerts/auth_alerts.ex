@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
   Subscribes to alert notifications via PubSub.
   """
   def subscribe do
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "auth:alerts")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "auth:alerts")
   end
 
   @doc """
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
 
   defp publish_alert(status, alert) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "auth:alerts",
       {:alert, status, alert}
     )

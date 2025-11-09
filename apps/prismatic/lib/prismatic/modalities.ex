@@ -191,27 +191,104 @@ defmodule Prismatic.Modalities do
   """
   @spec create_modality(map()) :: {:ok, modality()} | {:error, term()}
   def create_modality(attrs) do
-    # INTEGRATION_SEAM: Implement with actual Ecto schema
-    modality = %Modality{
-      id: Ecto.UUID.generate(),
-      slug: attrs[:slug],
-      name: attrs[:name],
-      dtype: attrs[:dtype] || :scalar,
-      domain_spec: attrs[:domain_spec] || %{},
-      metadata: attrs[:metadata] || %{},
-      inserted_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
-    }
+    # Validate required fields and values
+    with :ok <- validate_required_modality_fields(attrs),
+         :ok <- validate_modality_values(attrs) do
+      # INTEGRATION_SEAM: Implement with actual Ecto schema
+      modality = %Modality{
+        id: Ecto.UUID.generate(),
+        slug: attrs[:slug] || attrs["slug"],
+        name: attrs[:name] || attrs["name"],
+        dtype: parse_dtype(attrs[:dtype] || attrs["dtype"] || :scalar),
+        domain_spec: attrs[:domain_spec] || attrs["domain_spec"] || %{},
+        metadata: attrs[:metadata] || attrs["metadata"] || %{},
+        inserted_at: DateTime.utc_now(),
+        updated_at: DateTime.utc_now()
+      }
 
-    # Emit telemetry
-    :telemetry.execute(
-      [:prismatic, :modalities, :created],
-      %{count: 1},
-      %{modality_slug: modality.slug, dtype: modality.dtype}
-    )
+      # Emit telemetry
+      :telemetry.execute(
+        [:prismatic, :modalities, :created],
+        %{count: 1},
+        %{modality_slug: modality.slug, dtype: modality.dtype}
+      )
 
-    {:ok, modality}
+      {:ok, modality}
+    end
   end
+
+  defp validate_required_modality_fields(attrs) do
+    required = [:name, "name"]
+    has_name = Enum.any?(required, &Map.has_key?(attrs, &1))
+
+    if has_name do
+      :ok
+    else
+      {:error,
+       %Ecto.Changeset{
+         data: %{},
+         errors: [name: {"can't be blank", [validation: :required]}],
+         valid?: false
+       }}
+    end
+  end
+
+  defp validate_modality_values(attrs) do
+    name = attrs[:name] || attrs["name"]
+    dtype = attrs[:dtype] || attrs["dtype"]
+
+    cond do
+      is_nil(name) or String.trim(name) == "" ->
+        {:error,
+         %Ecto.Changeset{
+           data: %{},
+           errors: [name: {"can't be blank", [validation: :required]}],
+           valid?: false
+         }}
+
+      String.length(name) < 2 ->
+        {:error,
+         %Ecto.Changeset{
+           data: %{},
+           errors: [
+             name:
+               {"should be at least %{count} character(s)",
+                [count: 2, validation: :length, kind: :min, type: :string]}
+           ],
+           valid?: false
+         }}
+
+      dtype && !valid_dtype?(dtype) ->
+        {:error, :invalid_dtype}
+
+      true ->
+        :ok
+    end
+  end
+
+  defp valid_dtype?(dtype) when is_atom(dtype) do
+    dtype in [:scalar, :vector, :enum, :boolean]
+  end
+
+  defp valid_dtype?(dtype) when is_binary(dtype) do
+    dtype in ["scalar", "vector", "enum", "boolean"]
+  end
+
+  defp valid_dtype?(_), do: false
+
+  defp parse_dtype(dtype) when is_atom(dtype), do: dtype
+
+  defp parse_dtype(dtype) when is_binary(dtype) do
+    case dtype do
+      "scalar" -> :scalar
+      "vector" -> :vector
+      "enum" -> :enum
+      "boolean" -> :boolean
+      _ -> :scalar
+    end
+  end
+
+  defp parse_dtype(_), do: :scalar
 
   ## Entity State Management
 
@@ -806,8 +883,9 @@ defmodule Prismatic.Modalities do
           )
           |> Repo.all()
 
-        # TODO: Filter by modality_slug once we have modality registry
-        # For now, use all events for this entity
+        # Note: Currently uses all events for the entity. When modality registry
+        # is implemented, add filtering: |> where([me], me.modality_slug == ^modality_slug)
+        # to enable per-modality event analysis.
 
         # Group events into time bins
         bin_duration_seconds =

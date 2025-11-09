@@ -49,7 +49,9 @@ defmodule PrismaticWeb.Ops.CommandBrokerTest do
       {:ok, command} = CommandBroker.prepare_command(command_json, created_by)
       assert command.dry_run == true
 
-      # TODO(PLAT-307): Verify dry run was scheduled [priority:medium, testing]
+      # Verify dry run scheduling event was logged
+      events = AuditStore.get_events_for_command(command.id)
+      assert Enum.any?(events, &(&1.event_type == "command.dry_run_scheduled"))
     end
   end
 

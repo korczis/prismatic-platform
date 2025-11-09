@@ -479,13 +479,13 @@ end
 ```elixir
 # Use specific topics
 topic = "llm:#{provider}:#{society_id}:#{channel_id}"
-Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, topic, message)
+Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, message)
 ```
 
 **Don't**:
 ```elixir
 # Don't use overly broad topics
-Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "llm", message)
+Phoenix.PubSub.broadcast(Prismatic.PubSub, "llm", message)
 ```
 
 ## Performance Considerations
@@ -523,7 +523,7 @@ Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "llm", message)
 
 1. Check PubSub subscription:
    ```elixir
-   Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, topic)
+   Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
    ```
 
 2. Verify topic format:

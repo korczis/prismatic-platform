@@ -22,10 +22,10 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
   ## Examples
 
       # Basic email investigation
-      mix prismatic.osint.email.global korczis@gmail.com
+      mix prismatic.osint.email.global test@example.com
 
       # Deep investigation with real-time updates
-      mix prismatic.osint.email.global korczis@gmail.com --depth deep --real-time
+      mix prismatic.osint.email.global test@example.com --depth deep --real-time
 
       # Comprehensive investigation with HTML report
       mix prismatic.osint.email.global target@company.com --depth extreme --output html --save-report
@@ -488,7 +488,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
     #{IO.ANSI.red()}Usage:#{IO.ANSI.reset()} mix prismatic.osint.email.global TARGET_EMAIL [options]
 
     #{IO.ANSI.yellow()}Examples:#{IO.ANSI.reset()}
-      mix prismatic.osint.email.global korczis@gmail.com
+      mix prismatic.osint.email.global test@example.com
       mix prismatic.osint.email.global target@company.com --depth deep --real-time
       mix prismatic.osint.email.global user@domain.com --sources social,business --output json
     """)

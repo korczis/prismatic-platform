@@ -34,7 +34,7 @@ try do
   IO.puts("\n=== Testing OSINT Report Creation ===")
 
   # This would normally be done by the LiveView
-  test_email = "korczis@gmail.com"
+  test_email = "test@example.com"
   IO.puts("Testing with email: #{test_email}")
 
   # Show what the form should do

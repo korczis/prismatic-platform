@@ -384,11 +384,13 @@ defmodule Prismatic.Agents.Agent do
             # Process next task
             process_next_task(updated_state)
 
-            # TODO(PLAT-007): Async task support for long-running operations [priority:medium]
-            # Currently unused - reserved for future async task implementation
-            # {:async, _, new_state} ->
+            # Note: Async task support for long-running operations
+            # When implementing async tasks, add this pattern:
+            # {:async, task, new_state} ->
+            #   task_ref = make_ref()
             #   Task.start(fn ->
-            #     send(parent, {:task_completed, task_ref, :async_result})
+            #     result = execute_async_task(task)
+            #     send(self(), {:async_task_completed, task_ref, result})
             #   end)
             #   new_active = Map.put(new_state.active_tasks, task_ref, task)
             #   {:noreply, %{new_state | active_tasks: new_active}}

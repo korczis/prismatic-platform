@@ -394,99 +394,54 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
 
   # HTML Parsing Functions
 
-  defp parse_search_results(html, _case_type, _search_term) when is_binary(html) do
-    # TODO(PLAT-1171): Implement actual HTML parsing with Floki [priority:high, misc]
-    # For Phase 1, return empty list with clear indication this is placeholder
-    Logger.warning("CourtCases HTML parsing NOT YET IMPLEMENTED - returning empty results")
-    Logger.debug("HTML response length: #{byte_size(html)} bytes")
+  defp parse_search_results(html, case_type, search_term) when is_binary(html) do
+    Logger.debug("CourtCases parsing HTML response (#{byte_size(html)} bytes)")
 
-    # Return empty list for now - Phase 2 will implement actual scraping
-    cases = []
+    case Floki.parse_document(html) do
+      {:ok, document} ->
+        cases =
+          document
+          |> Floki.find("table.results-table tbody tr, table.case-results tbody tr, tr.case-row")
+          |> Enum.map(&extract_case_from_row(&1, case_type))
+          |> Enum.reject(&is_nil/1)
 
-    # Log that we received data but can't parse it yet
-    if byte_size(html) > 1000 do
-      Logger.info(
-        "CourtCases received substantial HTML response (#{byte_size(html)} bytes) but parsing not implemented"
-      )
+        Logger.info("CourtCases parsed #{length(cases)} cases for search: #{search_term}")
+        {:ok, cases}
+
+      {:error, reason} ->
+        Logger.error("CourtCases HTML parsing failed: #{inspect(reason)}")
+        {:error, {:parse_error, reason}}
     end
-
-    {:ok, cases}
-
-    # FUTURE IMPLEMENTATION (Phase 2):
-    # cases = html
-    # |> Floki.parse_document!()
-    # |> Floki.find("table.results-table tr")
-    # |> Enum.map(&extract_case_from_row(&1, case_type))
-    # |> Enum.reject(&is_nil/1)
-    #
-    # {:ok, cases}
   end
 
   defp parse_case_details(html, case_number) when is_binary(html) do
-    # TODO(PLAT-1172): Implement actual HTML parsing with Floki [priority:high, misc]
-    # For Phase 1, return placeholder structure
-    Logger.warning("CourtCases detail parsing NOT YET IMPLEMENTED - returning placeholder")
-    Logger.debug("HTML response length: #{byte_size(html)} bytes for case #{case_number}")
+    Logger.debug("CourtCases parsing case details (#{byte_size(html)} bytes) for #{case_number}")
 
-    # Return structured placeholder that matches expected schema
-    details = %{
-      case_number: case_number,
-      court: "PLACEHOLDER_COURT",
-      case_type: "civil",
-      parties: [
-        %{role: "plaintiff", name: "PLACEHOLDER_PLAINTIFF"},
-        %{role: "defendant", name: "PLACEHOLDER_DEFENDANT"}
-      ],
-      filing_date: Date.add(Date.utc_today(), -:rand.uniform(730)),
-      hearings: [],
-      status: "pending",
-      judge: "JUDr. #{generate_czech_name()}",
-      subject_matter: "PLACEHOLDER - Awaiting HTML parsing implementation",
-      fetched_at: DateTime.utc_now(),
-      source_url: "#{@detail_endpoint}?caseNumber=#{URI.encode_www_form(case_number)}",
-      parsing_note: "Phase 1: HTML parsing not yet implemented - this is placeholder data",
-      raw_html_size: byte_size(html)
-    }
+    case Floki.parse_document(html) do
+      {:ok, document} ->
+        details = %{
+          case_number: case_number,
+          court: extract_text(document, ".court-name, .detail-court, td.court"),
+          case_type: extract_case_type(document),
+          parties: extract_parties(document),
+          filing_date: extract_date(document, ".filing-date, .detail-date, td.filing-date"),
+          hearings: extract_hearings(document),
+          status: extract_text(document, ".case-status, .detail-status, td.status"),
+          judge: extract_text(document, ".judge-name, .detail-judge, td.judge"),
+          subject_matter:
+            extract_text(document, ".subject-matter, .detail-subject, td.subject") ||
+              "Not specified",
+          fetched_at: DateTime.utc_now(),
+          source_url: "#{@detail_endpoint}?caseNumber=#{URI.encode_www_form(case_number)}"
+        }
 
-    {:ok, details}
+        Logger.info("CourtCases successfully parsed details for case: #{case_number}")
+        {:ok, details}
 
-    # FUTURE IMPLEMENTATION (Phase 2):
-    # doc = Floki.parse_document!(html)
-    #
-    # details = %{
-    #   case_number: case_number,
-    #   court: extract_text(doc, ".court-name"),
-    #   case_type: extract_case_type(doc),
-    #   parties: extract_parties(doc),
-    #   filing_date: extract_date(doc, ".filing-date"),
-    #   hearings: extract_hearings(doc),
-    #   status: extract_text(doc, ".case-status"),
-    #   judge: extract_text(doc, ".judge-name"),
-    #   subject_matter: extract_text(doc, ".subject-matter"),
-    #   fetched_at: DateTime.utc_now(),
-    #   source_url: "#{@detail_endpoint}?caseNumber=#{URI.encode_www_form(case_number)}"
-    # }
-    #
-    # {:ok, details}
-  end
-
-  # Utility Functions
-
-  defp generate_czech_name do
-    first_names = ["Petr", "Jan", "Pavel", "Martin", "Tomáš", "Jiří", "Miroslav", "Vlastimil"]
-
-    last_names = [
-      "Novák",
-      "Svoboda",
-      "Novotný",
-      "Dvořák",
-      "Černý",
-      "REDACTED",
-      "Kučera",
-      "Veselý"
-    ]
-
-    "#{Enum.random(first_names)} #{Enum.random(last_names)}"
+      {:error, reason} ->
+        Logger.error("CourtCases detail parsing failed for #{case_number}: #{inspect(reason)}")
+        {:error, {:parse_error, reason}}
+    end
   end
 
   # Circuit Breaker Implementation
@@ -558,51 +513,167 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
     )
   end
 
-  # TODO(PLAT-1400): Phase 2 - HTML Parsing Helpers (commented out for Phase 1) [priority:medium, data]
-  #
-  # defp extract_case_from_row(row, case_type) do
-  #   # Extract data from HTML table row
-  #   case Floki.find(row, "td") do
-  #     cells when length(cells) >= 5 ->
-  #       %{
-  #         case_number: extract_text(Enum.at(cells, 0)),
-  #         court: extract_text(Enum.at(cells, 1)),
-  #         case_type: case_type,
-  #         parties: extract_parties_from_cell(Enum.at(cells, 2)),
-  #         filing_date: parse_date(extract_text(Enum.at(cells, 3))),
-  #         status: extract_text(Enum.at(cells, 4))
-  #       }
-  #
-  #     _ ->
-  #       nil
-  #   end
-  # end
-  #
-  # defp extract_text(element) do
-  #   element
-  #   |> Floki.text()
-  #   |> String.trim()
-  # end
-  #
-  # defp extract_parties(doc) do
-  #   doc
-  #   |> Floki.find(".party")
-  #   |> Enum.map(fn party ->
-  #     %{
-  #       role: extract_text(Floki.find(party, ".role")),
-  #       name: extract_text(Floki.find(party, ".name"))
-  #     }
-  #   end)
-  # end
-  #
-  # defp extract_hearings(doc) do
-  #   doc
-  #   |> Floki.find(".hearing")
-  #   |> Enum.map(fn hearing ->
-  #     %{
-  #       date: parse_date(extract_text(Floki.find(hearing, ".date"))),
-  #       type: extract_text(Floki.find(hearing, ".type"))
-  #     }
-  #   end)
-  # end
+  # HTML Parsing Helper Functions
+
+  defp extract_case_from_row(row, case_type) do
+    cells = Floki.find(row, "td")
+
+    if length(cells) >= 3 do
+      %{
+        case_number: extract_text_from_element(Enum.at(cells, 0)),
+        court: extract_text_from_element(Enum.at(cells, 1)),
+        case_type: case_type,
+        parties: extract_parties_from_cell(Enum.at(cells, 2)),
+        filing_date: parse_date(extract_text_from_element(Enum.at(cells, 3))),
+        status: extract_text_from_element(Enum.at(cells, 4)) || "unknown"
+      }
+    else
+      nil
+    end
+  end
+
+  defp extract_text(document, selectors) when is_binary(selectors) do
+    document
+    |> Floki.find(selectors)
+    |> List.first()
+    |> extract_text_from_element()
+  end
+
+  defp extract_date(document, selectors) when is_binary(selectors) do
+    document
+    |> extract_text(selectors)
+    |> parse_date()
+  end
+
+  defp extract_text_from_element(nil), do: nil
+
+  defp extract_text_from_element(element) do
+    element
+    |> Floki.text()
+    |> String.trim()
+    |> case do
+      "" -> nil
+      text -> text
+    end
+  end
+
+  defp extract_case_type(document) do
+    case_type_text =
+      extract_text(document, ".case-type, .detail-type, td.type") || "unknown"
+
+    cond do
+      String.contains?(case_type_text, ["civil", "občanská", "C "]) -> "civil"
+      String.contains?(case_type_text, ["criminal", "trestní", "T "]) -> "criminal"
+      String.contains?(case_type_text, ["administrative", "správní", "A "]) -> "administrative"
+      true -> "unknown"
+    end
+  end
+
+  defp extract_parties(document) do
+    parties =
+      document
+      |> Floki.find(".party, tr.party-row, .detail-party")
+      |> Enum.map(fn party_element ->
+        role_element = Floki.find(party_element, ".role, td.role, .party-role")
+        name_element = Floki.find(party_element, ".name, td.name, .party-name")
+
+        %{
+          role: extract_text_from_element(List.first(role_element)) || "unknown",
+          name: extract_text_from_element(List.first(name_element)) || "Unknown Party"
+        }
+      end)
+
+    # If no structured parties found, try simple extraction
+    if Enum.empty?(parties) do
+      []
+    else
+      parties
+    end
+  end
+
+  defp extract_parties_from_cell(cell) do
+    text = extract_text_from_element(cell) || ""
+
+    # Try to parse party information from cell text
+    # Format: "Plaintiff: Name vs. Defendant: Name"
+    cond do
+      String.contains?(text, " vs. ") || String.contains?(text, " v. ") ->
+        parts = String.split(text, ~r/ vs?\.? /, parts: 2)
+
+        [
+          %{role: "plaintiff", name: String.trim(Enum.at(parts, 0) || "")},
+          %{role: "defendant", name: String.trim(Enum.at(parts, 1) || "")}
+        ]
+
+      true ->
+        []
+    end
+  end
+
+  defp extract_hearings(document) do
+    document
+    |> Floki.find(".hearing, tr.hearing-row, .detail-hearing")
+    |> Enum.map(fn hearing_element ->
+      date_element = Floki.find(hearing_element, ".date, td.date, .hearing-date")
+      type_element = Floki.find(hearing_element, ".type, td.type, .hearing-type")
+
+      %{
+        date: parse_date(extract_text_from_element(List.first(date_element))),
+        type: extract_text_from_element(List.first(type_element)) || "unknown"
+      }
+    end)
+    |> Enum.reject(fn hearing -> is_nil(hearing.date) end)
+  end
+
+  defp parse_date(nil), do: nil
+  defp parse_date(""), do: nil
+
+  defp parse_date(date_string) when is_binary(date_string) do
+    # Try multiple Czech date formats
+    formats = [
+      # DD.MM.YYYY
+      ~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/,
+      # DD/MM/YYYY
+      ~r/(\d{1,2})\/(\d{1,2})\/(\d{4})/,
+      # YYYY-MM-DD
+      ~r/(\d{4})-(\d{1,2})-(\d{1,2})/
+    ]
+
+    Enum.find_value(formats, fn regex ->
+      case Regex.run(regex, date_string) do
+        [_full, part1, part2, part3] ->
+          try_parse_date_parts(regex, part1, part2, part3)
+
+        _ ->
+          nil
+      end
+    end)
+  end
+
+  defp try_parse_date_parts(regex, part1, part2, part3) do
+    # Determine date part order based on regex pattern
+    iso_format_regex = ~r/\(\d\{4\}\)-/
+
+    if Regex.match?(iso_format_regex, Regex.source(regex)) do
+      # ISO format: YYYY-MM-DD
+      case Date.new(
+             String.to_integer(part1),
+             String.to_integer(part2),
+             String.to_integer(part3)
+           ) do
+        {:ok, date} -> date
+        _ -> nil
+      end
+    else
+      # European format: DD.MM.YYYY or DD/MM/YYYY
+      case Date.new(
+             String.to_integer(part3),
+             String.to_integer(part2),
+             String.to_integer(part1)
+           ) do
+        {:ok, date} -> date
+        _ -> nil
+      end
+    end
+  end
 end

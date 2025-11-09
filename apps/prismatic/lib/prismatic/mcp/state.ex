@@ -321,11 +321,27 @@ defmodule Prismatic.MCP.State do
   end
 
   defp count_blackboard_topics do
-    case Code.ensure_loaded?(Prismatic.Blackboard) do
+    case Code.ensure_loaded?(Prismatic.Kernel.Blackboard) do
       true ->
         try do
-          # TODO(PLAT-1149): Implement when Blackboard available [priority:high, misc]
-          0
+          # Count unique topics in Blackboard ETS table
+          table_name = :prismatic_kernel_blackboard
+
+          case :ets.whereis(table_name) do
+            :undefined ->
+              0
+
+            _table ->
+              # Get all keys and count unique topics (first element of tuple keys)
+              :ets.foldl(
+                fn {{topic, _field}, _value}, acc ->
+                  MapSet.put(acc, topic)
+                end,
+                MapSet.new(),
+                table_name
+              )
+              |> MapSet.size()
+          end
         rescue
           _ -> 0
         end
@@ -336,11 +352,19 @@ defmodule Prismatic.MCP.State do
   end
 
   defp count_blackboard_messages do
-    case Code.ensure_loaded?(Prismatic.Blackboard) do
+    case Code.ensure_loaded?(Prismatic.Kernel.Blackboard) do
       true ->
         try do
-          # TODO(PLAT-1150): Implement when Blackboard available [priority:high, misc]
-          0
+          # Count total entries in Blackboard ETS table
+          table_name = :prismatic_kernel_blackboard
+
+          case :ets.whereis(table_name) do
+            :undefined ->
+              0
+
+            table ->
+              :ets.info(table, :size) || 0
+          end
         rescue
           _ -> 0
         end
@@ -351,11 +375,25 @@ defmodule Prismatic.MCP.State do
   end
 
   defp count_knowledge_sources do
-    case Code.ensure_loaded?(Prismatic.Blackboard) do
+    case Code.ensure_loaded?(Prismatic.Kernel.Blackboard) do
       true ->
         try do
-          # TODO(PLAT-1151): Implement when Blackboard available [priority:high, misc]
-          0
+          # Count entries with "knowledge_source" field
+          table_name = :prismatic_kernel_blackboard
+
+          case :ets.whereis(table_name) do
+            :undefined ->
+              0
+
+            _table ->
+              :ets.foldl(
+                fn {{_topic, field}, _value}, acc ->
+                  if field == :knowledge_source, do: acc + 1, else: acc
+                end,
+                0,
+                table_name
+              )
+          end
         rescue
           _ -> 0
         end
@@ -371,11 +409,26 @@ defmodule Prismatic.MCP.State do
   end
 
   defp list_blackboard_topics do
-    case Code.ensure_loaded?(Prismatic.Blackboard) do
+    case Code.ensure_loaded?(Prismatic.Kernel.Blackboard) do
       true ->
         try do
-          # TODO(PLAT-1152): Implement when Blackboard available [priority:high, misc]
-          []
+          # List unique topics in Blackboard ETS table
+          table_name = :prismatic_kernel_blackboard
+
+          case :ets.whereis(table_name) do
+            :undefined ->
+              []
+
+            _table ->
+              :ets.foldl(
+                fn {{topic, _field}, _value}, acc ->
+                  MapSet.put(acc, topic)
+                end,
+                MapSet.new(),
+                table_name
+              )
+              |> MapSet.to_list()
+          end
         rescue
           _ -> []
         end
@@ -386,11 +439,29 @@ defmodule Prismatic.MCP.State do
   end
 
   defp list_knowledge_sources do
-    case Code.ensure_loaded?(Prismatic.Blackboard) do
+    case Code.ensure_loaded?(Prismatic.Kernel.Blackboard) do
       true ->
         try do
-          # TODO(PLAT-1153): Implement when Blackboard available [priority:high, misc]
-          []
+          # List knowledge sources from Blackboard ETS table
+          table_name = :prismatic_kernel_blackboard
+
+          case :ets.whereis(table_name) do
+            :undefined ->
+              []
+
+            _table ->
+              :ets.foldl(
+                fn {{topic, field}, value}, acc ->
+                  if field == :knowledge_source do
+                    [%{topic: topic, source: value} | acc]
+                  else
+                    acc
+                  end
+                end,
+                [],
+                table_name
+              )
+          end
         rescue
           _ -> []
         end

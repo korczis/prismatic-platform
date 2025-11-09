@@ -227,7 +227,7 @@ defmodule Prismatic.CLI do
       _ ->
         IO.puts("❌ Unknown OSINT command.")
         IO.puts("Available: status, european, global, search, business, social")
-        IO.puts("Examples: prismatic osint korczis@gmail.com")
+        IO.puts("Examples: prismatic osint test@example.com")
         IO.puts("          prismatic osint european john@company.com")
         IO.puts("          prismatic osint global example.com")
     end
@@ -964,16 +964,16 @@ defmodule Prismatic.CLI do
             2)
                 case "${prev}" in
                     osint)
-                        # Direct target completion for OSINT - enable "prismatic osint korczis@gmail.com"
+                        # Direct target completion for OSINT - enable "prismatic osint test@example.com"
                         if [[ ${cur} == @* ]]; then
                             # Email domain completion
                             COMPREPLY=($(compgen -W "@gmail.com @company.com @example.org" -- ${cur}))
                         elif [[ ${cur} == *@* ]]; then
                             # Complete email addresses including the requested example
-                            COMPREPLY=($(compgen -W "korczis@gmail.com user@company.com target@example.org" -- ${cur}))
+                            COMPREPLY=($(compgen -W "test@example.com user@company.com target@example.org" -- ${cur}))
                         else
                             # Standard subcommands plus direct target examples
-                            COMPREPLY=($(compgen -W "status european global search business social korczis@gmail.com user@company.com +420123456789 example.com 192.168.1.1" -- ${cur}))
+                            COMPREPLY=($(compgen -W "status european global search business social test@example.com user@company.com +420123456789 example.com 192.168.1.1" -- ${cur}))
                         fi
                         ;;
     #{generate_bash_subcommands(commands)}
@@ -985,13 +985,13 @@ defmodule Prismatic.CLI do
                     osint)
                         case "${cmd2}" in
                             european|global)
-                                # Target completion for scoped OSINT - "prismatic osint european korczis@gmail.com"
+                                # Target completion for scoped OSINT - "prismatic osint european test@example.com"
                                 if [[ ${cur} == @* ]]; then
                                     COMPREPLY=($(compgen -W "@gmail.com @company.com @example.org" -- ${cur}))
                                 elif [[ ${cur} == *@* ]]; then
-                                    COMPREPLY=($(compgen -W "korczis@gmail.com user@company.com target@example.org" -- ${cur}))
+                                    COMPREPLY=($(compgen -W "test@example.com user@company.com target@example.org" -- ${cur}))
                                 else
-                                    COMPREPLY=($(compgen -W "korczis@gmail.com user@company.com +420123456789 example.com 192.168.1.1" -- ${cur}))
+                                    COMPREPLY=($(compgen -W "test@example.com user@company.com +420123456789 example.com 192.168.1.1" -- ${cur}))
                                 fi
                                 ;;
                             search|business|social)
@@ -1168,7 +1168,7 @@ defmodule Prismatic.CLI do
                     email:)
                         local -a emails
                         emails=(
-                            'korczis@gmail.com:Example email address'
+                            'test@example.com:Example email address'
                             'user@company.com:Corporate email'
                             'target@domain.org:Investigation target'
                             'contact@example.net:Generic contact'

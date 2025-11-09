@@ -62,8 +62,8 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   use GenServer
   require Logger
 
-  alias Prismatic.OSINT.Investigation
   alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
+  alias Prismatic.OSINT.Investigation
 
   alias Prismatic.DataSources.Registry, as: SourceRegistry
 
@@ -89,7 +89,6 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
     :state,
     :progress,
     :started_at,
-    :start_time,
     :completed_at,
     :results,
     :errors,
@@ -183,25 +182,25 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
       {:ok, validated_params} ->
         investigation = initialize_investigation(investigation_id, validated_params)
 
+        # Emit mycelial step_enqueued event
+        RuntimeAdapter.step_enqueued(
+          investigation_id,
+          investigation_id,
+          :investigation_orchestrator,
+          "investigation-#{investigation_id}",
+          %{
+            type: investigation.type,
+            target: investigation.target,
+            operation_profile: investigation.operation_profile,
+            priority: investigation.priority
+          }
+        )
+
         # Store in ETS for fast lookup
         :ets.insert(:osint_investigations, {investigation_id, investigation})
 
         # Start investigation workflow
         send(self(), {:execute_investigation, investigation_id})
-
-        # Emit mycelial event - investigation enqueued
-        RuntimeAdapter.step_enqueued(
-          investigation_id,
-          investigation_id,
-          :osint_investigator,
-          investigation_id,
-          %{
-            type: validated_params.type,
-            target: validated_params.target,
-            operation_profile: investigation.operation_profile,
-            priority: investigation.priority
-          }
-        )
 
         # Broadcast start event
         broadcast_event(investigation.pubsub_topic, {:investigation_started, investigation_id})
@@ -268,6 +267,29 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
         broadcast_event(investigation.pubsub_topic, {:investigation_stopped, investigation_id})
 
+        # Calculate duration
+        duration_ms =
+          DateTime.diff(
+            updated_investigation.completed_at,
+            investigation.started_at,
+            :millisecond
+          )
+
+        # Emit mycelial step_failed event (investigation was stopped/cancelled)
+        RuntimeAdapter.step_failed(
+          investigation_id,
+          investigation_id,
+          "stopped",
+          %{
+            type: investigation.type,
+            progress: investigation.progress,
+            source_count: map_size(investigation.source_results),
+            duration_ms: duration_ms
+          },
+          :investigation_orchestrator,
+          "investigation-#{investigation_id}"
+        )
+
         new_state = %{
           state
           | investigations:
@@ -298,14 +320,8 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
         {:noreply, state}
 
       investigation ->
-        # Track start time for latency calculation
-        start_time = System.monotonic_time(:millisecond)
-
         # Update state to collecting
-        updated_investigation = %{
-          update_investigation_state(investigation, :collecting, 10)
-          | start_time: start_time
-        }
+        updated_investigation = update_investigation_state(investigation, :collecting, 10)
 
         # Determine sources to query
         sources =
@@ -320,17 +336,17 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
           target: investigation.target
         )
 
-        # Emit mycelial event - investigation started
+        # Emit mycelial step_started event
         RuntimeAdapter.step_started(
           investigation_id,
           investigation_id,
-          :osint_investigator,
-          investigation_id,
+          :investigation_orchestrator,
+          "investigation-#{investigation_id}",
           %{
             type: investigation.type,
             target: investigation.target,
-            operation_profile: investigation.operation_profile,
-            source_count: length(sources)
+            source_count: length(sources),
+            operation_profile: investigation.operation_profile
           }
         )
 
@@ -414,13 +430,6 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
         # Calculate confidence scores
         results_with_confidence = calculate_confidence_scores(correlated_results)
 
-        # Calculate execution time from start_time
-        execution_time =
-          case Map.get(investigation, :start_time) do
-            nil -> 0
-            start_time -> System.monotonic_time(:millisecond) - start_time
-          end
-
         # Complete investigation
         final_investigation = %{
           updated_investigation
@@ -432,17 +441,6 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
         :ets.insert(:osint_investigations, {investigation_id, final_investigation})
 
-        # Emit mycelial event - investigation finished
-        RuntimeAdapter.step_finished(
-          investigation_id,
-          investigation_id,
-          "ok",
-          results_with_confidence,
-          execution_time,
-          :osint_investigator,
-          investigation_id
-        )
-
         broadcast_event(
           investigation.pubsub_topic,
           {:investigation_completed, investigation_id, results_with_confidence}
@@ -451,57 +449,32 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
         # Persist to database
         persist_investigation_results(final_investigation)
 
+        # Calculate duration
+        duration_ms =
+          DateTime.diff(
+            final_investigation.completed_at,
+            final_investigation.started_at,
+            :millisecond
+          )
+
+        # Emit mycelial step_finished event
+        RuntimeAdapter.step_finished(
+          investigation_id,
+          investigation_id,
+          "ok",
+          %{
+            type: final_investigation.type,
+            source_count: map_size(final_investigation.source_results),
+            result_count: length(results_with_confidence)
+          },
+          duration_ms,
+          :investigation_orchestrator,
+          "investigation-#{investigation_id}"
+        )
+
         new_state = %{
           state
           | investigations: Map.put(state.investigations, investigation_id, final_investigation),
-            active_count: state.active_count - 1
-        }
-
-        {:noreply, new_state}
-    end
-  end
-
-  @impl true
-  def handle_info({:investigation_failed, investigation_id, error_reason}, state) do
-    case Map.get(state.investigations, investigation_id) do
-      nil ->
-        {:noreply, state}
-
-      investigation ->
-        Logger.error("Investigation #{investigation_id} failed: #{inspect(error_reason)}")
-
-        # Update investigation state
-        failed_investigation = %{
-          investigation
-          | state: :failed,
-            errors: investigation.errors ++ [error_reason],
-            completed_at: DateTime.utc_now()
-        }
-
-        :ets.insert(:osint_investigations, {investigation_id, failed_investigation})
-
-        # Emit mycelial event - investigation failed
-        RuntimeAdapter.step_failed(
-          investigation_id,
-          investigation_id,
-          inspect(error_reason),
-          %{
-            type: investigation.type,
-            target: investigation.target,
-            operation_profile: investigation.operation_profile
-          },
-          :osint_investigator,
-          investigation_id
-        )
-
-        broadcast_event(
-          investigation.pubsub_topic,
-          {:investigation_failed, investigation_id, error_reason}
-        )
-
-        new_state = %{
-          state
-          | investigations: Map.put(state.investigations, investigation_id, failed_investigation),
             active_count: state.active_count - 1
         }
 
@@ -682,8 +655,15 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
         )
 
         if attempt < max_attempts do
-          Process.sleep(1000 * attempt)
-          query_source_with_retry(investigation, source_name, profile_config, attempt + 1)
+          # Non-blocking exponential backoff
+          backoff_ms = 1000 * attempt
+          ref = make_ref()
+          Process.send_after(self(), {:retry_source_complete, ref}, backoff_ms)
+
+          receive do
+            {:retry_source_complete, ^ref} ->
+              query_source_with_retry(investigation, source_name, profile_config, attempt + 1)
+          end
         else
           result = {:error, {:max_retries, error}}
           send(self(), {:source_result, investigation.investigation_id, source_name, result})

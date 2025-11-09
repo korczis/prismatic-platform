@@ -585,6 +585,39 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
   end
 
   @doc """
+  Deletes a single document from a Meilisearch index.
+
+  ## Parameters
+  - `index_name` - Name of the index
+  - `document_id` - ID of the document to delete
+
+  ## Returns
+  - `{:ok, task_uid}` on success
+  - `{:error, :not_found}` if document doesn't exist
+  - `{:error, reason}` on other failures
+  """
+  @spec delete_document(String.t(), String.t()) :: {:ok, integer()} | {:error, term()}
+  def delete_document(index_name, document_id) do
+    url = "#{base_url()}/indexes/#{index_name}/documents/#{document_id}"
+
+    case make_request(:delete, url) do
+      {:ok, %{status: status, body: %{"taskUid" => task_uid}}} when status in [200, 202] ->
+        Logger.info("[Meilisearch.Adapter] Deleted document: #{document_id} from #{index_name}")
+        {:ok, task_uid}
+
+      {:ok, %{status: 404}} ->
+        {:error, :not_found}
+
+      {:ok, %{status: status}} ->
+        {:error, {:http_error, status}}
+
+      {:error, reason} = error ->
+        Logger.error("[Meilisearch.Adapter] Delete document failed: #{inspect(reason)}")
+        error
+    end
+  end
+
+  @doc """
   Deletes documents from a Meilisearch index by filter.
 
   ## Parameters

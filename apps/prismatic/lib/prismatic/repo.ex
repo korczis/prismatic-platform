@@ -12,7 +12,9 @@ defmodule Prismatic.Repo do
     otp_app: :prismatic,
     adapter: Ecto.Adapters.Postgres
 
-  def init(_type, config) do
-    {:ok, Keyword.put(config, :types, Prismatic.PostgresTypes)}
-  end
+  # NOTE: Custom types configuration disabled due to circular dependency with Postgrex.Types
+  # See PLAT-2099 for proper PostGIS integration
+  # def init(_type, config) do
+  #   {:ok, Keyword.put(config, :types, Prismatic.PostgresTypes)}
+  # end
 end

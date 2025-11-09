@@ -19,7 +19,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "llm_prompt_library")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_prompt_library")
     end
 
     socket =

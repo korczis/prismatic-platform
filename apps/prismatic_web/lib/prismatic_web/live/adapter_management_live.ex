@@ -1035,8 +1035,8 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   defp setup_realtime_subscriptions(socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "adapters")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "adapter_health")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "adapters")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "adapter_health")
       Process.send_after(self(), :refresh_realtime_data, @realtime_update_interval)
     end
 

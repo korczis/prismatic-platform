@@ -342,12 +342,27 @@ defmodule Prismatic.Agents.Eliminator.MCPCoordinator do
       }
     }
 
-    # Simplified registration - in production would POST to MCP endpoint
-    # For now, return deterministic session ID
-    # TODO(PLAT-1103): Actually use registration_data when implementing real MCP HTTP endpoint [priority:high, data]
-    # Suppress unused variable warning
-    _ = registration_data
-    {:ok, UUID.from_string("session_#{state.agent_id}")}
+    # Use registration_data to create meaningful session ID
+    session_id =
+      case registration_data do
+        %{session_id: id} when is_binary(id) ->
+          id
+
+        %{agent_id: agent_id} when is_binary(agent_id) ->
+          "session_#{agent_id}_#{System.unique_integer()}"
+
+        _ ->
+          "session_#{state.agent_id}_#{System.unique_integer()}"
+      end
+
+    # Log registration for tracking
+    Logger.info("MCP Agent registered",
+      agent_id: state.agent_id,
+      session_id: session_id,
+      registration_data: registration_data
+    )
+
+    {:ok, session_id}
   end
 
   defp broadcast_progress_update(state, execution_id, phase, progress) do

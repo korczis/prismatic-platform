@@ -10,6 +10,23 @@ defmodule Prismatic.Adapters do
   alias Prismatic.Repo
   alias Prismatic.Adapters.Adapter
 
+  # Type definitions
+  @type adapter_attrs :: map()
+  @type changeset :: Ecto.Changeset.t()
+  @type adapter_id :: term()
+  @type adapter_name :: String.t()
+  @type health_attrs :: map()
+  @type status_attrs :: map()
+  @type dashboard_stats :: %{
+          total_adapters: non_neg_integer(),
+          healthy_adapters: non_neg_integer(),
+          total_operations: non_neg_integer(),
+          current_ops_per_second: non_neg_integer(),
+          average_latency: non_neg_integer(),
+          top_performers: [Adapter.t()],
+          error_count: non_neg_integer()
+        }
+
   @doc """
   Returns the list of adapters.
 
@@ -19,6 +36,7 @@ defmodule Prismatic.Adapters do
       [%Adapter{}, ...]
 
   """
+  @spec list_adapters() :: [Adapter.t()]
   def list_adapters do
     Repo.all(Adapter)
   end
@@ -26,6 +44,7 @@ defmodule Prismatic.Adapters do
   @doc """
   Returns the list of active adapters.
   """
+  @spec list_active_adapters() :: [Adapter.t()]
   def list_active_adapters do
     from(a in Adapter, where: a.status == "active")
     |> Repo.all()
@@ -34,6 +53,7 @@ defmodule Prismatic.Adapters do
   @doc """
   Returns the list of healthy adapters.
   """
+  @spec list_healthy_adapters() :: [Adapter.t()]
   def list_healthy_adapters do
     from(a in Adapter, where: a.healthy == true)
     |> Repo.all()
@@ -53,6 +73,7 @@ defmodule Prismatic.Adapters do
       ** (Ecto.NoResultsError)
 
   """
+  @spec get_adapter!(adapter_id()) :: Adapter.t()
   def get_adapter!(id), do: Repo.get!(Adapter, id)
 
   @doc """
@@ -67,6 +88,7 @@ defmodule Prismatic.Adapters do
       nil
 
   """
+  @spec get_adapter_by_name(adapter_name()) :: Adapter.t() | nil
   def get_adapter_by_name(name) do
     Repo.get_by(Adapter, name: name)
   end
@@ -83,6 +105,7 @@ defmodule Prismatic.Adapters do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec create_adapter(adapter_attrs()) :: {:ok, Adapter.t()} | {:error, changeset()}
   def create_adapter(attrs \\ %{}) do
     %Adapter{}
     |> Adapter.changeset(attrs)
@@ -101,6 +124,7 @@ defmodule Prismatic.Adapters do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec update_adapter(Adapter.t(), adapter_attrs()) :: {:ok, Adapter.t()} | {:error, changeset()}
   def update_adapter(%Adapter{} = adapter, attrs) do
     adapter
     |> Adapter.changeset(attrs)
@@ -116,6 +140,8 @@ defmodule Prismatic.Adapters do
       {:ok, %Adapter{}}
 
   """
+  @spec update_adapter_health(Adapter.t(), health_attrs()) ::
+          {:ok, Adapter.t()} | {:error, changeset()}
   def update_adapter_health(%Adapter{} = adapter, attrs) do
     adapter
     |> Adapter.health_changeset(attrs)
@@ -131,6 +157,8 @@ defmodule Prismatic.Adapters do
       {:ok, %Adapter{}}
 
   """
+  @spec update_adapter_status(Adapter.t(), status_attrs()) ::
+          {:ok, Adapter.t()} | {:error, changeset()}
   def update_adapter_status(%Adapter{} = adapter, attrs) do
     adapter
     |> Adapter.status_changeset(attrs)
@@ -149,6 +177,7 @@ defmodule Prismatic.Adapters do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec delete_adapter(Adapter.t()) :: {:ok, Adapter.t()} | {:error, changeset()}
   def delete_adapter(%Adapter{} = adapter) do
     Repo.delete(adapter)
   end
@@ -162,6 +191,7 @@ defmodule Prismatic.Adapters do
       %Ecto.Changeset{data: %Adapter{}}
 
   """
+  @spec change_adapter(Adapter.t(), adapter_attrs()) :: changeset()
   def change_adapter(%Adapter{} = adapter, attrs \\ %{}) do
     Adapter.changeset(adapter, attrs)
   end
@@ -169,6 +199,7 @@ defmodule Prismatic.Adapters do
   @doc """
   Returns the total number of operations across all adapters.
   """
+  @spec total_operations() :: non_neg_integer()
   def total_operations do
     from(a in Adapter, select: sum(a.total_operations))
     |> Repo.one()
@@ -192,6 +223,7 @@ defmodule Prismatic.Adapters do
   @doc """
   Returns the current operations per second across all adapters.
   """
+  @spec current_operations_per_second() :: non_neg_integer()
   def current_operations_per_second do
     from(a in Adapter, select: sum(a.operations_per_second))
     |> Repo.one()
@@ -215,6 +247,7 @@ defmodule Prismatic.Adapters do
   @doc """
   Returns the average latency across all adapters.
   """
+  @spec average_latency() :: non_neg_integer()
   def average_latency do
     from(a in Adapter,
       where: a.healthy == true,
@@ -241,6 +274,7 @@ defmodule Prismatic.Adapters do
   @doc """
   Returns the top performing adapters by operations per second.
   """
+  @spec top_performers(non_neg_integer()) :: [Adapter.t()]
   def top_performers(limit \\ 4) do
     from(a in Adapter,
       where: a.healthy == true,
@@ -253,6 +287,7 @@ defmodule Prismatic.Adapters do
   @doc """
   Returns adapter statistics for dashboard display.
   """
+  @spec get_dashboard_stats() :: dashboard_stats()
   def get_dashboard_stats do
     adapters = list_adapters()
     healthy_adapters = Enum.filter(adapters, & &1.healthy)
@@ -271,6 +306,7 @@ defmodule Prismatic.Adapters do
   @doc """
   Performs a health check on all adapters and updates their status.
   """
+  @spec health_check_all() :: :ok
   def health_check_all do
     adapters = list_adapters()
 
@@ -291,6 +327,7 @@ defmodule Prismatic.Adapters do
   @doc """
   Simulates creating sample adapters for development/testing.
   """
+  @spec create_sample_adapters() :: :ok
   def create_sample_adapters do
     sample_adapters = [
       # Core adapters for system functionality

@@ -266,49 +266,59 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
   end
 
   defp handle_event(_event_name, measurements, metadata, _config) do
-    timestamp = System.system_time(:millisecond)
-    # Convert from native to milliseconds
-    duration_ms = measurements[:duration] / 1_000_000
+    # Skip if tables don't exist yet (during startup)
+    unless table_exists?(@table_events) and table_exists?(@table_counters) do
+      :ok
+    else
+      timestamp = System.system_time(:millisecond)
+      # Convert from native to milliseconds
+      duration_ms = measurements[:duration] / 1_000_000
 
-    # Store event
-    event_id = {timestamp, :erlang.unique_integer([:monotonic])}
+      # Store event
+      event_id = {timestamp, :erlang.unique_integer([:monotonic])}
 
-    event_data = %{
-      timestamp: timestamp,
-      duration_ms: duration_ms,
-      type: extract_event_type(metadata),
-      metadata: metadata
-    }
+      event_data = %{
+        timestamp: timestamp,
+        duration_ms: duration_ms,
+        type: extract_event_type(metadata),
+        metadata: metadata
+      }
 
-    :ets.insert(@table_events, {event_id, event_data})
+      :ets.insert(@table_events, {event_id, event_data})
 
-    # Increment counter
-    :ets.update_counter(@table_counters, :event_count, {2, 1}, {:event_count, 0})
+      # Increment counter
+      :ets.update_counter(@table_counters, :event_count, {2, 1}, {:event_count, 0})
 
-    # Trim events if needed
-    trim_events_if_needed()
+      # Trim events if needed
+      trim_events_if_needed()
+    end
   end
 
   defp handle_error_event(_event_name, _measurements, metadata, _config) do
-    timestamp = System.system_time(:millisecond)
+    # Skip if tables don't exist yet (during startup)
+    unless table_exists?(@table_events) and table_exists?(@table_counters) do
+      :ok
+    else
+      timestamp = System.system_time(:millisecond)
 
-    # Store error event
-    event_id = {timestamp, :erlang.unique_integer([:monotonic])}
+      # Store error event
+      event_id = {timestamp, :erlang.unique_integer([:monotonic])}
 
-    event_data = %{
-      timestamp: timestamp,
-      type: :error,
-      error_type: extract_error_type(metadata),
-      metadata: metadata
-    }
+      event_data = %{
+        timestamp: timestamp,
+        type: :error,
+        error_type: extract_error_type(metadata),
+        metadata: metadata
+      }
 
-    :ets.insert(@table_events, {event_id, event_data})
+      :ets.insert(@table_events, {event_id, event_data})
 
-    # Increment error counter
-    :ets.update_counter(@table_counters, :error_count, {2, 1}, {:error_count, 0})
+      # Increment error counter
+      :ets.update_counter(@table_counters, :error_count, {2, 1}, {:error_count, 0})
 
-    # Also increment total event count
-    :ets.update_counter(@table_counters, :event_count, {2, 1}, {:event_count, 0})
+      # Also increment total event count
+      :ets.update_counter(@table_counters, :event_count, {2, 1}, {:event_count, 0})
+    end
   end
 
   defp extract_event_type(metadata) do
@@ -324,6 +334,12 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
 
   defp extract_error_type(metadata) do
     metadata[:kind] || metadata[:reason] || :unknown
+  end
+
+  defp table_exists?(table_name) do
+    :ets.whereis(table_name) != :undefined
+  rescue
+    _ -> false
   end
 
   defp trim_events_if_needed do

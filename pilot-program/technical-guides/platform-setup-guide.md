@@ -166,7 +166,7 @@ mix prismatic.dashboard.setup \
   --layout-config "dashboard_layout.json"
 
 # Configure real-time updates
-mix prismatic.pubsub.configure \
+mix Prismatic.PubSub.configure \
   --tenant "TENANT_ID" \
   --channels "pilot_updates,investigation_progress"
 ```

@@ -54,13 +54,13 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
 
     test "subscribes to PubSub topics when connected", %{conn: conn} do
       # Subscribe to test topic to verify
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:system")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:system")
 
       {:ok, _view, _html} = live(conn, ~p"/mcp/monitoring")
 
       # Broadcast test event
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "mcp:system",
         {:pubsub_event, "test_event", %{data: "test"}}
       )
@@ -158,7 +158,7 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
 
       # Broadcast agent_started event
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "mcp:system",
         {:pubsub_event, "agent_started", %{agent_id: "test_001", status: "ready"}}
       )
@@ -175,7 +175,7 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
 
       # Broadcast tool_executed event
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "mcp:agents",
         {:pubsub_event, "tool_executed", %{tool: "system.health", result: "ok"}}
       )
@@ -194,7 +194,7 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
       # Send 60 events
       for i <- 1..60 do
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           "mcp:system",
           {:pubsub_event, "test_event_#{i}", %{index: i}}
         )
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
 
       # Test via rendering events
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "mcp:system",
         {:pubsub_event, "agent_started", %{}}
       )
@@ -408,7 +408,7 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
 
       # Add event with known timestamp
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "mcp:system",
         {:pubsub_event, "test_event", %{timestamp: DateTime.utc_now()}}
       )
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
 
       # Send malformed event
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "mcp:system",
         {:pubsub_event, "malformed", "not_a_map"}
       )

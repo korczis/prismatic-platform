@@ -272,6 +272,13 @@ defmodule Prismatic.OSINT.SourcesLoader do
 
         {:ok, sources}
 
+      {:error, :enoent} ->
+        Logger.warning(
+          "[OSINT Sources] Directory #{@sources_dir} not found - skipping OSINT sources loading"
+        )
+
+        {:ok, []}
+
       {:error, reason} ->
         {:error, {:filesystem_error, reason}}
     end

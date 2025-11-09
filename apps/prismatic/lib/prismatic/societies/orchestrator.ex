@@ -44,10 +44,10 @@ defmodule Prismatic.Societies.Orchestrator do
 
   require Logger
 
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias Prismatic.Repo
   alias Prismatic.Societies.Schema.{Society, SocietyTask}
-  alias Prismatic.Societies.TechTeam
-  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
+  alias Prismatic.Societies.{TechTeam, BlackboardBridge}
 
   @type task_id :: binary()
   @type society_type :: atom()
@@ -238,6 +238,23 @@ defmodule Prismatic.Societies.Orchestrator do
 
         case create_task(task_attrs) do
           {:ok, task} ->
+            # Emit mycelial step_enqueued event
+            RuntimeAdapter.step_enqueued(
+              task.id,
+              task.id,
+              :societies_orchestrator,
+              "society-#{society_type}-#{task.id}",
+              %{
+                society_type: society_type,
+                priority: task.priority,
+                title: Map.get(task_params, :title),
+                requirements: Map.get(task_params, :requirements, %{})
+              }
+            )
+
+            # Post task start to Blackboard for agent coordination
+            BlackboardBridge.post_task_started(task.id, society_type, task_params)
+
             # Add to queue
             new_queue = :queue.in({task.id, task.priority}, state.task_queue)
 
@@ -246,15 +263,6 @@ defmodule Prismatic.Societies.Orchestrator do
               | task_queue: new_queue,
                 stats: update_in(state.stats, [:total_tasks], &(&1 + 1))
             }
-
-            # Emit mycelial event - task enqueued
-            RuntimeAdapter.step_enqueued(
-              task.id,
-              task.id,
-              society_type,
-              "#{task.id}-society",
-              task_params
-            )
 
             # Emit telemetry
             :telemetry.execute(
@@ -398,9 +406,9 @@ defmodule Prismatic.Societies.Orchestrator do
     new_state =
       case :queue.out(state.task_queue) do
         {{:value, {task_id, _priority}}, remaining_queue} ->
-          # Start task execution and get updated state with start_time
-          updated_state = start_task_execution(task_id, state)
-          %{updated_state | task_queue: remaining_queue}
+          # Start task execution
+          start_task_execution(task_id, state)
+          %{state | task_queue: remaining_queue}
 
         {:empty, _} ->
           state
@@ -420,6 +428,35 @@ defmodule Prismatic.Societies.Orchestrator do
         {:noreply, state}
 
       task ->
+        # Calculate duration
+        duration_ms =
+          if task.started_at do
+            DateTime.diff(DateTime.utc_now(), task.started_at, :millisecond)
+          else
+            0
+          end
+
+        # Load society for context
+        society = Repo.get!(Society, task.society_id)
+
+        # Emit mycelial step_finished event
+        RuntimeAdapter.step_finished(
+          task_id,
+          task_id,
+          "ok",
+          %{
+            society_type: society.type,
+            title: task.title,
+            result_summary: summarize_result(result)
+          },
+          duration_ms,
+          :societies_orchestrator,
+          "society-#{society.type}-#{task_id}"
+        )
+
+        # Post task completion to Blackboard for agent learning
+        BlackboardBridge.post_task_completion(task_id, society.type, result, duration_ms)
+
         task
         |> Ecto.Changeset.change(%{
           status: :completed,
@@ -428,30 +465,6 @@ defmodule Prismatic.Societies.Orchestrator do
           completed_at: DateTime.utc_now()
         })
         |> Repo.update()
-
-        # Calculate execution time from start_time in running_tasks
-        execution_time =
-          case Map.get(state.running_tasks, task_id) do
-            %{start_time: start_time} ->
-              System.monotonic_time(:millisecond) - start_time
-
-            _ ->
-              0
-          end
-
-        # Load society to get type
-        society = Repo.get!(Society, task.society_id)
-
-        # Emit mycelial event - task finished
-        RuntimeAdapter.step_finished(
-          task.id,
-          task.id,
-          "ok",
-          result,
-          execution_time,
-          society.type,
-          "#{task.id}-society"
-        )
 
         # Remove from running tasks
         new_running = Map.delete(state.running_tasks, task_id)
@@ -470,6 +483,22 @@ defmodule Prismatic.Societies.Orchestrator do
         {:noreply, state}
 
       task ->
+        # Load society for context
+        society = Repo.get!(Society, task.society_id)
+
+        # Emit mycelial step_failed event
+        RuntimeAdapter.step_failed(
+          task_id,
+          task_id,
+          error,
+          %{
+            society_type: society.type,
+            title: task.title
+          },
+          :societies_orchestrator,
+          "society-#{society.type}-#{task_id}"
+        )
+
         task
         |> Ecto.Changeset.change(%{
           status: :failed,
@@ -477,19 +506,6 @@ defmodule Prismatic.Societies.Orchestrator do
           completed_at: DateTime.utc_now()
         })
         |> Repo.update()
-
-        # Load society to get type
-        society = Repo.get!(Society, task.society_id)
-
-        # Emit mycelial event - task failed
-        RuntimeAdapter.step_failed(
-          task.id,
-          task.id,
-          error,
-          %{task_id: task.id, society_id: society.id},
-          society.type,
-          "#{task.id}-society"
-        )
 
         # Remove from running tasks
         new_running = Map.delete(state.running_tasks, task_id)
@@ -537,23 +553,29 @@ defmodule Prismatic.Societies.Orchestrator do
     []
   end
 
-  defp start_task_execution(task_id, state) do
-    # Track start time for latency calculation
-    start_time = System.monotonic_time(:millisecond)
-
-    # Store start_time in running_tasks
-    new_running =
-      Map.put(state.running_tasks, task_id, %{
-        started_at: DateTime.utc_now(),
-        start_time: start_time
-      })
-
+  defp start_task_execution(task_id, _state) do
     # Spawn async task execution
     parent = self()
 
     Task.start(fn ->
       # Load task
       task = Repo.get!(SocietyTask, task_id)
+
+      # Load society to get type
+      society = Repo.get!(Society, task.society_id)
+
+      # Emit mycelial step_started event
+      RuntimeAdapter.step_started(
+        task_id,
+        task_id,
+        :societies_orchestrator,
+        "society-#{society.type}-#{task_id}",
+        %{
+          society_type: society.type,
+          title: task.title,
+          priority: task.priority
+        }
+      )
 
       # Execute task (simplified - real implementation would delegate to society)
       try do
@@ -565,21 +587,12 @@ defmodule Prismatic.Societies.Orchestrator do
       end
     end)
 
-    %{state | running_tasks: new_running}
+    :ok
   end
 
   defp execute_task_with_society(task) do
     # Load society to determine type
     society = Repo.get!(Society, task.society_id)
-
-    # Emit mycelial event - task started
-    RuntimeAdapter.step_started(
-      task.id,
-      task.id,
-      society.type,
-      "#{task.id}-society",
-      %{task_id: task.id, society_id: society.id}
-    )
 
     # Delegate to appropriate society implementation
     case society.type do
@@ -616,4 +629,12 @@ defmodule Prismatic.Societies.Orchestrator do
   defp society_type_to_name(:operations_team), do: "Operations Team"
   defp society_type_to_name(:security_team), do: "Security Team"
   defp society_type_to_name(type), do: to_string(type) |> String.capitalize()
+
+  defp summarize_result(result) when is_map(result) do
+    # Extract key information for telemetry
+    Map.take(result, [:status, :summary, :key_findings, :deliverables])
+    |> Enum.into(%{})
+  end
+
+  defp summarize_result(_result), do: %{}
 end

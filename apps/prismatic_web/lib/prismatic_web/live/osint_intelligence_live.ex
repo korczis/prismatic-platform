@@ -12,10 +12,6 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
 
   use PrismaticWeb, :live_view
 
-  # TODO(ARCHER-SUPREME-028): Unused aliases - removed
-  # alias Prismatic.{OSINT, RealtimeIntelligenceGenerator}
-  # alias PrismaticWeb.{Endpoint, OSINTComponents}
-
   import PrismaticWeb.OSINTComponents
 
   alias PrismaticWeb.Contexts.OsintPersistent

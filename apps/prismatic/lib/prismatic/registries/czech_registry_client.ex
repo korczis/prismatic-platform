@@ -639,12 +639,16 @@ defmodule Prismatic.Registries.CzechRegistryClient do
 
   defp filter_recent_cases(results) do
     # Filter cases from last 5 years
-    _cutoff_date = DateTime.utc_now() |> DateTime.add(-5 * 365 * 24 * 60 * 60, :second)
+    cutoff_date = DateTime.utc_now() |> DateTime.add(-5 * 365 * 24 * 60 * 60, :second)
 
     Enum.filter(results, fn case_info ->
       case parse_date(case_info.date) do
-        # TODO(PLAT-1205): Implement actual date parsing [priority:high, misc]
-        _ -> false
+        {:ok, parsed_date} ->
+          DateTime.compare(parsed_date, cutoff_date) == :gt
+
+        {:error, _} ->
+          # If date parsing fails, include in results (safety measure)
+          true
       end
     end)
   end
@@ -758,7 +762,51 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   defp has_court_proceedings?(_results), do: false
   defp has_business_violations?(_results), do: false
   defp has_property_issues?(_results), do: false
-  defp parse_date(_date_string), do: {:error, :not_implemented}
+
+  defp parse_date(date_string) when is_binary(date_string) do
+    # Handle common Czech date formats: "dd.mm.yyyy", "dd/mm/yyyy", "yyyy-mm-dd"
+    date_string = String.trim(date_string)
+
+    cond do
+      # ISO format: "2024-01-15" or "2024-01-15T10:30:00"
+      Regex.match?(~r/^\d{4}-\d{2}-\d{2}/, date_string) ->
+        case DateTime.from_iso8601(date_string <> "T00:00:00Z") do
+          {:ok, datetime, _} ->
+            {:ok, datetime}
+
+          {:error, _} ->
+            # Try parsing as date only
+            case Date.from_iso8601(date_string) do
+              {:ok, date} -> {:ok, DateTime.new!(date, ~T[00:00:00])}
+              {:error, reason} -> {:error, reason}
+            end
+        end
+
+      # Czech format: "15.1.2024" or "15/1/2024"
+      Regex.match?(~r/^\d{1,2}[\.\/]\d{1,2}[\.\/]\d{4}$/, date_string) ->
+        [day, month, year] = Regex.split(~r/[\.\/]/, date_string)
+
+        with {day_int, ""} <- Integer.parse(day),
+             {month_int, ""} <- Integer.parse(month),
+             {year_int, ""} <- Integer.parse(year),
+             {:ok, date} <- Date.new(year_int, month_int, day_int) do
+          {:ok, DateTime.new!(date, ~T[00:00:00])}
+        else
+          _ -> {:error, :invalid_czech_format}
+        end
+
+      # Empty or nil
+      date_string == "" or is_nil(date_string) ->
+        {:error, :empty_date}
+
+      # Unknown format
+      true ->
+        {:error, :unknown_format}
+    end
+  end
+
+  defp parse_date(nil), do: {:error, :nil_date}
+  defp parse_date(_), do: {:error, :invalid_type}
   defp fetch_property_liens(_url), do: nil
   defp has_business_registrations?(_results), do: false
   defp has_court_cases?(_results), do: false

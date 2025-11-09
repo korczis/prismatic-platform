@@ -26,12 +26,19 @@ defmodule PrismaticWeb.ButtonInteraction.AdaptersTest do
     assert is_binary(result) or is_map(result)
   end
 
-  @tag :skip
   test "submitting form 1 (create_adapter)" do
     {:ok, view, _html} = live(build_conn(), "/adapters")
 
-    # TODO(PLAT-308): Add form data [priority:medium, testing]
-    # result = render_submit(view, "create_adapter", %{})
-    # assert is_binary(result)
+    # Submit create_adapter form with minimal valid data
+    result =
+      render_submit(view, "create_adapter", %{
+        "adapter" => %{
+          "name" => "test_adapter",
+          "type" => "ets"
+        }
+      })
+
+    # Assert view didn't crash
+    assert is_binary(result) or is_map(result)
   end
 end

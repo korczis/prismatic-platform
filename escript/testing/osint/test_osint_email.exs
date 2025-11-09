@@ -24,7 +24,7 @@ rescue
 end
 
 # Test 3: Try to create a simple OSINT report
-test_email = "korczis@gmail.com"
+test_email = "test@example.com"
 IO.puts("\n=== Testing Email Investigation for: #{test_email} ===")
 
 try do

@@ -13,12 +13,14 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
 
   use PrismaticWeb, :live_view
 
+  alias PrismaticWeb.Helpers.MCPExecution
+
   @impl true
   def mount(%{"id" => society_id}, _session, socket) do
     if connected?(socket) do
       # Subscribe to society investigation events
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "societies:#{society_id}:investigations")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "societies:#{society_id}:progress")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:#{society_id}:investigations")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:#{society_id}:progress")
 
       # Start periodic updates
       :timer.send_interval(3000, self(), :update_investigation_metrics)
@@ -68,25 +70,47 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
 
   @impl true
   def handle_event("create_investigation", %{"investigation" => investigation_params}, socket) do
-    investigation_id = "inv_#{System.unique_integer()}"
-
-    # Mock investigation creation
-    new_investigation = %{
-      id: investigation_id,
-      title: investigation_params["title"],
-      type: investigation_params["type"],
-      priority: investigation_params["priority"],
-      status: :active,
-      created_at: DateTime.utc_now(),
-      assigned_agents: [],
-      progress: 0
-    }
+    # Use real MCP tool for investigation creation
+    result =
+      MCPExecution.execute_investigation_tool("investigation.create", %{
+        subject: investigation_params["subject"] || investigation_params["title"],
+        scope: investigation_params["scope"] || "Investigation for: #{investigation_params["title"]}",
+        providers: investigation_params["providers"] || ["ares", "isir", "justice", "cuzk"]
+      })
 
     socket =
-      socket
-      |> put_flash(:info, "Investigation created: #{investigation_id}")
-      |> assign(:show_create_modal, false)
-      |> update(:active_investigations, fn investigations -> [new_investigation | investigations] end)
+      case result do
+        {:ok, mcp_result} ->
+          # Transform MCP result to UI format
+          new_investigation = %{
+            id: mcp_result.case_id,
+            case_id: mcp_result.case_id,
+            society_id: mcp_result.society_id,
+            title: investigation_params["title"],
+            type: investigation_params["type"],
+            priority: investigation_params["priority"],
+            status: :active,
+            created_at: mcp_result.created_at,
+            room_url: mcp_result.room_url,
+            assigned_agents: [],
+            progress: 0,
+            # Flag to indicate this uses MCP backend
+            mcp_integration: true
+          }
+
+          socket
+          |> put_flash(:info, mcp_result.ui_message || "Investigation created: #{mcp_result.case_id}")
+          |> assign(:show_create_modal, false)
+          |> assign(:mcp_result, mcp_result)
+          |> update(:active_investigations, fn investigations -> [new_investigation | investigations] end)
+
+        {:error, reason} ->
+          socket
+          |> put_flash(:error, "Investigation creation failed: #{reason}")
+          |> assign(:mcp_error, reason)
+
+          # Keep modal open for retry
+      end
 
     {:noreply, socket}
   end

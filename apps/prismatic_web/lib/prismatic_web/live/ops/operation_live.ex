@@ -16,12 +16,15 @@ defmodule PrismaticWeb.Ops.OperationLive do
   alias PrismaticWeb.Accounts.Permissions
   alias PrismaticWeb.Ops
 
+  # ARCHER SUPREME SECURITY: Secure operations workflow validation
+  alias PrismaticWeb.Security.OperationsValidator
+
   @impl true
   def mount(%{"slug" => slug}, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:operations")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:executions")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:operations")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:executions")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:metrics")
     end
 
     case Ops.get_operation(socket.assigns.current_user, slug) do
@@ -64,12 +67,10 @@ defmodule PrismaticWeb.Ops.OperationLive do
 
   @impl true
   def handle_params(%{"tab" => tab}, _url, socket) do
-    tab_atom = String.to_existing_atom(tab)
+    # ARCHER SUPREME SECURITY: Validate tab before atom conversion
+    tab_atom = OperationsValidator.validate_tab_with_fallback(tab, :overview)
     socket = assign(socket, :active_tab, tab_atom)
     {:noreply, socket}
-  rescue
-    ArgumentError ->
-      {:noreply, assign(socket, :active_tab, :overview)}
   end
 
   @impl true
@@ -84,12 +85,36 @@ defmodule PrismaticWeb.Ops.OperationLive do
   end
 
   @impl true
-  def handle_event("update_status", %{"status" => status}, socket) do
-    # TODO(PLAT-001): Implement update_operation_status/3 function [priority:medium]
-    _ = status
-    socket = put_flash(socket, :info, "Status update feature coming soon")
+  def handle_event("update_status", %{"status" => status_str}, socket) do
+    operation_id = socket.assigns.operation.id
+    user = socket.assigns.current_user
 
-    {:noreply, socket}
+    # ARCHER SUPREME SECURITY: Validate status before atom conversion
+    case OperationsValidator.validate_status(status_str) do
+      {:ok, status_atom} ->
+        case Ops.update_operation(user, operation_id, %{status: status_atom}) do
+          {:ok, updated_operation} ->
+            socket =
+              socket
+              |> assign(:operation, updated_operation)
+              |> put_flash(:info, "Operation status updated to #{status_str}")
+
+            {:noreply, socket}
+
+          {:error, %Ecto.Changeset{} = changeset} ->
+            errors = translate_changeset_errors(changeset)
+            socket = put_flash(socket, :error, "Failed to update status: #{errors}")
+            {:noreply, socket}
+
+          {:error, reason} ->
+            socket = put_flash(socket, :error, "Failed to update status: #{inspect(reason)}")
+            {:noreply, socket}
+        end
+
+      {:error, :invalid_status} ->
+        socket = put_flash(socket, :error, "Invalid status value: #{status_str}")
+        {:noreply, socket}
+    end
   end
 
   @impl true
@@ -112,7 +137,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
     operation = socket.assigns.operation
     user = socket.assigns.current_user
 
-    # TODO(PLAT-010): Re-enable full case handling when Ops.update_operation is implemented
+    # TODO(PLAT-010): Re-enable full case handling when Ops.update_operation is implemented [priority:medium, feature]
     {:error, :not_implemented} = Ops.update_operation(user, operation, %{assigned_to: user.id})
     {:noreply, put_flash(socket, :info, "Operation assignment coming soon - feature not yet implemented")}
 
@@ -274,11 +299,13 @@ defmodule PrismaticWeb.Ops.OperationLive do
 
   defp get_user_role(user) do
     case user.role_bindings do
-      [%{role: %{name: role_name}} | _] -> String.to_existing_atom(role_name)
-      _ -> :viewer
+      [%{role: %{name: role_name}} | _] ->
+        # ARCHER SUPREME SECURITY: Validate role before atom conversion
+        OperationsValidator.validate_role_with_fallback(role_name, :viewer)
+
+      _ ->
+        :viewer
     end
-  rescue
-    _ -> :viewer
   end
 
   defp maybe_clear_executing_playbook(socket, execution) do
@@ -533,6 +560,16 @@ defmodule PrismaticWeb.Ops.OperationLive do
 
   defp format_datetime(datetime) do
     Calendar.strftime(datetime, "%Y-%m-%d %H:%M:%S UTC")
+  end
+
+  defp translate_changeset_errors(changeset) do
+    changeset
+    |> Ecto.Changeset.traverse_errors(fn {msg, opts} ->
+      Enum.reduce(opts, msg, fn {key, value}, acc ->
+        String.replace(acc, "%{#{key}}", to_string(value))
+      end)
+    end)
+    |> Enum.map_join("; ", fn {field, errors} -> "#{field}: #{Enum.join(errors, ", ")}" end)
   end
 
   # Component placeholders - these will be implemented as separate components

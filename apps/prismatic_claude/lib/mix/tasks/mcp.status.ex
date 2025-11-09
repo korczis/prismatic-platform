@@ -68,12 +68,16 @@ defmodule Mix.Tasks.Mcp.Status do
       _pid -> PrismaticClaude.McpAutoLoader.health_status()
     end
 
-    # Get connector status
-    connector_status = case Process.whereis(PrismaticClaude.Bridges.McpConnector) do
-      nil ->
-        %{connected: false, error: :not_running}
-      _pid ->
-        PrismaticClaude.Bridges.McpConnector.status()
+    # Get connector status (with cross-app safety)
+    connector_status = if Code.ensure_loaded?(PrismaticClaude.Bridges.McpConnector) do
+      case Process.whereis(PrismaticClaude.Bridges.McpConnector) do
+        nil ->
+          %{connected: false, error: :not_running}
+        _pid ->
+          apply(PrismaticClaude.Bridges.McpConnector, :status, [])
+      end
+    else
+      %{connected: false, error: :module_not_available}
     end
 
     %{

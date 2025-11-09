@@ -232,7 +232,7 @@ defmodule PrismaticWeb.OpsSuiteLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops_suite:updates")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops_suite:updates")
       Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:ops")
       Process.send_after(self(), :update_carousel, 1000)
     end
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.Contexts.OpsContext do
         
         # Broadcast to subscribers
         Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
+          Prismatic.PubSub,
           "ops_suite:updates",
           {:operation_created, operation}
         )
@@ -468,9 +468,9 @@ defmodule PrismaticWeb.Apps.ManagementLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:registry")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:deployments")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:telemetry")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:registry")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:deployments")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:telemetry")
     end
     
     {:ok,

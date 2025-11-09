@@ -18,11 +18,14 @@ defmodule PrismaticWeb.Ops.OpsLive do
   alias PrismaticWeb.Ops
   alias PrismaticWeb.Ops.Operation
 
+  # ARCHER SUPREME SECURITY: Secure operations workflow validation
+  alias PrismaticWeb.Security.OperationsValidator
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:operations")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:operations")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:metrics")
     end
 
     socket =
@@ -69,7 +72,16 @@ defmodule PrismaticWeb.Ops.OpsLive do
 
   @impl true
   def handle_event("filter_taxonomy", %{"taxonomy" => taxonomy}, socket) do
-    taxonomy_atom = if taxonomy == "all", do: :all, else: String.to_existing_atom(taxonomy)
+    # ARCHER SUPREME SECURITY: Validate taxonomy before atom conversion
+    taxonomy_atom =
+      if taxonomy == "all" do
+        :all
+      else
+        case OperationsValidator.validate_taxonomy(taxonomy) do
+          {:ok, atom} -> atom
+          {:error, :invalid_taxonomy} -> :all
+        end
+      end
 
     socket =
       socket
@@ -82,7 +94,16 @@ defmodule PrismaticWeb.Ops.OpsLive do
 
   @impl true
   def handle_event("filter_status", %{"status" => status}, socket) do
-    status_atom = if status == "all", do: :all, else: String.to_existing_atom(status)
+    # ARCHER SUPREME SECURITY: Validate status before atom conversion
+    status_atom =
+      if status == "all" do
+        :all
+      else
+        case OperationsValidator.validate_status(status) do
+          {:ok, atom} -> atom
+          {:error, :invalid_status} -> :all
+        end
+      end
 
     socket =
       socket
@@ -95,7 +116,16 @@ defmodule PrismaticWeb.Ops.OpsLive do
 
   @impl true
   def handle_event("filter_priority", %{"priority" => priority}, socket) do
-    priority_atom = if priority == "all", do: :all, else: String.to_existing_atom(priority)
+    # ARCHER SUPREME SECURITY: Validate priority before atom conversion
+    priority_atom =
+      if priority == "all" do
+        :all
+      else
+        case OperationsValidator.validate_priority(priority) do
+          {:ok, atom} -> atom
+          {:error, :invalid_priority} -> :all
+        end
+      end
 
     socket =
       socket
@@ -108,7 +138,16 @@ defmodule PrismaticWeb.Ops.OpsLive do
 
   @impl true
   def handle_event("filter_classification", %{"classification" => classification}, socket) do
-    classification_atom = if classification == "all", do: :all, else: String.to_existing_atom(classification)
+    # ARCHER SUPREME SECURITY: Validate classification before atom conversion
+    classification_atom =
+      if classification == "all" do
+        :all
+      else
+        case OperationsValidator.validate_classification(classification) do
+          {:ok, atom} -> atom
+          {:error, :invalid_classification} -> :all
+        end
+      end
 
     socket =
       socket
@@ -121,8 +160,19 @@ defmodule PrismaticWeb.Ops.OpsLive do
 
   @impl true
   def handle_event("sort", %{"field" => field, "order" => order}, socket) do
-    field_atom = String.to_existing_atom(field)
-    order_atom = String.to_existing_atom(order)
+    # ARCHER SUPREME SECURITY: Validate sort parameters before atom conversion
+    # Note: field validation uses a limited whitelist (inserted_at, name, priority, status)
+    # For safety, we'll allow only these specific fields
+    field_atom =
+      case field do
+        "inserted_at" -> :inserted_at
+        "name" -> :name
+        "priority" -> :priority
+        "status" -> :status
+        _ -> :inserted_at
+      end
+
+    order_atom = OperationsValidator.validate_sort_order_with_fallback(order, :desc)
 
     socket =
       socket
@@ -135,7 +185,8 @@ defmodule PrismaticWeb.Ops.OpsLive do
 
   @impl true
   def handle_event("toggle_view", %{"mode" => mode}, socket) do
-    mode_atom = String.to_existing_atom(mode)
+    # ARCHER SUPREME SECURITY: Validate view mode before atom conversion
+    mode_atom = OperationsValidator.validate_view_mode_with_fallback(mode, :cards)
 
     socket = assign(socket, :view_mode, mode_atom)
     {:noreply, socket}
@@ -461,6 +512,9 @@ defmodule PrismaticWeb.Ops.OpsLive do
   defp parse_filter_param(nil, _valid_values), do: :all
   defp parse_filter_param("all", _valid_values), do: :all
 
+  # ARCHER SUPREME SECURITY: Validate filter parameter before atom conversion
+  # This function validates URL parameter atoms against expected valid values
+  # Safe approach: only convert to atom if in whitelist
   defp parse_filter_param(value, valid_values) do
     atom_value = String.to_existing_atom(value)
     if atom_value in valid_values, do: atom_value, else: :all
@@ -534,13 +588,15 @@ defmodule PrismaticWeb.Ops.OpsLive do
   defp get_user_role(nil), do: :viewer
 
   defp get_user_role(user) do
+    # ARCHER SUPREME SECURITY: Validate role before atom conversion
     # Extract primary role from user - this would integrate with actual RBAC
     case user.role_bindings do
-      [%{role: %{name: role_name}} | _] -> String.to_existing_atom(role_name)
-      _ -> :viewer
+      [%{role: %{name: role_name}} | _] ->
+        OperationsValidator.validate_role_with_fallback(role_name, :viewer)
+
+      _ ->
+        :viewer
     end
-  rescue
-    _ -> :viewer
   end
 
   defp get_accessible_classifications(nil), do: [:public]

@@ -8,6 +8,7 @@ defmodule Prismatic.Umbrella.MixProject do
     [
       apps_path: "apps",
       version: "0.2.1",
+      elixir: "~> 1.17",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       aliases: aliases(),
@@ -22,6 +23,9 @@ defmodule Prismatic.Umbrella.MixProject do
 
       # ✨ NEW: Enable SASL reports for better error tracking
       extra_applications: [:logger, :sasl],
+
+      # 🎯 ARCHER SUPREME: Universal Dialyzer Configuration
+      dialyzer: dialyzer_config(),
 
       # Enhanced test coverage configuration
       test_coverage: [
@@ -191,11 +195,15 @@ defmodule Prismatic.Umbrella.MixProject do
       plt_core_path: "priv/plts",
       plt_local_path: "priv/plts",
 
-      # Dialyzer flags
+      # Dialyzer flags for strict typespec enforcement
       flags: [
+        # Warn for functions that only return by exception
         :error_handling,
+        # Warn about functions without @spec or with incorrect specs
         :underspecs,
+        # Warn about ignored return values
         :unmatched_returns,
+        # Warn about unknown functions/types
         :unknown
       ],
 

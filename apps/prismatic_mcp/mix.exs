@@ -9,7 +9,7 @@ defmodule PrismaticMcp.MixProject do
       config_path: "../../config/config.exs",
       deps_path: "../../deps",
       lockfile: "../../mix.lock",
-      elixir: "~> 1.18",
+      elixir: "~> 1.17",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       elixirc_paths: elixirc_paths(Mix.env()),
@@ -57,8 +57,8 @@ defmodule PrismaticMcp.MixProject do
       {:excoveralls, "~> 0.18", only: :test},
 
       # Umbrella dependencies
-      {:prismatic_kernel, in_umbrella: true},
-      {:prismatic, in_umbrella: true}
+      {:prismatic_core, in_umbrella: true},
+      {:prismatic_kernel, in_umbrella: true}
     ]
   end
 

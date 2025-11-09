@@ -464,6 +464,13 @@ defmodule Prismatic.Runtime.ReplayManager do
     end
   end
 
+  # Catch-all for unexpected messages
+  @impl true
+  def handle_info(msg, state) do
+    Logger.debug("ReplayManager received unexpected message: #{inspect(msg)}")
+    {:noreply, state}
+  end
+
   ## Private Functions
 
   defp subscribe_to_all_events do

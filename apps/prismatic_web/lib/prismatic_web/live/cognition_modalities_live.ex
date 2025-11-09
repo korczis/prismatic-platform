@@ -19,8 +19,8 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to modality events
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "cognition:modalities")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "modalities:state_changes")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cognition:modalities")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "modalities:state_changes")
 
       # Start periodic updates
       :timer.send_interval(3000, self(), :update_modality_states)

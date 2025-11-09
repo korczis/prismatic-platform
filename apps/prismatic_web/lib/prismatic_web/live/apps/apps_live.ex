@@ -11,6 +11,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   - Comprehensive metrics and analytics
   - RBAC-based access control
   - Launch buttons that redirect to app routes
+  - Memory-safe filter handling with whitelisted values
   """
   use PrismaticWeb, :live_view
 
@@ -19,12 +20,21 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
   require Logger
 
+  # Whitelisted filter values for memory safety
+  @valid_capabilities ~w(all data_processing analysis reporting integration monitoring automation security compliance visualization storage)a
+  @valid_statuses ~w(all active inactive maintenance deprecated beta)a
+  @valid_classifications ~w(all public internal confidential restricted top_secret)a
+  @valid_health ~w(all healthy degraded unhealthy unknown)a
+  @valid_sort_fields ~w(name status health capability classification updated_at created_at)a
+  @valid_sort_orders ~w(asc desc)a
+  @valid_view_modes ~w(cards table compact)a
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:registry")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:health")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:registry")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:health")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:metrics")
     end
 
     socket =
@@ -101,7 +111,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
   @impl true
   def handle_event("filter_capability", %{"capability" => capability}, socket) do
-    capability_atom = if capability == "all", do: :all, else: String.to_atom(capability)
+    capability_atom = safe_string_to_atom(capability, @valid_capabilities, :all)
 
     socket =
       socket
@@ -124,7 +134,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
   @impl true
   def handle_event("filter_status", %{"status" => status}, socket) do
-    status_atom = if status == "all", do: :all, else: String.to_atom(status)
+    status_atom = safe_string_to_atom(status, @valid_statuses, :all)
 
     socket =
       socket
@@ -144,7 +154,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
   @impl true
   def handle_event("filter_classification", %{"classification" => classification}, socket) do
-    classification_atom = if classification == "all", do: :all, else: String.to_atom(classification)
+    classification_atom = safe_string_to_atom(classification, @valid_classifications, :all)
 
     socket =
       socket
@@ -164,7 +174,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
   @impl true
   def handle_event("filter_health", %{"health" => health}, socket) do
-    health_atom = if health == "all", do: :all, else: String.to_atom(health)
+    health_atom = safe_string_to_atom(health, @valid_health, :all)
 
     socket =
       socket
@@ -184,8 +194,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
   @impl true
   def handle_event("sort", %{"field" => field, "order" => order}, socket) do
-    field_atom = String.to_atom(field)
-    order_atom = String.to_atom(order)
+    field_atom = safe_string_to_atom(field, @valid_sort_fields, :name)
+    order_atom = safe_string_to_atom(order, @valid_sort_orders, :asc)
 
     socket =
       socket
@@ -205,7 +215,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
   @impl true
   def handle_event("toggle_view", %{"mode" => mode}, socket) do
-    mode_atom = String.to_atom(mode)
+    mode_atom = safe_string_to_atom(mode, @valid_view_modes, :cards)
 
     socket = assign(socket, :view_mode, mode_atom)
     {:noreply, socket}
@@ -658,6 +668,25 @@ defmodule PrismaticWeb.Apps.AppsLive do
     |> filter_apps()
     |> update_stats()
   end
+
+  # Memory-safe string to atom conversion with whitelist validation
+  defp safe_string_to_atom(string, whitelist, default) when is_binary(string) do
+    # Try to convert to existing atom first
+    existing_atom = String.to_existing_atom(string)
+
+    # Check if it's in the whitelist
+    if existing_atom in whitelist do
+      existing_atom
+    else
+      default
+    end
+  rescue
+    ArgumentError ->
+      # Atom doesn't exist - return default instead of creating new atom
+      default
+  end
+
+  defp safe_string_to_atom(_string, _whitelist, default), do: default
 
   # Enhanced error-handling helper functions
   defp load_apps_safely(socket) do

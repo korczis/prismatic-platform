@@ -391,7 +391,7 @@ end
 **Topics Subscribed**:
 ```elixir
 if connected?(socket) do
-  Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "storage_metrics")
+  Phoenix.PubSub.subscribe(Prismatic.PubSub, "storage_metrics")
   Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:system")
   Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:adapters")
   Phoenix.PubSub.subscribe(Prismatic.PubSub, "quality:gates")
@@ -494,7 +494,7 @@ end
 **Topics Subscribed**:
 ```elixir
 if connected?(socket) do
-  Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "agent_registry:updates")
+  Phoenix.PubSub.subscribe(Prismatic.PubSub, "agent_registry:updates")
 end
 ```
 
@@ -502,7 +502,7 @@ end
 ```elixir
 # Search performed
 Phoenix.PubSub.broadcast(
-  PrismaticWeb.PubSub,
+  Prismatic.PubSub,
   "agent_registry:updates",
   {:search_performed, %{
     query: query,
@@ -512,7 +512,7 @@ Phoenix.PubSub.broadcast(
 
 # Filter applied
 Phoenix.PubSub.broadcast(
-  PrismaticWeb.PubSub,
+  Prismatic.PubSub,
   "agent_registry:updates",
   {:filter_applied, %{
     type: "classification",
@@ -523,7 +523,7 @@ Phoenix.PubSub.broadcast(
 
 # Agent viewed
 Phoenix.PubSub.broadcast(
-  PrismaticWeb.PubSub,
+  Prismatic.PubSub,
   "agent_registry:updates",
   {:agent_viewed, %{agent_id: agent_id}}
 )

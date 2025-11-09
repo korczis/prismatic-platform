@@ -278,9 +278,29 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
     }
   end
 
-  defp normalize_namespace(namespace) when is_atom(namespace), do: namespace
-  defp normalize_namespace(namespace) when is_binary(namespace), do: String.to_atom(namespace)
-  defp normalize_namespace(namespace), do: namespace
+  # Valid namespace atoms - whitelist for memory safety
+  @valid_namespaces ~w(
+    system agents tasks coordination shared_knowledge artifacts chat
+    sessions events metrics logs state cache
+    investigation evidence analysis report
+  )a
+
+  defp normalize_namespace(namespace) when is_atom(namespace) do
+    # Validate atom is in whitelist
+    if namespace in @valid_namespaces, do: namespace, else: :system
+  end
+
+  # Safe conversion with whitelist validation
+  defp normalize_namespace(namespace) when is_binary(namespace) do
+    existing_atom = String.to_existing_atom(namespace)
+    if existing_atom in @valid_namespaces, do: existing_atom, else: :system
+  rescue
+    ArgumentError ->
+      # Namespace atom doesn't exist - return default
+      :system
+  end
+
+  defp normalize_namespace(_namespace), do: :system
 
   defp sanitize_value(value) when is_map(value) do
     # Limit depth and size for UI display

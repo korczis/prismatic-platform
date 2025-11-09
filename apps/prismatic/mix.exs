@@ -9,7 +9,7 @@ defmodule Prismatic.MixProject do
       config_path: "../../config/config.exs",
       deps_path: "../../deps",
       lockfile: "../../mix.lock",
-      elixir: "~> 1.15",
+      elixir: "~> 1.17",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
@@ -50,8 +50,8 @@ defmodule Prismatic.MixProject do
       # Agent system
       {:prismatic_agents, in_umbrella: true},
 
-      # Property intelligence
-      {:prismatic_property_intelligence, in_umbrella: true},
+      # MCP system
+      {:prismatic_mcp, in_umbrella: true},
 
       # Database and messaging
       {:dns_cluster, "~> 0.2.0"},
@@ -70,10 +70,13 @@ defmodule Prismatic.MixProject do
       # Streaming and parallel processing
       {:flow, "~> 1.2"},
       {:gen_stage, "~> 1.2"},
+      {:broadway, "~> 1.1"},
 
       # Caching
       {:ets, "~> 0.9.0"},
       {:cachex, "~> 3.6"},
+      {:redix, "~> 1.5"},
+      {:castore, "~> 1.0"},
 
       # Pagination
       {:scrivener_ecto, "~> 2.7"},
@@ -87,6 +90,9 @@ defmodule Prismatic.MixProject do
 
       # Authentication
       {:bcrypt_elixir, "~> 3.0"},
+
+      # Background job processing
+      {:oban, "~> 2.18"},
 
       # Distributed systems support
       {:horde, "~> 0.9.0"},

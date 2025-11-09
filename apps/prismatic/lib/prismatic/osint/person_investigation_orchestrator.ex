@@ -21,6 +21,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
   alias Prismatic.Repo
   alias Prismatic.OSINT.PersonProfile
   alias Prismatic.OSINT.Investigation
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
 
   @doc """
   Start a comprehensive OSINT investigation on a person.
@@ -54,15 +55,21 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
   """
   def start_investigation(person_name, opts \\ []) when is_binary(person_name) do
     Logger.info("Starting investigation: #{person_name}")
+    start_time = System.monotonic_time(:millisecond)
 
     with {:ok, profile} <- create_or_get_profile(person_name, opts),
          {:ok, investigation} <- create_investigation_record(profile, opts),
+         :ok <- emit_investigation_enqueued(investigation, profile, opts),
          :ok <- broadcast_investigation_started(profile, investigation),
-         :ok <- run_collectors(profile, opts) do
+         :ok <- run_collectors(profile, investigation, opts) do
+      duration_ms = System.monotonic_time(:millisecond) - start_time
+      emit_investigation_finished(investigation, profile, duration_ms, :ok)
       Logger.info("Investigation started successfully for #{profile.full_name}")
       {:ok, Repo.reload(profile)}
     else
       {:error, reason} = error ->
+        duration_ms = System.monotonic_time(:millisecond) - start_time
+        emit_investigation_failed(person_name, reason, duration_ms, opts)
         Logger.error("Investigation failed for #{person_name}: #{inspect(reason)}")
         error
     end
@@ -125,11 +132,14 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
   - Parliamentary records
   - Financial declarations
   """
-  def run_collectors(profile, opts) do
+  def run_collectors(profile, investigation, opts) do
     operation_profile = Keyword.get(opts, :operation_profile, :comprehensive)
     collectors = get_collectors_for_profile(operation_profile)
 
     Logger.info("Running #{length(collectors)} collectors for #{profile.full_name}")
+
+    # Emit step_started for collectors phase
+    emit_collectors_started(investigation, profile, collectors)
 
     # Run collectors in parallel with proper error handling
     tasks =
@@ -137,11 +147,20 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
         Task.async(fn ->
           try do
             Logger.debug("Starting collector: #{inspect(collector_module)}")
+            # Emit individual collector step_started
+            emit_collector_started(investigation, profile, collector_module)
+
             result = collector_module.collect(profile)
+
+            # Emit individual collector step_finished
+            emit_collector_finished(investigation, profile, collector_module, result)
             Logger.debug("Collector completed: #{inspect(collector_module)}")
             {:ok, collector_module, result}
           rescue
             error ->
+              # Emit individual collector step_failed
+              emit_collector_failed(investigation, profile, collector_module, error)
+
               Logger.error(
                 "Collector #{inspect(collector_module)} failed: #{Exception.message(error)}"
               )
@@ -166,6 +185,9 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
     Logger.info(
       "Collectors finished for #{profile.full_name}: #{successful} successful, #{failed} failed"
     )
+
+    # Emit step_finished for collectors phase
+    emit_collectors_finished(investigation, profile, successful, failed)
 
     :ok
   end
@@ -481,5 +503,166 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
     File.write!(output_path, json)
     Logger.info("Report exported to #{output_path}")
     {:ok, output_path}
+  end
+
+  # Mycelial Event Emission Functions
+
+  defp emit_investigation_enqueued(investigation, profile, opts) do
+    RuntimeAdapter.step_enqueued(
+      investigation.id,
+      investigation.id,
+      :person_investigation_orchestrator,
+      "person-investigation-#{profile.id}",
+      %{
+        person_name: profile.full_name,
+        person_id: profile.id,
+        political_party: profile.political_party,
+        operation_profile: Keyword.get(opts, :operation_profile, :comprehensive),
+        priority: Keyword.get(opts, :priority, :normal)
+      }
+    )
+
+    :ok
+  end
+
+  defp emit_investigation_finished(investigation, profile, duration_ms, status) do
+    RuntimeAdapter.step_finished(
+      investigation.id,
+      investigation.id,
+      to_string(status),
+      %{
+        person_name: profile.full_name,
+        person_id: profile.id
+      },
+      duration_ms,
+      :person_investigation_orchestrator,
+      "person-investigation-#{profile.id}"
+    )
+
+    :ok
+  end
+
+  defp emit_investigation_failed(person_name, reason, duration_ms, opts) do
+    # Generate a temporary ID for failed investigation
+    temp_id = "failed-#{System.unique_integer([:positive])}"
+
+    RuntimeAdapter.step_failed(
+      temp_id,
+      temp_id,
+      inspect(reason),
+      %{
+        person_name: person_name,
+        operation_profile: Keyword.get(opts, :operation_profile, :comprehensive),
+        duration_ms: duration_ms
+      },
+      :person_investigation_orchestrator,
+      "person-investigation-#{person_name}"
+    )
+
+    :ok
+  end
+
+  defp emit_collectors_started(investigation, profile, collectors) do
+    RuntimeAdapter.step_started(
+      investigation.id,
+      "#{investigation.id}-collectors",
+      :person_investigation_orchestrator,
+      "person-investigation-#{profile.id}",
+      %{
+        person_name: profile.full_name,
+        collector_count: length(collectors),
+        collectors: Enum.map(collectors, &inspect/1)
+      }
+    )
+
+    :ok
+  end
+
+  defp emit_collectors_finished(investigation, profile, successful, failed) do
+    RuntimeAdapter.step_finished(
+      investigation.id,
+      "#{investigation.id}-collectors",
+      "ok",
+      %{
+        person_name: profile.full_name,
+        successful_count: successful,
+        failed_count: failed,
+        total_collectors: successful + failed
+      },
+      nil,
+      :person_investigation_orchestrator,
+      "person-investigation-#{profile.id}"
+    )
+
+    :ok
+  end
+
+  defp emit_collector_started(investigation, profile, collector_module) do
+    collector_name = collector_module |> Module.split() |> List.last()
+
+    RuntimeAdapter.step_started(
+      investigation.id,
+      "#{investigation.id}-collector-#{collector_name}",
+      :person_investigation_orchestrator,
+      "person-investigation-#{profile.id}",
+      %{
+        person_name: profile.full_name,
+        collector: collector_name,
+        collector_module: inspect(collector_module)
+      }
+    )
+
+    :ok
+  end
+
+  defp emit_collector_finished(investigation, profile, collector_module, result) do
+    collector_name = collector_module |> Module.split() |> List.last()
+
+    RuntimeAdapter.step_finished(
+      investigation.id,
+      "#{investigation.id}-collector-#{collector_name}",
+      "ok",
+      %{
+        person_name: profile.full_name,
+        collector: collector_name,
+        result_summary: summarize_collector_result(result)
+      },
+      nil,
+      :person_investigation_orchestrator,
+      "person-investigation-#{profile.id}"
+    )
+
+    :ok
+  end
+
+  defp emit_collector_failed(investigation, profile, collector_module, error) do
+    collector_name = collector_module |> Module.split() |> List.last()
+
+    RuntimeAdapter.step_failed(
+      investigation.id,
+      "#{investigation.id}-collector-#{collector_name}",
+      Exception.message(error),
+      %{
+        person_name: profile.full_name,
+        collector: collector_name,
+        error_type: error.__struct__ |> to_string()
+      },
+      :person_investigation_orchestrator,
+      "person-investigation-#{profile.id}"
+    )
+
+    :ok
+  end
+
+  defp summarize_collector_result(result) when is_map(result) do
+    Map.take(result, [:record_count, :status, :data_collected])
+  end
+
+  defp summarize_collector_result(result) when is_list(result) do
+    %{record_count: length(result), type: :list}
+  end
+
+  defp summarize_collector_result(_result) do
+    %{status: :collected}
   end
 end

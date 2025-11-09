@@ -39,11 +39,11 @@ defmodule PrismaticWeb.LLM.HubLiveTest do
       {:ok, view, _html} = live(conn, ~p"/llm/#{@default_provider}")
 
       # Should be subscribed to presence and societies topics
-      assert PrismaticWeb.PubSub
+      assert Prismatic.PubSub
              |> Phoenix.PubSub.subscribers("llm:presence")
              |> length() > 0
 
-      assert PrismaticWeb.PubSub
+      assert Prismatic.PubSub
              |> Phoenix.PubSub.subscribers("llm:societies")
              |> length() > 0
     end

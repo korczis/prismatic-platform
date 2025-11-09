@@ -213,14 +213,11 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
   end
 
   defp auto_dismiss(toast_id, duration) do
-    {"ease-in duration-300", "opacity-100 translate-x-0", "opacity-0 translate-x-full"}
-    |> JS.transition(
-      to: "##{toast_id}",
-      time: 300,
-      delay: duration
-    )
-    |> JS.hide(to: "##{toast_id}", delay: duration + 300)
-    |> JS.push("dismiss_toast", value: %{id: toast_id}, delay: duration)
+    # Simple hide without delay - auto-dismiss will be handled by frontend JavaScript
+    # The duration is passed for frontend setTimeout implementation
+    %JS{}
+    |> JS.set_attribute({"data-auto-dismiss", "true"}, to: "##{toast_id}")
+    |> JS.set_attribute({"data-dismiss-delay", "#{duration}"}, to: "##{toast_id}")
   end
 
   # LiveView Helper Functions

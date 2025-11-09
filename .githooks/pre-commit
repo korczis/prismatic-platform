@@ -198,9 +198,65 @@ if ! mix test --quiet; then
 fi
 print_success "All tests passed"
 
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# MANDATORY CONTEXT VALIDATION (ARCHER SUPREME PROTOCOL)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+print_status "MANDATORY CHECK: Session context validation..."
+
+# Check if significant work (multiple files changed) requires context documentation
+MODIFIED_FILES=$(git diff --cached --name-only | wc -l)
+MODIFIED_LOC=$(git diff --cached --stat | tail -1 | grep -o '[0-9]* insertions\|[0-9]* deletions' | grep -o '[0-9]*' | awk '{sum += $1} END {print sum+0}')
+
+if [ "$MODIFIED_FILES" -gt 5 ] || [ "$MODIFIED_LOC" -gt 100 ]; then
+    print_status "Significant changes detected ($MODIFIED_FILES files, ~$MODIFIED_LOC LOC)"
+    print_status "Checking for session context documentation..."
+
+    # Check if session context has been updated recently (within last hour)
+    RECENT_CONTEXT=$(find .claude/session-context/ -name "*.md" -mmin -60 2>/dev/null | wc -l)
+
+    if [ "$RECENT_CONTEXT" -eq 0 ]; then
+        print_warning "CONTEXT PROTOCOL VIOLATION:"
+        print_warning "Significant changes require session context documentation"
+        print_warning ""
+        print_warning "Required: Create context file in .claude/session-context/"
+        print_warning "  Format: YYYY-MM-DD-{description}-session.md"
+        print_warning ""
+        print_warning "To bypass (emergency only): git commit --no-verify"
+        echo ""
+        # Warning only for now - don't block commit yet
+        # exit 1  # Uncomment to enforce strict context requirement
+    else
+        print_success "Recent session context found (last hour)"
+    fi
+else
+    print_success "Minor changes - context documentation optional"
+fi
+
+# Check if TODO elimination has been documented for sessions with TODO changes
+TODO_MODIFIED=$(git diff --cached | grep -c "# TODO" || echo "0")
+if [ "$TODO_MODIFIED" -gt 0 ]; then
+    print_status "TODO changes detected - checking elimination documentation..."
+
+    TODAY=$(date +%Y-%m-%d)
+    TODO_ELIMINATION_FILE=".claude/todo-eliminations/${TODAY}"*"-eliminations.md"
+
+    if ls $TODO_ELIMINATION_FILE 1> /dev/null 2>&1; then
+        print_success "TODO elimination documentation found"
+    else
+        print_warning "TODO ELIMINATION PROTOCOL VIOLATION:"
+        print_warning "TODO changes require elimination documentation"
+        print_warning "Expected: .claude/todo-eliminations/${TODAY}-*-eliminations.md"
+        print_warning ""
+        # Warning only for now
+    fi
+fi
+
+print_success "Context validation completed"
+
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "🏆 ARCHER SUPREME + STATIC ANALYSIS QUALITY GATES: ALL PASSED"
+echo "🏆 ARCHER SUPREME + STATIC ANALYSIS + CONTEXT QUALITY GATES: ALL PASSED"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 print_success "Zero warnings compilation ✅"
 print_success "Credo strict mode compliance ✅"
@@ -210,8 +266,10 @@ print_success "Guard functions (Decimal.*) ✅"
 print_success "TODO format & limits ✅"
 print_success "All tests passing ✅"
 print_success "Code formatting correct ✅"
+print_success "Context validation ✅"
+print_success "TODO elimination tracking ✅"
 echo ""
-echo -e "${GREEN}🎯 COMMIT APPROVED - Legendary code quality + production safety${NC}"
+echo -e "${GREEN}🎯 COMMIT APPROVED - Legendary code quality + production safety + context management${NC}"
 echo ""
 
 exit 0

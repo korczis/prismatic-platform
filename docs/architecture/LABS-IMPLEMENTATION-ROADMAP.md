@@ -182,7 +182,7 @@ This roadmap provides a practical, phased approach to implementing the Labs Fram
      
      def mount(_params, _session, socket) do
        if connected?(socket) do
-         Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:*")
+         Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:*")
        end
        
        socket =

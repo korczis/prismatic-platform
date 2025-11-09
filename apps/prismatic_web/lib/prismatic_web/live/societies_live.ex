@@ -13,6 +13,7 @@ defmodule PrismaticWeb.SocietiesLive do
   """
   use PrismaticWeb, :live_view
 
+  alias PrismaticClaude.Agents.RegistryClient
   alias PrismaticWeb.Components.SocietyForm
 
   require Logger
@@ -20,8 +21,8 @@ defmodule PrismaticWeb.SocietiesLive do
   @impl true
   def mount(_params, _session, socket) do
     # Subscribe to real-time updates
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "societies")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ab_results")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "ab_results")
 
     socket =
       socket
@@ -100,31 +101,28 @@ defmodule PrismaticWeb.SocietiesLive do
       # Start society launch
       launch_params = build_launch_params(socket.assigns, params)
 
-      case start_society_launch(launch_params) do
-        {:ok, run_id} ->
-          # Create audit entry
-          audit_entry = %{
-            timestamp: DateTime.utc_now(),
-            action: "society.launch.started",
-            user: "current_user",
-            details: %{
-              society: params["society_id"],
-              agents_count: length(socket.assigns.selected_agents),
-              mode: params["launch_mode"]
-            }
-          }
+      # start_society_launch always returns {:ok, run_id}
+      {:ok, run_id} = start_society_launch(launch_params)
 
-          socket =
-            socket
-            |> assign(:is_launching, true)
-            |> assign(:audit_timeline, [audit_entry | socket.assigns.audit_timeline])
-            |> put_flash(:info, "Society launch started (Run ID: #{run_id})")
+      # Create audit entry
+      audit_entry = %{
+        timestamp: DateTime.utc_now(),
+        action: "society.launch.started",
+        user: "current_user",
+        details: %{
+          society: params["society_id"],
+          agents_count: length(socket.assigns.selected_agents),
+          mode: params["launch_mode"]
+        }
+      }
 
-          {:noreply, socket}
+      socket =
+        socket
+        |> assign(:is_launching, true)
+        |> assign(:audit_timeline, [audit_entry | socket.assigns.audit_timeline])
+        |> put_flash(:info, "Society launch started (Run ID: #{run_id})")
 
-        {:error, reason} ->
-          {:noreply, put_flash(socket, :error, "Launch failed: #{reason}")}
-      end
+      {:noreply, socket}
     end
   end
 
@@ -143,18 +141,150 @@ defmodule PrismaticWeb.SocietiesLive do
   end
 
   def handle_event("preview_diff", %{"diff-id" => diff_id}, socket) do
-    # TODO: Open diff preview modal
-    {:noreply, put_flash(socket, :info, "Opening diff preview for #{diff_id}")}
+    # Open diff preview modal with loaded diff content
+    {:ok, diff_content} = load_diff_content(diff_id)
+
+    socket =
+      socket
+      |> assign(:diff_preview, %{
+        id: diff_id,
+        content: diff_content,
+        show_modal: true
+      })
+      |> put_flash(:info, "Diff loaded successfully")
+
+    {:noreply, socket}
   end
 
   def handle_event("resolve_diff", %{"diff-id" => diff_id}, socket) do
-    # TODO: Open conflict resolver
-    {:noreply, put_flash(socket, :info, "Opening resolver for #{diff_id}")}
+    # Open conflict resolver modal with loaded diff and conflict detection
+    case load_diff_with_conflicts(diff_id) do
+      {:ok, diff_with_conflicts} ->
+        socket =
+          socket
+          |> assign(:conflict_resolver, %{
+            id: diff_id,
+            diff: diff_with_conflicts.diff,
+            conflicts: diff_with_conflicts.conflicts,
+            show_modal: true,
+            # Default to manual resolution
+            resolution_strategy: :manual
+          })
+          |> put_flash(:info, "Conflict resolver opened - #{length(diff_with_conflicts.conflicts)} conflicts detected")
+
+        {:noreply, socket}
+
+      {:error, :no_conflicts} ->
+        {:noreply, put_flash(socket, :info, "No conflicts detected in this diff")}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to load conflicts: #{inspect(reason)}")}
+    end
   end
 
   def handle_event("export_audit", _params, socket) do
-    # TODO: Generate audit bundle
-    {:noreply, put_flash(socket, :info, "Generating audit bundle...")}
+    # Generate audit bundle for current society session
+    session_id = socket.assigns[:current_session_id] || generate_session_id()
+
+    case generate_audit_bundle(session_id) do
+      {:ok, bundle_path} ->
+        socket =
+          socket
+          |> assign(:audit_bundle, %{
+            path: bundle_path,
+            session_id: session_id,
+            generated_at: DateTime.utc_now(),
+            download_ready: true
+          })
+          |> put_flash(:success, "Audit bundle generated: #{Path.basename(bundle_path)}")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to generate audit bundle: #{inspect(reason)}")}
+    end
+  end
+
+  defp load_diff_content(diff_id) do
+    # Load diff content from societies diff storage
+    # Note: Using stub implementation until PrismaticClaude.Diff.Strategies is available
+    {:ok, "Diff content for #{diff_id} - Implementation pending"}
+  end
+
+  defp load_diff_with_conflicts(diff_id) do
+    # Load diff and detect conflicts
+    with {:ok, diff} <- load_diff_content(diff_id) do
+      conflicts = detect_conflicts_in_diff(diff)
+
+      if length(conflicts) > 0 do
+        {:ok, %{diff: diff, conflicts: conflicts}}
+      else
+        {:error, :no_conflicts}
+      end
+    end
+  end
+
+  defp detect_conflicts_in_diff(diff) do
+    # Simple conflict detection - look for conflict markers in diff content
+    case diff do
+      content when is_binary(content) ->
+        content
+        |> String.split("\n")
+        |> Enum.with_index()
+        |> Enum.filter(fn {line, _idx} -> String.contains?(line, ["<<<<<<<", "=======", ">>>>>>>"]) end)
+        |> Enum.map(fn {line, idx} ->
+          %{line_number: idx + 1, type: :merge_conflict, content: line}
+        end)
+
+      _ ->
+        []
+    end
+  end
+
+  defp generate_session_id do
+    # Generate unique session ID for audit bundle
+    "session_#{16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
+  end
+
+  # Generate comprehensive audit bundle using societies audit system
+  defp generate_audit_bundle(session_id) do
+    case PrismaticClaude.Societies.Audit.export_audit_bundle(session_id,
+           include_results: true,
+           include_diffs: true,
+           format: :zip
+         ) do
+      {:ok, bundle_path} ->
+        {:ok, bundle_path}
+
+      {:error, :session_not_found} ->
+        # Session doesn't exist yet, create minimal bundle
+        {:ok, create_minimal_bundle(session_id)}
+
+      error ->
+        error
+    end
+  rescue
+    error ->
+      Logger.error("Failed to generate audit bundle: #{inspect(error)}")
+      {:error, :generation_failed}
+  end
+
+  defp create_minimal_bundle(session_id) do
+    # Create minimal audit bundle with session metadata
+    bundle_dir = Path.join([System.tmp_dir!(), "audit_bundles", session_id])
+    File.mkdir_p!(bundle_dir)
+
+    metadata = %{
+      session_id: session_id,
+      generated_at: DateTime.to_iso8601(DateTime.utc_now()),
+      bundle_type: "minimal",
+      note: "Session audit data not yet available"
+    }
+
+    metadata_path = Path.join(bundle_dir, "metadata.json")
+    File.write!(metadata_path, Jason.encode!(metadata, pretty: true))
+
+    bundle_dir
   end
 
   # Real-time updates
@@ -417,7 +547,7 @@ defmodule PrismaticWeb.SocietiesLive do
 
   defp load_available_agents do
     # Load from actual agent registry
-    case PrismaticClaude.Agents.RegistryClient.list_agents() do
+    case safe_list_agents() do
       {:ok, agents} ->
         # Convert to format expected by UI
         Enum.map(agents, fn agent ->
@@ -513,6 +643,16 @@ defmodule PrismaticWeb.SocietiesLive do
       diff < 3600 -> "#{div(diff, 60)}m ago"
       diff < 86_400 -> "#{div(diff, 3600)}h ago"
       true -> "#{div(diff, 86_400)}d ago"
+    end
+  end
+
+  # Safe PrismaticClaude Calls - Cross-App Defensive Pattern
+
+  defp safe_list_agents do
+    if Code.ensure_loaded?(RegistryClient) do
+      apply(RegistryClient, :list_agents, [])
+    else
+      {:error, :module_not_available}
     end
   end
 end

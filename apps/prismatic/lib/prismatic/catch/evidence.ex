@@ -29,6 +29,9 @@ defmodule Prismatic.Catch.Evidence do
     field :meta, :map
     # OCR/URL fetch result
     field :extracted_text, :string
+    # Soft delete support (PLAT-2028)
+    field :deleted_at, :utc_datetime_usec
+    field :status, Ecto.Enum, values: [:active, :deleted, :archived], default: :active
 
     belongs_to :case, Prismatic.Catch.Case
 
@@ -51,9 +54,20 @@ defmodule Prismatic.Catch.Evidence do
   """
   def changeset(evidence, attrs) do
     evidence
-    |> cast(attrs, [:type, :source_url, :file_key, :sha256, :meta, :extracted_text, :case_id])
+    |> cast(attrs, [
+      :type,
+      :source_url,
+      :file_key,
+      :sha256,
+      :meta,
+      :extracted_text,
+      :case_id,
+      :deleted_at,
+      :status
+    ])
     |> validate_required([:type, :case_id])
     |> validate_inclusion(:type, @types)
+    |> validate_inclusion(:status, [:active, :deleted, :archived])
     |> validate_length(:source_url, max: 2048)
     |> validate_length(:file_key, max: 1024)
     |> validate_length(:sha256, is: 64)

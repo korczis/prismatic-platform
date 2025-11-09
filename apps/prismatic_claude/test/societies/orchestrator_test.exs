@@ -178,7 +178,7 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
   describe "progress tracking" do
     test "emits progress events for run updates" do
       # Subscribe to progress events
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "societies")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies")
 
       plan = build_valid_plan()
       {:ok, session_id} = Orchestrator.launch_society(plan)

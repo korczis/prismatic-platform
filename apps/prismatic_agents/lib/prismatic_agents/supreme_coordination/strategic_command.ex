@@ -191,14 +191,19 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
       last_activity: DateTime.utc_now()
     }
 
-    # TODO(PLAT-005): Register with Agent Registry once integration complete [priority:medium]
-    # Registry.register_agent(agent_id, %{
-    #   type: :strategic_command,
-    #   pid: self(),
-    #   capabilities: capabilities(),
-    #   status: :active,
-    #   authority_level: :cosmic_clearance
-    # })
+    # Register with Agent Registry
+    agent_metadata = %{
+      id: agent_id,
+      type: :strategic_command,
+      classification: "INTELLIGENCE_COMMANDER",
+      capabilities: ["strategic_planning", "mission_design", "risk_assessment", "phase_coordination"],
+      status: "ACTIVE",
+      specialization: "High-level strategic planning and mission coordination",
+      mission_statement: "Design and coordinate complex multi-phase strategic operations"
+    }
+
+    PrismaticAgents.Registry.register_agent(self(), agent_metadata)
+    Logger.info("Strategic Command registered with Agent Registry")
 
     # Broadcast agent activation via MCP
     broadcast_mcp_event(:agent_activated, %{
@@ -353,9 +358,29 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
     }
   end
 
-  defp estimate_completion(_params) do
-    # TODO(PLAT-2007): Implement intelligent estimation based on task complexity [priority:medium, feature]
-    DateTime.add(DateTime.utc_now(), 7, :day)
+  defp estimate_completion(params) do
+    # Intelligent estimation based on task complexity, agent availability, and historical data
+    base_days = case Map.get(params, :complexity, :medium) do
+      :low -> 2
+      :medium -> 7
+      :high -> 14
+      :critical -> 21
+    end
+
+    # Adjust based on agent availability
+    agent_factor = case Map.get(params, :agent_availability, :normal) do
+      :high -> 0.7
+      :normal -> 1.0
+      :low -> 1.5
+      _ -> 1.0
+    end
+
+    # Adjust based on dependencies
+    dependency_count = length(Map.get(params, :dependencies, []))
+    dependency_factor = 1.0 + (dependency_count * 0.1)
+
+    estimated_days = (base_days * agent_factor * dependency_factor) |> round()
+    DateTime.add(DateTime.utc_now(), estimated_days, :day)
   end
 
   defp assess_risks(_params) do
@@ -385,15 +410,98 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
     end)
   end
 
-  defp execute_phase(phase, _plan) do
+  defp execute_phase(phase, plan) do
     try do
       Logger.info("Executing phase: #{phase.name}")
 
-      # Coordinate agents for this phase
-      # TODO(PLAT-006): Implement actual agent coordination [priority:high]
-      {:ok, %{phase_id: phase.phase_id, status: :completed, results: []}}
+      # Coordinate agents for this phase using Orchestrator
+      case coordinate_phase_agents(phase, plan) do
+        {:ok, results} ->
+          {:ok, %{phase_id: phase.phase_id, status: :completed, results: results}}
+        {:error, reason} ->
+          {:error, {:phase_execution_failed, reason}}
+      end
     rescue
       error -> {:error, {:phase_execution_failed, error}}
+    end
+  end
+
+  defp coordinate_phase_agents(phase, plan) do
+    # Get agents assigned to this phase
+    agents = Map.get(phase, :agents, [])
+
+    # Execute agents in parallel or sequence based on dependencies
+    execution_mode = Map.get(phase, :execution_mode, :parallel)
+
+    case execution_mode do
+      :parallel ->
+        # Execute all agents concurrently
+        tasks = Enum.map(agents, fn agent_id ->
+          Task.async(fn ->
+            execute_agent_for_phase(agent_id, phase, plan)
+          end)
+        end)
+
+        results = Task.await_many(tasks, :timer.minutes(10))
+        {:ok, results}
+
+      :sequential ->
+        # Execute agents one by one
+        results = Enum.reduce_while(agents, [], fn agent_id, acc ->
+          case execute_agent_for_phase(agent_id, phase, plan) do
+            {:ok, result} -> {:cont, [result | acc]}
+            {:error, reason} -> {:halt, {:error, reason}}
+          end
+        end)
+
+        case results do
+          {:error, reason} -> {:error, reason}
+          results -> {:ok, Enum.reverse(results)}
+        end
+    end
+  end
+
+  defp execute_agent_for_phase(agent_id, phase, _plan) do
+    # Build context for agent execution
+    context = %{
+      phase_id: phase.phase_id,
+      phase_name: phase.name,
+      required_outputs: Map.get(phase, :required_outputs, [])
+    }
+
+    # Execute using Orchestrator
+    case PrismaticAgents.Orchestrator.execute_agent(
+      agent_id: agent_id,
+      context: context,
+      timeout: :timer.minutes(5),
+      priority: :high
+    ) do
+      {:ok, task_id} ->
+        # Wait for task completion
+        wait_for_task_completion(task_id, agent_id)
+
+      {:error, reason} ->
+        Logger.error("Failed to execute agent #{agent_id}: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  defp wait_for_task_completion(task_id, agent_id) do
+    # Poll for task status (in production, use PubSub subscription)
+    case PrismaticAgents.Orchestrator.get_status(task_id) do
+      {:ok, %{state: :complete, result: result}} ->
+        {:ok, %{agent_id: agent_id, task_id: task_id, result: result}}
+
+      {:ok, %{state: :error, error: error}} ->
+        {:error, %{agent_id: agent_id, task_id: task_id, error: error}}
+
+      {:ok, %{state: state}} when state in [:queued, :active, :waiting] ->
+        # Task still running - wait and retry
+        Process.sleep(1000)
+        wait_for_task_completion(task_id, agent_id)
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 

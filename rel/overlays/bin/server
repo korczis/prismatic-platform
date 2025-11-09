@@ -4,10 +4,9 @@ set -e
 
 cd -P -- "$(dirname -- "$0")"
 
-# Start the release by evaluating code that starts all applications and sleeps
-# This ensures Phoenix and all OTP applications are started before sleeping
-exec ./prismatic eval "
-  Application.ensure_all_started(:prismatic)
-  Application.ensure_all_started(:prismatic_web)
-  :timer.sleep(:infinity)
-"
+# Database already exists and migrations will run on app start via Ecto
+# Skipping manual database creation to avoid startup delays
+
+# Start the release in foreground mode
+# This properly starts the OTP supervision tree with Phoenix endpoint
+exec ./prismatic start

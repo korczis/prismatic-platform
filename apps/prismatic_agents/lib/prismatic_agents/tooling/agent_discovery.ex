@@ -242,21 +242,87 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
   defp load_all_agents do
     agents_dir = Path.join([File.cwd!(), ".claude", "agents"])
 
-    case File.ls(agents_dir) do
-      {:ok, files} ->
+    case File.dir?(agents_dir) do
+      true ->
+        # Recursively find all agent files in subdirectories
+        agent_files = find_all_agent_files_recursive(agents_dir)
+
         agents =
-          files
-          |> Enum.filter(&String.ends_with?(&1, ".md"))
-          |> Enum.map(&Path.join(agents_dir, &1))
+          agent_files
           |> Enum.map(&load_agent_file/1)
           |> Enum.filter(&match?({:ok, _}, &1))
           |> Enum.map(fn {:ok, agent} -> agent end)
 
         {:ok, agents}
 
-      error ->
-        error
+      false ->
+        {:error, :agents_directory_not_found}
     end
+  end
+
+  defp find_all_agent_files_recursive(directory) do
+    # Get all .md files in current directory (excluding documentation)
+    current_files =
+      Path.join(directory, "*.md")
+      |> Path.wildcard()
+      |> Enum.filter(&File.regular?/1)
+      |> Enum.filter(&is_agent_definition_file?/1)
+
+    # Get all subdirectories
+    subdirs =
+      Path.join(directory, "*")
+      |> Path.wildcard()
+      |> Enum.filter(&File.dir?/1)
+
+    # Recursively get files from subdirectories
+    subdir_files =
+      subdirs
+      |> Enum.flat_map(&find_all_agent_files_recursive/1)
+
+    current_files ++ subdir_files
+  end
+
+  defp is_agent_definition_file?(file_path) do
+    # Exclude non-agent files (documentation, guides, templates, etc.)
+    basename = Path.basename(file_path)
+
+    # Exclude files that are clearly not agent specifications
+    not Enum.any?(
+      [
+        # Documentation files
+        "README",
+        "GUIDE",
+        "INDEX",
+        "CATALOG",
+        "TEMPLATE",
+        "_MIGRATION",
+
+        # Registry and meta files
+        "REGISTRY",
+        "FRONTMATTER",
+        "STANDARD",
+
+        # Architecture and planning docs
+        "ARCHITECTURE",
+        "DEPLOYMENT",
+        "OPTIMIZATION",
+        "COORDINATION",
+        "IMPLEMENTATION",
+
+        # Completion and status files
+        "COMPLETION",
+        "SUMMARY",
+        "PHASE",
+        "SPECIFICATION",
+
+        # Mendel-specific docs (not agent specs)
+        "MENDEL_DEPLOYMENT_GUIDE",
+        "MENDEL_FILES_INDEX"
+      ],
+      fn excluded_pattern ->
+        String.contains?(String.upcase(basename), excluded_pattern)
+      end
+    )
   end
 
   defp load_agent(agent_id) do
@@ -303,10 +369,16 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
 
           String.starts_with?(line, "  - ") ->
             # List item
-            _value = String.trim_leading(line, "  - ")
-            # Append to last key (assumes list follows key)
-            # TODO(PLAT-DISCOVERY-001): Implement proper YAML list parsing
-            acc
+            value = String.trim_leading(line, "  - ")
+            # Append to last key (proper YAML list parsing)
+            case List.last(Map.keys(acc)) do
+              nil ->
+                acc
+              last_key ->
+                current_value = Map.get(acc, last_key, [])
+                list_value = if is_list(current_value), do: current_value ++ [value], else: [value]
+                Map.put(acc, last_key, list_value)
+            end
 
           true ->
             acc

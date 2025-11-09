@@ -561,6 +561,121 @@
           "Circuit breaker implementation"
         ]
       }
+    },
+    "debrief": {
+      "description": "Automatic session debrief with context loading and platform state analysis",
+      "usage": "/debrief [optional: SESSION-DATE or 'latest']",
+      "classification": "CONTEXT_INTELLIGENCE",
+      "file": "debrief.md",
+      "auto_execute": true,
+      "trigger": "session_start",
+      "priority": "P0",
+      "agents": [],
+      "workflow": "context-restoration-workflow",
+      "features": [
+        "Automatic context discovery",
+        "Latest session loading",
+        "Platform state analysis",
+        "Quality score calculation",
+        "TODO count tracking",
+        "Production readiness assessment",
+        "Executive brief generation",
+        "Next steps recommendation"
+      ],
+      "context_sources": [
+        ".claude/session-context/",
+        ".claude/reports/ARCHER-SUPREME-MISSION-ARCHIVE/",
+        ".claude/todo-eliminations/",
+        "MCP Blackboard context frame"
+      ],
+      "examples": [
+        "/debrief",
+        "/debrief latest",
+        "/debrief 2025-11-07"
+      ],
+      "mandatory_startup": {
+        "enabled": true,
+        "enforcement": "P0 - MANDATORY",
+        "description": "Automatically executes on first user message in new session",
+        "trigger_conditions": [
+          "First user message (including 'hi', 'proceed', or any command)",
+          "Zero exceptions - runs on EVERY session start",
+          "Self-executing - no explicit command needed"
+        ]
+      },
+      "report_format": {
+        "type": "executive_brief",
+        "max_words": 300,
+        "sections": [
+          "context_loaded",
+          "quick_summary",
+          "platform_state",
+          "key_deliverables",
+          "outstanding_tickets",
+          "recommended_next_steps"
+        ]
+      }
+    },
+    "rebrief": {
+      "description": "Retrospective briefing over time ranges with aggregated session analysis",
+      "usage": "/rebrief [optional: TIME-RANGE or DATE-FROM]",
+      "classification": "RETROSPECTIVE_INTELLIGENCE",
+      "file": "rebrief.md",
+      "auto_execute": false,
+      "priority": "P1",
+      "agents": [],
+      "workflow": "retrospective-analysis-workflow",
+      "features": [
+        "Multi-session aggregation",
+        "Flexible time range support",
+        "Trend analysis (quality, velocity, productivity)",
+        "Agent utilization breakdown",
+        "Domain focus distribution",
+        "ASCII visualization charts",
+        "Strategic insights generation",
+        "Forward-looking recommendations"
+      ],
+      "time_range_formats": [
+        "Relative: 7d, 14d, 30d, 90d, this-week, last-week, this-month, last-month",
+        "Absolute: 2025-11-01, 2025-11-01..2025-11-07",
+        "Period: 2025-11, 2025-Q4"
+      ],
+      "context_sources": [
+        ".claude/session-context/",
+        ".claude/retrospectives/"
+      ],
+      "examples": [
+        "/rebrief",
+        "/rebrief 7d",
+        "/rebrief 30d",
+        "/rebrief this-week",
+        "/rebrief last-month",
+        "/rebrief 2025-11-01",
+        "/rebrief 2025-11-01..2025-11-07"
+      ],
+      "report_format": {
+        "type": "executive_retrospective",
+        "max_words": 500,
+        "sections": [
+          "executive_summary",
+          "key_metrics",
+          "trend_analysis",
+          "top_accomplishments",
+          "session_timeline",
+          "agent_utilization",
+          "domain_focus",
+          "strategic_insights",
+          "forward_recommendations"
+        ]
+      },
+      "analysis_types": [
+        "Quality trend (improving/stable/declining)",
+        "Velocity trend (TODO eliminations, deliverables)",
+        "Session frequency pattern",
+        "Agent usage distribution",
+        "Domain focus areas",
+        "Productivity indicators"
+      ]
     }
   },
   "workflows": {
@@ -711,6 +826,57 @@
       "coordination": "fofr-supreme-led",
       "time_target": "30-90 minutes",
       "philosophy": "80/20 rule - maximum value with minimum effort"
+    },
+    "context-restoration-workflow": {
+      "description": "Automatic session context restoration with platform intelligence",
+      "phases": [
+        "context-discovery",
+        "session-context-loading",
+        "platform-state-analysis",
+        "executive-brief-generation",
+        "next-steps-recommendation"
+      ],
+      "coordination": "autonomous-execution",
+      "time_target": "< 3 seconds",
+      "priority": "P0-MANDATORY",
+      "auto_trigger": "session_start",
+      "benefits": [
+        "Zero context loss between sessions",
+        "Instant orientation for user and AI",
+        "Seamless continuity across sessions",
+        "Automatic restoration of working context",
+        "No mental overhead for context reload"
+      ]
+    },
+    "retrospective-analysis-workflow": {
+      "description": "Multi-session retrospective analysis with trend intelligence",
+      "phases": [
+        "time-range-parsing",
+        "multi-session-discovery",
+        "aggregated-metrics-calculation",
+        "trend-analysis",
+        "strategic-insights-generation",
+        "retrospective-report-generation"
+      ],
+      "coordination": "autonomous-execution",
+      "time_target": "< 5 seconds (for 20 sessions)",
+      "priority": "P1-STRATEGIC",
+      "benefits": [
+        "Historical trend visibility",
+        "Velocity tracking and optimization",
+        "Strategic pattern identification",
+        "Productivity insights",
+        "Data-driven planning support",
+        "Continuous improvement feedback"
+      ],
+      "analysis_capabilities": [
+        "Quality trend analysis (improving/stable/declining)",
+        "TODO elimination velocity tracking",
+        "Agent utilization patterns",
+        "Domain focus distribution",
+        "Productivity scoring",
+        "Session frequency analysis"
+      ]
     }
   },
   "agent_coordination": {

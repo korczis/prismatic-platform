@@ -11,13 +11,13 @@ IO.puts("")
 defmodule RealtimeTestHelper do
   def broadcast_mcp_event(event_type, message) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "mcp:broadcast",
       {:pubsub_event, event_type, %{message: message, timestamp: DateTime.utc_now()}}
     )
 
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "mcp:system",
       {:pubsub_event, event_type, %{message: message, timestamp: DateTime.utc_now()}}
     )
@@ -33,7 +33,7 @@ defmodule RealtimeTestHelper do
     }
 
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "mcp:chat",
       {:chat_message, message_data}
     )
@@ -49,7 +49,7 @@ defmodule RealtimeTestHelper do
     }
 
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "mcp:coordination",
       {:coordination_message, message_data}
     )
@@ -65,7 +65,7 @@ defmodule RealtimeTestHelper do
     }
 
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "mcp:agents",
       {:agent_progress, progress_data}
     )
@@ -83,7 +83,7 @@ defmodule RealtimeTestHelper do
     }
 
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "mcp:artifacts",
       {:artifact_created, artifact_data}
     )
@@ -91,7 +91,7 @@ defmodule RealtimeTestHelper do
 
   def broadcast_blackboard_event(frame, event_type, data) do
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "blackboard:frames",
       {:frame_created, %{
         id: "frame-#{System.unique_integer([:positive])}",

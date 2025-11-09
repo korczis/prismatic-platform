@@ -188,6 +188,7 @@ defmodule PrismaticWeb.Schemas.Society do
   @doc """
   Creates a new society.
   """
+  @spec create_society(map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def create_society(attrs \\ %{}) do
     %__MODULE__{}
     |> changeset(attrs)
@@ -197,6 +198,7 @@ defmodule PrismaticWeb.Schemas.Society do
   @doc """
   Updates an existing society.
   """
+  @spec update_society(t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def update_society(%__MODULE__{} = society, attrs) do
     society
     |> changeset(attrs)
@@ -206,6 +208,7 @@ defmodule PrismaticWeb.Schemas.Society do
   @doc """
   Deletes a society.
   """
+  @spec delete_society(t()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def delete_society(%__MODULE__{} = society) do
     Repo.delete(society)
   end
@@ -213,6 +216,7 @@ defmodule PrismaticWeb.Schemas.Society do
   @doc """
   Gets a society by ID.
   """
+  @spec get_society!(String.t()) :: t()
   def get_society!(id) do
     Repo.get!(__MODULE__, id)
   end
@@ -220,6 +224,7 @@ defmodule PrismaticWeb.Schemas.Society do
   @doc """
   Gets a society by ID with preloaded associations.
   """
+  @spec get_society_with_associations!(String.t()) :: t()
   def get_society_with_associations!(id) do
     __MODULE__
     |> Repo.get!(id)
@@ -229,6 +234,7 @@ defmodule PrismaticWeb.Schemas.Society do
   @doc """
   Lists all societies.
   """
+  @spec list_societies() :: [t()]
   def list_societies do
     Repo.all(__MODULE__)
   end
@@ -236,6 +242,7 @@ defmodule PrismaticWeb.Schemas.Society do
   @doc """
   Lists societies by status.
   """
+  @spec list_societies_by_status(String.t()) :: [t()]
   def list_societies_by_status(status) do
     Repo.all(from(s in __MODULE__, where: s.status == ^status))
   end
@@ -243,6 +250,7 @@ defmodule PrismaticWeb.Schemas.Society do
   @doc """
   Lists societies by type.
   """
+  @spec list_societies_by_type(String.t()) :: [t()]
   def list_societies_by_type(type) do
     Repo.all(from(s in __MODULE__, where: s.type == ^type))
   end
@@ -250,6 +258,7 @@ defmodule PrismaticWeb.Schemas.Society do
   @doc """
   Lists active societies (not archived or error status).
   """
+  @spec list_active_societies() :: [t()]
   def list_active_societies do
     Repo.all(from(s in __MODULE__, where: s.status in ["created", "active", "idle", "paused"]))
   end
@@ -257,6 +266,7 @@ defmodule PrismaticWeb.Schemas.Society do
   @doc """
   Updates society metrics.
   """
+  @spec update_metrics(t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def update_metrics(%__MODULE__{} = society, metrics) do
     society
     |> changeset(metrics)
@@ -266,6 +276,7 @@ defmodule PrismaticWeb.Schemas.Society do
   @doc """
   Updates last active timestamp.
   """
+  @spec touch_last_active(t()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def touch_last_active(%__MODULE__{} = society) do
     society
     |> changeset(%{last_active_at: DateTime.utc_now()})
@@ -275,6 +286,7 @@ defmodule PrismaticWeb.Schemas.Society do
   @doc """
   Searches societies by name or description.
   """
+  @spec search_societies(String.t()) :: [t()]
   def search_societies(query) when is_binary(query) do
     search_term = "%#{query}%"
 
@@ -284,6 +296,7 @@ defmodule PrismaticWeb.Schemas.Society do
   @doc """
   Gets society statistics.
   """
+  @spec get_society_stats(t()) :: map()
   def get_society_stats(%__MODULE__{} = society) do
     %{
       total_tasks: society.total_tasks,

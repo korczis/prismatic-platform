@@ -53,7 +53,15 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
           updated_at: DateTime.t()
         }
 
-  @derive {Jason.Encoder, except: [:__meta__, :society, :workflow, :parent_execution, :child_executions, :collaborations]}
+  @derive {Jason.Encoder,
+           except: [
+             :__meta__,
+             :society,
+             :workflow,
+             :parent_execution,
+             :child_executions,
+             :collaborations
+           ]}
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 

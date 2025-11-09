@@ -14,6 +14,9 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
 
   alias Prismatic.Validation.Orchestrator
 
+  # ARCHER SUPREME SECURITY: Import form field validator for secure validation orchestration
+  alias PrismaticWeb.Security.FormFieldValidator
+
   require Logger
 
   @impl true
@@ -65,21 +68,50 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
 
   @impl true
   def handle_event("update_form", %{"field" => field, "value" => value}, socket) do
-    form = Map.put(socket.assigns.validation_form, String.to_atom(field), value)
-    {:noreply, assign(socket, :validation_form, form)}
+    # ARCHER SUPREME SECURITY: Validate form field before atom conversion
+    case FormFieldValidator.validate_field(field) do
+      {:ok, field_atom} ->
+        form = Map.put(socket.assigns.validation_form, field_atom, value)
+        {:noreply, assign(socket, :validation_form, form)}
+
+      {:error, :invalid_field} ->
+        Logger.warning("Security violation: Invalid form field attempted",
+          field: field,
+          value: value,
+          valid_fields: FormFieldValidator.valid_fields()
+        )
+
+        {:noreply, put_flash(socket, :error, "Invalid form field: #{field}")}
+    end
   end
 
   @impl true
   def handle_event("submit_validation", _params, socket) do
     form = socket.assigns.validation_form
 
-    request = %{
-      investigation_id: form.investigation_id,
-      validation_type: String.to_atom(form.validation_type),
-      inputs: build_inputs(form),
-      options: []
-    }
+    # ARCHER SUPREME SECURITY: Validate validation type before atom conversion
+    case FormFieldValidator.validate_validation_type(form.validation_type) do
+      {:ok, validation_type_atom} ->
+        request = %{
+          investigation_id: form.investigation_id,
+          validation_type: validation_type_atom,
+          inputs: build_inputs(form),
+          options: []
+        }
 
+        execute_validation(socket, request)
+
+      {:error, :invalid_validation_type} ->
+        Logger.warning("Security violation: Invalid validation type attempted",
+          validation_type: form.validation_type,
+          valid_validation_types: FormFieldValidator.valid_validation_types()
+        )
+
+        {:noreply, put_flash(socket, :error, "Invalid validation type: #{form.validation_type}")}
+    end
+  end
+
+  defp execute_validation(socket, request) do
     case Orchestrator.validate(request) do
       {:ok, session_id} ->
         Logger.info("Validation submitted", session_id: session_id)

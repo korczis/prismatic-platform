@@ -146,13 +146,54 @@ defmodule PrismaticWeb.API.AuthController do
   end
 
   @doc """
-  Logout user by invalidating token (optional endpoint).
-  Client should discard tokens on logout.
+  Logout user by invalidating token.
+
+  Extracts token from Authorization header, adds it to blacklist, and confirms logout.
+  Client should still discard tokens on logout for defense in depth.
+
+  PLAT-2001: ✅ IMPLEMENTED - Token blacklist integration
   """
   def logout(conn, _params) do
-    # TODO(PLAT-2001): Implement token blacklist if needed [priority:low, security]
-    Logger.info("API logout")
+    Logger.info("API logout with token revocation")
 
-    json(conn, %{message: "Logged out successfully"})
+    case get_req_header(conn, "authorization") do
+      ["Bearer " <> token] ->
+        # Extract expiration from token claims (if available)
+        expires_at = extract_token_expiration(token)
+
+        # Revoke token via blacklist
+        PrismaticWeb.Auth.TokenBlacklist.revoke_token(token, expires_at)
+
+        Logger.info("Token successfully revoked and blacklisted")
+
+        json(conn, %{
+          message: "Logged out successfully",
+          token_revoked: true
+        })
+
+      _ ->
+        # No token provided, but still return success
+        # (client-side token disposal is sufficient)
+        json(conn, %{
+          message: "Logged out successfully",
+          token_revoked: false
+        })
+    end
+  end
+
+  # Extract expiration timestamp from JWT claims
+  defp extract_token_expiration(token) do
+    case Joken.peek_claims(token) do
+      {:ok, %{"exp" => exp}} when is_integer(exp) ->
+        DateTime.from_unix!(exp)
+
+      _ ->
+        # Default to 1 hour from now if we can't extract expiration
+        DateTime.add(DateTime.utc_now(), 3600, :second)
+    end
+  rescue
+    _ ->
+      # Fallback expiration
+      DateTime.add(DateTime.utc_now(), 3600, :second)
   end
 end

@@ -154,8 +154,14 @@ defmodule PrismaticWeb.Billing.PricingLive do
           }
         }
 
-        {:error, reason} = Stripe.Session.create(session_params)
-        {:error, reason}
+        case Stripe.Session.create(session_params) do
+          {:ok, session} ->
+            # Redirect to Stripe Checkout
+            {:ok, session.url}
+
+          {:error, reason} ->
+            {:error, reason}
+        end
       end
     end
   end

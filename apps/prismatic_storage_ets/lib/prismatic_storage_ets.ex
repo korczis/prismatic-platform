@@ -667,9 +667,21 @@ defmodule PrismaticStorageEts do
   end
 
   defp cleanup_loop(table, interval) do
-    Process.sleep(interval)
-    cleanup_expired_entries(table)
-    cleanup_loop(table, interval)
+    # Non-blocking delay using Process.send_after instead of Process.sleep
+    receive do
+      :cleanup_tick ->
+        cleanup_expired_entries(table)
+        schedule_cleanup_tick(interval)
+        cleanup_loop(table, interval)
+    after
+      interval ->
+        cleanup_expired_entries(table)
+        cleanup_loop(table, interval)
+    end
+  end
+
+  defp schedule_cleanup_tick(interval) do
+    Process.send_after(self(), :cleanup_tick, interval)
   end
 
   defp cleanup_expired_entries(table) do

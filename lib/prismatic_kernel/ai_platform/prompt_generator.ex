@@ -62,8 +62,8 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   @impl true
   def init(opts) do
     # Subscribe to relevant events
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "prompt_library:*")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "llm_hub:executions")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "prompt_library:*")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_hub:executions")
 
     state = %{
       status: :initializing,

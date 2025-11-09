@@ -20,9 +20,9 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to operation updates for real-time status
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:operations")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:metrics")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "ops:executions")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:operations")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:executions")
 
       # Start periodic refresh for real-time updates
       schedule_periodic_refresh()
@@ -31,7 +31,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
     # Test user (following BlackOpsLive pattern)
     user = %{
       id: "test_user_id",
-      email: "korczis@gmail.com",
+      email: "test@example.com",
       name: "Tomas Korcak",
       role: "admin",
       clearance_level: "top_secret"

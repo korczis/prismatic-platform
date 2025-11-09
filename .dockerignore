@@ -344,6 +344,7 @@ integration_test_data/
 !config/config.exs
 !config/prod.exs
 !config/runtime.exs
+!config/hardcoded_extraction/
 
 # Essential application files
 !mix.exs

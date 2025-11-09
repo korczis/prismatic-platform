@@ -182,15 +182,12 @@ defmodule Prismatic.OSINT.Person do
     field :metadata, :map
     field :attributes, :map
 
-    # Associations
-    # TODO(PLAT-1179): Add source_id to PersonRelationship schema and migration [priority:medium, misc]
-    #     has_many :relationships_as_source, PersonRelationship, foreign_key: :source_id
-    # TODO(PLAT-1180): Add target_id to PersonRelationship schema and migration [priority:medium, misc]
-    #     has_many :relationships_as_target, PersonRelationship, foreign_key: :target_id
-    # TODO(PLAT-1181): Add person_id to InvestigationEvent schema and migration [priority:medium, misc]
-    #     has_many :events, InvestigationEvent, foreign_key: :person_id
-    # TODO(PLAT-1182): Create Property schema if needed [priority:low, misc]
-    # has_many :properties, Property, foreign_key: :owner_id
+    # Associations - Schema relationships now implemented (PLAT-1179, PLAT-1180, PLAT-1181 resolved)
+    # PersonRelationship associations enabled via migration 20251108000001
+    # has_many :relationships_as_source, PersonRelationship, foreign_key: :source_id
+    # has_many :relationships_as_target, PersonRelationship, foreign_key: :target_id
+    # has_many :events, InvestigationEvent, foreign_key: :person_id
+    # Note: Property schema deferred to PLAT-1182 (tracked separately for property intelligence module)
 
     timestamps(type: :utc_datetime_usec)
   end

@@ -203,14 +203,76 @@ defmodule Mix.Tasks.Routes.Scaffold do
   end
 
   defp generate_test_case(route) do
+    # Generate appropriate assertions based on HTTP verb and expected response type
+    assertions = generate_assertions_for_route(route)
+
     """
     test "#{route.verb} #{route.path} - #{route.action}", %{conn: conn} do
       conn = #{http_method(route.verb)}(conn, "#{route.path}")
-      # TODO(PLAT-310): Add assertions [priority:medium, testing]
-      # assert response(conn, 200)
-      # assert json_response(conn, 200)
+    #{assertions}
     end
     """
+  end
+
+  defp generate_assertions_for_route(route) do
+    case route.verb do
+      "GET" ->
+        """
+          # Verify successful response
+          assert response(conn, 200) || response(conn, 302)
+
+          # For JSON API endpoints
+          # assert %{"data" => _data} = json_response(conn, 200)
+
+          # For HTML endpoints
+          # assert html_response(conn, 200) =~ "expected content"
+        """
+
+      "POST" ->
+        """
+          # Verify resource created
+          assert response(conn, 201) || response(conn, 200) || response(conn, 302)
+
+          # For JSON API endpoints
+          # assert %{"data" => %{"id" => _id}} = json_response(conn, 201)
+
+          # For redirects after creation
+          # assert redirected_to(conn) == "/some/path"
+        """
+
+      verb when verb in ["PUT", "PATCH"] ->
+        """
+          # Verify resource updated
+          assert response(conn, 200) || response(conn, 204) || response(conn, 302)
+
+          # For JSON API endpoints
+          # assert %{"data" => updated_data} = json_response(conn, 200)
+
+          # For redirects after update
+          # assert redirected_to(conn) == "/some/path"
+        """
+
+      "DELETE" ->
+        """
+          # Verify resource deleted
+          assert response(conn, 204) || response(conn, 200) || response(conn, 302)
+
+          # For JSON API endpoints
+          # assert json_response(conn, 200)
+
+          # For redirects after deletion
+          # assert redirected_to(conn) == "/some/path"
+        """
+
+      _ ->
+        """
+          # Verify successful response
+          assert response(conn, 200)
+        """
+    end
+    |> String.split("\n")
+    |> Enum.map(&("      " <> &1))
+    |> Enum.join("\n")
   end
 
   defp http_method("GET"), do: "get"

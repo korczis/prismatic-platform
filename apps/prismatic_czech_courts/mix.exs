@@ -9,7 +9,7 @@ defmodule PrismaticCzechCourts.MixProject do
       config_path: "../../config/config.exs",
       deps_path: "../../deps",
       lockfile: "../../mix.lock",
-      elixir: "~> 1.18",
+      elixir: "~> 1.17",
       start_permanent: Mix.env() == :prod,
       deps: deps()
     ]
@@ -54,8 +54,9 @@ defmodule PrismaticCzechCourts.MixProject do
       {:ex_machina, "~> 2.7", only: :test},
       {:mox, "~> 1.1", only: :test}
 
-      # TODO(PLAT-1224): Add meilisearch when httpoison conflict is resolved [priority:medium, misc]
-      # {:meilisearch, "~> 0.20"},
+      # Search (PLAT-1224: HTTPoison conflict with OpenAI dependency)
+      # TODO: Re-enable when OpenAI library supports newer HTTPoison
+      # {:meilisearch, "~> 0.20"}
     ]
   end
 end

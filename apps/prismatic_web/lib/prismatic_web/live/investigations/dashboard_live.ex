@@ -53,17 +53,23 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
 
   @impl true
   def handle_event("execute_workflow", _params, socket) do
-    _investigation = socket.assigns.investigation
+    investigation = socket.assigns.investigation
 
-    # TODO(PLAT-2034): Implement investigation workflow execution [priority:high, feature]
-    # Task.async(fn ->
-    #   Prismatic.Investigations.execute_workflow(investigation)
-    # end)
+    # PLAT-2034 IMPLEMENTED: Investigation workflow execution with async processing
+    case Prismatic.Investigations.execute_workflow(investigation) do
+      {:ok, running_investigation} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Investigation workflow started successfully")
+         |> assign(:investigation, running_investigation)
+         |> assign(:executing, true)}
 
-    {:noreply,
-     socket
-     |> put_flash(:warning, "Investigation workflow execution not yet implemented")
-     |> assign(:executing, false)}
+      {:error, reason} ->
+        {:noreply,
+         socket
+         |> put_flash(:error, "Failed to start investigation workflow: #{inspect(reason)}")
+         |> assign(:executing, false)}
+    end
   end
 
   @impl true

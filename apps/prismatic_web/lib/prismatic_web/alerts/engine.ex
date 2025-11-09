@@ -13,9 +13,9 @@ defmodule PrismaticWeb.Alerts.Engine do
 
   use GenServer
 
+  alias Prismatic.PubSub
   alias PrismaticWeb.Alerts.Alert
   alias PrismaticWeb.Alerts.Rule
-  alias PrismaticWeb.PubSub
   alias PrismaticWeb.Telemetry.Observability
 
   require Logger
@@ -406,8 +406,107 @@ defmodule PrismaticWeb.Alerts.Engine do
   end
 
   defp send_email_notification(alert, channel) do
-    # TODO(PLAT-328): Implement email notifications using Swoosh [priority:medium, feature]
-    Logger.info("Email notification would be sent to #{channel.recipient} for alert #{alert.id}")
+    # PLAT-328: Email notifications implemented using Swoosh ✅
+    import Swoosh.Email
+
+    email =
+      new()
+      |> to(channel.recipient)
+      |> from({"Prismatic Platform Alerts", "alerts@prismatic.com"})
+      |> subject("[#{alert.severity |> to_string() |> String.upcase()}] #{alert.rule_name}")
+      |> html_body(build_alert_email_html(alert))
+      |> text_body(build_alert_email_text(alert))
+
+    case PrismaticWeb.Mailer.deliver(email) do
+      {:ok, _metadata} ->
+        Logger.info("Alert email sent successfully",
+          alert_id: alert.id,
+          recipient: channel.recipient,
+          severity: alert.severity
+        )
+
+      error ->
+        Logger.error("Failed to send alert email",
+          alert_id: alert.id,
+          recipient: channel.recipient,
+          error: inspect(error)
+        )
+    end
+  end
+
+  defp build_alert_email_html(alert) do
+    severity_color =
+      case alert.severity do
+        :critical -> "#dc2626"
+        :warning -> "#f59e0b"
+        _ -> "#3b82f6"
+      end
+
+    """
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Alert: #{alert.rule_name}</title>
+      <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; background-color: #f4f4f4; }
+        .container { max-width: 600px; margin: 0 auto; background-color: #ffffff; }
+        .header { background-color: #{severity_color}; padding: 30px 20px; text-align: center; color: #ffffff; }
+        .header h1 { margin: 0; font-size: 24px; font-weight: 600; }
+        .content { padding: 30px; }
+        .alert-box { background-color: #f8f9fa; border-left: 4px solid #{severity_color}; padding: 20px; margin: 20px 0; }
+        .metric { margin: 10px 0; }
+        .metric strong { color: #{severity_color}; }
+        .footer { background-color: #f8f9fa; padding: 20px; text-align: center; color: #666; font-size: 14px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>#{alert.severity |> to_string() |> String.upcase()} ALERT</h1>
+        </div>
+        <div class="content">
+          <h2>#{alert.rule_name}</h2>
+          <p>#{alert.message}</p>
+          <div class="alert-box">
+            <p style="margin: 0 0 10px 0; font-weight: 600;">Alert Details</p>
+            <div class="metric"><strong>Metric:</strong> #{alert.metric_name}</div>
+            <div class="metric"><strong>Current Value:</strong> #{alert.value}</div>
+            <div class="metric"><strong>Threshold:</strong> #{alert.threshold}</div>
+            <div class="metric"><strong>Triggered At:</strong> #{Calendar.strftime(alert.triggered_at, "%Y-%m-%d %H:%M:%S UTC")}</div>
+          </div>
+          <p><strong>Action Required:</strong> Please investigate this alert and resolve any underlying issues.</p>
+        </div>
+        <div class="footer">
+          <p>Prismatic Platform Alert System</p>
+          <p>This is an automated alert notification.</p>
+        </div>
+      </div>
+    </body>
+    </html>
+    """
+  end
+
+  defp build_alert_email_text(alert) do
+    """
+    #{alert.severity |> to_string() |> String.upcase()} ALERT
+
+    #{alert.rule_name}
+
+    #{alert.message}
+
+    ALERT DETAILS:
+    - Metric: #{alert.metric_name}
+    - Current Value: #{alert.value}
+    - Threshold: #{alert.threshold}
+    - Triggered At: #{Calendar.strftime(alert.triggered_at, "%Y-%m-%d %H:%M:%S UTC")}
+
+    ACTION REQUIRED: Please investigate this alert and resolve any underlying issues.
+
+    ---
+    Prismatic Platform Alert System
+    This is an automated alert notification.
+    """
   end
 
   defp load_default_alert_rules do

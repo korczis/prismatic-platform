@@ -25,6 +25,9 @@ defmodule PrismaticWeb.Accounts.User do
     field(:mfa_backup_codes_generated_at, :utc_datetime)
     field(:mfa_enabled_at, :utc_datetime)
 
+    # Multi-tenancy association (PLAT-2090)
+    belongs_to(:tenant, PrismaticWeb.Tenants.Tenant, type: :binary_id)
+
     has_many(:api_tokens, PrismaticWeb.Accounts.ApiToken)
     has_many(:role_bindings, PrismaticWeb.Accounts.RoleBinding)
     has_many(:audit_events, PrismaticWeb.Accounts.AuditEvent, foreign_key: :actor_id)

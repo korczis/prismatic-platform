@@ -421,7 +421,7 @@ defmodule PrismaticClaude.Storage do
   Get a value from storage (wrapper for read/2).
   """
   @spec get(String.t(), keyword()) :: {:ok, term()} | {:error, term()}
-  def get(key, opts \\ []) do
+  def get(key, _opts \\ []) do
     [scope | rest] = String.split(key, "/", parts: 2)
     file_key = List.first(rest) || key
 
@@ -460,6 +460,32 @@ defmodule PrismaticClaude.Storage do
 
       {:error, reason, _path} ->
         Logger.error("Storage clear_scope failed: #{scope} - #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  # ===== Unified API compatibility functions =====
+  # Note: get/2, put/3, and append/3 are defined above
+
+  @doc """
+  List keys matching a pattern in storage.
+  """
+  @spec list(String.t(), String.t()) :: {:ok, list(String.t())} | {:error, term()}
+  def list(scope, pattern \\ "*") do
+    dir = Path.join(@root, scope)
+
+    case File.ls(dir) do
+      {:ok, files} ->
+        matching =
+          files
+          |> Enum.filter(&String.match?(&1, ~r/#{Regex.escape(pattern)}/))
+
+        {:ok, matching}
+
+      {:error, :enoent} ->
+        {:ok, []}
+
+      {:error, reason} ->
         {:error, reason}
     end
   end

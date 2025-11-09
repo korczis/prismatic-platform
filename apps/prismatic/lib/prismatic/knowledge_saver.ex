@@ -753,7 +753,8 @@ defmodule Prismatic.KnowledgeSaver do
     encoded_data =
       case format do
         :json -> Jason.encode!(data, pretty: true)
-        :msgpack -> Msgpax.pack!(data)
+        # TODO(PLAT-2060): Add msgpax dependency and re-enable
+        :msgpack -> raise "Msgpack not supported - add msgpax dependency"
         :etf -> :erlang.term_to_binary(data)
       end
 
@@ -768,7 +769,8 @@ defmodule Prismatic.KnowledgeSaver do
       {:ok, content} ->
         case format do
           :json -> Jason.decode(content)
-          :msgpack -> Msgpax.unpack(content)
+          # TODO(PLAT-2060): Add msgpax dependency and re-enable
+          :msgpack -> {:error, :msgpack_not_supported}
           :etf -> {:ok, :erlang.binary_to_term(content)}
         end
 
@@ -880,9 +882,83 @@ defmodule Prismatic.KnowledgeSaver do
     end
   end
 
-  defp update_session_index(_session_state, _summary) do
-    # TODO: Implement session indexing for faster searches
+  defp update_session_index(session_state, summary) do
+    # Update global and daily indexes with session metadata for faster searches
+    storage_dir =
+      Application.get_env(:prismatic, Prismatic.KnowledgeSaver, [])[:storage_dir] ||
+        "priv/snapshots"
+
+    # Extract date components from session started_at or current time
+    date =
+      if session_state.started_at do
+        session_state.started_at
+      else
+        DateTime.utc_now()
+      end
+
+    year = date.year |> Integer.to_string()
+    month = date.month |> Integer.to_string() |> String.pad_leading(2, "0")
+    day = date.day |> Integer.to_string() |> String.pad_leading(2, "0")
+
+    # Daily index path
+    daily_index_path = Path.join([storage_dir, year, month, day, "index.json"])
+
+    # Create index entry
+    index_entry = %{
+      session_id: session_state.session_id,
+      started_at: summary[:started_at],
+      completed_at: summary[:completed_at],
+      duration_ms: summary[:duration_ms],
+      event_count: summary[:event_count],
+      user_id: session_state.user_id,
+      session_type: session_state.session_type,
+      metadata: Map.take(summary, [:reason, :message_count])
+    }
+
+    # Update daily index
+    update_index_file(daily_index_path, index_entry)
+
+    # Update global index
+    global_index_path = Path.join([storage_dir, "index.json"])
+    update_index_file(global_index_path, Map.put(index_entry, :date, "#{year}-#{month}-#{day}"))
+
     :ok
+  rescue
+    error ->
+      Logger.warning("Failed to update session index: #{inspect(error)}")
+      # Non-fatal error
+      :ok
+  end
+
+  defp update_index_file(index_path, new_entry) do
+    # Read existing index or create empty list
+    existing_index =
+      case File.read(index_path) do
+        {:ok, content} ->
+          case Jason.decode(content) do
+            {:ok, entries} when is_list(entries) -> entries
+            _ -> []
+          end
+
+        {:error, :enoent} ->
+          []
+
+        _ ->
+          []
+      end
+
+    # Append new entry (deduplicate by session_id)
+    updated_index = [
+      new_entry
+      | Enum.reject(existing_index, fn e ->
+          Map.get(e, "session_id") == new_entry.session_id ||
+            Map.get(e, :session_id) == new_entry.session_id
+        end)
+    ]
+
+    # Write updated index
+    File.mkdir_p!(Path.dirname(index_path))
+    File.write!(index_path, Jason.encode!(updated_index, pretty: true))
   end
 
   defp calculate_duration(session_state) do
@@ -899,19 +975,187 @@ defmodule Prismatic.KnowledgeSaver do
     Path.join([storage_dir, "**", session_id])
   end
 
-  defp scan_session_directories(_storage_dir) do
-    # TODO: Implement directory scanning for session discovery
-    []
+  defp scan_session_directories(storage_dir) do
+    # Recursively scan storage directory for session directories
+    # Returns list of {session_id, session_path, metadata} tuples
+
+    # Pattern: priv/snapshots/YYYY/MM/DD/session_*/
+    case File.ls(storage_dir) do
+      {:ok, years} ->
+        years
+        |> Enum.flat_map(fn year ->
+          year_path = Path.join(storage_dir, year)
+
+          if File.dir?(year_path) do
+            scan_year_directory(year_path, year)
+          else
+            []
+          end
+        end)
+
+      {:error, _reason} ->
+        []
+    end
   end
 
-  defp filter_sessions(sessions, _opts) do
-    # TODO: Implement session filtering
+  defp scan_year_directory(year_path, year) do
+    case File.ls(year_path) do
+      {:ok, months} ->
+        months
+        |> Enum.flat_map(fn month ->
+          month_path = Path.join(year_path, month)
+
+          if File.dir?(month_path) do
+            scan_month_directory(month_path, year, month)
+          else
+            []
+          end
+        end)
+
+      {:error, _} ->
+        []
+    end
+  end
+
+  defp scan_month_directory(month_path, year, month) do
+    case File.ls(month_path) do
+      {:ok, days} ->
+        days
+        |> Enum.flat_map(fn day ->
+          day_path = Path.join(month_path, day)
+
+          if File.dir?(day_path) do
+            scan_day_directory(day_path, year, month, day)
+          else
+            []
+          end
+        end)
+
+      {:error, _} ->
+        []
+    end
+  end
+
+  defp scan_day_directory(day_path, year, month, day) do
+    case File.ls(day_path) do
+      {:ok, entries} ->
+        entries
+        |> Enum.filter(fn entry ->
+          String.starts_with?(entry, "session_") && File.dir?(Path.join(day_path, entry))
+        end)
+        |> Enum.map(fn session_dir ->
+          session_path = Path.join(day_path, session_dir)
+          session_id = session_dir
+
+          # Try to load metadata
+          metadata = load_session_metadata(session_path)
+
+          {session_id, session_path, Map.put(metadata, :date, "#{year}-#{month}-#{day}")}
+        end)
+
+      {:error, _} ->
+        []
+    end
+  end
+
+  defp load_session_metadata(session_path) do
+    metadata_path = Path.join(session_path, "metadata.json")
+
+    case File.read(metadata_path) do
+      {:ok, content} ->
+        case Jason.decode(content) do
+          {:ok, metadata} -> metadata
+          _ -> %{}
+        end
+
+      _ ->
+        %{}
+    end
+  end
+
+  defp filter_sessions(sessions, opts) do
+    # Filter sessions based on various criteria
     sessions
+    |> filter_by_user_id(Keyword.get(opts, :user_id))
+    |> filter_by_session_type(Keyword.get(opts, :session_type))
+    |> filter_by_date_range(Keyword.get(opts, :start_date), Keyword.get(opts, :end_date))
+    |> filter_by_metadata(Keyword.get(opts, :metadata))
+  end
+
+  defp filter_by_user_id(sessions, nil), do: sessions
+
+  defp filter_by_user_id(sessions, user_id) do
+    Enum.filter(sessions, fn {_id, _path, metadata} ->
+      Map.get(metadata, "user_id") == user_id || Map.get(metadata, :user_id) == user_id
+    end)
+  end
+
+  defp filter_by_session_type(sessions, nil), do: sessions
+
+  defp filter_by_session_type(sessions, session_type) when is_atom(session_type) do
+    Enum.filter(sessions, fn {_id, _path, metadata} ->
+      type = Map.get(metadata, "session_type") || Map.get(metadata, :session_type)
+      to_string(type) == to_string(session_type)
+    end)
+  end
+
+  defp filter_by_date_range(sessions, nil, nil), do: sessions
+
+  defp filter_by_date_range(sessions, start_date, end_date) do
+    Enum.filter(sessions, fn {_id, _path, metadata} ->
+      date_str = Map.get(metadata, "date") || Map.get(metadata, :date)
+
+      if date_str do
+        case Date.from_iso8601(to_string(date_str)) do
+          {:ok, date} ->
+            after_start = if start_date, do: Date.compare(date, start_date) != :lt, else: true
+            before_end = if end_date, do: Date.compare(date, end_date) != :gt, else: true
+            after_start && before_end
+
+          _ ->
+            false
+        end
+      else
+        false
+      end
+    end)
+  end
+
+  defp filter_by_metadata(sessions, nil), do: sessions
+
+  defp filter_by_metadata(sessions, filter_metadata) when is_map(filter_metadata) do
+    Enum.filter(sessions, fn {_id, _path, metadata} ->
+      Enum.all?(filter_metadata, fn {key, value} ->
+        Map.get(metadata, to_string(key)) == value || Map.get(metadata, key) == value
+      end)
+    end)
   end
 
   defp sort_sessions(sessions) do
-    # TODO: Implement session sorting
-    sessions
+    # Sort sessions by started_at timestamp (most recent first)
+    Enum.sort_by(
+      sessions,
+      fn {_id, _path, metadata} ->
+        started_at = Map.get(metadata, "started_at") || Map.get(metadata, :started_at)
+
+        case started_at do
+          dt when is_binary(dt) ->
+            case DateTime.from_iso8601(dt) do
+              {:ok, datetime, _} -> datetime
+              # Fallback for invalid timestamps
+              _ -> ~U[1970-01-01 00:00:00Z]
+            end
+
+          %DateTime{} = dt ->
+            dt
+
+          _ ->
+            ~U[1970-01-01 00:00:00Z]
+        end
+      end,
+      # Most recent first
+      {:desc, DateTime}
+    )
   end
 
   defp apply_pagination(sessions, opts) do

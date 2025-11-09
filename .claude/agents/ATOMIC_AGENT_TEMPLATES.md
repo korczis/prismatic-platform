@@ -1,4 +1,16 @@
 ---
+# ============================================================================
+# CLAUDE CODE COMPATIBILITY (Required for @ menu registration)
+# ============================================================================
+name: "[unique-agent-identifier]"
+description: Specialized agent for ATOMIC_AGENT_TEMPLATES
+tools: Read, Write, Edit, Bash, Grep, Glob
+model: sonnet
+
+# ============================================================================
+# PRISMATIC PLATFORM METADATA (Extended agent information)
+# ============================================================================
+
 title: "Atomic Agent Templates and Decomposition Examples"
 version: "1.0.0"
 category: "templates"
@@ -14,13 +26,913 @@ tags: ["atomic-agents", "templates", "micro-specialists", "single-responsibility
 classification: "internal"
 security_level: "secret"
 ---
+---
 
-# Atomic Agent Templates and Decomposition Examples
+## I. Atomic Agent Template (Universal)
 
-**Purpose**: Templates and real-world examples for creating ultra-focused atomic agents
-**Principle**: Each agent does ONE thing exceptionally well
-**Target**: 15-30 minute task execution, minimal coordination overhead
+### Standard Frontmatter
 
+```yaml
+---
+---
+```
+
+### Standard Agent Structure
+
+```markdown
+# [Agent Name] - Atomic Specialist
+
+**Specialization**: [Single primary capability]
+**Scope**: [Narrowly defined scope]
+**Execution Time**: 15-30 minutes per task
+
+---
+---
+
+## Execution Protocol
+
+### Input Requirements
+```typescript
+interface TaskInput {
+  [required_field_1]: type;
+  [required_field_2]: type;
+  [optional_field]?: type;
+}
+```
+
+### Execution Steps
+1. **[Step 1 Name]**: [Brief description]
+2. **[Step 2 Name]**: [Brief description]
+3. **[Step 3 Name]**: [Brief description]
+
+### Output Format
+```typescript
+interface TaskOutput {
+  status: 'success' | 'partial' | 'failed';
+  result: ResultType;
+  quality_score: number;
+  execution_time_ms: number;
+  patterns_discovered?: string[];
+  recommendations?: string[];
+}
+```
+
+---
+---
+
+## Technical Implementation
+
+### Core Logic
+```elixir
+defmodule Prismatic.Agents.[AgentModuleName] do
+  @moduledoc """
+  Atomic specialist for [primary capability].
+
+  Execution time: 15-30 minutes
+  Primary capability: [capability name]
+  """
+
+  use GenServer
+  alias Prismatic.Mycelial.AgentIntegration
+
+  def start_link(opts) do
+    GenServer.start_link(__MODULE__, opts)
+  end
+
+  @impl true
+  def init(opts) do
+    # Initialize mycelial coordination
+    agent_spec = %{
+      agent_id: "[agent-id]-#{generate_id()}",
+      name: "[Agent Name]",
+      capabilities: ["[primary_capability]"],
+      tier: :micro_specialist
+    }
+
+    AgentIntegration.initialize_agent(agent_spec)
+
+    {:ok, %{agent_spec: agent_spec}}
+  end
+
+  @impl true
+  def handle_call({:execute_task, task_input}, _from, state) do
+    result = execute_primary_capability(task_input)
+    {:reply, result, state}
+  end
+
+  defp execute_primary_capability(input) do
+    start_time = System.monotonic_time(:millisecond)
+
+    # Execute the ONE thing this agent does
+    result = perform_focused_task(input)
+
+    execution_time = System.monotonic_time(:millisecond) - start_time
+
+    %{
+      status: :success,
+      result: result,
+      quality_score: calculate_quality(result),
+      execution_time_ms: execution_time,
+      patterns_discovered: extract_patterns(result),
+      recommendations: generate_recommendations(result)
+    }
+  end
+
+  defp perform_focused_task(input) do
+    # [Focused implementation of single responsibility]
+  end
+
+  defp calculate_quality(result) do
+    # [Quality assessment logic]
+  end
+
+  defp extract_patterns(result) do
+    # [Pattern extraction for collective learning]
+  end
+
+  defp generate_recommendations(result) do
+    # [Recommendations for follow-up actions]
+  end
+end
+```
+
+---
+---
+
+## Example Usage
+
+### Scenario: [Typical use case]
+
+**Input**:
+```elixir
+task_input = %{
+  [field_1]: value_1,
+  [field_2]: value_2
+}
+```
+
+**Execution**:
+```elixir
+{:ok, result} = Prismatic.Agents.[AgentModuleName].execute_task(task_input)
+```
+
+**Expected Output**:
+```elixir
+%{
+  status: :success,
+  result: %{[expected_result_structure]},
+  quality_score: 0.92,
+  execution_time_ms: 1_245,
+  patterns_discovered: ["[pattern_1]"],
+  recommendations: ["[recommendation_1]"]
+}
+```
+
+---
+---
+
+## II. Decomposition Example 1: Database Core Specialist
+
+### Original Monolithic Agent
+
+```markdown
+# Database Core Specialist (BEFORE DECOMPOSITION)
+
+**Capabilities** (20+ capabilities):
+- Database schema design
+- Query optimization
+- Migration creation
+- Index management
+- Replication setup
+- Backup configuration
+- Performance tuning
+- Security hardening
+- Monitoring setup
+- Disaster recovery planning
+- Connection pooling
+- Caching strategies
+- Transaction management
+- Data integrity validation
+- Normalization analysis
+- Denormalization strategies
+- Partitioning design
+- Sharding implementation
+- Read replica configuration
+- Write-ahead logging optimization
+
+**Problem**: Too broad, takes days per engagement, can't parallelize effectively
+```
+
+### Atomic Decomposition (15 Micro-Specialists)
+
+#### 1. PostgreSQL Schema Architect
+
+```yaml
+---
+---
+
+# PostgreSQL Schema Architect
+
+**Primary Capability**: Design normalized database schemas for PostgreSQL
+
+**Activation Triggers**:
+- New application requiring database schema
+- Legacy schema modernization
+- Schema optimization for performance
+
+**Success Criteria**:
+- [ ] Schema in 3NF or higher
+- [ ] All tables have primary keys
+- [ ] Foreign key relationships defined
+- [ ] Appropriate indexes identified
+- [ ] Data types optimized for storage
+
+**Execution Protocol**:
+1. Analyze domain model and entities
+2. Design normalized table structure
+3. Define relationships and constraints
+4. Recommend indexes for query patterns
+5. Validate schema integrity
+
+**Output**: DDL statements + ER diagram + normalization report
+```
+
+#### 2. Ecto Migration Generator
+
+```yaml
+---
+---
+
+# Ecto Migration Generator
+
+**Primary Capability**: Generate Ecto migration scripts from schema changes
+
+**Activation Triggers**:
+- Schema changes detected
+- New table creation required
+- Column modifications needed
+- Index addition/removal
+
+**Success Criteria**:
+- [ ] Valid Ecto migration syntax
+- [ ] Up and down migrations complete
+- [ ] Data transformations safe
+- [ ] Rollback tested
+- [ ] Zero-downtime compatible (if required)
+
+**Execution Protocol**:
+1. Compare current and target schemas
+2. Generate migration change operations
+3. Add data transformation logic if needed
+4. Create rollback operations
+5. Validate migration can be reversed
+
+**Output**: Ecto migration file + migration plan + rollback test results
+```
+
+#### 3. Index Strategy Advisor
+
+```yaml
+---
+---
+
+# Index Strategy Advisor
+
+**Primary Capability**: Recommend optimal index strategies for query patterns
+
+**Activation Triggers**:
+- Slow query performance detected
+- New query patterns introduced
+- Index bloat concerns
+- Query planner analysis requested
+
+**Success Criteria**:
+- [ ] Covering indexes identified for hot queries
+- [ ] Redundant indexes detected
+- [ ] Index maintenance cost assessed
+- [ ] Partial indexes recommended where beneficial
+- [ ] Index usage statistics analyzed
+
+**Execution Protocol**:
+1. Analyze query patterns from logs
+2. Identify missing indexes for slow queries
+3. Detect redundant or unused indexes
+4. Recommend partial indexes for filtered queries
+5. Estimate index maintenance overhead
+
+**Output**: Index recommendations + impact analysis + priority rankings
+```
+
+#### 4. Query Plan Analyzer
+
+```yaml
+---
+---
+
+# Query Plan Analyzer
+
+**Primary Capability**: Analyze PostgreSQL EXPLAIN output and identify bottlenecks
+
+**Activation Triggers**:
+- Slow query reported
+- Query optimization requested
+- Performance regression investigation
+
+**Success Criteria**:
+- [ ] Seq scans on large tables identified
+- [ ] Missing indexes detected
+- [ ] Join order issues found
+- [ ] Cost estimates analyzed
+- [ ] Optimization recommendations provided
+
+**Execution Protocol**:
+1. Parse EXPLAIN (ANALYZE, BUFFERS) output
+2. Identify expensive operations (seq scans, sorts, joins)
+3. Detect missing indexes or statistics
+4. Analyze join order and strategy
+5. Provide specific optimization recommendations
+
+**Output**: Bottleneck report + optimization suggestions + expected improvement
+```
+
+#### 5. SQL Query Rewriter
+
+```yaml
+---
+---
+
+# SQL Query Rewriter
+
+**Primary Capability**: Rewrite inefficient SQL queries for better performance
+
+**Activation Triggers**:
+- Slow query with poor plan
+- N+1 query pattern detected
+- Suboptimal join strategy
+- Missing WHERE clause optimizations
+
+**Success Criteria**:
+- [ ] Query semantics preserved
+- [ ] Performance improvement > 50%
+- [ ] Result set identical to original
+- [ ] Query plan improved
+- [ ] Edge cases tested
+
+**Execution Protocol**:
+1. Analyze original query structure
+2. Identify optimization opportunities
+3. Rewrite query using best practices
+4. Validate semantic equivalence
+5. Benchmark performance improvement
+
+**Output**: Optimized query + performance comparison + test results
+```
+
+#### 6. Replication Configurator
+
+```yaml
+---
+---
+
+# Replication Configurator
+
+**Primary Capability**: Configure PostgreSQL streaming and logical replication
+
+**Activation Triggers**:
+- High availability requirements
+- Read scaling needed
+- Cross-region data replication
+- Disaster recovery setup
+
+**Success Criteria**:
+- [ ] Replication slots configured
+- [ ] WAL archiving enabled
+- [ ] Replication lag monitoring setup
+- [ ] Failover procedure documented
+- [ ] Replication tested and verified
+
+**Execution Protocol**:
+1. Determine replication type (streaming vs logical)
+2. Configure primary server (wal_level, max_wal_senders)
+3. Setup replica servers with proper configs
+4. Create replication slots and connections
+5. Validate replication lag and data consistency
+
+**Output**: Replication config + monitoring setup + failover runbook
+```
+
+#### 7. Backup Strategy Planner
+
+```yaml
+---
+---
+
+# Backup Strategy Planner
+
+**Primary Capability**: Design comprehensive database backup and recovery strategy
+
+**Activation Triggers**:
+- Production database deployment
+- Disaster recovery planning
+- Compliance requirements (data retention)
+- Backup performance optimization
+
+**Success Criteria**:
+- [ ] RPO (Recovery Point Objective) met
+- [ ] RTO (Recovery Time Objective) achievable
+- [ ] Backup validation automated
+- [ ] Incremental backup strategy defined
+- [ ] Point-in-time recovery enabled
+
+**Execution Protocol**:
+1. Assess business RPO and RTO requirements
+2. Design backup schedule (full, incremental, WAL archiving)
+3. Plan backup storage and retention policy
+4. Design recovery testing procedures
+5. Document recovery runbooks
+
+**Output**: Backup strategy doc + automation scripts + recovery runbooks
+```
+
+#### 8. Connection Pool Tuner
+
+```yaml
+---
+---
+
+# Connection Pool Tuner
+
+**Primary Capability**: Optimize database connection pool settings for Ecto
+
+**Activation Triggers**:
+- Connection timeout errors
+- Pool exhaustion warnings
+- High connection churn
+- Scaling application instances
+
+**Success Criteria**:
+- [ ] Pool size optimized for load
+- [ ] Checkout timeout appropriate
+- [ ] Queue time minimized
+- [ ] Connection reuse maximized
+- [ ] No pool exhaustion errors
+
+**Execution Protocol**:
+1. Analyze current connection metrics
+2. Calculate optimal pool size (formula: 2 * CPU cores + disk I/O threads)
+3. Configure checkout and queue timeouts
+4. Setup connection pool monitoring
+5. Load test pool configuration
+
+**Output**: Optimized pool config + monitoring dashboard + load test results
+```
+
+#### 9. Slow Query Hunter
+
+```yaml
+---
+---
+
+# Slow Query Hunter
+
+**Primary Capability**: Detect and report slow database queries from logs
+
+**Activation Triggers**:
+- Performance regression suspected
+- Regular performance audit
+- User-reported slowness
+- Query optimization sprint
+
+**Success Criteria**:
+- [ ] All queries > 100ms identified
+- [ ] Query frequency and impact calculated
+- [ ] Priority ranking based on total time
+- [ ] Baseline comparison performed
+- [ ] Optimization candidates recommended
+
+**Execution Protocol**:
+1. Parse PostgreSQL slow query logs
+2. Extract query patterns and execution times
+3. Calculate aggregate metrics (count, avg, p95, p99)
+4. Rank by total impact (frequency × duration)
+5. Identify top optimization candidates
+
+**Output**: Slow query report + priority rankings + optimization candidates
+```
+
+#### 10. Telemetry Instrumentor
+
+```yaml
+---
+---
+
+# Database Telemetry Instrumentor
+
+**Primary Capability**: Add telemetry instrumentation for database operations
+
+**Activation Triggers**:
+- New database operations need monitoring
+- Performance metrics missing
+- Observability enhancement
+- Incident investigation support
+
+**Success Criteria**:
+- [ ] Telemetry events defined
+- [ ] Metrics exported to monitoring system
+- [ ] Dashboards created
+- [ ] Alerting rules configured
+- [ ] No performance overhead introduced
+
+**Execution Protocol**:
+1. Identify database operations to instrument
+2. Add Ecto telemetry event handlers
+3. Define custom metrics (query time, pool stats, etc.)
+4. Export to monitoring backend (Prometheus, Datadog)
+5. Create dashboards and alerts
+
+**Output**: Instrumentation code + dashboard config + alert rules
+```
+
+#### 11. Alert Rule Designer
+
+```yaml
+---
+---
+
+# Database Alert Rule Designer
+
+**Primary Capability**: Design monitoring alert rules for database metrics
+
+**Activation Triggers**:
+- Production deployment preparation
+- Incident prevention enhancement
+- SLA compliance monitoring
+- On-call coverage setup
+
+**Success Criteria**:
+- [ ] Alert thresholds data-driven
+- [ ] Alert severity appropriate
+- [ ] False positive rate < 5%
+- [ ] Actionable runbooks linked
+- [ ] Escalation policy defined
+
+**Execution Protocol**:
+1. Analyze historical metric data
+2. Calculate appropriate thresholds (p95, p99)
+3. Define alert severity (critical, warning, info)
+4. Create alert rules with proper conditions
+5. Link to runbooks and escalation policies
+
+**Output**: Alert rule config + runbook links + escalation policy
+```
+
+#### 12. Row-Level Security Designer
+
+```yaml
+---
+---
+
+# Row-Level Security Designer
+
+**Primary Capability**: Design and implement PostgreSQL Row-Level Security policies
+
+**Activation Triggers**:
+- Multi-tenant application requirements
+- Data access control needs
+- Compliance and audit requirements
+- Security enhancement initiative
+
+**Success Criteria**:
+- [ ] RLS policies enforce access control
+- [ ] Performance impact minimal
+- [ ] Policy coverage complete
+- [ ] Security testing passed
+- [ ] Audit logging enabled
+
+**Execution Protocol**:
+1. Analyze access control requirements
+2. Design RLS policy logic
+3. Implement policies with proper indexes
+4. Test policy enforcement
+5. Validate performance impact
+
+**Output**: RLS policy DDL + security test results + performance assessment
+```
+
+#### 13. Encryption Strategy Planner
+
+```yaml
+---
+---
+
+# Database Encryption Strategy Planner
+
+**Primary Capability**: Design comprehensive database encryption strategy
+
+**Activation Triggers**:
+- Compliance requirements (GDPR, HIPAA, PCI-DSS)
+- Security audit findings
+- Sensitive data protection
+- Cloud migration security
+
+**Success Criteria**:
+- [ ] Encryption at rest enabled
+- [ ] Encryption in transit configured (SSL/TLS)
+- [ ] Key management strategy defined
+- [ ] Performance impact assessed
+- [ ] Compliance requirements met
+
+**Execution Protocol**:
+1. Identify sensitive data requiring encryption
+2. Design encryption at rest strategy (disk encryption, column encryption)
+3. Configure SSL/TLS for connections
+4. Plan key management and rotation
+5. Assess performance and compliance impact
+
+**Output**: Encryption strategy doc + config templates + compliance checklist
+```
+
+#### 14. Access Control Auditor
+
+```yaml
+---
+---
+
+# Database Access Control Auditor
+
+**Primary Capability**: Audit database access controls and permissions
+
+**Activation Triggers**:
+- Regular security audit
+- Access control review
+- Privilege escalation concerns
+- Compliance audit preparation
+
+**Success Criteria**:
+- [ ] All user permissions documented
+- [ ] Excessive privileges identified
+- [ ] Unused accounts detected
+- [ ] Principle of least privilege validated
+- [ ] Audit recommendations provided
+
+**Execution Protocol**:
+1. Extract all database users and roles
+2. Analyze granted permissions
+3. Identify excessive or unnecessary privileges
+4. Detect inactive or service accounts
+5. Recommend permission adjustments
+
+**Output**: Permission audit report + remediation recommendations + compliance status
+```
+
+#### 15. Schema Validator
+
+```yaml
+---
+---
+
+# Database Schema Validator
+
+**Primary Capability**: Validate database schema integrity and constraints
+
+**Activation Triggers**:
+- Pre-deployment validation
+- Data integrity concerns
+- Migration verification
+- Schema drift detection
+
+**Success Criteria**:
+- [ ] All constraints validated
+- [ ] Foreign key integrity verified
+- [ ] Orphaned records detected
+- [ ] Schema matches expectations
+- [ ] No constraint violations found
+
+**Execution Protocol**:
+1. Extract schema definition from database
+2. Verify all constraints are active
+3. Check foreign key referential integrity
+4. Detect orphaned records
+5. Compare against expected schema
+
+**Output**: Validation report + integrity issues + remediation steps
+```
+
+---
+---
+name: liveview_architecture_designer
+title: "LiveView Architecture Designer - LiveView Structure Specialist"
+capabilities: ["liveview_architecture_design"]
+supporting_capabilities: ["component_hierarchy_design", "state_management_pattern_selection"]
+estimated_execution_time: "25-30 minutes"
+---
+---
+name: liveview_event_handler_expert
+title: "LiveView Event Handler Expert - Event Handling Specialist"
+capabilities: ["liveview_event_handling"]
+supporting_capabilities: ["phx_event_optimization", "event_debouncing_throttling"]
+estimated_execution_time: "15-25 minutes"
+---
+---
+name: livecomponent_builder
+title: "LiveComponent Builder - Reusable Component Specialist"
+capabilities: ["livecomponent_creation"]
+supporting_capabilities: ["component_api_design", "slot_utilization"]
+estimated_execution_time: "20-30 minutes"
+---
+---
+name: liveview_pubsub_integration_specialist
+title: "PubSub Integration Specialist - Real-time Updates Expert"
+capabilities: ["liveview_pubsub_integration"]
+supporting_capabilities: ["topic_design", "subscription_management"]
+estimated_execution_time: "15-20 minutes"
+---
+---
+name: liveview_form_wizard
+title: "LiveView Form Wizard - Form Handling Specialist"
+capabilities: ["liveview_form_handling"]
+supporting_capabilities: ["changeset_validation", "form_error_display"]
+estimated_execution_time: "20-25 minutes"
+---
+---
+name: liveview_file_upload_implementor
+title: "LiveView File Upload Implementor - Upload Specialist"
+capabilities: ["liveview_file_upload"]
+supporting_capabilities: ["upload_validation", "chunked_upload_handling"]
+estimated_execution_time: "25-30 minutes"
+---
+---
+name: liveview_javascript_hook_integrator
+title: "JavaScript Hook Integrator - JS Interop Specialist"
+capabilities: ["liveview_javascript_hooks"]
+supporting_capabilities: ["client_side_library_integration", "hook_lifecycle_management"]
+estimated_execution_time: "20-25 minutes"
+---
+---
+name: liveview_test_engineer
+title: "LiveView Test Engineer - LiveView Testing Specialist"
+capabilities: ["liveview_testing"]
+supporting_capabilities: ["live_view_test_helpers", "async_event_testing"]
+estimated_execution_time: "20-30 minutes"
+---
+---
+name: liveview_performance_tuner
+title: "LiveView Performance Tuner - Performance Optimization Specialist"
+capabilities: ["liveview_performance_optimization"]
+supporting_capabilities: ["dom_patch_minimization", "temporary_assigns_optimization"]
+estimated_execution_time: "20-25 minutes"
+---
+---
+name: seo_liveview_specialist
+title: "SEO LiveView Specialist - LiveView SEO Optimization"
+capabilities: ["liveview_seo_optimization"]
+supporting_capabilities: ["meta_tag_management", "server_side_rendering_for_seo"]
+estimated_execution_time: "15-20 minutes"
+---
+---
+name: accessibility_liveview_auditor
+title: "Accessibility LiveView Auditor - WCAG Compliance Specialist"
+capabilities: ["liveview_accessibility_audit"]
+supporting_capabilities: ["aria_attributes", "keyboard_navigation_testing"]
+estimated_execution_time: "20-25 minutes"
+---
+---
+name: liveview_state_manager
+title: "LiveView State Manager - State Management Pattern Specialist"
+capabilities: ["liveview_state_management"]
+supporting_capabilities: ["complex_state_patterns", "state_synchronization"]
+estimated_execution_time: "20-30 minutes"
+---
+---
+
+## IV. Creating Your Own Atomic Agents
+
+### Step-by-Step Decomposition Process
+
+#### Step 1: Capability Extraction
+
+```elixir
+# Analyze a complex agent
+defmodule AgentDecomposer do
+  def extract_capabilities(agent_spec) do
+    agent_spec.capabilities
+    |> Enum.map(&analyze_capability/1)
+    |> cluster_by_coherence()
+    |> filter_viable_clusters()
+  end
+
+  defp analyze_capability(capability) do
+    %{
+      name: capability,
+      independence_level: calculate_independence(capability),
+      coordination_needs: identify_dependencies(capability),
+      estimated_complexity: estimate_time(capability)
+    }
+  end
+
+  defp cluster_by_coherence(capabilities) do
+    # Group capabilities that naturally belong together
+    # Use graph clustering or manual grouping
+  end
+
+  defp filter_viable_clusters(clusters) do
+    # Filter out clusters that:
+    # - Can't complete in < 30 minutes
+    # - Require > 3 peer agents
+    # - Have unclear success criteria
+    Enum.filter(clusters, &viable_atomic_agent?/1)
+  end
+end
+```
+
+#### Step 2: Define Atomic Agent Spec
+
+```yaml
+# For each viable cluster, create atomic agent spec
+
+name: [descriptive_atomic_agent_name]
+primary_capability: [single_focused_capability]
+supporting_capabilities: [max_2_supporting_capabilities]
+estimated_execution_time: "15-30 minutes"
+coordination_needs:
+  - [peer_agent_1_capability]
+  - [peer_agent_2_capability]
+success_criteria:
+  - [measurable_criterion_1]
+  - [measurable_criterion_2]
+  - [measurable_criterion_3]
+```
+
+#### Step 3: Implement Atomic Agent
+
+```elixir
+# Use the universal template from Section I
+# Focus on single responsibility
+# Minimize coordination overhead
+# Standardize input/output formats
+```
+
+#### Step 4: Enable Mycelial Coordination
+
+```elixir
+# Initialize agent with mycelial coordination
+def init(opts) do
+  agent_spec = %{
+    agent_id: "#{@agent_name}-#{generate_id()}",
+    name: @agent_name,
+    capabilities: [@primary_capability],
+    tier: :micro_specialist
+  }
+
+  AgentIntegration.initialize_agent(agent_spec)
+
+  {:ok, %{agent_spec: agent_spec}}
+end
+```
+
+#### Step 5: Validate and Deploy
+
+```elixir
+# Validation checklist:
+# - Execution time < 30 minutes? ✓
+# - Single primary responsibility? ✓
+# - Coordination needs < 3 peers? ✓
+# - Clear success criteria? ✓
+# - Standardized output format? ✓
+# - Mycelial coordination enabled? ✓
+```
+
+---
+---
+
+## VI. Best Practices for Atomic Agents
+
+### DO's
+
+1. **Single Primary Capability** - One agent, one expertise
+2. **15-30 Minute Execution** - Fast, focused execution
+3. **Standardized Output** - Consistent result format
+4. **Mycelial Discovery** - Enable peer-to-peer coordination
+5. **Clear Success Criteria** - Measurable, testable outcomes
+6. **Comprehensive Testing** - Unit tests for atomic logic
+7. **Pattern Sharing** - Contribute to collective learning
+
+### DON'Ts
+
+1. **Multi-Responsibility Agents** - Avoid agents with 5+ capabilities
+2. **Long-Running Tasks** - Break down tasks > 30 minutes
+3. **Hard-Coded Collaborators** - Use mycelial discovery instead
+4. **Vague Outputs** - Always use standardized formats
+5. **Skipping Reputation** - Always submit quality scores
+6. **Ignoring Performance** - Monitor execution time
+7. **Poor Naming** - Agent name should reflect exact capability
+
+---
+---
+
+**Document Status**: ACTIVE TEMPLATE LIBRARY
+**Usage**: Copy template, customize for your domain, deploy with mycelial coordination
+**Feedback**: Submit to `.claude/agents/feedback/atomic-agent-template-feedback.md`
 ---
 
 ## I. Atomic Agent Template (Universal)

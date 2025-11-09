@@ -6,7 +6,7 @@ defmodule PrismaticWeb.Docs.HealthLive do
 
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "docs_health_updates")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "docs_health_updates")
       :timer.send_interval(30_000, self(), :refresh_health_check)
     end
 

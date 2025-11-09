@@ -29,8 +29,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time financial data
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "enterprise_financial")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "financial_metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "enterprise_financial")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "financial_metrics")
 
       # Schedule periodic updates
       schedule_financial_update()

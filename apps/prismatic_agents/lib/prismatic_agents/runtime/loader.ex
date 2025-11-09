@@ -141,21 +141,113 @@ defmodule PrismaticAgents.Runtime.Loader do
   ## Private Functions
 
   defp find_agent_files do
-    agents_path = Path.join(File.cwd!(), @agents_directory)
+    # In umbrella projects, find the umbrella root directory
+    agents_path = find_agents_directory()
 
-    case File.dir?(agents_path) do
-      true ->
-        files =
-          Path.join(agents_path, @agent_file_pattern)
-          |> Path.wildcard()
-          |> Enum.filter(&File.regular?/1)
+    case agents_path do
+      {:ok, path} when is_binary(path) ->
+        # Recursively find all .md files in agents directory and subdirectories
+        files = find_agent_files_recursive(path)
 
+        Logger.info("Found #{length(files)} agent files in #{path}")
         {:ok, files}
 
-      false ->
-        Logger.warning("Agents directory not found: #{agents_path}")
+      {:error, :not_found} ->
+        Logger.warning("Agents directory not found in any expected location")
         {:error, :agents_directory_not_found}
     end
+  end
+
+  # Find agents directory in umbrella project or standalone project
+  defp find_agents_directory do
+    cwd = File.cwd!()
+
+    # Try various possible locations for umbrella projects
+    possible_paths = [
+      # Umbrella root (when running from umbrella root)
+      Path.join(cwd, @agents_directory),
+      # Umbrella root (when running from apps/*)
+      Path.join([cwd, "..", "..", @agents_directory]),
+      # Umbrella root (when running from _build)
+      Path.join([cwd, "..", "..", "..", @agents_directory])
+    ]
+
+    # Normalize paths and find first existing directory
+    possible_paths
+    |> Enum.map(&Path.expand/1)
+    |> Enum.uniq()
+    |> Enum.find(fn path ->
+      File.dir?(path) && path =~ ~r/\.claude\/agents$/
+    end)
+    |> case do
+      nil -> {:error, :not_found}
+      path -> {:ok, path}
+    end
+  end
+
+  defp find_agent_files_recursive(directory) do
+    # Get all .md files in current directory
+    current_files =
+      Path.join(directory, @agent_file_pattern)
+      |> Path.wildcard()
+      |> Enum.filter(&File.regular?/1)
+      |> Enum.filter(&is_agent_spec_file?/1)
+
+    # Get all subdirectories
+    subdirs =
+      Path.join(directory, "*")
+      |> Path.wildcard()
+      |> Enum.filter(&File.dir?/1)
+
+    # Recursively get files from subdirectories
+    subdir_files =
+      subdirs
+      |> Enum.flat_map(&find_agent_files_recursive/1)
+
+    current_files ++ subdir_files
+  end
+
+  defp is_agent_spec_file?(file_path) do
+    # Exclude non-agent files (documentation, guides, templates, etc.)
+    basename = Path.basename(file_path)
+
+    # Exclude files that are clearly not agent specifications
+    not Enum.any?(
+      [
+        # Documentation files
+        "README",
+        "GUIDE",
+        "INDEX",
+        "CATALOG",
+        "TEMPLATE",
+        "_MIGRATION",
+
+        # Registry and meta files
+        "REGISTRY",
+        "FRONTMATTER",
+        "STANDARD",
+
+        # Architecture and planning docs
+        "ARCHITECTURE",
+        "DEPLOYMENT",
+        "OPTIMIZATION",
+        "COORDINATION",
+        "IMPLEMENTATION",
+
+        # Completion and status files
+        "COMPLETION",
+        "SUMMARY",
+        "PHASE",
+        "SPECIFICATION",
+
+        # Mendel-specific docs (not agent specs)
+        "MENDEL_DEPLOYMENT_GUIDE",
+        "MENDEL_FILES_INDEX"
+      ],
+      fn excluded_pattern ->
+        String.contains?(String.upcase(basename), excluded_pattern)
+      end
+    )
   end
 
   defp find_agent_file(agent_id) do

@@ -28,7 +28,7 @@ defmodule Prismatic.MCP.PubSub do
   require Logger
 
   @pubsub_name Prismatic.PubSub
-  @topics ["mcp:system", "mcp:coordination", "mcp:tools", "mcp:cache"]
+  @topics ["mcp:system", "mcp:coordination", "mcp:tools", "mcp:cache", "mcp:health"]
 
   # Client API
 
@@ -167,17 +167,21 @@ defmodule Prismatic.MCP.PubSub do
   end
 
   @doc """
-  Broadcast health check result.
+  Broadcast health check result to both mcp:system and mcp:health topics.
   """
   def broadcast_health_check(instance_id, status, metadata \\ %{}) do
-    broadcast("mcp:system", %{
+    event = %{
       type: :health_check,
       data: %{
         instance_id: instance_id,
         status: status,
         metadata: metadata
       }
-    })
+    }
+
+    # Broadcast to both topics for backward compatibility and dedicated health monitoring
+    broadcast("mcp:system", event)
+    broadcast("mcp:health", event)
   end
 
   @doc """

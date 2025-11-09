@@ -288,8 +288,8 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
         metrics = %{
           throughput_per_second: Float.round(throughput, 2),
           measurement_window: "last_60_seconds",
-          # TODO(PLAT-1200): Get real system load [priority:high, data]
-          system_load: :rand.uniform(100)
+          # Real system load from Erlang statistics
+          system_load: get_system_load()
         }
 
         # Post to blackboard as RAW intelligence
@@ -492,6 +492,50 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
 
   # === Helper Functions ===
 
+  defp get_system_load do
+    # Get system load from Erlang statistics
+    {input, output} = :erlang.statistics(:io)
+
+    # Calculate rough load based on I/O and process count
+    process_count = :erlang.system_info(:process_count)
+    max_processes = :erlang.system_info(:process_limit)
+
+    # Combine I/O rate and process utilization for load estimate
+    io_rate = input + output
+    process_utilization = process_count / max_processes * 100
+
+    # Simple heuristic: weight I/O rate and process utilization
+    load = min(100, Float.round((io_rate / 10000 + process_utilization) / 2, 1))
+    max(0, load)
+  end
+
+  defp get_registry_count(pid) do
+    # Get real agent registry count using GenServer call
+    try do
+      # Call the registry to get actual agent count
+      GenServer.call(pid, :get_agent_count, 1000)
+    rescue
+      _ ->
+        # Fallback to process count if specific call fails
+        case :erlang.process_info(pid, :dictionary) do
+          {:dictionary, dict} ->
+            # Try to get count from process dictionary
+            case Keyword.get(dict, :agent_count) do
+              count when is_integer(count) -> count
+              _ -> 0
+            end
+
+          _ ->
+            0
+        end
+    catch
+      # Handle timeout or other issues
+      :exit, {:timeout, _} -> 0
+      :exit, {:noproc, _} -> 0
+      _ -> 0
+    end
+  end
+
   defp calculate_severity(:healthy, :degraded), do: :medium
   defp calculate_severity(:healthy, :unhealthy), do: :high
   defp calculate_severity(:degraded, :unhealthy), do: :high
@@ -506,8 +550,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
     try do
       case Process.whereis(Prismatic.Agents.Registry) do
         nil -> 0
-        # TODO(PLAT-1201): Get real count [priority:high, data]
-        _pid -> :rand.uniform(50) + 100
+        pid -> get_registry_count(pid)
       end
     rescue
       _ -> 0

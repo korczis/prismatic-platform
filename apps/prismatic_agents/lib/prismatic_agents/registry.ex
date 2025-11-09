@@ -70,6 +70,9 @@ defmodule PrismaticAgents.Registry do
   def register_agent(pid, agent_spec) do
     ensure_metadata_table()
 
+    # Normalize ID to string for consistent ETS storage
+    normalized_id = if is_atom(agent_spec.id), do: Atom.to_string(agent_spec.id), else: agent_spec.id
+
     metadata = %{
       id: agent_spec.id,
       pid: pid,
@@ -82,7 +85,7 @@ defmodule PrismaticAgents.Registry do
       metadata: Map.get(agent_spec, :metadata, %{})
     }
 
-    :ets.insert(@metadata_table, {agent_spec.id, metadata})
+    :ets.insert(@metadata_table, {normalized_id, metadata})
 
     Logger.info("Agent registered: #{agent_spec.id} (#{agent_spec.type})")
 
@@ -138,24 +141,54 @@ defmodule PrismaticAgents.Registry do
       "osint_specialist"
 
   """
-  @spec get_agent_metadata(String.t()) :: {:ok, agent_metadata()} | {:error, :not_found}
-  def get_agent_metadata(agent_id) do
+  @spec get_agent_metadata(String.t() | atom()) :: {:ok, agent_metadata()} | {:error, :not_found}
+  def get_agent_metadata(agent_id) when is_atom(agent_id) or is_binary(agent_id) do
     ensure_metadata_table()
 
+    # Try lookup with the key as-is (supports both atoms and strings)
     case :ets.lookup(@metadata_table, agent_id) do
       [{^agent_id, metadata}] ->
         {:ok, metadata}
 
       [] ->
-        PrismaticCore.Utils.Logging.error("Adapter metadata lookup failed: adapter_not_found", %{
-          adapter_id: agent_id
-        })
-        :telemetry.execute(
-          [:prismatic_agents, :adapter, :metadata_not_found],
-          %{count: 1},
-          %{adapter_id: agent_id}
-        )
-        {:error, :not_found}
+        # If atom, try as string fallback for backwards compatibility
+        fallback_key = if is_atom(agent_id), do: Atom.to_string(agent_id), else: nil
+
+        case fallback_key && :ets.lookup(@metadata_table, fallback_key) do
+          [{^fallback_key, metadata}] ->
+            {:ok, metadata}
+
+          _ ->
+            PrismaticCore.Utils.Logging.error("Adapter metadata lookup failed: adapter_not_found", %{
+              adapter_id: agent_id
+            })
+            :telemetry.execute(
+              [:prismatic_agents, :adapter, :metadata_not_found],
+              %{count: 1},
+              %{adapter_id: agent_id}
+            )
+            {:error, :not_found}
+        end
+    end
+  end
+
+  @doc """
+  Gets agent spec by ID, wrapping metadata in expected structure.
+
+  Used by orchestrators that need agent spec for execution.
+
+  ## Examples
+
+      iex> {:ok, agent} = Registry.get_agent("osint_specialist")
+      iex> agent.spec.id
+      "osint_specialist"
+
+  """
+  @spec get_agent(String.t()) :: {:ok, %{spec: agent_metadata()}} | {:error, :not_found}
+  def get_agent(agent_id) do
+    case get_agent_metadata(agent_id) do
+      {:ok, metadata} -> {:ok, %{spec: metadata}}
+      error -> error
     end
   end
 

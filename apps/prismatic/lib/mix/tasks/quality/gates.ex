@@ -14,8 +14,11 @@ defmodule Mix.Tasks.Quality.Gates do
   2. Timing Patterns - Process.sleep in lib/ directories
   3. Guard Functions - Function calls in guard clauses
   4. TODO Management - TODO format validation and count limits
-  5. Compilation - Zero warnings enforcement
-  6. Credo - Strict mode compliance
+  5. Regression Prevention - Historical pattern violations and bad practices
+  6. Compilation - Zero warnings enforcement
+  7. Credo - Strict mode compliance
+  8. Dialyzer Analysis - Static type analysis
+  9. Typespec Coverage - All public functions have @spec
 
   ## Quality Score
 
@@ -24,8 +27,11 @@ defmodule Mix.Tasks.Quality.Gates do
     (timing_violations × 5) +
     (guard_violations × 8) +
     (todo_violations × 2) +
+    (regression_violations × 12) +
     (compilation_warnings × 3) +
-    (credo_violations × 2)
+    (credo_violations × 2) +
+    (dialyzer_warnings × 15) +
+    (missing_typespecs × 1)
   )
 
   Target: ≥ 95/100 (Excellent)
@@ -45,8 +51,11 @@ defmodule Mix.Tasks.Quality.Gates do
       timing_patterns: run_check("Timing Patterns", &check_timing_patterns/0),
       guard_functions: run_check("Guard Functions", &check_guard_functions/0),
       todo_management: run_check("TODO Management", &check_todo_management/0),
+      regression_prevention: run_check("Regression Prevention", &check_regression_prevention/0),
       compilation: run_check("Compilation", &check_compilation/0),
-      credo: run_check("Credo", &check_credo/0)
+      credo: run_check("Credo", &check_credo/0),
+      dialyzer: run_check("Dialyzer Analysis", &check_dialyzer/0),
+      typespec_coverage: run_check("Typespec Coverage", &check_typespec_coverage/0)
     }
 
     score = calculate_quality_score(results)
@@ -111,6 +120,15 @@ defmodule Mix.Tasks.Quality.Gates do
     _ -> {:ok, 0}
   end
 
+  defp check_regression_prevention do
+    case Mix.Task.run("quality.regression_prevention", ["--mode", "critical_only"]) do
+      :ok -> {:ok, 0}
+      {:error, count} -> {:ok, count}
+    end
+  rescue
+    _ -> {:ok, 0}
+  end
+
   defp check_compilation do
     try do
       {output, status} =
@@ -147,6 +165,69 @@ defmodule Mix.Tasks.Quality.Gates do
     end
   end
 
+  defp check_dialyzer do
+    try do
+      {output, status} =
+        System.cmd("timeout", ["60", "mix", "dialyzer", "--ignore-exit-status"],
+          stderr_to_stdout: true
+        )
+
+      # Count warnings in output
+      warnings =
+        output
+        |> String.split("\n")
+        |> Enum.count(&String.contains?(&1, "warning:"))
+
+      if status == 0 and warnings == 0 do
+        {:ok, 0}
+      else
+        {:ok, warnings}
+      end
+    rescue
+      _ -> {:error, "Dialyzer check failed"}
+    end
+  end
+
+  defp check_typespec_coverage do
+    try do
+      # Count total public functions
+      def_files = Path.wildcard("apps/*/lib/**/*.ex")
+
+      def_count =
+        def_files
+        |> Enum.flat_map(fn file ->
+          File.read!(file)
+          |> String.split("\n")
+          |> Enum.filter(&Regex.match?(~r/^\s*def\s+\w+/, &1))
+        end)
+        |> length()
+
+      # Count functions with @spec
+      spec_count =
+        def_files
+        |> Enum.flat_map(fn file ->
+          File.read!(file)
+          |> String.split("\n")
+          |> Enum.filter(&Regex.match?(~r/^\s*@spec\s+\w+/, &1))
+        end)
+        |> length()
+
+      # Calculate missing specs
+      missing = max(0, def_count - spec_count)
+
+      # For ARCHER SUPREME standards, require 90% coverage
+      coverage_percentage = if def_count > 0, do: round(spec_count / def_count * 100), else: 100
+
+      if coverage_percentage >= 90 do
+        {:ok, 0}
+      else
+        {:ok, missing}
+      end
+    rescue
+      _ -> {:error, "Typespec coverage check failed"}
+    end
+  end
+
   defp calculate_quality_score(results) do
     deductions =
       results
@@ -160,10 +241,16 @@ defmodule Mix.Tasks.Quality.Gates do
         {:guard_functions, {:error, count}} -> count * 8
         {:todo_management, {:ok, count}} -> count * 2
         {:todo_management, {:error, count}} -> count * 2
+        {:regression_prevention, {:ok, count}} -> count * 12
+        {:regression_prevention, {:error, count}} -> count * 12
         {:compilation, {:ok, count}} -> count * 3
         {:compilation, {:error, _}} -> 30
         {:credo, {:ok, count}} -> count * 2
         {:credo, {:error, _}} -> 20
+        {:dialyzer, {:ok, count}} -> count * 15
+        {:dialyzer, {:error, _}} -> 30
+        {:typespec_coverage, {:ok, count}} -> count * 1
+        {:typespec_coverage, {:error, _}} -> 25
       end)
       |> Enum.sum()
 

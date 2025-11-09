@@ -30,7 +30,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3 do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "investigations:updates")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "investigations:updates")
     end
 
     {:ok,

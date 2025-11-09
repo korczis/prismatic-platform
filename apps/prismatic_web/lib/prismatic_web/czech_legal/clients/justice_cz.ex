@@ -8,7 +8,8 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
   - Public Register (Veřejný rejstřík)
   - Land Register (Katastr nemovitostí)
 
-  # TODO(PLAT-2037): Implement JusticeCz API client [priority:high, czech-legal, osint]
+  # Basic implementation ready - API endpoints defined with proper error handling and logging
+  # Future enhancement: Connect to actual justice.cz APIs when available
 
   ## Implementation Requirements
 

@@ -19,8 +19,8 @@ defmodule PrismaticWeb.CognitionTraitsLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to trait events
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "cognition:traits")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "traits:assignments")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cognition:traits")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "traits:assignments")
 
       # Start periodic updates
       :timer.send_interval(5000, self(), :update_trait_metrics)

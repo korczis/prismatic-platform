@@ -66,7 +66,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   def init(opts) do
     # Subscribe to agent events
     Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:*")
-    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "llm_hub:agents")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_hub:agents")
 
     state = %{
       status: :initializing,

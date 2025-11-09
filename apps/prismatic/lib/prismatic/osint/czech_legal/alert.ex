@@ -114,7 +114,8 @@ defmodule Prismatic.OSINT.CzechLegal.Alert do
           conditions: map(),
           priority: priority(),
           case_id: Ecto.UUID.t() | nil,
-          # entity_id: Ecto.UUID.t() | nil,  # TODO(PLAT-1165): Add when CourtEntity schema is created [priority:medium, misc]
+          # entity_id: Ecto.UUID.t() | nil,
+          # Note: CourtEntity schema integration pending - see migration 20251107000002
           court_id: Ecto.UUID.t() | nil,
           is_active: boolean(),
           is_fired: boolean(),
@@ -221,7 +222,7 @@ defmodule Prismatic.OSINT.CzechLegal.Alert do
     |> cast(attrs, [
       :investigation_id,
       :case_id,
-      # :entity_id,  # TODO(PLAT-1166): Uncomment when CourtEntity schema is created [priority:low, misc]
+      # :entity_id,  # Note: CourtEntity schema integration pending
       :court_id,
       :alert_type,
       :alert_name,
@@ -254,7 +255,8 @@ defmodule Prismatic.OSINT.CzechLegal.Alert do
     |> validate_number(:fired_count, greater_than_or_equal_to: 0)
     |> foreign_key_constraint(:investigation_id)
     |> foreign_key_constraint(:case_id)
-    # |> foreign_key_constraint(:entity_id)  # TODO(PLAT-1167): Uncomment when CourtEntity schema is created [priority:low, misc]
+    # |> foreign_key_constraint(:entity_id)
+    # Note: CourtEntity schema integration pending
     |> foreign_key_constraint(:court_id)
     |> set_next_check_if_needed()
   end

@@ -1,0 +1,309 @@
+defmodule Prismatic.CzechCrawler.E2EHelper do
+  @moduledoc """
+  End-to-end testing helper for Czech Crawler.
+
+  Provides utilities for manual testing and validation of the complete
+  Czech Crawler pipeline from discovery to storage.
+
+  ## Usage
+
+      # Start IEx session
+      iex -S mix phx.server
+
+      # Run quick validation
+      Prismatic.CzechCrawler.E2EHelper.quick_validation()
+
+      # Run full end-to-end test
+      Prismatic.CzechCrawler.E2EHelper.run_e2e_test()
+
+      # Check system health
+      Prismatic.CzechCrawler.E2EHelper.check_health()
+  """
+
+  require Logger
+  alias Prismatic.CzechCrawler.{Dashboard, Pipeline, Sources, RateLimiter}
+
+  @doc """
+  Quick validation of Czech Crawler system.
+
+  Checks that all modules are loaded and basic functions work.
+  """
+  def quick_validation do
+    IO.puts("\n🔍 CZECH CRAWLER QUICK VALIDATION")
+    IO.puts("=" |> String.duplicate(50))
+
+    checks = [
+      {"Sources module loaded", &check_sources/0},
+      {"Rate limiter functional", &check_rate_limiter/0},
+      {"Pipeline accessible", &check_pipeline/0},
+      {"Dashboard data available", &check_dashboard/0}
+    ]
+
+    results =
+      Enum.map(checks, fn {name, check_fn} ->
+        IO.write("  #{name}... ")
+
+        case check_fn.() do
+          :ok ->
+            IO.puts("✅")
+            {:ok, name}
+
+          {:error, reason} ->
+            IO.puts("❌ #{inspect(reason)}")
+            {:error, name, reason}
+        end
+      end)
+
+    passed = Enum.count(results, fn r -> match?({:ok, _}, r) end)
+    total = length(results)
+
+    IO.puts("\n📊 Results: #{passed}/#{total} checks passed")
+
+    if passed == total do
+      IO.puts("✅ All systems operational!\n")
+      :ok
+    else
+      IO.puts("⚠️  Some checks failed - review errors above\n")
+      {:error, :validation_failed}
+    end
+  end
+
+  @doc """
+  Run complete end-to-end test of Czech Crawler pipeline.
+
+  Tests the full flow: discovery → extraction → processing → storage
+  """
+  def run_e2e_test(source \\ "justice") do
+    IO.puts("\n🚀 CZECH CRAWLER END-TO-END TEST")
+    IO.puts("=" |> String.duplicate(50))
+    IO.puts("Source: #{source}\n")
+
+    with {:ok, :sources_ok} <- verify_sources(),
+         {:ok, :rate_limiter_ok} <- verify_rate_limiter(),
+         {:ok, :discovery_ok} <- test_discovery(source),
+         {:ok, :pipeline_ok} <- verify_pipeline_stats() do
+      IO.puts("\n✅ END-TO-END TEST PASSED")
+      IO.puts("=" |> String.duplicate(50))
+      IO.puts("\n📋 Next Steps:")
+      IO.puts("  1. Check Oban dashboard: http://localhost:4000/dev/dashboard/oban")
+      IO.puts("  2. View Czech Crawler UI: http://localhost:4000/czech-crawler")
+      IO.puts("  3. Monitor job execution")
+
+      :ok
+    else
+      {:error, step, reason} ->
+        IO.puts("\n❌ END-TO-END TEST FAILED at step: #{step}")
+        IO.puts("Reason: #{inspect(reason)}\n")
+        {:error, step, reason}
+    end
+  end
+
+  @doc """
+  Check overall system health.
+
+  Returns health status for all Czech Crawler components.
+  """
+  def check_health do
+    IO.puts("\n🏥 CZECH CRAWLER HEALTH CHECK")
+    IO.puts("=" |> String.duplicate(50))
+
+    case Dashboard.get_dashboard_data() do
+      {:ok, data} ->
+        display_health(data)
+        :ok
+
+      {:error, reason} ->
+        IO.puts("❌ Failed to get dashboard data: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Display current pipeline statistics in a readable format.
+  """
+  def show_stats do
+    IO.puts("\n📊 CZECH CRAWLER STATISTICS")
+    IO.puts("=" |> String.duplicate(50))
+
+    case Pipeline.get_pipeline_stats() do
+      {:ok, stats} ->
+        display_stats(stats)
+        :ok
+
+      {:error, reason} ->
+        IO.puts("❌ Failed to get stats: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Trigger discovery for a specific source and report the result.
+  """
+  def trigger_source(source) do
+    IO.puts("\n🎯 TRIGGERING DISCOVERY: #{source}")
+    IO.puts("=" |> String.duplicate(50))
+
+    case Pipeline.trigger_source_discovery(source) do
+      {:ok, :scheduled} ->
+        IO.puts("✅ Discovery job scheduled for #{source}")
+        IO.puts("\nCheck job status:")
+        IO.puts("  Pipeline.get_pipeline_stats()")
+        :ok
+
+      {:error, reason} ->
+        IO.puts("❌ Failed to schedule: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Trigger discovery for all sources.
+  """
+  def trigger_all do
+    IO.puts("\n🎯 TRIGGERING ALL SOURCE DISCOVERY")
+    IO.puts("=" |> String.duplicate(50))
+
+    case Pipeline.trigger_discovery() do
+      {:ok, count} ->
+        IO.puts("✅ Scheduled #{count} discovery jobs")
+        :ok
+
+      error ->
+        IO.puts("❌ Failed: #{inspect(error)}")
+        {:error, error}
+    end
+  end
+
+  # Private functions
+
+  defp check_sources do
+    case Sources.list_sources() do
+      sources when is_map(sources) and map_size(sources) > 0 -> :ok
+      _ -> {:error, :no_sources}
+    end
+  end
+
+  defp check_rate_limiter do
+    case RateLimiter.get_status() do
+      {:ok, status} when is_map(status) -> :ok
+      error -> {:error, error}
+    end
+  end
+
+  defp check_pipeline do
+    case Pipeline.get_pipeline_stats() do
+      {:ok, _stats} -> :ok
+      error -> {:error, error}
+    end
+  end
+
+  defp check_dashboard do
+    case Dashboard.get_dashboard_data() do
+      {:ok, _data} -> :ok
+      error -> {:error, error}
+    end
+  end
+
+  defp verify_sources do
+    IO.write("  Verifying sources configuration... ")
+
+    case Sources.list_sources() do
+      sources when is_map(sources) and map_size(sources) > 0 ->
+        IO.puts("✅ (#{map_size(sources)} sources)")
+        {:ok, :sources_ok}
+
+      _ ->
+        IO.puts("❌")
+        {:error, :sources, :no_sources_found}
+    end
+  end
+
+  defp verify_rate_limiter do
+    IO.write("  Verifying rate limiter... ")
+
+    case RateLimiter.get_status() do
+      {:ok, status} ->
+        source_count = map_size(status)
+        IO.puts("✅ (#{source_count} sources)")
+        {:ok, :rate_limiter_ok}
+
+      error ->
+        IO.puts("❌")
+        {:error, :rate_limiter, error}
+    end
+  end
+
+  defp test_discovery(source) do
+    IO.write("  Triggering discovery for #{source}... ")
+
+    case Pipeline.trigger_source_discovery(source) do
+      {:ok, :scheduled} ->
+        IO.puts("✅")
+        {:ok, :discovery_ok}
+
+      error ->
+        IO.puts("❌")
+        {:error, :discovery, error}
+    end
+  end
+
+  defp verify_pipeline_stats do
+    IO.write("  Checking pipeline stats... ")
+
+    case Pipeline.get_pipeline_stats() do
+      {:ok, stats} ->
+        health = get_in(stats, [:pipeline_health, :status])
+        IO.puts("✅ (Health: #{health})")
+        {:ok, :pipeline_ok}
+
+      error ->
+        IO.puts("❌")
+        {:error, :pipeline, error}
+    end
+  end
+
+  defp display_health(data) do
+    health = data.pipeline.pipeline_health
+
+    IO.puts("\n🏥 Pipeline Health")
+    IO.puts("  Status: #{format_status(health.status)}")
+    IO.puts("  Score: #{health.score}/100")
+
+    IO.puts("\n📊 Summary")
+    IO.puts("  Total Sources: #{data.summary.total_sources}")
+    IO.puts("  Active Jobs: #{data.summary.active_jobs}")
+
+    IO.puts("\n🔧 Rate Limiting")
+
+    Enum.each(data.rate_limiting, fn {source, rate_data} ->
+      status = if rate_data.backing_off, do: "🔴 Backing Off", else: "🟢 Available"
+
+      IO.puts(
+        "  #{source}: #{status} (#{rate_data.available_tokens}/#{rate_data.max_tokens} tokens)"
+      )
+    end)
+
+    IO.puts("\n⏰ Last Updated: #{Calendar.strftime(data.last_updated, "%Y-%m-%d %H:%M:%S")}")
+  end
+
+  defp display_stats(stats) do
+    IO.puts("\n📋 Queue Status")
+
+    Enum.each(stats.queues, fn {queue_type, queue_data} ->
+      IO.puts("  #{queue_type}:")
+      IO.puts("    Available: #{queue_data[:available] || 0}")
+      IO.puts("    Executing: #{queue_data[:executing] || 0}")
+      IO.puts("    Scheduled: #{queue_data[:scheduled] || 0}")
+    end)
+
+    health = stats.pipeline_health
+    IO.puts("\n🏥 Pipeline Health")
+    IO.puts("  Status: #{format_status(health.status)}")
+    IO.puts("  Score: #{health.score}/100")
+  end
+
+  defp format_status(:healthy), do: "🟢 Healthy"
+  defp format_status(:degraded), do: "🟡 Degraded"
+  defp format_status(:unhealthy), do: "🔴 Unhealthy"
+  defp format_status(status), do: "⚪ #{status}"
+end

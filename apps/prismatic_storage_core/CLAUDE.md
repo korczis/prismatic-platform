@@ -89,7 +89,7 @@ end
 
 ## Dependencies
 
-- **Elixir**: 1.18+
+- **Elixir**: 1.19+
 - **OTP**: 25+
 
 No external dependencies - this is intentionally kept minimal to avoid introducing complexity into the core abstraction layer.

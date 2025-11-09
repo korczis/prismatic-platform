@@ -20,8 +20,6 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
   """
 
   require Logger
-  # alias PrismaticWeb.Repo  # TODO(ARCHER-SUPREME-023): Repo alias unused - commented
-  # alias Ecto.Multi  # TODO(ARCHER-SUPREME-022): Multi alias unused - commented
 
   # 10 minutes
   @lead_time_target_ms 600_000

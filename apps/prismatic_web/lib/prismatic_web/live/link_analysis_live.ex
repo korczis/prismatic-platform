@@ -127,22 +127,31 @@ defmodule PrismaticWeb.LinkAnalysisLive do
       degree_limit: socket.assigns.degree_cap
     }
 
-    case Transform.expand_slice(id, String.to_atom(type), opts) do
-      {:ok, result} ->
-        graph_diff = %{
-          nodes: result.nodes,
-          edges: result.edges,
-          remove: %{nodes: [], edges: []},
-          metadata: result.metadata
-        }
+    # ARCHER SUPREME SECURITY: Validate graph entity type before atom conversion
+    with {:ok, type_atom} <- PrismaticWeb.Security.GraphEntityTypeValidator.validate(type),
+         {:ok, result} <- Transform.expand_slice(id, type_atom, opts) do
+      graph_diff = %{
+        nodes: result.nodes,
+        edges: result.edges,
+        remove: %{nodes: [], edges: []},
+        metadata: result.metadata
+      }
 
-        log_action(socket, "expand_slice", %{
-          entity_id: id,
-          type: type,
-          nodes: length(result.nodes)
-        })
+      log_action(socket, "expand_slice", %{
+        entity_id: id,
+        type: type,
+        nodes: length(result.nodes)
+      })
 
-        {:noreply, socket |> assign(loading: false) |> push_event("graph_update", %{graph_data: graph_diff})}
+      {:noreply, socket |> assign(loading: false) |> push_event("graph_update", %{graph_data: graph_diff})}
+    else
+      {:error, :invalid_graph_entity_type} ->
+        Logger.warning("Security violation: Invalid graph entity type attempted",
+          entity_type: type,
+          correlation_id: socket.assigns.correlation_id
+        )
+
+        {:noreply, handle_error(socket, "Invalid entity type")}
 
       {:error, reason} ->
         Logger.error("Expand slice failed",

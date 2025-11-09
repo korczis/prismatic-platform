@@ -722,14 +722,14 @@ defmodule PrismaticClaude.Telemetry do
   defp broadcast_alert(alert) do
     # Broadcast to Phoenix PubSub if available
     if Code.ensure_loaded?(Phoenix.PubSub) do
-      Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "organism_health", {:health_alert, alert})
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, "organism_health", {:health_alert, alert})
     end
   end
 
   defp broadcast_dashboard_update(dashboard_data) do
     # Broadcast to Phoenix PubSub if available
     if Code.ensure_loaded?(Phoenix.PubSub) do
-      Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "organism_dashboard", {:dashboard_update, dashboard_data})
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, "organism_dashboard", {:dashboard_update, dashboard_data})
     end
   end
 

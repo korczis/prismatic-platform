@@ -26,7 +26,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
       })
 
       # Broadcast session created event
-      Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "labs:sessions", {:session_created, session})
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, "labs:sessions", {:session_created, session})
 
       {:ok, session}
     end
@@ -102,7 +102,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
 
       # Broadcast session terminated event
       Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
+        Prismatic.PubSub,
         "labs:session:#{session_id}",
         {:session_terminated, updated_session}
       )

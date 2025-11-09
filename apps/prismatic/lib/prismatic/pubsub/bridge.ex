@@ -41,7 +41,10 @@ defmodule Prismatic.PubSub.Bridge do
   use GenServer
   require Logger
 
-  # alias Prismatic.Blackboard  # TODO: Re-enable when blackboard integration is complete
+  # Blackboard and Orchestrator integrations are intentionally commented out
+  # Waiting for cross-app dependency resolution (tracked in PLAT-521, PLAT-522)
+  # alias Prismatic.Blackboard
+  # alias PrismaticAgents.Orchestrator
 
   # Topic patterns following the specification
   @topics %{
@@ -110,10 +113,8 @@ defmodule Prismatic.PubSub.Bridge do
 
   @impl true
   def init(_opts) do
-    # Subscribe to inbound command topics
-    Phoenix.PubSub.subscribe(@pubsub, @topics.commands)
-    Phoenix.PubSub.subscribe(@pubsub, @topics.agent_commands)
-    Phoenix.PubSub.subscribe(@pubsub, @topics.replay_commands)
+    # Defer subscriptions to ensure PubSub is fully started
+    Process.send_after(self(), :subscribe_to_topics, 100)
 
     # Set up Blackboard change notifications if available
     setup_blackboard_monitoring()
@@ -288,6 +289,17 @@ defmodule Prismatic.PubSub.Bridge do
   end
 
   @impl true
+  def handle_info(:subscribe_to_topics, state) do
+    # Subscribe to inbound command topics (deferred from init/1 to ensure PubSub is ready)
+    Phoenix.PubSub.subscribe(@pubsub, @topics.commands)
+    Phoenix.PubSub.subscribe(@pubsub, @topics.agent_commands)
+    Phoenix.PubSub.subscribe(@pubsub, @topics.replay_commands)
+
+    Logger.debug("PubSub Bridge subscribed to command topics")
+    {:noreply, state}
+  end
+
+  @impl true
   def handle_info(msg, state) do
     Logger.debug("PubSub Bridge received unknown message: #{inspect(msg)}")
     {:noreply, state}
@@ -321,8 +333,8 @@ defmodule Prismatic.PubSub.Bridge do
           # Start replay via Replay.Manager
           {:ok, "Replay started"}
 
-        unknown ->
-          Logger.warning("Unknown command: #{inspect(unknown)}")
+        _unknown ->
+          Logger.warning("Unknown command: #{inspect(command)}")
           {:error, "Unknown command"}
       end
 
@@ -484,14 +496,18 @@ defmodule Prismatic.PubSub.Bridge do
 
   defp setup_blackboard_monitoring do
     # If Blackboard supports change notifications, set them up
-    # This would depend on the Blackboard implementation
-    case function_exported?(Blackboard, :subscribe_to_changes, 1) do
-      true ->
-        Blackboard.subscribe_to_changes(self())
-        Logger.info("Subscribed to Blackboard changes")
+    # Cross-app defensive pattern: check if module is loaded first
+    if Code.ensure_loaded?(PrismaticClaude.Blackboard) do
+      case function_exported?(PrismaticClaude.Blackboard, :subscribe_to_changes, 1) do
+        true ->
+          apply(PrismaticClaude.Blackboard, :subscribe_to_changes, [self()])
+          Logger.info("Subscribed to Blackboard changes")
 
-      false ->
-        Logger.info("Blackboard change monitoring not available")
+        false ->
+          Logger.info("Blackboard change monitoring not available")
+      end
+    else
+      Logger.info("Blackboard module not available - monitoring disabled")
     end
   end
 

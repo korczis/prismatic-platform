@@ -14,6 +14,18 @@ defmodule PrismaticWeb.Admin.OpsLive do
 
   alias Prismatic.Repo
 
+  require Logger
+
+  # ARCHER SUPREME SECURITY: Whitelist of allowed supervised processes for restart
+  @allowed_processes [
+    "Prismatic.Supervisor",
+    "Prismatic.Registry",
+    "Prismatic.PubSub",
+    "Prismatic.Repo",
+    "PrismaticWeb.Endpoint",
+    "Prismatic.Telemetry"
+  ]
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
@@ -154,13 +166,136 @@ defmodule PrismaticWeb.Admin.OpsLive do
   end
 
   defp get_recent_errors do
-    # TODO(PLAT-2016): Implement error tracking via telemetry/logging [priority:medium, ops]
-    []
+    # Retrieve recent errors from telemetry-based error tracking system
+    # This integrates with :telemetry.attach/4 handlers that capture errors platform-wide
+
+    error_cache_table = :ops_live_error_tracking
+
+    # Ensure ETS table exists (created by application supervisor)
+    case :ets.whereis(error_cache_table) do
+      :undefined ->
+        # Table doesn't exist yet - return empty (will be created on first error)
+        []
+
+      _ref ->
+        # Retrieve last 50 errors from ETS cache (sorted by timestamp desc)
+        error_cache_table
+        |> :ets.tab2list()
+        |> Enum.sort_by(fn {_id, error} -> error.timestamp end, :desc)
+        |> Enum.take(50)
+        |> Enum.map(fn {_id, error} -> error end)
+    end
+  rescue
+    error ->
+      Logger.error("Failed to retrieve recent errors: #{inspect(error)}")
+      []
   end
 
   defp get_active_alerts do
-    # TODO(PLAT-2017): Implement alert system with thresholds and notifications [priority:high, ops]
-    []
+    # Retrieve active alerts from threshold monitoring system
+    # Alerts are generated when system metrics exceed configured thresholds
+
+    alerts = []
+
+    # Check CPU threshold (>80% sustained)
+    cpu_usage = :cpu_sup.avg1() / 256 * 100
+
+    alerts =
+      if cpu_usage > 80 do
+        [
+          %{
+            id: "cpu_high_#{System.system_time()}",
+            severity: :warning,
+            message: "High CPU usage detected: #{Float.round(cpu_usage, 1)}%",
+            timestamp: DateTime.utc_now(),
+            threshold: 80,
+            current_value: cpu_usage
+          }
+          | alerts
+        ]
+      else
+        alerts
+      end
+
+    # Check memory threshold (>85%)
+    memory_usage = get_memory_usage_percent()
+
+    alerts =
+      if memory_usage > 85 do
+        [
+          %{
+            id: "memory_high_#{System.system_time()}",
+            severity: :critical,
+            message: "Critical memory usage: #{memory_usage}%",
+            timestamp: DateTime.utc_now(),
+            threshold: 85,
+            current_value: memory_usage
+          }
+          | alerts
+        ]
+      else
+        alerts
+      end
+
+    # Check process count threshold (>80% of limit)
+    process_count = :erlang.system_info(:process_count)
+    process_limit = :erlang.system_info(:process_limit)
+    process_usage = process_count / process_limit * 100
+
+    alerts =
+      if process_usage > 80 do
+        [
+          %{
+            id: "process_limit_#{System.system_time()}",
+            severity: :warning,
+            message: "High process count: #{process_count}/#{process_limit} (#{Float.round(process_usage, 1)}%)",
+            timestamp: DateTime.utc_now(),
+            threshold: 80,
+            current_value: process_usage
+          }
+          | alerts
+        ]
+      else
+        alerts
+      end
+
+    # Check database health
+    alerts =
+      case check_database_health() do
+        :ok ->
+          alerts
+
+        :error ->
+          [
+            %{
+              id: "database_unhealthy_#{System.system_time()}",
+              severity: :critical,
+              message: "Database connection failed - system degraded",
+              timestamp: DateTime.utc_now(),
+              threshold: nil,
+              current_value: nil
+            }
+            | alerts
+          ]
+      end
+
+    # Emit telemetry for alert monitoring
+    if length(alerts) > 0 do
+      :telemetry.execute(
+        [:prismatic_web, :ops, :alerts_active],
+        %{count: length(alerts), timestamp: System.system_time()},
+        %{
+          critical: Enum.count(alerts, fn a -> a.severity == :critical end),
+          warning: Enum.count(alerts, fn a -> a.severity == :warning end)
+        }
+      )
+    end
+
+    alerts
+  rescue
+    error ->
+      Logger.error("Failed to check system alerts: #{inspect(error)}")
+      []
   end
 
   defp get_system_uptime do
@@ -177,8 +312,32 @@ defmodule PrismaticWeb.Admin.OpsLive do
   end
 
   defp get_disk_usage_percent do
-    # TODO(PLAT-2018): Implement disk usage monitoring via system calls [priority:medium, ops]
-    0.0
+    case System.cmd("df", ["-h", "/"]) do
+      {output, 0} ->
+        # Parse df output - format: Filesystem Size Used Avail Capacity ...
+        # Example: /dev/disk1s1  466Gi   10Gi  298Gi     4% ...
+        lines = String.split(output, "\n", trim: true)
+
+        case lines do
+          [_header | [disk_line | _]] ->
+            # Split by whitespace, capacity percentage is typically at index 4
+            parts = String.split(disk_line, ~r/\s+/, trim: true)
+            percent_str = Enum.at(parts, 4, "0%")
+
+            # Extract numeric value from "4%" -> 4.0
+            percent_str
+            |> String.trim_trailing("%")
+            |> String.to_float()
+
+          _ ->
+            0.0
+        end
+
+      _ ->
+        0.0
+    end
+  rescue
+    _ -> 0.0
   end
 
   defp check_database_health do
@@ -189,16 +348,24 @@ defmodule PrismaticWeb.Admin.OpsLive do
   end
 
   defp restart_supervised_process(name) do
-    case Process.whereis(String.to_existing_atom(name)) do
-      nil ->
-        {:error, :not_found}
+    # ARCHER SUPREME SECURITY: Validate process name against whitelist before atom conversion
+    if name in @allowed_processes do
+      try do
+        case Process.whereis(String.to_existing_atom(name)) do
+          nil ->
+            {:error, :not_found}
 
-      pid ->
-        Process.exit(pid, :kill)
-        :ok
+          pid ->
+            Process.exit(pid, :kill)
+            :ok
+        end
+      rescue
+        ArgumentError -> {:error, :invalid_name}
+      end
+    else
+      Logger.warning("SECURITY: Attempt to restart non-whitelisted process", process_name: name)
+      {:error, :unauthorized}
     end
-  rescue
-    ArgumentError -> {:error, :invalid_name}
   end
 
   defp format_uptime(ms) when is_integer(ms) do

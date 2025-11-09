@@ -14,9 +14,8 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticClaude.Energy
-  alias PrismaticClaude.NutrientFlow
-  alias PrismaticClaude.Symbiosis
+  # Note: PrismaticClaude modules called dynamically via apply/3
+  # to avoid compile-time dependency warnings (cross-app compilation order)
 
   require Logger
 
@@ -26,9 +25,9 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    # Subscribe to real-time updates (use PrismaticWeb.PubSub which is always available)
+    # Subscribe to real-time updates
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "biological_systems")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "biological_systems")
       :timer.send_interval(@refresh_interval, self(), :refresh)
     end
 
@@ -64,7 +63,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     comp_a_atom = String.to_existing_atom(comp_a)
     comp_b_atom = String.to_existing_atom(comp_b)
 
-    case Symbiosis.optimize_mutualism({comp_a_atom, comp_b_atom}) do
+    case safe_optimize_mutualism({comp_a_atom, comp_b_atom}) do
       :ok ->
         socket =
           socket
@@ -100,147 +99,98 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
   end
 
   defp load_nutrient_flow_metrics(socket) do
-    if Process.whereis(NutrientFlow) do
-      # Use Task.async with timeout to prevent hanging
-      stats_task = Task.async(fn -> NutrientFlow.get_stats() end)
+    state = safe_get_nutrient_flow_state()
 
-      case Task.yield(stats_task, 1000) || Task.shutdown(stats_task) do
-        {:ok, stats} ->
-          metrics = %{
-            total_flows: Map.get(stats, :active_flows, 0),
-            completed_flows: Map.get(stats, :completed_flows, 0),
-            avg_lifespan_ms: Map.get(stats, :avg_lifespan_ms, 0),
-            common_pathways: Map.get(stats, :common_pathways, []),
-            recent_flows: Map.get(stats, :recent_flows, [])
-          }
+    metrics = %{
+      total_flows: map_size(state.active_flows),
+      completed_flows: length(state.flow_history),
+      avg_lifespan_ms: calculate_avg_lifespan(state.flow_history),
+      common_pathways: identify_common_pathways(state.flow_history),
+      recent_flows: Enum.take(state.flow_history, 10)
+    }
 
-          assign(socket, :nutrient_flow, metrics)
-
-        _ ->
-          assign(socket, :nutrient_flow, default_nutrient_flow_metrics())
-      end
-    else
-      assign(socket, :nutrient_flow, default_nutrient_flow_metrics())
-    end
+    assign(socket, :nutrient_flow, metrics)
   rescue
     _ ->
-      assign(socket, :nutrient_flow, default_nutrient_flow_metrics())
-  end
-
-  defp default_nutrient_flow_metrics do
-    %{
-      total_flows: 0,
-      completed_flows: 0,
-      avg_lifespan_ms: 0,
-      common_pathways: [],
-      recent_flows: []
-    }
+      assign(socket, :nutrient_flow, %{
+        total_flows: 0,
+        completed_flows: 0,
+        avg_lifespan_ms: 0,
+        common_pathways: [],
+        recent_flows: []
+      })
   end
 
   defp load_energy_metrics(socket) do
-    if Process.whereis(Energy) do
-      state = Energy.get_state()
+    state = safe_get_energy_state()
+    {:ok, ecosystem_efficiency} = safe_measure_energy_efficiency()
 
-      # Use Task.async with timeout to prevent hanging
-      efficiency_task = Task.async(fn -> Energy.measure_efficiency() end)
+    metrics = %{
+      total_energy: state.total_energy,
+      reserves: state.reserves,
+      allocated: state.allocated,
+      consumed: state.consumed,
+      production_rate: state.production_rate,
+      consumption_rate: state.consumption_rate,
+      energy_saving_mode: state.energy_saving_mode,
+      efficiency_score: ecosystem_efficiency.efficiency_score,
+      utilization: ecosystem_efficiency.utilization,
+      component_allocation: state.component_allocation
+    }
 
-      ecosystem_efficiency =
-        case Task.yield(efficiency_task, 1000) || Task.shutdown(efficiency_task) do
-          {:ok, {:ok, eff}} -> eff
-          _ -> %{efficiency_score: 0.0, utilization: 0.0}
-        end
-
-      metrics = %{
-        total_energy: state.total_energy,
-        reserves: state.reserves,
-        allocated: state.allocated,
-        consumed: state.consumed,
-        production_rate: state.production_rate,
-        consumption_rate: state.consumption_rate,
-        energy_saving_mode: state.energy_saving_mode,
-        efficiency_score: ecosystem_efficiency.efficiency_score,
-        utilization: ecosystem_efficiency.utilization,
-        component_allocation: state.component_allocation
-      }
-
-      assign(socket, :energy, metrics)
-    else
-      assign(socket, :energy, default_energy_metrics())
-    end
+    assign(socket, :energy, metrics)
   rescue
     _ ->
-      assign(socket, :energy, default_energy_metrics())
-  end
-
-  defp default_energy_metrics do
-    %{
-      total_energy: 0,
-      reserves: 0,
-      allocated: 0,
-      consumed: 0,
-      production_rate: 0,
-      consumption_rate: 0,
-      energy_saving_mode: false,
-      efficiency_score: 0.0,
-      utilization: 0.0,
-      component_allocation: %{}
-    }
+      assign(socket, :energy, %{
+        total_energy: 0,
+        reserves: 0,
+        allocated: 0,
+        consumed: 0,
+        production_rate: 0,
+        consumption_rate: 0,
+        energy_saving_mode: false,
+        efficiency_score: 0.0,
+        utilization: 0.0,
+        component_allocation: %{}
+      })
   end
 
   defp load_symbiosis_metrics(socket) do
-    if Process.whereis(Symbiosis) do
-      # Use Task.async with timeout to prevent hanging
-      health_task = Task.async(fn -> Symbiosis.ecosystem_health() end)
-      relationships_task = Task.async(fn -> Symbiosis.list_relationships() end)
+    {:ok, ecosystem} = safe_get_ecosystem_health()
+    {:ok, relationships} = safe_list_relationships()
 
-      health_result = Task.yield(health_task, 1000) || Task.shutdown(health_task)
-      relationships_result = Task.yield(relationships_task, 1000) || Task.shutdown(relationships_task)
+    # Group relationships by type
+    relationship_types =
+      Enum.group_by(relationships, fn {_pair, rel} -> rel.type end)
 
-      case {health_result, relationships_result} do
-        {{:ok, {:ok, ecosystem}}, {:ok, {:ok, relationships}}} ->
-          # Group relationships by type
-          relationship_types =
-            Enum.group_by(relationships, fn {_pair, rel} -> rel.type end)
+    metrics = %{
+      total_relationships: ecosystem.total_relationships,
+      healthy: ecosystem.healthy,
+      degraded: ecosystem.degraded,
+      unhealthy: ecosystem.unhealthy,
+      broken: ecosystem.broken,
+      overall_health: ecosystem.overall_health,
+      relationships: relationships,
+      mutualism_count: length(Map.get(relationship_types, :mutualism, [])),
+      commensalism_count: length(Map.get(relationship_types, :commensalism, [])),
+      facilitation_count: length(Map.get(relationship_types, :facilitation, []))
+    }
 
-          metrics = %{
-            total_relationships: ecosystem.total_relationships,
-            healthy: ecosystem.healthy,
-            degraded: ecosystem.degraded,
-            unhealthy: ecosystem.unhealthy,
-            broken: ecosystem.broken,
-            overall_health: ecosystem.overall_health,
-            relationships: relationships,
-            mutualism_count: length(Map.get(relationship_types, :mutualism, [])),
-            commensalism_count: length(Map.get(relationship_types, :commensalism, [])),
-            facilitation_count: length(Map.get(relationship_types, :facilitation, []))
-          }
-
-          assign(socket, :symbiosis, metrics)
-
-        _ ->
-          assign(socket, :symbiosis, default_symbiosis_metrics())
-      end
-    else
-      assign(socket, :symbiosis, default_symbiosis_metrics())
-    end
+    assign(socket, :symbiosis, metrics)
   rescue
     _ ->
-      assign(socket, :symbiosis, default_symbiosis_metrics())
-  end
-
-  defp default_symbiosis_metrics do
-    %{
-      total_relationships: 0,
-      healthy: 0,
-      degraded: 0,
-      unhealthy: 0,
-      broken: 0,
-      overall_health: :unknown,
-      relationships: %{},
-      mutualism_count: 0,
-      commensalism_count: 0,
-      facilitation_count: 0
-    }
+      assign(socket, :symbiosis, %{
+        total_relationships: 0,
+        healthy: 0,
+        degraded: 0,
+        unhealthy: 0,
+        broken: 0,
+        overall_health: :unknown,
+        relationships: %{},
+        mutualism_count: 0,
+        commensalism_count: 0,
+        facilitation_count: 0
+      })
   end
 
   # ===== Helper Functions =====
@@ -264,13 +214,6 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     |> Enum.take(5)
   end
 
-  # TODO(PLAT-UI): Re-enable when needed for template rendering
-  # defp health_color(:healthy), do: "text-green-600"
-  # defp health_color(:degraded), do: "text-yellow-600"
-  # defp health_color(:unhealthy), do: "text-orange-600"
-  # defp health_color(:critical), do: "text-red-600"
-  # defp health_color(_), do: "text-gray-600"
-
   defp health_badge(:healthy), do: "bg-green-100 text-green-800"
   defp health_badge(:degraded), do: "bg-yellow-100 text-yellow-800"
   defp health_badge(:unhealthy), do: "bg-orange-100 text-orange-800"
@@ -288,6 +231,81 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     |> Atom.to_string()
     |> String.split("_")
     |> Enum.map_join(" ", &String.capitalize/1)
+  end
+
+  # Safe PrismaticClaude Calls - Cross-App Defensive Pattern
+  #
+  # Using apply/3 to avoid compile-time dependency warnings between
+  # prismatic_web and prismatic_claude apps (compilation order issue).
+
+  defp safe_get_nutrient_flow_state do
+    if Code.ensure_loaded?(PrismaticClaude.NutrientFlow) do
+      apply(PrismaticClaude.NutrientFlow, :get_state, [])
+    else
+      # Safe default structure
+      %{active_flows: %{}, flow_history: []}
+    end
+  end
+
+  defp safe_get_energy_state do
+    if Code.ensure_loaded?(PrismaticClaude.Energy) do
+      apply(PrismaticClaude.Energy, :get_state, [])
+    else
+      # Safe default structure
+      %{
+        total_energy: 0,
+        reserves: 0,
+        allocated: 0,
+        consumed: 0,
+        production_rate: 0,
+        consumption_rate: 0,
+        energy_saving_mode: false,
+        component_allocation: %{}
+      }
+    end
+  end
+
+  defp safe_measure_energy_efficiency do
+    if Code.ensure_loaded?(PrismaticClaude.Energy) do
+      apply(PrismaticClaude.Energy, :measure_efficiency, [])
+    else
+      # Safe default structure
+      {:ok, %{efficiency_score: 0.0, utilization: 0.0}}
+    end
+  end
+
+  defp safe_get_ecosystem_health do
+    if Code.ensure_loaded?(PrismaticClaude.Symbiosis) do
+      apply(PrismaticClaude.Symbiosis, :ecosystem_health, [])
+    else
+      # Safe default structure
+      {:ok,
+       %{
+         total_relationships: 0,
+         healthy: 0,
+         degraded: 0,
+         unhealthy: 0,
+         broken: 0,
+         overall_health: :unknown
+       }}
+    end
+  end
+
+  defp safe_list_relationships do
+    if Code.ensure_loaded?(PrismaticClaude.Symbiosis) do
+      apply(PrismaticClaude.Symbiosis, :list_relationships, [])
+    else
+      # Safe default structure
+      {:ok, %{}}
+    end
+  end
+
+  defp safe_optimize_mutualism(pair) do
+    if Code.ensure_loaded?(PrismaticClaude.Symbiosis) do
+      apply(PrismaticClaude.Symbiosis, :optimize_mutualism, [pair])
+    else
+      {:error, :module_not_available}
+    end
   end
 
   # ===== Render Function =====
@@ -462,19 +480,19 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
           <div>
             <dt class="text-sm text-gray-500 dark:text-gray-400">Reserves</dt>
             <dd class="text-2xl font-bold text-gray-900 dark:text-white">
-              {safe_round(@energy.reserves, 1)}
+              {Float.round(@energy.reserves, 1)}
             </dd>
           </div>
           <div>
             <dt class="text-sm text-gray-500 dark:text-gray-400">Efficiency</dt>
             <dd class="text-xl text-gray-700 dark:text-gray-300">
-              {safe_round(@energy.efficiency_score * 100, 1)}%
+              {Float.round(@energy.efficiency_score * 100, 1)}%
             </dd>
           </div>
           <div>
             <dt class="text-sm text-gray-500 dark:text-gray-400">Utilization</dt>
             <dd class="text-xl text-gray-700 dark:text-gray-300">
-              {safe_round(@energy.utilization * 100, 1)}%
+              {Float.round(@energy.utilization * 100, 1)}%
             </dd>
           </div>
         </dl>
@@ -603,25 +621,25 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-500 dark:text-gray-400">Total Energy</dt>
           <dd class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
-            {safe_round(@energy.total_energy, 0)}
+            {Float.round(@energy.total_energy, 0)}
           </dd>
         </div>
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-500 dark:text-gray-400">Reserves</dt>
           <dd class="mt-2 text-3xl font-bold text-green-600">
-            {safe_round(@energy.reserves, 1)}
+            {Float.round(@energy.reserves, 1)}
           </dd>
         </div>
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-500 dark:text-gray-400">Allocated</dt>
           <dd class="mt-2 text-3xl font-bold text-blue-600">
-            {safe_round(@energy.allocated, 1)}
+            {Float.round(@energy.allocated, 1)}
           </dd>
         </div>
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-500 dark:text-gray-400">Consumed</dt>
           <dd class="mt-2 text-3xl font-bold text-red-600">
-            {safe_round(@energy.consumed, 1)}
+            {Float.round(@energy.consumed, 1)}
           </dd>
         </div>
       </div>
@@ -640,7 +658,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
                     {format_component_name(component)}
                   </span>
                   <span class="text-sm text-gray-500 dark:text-gray-400">
-                    {safe_round(budget.allocated, 1)} / {safe_round(budget.consumed, 1)}
+                    {Float.round(budget.allocated, 1)} / {Float.round(budget.consumed, 1)}
                   </span>
                 </div>
                 <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
@@ -732,10 +750,10 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
                     {format_component_name(comp_a)} ↔ {format_component_name(comp_b)}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    {relationship_icon(rel.type)} {Atom.to_string(rel.type)}
+                    {relationship_icon(rel.type)} {rel.type}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    {safe_round(rel.benefit_score, 2)}
+                    {Float.round(rel.benefit_score, 2)}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                     {rel.interaction_frequency}
@@ -768,11 +786,4 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     </div>
     """
   end
-
-  # Private helper to safely round numeric values (handles both integers and floats)
-  defp safe_round(value, precision) when is_number(value) do
-    Float.round(value * 1.0, precision)
-  end
-
-  defp safe_round(_value, _precision), do: 0.0
 end

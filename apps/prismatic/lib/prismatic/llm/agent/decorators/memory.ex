@@ -306,10 +306,14 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
       provider = agent_state[:config][:provider] || :openai
       model = agent_state[:config][:model] || "gpt-4"
 
-      # Call LLM for summarization
-      # TODO: Fix function signature - chat/4 doesn't match actual Prismatic.LLM.chat/3 API
-      # For now, compiler indicates this always returns {:ok, response}
-      {:ok, response} = Prismatic.LLM.chat(provider, model, summary_prompt, max_tokens: 300)
+      # Call LLM for summarization using correct chat/3 signature
+      {:ok, response} =
+        Prismatic.LLM.chat(summary_prompt, %{},
+          provider: provider,
+          model: model,
+          max_tokens: 300
+        )
+
       {:ok, response.content}
     rescue
       error -> {:error, {:exception, error}}
@@ -379,7 +383,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
       max_results = decorator_state[:rag_max_results] || 5
 
       # Generate embedding for current query
-      # generate_embedding always returns {:ok, embedding}
+      # generate_embedding always returns {:ok, query_embedding}
       {:ok, _query_embedding} = generate_embedding(current_query, embedding_model)
 
       # Calculate similarity scores for all previous turns

@@ -780,10 +780,9 @@ defmodule PrismaticWeb.Property.RoutePropertyTest do
   # These generator functions should be imported from modules
 
   # ============================================================================
-  # Private Generator Functions (Commented out to avoid compilation errors)
+  # Private Generator Functions
   # ============================================================================
 
-  # TODO(PLAT-309): Implement these generators or import them from dedicated modules [priority:medium, testing]
   defp valid_route_path, do: one_of([constant("/"), constant("/dashboard"), constant("/apps")])
   defp parameterized_route_path, do: constant("/apps/1")
   defp invalid_route_path, do: constant("/nonexistent")

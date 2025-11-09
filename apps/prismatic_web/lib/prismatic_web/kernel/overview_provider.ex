@@ -246,7 +246,7 @@ defmodule PrismaticWeb.Kernel.OverviewProvider do
   end
 
   defp check_pubsub_status do
-    if Process.whereis(PrismaticWeb.PubSub) do
+    if Process.whereis(Prismatic.PubSub) do
       :ok
     else
       :stopped

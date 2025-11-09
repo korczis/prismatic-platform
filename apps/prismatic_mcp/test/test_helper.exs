@@ -12,41 +12,45 @@ Application.ensure_all_started(:prismatic)
 # Start the MCP application explicitly
 case Application.ensure_all_started(:prismatic_mcp) do
   {:ok, _apps} ->
-    # Wait for supervisor and GenServer to be fully initialized
-    Process.sleep(100)
-
-    # Verify GenServer is available
-    case Process.whereis(Prismatic.MCP.Context) do
-      nil ->
-        raise """
-        Prismatic.MCP.Context GenServer failed to start.
-
-        Application started: #{inspect(Application.started_applications() |> Enum.map(&elem(&1, 0)))}
-        """
-
-      pid ->
-        IO.puts("✓ MCP Context GenServer started: #{inspect(pid)}")
-    end
-
-    # Verify Cooperation GenServer is available (with retry)
-    wait_for_process = fn name, retries ->
-      Enum.reduce_while(1..retries, nil, fn _attempt, _acc ->
+    # Wait for supervisor and GenServer using proper async patterns
+    wait_for_genserver = fn name, max_attempts ->
+      Enum.reduce_while(1..max_attempts, nil, fn attempt, _acc ->
         case Process.whereis(name) do
+          nil when attempt < max_attempts ->
+            # Use send_after instead of Process.sleep for non-blocking wait
+            receive do
+            after
+              10 -> {:cont, nil}
+            end
+
           nil ->
-            Process.sleep(50)
-            {:cont, nil}
+            {:halt, {:error, :timeout}}
 
           pid ->
-            {:halt, pid}
+            {:halt, {:ok, pid}}
         end
       end)
     end
 
-    case wait_for_process.(PrismaticMcp.Cooperation, 10) do
-      nil ->
-        raise "PrismaticMcp.Cooperation GenServer failed to start after retries"
+    # Verify GenServer is available
+    case wait_for_genserver.(Prismatic.MCP.Context, 20) do
+      {:error, :timeout} ->
+        raise """
+        Prismatic.MCP.Context GenServer failed to start within timeout.
 
-      pid ->
+        Application started: #{inspect(Application.started_applications() |> Enum.map(&elem(&1, 0)))}
+        """
+
+      {:ok, pid} ->
+        IO.puts("✓ MCP Context GenServer started: #{inspect(pid)}")
+    end
+
+    # Verify Cooperation GenServer is available
+    case wait_for_genserver.(PrismaticMcp.Cooperation, 20) do
+      {:error, :timeout} ->
+        raise "PrismaticMcp.Cooperation GenServer failed to start within timeout"
+
+      {:ok, pid} ->
         IO.puts("✓ MCP Cooperation GenServer started: #{inspect(pid)}")
     end
 

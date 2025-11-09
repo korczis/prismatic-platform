@@ -24,8 +24,8 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to enterprise updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "enterprise_consolidation")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "enterprise_analytics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "enterprise_consolidation")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "enterprise_analytics")
 
       # Schedule periodic updates
       :timer.send_interval(@update_interval, self(), :update_enterprise_metrics)

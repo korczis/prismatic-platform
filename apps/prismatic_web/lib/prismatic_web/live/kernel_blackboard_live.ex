@@ -16,6 +16,11 @@ defmodule PrismaticWeb.KernelBlackboardLive do
   import PrismaticWeb.KernelLayout
 
   alias PrismaticWeb.Kernel.BlackboardProvider
+  alias PrismaticWeb.Security.NamespaceValidator
+
+  require Logger
+
+  # ARCHER SUPREME SECURITY: Import namespace validator for secure blackboard filtering
 
   # 10 seconds
   @update_interval 10_000
@@ -55,7 +60,25 @@ defmodule PrismaticWeb.KernelBlackboardLive do
 
   @impl true
   def handle_event("filter_namespace", %{"namespace" => namespace}, socket) do
-    namespace_atom = if namespace == "", do: nil, else: String.to_atom(namespace)
+    # ARCHER SUPREME SECURITY: Validate namespace before atom conversion
+    namespace_atom =
+      if namespace == "" do
+        nil
+      else
+        case NamespaceValidator.validate(namespace) do
+          {:ok, valid_namespace} ->
+            valid_namespace
+
+          {:error, :invalid_namespace} ->
+            Logger.warning("Security violation: Invalid namespace filter attempted",
+              namespace: namespace,
+              valid_namespaces: NamespaceValidator.valid_namespaces()
+            )
+
+            # Default to system namespace for graceful degradation
+            :system
+        end
+      end
 
     socket =
       socket

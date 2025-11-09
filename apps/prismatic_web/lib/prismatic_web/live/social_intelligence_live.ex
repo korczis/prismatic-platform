@@ -23,7 +23,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time social intelligence updates
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "social_intelligence")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "social_intelligence")
 
       # Schedule periodic metric updates
       schedule_metrics_update()

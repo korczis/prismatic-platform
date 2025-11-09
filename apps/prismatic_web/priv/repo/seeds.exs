@@ -7,10 +7,10 @@ alias PrismaticWeb.Ops.Operation
 alias PrismaticWeb.Accounts.User
 
 # Ensure we have a test user (Tomas Korcak)
-user = Repo.get_by(User, email: "korczis@gmail.com") ||
+user = Repo.get_by(User, email: "test@example.com") ||
   Repo.insert!(%User{
     id: Ecto.UUID.generate(),
-    email: "korczis@gmail.com",
+    email: "test@example.com",
     inserted_at: DateTime.utc_now(),
     updated_at: DateTime.utc_now()
   })
@@ -221,4 +221,4 @@ end)
 IO.puts("\n🎯 Database seeded with #{length(sample_operations)} sample operations")
 IO.puts("🔗 Test at: https://prismatic.fly.dev/ops")
 IO.puts("🔒 Black Ops at: https://prismatic.fly.dev/ops/black")
-IO.puts("👤 Test user: korczis@gmail.com")
+IO.puts("👤 Test user: test@example.com")

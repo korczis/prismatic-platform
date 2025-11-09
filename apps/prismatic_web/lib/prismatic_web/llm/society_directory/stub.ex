@@ -89,7 +89,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
 
     # Broadcast society creation
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "llm:societies",
       {:society_created, society}
     )
@@ -117,7 +117,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
 
     # Broadcast channel creation
     Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
+      Prismatic.PubSub,
       "llm:societies",
       {:channel_created, channel}
     )

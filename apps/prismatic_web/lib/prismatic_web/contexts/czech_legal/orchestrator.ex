@@ -34,6 +34,7 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
 
   use GenServer
 
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias PrismaticWeb.CzechLegal.CacheManager
   alias PrismaticWeb.CzechLegal.CircuitBreaker
   alias PrismaticWeb.CzechLegal.RateLimiter
@@ -72,34 +73,59 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
   @spec investigate(entity_id(), entity_type(), keyword()) ::
           {:ok, map()} | {:error, term()}
   def investigate(entity_id, entity_type, opts \\ []) do
-    # Check cache first (unless skipped)
-    if !opts[:skip_cache] do
-      case CacheManager.get(entity_id, entity_type) do
-        {:ok, cached_data} ->
-          Logger.info("Cache hit for #{entity_type}:#{entity_id}")
-          {:ok, enrich_with_metadata(cached_data, :cached)}
+    # Define variables before try block for rescue scope
+    start_time = System.monotonic_time(:millisecond)
+    investigation_id = "czech-legal-#{entity_type}-#{entity_id}-#{System.unique_integer([:positive])}"
 
-        {:error, :not_found} ->
-          :continue
+    try do
+      # Emit investigation enqueued
+      depth = opts[:depth] || @default_depth
+      sources_to_query = opts[:sources] || select_sources(entity_id, entity_type, depth, opts)
+      :ok = emit_investigation_enqueued(investigation_id, entity_id, entity_type, depth, length(sources_to_query), opts)
+
+      # Check cache first (unless skipped)
+      if !opts[:skip_cache] do
+        case CacheManager.get(entity_id, entity_type) do
+          {:ok, cached_data} ->
+            duration_ms = System.monotonic_time(:millisecond) - start_time
+            Logger.info("Cache hit for #{entity_type}:#{entity_id}")
+            emit_investigation_finished(investigation_id, entity_id, entity_type, cached_data, duration_ms, :cached)
+            {:ok, enrich_with_metadata(cached_data, :cached)}
+
+          {:error, :not_found} ->
+            :continue
+        end
       end
+
+      # Select relevant sources
+      sources = sources_to_query
+
+      Logger.info("Investigating #{entity_type}:#{entity_id} with #{length(sources)} sources (depth: #{depth})")
+
+      # Emit sources started
+      :ok = emit_sources_started(investigation_id, entity_id, entity_type, sources, depth)
+
+      # Fetch from sources in parallel
+      results = parallel_fetch(sources, entity_id, entity_type, opts)
+
+      # Consolidate results
+      consolidated = consolidate_results(entity_id, entity_type, results, opts)
+
+      # Update cache
+      CacheManager.put(entity_id, entity_type, consolidated)
+
+      # Emit investigation finished
+      duration_ms = System.monotonic_time(:millisecond) - start_time
+      emit_investigation_finished(investigation_id, entity_id, entity_type, consolidated, duration_ms, :fresh)
+
+      {:ok, consolidated}
+    rescue
+      error ->
+        duration_ms = System.monotonic_time(:millisecond) - start_time
+        emit_investigation_failed(investigation_id, entity_id, entity_type, error, duration_ms)
+        Logger.error("Investigation failed for #{entity_type}:#{entity_id}: #{inspect(error)}")
+        {:error, error}
     end
-
-    # Select relevant sources
-    depth = opts[:depth] || @default_depth
-    sources = opts[:sources] || select_sources(entity_id, entity_type, depth, opts)
-
-    Logger.info("Investigating #{entity_type}:#{entity_id} with #{length(sources)} sources (depth: #{depth})")
-
-    # Fetch from sources in parallel
-    results = parallel_fetch(sources, entity_id, entity_type, opts)
-
-    # Consolidate results
-    consolidated = consolidate_results(entity_id, entity_type, results, opts)
-
-    # Update cache
-    CacheManager.put(entity_id, entity_type, consolidated)
-
-    {:ok, consolidated}
   end
 
   @doc """
@@ -434,6 +460,87 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
   end
 
   defp stream_cleanup(_state) do
+    :ok
+  end
+
+  ## Private Functions - Mycelial Event Emissions
+
+  defp emit_investigation_enqueued(investigation_id, entity_id, entity_type, depth, source_count, opts) do
+    RuntimeAdapter.step_enqueued(
+      investigation_id,
+      investigation_id,
+      %{
+        entity_id: entity_id,
+        entity_type: entity_type,
+        depth: depth,
+        source_count: source_count,
+        max_concurrent: opts[:max_concurrent] || @default_max_concurrent,
+        skip_cache: opts[:skip_cache] || false
+      },
+      :czech_legal_orchestrator,
+      "czech-legal-orchestrator"
+    )
+
+    :ok
+  end
+
+  defp emit_sources_started(investigation_id, entity_id, entity_type, sources, depth) do
+    RuntimeAdapter.step_started(
+      investigation_id,
+      investigation_id,
+      %{
+        entity_id: entity_id,
+        entity_type: entity_type,
+        depth: depth,
+        source_count: length(sources),
+        phase: :parallel_fetch
+      },
+      :czech_legal_orchestrator,
+      "czech-legal-orchestrator"
+    )
+
+    :ok
+  end
+
+  defp emit_investigation_finished(investigation_id, entity_id, entity_type, consolidated, duration_ms, cache_status) do
+    metadata = consolidated[:metadata] || %{}
+
+    RuntimeAdapter.step_finished(
+      investigation_id,
+      investigation_id,
+      :success,
+      %{
+        entity_id: entity_id,
+        entity_type: entity_type,
+        total_sources: metadata[:total_sources] || 0,
+        successful_sources: metadata[:successful_sources] || 0,
+        failed_sources: metadata[:failed_sources] || 0,
+        data_completeness: metadata[:data_completeness] || 0.0,
+        verification_score: metadata[:verification_score] || 0.0,
+        cache_status: cache_status
+      },
+      duration_ms,
+      :czech_legal_orchestrator,
+      "czech-legal-orchestrator"
+    )
+
+    :ok
+  end
+
+  defp emit_investigation_failed(investigation_id, entity_id, entity_type, error, _duration_ms) do
+    RuntimeAdapter.step_failed(
+      investigation_id,
+      investigation_id,
+      inspect(error),
+      %{
+        entity_id: entity_id,
+        entity_type: entity_type,
+        error: inspect(error)
+      },
+      :czech_legal_orchestrator,
+      "czech-legal-orchestrator"
+    )
+
     :ok
   end
 end

@@ -100,9 +100,9 @@ defmodule PrismaticStorage.RetryHelper do
   ## Examples
 
       PrismaticStorage.RetryHelper.retry(fn ->
-        case HTTPoison.get(url) do
+        case Req.get(url) do
           {:ok, response} -> {:ok, response.body}
-          {:error, %HTTPoison.Error{reason: :timeout}} -> {:error, :timeout}
+          {:error, exception} -> {:error, :timeout}
         end
       end)
 

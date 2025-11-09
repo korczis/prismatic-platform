@@ -302,7 +302,7 @@ defmodule Mix.Tasks.Doctor.McpBlackboard do
     IO.puts("\n📢 Checking PubSub...")
 
     result =
-      case Process.whereis(PrismaticWeb.PubSub) do
+      case Process.whereis(Prismatic.PubSub) do
         nil ->
           {:error, "PubSub not running"}
 
@@ -310,8 +310,8 @@ defmodule Mix.Tasks.Doctor.McpBlackboard do
           # Test publish/subscribe
           test_topic = "doctor:test:#{System.system_time()}"
 
-          Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, test_topic)
-          Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, test_topic, :test)
+          Phoenix.PubSub.subscribe(Prismatic.PubSub, test_topic)
+          Phoenix.PubSub.broadcast(Prismatic.PubSub, test_topic, :test)
 
           receive do
             :test -> {:ok, "PubSub operational"}
@@ -382,9 +382,9 @@ defmodule Mix.Tasks.Doctor.McpBlackboard do
   # ============================================================================
 
   defp test_endpoint(path) do
-    case HTTPoison.get("http://localhost:4000#{path}") do
-      {:ok, %{status_code: 200}} -> {:ok, "200 OK"}
-      {:ok, %{status_code: code}} -> {:error, "HTTP #{code}"}
+    case Req.get("http://localhost:4000#{path}") do
+      {:ok, %{status: 200}} -> {:ok, "200 OK"}
+      {:ok, %{status: code}} -> {:error, "HTTP #{code}"}
       {:error, reason} -> {:error, inspect(reason)}
     end
   rescue

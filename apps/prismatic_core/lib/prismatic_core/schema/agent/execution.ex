@@ -73,7 +73,10 @@ defmodule PrismaticCore.Schema.Agent.Execution do
     field(:agent_id, :binary_id)
     field(:task_id, :string)
     field(:task_type, :string)
-    field(:status, Ecto.Enum, values: [:pending, :running, :completed, :failed, :cancelled, :timeout], default: :pending)
+    field(:status, Ecto.Enum,
+      values: [:pending, :running, :completed, :failed, :cancelled, :timeout],
+      default: :pending
+    )
     field(:input_data, :map, default: %{})
     field(:output_data, :map)
     field(:error_info, :map)

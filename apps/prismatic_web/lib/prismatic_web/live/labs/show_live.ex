@@ -17,8 +17,8 @@ defmodule PrismaticWeb.Labs.ShowLive do
   def mount(%{"id" => lab_id}, _session, socket) do
     if connected?(socket) do
       # Subscribe to lab-specific events
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "labs:#{lab_id}")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "labs:experiments:#{lab_id}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "labs:#{lab_id}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "labs:experiments:#{lab_id}")
 
       # Start periodic updates
       :timer.send_interval(3000, self(), :update_lab_metrics)
