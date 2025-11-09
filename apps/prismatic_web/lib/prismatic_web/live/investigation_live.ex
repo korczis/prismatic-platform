@@ -16,6 +16,9 @@ defmodule PrismaticWeb.InvestigationLive do
   alias Prismatic.Societies.Events
   alias PrismaticWeb.Contexts.InvestigationPlatform
 
+  # ARCHER SUPREME SECURITY: Secure investigation workflow validation
+  alias PrismaticWeb.Security.InvestigationValidator
+
   require Logger
 
   @impl true
@@ -389,13 +392,16 @@ defmodule PrismaticWeb.InvestigationLive do
     end
   end
 
-  # Memory-safe phase validation
-  defp validate_phase(phase)
-       when phase in ["initialization", "ingest_normalization", "linkage_analysis", "anomaly_detection"] do
-    {:ok, String.to_existing_atom(phase)}
+  # ARCHER SUPREME SECURITY: Use centralized phase validation
+  defp validate_phase(phase) do
+    if Code.ensure_loaded?(InvestigationValidator) &&
+         function_exported?(InvestigationValidator, :validate_phase, 1) do
+      apply(InvestigationValidator, :validate_phase, [phase])
+    else
+      # Fallback - just return the phase as is
+      phase
+    end
   end
-
-  defp validate_phase(_phase), do: {:error, :invalid_phase}
 
   @impl true
   def handle_info({:investigation_started, config}, socket) do

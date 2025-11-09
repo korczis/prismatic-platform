@@ -382,9 +382,9 @@ defmodule Mix.Tasks.Doctor.McpBlackboard do
   # ============================================================================
 
   defp test_endpoint(path) do
-    case HTTPoison.get("http://localhost:4000#{path}") do
-      {:ok, %{status_code: 200}} -> {:ok, "200 OK"}
-      {:ok, %{status_code: code}} -> {:error, "HTTP #{code}"}
+    case Req.get("http://localhost:4000#{path}") do
+      {:ok, %{status: 200}} -> {:ok, "200 OK"}
+      {:ok, %{status: code}} -> {:error, "HTTP #{code}"}
       {:error, reason} -> {:error, inspect(reason)}
     end
   rescue

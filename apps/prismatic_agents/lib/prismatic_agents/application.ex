@@ -51,6 +51,9 @@ defmodule PrismaticAgents.Application do
       # Task coordination and routing
       PrismaticAgents.Coordination.TaskRouter,
 
+      # MCP-Agent Coordinator (ARCHER SUPREME Full Integration)
+      PrismaticAgents.McpCoordinator,
+
       # Telemetry setup
       {Task, fn -> setup_telemetry() end}
     ]

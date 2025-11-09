@@ -22,6 +22,9 @@ config :prismatic, Prismatic.Cache.Redis,
   sync_connect: false,
   exit_on_disconnection: false
 
+# Environment configuration (replaces Mix.env() for production compatibility)
+config :prismatic, :env, "MIX_ENV" |> System.get_env("prod") |> String.to_atom()
+
 # ============================================================================
 # REDIS CONFIGURATION (PLAT-2040) - ALL ENVIRONMENTS
 # ============================================================================

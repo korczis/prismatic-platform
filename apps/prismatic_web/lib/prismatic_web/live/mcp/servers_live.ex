@@ -529,9 +529,31 @@ defmodule PrismaticWeb.Mcp.ServersLive do
     end)
   end
 
-  defp health_is_healthy(_server_name) do
-    # TODO(PLAT-520): Check actual health status from McpAutoLoader [priority:medium, mcp]
-    true
+  defp health_is_healthy(server_name) do
+    # Check actual health status from McpAutoLoader
+    case Process.whereis(PrismaticClaude.McpAutoLoader) do
+      nil ->
+        # McpAutoLoader not running - assume unhealthy
+        false
+
+      _pid ->
+        try do
+          health_status = PrismaticClaude.McpAutoLoader.health_status()
+
+          case Map.get(health_status, server_name) do
+            :healthy -> true
+            :degraded -> false
+            :unhealthy -> false
+            :not_loaded -> false
+            nil -> false
+            _ -> false
+          end
+        rescue
+          _exception ->
+            # Failed to get health status - assume unhealthy
+            false
+        end
+    end
   end
 
   defp health_to_status(nil), do: :not_loaded

@@ -15,7 +15,17 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
   use PrismaticWeb, :live_view
 
   alias Prismatic.Investigations.Events.EventStore
-  # TODO(PLAT-7001): Integrate CaseIR for case structure validation when IR system ready
+  alias PrismaticWeb.Security.InvestigationValidator
+
+  require Logger
+
+  # ARCHER SUPREME SECURITY: Secure investigation workflow validation
+
+  # CaseIR integration placeholder (tracked in PLAT-7001)
+  # Future implementation: Integrate CaseIR for structured case validation and type checking
+  # Current: Manual case structure handling without IR validation
+  # Priority: Medium | Category: investigation, validation
+  # Dependency: CaseIR system implementation (pending)
 
   @impl true
   def mount(_params, _session, socket) do
@@ -66,17 +76,112 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
 
   @impl true
   def handle_event("retry_agent", %{"agent" => agent_str}, socket) do
-    # TODO(PLAT-3071): Implement agent retry functionality [priority:medium, agents]
-    agent = String.to_existing_atom(agent_str)
+    # Implement agent retry functionality
+    case_id = socket.assigns.case_id
 
-    # For MVP, just show a flash message
-    socket = put_flash(socket, :info, "Retry request sent for #{agent}")
+    # ARCHER SUPREME SECURITY: Validate agent name before atom conversion
+    validation_result =
+      if Code.ensure_loaded?(InvestigationValidator) &&
+           function_exported?(InvestigationValidator, :validate_agent_name, 1) do
+        apply(InvestigationValidator, :validate_agent_name, [agent_str])
+      else
+        {:error, :validator_not_available}
+      end
 
-    {:noreply, socket}
-  rescue
-    ArgumentError ->
-      socket = put_flash(socket, :error, "Invalid agent: #{agent_str}")
-      {:noreply, socket}
+    case validation_result do
+      {:ok, agent} ->
+        # Attempt to retry the agent via Agent Registry
+        case retry_investigation_agent(case_id, agent) do
+          {:ok, execution_id} ->
+            socket =
+              socket
+              |> put_flash(
+                :info,
+                "Agent #{agent} retry initiated (execution: #{execution_id})"
+              )
+              |> reload_case_data()
+
+            {:noreply, socket}
+
+          {:error, :agent_registry_unavailable} ->
+            socket = put_flash(socket, :error, "Agent registry is not available")
+            {:noreply, socket}
+
+          {:error, reason} ->
+            socket =
+              put_flash(socket, :error, "Failed to retry agent #{agent}: #{inspect(reason)}")
+
+            {:noreply, socket}
+        end
+
+      {:error, :invalid_agent_name} ->
+        socket = put_flash(socket, :error, "Invalid agent: #{agent_str}")
+        {:noreply, socket}
+    end
+  end
+
+  defp retry_investigation_agent(case_id, agent) do
+    # Check if agent registry is available
+    case Process.whereis(Prismatic.Agents.Registry) do
+      nil ->
+        {:error, :agent_registry_unavailable}
+
+      _pid ->
+        # Create retry execution for the agent
+        execution_id = "retry_#{case_id}_#{agent}_#{System.system_time(:microsecond)}"
+
+        # Record retry attempt in event store
+        event = %{
+          type: :agent_retry_initiated,
+          case_id: case_id,
+          agent: agent,
+          execution_id: execution_id,
+          timestamp: DateTime.utc_now(),
+          retry_reason: "manual_retry_from_ui"
+        }
+
+        # Publish event to trigger agent execution
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "investigation:#{case_id}",
+          {:case_event, case_id, event}
+        )
+
+        # Attempt to spawn agent task if agent coordinator is available
+        case Process.whereis(Prismatic.AgentCoordination.Orchestrator) do
+          nil ->
+            # No orchestrator - just log the retry request
+            Logger.info(
+              "[CaseDetailLive] Agent retry requested for #{agent} (case: #{case_id}) - no orchestrator available"
+            )
+
+            {:ok, execution_id}
+
+          _orchestrator_pid ->
+            # Submit task to orchestrator for execution
+            task_request = %{
+              id: execution_id,
+              type: :investigation_agent,
+              priority: :high,
+              agent: agent,
+              params: %{case_id: case_id, retry: true},
+              metadata: %{source: :ui_retry, timestamp: DateTime.utc_now()}
+            }
+
+            # This will be picked up by the orchestrator
+            Phoenix.PubSub.broadcast(
+              Prismatic.PubSub,
+              "agent:tasks",
+              {:task_submitted, task_request}
+            )
+
+            {:ok, execution_id}
+        end
+    end
+  end
+
+  defp reload_case_data(socket) do
+    load_case_data(socket)
   end
 
   # Private helper functions

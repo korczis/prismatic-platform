@@ -199,19 +199,25 @@ defmodule Prismatic.ReferenceData.Loader do
   end
 
   defp do_load_dataset(:ip_delegations, _state) do
-    # TODO(PLAT-1202): Implement IP delegations loader [priority:high, data]
+    # IP delegations loader placeholder (tracked in PLAT-1202)
+    # Future implementation: Load IP delegation data from korczis/data submodule
+    # Priority: High | Category: data
     Logger.warning("IP delegations loader not yet implemented")
     {:error, :not_implemented}
   end
 
   defp do_load_dataset(:country_statistics, _state) do
-    # TODO(PLAT-1203): Implement country statistics loader [priority:high, data]
+    # Country statistics loader placeholder (tracked in PLAT-1203)
+    # Future implementation: Load country statistics from korczis/data submodule
+    # Priority: High | Category: data
     Logger.warning("Country statistics loader not yet implemented")
     {:error, :not_implemented}
   end
 
   defp do_load_dataset(:language_dicts, _state) do
-    # TODO(PLAT-1204): Implement language dictionaries loader (lazy - 183MB) [priority:high, data]
+    # Language dictionaries loader placeholder (tracked in PLAT-1204)
+    # Future implementation: Lazy-load language dictionaries (183MB dataset)
+    # Priority: High | Category: data
     Logger.warning("Language dictionaries loader not yet implemented")
     {:error, :not_implemented}
   end

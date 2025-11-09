@@ -83,13 +83,16 @@ defmodule Prismatic.LLM.Supervisor do
     )
 
     children = [
-      # 1. Orchestrator - Request coordination and load balancing
+      # 1. RouterV2 - Hysteresis-based routing with anti-oscillation (NEW)
+      {Prismatic.LLM.RouterV2, []},
+
+      # 2. Orchestrator - Request coordination and load balancing
       {PrismaticWeb.LLM.Orchestrator, []},
 
-      # 2. MemoryManager - Multi-tier memory management
+      # 3. MemoryManager - Multi-tier memory management
       {PrismaticWeb.LLM.MemoryManager, []},
 
-      # 3. ChatSessionSupervisor - Dynamic supervisor for chat sessions
+      # 4. ChatSessionSupervisor - Dynamic supervisor for chat sessions
       {Prismatic.LLM.ChatSessionSupervisor, []}
     ]
 

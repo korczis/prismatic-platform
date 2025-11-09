@@ -25,6 +25,7 @@ defmodule Prismatic.Investigations.Events.CaseEvent do
 
   use Ecto.Schema
   import Ecto.Changeset
+  require Logger
 
   @type t :: %__MODULE__{
           id: integer() | nil,
@@ -109,11 +110,11 @@ defmodule Prismatic.Investigations.Events.CaseEvent do
     }
   rescue
     ArgumentError ->
-      # If atom doesn't exist, return as strings with fallback
+      # If atom doesn't exist, use safe fallback with whitelisted atoms only
       %{
         ts: event.ts,
-        type: String.to_atom(event.type),
-        agent: String.to_atom(event.agent),
+        type: safe_string_to_atom(event.type, :unknown_type),
+        agent: safe_string_to_atom(event.agent, :unknown_agent),
         data: event.data,
         case_id: event.case_id
       }
@@ -149,6 +150,41 @@ defmodule Prismatic.Investigations.Events.CaseEvent do
   end
 
   # Private Helpers
+
+  # Whitelisted atoms for safe conversion - prevents memory leaks
+  @valid_event_types ~w(
+    case_created case_updated case_closed case_deleted
+    entity_added entity_updated entity_removed
+    evidence_collected evidence_verified
+    investigation_started investigation_completed
+  )a
+
+  @valid_agent_types ~w(
+    parser_agent investigator_agent supervisor_agent
+    collector_agent analyzer_agent validator_agent
+    osint_agent legal_agent financial_agent
+  )a
+
+  defp safe_string_to_atom(string, default) when is_binary(string) do
+    try do
+      # Try to convert to existing atom first
+      String.to_existing_atom(string)
+    rescue
+      ArgumentError ->
+        # If not existing, check against whitelist before creating
+        atom_value = String.to_atom(string)
+
+        if atom_value in (@valid_event_types ++ @valid_agent_types) do
+          atom_value
+        else
+          # Log warning about unknown atom for security audit
+          Logger.warning("[CaseEvent] Unknown atom attempted: #{string}")
+          default
+        end
+    end
+  end
+
+  defp safe_string_to_atom(_, default), do: default
 
   @doc false
   @spec generate_event_uid(String.t(), map()) :: String.t()

@@ -341,32 +341,210 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
 
   # Private Parsing Functions
 
-  defp parse_search_results(body, _search_term) when is_binary(body) do
-    # TODO(PLAT-1173): Implement actual JSON/HTML parsing [priority:high, misc]
-    # For now, return placeholder structure that simulates real API response
-    Logger.debug("Parsing Executors search results (placeholder)")
+  # Move these after all parse_proceeding_details clauses for grouping
 
-    # Simulate realistic data based on random chance
-    proceedings =
-      if :rand.uniform(10) > 3 do
+  defp extract_search_proceedings(document) do
+    # Extract proceeding rows from search results table
+    # Typical structure: <tr class="result-row"> with cells containing case data
+    document
+    |> Floki.find(".result-row, tr.proceeding, tbody tr")
+    |> Enum.map(&extract_proceeding_from_row/1)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  defp extract_proceeding_from_row(row) do
+    case_number =
+      row |> Floki.find(".case-number, td:nth-child(1)") |> Floki.text() |> String.trim()
+
+    debtor_name =
+      row |> Floki.find(".debtor-name, td:nth-child(2)") |> Floki.text() |> String.trim()
+
+    executor_office =
+      row |> Floki.find(".executor-office, td:nth-child(3)") |> Floki.text() |> String.trim()
+
+    executor_name =
+      row |> Floki.find(".executor-name, td:nth-child(4)") |> Floki.text() |> String.trim()
+
+    amount_text = row |> Floki.find(".amount, td:nth-child(5)") |> Floki.text() |> String.trim()
+    status = row |> Floki.find(".status, td:nth-child(6)") |> Floki.text() |> String.trim()
+
+    # Skip rows with no case number (headers, empty rows)
+    if case_number != "" do
+      %{
+        case_number: case_number,
+        debtor_name: if(debtor_name != "", do: debtor_name, else: "Unknown"),
+        debtor_ico: extract_ico_from_text(debtor_name),
+        executor_office: executor_office,
+        executor_name: executor_name,
+        amount_owed: parse_czech_amount(amount_text),
+        start_date: extract_date_from_row(row),
+        status: normalize_status(status),
+        source_url: @search_endpoint
+      }
+    else
+      nil
+    end
+  end
+
+  defp extract_ico_from_text(text) do
+    # Extract IČO from text like "Company Name (IČO: 12345678)"
+    case Regex.run(~r/IČO:?\s*(\d{8})/, text) do
+      [_, ico] -> ico
+      _ -> nil
+    end
+  end
+
+  defp parse_czech_amount(text) do
+    # Parse Czech currency format: "1 500 000 Kč" or "1,500,000.00"
+    cleaned =
+      text
+      |> String.replace(~r/[^\d,.]/, "")
+      |> String.replace(~r/\s+/, "")
+      |> String.replace(",", "")
+
+    case Decimal.parse(cleaned) do
+      {decimal, _} -> decimal
+      :error -> Decimal.new(0)
+    end
+  end
+
+  defp extract_date_from_row(row) do
+    date_text = row |> Floki.find(".date, td.start-date") |> Floki.text() |> String.trim()
+    parse_czech_date(date_text)
+  end
+
+  defp parse_czech_date(text) do
+    # Parse Czech date format: "DD.MM.YYYY" or "YYYY-MM-DD"
+    case Regex.run(~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/, text) do
+      [_, day, month, year] ->
+        case Date.new(String.to_integer(year), String.to_integer(month), String.to_integer(day)) do
+          {:ok, date} -> date
+          _ -> nil
+        end
+
+      _ ->
+        case Date.from_iso8601(text) do
+          {:ok, date} -> date
+          _ -> nil
+        end
+    end
+  end
+
+  defp normalize_status(status_text) do
+    # Normalize Czech status terms to English
+    status_lower = String.downcase(status_text)
+
+    cond do
+      String.contains?(status_lower, ["aktivní", "probíhá", "active"]) -> "active"
+      String.contains?(status_lower, ["ukončen", "concluded", "finished"]) -> "concluded"
+      String.contains?(status_lower, ["pozastaven", "suspended"]) -> "suspended"
+      true -> status_text
+    end
+  end
+
+  # Move these after all parse_offices_list clauses for grouping
+
+  defp extract_proceeding_details(document, case_number) do
+    # Extract details from structured detail page
+    # Common patterns: definition lists <dl>, labeled divs, detail tables
+    debtor_name = extract_detail_field(document, ["debtor-name", "dlužník", "debtor"])
+    debtor_birth_number = extract_detail_field(document, ["birth-number", "rodné-číslo", "rc"])
+
+    debtor_address =
+      extract_detail_field(document, ["debtor-address", "adresa-dlužníka", "address"])
+
+    debtor_ico = extract_detail_field(document, ["ico", "ičo"])
+
+    executor_office =
+      extract_detail_field(document, ["executor-office", "exekutorský-úřad", "office"])
+
+    executor_name = extract_detail_field(document, ["executor-name", "exekutor", "executor"])
+    executor_contact = extract_detail_field(document, ["executor-contact", "kontakt", "contact"])
+
+    amount_text = extract_detail_field(document, ["amount", "částka", "amount-owed", "dluh"])
+    creditor_name = extract_detail_field(document, ["creditor", "věřitel", "creditor-name"])
+    reason = extract_detail_field(document, ["reason", "důvod", "subject", "předmět"])
+
+    start_date_text =
+      extract_detail_field(document, ["start-date", "datum-zahájení", "filing-date"])
+
+    end_date_text =
+      extract_detail_field(document, ["end-date", "datum-ukončení", "conclusion-date"])
+
+    status = extract_detail_field(document, ["status", "stav"])
+    phase = extract_detail_field(document, ["phase", "fáze", "stage"])
+
+    %{
+      case_number: case_number,
+      debtor_name: debtor_name || "Unknown",
+      debtor_birth_number: debtor_birth_number,
+      debtor_address: debtor_address,
+      debtor_ico: debtor_ico,
+      executor_office: executor_office,
+      executor_name: executor_name,
+      executor_contact: executor_contact,
+      amount_owed: parse_czech_amount(amount_text || "0"),
+      creditor_name: creditor_name,
+      reason: reason,
+      start_date: parse_czech_date(start_date_text || ""),
+      end_date: parse_czech_date(end_date_text || ""),
+      status: normalize_status(status || "unknown"),
+      phase: normalize_phase(phase || "unknown"),
+      fetched_at: DateTime.utc_now(),
+      source_url: "#{@detail_endpoint}/#{case_number}",
+      raw_data: nil
+    }
+  end
+
+  defp extract_detail_field(document, field_names) when is_list(field_names) do
+    # Try multiple field name variations (Czech + English, different CSS patterns)
+    selectors =
+      Enum.flat_map(field_names, fn name ->
         [
-          %{
-            case_number: "EX#{:rand.uniform(99999)}/#{Date.utc_today().year}",
-            debtor_name: "PLACEHOLDER_DEBTOR",
-            debtor_ico: nil,
-            executor_office: Enum.random(["Praha 1", "Brno-město", "Ostrava", "Plzeň"]),
-            executor_name: "JUDr. #{generate_czech_name()}",
-            amount_owed: Decimal.new("#{:rand.uniform(5000)}000"),
-            start_date: Date.add(Date.utc_today(), -:rand.uniform(730)),
-            status: Enum.random(["active", "concluded", "suspended"]),
-            source_url: @search_endpoint
-          }
+          ".#{name}",
+          "##{name}",
+          "dt:fl-contains('#{String.capitalize(name)}') + dd",
+          "[data-field='#{name}']",
+          ".field-#{name} .value",
+          "label:fl-contains('#{String.capitalize(name)}') + span"
         ]
-      else
-        []
-      end
+      end)
 
-    {:ok, proceedings}
+    selectors
+    |> Enum.reduce_while(nil, fn selector, _acc ->
+      case Floki.find(document, selector) do
+        [] -> {:cont, nil}
+        elements -> {:halt, elements |> Floki.text() |> String.trim()}
+      end
+    end)
+  end
+
+  defp normalize_phase(phase_text) do
+    # Normalize Czech phase terms to English
+    phase_lower = String.downcase(phase_text)
+
+    cond do
+      String.contains?(phase_lower, ["šetření", "investigation"]) -> "investigation"
+      String.contains?(phase_lower, ["výkon", "execution"]) -> "execution"
+      String.contains?(phase_lower, ["rozdělování", "distribution"]) -> "distribution"
+      String.contains?(phase_lower, ["ukončeno", "concluded"]) -> "concluded"
+      true -> phase_text
+    end
+  end
+
+  # Grouped parse_search_results clauses
+  defp parse_search_results(body, _search_term) when is_binary(body) do
+    # Production HTML parsing with Floki for executors search results
+    Logger.debug("Parsing Executors search results with Floki")
+
+    with {:ok, document} <- Floki.parse_document(body),
+         proceedings <- extract_search_proceedings(document) do
+      {:ok, proceedings}
+    else
+      {:error, reason} ->
+        Logger.warning("Failed to parse Executors HTML: #{inspect(reason)}, returning empty")
+        {:ok, []}
+    end
   end
 
   defp parse_search_results(json, _search_term) when is_map(json) do
@@ -381,33 +559,19 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
     {:ok, proceedings}
   end
 
+  # Grouped parse_proceeding_details clauses
   defp parse_proceeding_details(body, case_number) when is_binary(body) do
-    # TODO(PLAT-1174): Implement actual JSON/HTML parsing [priority:high, misc]
-    Logger.debug("Parsing Executors proceeding details (placeholder)")
+    # Production HTML parsing with Floki for executor proceeding details
+    Logger.debug("Parsing Executors proceeding details with Floki for #{case_number}")
 
-    details = %{
-      case_number: case_number,
-      debtor_name: "PLACEHOLDER_DEBTOR",
-      debtor_birth_number:
-        "#{:rand.uniform(99)}#{:rand.uniform(12) |> Integer.to_string() |> String.pad_leading(2, "0")}01/#{:rand.uniform(9999)}",
-      debtor_address: "Praha, Czech Republic",
-      executor_office: Enum.random(["Praha 1", "Brno-město", "Ostrava", "Plzeň"]),
-      executor_name: "JUDr. #{generate_czech_name()}",
-      executor_contact: "email@example.cz, +420 XXX XXX XXX",
-      amount_owed: Decimal.new("#{:rand.uniform(5000)}000"),
-      creditor_name: "PLACEHOLDER_CREDITOR",
-      reason: "Unpaid debt from contractual obligations",
-      start_date: Date.add(Date.utc_today(), -:rand.uniform(730)),
-      end_date:
-        if(:rand.uniform(10) > 7, do: Date.add(Date.utc_today(), -:rand.uniform(365)), else: nil),
-      status: Enum.random(["active", "concluded", "suspended"]),
-      phase: Enum.random(["investigation", "execution", "distribution", "concluded"]),
-      fetched_at: DateTime.utc_now(),
-      source_url: "#{@detail_endpoint}/#{case_number}",
-      raw_data: String.slice(body, 0, 1000)
-    }
-
-    {:ok, details}
+    with {:ok, document} <- Floki.parse_document(body),
+         details <- extract_proceeding_details(document, case_number) do
+      {:ok, details}
+    else
+      {:error, reason} ->
+        Logger.warning("Failed to parse Executors detail HTML: #{inspect(reason)}")
+        {:error, {:parse_failed, reason}}
+    end
   end
 
   defp parse_proceeding_details(json, case_number) when is_map(json) do
@@ -422,32 +586,22 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
     {:ok, details}
   end
 
+  # Grouped parse_offices_list clauses
   defp parse_offices_list(body) when is_binary(body) do
-    # TODO(PLAT-1175): Implement actual JSON/HTML parsing [priority:high, misc]
-    Logger.debug("Parsing Executors offices list (placeholder)")
+    # Production HTML parsing with Floki for executor offices directory
+    Logger.debug("Parsing Executors offices list with Floki")
 
-    offices = [
-      %{
-        name: "Exekutorský úřad Praha 1",
-        executor_name: "JUDr. #{generate_czech_name()}",
-        address: "Václavské náměstí 1, 110 00 Praha 1",
-        phone: "+420 #{:rand.uniform(999)} #{:rand.uniform(999)} #{:rand.uniform(999)}",
-        email: "urad@exekutor-praha1.cz",
-        website: "https://exekutor-praha1.cz",
-        district: "Praha"
-      },
-      %{
-        name: "Exekutorský úřad Brno-město",
-        executor_name: "JUDr. #{generate_czech_name()}",
-        address: "Malinovského náměstí 1, 602 00 Brno",
-        phone: "+420 #{:rand.uniform(999)} #{:rand.uniform(999)} #{:rand.uniform(999)}",
-        email: "urad@exekutor-brno.cz",
-        website: "https://exekutor-brno.cz",
-        district: "Brno-město"
-      }
-    ]
+    with {:ok, document} <- Floki.parse_document(body),
+         offices <- extract_executor_offices(document) do
+      {:ok, offices}
+    else
+      {:error, reason} ->
+        Logger.warning(
+          "Failed to parse Executors offices HTML: #{inspect(reason)}, returning empty"
+        )
 
-    {:ok, offices}
+        {:ok, []}
+    end
   end
 
   defp parse_offices_list(json) when is_map(json) do
@@ -458,6 +612,116 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
       |> Enum.map(&map_json_to_office/1)
 
     {:ok, offices}
+  end
+
+  defp extract_executor_offices(document) do
+    # Extract office entries from directory listing
+    # Common patterns: <div class="office">, <tr class="office-row">, <article class="executor">
+    document
+    |> Floki.find(".office, .executor, .office-entry, tr.executor-row, article.office")
+    |> Enum.map(&extract_office_from_element/1)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  defp extract_office_from_element(element) do
+    name =
+      element
+      |> Floki.find(".office-name, .name, h2, h3, td:nth-child(1)")
+      |> Floki.text()
+      |> String.trim()
+
+    executor_name =
+      element
+      |> Floki.find(".executor-name, .executor, .lead-executor")
+      |> Floki.text()
+      |> String.trim()
+
+    address =
+      element
+      |> Floki.find(".address, .location, .office-address")
+      |> Floki.text()
+      |> String.trim()
+
+    phone = element |> Floki.find(".phone, .tel, .telephone") |> Floki.text() |> String.trim()
+
+    email =
+      element
+      |> Floki.find(".email, a[href^='mailto:']")
+      |> Floki.attribute("href")
+      |> List.first()
+      |> extract_email()
+
+    website =
+      element
+      |> Floki.find(".website, a.website, a[href^='http']")
+      |> Floki.attribute("href")
+      |> List.first()
+
+    district =
+      element |> Floki.find(".district, .region, .location") |> Floki.text() |> String.trim()
+
+    # Skip elements with no office name
+    if name != "" do
+      %{
+        name: name,
+        executor_name:
+          if(executor_name != "", do: executor_name, else: extract_executor_from_name(name)),
+        address: address,
+        phone: normalize_phone(phone),
+        email: email || extract_email_from_text(element |> Floki.text()),
+        website: website,
+        district: district || extract_district_from_address(address)
+      }
+    else
+      nil
+    end
+  end
+
+  defp extract_email(nil), do: nil
+  defp extract_email("mailto:" <> email), do: email
+  defp extract_email(email), do: email
+
+  defp extract_email_from_text(text) do
+    # Extract email from free-form text using regex
+    case Regex.run(~r/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/, text) do
+      [_, email] -> email
+      _ -> nil
+    end
+  end
+
+  defp extract_executor_from_name(office_name) do
+    # Extract executor name from office name like "Exekutorský úřad Praha 1 - JUDr. Jan Novák"
+    case Regex.run(~r/[-–—]\s*(JUDr\.\s+.+)$/, office_name) do
+      [_, executor] -> executor
+      _ -> nil
+    end
+  end
+
+  defp extract_district_from_address(address) do
+    # Extract district from address like "Václavské náměstí 1, 110 00 Praha 1"
+    case Regex.run(~r/,?\s*\d{3}\s?\d{2}\s+([^,]+)/, address) do
+      [_, district] -> district |> String.trim()
+      _ -> nil
+    end
+  end
+
+  defp normalize_phone(phone_text) do
+    # Normalize Czech phone format to international format
+    cleaned =
+      phone_text
+      |> String.replace(~r/\s+/, " ")
+      |> String.trim()
+
+    # Already in international format
+    if String.starts_with?(cleaned, "+420") do
+      cleaned
+      # Add +420 prefix if missing
+    else
+      case Regex.run(~r/^(\d{3})\s*(\d{3})\s*(\d{3})$/, cleaned) do
+        [_, p1, p2, p3] -> "+420 #{p1} #{p2} #{p3}"
+        _ -> cleaned
+      end
+    end
   end
 
   # JSON Mapping Functions (for when API returns JSON)
@@ -528,13 +792,6 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
       {:ok, date} -> date
       {:error, _} -> nil
     end
-  end
-
-  defp generate_czech_name do
-    first_names = ["Petr", "Jan", "Pavel", "Martin", "Tomáš", "Jiří", "Miroslav"]
-    last_names = ["Novák", "Svoboda", "Novotný", "Dvořák", "Černý", "REDACTED", "Kučera"]
-
-    "#{Enum.random(first_names)} #{Enum.random(last_names)}"
   end
 
   # Circuit Breaker Implementation

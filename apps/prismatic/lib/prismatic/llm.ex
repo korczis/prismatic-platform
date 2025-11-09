@@ -192,6 +192,23 @@ defmodule Prismatic.LLM do
 
   alias Prismatic.LLM.Client.{OpenAI, Anthropic, Ollama, LMStudio, Mock}
 
+  # Type definitions
+  @type provider :: :openai | :anthropic | :ollama | :lm_studio | :mock
+  @type message :: %{role: :system | :user | :assistant, content: String.t()}
+  @type context :: map()
+  @type opts :: keyword()
+  @type provider_status :: %{
+          available: boolean(),
+          healthy: boolean(),
+          latency_ms: non_neg_integer() | nil,
+          error: term() | nil
+        }
+  @type provider_config :: %{
+          enabled: boolean(),
+          default_model: String.t(),
+          priority: non_neg_integer()
+        }
+
   # Default configuration
   @default_provider :openai
   @default_failover_providers [:ollama, :lm_studio]
@@ -207,6 +224,7 @@ defmodule Prismatic.LLM do
 
   ## Public API - Behaviour Implementation
 
+  @spec chat(String.t(), context(), opts()) :: {:ok, String.t()} | {:error, term()}
   @impl true
   def chat(prompt, context, opts) when is_binary(prompt) do
     messages = build_messages(prompt, context)
@@ -225,6 +243,7 @@ defmodule Prismatic.LLM do
 
       {:ok, response} = Prismatic.LLM.chat_with_messages(messages, provider: :openai)
   """
+  @spec chat_with_messages([message()], opts()) :: {:ok, String.t()} | {:error, term()}
   def chat_with_messages(messages, opts) do
     provider = get_provider(opts)
     enable_failover = Keyword.get(opts, :enable_failover, false)
@@ -268,6 +287,7 @@ defmodule Prismatic.LLM do
     end
   end
 
+  @spec stream(String.t(), context(), opts()) :: {:ok, Enumerable.t()} | {:error, term()}
   @impl true
   def stream(prompt, context, opts) when is_binary(prompt) do
     messages = build_messages(prompt, context)
@@ -285,6 +305,7 @@ defmodule Prismatic.LLM do
       stream
       |> Enum.each(fn chunk -> IO.write(chunk) end)
   """
+  @spec stream_with_messages([message()], opts()) :: {:ok, Enumerable.t()} | {:error, term()}
   def stream_with_messages(messages, opts) do
     provider = get_provider(opts)
 
@@ -311,6 +332,8 @@ defmodule Prismatic.LLM do
     end
   end
 
+  @spec embed(String.t() | [String.t()], opts()) ::
+          {:ok, [float()] | [[float()]]} | {:error, term()}
   @impl true
   def embed(text_or_texts, opts) do
     provider = get_provider(opts)
@@ -330,6 +353,7 @@ defmodule Prismatic.LLM do
     end
   end
 
+  @spec count_tokens(String.t(), opts()) :: {:ok, non_neg_integer()} | {:error, term()}
   @impl true
   def count_tokens(text, opts) do
     provider = get_provider(opts)
@@ -343,6 +367,7 @@ defmodule Prismatic.LLM do
     end
   end
 
+  @spec list_models(opts()) :: {:ok, [String.t()]} | {:error, term()}
   @impl true
   def list_models(opts) do
     provider = get_provider(opts)
@@ -356,6 +381,7 @@ defmodule Prismatic.LLM do
     end
   end
 
+  @spec health_check(opts()) :: :ok | {:error, term()}
   @impl true
   def health_check(opts) do
     provider = get_provider(opts)
@@ -385,6 +411,7 @@ defmodule Prismatic.LLM do
       #   ollama: %{available: false, healthy: false, error: :unreachable}
       # }
   """
+  @spec provider_status() :: {:ok, %{provider() => provider_status()}}
   def provider_status do
     providers = get_configured_providers()
 
@@ -405,6 +432,8 @@ defmodule Prismatic.LLM do
       {:ok, config} = Prismatic.LLM.get_provider_config(:openai)
       # => %{enabled: true, default_model: "gpt-4-turbo", priority: 1}
   """
+  @spec get_provider_config(provider()) ::
+          {:ok, provider_config()} | {:error, :provider_not_configured}
   def get_provider_config(provider) do
     case get_provider_config_from_app(provider) do
       nil -> {:error, :provider_not_configured}
@@ -420,6 +449,7 @@ defmodule Prismatic.LLM do
       providers = Prismatic.LLM.list_providers()
       # => [:openai, :anthropic, :ollama]
   """
+  @spec list_providers() :: [provider()]
   def list_providers do
     get_configured_providers()
   end

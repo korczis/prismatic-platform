@@ -378,22 +378,20 @@ defmodule Prismatic.MCP.Health do
   defp check_server(%{type: :http, base_url: base_url}) do
     health_url = "#{base_url}/health"
 
-    case HTTPoison.get(health_url, [],
-           timeout: @unhealthy_threshold_ms,
-           recv_timeout: @unhealthy_threshold_ms
-         ) do
-      {:ok, %{status_code: 200, headers: headers}} ->
+    case Finch.build(:get, health_url)
+         |> Finch.request(Prismatic.Finch, receive_timeout: @unhealthy_threshold_ms) do
+      {:ok, %{status: 200, headers: headers}} ->
         response_time = extract_response_time(headers)
         status = classify_health_by_latency(response_time)
         {status, response_time}
 
-      {:ok, %{status_code: status}} when status >= 500 ->
+      {:ok, %{status: status}} when status >= 500 ->
         {:unhealthy, nil}
 
       {:ok, _} ->
         {:degraded, nil}
 
-      {:error, %{reason: :timeout}} ->
+      {:error, %Finch.Error{reason: :timeout}} ->
         {:unhealthy, @unhealthy_threshold_ms}
 
       {:error, _} ->

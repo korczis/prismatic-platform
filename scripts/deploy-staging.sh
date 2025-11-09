@@ -76,27 +76,27 @@ create_apps() {
   print_header "CREATING FLY.IO APPS"
 
   # Check if apps already exist
-  if fly apps list | grep -q "prismatic-staging"; then
+  if fly apps list --org linhbadass | grep -q "prismatic-staging"; then
     log_warning "App 'prismatic-staging' already exists, skipping creation"
   else
     log_info "Creating prismatic-staging app..."
-    fly apps create prismatic-staging --org personal
+    fly apps create prismatic-staging --org linhbadass
     log_success "Created prismatic-staging"
   fi
 
-  if fly apps list | grep -q "prismatic-db-staging"; then
+  if fly apps list --org linhbadass | grep -q "prismatic-db-staging"; then
     log_warning "App 'prismatic-db-staging' already exists, skipping creation"
   else
     log_info "Creating prismatic-db-staging app..."
-    fly apps create prismatic-db-staging --org personal
+    fly apps create prismatic-db-staging --org linhbadass
     log_success "Created prismatic-db-staging"
   fi
 
-  if fly apps list | grep -q "prismatic-meilisearch-staging"; then
+  if fly apps list --org linhbadass | grep -q "prismatic-meilisearch-staging"; then
     log_warning "App 'prismatic-meilisearch-staging' already exists, skipping creation"
   else
     log_info "Creating prismatic-meilisearch-staging app..."
-    fly apps create prismatic-meilisearch-staging --org personal
+    fly apps create prismatic-meilisearch-staging --org linhbadass
     log_success "Created prismatic-meilisearch-staging"
   fi
 }

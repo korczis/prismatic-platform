@@ -27,7 +27,9 @@ defmodule Mix.Tasks.Quality.Gates do
   5. **Compilation** - Zero warnings (dev/test/prod)
   6. **Credo** - Strict mode compliance
   7. **Code Formatting** - Format check
-  8. **Test Suite** - All tests passing
+  8. **Dialyzer Analysis** - Static type analysis
+  9. **Typespec Coverage** - All public functions have @spec
+  10. **Test Suite** - All tests passing
 
   ## Exit Codes
 
@@ -73,6 +75,8 @@ defmodule Mix.Tasks.Quality.Gates do
       compilation_prod: run_gate("Compilation (prod)", fn -> check_compilation(:prod) end, opts),
       credo: run_gate("Credo Strict", &check_credo/0, opts),
       formatting: run_gate("Code Formatting", &check_formatting/0, opts),
+      dialyzer: run_gate("Dialyzer Analysis", &check_dialyzer/0, opts),
+      typespec_coverage: run_gate("Typespec Coverage", &check_typespec_coverage/0, opts),
       tests: if(opts[:skip_tests], do: %{status: :skipped}, else: run_gate("Test Suite", &check_tests/0, opts))
     }
 
@@ -243,6 +247,94 @@ defmodule Mix.Tasks.Quality.Gates do
     end
   end
 
+  defp check_dialyzer do
+    Mix.shell().info("   Running Dialyzer static type analysis...")
+
+    # Run Dialyzer with limited timeout to prevent hanging
+    result =
+      Mix.Shell.cmd("timeout 120 mix dialyzer --ignore-exit-status 2>&1",
+                   stderr_to_stdout: true)
+
+    case result do
+      {output, 0} ->
+        # Check if there are any warnings in the output
+        warning_lines =
+          output
+          |> String.split("\n")
+          |> Enum.filter(&(String.contains?(&1, "warning:") or String.contains?(&1, "Analysis")))
+
+        if Enum.any?(warning_lines, &String.contains?(&1, "warning:")) do
+          {:fail, %{output: output, warnings: warning_lines, message: "Dialyzer found type warnings"}}
+        else
+          {:pass, %{output: output}}
+        end
+
+      {output, exit_code} when exit_code in [1, 2] ->
+        # Exit codes 1-2 are expected for warnings/errors
+        warning_lines =
+          output
+          |> String.split("\n")
+          |> Enum.filter(&String.contains?(&1, "warning:"))
+
+        {:fail, %{output: output, warnings: warning_lines, message: "Dialyzer analysis failed"}}
+
+      {output, 124} ->
+        # Timeout occurred
+        {:warning, %{output: output, message: "Dialyzer analysis timed out (>120s)"}}
+
+      {output, _exit_code} ->
+        # Other error
+        {:fail, %{output: output, message: "Dialyzer execution failed"}}
+    end
+  end
+
+  defp check_typespec_coverage do
+    Mix.shell().info("   Checking typespec coverage...")
+
+    # Get all public functions
+    public_functions = get_public_functions()
+
+    # Get functions with typespecs
+    functions_with_specs = get_functions_with_specs()
+
+    # Calculate coverage
+    total_public = length(public_functions)
+    with_specs = length(functions_with_specs)
+    coverage_percentage = if total_public > 0, do: round(with_specs / total_public * 100), else: 100
+    missing_specs = total_public - with_specs
+
+    # Minimum coverage requirement (configurable)
+    minimum_coverage = 90  # 90% required for ARCHER SUPREME standards
+
+    cond do
+      coverage_percentage >= minimum_coverage ->
+        {:pass, %{
+          total_functions: total_public,
+          functions_with_specs: with_specs,
+          coverage_percentage: coverage_percentage,
+          missing_specs: missing_specs
+        }}
+
+      coverage_percentage >= 50 ->
+        {:warning, %{
+          total_functions: total_public,
+          functions_with_specs: with_specs,
+          coverage_percentage: coverage_percentage,
+          missing_specs: missing_specs,
+          message: "Typespec coverage below threshold (#{coverage_percentage}% < #{minimum_coverage}%)"
+        }}
+
+      true ->
+        {:fail, %{
+          total_functions: total_public,
+          functions_with_specs: with_specs,
+          coverage_percentage: coverage_percentage,
+          missing_specs: missing_specs,
+          message: "Critically low typespec coverage (#{coverage_percentage}% < #{minimum_coverage}%)"
+        }}
+    end
+  end
+
   defp check_tests do
     Mix.shell().info("   Running test suite...")
 
@@ -344,6 +436,73 @@ defmodule Mix.Tasks.Quality.Gates do
     end
   end
 
+  defp get_public_functions do
+    Path.wildcard("apps/*/lib/**/*.ex")
+    |> Enum.flat_map(fn file ->
+      try do
+        content = File.read!(file)
+        lines = String.split(content, "\n")
+
+        lines
+        |> Enum.with_index(1)
+        |> Enum.filter(fn {line, _line_num} ->
+          # Match public function definitions: def function_name
+          Regex.match?(~r/^\s*def\s+\w+/, line) and
+          not String.contains?(line, "defp ") and
+          not String.contains?(line, "defmacro ") and
+          not String.contains?(line, "defimpl ")
+        end)
+        |> Enum.map(fn {line, line_num} ->
+          %{file: file, line: line_num, function: extract_function_name(line)}
+        end)
+      rescue
+        # Skip files that can't be read (binary files, etc.)
+        _ -> []
+      end
+    end)
+  end
+
+  defp get_functions_with_specs do
+    Path.wildcard("apps/*/lib/**/*.ex")
+    |> Enum.flat_map(fn file ->
+      try do
+        content = File.read!(file)
+        lines = String.split(content, "\n")
+
+        # Find @spec declarations and their corresponding functions
+        spec_functions =
+          lines
+          |> Enum.with_index(1)
+          |> Enum.filter(fn {line, _line_num} ->
+            Regex.match?(~r/^\s*@spec\s+\w+/, line)
+          end)
+          |> Enum.map(fn {line, line_num} ->
+            function_name = extract_spec_function_name(line)
+            %{file: file, line: line_num, function: function_name}
+          end)
+
+        spec_functions
+      rescue
+        # Skip files that can't be read
+        _ -> []
+      end
+    end)
+  end
+
+  defp extract_function_name(line) do
+    case Regex.run(~r/^\s*def\s+(\w+)/, line) do
+      [_full, function_name] -> function_name
+      _ -> "unknown"
+    end
+  end
+
+  defp extract_spec_function_name(line) do
+    case Regex.run(~r/^\s*@spec\s+(\w+)/, line) do
+      [_full, function_name] -> function_name
+      _ -> "unknown"
+    end
+  end
+
   # ===========================================================================
   # Quality Score Calculation
   # ===========================================================================
@@ -351,7 +510,7 @@ defmodule Mix.Tasks.Quality.Gates do
   defp calculate_quality_score(results) do
     # Base score: 100
     # Deductions:
-    # - Critical violations (memory_safety, guard_functions, compilation): -20 each
+    # - Critical violations (memory_safety, guard_functions, compilation, dialyzer, typespec_coverage): -20 each
     # - High violations (timing_patterns, credo): -10 each
     # - Medium violations (todo_triage, formatting): -5 each
     # - Low violations (tests): -3
@@ -365,6 +524,8 @@ defmodule Mix.Tasks.Quality.Gates do
           {:compilation_dev, :fail} -> acc + 20
           {:compilation_test, :fail} -> acc + 20
           {:compilation_prod, :fail} -> acc + 20
+          {:dialyzer, :fail} -> acc + 20
+          {:typespec_coverage, :fail} -> acc + 20
           # High violations
           {:timing_patterns, :fail} -> acc + 10
           {:credo, :fail} -> acc + 10
@@ -373,7 +534,7 @@ defmodule Mix.Tasks.Quality.Gates do
           {:formatting, :fail} -> acc + 5
           # Low violations
           {:tests, :fail} -> acc + 3
-          # Warnings
+          # Warnings (including Dialyzer timeouts and low typespec coverage)
           {_, :warning} -> acc + 2
           # Pass or skipped
           _ -> acc
@@ -528,7 +689,7 @@ defmodule Mix.Tasks.Quality.Gates do
   defp calculate_exit_code(results) do
     # Check for critical failures
     critical_failures =
-      [:memory_safety, :guard_functions, :compilation_dev, :compilation_test, :compilation_prod]
+      [:memory_safety, :guard_functions, :compilation_dev, :compilation_test, :compilation_prod, :dialyzer, :typespec_coverage]
       |> Enum.any?(fn gate ->
         results[gate][:status] == :fail
       end)

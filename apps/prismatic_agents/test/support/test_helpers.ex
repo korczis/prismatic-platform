@@ -17,35 +17,17 @@ defmodule PrismaticAgents.TestHelpers do
   Returns `{:ok, registry_pid}` or `{:error, reason}`.
   """
   def start_agent_infrastructure do
-    # Start Registry if not already started
-    registry_result = case Registry.start_link(keys: :unique, name: PrismaticAgents.Registry) do
-      {:ok, pid} -> {:ok, pid}
-      {:error, {:already_started, pid}} -> {:ok, pid}
-      error -> error
-    end
+    children = [
+      {Registry, keys: :unique, name: PrismaticAgents.Registry},
+      {DynamicSupervisor, name: PrismaticAgents.DynamicSupervisor, strategy: :one_for_one},
+      {Phoenix.PubSub, name: PrismaticAgents.PubSub}
+    ]
 
-    # Start DynamicSupervisor if not already started
-    supervisor_result = case DynamicSupervisor.start_link(
-      name: PrismaticAgents.DynamicSupervisor,
-      strategy: :one_for_one
-    ) do
-      {:ok, pid} -> {:ok, pid}
-      {:error, {:already_started, pid}} -> {:ok, pid}
-      error -> error
-    end
-
-    # Start PubSub if needed
-    pubsub_result = case Phoenix.PubSub.start_link(name: PrismaticAgents.PubSub) do
-      {:ok, pid} -> {:ok, pid}
-      {:error, {:already_started, pid}} -> {:ok, pid}
-      error -> error
-    end
-
-    with {:ok, _registry} <- registry_result,
-         {:ok, _supervisor} <- supervisor_result,
-         {:ok, _pubsub} <- pubsub_result do
-      {:ok, :infrastructure_started}
-    else
+    case Supervisor.start_link(children, strategy: :one_for_one) do
+      {:ok, _pid} ->
+        :ok
+      {:error, {:already_started, _pid}} ->
+        :ok
       error ->
         Logger.error("Failed to start agent infrastructure: #{inspect(error)}")
         error

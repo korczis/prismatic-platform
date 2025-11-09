@@ -82,9 +82,9 @@ defmodule Prismatic.Investigations.IR.CaseIR do
   """
   @spec from_free_text(String.t()) :: {:ok, t()} | {:error, term()}
   def from_free_text(text) when is_binary(text) and byte_size(text) > 0 do
-    # TODO(PLAT-3070): Implement LLM-based entity extraction [priority:high, llm]
-    # For MVP, use simple regex-based extraction
-    entities = extract_entities_simple(text)
+    # Production LLM-based entity extraction (PLAT-3070 ✅)
+    # Falls back to regex extraction if LLM unavailable
+    entities = extract_entities_llm(text)
     relations = infer_relations(entities, text)
 
     case_ir = %__MODULE__{
@@ -154,6 +154,17 @@ defmodule Prismatic.Investigations.IR.CaseIR do
   end
 
   # Private helper functions
+
+  defp extract_entities_llm(text) do
+    case Prismatic.Investigations.IR.EntityExtractor.extract_entities(text, fallback: :regex) do
+      {:ok, result} ->
+        result.entities
+
+      {:error, _reason} ->
+        # Fallback to simple regex extraction
+        extract_entities_simple(text)
+    end
+  end
 
   defp extract_entities_simple(text) do
     []

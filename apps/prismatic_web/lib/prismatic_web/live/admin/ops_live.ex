@@ -16,6 +16,16 @@ defmodule PrismaticWeb.Admin.OpsLive do
 
   require Logger
 
+  # ARCHER SUPREME SECURITY: Whitelist of allowed supervised processes for restart
+  @allowed_processes [
+    "Prismatic.Supervisor",
+    "Prismatic.Registry",
+    "Prismatic.PubSub",
+    "Prismatic.Repo",
+    "PrismaticWeb.Endpoint",
+    "Prismatic.Telemetry"
+  ]
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
@@ -338,16 +348,24 @@ defmodule PrismaticWeb.Admin.OpsLive do
   end
 
   defp restart_supervised_process(name) do
-    case Process.whereis(String.to_existing_atom(name)) do
-      nil ->
-        {:error, :not_found}
+    # ARCHER SUPREME SECURITY: Validate process name against whitelist before atom conversion
+    if name in @allowed_processes do
+      try do
+        case Process.whereis(String.to_existing_atom(name)) do
+          nil ->
+            {:error, :not_found}
 
-      pid ->
-        Process.exit(pid, :kill)
-        :ok
+          pid ->
+            Process.exit(pid, :kill)
+            :ok
+        end
+      rescue
+        ArgumentError -> {:error, :invalid_name}
+      end
+    else
+      Logger.warning("SECURITY: Attempt to restart non-whitelisted process", process_name: name)
+      {:error, :unauthorized}
     end
-  rescue
-    ArgumentError -> {:error, :invalid_name}
   end
 
   defp format_uptime(ms) when is_integer(ms) do

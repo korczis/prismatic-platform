@@ -34,9 +34,7 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
   use PrismaticWeb, :live_view
 
   alias Phoenix.PubSub
-
-  # TODO(PLAT-008): Implement Prismatic.GrayOps.Coordinator module [priority:medium]
-  # Stubbed module functions below until real implementation exists
+  alias Prismatic.GrayOps.Coordinator
 
   @operations [
     %{
@@ -311,9 +309,8 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
   def handle_info(:check_coordinator_status, socket) do
     status =
       try do
-        case __MODULE__.Coordinator.health_check() do
-          {:ok, :healthy} -> :healthy
-          {:ok, status} -> status
+        case Coordinator.health_check() do
+          {:ok, overall_status, _checks} -> overall_status
           _ -> :unknown
         end
       catch
@@ -685,7 +682,7 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
       Task.async(fn ->
         result =
           try do
-            __MODULE__.Coordinator.execute(operation.id, params)
+            Coordinator.execute(operation.id, params)
           rescue
             e -> {:error, Exception.message(e)}
           end
@@ -869,19 +866,4 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
   defp risk_level_text(:low), do: "Low Risk"
   defp risk_level_text(:medium), do: "Medium Risk"
   defp risk_level_text(:high), do: "High Risk"
-
-  # Stub module for Prismatic.GrayOps.Coordinator until implemented
-  defmodule Coordinator do
-    @moduledoc false
-
-    def health_check do
-      # TODO(PLAT-008): Implement health check logic [priority:medium]
-      {:ok, :healthy}
-    end
-
-    def execute(_operation, _params) do
-      # TODO(PLAT-008): Implement operation execution [priority:medium]
-      {:ok, %{status: :completed, message: "Operation stub - not yet implemented"}}
-    end
-  end
 end

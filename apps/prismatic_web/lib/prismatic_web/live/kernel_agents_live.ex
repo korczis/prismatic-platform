@@ -52,23 +52,21 @@ defmodule PrismaticWeb.KernelAgentsLive do
   def handle_event("filter_status", %{"status" => status}, socket) do
     # ARCHER SUPREME SECURITY: Validate agent status before atom conversion
     status_atom =
-      cond do
-        status == "" ->
-          nil
+      if status == "" do
+        nil
+      else
+        case AgentStatusValidator.validate(status) do
+          {:ok, valid_status} ->
+            valid_status
 
-        true ->
-          case AgentStatusValidator.validate(status) do
-            {:ok, valid_status} ->
-              valid_status
+          {:error, :invalid_agent_status} ->
+            Logger.warning("Security violation: Invalid agent status filter attempted",
+              status: status,
+              valid_statuses: AgentStatusValidator.valid_types()
+            )
 
-            {:error, :invalid_agent_status} ->
-              Logger.warning("Security violation: Invalid agent status filter attempted",
-                status: status,
-                valid_statuses: AgentStatusValidator.valid_types()
-              )
-
-              nil
-          end
+            nil
+        end
       end
 
     socket =
@@ -83,23 +81,21 @@ defmodule PrismaticWeb.KernelAgentsLive do
   def handle_event("filter_health", %{"health" => health}, socket) do
     # ARCHER SUPREME SECURITY: Validate health status before atom conversion
     health_atom =
-      cond do
-        health == "" ->
-          nil
+      if health == "" do
+        nil
+      else
+        case HealthStatusValidator.validate(health) do
+          {:ok, valid_health} ->
+            valid_health
 
-        true ->
-          case HealthStatusValidator.validate(health) do
-            {:ok, valid_health} ->
-              valid_health
+          {:error, :invalid_health_status} ->
+            Logger.warning("Security violation: Invalid health status filter attempted",
+              health: health,
+              valid_statuses: HealthStatusValidator.valid_types()
+            )
 
-            {:error, :invalid_health_status} ->
-              Logger.warning("Security violation: Invalid health status filter attempted",
-                health: health,
-                valid_statuses: HealthStatusValidator.valid_types()
-              )
-
-              nil
-          end
+            nil
+        end
       end
 
     socket =

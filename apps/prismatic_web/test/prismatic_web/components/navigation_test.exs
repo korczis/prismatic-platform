@@ -88,13 +88,12 @@ defmodule PrismaticWeb.Components.NavigationTest do
 
       html = render_component(&nav_dropdown/1, assigns)
 
-      # Test dropdown button
-      assert html =~ "data-dropdown-toggle=\"test-dropdown-dropdown\""
+      # Test dropdown button (actual ID format from component)
+      assert html =~ "data-dropdown-toggle=\"test-dropdown-menu\""
       assert html =~ "Test Menu"
-      assert html =~ "<!-- Dropdown arrow -->"
 
       # Test dropdown menu
-      assert html =~ "id=\"test-dropdown-dropdown\""
+      assert html =~ "id=\"test-dropdown-menu\""
       assert html =~ "Test Menu Navigation"
       assert html =~ "Quick access to test menu features"
     end

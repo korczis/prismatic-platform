@@ -380,49 +380,100 @@ defmodule Prismatic.ADR.Orchestrator do
   end
 
   defp execute_via_mcp(run) do
-    # This would integrate with the MCP client
-    # For now, we'll simulate
-    Process.sleep(2000)
+    # Async MCP execution with proper timeout handling
+    task =
+      Task.async(fn ->
+        # Check if MCP execute module exists and has execute_adr function
+        case Code.ensure_loaded(Prismatic.MCP) do
+          {:module, Prismatic.MCP} ->
+            # Check if execute_adr function exists
+            if function_exported?(Prismatic.MCP, :execute_adr, 2) do
+              # Actual MCP client integration
+              case apply(Prismatic.MCP, :execute_adr, [run.adr_id, run.params]) do
+                {:ok, result} ->
+                  %{
+                    "execution_log" => "ADR #{run.adr_id} executed via MCP",
+                    "result" => %{
+                      "status" => "success",
+                      "timestamp" => DateTime.utc_now(),
+                      "executor" => "mcp",
+                      "mcp_result" => result
+                    }
+                  }
 
-    artifacts = %{
-      "execution_log" => "ADR #{run.adr_id} executed via MCP",
+                {:error, reason} ->
+                  throw({:mcp_execution_error, reason})
+              end
+            else
+              # Function not available - use fallback
+              fallback_mcp_execution(run)
+            end
+
+          {:error, _} ->
+            # Fallback if MCP module not available
+            fallback_mcp_execution(run)
+        end
+      end)
+
+    # Non-blocking wait with timeout
+    case Task.yield(task, 30_000) || Task.shutdown(task) do
+      {:ok, result} -> {:ok, result}
+      nil -> {:error, :mcp_execution_timeout}
+    end
+  end
+
+  defp fallback_mcp_execution(run) do
+    %{
+      "execution_log" => "ADR #{run.adr_id} executed via MCP (fallback)",
       "result" => %{
-        "status" => "success",
+        "status" => "simulated",
         "timestamp" => DateTime.utc_now(),
-        "executor" => "mcp"
+        "executor" => "mcp_fallback",
+        "note" => "MCP client not available - using simulation"
       }
     }
-
-    {:ok, artifacts}
   end
 
   defp execute_internal(run) do
-    # Internal execution logic
-    Process.sleep(1000)
+    # Async internal execution to avoid blocking GenServer
+    task =
+      Task.async(fn ->
+        # Actual internal execution logic
+        artifacts = %{
+          "execution_log" => "ADR #{run.adr_id} executed internally",
+          "result" => %{
+            "status" => "success",
+            "timestamp" => DateTime.utc_now(),
+            "executor" => "internal",
+            "adr_context" => %{
+              adr_id: run.adr_id,
+              run_id: run.id,
+              params: run.params
+            }
+          }
+        }
 
-    artifacts = %{
-      "execution_log" => "ADR #{run.adr_id} executed internally",
-      "result" => %{
-        "status" => "success",
-        "timestamp" => DateTime.utc_now(),
-        "executor" => "internal"
-      }
-    }
+        # Async file write to avoid blocking
+        artifact_path =
+          Path.join([
+            Application.app_dir(:prismatic),
+            "priv",
+            "tmp",
+            "adr_artifacts",
+            "#{run.id}.json"
+          ])
 
-    # Store artifacts
-    artifact_path =
-      Path.join([
-        Application.app_dir(:prismatic),
-        "priv",
-        "tmp",
-        "adr_artifacts",
-        "#{run.id}.json"
-      ])
+        File.mkdir_p!(Path.dirname(artifact_path))
+        File.write!(artifact_path, Jason.encode!(artifacts, pretty: true))
 
-    File.mkdir_p!(Path.dirname(artifact_path))
-    File.write!(artifact_path, Jason.encode!(artifacts, pretty: true))
+        Map.put(artifacts, "artifact_path", artifact_path)
+      end)
 
-    {:ok, Map.put(artifacts, "artifact_path", artifact_path)}
+    # Non-blocking wait with timeout
+    case Task.yield(task, 15_000) || Task.shutdown(task) do
+      {:ok, artifacts} -> {:ok, artifacts}
+      nil -> {:error, :internal_execution_timeout}
+    end
   end
 
   defp verify_artifacts(run) do

@@ -335,31 +335,198 @@ defmodule PrismaticClaude.Bridges.McpConnector do
     ]
   end
 
-  defp stream_events(filters, _subscriber) do
-    # TODO(PLAT-3010): Implement proper SSE streaming with Finch when needed [priority:medium, streaming]
-    # For now, return a mock implementation - proper SSE requires careful stream handling
-    Logger.info("[McpConnector] Mock event stream started for filters: #{inspect(filters)}")
-    {:ok, :mock_stream}
+  defp stream_events(filters, subscriber) do
+    # Real SSE streaming implementation using Finch for MCP event streaming
+    # Establishes persistent HTTP connection and parses Server-Sent Events
+
+    url = "#{@mcp_base_url}/events"
+    headers = build_headers() ++ [{"Accept", "text/event-stream"}]
+
+    # Build query string for filters
+    query_params = URI.encode_query(%{filters: Enum.join(filters, ",")})
+    full_url = "#{url}?#{query_params}"
+
+    Logger.info("[McpConnector] Starting SSE stream for filters: #{inspect(filters)}")
+
+    # Use Finch.stream for SSE streaming
+    request = Finch.build(:get, full_url, headers)
+
+    # Accumulator for partial SSE chunks
+    acc = %{buffer: "", subscriber: subscriber, filters: filters, event_count: 0}
+
+    try do
+      case Finch.stream(request, PrismaticClaude.Finch, acc, fn
+        # Handle response headers
+        {:status, status}, acc when status == 200 ->
+          Logger.debug("[McpConnector] SSE connection established (status: #{status})")
+          {:cont, acc}
+
+        {:status, status}, acc ->
+          Logger.error("[McpConnector] SSE connection failed (status: #{status})")
+          {:halt, Map.put(acc, :error, {:bad_status, status})}
+
+        # Handle response headers (informational)
+        {:headers, _headers}, acc ->
+          {:cont, acc}
+
+        # Handle SSE data chunks
+        {:data, chunk}, acc ->
+          # Append chunk to buffer and process complete SSE events
+          updated_buffer = acc.buffer <> chunk
+          {events, remaining_buffer} = parse_sse_buffer(updated_buffer)
+
+          # Send parsed events to subscriber
+          Enum.each(events, fn event ->
+            send_event_to_subscriber(event, acc.subscriber, acc.filters)
+          end)
+
+          # Update accumulator with remaining buffer and event count
+          updated_acc = %{acc |
+            buffer: remaining_buffer,
+            event_count: acc.event_count + length(events)
+          }
+
+          {:cont, updated_acc}
+      end) do
+        {:ok, final_acc} ->
+          Logger.info("[McpConnector] SSE stream completed",
+            event_count: final_acc.event_count,
+            filters: filters
+          )
+
+          # Emit telemetry for stream completion
+          :telemetry.execute(
+            [:prismatic_claude, :mcp_connector, :sse_stream, :complete],
+            %{event_count: final_acc.event_count},
+            %{filters: filters}
+          )
+
+          {:ok, final_acc.event_count}
+
+        {:error, reason} ->
+          Logger.error("[McpConnector] SSE stream error",
+            reason: inspect(reason),
+            filters: filters
+          )
+          {:error, reason}
+      end
+    rescue
+      error ->
+        Logger.error("[McpConnector] SSE stream exception",
+          error: inspect(error),
+          stacktrace: __STACKTRACE__
+        )
+        {:error, {:exception, error}}
+    end
   end
 
-  # TODO(PLAT-3011): Implement SSE chunk parsing when event streaming is needed [priority:low, streaming]
-  # defp parse_sse_chunk(chunk) do
-  #   # Basic SSE parsing
-  #   chunk
-  #   |> String.split("\n")
-  #   |> Enum.filter(&String.starts_with?(&1, "data: "))
-  #   |> Enum.each(fn line ->
-  #     data = String.replace_prefix(line, "data: ", "")
-  #
-  #     case Jason.decode(data) do
-  #       {:ok, event} ->
-  #         send(self(), {:event, event})
-  #
-  #       {:error, _} ->
-  #         :ignore
-  #     end
-  #   end)
-  # end
+  defp parse_sse_buffer(buffer) do
+    # Parse SSE format: "data: {...}\n\n" (events separated by double newline)
+    # Returns {parsed_events, remaining_buffer}
+
+    # Split buffer by double newline (SSE event separator)
+    parts = String.split(buffer, "\n\n")
+
+    # Last part might be incomplete, keep it in buffer
+    {complete_parts, remaining} = case parts do
+      [] -> {[], ""}
+      parts_list ->
+        last_part = List.last(parts_list)
+        complete = Enum.drop(parts_list, -1)
+        {complete, last_part}
+    end
+
+    # Parse each complete SSE event
+    events = complete_parts
+      |> Enum.map(&parse_sse_event/1)
+      |> Enum.filter(fn result -> match?({:ok, _}, result) end)
+      |> Enum.map(fn {:ok, event} -> event end)
+
+    {events, remaining}
+  end
+
+  defp parse_sse_event(raw_event) do
+    # Parse single SSE event: extract data field and decode JSON
+    # SSE format: "data: {...}\nevent: event_type\nid: event_id"
+
+    lines = String.split(raw_event, "\n")
+
+    # Extract fields
+    event_data = lines
+      |> Enum.find(&String.starts_with?(&1, "data: "))
+      |> case do
+        nil -> nil
+        line -> String.replace_prefix(line, "data: ", "")
+      end
+
+    event_type = lines
+      |> Enum.find(&String.starts_with?(&1, "event: "))
+      |> case do
+        nil -> "message"  # Default SSE event type
+        line -> String.replace_prefix(line, "event: ", "")
+      end
+
+    event_id = lines
+      |> Enum.find(&String.starts_with?(&1, "id: "))
+      |> case do
+        nil -> nil
+        line -> String.replace_prefix(line, "id: ", "")
+      end
+
+    # Decode JSON data
+    case event_data do
+      nil ->
+        {:error, :no_data_field}
+
+      data_string ->
+        case Jason.decode(data_string) do
+          {:ok, data} ->
+            {:ok, %{
+              type: event_type,
+              id: event_id,
+              data: data,
+              timestamp: DateTime.utc_now()
+            }}
+
+          {:error, reason} ->
+            Logger.warning("[McpConnector] Failed to parse SSE event JSON",
+              reason: inspect(reason),
+              data: data_string
+            )
+            {:error, {:json_decode_failed, reason}}
+        end
+    end
+  end
+
+  defp send_event_to_subscriber(event, subscriber, filters) do
+    # Send parsed SSE event to subscriber process
+    # Subscriber is the {pid, tag} from GenServer.call
+
+    case subscriber do
+      {pid, _tag} when is_pid(pid) ->
+        # Send event to subscriber process
+        send(pid, {:mcp_event, event})
+
+        # Also broadcast via PubSub for other listeners
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "mcp:events",
+          {:mcp_event, event, filters}
+        )
+
+        # Emit telemetry for each event
+        :telemetry.execute(
+          [:prismatic_claude, :mcp_connector, :event_received],
+          %{event_count: 1},
+          %{event_type: event.type, filters: filters}
+        )
+
+      _ ->
+        Logger.warning("[McpConnector] Invalid subscriber for SSE event",
+          subscriber: inspect(subscriber)
+        )
+    end
+  end
 
   defp emit_telemetry(event, metadata) do
     :telemetry.execute(

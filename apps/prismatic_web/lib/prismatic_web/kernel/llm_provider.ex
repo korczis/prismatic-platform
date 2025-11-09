@@ -453,7 +453,7 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
         _base_url = Keyword.get(config, :_base_url, "http://localhost:11434")
 
         try do
-          # This would use HTTPoison or Req to check /api/health
+          # This would use Req to check /api/health
           # For now, just check if config exists
           :ok
         rescue

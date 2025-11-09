@@ -198,13 +198,11 @@ defmodule Prismatic.Health do
     if Code.ensure_loaded?(Meilisearch) do
       try do
         # Attempt HTTP health check - fallback if client not configured
-        case HTTPoison.get("http://localhost:7700/health", [],
-               timeout: timeout,
-               recv_timeout: timeout
-             ) do
-          {:ok, %{status_code: 200}} -> :ok
-          {:ok, %{status_code: code}} -> {:error, "HTTP #{code}"}
-          {:error, %{reason: reason}} -> {:error, reason}
+        case Finch.build(:get, "http://localhost:7700/health")
+             |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+          {:ok, %{status: 200}} -> :ok
+          {:ok, %{status: code}} -> {:error, "HTTP #{code}"}
+          {:error, exception} -> {:error, exception}
         end
       rescue
         _ -> {:unknown, "Meilisearch client not available"}

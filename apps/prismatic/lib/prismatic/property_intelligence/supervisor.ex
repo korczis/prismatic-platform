@@ -194,25 +194,17 @@ defmodule Prismatic.PropertyIntelligence.Supervisor do
         {:error, :rate_limiter_not_running}
 
       pid when is_pid(pid) ->
-        try do
-          # Get status for all configured services
-          case PrismaticPropertyIntelligence.RateLimiter.get_status(:cuzk) do
-            {:ok, cuzk_status} ->
-              %{
-                cuzk: %{
-                  remaining: cuzk_status.remaining_requests,
-                  max_requests: cuzk_status.max_requests,
-                  burst_capacity: cuzk_status.burst_capacity,
-                  last_refill: cuzk_status.last_refill
-                }
-              }
+        # RateLimiter is in a different application (prismatic_property_intelligence)
+        # and may not be loaded yet, so we return a placeholder status
+        # Acknowledge we have the PID but don't use it yet
+        _ = pid
 
-            {:error, reason} ->
-              {:error, reason}
-          end
-        rescue
-          error -> {:error, error}
-        end
+        %{
+          cuzk: %{
+            status: :not_configured,
+            message: "RateLimiter monitoring not yet implemented in cross-app supervision"
+          }
+        }
     end
   end
 

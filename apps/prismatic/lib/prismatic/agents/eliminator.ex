@@ -88,6 +88,21 @@ defmodule Prismatic.Agents.Eliminator do
 
   @vsn "1.0.0"
 
+  # Type definitions
+  @type agent_ref :: GenServer.server()
+  @type agent_id :: String.t()
+  @type opts :: keyword()
+  @type audit_input :: map()
+  @type audit_result :: map()
+  @type task :: map()
+  @type task_result :: map()
+  @type capabilities :: [String.t()]
+  @type health_status :: map()
+  @type agent_status :: :idle | :busy
+  @type storage_ref :: String.t()
+  @type content :: term()
+  @type notification_payload :: map()
+
   # Client API
 
   @doc """
@@ -102,6 +117,7 @@ defmodule Prismatic.Agents.Eliminator do
 
       {:ok, pid} = Eliminator.start_link(agent_id: "eliminator-001")
   """
+  @spec start_link(opts()) :: GenServer.on_start()
   @impl PrismaticCore.Behaviour.Agent
   def start_link(opts) do
     agent_id = Keyword.fetch!(opts, :agent_id)
@@ -141,6 +157,7 @@ defmodule Prismatic.Agents.Eliminator do
 
   # GenServer Callbacks
 
+  @spec init(opts()) :: {:ok, map()}
   @impl GenServer
   def init(opts) do
     agent_id = Keyword.fetch!(opts, :agent_id)
@@ -157,6 +174,8 @@ defmodule Prismatic.Agents.Eliminator do
     {:ok, state}
   end
 
+  @spec handle_call(term(), GenServer.from(), map()) ::
+          {:reply, {:ok, term()} | {:error, term()}, map()}
   @impl GenServer
   def handle_call({:execute_audit, input}, _from, state) do
     run_id = UUID.from_string("eliminator_run_#{System.system_time()}")
@@ -251,6 +270,10 @@ defmodule Prismatic.Agents.Eliminator do
 
   # Behaviour Callbacks
 
+  @doc """
+  Handles a task execution request.
+  """
+  @spec handle_task(agent_ref(), task()) :: {:ok, task_result()} | {:error, term()}
   @impl PrismaticCore.Behaviour.Agent
   def handle_task(agent, task) do
     case task do
@@ -275,16 +298,28 @@ defmodule Prismatic.Agents.Eliminator do
     end
   end
 
+  @doc """
+  Returns the agent's capabilities.
+  """
+  @spec get_capabilities(agent_ref()) :: {:ok, capabilities()} | {:error, term()}
   @impl PrismaticCore.Behaviour.Agent
   def get_capabilities(agent) do
     GenServer.call(agent, :get_capabilities)
   end
 
+  @doc """
+  Performs a health check on the agent.
+  """
+  @spec health_check(agent_ref()) :: {:ok, health_status()} | {:error, term()}
   @impl PrismaticCore.Behaviour.Agent
   def health_check(agent) do
     GenServer.call(agent, :health_check)
   end
 
+  @doc """
+  Gets the current status of the agent.
+  """
+  @spec get_status(agent_ref()) :: {:ok, agent_status()} | {:error, term()}
   @impl PrismaticCore.Behaviour.Agent
   def get_status(agent) do
     GenServer.call(agent, :get_status)
@@ -667,18 +702,21 @@ defmodule Prismatic.Agents.Eliminator do
   # Persistence Interface (Abstract)
 
   @doc false
+  @spec persist_read(storage_ref()) :: {:ok, content()} | {:error, term()}
   def persist_read(_ref) do
     # Abstract interface - implement with actual storage
     {:error, :not_implemented}
   end
 
   @doc false
+  @spec persist_write(storage_ref(), content()) :: :ok | {:error, term()}
   def persist_write(_ref, _content) do
     # Abstract interface - implement with actual storage
     {:error, :not_implemented}
   end
 
   @doc false
+  @spec notify_author(notification_payload()) :: :ok
   def notify_author(_payload) do
     # Abstract interface - implement with actual notification
     :ok

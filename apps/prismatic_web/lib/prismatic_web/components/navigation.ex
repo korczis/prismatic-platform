@@ -22,8 +22,6 @@ defmodule PrismaticWeb.Components.Navigation do
     router: PrismaticWeb.Router,
     statics: PrismaticWeb.static_paths()
 
-  alias Phoenix.LiveView.JS
-
   # Verified routes for ~p sigil
   alias Prismatic.MCP.Blackboard
 
@@ -467,7 +465,7 @@ defmodule PrismaticWeb.Components.Navigation do
       <!-- Clickable dropdown button -->
       <button
         type="button"
-        phx-click={JS.toggle(to: "##{@id}-menu")}
+        data-dropdown-toggle={"#{@id}-menu"}
         class="flex items-center text-sm font-medium px-3 py-2.5 rounded-lg transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
       >
         <span class="flex items-center">
@@ -506,7 +504,6 @@ defmodule PrismaticWeb.Components.Navigation do
               <li>
                 <.link
                   navigate={item.href}
-                  phx-click={JS.hide(to: "##{@id}-menu")}
                   class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white transition-colors duration-200"
                 >
                   <div class="flex flex-col">

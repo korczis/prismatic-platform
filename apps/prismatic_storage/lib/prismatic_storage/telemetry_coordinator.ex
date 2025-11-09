@@ -330,13 +330,17 @@ defmodule PrismaticStorage.TelemetryCoordinator do
                 %{}
 
               _pid ->
-                # Get all metrics and extract data for this adapter
-                _metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
+                # Get adapter-specific metrics using new filtering capability
+                case PrismaticStorage.Telemetry.OperationCollector.get_metrics_by_adapter(adapter) do
+                  metrics when is_map(metrics) ->
+                    %{
+                      operations_per_second: calculate_ops_per_second(metrics.throughput_history),
+                      error_rate: metrics.error_rate || 0.0
+                    }
 
-                # TODO(PLAT-348): Filter metrics by adapter once adapter tracking is implemented [priority:medium, telemetry]
-                # implemented [priority:medium, telemetry]
-                # For now, return empty map
-                %{}
+                  _ ->
+                    %{}
+                end
             end
 
           %{
@@ -400,19 +404,15 @@ defmodule PrismaticStorage.TelemetryCoordinator do
             []
 
           _pid ->
-            # TODO(PLAT-349): Implement get_active_alerts in HealthCollector [priority:medium, telemetry]
-            # For now, derive alerts from health status
-            health = PrismaticStorage.Telemetry.HealthCollector.get_health()
-
-            health
-            |> Enum.filter(fn {_component, status} -> status != :healthy end)
-            |> Enum.map(fn {component, status} ->
+            # Get active alerts from HealthCollector - alerts are already properly formatted
+            PrismaticStorage.Telemetry.HealthCollector.get_active_alerts()
+            |> Enum.map(fn alert ->
               %{
-                id: "health_#{component}",
-                severity: if(status == :critical, do: :critical, else: :warning),
-                component: component,
-                message: "Health check failed: #{component}",
-                timestamp: DateTime.utc_now()
+                id: alert.id,
+                severity: alert.severity,
+                component: alert.component,
+                message: alert.message,
+                timestamp: alert.created_at
               }
             end)
         end
@@ -928,6 +928,24 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       }
     end)
   end
+
+  defp calculate_ops_per_second(throughput_history) when is_list(throughput_history) do
+    # Calculate average operations per second from recent history
+    recent_points = Enum.take(throughput_history, 10)
+
+    if length(recent_points) > 0 do
+      total_ops =
+        recent_points
+        |> Enum.map(& &1.operations_per_second)
+        |> Enum.sum()
+
+      Float.round(total_ops / length(recent_points), 2)
+    else
+      0.0
+    end
+  end
+
+  defp calculate_ops_per_second(_), do: 0.0
 
   defp generate_mock_health_report do
     %{

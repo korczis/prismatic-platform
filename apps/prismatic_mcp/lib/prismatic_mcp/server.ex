@@ -174,10 +174,9 @@ defmodule Prismatic.MCP.Server do
 
       String.starts_with?(tool_name, "claude.") ->
         # Route to Claude self-check tools
-        if Code.ensure_loaded?(Prismatic.MCP.ClaudeClient) do
-          # Extract tool name without prefix (e.g., "claude.compile_check" -> "compile_check")
-          check_name = String.replace_prefix(tool_name, "claude.", "")
-          Prismatic.MCP.ClaudeClient.execute_self_check(check_name)
+        if Code.ensure_loaded?(Prismatic.MCP.ClaudeClient) and
+             function_exported?(Prismatic.MCP.ClaudeClient, :execute_tool, 2) do
+          Prismatic.MCP.ClaudeClient.execute_tool(tool_name, params)
         else
           {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "Claude tools not available"}}
         end

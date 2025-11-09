@@ -38,9 +38,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
   use PrismaticWeb, :live_view
 
   alias Phoenix.PubSub
-
-  # TODO(PLAT-006): Implement Prismatic.StrategicOps.Planner module [priority:medium]
-  # Stubbed module functions below until real implementation exists
+  alias Prismatic.StrategicOps.Planner
 
   @operations [
     %{
@@ -373,9 +371,8 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
   def handle_info(:check_planner_status, socket) do
     status =
       try do
-        case __MODULE__.Planner.health_check() do
-          {:ok, :healthy} -> :healthy
-          {:ok, status} -> status
+        case Planner.health_check() do
+          {:ok, overall_status, _checks} -> overall_status
           _ -> :unknown
         end
       catch
@@ -387,13 +384,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
 
   @impl true
   def handle_info(:load_campaigns, socket) do
-    campaigns =
-      try do
-        __MODULE__.Planner.list_active_campaigns()
-      catch
-        _ -> []
-      end
-
+    campaigns = Planner.list_active_campaigns()
     {:noreply, assign(socket, :active_campaigns, campaigns)}
   end
 
@@ -917,24 +908,4 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
   defp complexity_text(:low), do: "Low"
   defp complexity_text(:medium), do: "Medium"
   defp complexity_text(:high), do: "High"
-
-  # Stub module for Prismatic.StrategicOps.Planner until implemented
-  defmodule Planner do
-    @moduledoc false
-
-    def health_check do
-      # TODO(PLAT-006): Implement health check logic [priority:medium]
-      {:ok, :healthy}
-    end
-
-    def list_active_campaigns do
-      # TODO(PLAT-006): Implement campaign listing [priority:medium]
-      []
-    end
-
-    def execute_campaign(_campaign_id, _params) do
-      # TODO(PLAT-006): Implement campaign execution logic [priority:medium]
-      {:ok, :campaign_stubbed}
-    end
-  end
 end

@@ -71,6 +71,8 @@ defmodule PrismaticWeb.Billing.StripeClient do
 
   @behaviour PrismaticWeb.Billing.StripeClientBehaviour
 
+  alias Stripe.Webhook
+
   require Logger
 
   # Stripe API configuration
@@ -128,25 +130,41 @@ defmodule PrismaticWeb.Billing.StripeClient do
 
   @impl true
   def verify_webhook(payload, signature, secret) do
-    Logger.debug("[StripeClient] Verifying webhook signature",
+    Logger.debug("[StripeClient] Verifying webhook signature via Stripe.Webhook",
       payload_size: byte_size(payload),
       signature_present: signature != nil
     )
 
-    with {:ok, timestamp, expected_signature} <- parse_signature(signature),
-         :ok <- verify_timestamp(timestamp),
-         :ok <- verify_signature(payload, timestamp, expected_signature, secret),
-         {:ok, event} <- parse_event(payload) do
-      Logger.info("[StripeClient] Webhook verified successfully",
-        event_type: event["type"],
-        event_id: event["id"]
-      )
+    # Use the official Stripe library for secure webhook verification.
+    # This handles parsing, timestamp validation, and signature checking.
+    case Webhook.construct_event(payload, signature, secret) do
+      {:ok, event} ->
+        Logger.info("[StripeClient] Webhook verified successfully",
+          event_type: event.type,
+          event_id: event.id
+        )
 
-      {:ok, normalize_event(event)}
-    else
-      {:error, reason} = error ->
-        Logger.warning("[StripeClient] Webhook verification failed", error: reason)
-        error
+        # The event struct from the library is already in a good format.
+        {:ok, event}
+
+      {:error, %Stripe.Error{message: message} = error} ->
+        Logger.warning("[StripeClient] Webhook verification failed",
+          error_code: error.code,
+          message: message
+        )
+
+        # Map Stripe errors to our internal error atoms
+        reason =
+          case error.code do
+            "signature_verification_error" -> :invalid_signature
+            _ -> {:stripe_error, error.code}
+          end
+
+        {:error, reason}
+
+      {:error, reason} ->
+        Logger.error("[StripeClient] Unknown webhook verification error", error: reason)
+        {:error, :unknown_verification_error}
     end
   end
 
@@ -305,94 +323,6 @@ defmodule PrismaticWeb.Billing.StripeClient do
     end
   end
 
-  # Webhook Verification Helpers
-
-  defp parse_signature(nil), do: {:error, :missing_signature}
-  defp parse_signature(""), do: {:error, :missing_signature}
-
-  defp parse_signature(signature) do
-    # Parse Stripe signature format: "t=<timestamp>,v1=<signature>"
-    parts =
-      signature
-      |> String.split(",")
-      |> Enum.map(&String.split(&1, "=", parts: 2))
-      |> Map.new(fn
-        [key, value] -> {key, value}
-        _ -> {nil, nil}
-      end)
-
-    with timestamp_str when timestamp_str != nil <- Map.get(parts, "t"),
-         signature_hex when signature_hex != nil <- Map.get(parts, "v1"),
-         {timestamp, ""} <- Integer.parse(timestamp_str) do
-      {:ok, timestamp, signature_hex}
-    else
-      _ -> {:error, :invalid_signature_format}
-    end
-  end
-
-  defp verify_timestamp(timestamp) do
-    current_time = System.system_time(:second)
-    age = current_time - timestamp
-
-    # Stripe recommends 5-minute tolerance
-    tolerance = 300
-
-    cond do
-      age > tolerance ->
-        Logger.warning("[StripeClient] Webhook timestamp too old", age_seconds: age)
-        {:error, :timestamp_too_old}
-
-      age < -60 ->
-        Logger.warning("[StripeClient] Webhook timestamp in future", age_seconds: age)
-        {:error, :timestamp_in_future}
-
-      true ->
-        :ok
-    end
-  end
-
-  defp verify_signature(payload, timestamp, expected_signature, secret) do
-    signed_payload = "#{timestamp}.#{payload}"
-    computed_signature = :crypto.mac(:hmac, :sha256, secret, signed_payload)
-    computed_signature_hex = Base.encode16(computed_signature, case: :lower)
-
-    if secure_compare(computed_signature_hex, expected_signature) do
-      :ok
-    else
-      Logger.warning("[StripeClient] Signature mismatch",
-        expected: String.slice(expected_signature, 0, 10) <> "...",
-        computed: String.slice(computed_signature_hex, 0, 10) <> "..."
-      )
-
-      {:error, :invalid_signature}
-    end
-  end
-
-  # Constant-time string comparison to prevent timing attacks
-  defp secure_compare(a, b) when byte_size(a) != byte_size(b), do: false
-
-  defp secure_compare(a, b) do
-    a_bytes = :binary.bin_to_list(a)
-    b_bytes = :binary.bin_to_list(b)
-
-    result =
-      a_bytes
-      |> Enum.zip(b_bytes)
-      |> Enum.reduce(0, fn {a_byte, b_byte}, acc ->
-        # XOR will be 0 if bytes match, non-zero otherwise
-        Bitwise.bor(acc, Bitwise.bxor(a_byte, b_byte))
-      end)
-
-    result == 0
-  end
-
-  defp parse_event(payload) do
-    case Jason.decode(payload) do
-      {:ok, event} -> {:ok, event}
-      {:error, _} -> {:error, :invalid_json}
-    end
-  end
-
   # Response Parsing
 
   defp parse_session_response(response) do
@@ -430,15 +360,6 @@ defmodule PrismaticWeb.Billing.StripeClient do
       _ ->
         %{message: "Unknown error"}
     end
-  end
-
-  defp normalize_event(event) do
-    %{
-      id: event["id"],
-      type: event["type"],
-      data: event["data"],
-      created: event["created"]
-    }
   end
 
   # Utility Functions

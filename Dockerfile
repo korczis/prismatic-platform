@@ -38,7 +38,8 @@ RUN mix local.hex --force && \
 # Install mix dependencies with cache mount
 COPY mix.exs mix.lock ./
 COPY escript/build/mix_helpers.exs escript/build/
-COPY config/config.exs config/prod.exs config/reference_data.exs config/runtime.exs config/ops.exs config/
+COPY config/config.exs config/prod.exs config/reference_data.exs config/runtime.exs config/ops.exs config/oban.exs config/
+COPY config/hardcoded_extraction/ config/hardcoded_extraction/
 
 # Copy apps selectively (exclude ML-dependent apps)
 COPY apps/prismatic/mix.exs apps/prismatic/
@@ -64,6 +65,7 @@ COPY apps/social_test_support/mix.exs apps/social_test_support/
 COPY apps/social_ui/mix.exs apps/social_ui/
 COPY apps/social_vault/mix.exs apps/social_vault/
 COPY apps/prismatic_mcp/mix.exs apps/prismatic_mcp/
+COPY apps/prismatic_claude/mix.exs apps/prismatic_claude/
 
 # Fetch dependencies with cache mount for faster builds
 RUN --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \

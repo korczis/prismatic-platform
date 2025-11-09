@@ -30,11 +30,34 @@ defmodule Prismatic.MCP.Exec do
   import Ecto.Query
   alias Prismatic.MCP.Enforcement
 
+  # Type definitions
+  @type tool_name :: String.t()
+  @type tool_args :: map()
   @type execution_opts :: [
           dry_run: boolean(),
           timeout: pos_integer(),
           execution_id: String.t()
         ]
+  @type tool_result :: map()
+  @type error_result :: map()
+  @type agent_id :: String.t()
+  @type agent_name :: String.t()
+  @type task_description :: String.t()
+  @type society_id :: String.t()
+  @type investigation_id :: String.t()
+  @type case_id :: String.t()
+  @type subject :: String.t()
+  @type step_id :: String.t()
+  @type provider :: String.t()
+  @type deployment_result :: map()
+  @type health_result :: map()
+  @type agent_list_result :: map()
+  @type agent_status_result :: map()
+  @type society_result :: map()
+  @type investigation_result :: map()
+  @type pvm_code :: String.t()
+  @type pvm_result :: map()
+  @type snapshot_result :: map()
 
   @doc """
   Execute a tool with given arguments.
@@ -983,8 +1006,18 @@ defmodule Prismatic.MCP.Exec do
 
   @doc """
   Checks if a tool is in the whitelist of allowed tools.
+
+  Returns true if the tool name matches any of the known tool patterns.
+
+  ## Examples
+
+      iex> tool_whitelisted?("agent.deploy")
+      true
+
+      iex> tool_whitelisted?("unknown.tool")
+      false
   """
-  @spec tool_whitelisted?(String.t()) :: boolean()
+  @spec tool_whitelisted?(tool_name()) :: boolean()
   def tool_whitelisted?(tool_name) do
     # For now, allow all tools in the known patterns
     String.starts_with?(tool_name, "agent.") or

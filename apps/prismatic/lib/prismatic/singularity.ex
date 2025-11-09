@@ -16,6 +16,26 @@ defmodule Prismatic.Singularity do
 
   alias Prismatic.{Societies, Cognition}
 
+  # Type definitions
+  @type coherence_index :: float()
+  @type status :: %{
+          coherence_index: coherence_index(),
+          singularity_active: boolean(),
+          stability_duration: non_neg_integer(),
+          subsystem_health: map(),
+          last_check: DateTime.t()
+        }
+  @type introspection_data :: %{
+          timestamp: DateTime.t(),
+          processes: [map()],
+          memory_usage: map(),
+          message_queues: non_neg_integer(),
+          subsystem_status: map(),
+          cognitive_state: map(),
+          blackboard_metrics: map()
+        }
+  @type opts :: keyword()
+
   @coherence_threshold 0.98
   @stability_window_hours 24
   # 30 seconds
@@ -35,6 +55,7 @@ defmodule Prismatic.Singularity do
   @doc """
   Starts the Singularity supervisor and monitoring system.
   """
+  @spec start_link(opts()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -42,6 +63,7 @@ defmodule Prismatic.Singularity do
   @doc """
   Gets the current system coherence index (0.0 - 1.0).
   """
+  @spec get_coherence_index() :: coherence_index()
   def get_coherence_index do
     GenServer.call(__MODULE__, :get_coherence_index)
   end
@@ -49,6 +71,7 @@ defmodule Prismatic.Singularity do
   @doc """
   Gets the current singularity status.
   """
+  @spec get_status() :: status()
   def get_status do
     GenServer.call(__MODULE__, :get_status)
   end
@@ -56,6 +79,7 @@ defmodule Prismatic.Singularity do
   @doc """
   Forces a coherence recalculation.
   """
+  @spec recalculate_coherence() :: :ok
   def recalculate_coherence do
     GenServer.cast(__MODULE__, :recalculate_coherence)
   end
@@ -63,6 +87,7 @@ defmodule Prismatic.Singularity do
   @doc """
   Gets detailed introspection data about the system.
   """
+  @spec introspect() :: introspection_data()
   def introspect do
     GenServer.call(__MODULE__, :introspect)
   end

@@ -282,11 +282,18 @@ defmodule Prismatic.MCP.HealthChecker do
 
   defp broadcast_health_event(event_type, data) do
     # Broadcast to dedicated "mcp:health" topic for health monitoring
-    Phoenix.PubSub.broadcast(
-      Prismatic.PubSub,
-      "mcp:health",
-      {:mcp_health_event, event_type, data}
-    )
+    # Gracefully degrade if PubSub isn't available yet (startup ordering)
+    try do
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        "mcp:health",
+        {:mcp_health_event, event_type, data}
+      )
+    rescue
+      ArgumentError ->
+        # PubSub not available yet - this is OK during startup
+        :ok
+    end
 
     # Also emit telemetry event
     :telemetry.execute(

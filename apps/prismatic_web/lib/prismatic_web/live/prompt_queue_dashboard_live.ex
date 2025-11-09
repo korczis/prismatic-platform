@@ -486,9 +486,21 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
     }
   end
 
-  defp update_chart_data(socket, _stats) do
-    # TODO(PLAT-2014): Implement chart data accumulation for historical trends [priority:low, ui]
-    socket
+  # PLAT-2014: ✅ COMPLETED - Implement chart data accumulation for historical trends
+  defp update_chart_data(socket, stats) do
+    chart_data = socket.assigns[:chart_data] || initialize_chart_data()
+    timestamp = DateTime.to_unix(DateTime.utc_now(), :millisecond)
+
+    # Add new data points (keep last 60 points for last 2 minutes at 2s intervals)
+    updated_chart_data = %{
+      labels: Enum.take([timestamp | chart_data.labels], 60),
+      queued: Enum.take([Map.get(stats, :queued, 0) | chart_data.queued], 60),
+      running: Enum.take([Map.get(stats, :running, 0) | chart_data.running], 60),
+      succeeded: Enum.take([Map.get(stats, :succeeded, 0) | chart_data.succeeded], 60),
+      failed: Enum.take([Map.get(stats, :failed, 0) | chart_data.failed], 60)
+    }
+
+    assign(socket, :chart_data, updated_chart_data)
   end
 
   defp render_status_card(assigns, label, count, color_class) do

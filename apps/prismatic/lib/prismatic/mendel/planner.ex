@@ -372,16 +372,159 @@ defmodule Prismatic.Mendel.Planner do
     services
   end
 
-  defp infer_dependencies(_task, _tasks) do
-    # Simple dependency inference based on content similarity
-    # TODO(PLAT-3001): Implement sophisticated dependency analysis [priority:medium, planning]
-    []
+  defp infer_dependencies(task, tasks) do
+    # Sophisticated dependency inference based on multiple factors
+    task_content = String.downcase(task.content)
+
+    tasks
+    |> Enum.filter(fn {other_id, other_task} ->
+      # Don't compare task with itself
+      # Check for dependency signals
+      other_id != task.id and
+        has_dependency_signal?(task_content, other_task, tasks)
+    end)
+    |> Enum.map(fn {other_id, _} -> other_id end)
   end
 
-  defp find_cycles(_task_ids, _dependencies) do
-    # Simple cycle detection using DFS
-    # TODO(PLAT-3002): Implement comprehensive cycle detection [priority:medium, planning]
-    []
+  defp has_dependency_signal?(task_content, other_task, _all_tasks) do
+    other_content = String.downcase(other_task.content)
+
+    # Signal 1: Explicit references to other task's output
+    reference_signals = ["use", "based on", "after", "requires", "depends on", "following"]
+
+    has_explicit_reference =
+      Enum.any?(reference_signals, fn signal ->
+        String.contains?(task_content, signal) and
+          String.contains?(task_content, String.slice(other_content, 0..20))
+      end)
+
+    # Signal 2: Domain overlap with sequential keywords
+    sequential_keywords = ["then", "next", "after", "following", "subsequently"]
+
+    has_sequential_domain =
+      shares_domain_keywords?(task_content, other_content) and
+        Enum.any?(sequential_keywords, fn keyword -> String.contains?(task_content, keyword) end)
+
+    # Signal 3: Task type hierarchy (e.g., analysis before implementation)
+    has_type_dependency = type_implies_dependency?(task_content, other_content)
+
+    has_explicit_reference or has_sequential_domain or has_type_dependency
+  end
+
+  defp shares_domain_keywords?(content1, content2) do
+    # Extract potential domain keywords (nouns/key terms)
+    keywords1 = extract_keywords(content1)
+    keywords2 = extract_keywords(content2)
+
+    # Check for overlap
+    common_keywords = MapSet.intersection(MapSet.new(keywords1), MapSet.new(keywords2))
+    MapSet.size(common_keywords) >= 2
+  end
+
+  defp extract_keywords(content) do
+    # Simple keyword extraction (words > 4 chars, excluding common words)
+    common_words = ~w(the and for with this that from have been will into about)
+
+    content
+    |> String.split(~r/\W+/)
+    |> Enum.filter(fn word ->
+      String.length(word) > 4 and word not in common_words
+    end)
+    |> Enum.take(10)
+  end
+
+  defp type_implies_dependency?(task_content, other_content) do
+    # Analysis/design tasks often precede implementation tasks
+    analysis_keywords = ["analyze", "design", "plan", "research", "investigate"]
+    implementation_keywords = ["implement", "build", "create", "develop", "code"]
+
+    task_is_implementation =
+      Enum.any?(implementation_keywords, fn kw -> String.contains?(task_content, kw) end)
+
+    other_is_analysis =
+      Enum.any?(analysis_keywords, fn kw -> String.contains?(other_content, kw) end)
+
+    task_is_implementation and other_is_analysis
+  end
+
+  defp find_cycles(task_ids, dependencies) do
+    # Comprehensive cycle detection using depth-first search (DFS)
+    # with white-gray-black coloring algorithm
+
+    # Initialize all nodes as unvisited (white)
+    initial_state = %{
+      colors: Map.new(task_ids, fn id -> {id, :white} end),
+      cycles: [],
+      path_stack: []
+    }
+
+    # Perform DFS from each unvisited node
+    final_state =
+      Enum.reduce(task_ids, initial_state, fn task_id, state ->
+        if Map.get(state.colors, task_id) == :white do
+          dfs_visit(task_id, dependencies, state)
+        else
+          state
+        end
+      end)
+
+    # Return found cycles
+    final_state.cycles
+  end
+
+  defp dfs_visit(node, dependencies, state) do
+    # Mark node as being visited (gray)
+    updated_state = %{
+      state
+      | colors: Map.put(state.colors, node, :gray),
+        path_stack: [node | state.path_stack]
+    }
+
+    # Get dependencies of current node
+    deps = Map.get(dependencies, node, [])
+
+    # Visit each dependency
+    final_state =
+      Enum.reduce(deps, updated_state, fn dep, acc_state ->
+        dep_color = Map.get(acc_state.colors, dep, :white)
+
+        case dep_color do
+          :white ->
+            # Unvisited node - continue DFS
+            dfs_visit(dep, dependencies, acc_state)
+
+          :gray ->
+            # Back edge found - this creates a cycle
+            cycle = extract_cycle(dep, acc_state.path_stack)
+
+            %{acc_state | cycles: [cycle | acc_state.cycles]}
+
+          :black ->
+            # Already fully explored - no cycle
+            acc_state
+        end
+      end)
+
+    # Mark node as fully explored (black)
+    %{
+      final_state
+      | colors: Map.put(final_state.colors, node, :black),
+        path_stack: List.delete(final_state.path_stack, node)
+    }
+  end
+
+  defp extract_cycle(back_edge_target, path_stack) do
+    # Extract the cycle from the path stack
+    # Find the position of the back edge target
+    case Enum.find_index(path_stack, fn node -> node == back_edge_target end) do
+      nil ->
+        # Shouldn't happen, but handle gracefully
+        [back_edge_target]
+
+      index ->
+        # Extract cycle from that point
+        Enum.take(path_stack, index + 1)
+    end
   end
 
   defp kahn_algorithm(task_ids, dependencies) do

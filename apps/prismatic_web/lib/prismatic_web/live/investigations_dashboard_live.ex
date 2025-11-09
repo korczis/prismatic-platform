@@ -19,6 +19,9 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
 
   alias Prismatic.Investigations
 
+  # ARCHER SUPREME SECURITY: Secure investigation workflow validation
+  alias PrismaticWeb.Security.InvestigationValidator
+
   # ============================================================================
   # LiveView Lifecycle
   # ============================================================================
@@ -146,7 +149,16 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
 
   @impl true
   def handle_event("change_view_mode", %{"mode" => mode}, socket) do
-    view_mode = String.to_existing_atom(mode)
+    # ARCHER SUPREME SECURITY: Validate view mode before atom conversion
+    view_mode =
+      if Code.ensure_loaded?(InvestigationValidator) &&
+           function_exported?(InvestigationValidator, :validate_view_mode_with_fallback, 2) do
+        apply(InvestigationValidator, :validate_view_mode_with_fallback, [mode, :list])
+      else
+        # Fallback to default
+        :list
+      end
+
     {:noreply, assign(socket, :view_mode, view_mode)}
   end
 
@@ -848,7 +860,15 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   end
 
   defp inv_sort_investigations(investigations, sort_by, direction) do
-    sort_field = String.to_existing_atom(sort_by)
+    # ARCHER SUPREME SECURITY: Validate sort field before atom conversion
+    sort_field =
+      if Code.ensure_loaded?(InvestigationValidator) &&
+           function_exported?(InvestigationValidator, :validate_sort_field_with_fallback, 2) do
+        apply(InvestigationValidator, :validate_sort_field_with_fallback, [sort_by, :created_at])
+      else
+        # Fallback to default
+        :created_at
+      end
 
     Enum.sort_by(
       investigations,

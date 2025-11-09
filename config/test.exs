@@ -183,6 +183,20 @@ config :prismatic_web, :mcp_blackboard_tools, Prismatic.MCP.Tools.BlackboardMock
 config :prismatic_web, :mcp_execution_history, Prismatic.MCP.ExecutionHistoryMock
 config :prismatic_web, :mcp_server, Prismatic.MCP.ServerMock
 
+config :prismatic_web,
+  stripe_api_key: "sk_test_fake_test_key",
+  stripe_publishable_key: "pk_test_fake_test_key",
+  stripe_webhook_secret: "whsec_fake_test_secret",
+  # Use FakeStripeClient for deterministic testing without real API calls
+  stripe_client: PrismaticWeb.Billing.FakeStripeClient
+
+# ============================================================================
+# STRIPE TEST CONFIGURATION
+# ============================================================================
+# Use FakeStripeClient in test environment for deterministic testing
+config :stripity_stripe,
+  api_key: "sk_test_fake_test_key"
+
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
 

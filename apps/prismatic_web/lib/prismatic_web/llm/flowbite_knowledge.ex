@@ -49,7 +49,7 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledge do
 
   # Runtime path resolution - supports dev/test (source) and prod (build) environments
   defp priv_dir do
-    if Mix.env() in [:dev, :test] do
+    if Application.get_env(:prismatic, :env, :prod) in [:dev, :test] do
       # In dev/test, use source directory (not copied to _build)
       [__DIR__, "..", "..", "..", "priv"]
       |> Path.join()

@@ -3,9 +3,9 @@ defmodule PrismaticWeb.Release do
   Used for executing DB release tasks when run in production without Mix
   installed.
   """
-  @app :prismatic_web
-
   require Logger
+
+  @app :prismatic_web
 
   def create_database do
     load_app()
@@ -25,7 +25,9 @@ defmodule PrismaticWeb.Release do
       # Parse userinfo
       {username, password} =
         case uri.userinfo do
-          nil -> {"postgres", nil}
+          nil ->
+            {"postgres", nil}
+
           userinfo ->
             case String.split(userinfo, ":") do
               [user, pass] -> {user, pass}

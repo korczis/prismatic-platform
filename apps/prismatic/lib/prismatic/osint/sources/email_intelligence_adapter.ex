@@ -44,8 +44,62 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
 
   require Logger
 
-  # TODO(PLAT-1192): Define SourceBehaviour and implement it properly [priority:high, misc]
-  # @behaviour Prismatic.DataSources.SourceBehaviour
+  @behaviour Prismatic.OSINT.Sources.SourceBehaviour
+
+  alias Prismatic.OSINT.Sources.SourceBehaviour
+
+  @impl SourceBehaviour
+  def search(query, opts \\ []) do
+    # Normalize email from query
+    with {:ok, email} <- normalize_email(query),
+         {:ok, intelligence} <- collect(email, Enum.into(opts, %{})) do
+      results = [
+        %{
+          source: :email_intelligence,
+          source_id: email,
+          title: "Email Intelligence: #{email}",
+          url: nil,
+          data: intelligence,
+          confidence: intelligence.confidence,
+          timestamp: intelligence.timestamp,
+          metadata: %{
+            validation: intelligence.validation,
+            risk_score: intelligence.risk_score
+          }
+        }
+      ]
+
+      {:ok, results}
+    end
+  end
+
+  @impl SourceBehaviour
+  def get_details(email, opts \\ []) do
+    case collect(email, Enum.into(opts, %{})) do
+      {:ok, intelligence} -> {:ok, intelligence}
+      error -> error
+    end
+  end
+
+  @impl SourceBehaviour
+  def health_check do
+    # Check if we can perform basic email validation
+    # validate_email always returns {:ok, _}, no error handling needed
+    case validate_email("test@example.com", %{validation_level: :basic}) do
+      {:ok, _result} -> :ok
+    end
+  end
+
+  @impl SourceBehaviour
+  def rate_limit_info do
+    # Email intelligence has no hard rate limits (local processing)
+    %SourceBehaviour.RateLimitStatus{
+      limit: 1000,
+      remaining: 1000,
+      reset_at: nil,
+      current_usage: 0.0
+    }
+  end
 
   @doc """
   Perform comprehensive email intelligence gathering.

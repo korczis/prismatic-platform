@@ -380,9 +380,13 @@ defmodule Prismatic.MCP.Manifest do
     # Try to get agents from agent registry
     try do
       case Code.ensure_loaded(Prismatic.Agents.Registry) do
-        # Prismatic.Agents.Registry.list_agents() - TODO: implement
-        {:module, _} -> []
-        _ -> []
+        {:module, _} ->
+          # Call list_agents/0 and convert to simple list of agent names
+          Prismatic.Agents.Registry.list_agents()
+          |> Enum.map(& &1.name)
+
+        _ ->
+          []
       end
     rescue
       _ -> []

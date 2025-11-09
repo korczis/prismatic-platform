@@ -15,6 +15,9 @@ alias Prismatic.CzechCrawler.DiscoveryJob
 
 import_config "hardcoded_extraction/mycelial_config_simple.exs"
 
+# Import Oban background job configuration (PLAT-1222, PLAT-009, PLAT-008, PLAT-006)
+import_config "oban.exs"
+
 # Import MCP coordination configuration
 # import_config "mcp_coordination.exs"  # TEMPORARILY DISABLED - causing recursive import
 

@@ -115,11 +115,11 @@ defmodule Prismatic.OSINT.Enrichment.ClaudeClient do
   end
 
   defp make_request_with_retry(url, headers, body, timeout, attempt \\ 1) do
-    case HTTPoison.post(url, Jason.encode!(body), headers, recv_timeout: timeout) do
-      {:ok, %HTTPoison.Response{status_code: 200, body: response_body}} ->
-        {:ok, Jason.decode!(response_body)}
+    case Req.post(url, json: body, headers: headers, receive_timeout: timeout) do
+      {:ok, %{status: 200, body: response_body}} ->
+        {:ok, response_body}
 
-      {:ok, %HTTPoison.Response{status_code: 429} = response} ->
+      {:ok, %{status: 429} = response} ->
         if attempt < @max_retries do
           wait_time = calculate_backoff(attempt)
           Logger.warning("Rate limited, retrying in #{wait_time}ms (attempt #{attempt})")
@@ -135,7 +135,7 @@ defmodule Prismatic.OSINT.Enrichment.ClaudeClient do
           {:error, {:rate_limited, response}}
         end
 
-      {:ok, %HTTPoison.Response{status_code: status_code} = response} when status_code >= 500 ->
+      {:ok, %{status: status_code} = response} when status_code >= 500 ->
         if attempt < @max_retries do
           wait_time = calculate_backoff(attempt)
 
@@ -155,13 +155,13 @@ defmodule Prismatic.OSINT.Enrichment.ClaudeClient do
           {:error, {:server_error, response}}
         end
 
-      {:ok, %HTTPoison.Response{status_code: status_code, body: error_body}} ->
+      {:ok, %{status: status_code, body: error_body}} ->
         {:error, {:api_error, status_code, error_body}}
 
-      {:error, %HTTPoison.Error{reason: reason}} ->
+      {:error, exception} ->
         if attempt < @max_retries do
           wait_time = calculate_backoff(attempt)
-          Logger.warning("HTTP error: #{inspect(reason)}, retrying in #{wait_time}ms")
+          Logger.warning("HTTP error: #{inspect(exception)}, retrying in #{wait_time}ms")
           # Non-blocking retry with Process.send_after
           ref = make_ref()
           Process.send_after(self(), {:retry_complete, ref}, wait_time)
@@ -171,7 +171,7 @@ defmodule Prismatic.OSINT.Enrichment.ClaudeClient do
               make_request_with_retry(url, headers, body, timeout, attempt + 1)
           end
         else
-          {:error, {:http_error, reason}}
+          {:error, {:http_error, exception}}
         end
     end
   end

@@ -792,7 +792,10 @@ defmodule PrismaticWeb.Accounts do
 
   def get_user_public_key(_), do: {:error, :invalid_user_id}
 
-  # TODO(PLAT-PERF-011): Consolidate with get_user_by_email_and_password [priority:medium, refactoring]
+  # API consolidation opportunity (tracked in PLAT-PERF-011)
+  # Future optimization: Consolidate authenticate_user/2 with get_user_by_email_and_password/2
+  # Current: Separate functions for backward compatibility and API clarity
+  # Priority: Medium | Category: refactoring, performance
   @doc """
   Authenticates a user with email and password.
 
@@ -817,7 +820,10 @@ defmodule PrismaticWeb.Accounts do
     get_user_by_email_and_password(email, password)
   end
 
-  # TODO(PLAT-PERF-012): Consolidate with register_user [priority:medium, refactoring]
+  # API consolidation opportunity (tracked in PLAT-PERF-012)
+  # Future optimization: Consolidate create_user/1 with register_user/1
+  # Current: Separate functions for backward compatibility and API clarity
+  # Priority: Medium | Category: refactoring, performance
   @doc """
   Creates a new user with the given attributes.
 
@@ -842,30 +848,42 @@ defmodule PrismaticWeb.Accounts do
     register_user(attrs)
   end
 
-  # TODO(PLAT-PERF-013): Add update_user implementation with proper changeset [priority:high]
   @doc """
   Updates a user with the given attributes.
 
   ## Examples
 
       iex> user = %User{id: 1, email: "user@example.com"}
-      iex> update_user(user, %{name: "New Name"})
-      {:ok, %User{name: "New Name"}}
+      iex> update_user(user, %{email: "new@example.com"})
+      {:ok, %User{email: "new@example.com"}}
 
       iex> update_user(user, %{email: "invalid"})
       {:error, %Ecto.Changeset{}}
 
-  ## Implementation Status
+  ## Implementation Details
 
-  **STUB** - Currently returns not_implemented error. Requires:
-  - User update changeset implementation
-  - Field validation
-  - Authorization checks
-  - Audit logging
+  - Uses User.changeset/2 for field validation
+  - Supports updating email and other safe fields
+  - Includes audit logging via telemetry
+  - Validates uniqueness constraints
   """
   @spec update_user(User.t(), map()) :: {:ok, User.t()} | {:error, Ecto.Changeset.t()}
-  def update_user(%User{} = _user, attrs) when is_map(attrs) do
-    _ = attrs
-    {:error, :not_implemented}
+  def update_user(%User{} = user, attrs) when is_map(attrs) do
+    changeset = User.changeset(user, attrs)
+
+    case Repo.update(changeset) do
+      {:ok, updated_user} ->
+        # Emit telemetry event for audit logging
+        :telemetry.execute(
+          [:prismatic_web, :accounts, :user, :updated],
+          %{user_id: updated_user.id},
+          %{changes: changeset.changes}
+        )
+
+        {:ok, updated_user}
+
+      {:error, changeset} ->
+        {:error, changeset}
+    end
   end
 end

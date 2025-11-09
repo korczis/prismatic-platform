@@ -218,13 +218,53 @@ defmodule Prismatic.Search.EventHandler do
   ## Private Functions
 
   defp handle_search_event(%{event_type: :document_deleted} = event, state) do
-    # TODO(PLAT-1208): Implement document deletion from Meilisearch [priority:high, misc]
-    Logger.debug("[Search.EventHandler] Document deletion not yet implemented",
-      index: event.index,
-      document_id: event.document_id
-    )
+    case delete_document(event) do
+      {:ok, _} ->
+        Logger.info("[Search.EventHandler] Document deleted from index",
+          index: event.index,
+          document_id: event.document_id
+        )
 
-    %{state | events_received: state.events_received + 1, last_event: DateTime.utc_now()}
+        emit_telemetry(:document_deleted, %{
+          index: event.index,
+          document_id: event.document_id
+        })
+
+        %{
+          state
+          | events_received: state.events_received + 1,
+            documents_indexed: state.documents_indexed - 1,
+            last_event: DateTime.utc_now()
+        }
+
+      {:error, :not_found} ->
+        Logger.warning("[Search.EventHandler] Document not found for deletion",
+          index: event.index,
+          document_id: event.document_id
+        )
+
+        %{state | events_received: state.events_received + 1, last_event: DateTime.utc_now()}
+
+      {:error, reason} ->
+        Logger.error("[Search.EventHandler] Failed to delete document",
+          index: event.index,
+          document_id: event.document_id,
+          reason: inspect(reason)
+        )
+
+        emit_telemetry(:deletion_error, %{
+          index: event.index,
+          document_id: event.document_id,
+          error: reason
+        })
+
+        %{
+          state
+          | events_received: state.events_received + 1,
+            errors: state.errors + 1,
+            last_event: DateTime.utc_now()
+        }
+    end
   end
 
   defp handle_search_event(%{event_type: event_type} = event, state)
@@ -305,6 +345,25 @@ defmodule Prismatic.Search.EventHandler do
         errors: state.errors + (length(documents) - success_count),
         last_event: DateTime.utc_now()
     }
+  end
+
+  defp delete_document(event) do
+    with {:ok, _index_module} <- get_index_module(event.index),
+         {:ok, _result} <-
+           Prismatic.Storage.Meilisearch.Adapter.delete_document(
+             event.index,
+             event.document_id
+           ) do
+      {:ok, :deleted}
+    else
+      {:error, reason} = error ->
+        Logger.error("[Search.EventHandler] Document deletion failed",
+          error: inspect(reason),
+          event: inspect(event)
+        )
+
+        error
+    end
   end
 
   defp process_document(event) do

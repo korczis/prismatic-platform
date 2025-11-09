@@ -358,8 +358,22 @@ defmodule Prismatic.Investigations do
         from q in query, where: q.target_type == ^target_type
 
       {:date_range, date_range}, query when is_binary(date_range) ->
-        # TODO(PLAT-2027): Implement date range filtering for investigations [priority:medium, feature]
-        query
+        # Parse date range format: "2024-01-01..2024-12-31"
+        case String.split(date_range, "..") do
+          [start_date, end_date] ->
+            with {:ok, start_dt} <- Date.from_iso8601(start_date),
+                 {:ok, end_dt} <- Date.from_iso8601(end_date) do
+              from q in query,
+                where:
+                  fragment("DATE(?)", q.inserted_at) >= ^start_dt and
+                    fragment("DATE(?)", q.inserted_at) <= ^end_dt
+            else
+              _ -> query
+            end
+
+          _ ->
+            query
+        end
 
       _other, query ->
         query

@@ -25,9 +25,14 @@ defmodule Prismatic.Application do
         # Core Infrastructure
         Prismatic.Repo,
         {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore},
-        {Phoenix.PubSub, name: Prismatic.PubSub}
+        # PubSub started by PrismaticWeb application to avoid conflicts
+        # {Phoenix.PubSub, name: Prismatic.PubSub},
+
+        # PLAT-2040: Redis Connection Pool for distributed caching (10-100× performance improvement)
+        # Provides LLM response caching, session storage, agent state management
+        Prismatic.Cache.Redis
       ] ++
-        if Mix.env() != :test do
+        if Application.get_env(:prismatic, :env, :prod) != :test do
           [
             # Biological Systems - Mycelial Organism (skip in test - requires prismatic_claude)
             PrismaticClaude.NutrientFlow,
@@ -79,7 +84,7 @@ defmodule Prismatic.Application do
           PrismaticAgents.Orchestrator,
           Prismatic.Agents.Mendel
         ] ++
-        if Mix.env() != :test do
+        if Application.get_env(:prismatic, :env, :prod) != :test do
           [
             # MYCELIAL INTEGRATION: Runtime Coordination - The Unified Pulse
             Prismatic.Runtime.Coordinator,
@@ -95,14 +100,17 @@ defmodule Prismatic.Application do
           # MCP Session Manager - Per-client session management
           Prismatic.MCP.Session,
 
+          # FIXME(PLAT-2042): MCP.Blackboard already started in prismatic_mcp app
           # MCP Blackboard - Shared memory for Claude instance coordination
-          Prismatic.MCP.Blackboard,
+          # Prismatic.MCP.Blackboard,
 
-          # MCP Claude Client - Auto-registration and self-check tools
-          Prismatic.MCP.ClaudeClient,
+          # FIXED(PLAT-2044): MCP.ClaudeClient now started in prismatic_mcp app
+          # MCP Claude Client - Auto-registration and self-check tools (moved to prismatic_mcp)
+          # Prismatic.MCP.ClaudeClient,
 
+          # FIXME(PLAT-2041): Blackboard.Supervisor broken - module Prismatic.Blackboard doesn't exist
           # Blackboard - Shared reasoning space for agent collaboration with ADR-0010 persistence
-          Prismatic.Blackboard.Supervisor,
+          # Prismatic.Blackboard.Supervisor,
 
           # Consciousness Purification Protocols - Prevent platform "dreaming out loud"
           Prismatic.Consciousness.EntropyDampening,
@@ -133,7 +141,7 @@ defmodule Prismatic.Application do
           Prismatic.PromptEngine.Registry,
           Prismatic.PromptEngine.ResultStore
         ] ++
-        if Mix.env() != :test do
+        if Application.get_env(:prismatic, :env, :prod) != :test do
           [
             # Prompt IDE System - Queue and execution workers for Archer Supreme
             {Registry, keys: :unique, name: Prismatic.Prompts.ExecutorRegistry},
@@ -211,7 +219,7 @@ defmodule Prismatic.Application do
           Prismatic.Agents.Registry,
           Prismatic.Agents.Supervisor
         ] ++
-        if Mix.env() != :test do
+        if Application.get_env(:prismatic, :env, :prod) != :test do
           [
             # Due Diligence Society - M&A Quick Scan orchestrator
             Prismatic.Agents.Societies.DueDiligenceSociety,

@@ -214,6 +214,9 @@ defmodule PrismaticWeb.Router do
     # Mycelial Event Spine Dashboard - Real-time orchestrator monitoring (100% integration complete)
     live "/mycelial/dashboard", MycelialDashboardLive, :index
 
+    # Mycelial Network Dashboard - Living LLM network visualization with organic patterns
+    live "/mycelial/network", MycelialNetworkLive, :index
+
     # Prompt Queue Dashboard
     live "/queue/dashboard", PromptQueueDashboardLive, :index
 
@@ -809,6 +812,11 @@ defmodule PrismaticWeb.Router do
   # Admin routes for deployment management
   scope "/admin", PrismaticWeb.Admin do
     pipe_through :secure_authenticated_browser
+
+    # ARCHER SUPREME Unified Console - Total System Visibility
+    live "/", UnifiedConsoleLive, :index
+    live "/console", UnifiedConsoleLive, :index
+    live "/console/:view", UnifiedConsoleLive, :view
 
     # Block C - Deployment Management Dashboard
     live "/deploy", DeployLive, :index

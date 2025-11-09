@@ -16,6 +16,9 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
   alias PrismaticWeb.Ops.AuditStore
   alias PrismaticWeb.Ops.BlackOps.OperationsRegistry
 
+  # ARCHER SUPREME SECURITY: Secure operations workflow validation
+  alias PrismaticWeb.Security.OperationsValidator
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
@@ -66,7 +69,8 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
 
   @impl true
   def handle_event("select_category", %{"category" => category}, socket) do
-    category_atom = String.to_existing_atom(category)
+    # ARCHER SUPREME SECURITY: Validate category (taxonomy) before atom conversion
+    category_atom = OperationsValidator.validate_taxonomy_with_fallback(category, :covert)
 
     {:noreply, assign(socket, :selected_category, category_atom)}
   end

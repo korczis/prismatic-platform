@@ -68,6 +68,13 @@ case Registry.start_link(keys: :unique, name: Prismatic.Agents.Eliminator.Regist
   {:error, reason} -> IO.puts("⚠️  Eliminator Agent Registry start failed: #{inspect(reason)}")
 end
 
+# Start Society Registry for society coordinator tests
+case Registry.start_link(keys: :unique, name: :society_registry) do
+  {:ok, _} -> IO.puts("✅ Society Registry started")
+  {:error, {:already_started, _}} -> IO.puts("ℹ️  Society Registry already running")
+  {:error, reason} -> IO.puts("⚠️  Society Registry start failed: #{inspect(reason)}")
+end
+
 # Verify PubSub is still available (sanity check)
 case Process.whereis(Prismatic.PubSub) do
   nil -> IO.puts("⚠️  WARNING: Prismatic.PubSub disappeared - tests may fail")

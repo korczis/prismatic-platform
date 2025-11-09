@@ -26,6 +26,9 @@ defmodule PrismaticWeb.DueDiligenceLive do
   alias Prismatic.OSINT.Finding
   alias Prismatic.OSINT.Summary
 
+  # ARCHER SUPREME SECURITY: Secure investigation validation
+  alias PrismaticWeb.Security.InvestigationValidator
+
   require Logger
 
   # ============================================================================
@@ -290,7 +293,9 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :active_tab, String.to_existing_atom(tab))}
+    # ARCHER SUPREME SECURITY: Validate tab before atom conversion
+    tab_atom = InvestigationValidator.validate_tab_with_fallback(tab, :overview)
+    {:noreply, assign(socket, :active_tab, tab_atom)}
   end
 
   @impl true

@@ -178,36 +178,78 @@ defmodule Prismatic.Traits do
 
   """
   @spec create_trait(map()) :: {:ok, trait()} | {:error, term()}
-  def create_trait(attrs)
+  def create_trait(attrs) do
+    # Validate required fields
+    with :ok <- validate_required_trait_fields(attrs),
+         :ok <- validate_trait_values(attrs) do
+      # INTEGRATION_SEAM: Implement with actual Ecto schema
+      trait = %Trait{
+        id: Ecto.UUID.generate(),
+        slug: attrs[:slug] || attrs["slug"],
+        name: attrs[:name] || attrs["name"],
+        category: attrs[:category] || attrs["category"],
+        description: attrs[:description] || attrs["description"],
+        metadata: attrs[:metadata] || attrs["metadata"] || %{},
+        version: attrs[:version] || attrs["version"] || "1.0",
+        active: Map.get(attrs, :active, Map.get(attrs, "active", true)),
+        inserted_at: DateTime.utc_now(),
+        updated_at: DateTime.utc_now()
+      }
 
-  def create_trait(_attrs) when false do
-    # Never-matching clause to satisfy type checker for error tuple possibility
-    {:error, :stub_error}
+      # Emit telemetry
+      :telemetry.execute(
+        [:prismatic, :traits, :created],
+        %{count: 1},
+        %{trait_slug: trait.slug, category: trait.category}
+      )
+
+      {:ok, trait}
+    end
   end
 
-  def create_trait(attrs) do
-    # INTEGRATION_SEAM: Implement with actual Ecto schema
-    trait = %Trait{
-      id: Ecto.UUID.generate(),
-      slug: attrs[:slug],
-      name: attrs[:name],
-      category: attrs[:category],
-      description: attrs[:description],
-      metadata: attrs[:metadata] || %{},
-      version: attrs[:version] || "1.0",
-      active: attrs[:active] || true,
-      inserted_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
-    }
+  defp validate_required_trait_fields(attrs) do
+    required = [:name, "name"]
+    has_name = Enum.any?(required, &Map.has_key?(attrs, &1))
 
-    # Emit telemetry
-    :telemetry.execute(
-      [:prismatic, :traits, :created],
-      %{count: 1},
-      %{trait_slug: trait.slug, category: trait.category}
-    )
+    if has_name do
+      :ok
+    else
+      {:error,
+       %Ecto.Changeset{
+         data: %{},
+         errors: [name: {"can't be blank", [validation: :required]}],
+         valid?: false
+       }}
+    end
+  end
 
-    {:ok, trait}
+  defp validate_trait_values(attrs) do
+    name = attrs[:name] || attrs["name"]
+
+    cond do
+      is_nil(name) or String.trim(name) == "" ->
+        {:error,
+         %Ecto.Changeset{
+           data: %{},
+           errors: [name: {"can't be blank", [validation: :required]}],
+           valid?: false
+         }}
+
+      String.length(name) < 2 ->
+        {:error,
+         %Ecto.Changeset{
+           data: %{},
+           errors: [
+             name:
+               {"should be at least %{count} character(s)",
+                [count: 2, validation: :length, kind: :min, type: :string]}
+           ],
+           valid?: false
+         }}
+
+      true ->
+        :ok
+    end
   end
 
   @doc """

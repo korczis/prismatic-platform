@@ -398,7 +398,7 @@ defmodule PrismaticMcp.Cooperation do
 
         new_state = %{
           state
-          | metrics: update_in(state.metrics.sessions_created, &(&1 + 1))
+          | metrics: Map.update!(state.metrics, :sessions_created, &(&1 + 1))
         }
 
         {:reply, {:ok, session}, new_state}
@@ -421,7 +421,7 @@ defmodule PrismaticMcp.Cooperation do
 
       new_state = %{
         state
-        | metrics: update_in(state.metrics.envelopes_sent, &(&1 + 1))
+        | metrics: Map.update!(state.metrics, :envelopes_sent, &(&1 + 1))
       }
 
       {:reply, {:ok, envelope.id}, new_state}
@@ -431,9 +431,9 @@ defmodule PrismaticMcp.Cooperation do
 
         new_state =
           if reason == :not_your_turn do
-            %{state | metrics: update_in(state.metrics.turn_violations, &(&1 + 1))}
+            %{state | metrics: Map.update!(state.metrics, :turn_violations, &(&1 + 1))}
           else
-            %{state | metrics: update_in(state.metrics.validation_errors, &(&1 + 1))}
+            %{state | metrics: Map.update!(state.metrics, :validation_errors, &(&1 + 1))}
           end
 
         {:reply, error, new_state}
@@ -465,7 +465,7 @@ defmodule PrismaticMcp.Cooperation do
 
         new_state = %{
           state
-          | metrics: update_in(state.metrics.envelopes_received, &(&1 + 1))
+          | metrics: Map.update!(state.metrics, :envelopes_received, &(&1 + 1))
         }
 
         {:reply, {:ok, updated_envelope}, new_state}

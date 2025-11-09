@@ -290,35 +290,42 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.CalendlyClient do
     else
       url = "#{@base_url}#{path}"
 
-      headers = [
-        {"Authorization", "Bearer #{@api_key}"},
-        {"Content-Type", "application/json"}
+      opts = [
+        auth: {:bearer, @api_key},
+        headers: [content_type: "application/json"],
+        # We handle retries manually for rate limiting
+        retry: false
       ]
 
       result =
         case method do
           :get ->
-            query_string = URI.encode_query(params_or_body)
-            full_url = if query_string == "", do: url, else: "#{url}?#{query_string}"
-            HTTPoison.get(full_url, headers)
+            Req.get(url, Keyword.put(opts, :params, params_or_body))
 
           :post ->
-            HTTPoison.post(url, Jason.encode!(params_or_body), headers)
+            Req.post(url, Keyword.put(opts, :json, params_or_body))
 
           :delete ->
-            HTTPoison.delete(url, headers)
+            Req.delete(url, opts)
         end
 
       case result do
-        {:ok, %{status_code: status_code, body: response_body}}
-        when status_code in [200, 201, 204] ->
+        {:ok, %{status: status_code, body: response_body}}
+        when status_code in [200, 201, 204] and is_binary(response_body) ->
           if response_body == "" do
             {:ok, %{}}
           else
             Jason.decode(response_body)
           end
 
-        {:ok, %{status_code: 429}} when attempt < @max_retries ->
+        {:ok, %{status: status_code, body: response_body}}
+        when status_code in [200, 201, 204] and is_map(response_body) ->
+          {:ok, response_body}
+
+        {:ok, %{status: status_code}} when status_code in [200, 201, 204] ->
+          {:ok, %{}}
+
+        {:ok, %{status: 429}} when attempt < @max_retries ->
           # Rate limited - retry with exponential backoff
           backoff = round(@initial_backoff * :math.pow(2, attempt - 1))
 
@@ -327,13 +334,10 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.CalendlyClient do
             backoff_ms: backoff
           )
 
-          Process.send_after(self(), :retry, backoff)
+          Process.sleep(backoff)
+          make_request(method, path, params_or_body, attempt + 1)
 
-          receive do
-            :retry -> make_request(method, path, params_or_body, attempt + 1)
-          end
-
-        {:ok, %{status_code: status_code, body: error_body}} ->
+        {:ok, %{status: status_code, body: error_body}} ->
           Logger.error("Calendly API error",
             method: method,
             path: path,
@@ -343,8 +347,8 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.CalendlyClient do
 
           {:error, {:api_error, status_code, error_body}}
 
-        {:error, reason} ->
-          {:error, {:http_error, reason}}
+        {:error, exception} ->
+          {:error, {:http_error, exception}}
       end
     end
   end

@@ -27,7 +27,10 @@ defmodule PrismaticStorage.Analytics do
   # Default configuration
   # 2 seconds
   @default_collection_interval 2_000
-  # @max_timeseries_points 1000  # TODO(PLAT-1226): implement timeseries limits [priority:high, misc]
+  # Maximum number of timeseries data points to retain in memory
+  # Prevents unbounded memory growth for long-running systems
+  # At 2-second intervals, 1000 points = ~33 minutes of data
+  @max_timeseries_points 1000
   @histogram_buckets [1, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000]
 
   ## Public API
@@ -567,10 +570,32 @@ defmodule PrismaticStorage.Analytics do
     # Remove data older than 24 hours for timeseries
     cutoff_time = current_timestamp - 24 * 60 * 60 * 1000
 
-    # Clean timeseries data
+    # Clean timeseries data by age
     :ets.select_delete(state.timeseries_ets, [
       {{{:"$1", :"$2"}, :"$3"}, [{:<, :"$2", cutoff_time}], [true]}
     ])
+
+    # Enforce max_timeseries_points limit (PLAT-1226 implementation)
+    # Get all timeseries entries sorted by timestamp
+    all_points = :ets.tab2list(state.timeseries_ets)
+    points_count = length(all_points)
+
+    if points_count > @max_timeseries_points do
+      # Calculate how many points to remove
+      points_to_remove = points_count - @max_timeseries_points
+
+      # Sort by timestamp (oldest first) and remove oldest entries
+      all_points
+      |> Enum.sort_by(fn {{_metric, timestamp}, _value} -> timestamp end)
+      |> Enum.take(points_to_remove)
+      |> Enum.each(fn {key, _value} ->
+        :ets.delete(state.timeseries_ets, key)
+      end)
+
+      Logger.debug(
+        "Timeseries cleanup: removed #{points_to_remove} oldest points (limit: #{@max_timeseries_points})"
+      )
+    end
 
     # Clean histogram data
     :ets.select_delete(state.histogram_ets, [

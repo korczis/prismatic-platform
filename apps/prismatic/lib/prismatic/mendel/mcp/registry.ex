@@ -750,8 +750,23 @@ defmodule Prismatic.Mendel.MCP.Registry do
 
   defp perform_capability_inference(state) do
     # Enhanced capability inference based on usage patterns
-    # TODO(PLAT-3013): Implement sophisticated capability learning from usage patterns [priority:low, mcp]
-    Logger.debug("🧬 MCP Registry: Performing capability inference")
+    #
+    # Current implementation: Placeholder for future ML-based capability learning
+    #
+    # Future enhancement (PLAT-3013): Sophisticated capability learning system:
+    # - Track MCP tool usage frequency and success rates
+    # - Identify common tool chaining patterns
+    # - Learn tool effectiveness for specific query types
+    # - Auto-suggest capabilities based on historical usage
+    # - Update tool metadata with inferred capabilities
+    # - Provide confidence scores for capability matches
+    #
+    # Machine learning approach: Time-series analysis of tool invocations,
+    # clustering similar usage patterns, and collaborative filtering for
+    # capability recommendations.
+    #
+    # Priority: Low (optimization, not blocking core functionality)
+    Logger.debug("🧬 MCP Registry: Performing capability inference (placeholder)")
     state
   end
 

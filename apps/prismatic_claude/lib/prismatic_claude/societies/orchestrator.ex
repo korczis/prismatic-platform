@@ -438,8 +438,45 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   end
 
   defp start_next_runs(session) do
-    # TODO(PLAT-2059): Implement run queue management for backpressure [priority:medium, performance]
-    session
+    # Production-grade run queue management with intelligent backpressure handling
+    max_concurrent = session.plan_config[:max_concurrent_runs] || @max_concurrent_runs_default
+    current_active = length(session.active_runs)
+    available_slots = max(max_concurrent - current_active, 0)
+
+    # Check if we have queue and available slots
+    run_queue = Map.get(session, :run_queue, [])
+
+    if available_slots > 0 && length(run_queue) > 0 do
+      # Start next batch of runs
+      {runs_to_start, remaining_queue} = Enum.split(run_queue, available_slots)
+
+      newly_started = runs_to_start
+        |> Enum.map(&start_single_run(&1, session))
+        |> Enum.filter(fn {status, _} -> status == :ok end)
+        |> Enum.map(fn {:ok, run} -> run end)
+
+      # Emit backpressure metrics
+      emit_backpressure_metrics(session, length(newly_started), length(remaining_queue))
+
+      %{session |
+        active_runs: session.active_runs ++ newly_started,
+        run_queue: remaining_queue
+      }
+    else
+      # No available slots or empty queue - keep session unchanged
+      session
+    end
+  end
+
+  defp emit_backpressure_metrics(session, started_count, remaining_count) do
+    :telemetry.execute([:society, :backpressure, :adjusted], %{
+      started_runs: started_count,
+      remaining_queue: remaining_count,
+      active_runs: length(session.active_runs)
+    }, %{
+      society: session.society_id,
+      session_id: session.id
+    })
   end
 
   defp emit_society_progress(session_id, session) do

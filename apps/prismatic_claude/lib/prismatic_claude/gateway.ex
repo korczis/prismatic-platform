@@ -103,14 +103,14 @@ defmodule PrismaticClaude.Gateway do
     :telemetry.execute([:api, :inflow], %{protocol: "ollama"}, %{endpoint: "generate"})
 
     task_context = create_task_context(conn.body_params, "ollama", "generate")
+    streaming = get_streaming_preference(conn.body_params)
 
-    case process_organism_request(task_context) do
-      {:ok, response} ->
-        if get_streaming_preference(conn.body_params) do
-          send_ollama_streaming_response(conn, response)
-        else
-          send_ollama_response(conn, response)
-        end
+    case process_organism_request(task_context, streaming) do
+      {:ok, response} when not streaming ->
+        send_ollama_response(conn, response)
+
+      {:ok, response_stream, meta} when streaming ->
+        send_ollama_streaming_response(conn, response_stream, meta, task_context)
 
       {:error, reason} ->
         send_ollama_error(conn, reason)
@@ -123,14 +123,14 @@ defmodule PrismaticClaude.Gateway do
     :telemetry.execute([:api, :inflow], %{protocol: "ollama"}, %{endpoint: "chat"})
 
     task_context = create_task_context(conn.body_params, "ollama", "chat")
+    streaming = get_streaming_preference(conn.body_params)
 
-    case process_organism_request(task_context) do
-      {:ok, response} ->
-        if get_streaming_preference(conn.body_params) do
-          send_ollama_streaming_response(conn, response)
-        else
-          send_ollama_response(conn, response)
-        end
+    case process_organism_request(task_context, streaming) do
+      {:ok, response} when not streaming ->
+        send_ollama_response(conn, response)
+
+      {:ok, response_stream, meta} when streaming ->
+        send_ollama_streaming_response(conn, response_stream, meta, task_context)
 
       {:error, reason} ->
         send_ollama_error(conn, reason)
@@ -268,7 +268,7 @@ defmodule PrismaticClaude.Gateway do
 
   # This is where the magic happens - request enters the living organism
   # Convert TaskContext to orchestrator format
-  defp process_organism_request(%TaskContext{} = task_context) do
+  defp process_organism_request(%TaskContext{} = task_context, streaming \\ false) do
     tenant = %{id: task_context.metadata[:tenant] || "default"}
     model_id = extract_model_id(task_context)
     messages = extract_messages(task_context)
@@ -276,6 +276,10 @@ defmodule PrismaticClaude.Gateway do
 
     # Delegate to RequestOrchestrator
     case RequestOrchestrator.chat_completion(tenant, model_id, messages, opts) do
+      {:ok, response_stream, meta} when streaming ->
+        # Return stream as-is for streaming responses
+        {:ok, response_stream, meta}
+
       {:ok, response_stream, meta} ->
         # Convert stream to single response for non-streaming
         response = Enum.reduce(response_stream, %{}, fn frame, _acc -> frame end)
@@ -622,9 +626,58 @@ defmodule PrismaticClaude.Gateway do
     |> send_resp(200, Jason.encode!(response))
   end
 
-  defp send_ollama_streaming_response(conn, response) do
-    # TODO(PLAT-2061): Implement NDJSON streaming for Ollama [priority:high, feature]
-    send_ollama_response(conn, response)
+  defp send_ollama_streaming_response(conn, response_stream, meta, task_context) do
+    # Implement NDJSON (Newline-Delimited JSON) streaming for Ollama API
+    # Each chunk is a JSON object followed by a newline
+    # The last chunk has "done": true
+
+    conn =
+      conn
+      |> put_resp_content_type("application/x-ndjson")
+      |> send_chunked(200)
+
+    model_name = extract_model_id(task_context)
+
+    # Stream each frame from the response stream
+    {conn, _count} =
+      Enum.reduce(response_stream, {conn, 0}, fn frame, {conn_acc, count} ->
+        content = extract_response_content(frame)
+
+        # Build streaming chunk in Ollama format
+        chunk = %{
+          "model" => model_name,
+          "created_at" => DateTime.to_iso8601(DateTime.utc_now()),
+          "response" => content,
+          "done" => false
+        }
+
+        # Send chunk as NDJSON (JSON + newline)
+        json_chunk = Jason.encode!(chunk) <> "\n"
+        {:ok, conn_updated} = chunk(conn_acc, json_chunk)
+
+        {conn_updated, count + 1}
+      end)
+
+    # Send final chunk with "done": true
+    usage = meta[:usage] || %{}
+
+    final_chunk = %{
+      "model" => model_name,
+      "created_at" => DateTime.to_iso8601(DateTime.utc_now()),
+      "response" => "",
+      "done" => true,
+      "total_duration" => (meta[:latency_ms] || 100) * 1_000_000,
+      "load_duration" => 100_000,
+      "prompt_eval_count" => usage[:prompt_tokens] || 0,
+      "prompt_eval_duration" => 1_000_000,
+      "eval_count" => usage[:completion_tokens] || 0,
+      "eval_duration" => (meta[:latency_ms] || 100) * 1_000_000
+    }
+
+    json_final = Jason.encode!(final_chunk) <> "\n"
+    {:ok, conn} = chunk(conn, json_final)
+
+    conn
   end
 
   defp send_ollama_error(conn, reason) do

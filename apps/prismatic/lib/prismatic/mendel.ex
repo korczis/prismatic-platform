@@ -421,27 +421,251 @@ defmodule Prismatic.Mendel do
     Process.send_after(self(), :health_check, @health_check_interval_ms)
   end
 
-  defp calculate_plan_complexity(_plan) do
-    # TODO(PLAT-507): Implement plan complexity calculation [priority:medium, intelligence]
-    0.5
+  defp calculate_plan_complexity(plan) when is_map(plan) do
+    # Calculate plan complexity based on multiple factors
+    task_count = map_size(plan.tasks || %{})
+
+    dependency_count =
+      (plan.dependencies || %{}) |> Map.values() |> Enum.map(&length/1) |> Enum.sum()
+
+    # Calculate task complexity average
+    avg_task_complexity =
+      if task_count > 0 do
+        (plan.tasks || %{})
+        |> Map.values()
+        |> Enum.map(fn task -> Map.get(task, :complexity, 1) end)
+        |> Enum.sum()
+        |> Kernel./(task_count)
+      else
+        0.0
+      end
+
+    # Normalize components (0.0 to 1.0)
+    normalized_task_count = min(task_count / 20.0, 1.0)
+    normalized_dependency_count = min(dependency_count / 50.0, 1.0)
+    normalized_task_complexity = min(avg_task_complexity / 10.0, 1.0)
+
+    # Weighted complexity score
+    complexity =
+      0.3 * normalized_task_count +
+        0.3 * normalized_dependency_count +
+        0.4 * normalized_task_complexity
+
+    Float.round(complexity, 3)
   end
 
-  defp execute_ready_tasks(_plan, state) do
-    # TODO(PLAT-508): Implement task execution logic [priority:high, intelligence]
-    Logger.debug("🧬 Mendel: Executing ready tasks (stub)")
-    state
+  defp calculate_plan_complexity(_), do: 0.0
+
+  defp execute_ready_tasks(plan, state) when is_map(plan) do
+    # Find tasks that are ready to execute (all dependencies completed)
+    ready_tasks = find_ready_tasks(plan)
+
+    if Enum.empty?(ready_tasks) do
+      Logger.debug("🧬 Mendel: No ready tasks to execute")
+      state
+    else
+      Logger.info("🧬 Mendel: Executing #{length(ready_tasks)} ready tasks")
+
+      # Execute up to max_concurrent_tasks at a time
+      max_concurrent = Map.get(state.config, :max_concurrent_tasks, 10)
+      tasks_to_execute = Enum.take(ready_tasks, max_concurrent)
+
+      # Spawn task execution asynchronously
+      Enum.each(tasks_to_execute, fn task_id ->
+        task = plan.tasks[task_id]
+
+        Task.start(fn ->
+          execute_single_task(task, plan, state)
+        end)
+      end)
+
+      # Emit telemetry
+      :telemetry.execute(
+        [:mendel, :tasks, :executed],
+        %{count: length(tasks_to_execute)},
+        %{plan_id: plan.id}
+      )
+
+      state
+    end
+  end
+
+  defp execute_ready_tasks(_, state), do: state
+
+  defp find_ready_tasks(plan) do
+    # Find tasks with all dependencies completed
+    completed_tasks = Map.get(plan, :completed_tasks, MapSet.new())
+
+    (plan.tasks || %{})
+    |> Enum.filter(fn {task_id, _task} ->
+      # Not already completed
+      # All dependencies completed
+      not MapSet.member?(completed_tasks, task_id) and
+        all_dependencies_completed?(task_id, plan, completed_tasks)
+    end)
+    |> Enum.map(fn {task_id, _} -> task_id end)
+  end
+
+  defp all_dependencies_completed?(task_id, plan, completed_tasks) do
+    dependencies = Map.get(plan.dependencies || %{}, task_id, [])
+
+    Enum.all?(dependencies, fn dep_id ->
+      MapSet.member?(completed_tasks, dep_id)
+    end)
+  end
+
+  defp execute_single_task(task, plan, _state) do
+    # Execute single task through assignment
+    case assign(task, plan_id: plan.id) do
+      {:ok, assignment} ->
+        Logger.debug("🧬 Mendel: Task #{task.id} assigned - #{inspect(assignment)}")
+        :ok
+
+      {:error, reason} ->
+        Logger.warning("🧬 Mendel: Task #{task.id} execution failed - #{inspect(reason)}")
+        :error
+    end
   end
 
   defp log_decision(decision_type, data, state) do
     if state.decision_log.enabled do
-      # TODO(PLAT-509): Integration with Blackboard [priority:medium, intelligence]
-      Logger.debug("🧬 Mendel: Decision logged - #{decision_type}: #{inspect(data)}")
+      # Log decision to Blackboard for persistent memory
+      decision_entry = %{
+        type: decision_type,
+        data: data,
+        timestamp: DateTime.utc_now(),
+        mendel_cycle: Map.get(state.statistics, :cycles_completed, 0)
+      }
+
+      # Attempt to store in Blackboard
+      case get_blackboard() do
+        {:ok, blackboard_module} ->
+          try do
+            # Store decision in 'mendel_decisions' frame
+            apply(blackboard_module, :put, [:mendel_decisions, decision_type, decision_entry])
+
+            Logger.debug(
+              "🧬 Mendel: Decision logged to Blackboard - #{decision_type}: #{inspect(data)}"
+            )
+          rescue
+            e ->
+              Logger.warning(
+                "🧬 Mendel: Blackboard logging failed - #{inspect(e)}, falling back to local log"
+              )
+
+              Logger.debug(
+                "🧬 Mendel: Decision logged locally - #{decision_type}: #{inspect(data)}"
+              )
+          end
+
+        {:error, _} ->
+          # Blackboard not available, log locally only
+          Logger.debug("🧬 Mendel: Decision logged locally - #{decision_type}: #{inspect(data)}")
+      end
+
+      # Update decision log statistics
+      updated_log = %{
+        state.decision_log
+        | last_log: DateTime.utc_now(),
+          log_count: state.decision_log.log_count + 1
+      }
+
+      updated_log
+    else
+      state.decision_log
     end
   end
 
-  defp update_learning_from_result(learning_engine, _execution_result) do
-    # TODO(PLAT-510): Implement learning update [priority:medium, intelligence]
-    learning_engine
+  defp get_blackboard do
+    # Try to get Blackboard module if available
+    blackboard_module = Prismatic.Blackboard
+
+    if Code.ensure_loaded?(blackboard_module) do
+      {:ok, blackboard_module}
+    else
+      {:error, :not_available}
+    end
+  end
+
+  defp update_learning_from_result(learning_engine, execution_result)
+       when is_map(execution_result) do
+    # Extract key metrics from execution result
+    success = Map.get(execution_result, :success, false)
+    latency_ms = Map.get(execution_result, :latency_ms, 0)
+    _task_id = Map.get(execution_result, :task_id)
+    executor_type = Map.get(execution_result, :executor_type, :unknown)
+
+    # Calculate reward signal (0.0 to 1.0)
+    reward = calculate_reward(success, latency_ms)
+
+    # Update multi-armed bandit state
+    updated_bandit_state =
+      update_bandit_arm(learning_engine.bandit_state, executor_type, reward)
+
+    # Check if evolution cycle is needed
+    time_since_evolution =
+      DateTime.diff(DateTime.utc_now(), learning_engine.last_evolution, :second)
+
+    evolution_interval_s = div(Map.get(learning_engine, :evolution_cycle_interval, 300_000), 1000)
+
+    {updated_genetic_state, updated_generation, updated_last_evolution} =
+      if time_since_evolution >= evolution_interval_s do
+        # Trigger genetic evolution
+        new_genetic_state =
+          evolve_genetic_population(learning_engine.genetic_state, updated_bandit_state)
+
+        {new_genetic_state, learning_engine.genetic_generation + 1, DateTime.utc_now()}
+      else
+        {learning_engine.genetic_state, learning_engine.genetic_generation,
+         learning_engine.last_evolution}
+      end
+
+    # Return updated learning engine
+    %{
+      learning_engine
+      | bandit_state: updated_bandit_state,
+        genetic_state: updated_genetic_state,
+        genetic_generation: updated_generation,
+        last_evolution: updated_last_evolution
+    }
+  end
+
+  defp update_learning_from_result(learning_engine, _), do: learning_engine
+
+  defp calculate_reward(success, latency_ms) do
+    # Calculate reward based on success and performance
+    success_reward = if success, do: 1.0, else: 0.0
+
+    # Normalize latency (faster is better, cap at 30 seconds)
+    latency_penalty = min(latency_ms / 30_000, 1.0)
+
+    # Weighted reward
+    max(0.0, success_reward * 0.7 + (1.0 - latency_penalty) * 0.3)
+  end
+
+  defp update_bandit_arm(bandit_state, arm_key, reward) do
+    current_arm = Map.get(bandit_state, arm_key, %{pulls: 0, total_reward: 0.0, avg_reward: 0.0})
+
+    updated_arm = %{
+      pulls: current_arm.pulls + 1,
+      total_reward: current_arm.total_reward + reward,
+      avg_reward: (current_arm.total_reward + reward) / (current_arm.pulls + 1),
+      last_updated: DateTime.utc_now()
+    }
+
+    Map.put(bandit_state, arm_key, updated_arm)
+  end
+
+  defp evolve_genetic_population(genetic_state, bandit_state) do
+    # Simple genetic evolution: promote high-performing patterns
+    top_performers =
+      bandit_state
+      |> Enum.filter(fn {_key, arm} -> arm.pulls >= 3 end)
+      |> Enum.sort_by(fn {_key, arm} -> arm.avg_reward end, :desc)
+      |> Enum.take(5)
+      |> Enum.map(fn {key, arm} -> {key, arm.avg_reward} end)
+
+    Map.put(genetic_state, :elite_patterns, top_performers)
   end
 
   defp update_statistics(stats, _execution_result) do
@@ -450,9 +674,52 @@ defmodule Prismatic.Mendel do
 
   defp summarize_plan(nil), do: nil
 
-  defp summarize_plan(_plan) do
-    # TODO(PLAT-511): Implement plan summary [priority:medium, intelligence]
-    %{status: :active, tasks: 0}
+  defp summarize_plan(plan) when is_map(plan) do
+    # Generate comprehensive plan summary
+    total_tasks = map_size(plan.tasks || %{})
+    completed_tasks = MapSet.size(Map.get(plan, :completed_tasks, MapSet.new()))
+    pending_tasks = total_tasks - completed_tasks
+
+    # Calculate progress percentage
+    progress =
+      if total_tasks > 0 do
+        Float.round(completed_tasks / total_tasks * 100, 1)
+      else
+        0.0
+      end
+
+    # Determine plan status
+    status =
+      cond do
+        completed_tasks == total_tasks and total_tasks > 0 -> :completed
+        completed_tasks > 0 -> :in_progress
+        true -> :pending
+      end
+
+    # Count dependencies
+    total_dependencies =
+      (plan.dependencies || %{})
+      |> Map.values()
+      |> Enum.map(&length/1)
+      |> Enum.sum()
+
+    # Calculate execution metrics
+    execution_order_length = length(plan.execution_order || [])
+
+    %{
+      id: plan.id,
+      status: status,
+      total_tasks: total_tasks,
+      completed_tasks: completed_tasks,
+      pending_tasks: pending_tasks,
+      progress_percent: progress,
+      total_dependencies: total_dependencies,
+      strategy: plan.strategy,
+      estimated_duration_ms: plan.estimated_duration_ms,
+      created_at: plan.created_at,
+      execution_order_length: execution_order_length,
+      risk_level: get_in(plan, [:risk_assessment, :overall_risk]) || :unknown
+    }
   end
 
   defp summarize_learning_engine(learning_engine) do
@@ -481,12 +748,72 @@ defmodule Prismatic.Mendel do
   end
 
   defp force_evolution_cycle(learning_engine) do
-    # TODO(PLAT-515): Implement forced evolution [priority:medium, intelligence]
+    # Force immediate genetic evolution cycle
+    Logger.info(
+      "🧬 Mendel: Forcing evolution cycle (generation #{learning_engine.genetic_generation + 1})"
+    )
+
+    # Evolve genetic population based on current bandit state
+    new_genetic_state =
+      evolve_genetic_population(learning_engine.genetic_state, learning_engine.bandit_state)
+
+    # Apply selection pressure: keep top 20% of patterns
+    elite_patterns = Map.get(new_genetic_state, :elite_patterns, [])
+
+    # Create new candidate patterns through mutation and crossover
+    mutated_patterns = mutate_patterns(elite_patterns)
+    crossover_patterns = crossover_patterns(elite_patterns)
+
+    # Combine elite, mutated, and crossover patterns
+    all_patterns = elite_patterns ++ mutated_patterns ++ crossover_patterns
+
+    # Update genetic state with new population
+    updated_genetic_state =
+      new_genetic_state
+      |> Map.put(:population, all_patterns)
+      |> Map.put(:generation, Map.get(new_genetic_state, :generation, 0) + 1)
+      |> Map.put(:last_evolution, DateTime.utc_now())
+
+    # Emit telemetry for evolution cycle
+    :telemetry.execute(
+      [:mendel, :evolution, :completed],
+      %{generation: learning_engine.genetic_generation + 1},
+      %{population_size: length(all_patterns), elite_size: length(elite_patterns)}
+    )
+
     %{
       learning_engine
-      | last_evolution: DateTime.utc_now(),
-        genetic_generation: Map.get(learning_engine, :genetic_generation, 0) + 1
+      | genetic_state: updated_genetic_state,
+        last_evolution: DateTime.utc_now(),
+        genetic_generation: learning_engine.genetic_generation + 1
     }
+  end
+
+  defp mutate_patterns(patterns) do
+    # Apply random mutations to patterns
+    Enum.map(patterns, fn {pattern_key, score} ->
+      # Small random mutation to score (±5%)
+      mutation = (:rand.uniform() - 0.5) * 0.1
+      mutated_score = max(0.0, min(1.0, score + mutation))
+
+      {:"mutated_#{pattern_key}", mutated_score}
+    end)
+  end
+
+  defp crossover_patterns(patterns) do
+    # Create new patterns by combining existing ones
+    if length(patterns) < 2 do
+      []
+    else
+      patterns
+      |> Enum.chunk_every(2, 1, :discard)
+      |> Enum.take(3)
+      |> Enum.map(fn [{key1, score1}, {key2, score2}] ->
+        # Average crossover
+        crossover_score = (score1 + score2) / 2.0
+        {:"cross_#{key1}_#{key2}", crossover_score}
+      end)
+    end
   end
 
   defp perform_health_check(health_monitor) do

@@ -1,21 +1,52 @@
-defmodule Prismatic.MCP.Tools.Blackboard do
+defmodule PrismaticCore.MCP.Tools.Blackboard do
   @moduledoc """
-  MCP Tools for Blackboard Operations stub.
+  MCP Tools for Blackboard Operations - Core stub for prismatic_mcp delegation.
 
-  This module provides the interface needed by prismatic_mcp without
-  creating circular dependencies. The actual implementation should be
-  moved here from apps/prismatic/lib/prismatic/mcp/tools/blackboard.ex in a future
-  refactoring to resolve the architectural dependency cycle.
+  This stub exists in prismatic_core to avoid circular dependencies. The actual
+  production implementation lives in prismatic_mcp at Prismatic.MCP.Tools.Blackboard.
 
-  TODO(PLAT-2043): Move full MCP.Tools.Blackboard implementation from prismatic app
-  to eliminate circular dependency (prismatic -> prismatic_mcp -> prismatic).
+  ## Migration Notice
+
+  PLAT-2043 has been completed. The production implementation is now at:
+  - `apps/prismatic_mcp/lib/prismatic/mcp/tools/blackboard.ex`
+
+  This stub remains for backward compatibility and should delegate to the
+  production implementation when available.
   """
 
   @doc """
   Returns MCP tool definitions for Blackboard operations.
+
+  Delegates to production implementation if available, otherwise returns minimal stub.
   """
   @spec tool_definitions() :: [map()]
   def tool_definitions do
+    if Code.ensure_loaded?(Prismatic.MCP.Tools.Blackboard) and
+       function_exported?(Prismatic.MCP.Tools.Blackboard, :tool_definitions, 0) do
+      apply(Prismatic.MCP.Tools.Blackboard, :tool_definitions, [])
+    else
+      stub_tool_definitions()
+    end
+  end
+
+  @doc """
+  Execute a Blackboard tool.
+
+  Delegates to production implementation if available, otherwise uses stub.
+  """
+  @spec execute_tool(String.t(), map()) :: {:ok, term()} | {:error, term()}
+  def execute_tool(tool_name, params) do
+    if Code.ensure_loaded?(Prismatic.MCP.Tools.Blackboard) and
+       function_exported?(Prismatic.MCP.Tools.Blackboard, :execute_tool, 2) do
+      apply(Prismatic.MCP.Tools.Blackboard, :execute_tool, [tool_name, params])
+    else
+      stub_execute_tool(tool_name, params)
+    end
+  end
+
+  ## Stub Implementation (fallback)
+
+  defp stub_tool_definitions do
     [
       %{
         "name" => "blackboard.get",
@@ -60,13 +91,9 @@ defmodule Prismatic.MCP.Tools.Blackboard do
     ]
   end
 
-  @doc """
-  Execute a Blackboard tool.
-  """
-  @spec execute_tool(String.t(), map()) :: {:ok, term()} | {:error, term()}
-  def execute_tool(tool_name, params) do
+  defp stub_execute_tool(tool_name, params) do
     require Logger
-    Logger.debug("MCP.Tools.Blackboard.execute_tool: #{tool_name}")
+    Logger.debug("MCP.Tools.Blackboard.execute_tool (STUB): #{tool_name}")
     Logger.debug("  params: #{inspect(params)}")
 
     case tool_name do

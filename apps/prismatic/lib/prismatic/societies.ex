@@ -434,6 +434,25 @@ defmodule Prismatic.Societies do
     Ecto.NoResultsError -> {:error, :not_found}
   end
 
+  @doc """
+  Gets all societies that an agent belongs to.
+  """
+  @spec get_agent_societies(String.t()) :: {:ok, [Society.t()]} | {:error, term()}
+  def get_agent_societies(agent_id) do
+    societies =
+      from(s in Society,
+        join: m in SocietyMember,
+        on: s.id == m.society_id,
+        where: m.agent_id == ^agent_id,
+        preload: [:members, :tasks, :relationships]
+      )
+      |> Repo.all()
+
+    {:ok, societies}
+  rescue
+    error -> {:error, error}
+  end
+
   ## Task Management
 
   @doc """

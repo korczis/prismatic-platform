@@ -45,6 +45,22 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
 
   require Logger
 
+  # Type definitions
+  @type prompt_id :: String.t()
+  @type fragment_id :: String.t()
+  @type version_string :: String.t()
+  @type opts :: keyword()
+  @type prompt :: Types.Prompt.t()
+  @type fragment :: Types.Fragment.t()
+  @type version_record :: Types.Version.t()
+  @type filter :: map()
+  @type stats_result :: map()
+  @type diff_result :: %{
+          added: [String.t()],
+          removed: [String.t()],
+          changed: [map()]
+        }
+
   @default_config [
     storage_adapters: [
       cache: :ets_cache,
@@ -70,6 +86,10 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     Application.get_env(:prismatic, __MODULE__, @default_config)
   end
 
+  @doc """
+  Gets a prompt by ID from the Prismatic Storage backend.
+  """
+  @spec get(prompt_id(), opts()) :: {:ok, prompt()} | {:error, term()}
   @impl Adapter
   def get(id, opts \\ []) do
     version = Keyword.get(opts, :version, :latest)
@@ -97,6 +117,10 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     end
   end
 
+  @doc """
+  Saves a prompt to all configured write targets.
+  """
+  @spec put(prompt(), opts()) :: {:ok, prompt()} | {:error, term()}
   @impl Adapter
   def put(prompt, opts \\ []) do
     validate_prompt = Keyword.get(opts, :validate, true)
@@ -117,6 +141,10 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     end
   end
 
+  @doc """
+  Lists prompts with optional filtering and pagination.
+  """
+  @spec list(opts()) :: {:ok, [prompt()]} | {:error, term()}
   @impl Adapter
   def list(opts \\ []) do
     filter = Keyword.get(opts, :filter, %{})
@@ -131,6 +159,10 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     end
   end
 
+  @doc """
+  Gets all versions of a prompt.
+  """
+  @spec versions(prompt_id(), opts()) :: {:ok, [version_record()]} | {:error, term()}
   @impl Adapter
   def versions(id, _opts \\ []) do
     pattern = build_version_pattern(id)
@@ -150,6 +182,11 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     end
   end
 
+  @doc """
+  Publishes a specific version of a prompt.
+  """
+  @spec publish(prompt_id(), version_string(), opts()) ::
+          {:ok, version_record()} | {:error, term()}
   @impl Adapter
   def publish(id, version, opts \\ []) do
     author = Keyword.get(opts, :author, "system")
@@ -171,6 +208,10 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     end
   end
 
+  @doc """
+  Rolls back a prompt to a specific version.
+  """
+  @spec rollback(prompt_id(), version_string(), opts()) :: {:ok, prompt()} | {:error, term()}
   @impl Adapter
   def rollback(id, version, _opts \\ []) do
     with {:ok, version_record} <- get_version_record(id, version),
@@ -185,6 +226,11 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     end
   end
 
+  @doc """
+  Computes the difference between two prompt versions.
+  """
+  @spec diff(prompt_id(), version_string(), version_string(), opts()) ::
+          {:ok, diff_result()} | {:error, term()}
   @impl Adapter
   def diff(id, from_version, to_version, _opts \\ []) do
     with {:ok, from_record} <- get_version_record(id, from_version),
@@ -198,6 +244,10 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     end
   end
 
+  @doc """
+  Deletes a prompt (soft or hard delete based on options).
+  """
+  @spec delete(prompt_id(), opts()) :: :ok | {:error, term()}
   @impl Adapter
   def delete(id, opts \\ []) do
     soft_delete = Keyword.get(opts, :soft_delete, false)
@@ -231,6 +281,10 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     end
   end
 
+  @doc """
+  Gets a fragment by ID.
+  """
+  @spec get_fragment(fragment_id(), opts()) :: {:ok, fragment()} | {:error, term()}
   @impl Adapter
   def get_fragment(id, _opts \\ []) do
     key = build_fragment_key(id)
@@ -246,6 +300,10 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     end
   end
 
+  @doc """
+  Saves a fragment to all configured write targets.
+  """
+  @spec put_fragment(fragment(), opts()) :: {:ok, fragment()} | {:error, term()}
   @impl Adapter
   def put_fragment(fragment, _opts \\ []) do
     fragment_data = serialize_fragment(fragment)
@@ -262,6 +320,10 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     end
   end
 
+  @doc """
+  Lists all fragments.
+  """
+  @spec list_fragments(opts()) :: {:ok, [fragment()]} | {:error, term()}
   @impl Adapter
   def list_fragments(_opts \\ []) do
     pattern = build_fragment_pattern()
@@ -277,6 +339,10 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     end
   end
 
+  @doc """
+  Deletes a fragment from all storage backends.
+  """
+  @spec delete_fragment(fragment_id(), opts()) :: :ok | {:error, term()}
   @impl Adapter
   def delete_fragment(id, _opts \\ []) do
     key = build_fragment_key(id)
@@ -292,6 +358,10 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     end
   end
 
+  @doc """
+  Checks the health of all configured storage adapters.
+  """
+  @spec health_check(opts()) :: :ok | {:error, term()}
   @impl Adapter
   def health_check(_opts \\ []) do
     # Check all configured storage adapters
@@ -314,6 +384,10 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     end
   end
 
+  @doc """
+  Returns statistics about stored prompts and fragments.
+  """
+  @spec stats(opts()) :: {:ok, stats_result()} | {:error, term()}
   @impl Adapter
   def stats(_opts \\ []) do
     with {:ok, prompts} <- list(),

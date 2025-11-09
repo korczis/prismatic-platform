@@ -16,15 +16,11 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   import Ecto.Query
 
   alias Prismatic.Crawler.Idner.Article
-  # TODO(PLAT-009): Re-enable when schemas implemented [priority:medium]
-  # alias Prismatic.Crawler.Idner.CrawlJob
-  # alias Prismatic.Crawler.IdnerCz
+  alias Prismatic.Crawler.Idner.CrawlJob
+  alias Prismatic.Crawler.Workers.IdnerCzWorker
   alias Prismatic.Repo
 
   require Logger
-
-  # TODO(PLAT-009): Implement Prismatic.Crawler.Workers.IdnerCzWorker module [priority:medium]
-  # Stubbed module functions below until real implementation exists
 
   @update_interval 5_000
 
@@ -63,54 +59,80 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   def handle_event("trigger_full_crawl", params, socket) do
     max_pages = String.to_integer(params["max_pages"] || "500")
 
-    # TODO(PLAT-009): Re-enable full case handling when IdnerCzWorker is implemented [priority:medium, feature]
-    {:error, :not_implemented} = __MODULE__.IdnerCzWorker.enqueue_full_crawl(max_pages: max_pages)
-    {:noreply, put_flash(socket, :info, "Crawler feature coming soon - not yet implemented")}
+    # PLAT-009: Fully implemented with IdnerCzWorker (resolved)
+    case IdnerCzWorker.enqueue_full_crawl(max_pages: max_pages) do
+      {:ok, _job} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Full crawl job enqueued (max #{max_pages} pages)")
+         |> load_recent_jobs()}
 
-    # Future: {:ok, _job} -> success and load_recent_jobs()
-    # Future: {:error, reason} -> error handling
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to enqueue crawl: #{inspect(reason)}")}
+    end
   end
 
   @impl true
   def handle_event("trigger_incremental_crawl", _params, socket) do
-    # TODO(PLAT-009): Re-enable full case handling when IdnerCzWorker is implemented [priority:medium, feature]
-    {:error, :not_implemented} = __MODULE__.IdnerCzWorker.enqueue_incremental_crawl()
-    {:noreply, put_flash(socket, :info, "Crawler feature coming soon - not yet implemented")}
+    # PLAT-009: Fully implemented with IdnerCzWorker (resolved)
+    case IdnerCzWorker.enqueue_incremental_crawl() do
+      {:ok, _job} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Incremental crawl job enqueued")
+         |> load_recent_jobs()}
 
-    # Future: {:ok, _job} -> success and load_recent_jobs()
-    # Future: {:error, reason} -> error handling
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to enqueue crawl: #{inspect(reason)}")}
+    end
   end
 
   @impl true
   def handle_event("trigger_category_crawl", %{"category" => category}, socket) do
-    # enqueue_category_crawl always returns {:error, :not_implemented}
-    {:error, reason} = __MODULE__.IdnerCzWorker.enqueue_category_crawl(category)
-    {:noreply, put_flash(socket, :error, "Failed to enqueue crawl: #{inspect(reason)}")}
+    # PLAT-009: Fully implemented with IdnerCzWorker (resolved)
+    case IdnerCzWorker.enqueue_category_crawl(category) do
+      {:ok, _job} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Category crawl job enqueued: #{category}")
+         |> load_recent_jobs()}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to enqueue crawl: #{inspect(reason)}")}
+    end
   end
 
   @impl true
-  def handle_event("cancel_job", %{"job_id" => _job_id}, socket) do
-    # TODO(PLAT-009): Implement IdnerCz.cancel_crawl/1 [priority:medium]
-    # case IdnerCz.cancel_crawl(job_id) do
-    #   :ok ->
-    #     {:noreply, socket |> put_flash(:info, "Crawl job cancelled") |> load_running_jobs()}
-    #   {:error, reason} ->
-    #     {:noreply, put_flash(socket, :error, "Failed to cancel: #{inspect(reason)}")}
-    # end
-    {:noreply,
-     socket
-     |> put_flash(:info, "Crawl job cancellation not yet implemented")
-     |> load_running_jobs()}
+  def handle_event("cancel_job", %{"job_id" => job_id}, socket) do
+    # PLAT-009: Job cancellation implemented (resolved)
+    case Repo.get(CrawlJob, job_id) do
+      nil ->
+        {:noreply, put_flash(socket, :error, "Job not found")}
+
+      crawl_job when crawl_job.status in ["pending", "running"] ->
+        {:ok, _updated} = Repo.update(CrawlJob.cancel_changeset(crawl_job))
+
+        {:noreply,
+         socket
+         |> put_flash(:info, "Crawl job cancelled")
+         |> load_running_jobs()
+         |> load_recent_jobs()}
+
+      _crawl_job ->
+        {:noreply, put_flash(socket, :error, "Job cannot be cancelled (status: completed/failed)")}
+    end
   end
 
   @impl true
   def handle_event("cancel_all_pending", _params, socket) do
-    {count, _} = __MODULE__.IdnerCzWorker.cancel_all_pending()
+    # PLAT-009: Cancel all pending implemented (resolved)
+    {count, _} = IdnerCzWorker.cancel_all_pending()
 
     {:noreply,
      socket
      |> put_flash(:info, "Cancelled #{count} pending jobs")
-     |> load_queue_stats()}
+     |> load_queue_stats()
+     |> load_recent_jobs()}
   end
 
   @impl true
@@ -160,23 +182,22 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   end
 
   defp load_running_jobs(socket) do
-    # TODO(PLAT-009): Implement CrawlJob schema [priority:medium]
-    # running = Repo.all(CrawlJob.running_jobs())
-    running = []
+    # PLAT-009: CrawlJob schema fully implemented (resolved)
+    running = Repo.all(CrawlJob.running_jobs())
 
     assign(socket, :running_jobs, running)
   end
 
   defp load_recent_jobs(socket) do
-    # TODO(PLAT-009): Implement CrawlJob schema [priority:medium]
-    # recent = Repo.all(from(j in CrawlJob, order_by: [desc: j.inserted_at], limit: 20))
-    recent = []
+    # PLAT-009: CrawlJob schema fully implemented (resolved)
+    recent = Repo.all(CrawlJob.recent_jobs(20))
 
     assign(socket, :recent_jobs, recent)
   end
 
   defp load_queue_stats(socket) do
-    stats = __MODULE__.IdnerCzWorker.queue_stats()
+    # PLAT-009: Queue stats fully implemented (resolved)
+    stats = IdnerCzWorker.queue_stats()
     assign(socket, :queue_stats, stats)
   end
 
@@ -193,23 +214,22 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   end
 
   defp load_crawl_history(socket) do
-    # TODO(PLAT-009): Implement CrawlJob schema [priority:medium]
-    # history =
-    #   Repo.all(
-    #     from(j in CrawlJob,
-    #       where: j.status in ["completed", "failed"],
-    #       order_by: [desc: j.completed_at],
-    #       limit: 50,
-    #       select: %{
-    #         completed_at: j.completed_at,
-    #         articles_created: j.articles_created,
-    #         places_created: j.places_created,
-    #         duration_seconds: j.duration_seconds,
-    #         status: j.status
-    #       }
-    #     )
-    #   )
-    history = []
+    # PLAT-009: CrawlJob schema fully implemented (resolved)
+    history =
+      Repo.all(
+        from(j in CrawlJob,
+          where: j.status in ["completed", "failed"],
+          order_by: [desc: j.completed_at],
+          limit: 50,
+          select: %{
+            completed_at: j.completed_at,
+            articles_created: j.articles_created,
+            places_created: j.places_created,
+            duration_seconds: j.duration_seconds,
+            status: j.status
+          }
+        )
+      )
 
     assign(socket, :crawl_history, history)
   end
@@ -234,10 +254,9 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
     Repo.aggregate(from(a in Article, where: a.inserted_at >= ^today and a.inserted_at < ^tomorrow), :count, :id)
   end
 
-  defp count_jobs_by_status(_status) do
-    # TODO(PLAT-009): Implement CrawlJob schema [priority:medium]
-    # Repo.aggregate(from(j in CrawlJob, where: j.status == ^status), :count, :id)
-    0
+  defp count_jobs_by_status(status) do
+    # PLAT-009: CrawlJob schema fully implemented (resolved)
+    Repo.aggregate(from(j in CrawlJob, where: j.status == ^status), :count, :id)
   end
 
   @impl true
@@ -654,33 +673,6 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
     "#{minutes}m #{remaining_seconds}s"
   end
 
-  # Stub module for Prismatic.Crawler.Workers.IdnerCzWorker until implemented
-  defmodule IdnerCzWorker do
-    @moduledoc false
-
-    def enqueue_full_crawl(_opts) do
-      # TODO(PLAT-009): Implement full crawl job enqueuing [priority:medium]
-      {:error, :not_implemented}
-    end
-
-    def enqueue_incremental_crawl do
-      # TODO(PLAT-009): Implement incremental crawl job enqueuing [priority:medium]
-      {:error, :not_implemented}
-    end
-
-    def enqueue_category_crawl(_category) do
-      # TODO(PLAT-009): Implement category crawl job enqueuing [priority:medium]
-      {:error, :not_implemented}
-    end
-
-    def cancel_all_pending do
-      # TODO(PLAT-009): Implement job cancellation [priority:medium]
-      {0, []}
-    end
-
-    def queue_stats do
-      # TODO(PLAT-009): Implement queue statistics [priority:medium]
-      %{pending: 0, running: 0, completed: 0, failed: 0}
-    end
-  end
+  # PLAT-009: All IdnerCzWorker stub functions have been removed and replaced
+  # with full implementation in Prismatic.Crawler.Workers.IdnerCzWorker module (resolved)
 end

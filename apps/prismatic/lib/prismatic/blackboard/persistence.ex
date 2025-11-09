@@ -583,10 +583,40 @@ defmodule Prismatic.Blackboard.Persistence do
     end
   end
 
-  defp check_adapter_health(_adapter_name, _adapter_config) do
-    # TODO(PLAT-1117): Implement actual health checks via PrismaticStorage.Health [priority:high, data, observability]
-    # For now, assume healthy
-    :healthy
+  defp check_adapter_health(adapter_name, _adapter_config) do
+    # Perform actual health check via PrismaticStorage.Health
+    case PrismaticStorage.Registry.get_adapter(adapter_name) do
+      {:ok, adapter} ->
+        case PrismaticStorage.Health.check_adapter(adapter, timeout: 3000) do
+          {:ok, %{status: status}} ->
+            status
+
+          {:error, :health_check_timeout} ->
+            Logger.warning(
+              "[Blackboard.Persistence] Health check timeout for adapter: #{adapter_name}"
+            )
+
+            :unhealthy
+
+          {:error, reason} ->
+            Logger.error(
+              "[Blackboard.Persistence] Health check failed for adapter #{adapter_name}: #{inspect(reason)}"
+            )
+
+            :unhealthy
+        end
+
+      {:error, :not_found} ->
+        Logger.warning("[Blackboard.Persistence] Adapter not found: #{adapter_name}")
+        :unhealthy
+
+      {:error, reason} ->
+        Logger.error(
+          "[Blackboard.Persistence] Failed to get adapter #{adapter_name}: #{inspect(reason)}"
+        )
+
+        :unhealthy
+    end
   end
 
   defp priority_order(:critical), do: 0

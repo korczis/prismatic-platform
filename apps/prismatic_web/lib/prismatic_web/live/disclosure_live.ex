@@ -45,6 +45,9 @@ defmodule PrismaticWeb.DisclosureLive do
 
   alias PrismaticWeb.Contexts.Disclosure
 
+  # ARCHER SUPREME SECURITY: Secure disclosure validation
+  alias PrismaticWeb.Security.DisclosureValidator
+
   require Logger
 
   @impl true
@@ -212,7 +215,8 @@ defmodule PrismaticWeb.DisclosureLive do
   def handle_event("submit_approval", %{"disclosure_id" => disc_id, "decision" => decision, "comment" => comment}, socket) do
     # PLAT-2021 ✅: Approval submission with decision tracking
     approver = get_current_user_email(socket)
-    decision_atom = String.to_existing_atom(decision)
+    # ARCHER SUPREME SECURITY: Validate approval decision before atom conversion
+    decision_atom = DisclosureValidator.validate_decision_with_fallback(decision, :needs_revision)
 
     with {:ok, disclosure} <- Disclosure.get_disclosure(disc_id),
          {:ok, updated_disclosure} <-
@@ -490,19 +494,21 @@ defmodule PrismaticWeb.DisclosureLive do
   defp maybe_add_status_filter(filters, "all"), do: filters
 
   defp maybe_add_status_filter(filters, status) do
-    status_atom = String.to_existing_atom(status)
-    Keyword.put(filters, :status, status_atom)
-  rescue
-    ArgumentError -> filters
+    # ARCHER SUPREME SECURITY: Validate status before atom conversion
+    case DisclosureValidator.validate_status(status) do
+      {:ok, status_atom} -> Keyword.put(filters, :status, status_atom)
+      {:error, :invalid_status} -> filters
+    end
   end
 
   defp maybe_add_stage_filter(filters, "all"), do: filters
 
   defp maybe_add_stage_filter(filters, stage) do
-    stage_atom = String.to_existing_atom(stage)
-    Keyword.put(filters, :stage, stage_atom)
-  rescue
-    ArgumentError -> filters
+    # ARCHER SUPREME SECURITY: Validate stage before atom conversion
+    case DisclosureValidator.validate_stage(stage) do
+      {:ok, stage_atom} -> Keyword.put(filters, :stage, stage_atom)
+      {:error, :invalid_stage} -> filters
+    end
   end
 
   defp apply_filters(socket, params) do
@@ -553,12 +559,13 @@ defmodule PrismaticWeb.DisclosureLive do
   defp parse_location(_), do: %{}
 
   defp parse_channels(channels_str) when is_binary(channels_str) do
-    channels_str
-    |> String.split(",")
-    |> Enum.map(&String.trim/1)
-    |> Enum.map(&String.to_existing_atom/1)
-  rescue
-    ArgumentError -> [:email]
+    # ARCHER SUPREME SECURITY: Validate channels before atom conversion
+    channels =
+      channels_str
+      |> String.split(",")
+      |> DisclosureValidator.validate_channels()
+
+    if Enum.empty?(channels), do: [:email], else: channels
   end
 
   defp parse_channels(channels) when is_list(channels), do: channels

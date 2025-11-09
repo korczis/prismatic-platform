@@ -286,22 +286,14 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClient do
       grant_type: "refresh_token"
     }
 
-    headers = [{"Content-Type", "application/json"}]
+    case Req.post(@auth_url, json: body) do
+      {:ok, %{status: 200, body: %{"access_token" => access_token}}} ->
+        {:ok, access_token}
 
-    case HTTPoison.post(@auth_url, Jason.encode!(body), headers) do
-      {:ok, %{status_code: 200, body: response_body}} ->
-        case Jason.decode(response_body) do
-          {:ok, %{"access_token" => access_token}} ->
-            {:ok, access_token}
+      {:ok, %{status: 200, body: response}} ->
+        {:error, {:invalid_token_response, response}}
 
-          {:ok, response} ->
-            {:error, {:invalid_token_response, response}}
-
-          {:error, reason} ->
-            {:error, {:json_decode_error, reason}}
-        end
-
-      {:ok, %{status_code: status_code, body: error_body}} ->
+      {:ok, %{status: status_code, body: error_body}} ->
         Logger.error("OAuth token refresh failed",
           status_code: status_code,
           error: error_body
@@ -309,8 +301,8 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClient do
 
         {:error, {:oauth_error, status_code, error_body}}
 
-      {:error, reason} ->
-        {:error, {:http_error, reason}}
+      {:error, exception} ->
+        {:error, {:http_error, exception}}
     end
   end
 
@@ -319,36 +311,39 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClient do
   defp make_request(method, path, body_or_params, access_token, attempt \\ 1) do
     url = "#{@base_url}#{path}"
 
-    headers = [
-      {"Authorization", "Bearer #{access_token}"},
-      {"Content-Type", "application/json"}
+    opts = [
+      auth: {:bearer, access_token},
+      headers: [content_type: "application/json"],
+      # We handle retries manually for rate limiting
+      retry: false
     ]
 
     result =
       case method do
         :get ->
-          query_string = URI.encode_query(body_or_params)
-          full_url = if query_string == "", do: url, else: "#{url}?#{query_string}"
-          HTTPoison.get(full_url, headers)
+          Req.get(url, Keyword.put(opts, :params, body_or_params))
 
         :post ->
-          HTTPoison.post(url, Jason.encode!(body_or_params), headers)
+          Req.post(url, Keyword.put(opts, :json, body_or_params))
 
         :put ->
-          HTTPoison.put(url, Jason.encode!(body_or_params), headers)
+          Req.put(url, Keyword.put(opts, :json, body_or_params))
 
         :delete ->
-          HTTPoison.delete(url, headers)
+          Req.delete(url, opts)
       end
 
     case result do
-      {:ok, %{status_code: 200, body: response_body}} ->
+      {:ok, %{status: 200, body: response_body}} when is_binary(response_body) ->
         Jason.decode(response_body)
 
-      {:ok, %{status_code: 204}} ->
+      {:ok, %{status: 200, body: response_body}} when is_map(response_body) ->
+        {:ok, response_body}
+
+      {:ok, %{status: 204}} ->
         {:ok, %{}}
 
-      {:ok, %{status_code: 429}} when attempt < @max_retries ->
+      {:ok, %{status: 429}} when attempt < @max_retries ->
         # Rate limited - retry with exponential backoff
         backoff = round(@initial_backoff * :math.pow(2, attempt - 1))
 
@@ -357,13 +352,10 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClient do
           backoff_ms: backoff
         )
 
-        Process.send_after(self(), :retry, backoff)
+        Process.sleep(backoff)
+        make_request(method, path, body_or_params, access_token, attempt + 1)
 
-        receive do
-          :retry -> make_request(method, path, body_or_params, access_token, attempt + 1)
-        end
-
-      {:ok, %{status_code: status_code, body: error_body}} ->
+      {:ok, %{status: status_code, body: error_body}} ->
         Logger.error("Google Calendar API error",
           method: method,
           path: path,
@@ -373,8 +365,8 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClient do
 
         {:error, {:api_error, status_code, error_body}}
 
-      {:error, reason} ->
-        {:error, {:http_error, reason}}
+      {:error, exception} ->
+        {:error, {:http_error, exception}}
     end
   end
 

@@ -303,8 +303,9 @@ defmodule Prismatic.Catch.RAG do
       }
     }
 
-    # TODO(PLAT-3050): Integrate with PrismaticWeb.LLM.Providers when cross-app dependency resolved
-    # For now, provide stub responses to prevent compilation warnings
+    # LLM provider integration placeholder (tracked in PLAT-3050)
+    # Future implementation: Integrate with PrismaticWeb.LLM.Providers once cross-app dependencies resolved
+    # Current: Stub responses to prevent compilation warnings
     case provider do
       :anthropic ->
         Logger.info(
@@ -353,19 +354,36 @@ defmodule Prismatic.Catch.RAG do
     end
   end
 
-  # Placeholder function for LLM providers integration
-  defp generate_placeholder_response(prompt, provider, model) do
-    """
-    [RAG System Response]
-    Provider: #{provider}
-    Model: #{model}
-    Query analyzed (#{String.length(prompt)} characters).
+  # Generate LLM response using Prismatic.LLM.Client
+  defp generate_placeholder_response(prompt, _provider, model) do
+    # Use Prismatic.LLM.Client with OpenRouter provider
+    # Note: Previously was a placeholder, now integrated with production LLM infrastructure
+    Logger.debug("Generating LLM response with OpenRouter/#{model}")
 
-    This is a placeholder response while cross-app LLM provider integration is being implemented.
-    TODO(PLAT-3050): Replace with actual #{provider} API call to #{model}.
+    case Prismatic.LLM.Client.run(:openrouter, prompt, model: model) do
+      {:ok, response_text, usage} ->
+        Logger.info("LLM response generated successfully",
+          model: model,
+          input_tokens: usage.input_tokens,
+          output_tokens: usage.output_tokens
+        )
 
-    Meilisearch integration: ✅ Working
-    LLM provider integration: 🔄 Pending cross-app dependency resolution
-    """
+        response_text
+
+      {:error, reason} ->
+        Logger.error("LLM API call failed", error: inspect(reason), model: model)
+
+        # Graceful fallback to informative error message
+        """
+        [RAG System - LLM Error]
+        Failed to generate response: #{inspect(reason)}
+
+        Query analyzed (#{String.length(prompt)} characters).
+        Meilisearch integration: ✅ Working
+        LLM provider: ⚠️  Temporary error
+
+        Please try again or contact support if the issue persists.
+        """
+    end
   end
 end

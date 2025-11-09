@@ -9,7 +9,7 @@ defmodule PrismaticWeb.MixProject do
       config_path: "../../config/config.exs",
       deps_path: "../../deps",
       lockfile: "../../mix.lock",
-      elixir: "~> 1.19",
+      elixir: "~> 1.17",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
@@ -72,7 +72,6 @@ defmodule PrismaticWeb.MixProject do
       {:timex, "~> 3.7"},
       {:req, "~> 0.5.0"},
       {:finch, "~> 0.18"},
-      {:httpoison, "~> 2.2"},
       {:floki, "~> 0.38.0"},
       {:number, "~> 1.0"},
       {:earmark, "~> 1.4"},
@@ -97,6 +96,9 @@ defmodule PrismaticWeb.MixProject do
 
       # JSON Schema validation
       {:ex_json_schema, "~> 0.10"},
+
+      # Background job processing
+      {:oban, "~> 2.17"},
 
       # HTTP server for mocking (test/dev only)
       {:cowboy, "~> 2.10", only: [:test, :dev]},

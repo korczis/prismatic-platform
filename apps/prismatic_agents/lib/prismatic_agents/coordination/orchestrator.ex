@@ -122,10 +122,94 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
       }
     }
 
+    # Defer Blackboard registration to avoid race condition during init
+    # Use send_after to register after init completes
+    Process.send_after(self(), :register_in_blackboard, 100)
+
     Logger.info("Orchestrator started: #{orchestrator_id}")
 
     {:ok, state}
   end
+
+  @impl true
+  def handle_info(:register_in_blackboard, state) do
+    # Register orchestrator in MCP Blackboard after init completes
+    register_in_mcp_blackboard(state.orchestrator_id)
+    {:noreply, state}
+  end
+
+  # MCP Blackboard Integration
+  defp register_in_mcp_blackboard(orchestrator_id) do
+    if Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
+      orchestrator_data = %{
+        type: "coordination_orchestrator",
+        status: :active,
+        capabilities: ["multi_agent_coordination", "task_routing", "performance_monitoring"],
+        started_at: DateTime.utc_now(),
+        active_coordinations: 0,
+        total_coordinations: 0
+      }
+
+      case Prismatic.MCP.Blackboard.put("agents", orchestrator_id, orchestrator_data, ttl: 86400) do
+        {:ok, _entry} ->
+          Logger.debug("Orchestrator registered in MCP Blackboard: #{orchestrator_id}")
+
+        {:error, reason} ->
+          Logger.warning("Failed to register orchestrator in MCP Blackboard: #{inspect(reason)}")
+      end
+    else
+      Logger.debug("MCP Blackboard not available, skipping registration")
+    end
+  end
+
+  defp store_coordination_in_blackboard(coordination_id, agent_types, params) do
+    if Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
+      coordination_data = %{
+        coordination_id: coordination_id,
+        agent_types: agent_types,
+        task: params[:task],
+        strategy: params[:strategy] || :parallel,
+        priority: params[:priority] || :normal,
+        timeout: params[:timeout] || :timer.minutes(10),
+        status: :coordinating,
+        started_at: DateTime.utc_now(),
+        agent_results: %{},
+        errors: []
+      }
+
+      case Prismatic.MCP.Blackboard.put("coordinations", coordination_id, coordination_data, ttl: 3600) do
+        {:ok, _entry} ->
+          Logger.debug("Coordination stored in MCP Blackboard: #{coordination_id}")
+          :ok
+
+        {:error, reason} ->
+          Logger.warning("Failed to store coordination in MCP Blackboard: #{inspect(reason)}")
+          :error
+      end
+    else
+      Logger.debug("MCP Blackboard not available, coordination not stored")
+      :ok
+    end
+  end
+
+  # Future workflow coordination function - currently unused
+  # defp update_coordination_in_blackboard(coordination_id, updates) do
+  #   if Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
+  #     case Prismatic.MCP.Blackboard.update("coordinations", coordination_id, fn coordination ->
+  #       Map.merge(coordination, updates)
+  #     end) do
+  #       {:ok, _entry} ->
+  #         Logger.debug("Coordination updated in MCP Blackboard: #{coordination_id}")
+  #         :ok
+  #
+  #       {:error, reason} ->
+  #         Logger.warning("Failed to update coordination in MCP Blackboard: #{inspect(reason)}")
+  #         :error
+  #     end
+  #   else
+  #     :ok
+  #   end
+  # end
 
   @impl true
   def handle_call({:coordinate, agent_types, params}, _from, state) do
@@ -133,6 +217,9 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
 
     # Generate coordination ID
     coordination_id = "coord-#{:rand.uniform(100000)}"
+
+    # Store coordination state in MCP Blackboard
+    store_coordination_in_blackboard(coordination_id, agent_types, params)
 
     # Emit mycelial step_enqueued event (optional)
     # Using apply/3 to avoid compile-time dependency warnings

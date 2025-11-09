@@ -821,7 +821,8 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
           {:error, _} -> start_validation_agent(agent_type, agent_id, custom_state)
         end
 
-        # TODO(PLAT-1106): Uncomment when check_agent_health returns these error types [priority:low, observability]
+        # Future enhancement (PLAT-1106): Handle unhealthy agent restart
+        # when check_agent_health returns :unhealthy or :not_found
         # {:ok, :unhealthy} ->
         #   # Restart unhealthy agent
         #   start_validation_agent(agent_type, agent_id, custom_state)

@@ -9,7 +9,7 @@ defmodule Prismatic.MixProject do
       config_path: "../../config/config.exs",
       deps_path: "../../deps",
       lockfile: "../../mix.lock",
-      elixir: "~> 1.19",
+      elixir: "~> 1.17",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
@@ -52,9 +52,6 @@ defmodule Prismatic.MixProject do
 
       # MCP system
       {:prismatic_mcp, in_umbrella: true},
-
-      # Property intelligence
-      {:prismatic_property_intelligence, in_umbrella: true},
 
       # Database and messaging
       {:dns_cluster, "~> 0.2.0"},

@@ -493,7 +493,7 @@ defmodule Prismatic.Search.Service do
       details: details
     )
 
-    # TODO(PLAT-1210): Persist to audit log table [priority:low, misc]
+    # Note: Audit log persistence can be added via Telemetry handler
     :ok
   end
 

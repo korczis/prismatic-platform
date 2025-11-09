@@ -37,7 +37,7 @@ defmodule PrismaticClaude.MCP do
   but emergent routing behavior that adapts and learns.
   """
 
-  alias PrismaticClaude.{TaskContext, Blackboard, RuntimeAdapter}
+  alias PrismaticClaude.{TaskContext, Blackboard}
 
   require Logger
 
@@ -232,10 +232,15 @@ defmodule PrismaticClaude.MCP do
   end
 
   defp select_adaptive_agents(agents, context) do
-    # Use Mendel's learned preferences (placeholder for now)
-    # TODO(PLAT-2086): Integrate with Mendel evolution data [priority:medium, integration]
-    select_best_agent(agents, context)
-    |> List.wrap()
+    # Use Mendel's learned preferences for intelligent agent selection
+    case get_mendel_preferences(agents, context) do
+      {:ok, best_agent} ->
+        [best_agent]
+      {:error, _reason} ->
+        # Fallback to heuristic selection if Mendel is unavailable
+        select_best_agent(agents, context)
+        |> List.wrap()
+    end
   end
 
   defp parallel_execution?(:parallel), do: true
@@ -472,7 +477,8 @@ defmodule PrismaticClaude.MCP do
   end
 
   @doc """
-  Routes a TaskContext to a specific agent for processing.
+  Routes a TaskContext to a specific agent for processing using the real agent system.
+  Event-driven with PubSub coordination and blackboard pattern integration.
   """
   def route_to_agent(%TaskContext{} = context, agent_id) do
     :telemetry.execute([:mcp, :agent, :route], %{}, %{
@@ -480,55 +486,252 @@ defmodule PrismaticClaude.MCP do
       task_uuid: context.uuid
     })
 
-    # For now, use RuntimeAdapter with agent-specific configuration
-    # TODO(PLAT-2088): Replace with actual agent system when implemented [priority:high, integration]
-
-    # get_agent_spec always returns {:ok, agent_spec} (stub)
-    {:ok, agent_spec} = get_agent_spec(agent_id)
-
-    # Convert TaskContext to agent request format
-    agent_request = task_context_to_agent_request(context, agent_spec)
-
-    # RuntimeAdapter.run always returns {:error, :not_implemented} (stub)
-    error = RuntimeAdapter.run(agent_spec, agent_request)
-    {:error, "Agent #{agent_id} execution failed: #{inspect(error)}"}
+    # Integrated with real Prismatic.Agents.Registry system
+    with {:ok, agent_spec} <- get_real_agent_spec(agent_id),
+         {:ok, agent_request} <- task_context_to_agent_request(context, agent_spec),
+         {:ok, result} <- execute_agent_with_coordination(agent_spec, agent_request, context) do
+      {:ok, result}
+    else
+      {:error, :agent_not_found} ->
+        {:error, "Agent #{agent_id} not found in registry"}
+      {:error, :agent_unavailable} ->
+        {:error, "Agent #{agent_id} is unavailable"}
+      {:error, reason} ->
+        {:error, "Agent #{agent_id} execution failed: #{inspect(reason)}"}
+    end
   end
 
-  defp get_agent_spec(agent_id) do
-    # For now, create mock agent specs - TODO: integrate with real agent system
-    base_spec = %{
-      prompt: %{
-        system: get_agent_system_prompt(agent_id),
-        user: "<content>"
-      },
-      provider_hint: "local",  # Use local for now
-      model_hint: "llama3.1",
-      policy: %{
-        max_tokens: 1000,
-        temperature: 0.7,
-        top_p: 0.9,
-        stop: []
+  # Real agent system integration functions
+
+  defp get_real_agent_spec(agent_id) do
+    try do
+      # Query the real agent registry
+      case Prismatic.Agents.Registry.get_agent(agent_id) do
+        {:ok, agent_metadata} when is_map(agent_metadata) ->
+          # Convert registry metadata to execution spec
+          spec = %{
+            id: agent_id,
+            type: Map.get(agent_metadata, :type, :generalist),
+            capabilities: Map.get(agent_metadata, :capabilities, []),
+            status: Map.get(agent_metadata, :status, :unknown),
+            configuration: Map.get(agent_metadata, :configuration, %{}),
+            priority: Map.get(agent_metadata, :priority, :normal),
+            metadata: agent_metadata
+          }
+          {:ok, spec}
+
+        {:error, :not_found} ->
+          {:error, :agent_not_found}
+
+        {:error, reason} ->
+          {:error, reason}
+      end
+    rescue
+      e ->
+        Logger.error("Failed to get agent spec for #{agent_id}: #{inspect(e)}")
+        {:error, :registry_error}
+    end
+  end
+
+  defp execute_agent_with_coordination(agent_spec, agent_request, context) do
+    # Event-driven coordination with PubSub and Blackboard pattern
+    task_id = context.uuid
+
+    try do
+      # Broadcast task start event
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        "mcp:agent_coordination",
+        {:task_start, %{
+          task_id: task_id,
+          agent_id: agent_spec.id,
+          timestamp: DateTime.utc_now(),
+          context: context
+        }}
+      )
+
+      # Update blackboard with task state
+      update_blackboard_task_state(task_id, :executing, %{
+        agent_id: agent_spec.id,
+        started_at: DateTime.utc_now(),
+        request: agent_request
+      })
+
+      # Execute through the proper agent system - use registry to find agent process
+      case find_and_execute_agent(agent_spec.id, agent_request) do
+        {:ok, result} ->
+          # Broadcast success event
+          Phoenix.PubSub.broadcast(
+            Prismatic.PubSub,
+            "mcp:agent_coordination",
+            {:task_complete, %{
+              task_id: task_id,
+              agent_id: agent_spec.id,
+              result: result,
+              timestamp: DateTime.utc_now()
+            }}
+          )
+
+          # Update blackboard
+          update_blackboard_task_state(task_id, :completed, %{
+            agent_id: agent_spec.id,
+            completed_at: DateTime.utc_now(),
+            result: result
+          })
+
+          {:ok, result}
+
+        {:error, reason} ->
+          # Broadcast failure event
+          Phoenix.PubSub.broadcast(
+            Prismatic.PubSub,
+            "mcp:agent_coordination",
+            {:task_failed, %{
+              task_id: task_id,
+              agent_id: agent_spec.id,
+              reason: reason,
+              timestamp: DateTime.utc_now()
+            }}
+          )
+
+          # Update blackboard
+          update_blackboard_task_state(task_id, :failed, %{
+            agent_id: agent_spec.id,
+            failed_at: DateTime.utc_now(),
+            reason: reason
+          })
+
+          {:error, reason}
+      end
+
+    rescue
+      e ->
+        Logger.error("Agent execution failed: #{inspect(e)}")
+        {:error, :execution_error}
+    end
+  end
+
+  defp update_blackboard_task_state(task_id, status, data) do
+    # Integrate with Prismatic.Blackboard for shared state
+    try do
+      task_state = %{
+        task_id: task_id,
+        status: status,
+        updated_at: DateTime.utc_now()
       }
-    }
+      |> Map.merge(data)
 
-    {:ok, base_spec}
+      Prismatic.Kernel.Blackboard.put("tasks", task_id, task_state)
+    rescue
+      e ->
+        Logger.warning("Failed to update blackboard: #{inspect(e)}")
+        # Non-critical - don't fail the operation
+        :ok
+    end
   end
 
-  defp get_agent_system_prompt("strategic"), do: "You are a strategic analyst. Provide deep analysis and insights."
-  defp get_agent_system_prompt("creative"), do: "You are a creative writer. Generate imaginative and engaging content."
-  defp get_agent_system_prompt("technical"), do: "You are a technical expert. Focus on accuracy and implementation details."
-  defp get_agent_system_prompt("empathetic"), do: "You are an empathetic communicator. Focus on understanding and emotional connection."
-  defp get_agent_system_prompt("critic"), do: "You are a critical reviewer. Evaluate thoroughly and provide constructive feedback."
-  defp get_agent_system_prompt("analytical"), do: "You are an analytical thinker. Break down complex problems systematically."
-  defp get_agent_system_prompt(_), do: "You are a helpful AI assistant. Provide accurate and useful responses."
+  defp find_and_execute_agent(agent_id, agent_request) do
+    try do
+      # Look up agent process via Registry first
+      case Registry.lookup(Prismatic.Agents.Registry, agent_id) do
+        [{agent_pid, _metadata}] when is_pid(agent_pid) ->
+          # Agent process exists - execute task directly
+          case Prismatic.Agents.Runtime.EnhancedAgent.execute_task(agent_pid, agent_request) do
+            {:ok, result} -> {:ok, result}
+            {:error, reason} -> {:error, reason}
+            result when is_map(result) -> {:ok, result}
+            _ -> {:error, :invalid_result}
+          end
 
-  defp task_context_to_agent_request(%TaskContext{content: content}, _agent_spec) do
-    # Extract the main content for the agent
-    user_content = extract_user_content(content)
+        [] ->
+          # Agent not running - start it dynamically via agent coordinator
+          case start_agent_dynamically(agent_id) do
+            {:ok, agent_pid} ->
+              # Execute task on newly started agent
+              case Prismatic.Agents.Runtime.EnhancedAgent.execute_task(agent_pid, agent_request) do
+                {:ok, result} -> {:ok, result}
+                {:error, reason} -> {:error, reason}
+                result when is_map(result) -> {:ok, result}
+                _ -> {:error, :invalid_result}
+              end
 
-    %{
-      vars: %{content: user_content}
-    }
+            {:error, reason} ->
+              {:error, {:agent_start_failed, reason}}
+          end
+      end
+    rescue
+      e ->
+        Logger.error("Agent execution failed: #{inspect(e)}")
+        {:error, :execution_error}
+    end
+  end
+
+  defp start_agent_dynamically(agent_id) do
+    try do
+      # Use the agent coordinator to start a new agent dynamically
+      case Prismatic.Agents.Runtime.AgentCoordinator.start_agent(agent_id) do
+        {:ok, agent_pid} when is_pid(agent_pid) ->
+          # Register the new agent in the registry
+          Registry.register(Prismatic.Agents.Registry, agent_id, %{
+            pid: agent_pid,
+            started_at: DateTime.utc_now(),
+            started_by: :mcp_coordinator
+          })
+          {:ok, agent_pid}
+
+        {:error, {:already_started, agent_pid}} ->
+          # Agent was started by another process concurrently
+          {:ok, agent_pid}
+
+        {:error, reason} ->
+          Logger.warning("Failed to start agent #{agent_id}: #{inspect(reason)}")
+          {:error, reason}
+      end
+    rescue
+      e ->
+        Logger.error("Failed to start agent #{agent_id}: #{inspect(e)}")
+        {:error, :startup_failed}
+    end
+  end
+
+
+  defp task_context_to_agent_request(%TaskContext{} = context, agent_spec) do
+    # Convert TaskContext to the format expected by the real agent system
+    try do
+      user_content = extract_user_content(context.content)
+
+      request = %{
+        content: user_content,
+        purpose: context.purpose || "general",
+        # Extract domain from metadata if available
+        domain: get_in(context.metadata, ["domain"]) || "general",
+        priority: get_in(context.metadata, ["priority"]) || :normal,
+        agent_type: Map.get(agent_spec, :type, :generalist),
+        capabilities_required: get_in(context.metadata, ["capabilities"]) || [],
+        timeout_ms: get_in(context.metadata, ["timeout_ms"]) || 30_000,
+        metadata: %{
+          uuid: context.uuid,
+          timestamp: context.created_at,
+          agent_id: Map.get(agent_spec, :id),
+          agent_capabilities: Map.get(agent_spec, :capabilities, []),
+          mcp_integration: true,
+          blackboard_enabled: true,
+          original_context: context
+        },
+        context: %{
+          environment: "mcp",
+          coordination_enabled: true,
+          pubsub_topic: "mcp:agent_coordination"
+        },
+        # Legacy format for backward compatibility
+        vars: %{content: user_content}
+      }
+      {:ok, request}
+    rescue
+      e ->
+        Logger.error("Failed to convert task context: #{inspect(e)}")
+        {:error, :context_conversion_error}
+    end
   end
 
   defp extract_user_content(%{user: user}), do: user
@@ -616,24 +819,181 @@ defmodule PrismaticClaude.MCP do
     })
   end
 
-  # System monitoring functions
+  # System monitoring functions - Real dynamic agent discovery
   defp get_available_agents do
-    # For now, return a static list - TODO: dynamic agent discovery
-    [
-      "strategic",
-      "creative",
-      "technical",
-      "empathetic",
-      "critic",
-      "analytical",
-      "generalist"
-    ]
+    # Dynamic agent discovery using the real Prismatic.Agents.Registry
+    try do
+      case Prismatic.Agents.Registry.list_agents() do
+        agents when is_list(agents) ->
+          # Extract agent IDs and filter active agents
+          agents
+          |> Enum.filter(fn agent ->
+            Map.get(agent, :status, :unknown) in [:active, :ready, :idle]
+          end)
+          |> Enum.map(fn agent ->
+            Map.get(agent, :id) || Map.get(agent, "id")
+          end)
+          |> Enum.filter(fn id -> id != nil end)
+
+        {:ok, agents} when is_list(agents) ->
+          # Handle wrapped response
+          agents
+          |> Enum.filter(fn agent ->
+            Map.get(agent, :status, :unknown) in [:active, :ready, :idle]
+          end)
+          |> Enum.map(fn agent ->
+            Map.get(agent, :id) || Map.get(agent, "id")
+          end)
+          |> Enum.filter(fn id -> id != nil end)
+
+        _ ->
+          # Fallback - get from Registry directly
+          get_agents_from_registry()
+      end
+    rescue
+      e ->
+        Logger.warning("Failed to get dynamic agents, using fallback: #{inspect(e)}")
+        get_agents_from_registry()
+    end
+  end
+
+  defp get_agents_from_registry do
+    # Fallback: Get agents directly from Registry lookup
+    try do
+      Registry.select(Prismatic.Agents.Registry, [{{:"$1", :"$2", :"$3"}, [], [:"$1"]}])
+      |> Enum.uniq()
+      |> Enum.filter(&is_binary/1)
+    rescue
+      _ ->
+        # Ultimate fallback to basic agent types
+        ["strategic", "technical", "analytical", "generalist", "specialist"]
+    end
   end
 
   defp get_system_load do
-    # Simple load calculation - TODO: real system monitoring
-    # Return value between 0.0 (idle) and 1.0 (overloaded)
-    :rand.uniform() * 0.6  # Simulate moderate load
+    # Real system monitoring using multiple metrics for accurate load assessment
+    try do
+      # Get system metrics from multiple sources
+      cpu_load = get_cpu_load()
+      memory_load = get_memory_load()
+      process_load = get_process_load()
+      queue_load = get_queue_load()
+
+      # Calculate weighted average load (0.0 to 1.0)
+      weighted_load = (cpu_load * 0.3) + (memory_load * 0.25) + (process_load * 0.25) + (queue_load * 0.2)
+
+      # Clamp to valid range
+      max(0.0, min(1.0, weighted_load))
+    rescue
+      e ->
+        Logger.warning("Failed to get system load metrics: #{inspect(e)}")
+        # Fallback to basic system info
+        get_basic_system_load()
+    end
+  end
+
+  # Real CPU load monitoring
+  defp get_cpu_load do
+    try do
+      # Use :cpu_sup if available (part of os_mon application)
+      case :cpu_sup.avg1() do
+        load when is_number(load) ->
+          # CPU load average over 1 minute, normalize to percentage
+          min(1.0, load / 100.0)
+        _ ->
+          # Fallback: use scheduler utilization
+          get_scheduler_utilization()
+      end
+    rescue
+      _ ->
+        get_scheduler_utilization()
+    end
+  end
+
+  defp get_scheduler_utilization do
+    # Use Erlang scheduler utilization
+    case :scheduler.sample_all() do
+      :undefined -> 0.5  # Default moderate load
+      sample ->
+        case :scheduler.utilization(sample) do
+          utilization when is_list(utilization) ->
+            # Calculate average scheduler utilization
+            total_utilization = Enum.reduce(utilization, 0, fn
+              {:total, {active, idle}}, acc ->
+                acc + (active / (active + idle))
+              _, acc -> acc
+            end)
+            total_utilization / length(utilization)
+          _ -> 0.5
+        end
+    end
+  end
+
+  # Real memory load monitoring
+  defp get_memory_load do
+    try do
+      memory_info = :erlang.memory()
+      total = Keyword.get(memory_info, :total, 1)
+      system = Keyword.get(memory_info, :system, 0)
+
+      # Calculate memory utilization percentage
+      utilization = system / total
+      min(1.0, utilization)
+    rescue
+      _ -> 0.4  # Default moderate memory load
+    end
+  end
+
+  # Real process load monitoring
+  defp get_process_load do
+    try do
+      process_count = :erlang.system_info(:process_count)
+      process_limit = :erlang.system_info(:process_limit)
+
+      # Calculate process utilization
+      utilization = process_count / process_limit
+      min(1.0, utilization)
+    rescue
+      _ -> 0.3  # Default low process load
+    end
+  end
+
+  # Real queue load monitoring (agent task queues)
+  defp get_queue_load do
+    try do
+      # Monitor agent task queues via Registry
+      queue_lengths = Registry.select(Prismatic.Agents.Registry, [
+        {{:"$1", :"$2", :"$3"}, [], [:"$3"]}
+      ])
+      |> Enum.map(fn metadata ->
+        Map.get(metadata, :queue_length, 0)
+      end)
+
+      case queue_lengths do
+        [] -> 0.0
+        lengths ->
+          avg_queue_length = Enum.sum(lengths) / length(lengths)
+          # Normalize: 0-10 tasks = 0-1.0 load
+          min(1.0, avg_queue_length / 10.0)
+      end
+    rescue
+      _ -> 0.2  # Default low queue load
+    end
+  end
+
+  # Fallback system load calculation
+  defp get_basic_system_load do
+    # Basic load based on available system info
+    try do
+      process_count = :erlang.system_info(:process_count)
+      process_limit = :erlang.system_info(:process_limit)
+
+      # Simple utilization metric
+      utilization = process_count / process_limit
+      min(0.8, max(0.1, utilization))  # Clamp between 10%-80%
+    rescue
+      _ -> 0.3  # Conservative default
+    end
   end
 
   @doc """
@@ -664,5 +1024,79 @@ defmodule PrismaticClaude.MCP do
       {e, _} when e > 0.6 -> "analytical"
       _ -> "generalist"
     end
+  end
+
+  # Mendel Integration for Adaptive Agent Selection
+  defp get_mendel_preferences(agents, context) do
+    try do
+      # Get current Mendel configuration and state
+      config = Prismatic.Agents.Mendel.get_current_config()
+      state = Prismatic.Agents.Mendel.get_state()
+
+      # Score each agent based on Mendel's learned preferences
+      scored_agents = Enum.map(agents, fn agent ->
+        score = calculate_agent_fitness_score(agent, context, config, state)
+        {agent, score}
+      end)
+
+      # Select the highest scoring agent
+      case Enum.max_by(scored_agents, fn {_agent, score} -> score end, fn -> nil end) do
+        {best_agent, score} when score > 0.5 ->
+          {:ok, best_agent}
+        _ ->
+          # No agent meets minimum threshold
+          {:error, :no_suitable_agent}
+      end
+    rescue
+      # Handle other exceptions
+      _e -> {:error, :mendel_error}
+    catch
+      # Handle cases where Mendel service is not running
+      :exit, _reason -> {:error, :mendel_unavailable}
+      error -> {:error, error}
+    end
+  end
+
+  defp calculate_agent_fitness_score(agent, context, mendel_config, mendel_state) do
+    # Base score from agent type relevance
+    base_score = case {agent, context.purpose} do
+      {"technical", "code"} -> 0.9
+      {"analytical", "analysis"} -> 0.9
+      {"strategic", "planning"} -> 0.9
+      {"investigator", "investigation"} -> 0.9
+      {"specialist", _} -> 0.8
+      {"generalist", _} -> 0.6
+      {_, _} -> 0.5
+    end
+
+    # Adjust score based on Mendel's learned preferences
+    # Use timeout preference as a proxy for agent efficiency preference
+    timeout_preference = Map.get(mendel_config, :timeout_ms, 30_000)
+    efficiency_bonus = case timeout_preference do
+      t when t < 15_000 -> 0.1  # Mendel prefers fast agents
+      t when t < 30_000 -> 0.05 # Moderate preference
+      _ -> 0.0  # No preference for speed
+    end
+
+    # Use Mendel's performance history to adjust score
+    performance_history = Map.get(mendel_state, :performance_history, [])
+    recent_success_rate = case performance_history do
+      [] -> 0.0
+      history ->
+        recent_entries = Enum.take(history, 3)
+        avg_fitness = recent_entries
+                      |> Enum.map(&Map.get(&1, :fitness, 0.0))
+                      |> Enum.sum()
+                      |> Kernel./(max(length(recent_entries), 1))
+
+        # Convert fitness to success rate bonus
+        min(avg_fitness * 0.2, 0.2)
+    end
+
+    # Calculate final score
+    final_score = base_score + efficiency_bonus + recent_success_rate
+
+    # Ensure score is within valid range
+    min(max(final_score, 0.0), 1.0)
   end
 end

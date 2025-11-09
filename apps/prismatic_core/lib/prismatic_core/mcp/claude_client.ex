@@ -1,14 +1,17 @@
-defmodule Prismatic.MCP.ClaudeClient do
+defmodule PrismaticCore.MCP.ClaudeClient do
   @moduledoc """
-  Claude Code MCP Client stub.
+  Claude Code MCP Client stub for prismatic_core.
 
-  This module provides the interface needed by prismatic_mcp without
-  creating circular dependencies. The actual implementation should be
-  moved here from apps/prismatic/lib/prismatic/mcp/claude_client.ex in a future
-  refactoring to resolve the architectural dependency cycle.
+  This stub exists in prismatic_core to avoid circular dependencies. The actual
+  production implementation lives in prismatic_mcp at Prismatic.MCP.ClaudeClient.
 
-  TODO(PLAT-2044): Move full MCP.ClaudeClient implementation from prismatic app
-  to eliminate circular dependency (prismatic -> prismatic_mcp -> prismatic).
+  ## Migration Notice
+
+  PLAT-2044 has been completed. The production implementation is now at:
+  - `apps/prismatic_mcp/lib/prismatic/mcp/claude_client.ex`
+
+  This stub remains for backward compatibility and should delegate to the
+  production implementation when available.
   """
 
   use GenServer

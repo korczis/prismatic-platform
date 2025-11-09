@@ -1,0 +1,23 @@
+defmodule PrismaticWeb.Repo.Migrations.MarkBillingEventsAsCompleted do
+  use Ecto.Migration
+
+  def up do
+    # Mark the billing_events migration as completed without actually running it
+    # since the table already exists
+    execute "INSERT INTO schema_migrations (version, inserted_at) VALUES ('20251107140000', NOW()) ON CONFLICT (version) DO NOTHING"
+    execute "INSERT INTO schema_migrations (version, inserted_at) VALUES ('20251107140100', NOW()) ON CONFLICT (version) DO NOTHING"
+    execute "INSERT INTO schema_migrations (version, inserted_at) VALUES ('20251107140200', NOW()) ON CONFLICT (version) DO NOTHING"
+    execute "INSERT INTO schema_migrations (version, inserted_at) VALUES ('20251107140300', NOW()) ON CONFLICT (version) DO NOTHING"
+    execute "INSERT INTO schema_migrations (version, inserted_at) VALUES ('20251107160709', NOW()) ON CONFLICT (version) DO NOTHING"
+    execute "INSERT INTO schema_migrations (version, inserted_at) VALUES ('20251107170000', NOW()) ON CONFLICT (version) DO NOTHING"
+    execute "INSERT INTO schema_migrations (version, inserted_at) VALUES ('20251107172958', NOW()) ON CONFLICT (version) DO NOTHING"
+    execute "INSERT INTO schema_migrations (version, inserted_at) VALUES ('20251107173350', NOW()) ON CONFLICT (version) DO NOTHING"
+    execute "INSERT INTO schema_migrations (version, inserted_at) VALUES ('20251107180057', NOW()) ON CONFLICT (version) DO NOTHING"
+    execute "INSERT INTO schema_migrations (version, inserted_at) VALUES ('20251107180139', NOW()) ON CONFLICT (version) DO NOTHING"
+  end
+
+  def down do
+    # Remove the migration markers if needed
+    execute "DELETE FROM schema_migrations WHERE version IN ('20251107140000', '20251107140100', '20251107140200', '20251107140300', '20251107160709', '20251107170000', '20251107172958', '20251107173350', '20251107180057', '20251107180139')"
+  end
+end

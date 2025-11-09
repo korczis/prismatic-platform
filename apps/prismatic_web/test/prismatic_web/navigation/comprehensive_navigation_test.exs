@@ -722,44 +722,55 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
   describe "navigation property tests" do
     setup [:register_and_log_in_user]
 
-    property "all navigation routes return successful responses", %{conn: conn} do
-      forall route <- @navigation_dropdowns |> Enum.flat_map(& &1.routes) |> Enum.uniq() |> oneof() do
+    test "all navigation routes return successful responses", %{conn: conn} do
+      # Test all unique navigation routes
+      routes = @navigation_dropdowns |> Enum.flat_map(& &1.routes) |> Enum.uniq()
+
+      for route <- routes do
         result = live(conn, route)
 
         case result do
           {:ok, _view, html} ->
             # Should contain basic navigation elements
-            (html =~ "Prismatic" or html =~ "Dashboard") and
-              not (html =~ "404") and
-              not (html =~ "Error")
+            assert html =~ "Prismatic" or html =~ "Dashboard",
+                   "Route #{route} should contain Prismatic or Dashboard"
+
+            refute html =~ "404", "Route #{route} should not show 404"
+            refute html =~ "Error", "Route #{route} should not show Error"
 
           {:error, {:redirect, _}} ->
             # Redirects are acceptable for some routes
-            true
+            assert true
 
-          _ ->
-            false
+          other ->
+            flunk("Unexpected result for route #{route}: #{inspect(other)}")
         end
       end
     end
 
-    property "navigation dropdowns maintain consistent structure", %{conn: conn} do
-      forall dropdown <- oneof(@navigation_dropdowns) do
-        {:ok, view, html} = live(conn, "/dashboard")
+    test "navigation dropdowns maintain consistent structure", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/dashboard")
 
-        # Each dropdown should have consistent structure
-        html =~ dropdown.label and
-          (html =~ dropdown.id or html =~ "dropdown") and
-          (html =~ "phx-click" or html =~ "data-dropdown")
+      # Each dropdown should have consistent structure
+      for dropdown <- @navigation_dropdowns do
+        assert html =~ dropdown.label,
+               "Dropdown #{dropdown.id} should contain label #{dropdown.label}"
+
+        assert html =~ dropdown.id or html =~ "dropdown",
+               "Dropdown #{dropdown.id} should have dropdown structure"
+
+        assert html =~ "phx-click" or html =~ "data-dropdown",
+               "Dropdown #{dropdown.id} should be interactive"
       end
     end
 
-    property "mobile navigation links are consistent with desktop", %{conn: conn} do
-      forall route <- oneof(@mobile_navigation_routes) do
-        {:ok, view, html} = live(conn, route)
+    test "mobile navigation links are consistent with desktop", %{conn: conn} do
+      for route <- @mobile_navigation_routes do
+        {:ok, _view, html} = live(conn, route)
 
         # Should work on mobile (has drawer navigation)
-        html =~ "drawer-navigation"
+        assert html =~ "drawer-navigation",
+               "Route #{route} should have mobile drawer navigation"
       end
     end
   end
@@ -810,23 +821,5 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
   # ============================================================================
   # HELPER FUNCTIONS
   # ============================================================================
-
-  defp register_and_log_in_user(_context) do
-    # Create a test user and authenticate them
-    user = %{
-      email: "test@example.com",
-      password: "password123",
-      role: "user"
-    }
-
-    # This would integrate with your authentication system
-    # For now, we'll create a simple authenticated connection
-    %{conn: Plug.Test.init_test_session(build_conn(), %{user_id: 1})}
-  end
-
-  defp register_and_log_in_user(attrs, conn) do
-    # Create authenticated connection with specific attributes
-    attrs = Map.merge(%{email: "test@example.com", role: "user"}, attrs)
-    Plug.Test.init_test_session(conn, %{user: attrs})
-  end
+  # NOTE: register_and_log_in_user/1 is provided by PrismaticWeb.ConnCase
 end

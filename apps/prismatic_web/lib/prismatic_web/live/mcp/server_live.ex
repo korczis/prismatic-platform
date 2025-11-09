@@ -565,19 +565,207 @@ defmodule PrismaticWeb.Mcp.ServerLive do
     |> assign(:loaded_data, loaded_data)
   end
 
-  defp get_loaded_server_data(_server_name) do
-    # TODO(PLAT-517): Get actual loaded data from McpAutoLoader [priority:medium, mcp]
-    nil
+  defp get_loaded_server_data(server_name) do
+    # Get actual loaded data from McpAutoLoader
+    case Process.whereis(PrismaticClaude.McpAutoLoader) do
+      nil ->
+        # McpAutoLoader not running
+        nil
+
+      _pid ->
+        try do
+          config = PrismaticClaude.McpAutoLoader.get_config()
+
+          servers =
+            config
+            |> get_in(["mcpServers"])
+            |> Kernel.||(%{})
+            |> Enum.find(fn {name, _} -> name == server_name end)
+
+          case servers do
+            {^server_name, server_config} ->
+              # Get health status
+              health_status = PrismaticClaude.McpAutoLoader.health_status()
+              health = Map.get(health_status, server_name, :not_loaded)
+
+              %{
+                name: server_name,
+                enabled: get_in(server_config, ["enabled"]) || false,
+                priority: get_in(server_config, ["priority"]) || 999,
+                health: health,
+                loaded_at: DateTime.utc_now(),
+                config: server_config
+              }
+
+            nil ->
+              nil
+          end
+        rescue
+          _exception ->
+            nil
+        end
+    end
   end
 
   defp test_http_connection(socket) do
-    # TODO(PLAT-518): Implement HTTP connection test [priority:medium, mcp]
-    put_flash(socket, :info, "HTTP connection test successful")
+    server = socket.assigns.server
+    base_url = server.base_url
+
+    # Test all configured endpoints
+    endpoints = Map.get(server, :endpoints, %{"health" => "/health"})
+    timeout = 5000
+
+    results =
+      Enum.map(endpoints, fn {name, path} ->
+        url = "#{base_url}#{path}"
+
+        case http_get_with_timeout(url, timeout) do
+          {:ok, %{status: status}} when status in 200..299 ->
+            {:ok, name, status}
+
+          {:ok, %{status: status}} ->
+            {:error, name, "HTTP #{status}"}
+
+          {:error, reason} ->
+            {:error, name, inspect(reason)}
+        end
+      end)
+
+    # Check if any endpoints failed
+    failed = Enum.filter(results, &match?({:error, _, _}, &1))
+
+    if Enum.empty?(failed) do
+      Logger.info("HTTP connection test successful for #{server.name}",
+        server: server.name,
+        endpoints_tested: length(results)
+      )
+
+      :telemetry.execute(
+        [:prismatic_web, :mcp, :connection_test],
+        %{duration_ms: 0, endpoints_tested: length(results)},
+        %{server_name: server.name, type: :http, result: :success}
+      )
+
+      put_flash(
+        socket,
+        :info,
+        "HTTP connection test successful (#{length(results)} endpoints verified)"
+      )
+    else
+      failed_names = Enum.map(failed, fn {:error, name, reason} -> "#{name}: #{reason}" end)
+
+      Logger.warning("HTTP connection test failed for #{server.name}",
+        server: server.name,
+        failed_endpoints: failed_names
+      )
+
+      :telemetry.execute(
+        [:prismatic_web, :mcp, :connection_test],
+        %{duration_ms: 0, endpoints_tested: length(results), failed: length(failed)},
+        %{server_name: server.name, type: :http, result: :failure}
+      )
+
+      put_flash(
+        socket,
+        :error,
+        "Connection test failed for endpoints: #{Enum.join(failed_names, ", ")}"
+      )
+    end
   end
 
   defp test_stdio_connection(socket) do
-    # TODO(PLAT-519): Implement stdio connection test [priority:medium, mcp]
-    put_flash(socket, :info, "STDIO connection test successful")
+    server = socket.assigns.server
+    command = server.command
+    args = Map.get(server, :args, [])
+    env = Map.get(server, :env, %{})
+    timeout = 5000
+
+    # Convert env map to list of tuples
+    env_list = Enum.map(env, fn {k, v} -> {String.to_charlist(k), String.to_charlist(v)} end)
+
+    try do
+      # Spawn process with timeout
+      port =
+        Port.open({:spawn_executable, System.find_executable(command) || command}, [
+          {:args, args},
+          {:env, env_list},
+          :binary,
+          :exit_status,
+          :stderr_to_stdout
+        ])
+
+      # Wait for initial output or successful start
+      receive do
+        {^port, {:data, data}} ->
+          Logger.info("STDIO connection test successful for #{server.name}",
+            server: server.name,
+            initial_output: String.slice(data, 0, 100)
+          )
+
+          :telemetry.execute(
+            [:prismatic_web, :mcp, :connection_test],
+            %{duration_ms: 0},
+            %{server_name: server.name, type: :stdio, result: :success}
+          )
+
+          # Close the port
+          Port.close(port)
+
+          put_flash(socket, :info, "STDIO connection test successful (process spawned and responded)")
+
+        {^port, {:exit_status, status}} ->
+          Logger.warning("STDIO process exited during test for #{server.name}",
+            server: server.name,
+            exit_status: status
+          )
+
+          :telemetry.execute(
+            [:prismatic_web, :mcp, :connection_test],
+            %{duration_ms: 0},
+            %{server_name: server.name, type: :stdio, result: :failure, exit_status: status}
+          )
+
+          put_flash(socket, :error, "Connection test failed: process exited with status #{status}")
+      after
+        timeout ->
+          Logger.warning("STDIO connection test timeout for #{server.name}",
+            server: server.name,
+            timeout_ms: timeout
+          )
+
+          :telemetry.execute(
+            [:prismatic_web, :mcp, :connection_test],
+            %{duration_ms: timeout},
+            %{server_name: server.name, type: :stdio, result: :timeout}
+          )
+
+          Port.close(port)
+          put_flash(socket, :error, "Connection test failed: timeout after #{timeout}ms")
+      end
+    rescue
+      error ->
+        Logger.error("STDIO connection test error for #{server.name}",
+          server: server.name,
+          error: inspect(error)
+        )
+
+        :telemetry.execute(
+          [:prismatic_web, :mcp, :connection_test],
+          %{duration_ms: 0},
+          %{server_name: server.name, type: :stdio, result: :error, error: inspect(error)}
+        )
+
+        put_flash(socket, :error, "Connection test failed: #{Exception.message(error)}")
+    end
+  end
+
+  # HTTP helper with timeout
+  defp http_get_with_timeout(url, timeout) do
+    :get
+    |> Finch.build(url)
+    |> Finch.request(Prismatic.Finch, receive_timeout: timeout)
+  rescue
+    error -> {:error, error}
   end
 
   defp health_to_status(nil), do: :not_loaded

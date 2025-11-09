@@ -11,8 +11,11 @@ defmodule PrismaticWeb.KernelSettingsLive do
   """
   use PrismaticWeb, :live_view
 
+  alias PrismaticWeb.Security.SettingValidator
+
   require Logger
 
+  # ARCHER SUPREME SECURITY: Import setting validator for secure kernel configuration
   @impl true
   def mount(_params, _session, socket) do
     {:ok,
@@ -33,19 +36,43 @@ defmodule PrismaticWeb.KernelSettingsLive do
 
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :active_tab, String.to_existing_atom(tab))}
+    # ARCHER SUPREME SECURITY: Validate tab before atom conversion
+    tab_atom = SettingValidator.validate_tab_with_fallback(tab, :general)
+    {:noreply, assign(socket, :active_tab, tab_atom)}
   end
 
   @impl true
   def handle_event("update_setting", %{"section" => section, "key" => key, "value" => value}, socket) do
-    # Update setting in memory
-    updated_settings =
-      put_in(socket.assigns.settings, [String.to_atom(section), String.to_atom(key)], parse_setting_value(value))
+    # ARCHER SUPREME SECURITY: Validate section and key before atom conversion
+    case SettingValidator.validate_setting(section, key) do
+      {:ok, section_atom, key_atom} ->
+        # Update setting in memory
+        updated_settings =
+          put_in(socket.assigns.settings, [section_atom, key_atom], parse_setting_value(value))
 
-    {:noreply,
-     socket
-     |> assign(:settings, updated_settings)
-     |> assign(:unsaved_changes, true)}
+        {:noreply,
+         socket
+         |> assign(:settings, updated_settings)
+         |> assign(:unsaved_changes, true)}
+
+      {:error, :invalid_section} ->
+        Logger.warning("Security violation: Invalid setting section attempted",
+          section: section,
+          key: key,
+          valid_sections: SettingValidator.valid_sections()
+        )
+
+        {:noreply, put_flash(socket, :error, "Invalid configuration section")}
+
+      {:error, :invalid_key} ->
+        Logger.warning("Security violation: Invalid setting key attempted",
+          section: section,
+          key: key,
+          valid_keys: SettingValidator.valid_keys(section)
+        )
+
+        {:noreply, put_flash(socket, :error, "Invalid configuration key for section #{section}")}
+    end
   end
 
   @impl true

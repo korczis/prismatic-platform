@@ -9,6 +9,14 @@ defmodule Prismatic.Contact do
   alias Prismatic.Repo
   alias Prismatic.Contact.Inquiry
 
+  # Type definitions
+  @type inquiry_attrs :: map()
+  @type changeset :: Ecto.Changeset.t()
+  @type inquiry_id :: term()
+  @type status :: String.t()
+  @type assigned_to :: String.t()
+  @type notes :: String.t()
+
   @doc """
   Returns the list of inquiries.
 
@@ -18,6 +26,7 @@ defmodule Prismatic.Contact do
       [%Inquiry{}, ...]
 
   """
+  @spec list_inquiries() :: [Inquiry.t()]
   def list_inquiries do
     Repo.all(from i in Inquiry, order_by: [desc: i.inserted_at])
   end
@@ -31,6 +40,7 @@ defmodule Prismatic.Contact do
       [%Inquiry{}, ...]
 
   """
+  @spec list_inquiries_by_status(status()) :: [Inquiry.t()]
   def list_inquiries_by_status(status) do
     Repo.all(from i in Inquiry, where: i.status == ^status, order_by: [desc: i.inserted_at])
   end
@@ -49,6 +59,7 @@ defmodule Prismatic.Contact do
       ** (Ecto.NoResultsError)
 
   """
+  @spec get_inquiry!(inquiry_id()) :: Inquiry.t()
   def get_inquiry!(id), do: Repo.get!(Inquiry, id)
 
   @doc """
@@ -63,6 +74,7 @@ defmodule Prismatic.Contact do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec create_inquiry(inquiry_attrs()) :: {:ok, Inquiry.t()} | {:error, changeset()}
   def create_inquiry(attrs \\ %{}) do
     %Inquiry{}
     |> Inquiry.changeset(attrs)
@@ -81,6 +93,7 @@ defmodule Prismatic.Contact do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec update_inquiry(Inquiry.t(), inquiry_attrs()) :: {:ok, Inquiry.t()} | {:error, changeset()}
   def update_inquiry(%Inquiry{} = inquiry, attrs) do
     inquiry
     |> Inquiry.changeset(attrs)
@@ -99,6 +112,7 @@ defmodule Prismatic.Contact do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec delete_inquiry(Inquiry.t()) :: {:ok, Inquiry.t()} | {:error, changeset()}
   def delete_inquiry(%Inquiry{} = inquiry) do
     Repo.delete(inquiry)
   end
@@ -112,6 +126,7 @@ defmodule Prismatic.Contact do
       %Ecto.Changeset{data: %Inquiry{}}
 
   """
+  @spec change_inquiry(Inquiry.t(), inquiry_attrs()) :: changeset()
   def change_inquiry(%Inquiry{} = inquiry, attrs \\ %{}) do
     Inquiry.changeset(inquiry, attrs)
   end
@@ -125,6 +140,7 @@ defmodule Prismatic.Contact do
       {:ok, %Inquiry{}}
 
   """
+  @spec update_inquiry_status(Inquiry.t(), status()) :: {:ok, Inquiry.t()} | {:error, changeset()}
   def update_inquiry_status(%Inquiry{} = inquiry, status) do
     update_inquiry(inquiry, %{status: status})
   end
@@ -138,6 +154,7 @@ defmodule Prismatic.Contact do
       {:ok, %Inquiry{}}
 
   """
+  @spec assign_inquiry(Inquiry.t(), assigned_to()) :: {:ok, Inquiry.t()} | {:error, changeset()}
   def assign_inquiry(%Inquiry{} = inquiry, assigned_to) do
     update_inquiry(inquiry, %{assigned_to: assigned_to})
   end
@@ -151,6 +168,7 @@ defmodule Prismatic.Contact do
       {:ok, %Inquiry{}}
 
   """
+  @spec add_inquiry_notes(Inquiry.t(), notes()) :: {:ok, Inquiry.t()} | {:error, changeset()}
   def add_inquiry_notes(%Inquiry{} = inquiry, notes) do
     existing_notes = inquiry.notes || ""
     timestamp = DateTime.utc_now() |> DateTime.to_string()

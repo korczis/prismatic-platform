@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Ops.Crypto do
 
       # Development fallback (INSECURE - for dev/test only)
       app_secret = Application.get_env(:prismatic_web, :audit_signing_secret) ->
-        if Mix.env() in [:dev, :test] do
+        if Application.get_env(:prismatic, :env, :prod) in [:dev, :test] do
           Logger.warning("Using development signing secret - NOT FOR PRODUCTION")
           ensure_binary(app_secret)
         else
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.Ops.Crypto do
     UndefinedFunctionError ->
       Logger.warning("Accounts.get_user_public_key/1 not implemented, using mock for approver #{approver_id}")
       # Temporary fallback for development
-      if Mix.env() in [:dev, :test] do
+      if Application.get_env(:prismatic, :env, :prod) in [:dev, :test] do
         {:ok, pub, _priv} = generate_keypair()
         {:ok, pub}
       else
@@ -557,17 +557,17 @@ defmodule PrismaticWeb.Ops.Crypto do
 
   # PLAT-1400: HTTP GET helper
   defp http_get(url, headers) do
-    # Try to use HTTPoison or Req if available
+    # Try to use Req (preferred) or HTTPoison as fallback
     cond do
-      Code.ensure_loaded?(HTTPoison) ->
-        case HTTPoison.get(url, headers) do
-          {:ok, response} -> {:ok, %{status: response.status_code, body: response.body}}
-          error -> error
-        end
-
       Code.ensure_loaded?(Req) ->
         case Req.get(url, headers: headers) do
           {:ok, response} -> {:ok, %{status: response.status, body: response.body}}
+          error -> error
+        end
+
+      Code.ensure_loaded?(HTTPoison) ->
+        case HTTPoison.get(url, headers) do
+          {:ok, response} -> {:ok, %{status: response.status_code, body: response.body}}
           error -> error
         end
 

@@ -119,13 +119,17 @@ defmodule Prismatic.Runtime.Alerting do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, Topics.commands())
 
       # Subscribe to health changes
-      :ok =
-        :telemetry.attach(
-          "alerting-health-changed",
-          [:prismatic, :runtime, :coordinator, :health_changed],
-          &handle_health_changed/4,
-          nil
-        )
+      case :telemetry.attach(
+             "alerting-health-changed",
+             [:prismatic, :runtime, :coordinator, :health_changed],
+             &handle_health_changed/4,
+             nil
+           ) do
+        :ok -> :ok
+        # Handler already attached
+        {:error, :already_exists} -> :ok
+        error -> error
+      end
     end
 
     state = %{

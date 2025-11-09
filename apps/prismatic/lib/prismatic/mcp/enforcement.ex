@@ -153,11 +153,12 @@ defmodule Prismatic.MCP.Enforcement do
   def check_mcp_health! do
     health_url = "#{@mcp_base_url}/health"
 
-    case HTTPoison.get(health_url, [], recv_timeout: @mcp_health_timeout) do
-      {:ok, %{status_code: 200}} ->
+    case Finch.build(:get, health_url)
+         |> Finch.request(Prismatic.Finch, receive_timeout: @mcp_health_timeout) do
+      {:ok, %{status: 200}} ->
         :ok
 
-      {:ok, %{status_code: status}} ->
+      {:ok, %{status: status}} ->
         Logger.error("[MCP Enforcement] MCP unhealthy (status: #{status})")
         {:error, :mcp_unavailable}
 
@@ -207,14 +208,18 @@ defmodule Prismatic.MCP.Enforcement do
     }
 
     exec_url = "#{@mcp_base_url}/exec"
-    headers = [{"Content-Type", "application/json"}]
-    body = Jason.encode!(payload)
 
-    case HTTPoison.post(exec_url, body, headers, recv_timeout: 10_000) do
-      {:ok, %{status_code: code}} when code in 200..299 ->
+    case Finch.build(
+           :post,
+           exec_url,
+           [{"content-type", "application/json"}],
+           Jason.encode!(payload)
+         )
+         |> Finch.request(Prismatic.Finch, receive_timeout: 10_000) do
+      {:ok, %{status: code}} when code in 200..299 ->
         {:ok, deployment}
 
-      {:ok, %{status_code: status, body: response_body}} ->
+      {:ok, %{status: status, body: response_body}} ->
         Logger.error("[MCP Enforcement] Registration failed (#{status}): #{response_body}")
         {:error, {:registration_failed, status}}
 

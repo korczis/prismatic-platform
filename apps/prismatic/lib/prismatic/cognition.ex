@@ -643,43 +643,72 @@ defmodule Prismatic.Cognition do
     entities = Keyword.get(opts, :entities, :all)
     include_history = Keyword.get(opts, :include_history, false)
 
-    snapshot = %{
-      snapshot_id: Ecto.UUID.generate(),
-      created_at: DateTime.utc_now(),
-      entities: %{},
-      system_state: get_system_state(),
-      metadata: %{
-        version: "1.0",
-        include_history: include_history
+    # Validate entities parameter
+    with :ok <- validate_entities_param(entities),
+         {:ok, system_state} <- safe_get_system_state() do
+      snapshot = %{
+        snapshot_id: Ecto.UUID.generate(),
+        created_at: DateTime.utc_now(),
+        entities: %{},
+        system_state: system_state,
+        metadata: %{
+          version: "1.0",
+          include_history: include_history
+        }
       }
-    }
 
-    # Add entity snapshots based on selection
-    entities_data =
-      case entities do
-        :all ->
-          %{
-            societies: capture_all_societies(include_history),
-            agents: capture_all_agents(include_history),
-            blackboard: capture_blackboard_state(include_history)
-          }
+      # Add entity snapshots based on selection
+      entities_data =
+        case entities do
+          :all ->
+            %{
+              societies: capture_all_societies(include_history),
+              agents: capture_all_agents(include_history),
+              blackboard: capture_blackboard_state(include_history)
+            }
 
-        entity_list when is_list(entity_list) ->
-          Enum.reduce(entity_list, %{}, fn {type, id}, acc ->
-            case observe(type, id) do
-              {:ok, entity_snapshot} ->
-                type_key = safe_entity_type_plural(type)
-                Map.update(acc, type_key, [entity_snapshot], &[entity_snapshot | &1])
+          entity_list when is_list(entity_list) ->
+            Enum.reduce(entity_list, %{}, fn {type, id}, acc ->
+              case observe(type, id) do
+                {:ok, entity_snapshot} ->
+                  type_key = safe_entity_type_plural(type)
+                  Map.update(acc, type_key, [entity_snapshot], &[entity_snapshot | &1])
 
-              {:error, _} ->
-                acc
-            end
-          end)
-      end
+                {:error, _} ->
+                  acc
+              end
+            end)
+        end
 
-    final_snapshot = Map.put(snapshot, :entities, entities_data)
+      final_snapshot = Map.put(snapshot, :entities, entities_data)
 
-    {:ok, final_snapshot}
+      {:ok, final_snapshot}
+    end
+  end
+
+  # Validates the entities parameter
+  defp validate_entities_param(:all), do: :ok
+
+  defp validate_entities_param(list) when is_list(list) do
+    if Enum.all?(list, fn
+         {_type, _id} -> true
+         _ -> false
+       end) do
+      :ok
+    else
+      {:error, :invalid_entities}
+    end
+  end
+
+  defp validate_entities_param(_), do: {:error, :invalid_entities}
+
+  # Safely get system state with error handling
+  defp safe_get_system_state do
+    try do
+      {:ok, get_system_state()}
+    rescue
+      e -> {:error, {:system_state_error, e}}
+    end
   end
 
   @doc """
