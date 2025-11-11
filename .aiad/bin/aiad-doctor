@@ -1,0 +1,219 @@
+#!/usr/bin/env elixir
+
+# AIAD Doctor - Health check and diagnostics CLI
+# Usage: ./bin/aiad-doctor [options]
+
+defmodule AIAD.Doctor.CLI do
+  def main(args) do
+    {opts, _, _} = OptionParser.parse(args,
+      switches: [
+        verbose: :boolean,
+        json: :boolean,
+        help: :boolean,
+        base_path: :string
+      ],
+      aliases: [
+        v: :verbose,
+        h: :help,
+        p: :base_path
+      ]
+    )
+
+    cond do
+      opts[:help] ->
+        print_help()
+        System.halt(0)
+
+      true ->
+        run_doctor(opts)
+    end
+  end
+
+  defp run_doctor(opts) do
+    base_path = opts[:base_path] || ".aiad"
+    verbose = opts[:verbose] || false
+    json_output = opts[:json] || false
+
+    # Load required modules
+    load_modules(base_path)
+
+    # Run health check
+    {:ok, report} = AIAD.Doctor.check_all(base_path: base_path, verbose: verbose)
+
+    if json_output do
+      # Output as JSON
+      json = AIAD.JSON.encode(report)
+      IO.puts(json)
+    else
+      # Pretty print
+      print_report(report)
+    end
+
+    # Exit with appropriate code
+    exit_code = case report.status do
+      :healthy -> 0
+      :warning -> 1
+      :error -> 2
+      _ -> 3
+    end
+
+    System.halt(exit_code)
+  end
+
+  defp load_modules(base_path) do
+    # Load AIAD modules
+    lib_path = Path.join(base_path, "lib")
+
+    modules = [
+      "json.ex",
+      "builder.ex",
+      "loader.ex",
+      "bootstrap.ex",
+      "detection.ex",
+      "bridge/parser.ex",
+      "bridge/merger.ex",
+      "doctor.ex"
+    ]
+
+    Enum.each(modules, fn mod ->
+      path = Path.join(lib_path, mod)
+      if File.exists?(path) do
+        Code.require_file(path)
+      end
+    end)
+  end
+
+  defp print_report(report) do
+    IO.puts("\n" <> IO.ANSI.bright() <> "=== AIAD Health Check ===" <> IO.ANSI.reset())
+    IO.puts("")
+
+    # Overall status
+    status_color = case report.status do
+      :healthy -> IO.ANSI.green()
+      :warning -> IO.ANSI.yellow()
+      :error -> IO.ANSI.red()
+      _ -> ""
+    end
+
+    status_icon = case report.status do
+      :healthy -> "✅"
+      :warning -> "⚠️ "
+      :error -> "❌"
+      _ -> "ℹ️ "
+    end
+
+    IO.puts(status_color <> status_icon <> " Overall Status: #{String.upcase(to_string(report.status))}" <> IO.ANSI.reset())
+    IO.puts("Duration: #{report.duration_ms}ms")
+    IO.puts("")
+
+    # Summary
+    IO.puts(IO.ANSI.bright() <> "Summary:" <> IO.ANSI.reset())
+    IO.puts("  Total Checks: #{report.summary.total}")
+    IO.puts("  " <> IO.ANSI.green() <> "✓ Healthy: #{report.summary.healthy}" <> IO.ANSI.reset())
+
+    if report.summary.warnings > 0 do
+      IO.puts("  " <> IO.ANSI.yellow() <> "⚠ Warnings: #{report.summary.warnings}" <> IO.ANSI.reset())
+    end
+
+    if report.summary.errors > 0 do
+      IO.puts("  " <> IO.ANSI.red() <> "✗ Errors: #{report.summary.errors}" <> IO.ANSI.reset())
+    end
+
+    IO.puts("")
+
+    # Check results
+    IO.puts(IO.ANSI.bright() <> "Check Results:" <> IO.ANSI.reset())
+    IO.puts("")
+
+    Enum.each(report.checks, fn {name, result} ->
+      print_check_result(name, result)
+    end)
+
+    IO.puts("")
+  end
+
+  defp print_check_result(name, result) do
+    status_symbol = case result.status do
+      s when s in [:healthy, :excellent, :info] -> IO.ANSI.green() <> "✓" <> IO.ANSI.reset()
+      s when s in [:warning, :slow] -> IO.ANSI.yellow() <> "⚠" <> IO.ANSI.reset()
+      :error -> IO.ANSI.red() <> "✗" <> IO.ANSI.reset()
+      _ -> "·"
+    end
+
+    IO.puts("#{status_symbol} #{format_name(name)}: #{result.message}")
+
+    if Map.has_key?(result, :details) and is_map(result.details) do
+      print_details(result.details, "  ")
+    end
+
+    if Map.has_key?(result, :fixes) and result.fixes != [] do
+      IO.puts("  " <> IO.ANSI.cyan() <> "Fixes:" <> IO.ANSI.reset())
+      Enum.each(result.fixes, fn fix ->
+        IO.puts("    - #{fix}")
+      end)
+    end
+
+    IO.puts("")
+  end
+
+  defp print_details(details, indent) do
+    Enum.each(details, fn {key, value} ->
+      case value do
+        v when is_map(v) ->
+          IO.puts("#{indent}#{key}:")
+          print_details(v, indent <> "  ")
+        v when is_list(v) and length(v) < 5 ->
+          IO.puts("#{indent}#{key}: #{inspect(v)}")
+        v when is_list(v) ->
+          IO.puts("#{indent}#{key}: [#{length(v)} items]")
+        v ->
+          IO.puts("#{indent}#{key}: #{v}")
+      end
+    end)
+  end
+
+  defp format_name(name) do
+    name
+    |> to_string()
+    |> String.capitalize()
+  end
+
+  defp print_help do
+    IO.puts("""
+    AIAD Doctor - Health Check and Diagnostics
+
+    Usage:
+      aiad-doctor [options]
+
+    Options:
+      -h, --help              Show this help message
+      -v, --verbose           Verbose output
+      -p, --base-path PATH    Base path to AIAD directory (default: .aiad)
+      --json                  Output as JSON
+
+    Examples:
+      # Run health check
+      ./bin/aiad-doctor
+
+      # Verbose output
+      ./bin/aiad-doctor --verbose
+
+      # Check different directory
+      ./bin/aiad-doctor --base-path /path/to/.aiad
+
+      # JSON output for automation
+      ./bin/aiad-doctor --json
+
+    Exit Codes:
+      0 - All checks passed (healthy)
+      1 - Warnings detected
+      2 - Errors detected
+      3 - Unknown status
+
+    For more information, see: .aiad/README.md
+    """)
+  end
+end
+
+# Run CLI
+AIAD.Doctor.CLI.main(System.argv())

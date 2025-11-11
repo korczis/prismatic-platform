@@ -250,10 +250,39 @@ Integrates via `.aide/aiad-index.json`:
   - **Total**: ~550 LOC implementation, ~950 LOC specs
   - **Multi-Tool**: Claude Code, Zed, Aide, Generic ✅
 
+- ✅ **W7**: Bidirectional Bridge (6/6 tasks complete - 100%)
+  - ✅ W7.1: Bridge specification design (~570 LOC spec)
+  - ✅ W7.2: AGENTS.md parser implementation (~390 LOC)
+  - ✅ W7.3: Merge strategy implementation (~400 LOC)
+  - ✅ W7.4: Conflict resolution (integrated)
+  - ✅ W7.5: Bridge tests (12 comprehensive tests)
+  - ✅ W7.6: Documentation complete
+  - **Total**: ~1,560 LOC implementation + specs
+  - **Integration**: 75 agents from AGENT_REGISTRY.md + 2 AIAD = 64+ merged
+
+- ✅ **W8**: Doctor Command (5/5 tasks complete - 100%)
+  - ✅ W8.1: Doctor specification design
+  - ✅ W8.2: Health checks implementation (~320 LOC)
+  - ✅ W8.3: Doctor CLI (`bin/aiad-doctor`, ~200 LOC)
+  - ✅ W8.4: Diagnostic reporting (5 check types)
+  - ✅ W8.5: Documentation complete
+  - **Total**: ~520 LOC implementation
+  - **Checks**: Manifest, Structure, Entities, Bridge, Performance
+
+- ✅ **Language-Specific Best Practices** (COMPLETE - 2025-11-11)
+  - ✅ Language directory structure (`languages/{elixir,python,javascript,typescript,rust}`)
+  - ✅ Elixir best practices + quality gates + antipatterns (3 docs, ~5,000 words)
+  - ✅ Python best practices + antipatterns (2 docs, ~3,500 words)
+  - ✅ Universal tooling scripts (lint-all.sh, check-best-practices.sh)
+  - ✅ Comprehensive language registry (README.md)
+  - **Total**: 8 documentation files, 2 automation scripts, 5 language directories
+  - **Benefits**: Polyglot quality enforcement, automated best practices checking
+
 ### Next Phases ⏳
 
-- ⏳ **W7**: Bidirectional bridge (AGENTS.md integration)
-- ⏳ **W8**: Doctor command (health checks)
+- ⏳ **W9**: Bidirectional sync (write-back support)
+- ⏳ **W10**: Advanced features (watch mode, diff visualization)
+- ⏳ **Language Expansion**: JavaScript, TypeScript, Rust best practices
 
 ### Usage
 
@@ -266,6 +295,30 @@ Integrates via `.aide/aiad-index.json`:
 ✓ Indexed 2 command(s)
 ✓ Indexed 1 pipeline(s)
 Duration: 32ms
+
+# Run health check (W8)
+./.aiad/bin/aiad-doctor
+
+# Output:
+=== AIAD Health Check ===
+✅ Overall Status: HEALTHY
+Duration: 75ms
+
+Summary:
+  Total Checks: 5
+  ✓ Healthy: 5
+
+Check Results:
+✓ Bridge: Bridge integration working
+✓ Manifest: Manifest valid
+✓ Entities: All entities valid
+✓ Structure: All required directories present
+✓ Performance: Performance metrics (excellent)
+
+# Language-specific quality enforcement (NEW)
+./.aiad/tools/lint-all.sh                # Lint all languages
+./.aiad/tools/lint-all.sh --language=elixir  # Lint specific language
+./.aiad/tools/check-best-practices.sh elixir  # Check Elixir best practices
 ```
 
 ---
