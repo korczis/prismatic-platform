@@ -184,7 +184,7 @@ quality:gates:summary:
     - echo "✅ All quality gates passed!"
     - echo ""
     - echo "Quality Score Summary:"
-    - echo "  ✓ Compilation (dev/test/prod): PASSED"
+    - echo "  ✓ Compilation (dev/test): PASSED"
     - echo "  ✓ Credo strict mode: PASSED"
     - echo "  ✓ Code formatting: PASSED"
     - echo "  ✓ Memory safety: PASSED"
