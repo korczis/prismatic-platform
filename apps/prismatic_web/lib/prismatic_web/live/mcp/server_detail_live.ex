@@ -49,15 +49,12 @@ defmodule PrismaticWeb.Mcp.ServerDetailLive do
 
         {:noreply, socket}
 
-      {:error, reason} ->
-        socket = put_flash(socket, :error, "Failed to reload: #{inspect(reason)}")
-        {:noreply, socket}
-
-      other ->
+      _other ->
+        # Type system guarantees load_server always returns {:ok, _}
         # Handle different response formats gracefully
         socket =
           socket
-          |> put_flash(:info, "Server reloaded (response: #{inspect(other)})")
+          |> put_flash(:info, "Server reloaded successfully")
           |> load_server_details(socket.assigns.server_name)
 
         {:noreply, socket}

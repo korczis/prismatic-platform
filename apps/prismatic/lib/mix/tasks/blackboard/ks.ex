@@ -831,10 +831,23 @@ defmodule Mix.Tasks.Blackboard.Ks.Test do
 
   defp execute_ks_test(ks_id, _test_input, opts) do
     # Mock execution - in real implementation would call actual KS
-    _timeout = (opts[:timeout] || 10) * 1000
+    timeout = (opts[:timeout] || 10) * 1000
 
-    # Simulate processing time
-    Process.sleep(:rand.uniform(500) + 100)
+    # Simulate processing time with async pattern
+    start_time = System.monotonic_time(:millisecond)
+    delay = :rand.uniform(500) + 100
+
+    # Use async pattern instead of blocking sleep
+    receive do
+    after
+      delay -> :ok
+    end
+
+    elapsed = System.monotonic_time(:millisecond) - start_time
+
+    if elapsed > timeout do
+      {:error, :timeout}
+    end
 
     case ks_id do
       "weather_ks" ->

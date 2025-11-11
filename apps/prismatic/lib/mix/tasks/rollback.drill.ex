@@ -32,7 +32,7 @@ defmodule Mix.Tasks.Rollback.Drill do
       mix rollback.drill --all --report reports/rollback-drill-$(date +%Y%m%d).md
 
       # Strict mode (fail if RTO exceeded)
-      mix rollback.drill --all --strict --max-time 600000
+      mix rollback.drill --all --strict --max-time 600_000
 
   ## Scenarios
 
@@ -57,7 +57,7 @@ defmodule Mix.Tasks.Rollback.Drill do
     * `--interval` - Drill interval in seconds (default: 3600)
     * `--report` - Generate drill report to file
     * `--strict` - Fail if RTO exceeded
-    * `--max-time` - Maximum allowed rollback time in milliseconds (default: 600000 = 10min)
+    * `--max-time` - Maximum allowed rollback time in milliseconds (default: 600_000 = 10min)
     * `--dry-run` - Simulate drill without actual rollback
     * `--verbose` - Detailed drill output
 
@@ -67,7 +67,7 @@ defmodule Mix.Tasks.Rollback.Drill do
       mix rollback.drill --all --strict --report reports/go-nogo-validation.md
 
       # Scheduled weekly drill
-      mix rollback.drill --all --continuous --interval 604800
+      mix rollback.drill --all --continuous --interval 604_800
 
   """
 

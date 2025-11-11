@@ -54,9 +54,10 @@ defmodule PrismaticCzechCourts.MixProject do
       {:ex_machina, "~> 2.7", only: :test},
       {:mox, "~> 1.1", only: :test}
 
-      # Search (PLAT-1224: HTTPoison conflict with OpenAI dependency)
-      # TODO: Re-enable when OpenAI library supports newer HTTPoison
-      # {:meilisearch, "~> 0.20"}
+      # Search dependency disabled due to HTTPoison version conflict
+      # The meilisearch library requires HTTPoison ~> 1.8 but the platform uses 2.2.3
+      # Reference: PLAT-1224 - HTTPoison conflict with OpenAI dependency
+      # {:meilisearch, "~> 0.20.0"}
     ]
   end
 end

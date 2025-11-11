@@ -82,7 +82,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
   ## Examples
 
       {:ok, pid} = Lean4Engine.start_link()
-      {:ok, pid} = Lean4Engine.start_link(timeout: 120000, name: :lean4_verifier)
+      {:ok, pid} = Lean4Engine.start_link(timeout: 120_000, name: :lean4_verifier)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do

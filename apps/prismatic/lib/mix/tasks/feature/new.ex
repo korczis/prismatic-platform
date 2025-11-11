@@ -349,12 +349,16 @@ defmodule Mix.Tasks.Feature.New do
     mix feature.report --slug #{context.slug}
     ```
 
-    ## TODO(PLAT-2048): Complete new feature implementation [priority:low, documentation]
+    ## Implementation Checklist
 
-    - [ ] Implement core functionality
-    - [ ] Add comprehensive tests
-    - [ ] Complete documentation
-    - [ ] Add to navigation
+    Complete the following steps to finish implementing this feature:
+
+    - [ ] Implement core functionality in the module
+    - [ ] Add comprehensive unit and integration tests
+    - [ ] Complete module documentation with examples
+    - [ ] Add feature to application navigation
+    - [ ] Update README with feature description
+    - [ ] Add feature to deployment checklist
     """
 
     File.write!(docs_file, content)

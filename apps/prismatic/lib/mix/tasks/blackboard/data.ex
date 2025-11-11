@@ -83,18 +83,62 @@ defmodule Mix.Tasks.Blackboard.Export do
     output_file =
       opts[:output] || "blackboard_export_#{DateTime.to_unix(DateTime.utc_now())}.json"
 
-    format = String.to_atom(opts[:format] || "json")
+    format =
+      case opts[:format] || "json" do
+        "json" -> :json
+        "msgpack" -> :msgpack
+        "etf" -> :etf
+        other -> raise "Invalid format: #{other}. Valid formats: json, msgpack, etf"
+      end
 
     include_types =
       if opts[:include] do
-        opts[:include] |> String.split(",") |> Enum.map(&String.to_atom(String.trim(&1)))
+        opts[:include]
+        |> String.split(",")
+        |> Enum.map(fn type ->
+          case String.trim(type) do
+            "frames" ->
+              :frames
+
+            "ks" ->
+              :ks
+
+            "transcripts" ->
+              :transcripts
+
+            "config" ->
+              :config
+
+            other ->
+              raise "Invalid include type: #{other}. Valid types: frames, ks, transcripts, config"
+          end
+        end)
       else
         [:frames, :ks, :transcripts, :config]
       end
 
     exclude_types =
       if opts[:exclude] do
-        opts[:exclude] |> String.split(",") |> Enum.map(&String.to_atom(String.trim(&1)))
+        opts[:exclude]
+        |> String.split(",")
+        |> Enum.map(fn type ->
+          case String.trim(type) do
+            "frames" ->
+              :frames
+
+            "ks" ->
+              :ks
+
+            "transcripts" ->
+              :transcripts
+
+            "config" ->
+              :config
+
+            other ->
+              raise "Invalid exclude type: #{other}. Valid types: frames, ks, transcripts, config"
+          end
+        end)
       else
         []
       end
@@ -442,14 +486,52 @@ defmodule Mix.Tasks.Blackboard.Import do
   defp build_import_config(opts) do
     include_types =
       if opts[:include] do
-        opts[:include] |> String.split(",") |> Enum.map(&String.to_atom(String.trim(&1)))
+        opts[:include]
+        |> String.split(",")
+        |> Enum.map(fn type ->
+          case String.trim(type) do
+            "frames" ->
+              :frames
+
+            "ks" ->
+              :ks
+
+            "transcripts" ->
+              :transcripts
+
+            "config" ->
+              :config
+
+            other ->
+              raise "Invalid include type: #{other}. Valid types: frames, ks, transcripts, config"
+          end
+        end)
       else
         [:frames, :ks, :transcripts, :config]
       end
 
     exclude_types =
       if opts[:exclude] do
-        opts[:exclude] |> String.split(",") |> Enum.map(&String.to_atom(String.trim(&1)))
+        opts[:exclude]
+        |> String.split(",")
+        |> Enum.map(fn type ->
+          case String.trim(type) do
+            "frames" ->
+              :frames
+
+            "ks" ->
+              :ks
+
+            "transcripts" ->
+              :transcripts
+
+            "config" ->
+              :config
+
+            other ->
+              raise "Invalid exclude type: #{other}. Valid types: frames, ks, transcripts, config"
+          end
+        end)
       else
         []
       end
@@ -458,7 +540,15 @@ defmodule Mix.Tasks.Blackboard.Import do
 
     %{
       file: opts[:file],
-      format: if(opts[:format], do: String.to_atom(opts[:format])),
+      format:
+        if opts[:format] do
+          case opts[:format] do
+            "json" -> :json
+            "msgpack" -> :msgpack
+            "etf" -> :etf
+            other -> raise "Invalid format: #{other}. Valid formats: json, msgpack, etf"
+          end
+        end,
       data_types: data_types,
       decompress: opts[:decompress] || false,
       decrypt: opts[:decrypt] || false,
@@ -807,7 +897,26 @@ defmodule Mix.Tasks.Blackboard.Backup do
 
     include_types =
       if opts[:include] do
-        opts[:include] |> String.split(",") |> Enum.map(&String.to_atom(String.trim(&1)))
+        opts[:include]
+        |> String.split(",")
+        |> Enum.map(fn type ->
+          case String.trim(type) do
+            "frames" ->
+              :frames
+
+            "ks" ->
+              :ks
+
+            "transcripts" ->
+              :transcripts
+
+            "config" ->
+              :config
+
+            other ->
+              raise "Invalid include type: #{other}. Valid types: frames, ks, transcripts, config"
+          end
+        end)
       else
         [:frames, :ks, :transcripts, :config]
       end

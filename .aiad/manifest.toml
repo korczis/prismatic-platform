@@ -1,0 +1,45 @@
+# Prismatic Platform - AIAD Manifest
+# AI-Assisted Development Orchestration Layer
+
+[project]
+name = "Prismatic Platform"
+description = "Unified, trait-based storage abstraction with AI-assisted development orchestration"
+repository = "https://github.com/prismatic/prismatic-platform"
+
+version = "1.0.0"
+
+[kernel.min_requirements]
+llm = "claude-3.5-sonnet"
+mcp = "1.0.0"
+capabilities = [
+  "elixir",
+  "phoenix",
+  "rust-traits",
+  "umbrella-apps"
+]
+
+[autoload]
+enabled = true
+priority = ["aiad", "claude", "agents"]
+
+[adapters]
+enabled = ["claude", "zed", "aide"]
+
+[policies]
+quality = "policies/quality.md"
+security = "policies/security.md"
+allow_bidirectional = false
+
+[telemetry]
+endpoints = [
+  "stdout"
+]
+
+write_back = false
+
+# Prismatic-specific configuration
+[prismatic]
+agent_registry = ".claude/AGENT_REGISTRY.md"
+command_registry = ".claude/COMMAND_REGISTRY.md"
+mcp_servers = ".claude/mcp-servers.json"
+session_context = ".claude/session-context"

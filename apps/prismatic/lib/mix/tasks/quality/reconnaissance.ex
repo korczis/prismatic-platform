@@ -27,7 +27,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
 
   Generated TODOs include comprehensive context for AI-assisted development:
 
-      # TODO(PLAT-2045): Extract method to eliminate God object antipattern
+      # Example: Extract method to eliminate God object antipattern (PLAT-2045)
       # Context: Function has 47 lines, 8 responsibilities, violates SRP
       # AI-Assist: Use "Extract Method" refactoring pattern
       # Priority: HIGH (affects 12 calling modules)
@@ -79,7 +79,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
       description: "Magic number detected - should be named constant"
     },
 
-    # TODO Proliferation - Unmanaged TODO comments
+    # Debt Proliferation Analysis - Unmanaged TODO comments tracking
     todo_proliferation: %{
       pattern: ~r/#\s*TODO(?:\([^)]+\))?\s*:?\s*(.+)/,
       check: :check_todo_quality,

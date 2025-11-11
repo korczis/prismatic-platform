@@ -442,6 +442,38 @@ defmodule Prismatic.MCP.Blackboard do
     GenServer.call(__MODULE__, :stats)
   end
 
+  @doc """
+  Adds a dependency relationship between two entries.
+
+  This function tracks dependencies between entries in the Blackboard, allowing
+  for dependency-aware operations and cascade handling.
+
+  ## Parameters
+
+    * `dependent_key` - The key that depends on another entry (format: "frame:key")
+    * `dependency_key` - The key that the dependent entry relies on (format: "frame:key")
+
+  ## Returns
+
+    * `:ok` if dependency was added successfully
+    * `{:error, reason}` if the operation failed
+
+  ## Examples
+
+      # Add dependency: response depends on request
+      Blackboard.add_dependency("responses:response_123", "requests:request_123")
+      # => :ok
+
+      # Track complex dependencies
+      Blackboard.add_dependency("analysis:report_456", "data:dataset_789")
+      # => :ok
+  """
+  @spec add_dependency(String.t(), String.t()) :: :ok | {:error, term()}
+  def add_dependency(dependent_key, dependency_key)
+      when is_binary(dependent_key) and is_binary(dependency_key) do
+    GenServer.call(__MODULE__, {:add_dependency, dependent_key, dependency_key})
+  end
+
   ## GenServer Callbacks
 
   @impl true
@@ -576,6 +608,12 @@ defmodule Prismatic.MCP.Blackboard do
   def handle_call(:stats, _from, state) do
     stats = do_stats(state)
     {:reply, stats, state}
+  end
+
+  @impl true
+  def handle_call({:add_dependency, dependent_key, dependency_key}, _from, state) do
+    result = do_add_dependency(state, dependent_key, dependency_key)
+    {:reply, result, state}
   end
 
   @impl true
@@ -797,6 +835,49 @@ defmodule Prismatic.MCP.Blackboard do
       uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at),
       config: state.config
     }
+  end
+
+  defp do_add_dependency(state, dependent_key, dependency_key) do
+    # Parse keys to extract frame and key parts
+    with {:ok, dependent_frame, dependent_id} <- parse_dependency_key(dependent_key),
+         {:ok, dependency_frame, dependency_id} <- parse_dependency_key(dependency_key) do
+      # Check if both entries exist
+      case {do_get(state, dependent_frame, dependent_id),
+            do_get(state, dependency_frame, dependency_id)} do
+        {{:ok, _dependent_entry}, {:ok, _dependency_entry}} ->
+          # Store dependency relationship in a special dependencies frame
+          dependency_record = %{
+            dependent: dependent_key,
+            dependency: dependency_key,
+            created_at: DateTime.utc_now()
+          }
+
+          dependency_id = "#{dependent_key}_depends_on_#{dependency_key}"
+          do_put(state, "dependencies", dependency_id, dependency_record, [])
+          :ok
+
+        {{:error, :not_found}, _} ->
+          {:error, :dependent_not_found}
+
+        {_, {:error, :not_found}} ->
+          {:error, :dependency_not_found}
+
+        _ ->
+          {:error, :entries_not_found}
+      end
+    else
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp parse_dependency_key(key) do
+    case String.split(key, ":", parts: 2) do
+      [frame, id] when frame != "" and id != "" ->
+        {:ok, frame, id}
+
+      _ ->
+        {:error, :invalid_key_format}
+    end
   end
 
   defp do_cleanup_expired(state) do

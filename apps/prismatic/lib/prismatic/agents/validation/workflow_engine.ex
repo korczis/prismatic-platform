@@ -24,7 +24,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
         version: "1.0.0",
         execution_strategy: "adaptive",
         consciousness_level: "l6_abstraction",
-        timeout_ms: 1800000,
+        timeout_ms: 1_800_000,
         min_confidence: 0.8,
         steps: [
           %{
@@ -33,7 +33,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
             task_type: "validate_investigation",
             priority: "critical",
             required: true,
-            timeout_ms: 300000,
+            timeout_ms: 300_000,
             depends_on: [],
             conditions: %{
               "prolog_validation" => true
@@ -45,7 +45,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
             task_type: "verify_investigation",
             priority: "critical",
             required: true,
-            timeout_ms: 600000,
+            timeout_ms: 600_000,
             depends_on: ["prolog_validation"],
             conditions: %{
               "lean4_proofs" => true,
@@ -58,7 +58,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
             task_type: "validate_investigation",
             priority: "high",
             required: true,
-            timeout_ms: 300000,
+            timeout_ms: 300_000,
             depends_on: [],
             conditions: %{
               "nabla_confidence" => true
@@ -70,7 +70,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
             task_type: "meta_analysis",
             priority: "normal",
             required: false,
-            timeout_ms: 180000,
+            timeout_ms: 180_000,
             depends_on: ["prolog_validation", "lean4_verification", "nabla_confidence"],
             conditions: %{
               "include_meta_analysis" => true,

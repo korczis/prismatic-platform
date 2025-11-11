@@ -35,6 +35,11 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
                      emit_telemetry: true
                    )
 
+  # Type definitions
+  @type report_id :: String.t()
+  @type report_attrs :: map()
+  @type user_id :: String.t()
+
   ## Report CRUD Operations
 
   @doc """
@@ -47,6 +52,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   - `:analyst` - Filter by analyst
   - `:date_range` - Filter by date range
   """
+  @spec list_reports(keyword()) :: [OsintReport.t()]
   def list_reports(opts \\ []) do
     # Query the actual storage backend
     query =
@@ -73,6 +79,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   Gets a single OSINT report by ID.
   Raises an exception if the report is not found.
   """
+  @spec get_report!(report_id()) :: OsintReport.t()
   def get_report!(id) do
     case PrismaticStorage.get(@reports_adapter, id) do
       {:ok, %OsintReport{} = report} -> report
@@ -85,6 +92,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   Gets a single OSINT report by ID.
   Returns nil if the report is not found.
   """
+  @spec get_report(report_id()) :: OsintReport.t() | nil
   def get_report(id) do
     case PrismaticStorage.get(@reports_adapter, id) do
       {:ok, %OsintReport{} = report} -> report
@@ -108,6 +116,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   - `:tags` - List of tags
   - `:deadline` - Report deadline
   """
+  @spec create_report(report_attrs()) :: {:ok, OsintReport.t()} | {:error, String.t()}
   def create_report(attrs \\ %{}) do
     with {:ok, title} <- validate_required_field(attrs, "title"),
          {:ok, analyst} <- validate_required_field(attrs, "analyst"),
@@ -153,6 +162,8 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   Updates an existing OSINT report with new attributes.
   Maintains version control and audit trail.
   """
+  @spec update_report(report_id() | OsintReport.t(), report_attrs(), user_id()) ::
+          {:ok, OsintReport.t()} | {:error, String.t()}
   def update_report(report_id, attrs, modified_by \\ "system")
 
   def update_report(report_id, attrs, modified_by) when is_binary(report_id) do
@@ -189,6 +200,8 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Deletes an OSINT report (performs soft delete by archiving).
   """
+  @spec delete_report(report_id() | OsintReport.t(), user_id()) ::
+          {:ok, OsintReport.t()} | {:error, String.t()}
   def delete_report(report_id, deleted_by \\ "system")
 
   def delete_report(report_id, deleted_by) when is_binary(report_id) do
@@ -219,6 +232,8 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   Permanently deletes an OSINT report (hard delete).
   Use with caution - this cannot be undone.
   """
+  @spec permanently_delete_report(report_id(), user_id()) ::
+          {:ok, :deleted} | {:error, String.t()}
   def permanently_delete_report(report_id, deleted_by \\ "system") do
     case PrismaticStorage.delete(@reports_adapter, report_id) do
       :ok ->
@@ -252,6 +267,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   - `:limit` - Maximum results to return
   - `:offset` - Results offset for pagination
   """
+  @spec search_reports(String.t() | nil, map()) :: [OsintReport.t()]
   def search_reports(query_text \\ nil, filters \\ %{}) do
     # Build search criteria
     criteria =
@@ -281,6 +297,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Advanced search with complex criteria and ranking.
   """
+  @spec advanced_search(map()) :: {:ok, [OsintReport.t()]}
   def advanced_search(criteria) do
     # advanced_search always returns {:ok, reports}
     {:ok, reports} = OsintReports.advanced_search(@reports_adapter, criteria)
@@ -290,6 +307,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Gets recent reports with optional limit.
   """
+  @spec get_recent_reports(integer()) :: [OsintReport.t()]
   def get_recent_reports(limit \\ 10) do
     [limit: limit]
     |> list_reports()
@@ -299,6 +317,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Gets reports by analyst.
   """
+  @spec get_reports_by_analyst(String.t(), keyword()) :: [OsintReport.t()]
   def get_reports_by_analyst(analyst, opts \\ []) do
     list_reports([analyst: analyst] ++ opts)
   end
@@ -306,6 +325,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Gets reports by status.
   """
+  @spec get_reports_by_status(String.t(), keyword()) :: [OsintReport.t()]
   def get_reports_by_status(status, opts \\ []) do
     list_reports([status: status] ++ opts)
   end
@@ -315,6 +335,8 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Adds a finding to an existing report.
   """
+  @spec add_finding(report_id(), map(), user_id()) ::
+          {:ok, OsintReport.t()} | {:error, String.t()}
   def add_finding(report_id, finding_attrs, _added_by \\ "system") do
     case get_report(report_id) do
       nil ->
@@ -345,6 +367,8 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Updates report status.
   """
+  @spec update_status(report_id(), String.t(), user_id()) ::
+          {:ok, OsintReport.t()} | {:error, String.t()}
   def update_status(report_id, new_status, modified_by \\ "system") do
     case get_report(report_id) do
       nil ->
@@ -363,6 +387,8 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Creates a new version of a report.
   """
+  @spec create_version(report_id(), String.t(), String.t(), user_id()) ::
+          {:ok, OsintReport.t()} | {:error, String.t()}
   def create_version(report_id, new_version, change_summary, changed_by \\ "system") do
     case get_report(report_id) do
       nil ->
@@ -384,6 +410,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Exports reports in various formats with redaction support.
   """
+  @spec export_reports([report_id()], atom(), keyword()) :: {:ok, binary()} | {:error, term()}
   def export_reports(report_ids, format, opts \\ []) do
     OsintReports.export_reports(@reports_adapter, report_ids, format, opts)
   end
@@ -391,6 +418,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Exports a single report.
   """
+  @spec export_report(report_id(), atom(), keyword()) :: {:ok, binary()} | {:error, term()}
   def export_report(report_id, format, opts \\ []) do
     export_reports([report_id], format, opts)
   end
@@ -400,6 +428,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Gets report statistics.
   """
+  @spec get_report_statistics() :: map()
   def get_report_statistics do
     case PrismaticStorage.query(@reports_adapter, :all) do
       {:ok, reports} ->
@@ -429,13 +458,17 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Gets completion metrics for the dashboard.
   """
+  @spec get_completion_metrics() :: map()
   def get_completion_metrics do
-    # TODO(PLAT-319): Implement PrismaticStorage.aggregate/3 function [priority:medium, backend_features]
-    # case PrismaticStorage.aggregate(@reports_adapter, :all, :average_completion) do
-    #   {:ok, avg_completion} -> %{average_completion: avg_completion}
-    #   {:error, _reason} -> %{average_completion: 0.0}
-    # end
-    %{average_completion: 0.0}
+    if function_exported?(PrismaticStorage, :aggregate, 3) do
+      case apply(PrismaticStorage, :aggregate, [@reports_adapter, :all, :average_completion]) do
+        {:ok, avg_completion} -> %{average_completion: avg_completion}
+        {:error, _reason} -> %{average_completion: 0.0}
+      end
+    else
+      # Fallback implementation when PrismaticStorage.aggregate/3 is not available
+      %{average_completion: 0.0}
+    end
   end
 
   ## Investigation Management

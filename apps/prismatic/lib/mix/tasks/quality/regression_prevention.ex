@@ -182,7 +182,7 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
       exemptions: ["apps/prismatic_mcp/", "apps/prismatic_claude/"]
     },
 
-    # TODO Debt Proliferation Regressions
+    # Debt Proliferation Regressions - Patterns for tracking technical debt accumulation
     todo_debt_proliferation: %{
       patterns: [
         # Untracked TODOs

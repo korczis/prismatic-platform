@@ -76,35 +76,73 @@ defmodule PrismaticWebWeb.UnifiedConsoleLiveTest do
   # =============================================================================
 
   setup do
-    # TODO ELIMINATION: PLAT-1287 - Implement tab-specific data loading
-    # Set up tab-specific configuration for different console sections
+    # Tab-specific data loading configuration for different console sections
     tab_configs = %{
       "overview" => %{
         refresh_interval: 5000,
         data_sources: [:societies, :mcp, :blackboard, :health],
-        priority: :high
+        priority: :high,
+        data_loader: &load_overview_data/1
       },
       "societies" => %{
         refresh_interval: 10_000,
         data_sources: [:societies, :audit],
-        priority: :medium
+        priority: :medium,
+        data_loader: &load_societies_data/1
       },
       "mcp" => %{
         refresh_interval: 15_000,
         data_sources: [:mcp, :blackboard],
-        priority: :medium
+        priority: :medium,
+        data_loader: &load_mcp_data/1
       },
       "alerts" => %{
         refresh_interval: 3000,
         data_sources: [:health, :quality_gates],
-        priority: :critical
+        priority: :critical,
+        data_loader: &load_alerts_data/1
       }
     }
 
     # Store tab configs in process dictionary for access during tests
     Process.put(:tab_configs, tab_configs)
 
+    # Mock data loaders for testing
     {:ok, tab_configs: tab_configs}
+  end
+
+  # Data loader functions for tab-specific data
+  defp load_overview_data(_config) do
+    %{
+      societies_count: 5,
+      mcp_status: :healthy,
+      blackboard_entries: 42,
+      system_health: %{status: :operational, uptime: 86_400}
+    }
+  end
+
+  defp load_societies_data(_config) do
+    %{
+      active_societies: 3,
+      total_societies: 5,
+      recent_activities: ["Society Alpha created", "Society Beta updated"]
+    }
+  end
+
+  defp load_mcp_data(_config) do
+    %{
+      connected_servers: 4,
+      active_tools: 27,
+      blackboard_stats: %{entries: 42, frames: 8}
+    }
+  end
+
+  defp load_alerts_data(_config) do
+    %{
+      critical_alerts: 0,
+      warnings: 2,
+      recent_alerts: ["Quality gate warning", "Performance threshold exceeded"]
+    }
   end
 
   # =============================================================================

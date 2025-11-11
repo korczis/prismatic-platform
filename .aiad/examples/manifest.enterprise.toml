@@ -1,0 +1,53 @@
+# Enterprise AIAD Manifest
+# Full-featured configuration with all capabilities
+
+[project]
+name = "enterprise-project"
+description = "Enterprise-grade project with comprehensive AIAD orchestration"
+repository = "https://github.com/enterprise/main-project"
+
+version = "2.1.0"
+
+[kernel.min_requirements]
+llm = "claude-3.5-sonnet"
+mcp = "1.0.0"
+capabilities = [
+  "elixir",
+  "phoenix",
+  "rust",
+  "typescript",
+  "docker",
+  "kubernetes"
+]
+
+[autoload]
+enabled = true
+priority = ["aiad", "claude", "agents", "zed", "aide"]
+
+[adapters]
+enabled = ["claude", "zed", "aide"]
+
+[policies]
+quality = "policies/quality.md"
+security = "policies/security.md"
+compliance = "policies/compliance.md"
+allow_bidirectional = true
+
+[telemetry]
+endpoints = [
+  "stdout",
+  "http://telemetry.example.com/aiad",
+  "file://logs/aiad-telemetry.jsonl"
+]
+
+[governance]
+approval_required = true
+audit_log = true
+version_lock = true
+
+[performance]
+cache_enabled = true
+incremental_build = true
+parallel_indexing = true
+
+write_back = true

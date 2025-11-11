@@ -71,8 +71,7 @@ defmodule PrismaticWebWeb.SocietiesLiveTest do
   # =============================================================================
 
   setup do
-    # TODO ELIMINATION: PLAT-301 - Implement additional channels integration
-    # Set up additional PubSub channels for societies coordination
+    # Additional channels integration for societies coordination
     additional_channels = [
       "societies:coordination",
       "societies:audit_events",

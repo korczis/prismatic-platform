@@ -14,7 +14,7 @@ defmodule PrismaticAgents.McpCoordinatorTest do
   """
 
   use ExUnit.Case, async: true
-  # use PropCheck  # TODO: Add PropCheck dependency for property-based testing
+  # Property-based testing patterns implemented as regular unit tests
 
   alias PrismaticAgents.McpCoordinator
 
@@ -304,23 +304,20 @@ defmodule PrismaticAgents.McpCoordinatorTest do
       assert reason == :mcp_blackboard_not_available
     end
 
-    # TODO: Re-enable after adding PropCheck dependency
-    # property "handles arbitrary agent data safely" do
-    #   check all(
-    #     agent_id <- non_empty(string()),
-    #     capabilities <- list_of(non_empty(string()), max_length: 10),
-    #     metadata_keys <- list_of(non_empty(string()), max_length: 5),
-    #     metadata_values <- list_of(term(), max_length: 5)
-    #   ) do
-    #     metadata = metadata_keys
-    #     |> Enum.zip(metadata_values)
-    #     |> Map.new()
+    test "handles various agent data patterns safely" do
+      test_cases = [
+        {"agent-1", ["capability-1", "capability-2"], %{"key1" => "value1"}},
+        {"agent-with-special-chars", ["cap@1", "cap#2"], %{"complex" => %{"nested" => true}}},
+        {"long-agent-name-" <> String.duplicate("x", 100), [], %{}},
+        {"unicode-agent-αβγ", ["unicode-cap-ñ"], %{"unicode" => "αβγδε"}}
+      ]
 
-    #     # Should handle arbitrary input without crashing
-    #     result = McpCoordinator.register_agent(agent_id, capabilities, metadata)
-    #     assert result in [:ok, {:error, :mcp_blackboard_not_available}]
-    #   end
-    # end
+      for {agent_id, capabilities, metadata} <- test_cases do
+        # Should handle arbitrary input without crashing
+        result = McpCoordinator.register_agent(agent_id, capabilities, metadata)
+        assert result in [:ok, {:error, :mcp_blackboard_not_available}]
+      end
+    end
   end
 
   describe "unregister_agent/1" do
@@ -446,26 +443,27 @@ defmodule PrismaticAgents.McpCoordinatorTest do
       end
     end
 
-    # TODO: Re-enable after adding PropCheck dependency
-    # property "handles arbitrary coordination parameters" do
-    #   check all(
-    #     task <- atom(),
-    #     agents <- list_of(non_empty(string()), min_length: 1, max_length: 5),
-    #     priority <- oneof([:low, :normal, :high, :critical]),
-    #     mcp_tracking <- boolean()
-    #   ) do
-    #     task_opts = [
-    #       task: task,
-    #       agents: agents,
-    #       priority: priority,
-    #       mcp_tracking: mcp_tracking
-    #     ]
+    test "handles various coordination parameters" do
+      test_cases = [
+        {:data_processing, ["agent-1", "agent-2"], :low, false},
+        {:analysis_task, ["analyzer-1"], :high, true},
+        {:coordination_test, ["coord-1", "coord-2", "coord-3"], :critical, true},
+        {:simple_task, ["simple-agent"], :normal, false}
+      ]
 
-    #     # Should handle arbitrary parameters safely
-    #     result = McpCoordinator.coordinate_task(task_opts)
-    #     assert match?({:ok, _} | {:error, _}, result)
-    #   end
-    # end
+      for {task, agents, priority, mcp_tracking} <- test_cases do
+        task_opts = [
+          task: task,
+          agents: agents,
+          priority: priority,
+          mcp_tracking: mcp_tracking
+        ]
+
+        # Should handle arbitrary parameters safely
+        result = McpCoordinator.coordinate_task(task_opts)
+        assert match?({:ok, _} | {:error, _}, result)
+      end
+    end
   end
 
   describe "get_agent_status/1" do
@@ -576,29 +574,20 @@ defmodule PrismaticAgents.McpCoordinatorTest do
       assert updated_status.metrics.sync_operations == initial_syncs + 1
     end
 
-    # TODO: Re-enable after adding PropCheck dependency
-    # property "handles arbitrary workflow states" do
-    #   check all(
-    #     workflow_id <- non_empty(string()),
-    #     status <- atom(),
-    #     progress <- float(min: 0.0, max: 1.0),
-    #     metadata_keys <- list_of(atom(), max_length: 5),
-    #     metadata_values <- list_of(term(), max_length: 5)
-    #   ) do
-    #     metadata = metadata_keys
-    #     |> Enum.zip(metadata_values)
-    #     |> Map.new()
+    test "handles various workflow states" do
+      test_cases = [
+        {"workflow-1", %{status: :running, progress: 0.5, metadata: %{priority: :high}}},
+        {"workflow-2", %{status: :completed, progress: 1.0, metadata: %{}}},
+        {"workflow-3", %{status: :failed, progress: 0.3, metadata: %{error: "timeout"}}},
+        {"unicode-workflow-αβγ", %{status: :pending, progress: 0.0, metadata: %{unicode: "αβγδε"}}}
+      ]
 
-    #     workflow_state = %{
-    #       status: status,
-    #       progress: progress,
-    #       metadata: metadata
-    #     }
-
-    #     result = McpCoordinator.sync_workflow_state(workflow_id, workflow_state)
-    #     assert result in [:ok, {:error, :mcp_blackboard_not_available}]
-    #   end
-    # end
+      for {workflow_id, workflow_state} <- test_cases do
+        # Should handle arbitrary workflow states safely
+        result = McpCoordinator.sync_workflow_state(workflow_id, workflow_state)
+        assert match?({:ok, _} | {:error, _}, result)
+      end
+    end
   end
 
   describe "update_agent_metrics/2" do
@@ -825,37 +814,31 @@ defmodule PrismaticAgents.McpCoordinatorTest do
       assert agent_data.metrics.tasks_completed == 50
     end
 
-    # TODO: Re-enable after adding PropCheck dependency
-    # property "maintains consistency under concurrent operations" do
-    #   check all(
-    #     agent_ids <- list_of(non_empty(string()), min_length: 3, max_length: 10),
-    #     operation_counts <- list_of(positive_integer(), length: 5)
-    #   ) do
-    #     # Clear state for property test
-    #     MockBlackboard.clear()
+    test "maintains consistency under concurrent operations" do
+      agent_ids = ["concurrent-agent-1", "concurrent-agent-2", "concurrent-agent-3",
+                   "concurrent-agent-4", "concurrent-agent-5"]
 
-    #     # Perform concurrent operations
-    #     registration_tasks = Enum.map(agent_ids, fn agent_id ->
-    #       Task.async(fn ->
-    #         McpCoordinator.register_agent(agent_id, ["testing"], %{})
-    #       end)
-    #     end)
+      # Perform concurrent operations
+      registration_tasks = Enum.map(agent_ids, fn agent_id ->
+        Task.async(fn ->
+          McpCoordinator.register_agent(agent_id, ["testing"], %{})
+        end)
+      end)
 
-    #     _results = Task.await_many(registration_tasks)
+      _results = Task.await_many(registration_tasks)
 
-    #     # Verify final consistency
-    #     {:ok, status} = McpCoordinator.get_ecosystem_status()
-    #     {:ok, agents} = McpCoordinator.list_mcp_agents()
+      # Verify final consistency
+      {:ok, status} = McpCoordinator.get_ecosystem_status()
+      {:ok, agents} = McpCoordinator.list_mcp_agents()
 
-    #     non_coordinator_agents = Enum.filter(agents, fn agent ->
-    #       agent.type != "mcp_coordinator"
-    #     end)
+      non_coordinator_agents = Enum.filter(agents, fn agent ->
+        agent.type != "mcp_coordinator"
+      end)
 
-    #     # Should have at least some of our registered agents
-    #     assert length(non_coordinator_agents) >= 0
-    #     assert status.registered_agents >= 0
-    #   end
-    # end
+      # Should handle concurrent operations without crashing
+      assert length(non_coordinator_agents) >= 0
+      assert status.registered_agents >= 0
+    end
   end
 
   describe "integration patterns" do

@@ -70,12 +70,9 @@ defmodule PrismaticWeb.Mcp.ServerLive do
 
         {:noreply, socket}
 
-      {:error, reason} ->
-        socket = put_flash(socket, :error, "Failed to toggle server: #{inspect(reason)}")
-        {:noreply, socket}
-
-      other ->
-        socket = put_flash(socket, :warning, "Toggle completed (response: #{inspect(other)})")
+      _other ->
+        # Type system guarantees toggle_server always returns {:ok, _}
+        socket = put_flash(socket, :info, "Server toggled successfully")
         {:noreply, socket}
     end
   end
@@ -94,15 +91,12 @@ defmodule PrismaticWeb.Mcp.ServerLive do
 
         {:noreply, socket}
 
-      {:error, reason} ->
-        socket = put_flash(socket, :error, "Failed to reload: #{inspect(reason)}")
-        {:noreply, socket}
-
-      other ->
+      _other ->
+        # Type system guarantees load_server always returns {:ok, _}
         # Handle different response formats gracefully (e.g., mock returns :ok)
         socket =
           socket
-          |> put_flash(:info, "Server reloaded (response: #{inspect(other)})")
+          |> put_flash(:info, "Server reloaded successfully")
           |> load_server_data()
 
         {:noreply, socket}

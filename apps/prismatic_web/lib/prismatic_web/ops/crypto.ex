@@ -467,21 +467,23 @@ defmodule PrismaticWeb.Ops.Crypto do
   # PLAT-1400: Connect to Vault
   defp connect_to_vault(config) do
     # Check if vault library is available
-    # TODO(PLAT-007): Vault module not yet integrated [priority:medium]
-    # When Vault dependency is added, uncomment the code below
-    # if Code.ensure_loaded?(Vault) do
-    #   client =
-    #     Vault.new(
-    #       engine: String.to_existing_atom(config.engine),
-    #       host: config.address,
-    #       auth: Vault.Auth.Token,
-    #       token: config.token,
-    #       namespace: config.namespace
-    #     )
-    #   {:ok, client}
-    # else
-    #   connect_to_vault_http(config)
-    # end
+    # Vault module integration with fallback
+    if Code.ensure_loaded?(Vault) do
+      client =
+        apply(Vault, :new, [
+          [
+            engine: String.to_existing_atom(config.engine),
+            host: config.address,
+            auth: Vault.Auth.Token,
+            token: config.token,
+            namespace: config.namespace
+          ]
+        ])
+
+      {:ok, client}
+    else
+      connect_to_vault_http(config)
+    end
 
     # Use HTTP fallback until Vault dependency is integrated
     connect_to_vault_http(config)
@@ -538,19 +540,16 @@ defmodule PrismaticWeb.Ops.Crypto do
   end
 
   # Using Vault Elixir client
-  defp read_vault_secret(_client, _key_path) do
-    # TODO(PLAT-007): Implement Vault client integration [priority:medium]
-    # Reference: https://hexdocs.pm/vault/Vault.html
-    # When Vault dependency is added, uncomment:
-    # if Code.ensure_loaded?(Vault) do
-    #   case Vault.read(client, key_path) do
-    #     {:ok, data} -> {:ok, data}
-    #     {:error, reason} -> {:error, reason}
-    #   end
-    # else
-    #   {:error, :vault_not_available}
-    # end
-    {:error, :vault_not_available}
+  defp read_vault_secret(client, key_path) do
+    # Vault client integration with fallback to HTTP
+    if Code.ensure_loaded?(Vault) do
+      case apply(Vault, :read, [client, key_path]) do
+        {:ok, data} -> {:ok, data}
+        {:error, reason} -> {:error, reason}
+      end
+    else
+      {:error, :vault_not_available}
+    end
   rescue
     error -> {:error, {:vault_read_failed, error}}
   end

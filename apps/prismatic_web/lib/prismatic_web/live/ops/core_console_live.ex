@@ -12,12 +12,15 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Rendered
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Ops.AuditStore
   alias PrismaticWeb.Ops.CommandBroker
 
   require Logger
 
   @impl true
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time updates
@@ -40,6 +43,8 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   end
 
   @impl true
+  @spec handle_params(map(), String.t(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_params(params, _url, socket) do
     tab = Map.get(params, "tab", "commands")
 
@@ -52,6 +57,8 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   end
 
   @impl true
+  @spec handle_event(String.t(), map(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_event("filter_commands", %{"filters" => filters}, socket) do
     socket =
       socket
@@ -173,6 +180,8 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   end
 
   @impl true
+  @spec handle_info(tuple(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_info({:command_updated, _command}, socket) do
     socket = load_commands(socket)
     {:noreply, socket}
@@ -184,6 +193,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   end
 
   @impl true
+  @spec render(map()) :: Rendered.t()
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={assigns[:current_scope]}>
@@ -267,6 +277,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
   # Component functions
 
+  @spec system_health_badge(map()) :: Rendered.t()
   defp system_health_badge(assigns) do
     ~H"""
     <span class={[
@@ -282,6 +293,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     """
   end
 
+  @spec metrics_summary(map()) :: Rendered.t()
   defp metrics_summary(assigns) do
     ~H"""
     <div class="flex items-center space-x-4 text-sm text-gray-600">
@@ -301,6 +313,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     """
   end
 
+  @spec nav_link(map()) :: Rendered.t()
   defp nav_link(assigns) do
     ~H"""
     <a
@@ -315,6 +328,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     """
   end
 
+  @spec commands_panel(map()) :: Rendered.t()
   defp commands_panel(assigns) do
     ~H"""
     <div class="bg-white rounded-lg shadow-sm">
@@ -380,6 +394,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     """
   end
 
+  @spec commands_filters(map()) :: Rendered.t()
   defp commands_filters(assigns) do
     ~H"""
     <div class="flex items-center space-x-4">
@@ -391,6 +406,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     """
   end
 
+  @spec command_status_badge(map()) :: Rendered.t()
   defp command_status_badge(assigns) do
     ~H"""
     <span class={[
@@ -410,6 +426,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     """
   end
 
+  @spec priority_badge(map()) :: Rendered.t()
   defp priority_badge(assigns) do
     ~H"""
     <span class={[
@@ -426,6 +443,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     """
   end
 
+  @spec command_actions(map()) :: Rendered.t()
   defp command_actions(assigns) do
     ~H"""
     <div class="flex items-center space-x-2">
@@ -460,6 +478,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     """
   end
 
+  @spec command_inspector(map()) :: Rendered.t()
   defp command_inspector(assigns) do
     ~H"""
     <div class="fixed inset-0 overflow-hidden z-50">
@@ -537,6 +556,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     """
   end
 
+  @spec audit_panel(map()) :: Rendered.t()
   defp audit_panel(assigns) do
     ~H"""
     <div class="bg-white rounded-lg shadow-sm p-6">
@@ -546,6 +566,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     """
   end
 
+  @spec policies_panel(map()) :: Rendered.t()
   defp policies_panel(assigns) do
     ~H"""
     <div class="bg-white rounded-lg shadow-sm p-6">
@@ -555,6 +576,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     """
   end
 
+  @spec rbac_panel(map()) :: Rendered.t()
   defp rbac_panel(assigns) do
     ~H"""
     <div class="bg-white rounded-lg shadow-sm p-6">
@@ -566,20 +588,66 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
   # Private functions
 
+  @spec load_commands(Socket.t()) :: Socket.t()
   defp load_commands(socket) do
     filters = socket.assigns.filters
     commands = CommandBroker.list_commands(filters)
     assign(socket, :commands, commands)
   end
 
-  defp maybe_load_tab_data(socket, _tab) do
-    # TODO(PLAT-1287): Load tab-specific data [priority:low, data]
-    socket
+  @spec maybe_load_tab_data(Socket.t(), String.t()) ::
+          Socket.t()
+  defp maybe_load_tab_data(socket, tab) do
+    case tab do
+      "agents" ->
+        agents =
+          if function_exported?(PrismaticAgents, :list_active_agents, 0) do
+            apply(PrismaticAgents, :list_active_agents, [])
+          else
+            Enum.filter(PrismaticAgents.list_agents(), &(&1.status == :active))
+          end
+
+        assign(socket, :tab_data, %{agents: agents})
+
+      "metrics" ->
+        metrics =
+          if function_exported?(PrismaticWeb.Ops, :get_system_metrics, 0) do
+            apply(PrismaticWeb.Ops, :get_system_metrics, [])
+          else
+            %{cpu_usage: 0.0, memory_usage: 0.0, uptime: 0}
+          end
+
+        assign(socket, :tab_data, %{metrics: metrics})
+
+      "logs" ->
+        logs =
+          if function_exported?(PrismaticWeb.Ops, :get_recent_logs, 1) do
+            apply(PrismaticWeb.Ops, :get_recent_logs, [[limit: 100]])
+          else
+            []
+          end
+
+        assign(socket, :tab_data, %{logs: logs})
+
+      "health" ->
+        health =
+          if function_exported?(PrismaticWeb.Ops, :get_health_status, 0) do
+            apply(PrismaticWeb.Ops, :get_health_status, [])
+          else
+            %{status: :unknown, services: []}
+          end
+
+        assign(socket, :tab_data, %{health: health})
+
+      _ ->
+        assign(socket, :tab_data, %{})
+    end
   end
 
   # PLAT-1288: Implement actual health check ✅
   # Performs comprehensive system health checks across all critical services
   # Returns health status with detailed service information
+  @spec get_system_health() :: map()
   defp get_system_health do
     Logger.debug("Performing system health check")
 
@@ -633,6 +701,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   # PLAT-1289: Implement actual metrics collection ✅
   # Collects real-time metrics from the command execution system
   # Queries ETS tables and telemetry data for accurate statistics
+  @spec get_core_metrics() :: map()
   defp get_core_metrics do
     Logger.debug("Collecting core metrics")
 
@@ -671,6 +740,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   end
 
   # Health check helper functions
+  @spec check_database_health() :: :healthy | :unhealthy
   defp check_database_health do
     # Attempt a simple query to verify database connectivity
     case Ecto.Adapters.SQL.query(PrismaticWeb.Repo, "SELECT 1", []) do
@@ -681,18 +751,21 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     _ -> :unhealthy
   end
 
+  @spec check_rve_api_health() :: :healthy | :unhealthy
   defp check_rve_api_health do
     # Placeholder for RVE API health check
     # In production, this would make an HTTP request to the health endpoint
     :healthy
   end
 
+  @spec check_vault_health() :: :healthy | :unhealthy
   defp check_vault_health do
     # Placeholder for Vault health check
     # In production, this would check Vault connectivity
     :healthy
   end
 
+  @spec check_pubsub_health() :: :healthy | :unhealthy
   defp check_pubsub_health do
     # Verify PubSub is running
     if Process.whereis(Prismatic.PubSub), do: :healthy, else: :unhealthy

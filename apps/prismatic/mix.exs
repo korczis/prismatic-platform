@@ -63,6 +63,7 @@ defmodule Prismatic.MixProject do
 
       # Serialization and HTTP
       {:jason, "~> 1.2"},
+      {:msgpax, "~> 2.3"},
       {:swoosh, "~> 1.16"},
       {:req, "~> 0.5"},
       {:floki, ">= 0.36.0"},

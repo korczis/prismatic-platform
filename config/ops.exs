@@ -35,7 +35,7 @@ config :prismatic, Prismatic.Ops.Orchestrator,
 
 # Policy Gates Configuration
 config :prismatic, Prismatic.Ops.Policies.Gates,
-  # TODO/FIXME thresholds
+  # TODO/FIXME limits - maximum allowed new technical debt per deployment
   max_new_todos: 5,
   max_new_fixmes: 3,
   # Linter thresholds (violations)

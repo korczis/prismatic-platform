@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aiad.dev/schemas/command-spec.schema.json",
+  "title": "AIAD Command Specification Schema",
+  "description": "Schema for command specification embedded in .cmd.md files",
+  "type": "object",
+  "required": ["id", "version", "name"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Unique command identifier (e.g., 'estimate')"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$",
+      "description": "Semantic version"
+    },
+    "name": {
+      "type": "string",
+      "description": "Command name (e.g., '/estimate')"
+    },
+    "description": {
+      "type": "string",
+      "description": "Command description"
+    },
+    "usage": {
+      "type": "string",
+      "description": "Usage syntax"
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["string", "integer", "boolean", "array", "object"]
+          },
+          "required": {
+            "type": "boolean",
+            "default": false
+          },
+          "description": {
+            "type": "string"
+          },
+          "default": {
+            "description": "Default value"
+          }
+        }
+      }
+    },
+    "agent": {
+      "type": "string",
+      "description": "Agent ID to execute this command"
+    },
+    "pipeline": {
+      "type": "string",
+      "description": "Pipeline to execute"
+    },
+    "policies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Policies to enforce"
+    }
+  }
+}

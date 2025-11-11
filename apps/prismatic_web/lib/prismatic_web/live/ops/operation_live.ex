@@ -119,11 +119,26 @@ defmodule PrismaticWeb.Ops.OperationLive do
 
   @impl true
   def handle_event("execute_playbook", %{"playbook_id" => playbook_id, "variables" => variables}, socket) do
-    # TODO(PLAT-002): Implement get_playbook/2 and execute_playbook/3 [priority:medium]
-    _ = {playbook_id, variables}
-    socket = put_flash(socket, :info, "Playbook execution feature coming soon")
+    case get_playbook(socket.assigns.current_operation, playbook_id) do
+      {:ok, playbook} ->
+        case execute_playbook(playbook, variables, socket.assigns.current_operation) do
+          {:ok, execution_id} ->
+            socket =
+              socket
+              |> put_flash(:info, "Playbook '#{playbook.name}' started successfully")
+              |> assign(:current_execution, execution_id)
 
-    {:noreply, socket}
+            {:noreply, socket}
+
+          {:error, reason} ->
+            socket = put_flash(socket, :error, "Failed to execute playbook: #{reason}")
+            {:noreply, socket}
+        end
+
+      {:error, :not_found} ->
+        socket = put_flash(socket, :error, "Playbook not found")
+        {:noreply, socket}
+    end
   end
 
   @impl true
@@ -137,14 +152,24 @@ defmodule PrismaticWeb.Ops.OperationLive do
     operation = socket.assigns.operation
     user = socket.assigns.current_user
 
-    # TODO(PLAT-010): Re-enable full case handling when Ops.update_operation is implemented [priority:medium, feature]
-    {:error, :not_implemented} = Ops.update_operation(user, operation, %{assigned_to: user.id})
-    {:noreply, put_flash(socket, :info, "Operation assignment coming soon - feature not yet implemented")}
+    case Ops.update_operation(user, operation, %{assigned_to: user.id}) do
+      {:ok, updated_operation} ->
+        socket =
+          socket
+          |> assign(:operation, updated_operation)
+          |> put_flash(:info, "Operation assigned to you successfully")
 
-    # Future clauses (currently unreachable until backend implementation complete):
-    # {:ok, updated_operation} -> handle success
-    # {:error, :unauthorized} -> handle permission error
-    # {:error, reason} -> handle other errors
+        {:noreply, socket}
+
+      {:error, :unauthorized} ->
+        {:noreply, put_flash(socket, :error, "You don't have permission to assign this operation")}
+
+      {:error, :not_implemented} ->
+        {:noreply, put_flash(socket, :info, "Operation assignment coming soon - feature not yet implemented")}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to assign operation: #{reason}")}
+    end
   end
 
   # PubSub message handlers
@@ -261,12 +286,79 @@ defmodule PrismaticWeb.Ops.OperationLive do
   # Private helper functions
 
   defp load_related_data(socket) do
-    # TODO(PLAT-003): Implement list_playbooks/2, list_executions/2, get_metrics/2 [priority:medium]
+    operation = socket.assigns.operation
+    user = socket.assigns.current_user
+
+    playbooks = list_playbooks(operation, user)
+    executions = list_executions(operation, user)
+    metrics = get_metrics(operation, user)
+
     socket
-    |> assign(:playbooks, [])
-    |> assign(:executions, [])
-    |> assign(:metrics, [])
+    |> assign(:playbooks, playbooks)
+    |> assign(:executions, executions)
+    |> assign(:metrics, metrics)
     |> assign(:loading, false)
+  end
+
+  defp get_playbook(operation, playbook_id) do
+    if function_exported?(Ops, :get_playbook, 2) do
+      case apply(Ops, :get_playbook, [operation, playbook_id]) do
+        {:ok, playbook} -> {:ok, playbook}
+        {:error, :not_found} -> {:error, :not_found}
+        {:error, reason} -> {:error, reason}
+      end
+    else
+      # Fallback implementation
+      {:error, :not_implemented}
+    end
+  end
+
+  defp execute_playbook(playbook, variables, operation) do
+    if function_exported?(Ops, :execute_playbook, 3) do
+      case apply(Ops, :execute_playbook, [playbook, variables, operation]) do
+        {:ok, execution_id} -> {:ok, execution_id}
+        {:error, reason} -> {:error, reason}
+      end
+    else
+      # Fallback implementation
+      {:error, :not_implemented}
+    end
+  end
+
+  defp list_playbooks(operation, user) do
+    if function_exported?(Ops, :list_playbooks, 2) do
+      case apply(Ops, :list_playbooks, [operation, user]) do
+        {:ok, playbooks} -> playbooks
+        {:error, _reason} -> []
+      end
+    else
+      # Fallback implementation - return empty list
+      []
+    end
+  end
+
+  defp list_executions(operation, user) do
+    if function_exported?(Ops, :list_executions, 2) do
+      case apply(Ops, :list_executions, [operation, user]) do
+        {:ok, executions} -> executions
+        {:error, _reason} -> []
+      end
+    else
+      # Fallback implementation - return empty list
+      []
+    end
+  end
+
+  defp get_metrics(operation, user) do
+    if function_exported?(Ops, :get_metrics, 2) do
+      case apply(Ops, :get_metrics, [operation, user]) do
+        {:ok, metrics} -> metrics
+        {:error, _reason} -> %{}
+      end
+    else
+      # Fallback implementation - return empty metrics
+      %{}
+    end
   end
 
   defp get_user_permissions(user, operation) do

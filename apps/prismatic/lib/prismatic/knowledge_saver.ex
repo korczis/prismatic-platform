@@ -752,10 +752,19 @@ defmodule Prismatic.KnowledgeSaver do
   defp write_file(file_path, data, format) do
     encoded_data =
       case format do
-        :json -> Jason.encode!(data, pretty: true)
-        # TODO(PLAT-2060): Add msgpax dependency and re-enable
-        :msgpack -> raise "Msgpack not supported - add msgpax dependency"
-        :etf -> :erlang.term_to_binary(data)
+        :json ->
+          Jason.encode!(data, pretty: true)
+
+        # MessagePack support enabled with msgpax dependency
+        :msgpack ->
+          if Code.ensure_loaded?(Msgpax) do
+            Msgpax.pack!(data)
+          else
+            raise "Msgpack not supported - msgpax dependency not available"
+          end
+
+        :etf ->
+          :erlang.term_to_binary(data)
       end
 
     case File.write(file_path, encoded_data) do
@@ -768,10 +777,19 @@ defmodule Prismatic.KnowledgeSaver do
     case File.read(file_path) do
       {:ok, content} ->
         case format do
-          :json -> Jason.decode(content)
-          # TODO(PLAT-2060): Add msgpax dependency and re-enable
-          :msgpack -> {:error, :msgpack_not_supported}
-          :etf -> {:ok, :erlang.binary_to_term(content)}
+          :json ->
+            Jason.decode(content)
+
+          # MessagePack support enabled with msgpax dependency
+          :msgpack ->
+            if Code.ensure_loaded?(Msgpax) do
+              Msgpax.unpack(content)
+            else
+              {:error, :msgpack_not_supported}
+            end
+
+          :etf ->
+            {:ok, :erlang.binary_to_term(content)}
         end
 
       {:error, reason} ->

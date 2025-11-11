@@ -133,6 +133,22 @@ defmodule Prismatic.Blackboard do
     }
   end
 
+  @doc "Add a dependency relationship between entries"
+  @spec add_dependency(String.t(), String.t()) :: :ok | {:error, term()}
+  def add_dependency(dependent_key, dependency_key) do
+    require Logger
+    Logger.debug("Blackboard.add_dependency called with dependent: #{dependent_key}, dependency: #{dependency_key}")
+
+    # Check if MCP Blackboard is available for delegation
+    if Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
+      apply(Prismatic.MCP.Blackboard, :add_dependency, [dependent_key, dependency_key])
+    else
+      # Stub implementation - just log the dependency
+      Logger.info("Dependency added: #{dependent_key} depends on #{dependency_key}")
+      :ok
+    end
+  end
+
   @doc "Start the blackboard process"
   @spec start_link(keyword()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do

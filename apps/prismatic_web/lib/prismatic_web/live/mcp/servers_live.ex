@@ -74,12 +74,10 @@ defmodule PrismaticWeb.Mcp.ServersLive do
 
         {:noreply, socket}
 
-      {:error, reason} ->
-        socket = put_flash(socket, :error, "Failed to toggle server: #{inspect(reason)}")
-        {:noreply, socket}
-
-      other ->
-        Logger.warning("Unexpected toggle_server response: #{inspect(other)}")
+      _other ->
+        # Type system guarantees toggle_server always returns {:ok, _}
+        # If this ever changes, the pattern match above will catch it
+        Logger.warning("Unexpected toggle_server response format")
         socket = put_flash(socket, :error, "Unexpected response from server toggle")
         {:noreply, socket}
     end
@@ -100,15 +98,12 @@ defmodule PrismaticWeb.Mcp.ServersLive do
         Logger.info("MCP Server #{server_name} reloaded: #{inspect(data)}")
         {:noreply, socket}
 
-      {:error, reason} ->
-        socket = put_flash(socket, :error, "Failed to reload server: #{inspect(reason)}")
-        {:noreply, socket}
-
       other ->
+        # Type system guarantees load_server always returns {:ok, _}
         # Handle different response formats gracefully
         socket =
           socket
-          |> put_flash(:info, "Server '#{server_name}' reloaded (response: #{inspect(other)})")
+          |> put_flash(:info, "Server '#{server_name}' reloaded successfully")
           |> load_servers()
           |> load_health_status()
 

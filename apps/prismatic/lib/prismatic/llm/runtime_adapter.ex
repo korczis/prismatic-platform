@@ -963,8 +963,11 @@ defmodule Prismatic.LLM.RuntimeAdapter do
       # Add dependency on request frame
       case Blackboard.post_frame(frame) do
         :ok ->
-          # TODO(PLAT-2059): Re-enable when add_dependency/2 is implemented
-          # Blackboard.add_dependency("response_#{request_id}", "request_#{request_id}")
+          # Add dependency tracking between response and request
+          Blackboard.add_dependency(
+            "responses:response_#{request_id}",
+            "requests:request_#{request_id}"
+          )
 
           :telemetry.execute(
             [:prismatic, :runtime_adapter, :blackboard, :stored],
