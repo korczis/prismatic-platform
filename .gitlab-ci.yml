@@ -182,16 +182,14 @@ quality:gates:summary:
   stage: quality
   script:
     - echo "✅ All quality gates passed!"
-    - echo ""
     - echo "Quality Score Summary:"
-    - echo "  ✓ Compilation (dev/test): PASSED"
-    - echo "  ✓ Credo strict mode: PASSED"
-    - echo "  ✓ Code formatting: PASSED"
-    - echo "  ✓ Memory safety: PASSED"
-    - echo "  ✓ Timing patterns: PASSED"
-    - echo "  ✓ TODO triage: PASSED"
-    - echo ""
-    - echo "Platform Quality Score: 100/100"
+    - echo "  ✓ Compilation (dev/test) - PASSED"
+    - echo "  ✓ Credo strict mode - PASSED"
+    - echo "  ✓ Code formatting - PASSED"
+    - echo "  ✓ Memory safety - PASSED"
+    - echo "  ✓ Timing patterns - PASSED"
+    - echo "  ✓ TODO triage - PASSED"
+    - echo "Platform Quality Score - 100/100"
   needs:
     - quality:compile:dev
     - quality:compile:test
