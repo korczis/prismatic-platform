@@ -6,11 +6,9 @@ echo "Creating $TARGET ..."
 
 zip -r "$TARGET" \
   mix.exs config/ apps/**/mix.exs apps/**/lib apps/**/test \
-  scripts/ priv/ rel/ .claude/ *.md \
+  scripts/ priv/ rel/ .aiad/ .claude/ *.md \
   -x "*/_build/*" "*/deps/*" "*/node_modules/*" "*.dump" "*.log" \
      "*/tmp/*" "*.DS_Store" ".elixir_ls/*" ".git/*" \
   >/dev/null
 
 echo "✅ Packed $TARGET (only source, no compiled junk)"
-
-
