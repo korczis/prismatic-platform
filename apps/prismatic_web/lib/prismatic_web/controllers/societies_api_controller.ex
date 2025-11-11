@@ -488,7 +488,6 @@ defmodule PrismaticWeb.SocietiesApiController do
 
   ## JSON Views
 
-  @spec render(String.t(), map()) :: map()
   def render("index.json", %{societies: societies, stats: stats}) do
     %{
       data: Enum.map(societies, &society_json/1),
@@ -497,7 +496,6 @@ defmodule PrismaticWeb.SocietiesApiController do
     }
   end
 
-  @spec render(String.t(), map()) :: map()
   def render("show.json", %{society: society, stats: stats}) do
     %{
       data: society_json(society),
@@ -505,12 +503,10 @@ defmodule PrismaticWeb.SocietiesApiController do
     }
   end
 
-  @spec render(String.t(), map()) :: map()
   def render("show.json", %{society: society}) do
     %{data: society_json(society)}
   end
 
-  @spec render(String.t(), map()) :: map()
   def render("members.json", %{members: members}) do
     %{
       data: Enum.map(members, &member_json/1),
@@ -518,12 +514,10 @@ defmodule PrismaticWeb.SocietiesApiController do
     }
   end
 
-  @spec render(String.t(), map()) :: map()
   def render("member.json", %{member: member}) do
     %{data: member_json(member)}
   end
 
-  @spec render(String.t(), map()) :: map()
   def render("tasks.json", %{tasks: tasks}) do
     %{
       data: Enum.map(tasks, &task_json/1),
@@ -531,12 +525,10 @@ defmodule PrismaticWeb.SocietiesApiController do
     }
   end
 
-  @spec render(String.t(), map()) :: map()
   def render("investigation.json", %{investigation: investigation}) do
     %{data: task_json(investigation)}
   end
 
-  @spec render(String.t(), map()) :: map()
   def render("runtime.json", %{society_id: society_id, status: status} = params) do
     base = %{
       society_id: society_id,
@@ -546,7 +538,6 @@ defmodule PrismaticWeb.SocietiesApiController do
     Map.merge(base, Map.drop(params, [:society_id, :status]))
   end
 
-  @spec render(String.t(), map()) :: map()
   def render("error.json", %{changeset: changeset}) do
     %{
       error: "Validation failed",
@@ -559,7 +550,6 @@ defmodule PrismaticWeb.SocietiesApiController do
     }
   end
 
-  @spec render(String.t(), map()) :: map()
   def render("error.json", %{error: error}) do
     %{error: error}
   end
