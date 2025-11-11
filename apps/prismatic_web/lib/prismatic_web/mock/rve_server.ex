@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Mock.RVEServer do
 
   @default_port 4001
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     port = Keyword.get(opts, :port, @default_port)
     GenServer.start_link(__MODULE__, %{port: port}, name: __MODULE__)
@@ -28,6 +29,7 @@ defmodule PrismaticWeb.Mock.RVEServer do
   # GenServer callbacks
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(%{port: port}) do
     case start_cowboy_server(port) do
       {:ok, pid} ->
@@ -41,11 +43,14 @@ defmodule PrismaticWeb.Mock.RVEServer do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:get_port, _from, %{port: port} = state) do
     {:reply, port, state}
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(_reason, %{cowboy_pid: pid}) do
     :cowboy.stop_listener(pid)
     :ok

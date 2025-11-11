@@ -316,32 +316,32 @@ defmodule AIAD.Bridge.Validator do
     recommendations = []
 
     # ID consistency recommendations
-    case checks.id_consistency.details do
+    recommendations = case checks.id_consistency.details do
       %{missing_in_registry: missing} when missing != [] ->
-        recommendations = ["Sync #{length(missing)} new agents to registry" | recommendations]
+        ["Sync #{length(missing)} new agents to registry" | recommendations]
       _ -> recommendations
     end
 
     # Completeness recommendations
-    case checks.completeness.details do
+    recommendations = case checks.completeness.details do
       %{incomplete: count, incomplete_ids: ids} when count > 0 ->
-        recommendations = ["Complete required fields for: #{Enum.join(ids, ", ")}" | recommendations]
+        ["Complete required fields for: #{Enum.join(ids, ", ")}" | recommendations]
       _ -> recommendations
     end
 
     # Version recommendations
-    case checks.version_compatibility.details do
+    recommendations = case checks.version_compatibility.details do
       %{registry_newer: count} when count > 0 ->
-        recommendations = ["Review #{count} agents with newer registry versions" | recommendations]
+        ["Review #{count} agents with newer registry versions" | recommendations]
       %{aiad_newer: count} when count > 0 ->
-        recommendations = ["Sync #{count} agents with updated versions" | recommendations]
+        ["Sync #{count} agents with updated versions" | recommendations]
       _ -> recommendations
     end
 
     # Content hash recommendations
-    case checks.content_hash.details do
+    recommendations = case checks.content_hash.details do
       %{diverged: count} when count > 0 ->
-        recommendations = ["Sync #{count} agents with diverged content" | recommendations]
+        ["Sync #{count} agents with diverged content" | recommendations]
       _ -> recommendations
     end
 

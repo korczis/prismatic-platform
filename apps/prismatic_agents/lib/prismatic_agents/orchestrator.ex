@@ -93,6 +93,7 @@ defmodule PrismaticAgents.Orchestrator do
 
   ## Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -282,6 +283,7 @@ defmodule PrismaticAgents.Orchestrator do
   ## Server Callbacks
 
   @impl true
+@spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Schedule heartbeat
     Process.send_after(self(), :heartbeat, @heartbeat_interval)
@@ -334,6 +336,8 @@ defmodule PrismaticAgents.Orchestrator do
   end
 
   @impl true
+@spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:execute_agent, opts}, from, state) do
     agent_id = opts[:agent_id]
     context = opts[:context] || %{}
@@ -625,6 +629,7 @@ defmodule PrismaticAgents.Orchestrator do
   end
 
   @impl true
+@spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:heartbeat, state) do
     # Send heartbeat pulse
     publish_event(:heartbeat, %{

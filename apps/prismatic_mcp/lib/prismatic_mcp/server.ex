@@ -18,11 +18,14 @@ defmodule Prismatic.MCP.Server do
     }
   end
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     {:ok, opts}
   end

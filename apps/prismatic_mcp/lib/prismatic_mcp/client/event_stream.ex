@@ -163,6 +163,8 @@ defmodule PrismaticMcp.Client.EventStream do
   # Server Callbacks - SSE Mode
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init({:sse, state}) do
     Logger.info("[MCP EventStream] Starting SSE stream: #{state.url}")
     send(self(), :connect_sse)
@@ -190,6 +192,7 @@ defmodule PrismaticMcp.Client.EventStream do
   # SSE Connection - Note: Req doesn't support streaming SSE out of the box
   # For production, consider using :gun or implement SSE parser manually
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:connect_sse, %{mode: :sse} = state) do
     # Simplified SSE connection - in production use proper SSE library
     Logger.warning(

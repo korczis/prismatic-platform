@@ -36,6 +36,7 @@ defmodule Prismatic.MCP.Capability do
   @doc """
   Starts the Capability Registry.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -146,6 +147,8 @@ defmodule Prismatic.MCP.Capability do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     table = :ets.new(@table_name, [:named_table, :public, :set, {:read_concurrency, true}])
 
@@ -159,6 +162,8 @@ defmodule Prismatic.MCP.Capability do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:register, instance_id, capability}, _from, state) do
     # Validate capability structure
     with :ok <- validate_capability(capability) do

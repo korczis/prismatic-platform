@@ -28,6 +28,7 @@ defmodule PrismaticCzechCourts.Telemetry do
   @doc """
   Starts the telemetry supervisor.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -62,6 +63,8 @@ defmodule PrismaticCzechCourts.Telemetry do
   # GenServer callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Create ETS table for metrics
     :ets.new(@ets_table, [:set, :named_table, :public, read_concurrency: true])
@@ -78,6 +81,8 @@ defmodule PrismaticCzechCourts.Telemetry do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:get_metrics, _from, state) do
     metrics = compile_metrics()
     {:reply, metrics, state}
@@ -90,6 +95,7 @@ defmodule PrismaticCzechCourts.Telemetry do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:telemetry_event, [:finch, :request, :stop], measurements, metadata}, state) do
     # HTTP request completed
     increment_counter(:http_requests_total)
@@ -156,6 +162,7 @@ defmodule PrismaticCzechCourts.Telemetry do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:cleanup, state) do
     # Cleanup old metric data
     cleanup_old_metrics()

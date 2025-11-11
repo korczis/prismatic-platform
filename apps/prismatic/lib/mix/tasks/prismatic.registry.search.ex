@@ -126,7 +126,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     valid_types = ["auto", "person", "business", "property"]
 
     if type in valid_types do
-      Keyword.put(options, :type, String.to_atom(type))
+      Keyword.put(options, :type, String.to_existing_atom(type))
     else
       Mix.shell().error(
         "Error: Invalid type '#{type}'. Valid types: #{Enum.join(valid_types, ", ")}"
@@ -142,7 +142,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     valid_formats = ["summary", "detailed", "json"]
 
     if format in valid_formats do
-      Keyword.put(options, :format, String.to_atom(format))
+      Keyword.put(options, :format, String.to_existing_atom(format))
     else
       Mix.shell().error(
         "Error: Invalid format '#{format}'. Valid formats: #{Enum.join(valid_formats, ", ")}"
@@ -158,21 +158,20 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
         Keyword.put(options, :registries, [:ares, :justice, :isir, :cuzk])
 
       registries_str ->
-        registries =
+        registry_names =
           registries_str
           |> String.split(",")
           |> Enum.map(&String.trim/1)
-          |> Enum.map(&String.to_atom/1)
 
-        valid_registries = [:ares, :justice, :isir, :cuzk]
-
-        invalid_registries = registries -- valid_registries
+        valid_registry_names = ["ares", "justice", "isir", "cuzk"]
+        invalid_registries = registry_names -- valid_registry_names
 
         if invalid_registries == [] do
+          registries = Enum.map(registry_names, &String.to_existing_atom/1)
           Keyword.put(options, :registries, registries)
         else
           Mix.shell().error("Error: Invalid registries: #{Enum.join(invalid_registries, ", ")}")
-          Mix.shell().error("Valid registries: #{Enum.join(valid_registries, ", ")}")
+          Mix.shell().error("Valid registries: #{Enum.join(valid_registry_names, ", ")}")
           System.halt(1)
         end
     end

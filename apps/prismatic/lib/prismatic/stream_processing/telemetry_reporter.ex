@@ -72,6 +72,7 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
 
       {:ok, pid} = TelemetryReporter.start_link([])
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -128,6 +129,8 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
   # GenServer Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     config_overrides = Keyword.get(opts, :config, %{})
     config = Map.merge(@default_config, config_overrides)
@@ -152,6 +155,8 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:get_throughput, _from, state) do
     throughput = calculate_current_throughput(state.metrics)
     {:reply, throughput, state}
@@ -168,6 +173,7 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:record_metric, metric_type, value, metadata}, state) do
     updated_metrics = record_metric(state.metrics, metric_type, value, metadata)
     updated_state = %{state | metrics: updated_metrics}
@@ -175,6 +181,7 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:report_metrics, state) do
     if state.config.log_metrics do
       log_metrics_report(state.metrics, state.config)

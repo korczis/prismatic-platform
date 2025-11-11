@@ -15,6 +15,7 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
   require Logger
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(init_arg) do
     {:ok, init_arg}
   end

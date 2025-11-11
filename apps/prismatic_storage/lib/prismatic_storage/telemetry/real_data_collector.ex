@@ -27,6 +27,8 @@ defmodule PrismaticStorage.Telemetry.RealDataCollector do
   end
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     interval = Keyword.get(opts, :interval, 1_000)
     Logger.info("Starting RealDataCollector (interval: #{interval}ms)")
@@ -37,11 +39,14 @@ defmodule PrismaticStorage.Telemetry.RealDataCollector do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:get_snapshot, _from, state) do
     {:reply, state.last_snapshot, state}
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:collect_snapshot, %{paused: true} = state) do
     Process.send_after(self(), :collect_snapshot, state.interval)
     {:noreply, state}

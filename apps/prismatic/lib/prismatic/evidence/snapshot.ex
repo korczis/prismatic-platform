@@ -580,9 +580,27 @@ defmodule Prismatic.Evidence.Snapshot do
   @spec decode_string_keys(map()) :: map()
   defp decode_string_keys(map) do
     Map.new(map, fn {k, v} ->
-      key = if is_binary(k), do: String.to_atom(k), else: k
+      key = if is_binary(k), do: safe_string_to_atom(k), else: k
       {key, v}
     end)
+  end
+
+  # Safe atom conversion to prevent atom table exhaustion
+  @valid_evidence_keys ~w(
+    id type status timestamp metadata
+    content source quality confidence
+    tags relations evidence_type
+    created_at updated_at deleted_at
+  )
+
+  @spec safe_string_to_atom(String.t()) :: atom() | String.t()
+  defp safe_string_to_atom(string) when string in @valid_evidence_keys do
+    String.to_existing_atom(string)
+  end
+
+  defp safe_string_to_atom(string) do
+    # Keep as string to prevent atom table exhaustion
+    string
   end
 
   @spec decode_binary_fields(map()) :: map()

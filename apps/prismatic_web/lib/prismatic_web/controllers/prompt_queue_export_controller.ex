@@ -272,8 +272,27 @@ defmodule PrismaticWeb.PromptQueueExportController do
 
   defp extract_metric(nil, _key), do: ""
 
+  # Safe metrics keys whitelist
+  # Note: keeping as inline list to avoid unused module attribute warning
   defp extract_metric(metrics, key) when is_map(metrics) do
-    Map.get(metrics, key) || Map.get(metrics, String.to_atom(key)) || ""
+    # Try string key first
+    case Map.get(metrics, key) do
+      nil ->
+        # Only convert to atom if in whitelist
+        atom_key =
+          case key do
+            k when k in ["latency_ms", "tokens_used", "cost_cents", "score", "provider", "tokens_requested"] ->
+              String.to_existing_atom(k)
+
+            _ ->
+              nil
+          end
+
+        if atom_key, do: Map.get(metrics, atom_key, ""), else: ""
+
+      value ->
+        value
+    end
   end
 
   defp format_timestamp(nil), do: ""

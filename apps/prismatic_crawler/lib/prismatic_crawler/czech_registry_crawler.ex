@@ -126,6 +126,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
   # Public API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -154,6 +155,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   # GenServer Implementation
 
   @impl true
+@spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     Logger.info("Starting Czech Registry Crawler")
 
@@ -168,6 +170,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   end
 
   @impl true
+@spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:investigate, target_name, opts}, _from, state) do
     investigation_id = generate_investigation_id(target_name)
 

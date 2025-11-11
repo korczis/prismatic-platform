@@ -2,7 +2,7 @@ import Config
 
 alias Ecto.Adapters.SQL.Sandbox
 
-config :logger, level: :warning
+config :logger, :console, level: :warning
 
 # Initialize plugs at runtime for faster test compilation
 config :phoenix, :plug_init_mode, :runtime

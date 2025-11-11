@@ -22,6 +22,7 @@ defmodule PrismaticWeb.IntelExportController do
   Lists available exports with pagination and filtering.
   GET /api/intel-export
   """
+  @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, params) do
     limit = String.to_integer(params["limit"] || "50")
     offset = String.to_integer(params["offset"] || "0")
@@ -54,6 +55,7 @@ defmodule PrismaticWeb.IntelExportController do
   Retrieves export metadata by ID.
   GET /api/intel-export/:id
   """
+  @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, %{"id" => export_id}) do
     case Exporter.get_export_status(export_id) do
       {:ok, export_info} ->
@@ -106,6 +108,7 @@ defmodule PrismaticWeb.IntelExportController do
   Creates a new export via API.
   POST /api/intel-export
   """
+  @spec create(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def create(conn, params) do
     with {:ok, scope} <- parse_scope(params["scope"]),
          {:ok, format} <- parse_format(params["format"]) do
@@ -143,6 +146,7 @@ defmodule PrismaticWeb.IntelExportController do
   Deletes an export by ID.
   DELETE /api/intel-export/:id
   """
+  @spec delete(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def delete(conn, %{"id" => export_id}) do
     case Exporter.delete_export(export_id) do
       :ok ->
@@ -387,11 +391,17 @@ defmodule PrismaticWeb.IntelExportController do
   defp parse_export_options(options) when is_map(options) do
     parsed_options = []
 
-    # Parse target_model if present
+    # Parse target_model if present (safe atom conversion with whitelist)
     parsed_options =
       case options["target_model"] do
-        model when model in ["claude", "gpt4_turbo", "gpt4"] ->
-          [{:target_model, String.to_atom(model)} | parsed_options]
+        "claude" ->
+          [{:target_model, :claude} | parsed_options]
+
+        "gpt4_turbo" ->
+          [{:target_model, :gpt4_turbo} | parsed_options]
+
+        "gpt4" ->
+          [{:target_model, :gpt4} | parsed_options]
 
         nil ->
           parsed_options
@@ -409,11 +419,20 @@ defmodule PrismaticWeb.IntelExportController do
         _ -> parsed_options
       end
 
-    # Parse analysis_focus if present
+    # Parse analysis_focus if present (safe atom conversion with whitelist)
     parsed_options =
       case options["analysis_focus"] do
-        focus when focus in ["comprehensive", "architecture", "business", "security"] ->
-          [{:analysis_focus, String.to_atom(focus)} | parsed_options]
+        "comprehensive" ->
+          [{:analysis_focus, :comprehensive} | parsed_options]
+
+        "architecture" ->
+          [{:analysis_focus, :architecture} | parsed_options]
+
+        "business" ->
+          [{:analysis_focus, :business} | parsed_options]
+
+        "security" ->
+          [{:analysis_focus, :security} | parsed_options]
 
         nil ->
           parsed_options

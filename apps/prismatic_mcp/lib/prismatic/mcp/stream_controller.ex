@@ -109,6 +109,7 @@ defmodule Prismatic.MCP.StreamController do
     end
   end
 
+  @spec send_sse_event(Plug.Conn.t(), map()) :: Plug.Conn.t()
   defp send_sse_event(conn, event) do
     event_type = to_string(event.type)
     json_data = Jason.encode!(event)

@@ -139,6 +139,7 @@ defmodule PrismaticWeb.AuthController do
 
   # Private functions
 
+  @spec complete_login(Plug.Conn.t(), map()) :: Plug.Conn.t()
   defp complete_login(conn, user) do
     conn
     |> put_flash(:success, "Successfully authenticated!")

@@ -54,6 +54,7 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
 
   ## Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -148,6 +149,7 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
   ## Server Callbacks
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     Logger.info("CzechLegal.Orchestrator started")
     {:ok, %{}}

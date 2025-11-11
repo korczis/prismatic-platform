@@ -63,7 +63,17 @@ defmodule PrismaticWeb.McpLive do
 
   @impl true
   def handle_params(params, _url, socket) do
-    tab = params |> Map.get("tab", "overview") |> String.to_atom()
+    tab_string = Map.get(params, "tab", "overview")
+
+    tab =
+      case tab_string do
+        t when t in ["overview", "instances", "agents", "tasks", "messages", "artifacts", "metrics"] ->
+          String.to_existing_atom(t)
+
+        _ ->
+          :overview
+      end
+
     {:noreply, assign(socket, :active_tab, tab)}
   end
 

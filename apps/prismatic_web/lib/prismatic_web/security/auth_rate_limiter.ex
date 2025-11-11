@@ -25,6 +25,7 @@ defmodule PrismaticWeb.Security.AuthRateLimiter do
   @doc """
   Starts the rate limiter GenServer.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -139,6 +140,7 @@ defmodule PrismaticWeb.Security.AuthRateLimiter do
   ## GenServer Callbacks
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Create ETS table
     :ets.new(@table_name, [:named_table, :public, :set, read_concurrency: true])
@@ -151,6 +153,7 @@ defmodule PrismaticWeb.Security.AuthRateLimiter do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:cleanup, state) do
     cleanup_expired_entries()
     schedule_cleanup()

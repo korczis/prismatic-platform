@@ -39,6 +39,7 @@ defmodule Prismatic.MCP.Client.Worker do
   @doc """
   Starts a worker process.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(_opts) do
     GenServer.start_link(__MODULE__, nil)
   end
@@ -63,6 +64,8 @@ defmodule Prismatic.MCP.Client.Worker do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_) do
     # Initialize Req client with default configuration
     client =
@@ -102,6 +105,8 @@ defmodule Prismatic.MCP.Client.Worker do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:request, method, url, body, opts}, _from, state) do
     timeout = Keyword.get(opts, :timeout, @default_timeout)
     start_time = System.monotonic_time()

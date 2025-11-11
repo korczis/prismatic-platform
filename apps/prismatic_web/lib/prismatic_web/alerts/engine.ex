@@ -36,6 +36,7 @@ defmodule PrismaticWeb.Alerts.Engine do
 
   ## Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -99,6 +100,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   ## Server Implementation
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Attach telemetry handlers
     attach_telemetry_handlers()
@@ -119,6 +121,8 @@ defmodule PrismaticWeb.Alerts.Engine do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:create_alert_rule, rule_params}, _from, state) do
     case Rule.create(rule_params) do
       {:ok, rule} ->
@@ -217,6 +221,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:trigger_test_alert, rule_id, test_value}, state) do
     case Map.get(state.alert_rules, rule_id) do
       nil ->
@@ -231,6 +236,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:check_alerts, state) do
     # This is handled by telemetry events, but we could add periodic checks here
     {:noreply, state}

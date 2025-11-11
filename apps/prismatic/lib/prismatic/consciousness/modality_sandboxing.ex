@@ -63,6 +63,7 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
 
   ## Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -130,6 +131,8 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   ## Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     Logger.info("[ModalitySandboxing] Initializing emotional boundary enforcement")
 
@@ -161,6 +164,8 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:enable, _from, state) do
     Logger.info("[ModalitySandboxing] Protection ENABLED")
     {:reply, :ok, %{state | enabled: true}}
@@ -298,6 +303,7 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:track_emotion, modality, emotion, intensity}, state) do
     # Update emotional intensity for modality
     current_intensity = Map.get(state.emotional_intensities, modality, 0.0)
@@ -353,6 +359,7 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:decay_emotions, state) do
     # Apply exponential decay to all emotional intensities
     new_intensities =

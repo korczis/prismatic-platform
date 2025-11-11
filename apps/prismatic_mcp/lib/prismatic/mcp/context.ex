@@ -52,6 +52,7 @@ defmodule Prismatic.MCP.Context do
   @doc """
   Starts the Context Manager.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -226,6 +227,8 @@ defmodule Prismatic.MCP.Context do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Handle existing table (e.g., from test environment or restart)
     table =
@@ -254,6 +257,8 @@ defmodule Prismatic.MCP.Context do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:put, key, value, opts}, _from, state) do
     namespace = Keyword.get(opts, :namespace, "cache")
     ttl = Keyword.get(opts, :ttl, Map.get(@default_ttls, String.to_atom(namespace)))
@@ -374,6 +379,7 @@ defmodule Prismatic.MCP.Context do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:cleanup, state) do
     # Remove expired entries
     all_entries = :ets.tab2list(@table_name)

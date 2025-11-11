@@ -20,10 +20,13 @@ config :esbuild,
     env: %{"NODE_ENV" => "production"}
   ]
 
+config :logger, :console,
+  format: "$time $metadata[$level] $message\n",
+  metadata: [:request_id]
+
 # Enterprise logging configuration - structured for monitoring
 config :logger,
-  level: :info,
-  backends: [:console]
+  level: :info
 
 # Enterprise LiveView performance optimization
 config :phoenix_live_view,

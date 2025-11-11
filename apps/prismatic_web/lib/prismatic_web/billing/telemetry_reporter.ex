@@ -20,6 +20,7 @@ defmodule PrismaticWeb.Billing.TelemetryReporter do
 
   # Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -38,6 +39,7 @@ defmodule PrismaticWeb.Billing.TelemetryReporter do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     Logger.info("Starting Billing TelemetryReporter")
 
@@ -51,6 +53,7 @@ defmodule PrismaticWeb.Billing.TelemetryReporter do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:report_metrics, state) do
     Logger.debug("Reporting billing metrics")
 

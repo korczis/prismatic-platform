@@ -68,6 +68,7 @@ defmodule Prismatic.Runtime.Coordinator do
 
   ## Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -90,6 +91,8 @@ defmodule Prismatic.Runtime.Coordinator do
   ## Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Subscribe to all runtime events
     Topics.all_run_topics() |> Enum.each(&Phoenix.PubSub.subscribe(@pubsub, &1))
@@ -161,6 +164,7 @@ defmodule Prismatic.Runtime.Coordinator do
   ## Handle PubSub Events
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info({:prismatic, topic, payload}, state) do
     new_state =
       case Topics.extract_event(topic) do
@@ -189,6 +193,8 @@ defmodule Prismatic.Runtime.Coordinator do
   ## Handle Calls and Casts
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:get_metrics, _from, state) do
     {:reply, format_metrics_for_client(state), state}
   end
@@ -200,6 +206,7 @@ defmodule Prismatic.Runtime.Coordinator do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast(:force_pulse, state) do
     new_state = publish_heartbeat(state)
     {:noreply, new_state}

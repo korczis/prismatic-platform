@@ -51,6 +51,7 @@ defmodule Prismatic.Societies.IntegrationTestSociety do
 
   ## Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -80,6 +81,8 @@ defmodule Prismatic.Societies.IntegrationTestSociety do
   ## GenServer Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Schedule initialization after startup
     Process.send_after(self(), :init_society, 2000)
@@ -88,6 +91,7 @@ defmodule Prismatic.Societies.IntegrationTestSociety do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:init_society, state) do
     Logger.info("[IntegrationTestSociety] Initializing Integration Test Society...")
 
@@ -106,6 +110,8 @@ defmodule Prismatic.Societies.IntegrationTestSociety do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:ensure_society, _from, state) do
     case create_or_update_society() do
       {:ok, society} ->

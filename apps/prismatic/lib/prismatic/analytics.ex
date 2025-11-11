@@ -583,12 +583,13 @@ defmodule Prismatic.Analytics do
       traits = Prismatic.Traits.list_entity_traits(:agent, agent_id)
 
       # Determine primary pattern from strongest trait
+      # SAFETY: Keep as strings to prevent memory exhaustion from database slugs
       primary_pattern =
         if length(traits) > 0 do
           strongest = Enum.max_by(traits, & &1.strength, fn -> nil end)
-          strongest && strongest.trait.slug |> String.to_atom()
+          strongest && strongest.trait.slug
         else
-          :unknown
+          "unknown"
         end
 
       # Determine secondary pattern from second strongest
@@ -596,7 +597,7 @@ defmodule Prismatic.Analytics do
         if length(traits) > 1 do
           sorted = Enum.sort_by(traits, & &1.strength, :desc)
           second = Enum.at(sorted, 1)
-          second && second.trait.slug |> String.to_atom()
+          second && second.trait.slug
         else
           nil
         end

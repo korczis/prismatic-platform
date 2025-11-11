@@ -12,6 +12,7 @@ defmodule Prismatic.LinkAnalysis.CaseStore.DevImpl do
   @doc """
   Starts the development case store implementation.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, [], opts)
   end
@@ -47,11 +48,14 @@ defmodule Prismatic.LinkAnalysis.CaseStore.DevImpl do
   # GenServer callbacks
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init([]) do
     {:ok, %{}}
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:get_case, case_id}, _from, state) do
     case Map.get(state, case_id) do
       nil -> {:reply, {:error, :not_found}, state}

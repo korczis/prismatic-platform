@@ -55,6 +55,7 @@ defmodule PrismaticWeb.HealthController do
   - 200: System operational (ok or degraded)
   - 503: System down (critical components failed)
   """
+  @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, _params) do
     health_result = Prismatic.Health.check()
 

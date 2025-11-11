@@ -226,6 +226,7 @@ Production-grade MCP ecosystem with complete implementations:
 - **Auto-loading MCP servers** - Loads from `.claude/mcp-servers.json` on startup
 - **Health monitoring** - 30-second checks with auto-recovery
 - **Bidirectional integration** - Claude ↔ Prismatic coordination
+- **Zed Extension** - Native Zed editor extension for MCP integration
 
 #### Quick Start
 
@@ -280,10 +281,36 @@ mix mcp.config --disable linear        # Disable server
 - **[MCP Integration Guide](.claude/docs/MCP-INTEGRATION.md)** - Complete integration guide
 - **[MCP Usage Guide](.claude/mcp/MCP-USAGE-GUIDE.md)** - Multi-instance coordination
 - **[MCP Setup](.claude/docs/MCP-SETUP.md)** - Detailed setup instructions
+- **[Zed Extension Guide](.zed/extensions/prismatic-mcp/README.md)** - Zed editor integration
 
 **Enforcement**: MCP auto-loading is MANDATORY and runs on every `mix phx.server` startup
 
 **Production Status**: ALL MCP components are production-ready as of November 9, 2025
+
+#### Zed Editor Integration
+
+**NEW: Native Zed Extension for Prismatic MCP**
+
+The platform now includes a complete Zed extension that makes Prismatic MCP automatically discoverable in Zed's extensions marketplace:
+
+```bash
+# Install the Zed extension
+cd .zed/extensions/prismatic-mcp
+./install.sh
+
+# Or install as dev extension in Zed
+# Cmd+Shift+P -> "zed: install dev extension" -> select .zed/extensions/prismatic-mcp/
+```
+
+**Features**:
+- **Automatic Discovery**: Appears in Zed's extensions list
+- **Agent Panel Integration**: Full integration with Zed's AI agent system
+- **Real-time Coordination**: Multi-instance development coordination
+- **Platform Tools**: Access to all Prismatic diagnostic and development tools
+
+**Architecture**: `Zed Agent <-> Rust Extension <-> Node.js Proxy <-> Prismatic MCP Server`
+
+**Usage**: Open Agent Panel (`Cmd+Shift+A`) and ask for code analysis, testing, quality checks, or platform coordination.
 
 ---
 
@@ -710,6 +737,7 @@ fly deploy --config fly.production.toml
 | **Protocols** | `.claude/protocols/` |
 | **Reports** | `.claude/reports/` |
 | **TODOs** | `.claude/todos/` |
+| **Zed Extensions** | `.zed/extensions/` |
 
 ### Latest Platform State
 

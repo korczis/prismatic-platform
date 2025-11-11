@@ -83,6 +83,8 @@ defmodule Prismatic.MCP.Events.StreamWorker do
   ## GenServer Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     conn = Keyword.fetch!(opts, :conn)
     client_id = Keyword.fetch!(opts, :client_id)
@@ -133,6 +135,7 @@ defmodule Prismatic.MCP.Events.StreamWorker do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info({:pubsub_event, event_type, event_data}, state) do
     if matches_filter?(event_type, state.filter) do
       event = %{
@@ -183,6 +186,7 @@ defmodule Prismatic.MCP.Events.StreamWorker do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(reason, state) do
     Logger.info("StreamWorker terminating for client #{state.client_id}",
       reason: inspect(reason),

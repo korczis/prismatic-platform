@@ -26,6 +26,7 @@ defmodule PrismaticWeb.LandingAI.RateLimiter do
   @doc """
   Starts the rate limiter GenServer.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -90,6 +91,7 @@ defmodule PrismaticWeb.LandingAI.RateLimiter do
   # ============================================================================
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Schedule periodic cleanup
     Process.send_after(self(), :cleanup_expired, @cleanup_interval)
@@ -108,6 +110,8 @@ defmodule PrismaticWeb.LandingAI.RateLimiter do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:check_limit, session_id}, _from, state) do
     now = DateTime.utc_now()
     bucket = Map.get(state.buckets, session_id, %{minute: [], hour: []})
@@ -153,6 +157,7 @@ defmodule PrismaticWeb.LandingAI.RateLimiter do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:reset_limit, session_id}, state) do
     Logger.info("Rate limit reset for session", session_id: session_id)
 
@@ -161,6 +166,7 @@ defmodule PrismaticWeb.LandingAI.RateLimiter do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:cleanup_expired, state) do
     # Schedule next cleanup
     Process.send_after(self(), :cleanup_expired, @cleanup_interval)

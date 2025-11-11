@@ -34,6 +34,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   @doc """
   Start a new chat session for a conversation.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     conversation_id = Keyword.fetch!(opts, :conversation_id)
     GenServer.start_link(__MODULE__, opts, name: via_tuple(conversation_id))
@@ -81,6 +82,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   # GenServer Callbacks
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     conversation_id = Keyword.fetch!(opts, :conversation_id)
     live_view_pid = Keyword.get(opts, :live_view_pid)
@@ -100,6 +102,8 @@ defmodule PrismaticWeb.LLM.ChatSession do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:send_message, content, opts}, _from, state) do
     case state.status do
       :idle ->
@@ -144,6 +148,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info({:stream_chunk, chunk}, state) do
     handle_stream_chunk(chunk, state)
   end
@@ -165,6 +170,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:stream_complete, response}, state) do
     # Persist the completed response
     if state.assistant_turn_id do
@@ -234,6 +240,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   end
 
   @impl true
+  @spec code_change(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def code_change("1.0.0", state, _extra) do
     # Migration from version 1.0.0 (no changes needed for initial version)
     # Note: live_view_pid will be nil after hot-swap, LiveView must resubscribe

@@ -332,6 +332,7 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
 
   # Security and rate limiting plugs
 
+  @spec rate_limit(Plug.Conn.t(), map()) :: Plug.Conn.t()
   defp rate_limit(conn, _opts) do
     # Rate limiting implementation using PrismaticCore.Auth.RateLimiter
     client_id = get_client_identifier(conn)
@@ -374,6 +375,7 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
     end
   end
 
+  @spec validate_api_access(Plug.Conn.t(), map()) :: Plug.Conn.t()
   defp validate_api_access(conn, _opts) do
     # Basic API access validation
     # In production, implement proper API key validation

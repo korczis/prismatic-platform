@@ -13,6 +13,7 @@ defmodule PrismaticBrowser.Telemetry do
 
   require Logger
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(_opts) do
     GenServer.start_link(__MODULE__, [], name: __MODULE__)
   end
@@ -33,6 +34,7 @@ defmodule PrismaticBrowser.Telemetry do
   end
 
   @impl true
+@spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Attach telemetry handlers
     events = [

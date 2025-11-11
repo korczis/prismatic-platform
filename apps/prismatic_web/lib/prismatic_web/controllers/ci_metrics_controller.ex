@@ -64,6 +64,7 @@ defmodule PrismaticWeb.CIMetricsController do
         "health_status": "excellent"
       }
   """
+  @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, _params) do
     metrics = CIMetrics.get_dashboard_metrics()
 

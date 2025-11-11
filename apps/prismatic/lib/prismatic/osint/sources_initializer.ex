@@ -71,6 +71,7 @@ defmodule Prismatic.OSINT.SourcesInitializer do
 
   # Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -111,6 +112,8 @@ defmodule Prismatic.OSINT.SourcesInitializer do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     config = Keyword.merge(@default_config, opts)
 
@@ -132,6 +135,7 @@ defmodule Prismatic.OSINT.SourcesInitializer do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:load_sources, state) do
     Logger.info("[OSINT Initializer] Starting OSINT sources initialization...")
 
@@ -189,12 +193,15 @@ defmodule Prismatic.OSINT.SourcesInitializer do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:status, _from, state) do
     status = build_status(state)
     {:reply, status, state}
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast(:reload, state) do
     Logger.info("[OSINT Initializer] Manual reload requested")
     send(self(), :load_sources)

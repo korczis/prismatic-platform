@@ -266,6 +266,15 @@ defmodule PrismaticWeb.MirrorController do
   # Private Helpers
   # ============================================================================
 
+  @spec stream_events(
+          Plug.Conn.t(),
+          map(),
+          DateTime.t(),
+          non_neg_integer(),
+          non_neg_integer() | nil,
+          map(),
+          non_neg_integer()
+        ) :: Plug.Conn.t()
   defp stream_events(conn, _params, _start_time, _interval_ms, max_count, _chaos_config, count)
        when not is_nil(max_count) and count >= max_count do
     # Reached max count - send final event and close
@@ -349,6 +358,7 @@ defmodule PrismaticWeb.MirrorController do
     end
   end
 
+  @spec send_sse_event(Plug.Conn.t(), map()) :: Plug.Conn.t()
   defp send_sse_event(conn, %{event: event_type, data: data}) do
     # Format SSE event
     json_data = Jason.encode!(data)
@@ -365,6 +375,7 @@ defmodule PrismaticWeb.MirrorController do
       {:error, :send_failed}
   end
 
+  @spec maybe_send_heartbeat(Plug.Conn.t(), non_neg_integer(), DateTime.t()) :: Plug.Conn.t()
   defp maybe_send_heartbeat(conn, count, start_time) do
     if rem(count, 10) == 0 do
       heartbeat = %{
@@ -416,6 +427,7 @@ defmodule PrismaticWeb.MirrorController do
 
   defp apply_chaos_delay(_), do: :ok
 
+  @spec build_mirror_response(Plug.Conn.t(), map(), integer(), map()) :: map()
   defp build_mirror_response(conn, params, start_time, chaos_config) do
     end_time = System.monotonic_time(:millisecond)
     processing_time_ms = end_time - start_time

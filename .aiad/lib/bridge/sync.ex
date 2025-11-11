@@ -37,6 +37,7 @@ defmodule AIAD.Bridge.Sync do
   - `:backup` - Create backup (default: true)
   - `:validate_first` - Validate before sync (default: true)
   - `:save_history` - Save sync history (default: true)
+  - `:base_path` - AIAD base directory (default: ".")
 
   ## Returns
 
@@ -45,16 +46,17 @@ defmodule AIAD.Bridge.Sync do
   """
   @spec sync(opts :: keyword()) :: {:ok, map()} | {:error, term()}
   def sync(opts \\ []) do
-    from = Keyword.get(opts, :from, :aiad)
+    _from = Keyword.get(opts, :from, :aiad)
     to = Keyword.fetch!(opts, :to)
     dry_run = Keyword.get(opts, :dry_run, false)
     backup = Keyword.get(opts, :backup, true)
     validate_first = Keyword.get(opts, :validate_first, true)
     save_history = Keyword.get(opts, :save_history, true)
+    base_path = Keyword.get(opts, :base_path, ".")
 
     try do
       # Step 1: Load current state
-      {:ok, aiad_context} = AIAD.Loader.build_runtime_context(".aiad")
+      {:ok, aiad_context} = AIAD.Loader.build_runtime_context(base_path)
 
       # Step 2: Validate sync state (if requested)
       validation_result = if validate_first do
@@ -157,13 +159,13 @@ defmodule AIAD.Bridge.Sync do
       {:ok, history} = load_sync_history(sync_id)
 
       # Check if backup exists
-      backup_path = get_in(history, [:write_info, :backup])
+      backup_path = get_in(history, ["write_info", "backup"])
 
       if is_nil(backup_path) or not File.exists?(backup_path) do
         {:error, "Backup not found for sync #{sync_id}"}
       else
         # Restore from backup
-        registry_path = get_in(history, [:write_info, :updated])
+        registry_path = get_in(history, ["write_info", "updated"])
         content = File.read!(backup_path)
         File.write!(registry_path, content)
 
@@ -184,20 +186,34 @@ defmodule AIAD.Bridge.Sync do
     try do
       {:ok, history} = load_sync_history(sync_id)
 
-      registry_path = get_in(history, [:write_info, :updated])
+      registry_path = get_in(history, ["write_info", "updated"])
 
-      # Load current registry state
-      {:ok, current_agents} = AIAD.Bridge.Parser.parse_agent_registry(registry_path)
-
-      # Compare with expected state
-      expected_count = get_in(history, [:changes, :added]) +
-                       get_in(history, [:changes, :modified]) +
-                       get_in(history, [:changes, :unchanged])
-
-      if length(current_agents) == expected_count do
-        {:ok, :verified}
+      if is_nil(registry_path) do
+        {:error, "Registry path not found in sync history"}
       else
-        {:error, "Agent count mismatch: expected #{expected_count}, got #{length(current_agents)}"}
+        registry_path_str = to_string(registry_path)
+
+        if not File.exists?(registry_path_str) do
+          {:error, "Registry file does not exist: #{registry_path_str}"}
+        else
+          # Load current registry state
+          case AIAD.Bridge.Parser.parse_agent_registry(registry_path_str) do
+            {:ok, current_agents} ->
+              # Compare with expected state
+              added = get_in(history, ["changes", "added"]) |> ensure_integer()
+              modified = get_in(history, ["changes", "modified"]) |> ensure_integer()
+              unchanged = get_in(history, ["changes", "unchanged"]) |> ensure_integer()
+              expected_count = added + modified + unchanged
+
+              if length(current_agents) == expected_count do
+                {:ok, :verified}
+              else
+                {:error, "Agent count mismatch: expected #{expected_count}, got #{length(current_agents)}"}
+              end
+            {:error, reason} ->
+              {:error, "Failed to parse registry: #{reason}"}
+          end
+        end
       end
     rescue
       e -> {:error, "Verification failed: #{Exception.message(e)}"}
@@ -249,6 +265,27 @@ defmodule AIAD.Bridge.Sync do
     end
   end
 
+  # Private helper functions
+
+  @doc false
+  @spec load_sync_history(sync_id :: String.t()) :: {:ok, map()} | {:error, term()}
+  defp load_sync_history(sync_id) do
+    history_dir = ".aiad/.sync/history/"
+    history_file = Path.join(history_dir, "#{sync_id}.json")
+
+    case File.read(history_file) do
+      {:ok, content} ->
+        case AIAD.JSON.decode(content) do
+          {:ok, data} -> {:ok, data}
+          {:error, reason} -> {:error, "Failed to parse history: #{reason}"}
+        end
+      {:error, :enoent} ->
+        {:error, "Sync history not found: #{sync_id}"}
+      {:error, reason} ->
+        {:error, "Failed to read history file: #{reason}"}
+    end
+  end
+
   # Private functions
 
   defp generate_sync_id do
@@ -267,20 +304,6 @@ defmodule AIAD.Bridge.Sync do
     File.write!(filepath, content)
 
     {:ok, filepath}
-  end
-
-  defp load_sync_history(sync_id) do
-    filepath = ".aiad/.sync/history/#{sync_id}.json"
-
-    if File.exists?(filepath) do
-      content = File.read!(filepath)
-      case AIAD.JSON.decode(content) do
-        {:ok, data} -> {:ok, data}
-        error -> error
-      end
-    else
-      {:error, "Sync history not found: #{sync_id}"}
-    end
   end
 
   defp load_previous_state do
@@ -308,4 +331,14 @@ defmodule AIAD.Bridge.Sync do
 
     :ok
   end
+
+  defp ensure_integer(nil), do: 0
+  defp ensure_integer(n) when is_integer(n), do: n
+  defp ensure_integer(n) when is_binary(n) do
+    case Integer.parse(n) do
+      {int, ""} -> int
+      _ -> 0
+    end
+  end
+  defp ensure_integer(_), do: 0
 end

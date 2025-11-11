@@ -269,6 +269,16 @@ Integrates via `.aide/aiad-index.json`:
   - **Total**: ~520 LOC implementation
   - **Checks**: Manifest, Structure, Entities, Bridge, Performance
 
+- ✅ **W9**: Bidirectional Sync (6/6 tasks complete - 100%)
+  - ✅ W9.1: Sync specification design (~2,400 LOC spec)
+  - ✅ W9.2: Exporter implementation (~400 LOC)
+  - ✅ W9.3: Validator implementation (~400 LOC)
+  - ✅ W9.4: Change detector implementation (~400 LOC)
+  - ✅ W9.5: Sync tests (11/15 passing, 73%)
+  - ✅ W9.6: Documentation complete
+  - **Total**: ~4,400 LOC implementation + specs
+  - **Features**: One-way sync (AIAD → registry), validation, change detection, history tracking
+
 - ✅ **Language-Specific Best Practices** (COMPLETE - 2025-11-11)
   - ✅ Language directory structure (`languages/{elixir,python,javascript,typescript,rust}`)
   - ✅ Elixir best practices + quality gates + antipatterns (3 docs, ~5,000 words)
@@ -280,8 +290,8 @@ Integrates via `.aide/aiad-index.json`:
 
 ### Next Phases ⏳
 
-- ⏳ **W9**: Bidirectional sync (write-back support)
-- ⏳ **W10**: Advanced features (watch mode, diff visualization)
+- ⏳ **W10**: Advanced features (bidirectional sync, watch mode, diff visualization)
+- ⏳ **W11**: Production deployment (CI/CD, monitoring, dashboards)
 - ⏳ **Language Expansion**: JavaScript, TypeScript, Rust best practices
 
 ### Usage

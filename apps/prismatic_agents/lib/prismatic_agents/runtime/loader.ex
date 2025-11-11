@@ -379,9 +379,11 @@ defmodule PrismaticAgents.Runtime.Loader do
         |> Enum.reduce(%{}, fn line, acc ->
           case String.split(line, ":", parts: 2) do
             [key, value] ->
-              key = String.trim(key)
+              # SAFETY: Keep frontmatter keys as strings to prevent atom exhaustion
+              # from arbitrary agent spec files
+              key = String.trim(key)  # Keep as string - SAFE
               value = String.trim(value)
-              Map.put(acc, String.to_atom(key), parse_yaml_value(value))
+              Map.put(acc, key, parse_yaml_value(value))
 
             _ ->
               acc

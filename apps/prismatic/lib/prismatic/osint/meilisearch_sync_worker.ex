@@ -79,6 +79,7 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
     * `:meilisearch_api_key` - API key for authentication
     * `:index_name` - Index name for investigations (default: investigations)
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -134,6 +135,8 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   ## Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     # Get configuration
     config = Application.get_env(:prismatic, __MODULE__, [])
@@ -178,6 +181,8 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:stats, _from, state) do
     stats = %{
       sync_count: state.sync_count,
@@ -246,6 +251,7 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info({:notification, _conn_pid, _ref, @channel, payload}, state) do
     # Parse notification payload
     case Jason.decode(payload) do
@@ -295,6 +301,7 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(_reason, state) do
     if state.conn do
       Postgrex.Notifications.unlisten(state.conn, @channel)

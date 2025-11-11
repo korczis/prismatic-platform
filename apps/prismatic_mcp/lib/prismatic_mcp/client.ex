@@ -97,6 +97,7 @@ defmodule PrismaticMcp.Client do
         timeout: 60_000
       )
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -257,6 +258,8 @@ defmodule PrismaticMcp.Client do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     base_url = Keyword.fetch!(opts, :base_url)
     auth = Keyword.get(opts, :auth)
@@ -290,6 +293,8 @@ defmodule PrismaticMcp.Client do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:discover, _from, state) do
     Logger.info("[MCP Client] Starting endpoint discovery")
 
@@ -592,16 +597,23 @@ defmodule PrismaticMcp.Client do
     end
   end
 
+  # Safe PII field keys (whitelist for atom conversion)
+  # Note: keeping as inline list to avoid unused module attribute warning
   defp redact_pii(data) when is_map(data) do
-    pii_fields = ~w(password token secret api_key auth_token access_token refresh_token)
+    pii_fields_strings = ~w(password token secret api_key auth_token access_token refresh_token)
 
-    Enum.reduce(pii_fields, data, fn field, acc ->
-      if Map.has_key?(acc, field) or Map.has_key?(acc, String.to_atom(field)) do
-        acc
-        |> Map.put(field, "[REDACTED]")
-        |> Map.put(String.to_atom(field), "[REDACTED]")
-      else
-        acc
+    Enum.reduce(pii_fields_strings, data, fn field, acc ->
+      # Check both string and atom keys
+      cond do
+        Map.has_key?(acc, field) ->
+          Map.put(acc, field, "[REDACTED]")
+
+        # Only check whitelisted atom keys
+        field in pii_fields_strings and Map.has_key?(acc, String.to_existing_atom(field)) ->
+          Map.put(acc, String.to_existing_atom(field), "[REDACTED]")
+
+        true ->
+          acc
       end
     end)
   end

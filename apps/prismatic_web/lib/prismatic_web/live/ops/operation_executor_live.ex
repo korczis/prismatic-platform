@@ -43,6 +43,9 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
   alias Phoenix.PubSub
   alias Prismatic.OperationExecutor
 
+  # Valid execution modes (prevents atom table exhaustion)
+  @valid_execution_modes ["normal", "test", "debug", "sync", "async", "streaming"]
+
   @operations [
     %{
       id: "data_transform",
@@ -260,7 +263,7 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
 
   @impl true
   def handle_event("set_mode", %{"mode" => mode}, socket) do
-    {:noreply, assign(socket, :execution_mode, String.to_atom(mode))}
+    {:noreply, assign(socket, :execution_mode, safe_string_to_mode(mode))}
   end
 
   @impl true
@@ -639,6 +642,16 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
   end
 
   defp validate_type(_value, _type), do: true
+
+  # Safe mode conversion to prevent atom table exhaustion
+  defp safe_string_to_mode(mode) when mode in @valid_execution_modes do
+    String.to_existing_atom(mode)
+  end
+
+  defp safe_string_to_mode(_invalid_mode) do
+    # Default fallback to prevent crashes
+    :normal
+  end
 
   defp execute_operation(socket) do
     if socket.assigns.selected_operation && !socket.assigns.executing do

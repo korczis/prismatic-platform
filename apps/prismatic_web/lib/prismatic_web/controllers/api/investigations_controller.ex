@@ -97,6 +97,7 @@ defmodule PrismaticWeb.Api.InvestigationsController do
   - 400 Bad Request - Invalid subject format
   - 500 Internal Server Error - Failed to start investigation
   """
+  @spec create(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def create(conn, %{"subject" => subject}) when is_binary(subject) or is_map(subject) do
     case DueDiligenceSociety.start(subject) do
       {:ok, investigation_id} ->
@@ -133,6 +134,7 @@ defmodule PrismaticWeb.Api.InvestigationsController do
   - 200 OK - Investigation found (may be running or completed)
   - 404 Not Found - Investigation doesn't exist
   """
+  @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, %{"id" => investigation_id}) do
     case DueDiligenceSociety.get_status(investigation_id) do
       {:ok, summary} ->
@@ -158,6 +160,7 @@ defmodule PrismaticWeb.Api.InvestigationsController do
 
   # Private helpers
 
+  @spec render_completed_investigation(Plug.Conn.t(), map()) :: Plug.Conn.t()
   defp render_completed_investigation(conn, %Summary{} = summary) do
     conn
     |> put_status(:ok)

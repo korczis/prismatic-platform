@@ -103,6 +103,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   @doc """
   Start the orchestrator GenServer.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -160,6 +161,8 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   ## Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Initialize ETS table for fast result lookup
     :ets.new(:osint_investigations, [:set, :named_table, :public, read_concurrency: true])
@@ -175,6 +178,8 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:start_investigation, params}, _from, state) do
     investigation_id = generate_investigation_id(params.type)
 
@@ -314,6 +319,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info({:execute_investigation, investigation_id}, state) do
     case Map.get(state.investigations, investigation_id) do
       nil ->

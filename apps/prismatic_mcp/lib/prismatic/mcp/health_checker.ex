@@ -50,6 +50,7 @@ defmodule Prismatic.MCP.HealthChecker do
   - `:check_interval` - Interval between health checks in milliseconds (default: 30_000)
   - `:timeout` - HTTP request timeout in milliseconds (default: 5_000)
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -71,6 +72,8 @@ defmodule Prismatic.MCP.HealthChecker do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     check_interval = Keyword.get(opts, :check_interval, @default_check_interval)
     timeout = Keyword.get(opts, :timeout, @health_check_timeout)
@@ -95,12 +98,15 @@ defmodule Prismatic.MCP.HealthChecker do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast(:check_now, state) do
     perform_health_checks(state)
     {:noreply, state}
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:get_stats, _from, state) do
     stats = %{
       total_checks: state.total_checks,
@@ -119,6 +125,7 @@ defmodule Prismatic.MCP.HealthChecker do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:health_check, state) do
     new_state = perform_health_checks(state)
 

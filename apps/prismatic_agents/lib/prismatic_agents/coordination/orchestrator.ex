@@ -58,6 +58,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
   @doc """
   Start the Orchestrator GenServer.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -107,6 +108,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
   # GenServer Callbacks
 
   @impl true
+@spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     orchestrator_id = Keyword.get(opts, :orchestrator_id, "orchestrator-#{:rand.uniform(1000)}")
 
@@ -132,6 +134,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
   end
 
   @impl true
+@spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:register_in_blackboard, state) do
     # Register orchestrator in MCP Blackboard after init completes
     register_in_mcp_blackboard(state.orchestrator_id)
@@ -212,6 +215,8 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
   # end
 
   @impl true
+@spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:coordinate, agent_types, params}, _from, state) do
     Logger.info("Coordinating agents: #{inspect(agent_types)} - #{params[:task]}")
 

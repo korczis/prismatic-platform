@@ -57,6 +57,7 @@ defmodule Prismatic.Upgrades.TestModule do
   @doc """
   Start the test counter GenServer.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(_opts \\ []) do
     GenServer.start_link(__MODULE__, %{}, name: __MODULE__)
   end
@@ -103,6 +104,8 @@ defmodule Prismatic.Upgrades.TestModule do
   ## GenServer Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     Logger.info("TestModule starting with version #{get_version()}")
 
@@ -114,6 +117,8 @@ defmodule Prismatic.Upgrades.TestModule do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:increment, _from, state) do
     new_count = state.count + 1
     new_state = %{state | count: new_count}
@@ -144,6 +149,7 @@ defmodule Prismatic.Upgrades.TestModule do
   ## Hot-Swap: code_change/3 Callbacks
 
   @impl true
+  @spec code_change(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def code_change("1.0.0", state, _extra) do
     # Migration from v1.0.0 to current (no changes)
     Logger.info("code_change called: v1.0.0 → current (no migration needed)")

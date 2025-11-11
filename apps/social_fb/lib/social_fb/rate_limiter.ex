@@ -34,6 +34,7 @@ defmodule SocialFb.RateLimiter do
   @doc """
   Starts the rate limiter.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -65,6 +66,8 @@ defmodule SocialFb.RateLimiter do
   # Server callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     calls_per_hour = Keyword.get(opts, :calls_per_hour, 200)
 
@@ -82,6 +85,8 @@ defmodule SocialFb.RateLimiter do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:check_rate_limit, _from, state) do
     state = refill_tokens(state)
 
@@ -107,6 +112,7 @@ defmodule SocialFb.RateLimiter do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast(:record_request, state) do
     state = refill_tokens(state)
     new_tokens = max(0, state.tokens - 1)
@@ -115,6 +121,7 @@ defmodule SocialFb.RateLimiter do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:refill, state) do
     state = refill_tokens(state)
     schedule_refill()
