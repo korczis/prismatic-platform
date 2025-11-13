@@ -314,29 +314,49 @@ cd .zed/extensions/prismatic-mcp
 
 ---
 
-### 2.7. TODO Elimination Requirement (ADAPTIVE SCALING - ARCHER SUPREME Edition)
+### 2.7. Quality Debt Elimination Requirement (UNIFIED ADAPTIVE - ARCHER SUPREME Edition v3.0)
 
-**EVERY agent operation and Claude Code session MUST eliminate TODOs based on ADAPTIVE SCALING**
+**EVERY agent operation and Claude Code session MUST eliminate quality debt (TODOs + Credo violations) based on UNIFIED ADAPTIVE SCALING**
 
 #### Overview
 
+**Unified Quality Debt Points (QDP) System**:
+```
+Total QDP = TODO Points + Credo Points
+
+TODO Points:
+- TODO without ticket: 2 QDP
+- TODO with ticket: 1 QDP
+
+Credo Points:
+- Warning: 2 QDP
+- Refactoring Opportunity: 1.5 QDP
+- Readability Issue: 1 QDP
+```
+
 **Historical Progress**:
-- **2025-11-09**: 354 files with TODOs (baseline)
-- **2025-11-13**: 13 TODOs remaining (8 files) - **96.6% reduction in 4 days!** 🎉
+- **2025-11-09**: 354 TODOs (baseline)
+- **2025-11-13**: 13 TODOs + 63 Credo violations = **100 QDP total**
+  - TODOs: 13 × 2 = 26 QDP (96.6% reduction achieved! 🎉)
+  - Credo: (5×2) + (12×1.5) + (46×1) = 74 QDP
 
-**Current State**: **13 TODOs total** (1 real, 12 documentation examples)
-**Target State**: **0 TODOs** (COMPLETE ELIMINATION)
-**Reduction Rate**: **ADAPTIVE SCALING** based on remaining count
+**Current State**: **100 QDP total** (26 TODO + 74 Credo)
+**Target State**: **0 QDP** (COMPLETE ELIMINATION - Zero technical debt)
+**Reduction Rate**: **UNIFIED ADAPTIVE SCALING** based on total QDP
 
-#### Adaptive Scaling Rules (v2.0 - ARCHER SUPREME)
+#### Unified Adaptive Scaling Rules (v3.0 - ARCHER SUPREME)
 
-- **>200 TODOs**: Eliminate minimum **15 TODOs** per session (aggressive cleanup)
-- **100-200 TODOs**: Eliminate minimum **10 TODOs** per session (accelerated cleanup)
-- **50-100 TODOs**: Eliminate minimum **5 TODOs** per session (standard cleanup)
-- **10-50 TODOs**: Eliminate minimum **3 TODOs** per session (targeted cleanup)
-- **<10 TODOs**: Eliminate **ALL remaining** TODOs (final push)
+| Total QDP | Per-Session Quota | Phase | Strategy |
+|-----------|-------------------|-------|----------|
+| **>500** | **30 QDP** | Crisis | Emergency cleanup |
+| **300-500** | **20 QDP** | Aggressive | Heavy elimination |
+| **150-300** | **15 QDP** | Accelerated | Fast reduction |
+| **75-150** | **10 QDP** | Standard | Balanced approach |
+| **<75** | **ALL remaining** | Final Push | Zero tolerance |
 
-**Current Requirement**: **Eliminate ALL 13 remaining TODOs** (final push phase)
+**Current Requirement**: **Eliminate ALL 100 QDP** (final push phase)
+- **ALL 13 TODOs** (26 QDP)
+- **ALL 63 Credo violations** (74 QDP)
 
 **This is a NON-NEGOTIABLE requirement enforced at the platform level.**
 
@@ -345,40 +365,53 @@ cd .zed/extensions/prismatic-mcp
 **BEFORE marking ANY task as complete**:
 
 1. ✅ **Scan** codebase for TODOs
-2. ✅ **Select** ≥ 5 TODOs for elimination
-3. ✅ **Implement** solutions for all selected TODOs
-4. ✅ **Remove** TODO comments from code
-5. ✅ **Verify** all quality gates pass
-6. ✅ **Document** in `.claude/todo-eliminations/YYYY-MM-DD-{agent}-eliminations.md`
-7. ✅ **Confirm** elimination count (must be ≥ 5)
+2. ✅ **Scan** codebase for Credo violations (`mix credo --strict`)
+3. ✅ **Calculate** total QDP (TODOs + Credo)
+4. ✅ **Determine** required quota based on total QDP
+5. ✅ **Select** quality debt items meeting quota
+6. ✅ **Implement** solutions for all selected items
+7. ✅ **Remove** TODO comments and fix Credo violations
+8. ✅ **Verify** all quality gates pass
+9. ✅ **Document** in `.claude/quality-debt-eliminations/YYYY-MM-DD-{agent}-eliminations.md`
+10. ✅ **Confirm** QDP quota met with calculations
 
 **If ANY checkbox is unchecked → Task is INCOMPLETE**
 
 #### Quick Workflow
 
 ```bash
-# 1. Find TODOs
+# 1. Scan for TODOs
 find . -name "*.ex" -o -name "*.exs" | xargs grep -n "# TODO" > todos-current.txt
 
-# 2. Select 5+ TODOs from the list
-# 3. Implement solutions and remove TODO comments
-# 4. Run quality gates
-# 5. Create elimination report
+# 2. Scan for Credo violations
+mix credo --strict
+
+# 3. Calculate QDP
+# TODOs: 13 × 2 = 26 QDP
+# Credo: 74 QDP
+# Total: 100 QDP → Final Push → Eliminate ALL
+
+# 4. Create elimination plan (mix of TODOs and Credo)
+# 5. Implement fixes for both TODOs and Credo violations
+# 6. Run quality gates
 
 # Verification
 mix compile --warnings-as-errors --force
-mix credo --strict
+mix credo --strict  # Should show reduced violations
 mix quality.gates
 mix test
 ```
 
 #### Documentation
 
-- **[TODO Elimination Protocol](.claude/protocols/TODO-ELIMINATION-PROTOCOL.md)** - Complete protocol
-- **[Elimination Reports](.claude/todo-eliminations/)** - Historical elimination reports
-- **[Template](.claude/todo-eliminations/templates/elimination-report-template.md)** - Report template
+- **[Quality Debt Elimination Protocol](.claude/protocols/QUALITY-DEBT-ELIMINATION-PROTOCOL.md)** - Complete unified protocol (v3.0)
+- **[Legacy TODO Protocol](.claude/protocols/TODO-ELIMINATION-PROTOCOL.md)** - Original TODO-only protocol (v2.0)
+- **[Elimination Reports](.claude/quality-debt-eliminations/)** - Historical elimination reports
+- **[Template](.claude/quality-debt-eliminations/templates/elimination-report-template.md)** - Report template
 
 **Enforcement**: ABSOLUTE - P0 Priority - 100% Required - No Exceptions
+
+**Key Improvement**: Now addresses **ALL technical debt** (TODOs + Credo), not just TODOs!
 
 ---
 

@@ -249,7 +249,7 @@ defmodule Mix.Tasks.Quality.Gates do
         {:credo, {:error, _}} -> 20
         {:dialyzer, {:ok, count}} -> count * 15
         {:dialyzer, {:error, _}} -> 30
-        {:typespec_coverage, {:ok, count}} -> count * 1
+        {:typespec_coverage, {:ok, count}} -> count
         {:typespec_coverage, {:error, _}} -> 25
       end)
       |> Enum.sum()
