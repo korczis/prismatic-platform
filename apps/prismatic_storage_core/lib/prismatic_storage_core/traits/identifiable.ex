@@ -14,7 +14,10 @@ defmodule PrismaticStorageCore.Traits.Identifiable do
         def validate_key(key) when is_binary(key) and byte_size(key) > 0, do: :ok
         def validate_key(_), do: {:error, :invalid_key}
 
-        def normalize_key(key) when is_binary(key), do: String.downcase(key)
+        def normalize_key(key) when is_binary(key) do
+          String.downcase(key)
+        end
+
         def normalize_key(key), do: to_string(key)
       end
 
@@ -28,8 +31,13 @@ defmodule PrismaticStorageCore.Traits.Identifiable do
       ...>   end
       ...>   def validate_key(_), do: {:error, :invalid_key}
       ...>
-      ...>   def normalize_key(key) when is_binary(key), do: String.downcase(key)
-      ...>   def normalize_key(key), do: key |> to_string() |> String.downcase()
+      ...>   def normalize_key(key) when is_binary(key) do
+      ...>     String.downcase(key)
+      ...>   end
+      ...>
+      ...>   def normalize_key(key) do
+      ...>     key |> to_string() |> String.downcase()
+      ...>   end
       ...>
       ...>   def generate_key do
       ...>     "generated_#{System.unique_integer([:positive])}"

@@ -1,4 +1,24 @@
 defmodule Mix.Tasks.Prismatic.Claude.Validate do
+  @moduledoc """
+  Mix task for validating .claude manifests against their schemas.
+
+  This task loads and validates .claude YAML/Markdown files from a specified
+  path, checking them against their respective JSON schemas for correctness.
+
+  ## Usage
+
+      mix prismatic.claude.validate PATH
+
+  ## Arguments
+
+  * `PATH` - The path to .claude files to validate
+
+  ## Examples
+
+      mix prismatic.claude.validate .claude/
+      mix prismatic.claude.validate .claude/agents/
+  """
+
   use Mix.Task
   @shortdoc "Validuje .claude manifesty proti schema"
   alias PrismaticClaude

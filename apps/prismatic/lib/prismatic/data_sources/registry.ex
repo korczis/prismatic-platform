@@ -30,9 +30,12 @@ defmodule Prismatic.DataSources.Registry do
   @default_connectors %{
     "czech_justice" => Prismatic.DataSources.Connectors.CzechJustice,
     "czech_media" => Prismatic.DataSources.Connectors.CzechMedia,
-    "linkedin" => Prismatic.DataSources.Connectors.LinkedIn,
-    "companies_house_uk" => Prismatic.DataSources.Connectors.CompaniesHouse,
-    "eu_sanctions" => Prismatic.DataSources.Connectors.EUSanctions
+    "czech_ares" => Prismatic.DataSources.Connectors.CzechAres,
+    "email_validation" => Prismatic.DataSources.Connectors.EmailValidator
+    # Placeholder connectors (will return :not_found until implemented):
+    # "linkedin" => Prismatic.DataSources.Connectors.LinkedIn,
+    # "companies_house_uk" => Prismatic.DataSources.Connectors.CompaniesHouse,
+    # "eu_sanctions" => Prismatic.DataSources.Connectors.EUSanctions
   }
 
   ## Client API

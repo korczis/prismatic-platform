@@ -115,6 +115,13 @@ defmodule PrismaticClaude.Runtime.Adapter do
   # ===== Providers =====
 
   defmodule Local do
+    @moduledoc """
+    Local provider adapter for runtime LLM interactions.
+
+    Handles local LLM model configurations and payload building
+    for local inference engines like Ollama.
+    """
+
     def build(p) do
       %{
         provider: "local",

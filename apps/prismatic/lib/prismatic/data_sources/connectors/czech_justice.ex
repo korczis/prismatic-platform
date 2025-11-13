@@ -73,7 +73,8 @@ defmodule Prismatic.DataSources.Connectors.CzechJustice do
     query_params =
       search_fields
       |> Enum.map(fn field ->
-        case target[field] || target[String.to_atom(field)] do
+        # Try string key first, then convert to existing atom if field is in whitelist
+        case target[field] || safe_get_atom_field(target, field) do
           nil -> nil
           value -> {field_to_param(field), value}
         end
@@ -86,6 +87,20 @@ defmodule Prismatic.DataSources.Connectors.CzechJustice do
       {:ok, URI.encode_query(query_params)}
     end
   end
+
+  # Whitelist of known search field keys that are safe to convert to atoms
+  @known_search_fields ~w(company_name ico address)a
+
+  defp safe_get_atom_field(target, field) when is_binary(field) do
+    try do
+      field_atom = String.to_existing_atom(field)
+      if field_atom in @known_search_fields, do: target[field_atom], else: nil
+    rescue
+      ArgumentError -> nil
+    end
+  end
+
+  defp safe_get_atom_field(_target, _field), do: nil
 
   defp field_to_param("company_name"), do: "nazev"
   defp field_to_param("ico"), do: "ico"

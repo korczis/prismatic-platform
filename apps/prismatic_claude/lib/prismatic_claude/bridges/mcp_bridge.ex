@@ -195,7 +195,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
     # Schedule periodic cleanup
     if config.enabled do
-      Process.send_after(self(), :cleanup_evidence, 3600_000)  # 1 hour
+      Process.send_after(self(), :cleanup_evidence, 3_600_000)  # 1 hour
     end
 
     {:ok, state}
@@ -295,7 +295,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     cleanup_old_evidence(state.config)
 
     # Schedule next cleanup
-    Process.send_after(self(), :cleanup_evidence, 3600_000)
+    Process.send_after(self(), :cleanup_evidence, 3_600_000)
 
     {:noreply, state}
   end

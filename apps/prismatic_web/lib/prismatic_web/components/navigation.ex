@@ -188,6 +188,16 @@ defmodule PrismaticWeb.Components.Navigation do
               %{label: "Due Diligence", href: "/dd", description: "48-hour M&A intelligence reports"},
               %{label: "OSINT Hub", href: "/osint", description: "Main OSINT operations center"},
               %{
+                label: "Czech Registry Search",
+                href: "/czech-registries",
+                description: "ARES, Justice, ČÚZK direct access"
+              },
+              %{
+                label: "Czech Legal Intelligence",
+                href: "/osint/czech-legal",
+                description: "Comprehensive Czech legal data analysis"
+              },
+              %{
                 label: "LLM Hub",
                 href: "/llm",
                 description: "Browse and execute 27k+ prompts"

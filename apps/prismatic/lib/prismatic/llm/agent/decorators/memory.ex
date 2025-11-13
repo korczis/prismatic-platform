@@ -305,11 +305,14 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
       # Get LLM configuration from agent state
       provider = agent_state[:config][:provider] || :openai
       model = agent_state[:config][:model] || "gpt-4"
+      session_id = "memory_summary_#{System.unique_integer([:positive])}"
 
-      # Call LLM for summarization using correct chat/3 signature
+      # Call LLM for summarization using RuntimeAdapter for proper logging and circuit breaker
       {:ok, response} =
-        Prismatic.LLM.chat(summary_prompt, %{},
+        Prismatic.LLM.RuntimeAdapter.send_request(
           provider: provider,
+          prompt: summary_prompt,
+          session_id: session_id,
           model: model,
           max_tokens: 300
         )

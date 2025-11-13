@@ -265,7 +265,7 @@ defmodule Prismatic.MCP.SessionTest do
 
       Session.terminate(session_id)
 
-      assert length(Session.list_active()) == 0
+      assert Enum.empty?(Session.list_active())
     end
 
     test "returns error for non-existent session", %{session_pid: _pid} do

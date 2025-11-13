@@ -127,7 +127,7 @@ defmodule PrismaticClaude.Societies.RunQueueTest do
       run_queue = Map.get(session, :run_queue, [])
 
       assert available_slots == 3  # Slots available
-      assert length(run_queue) == 0  # But no runs queued
+      assert Enum.empty?(run_queue)  # But no runs queued
     end
 
     test "handles max_concurrent_runs of 0 gracefully" do

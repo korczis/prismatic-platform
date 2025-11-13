@@ -1,4 +1,23 @@
 defmodule Mix.Tasks.Prismatic.Claude.Export do
+  @moduledoc """
+  Mix task for exporting canonical JSON from stdin to .claude YAML files in OUT_DIR.
+
+  This task reads canonical JSON data from standard input and converts it to
+  .claude YAML format files in the specified output directory.
+
+  ## Usage
+
+      mix prismatic.claude.export OUT_DIR < canon.json
+
+  ## Arguments
+
+  * `OUT_DIR` - The output directory where .claude YAML files will be written
+
+  ## Examples
+
+      echo '{"agents": [], "commands": []}' | mix prismatic.claude.export ./output
+  """
+
   use Mix.Task
   @shortdoc "Exportuj kanonický JSON ze stdin do .claude YAML ve složce OUT_DIR"
   alias PrismaticClaude.Exporter

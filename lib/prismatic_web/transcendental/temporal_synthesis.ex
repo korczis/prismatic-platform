@@ -540,7 +540,7 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
   end
 
   defp calculate_projection_accuracy(projections) do
-    if length(projections) == 0 do
+    if Enum.empty?(projections) do
       0.5  # Neutral if no projections
     else
       # Simplified accuracy based on confidence levels
@@ -553,7 +553,7 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
   end
 
   defp calculate_causality_consistency(causality_chains) do
-    if length(causality_chains) == 0 do
+    if Enum.empty?(causality_chains) do
       0.8  # Assume good consistency if no chains
     else
       # Consistency based on causality strengths

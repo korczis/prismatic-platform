@@ -863,22 +863,26 @@ defmodule PrismaticStorage do
   """
   @spec toggle_adapter(adapter_name(), :enable | :disable) :: {:ok, map()} | {:error, error()}
   def toggle_adapter(adapter_id, action) when action in [:enable, :disable] do
-    with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_id) do
-      status = if action == :enable, do: :active, else: :inactive
-      enabled = action == :enable
+    case PrismaticStorage.Registry.get_adapter(adapter_id) do
+      {:ok, adapter} ->
+        status = if action == :enable, do: :active, else: :inactive
+        enabled = action == :enable
 
-      {:ok,
-       %{
-         id: adapter_id,
-         name: format_adapter_name(adapter_id),
-         type: detect_adapter_type(adapter),
-         status: status,
-         enabled: enabled,
-         updated_at: DateTime.utc_now()
-       }}
-    else
-      {:error, :adapter_not_found} -> {:error, :adapter_not_found}
-      error -> {:error, {:toggle_adapter_failed, error}}
+        {:ok,
+         %{
+           id: adapter_id,
+           name: format_adapter_name(adapter_id),
+           type: detect_adapter_type(adapter),
+           status: status,
+           enabled: enabled,
+           updated_at: DateTime.utc_now()
+         }}
+
+      {:error, :adapter_not_found} ->
+        {:error, :adapter_not_found}
+
+      error ->
+        {:error, {:toggle_adapter_failed, error}}
     end
   end
 

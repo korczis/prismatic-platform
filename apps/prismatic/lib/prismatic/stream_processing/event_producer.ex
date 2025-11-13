@@ -164,7 +164,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
       "[EventProducer] GenStage producer initialized with #{length(@pubsub_topics)} subscriptions"
     )
 
-    {:producer, state}
+    {:producer, state, dispatcher: GenStage.BroadcastDispatcher}
   end
 
   @impl true

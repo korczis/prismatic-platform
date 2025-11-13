@@ -328,14 +328,22 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
 
   defp atomify_keys(value), do: value
 
+  # Known status atoms (bounded set)
+  @known_status_atoms ~w(pending running started streaming completed error success timeout cancelled failed)a
+
   # Helper for safe string-to-atom conversion
   defp safe_string_to_atom(string) when is_binary(string) do
     try do
-      String.to_existing_atom(string)
+      # Try to use existing atom first
+      atom = String.to_existing_atom(string)
+      # Only return if it's in our whitelist
+      if atom in @known_status_atoms, do: atom, else: string
     rescue
       ArgumentError ->
-        # For status/state strings, convert common ones
+        # For status/state strings, convert only whitelisted ones
         case string do
+          "pending" -> :pending
+          "running" -> :running
           "started" -> :started
           "streaming" -> :streaming
           "completed" -> :completed
@@ -343,7 +351,9 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
           "success" -> :success
           "timeout" -> :timeout
           "cancelled" -> :cancelled
-          _ -> String.to_atom(string)  # Create new atom if needed
+          "failed" -> :failed
+          # Keep as string if not in whitelist - prevents atom table pollution
+          _ -> string
         end
     end
   end

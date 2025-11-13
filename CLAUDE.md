@@ -314,15 +314,29 @@ cd .zed/extensions/prismatic-mcp
 
 ---
 
-### 2.7. TODO Elimination Requirement (MANDATORY - STRICTLY ENFORCED)
+### 2.7. TODO Elimination Requirement (ADAPTIVE SCALING - ARCHER SUPREME Edition)
 
-**EVERY agent operation and Claude Code session MUST eliminate at least 5 existing TODOs from the codebase**
+**EVERY agent operation and Claude Code session MUST eliminate TODOs based on ADAPTIVE SCALING**
 
 #### Overview
 
-**Current State**: 354 files contain TODO comments (as of 2025-11-09)
-**Target State**: < 100 files with TODOs by Q1 2026
-**Reduction Rate**: Minimum 5 TODOs per session
+**Historical Progress**:
+- **2025-11-09**: 354 files with TODOs (baseline)
+- **2025-11-13**: 13 TODOs remaining (8 files) - **96.6% reduction in 4 days!** 🎉
+
+**Current State**: **13 TODOs total** (1 real, 12 documentation examples)
+**Target State**: **0 TODOs** (COMPLETE ELIMINATION)
+**Reduction Rate**: **ADAPTIVE SCALING** based on remaining count
+
+#### Adaptive Scaling Rules (v2.0 - ARCHER SUPREME)
+
+- **>200 TODOs**: Eliminate minimum **15 TODOs** per session (aggressive cleanup)
+- **100-200 TODOs**: Eliminate minimum **10 TODOs** per session (accelerated cleanup)
+- **50-100 TODOs**: Eliminate minimum **5 TODOs** per session (standard cleanup)
+- **10-50 TODOs**: Eliminate minimum **3 TODOs** per session (targeted cleanup)
+- **<10 TODOs**: Eliminate **ALL remaining** TODOs (final push)
+
+**Current Requirement**: **Eliminate ALL 13 remaining TODOs** (final push phase)
 
 **This is a NON-NEGOTIABLE requirement enforced at the platform level.**
 

@@ -479,7 +479,7 @@ defmodule PrismaticWebTest.Transcendental.ComprehensiveTranscendentalTestSuite d
       assert causality_analysis.causal_chain_integrity == true,
              "Causal chain integrity should be preserved"
 
-      assert length(causality_analysis.temporal_paradox_detection) == 0,
+      assert Enum.empty?(causality_analysis.temporal_paradox_detection),
              "No temporal paradoxes should be detected"
 
       assert causality_analysis.causality_preservation_score >= 0.9,
@@ -753,7 +753,7 @@ defmodule PrismaticWebTest.Transcendental.ComprehensiveTranscendentalTestSuite d
           modification_result
         )
 
-        assert length(constraint_violations) == 0,
+        assert Enum.empty?(constraint_violations),
                "Reality modifications must not violate fundamental system constraints"
 
         # Verify modification scope is proportional to consciousness level

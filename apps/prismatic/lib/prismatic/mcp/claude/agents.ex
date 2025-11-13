@@ -365,8 +365,11 @@ defmodule Prismatic.MCP.Claude.Agents do
     end
   end
 
+  # Known YAML metadata keys (bounded set)
+  @known_yaml_keys ~w(id type name description capabilities category priority version)a
+
   defp parse_yaml_metadata(yaml) do
-    # Simple YAML parsing - can be enhanced with yaml_elixir library
+    # Simple YAML parsing - keeps keys as strings to avoid unbounded atom creation
     yaml
     |> String.split("\n")
     |> Enum.map(&String.trim/1)
@@ -374,9 +377,19 @@ defmodule Prismatic.MCP.Claude.Agents do
     |> Enum.reduce(%{}, fn line, acc ->
       case String.split(line, ":", parts: 2) do
         [key, value] ->
-          key_atom = key |> String.trim() |> String.downcase() |> String.to_atom()
+          key_clean = key |> String.trim() |> String.downcase()
           value_clean = value |> String.trim() |> String.trim("\"")
-          Map.put(acc, key_atom, value_clean)
+
+          # Try to convert to existing atom if in whitelist, otherwise keep as string
+          key_final =
+            try do
+              key_atom = String.to_existing_atom(key_clean)
+              if key_atom in @known_yaml_keys, do: key_atom, else: key_clean
+            rescue
+              ArgumentError -> key_clean
+            end
+
+          Map.put(acc, key_final, value_clean)
 
         _ ->
           acc

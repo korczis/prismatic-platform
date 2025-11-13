@@ -304,7 +304,7 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
     constraints = Map.get(task_spec, "constraints", %{})
     available_providers = state.active_providers
 
-    if length(available_providers) == 0 do
+    if Enum.empty?(available_providers) do
       {:error, :no_providers_available}
     else
       # Use LLM router's selection logic

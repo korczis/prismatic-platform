@@ -25,6 +25,9 @@ defmodule PrismaticAgents.McpCoordinatorTest do
     Provides in-memory ETS-based storage compatible with production API.
     """
 
+    # Known frame names (bounded set for tests)
+    @frame_atoms ~w(agents tasks workflows coordinations)a
+
     # OTP child spec for supervision tree compatibility
     def child_spec(opts) do
       %{
@@ -53,6 +56,18 @@ defmodule PrismaticAgents.McpCoordinatorTest do
       end, name: __MODULE__)
     end
 
+    defp safe_frame_atom(frame) when is_binary(frame) do
+      # Convert to existing atom if in whitelist, otherwise use string
+      try do
+        atom = String.to_existing_atom(frame)
+        if atom in @frame_atoms, do: atom, else: frame
+      rescue
+        ArgumentError -> frame
+      end
+    end
+
+    defp safe_frame_atom(frame), do: frame
+
     def put(frame, key, data, opts \\ []) do
       ttl = Keyword.get(opts, :ttl, 86400)
       entry = %{
@@ -65,9 +80,10 @@ defmodule PrismaticAgents.McpCoordinatorTest do
       }
 
       Agent.update(__MODULE__, fn state ->
-        frame_data = Map.get(state, String.to_atom(frame), %{})
+        frame_key = safe_frame_atom(frame)
+        frame_data = Map.get(state, frame_key, %{})
         updated_frame = Map.put(frame_data, key, entry)
-        updated_state = Map.put(state, String.to_atom(frame), updated_frame)
+        updated_state = Map.put(state, frame_key, updated_frame)
 
         # Update stats
         stats = state.stats
@@ -80,8 +96,8 @@ defmodule PrismaticAgents.McpCoordinatorTest do
 
     def get(frame, key) do
       Agent.get(__MODULE__, fn state ->
-        frame_atom = String.to_atom(frame)
-        frame_data = Map.get(state, frame_atom, %{})
+        frame_key = safe_frame_atom(frame)
+        frame_data = Map.get(state, frame_key, %{})
 
         case Map.get(frame_data, key) do
           nil -> {:error, :key_not_found}
@@ -98,8 +114,8 @@ defmodule PrismaticAgents.McpCoordinatorTest do
 
     def update(frame, key, update_fn) do
       Agent.get_and_update(__MODULE__, fn state ->
-        frame_atom = String.to_atom(frame)
-        frame_data = Map.get(state, frame_atom, %{})
+        frame_key = safe_frame_atom(frame)
+        frame_data = Map.get(state, frame_key, %{})
 
         case Map.get(frame_data, key) do
           nil ->
@@ -109,7 +125,7 @@ defmodule PrismaticAgents.McpCoordinatorTest do
               updated_value = update_fn.(entry.value)
               updated_entry = %{entry | value: updated_value, version: entry.version + 1}
               updated_frame = Map.put(frame_data, key, updated_entry)
-              updated_state = Map.put(state, frame_atom, updated_frame)
+              updated_state = Map.put(state, frame_key, updated_frame)
               {{:ok, updated_entry}, updated_state}
             else
               {{:error, :key_expired}, state}
@@ -120,14 +136,14 @@ defmodule PrismaticAgents.McpCoordinatorTest do
 
     def delete(frame, key) do
       Agent.get_and_update(__MODULE__, fn state ->
-        frame_atom = String.to_atom(frame)
-        frame_data = Map.get(state, frame_atom, %{})
+        frame_key = safe_frame_atom(frame)
+        frame_data = Map.get(state, frame_key, %{})
 
         case Map.get(frame_data, key) do
           nil -> {{:error, :key_not_found}, state}
           _entry ->
             updated_frame = Map.delete(frame_data, key)
-            updated_state = Map.put(state, frame_atom, updated_frame)
+            updated_state = Map.put(state, frame_key, updated_frame)
 
             # Update stats
             stats = state.stats
@@ -142,8 +158,8 @@ defmodule PrismaticAgents.McpCoordinatorTest do
       limit = Keyword.get(opts, :limit, 1000)
 
       Agent.get(__MODULE__, fn state ->
-        frame_atom = String.to_atom(frame)
-        frame_data = Map.get(state, frame_atom, %{})
+        frame_key = safe_frame_atom(frame)
+        frame_data = Map.get(state, frame_key, %{})
 
         entries = frame_data
         |> Map.values()
@@ -158,8 +174,8 @@ defmodule PrismaticAgents.McpCoordinatorTest do
 
     def frame_stats(frame) do
       Agent.get(__MODULE__, fn state ->
-        frame_atom = String.to_atom(frame)
-        frame_data = Map.get(state, frame_atom, %{})
+        frame_key = safe_frame_atom(frame)
+        frame_data = Map.get(state, frame_key, %{})
 
         valid_entries = frame_data
         |> Map.values()
@@ -533,7 +549,7 @@ defmodule PrismaticAgents.McpCoordinatorTest do
         agent.type != "mcp_coordinator"
       end)
 
-      assert length(non_coordinator_agents) == 0
+      assert Enum.empty?(non_coordinator_agents)
     end
   end
 

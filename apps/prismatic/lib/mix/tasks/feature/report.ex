@@ -43,7 +43,7 @@ defmodule Mix.Tasks.Feature.Report do
 
     Mix.Task.run("app.start")
 
-    format = String.to_atom(opts[:format] || "text")
+    format = parse_format(opts[:format] || "text")
 
     if opts[:all] do
       generate_all_reports(format)
@@ -52,6 +52,20 @@ defmodule Mix.Tasks.Feature.Report do
       generate_report(slug, format)
     end
   end
+
+  defp parse_format(format_string) when is_binary(format_string) do
+    format_string_lower = String.downcase(format_string)
+
+    case format_string_lower do
+      "text" -> :text
+      "json" -> :json
+      "html" -> :html
+      "markdown" -> :markdown
+      _ -> Mix.raise("Invalid format: #{format_string}. Allowed: text, json, html, markdown")
+    end
+  end
+
+  defp parse_format(format_atom) when is_atom(format_atom), do: format_atom
 
   defp generate_report(slug, format) do
     context = build_context(slug)

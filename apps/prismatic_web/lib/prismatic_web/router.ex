@@ -95,6 +95,16 @@ defmodule PrismaticWeb.Router do
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
+  # Webhook pipeline with raw body parsing for signature verification
+  pipeline :webhook do
+    plug Plug.Parsers,
+      parsers: [],
+      pass: ["*/*"]
+
+    plug PrismaticWeb.Plugs.RawBodyParser
+    plug :accepts, ["json"]
+  end
+
   pipeline :secure_authenticated_browser do
     plug :secure_browser
     plug PrismaticWeb.Plugs.Auth
@@ -644,6 +654,10 @@ defmodule PrismaticWeb.Router do
     live "/osint/relationships/:id", OsintRelationshipsLive, :show
     live "/osint/timeline/:id", OsintTimelineLive, :show
 
+    # Czech Registry Direct Access - Tab-based registry search interface
+    live "/czech-registries", CzechRegistriesLive, :index
+    live "/czech-registries/:registry", CzechRegistriesLive, :show
+
     # OSINT Intelligence Dashboard - Real-time intelligence operations center
     live "/osint-intelligence", OSINTIntelligenceLive, :index
 
@@ -693,6 +707,7 @@ defmodule PrismaticWeb.Router do
 
     # ARCHER Supreme Czech Legal OSINT routes
     live "/osint/czech-legal", CzechLegalOsintLive, :index
+    live "/osint/czech-legal/results/:investigation_id", CzechLegalResultsLive, :show
 
     # Google Dorks - Advanced Google search queries for OSINT
     live "/osint/google-dorks", GoogleDorksLive, :index
@@ -855,6 +870,13 @@ defmodule PrismaticWeb.Router do
     get "/", PrismaticWeb.SwaggerUIController, :index
   end
 
+  # Stripe Webhooks (dedicated pipeline for raw body parsing)
+  scope "/api/billing/webhooks", PrismaticWeb.Billing do
+    pipe_through :webhook
+
+    post "/stripe", WebhookController, :handle_event
+  end
+
   # Public API routes (no authentication required)
   scope "/api", PrismaticWeb do
     pipe_through :secure_api
@@ -889,6 +911,21 @@ defmodule PrismaticWeb.Router do
       get "/components", FlowbiteController, :list_components
       get "/knowledge", FlowbiteController, :get_knowledge
       get "/health", FlowbiteController, :health
+    end
+
+    # MCP (Model Context Protocol) API - Claude Code introspection and control
+    scope "/mcp" do
+      get "/describe", McpController, :describe
+      get "/state", McpController, :state
+      get "/tools", McpController, :list_tools
+      post "/exec", McpController, :exec
+      get "/events", McpController, :events
+
+      # MCP subsystem health endpoints
+      get "/agents/health", MCPAgentController, :health
+      get "/storage/health", ApiController, :health
+      get "/analytics/health", ApiController, :health
+      get "/osint/health", ApiController, :health
     end
 
     # Mirror diagnostic endpoints - HTTP/SSE/WS echo with chaos engineering

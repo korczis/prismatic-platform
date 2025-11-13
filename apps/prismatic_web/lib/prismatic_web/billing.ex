@@ -22,14 +22,9 @@ defmodule PrismaticWeb.Billing do
   Gets a subscription by user ID.
 
   Returns `{:ok, subscription}` if found, `{:error, :not_found}` otherwise.
-
-  Note: This function looks up subscription by tenant_id (from user's tenant association).
   """
   def get_subscription_by_user(user_id) do
-    # Get tenant_id from user, then get subscription by tenant_id
-    # This needs to be implemented based on your user-tenant relationship
-    # For now, keeping the parameter name for API compatibility
-    case Repo.get_by(Subscription, tenant_id: user_id) do
+    case Repo.get_by(Subscription, user_id: user_id) do
       nil -> {:error, :not_found}
       subscription -> {:ok, subscription}
     end
@@ -120,10 +115,10 @@ defmodule PrismaticWeb.Billing do
   """
   def check_investigation_limit(user_id, current_count) do
     case get_subscription_by_user(user_id) do
-      {:ok, %Subscription{investigations_limit: limit}} when limit >= 999_999 ->
+      {:ok, %Subscription{max_investigations: limit}} when limit >= 999_999 ->
         {:ok, :unlimited}
 
-      {:ok, %Subscription{investigations_limit: limit}} ->
+      {:ok, %Subscription{max_investigations: limit}} ->
         if current_count < limit do
           {:ok, :within_limit, limit - current_count}
         else
@@ -140,7 +135,7 @@ defmodule PrismaticWeb.Billing do
   """
   def list_active_subscriptions do
     Subscription
-    |> where([s], s.status in [:trialing, :active])
+    |> where([s], s.status in ["trialing", "active"])
     |> Repo.all()
   end
 
@@ -154,7 +149,7 @@ defmodule PrismaticWeb.Billing do
     now = DateTime.utc_now()
 
     Subscription
-    |> where([s], s.status == :trialing)
+    |> where([s], s.status == "trialing")
     |> where([s], s.trial_end >= ^now)
     |> where([s], s.trial_end <= ^cutoff_date)
     |> Repo.all()
@@ -165,8 +160,155 @@ defmodule PrismaticWeb.Billing do
   """
   def list_subscriptions_with_payment_issues do
     Subscription
-    |> where([s], s.status in [:past_due, :incomplete])
+    |> where([s], s.status in ["past_due", "incomplete"])
     |> Repo.all()
+  end
+
+  @doc """
+  Creates a Stripe customer for a tenant and user.
+
+  Creates both the Stripe customer and initializes a local subscription record.
+  Returns `{:ok, {stripe_customer, subscription}}` on success.
+
+  ## Parameters
+  - `tenant` - The tenant record
+  - `user` - The user record
+  - `attrs` - Additional subscription attributes (optional)
+
+  ## Examples
+
+      iex> create_stripe_customer(tenant, user, %{tier: "professional"})
+      {:ok, {%Stripe.Customer{}, %Subscription{}}}
+  """
+  def create_stripe_customer(tenant, user, attrs \\ %{}) do
+    with {:ok, stripe_customer} <-
+           Stripe.Customer.create(%{
+             email: user.email,
+             name: tenant.company_name || tenant.name,
+             metadata: %{
+               tenant_id: tenant.id,
+               user_id: user.id,
+               environment: to_string(Application.get_env(:prismatic_web, :env, "development"))
+             }
+           }),
+         subscription_attrs =
+           Map.merge(attrs, %{
+             tenant_id: tenant.id,
+             user_id: user.id,
+             stripe_customer_id: stripe_customer.id
+           }),
+         {:ok, subscription} <- create_subscription(subscription_attrs) do
+      {:ok, {stripe_customer, subscription}}
+    end
+  end
+
+  @doc """
+  Creates a Stripe subscription for a customer with a specific tier.
+
+  Creates the Stripe subscription with the appropriate price ID based on tier and billing interval.
+  Updates the local subscription record with the Stripe subscription details.
+
+  ## Parameters
+  - `stripe_customer_id` - The Stripe customer ID
+  - `local_subscription` - The local subscription record (must already exist)
+  - `opts` - Options map with:
+    - `:tier` - The subscription tier (required)
+    - `:billing_interval` - "monthly" or "annual" (default: "monthly")
+    - `:trial_days` - Number of trial days (optional)
+
+  ## Examples
+
+      iex> create_stripe_subscription("cus_123", subscription, %{tier: :professional, trial_days: 14})
+      {:ok, %Stripe.Subscription{}}
+  """
+  def create_stripe_subscription(stripe_customer_id, local_subscription, opts \\ %{}) do
+    tier = opts[:tier] || :professional
+    billing_interval = opts[:billing_interval] || "monthly"
+    trial_days = opts[:trial_days]
+
+    price_id = get_price_id_for_tier(tier, billing_interval)
+
+    subscription_params = %{
+      customer: stripe_customer_id,
+      items: [
+        %{
+          price: price_id
+        }
+      ],
+      metadata: %{
+        tenant_id: local_subscription.tenant_id,
+        user_id: local_subscription.user_id,
+        tier: to_string(tier),
+        environment: to_string(Application.get_env(:prismatic_web, :env, "development"))
+      }
+    }
+
+    subscription_params =
+      if trial_days do
+        Map.put(subscription_params, :trial_period_days, trial_days)
+      else
+        subscription_params
+      end
+
+    with {:ok, stripe_subscription} <- Stripe.Subscription.create(subscription_params),
+         {:ok, updated_subscription} <-
+           update_subscription(local_subscription, %{
+             stripe_subscription_id: stripe_subscription.id,
+             stripe_price_id: price_id,
+             status: stripe_subscription.status,
+             current_period_start: DateTime.from_unix!(stripe_subscription.current_period_start),
+             current_period_end: DateTime.from_unix!(stripe_subscription.current_period_end),
+             trial_start:
+               stripe_subscription.trial_start &&
+                 DateTime.from_unix!(stripe_subscription.trial_start),
+             trial_end: stripe_subscription.trial_end && DateTime.from_unix!(stripe_subscription.trial_end)
+           }) do
+      {:ok, stripe_subscription, updated_subscription}
+    end
+  end
+
+  @doc """
+  Attaches a payment method to a Stripe customer and optionally sets it as default.
+
+  ## Parameters
+  - `payment_method_id` - The Stripe payment method ID (e.g., "pm_...")
+  - `stripe_customer_id` - The Stripe customer ID
+  - `opts` - Options map with:
+    - `:set_as_default` - Whether to set as default payment method (default: true)
+
+  ## Examples
+
+      iex> attach_payment_method("pm_123", "cus_456", %{set_as_default: true})
+      {:ok, %Stripe.PaymentMethod{}}
+  """
+  def attach_payment_method(payment_method_id, stripe_customer_id, opts \\ %{}) do
+    set_as_default = Map.get(opts, :set_as_default, true)
+
+    with {:ok, payment_method} <-
+           Stripe.PaymentMethod.attach(%{
+             payment_method: payment_method_id,
+             customer: stripe_customer_id
+           }),
+         {:ok, _customer} <-
+           maybe_set_default_payment_method(
+             stripe_customer_id,
+             payment_method_id,
+             set_as_default
+           ) do
+      {:ok, payment_method}
+    end
+  end
+
+  defp maybe_set_default_payment_method(customer_id, payment_method_id, true) do
+    Stripe.Customer.update(customer_id, %{
+      invoice_settings: %{
+        default_payment_method: payment_method_id
+      }
+    })
+  end
+
+  defp maybe_set_default_payment_method(_customer_id, _payment_method_id, false) do
+    {:ok, :skipped}
   end
 
   @doc """
@@ -234,7 +376,7 @@ defmodule PrismaticWeb.Billing do
     Repo.all(
       from(i in PrismaticWeb.Billing.Schemas.Invoice,
         where: i.tenant_id == ^tenant_id,
-        order_by: [desc: i.invoice_date],
+        order_by: [desc: i.period_start],
         limit: ^limit
       )
     )
@@ -246,7 +388,7 @@ defmodule PrismaticWeb.Billing do
   def list_payment_methods(tenant_id) do
     Repo.all(
       from(pm in PrismaticWeb.Billing.Schemas.PaymentMethod,
-        where: pm.tenant_id == ^tenant_id and pm.active == true,
+        where: pm.tenant_id == ^tenant_id and pm.status == "active",
         order_by: [desc: pm.is_default, desc: pm.inserted_at]
       )
     )
@@ -299,16 +441,46 @@ defmodule PrismaticWeb.Billing do
     end
   end
 
-  defp get_price_id_for_tier(tier) do
+  defp get_price_id_for_tier(tier, billing_interval \\ "annual") do
     # Get from config or environment
     config = Application.get_env(:prismatic_web, :stripe, %{})
     price_ids = config[:price_ids] || %{}
 
-    case tier do
-      :starter -> price_ids[:starter_annual] || "price_starter"
-      :professional -> price_ids[:professional_annual] || "price_professional"
-      :enterprise -> price_ids[:enterprise_annual] || "price_enterprise"
-      _ -> "price_professional"
+    # Normalize tier to atom if string
+    tier_atom =
+      case tier do
+        atom when is_atom(atom) -> atom
+        string when is_binary(string) -> String.to_existing_atom(string)
+      end
+
+    # Normalize billing interval
+    interval =
+      case billing_interval do
+        "monthly" -> :monthly
+        "annual" -> :annual
+        :monthly -> :monthly
+        :annual -> :annual
+        _ -> :annual
+      end
+
+    # Build the price ID key (e.g., :starter_monthly, :professional_annual)
+    price_key = :"#{tier_atom}_#{interval}"
+
+    # Fallback keys for backward compatibility
+    fallback_key = :"#{tier_atom}_annual"
+
+    case tier_atom do
+      :starter ->
+        price_ids[price_key] || price_ids[fallback_key] || "price_starter_#{interval}"
+
+      :professional ->
+        price_ids[price_key] || price_ids[fallback_key] || "price_professional_#{interval}"
+
+      :enterprise ->
+        price_ids[price_key] || price_ids[fallback_key] || "price_enterprise_#{interval}"
+
+      _ ->
+        "price_professional_#{interval}"
     end
   end
 
@@ -329,10 +501,10 @@ defmodule PrismaticWeb.Billing do
         true
 
       feature == :advanced_reports ->
-        subscription.tier in [:professional, :enterprise]
+        subscription.tier in ["professional", "enterprise"]
 
       feature == :multi_user ->
-        subscription.tier in [:professional, :enterprise]
+        subscription.tier in ["professional", "enterprise"]
 
       true ->
         false

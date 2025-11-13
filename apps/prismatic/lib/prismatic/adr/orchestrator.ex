@@ -10,7 +10,8 @@ defmodule Prismatic.ADR.Orchestrator do
   use GenServer
   require Logger
 
-  alias Prismatic.Kernel.{Blackboard, EventStore}
+  alias Prismatic.Kernel.EventStore
+  alias Prismatic.Blackboard
   alias Prismatic.Policy.MCPPrefer
   alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
 
@@ -140,10 +141,26 @@ defmodule Prismatic.ADR.Orchestrator do
       history: []
     }
 
-    # Restore from blackboard if available
-    case Blackboard.get(:adr_orchestrator, :state) do
-      {:ok, saved_state} -> {:ok, saved_state}
-      _ -> {:ok, state}
+    # Restore from blackboard if available (handle gracefully if not started)
+    try do
+      case Blackboard.get(:adr_orchestrator, :state) do
+        {:ok, saved_state} -> {:ok, saved_state}
+        _ -> {:ok, state}
+      end
+    rescue
+      _ ->
+        Logger.debug(
+          "[ADR.Orchestrator] Blackboard not available during init, using default state"
+        )
+
+        {:ok, state}
+    catch
+      :exit, _ ->
+        Logger.debug(
+          "[ADR.Orchestrator] Blackboard process not alive during init, using default state"
+        )
+
+        {:ok, state}
     end
   end
 

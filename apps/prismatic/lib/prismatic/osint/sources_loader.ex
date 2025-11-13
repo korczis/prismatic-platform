@@ -236,7 +236,71 @@ defmodule Prismatic.OSINT.SourcesLoader do
         sortable_attributes: ["country_code", "category_id", "indexed_at"]
       )
 
-    {:ok, adapter}
+    # Verify Meilisearch connection health before proceeding
+    case check_meilisearch_health(adapter, 3) do
+      :ok ->
+        {:ok, adapter}
+
+      {:error, reason} ->
+        {:error, {:meilisearch_unavailable, reason}}
+    end
+  end
+
+  @spec check_meilisearch_health(map(), non_neg_integer(), pos_integer()) ::
+          :ok | {:error, term()}
+  defp check_meilisearch_health(adapter, attempts, delay \\ 1000)
+
+  defp check_meilisearch_health(_adapter, 0, _delay) do
+    {:error, :max_retries_exceeded}
+  end
+
+  defp check_meilisearch_health(adapter, attempts, delay) do
+    # Try to get index stats as a health check
+    case PrismaticStorageMeilisearch.get_metrics(adapter) do
+      metrics when is_map(metrics) ->
+        Logger.info("[OSINT Sources] Meilisearch connection healthy")
+        :ok
+
+      {:error, %Req.TransportError{reason: reason}} when attempts > 1 ->
+        attempt_num = 4 - attempts
+
+        Logger.warning("""
+        [OSINT Sources] Meilisearch not ready (attempt #{attempt_num}/3): #{inspect(reason)}
+        Retrying in #{delay}ms...
+        """)
+
+        Process.sleep(delay)
+        check_meilisearch_health(adapter, attempts - 1, delay * 2)
+
+      {:error, %Req.TransportError{reason: reason}} ->
+        Logger.error("""
+        [OSINT Sources] Meilisearch unavailable after 3 attempts: #{inspect(reason)}
+        Possible causes:
+        - Meilisearch service not running (start with: meilisearch)
+        - Incorrect host configuration (current: #{adapter.host})
+        - Network connectivity issues
+        """)
+
+        {:error, reason}
+
+      {:error, reason} when attempts > 1 ->
+        attempt_num = 4 - attempts
+
+        Logger.warning("""
+        [OSINT Sources] Meilisearch health check failed (attempt #{attempt_num}/3): #{inspect(reason)}
+        Retrying in #{delay}ms...
+        """)
+
+        Process.sleep(delay)
+        check_meilisearch_health(adapter, attempts - 1, delay * 2)
+
+      {:error, reason} ->
+        Logger.error("""
+        [OSINT Sources] Meilisearch health check failed after 3 attempts: #{inspect(reason)}
+        """)
+
+        {:error, reason}
+    end
   end
 
   defp maybe_create_index(_adapter, true = _force_reload) do

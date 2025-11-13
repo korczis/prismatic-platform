@@ -149,10 +149,18 @@ defmodule PrismaticWeb.IdeLiveRevamped do
 
   ## Event Handlers
 
+  # Allowed pane names (bounded set)
+  @allowed_panes ~w(left right top bottom sidebar)
+
   @impl true
   def handle_event("toggle_pane", %{"pane" => pane}, socket) do
-    key = String.to_atom("#{pane}_collapsed")
-    {:noreply, assign(socket, key, !Map.get(socket.assigns, key))}
+    # Validate pane name is in whitelist before creating atom
+    if pane in @allowed_panes do
+      key = String.to_existing_atom("#{pane}_collapsed")
+      {:noreply, assign(socket, key, !Map.get(socket.assigns, key))}
+    else
+      {:noreply, socket}
+    end
   end
 
   @impl true

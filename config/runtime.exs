@@ -158,7 +158,18 @@ if config_env() == :prod do
     stripe_publishable_key: System.get_env("STRIPE_PUBLISHABLE_KEY"),
     stripe_webhook_secret: System.get_env("STRIPE_WEBHOOK_SECRET"),
     # Use real Stripe client in production
-    stripe_client: PrismaticWeb.Billing.StripeClient
+    stripe_client: PrismaticWeb.Billing.StripeClient,
+    # Stripe Price IDs for subscription tiers
+    stripe: [
+      price_ids: %{
+        starter_monthly: System.get_env("STRIPE_PRICE_STARTER_MONTHLY"),
+        starter_annual: System.get_env("STRIPE_PRICE_STARTER_ANNUAL"),
+        professional_monthly: System.get_env("STRIPE_PRICE_PROFESSIONAL_MONTHLY"),
+        professional_annual: System.get_env("STRIPE_PRICE_PROFESSIONAL_ANNUAL"),
+        enterprise_monthly: System.get_env("STRIPE_PRICE_ENTERPRISE_MONTHLY"),
+        enterprise_annual: System.get_env("STRIPE_PRICE_ENTERPRISE_ANNUAL")
+      }
+    ]
 
   # ============================================================================
   # STRIPE BILLING CONFIGURATION

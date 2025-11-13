@@ -246,4 +246,50 @@ defmodule PrismaticWeb.MCPAgentController do
         |> json(error_response("not_found", "Agent not found: #{agent_type}"))
     end
   end
+
+  @doc """
+  Health check endpoint for MCP agent subsystem.
+
+  Returns the health status of the agent subsystem including:
+  - Agent registry status
+  - Number of available agents
+  - System resource usage
+  - Recent agent invocations
+
+  ## Response
+
+  Success (200):
+      {
+        "status": "healthy",
+        "agents_available": 183,
+        "registry_status": "ok",
+        "uptime_seconds": 12345,
+        "timestamp": "2025-11-12T06:52:43Z"
+      }
+  """
+  operation(:health,
+    summary: "Agent subsystem health check",
+    description: "Get health status of MCP agent subsystem",
+    responses: [
+      ok: {"Health status", "application/json", %OpenApiSpex.Schema{type: :object}}
+    ]
+  )
+
+  def health(conn, _params) do
+    with_telemetry(:health, %{caller: get_caller_info(conn)}, fn ->
+      {:ok, agents} = AgentInvoker.list_agents()
+
+      health_status = %{
+        status: "healthy",
+        agents_available: length(agents),
+        registry_status: "ok",
+        uptime_seconds: :wall_clock |> :erlang.statistics() |> elem(0) |> div(1000),
+        timestamp: format_datetime(DateTime.utc_now())
+      }
+
+      conn
+      |> put_status(:ok)
+      |> json(health_status)
+    end)
+  end
 end

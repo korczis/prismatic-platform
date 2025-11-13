@@ -465,6 +465,113 @@ defmodule PrismaticWeb.MCPAgentControllerTest do
     end
   end
 
+  describe "health/2" do
+    test "returns health status with agent registry information", %{conn: conn} do
+      agents = [
+        %{type: "agent1", name: "Agent 1"},
+        %{type: "agent2", name: "Agent 2"},
+        %{type: "agent3", name: "Agent 3"}
+      ]
+
+      expect(AgentInvoker, :list_agents, fn ->
+        {:ok, agents}
+      end)
+
+      conn = get(conn, ~p"/api/mcp/agents/health")
+
+      response = json_response(conn, 200)
+      assert response["status"] == "healthy"
+      assert response["agents_available"] == 3
+      assert response["registry_status"] == "ok"
+      assert is_integer(response["uptime_seconds"])
+      assert response["uptime_seconds"] >= 0
+      assert is_binary(response["timestamp"])
+    end
+
+    test "returns valid ISO8601 timestamp", %{conn: conn} do
+      expect(AgentInvoker, :list_agents, fn ->
+        {:ok, []}
+      end)
+
+      conn = get(conn, ~p"/api/mcp/agents/health")
+
+      response = json_response(conn, 200)
+      {:ok, _datetime, _offset} = DateTime.from_iso8601(response["timestamp"])
+    end
+
+    test "handles empty agent registry", %{conn: conn} do
+      expect(AgentInvoker, :list_agents, fn ->
+        {:ok, []}
+      end)
+
+      conn = get(conn, ~p"/api/mcp/agents/health")
+
+      response = json_response(conn, 200)
+      assert response["status"] == "healthy"
+      assert response["agents_available"] == 0
+      assert response["registry_status"] == "ok"
+    end
+
+    test "handles large agent registry (180+ agents)", %{conn: conn} do
+      agents = for i <- 1..183, do: %{type: "agent_#{i}", name: "Agent #{i}"}
+
+      expect(AgentInvoker, :list_agents, fn ->
+        {:ok, agents}
+      end)
+
+      conn = get(conn, ~p"/api/mcp/agents/health")
+
+      response = json_response(conn, 200)
+      assert response["agents_available"] == 183
+      assert response["status"] == "healthy"
+    end
+
+    test "emits telemetry events", %{conn: conn} do
+      :telemetry.attach_many(
+        "health-test",
+        [
+          [:prismatic, :mcp, :health, :start],
+          [:prismatic, :mcp, :health, :stop]
+        ],
+        fn event, _measurements, _metadata, _config ->
+          send(self(), {:telemetry, event})
+        end,
+        nil
+      )
+
+      expect(AgentInvoker, :list_agents, fn ->
+        {:ok, []}
+      end)
+
+      get(conn, ~p"/api/mcp/agents/health")
+
+      assert_receive {:telemetry, [:prismatic, :mcp, :health, :start]}
+      assert_receive {:telemetry, [:prismatic, :mcp, :health, :stop]}
+
+      :telemetry.detach("health-test")
+    end
+
+    test "uptime increases over time", %{conn: conn} do
+      expect(AgentInvoker, :list_agents, 2, fn ->
+        {:ok, []}
+      end)
+
+      conn1 = get(conn, ~p"/api/mcp/agents/health")
+      response1 = json_response(conn1, 200)
+      uptime1 = response1["uptime_seconds"]
+
+      # Small delay
+      Process.sleep(10)
+
+      conn2 = get(build_conn(), ~p"/api/mcp/agents/health")
+      response2 = json_response(conn2, 200)
+      uptime2 = response2["uptime_seconds"]
+
+      # Uptime should be equal or greater (might not increase in fast tests)
+      assert uptime2 >= uptime1
+    end
+  end
+
   describe "edge cases and error handling" do
     test "handles nil agent_type gracefully", %{conn: conn} do
       expect(AgentInvoker, :invoke, fn nil, _task, _opts ->

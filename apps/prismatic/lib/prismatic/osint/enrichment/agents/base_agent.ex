@@ -88,8 +88,9 @@ defmodule Prismatic.OSINT.Enrichment.Agents.BaseAgent do
           |> Module.split()
           |> List.last()
           |> Macro.underscore()
-          |> String.to_atom()
 
+        # Keep agent name as string to avoid atom creation
+        # Config keys should be strings in Application config
         Application.get_env(:prismatic, :enrichment_agent_configs, %{})
         |> Map.get(agent_name, default_config())
       end

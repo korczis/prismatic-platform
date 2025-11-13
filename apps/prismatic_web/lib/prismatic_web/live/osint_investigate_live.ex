@@ -94,6 +94,23 @@ defmodule PrismaticWeb.OsintInvestigateLive do
     end
   end
 
+  def handle_event("start_investigation", %{"query" => query}, socket) do
+    case Prismatic.OSINT.PersonInvestigationOrchestrator.start_investigation(query,
+           operation_profile: :comprehensive
+         ) do
+      {:ok, profile} ->
+        socket =
+          socket
+          |> push_navigate(to: ~p"/osint/person/profile/#{profile.id}")
+          |> put_flash(:info, "Investigation started for #{profile.full_name}")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to start investigation: #{inspect(reason)}")}
+    end
+  end
+
   @impl true
   def handle_info({:investigation_updated, investigation}, socket) do
     socket =

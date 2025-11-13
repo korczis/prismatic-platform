@@ -123,7 +123,7 @@ defmodule PrismaticWeb.RepoTest do
 
       # Page 5 with size 15: items 61-75
       # But we only have 50 items total, so should get items 61-50 (empty)
-      assert length(results) == 0
+      assert Enum.empty?(results)
     end
 
     test "paginate/2 handles partial last page" do

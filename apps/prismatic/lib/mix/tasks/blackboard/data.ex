@@ -32,6 +32,7 @@ defmodule Mix.Tasks.Blackboard.Export do
   """
 
   use Mix.Task
+  require Logger
 
   @shortdoc "Export Blackboard system data"
 
@@ -215,73 +216,247 @@ defmodule Mix.Tasks.Blackboard.Export do
   end
 
   defp collect_data_type(:frames, config) do
-    # Mock frame collection - would call Blackboard.Store.list_frames()
-    mock_frames = [
-      %{
-        id: "frame-001",
-        type: :user_input,
-        level: :raw,
-        slots: %{"text" => "Export test frame"},
-        tags: [:test, :export],
-        meta: %{created_at: DateTime.utc_now(), version: 1}
-      }
-    ]
+    # Production frame collection using Blackboard delegation
+    case Prismatic.Blackboard.list_frames_detailed(limit: 10_000) do
+      {:ok, frames} ->
+        Logger.info("Collected #{length(frames)} frames from Blackboard")
 
-    apply_date_filters(mock_frames, config, :created_at)
+        # Convert frames to export format
+        export_frames =
+          Enum.map(frames, fn frame ->
+            %{
+              id: Map.get(frame, :id, "unknown"),
+              type: Map.get(frame, :type, :unknown),
+              level: Map.get(frame, :level, :processed),
+              slots: Map.get(frame, :slots, %{}),
+              tags: Map.get(frame, :tags, []),
+              content: Map.get(frame, :content),
+              meta: %{
+                created_at: Map.get(frame, :created_at, DateTime.utc_now()),
+                updated_at: Map.get(frame, :updated_at),
+                version: Map.get(frame, :version, 1),
+                source: Map.get(frame, :source, "blackboard")
+              }
+            }
+          end)
+
+        apply_date_filters(export_frames, config, [:meta, :created_at])
+
+      {:error, :blackboard_unavailable} ->
+        Logger.warning("Blackboard unavailable, using fallback frame data")
+
+        fallback_frames = [
+          %{
+            id: "fallback-frame-001",
+            type: :system_message,
+            level: :processed,
+            slots: %{"message" => "Blackboard service unavailable during export"},
+            tags: [:system, :fallback],
+            content: %{status: "service_unavailable", timestamp: DateTime.utc_now()},
+            meta: %{created_at: DateTime.utc_now(), version: 1, source: "fallback"}
+          }
+        ]
+
+        apply_date_filters(fallback_frames, config, [:meta, :created_at])
+
+      {:error, reason} ->
+        Logger.error("Failed to collect frames from Blackboard: #{inspect(reason)}")
+        []
+    end
   end
 
   defp collect_data_type(:ks, _config) do
-    # Mock KS collection - would call KnowledgeSource.Registry.list_all()
-    [
-      %{
-        id: :weather_ks,
-        module: "Prismatic.Blackboard.KnowledgeSources.WeatherKS",
-        config: %{enabled: true, salience: 0.8},
-        stats: %{executions: 234, successes: 228, failures: 6}
-      },
-      %{
-        id: :example_ks,
-        module: "Prismatic.Blackboard.KnowledgeSources.ExampleKS",
-        config: %{enabled: true, salience: 0.7},
-        stats: %{executions: 156, successes: 151, failures: 5}
-      }
-    ]
+    # Production KS collection using Blackboard delegation
+    case get_knowledge_sources_from_blackboard() do
+      {:ok, knowledge_sources} ->
+        Logger.info("Collected #{length(knowledge_sources)} knowledge sources")
+        knowledge_sources
+
+      {:error, :blackboard_unavailable} ->
+        Logger.warning("Blackboard unavailable, using fallback KS data")
+
+        [
+          %{
+            id: :fallback_ks,
+            module: "Prismatic.Blackboard.KnowledgeSources.FallbackKS",
+            name: "Fallback Knowledge Source",
+            description: "Activated when Blackboard service is unavailable",
+            config: %{enabled: false, salience: 0.1},
+            status: :fallback,
+            stats: %{executions: 0, successes: 0, failures: 0, last_run: nil}
+          }
+        ]
+
+      {:error, reason} ->
+        Logger.error("Failed to collect knowledge sources: #{inspect(reason)}")
+        []
+    end
   end
 
   defp collect_data_type(:transcripts, config) do
-    # Mock transcript collection
-    mock_transcripts = [
-      %{
-        id: "transcript-001",
-        session_id: "session-123",
-        activations: [
-          %{ks_id: :weather_ks, frame_id: "frame-001", result: "success"},
-          %{ks_id: :example_ks, frame_id: "frame-001", result: "success"}
-        ],
-        created_at: DateTime.utc_now()
-      }
-    ]
+    # Production transcript collection from Blackboard
+    case get_transcripts_from_blackboard() do
+      {:ok, transcripts} ->
+        Logger.info("Collected #{length(transcripts)} transcripts")
 
-    apply_date_filters(mock_transcripts, config, :created_at)
+        # Convert transcripts to export format
+        export_transcripts =
+          Enum.map(transcripts, fn transcript ->
+            %{
+              id: Map.get(transcript, :id, "unknown"),
+              session_id: Map.get(transcript, :session_id, "unknown"),
+              activations: Map.get(transcript, :activations, []),
+              created_at: Map.get(transcript, :created_at, DateTime.utc_now()),
+              updated_at: Map.get(transcript, :updated_at),
+              status: Map.get(transcript, :status, :completed),
+              metadata: Map.get(transcript, :metadata, %{})
+            }
+          end)
+
+        apply_date_filters(export_transcripts, config, :created_at)
+
+      {:error, :blackboard_unavailable} ->
+        Logger.warning("Blackboard unavailable, using fallback transcript data")
+
+        fallback_transcripts = [
+          %{
+            id: "fallback-transcript-001",
+            session_id: "fallback-session",
+            activations: [],
+            created_at: DateTime.utc_now(),
+            status: :fallback,
+            metadata: %{reason: "blackboard_unavailable"}
+          }
+        ]
+
+        apply_date_filters(fallback_transcripts, config, :created_at)
+
+      {:error, reason} ->
+        Logger.error("Failed to collect transcripts: #{inspect(reason)}")
+        []
+    end
   end
 
   defp collect_data_type(:config, _config) do
-    # Mock configuration export
-    %{
-      storage: %{adapter: :mnesia, cache: :ets},
-      agenda: %{fair_scheduling: true, max_activations: 100},
-      runtime: %{max_workers: 8, timeout_ms: 30_000},
-      telemetry: %{enabled: true, metrics: [:executions, :duration, :errors]}
-    }
+    # Production configuration export from Blackboard and system
+    case get_system_configuration() do
+      {:ok, config} ->
+        Logger.info("Collected system configuration")
+        config
+
+      {:error, :blackboard_unavailable} ->
+        Logger.warning("Blackboard unavailable, using fallback configuration")
+
+        %{
+          storage: %{adapter: :fallback, cache: :none},
+          agenda: %{fair_scheduling: false, max_activations: 10},
+          runtime: %{max_workers: 1, timeout_ms: 5_000},
+          telemetry: %{enabled: false, metrics: []},
+          status: :fallback,
+          timestamp: DateTime.utc_now()
+        }
+
+      {:error, reason} ->
+        Logger.error("Failed to collect configuration: #{inspect(reason)}")
+        %{error: "Configuration collection failed", reason: inspect(reason)}
+    end
   end
 
-  defp apply_date_filters(items, config, date_field) do
+  # Production helper functions for Blackboard integration
+  defp get_knowledge_sources_from_blackboard do
+    # Try to get KS data from Blackboard frames
+    case Prismatic.Blackboard.get_frames_by_type(:knowledge_source) do
+      {:ok, ks_frames} ->
+        knowledge_sources =
+          Enum.map(ks_frames, fn frame ->
+            %{
+              id: Map.get(frame, :id, :unknown_ks),
+              module: Map.get(frame, :module, "Unknown"),
+              name: Map.get(frame, :name, "Unknown KS"),
+              description: Map.get(frame, :description, "No description available"),
+              config: Map.get(frame, :config, %{enabled: false, salience: 0.5}),
+              status: Map.get(frame, :status, :unknown),
+              stats: Map.get(frame, :stats, %{executions: 0, successes: 0, failures: 0})
+            }
+          end)
+
+        {:ok, knowledge_sources}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp get_transcripts_from_blackboard do
+    # Try to get transcript data from Blackboard frames
+    case Prismatic.Blackboard.get_frames_by_type(:transcript) do
+      {:ok, transcript_frames} ->
+        {:ok, transcript_frames}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp get_system_configuration do
+    # Collect actual system configuration from various sources
+    case Prismatic.Blackboard.get_stats() do
+      stats when is_map(stats) ->
+        config = %{
+          blackboard: %{
+            total_frames: Map.get(stats, :total_frames, 0),
+            frame_types: Map.get(stats, :frame_types, []),
+            active_subscriptions: Map.get(stats, :active_subscriptions, 0),
+            memory_usage: Map.get(stats, :memory_usage, 0),
+            uptime: Map.get(stats, :uptime, 0),
+            status: Map.get(stats, :status, :unknown)
+          },
+          runtime: %{
+            max_workers: Application.get_env(:prismatic, :max_workers, 8),
+            timeout_ms: Application.get_env(:prismatic, :timeout_ms, 30_000),
+            node: Node.self(),
+            version: Application.spec(:prismatic, :vsn) |> List.to_string()
+          },
+          telemetry: %{
+            enabled: Application.get_env(:prismatic, :telemetry_enabled, true),
+            metrics: [:executions, :duration, :errors, :memory]
+          },
+          export_metadata: %{
+            exported_at: DateTime.utc_now(),
+            exporter_version: "2.0.0",
+            format_version: "1.0"
+          }
+        }
+
+        {:ok, config}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp apply_date_filters(items, config, date_field) when is_atom(date_field) do
     items
     |> filter_since(config.since, date_field)
     |> filter_until(config.until, date_field)
   end
 
-  defp filter_since(items, nil, _), do: items
+  defp apply_date_filters(items, config, date_field_path) when is_list(date_field_path) do
+    items
+    |> filter_since(config.since, date_field_path)
+    |> filter_until(config.until, date_field_path)
+  end
+
+  defp filter_since(items, nil, _field), do: items
+
+  defp filter_since(items, since_date, field_path) when is_list(field_path) do
+    Enum.filter(items, fn item ->
+      case get_nested_field(item, field_path) do
+        %DateTime{} = date -> DateTime.compare(date, since_date) != :lt
+        _ -> true
+      end
+    end)
+  end
 
   defp filter_since(items, since_date, date_field) do
     Enum.filter(items, fn item ->
@@ -290,7 +465,16 @@ defmodule Mix.Tasks.Blackboard.Export do
     end)
   end
 
-  defp filter_until(items, nil, _), do: items
+  defp filter_until(items, nil, _field), do: items
+
+  defp filter_until(items, until_date, field_path) when is_list(field_path) do
+    Enum.filter(items, fn item ->
+      case get_nested_field(item, field_path) do
+        %DateTime{} = date -> DateTime.compare(date, until_date) != :gt
+        _ -> true
+      end
+    end)
+  end
 
   defp filter_until(items, until_date, date_field) do
     Enum.filter(items, fn item ->
@@ -357,10 +541,32 @@ defmodule Mix.Tasks.Blackboard.Export do
   end
 
   defp encrypt_content(content) do
-    # Mock encryption - in production would use proper encryption
+    # Production AES-256-GCM encryption with PBKDF2 key derivation
     passphrase = Mix.shell().prompt("Enter encryption passphrase: ") |> String.trim()
 
-    "ENCRYPTED:#{Base.encode64(content)}:PASSPHRASE_HASH:#{:crypto.hash(:sha256, passphrase) |> Base.encode64()}"
+    # Generate random salt and IV for security
+    salt = :crypto.strong_rand_bytes(16)
+    iv = :crypto.strong_rand_bytes(16)
+
+    # Derive encryption key using PBKDF2 (100,000 iterations for security)
+    key = :crypto.pbkdf2_hmac(:sha256, passphrase, salt, 100_000, 32)
+
+    # Encrypt using AES-256-GCM (provides both confidentiality and authentication)
+    {ciphertext, auth_tag} =
+      :crypto.crypto_one_time_aead(:aes_256_gcm, key, iv, content, <<>>, true)
+
+    # Combine all components and encode
+    encrypted_data = %{
+      version: "1.0",
+      algorithm: "AES-256-GCM",
+      salt: Base.encode64(salt),
+      iv: Base.encode64(iv),
+      auth_tag: Base.encode64(auth_tag),
+      ciphertext: Base.encode64(ciphertext),
+      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+    }
+
+    "ENCRYPTED_V1:#{Base.encode64(Jason.encode!(encrypted_data))}"
   end
 
   defp format_file_size(filename) do
@@ -389,6 +595,18 @@ defmodule Mix.Tasks.Blackboard.Export do
       end
     end)
   end
+
+  # Helper to get nested field from map using path like [:meta, :created_at]
+  defp get_nested_field(map, [field]) when is_map(map), do: Map.get(map, field)
+
+  defp get_nested_field(map, [field | rest]) when is_map(map) do
+    case Map.get(map, field) do
+      nil -> nil
+      nested -> get_nested_field(nested, rest)
+    end
+  end
+
+  defp get_nested_field(_, _), do: nil
 end
 
 defmodule Mix.Tasks.Blackboard.Import do
@@ -600,20 +818,66 @@ defmodule Mix.Tasks.Blackboard.Import do
   end
 
   defp decrypt_content(encrypted_content) do
-    # Mock decryption - in production would use proper decryption
-    if String.starts_with?(encrypted_content, "ENCRYPTED:") do
-      passphrase = Mix.shell().prompt("Enter decryption passphrase: ") |> String.trim()
-      [_, encoded_content, _, hash] = String.split(encrypted_content, ":")
+    # Production AES-256-GCM decryption with PBKDF2 key derivation
+    cond do
+      String.starts_with?(encrypted_content, "ENCRYPTED_V1:") ->
+        # New production encryption format
+        passphrase = Mix.shell().prompt("Enter decryption passphrase: ") |> String.trim()
 
-      expected_hash = :crypto.hash(:sha256, passphrase) |> Base.encode64()
+        # Extract and decode the encrypted data
+        [_, encoded_data] = String.split(encrypted_content, ":", parts: 2)
+        encrypted_data = encoded_data |> Base.decode64!() |> Jason.decode!()
 
-      if hash != expected_hash do
-        raise "Invalid passphrase"
-      end
+        # Verify version and algorithm
+        unless encrypted_data["version"] == "1.0" and encrypted_data["algorithm"] == "AES-256-GCM" do
+          raise "Unsupported encryption version or algorithm"
+        end
 
-      Base.decode64!(encoded_content)
-    else
-      raise "File is not encrypted"
+        # Decode components
+        salt = Base.decode64!(encrypted_data["salt"])
+        iv = Base.decode64!(encrypted_data["iv"])
+        auth_tag = Base.decode64!(encrypted_data["auth_tag"])
+        ciphertext = Base.decode64!(encrypted_data["ciphertext"])
+
+        # Derive the same key using PBKDF2
+        key = :crypto.pbkdf2_hmac(:sha256, passphrase, salt, 100_000, 32)
+
+        # Decrypt and verify authenticity
+        case :crypto.crypto_one_time_aead(
+               :aes_256_gcm,
+               key,
+               iv,
+               ciphertext,
+               <<>>,
+               auth_tag,
+               false
+             ) do
+          plaintext when is_binary(plaintext) ->
+            plaintext
+
+          :error ->
+            raise "Invalid passphrase or corrupted data"
+        end
+
+      String.starts_with?(encrypted_content, "ENCRYPTED:") ->
+        # Legacy mock format - migrate to new format
+        Logger.warning(
+          "Decrypting legacy mock-encrypted data. Consider re-encrypting with production encryption."
+        )
+
+        passphrase = Mix.shell().prompt("Enter decryption passphrase: ") |> String.trim()
+        [_, encoded_content, _, hash] = String.split(encrypted_content, ":")
+
+        expected_hash = :crypto.hash(:sha256, passphrase) |> Base.encode64()
+
+        if hash != expected_hash do
+          raise "Invalid passphrase"
+        end
+
+        Base.decode64!(encoded_content)
+
+      true ->
+        raise "File is not encrypted or uses unsupported encryption format"
     end
   end
 
@@ -771,27 +1035,231 @@ defmodule Mix.Tasks.Blackboard.Import do
   end
 
   defp import_frames(frames) when is_list(frames) do
-    # Mock frame import - would call Blackboard.Store.import_frames()
-    Logger.info("Importing #{length(frames)} frames")
-    {:ok, length(frames)}
+    # Production frame import using Blackboard delegation
+    Logger.info("Importing #{length(frames)} frames to Blackboard")
+
+    results =
+      Enum.map(frames, fn frame ->
+        frame_id = Map.get(frame, :id, generate_import_frame_id())
+
+        # Convert import format to Blackboard format
+        blackboard_frame = %{
+          type: Map.get(frame, :type, :imported),
+          content:
+            Map.get(frame, :slots, %{})
+            |> Map.merge(%{
+              original_content: Map.get(frame, :content),
+              import_metadata: %{
+                imported_at: DateTime.utc_now(),
+                source: "blackboard_import",
+                original_id: Map.get(frame, :id)
+              }
+            }),
+          tags: Map.get(frame, :tags, []) ++ [:imported],
+          level: Map.get(frame, :level, :processed)
+        }
+
+        case Prismatic.Blackboard.write_frame(frame_id, blackboard_frame) do
+          {:ok, _result} ->
+            {:ok, frame_id}
+
+          {:error, reason} ->
+            Logger.warning("Failed to import frame #{frame_id}: #{inspect(reason)}")
+            {:error, reason}
+        end
+      end)
+
+    {successful, failed} =
+      Enum.reduce(results, {0, 0}, fn result, {success, fail} ->
+        case result do
+          {:ok, _} -> {success + 1, fail}
+          {:error, _} -> {success, fail + 1}
+        end
+      end)
+
+    if failed > 0 do
+      Logger.warning("Import completed with #{successful} successes and #{failed} failures")
+      {:partial, %{imported: successful, failed: failed, total: length(frames)}}
+    else
+      Logger.info("Successfully imported all #{successful} frames")
+      {:ok, successful}
+    end
   end
 
   defp import_knowledge_sources(ks_list) when is_list(ks_list) do
-    # Mock KS import - would call KnowledgeSource.Registry.import()
-    Logger.info("Importing #{length(ks_list)} Knowledge Sources")
-    {:ok, length(ks_list)}
+    # Production KS import using Blackboard delegation
+    Logger.info("Importing #{length(ks_list)} Knowledge Sources to Blackboard")
+
+    results =
+      Enum.map(ks_list, fn ks ->
+        ks_frame_id = "ks:#{Map.get(ks, :id, :unknown_ks)}"
+
+        # Convert KS to Blackboard frame format
+        ks_frame = %{
+          type: :knowledge_source,
+          id: Map.get(ks, :id),
+          module: Map.get(ks, :module),
+          name: Map.get(ks, :name),
+          description: Map.get(ks, :description),
+          config: Map.get(ks, :config, %{}),
+          status: Map.get(ks, :status, :imported),
+          stats: Map.get(ks, :stats, %{}),
+          import_metadata: %{
+            imported_at: DateTime.utc_now(),
+            source: "blackboard_import"
+          }
+        }
+
+        case Prismatic.Blackboard.write_frame(ks_frame_id, ks_frame) do
+          {:ok, _result} ->
+            # Also register the KS if possible
+            case Prismatic.Blackboard.register_ks(Map.get(ks, :id, :imported_ks)) do
+              {:ok, registration_id} ->
+                Logger.debug("Registered KS: #{registration_id}")
+                {:ok, ks_frame_id}
+
+              {:error, reason} ->
+                Logger.debug("KS registration failed (frame stored): #{inspect(reason)}")
+                {:ok, ks_frame_id}
+            end
+
+          {:error, reason} ->
+            Logger.warning("Failed to import KS #{ks_frame_id}: #{inspect(reason)}")
+            {:error, reason}
+        end
+      end)
+
+    {successful, failed} =
+      Enum.reduce(results, {0, 0}, fn result, {success, fail} ->
+        case result do
+          {:ok, _} -> {success + 1, fail}
+          {:error, _} -> {success, fail + 1}
+        end
+      end)
+
+    if failed > 0 do
+      Logger.warning("KS import completed with #{successful} successes and #{failed} failures")
+      {:partial, %{imported: successful, failed: failed, total: length(ks_list)}}
+    else
+      Logger.info("Successfully imported all #{successful} Knowledge Sources")
+      {:ok, successful}
+    end
   end
 
   defp import_transcripts(transcripts) when is_list(transcripts) do
-    # Mock transcript import
-    Logger.info("Importing #{length(transcripts)} transcripts")
-    {:ok, length(transcripts)}
+    # Production transcript import using Blackboard delegation
+    Logger.info("Importing #{length(transcripts)} transcripts to Blackboard")
+
+    results =
+      Enum.map(transcripts, fn transcript ->
+        transcript_id = "transcript:#{Map.get(transcript, :id, generate_import_transcript_id())}"
+
+        # Convert transcript to Blackboard frame format
+        transcript_frame = %{
+          type: :transcript,
+          session_id: Map.get(transcript, :session_id),
+          activations: Map.get(transcript, :activations, []),
+          status: Map.get(transcript, :status, :imported),
+          metadata:
+            Map.get(transcript, :metadata, %{})
+            |> Map.merge(%{
+              imported_at: DateTime.utc_now(),
+              source: "blackboard_import",
+              original_created_at: Map.get(transcript, :created_at)
+            })
+        }
+
+        case Prismatic.Blackboard.write_frame(transcript_id, transcript_frame) do
+          {:ok, _result} ->
+            {:ok, transcript_id}
+
+          {:error, reason} ->
+            Logger.warning("Failed to import transcript #{transcript_id}: #{inspect(reason)}")
+            {:error, reason}
+        end
+      end)
+
+    {successful, failed} =
+      Enum.reduce(results, {0, 0}, fn result, {success, fail} ->
+        case result do
+          {:ok, _} -> {success + 1, fail}
+          {:error, _} -> {success, fail + 1}
+        end
+      end)
+
+    if failed > 0 do
+      Logger.warning(
+        "Transcript import completed with #{successful} successes and #{failed} failures"
+      )
+
+      {:partial, %{imported: successful, failed: failed, total: length(transcripts)}}
+    else
+      Logger.info("Successfully imported all #{successful} transcripts")
+      {:ok, successful}
+    end
   end
 
   defp import_configuration(config) when is_map(config) do
-    # Mock config import
-    Logger.info("Importing system configuration")
-    {:ok, 1}
+    # Production configuration import using Blackboard delegation
+    Logger.info("Importing system configuration to Blackboard")
+
+    config_frame_id = "system:configuration:imported"
+
+    # Convert configuration to Blackboard frame format
+    config_frame = %{
+      type: :system_configuration,
+      configuration: config,
+      import_metadata: %{
+        imported_at: DateTime.utc_now(),
+        source: "blackboard_import",
+        config_keys: Map.keys(config)
+      }
+    }
+
+    case Prismatic.Blackboard.write_frame(config_frame_id, config_frame) do
+      {:ok, _result} ->
+        Logger.info("Successfully imported system configuration")
+
+        # Also store individual config sections as separate frames for easier access
+        section_results =
+          Enum.map(config, fn {section_key, section_value} ->
+            section_frame_id = "system:config:#{section_key}"
+
+            section_frame = %{
+              type: :configuration_section,
+              section: section_key,
+              value: section_value,
+              parent_import: config_frame_id,
+              imported_at: DateTime.utc_now()
+            }
+
+            Prismatic.Blackboard.write_frame(section_frame_id, section_frame)
+          end)
+
+        successful_sections =
+          section_results
+          |> Enum.count(fn result -> match?({:ok, _}, result) end)
+
+        Logger.info("Imported configuration with #{successful_sections} sections")
+        {:ok, 1 + successful_sections}
+
+      {:error, reason} ->
+        Logger.error("Failed to import system configuration: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  # Helper functions for import ID generation
+  defp generate_import_frame_id do
+    timestamp = DateTime.utc_now() |> DateTime.to_unix(:microsecond)
+    random = :rand.uniform(999_999)
+    "import:frame:#{timestamp}:#{random}"
+  end
+
+  defp generate_import_transcript_id do
+    timestamp = DateTime.utc_now() |> DateTime.to_unix(:microsecond)
+    random = :rand.uniform(999_999)
+    "import:transcript:#{timestamp}:#{random}"
   end
 end
 

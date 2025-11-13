@@ -54,6 +54,12 @@ defmodule Prismatic.Application do
           # OSINT Investigation Orchestrator - AI-powered investigation coordination
           Prismatic.OSINT.InvestigationOrchestrator,
 
+          # OSINT Rate Limiter - Token bucket rate limiting for external API calls (Phase 3)
+          Prismatic.OSINT.RateLimiter,
+
+          # OSINT Circuit Breaker - Failure detection and graceful degradation (Phase 3)
+          Prismatic.OSINT.CircuitBreaker,
+
           # Czech Crawler Infrastructure - Oban-based periodic crawling
           Prismatic.CzechCrawler.RateLimiter,
 
@@ -82,7 +88,13 @@ defmodule Prismatic.Application do
           {Task.Supervisor, name: Prismatic.TaskSupervisor},
           Prismatic.PubSub.Bridge,
           PrismaticAgents.Orchestrator,
-          Prismatic.Agents.Mendel
+          Prismatic.Agents.Mendel,
+
+          # MYCELIUM: Epistemic Graph & Coherence System - The Memory Substrate
+          Prismatic.Societies.RepairQueue,
+          Prismatic.Societies.RepairSociety,
+          Prismatic.Mycelium.EpistemicGraph.CoherenceLoop,
+          Prismatic.Mycelium.EpistemicGraph.TemporalDecay
         ] ++
         if Application.get_env(:prismatic, :env, :prod) != :test do
           [
@@ -100,17 +112,13 @@ defmodule Prismatic.Application do
           # MCP Session Manager - Per-client session management
           Prismatic.MCP.Session,
 
-          # FIXME(PLAT-2042): MCP.Blackboard already started in prismatic_mcp app
-          # MCP Blackboard - Shared memory for Claude instance coordination
-          # Prismatic.MCP.Blackboard,
+          # MCP Blackboard - Started in prismatic_mcp app (delegation via prismatic_core)
 
           # FIXED(PLAT-2044): MCP.ClaudeClient now started in prismatic_mcp app
           # MCP Claude Client - Auto-registration and self-check tools (moved to prismatic_mcp)
           # Prismatic.MCP.ClaudeClient,
 
-          # FIXME(PLAT-2041): Blackboard.Supervisor broken - module Prismatic.Blackboard doesn't exist
-          # Blackboard - Shared reasoning space for agent collaboration with ADR-0010 persistence
-          # Prismatic.Blackboard.Supervisor,
+          # Blackboard - Unified architecture now delegates to prismatic_mcp via prismatic_core
 
           # Consciousness Purification Protocols - Prevent platform "dreaming out loud"
           Prismatic.Consciousness.EntropyDampening,

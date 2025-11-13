@@ -47,7 +47,7 @@ defmodule Prismatic.MCP.BlackboardMessagingTest do
         |> Enum.sort()
 
       assert topics == []
-      assert length(topics) == 0
+      assert Enum.empty?(topics)
     end
 
     test "get_blackboard_topics filters non-binary types" do

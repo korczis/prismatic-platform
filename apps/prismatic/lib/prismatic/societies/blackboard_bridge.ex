@@ -510,7 +510,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
       end
 
     # Default recommendation if no specific insights
-    if length(recommendations) == 0 do
+    if Enum.empty?(recommendations) do
       ["System operating normally - continue current coordination strategies"]
     else
       recommendations
