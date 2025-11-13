@@ -468,7 +468,11 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       remaining_ms = total_estimated_ms - elapsed_ms
 
       socket =
-        assign(socket, :sync_progress, %{processed: processed, total: total, estimated_remaining_ms: round(remaining_ms)})
+        assign(socket, :sync_progress, %{
+          processed: processed,
+          total: total,
+          estimated_remaining_ms: round(remaining_ms)
+        })
 
       # Schedule next update
       Process.send_after(self(), {:sync_progress, min(processed + 250, total)}, 1000)

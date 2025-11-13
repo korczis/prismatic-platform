@@ -230,7 +230,8 @@ defmodule PrismaticWeb.Security.MycelialValidator do
   Validates a view mode with fallback to default.
   """
   @spec validate_view_mode_with_fallback(String.t(), view_mode()) :: view_mode()
-  def validate_view_mode_with_fallback(mode_string, default_mode) when is_binary(mode_string) and is_atom(default_mode) do
+  def validate_view_mode_with_fallback(mode_string, default_mode)
+      when is_binary(mode_string) and is_atom(default_mode) do
     case validate_view_mode(mode_string) do
       {:ok, mode_atom} -> mode_atom
       {:error, :invalid_view_mode} -> default_mode

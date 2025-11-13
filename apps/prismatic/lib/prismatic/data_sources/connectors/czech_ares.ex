@@ -228,8 +228,7 @@ defmodule Prismatic.DataSources.Connectors.CzechAres do
     ]
 
     parts
-    |> Enum.reject(&is_nil/1)
-    |> Enum.reject(&(&1 == ""))
+    |> Enum.reject(fn part -> is_nil(part) or part == "" end)
     |> Enum.join(", ")
   end
 

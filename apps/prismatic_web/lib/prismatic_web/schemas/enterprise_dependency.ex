@@ -19,7 +19,9 @@ defmodule PrismaticWeb.Schemas.EnterpriseDependency do
     field(:dependency_name, :string)
     field(:dependency_description, :string)
 
-    field(:dependency_type, Ecto.Enum, values: [:system, :process, :vendor, :infrastructure, :data, :human, :regulatory])
+    field(:dependency_type, Ecto.Enum,
+      values: [:system, :process, :vendor, :infrastructure, :data, :human, :regulatory]
+    )
 
     # More granular categorization
     field(:dependency_category, :string)

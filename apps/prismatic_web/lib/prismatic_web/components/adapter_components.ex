@@ -392,9 +392,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
           <h4 class="text-sm font-medium text-red-800 dark:text-red-200">Health Check Failed</h4>
           <p class="text-xs text-red-600 dark:text-red-300 mt-1">
             Adapter {@adapter.name} is experiencing connectivity issues.
-            Last successful check: {relative_time(
-              @adapter.last_healthy_check || @adapter.last_updated
-            )}
+            Last successful check: {relative_time(@adapter.last_healthy_check || @adapter.last_updated)}
           </p>
         </div>
       </div>

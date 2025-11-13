@@ -101,8 +101,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
     <!-- Recording indicator dot (absolute positioned) -->
         <%= if @state == :recording do %>
           <span class="absolute -top-1 -right-1 flex h-3 w-3">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75">
-            </span>
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
           </span>
         <% end %>
@@ -113,8 +112,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
         <div class="absolute -top-10 left-1/2 transform -translate-x-1/2">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-red-100 text-red-800 text-xs font-medium rounded-full border border-red-200 shadow-sm">
             <span class="flex h-2 w-2">
-              <span class="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-red-400 opacity-75">
-              </span>
+              <span class="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-red-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
             </span>
             <span class="font-mono">{format_duration(@recording_duration)}</span>

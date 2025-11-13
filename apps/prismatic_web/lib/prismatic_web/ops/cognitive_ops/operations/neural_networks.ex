@@ -98,7 +98,14 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.NeuralNetworks do
           default: true,
           description: "Enable distributed architecture search"
         },
-        gpu_allocation: %{type: :integer, required: false, min: 4, max: 64, default: 16, description: "GPUs to allocate"}
+        gpu_allocation: %{
+          type: :integer,
+          required: false,
+          min: 4,
+          max: 64,
+          default: 16,
+          description: "GPUs to allocate"
+        }
       },
       stages: [
         %{name: "Search Space Definition", duration_estimate_minutes: 20},
@@ -515,7 +522,14 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.NeuralNetworks do
           default: true,
           description: "Compress communications"
         },
-        gpu_allocation: %{type: :integer, required: false, min: 4, max: 32, default: 16, description: "GPUs to allocate"}
+        gpu_allocation: %{
+          type: :integer,
+          required: false,
+          min: 4,
+          max: 32,
+          default: 16,
+          description: "GPUs to allocate"
+        }
       },
       stages: [
         %{name: "Federation Setup", duration_estimate_minutes: 30},
@@ -578,7 +592,12 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.NeuralNetworks do
           default: 1000,
           description: "Optimization steps"
         },
-        output_resolution: %{type: :string, required: false, default: "1024x1024", description: "Output image resolution"},
+        output_resolution: %{
+          type: :string,
+          required: false,
+          default: "1024x1024",
+          description: "Output image resolution"
+        },
         preserve_color: %{type: :boolean, required: false, default: false, description: "Preserve content colors"},
         gpu_allocation: %{type: :integer, required: false, min: 1, max: 4, default: 1, description: "GPUs to allocate"}
       },

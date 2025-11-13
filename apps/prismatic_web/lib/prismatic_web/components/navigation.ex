@@ -492,8 +492,7 @@ defmodule PrismaticWeb.Components.Navigation do
             stroke="currentColor"
             viewBox="0 0 24 24"
           >
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7">
-            </path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
           </svg>
         </span>
       </button>
@@ -1603,8 +1602,7 @@ defmodule PrismaticWeb.Components.Navigation do
         {@label}
       </span>
       <%= if @is_active do %>
-        <div class="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-indigo-500 rounded-full">
-        </div>
+        <div class="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-indigo-500 rounded-full"></div>
       <% end %>
     </.link>
     """

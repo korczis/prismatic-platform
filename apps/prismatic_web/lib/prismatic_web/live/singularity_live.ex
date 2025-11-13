@@ -248,12 +248,9 @@ defmodule PrismaticWeb.SingularityLive do
         <div class="absolute inset-0 bg-gradient-to-r from-blue-600/20 via-purple-600/20 to-pink-600/20 animate-pulse">
         </div>
         <div class="absolute inset-0">
-          <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-bounce">
-          </div>
-          <div class="absolute top-3/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse">
-          </div>
-          <div class="absolute bottom-1/4 left-1/2 w-96 h-96 bg-pink-500/10 rounded-full blur-3xl animate-spin">
-          </div>
+          <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-bounce"></div>
+          <div class="absolute top-3/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
+          <div class="absolute bottom-1/4 left-1/2 w-96 h-96 bg-pink-500/10 rounded-full blur-3xl animate-spin"></div>
         </div>
       </div>
       
@@ -276,8 +273,7 @@ defmodule PrismaticWeb.SingularityLive do
       <div class="relative z-10 container mx-auto px-6 py-8">
         <!-- Header with improved visibility -->
         <div class="text-center mb-12 relative">
-          <div class="absolute inset-0 bg-black/20 backdrop-blur-sm rounded-3xl border border-white/10">
-          </div>
+          <div class="absolute inset-0 bg-black/20 backdrop-blur-sm rounded-3xl border border-white/10"></div>
           <div class="relative py-8 px-6">
             <h1 class="text-6xl md:text-7xl font-black mb-4 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent animate-pulse drop-shadow-2xl">
               PRISMATIC SINGULARITY
@@ -433,8 +429,7 @@ defmodule PrismaticWeb.SingularityLive do
               class={[
                 "px-8 py-4 rounded-full font-bold text-lg transition-all duration-300",
                 if(@singularity_proximity >= 0.95,
-                  do:
-                    "bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 animate-pulse",
+                  do: "bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 animate-pulse",
                   else: "bg-gray-600 cursor-not-allowed opacity-50"
                 )
               ]}

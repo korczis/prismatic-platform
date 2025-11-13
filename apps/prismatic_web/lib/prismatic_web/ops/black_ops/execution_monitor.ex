@@ -343,8 +343,16 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   defp update_metrics(current_metrics, progress_data) do
     current_metrics
     |> Map.update(:operations_count, 1, &(&1 + 1))
-    |> Map.update(:items_processed, progress_data[:items_processed] || 0, &(&1 + (progress_data[:items_processed] || 0)))
-    |> Map.update(:bytes_processed, progress_data[:bytes_processed] || 0, &(&1 + (progress_data[:bytes_processed] || 0)))
+    |> Map.update(
+      :items_processed,
+      progress_data[:items_processed] || 0,
+      &(&1 + (progress_data[:items_processed] || 0))
+    )
+    |> Map.update(
+      :bytes_processed,
+      progress_data[:bytes_processed] || 0,
+      &(&1 + (progress_data[:bytes_processed] || 0))
+    )
   end
 
   defp collect_system_metrics do

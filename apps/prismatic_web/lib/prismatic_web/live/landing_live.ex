@@ -117,8 +117,7 @@ defmodule PrismaticWeb.LandingLive do
         <!-- Logo Icon -->
         <div class="inline-flex items-center justify-center mb-8 animate-fade-in">
           <div class="relative">
-            <div class="absolute inset-0 bg-indigo-500 rounded-3xl blur-2xl opacity-50 animate-pulse">
-            </div>
+            <div class="absolute inset-0 bg-indigo-500 rounded-3xl blur-2xl opacity-50 animate-pulse"></div>
             <div class="relative w-24 h-24 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl flex items-center justify-center shadow-2xl">
               <svg
                 class="w-12 h-12 text-white"
@@ -252,8 +251,7 @@ defmodule PrismaticWeb.LandingLive do
         <!-- Section Header -->
         <div class="text-center mb-20">
           <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6">
-            Complete Intelligence
-            <span class="block text-indigo-600 dark:text-indigo-400">Ecosystem</span>
+            Complete Intelligence <span class="block text-indigo-600 dark:text-indigo-400">Ecosystem</span>
           </h2>
           <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
             From storage infrastructure to intelligence gathering, enterprise analytics to legal performance -
@@ -466,8 +464,7 @@ defmodule PrismaticWeb.LandingLive do
         <!-- Section Header -->
         <div class="text-center mb-20">
           <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6">
-            Enterprise-Grade
-            <span class="block text-indigo-600 dark:text-indigo-400">Performance</span>
+            Enterprise-Grade <span class="block text-indigo-600 dark:text-indigo-400">Performance</span>
           </h2>
           <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
             Proven at scale with production-ready reliability, security, and performance metrics.
@@ -1372,8 +1369,7 @@ defmodule PrismaticWeb.LandingLive do
           <!-- Background Pattern -->
           <div class="absolute inset-0 bg-white/5"></div>
           <div class="absolute top-0 left-0 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
-          <div class="absolute bottom-0 right-0 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl">
-          </div>
+          <div class="absolute bottom-0 right-0 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl"></div>
 
           <div class="relative z-10">
             <h2 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white mb-8">
@@ -1665,7 +1661,8 @@ defmodule PrismaticWeb.LandingLive do
       },
       %{
         title: "Legal Performance",
-        description: "Advanced case management, compliance monitoring, document analysis, and legal workflow automation.",
+        description:
+          "Advanced case management, compliance monitoring, document analysis, and legal workflow automation.",
         bg_class: "bg-gradient-to-br from-purple-50 to-pink-50 dark:from-gray-800 dark:to-purple-900",
         border_class: "border-gray-200 dark:border-gray-700",
         icon_bg: "bg-gradient-to-br from-purple-600 to-pink-600",
@@ -2179,9 +2176,7 @@ defmodule PrismaticWeb.LandingLive do
                         "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold",
                         get_classification_badge_classes(item.classification)
                       ]}>
-                        {get_classification_icon(item.classification)} {String.upcase(
-                          to_string(item.classification)
-                        )}
+                        {get_classification_icon(item.classification)} {String.upcase(to_string(item.classification))}
                       </span>
                       <span class={[
                         "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold",
@@ -2243,10 +2238,8 @@ defmodule PrismaticWeb.LandingLive do
                     <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
                     
     <!-- Floating Elements -->
-                    <div class="absolute top-8 right-8 w-16 h-16 bg-white/10 rounded-full blur-xl">
-                    </div>
-                    <div class="absolute bottom-8 left-8 w-24 h-24 bg-white/5 rounded-full blur-2xl">
-                    </div>
+                    <div class="absolute top-8 right-8 w-16 h-16 bg-white/10 rounded-full blur-xl"></div>
+                    <div class="absolute bottom-8 left-8 w-24 h-24 bg-white/5 rounded-full blur-2xl"></div>
                   </div>
                 </div>
               </div>
@@ -2324,7 +2317,10 @@ defmodule PrismaticWeb.LandingLive do
   # Helper functions for Ops carousel styling
   defp get_classification_badge_classes(:public), do: "bg-green-500/20 text-green-300 border border-green-400/30"
   defp get_classification_badge_classes(:internal), do: "bg-blue-500/20 text-blue-300 border border-blue-400/30"
-  defp get_classification_badge_classes(:confidential), do: "bg-yellow-500/20 text-yellow-300 border border-yellow-400/30"
+
+  defp get_classification_badge_classes(:confidential),
+    do: "bg-yellow-500/20 text-yellow-300 border border-yellow-400/30"
+
   defp get_classification_badge_classes(:secret), do: "bg-orange-500/20 text-orange-300 border border-orange-400/30"
   defp get_classification_badge_classes(:top_secret), do: "bg-red-500/20 text-red-300 border border-red-400/30"
 
@@ -2348,7 +2344,8 @@ defmodule PrismaticWeb.LandingLive do
   defp get_cta_button_classes("slate"),
     do: "bg-gradient-to-r from-slate-600 to-gray-600 hover:from-slate-700 hover:to-gray-700"
 
-  defp get_cta_button_classes("red"), do: "bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700"
+  defp get_cta_button_classes("red"),
+    do: "bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700"
 
   defp get_cta_button_classes("green"),
     do: "bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"

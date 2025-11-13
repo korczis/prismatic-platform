@@ -686,9 +686,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           />
           <.metric_row
             label="Average Response Time"
-            value={
-              format_duration(@assigns.orchestrator_status[:metrics][:average_response_time] || 0)
-            }
+            value={format_duration(@assigns.orchestrator_status[:metrics][:average_response_time] || 0)}
           />
         </div>
       </div>

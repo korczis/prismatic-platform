@@ -1158,7 +1158,12 @@ defmodule PrismaticWeb.Webhooks.StripeController do
         )
 
         # Schedule access review after grace period (handled by background job)
-        schedule_access_review(subscription.id, :payment_failed, DateTime.add(DateTime.utc_now(), 3 * 24 * 3600, :second))
+        schedule_access_review(
+          subscription.id,
+          :payment_failed,
+          DateTime.add(DateTime.utc_now(), 3 * 24 * 3600, :second)
+        )
+
         :ok
 
       :canceled ->

@@ -354,7 +354,10 @@ defmodule PrismaticWeb.GoogleDorksLiveTest do
   describe "Combined filters" do
     test "combines search and category filter", %{conn: conn} do
       _dork1 = create_google_dork(%{name: "Security PDF Search", category: "Security", description: "Find PDF files"})
-      _dork2 = create_google_dork(%{name: "Security Login Search", category: "Security", description: "Find login pages"})
+
+      _dork2 =
+        create_google_dork(%{name: "Security Login Search", category: "Security", description: "Find login pages"})
+
       _dork3 = create_google_dork(%{name: "Files PDF Search", category: "Files", description: "Find PDF files"})
 
       {:ok, index_live, _html} = live(conn, ~p"/osint/google-dorks")

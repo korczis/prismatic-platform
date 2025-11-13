@@ -16,7 +16,10 @@ defmodule PrismaticWeb.StorageOsintEscriptsTest do
     feature_id = "F#{String.pad_leading(Integer.to_string(feature_num), 3, "0")}"
 
     describe "#{feature_id} Escript" do
-      @escript_path Path.join(@escript_base_path, "f#{String.pad_leading(Integer.to_string(feature_num), 3, "0")}_*.exs")
+      @escript_path Path.join(
+                      @escript_base_path,
+                      "f#{String.pad_leading(Integer.to_string(feature_num), 3, "0")}_*.exs"
+                    )
 
       test "escript file exists and has valid structure" do
         # Find matching escript file

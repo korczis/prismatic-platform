@@ -462,7 +462,8 @@ defmodule PrismaticWeb.Security.InvestigationValidator do
   Validates a view mode with fallback to default.
   """
   @spec validate_view_mode_with_fallback(String.t(), atom()) :: atom()
-  def validate_view_mode_with_fallback(mode_string, default_mode) when is_binary(mode_string) and is_atom(default_mode) do
+  def validate_view_mode_with_fallback(mode_string, default_mode)
+      when is_binary(mode_string) and is_atom(default_mode) do
     case mode_string do
       "list" -> :list
       "table" -> :table

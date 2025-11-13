@@ -350,8 +350,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
                 Cancel
               </button>
               <div class="flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                <div class="animate-spin h-4 w-4 border-2 border-blue-500 border-t-transparent rounded-full">
-                </div>
+                <div class="animate-spin h-4 w-4 border-2 border-blue-500 border-t-transparent rounded-full"></div>
                 <span class="text-sm text-blue-700 dark:text-blue-300">Launching...</span>
               </div>
             <% else %>

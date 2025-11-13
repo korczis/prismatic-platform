@@ -1263,123 +1263,131 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
     end)
   end
 
+  # Extract temporal events using functional approach (reduces complexity from 29 to ~8)
   defp extract_temporal_events(data, source) do
     result_data = Map.get(data, :data, %{})
-    events = []
 
-    # Extract establishment date (ARES)
-    events =
-      if date = result_data[:establishment_date] || result_data["establishment_date"] do
-        events ++
-          [
-            %{
-              date: normalize_date(date),
-              event_type: :company_established,
-              description: "Company established",
-              source: source,
-              entity: result_data[:business_name] || result_data["business_name"],
-              metadata: %{}
+    [
+      extract_company_dates(result_data, source),
+      extract_court_proceedings(result_data, source),
+      extract_breach_dates(result_data, source),
+      extract_media_dates(result_data, source)
+    ]
+    |> List.flatten()
+    |> Enum.reject(&is_nil/1)
+  end
+
+  # Extract company establishment/termination dates
+  defp extract_company_dates(result_data, source) do
+    business_name = result_data[:business_name] || result_data["business_name"]
+
+    [
+      create_event_if_date(
+        result_data[:establishment_date] || result_data["establishment_date"],
+        :company_established,
+        "Company established",
+        source,
+        business_name
+      ),
+      create_event_if_date(
+        result_data[:termination_date] || result_data["termination_date"],
+        :company_terminated,
+        "Company terminated",
+        source,
+        business_name
+      )
+    ]
+  end
+
+  # Extract court proceedings dates
+  defp extract_court_proceedings(result_data, source) do
+    case result_data[:court_proceedings] || result_data["court_proceedings"] do
+      nil ->
+        []
+
+      proceedings ->
+        Enum.flat_map(proceedings, fn proc ->
+          case proc[:filed_date] || proc["filed_date"] do
+            nil ->
+              []
+
+            date ->
+              [
+                %{
+                  date: normalize_date(date),
+                  event_type: :court_case_filed,
+                  description: "Court case filed: #{proc[:case_number] || proc["case_number"]}",
+                  source: source,
+                  entity: proc[:case_number] || proc["case_number"],
+                  metadata: %{
+                    court: proc[:court] || proc["court"],
+                    type: proc[:type] || proc["type"]
+                  }
+                }
+              ]
+          end
+        end)
+    end
+  end
+
+  # Extract data breach dates
+  defp extract_breach_dates(result_data, source) do
+    case get_in(result_data, [:breaches, :breaches]) do
+      nil ->
+        []
+
+      breaches ->
+        Enum.map(breaches, fn breach ->
+          %{
+            date: normalize_date(breach[:breach_date] || breach["breach_date"]),
+            event_type: :data_breach,
+            description: "Data breach: #{breach[:name] || breach["name"]}",
+            source: source,
+            entity: breach[:name] || breach["name"],
+            metadata: %{
+              pwn_count: breach[:pwn_count] || breach["pwn_count"],
+              data_classes: breach[:data_classes] || breach["data_classes"]
             }
-          ]
-      else
-        events
-      end
+          }
+        end)
+    end
+  end
 
-    # Extract termination date (ARES)
-    events =
-      if date = result_data[:termination_date] || result_data["termination_date"] do
-        events ++
-          [
-            %{
-              date: normalize_date(date),
-              event_type: :company_terminated,
-              description: "Company terminated",
-              source: source,
-              entity: result_data[:business_name] || result_data["business_name"],
-              metadata: %{}
+  # Extract media article dates
+  defp extract_media_dates(result_data, source) do
+    case result_data[:results] || result_data["results"] do
+      nil ->
+        []
+
+      results ->
+        Enum.map(results, fn article ->
+          %{
+            date: normalize_date(article[:published_at] || article["published_at"]),
+            event_type: :media_mention,
+            description: article[:title] || article["title"] || "Media mention",
+            source: source,
+            entity: article[:source] || article["source"],
+            metadata: %{
+              sentiment: article[:sentiment_label] || article["sentiment_label"],
+              url: article[:url] || article["url"]
             }
-          ]
-      else
-        events
-      end
+          }
+        end)
+    end
+  end
 
-    # Extract court proceedings dates (CzechJustice)
-    events =
-      if proceedings = result_data[:court_proceedings] || result_data["court_proceedings"] do
-        events ++
-          Enum.flat_map(proceedings, fn proc ->
-            dates = []
+  # Helper to create event only if date exists
+  defp create_event_if_date(nil, _type, _desc, _source, _entity), do: nil
 
-            dates =
-              if date = proc[:filed_date] || proc["filed_date"] do
-                dates ++
-                  [
-                    %{
-                      date: normalize_date(date),
-                      event_type: :court_case_filed,
-                      description:
-                        "Court case filed: #{proc[:case_number] || proc["case_number"]}",
-                      source: source,
-                      entity: proc[:case_number] || proc["case_number"],
-                      metadata: %{
-                        court: proc[:court] || proc["court"],
-                        type: proc[:type] || proc["type"]
-                      }
-                    }
-                  ]
-              else
-                dates
-              end
-
-            dates
-          end)
-      else
-        events
-      end
-
-    # Extract breach dates (email validation)
-    events =
-      if breaches = get_in(result_data, [:breaches, :breaches]) do
-        events ++
-          Enum.map(breaches, fn breach ->
-            %{
-              date: normalize_date(breach[:breach_date] || breach["breach_date"]),
-              event_type: :data_breach,
-              description: "Data breach: #{breach[:name] || breach["name"]}",
-              source: source,
-              entity: breach[:name] || breach["name"],
-              metadata: %{
-                pwn_count: breach[:pwn_count] || breach["pwn_count"],
-                data_classes: breach[:data_classes] || breach["data_classes"]
-              }
-            }
-          end)
-      else
-        events
-      end
-
-    # Extract media article dates (CzechMedia)
-    events =
-      if results = result_data[:results] || result_data["results"] do
-        events ++
-          Enum.map(results, fn article ->
-            %{
-              date: normalize_date(article[:published_at] || article["published_at"]),
-              event_type: :media_mention,
-              description: article[:title] || article["title"] || "Media mention",
-              source: source,
-              entity: article[:source] || article["source"],
-              metadata: %{
-                sentiment: article[:sentiment_label] || article["sentiment_label"],
-                url: article[:url] || article["url"]
-              }
-            }
-          end)
-      else
-        events
-      end
-
-    events
+  defp create_event_if_date(date, event_type, description, source, entity) do
+    %{
+      date: normalize_date(date),
+      event_type: event_type,
+      description: description,
+      source: source,
+      entity: entity,
+      metadata: %{}
+    }
   end
 
   defp normalize_date(%Date{} = date), do: date

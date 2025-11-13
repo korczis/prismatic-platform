@@ -260,7 +260,9 @@ defmodule PrismaticCrawler.SearchStrategy do
     end)
 
     # Combine all strategies so far
-    combined_strategies = base_strategies ++ normalized_strategies ++ person_location_strategies ++ business_location_strategies ++ individual_strategies
+    combined_strategies =
+      base_strategies ++ normalized_strategies ++ person_location_strategies ++
+        business_location_strategies ++ individual_strategies
 
     # Strategy 6: Diacritics variations of top strategies
     diacritics_strategies =

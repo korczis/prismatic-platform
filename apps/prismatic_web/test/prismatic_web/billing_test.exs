@@ -612,7 +612,11 @@ defmodule PrismaticWeb.BillingTest do
     period_start = Map.get(overrides_map, :period_start, now)
 
     period_end =
-      Map.get(overrides_map, :period_end, period_start |> NaiveDateTime.add(30, :day) |> NaiveDateTime.truncate(:second))
+      Map.get(
+        overrides_map,
+        :period_end,
+        period_start |> NaiveDateTime.add(30, :day) |> NaiveDateTime.truncate(:second)
+      )
 
     defaults = %{
       tenant_id: tenant_id,

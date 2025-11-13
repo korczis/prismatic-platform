@@ -495,8 +495,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
               <div class="flex items-center space-x-2">
                 <%= if @streaming do %>
                   <div class="flex items-center space-x-2 text-sm text-indigo-600 dark:text-indigo-400">
-                    <div class="w-2 h-2 bg-indigo-600 dark:bg-indigo-400 rounded-full animate-pulse">
-                    </div>
+                    <div class="w-2 h-2 bg-indigo-600 dark:bg-indigo-400 rounded-full animate-pulse"></div>
                     <span>AI is typing...</span>
                   </div>
                 <% end %>
@@ -615,10 +614,8 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                   </svg>
                 </div>
                 <!-- Floating animation dots -->
-                <div class="absolute -top-2 -right-2 w-4 h-4 bg-green-400 rounded-full animate-bounce">
-                </div>
-                <div class="absolute -bottom-2 -left-2 w-3 h-3 bg-purple-400 rounded-full animate-pulse">
-                </div>
+                <div class="absolute -top-2 -right-2 w-4 h-4 bg-green-400 rounded-full animate-bounce"></div>
+                <div class="absolute -bottom-2 -left-2 w-3 h-3 bg-purple-400 rounded-full animate-pulse"></div>
               </div>
 
               <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">

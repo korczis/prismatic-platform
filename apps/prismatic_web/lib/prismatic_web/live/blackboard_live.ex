@@ -1057,8 +1057,7 @@ defmodule PrismaticWeb.BlackboardLive do
         aria-modal="true"
       >
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-          <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
-          </div>
+          <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
           <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
             &#8203;
           </span>
@@ -1176,8 +1175,7 @@ defmodule PrismaticWeb.BlackboardLive do
             title="Success Rate"
             value={
               if @completed_activations + @failed_activations > 0,
-                do:
-                  "#{Float.round(@completed_activations / (@completed_activations + @failed_activations) * 100, 1)}%",
+                do: "#{Float.round(@completed_activations / (@completed_activations + @failed_activations) * 100, 1)}%",
                 else: "N/A"
             }
             icon="📊"
@@ -1246,8 +1244,7 @@ defmodule PrismaticWeb.BlackboardLive do
         aria-modal="true"
       >
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-          <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
-          </div>
+          <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
           <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
             &#8203;
           </span>

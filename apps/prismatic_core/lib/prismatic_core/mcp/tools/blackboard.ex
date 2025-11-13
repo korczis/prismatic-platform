@@ -428,8 +428,6 @@ defmodule PrismaticCore.MCP.Tools.Blackboard do
   # Development and Testing Utilities
   # ============================================================================
 
-
-
   @doc """
   Get delegation mode information for debugging.
   """

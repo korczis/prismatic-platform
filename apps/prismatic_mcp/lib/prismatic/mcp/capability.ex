@@ -166,30 +166,35 @@ defmodule Prismatic.MCP.Capability do
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:register, instance_id, capability}, _from, state) do
     # Validate capability structure
-    with :ok <- validate_capability(capability) do
-      # Get existing capabilities or empty list
-      existing =
-        case :ets.lookup(@table_name, instance_id) do
-          [{^instance_id, caps}] -> caps
-          [] -> []
-        end
+    case validate_capability(capability) do
+      :ok ->
+        # Get existing capabilities or empty list
+        existing =
+          case :ets.lookup(@table_name, instance_id) do
+            [{^instance_id, caps}] -> caps
+            [] -> []
+          end
 
-      # Add or update capability
-      updated = update_capability_list(existing, capability)
-      :ets.insert(@table_name, {instance_id, updated})
+        # Add or update capability
+        updated = update_capability_list(existing, capability)
+        :ets.insert(@table_name, {instance_id, updated})
 
-      Logger.debug(
-        "Capability registered: #{instance_id}/#{capability.name}@#{capability.version}"
-      )
+        Logger.debug(
+          "Capability registered: #{instance_id}/#{capability.name}@#{capability.version}"
+        )
 
-      :telemetry.execute(
-        [:mcp, :capability, :registered],
-        %{},
-        %{instance_id: instance_id, capability_name: capability.name, version: capability.version}
-      )
+        :telemetry.execute(
+          [:mcp, :capability, :registered],
+          %{},
+          %{
+            instance_id: instance_id,
+            capability_name: capability.name,
+            version: capability.version
+          }
+        )
 
-      {:reply, :ok, state}
-    else
+        {:reply, :ok, state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end

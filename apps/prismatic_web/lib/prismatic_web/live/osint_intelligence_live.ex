@@ -685,7 +685,12 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
           discovered_at: DateTime.add(DateTime.utc_now(), -600),
           verified: false
         },
-        %{type: "phone", name: "+420 123 456 789", discovered_at: DateTime.add(DateTime.utc_now(), -900), verified: true},
+        %{
+          type: "phone",
+          name: "+420 123 456 789",
+          discovered_at: DateTime.add(DateTime.utc_now(), -900),
+          verified: true
+        },
         %{type: "company", name: "XYZ Limited", discovered_at: DateTime.add(DateTime.utc_now(), -1200), verified: true}
       ],
       limit

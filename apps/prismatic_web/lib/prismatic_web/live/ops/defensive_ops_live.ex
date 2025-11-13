@@ -524,10 +524,8 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                       "w-full text-left p-3 rounded-lg transition-colors",
                       "flex items-start space-x-3",
                       if(@selected_operation && @selected_operation.id == operation.id,
-                        do:
-                          "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700",
-                        else:
-                          "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
+                        do: "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700",
+                        else: "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
                       )
                     ]}
                   >

@@ -24,7 +24,9 @@ defmodule PrismaticWeb.Contexts.InvestigationsFunctionalTest do
       assert started.started_at
 
       # Step 3: Update progress
-      assert {:ok, progress_50} = Investigations.update_investigation_progress(started, 50, %{"modified_by" => "system"})
+      assert {:ok, progress_50} =
+               Investigations.update_investigation_progress(started, 50, %{"modified_by" => "system"})
+
       assert progress_50.progress == 50
       assert progress_50.status == "running"
 

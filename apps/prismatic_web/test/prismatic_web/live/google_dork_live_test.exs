@@ -28,7 +28,12 @@ defmodule PrismaticWeb.GoogleDorkLiveTest do
     query_template: "site:{{domain}} filetype:{{extension}} {{keyword}}",
     variables: [
       %{"name" => "domain", "type" => "text", "description" => "Target domain", "example" => "example.com"},
-      %{"name" => "extension", "type" => "select", "description" => "File extension", "options" => ["pdf", "doc", "xls"]},
+      %{
+        "name" => "extension",
+        "type" => "select",
+        "description" => "File extension",
+        "options" => ["pdf", "doc", "xls"]
+      },
       %{"name" => "keyword", "type" => "text", "description" => "Search keyword", "example" => "confidential"}
     ],
     tags: ["files", "advanced"],

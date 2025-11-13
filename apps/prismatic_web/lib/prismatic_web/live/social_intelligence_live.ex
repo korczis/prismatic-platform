@@ -262,8 +262,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
           "mr-2 h-5 w-5",
           if(@active_tab == @tab,
             do: "text-indigo-500 dark:text-indigo-400",
-            else:
-              "text-gray-400 dark:text-gray-500 group-hover:text-gray-500 dark:group-hover:text-gray-400"
+            else: "text-gray-400 dark:text-gray-500 group-hover:text-gray-500 dark:group-hover:text-gray-400"
           )
         ]}
         fill="none"

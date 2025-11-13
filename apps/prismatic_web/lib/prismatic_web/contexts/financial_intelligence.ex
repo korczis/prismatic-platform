@@ -573,7 +573,12 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
       ["Total Revenue", assigns.financial_overview.total_revenue, assigns.financial_overview.revenue_growth, "Strong"],
       ["Profit Margin", assigns.financial_overview.profit_margin, "N/A", "Healthy"],
       ["Operating Cash Flow", assigns.cash_flow_data.operating_cash_flow, assigns.cash_flow_data.ocf_trend, "Positive"],
-      ["Financial Health Score", "#{assigns.financial_health.overall_score}/100", "N/A", assigns.financial_health.status]
+      [
+        "Financial Health Score",
+        "#{assigns.financial_health.overall_score}/100",
+        "N/A",
+        assigns.financial_health.status
+      ]
     ]
 
     Logger.info("CSV export generated with #{length(csv_data)} rows")

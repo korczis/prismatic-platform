@@ -680,35 +680,36 @@ defmodule PrismaticStorage do
   """
   @spec test_connection(adapter_name()) :: {:ok, map()} | {:error, map()}
   def test_connection(adapter_id) do
-    with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_id) do
-      start_time = System.monotonic_time(:millisecond)
+    case PrismaticStorage.Registry.get_adapter(adapter_id) do
+      {:ok, adapter} ->
+        start_time = System.monotonic_time(:millisecond)
 
-      case PrismaticStorage.Health.check_adapter(adapter) do
-        {:ok, health} ->
-          response_time = System.monotonic_time(:millisecond) - start_time
+        case PrismaticStorage.Health.check_adapter(adapter) do
+          {:ok, health} ->
+            response_time = System.monotonic_time(:millisecond) - start_time
 
-          {:ok,
-           %{
-             status: health.status,
-             response_time: response_time,
-             connection: :established,
-             message: "Connection successful",
-             timestamp: DateTime.utc_now()
-           }}
+            {:ok,
+             %{
+               status: health.status,
+               response_time: response_time,
+               connection: :established,
+               message: "Connection successful",
+               timestamp: DateTime.utc_now()
+             }}
 
-        {:error, reason} ->
-          response_time = System.monotonic_time(:millisecond) - start_time
+          {:error, reason} ->
+            response_time = System.monotonic_time(:millisecond) - start_time
 
-          {:error,
-           %{
-             status: :unhealthy,
-             response_time: response_time,
-             connection: :failed,
-             message: format_error_message(reason),
-             timestamp: DateTime.utc_now()
-           }}
-      end
-    else
+            {:error,
+             %{
+               status: :unhealthy,
+               response_time: response_time,
+               connection: :failed,
+               message: format_error_message(reason),
+               timestamp: DateTime.utc_now()
+             }}
+        end
+
       {:error, :adapter_not_found} ->
         {:error, %{status: :not_found, message: "Adapter not found"}}
 

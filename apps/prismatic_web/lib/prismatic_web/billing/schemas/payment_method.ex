@@ -168,7 +168,8 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethod do
   @doc """
   Gets display name for payment method.
   """
-  def display_name(%__MODULE__{type: "card", brand: brand, last4: last4}) when not is_nil(brand) and not is_nil(last4) do
+  def display_name(%__MODULE__{type: "card", brand: brand, last4: last4})
+      when not is_nil(brand) and not is_nil(last4) do
     "#{brand} •••• #{last4}"
   end
 

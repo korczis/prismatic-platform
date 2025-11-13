@@ -1106,8 +1106,7 @@ defmodule PrismaticWeb.ObservabilityLive do
       <div :if={length(@active_alerts) > 0} class="bg-white dark:bg-gray-800 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
-            <.icon name="hero-bell" class="h-5 w-5 text-red-500 mr-2" />
-            Active Alerts ({length(@active_alerts)})
+            <.icon name="hero-bell" class="h-5 w-5 text-red-500 mr-2" /> Active Alerts ({length(@active_alerts)})
           </h3>
         </div>
 

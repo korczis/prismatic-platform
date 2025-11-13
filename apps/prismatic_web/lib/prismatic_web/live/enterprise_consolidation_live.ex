@@ -207,7 +207,8 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     })
   end
 
-  defp risk_category_key(impact, probability) when impact >= 0.7 and probability >= 0.7, do: :high_impact_high_probability
+  defp risk_category_key(impact, probability) when impact >= 0.7 and probability >= 0.7,
+    do: :high_impact_high_probability
 
   defp risk_category_key(impact, _probability) when impact >= 0.7, do: :high_impact_low_probability
 

@@ -124,7 +124,13 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
 
       [] ->
         {:ok,
-         %{total_investigations: 0, completed_today: 0, avg_reputation_score: 0, top_domains: [], risk_distribution: %{}}}
+         %{
+           total_investigations: 0,
+           completed_today: 0,
+           avg_reputation_score: 0,
+           top_domains: [],
+           risk_distribution: %{}
+         }}
 
       error ->
         error

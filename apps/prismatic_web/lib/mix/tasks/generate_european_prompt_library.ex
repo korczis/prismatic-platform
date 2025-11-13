@@ -634,7 +634,8 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
       financial_intelligence: "Investigate financial intelligence patterns and risks in",
       technology_intelligence: "Research technology intelligence trends and innovations within",
       government_intelligence: "Monitor government intelligence activities and policy developments in",
-      international_intelligence: "Assess international intelligence relationships and cross-border activities affecting",
+      international_intelligence:
+        "Assess international intelligence relationships and cross-border activities affecting",
       cyber_intelligence: "Evaluate cyber intelligence threats and digital security landscape of",
       academic_intelligence: "Study academic intelligence networks and research developments in"
     }

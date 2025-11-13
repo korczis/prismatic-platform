@@ -655,8 +655,9 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
       Path.wildcard(Path.join(scope, pattern))
     end)
     |> Enum.filter(&File.regular?/1)
-    |> Enum.reject(&String.contains?(&1, "_build"))
-    |> Enum.reject(&String.contains?(&1, "deps"))
+    |> Enum.reject(fn path ->
+      String.contains?(path, "_build") or String.contains?(path, "deps")
+    end)
   end
 
   defp priority_matches?(_pattern_priority, nil), do: true

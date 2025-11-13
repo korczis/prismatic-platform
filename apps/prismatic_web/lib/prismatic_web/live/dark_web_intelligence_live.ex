@@ -1320,9 +1320,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <.metric_card
           title="Total Leaked Accounts"
-          value={
-            Number.Delimit.number_to_delimited(Map.get(@credential_leaks, :total_leaked_accounts, 0))
-          }
+          value={Number.Delimit.number_to_delimited(Map.get(@credential_leaks, :total_leaked_accounts, 0))}
           icon="🔐"
           color="red"
         />
@@ -1389,8 +1387,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                   </div>
                 </div>
                 <div class="w-full bg-gray-200 rounded-full h-1.5 dark:bg-gray-600">
-                  <div class="bg-indigo-600 h-1.5 rounded-full" style={"width: #{type.percentage}%"}>
-                  </div>
+                  <div class="bg-indigo-600 h-1.5 rounded-full" style={"width: #{type.percentage}%"}></div>
                 </div>
               <% end %>
             </div>

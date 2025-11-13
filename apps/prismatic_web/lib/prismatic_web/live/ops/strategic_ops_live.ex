@@ -474,10 +474,8 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                       "w-full text-left p-3 rounded-lg transition-all",
                       "flex items-start space-x-3",
                       if(@selected_operation && @selected_operation.id == operation.id,
-                        do:
-                          "bg-indigo-50 dark:bg-indigo-900 border-2 border-indigo-500 dark:border-indigo-400",
-                        else:
-                          "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
+                        do: "bg-indigo-50 dark:bg-indigo-900 border-2 border-indigo-500 dark:border-indigo-400",
+                        else: "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
                       )
                     ]}
                   >

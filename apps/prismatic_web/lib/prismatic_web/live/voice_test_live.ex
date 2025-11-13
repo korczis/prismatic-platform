@@ -251,8 +251,7 @@ defmodule PrismaticWeb.VoiceTestLive do
                   <div class="flex items-center justify-center">
                     <%= if @is_speaking do %>
                       <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                        <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span>
-                        Speaking
+                        <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span> Speaking
                       </span>
                     <% else %>
                       <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400">

@@ -673,8 +673,7 @@ defmodule PrismaticWeb.DashboardLive do
                     navigate="/investigations"
                     class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-amber-700 bg-amber-100 rounded-full hover:bg-amber-200 transition-colors"
                   >
-                    <.icon name="hero-document-magnifying-glass" class="w-3 h-3 mr-1" />
-                    New Investigation
+                    <.icon name="hero-document-magnifying-glass" class="w-3 h-3 mr-1" /> New Investigation
                   </.link>
                 </div>
               </div>
@@ -698,8 +697,7 @@ defmodule PrismaticWeb.DashboardLive do
                   navigate="/system/cpu"
                   class="inline-flex items-center bg-green-100 text-green-800 text-xs font-medium px-3 py-1.5 rounded-full hover:bg-green-200 transition-colors duration-200"
                 >
-                  <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span>
-                  System Healthy
+                  <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span> System Healthy
                 </.link>
                 <.link
                   navigate="/dashboard"

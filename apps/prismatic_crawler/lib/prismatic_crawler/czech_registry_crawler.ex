@@ -2240,7 +2240,12 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         total_records: total_records,
         completeness_assessment: determine_data_completeness(total_records)
       },
-      quality_recommendations: generate_data_quality_recommendations(data_coverage, correlation_analysis.overall_confidence, total_records)
+      quality_recommendations:
+        generate_data_quality_recommendations(
+          data_coverage,
+          correlation_analysis.overall_confidence,
+          total_records
+        )
     }
   end
 

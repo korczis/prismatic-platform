@@ -703,7 +703,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
       |> put_flash(:error, "Unable to load applications. Please try refreshing the page.")
   end
 
-  defp get_user_friendly_error_message(%Postgrex.Error{}), do: "Database connection issue. Please try again in a moment."
+  defp get_user_friendly_error_message(%Postgrex.Error{}),
+    do: "Database connection issue. Please try again in a moment."
 
   defp get_user_friendly_error_message(%DBConnection.ConnectionError{}),
     do: "Database connection issue. Please try again in a moment."
@@ -825,7 +826,17 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   defp apply_url_filters(socket, params) do
-    valid_capabilities = ["ops", "osint", "lean", "smalltalk", "analytics", "monitoring", "coordination", "intelligence"]
+    valid_capabilities = [
+      "ops",
+      "osint",
+      "lean",
+      "smalltalk",
+      "analytics",
+      "monitoring",
+      "coordination",
+      "intelligence"
+    ]
+
     valid_statuses = ["active", "maintenance", "deprecated", "disabled"]
     valid_classifications = ["public", "internal", "confidential", "secret", "top_secret"]
     valid_health_statuses = ["healthy", "degraded", "unhealthy", "unknown"]

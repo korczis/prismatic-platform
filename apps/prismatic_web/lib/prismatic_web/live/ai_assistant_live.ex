@@ -371,9 +371,7 @@ defmodule PrismaticWeb.AiAssistantLive do
           <div class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
             <div class="flex items-center justify-between">
               <div class="text-xs text-gray-500 dark:text-gray-400">
-                Session: {String.slice(@session_id, 0..7)}... | Messages: {length(@messages)} | Stats: {format_stats(
-                  @stats
-                )}
+                Session: {String.slice(@session_id, 0..7)}... | Messages: {length(@messages)} | Stats: {format_stats(@stats)}
               </div>
               <div class="flex space-x-2">
                 <button
@@ -511,8 +509,7 @@ defmodule PrismaticWeb.AiAssistantLive do
             <div class={
               if message.role == :user,
                 do: "max-w-3xl px-4 py-3 bg-blue-600 text-white rounded-lg shadow-sm",
-                else:
-                  "max-w-3xl px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg shadow-sm"
+                else: "max-w-3xl px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg shadow-sm"
             }>
               <div class="flex items-center justify-between mb-1">
                 <div class="text-sm font-semibold">

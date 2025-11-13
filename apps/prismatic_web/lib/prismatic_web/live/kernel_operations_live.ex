@@ -477,9 +477,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
                   <% end %>
                   <%= if @selected_operation.status == "completed" do %>
                     <div>
-                      [{format_timestamp(
-                        @selected_operation.completed_at || @selected_operation.started_at
-                      )}] Operation completed successfully
+                      [{format_timestamp(@selected_operation.completed_at || @selected_operation.started_at)}] Operation completed successfully
                     </div>
                   <% else %>
                     <div>[{format_timestamp(DateTime.utc_now())}] Operation in progress...</div>

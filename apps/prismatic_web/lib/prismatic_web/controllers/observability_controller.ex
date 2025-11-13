@@ -27,7 +27,8 @@ defmodule PrismaticWeb.ObservabilityController do
 
   operation(:get_metrics,
     summary: "Get all system metrics",
-    description: "Returns comprehensive system metrics including latency, throughput, errors, and circuit breaker status",
+    description:
+      "Returns comprehensive system metrics including latency, throughput, errors, and circuit breaker status",
     responses: [
       ok:
         {"System metrics", "application/json",

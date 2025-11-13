@@ -401,8 +401,7 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
                       "flex items-center space-x-3",
                       if(@selected_operation && @selected_operation.id == operation.id,
                         do: "bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700",
-                        else:
-                          "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
+                        else: "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
                       )
                     ]}
                   >

@@ -594,10 +594,7 @@ defmodule Mix.Tasks.Quality.Gates do
     Mix.shell().info("")
 
     # Overall result
-    failed_gates =
-      results
-      |> Enum.filter(fn {_gate, result} -> result.status == :fail end)
-      |> Enum.count()
+    failed_gates = Enum.count(results, fn {_gate, result} -> result.status == :fail end)
 
     if failed_gates == 0 do
       Mix.shell().info("✅ ALL QUALITY GATES PASSED")
@@ -688,9 +685,18 @@ defmodule Mix.Tasks.Quality.Gates do
 
   defp calculate_exit_code(results) do
     # Check for critical failures
+    critical_gates = [
+      :memory_safety,
+      :guard_functions,
+      :compilation_dev,
+      :compilation_test,
+      :compilation_prod,
+      :dialyzer,
+      :typespec_coverage
+    ]
+
     critical_failures =
-      [:memory_safety, :guard_functions, :compilation_dev, :compilation_test, :compilation_prod, :dialyzer, :typespec_coverage]
-      |> Enum.any?(fn gate ->
+      Enum.any?(critical_gates, fn gate ->
         results[gate][:status] == :fail
       end)
 

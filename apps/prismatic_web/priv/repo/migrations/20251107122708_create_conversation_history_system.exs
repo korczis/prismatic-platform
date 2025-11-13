@@ -27,67 +27,74 @@ defmodule PrismaticWeb.Repo.Migrations.CreateConversationHistorySystem do
   def up do
     # Create conversations table
     create table(:conversations, primary_key: false) do
-      add :id, :binary_id, primary_key: true
-      add :title, :string, null: false, comment: "Conversation title or summary"
+      add(:id, :binary_id, primary_key: true)
+      add(:title, :string, null: false, comment: "Conversation title or summary")
 
-      add :origin, :string,
+      add(:origin, :string,
         null: false,
         comment: "Origin of conversation (web, api, cli, etc.)"
+      )
 
-      add :meta, :jsonb,
+      add(:meta, :jsonb,
         null: false,
         default: fragment("'{}'::jsonb"),
         comment: "Flexible metadata (user_id, session_id, context, etc.)"
+      )
 
       timestamps(type: :utc_datetime_usec)
     end
 
-    create index(:conversations, [:origin])
-    create index(:conversations, [:inserted_at])
+    create(index(:conversations, [:origin]))
+    create(index(:conversations, [:inserted_at]))
 
     # GIN index for JSONB metadata searches
-    execute(
-      "CREATE INDEX conversations_meta_gin_idx ON conversations USING GIN (meta jsonb_path_ops)"
-    )
+    execute("CREATE INDEX conversations_meta_gin_idx ON conversations USING GIN (meta jsonb_path_ops)")
 
     # Create messages table
     create table(:messages, primary_key: false) do
-      add :id, :binary_id, primary_key: true
+      add(:id, :binary_id, primary_key: true)
 
-      add :conversation_id, references(:conversations, type: :binary_id, on_delete: :delete_all),
+      add(:conversation_id, references(:conversations, type: :binary_id, on_delete: :delete_all),
         null: false,
         comment: "Parent conversation"
+      )
 
-      add :role, :string,
+      add(:role, :string,
         null: false,
         comment: "Message role: user, assistant, system, tool"
+      )
 
-      add :content, :text, null: false, comment: "Main message content"
+      add(:content, :text, null: false, comment: "Main message content")
 
-      add :parent_id, references(:messages, type: :binary_id, on_delete: :nilify_all),
+      add(:parent_id, references(:messages, type: :binary_id, on_delete: :nilify_all),
         comment: "Parent message for threading"
+      )
 
-      add :turn_no, :integer,
+      add(:turn_no, :integer,
         null: false,
         comment: "Turn number within conversation (sequential ordering)"
+      )
 
-      add :meta, :jsonb,
+      add(:meta, :jsonb,
         null: false,
         default: fragment("'{}'::jsonb"),
         comment: "Flexible metadata (provider, model, temperature, etc.)"
+      )
 
       timestamps(type: :utc_datetime_usec)
     end
 
     # Indexes for messages
-    create unique_index(:messages, [:conversation_id, :turn_no],
-             name: :messages_conversation_turn_idx,
-             comment: "Enforce unique turn numbers per conversation"
-           )
+    create(
+      unique_index(:messages, [:conversation_id, :turn_no],
+        name: :messages_conversation_turn_idx,
+        comment: "Enforce unique turn numbers per conversation"
+      )
+    )
 
-    create index(:messages, [:conversation_id, :inserted_at])
-    create index(:messages, [:parent_id], where: "parent_id IS NOT NULL")
-    create index(:messages, [:role])
+    create(index(:messages, [:conversation_id, :inserted_at]))
+    create(index(:messages, [:parent_id], where: "parent_id IS NOT NULL"))
+    create(index(:messages, [:role]))
 
     # GIN index for JSONB metadata searches
     execute("CREATE INDEX messages_meta_gin_idx ON messages USING GIN (meta jsonb_path_ops)")
@@ -101,40 +108,44 @@ defmodule PrismaticWeb.Repo.Migrations.CreateConversationHistorySystem do
 
     # Create message_parts table
     create table(:message_parts, primary_key: false) do
-      add :id, :binary_id, primary_key: true
+      add(:id, :binary_id, primary_key: true)
 
-      add :message_id, references(:messages, type: :binary_id, on_delete: :delete_all),
+      add(:message_id, references(:messages, type: :binary_id, on_delete: :delete_all),
         null: false,
         comment: "Parent message"
+      )
 
-      add :kind, :string,
+      add(:kind, :string,
         null: false,
         comment: "Part type: text, tool_call, tool_result, function_call, chunk"
+      )
 
-      add :payload, :jsonb,
+      add(:payload, :jsonb,
         null: false,
         default: fragment("'{}'::jsonb"),
         comment: "Part-specific data (tool name, arguments, result, etc.)"
+      )
 
-      add :idx, :integer,
+      add(:idx, :integer,
         null: false,
         comment: "Ordering index within message (0-based)"
+      )
 
       timestamps(type: :utc_datetime_usec, updated_at: false)
     end
 
     # Indexes for message_parts
-    create unique_index(:message_parts, [:message_id, :idx],
-             name: :message_parts_message_idx_uniq,
-             comment: "Enforce unique indexes per message"
-           )
+    create(
+      unique_index(:message_parts, [:message_id, :idx],
+        name: :message_parts_message_idx_uniq,
+        comment: "Enforce unique indexes per message"
+      )
+    )
 
-    create index(:message_parts, [:kind])
+    create(index(:message_parts, [:kind]))
 
     # GIN index for payload searches
-    execute(
-      "CREATE INDEX message_parts_payload_gin_idx ON message_parts USING GIN (payload jsonb_path_ops)"
-    )
+    execute("CREATE INDEX message_parts_payload_gin_idx ON message_parts USING GIN (payload jsonb_path_ops)")
 
     # Check constraint for valid kinds
     execute("""
@@ -145,91 +156,95 @@ defmodule PrismaticWeb.Repo.Migrations.CreateConversationHistorySystem do
 
     # Create attachments table
     create table(:attachments, primary_key: false) do
-      add :id, :binary_id, primary_key: true
+      add(:id, :binary_id, primary_key: true)
 
-      add :message_id, references(:messages, type: :binary_id, on_delete: :delete_all),
+      add(:message_id, references(:messages, type: :binary_id, on_delete: :delete_all),
         null: false,
         comment: "Parent message"
+      )
 
-      add :filename, :string, null: false, comment: "Original filename"
-      add :mime_type, :string, null: false, comment: "MIME type (image/png, text/plain, etc.)"
-      add :size_bytes, :bigint, null: false, comment: "File size in bytes"
+      add(:filename, :string, null: false, comment: "Original filename")
+      add(:mime_type, :string, null: false, comment: "MIME type (image/png, text/plain, etc.)")
+      add(:size_bytes, :bigint, null: false, comment: "File size in bytes")
 
-      add :sha256, :string,
+      add(:sha256, :string,
         null: false,
         comment: "SHA256 hash for deduplication and integrity"
+      )
 
-      add :storage_ref, :string,
+      add(:storage_ref, :string,
         null: false,
         comment: "Storage reference (S3 key, filesystem path, etc.)"
+      )
 
-      add :meta, :jsonb,
+      add(:meta, :jsonb,
         null: false,
         default: fragment("'{}'::jsonb"),
         comment: "Additional metadata (alt text, dimensions, duration, etc.)"
+      )
 
       timestamps(type: :utc_datetime_usec)
     end
 
     # Indexes for attachments
-    create index(:attachments, [:message_id])
-    create index(:attachments, [:sha256], comment: "Deduplication index")
-    create index(:attachments, [:mime_type])
+    create(index(:attachments, [:message_id]))
+    create(index(:attachments, [:sha256], comment: "Deduplication index"))
+    create(index(:attachments, [:mime_type]))
 
     # GIN index for attachment metadata
-    execute(
-      "CREATE INDEX attachments_meta_gin_idx ON attachments USING GIN (meta jsonb_path_ops)"
-    )
+    execute("CREATE INDEX attachments_meta_gin_idx ON attachments USING GIN (meta jsonb_path_ops)")
 
     # Create message_usage table
     create table(:message_usage, primary_key: false) do
-      add :id, :binary_id, primary_key: true
+      add(:id, :binary_id, primary_key: true)
 
-      add :message_id, references(:messages, type: :binary_id, on_delete: :delete_all),
+      add(:message_id, references(:messages, type: :binary_id, on_delete: :delete_all),
         null: false,
         comment: "Parent message"
+      )
 
-      add :tokens_input, :integer, null: false, default: 0, comment: "Input tokens consumed"
+      add(:tokens_input, :integer, null: false, default: 0, comment: "Input tokens consumed")
 
-      add :tokens_output, :integer,
+      add(:tokens_output, :integer,
         null: false,
         default: 0,
         comment: "Output tokens generated"
+      )
 
-      add :provider, :string, null: false, comment: "LLM provider (openai, anthropic, etc.)"
-      add :model, :string, null: false, comment: "Model name (gpt-4, claude-3-opus, etc.)"
+      add(:provider, :string, null: false, comment: "LLM provider (openai, anthropic, etc.)")
+      add(:model, :string, null: false, comment: "Model name (gpt-4, claude-3-opus, etc.)")
 
-      add :latency_ms, :integer,
+      add(:latency_ms, :integer,
         null: false,
         comment: "Response latency in milliseconds"
+      )
 
-      add :meta, :jsonb,
+      add(:meta, :jsonb,
         null: false,
         default: fragment("'{}'::jsonb"),
         comment: "Additional metrics (cost, cache hits, rate limits, etc.)"
+      )
 
       timestamps(type: :utc_datetime_usec, updated_at: false)
     end
 
     # Indexes for message_usage
-    create unique_index(:message_usage, [:message_id],
-             name: :message_usage_message_id_idx,
-             comment: "One usage record per message"
-           )
+    create(
+      unique_index(:message_usage, [:message_id],
+        name: :message_usage_message_id_idx,
+        comment: "One usage record per message"
+      )
+    )
 
-    create index(:message_usage, [:provider])
-    create index(:message_usage, [:model])
-    create index(:message_usage, [:inserted_at])
+    create(index(:message_usage, [:provider]))
+    create(index(:message_usage, [:model]))
+    create(index(:message_usage, [:inserted_at]))
 
     # Composite index for analytics queries
-    create index(:message_usage, [:provider, :model, :inserted_at],
-             name: :message_usage_analytics_idx
-           )
+    create(index(:message_usage, [:provider, :model, :inserted_at], name: :message_usage_analytics_idx))
 
     # GIN index for usage metadata
-    execute(
-      "CREATE INDEX message_usage_meta_gin_idx ON message_usage USING GIN (meta jsonb_path_ops)"
-    )
+    execute("CREATE INDEX message_usage_meta_gin_idx ON message_usage USING GIN (meta jsonb_path_ops)")
 
     # Add check constraints for positive values
     execute("""
@@ -252,10 +267,10 @@ defmodule PrismaticWeb.Repo.Migrations.CreateConversationHistorySystem do
   end
 
   def down do
-    drop table(:message_usage)
-    drop table(:attachments)
-    drop table(:message_parts)
-    drop table(:messages)
-    drop table(:conversations)
+    drop(table(:message_usage))
+    drop(table(:attachments))
+    drop(table(:message_parts))
+    drop(table(:messages))
+    drop(table(:conversations))
   end
 end

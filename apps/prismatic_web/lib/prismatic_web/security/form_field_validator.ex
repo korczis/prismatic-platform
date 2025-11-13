@@ -145,7 +145,8 @@ defmodule PrismaticWeb.Security.FormFieldValidator do
   Validates a form field with fallback to default.
   """
   @spec validate_field_with_fallback(String.t(), field()) :: field()
-  def validate_field_with_fallback(field_string, default_field) when is_binary(field_string) and is_atom(default_field) do
+  def validate_field_with_fallback(field_string, default_field)
+      when is_binary(field_string) and is_atom(default_field) do
     case validate_field(field_string) do
       {:ok, field_atom} -> field_atom
       {:error, :invalid_field} -> default_field

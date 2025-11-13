@@ -503,8 +503,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
               fill="none"
               viewBox="0 0 24 24"
             >
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
-              </circle>
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path
                 class="opacity-75"
                 fill="currentColor"
@@ -647,9 +646,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</dt>
               <dd class="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2">
                 <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{_status_color(@investigation.status)}"}>
-                  {_verification_status_icon(@investigation.verification_status)} {_format_status(
-                    @investigation.status
-                  )}
+                  {_verification_status_icon(@investigation.verification_status)} {_format_status(@investigation.status)}
                 </span>
               </dd>
             </div>

@@ -230,8 +230,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
                     "px-3 py-2 text-sm font-medium rounded-l-lg",
                     if(@view_mode == "grid",
                       do: "bg-blue-600 text-white",
-                      else:
-                        "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-200"
+                      else: "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-200"
                     )
                   ]}
                 >
@@ -244,8 +243,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
                     "px-3 py-2 text-sm font-medium rounded-r-lg",
                     if(@view_mode == "list",
                       do: "bg-blue-600 text-white",
-                      else:
-                        "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-200"
+                      else: "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-200"
                     )
                   ]}
                 >

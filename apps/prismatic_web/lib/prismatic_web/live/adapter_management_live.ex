@@ -956,9 +956,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
         <%= if @adapter[:metrics] do %>
           <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-            <PrismaticWeb.Components.AdapterComponents.adapter_metrics_summary metrics={
-              @adapter.metrics
-            } />
+            <PrismaticWeb.Components.AdapterComponents.adapter_metrics_summary metrics={@adapter.metrics} />
           </div>
         <% end %>
       </div>

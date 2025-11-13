@@ -367,7 +367,9 @@ defmodule PrismaticWeb.PromptApiControllerTest do
 
       # Try to create same version again
       conn =
-        post(conn, ~p"/api/v1/prompts/#{prompt.id}/versions", version: %{"version" => "1.1.0", "message" => "Duplicate"})
+        post(conn, ~p"/api/v1/prompts/#{prompt.id}/versions",
+          version: %{"version" => "1.1.0", "message" => "Duplicate"}
+        )
 
       assert json_response(conn, 422)
     end

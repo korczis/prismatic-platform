@@ -75,9 +75,29 @@ objectives = [
   "rc1_freeze_release"
 ]
 
+# GitLab Integration Configuration
+[gitlab]
+enabled = true
+integration_agents = [
+  "gitlab-ci-specialist.agent.md",
+  "gitlab-mr-specialist.agent.md",
+  "gitlab-api-specialist.agent.md",
+  "gitlab-security-specialist.agent.md"
+]
+workflows = [
+  "gitlab-integration.workflow.md"
+]
+commands = [
+  "gitlab-ci.cmd.md",
+  "gitlab-mr.cmd.md",
+  "gitlab-api.cmd.md"
+]
+
 # Prismatic-specific configuration
 [prismatic]
 agent_registry = ".claude/AGENT_REGISTRY.md"
 command_registry = ".claude/COMMAND_REGISTRY.md"
 mcp_servers = ".claude/mcp-servers.json"
 session_context = ".claude/session-context"
+gitlab_ci_config = ".gitlab-ci.yml"
+gitlab_templates = ".gitlab/"

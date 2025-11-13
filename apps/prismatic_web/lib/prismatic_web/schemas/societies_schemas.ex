@@ -84,7 +84,11 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
           enum: ["leader", "specialist", "worker", "advisor", "observer"],
           description: "Member role"
         },
-        status: %Schema{type: :string, enum: ["active", "inactive", "busy", "unavailable"], description: "Member status"},
+        status: %Schema{
+          type: :string,
+          enum: ["active", "inactive", "busy", "unavailable"],
+          description: "Member status"
+        },
         capabilities: %Schema{type: :array, items: %Schema{type: :string}, description: "Member capabilities"},
         configuration: %Schema{type: :object, description: "Member configuration"},
         tasks_completed: %Schema{type: :integer, description: "Number of completed tasks"},
@@ -147,7 +151,11 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
           description: "Task dependencies"
         },
         progress_percentage: %Schema{type: :integer, minimum: 0, maximum: 100, description: "Progress percentage"},
-        estimated_duration_ms: %Schema{type: :integer, description: "Estimated duration in milliseconds", nullable: true},
+        estimated_duration_ms: %Schema{
+          type: :integer,
+          description: "Estimated duration in milliseconds",
+          nullable: true
+        },
         actual_duration_ms: %Schema{type: :integer, description: "Actual duration in milliseconds", nullable: true},
         started_at: %Schema{type: :string, format: :"date-time", description: "Start timestamp", nullable: true},
         completed_at: %Schema{type: :string, format: :"date-time", description: "Completion timestamp", nullable: true},

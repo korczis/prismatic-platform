@@ -212,7 +212,11 @@ defmodule PrismaticWeb.DisclosureLive do
     end
   end
 
-  def handle_event("submit_approval", %{"disclosure_id" => disc_id, "decision" => decision, "comment" => comment}, socket) do
+  def handle_event(
+        "submit_approval",
+        %{"disclosure_id" => disc_id, "decision" => decision, "comment" => comment},
+        socket
+      ) do
     # PLAT-2021 ✅: Approval submission with decision tracking
     approver = get_current_user_email(socket)
     # ARCHER SUPREME SECURITY: Validate approval decision before atom conversion

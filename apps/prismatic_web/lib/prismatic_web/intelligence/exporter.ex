@@ -416,6 +416,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
 
   defp date_path(datetime) do
     date = DateTime.to_date(datetime)
+
     "#{date.year}/#{String.pad_leading(to_string(date.month), 2, "0")}/#{String.pad_leading(to_string(date.day), 2, "0")}"
   end
 

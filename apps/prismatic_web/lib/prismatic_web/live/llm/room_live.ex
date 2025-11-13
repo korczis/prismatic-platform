@@ -704,8 +704,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
         <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs font-semibold">
           {String.first(@user.name || "?")}
         </div>
-        <div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-gray-800">
-        </div>
+        <div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-gray-800"></div>
       </div>
       <span class="text-sm text-gray-100 truncate">{@user.name}</span>
     </div>

@@ -117,110 +117,110 @@ defmodule PrismaticStorageCore.Adapter do
     end
   end
 
+  # Trait implementation generators (map-based dispatch reduces complexity from 35 to ~8)
+  @trait_generators %{
+    PrismaticStorageCore.Traits.Storable =>
+      quote do
+        # Default batch implementations using single operations
+        unless Module.defines?(__MODULE__, {:get_batch, 2}) do
+          def get_batch(adapter, keys) do
+            results =
+              keys
+              |> Enum.map(fn key ->
+                case get(adapter, key) do
+                  {:ok, value} -> {key, value}
+                  {:error, :not_found} -> nil
+                  {:error, error} -> throw({:error, error})
+                end
+              end)
+              |> Enum.reject(&is_nil/1)
+
+            {:ok, results}
+          catch
+            {:error, error} -> {:error, error}
+          end
+        end
+
+        unless Module.defines?(__MODULE__, {:put_batch, 2}) do
+          def put_batch(adapter, items) do
+            Enum.reduce_while(items, :ok, fn {key, value}, _acc ->
+              case put(adapter, key, value) do
+                :ok -> {:cont, :ok}
+                error -> {:halt, error}
+              end
+            end)
+          end
+        end
+
+        unless Module.defines?(__MODULE__, {:delete_batch, 2}) do
+          def delete_batch(adapter, keys) do
+            Enum.reduce_while(keys, :ok, fn key, _acc ->
+              case delete(adapter, key) do
+                :ok -> {:cont, :ok}
+                error -> {:halt, error}
+              end
+            end)
+          end
+        end
+      end,
+    PrismaticStorageCore.Traits.Identifiable =>
+      quote do
+        unless Module.defines?(__MODULE__, {:generate_key, 0}) do
+          def generate_key do
+            UUID.uuid4()
+          end
+        end
+      end,
+    PrismaticStorageCore.Traits.Streamable =>
+      quote do
+        unless Module.defines?(__MODULE__, {:stream_into, 3}) do
+          def stream_into(adapter, stream, opts \\ []) do
+            batch_size = Keyword.get(opts, :batch_size, 1000)
+
+            stream
+            |> Stream.chunk_every(batch_size)
+            |> Enum.reduce_while(:ok, fn batch, _acc ->
+              case put_batch(adapter, batch) do
+                :ok -> {:cont, :ok}
+                error -> {:halt, error}
+              end
+            end)
+          end
+        end
+      end,
+    PrismaticStorageCore.Traits.Transactional =>
+      quote do
+        unless Module.defines?(__MODULE__, {:begin_transaction, 2}) do
+          def begin_transaction(_adapter, opts \\ []), do: {:error, :not_supported}
+        end
+
+        unless Module.defines?(__MODULE__, {:commit_transaction, 1}) do
+          def commit_transaction(_transaction), do: {:error, :not_supported}
+        end
+
+        unless Module.defines?(__MODULE__, {:rollback_transaction, 1}) do
+          def rollback_transaction(_transaction), do: {:error, :not_supported}
+        end
+      end,
+    PrismaticStorageCore.Traits.Observable =>
+      quote do
+        unless Module.defines?(__MODULE__, {:unsubscribe, 2}) do
+          def unsubscribe(_adapter, _subscription), do: :ok
+        end
+      end
+  }
+
   # Generate default implementations for optional callbacks
   @spec generate_default_implementations([module()]) :: Macro.t()
   defp generate_default_implementations(traits) do
-    for trait <- traits do
-      case trait do
-        PrismaticStorageCore.Traits.Storable ->
-          quote do
-            # Default batch implementations using single operations
-            unless Module.defines?(__MODULE__, {:get_batch, 2}) do
-              def get_batch(adapter, keys) do
-                results =
-                  keys
-                  |> Enum.map(fn key ->
-                    case get(adapter, key) do
-                      {:ok, value} -> {key, value}
-                      {:error, :not_found} -> nil
-                      {:error, error} -> throw({:error, error})
-                    end
-                  end)
-                  |> Enum.reject(&is_nil/1)
-
-                {:ok, results}
-              catch
-                {:error, error} -> {:error, error}
-              end
-            end
-
-            unless Module.defines?(__MODULE__, {:put_batch, 2}) do
-              def put_batch(adapter, items) do
-                Enum.reduce_while(items, :ok, fn {key, value}, _acc ->
-                  case put(adapter, key, value) do
-                    :ok -> {:cont, :ok}
-                    error -> {:halt, error}
-                  end
-                end)
-              end
-            end
-
-            unless Module.defines?(__MODULE__, {:delete_batch, 2}) do
-              def delete_batch(adapter, keys) do
-                Enum.reduce_while(keys, :ok, fn key, _acc ->
-                  case delete(adapter, key) do
-                    :ok -> {:cont, :ok}
-                    error -> {:halt, error}
-                  end
-                end)
-              end
-            end
-          end
-
-        PrismaticStorageCore.Traits.Identifiable ->
-          quote do
-            unless Module.defines?(__MODULE__, {:generate_key, 0}) do
-              def generate_key do
-                UUID.uuid4()
-              end
-            end
-          end
-
-        PrismaticStorageCore.Traits.Streamable ->
-          quote do
-            unless Module.defines?(__MODULE__, {:stream_into, 3}) do
-              def stream_into(adapter, stream, opts \\ []) do
-                batch_size = Keyword.get(opts, :batch_size, 1000)
-
-                stream
-                |> Stream.chunk_every(batch_size)
-                |> Enum.reduce_while(:ok, fn batch, _acc ->
-                  case put_batch(adapter, batch) do
-                    :ok -> {:cont, :ok}
-                    error -> {:halt, error}
-                  end
-                end)
-              end
-            end
-          end
-
-        PrismaticStorageCore.Traits.Transactional ->
-          quote do
-            unless Module.defines?(__MODULE__, {:begin_transaction, 2}) do
-              def begin_transaction(_adapter, opts \\ []), do: {:error, :not_supported}
-            end
-
-            unless Module.defines?(__MODULE__, {:commit_transaction, 1}) do
-              def commit_transaction(_transaction), do: {:error, :not_supported}
-            end
-
-            unless Module.defines?(__MODULE__, {:rollback_transaction, 1}) do
-              def rollback_transaction(_transaction), do: {:error, :not_supported}
-            end
-          end
-
-        PrismaticStorageCore.Traits.Observable ->
-          quote do
-            unless Module.defines?(__MODULE__, {:unsubscribe, 2}) do
-              def unsubscribe(_adapter, _subscription), do: :ok
-            end
-          end
-
-        _ ->
-          quote do
-          end
-      end
-    end
+    Enum.map(traits, fn trait ->
+      Map.get(
+        @trait_generators,
+        trait,
+        quote do
+        end
+      )
+    end)
   end
 
   # Generate protocol implementations (placeholder for future use)

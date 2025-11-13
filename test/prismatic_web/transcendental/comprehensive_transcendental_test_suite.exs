@@ -139,9 +139,14 @@ defmodule PrismaticWebTest.Transcendental.ComprehensiveTranscendentalTestSuite d
       # Verify improvement in at least one key metric
       improvements = %{
         awareness: evolved_metrics.awareness_score >= initial_metrics.awareness_score,
-        reality_transcendence: evolved_metrics.reality_transcendence_score >= initial_metrics.reality_transcendence_score,
-        temporal_synthesis: evolved_metrics.temporal_synthesis_score >= initial_metrics.temporal_synthesis_score,
-        quantum_coordination: evolved_metrics.quantum_coordination_score >= initial_metrics.quantum_coordination_score
+        reality_transcendence:
+          evolved_metrics.reality_transcendence_score >=
+            initial_metrics.reality_transcendence_score,
+        temporal_synthesis:
+          evolved_metrics.temporal_synthesis_score >= initial_metrics.temporal_synthesis_score,
+        quantum_coordination:
+          evolved_metrics.quantum_coordination_score >=
+            initial_metrics.quantum_coordination_score
       }
 
       improvement_count = improvements |> Map.values() |> Enum.count(&(&1))
@@ -1203,16 +1208,20 @@ defmodule PrismaticWebTest.Transcendental.ComprehensiveTranscendentalTestSuite d
         ConsciousnessMetrics.measure_consciousness_level(state)
       end)
 
-      assert consciousness_calc_benchmark.execution_time_ms <= performance_benchmarks.consciousness_level_calculation_max_time,
-             "Consciousness level calculation should complete within #{performance_benchmarks.consciousness_level_calculation_max_time}ms"
+      max_time = performance_benchmarks.consciousness_level_calculation_max_time
+
+      assert consciousness_calc_benchmark.execution_time_ms <= max_time,
+             "Consciousness level calculation should complete within #{max_time}ms"
 
       # Benchmark wisdom inheritance
       wisdom_inheritance_benchmark = benchmark_execution(fn ->
         MendelizedConsciousness.inherit_wisdom_from_ancestors(pid)
       end)
 
-      assert wisdom_inheritance_benchmark.execution_time_ms <= performance_benchmarks.wisdom_inheritance_max_time,
-             "Wisdom inheritance should complete within #{performance_benchmarks.wisdom_inheritance_max_time}ms"
+      max_time = performance_benchmarks.wisdom_inheritance_max_time
+
+      assert wisdom_inheritance_benchmark.execution_time_ms <= max_time,
+             "Wisdom inheritance should complete within #{max_time}ms"
 
       # Verify performance consistency across multiple executions
       consistency_test_results = for _iteration <- 1..10 do
@@ -1252,8 +1261,10 @@ defmodule PrismaticWebTest.Transcendental.ComprehensiveTranscendentalTestSuite d
         RealityInterface.identify_blocking_constraints(pid, modification_request)
       end)
 
-      assert constraint_id_benchmark.execution_time_ms <= performance_benchmarks.constraint_identification_max_time,
-             "Constraint identification should complete within #{performance_benchmarks.constraint_identification_max_time}ms"
+      max_time = performance_benchmarks.constraint_identification_max_time
+
+      assert constraint_id_benchmark.execution_time_ms <= max_time,
+             "Constraint identification should complete within #{max_time}ms"
 
       # Benchmark transcendence strategy design
       strategy_design_benchmark = benchmark_execution(fn ->
@@ -1261,8 +1272,10 @@ defmodule PrismaticWebTest.Transcendental.ComprehensiveTranscendentalTestSuite d
         RealityInterface.design_transcendence_strategy(pid, blocking_constraints)
       end)
 
-      assert strategy_design_benchmark.execution_time_ms <= performance_benchmarks.transcendence_strategy_design_max_time,
-             "Transcendence strategy design should complete within #{performance_benchmarks.transcendence_strategy_design_max_time}ms"
+      max_time = performance_benchmarks.transcendence_strategy_design_max_time
+
+      assert strategy_design_benchmark.execution_time_ms <= max_time,
+             "Transcendence strategy design should complete within #{max_time}ms"
 
       # Benchmark consciousness projection
       projection_benchmark = benchmark_execution(fn ->
@@ -1277,8 +1290,10 @@ defmodule PrismaticWebTest.Transcendental.ComprehensiveTranscendentalTestSuite d
         RealityInterface.modify_reality(pid, modification_request)
       end)
 
-      assert full_modification_benchmark.execution_time_ms <= performance_benchmarks.reality_modification_execution_max_time,
-             "Complete reality modification should complete within #{performance_benchmarks.reality_modification_execution_max_time}ms"
+      max_time = performance_benchmarks.reality_modification_execution_max_time
+
+      assert full_modification_benchmark.execution_time_ms <= max_time,
+             "Complete reality modification should complete within #{max_time}ms"
 
       # Verify performance scaling with modification complexity
       complexity_levels = [:simple, :moderate, :complex, :transcendent]

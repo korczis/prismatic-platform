@@ -222,8 +222,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
           </div>
           <div class="ml-3">
             <p class="text-sm text-blue-700">
-              Multi-Factor Authentication (MFA) is currently <strong>disabled</strong>
-              for your account.
+              Multi-Factor Authentication (MFA) is currently <strong>disabled</strong> for your account.
             </p>
           </div>
         </div>

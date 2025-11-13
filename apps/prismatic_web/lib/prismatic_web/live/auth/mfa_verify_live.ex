@@ -279,8 +279,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
               class="text-sm font-medium text-blue-600 hover:text-blue-500"
             >
               <%= if @use_backup_code do %>
-                <.icon name="hero-device-phone-mobile" class="h-4 w-4 inline" />
-                Use authenticator app instead
+                <.icon name="hero-device-phone-mobile" class="h-4 w-4 inline" /> Use authenticator app instead
               <% else %>
                 <.icon name="hero-key" class="h-4 w-4 inline" /> Use backup code instead
               <% end %>

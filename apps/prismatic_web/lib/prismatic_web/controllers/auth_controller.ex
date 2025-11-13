@@ -188,7 +188,9 @@ defmodule PrismaticWeb.AuthController do
   end
 
   defp extract_email(%Ueberauth.Auth{info: %{email: email}}) when not is_nil(email), do: email
-  defp extract_email(%Ueberauth.Auth{extra: %{raw_info: %{user: %{"email" => email}}}}) when not is_nil(email), do: email
+
+  defp extract_email(%Ueberauth.Auth{extra: %{raw_info: %{user: %{"email" => email}}}}) when not is_nil(email),
+    do: email
 
   defp extract_email(_), do: nil
 

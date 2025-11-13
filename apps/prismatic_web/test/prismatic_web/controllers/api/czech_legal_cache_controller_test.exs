@@ -95,7 +95,8 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
       {:ok, _high} =
         CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_high", data_completeness: 0.95})
 
-      {:ok, _low} = CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_low", data_completeness: 0.45})
+      {:ok, _low} =
+        CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_low", data_completeness: 0.45})
 
       conn = get(conn, ~p"/api/czech-legal-cache?min_quality=0.5")
       response = json_response(conn, 200)
@@ -378,8 +379,12 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
     test "returns correct statistics for cache", %{conn: conn} do
       # Create diverse set of entities
       {:ok, _hot} = CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_stat_hot", priority: "hot"})
-      {:ok, _warm} = CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_stat_warm", priority: "warm"})
-      {:ok, _cold} = CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_stat_cold", priority: "cold"})
+
+      {:ok, _warm} =
+        CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_stat_warm", priority: "warm"})
+
+      {:ok, _cold} =
+        CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_stat_cold", priority: "cold"})
 
       conn = get(conn, ~p"/api/czech-legal-cache/stats/statistics")
       response = json_response(conn, 200)
@@ -565,7 +570,9 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
 
     test "returns 404 when ID does not exist", %{conn: conn} do
       conn =
-        post(conn, ~p"/api/czech-legal-cache/management/00000000-0000-0000-0000-000000000000/promote", %{priority: "hot"})
+        post(conn, ~p"/api/czech-legal-cache/management/00000000-0000-0000-0000-000000000000/promote", %{
+          priority: "hot"
+        })
 
       response = json_response(conn, 404)
 

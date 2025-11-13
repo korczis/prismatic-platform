@@ -640,9 +640,7 @@ defmodule PrismaticWeb.KernelAdrLive do
               <div>
                 <h2 class="text-xl font-semibold text-gray-900">{@selected_adr.title}</h2>
                 <p class="text-sm text-gray-500">
-                  {String.capitalize(@selected_adr.category)} • {String.capitalize(
-                    @selected_adr.impact
-                  )} Impact
+                  {String.capitalize(@selected_adr.category)} • {String.capitalize(@selected_adr.impact)} Impact
                 </p>
               </div>
             </div>

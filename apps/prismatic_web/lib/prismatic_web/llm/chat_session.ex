@@ -260,7 +260,9 @@ defmodule PrismaticWeb.LLM.ChatSession do
     new_state =
       case old_state.status do
         :streaming ->
-          Logger.warning("ChatSession #{old_state.conversation_id} was streaming during hot-swap, marking as interrupted")
+          Logger.warning(
+            "ChatSession #{old_state.conversation_id} was streaming during hot-swap, marking as interrupted"
+          )
 
           # Mark assistant turn as interrupted
           if old_state.assistant_turn_id do

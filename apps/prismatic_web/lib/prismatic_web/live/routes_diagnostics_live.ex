@@ -422,8 +422,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
               </table>
             </div>
             <div class="px-6 py-4 bg-gray-50 dark:bg-gray-900 text-sm text-gray-500 dark:text-gray-400">
-              💡 Tip: Run
-              <code class="bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">mix routes.scaffold</code>
+              💡 Tip: Run <code class="bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">mix routes.scaffold</code>
               to generate test files for these routes
             </div>
           </div>

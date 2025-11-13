@@ -274,9 +274,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
                         class="text-gray-400 hover:text-yellow-500 dark:hover:text-yellow-400"
                       >
                         <.icon
-                          name={
-                            if category.id in @favorites, do: "hero-star-solid", else: "hero-star"
-                          }
+                          name={if category.id in @favorites, do: "hero-star-solid", else: "hero-star"}
                           class="h-5 w-5"
                         />
                       </button>

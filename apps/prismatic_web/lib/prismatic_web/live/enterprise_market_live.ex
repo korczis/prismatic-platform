@@ -734,7 +734,12 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
     do: %{attractiveness: "Medium", risk_level: "High", capital_availability: "Low", regulatory_stability: "Low"}
 
   defp get_region_investment_climate(_),
-    do: %{attractiveness: "Medium", risk_level: "Medium", capital_availability: "Medium", regulatory_stability: "Medium"}
+    do: %{
+      attractiveness: "Medium",
+      risk_level: "Medium",
+      capital_availability: "Medium",
+      regulatory_stability: "Medium"
+    }
 
   defp format_analysis_title(analysis_type) do
     analysis_type

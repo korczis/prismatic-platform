@@ -324,7 +324,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
 
     record_evidence(evidence_package, "financial_intelligence", results)
 
-    IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Financial intelligence: #{length(results.evidence_items)} findings")
+    IO.puts(
+      "  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Financial intelligence: #{length(results.evidence_items)} findings"
+    )
 
     IO.puts("")
     results

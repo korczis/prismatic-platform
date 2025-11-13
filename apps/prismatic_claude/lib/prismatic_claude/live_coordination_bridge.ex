@@ -490,4 +490,3 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
     {:ok, data}
   end
 end
-

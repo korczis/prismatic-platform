@@ -134,15 +134,21 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
 
       # Configure for backpressure testing
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{
-            enabled: true,
-            tool_whitelist: ["search"],
-            size_limits: %{max_items_per_request: 10, max_item_size: 1024, max_total_size: 5120}, # Low limits to trigger backpressure
-            rate_limits: %{window: 60000, count: 50},
-            content_filters: %{exclude_patterns: [], max_content_length: 1000}
-          },
-          connections: %{"search" => %{tool: "search", status: :connected}}
+        %{
+          state
+          | config: %{
+              enabled: true,
+              tool_whitelist: ["search"],
+              # Low limits to trigger backpressure
+              size_limits: %{
+                max_items_per_request: 10,
+                max_item_size: 1024,
+                max_total_size: 5120
+              },
+              rate_limits: %{window: 60000, count: 50},
+              content_filters: %{exclude_patterns: [], max_content_length: 1000}
+            },
+            connections: %{"search" => %{tool: "search", status: :connected}}
         }
       end)
 

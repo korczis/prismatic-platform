@@ -349,8 +349,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
             📈 Queue Activity Over Time
           </h2>
-          <canvas id="queue-activity-chart" phx-hook="QueueActivityChart" class="w-full h-64">
-          </canvas>
+          <canvas id="queue-activity-chart" phx-hook="QueueActivityChart" class="w-full h-64"></canvas>
         </div>
         
     <!-- Score Trending Chart (A3) -->

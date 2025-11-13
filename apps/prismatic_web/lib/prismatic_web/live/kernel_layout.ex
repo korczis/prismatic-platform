@@ -225,8 +225,7 @@ defmodule PrismaticWeb.KernelLayout do
               "w-5 h-5 mr-2 transition-colors duration-200",
               if(@is_active,
                 do: "text-blue-500 dark:text-blue-400",
-                else:
-                  "text-gray-400 group-hover:text-gray-500 dark:text-gray-500 dark:group-hover:text-gray-400"
+                else: "text-gray-400 group-hover:text-gray-500 dark:text-gray-500 dark:group-hover:text-gray-400"
               )
             ],
             " "

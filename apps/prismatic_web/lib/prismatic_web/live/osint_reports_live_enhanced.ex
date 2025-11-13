@@ -590,9 +590,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                         type="checkbox"
                         phx-click="select_report"
                         phx-value-report_id={report.id}
-                        phx-value-selected={
-                          if report.id in @selected_reports, do: "false", else: "true"
-                        }
+                        phx-value-selected={if report.id in @selected_reports, do: "false", else: "true"}
                         checked={report.id in @selected_reports}
                         class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
                       />
@@ -606,10 +604,8 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                         {report.metadata.title}
                       </div>
                       <div class="text-sm text-gray-500 dark:text-gray-400">
-                        {String.slice(report.metadata.summary, 0..80)}{if String.length(
-                                                                            report.metadata.summary
-                                                                          ) > 80,
-                                                                          do: "..."}
+                        {String.slice(report.metadata.summary, 0..80)}{if String.length(report.metadata.summary) > 80,
+                          do: "..."}
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">

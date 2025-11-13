@@ -1,23 +1,24 @@
 # Enterprise Seeds
 # Run with: mix run apps/prismatic_web/priv/repo/seeds/enterprise_seeds.exs
 
-require Logger
-alias PrismaticWeb.Repo
 alias PrismaticWeb.Contexts.Enterprise
+alias PrismaticWeb.Repo
+
+require Logger
 
 defmodule EnterpriseSeedData do
   @moduledoc """
   Seed data for enterprise entities and related financial, risk, market, and operational data.
   Creates realistic enterprise data for development and testing.
   """
-  
+
   def seed_all do
     Logger.info("Starting enterprise data seeding...")
-    
+
     # Create enterprise entities
     entities = create_entities()
     Logger.info("Created #{length(entities)} enterprise entities")
-    
+
     # Seed financial data for each entity
     Enum.each(entities, fn entity ->
       seed_financial_data(entity)
@@ -27,10 +28,10 @@ defmodule EnterpriseSeedData do
       seed_dependency_data(entity)
       seed_consolidation_data(entity)
     end)
-    
+
     Logger.info("Enterprise data seeding completed successfully!")
   end
-  
+
   defp create_entities do
     entities_data = [
       %{
@@ -38,7 +39,8 @@ defmodule EnterpriseSeedData do
         legal_name: "TechCorp Industries, Inc.",
         entity_type: :corporation,
         industry_sector: "Technology",
-        business_description: "Leading software development and technology consulting company specializing in enterprise solutions.",
+        business_description:
+          "Leading software development and technology consulting company specializing in enterprise solutions.",
         registration_number: "TC-2018-001",
         tax_id: "123456789",
         website: "https://techcorp.com",
@@ -68,7 +70,8 @@ defmodule EnterpriseSeedData do
         legal_name: "Global Manufacturing Corporation",
         entity_type: :corporation,
         industry_sector: "Manufacturing",
-        business_description: "International manufacturing company producing automotive components and industrial equipment.",
+        business_description:
+          "International manufacturing company producing automotive components and industrial equipment.",
         registration_number: "GM-2015-002",
         tax_id: "987654321",
         website: "https://globalmanufacturing.com",
@@ -98,7 +101,8 @@ defmodule EnterpriseSeedData do
         legal_name: "FinTech Solutions Limited",
         entity_type: :corporation,
         industry_sector: "Financial Services",
-        business_description: "Innovative financial technology company providing digital payment solutions and blockchain services.",
+        business_description:
+          "Innovative financial technology company providing digital payment solutions and blockchain services.",
         registration_number: "FT-2020-003",
         tax_id: "456789123",
         website: "https://fintechsolutions.com",
@@ -124,10 +128,13 @@ defmodule EnterpriseSeedData do
         compliance_status: "Compliant"
       }
     ]
-    
-    Enum.map(entities_data, fn entity_data ->
+
+    entities_data
+    |> Enum.map(fn entity_data ->
       case Enterprise.create_entity(entity_data) do
-        {:ok, entity} -> entity
+        {:ok, entity} ->
+          entity
+
         {:error, changeset} ->
           Logger.error("Failed to create entity: #{inspect(changeset)}")
           nil
@@ -135,21 +142,22 @@ defmodule EnterpriseSeedData do
     end)
     |> Enum.filter(& &1)
   end
-  
+
   defp seed_financial_data(entity) do
     # Create 12 months of financial data
     Enum.each(1..12, fn month ->
       month_date = Date.new!(2024, month, 1)
       period_end = Date.end_of_month(month_date)
-      
+
       # Base financial metrics with monthly variation
-      base_revenue = case entity.name do
-        "TechCorp Industries" -> 1_200_000 + :rand.uniform(200_000)
-        "Global Manufacturing Corp" -> 10_000_000 + :rand.uniform(2_000_000)
-        "FinTech Solutions Ltd" -> 700_000 + :rand.uniform(100_000)
-        _ -> 500_000 + :rand.uniform(100_000)
-      end
-      
+      base_revenue =
+        case entity.name do
+          "TechCorp Industries" -> 1_200_000 + :rand.uniform(200_000)
+          "Global Manufacturing Corp" -> 10_000_000 + :rand.uniform(2_000_000)
+          "FinTech Solutions Ltd" -> 700_000 + :rand.uniform(100_000)
+          _ -> 500_000 + :rand.uniform(100_000)
+        end
+
       financial_attrs = %{
         entity_id: entity.id,
         reporting_period: "2024-#{String.pad_leading(to_string(month), 2, "0")}",
@@ -175,33 +183,36 @@ defmodule EnterpriseSeedData do
         data_source: "Generated",
         audited: month == 12
       }
-      
+
       case Enterprise.create_financial_data(financial_attrs) do
-        {:ok, _financial} -> :ok
+        {:ok, _financial} ->
+          :ok
+
         {:error, changeset} ->
           Logger.error("Failed to create financial data for #{entity.name}: #{inspect(changeset)}")
       end
     end)
   end
-  
+
   defp seed_revenue_data(entity) do
     # Create revenue records for the last 90 days
     today = Date.utc_today()
-    
+
     Enum.each(1..90, fn days_ago ->
       revenue_date = Date.add(today, -days_ago)
-      
+
       # Create 1-5 revenue records per day
       num_records = 1 + :rand.uniform(4)
-      
+
       Enum.each(1..num_records, fn _i ->
-        amount = case entity.name do
-          "TechCorp Industries" -> 25_000 + :rand.uniform(75_000)
-          "Global Manufacturing Corp" -> 150_000 + :rand.uniform(500_000)
-          "FinTech Solutions Ltd" -> 15_000 + :rand.uniform(35_000)
-          _ -> 5_000 + :rand.uniform(20_000)
-        end
-        
+        amount =
+          case entity.name do
+            "TechCorp Industries" -> 25_000 + :rand.uniform(75_000)
+            "Global Manufacturing Corp" -> 150_000 + :rand.uniform(500_000)
+            "FinTech Solutions Ltd" -> 15_000 + :rand.uniform(35_000)
+            _ -> 5_000 + :rand.uniform(20_000)
+          end
+
         revenue_attrs = %{
           entity_id: entity.id,
           revenue_date: revenue_date,
@@ -215,16 +226,18 @@ defmodule EnterpriseSeedData do
           forecast_confidence: Decimal.new(80 + :rand.uniform(15)),
           data_source: "Generated"
         }
-        
+
         case Enterprise.create_revenue_record(revenue_attrs) do
-          {:ok, _revenue} -> :ok
+          {:ok, _revenue} ->
+            :ok
+
           {:error, changeset} ->
             Logger.error("Failed to create revenue data: #{inspect(changeset)}")
         end
       end)
     end)
   end
-  
+
   defp seed_risk_data(entity) do
     risk_scenarios = [
       %{
@@ -268,26 +281,29 @@ defmodule EnterpriseSeedData do
         risk_level: :high
       }
     ]
-    
+
     Enum.each(risk_scenarios, fn risk_data ->
-      risk_attrs = Map.merge(risk_data, %{
-        entity_id: entity.id,
-        financial_impact_expected: Decimal.new(100_000 + :rand.uniform(500_000)),
-        time_horizon: Enum.random([:short_term, :medium_term, :long_term]),
-        frequency: Enum.random([:unlikely, :possible, :likely]),
-        status: :monitored,
-        mitigation_status: Enum.random([:not_started, :in_progress, :ongoing]),
-        data_source: "Generated"
-      })
-      
+      risk_attrs =
+        Map.merge(risk_data, %{
+          entity_id: entity.id,
+          financial_impact_expected: Decimal.new(100_000 + :rand.uniform(500_000)),
+          time_horizon: Enum.random([:short_term, :medium_term, :long_term]),
+          frequency: Enum.random([:unlikely, :possible, :likely]),
+          status: :monitored,
+          mitigation_status: Enum.random([:not_started, :in_progress, :ongoing]),
+          data_source: "Generated"
+        })
+
       case Enterprise.create_risk_assessment(risk_attrs) do
-        {:ok, _risk} -> :ok
+        {:ok, _risk} ->
+          :ok
+
         {:error, changeset} ->
           Logger.error("Failed to create risk data: #{inspect(changeset)}")
       end
     end)
   end
-  
+
   defp seed_market_data(entity) do
     market_attrs = %{
       entity_id: entity.id,
@@ -307,14 +323,16 @@ defmodule EnterpriseSeedData do
       data_sources: ["Industry Reports", "Market Research", "Competitive Analysis"],
       validation_status: :validated
     }
-    
+
     case Enterprise.create_market_analysis(market_attrs) do
-      {:ok, _market} -> :ok
+      {:ok, _market} ->
+        :ok
+
       {:error, changeset} ->
         Logger.error("Failed to create market data: #{inspect(changeset)}")
     end
   end
-  
+
   defp seed_dependency_data(entity) do
     dependencies = [
       %{
@@ -353,27 +371,30 @@ defmodule EnterpriseSeedData do
         availability_requirement: 99.99
       }
     ]
-    
+
     Enum.each(dependencies, fn dep_data ->
-      dep_attrs = Map.merge(dep_data, %{
-        entity_id: entity.id,
-        financial_impact_per_hour: Decimal.new(5_000 + :rand.uniform(20_000)),
-        current_availability: Decimal.new(98 + :rand.uniform() * 2),
-        failure_probability: Decimal.new(:rand.uniform(10)),
-        single_point_of_failure: :rand.uniform() > 0.7,
-        monitoring_status: :comprehensive,
-        dependency_status: :active,
-        data_source: "Generated"
-      })
-      
+      dep_attrs =
+        Map.merge(dep_data, %{
+          entity_id: entity.id,
+          financial_impact_per_hour: Decimal.new(5_000 + :rand.uniform(20_000)),
+          current_availability: Decimal.new(98 + :rand.uniform() * 2),
+          failure_probability: Decimal.new(:rand.uniform(10)),
+          single_point_of_failure: :rand.uniform() > 0.7,
+          monitoring_status: :comprehensive,
+          dependency_status: :active,
+          data_source: "Generated"
+        })
+
       case Enterprise.create_dependency(dep_attrs) do
-        {:ok, _dependency} -> :ok
+        {:ok, _dependency} ->
+          :ok
+
         {:error, changeset} ->
           Logger.error("Failed to create dependency data: #{inspect(changeset)}")
       end
     end)
   end
-  
+
   defp seed_consolidation_data(entity) do
     # Only create consolidation data for some entities
     if :rand.uniform() > 0.5 do
@@ -393,9 +414,11 @@ defmodule EnterpriseSeedData do
         consolidation_status: :active,
         data_source: "Generated"
       }
-      
+
       case Enterprise.create_consolidation(consolidation_attrs) do
-        {:ok, _consolidation} -> :ok
+        {:ok, _consolidation} ->
+          :ok
+
         {:error, changeset} ->
           Logger.error("Failed to create consolidation data: #{inspect(changeset)}")
       end

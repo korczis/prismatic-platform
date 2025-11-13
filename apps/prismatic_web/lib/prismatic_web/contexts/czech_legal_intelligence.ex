@@ -717,7 +717,14 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
   # Helper to count successfully processed sources
   defp count_sources_processed(consolidated) do
     consolidated
-    |> Map.take([:ares_data, :commercial_register, :trade_licenses, :properties, :legal_proceedings, :insolvency_status])
+    |> Map.take([
+      :ares_data,
+      :commercial_register,
+      :trade_licenses,
+      :properties,
+      :legal_proceedings,
+      :insolvency_status
+    ])
     |> Enum.count(fn {_k, v} ->
       not is_map(v) or not Map.has_key?(v, :error)
     end)

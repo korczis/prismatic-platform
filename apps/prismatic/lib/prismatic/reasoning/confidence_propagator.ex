@@ -135,9 +135,8 @@ defmodule Prismatic.Reasoning.ConfidencePropagator do
       # Calculate support sum
       support_sum =
         Enum.reduce(supporting, 0.0, fn edge, acc ->
-          with {:ok, source_node} <- store.get_node(edge.from) do
-            acc + edge.weight * source_node.confidence
-          else
+          case store.get_node(edge.from) do
+            {:ok, source_node} -> acc + edge.weight * source_node.confidence
             _ -> acc
           end
         end)
@@ -145,9 +144,8 @@ defmodule Prismatic.Reasoning.ConfidencePropagator do
       # Calculate contradiction sum
       contra_sum =
         Enum.reduce(contradicting, 0.0, fn edge, acc ->
-          with {:ok, source_node} <- store.get_node(edge.from) do
-            acc + edge.weight * source_node.confidence
-          else
+          case store.get_node(edge.from) do
+            {:ok, source_node} -> acc + edge.weight * source_node.confidence
             _ -> acc
           end
         end)

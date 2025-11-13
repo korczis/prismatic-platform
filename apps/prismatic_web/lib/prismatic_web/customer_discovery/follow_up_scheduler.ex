@@ -262,7 +262,11 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
     stats = %{
       pending_count: Repo.aggregate(from(f in ScheduledFollowUp, where: f.status == "pending"), :count, :id),
       due_count:
-        Repo.aggregate(from(f in ScheduledFollowUp, where: f.status == "pending" and f.scheduled_at <= ^now), :count, :id),
+        Repo.aggregate(
+          from(f in ScheduledFollowUp, where: f.status == "pending" and f.scheduled_at <= ^now),
+          :count,
+          :id
+        ),
       executed_today:
         Repo.aggregate(
           from(f in ScheduledFollowUp, where: f.status == "executed" and f.executed_at >= ^yesterday),

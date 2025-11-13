@@ -27,7 +27,9 @@ defmodule PrismaticWeb.Accounts.Sessions do
   def get_user_by_session(token) do
     now = NaiveDateTime.utc_now()
 
-    Repo.one(from(s in Session, join: u in assoc(s, :user), where: s.token == ^token and s.expires_at > ^now, select: u))
+    Repo.one(
+      from(s in Session, join: u in assoc(s, :user), where: s.token == ^token and s.expires_at > ^now, select: u)
+    )
   end
 
   @doc """

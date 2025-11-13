@@ -417,7 +417,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
   Gets recently accessed entities.
   """
   def get_recently_accessed(limit \\ 10) do
-    Repo.all(from(e in CachedEntity, where: not is_nil(e.last_accessed), order_by: [desc: :last_accessed], limit: ^limit))
+    Repo.all(
+      from(e in CachedEntity, where: not is_nil(e.last_accessed), order_by: [desc: :last_accessed], limit: ^limit)
+    )
   end
 
   # Private helper functions

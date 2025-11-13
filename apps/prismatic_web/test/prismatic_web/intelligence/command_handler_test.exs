@@ -65,7 +65,9 @@ defmodule PrismaticWeb.Intelligence.CommandHandlerTest do
 
     test "parses command with multiple options" do
       assert {:ok, parsed} =
-               CommandHandler.parse_command_args("full llm-optimized --model=gpt4_turbo --sensitive --focus=architecture")
+               CommandHandler.parse_command_args(
+                 "full llm-optimized --model=gpt4_turbo --sensitive --focus=architecture"
+               )
 
       assert parsed.scope == :full
       assert parsed.format == :llm_optimized
@@ -189,7 +191,9 @@ defmodule PrismaticWeb.Intelligence.CommandHandlerTest do
     end
 
     test "parses prioritize option with multiple categories" do
-      assert {:ok, parsed} = CommandHandler.parse_command_args(["full", "markdown", "--prioritize=agents,reports,osint"])
+      assert {:ok, parsed} =
+               CommandHandler.parse_command_args(["full", "markdown", "--prioritize=agents,reports,osint"])
+
       assert :agents in parsed.options.prioritize
       assert :reports in parsed.options.prioritize
       assert :osint in parsed.options.prioritize

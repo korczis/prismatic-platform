@@ -266,8 +266,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                       class={[
                         "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
                         if(@selected_category == category,
-                          do:
-                            "bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-100 font-medium",
+                          do: "bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-100 font-medium",
                           else:
                             "bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
                         )
@@ -282,8 +281,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                     class={[
                       "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
                       if(@selected_category == :all,
-                        do:
-                          "bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-100 font-medium",
+                        do: "bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-100 font-medium",
                         else:
                           "bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
                       )
@@ -472,8 +470,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                 <%= if @resource_allocation do %>
                   <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
                     <h4 class="font-medium text-gray-900 dark:text-white mb-4 flex items-center">
-                      <.icon name="hero-chart-bar" class="h-5 w-5 mr-2 text-blue-600" />
-                      Resource Utilization
+                      <.icon name="hero-chart-bar" class="h-5 w-5 mr-2 text-blue-600" /> Resource Utilization
                     </h4>
                     <div class="grid grid-cols-2 gap-4">
                       <div>
@@ -599,7 +596,9 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
   defp risk_level_badge(:medium),
     do: {"Medium Risk", "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"}
 
-  defp risk_level_badge(:high), do: {"High Risk", "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"}
+  defp risk_level_badge(:high),
+    do: {"High Risk", "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"}
+
   defp risk_level_badge(:critical), do: {"Critical Risk", "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"}
 
   defp format_duration(minutes) when minutes < 60, do: "#{minutes}min"

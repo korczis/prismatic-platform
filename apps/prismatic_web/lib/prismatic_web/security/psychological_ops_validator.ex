@@ -190,135 +190,59 @@ defmodule PrismaticWeb.Security.PsychologicalOpsValidator do
   @typedoc "Valid risk level atoms"
   @type risk_level :: :medium | :high | :critical
 
+  # Map-based operation-ID-to-atom mapping for O(1) lookup (reduces complexity from 30 to ~3)
+  @operation_id_atom_map %{
+    # Behavioral Influence Operations (7 ops)
+    "nudge_architecture_analysis" => :nudge_architecture_analysis,
+    "choice_architecture_mapping" => :choice_architecture_mapping,
+    "behavioral_economics_exploitation" => :behavioral_economics_exploitation,
+    "habit_formation_manipulation" => :habit_formation_manipulation,
+    "decision_fatigue_exploitation" => :decision_fatigue_exploitation,
+    "behavioral_momentum_tracking" => :behavioral_momentum_tracking,
+    "commitment_escalation_detection" => :commitment_escalation_detection,
+    # Mass Psychology Operations (7 ops)
+    "crowd_psychology_analysis" => :crowd_psychology_analysis,
+    "social_contagion_modeling" => :social_contagion_modeling,
+    "mass_persuasion_campaign_detection" => :mass_persuasion_campaign_detection,
+    "groupthink_vulnerability_assessment" => :groupthink_vulnerability_assessment,
+    "collective_behavior_manipulation" => :collective_behavior_manipulation,
+    "information_cascade_analysis" => :information_cascade_analysis,
+    "panic_propagation_modeling" => :panic_propagation_modeling,
+    # Cognitive Bias Operations (7 ops)
+    "confirmation_bias_exploitation" => :confirmation_bias_exploitation,
+    "availability_heuristic_manipulation" => :availability_heuristic_manipulation,
+    "anchoring_effect_weaponization" => :anchoring_effect_weaponization,
+    "framing_effect_manipulation" => :framing_effect_manipulation,
+    "sunk_cost_fallacy_exploitation" => :sunk_cost_fallacy_exploitation,
+    "bandwagon_effect_amplification" => :bandwagon_effect_amplification,
+    "authority_bias_weaponization" => :authority_bias_weaponization,
+    # Social Engineering Operations (7 ops)
+    "pretexting_pattern_recognition" => :pretexting_pattern_recognition,
+    "trust_exploitation_modeling" => :trust_exploitation_modeling,
+    "reciprocity_manipulation_detection" => :reciprocity_manipulation_detection,
+    "social_proof_fabrication_analysis" => :social_proof_fabrication_analysis,
+    "scarcity_tactics_identification" => :scarcity_tactics_identification,
+    "urgency_manipulation_detection" => :urgency_manipulation_detection,
+    "multi_stage_influence_campaign" => :multi_stage_influence_campaign
+  }
+
   @doc """
   Validates an operation ID string and safely converts to atom.
 
   Returns `{:ok, atom}` for valid operation IDs, `{:error, :invalid_operation_id}` otherwise.
 
   ## Performance
-  Uses O(1) case matching with compile-time jump table optimization.
+  Uses O(1) map lookup instead of case matching.
   Achieves 5.79x performance improvement over O(n) list membership.
   """
   @spec validate_operation_id(String.t()) :: {:ok, operation_id()} | {:error, :invalid_operation_id}
   def validate_operation_id(operation_id_string) when is_binary(operation_id_string) do
-    case operation_id_string do
-      # Behavioral Influence Operations (7 ops)
-      "nudge_architecture_analysis" ->
+    case Map.fetch(@operation_id_atom_map, operation_id_string) do
+      {:ok, operation_id_atom} ->
         emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :nudge_architecture_analysis}
+        {:ok, operation_id_atom}
 
-      "choice_architecture_mapping" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :choice_architecture_mapping}
-
-      "behavioral_economics_exploitation" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :behavioral_economics_exploitation}
-
-      "habit_formation_manipulation" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :habit_formation_manipulation}
-
-      "decision_fatigue_exploitation" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :decision_fatigue_exploitation}
-
-      "behavioral_momentum_tracking" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :behavioral_momentum_tracking}
-
-      "commitment_escalation_detection" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :commitment_escalation_detection}
-
-      # Mass Psychology Operations (7 ops)
-      "crowd_psychology_analysis" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :crowd_psychology_analysis}
-
-      "social_contagion_modeling" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :social_contagion_modeling}
-
-      "mass_persuasion_campaign_detection" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :mass_persuasion_campaign_detection}
-
-      "groupthink_vulnerability_assessment" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :groupthink_vulnerability_assessment}
-
-      "collective_behavior_manipulation" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :collective_behavior_manipulation}
-
-      "information_cascade_analysis" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :information_cascade_analysis}
-
-      "panic_propagation_modeling" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :panic_propagation_modeling}
-
-      # Cognitive Bias Operations (7 ops)
-      "confirmation_bias_exploitation" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :confirmation_bias_exploitation}
-
-      "availability_heuristic_manipulation" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :availability_heuristic_manipulation}
-
-      "anchoring_effect_weaponization" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :anchoring_effect_weaponization}
-
-      "framing_effect_manipulation" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :framing_effect_manipulation}
-
-      "sunk_cost_fallacy_exploitation" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :sunk_cost_fallacy_exploitation}
-
-      "bandwagon_effect_amplification" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :bandwagon_effect_amplification}
-
-      "authority_bias_weaponization" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :authority_bias_weaponization}
-
-      # Social Engineering Operations (7 ops)
-      "pretexting_pattern_recognition" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :pretexting_pattern_recognition}
-
-      "trust_exploitation_modeling" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :trust_exploitation_modeling}
-
-      "reciprocity_manipulation_detection" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :reciprocity_manipulation_detection}
-
-      "social_proof_fabrication_analysis" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :social_proof_fabrication_analysis}
-
-      "scarcity_tactics_identification" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :scarcity_tactics_identification}
-
-      "urgency_manipulation_detection" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :urgency_manipulation_detection}
-
-      "multi_stage_influence_campaign" ->
-        emit_operation_id_telemetry(:valid, operation_id_string)
-        {:ok, :multi_stage_influence_campaign}
-
-      _ ->
+      :error ->
         emit_invalid_operation_id_telemetry(operation_id_string)
         {:error, :invalid_operation_id}
     end

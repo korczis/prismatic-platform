@@ -70,9 +70,15 @@ defmodule PrismaticKernel.Verification.TestValidator do
 
         # Notify kernel core
         if result.passed do
-          send(PrismaticKernel.Core.Kernel, {:operation_step_completed, operation_id, {:test_validation_passed, result}})
+          send(
+            PrismaticKernel.Core.Kernel,
+            {:operation_step_completed, operation_id, {:test_validation_passed, result}}
+          )
         else
-          send(PrismaticKernel.Core.Kernel, {:operation_step_completed, operation_id, {:test_validation_failed, result}})
+          send(
+            PrismaticKernel.Core.Kernel,
+            {:operation_step_completed, operation_id, {:test_validation_failed, result}}
+          )
         end
 
         # Emit telemetry

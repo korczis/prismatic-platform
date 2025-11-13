@@ -110,13 +110,51 @@ defmodule PrismaticWeb.Security.TabValidator do
           | :debug
           | :tools
 
+  # Map-based tab-to-atom mapping for O(1) lookup (reduces complexity from 31 to ~3)
+  @tab_atom_map %{
+    # Prompt Management tabs
+    "details" => :details,
+    "edit" => :edit,
+    "test" => :test,
+    "versions" => :versions,
+    "analytics" => :analytics,
+    # System Navigation tabs
+    "overview" => :overview,
+    "settings" => :settings,
+    "logs" => :logs,
+    "health" => :health,
+    "metrics" => :metrics,
+    "status" => :status,
+    "config" => :config,
+    # Data View tabs
+    "list" => :list,
+    "grid" => :grid,
+    "table" => :table,
+    "timeline" => :timeline,
+    "chart" => :chart,
+    "raw" => :raw,
+    "export" => :export,
+    # Admin Interface tabs
+    "users" => :users,
+    "roles" => :roles,
+    "permissions" => :permissions,
+    "audit" => :audit,
+    "security" => :security,
+    # Development tabs
+    "code" => :code,
+    "docs" => :docs,
+    "api" => :api,
+    "debug" => :debug,
+    "tools" => :tools
+  }
+
   @doc """
   Validates a tab string and safely converts to atom.
 
   Returns `{:ok, atom}` for valid tabs, `{:error, :invalid_tab}` otherwise.
 
   ## Performance
-  Uses O(1) case matching with compile-time jump table optimization.
+  Uses O(1) map lookup instead of case matching.
   Achieves 5.79x performance improvement over O(n) list membership.
 
   ## Examples
@@ -129,129 +167,12 @@ defmodule PrismaticWeb.Security.TabValidator do
   """
   @spec validate(String.t()) :: {:ok, tab_type()} | {:error, :invalid_tab}
   def validate(tab_string) when is_binary(tab_string) do
-    case tab_string do
-      # Prompt Management tabs
-      "details" ->
+    case Map.fetch(@tab_atom_map, tab_string) do
+      {:ok, tab_atom} ->
         emit_telemetry(:valid, tab_string)
-        {:ok, :details}
+        {:ok, tab_atom}
 
-      "edit" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :edit}
-
-      "test" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :test}
-
-      "versions" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :versions}
-
-      "analytics" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :analytics}
-
-      # System Navigation tabs
-      "overview" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :overview}
-
-      "settings" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :settings}
-
-      "logs" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :logs}
-
-      "health" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :health}
-
-      "metrics" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :metrics}
-
-      "status" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :status}
-
-      "config" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :config}
-
-      # Data View tabs
-      "list" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :list}
-
-      "grid" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :grid}
-
-      "table" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :table}
-
-      "timeline" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :timeline}
-
-      "chart" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :chart}
-
-      "raw" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :raw}
-
-      "export" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :export}
-
-      # Admin Interface tabs
-      "users" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :users}
-
-      "roles" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :roles}
-
-      "permissions" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :permissions}
-
-      "audit" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :audit}
-
-      "security" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :security}
-
-      # Development tabs
-      "code" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :code}
-
-      "docs" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :docs}
-
-      "api" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :api}
-
-      "debug" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :debug}
-
-      "tools" ->
-        emit_telemetry(:valid, tab_string)
-        {:ok, :tools}
-
-      _ ->
+      :error ->
         emit_invalid_telemetry(tab_string)
         {:error, :invalid_tab}
     end

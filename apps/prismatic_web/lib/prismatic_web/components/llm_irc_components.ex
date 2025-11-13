@@ -149,7 +149,8 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
     do:
       "bg-white text-blue-600 hover:bg-blue-50 dark:bg-gray-800 dark:text-blue-400 dark:hover:bg-gray-700 focus:ring-blue-500"
 
-  defp provider_button_classes(:lm_studio, true), do: "bg-orange-600 text-white hover:bg-orange-700 focus:ring-orange-500"
+  defp provider_button_classes(:lm_studio, true),
+    do: "bg-orange-600 text-white hover:bg-orange-700 focus:ring-orange-500"
 
   defp provider_button_classes(:lm_studio, false),
     do:
@@ -750,12 +751,9 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
         <.icon name="hero-sparkles" class="w-5 h-5 text-white" />
       </div>
       <div class="flex gap-1 px-4 py-3 bg-gray-100 dark:bg-gray-700 rounded-lg">
-        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0ms">
-        </div>
-        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 150ms">
-        </div>
-        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 300ms">
-        </div>
+        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0ms"></div>
+        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 150ms"></div>
+        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 300ms"></div>
       </div>
     </div>
     """

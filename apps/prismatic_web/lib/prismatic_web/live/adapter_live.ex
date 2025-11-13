@@ -2563,8 +2563,7 @@ defmodule PrismaticWeb.AdapterLive do
                 <p class="text-2xl font-bold text-gray-900 dark:text-white">
                   {if Enum.empty?(@adapters),
                     do: "0ms",
-                    else:
-                      "#{@adapters |> Enum.map(&(&1.latency_ms || 0)) |> Enum.sum() |> div(length(@adapters))}ms"}
+                    else: "#{@adapters |> Enum.map(&(&1.latency_ms || 0)) |> Enum.sum() |> div(length(@adapters))}ms"}
                 </p>
               </div>
             </div>

@@ -273,8 +273,9 @@ defmodule PrismaticWeb.PromptLibrary do
   def list_versions(prompt_id)
 
   def list_versions(_prompt_id) when false do
-    # Never-matching clauses to satisfy type checker for defensive error handling in LiveViews
-    # These error types will be returned when database connection pooling and foreign key validation are fully implemented
+    # Never-matching clauses to satisfy type checker for defensive error
+    # handling in LiveViews. These error types will be returned when database
+    # connection pooling and foreign key validation are fully implemented.
     {:error, :database_unavailable}
   end
 

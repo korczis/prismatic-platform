@@ -275,7 +275,8 @@ defmodule PrismaticWeb.Security.DisclosureValidator do
   Validates a stage with fallback to default.
   """
   @spec validate_stage_with_fallback(String.t(), stage()) :: stage()
-  def validate_stage_with_fallback(stage_string, default_stage) when is_binary(stage_string) and is_atom(default_stage) do
+  def validate_stage_with_fallback(stage_string, default_stage)
+      when is_binary(stage_string) and is_atom(default_stage) do
     case validate_stage(stage_string) do
       {:ok, stage_atom} -> stage_atom
       {:error, :invalid_stage} -> default_stage
