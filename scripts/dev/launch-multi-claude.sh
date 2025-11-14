@@ -104,56 +104,18 @@ create_tmux_layout() {
     tmux set-option -t "$SESSION_NAME" status-left "[Claude Dev #S] "
     tmux set-option -t "$SESSION_NAME" status-right "%H:%M %d-%b-%y"
 
-    # Rename first window
-    tmux rename-window -t "$SESSION_NAME:0" "Claude-1 (Coordinator)"
+    # Rename first (current) window – no index assumptions
+    tmux rename-window -t "$SESSION_NAME:" "Claude-1 (Coordinator)"
 
-    # Create panes based on number of instances
-    case $num_instances in
-        2)
-            # Vertical split
-            tmux split-window -h -t "$SESSION_NAME:0"
-            ;;
-        3)
-            # One pane on left, two stacked on right
-            tmux split-window -h -t "$SESSION_NAME:0"
-            tmux split-window -v -t "$SESSION_NAME:0.1"
-            ;;
-        4)
-            # 2x2 grid
-            tmux split-window -h -t "$SESSION_NAME:0"
-            tmux split-window -v -t "$SESSION_NAME:0.0"
-            tmux split-window -v -t "$SESSION_NAME:0.2"
-            ;;
-        5)
-            # Top row: 2, Bottom row: 3
-            tmux split-window -h -t "$SESSION_NAME:0"
-            tmux split-window -v -t "$SESSION_NAME:0.0"
-            tmux split-window -v -t "$SESSION_NAME:0.2"
-            tmux split-window -h -t "$SESSION_NAME:0.2"
-            ;;
-        6)
-            # 3x2 grid
-            tmux split-window -h -t "$SESSION_NAME:0"
-            tmux split-window -h -t "$SESSION_NAME:0.0"
-            tmux split-window -v -t "$SESSION_NAME:0.0"
-            tmux split-window -v -t "$SESSION_NAME:0.2"
-            tmux split-window -v -t "$SESSION_NAME:0.4"
-            ;;
-        7)
-            # Top row: 3, Bottom row: 4
-            tmux split-window -h -t "$SESSION_NAME:0"
-            tmux split-window -h -t "$SESSION_NAME:0.0"
-            tmux split-window -v -t "$SESSION_NAME:0.0"
-            tmux split-window -v -t "$SESSION_NAME:0.2"
-            tmux split-window -v -t "$SESSION_NAME:0.4"
-            tmux split-window -h -t "$SESSION_NAME:0.4"
-            ;;
-        *)
-            log_error "Unsupported number of instances: $num_instances"
-            log_error "Supported: 2-7 instances"
-            exit 1
-            ;;
-    esac
+    # Create panes – just keep splitting the current window
+    # We want N panes total, we already have 1
+    local i
+    for (( i=2; i<=num_instances; i++ )); do
+        tmux split-window -t "$SESSION_NAME:" -h
+    done
+
+    # Arrange panes into grid automatically
+    tmux select-layout -t "$SESSION_NAME:" tiled
 
     log_success "tmux layout created"
 }
@@ -163,12 +125,22 @@ launch_claude_instances() {
 
     log_info "Launching $num_instances Claude Code instances..."
 
-    for i in $(seq 0 $((num_instances - 1))); do
-        local pane_id="$SESSION_NAME:0.$i"
+    # Get list of pane IDs in this window, in a stable order
+    # Example output: %0, %1, %2, %3
+    mapfile -t panes < <(tmux list-panes -t "$SESSION_NAME:" -F '#{pane_id}')
+
+    if [ "${#panes[@]}" -ne "$num_instances" ]; then
+        log_error "Pane count (${#panes[@]}) != requested instances ($num_instances)"
+        exit 1
+    fi
+
+    local i
+    for i in "${!panes[@]}"; do
+        local pane_id="${panes[$i]}"
         local instance_num=$((i + 1))
         local role="Worker"
 
-        if [ $i -eq 0 ]; then
+        if [ "$i" -eq 0 ]; then
             role="Coordinator"
         fi
 
@@ -178,7 +150,7 @@ launch_claude_instances() {
         # Launch Claude in pane with pre-configured prompt
         tmux send-keys -t "$pane_id" "cd $PROJECT_DIR" C-m
 
-        if [ $i -eq 0 ]; then
+        if [ "$i" -eq 0 ]; then
             # Coordinator instance
             tmux send-keys -t "$pane_id" "# Claude-$instance_num (Coordinator)" C-m
             tmux send-keys -t "$pane_id" "# Role: Coordinate parallel work via MCP" C-m
@@ -192,7 +164,7 @@ launch_claude_instances() {
             tmux send-keys -t "$pane_id" "claude"
         fi
 
-        log_success "Launched Claude-$instance_num ($role) in pane $i"
+        log_success "Launched Claude-$instance_num ($role) in pane $i ($pane_id)"
     done
 
     log_success "All Claude instances launched"
