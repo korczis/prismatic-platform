@@ -234,6 +234,8 @@ defmodule Prismatic.Investigations.StateMachine do
   @doc """
   Map phase to corresponding status.
 
+  Handles both StateMachine phases and EpistemicRun phases.
+
   ## Examples
 
       iex> StateMachine.phase_to_status(:collecting)
@@ -242,13 +244,26 @@ defmodule Prismatic.Investigations.StateMachine do
       iex> StateMachine.phase_to_status(:init)
       :initializing
 
-      iex> StateMachine.phase_to_status(:done)
+      iex> StateMachine.phase_to_status(:osint_collection)
+      :collecting
+
+      iex> StateMachine.phase_to_status(:complete)
       :completed
   """
-  @spec phase_to_status(phase()) :: status()
+  @spec phase_to_status(atom()) :: status()
+  # StateMachine phases
   def phase_to_status(:init), do: :initializing
   def phase_to_status(:done), do: :completed
-  def phase_to_status(phase), do: phase
+  def phase_to_status(:collecting), do: :collecting
+  def phase_to_status(:analyzing), do: :analyzing
+  def phase_to_status(:validating), do: :validating
+  def phase_to_status(:synthesizing), do: :synthesizing
+  # EpistemicRun phases
+  def phase_to_status(:osint_collection), do: :collecting
+  def phase_to_status(:ir_analysis), do: :analyzing
+  def phase_to_status(:quality_validation), do: :validating
+  def phase_to_status(:report_synthesis), do: :synthesizing
+  def phase_to_status(:complete), do: :completed
 
   @doc """
   Check if run can be cancelled from current status.
