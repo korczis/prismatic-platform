@@ -27,7 +27,13 @@ defmodule Prismatic.Investigations.RunCoordinator do
   alias Prismatic.Investigations.{Storage, StateMachine}
 
   @type run_id :: Ecto.UUID.t()
-  @type phase :: :initializing | :collecting | :analyzing | :validating | :synthesizing
+  @type phase ::
+          :init
+          | :osint_collection
+          | :ir_analysis
+          | :quality_validation
+          | :report_synthesis
+          | :complete
   @type state :: %{
           run_id: run_id(),
           current_phase: phase(),
@@ -113,7 +119,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
     state = %{
       run_id: run_id,
-      current_phase: :initializing,
+      current_phase: :init,
       completion_pct: 0,
       agents_active: [],
       started_at: DateTime.utc_now(),
@@ -130,9 +136,13 @@ defmodule Prismatic.Investigations.RunCoordinator do
   def handle_call({:execute_phase, phase}, _from, state) do
     Logger.info("Executing phase #{phase} for run: #{state.run_id}")
 
-    case StateMachine.validate_transition(state.current_phase, phase) do
+    # Convert phases to statuses for state machine validation
+    current_status = StateMachine.phase_to_status(state.current_phase)
+    target_status = StateMachine.phase_to_status(phase)
+
+    case StateMachine.validate_transition(current_status, target_status) do
       :ok ->
-        # Update storage with new phase
+        # Update storage with new phase (Storage expects phase, not status)
         {:ok, _run} =
           Storage.update_run_progress(
             state.run_id,
@@ -145,7 +155,10 @@ defmodule Prismatic.Investigations.RunCoordinator do
         {:reply, :ok, new_state}
 
       {:error, reason} ->
-        Logger.error("Invalid phase transition: #{inspect(reason)}")
+        Logger.error(
+          "Invalid phase transition #{current_status} -> #{target_status}: #{inspect(reason)}"
+        )
+
         {:reply, {:error, reason}, state}
     end
   end
@@ -202,20 +215,39 @@ defmodule Prismatic.Investigations.RunCoordinator do
   def handle_info(:initialize_run, state) do
     Logger.info("Initializing run: #{state.run_id}")
 
-    # Transition to collecting phase
-    send(self(), {:execute_phase, :collecting})
+    # Transition to OSINT collection phase
+    send(self(), {:execute_phase, :osint_collection})
 
     {:noreply, state}
   end
 
   @impl true
   def handle_info({:execute_phase, phase}, state) do
-    case execute_phase(self(), phase) do
+    Logger.info("Executing phase #{phase} for run: #{state.run_id}")
+
+    # Convert phases to statuses for state machine validation
+    current_status = StateMachine.phase_to_status(state.current_phase)
+    target_status = StateMachine.phase_to_status(phase)
+
+    case StateMachine.validate_transition(current_status, target_status) do
       :ok ->
-        {:noreply, state}
+        # Update storage with new phase (Storage expects phase, not status)
+        {:ok, _run} =
+          Storage.update_run_progress(
+            state.run_id,
+            phase,
+            state.completion_pct,
+            %{agents_active: state.agents_active}
+          )
+
+        new_state = %{state | current_phase: phase}
+        {:noreply, new_state}
 
       {:error, reason} ->
-        Logger.error("Phase execution failed: #{inspect(reason)}")
+        Logger.error(
+          "Invalid phase transition #{current_status} -> #{target_status}: #{inspect(reason)}"
+        )
+
         {:noreply, %{state | errors: [%{phase: phase, reason: reason} | state.errors]}}
     end
   end
