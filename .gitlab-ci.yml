@@ -14,10 +14,26 @@ variables:
   ELIXIR_VERSION: "1.17-otp-27"
   ERLANG_VERSION: "27"
   NODE_VERSION: "20.14.0"
+
+  # PostgreSQL configuration
   POSTGRES_DB: "prismatic_test"
   POSTGRES_USER: "postgres"
   POSTGRES_PASSWORD: "postgres"
   POSTGRES_HOST: "postgres"
+  DATABASE_URL: "postgres://postgres:postgres@postgres:5432/prismatic_test"
+
+  # Meilisearch configuration
+  MEILISEARCH_HOST: "http://meilisearch:7700"
+  MEILISEARCH_API_KEY: "test-master-key"
+  MEILI_MASTER_KEY: "test-master-key"
+
+  # Test environment variables
+  SECRET_KEY_BASE: "***REMOVED***"
+  MCP_API_KEY: "test-mcp-token-for-automated-testing-fixed-value-48-bytes"
+
+  # Disable external service dependencies in CI
+  OPENAI_API_KEY: "test-api-key"
+  ANTHROPIC_API_KEY: "test-api-key"
 
 default:
   image: elixir:1.17-otp-27
@@ -210,15 +226,24 @@ quality:gates:summary:
 test:unit:
   stage: test
   services:
-    - postgres:14
+    - name: postgres:14
+      alias: postgres
+    - name: getmeili/meilisearch:v1.5
+      alias: meilisearch
+      command: ["meilisearch", "--master-key=test-master-key", "--no-analytics"]
   variables:
     POSTGRES_DB: $POSTGRES_DB
     POSTGRES_USER: $POSTGRES_USER
     POSTGRES_PASSWORD: $POSTGRES_PASSWORD
   script:
     - echo "🧪 Running unit tests..."
-    - mix ecto.create
-    - mix ecto.migrate
+    - echo "📦 Creating databases..."
+    - mix ecto.create -r Prismatic.Repo
+    - mix ecto.create -r PrismaticWeb.Repo
+    - echo "🔄 Running migrations..."
+    - mix ecto.migrate -r Prismatic.Repo
+    - mix ecto.migrate -r PrismaticWeb.Repo
+    - echo "🧪 Executing tests..."
     - mix test --color --exclude integration:true --exclude long:true
   coverage: '/\d+\.\d+\%\s+\|\s+Total/'
   artifacts:
@@ -237,15 +262,24 @@ test:unit:
 test:integration:
   stage: test
   services:
-    - postgres:14
+    - name: postgres:14
+      alias: postgres
+    - name: getmeili/meilisearch:v1.5
+      alias: meilisearch
+      command: ["meilisearch", "--master-key=test-master-key", "--no-analytics"]
   variables:
     POSTGRES_DB: $POSTGRES_DB
     POSTGRES_USER: $POSTGRES_USER
     POSTGRES_PASSWORD: $POSTGRES_PASSWORD
   script:
     - echo "🧪 Running integration tests..."
-    - mix ecto.create
-    - mix ecto.migrate
+    - echo "📦 Creating databases..."
+    - mix ecto.create -r Prismatic.Repo
+    - mix ecto.create -r PrismaticWeb.Repo
+    - echo "🔄 Running migrations..."
+    - mix ecto.migrate -r Prismatic.Repo
+    - mix ecto.migrate -r PrismaticWeb.Repo
+    - echo "🧪 Executing integration tests..."
     - mix test --color --only integration:true --max-failures 5
   artifacts:
     paths:
