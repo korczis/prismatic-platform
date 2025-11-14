@@ -117,12 +117,23 @@ defmodule Prismatic.Investigations.RunCoordinator do
   def init(run_id) do
     Logger.info("Starting RunCoordinator for run: #{run_id}")
 
+    started_at = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    # Mark run as started in storage with initialized status
+    {:ok, _run} =
+      Storage.update_run_progress(
+        run_id,
+        :init,
+        0,
+        %{started_at: started_at}
+      )
+
     state = %{
       run_id: run_id,
       current_phase: :init,
       completion_pct: 0,
       agents_active: [],
-      started_at: DateTime.utc_now(),
+      started_at: started_at,
       errors: []
     }
 

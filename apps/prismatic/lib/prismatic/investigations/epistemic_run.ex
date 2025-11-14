@@ -210,19 +210,28 @@ defmodule Prismatic.Investigations.EpistemicRun do
   def update_progress(run, phase, completion_pct, extra_progress \\ %{}) do
     status = phase_to_status(phase)
 
+    # Extract started_at from extra_progress if provided (top-level field)
+    {started_at, progress_data} = Map.pop(extra_progress, :started_at)
+
     updated_progress =
       run.progress
       |> Map.put(:current_phase, phase)
       |> Map.put(:completion_pct, completion_pct)
-      |> Map.merge(extra_progress)
+      |> Map.merge(progress_data)
 
-    run
-    |> change(
-      status: status,
-      progress: updated_progress,
-      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-    )
+    changeset_attrs =
+      %{
+        status: status,
+        progress: updated_progress,
+        updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      }
+      |> maybe_put_started_at(started_at)
+
+    change(run, changeset_attrs)
   end
+
+  defp maybe_put_started_at(attrs, nil), do: attrs
+  defp maybe_put_started_at(attrs, started_at), do: Map.put(attrs, :started_at, started_at)
 
   @doc """
   Complete the run successfully.
