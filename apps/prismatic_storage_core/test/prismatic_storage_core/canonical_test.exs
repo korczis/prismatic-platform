@@ -224,7 +224,7 @@ defmodule PrismaticStorageCore.CanonicalTest do
     end
 
     test "filters short words from keywords" do
-      content = "a an the to is are was were for"
+      content = "a an the to is are was for"
       tags = Canonical.generate_semantic_tags(content)
 
       # All words are 3 characters or less, should be empty

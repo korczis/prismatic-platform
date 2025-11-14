@@ -20,29 +20,27 @@ defmodule Prismatic.Application do
     # CONDITIONAL RUNTIME PROCESSES: Skip in test mode to prevent Float.round crashes
     # Runtime.Coordinator crashes with Float.round(0, 2) when metrics are empty
     # Runtime.ReplayManager crashes on unexpected heartbeat message format
-    # TODO(MVP-001): Re-enable prismatic_claude modules after fixing circular dependency
-    # if Application.get_env(:prismatic, :env, :prod) != :test do
-    #   [
-    #     # Biological Systems - Mycelial Organism (skip in test - requires prismatic_claude)
-    #     PrismaticClaude.NutrientFlow,
-    #     PrismaticClaude.Energy,
-    #     PrismaticClaude.Symbiosis
-    #   ]
-    # else
-    #   []
-    # end ++
+    # ECHO SQUAD FIX: Conditional PubSub to handle umbrella app startup conflicts
+    # In test env, multiple apps may try to start PubSub causing crashes
+    pubsub_spec =
+      case Process.whereis(Prismatic.PubSub) do
+        nil -> [{Phoenix.PubSub, name: Prismatic.PubSub}]
+        # Already running, skip
+        _pid -> []
+      end
+
     children =
       [
         # Core Infrastructure
         Prismatic.Repo,
-        {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore},
-        # PubSub started by PrismaticWeb application to avoid conflicts
-        # {Phoenix.PubSub, name: Prismatic.PubSub},
-
-        # PLAT-2040: Redis Connection Pool for distributed caching (10-100× performance improvement)
-        # Provides LLM response caching, session storage, agent state management
-        Prismatic.Cache.Redis
+        {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore}
       ] ++
+        pubsub_spec ++
+        [
+          # PLAT-2040: Redis Connection Pool for distributed caching (10-100× performance improvement)
+          # Provides LLM response caching, session storage, agent state management
+          Prismatic.Cache.Redis
+        ] ++
         [] ++
         [
           # Reference Data - Country metadata, IP geolocation, etc.

@@ -94,9 +94,20 @@ defmodule Prismatic.Investigations.Events.EventStore do
     # Apply optional filters
     query = apply_filters(query, filter)
 
-    # Stream from database with batching
-    Repo.stream(query, max_rows: batch_size)
-    |> Stream.map(&CaseEvent.to_domain_event/1)
+    # Stream from database with batching - requires transaction wrapper
+    Repo.transaction(fn ->
+      Repo.stream(query, max_rows: batch_size)
+      |> Stream.map(&CaseEvent.to_domain_event/1)
+      |> Enum.to_list()
+    end)
+    |> case do
+      {:ok, results} ->
+        results
+
+      {:error, reason} ->
+        Logger.error("EventStore.stream failed: #{inspect(reason)}")
+        []
+    end
   end
 
   @doc """
@@ -130,7 +141,15 @@ defmodule Prismatic.Investigations.Events.EventStore do
     Logger.debug("EventStore.append/2 called for case_id: #{case_id}, event: #{inspect(event)}")
 
     # Convert domain event to database attributes
-    attrs = CaseEvent.from_domain_event(case_id, event)
+    # Wrap in try-catch to handle invalid event structures
+    attrs =
+      try do
+        CaseEvent.from_domain_event(case_id, event)
+      rescue
+        _e in KeyError ->
+          # Invalid event structure - create invalid attrs to trigger changeset validation
+          %{case_id: case_id, agent: nil, type: nil, data: nil, ts: nil, event_uid: nil}
+      end
 
     # Attempt to insert event
     case %CaseEvent{}

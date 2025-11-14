@@ -505,13 +505,11 @@ defmodule Prismatic.Investigations.RunCoordinator do
   def handle_cast({:agent_response, agent_id, result_data}, state) do
     Logger.info("Received agent response from #{agent_id}")
 
+    # Normalize result_data to IRResult schema format
+    normalized_data = normalize_result_data(result_data, state.run_id, agent_id)
+
     # Create IRResult in database
-    case Investigations.create_ir_result(
-           Map.merge(result_data, %{
-             run_id: state.run_id,
-             agent_id: agent_id
-           })
-         ) do
+    case Investigations.create_ir_result(normalized_data) do
       {:ok, _ir_result} ->
         # Update agents_completed if not already present
         agents_completed =
@@ -848,5 +846,62 @@ defmodule Prismatic.Investigations.RunCoordinator do
     end)
 
     :ok
+  end
+
+  # Normalize result_data to match IRResult schema format.
+  #
+  # Handles both old format (result_type, osint_data, confidence_score) and
+  # new format (artifact_type, data, confidence).
+  @spec normalize_result_data(map(), run_id(), String.t()) :: map()
+  defp normalize_result_data(result_data, run_id, agent_id) do
+    # Determine artifact_type (try new format first, then old format, default to :analysis)
+    artifact_type =
+      result_data[:artifact_type] ||
+        result_data[:result_type] ||
+        result_data["artifact_type"] ||
+        result_data["result_type"] ||
+        :analysis
+
+    # Determine confidence (try new format first, then old format, default to 0.5)
+    confidence =
+      result_data[:confidence] ||
+        result_data[:confidence_score] ||
+        result_data["confidence"] ||
+        result_data["confidence_score"] ||
+        0.5
+
+    # Determine data (try new format first, then construct from old format)
+    data =
+      cond do
+        result_data[:data] ->
+          result_data[:data]
+
+        result_data["data"] ->
+          result_data["data"]
+
+        # Old format: consolidate all result fields into data
+        true ->
+          result_data
+          |> Map.drop([:result_type, :confidence_score, "result_type", "confidence_score"])
+          |> Map.drop([:artifact_type, :confidence, "artifact_type", "confidence"])
+      end
+
+    # Ensure data is a map
+    data =
+      if is_map(data) do
+        data
+      else
+        %{value: data}
+      end
+
+    %{
+      run_id: run_id,
+      agent_id: agent_id,
+      artifact_type: artifact_type,
+      confidence: confidence,
+      data: data,
+      source: result_data[:source] || result_data["source"],
+      metadata: result_data[:metadata] || result_data["metadata"] || %{}
+    }
   end
 end

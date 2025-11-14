@@ -67,8 +67,8 @@ defmodule Prismatic.Investigations.Storage.IRResultStorage do
           Enum.map(valid_changesets, fn changeset ->
             Map.merge(changeset.changes, %{
               id: Ecto.UUID.generate(),
-              inserted_at: DateTime.utc_now(),
-              updated_at: DateTime.utc_now()
+              inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+              updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
             })
           end)
 

@@ -39,6 +39,10 @@ defmodule Prismatic.Investigations.Events.CaseEvent do
           updated_at: DateTime.t() | nil
         }
 
+  # ECHO SQUAD FIX: Table uses UUID primary key (not bigserial)
+  # Database shows: id uuid NOT NULL (no default value)
+  # Must use @primary_key with :binary_id and autogenerate: true for UUID generation
+  @primary_key {:id, :binary_id, autogenerate: true}
   schema "case_events" do
     field :case_id, :string
     field :agent, :string

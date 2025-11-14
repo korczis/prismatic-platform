@@ -9,9 +9,12 @@ defmodule Prismatic.Investigations.Events.EventStoreTest do
   - Event replay functionality
   - Performance characteristics
   - Error handling
+
+  Note: Tests use async: false because EventStore.stream/2 uses Repo.transaction
+  which requires sandbox mode compatibility.
   """
 
-  use Prismatic.DataCase, async: true
+  use Prismatic.DataCase, async: false
   alias Prismatic.Investigations.Events.EventStore
   alias Prismatic.Investigations.Events.CaseEvent
 
@@ -213,9 +216,14 @@ defmodule Prismatic.Investigations.Events.EventStoreTest do
   describe "replay/3" do
     setup do
       case_id = "case-replay-#{:rand.uniform(1_000_000)}"
-      base_time = DateTime.utc_now()
+      # Use base_time 20 minutes in the past to ensure all test events are in the past
+      # Truncate to second precision to match database storage
+      base_time =
+        DateTime.utc_now()
+        |> DateTime.add(-20 * 60, :second)
+        |> DateTime.truncate(:second)
 
-      # Insert events at different times
+      # Insert events at different times (base_time + 1min, +2min, ..., +10min)
       events =
         for i <- 1..10 do
           ts = DateTime.add(base_time, i * 60, :second)
@@ -356,10 +364,17 @@ defmodule Prismatic.Investigations.Events.EventStoreTest do
 
   @spec build_event(atom(), keyword()) :: map()
   defp build_event(type, opts \\ []) do
+    # Set default agent based on event type
+    default_agent =
+      case type do
+        :case_created -> :case_supervisor
+        _ -> :parser_agent
+      end
+
     %{
       ts: Keyword.get(opts, :ts, DateTime.utc_now()),
       type: type,
-      agent: Keyword.get(opts, :agent, :parser_agent),
+      agent: Keyword.get(opts, :agent, default_agent),
       data: Keyword.get(opts, :data, %{test: "data"}),
       case_id: Keyword.get(opts, :case_id)
     }

@@ -58,15 +58,19 @@ defmodule PrismaticBrowser.Telemetry do
   end
 
   defp handle_event([:browser_pool, :execute, :start], _measurements, metadata, _config) do
-    Logger.debug("Browser execution started: #{metadata.session_id}")
+    session_id = Map.get(metadata, :session_id, "unknown")
+    Logger.debug("Browser execution started: #{session_id}")
   end
 
   defp handle_event([:browser_pool, :execute, :stop], measurements, metadata, _config) do
-    Logger.info("Browser execution completed in #{measurements.duration}ms: #{metadata.session_id}")
+    session_id = Map.get(metadata, :session_id, "unknown")
+    Logger.info("Browser execution completed in #{measurements.duration}ms: #{session_id}")
   end
 
   defp handle_event([:browser_pool, :execute, :exception], _measurements, metadata, _config) do
-    Logger.error("Browser execution failed: #{metadata.session_id} - #{metadata.error}")
+    session_id = Map.get(metadata, :session_id, "unknown")
+    error = Map.get(metadata, :error, "unknown error")
+    Logger.error("Browser execution failed: #{session_id} - #{error}")
   end
 
   defp handle_event([:source, :search, :start], _measurements, metadata, _config) do

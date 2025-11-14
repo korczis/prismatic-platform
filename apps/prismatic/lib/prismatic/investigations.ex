@@ -10,7 +10,15 @@ defmodule Prismatic.Investigations do
 
   alias Prismatic.Repo
   alias Prismatic.Investigations.Investigation
-  alias Prismatic.Investigations.{Case, EpistemicRun, IRResult, EpistemicReport}
+
+  alias Prismatic.Investigations.{
+    Case,
+    EpistemicRun,
+    IRResult,
+    EpistemicReport,
+    CompanyEntity,
+    OsintRawSource
+  }
 
   require Logger
 
@@ -643,6 +651,90 @@ defmodule Prismatic.Investigations do
   """
   @spec get_report!(binary()) :: EpistemicReport.t()
   def get_report!(id), do: Repo.get!(EpistemicReport, id)
+
+  # ============================================================================
+  # OSINT ENRICHMENT - COMPANY ENTITY FUNCTIONS
+  # ============================================================================
+
+  @doc """
+  Create company entity from OSINT data.
+
+  ## Examples
+
+      iex> create_company_entity(%{
+      ...>   case_id: case.id,
+      ...>   identifier: "12345678",
+      ...>   name: "Example s.r.o.",
+      ...>   source: "ares"
+      ...> })
+      {:ok, %CompanyEntity{}}
+  """
+  @spec create_company_entity(map()) :: {:ok, CompanyEntity.t()} | {:error, Ecto.Changeset.t()}
+  def create_company_entity(attrs) do
+    %CompanyEntity{}
+    |> CompanyEntity.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Update company entity.
+
+  ## Examples
+
+      iex> update_company_entity(entity, %{status: :inactive})
+      {:ok, %CompanyEntity{}}
+  """
+  @spec update_company_entity(CompanyEntity.t(), map()) ::
+          {:ok, CompanyEntity.t()} | {:error, Ecto.Changeset.t()}
+  def update_company_entity(%CompanyEntity{} = entity, attrs) do
+    entity
+    |> CompanyEntity.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Get company entity by unique key (case_id, identifier, source).
+
+  Returns nil if not found.
+
+  ## Examples
+
+      iex> get_company_entity_by_unique_key(case.id, "12345678", "ares")
+      %CompanyEntity{}
+
+      iex> get_company_entity_by_unique_key(case.id, "99999999", "ares")
+      nil
+  """
+  @spec get_company_entity_by_unique_key(binary(), String.t(), String.t()) ::
+          CompanyEntity.t() | nil
+  def get_company_entity_by_unique_key(case_id, identifier, source) do
+    Repo.get_by(CompanyEntity, case_id: case_id, identifier: identifier, source: source)
+  end
+
+  # ============================================================================
+  # OSINT ENRICHMENT - RAW SOURCE FUNCTIONS
+  # ============================================================================
+
+  @doc """
+  Create OSINT raw source record for audit trail.
+
+  ## Examples
+
+      iex> create_osint_raw_source(%{
+      ...>   case_id: case.id,
+      ...>   source: "ares",
+      ...>   request_params: %{ico: "12345678"},
+      ...>   raw_payload: %{...},
+      ...>   fetched_at: DateTime.utc_now()
+      ...> })
+      {:ok, %OsintRawSource{}}
+  """
+  @spec create_osint_raw_source(map()) :: {:ok, OsintRawSource.t()} | {:error, Ecto.Changeset.t()}
+  def create_osint_raw_source(attrs) do
+    %OsintRawSource{}
+    |> OsintRawSource.changeset(attrs)
+    |> Repo.insert()
+  end
 
   # ============================================================================
   # PRIVATE HELPER FUNCTIONS (LEGACY INVESTIGATION)

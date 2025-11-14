@@ -75,7 +75,7 @@ defmodule Prismatic.Investigations.CaseTest do
       changeset = Case.changeset(%Case{}, attrs)
 
       refute changeset.valid?
-      assert "invalid email format" in errors_on(changeset).identifier
+      assert "must be a valid email address" in errors_on(changeset).identifier
     end
 
     test "validates IČO format (8 digits)" do
@@ -87,7 +87,7 @@ defmodule Prismatic.Investigations.CaseTest do
       changeset = Case.changeset(%Case{}, attrs)
 
       refute changeset.valid?
-      assert "invalid IČO format" in errors_on(changeset).identifier
+      assert "must be 8 digits" in errors_on(changeset).identifier
     end
 
     test "validates URL format" do
@@ -99,7 +99,8 @@ defmodule Prismatic.Investigations.CaseTest do
       changeset = Case.changeset(%Case{}, attrs)
 
       refute changeset.valid?
-      assert "invalid URL format" in errors_on(changeset).identifier
+
+      assert "must be a valid URL starting with http:// or https://" in errors_on(changeset).identifier
     end
 
     test "sets default status to initialized" do

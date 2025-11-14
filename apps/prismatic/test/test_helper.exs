@@ -11,10 +11,35 @@ case Application.ensure_all_started(:prismatic) do
   {:ok, _apps} ->
     IO.puts("✅ Prismatic application started successfully")
 
-    # Configure Ecto Sandbox for concurrent test isolation
-    if Code.ensure_loaded?(Prismatic.Repo) do
+    # Wait for Repo to be fully registered (max 5 seconds)
+    # This prevents "Repo not started" errors during test setup
+    repo_ready =
+      Enum.reduce_while(1..50, false, fn _attempt, _acc ->
+        case Process.whereis(Prismatic.Repo) do
+          nil ->
+            Process.sleep(100)
+            {:cont, false}
+
+          _pid ->
+            # Double-check Repo is registered in Ecto.Repo.Registry
+            try do
+              _meta = Ecto.Repo.Registry.lookup(Prismatic.Repo)
+              {:halt, true}
+            rescue
+              _ ->
+                Process.sleep(100)
+                {:cont, false}
+            end
+        end
+      end)
+
+    if repo_ready do
+      # Configure Ecto Sandbox for concurrent test isolation
       Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, :manual)
       IO.puts("✅ Database sandbox configured for Prismatic.Repo")
+    else
+      IO.puts("⚠️  Timeout waiting for Prismatic.Repo to start")
+      IO.puts("   Tests requiring database access may fail")
     end
 
   {:error, {app, reason}} ->

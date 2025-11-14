@@ -237,6 +237,8 @@ defmodule Prismatic.Investigations.IR.EntityExtractor do
         |> extract_urls_regex(text)
         |> extract_phone_numbers_regex(text)
         |> extract_company_ids_regex(text)
+        # Enrich all regex-extracted entities
+        |> Enum.map(&enrich_entity(&1, text))
 
       processing_time = System.monotonic_time(:millisecond) - start_time
 
@@ -404,7 +406,12 @@ defmodule Prismatic.Investigations.IR.EntityExtractor do
     digits_only = String.replace(entity.value, ~r/\D/, "")
 
     Map.update!(entity, :metadata, fn meta ->
-      Map.merge(meta, %{digits: digits_only, length: String.length(digits_only)})
+      Map.merge(meta, %{
+        digits: digits_only,
+        length: String.length(digits_only),
+        # Czech IČO format
+        format: :ico
+      })
     end)
   end
 

@@ -14,8 +14,7 @@ defmodule Prismatic.Investigations.E2EOSINTPipelineTest do
   with the 3 required agent roles (ingestion, enrichment, summary).
   """
 
-  use ExUnit.Case, async: false
-  use Prismatic.DataCase
+  use Prismatic.DataCase, async: false
 
   alias Prismatic.Investigations
   alias Prismatic.Investigations.MockAgents
@@ -23,8 +22,7 @@ defmodule Prismatic.Investigations.E2EOSINTPipelineTest do
   @moduletag :integration
 
   setup do
-    # Ensure clean state for each test
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Prismatic.Repo)
+    # DataCase already handles sandbox checkout via @moduletag :integration
 
     # Start investigations supervisor if not already started
     case GenServer.whereis(Prismatic.Investigations.Supervisor) do

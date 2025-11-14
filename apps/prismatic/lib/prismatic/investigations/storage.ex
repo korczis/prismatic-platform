@@ -365,26 +365,28 @@ defmodule Prismatic.Investigations.Storage do
     total_cases = Repo.aggregate(Case, :count)
 
     # Active runs
+    # GOLF PHASE 3 FIX: Use atoms for Ecto.Enum, not strings
     active_runs =
       from(r in EpistemicRun,
         where:
           r.status in [
-            "pending",
-            "initializing",
-            "collecting",
-            "analyzing",
-            "validating",
-            "synthesizing"
+            :pending,
+            :initializing,
+            :collecting,
+            :analyzing,
+            :validating,
+            :synthesizing
           ]
       )
       |> Repo.aggregate(:count)
 
     # Completed runs in last 24h
-    twenty_four_hours_ago = DateTime.utc_now() |> DateTime.add(-24, :hour)
+    twenty_four_hours_ago =
+      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-24, :hour)
 
     completed_runs_24h =
       from(r in EpistemicRun,
-        where: r.status == "completed" and r.completed_at > ^twenty_four_hours_ago
+        where: r.status == :completed and r.completed_at > ^twenty_four_hours_ago
       )
       |> Repo.aggregate(:count)
 

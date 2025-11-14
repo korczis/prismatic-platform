@@ -10,37 +10,43 @@ defmodule Prismatic.Investigations.Case do
 
   - `id` - UUID primary key
   - `identifier` - The target identifier (email, IČO, URL, etc.)
-  - `identifier_type` - Type of identifier (:email, :ico, :url, :person, :organization)
+  - `identifier_type` - Type of identifier (:email, :ico, :url, :person, :organization, :phone, :domain, :ip)
   - `status` - Current case status (:initialized, :running, :completed, :failed)
   - `priority` - Case priority (:low, :normal, :high, :critical)
   - `title` - Optional human-readable title
   - `description` - Optional case description
   - `metadata` - Additional metadata as JSON
-  - `created_at` - Case creation timestamp
+  - `tags` - Array of tags for categorization (e.g., ["osint", "email-investigation"])
+  - `assigned_to` - Optional assignee identifier
+  - `inserted_at` - Case creation timestamp
   - `updated_at` - Last update timestamp
 
   ## Associations
 
   - `has_many :epistemic_runs` - All epistemic runs performed for this case
-  - `has_many :artifacts` - OSINT artifacts collected for this case
+  - `has_many :epistemic_reports` - All reports generated for this case
 
   ## Examples
 
-      # Create email case
+      # Create email case with tags
       %Case{}
       |> Case.changeset(%{
         identifier: "john@example.com",
         identifier_type: :email,
-        title: "Email Investigation - John Doe"
+        title: "Email Investigation - John Doe",
+        tags: ["osint", "email"],
+        priority: :high
       })
       |> Repo.insert()
 
-      # Create IČO case
+      # Create IČO case with assignment
       %Case{}
       |> Case.changeset(%{
         identifier: "12345678",
         identifier_type: :ico,
-        title: "Company Investigation"
+        title: "Company Investigation",
+        tags: ["czech", "business"],
+        assigned_to: "analyst-1"
       })
       |> Repo.insert()
   """
@@ -61,6 +67,8 @@ defmodule Prismatic.Investigations.Case do
           title: String.t() | nil,
           description: String.t() | nil,
           metadata: map(),
+          tags: [String.t()],
+          assigned_to: String.t() | nil,
           inserted_at: DateTime.t(),
           updated_at: DateTime.t()
         }
@@ -85,6 +93,8 @@ defmodule Prismatic.Investigations.Case do
     field :title, :string
     field :description, :string
     field :metadata, :map, default: %{}
+    field :tags, {:array, :string}, default: []
+    field :assigned_to, :string
 
     # Associations
     has_many :epistemic_runs, Prismatic.Investigations.EpistemicRun, foreign_key: :case_id
@@ -104,13 +114,15 @@ defmodule Prismatic.Investigations.Case do
   - `description` - optional, max 2000 characters
   - `status` - optional, defaults to :initialized
   - `priority` - optional, defaults to :normal
+  - `tags` - optional, array of strings
+  - `assigned_to` - optional, string identifier
 
   ## Examples
 
       iex> Case.changeset(%Case{}, %{identifier: "test@example.com", identifier_type: :email})
       %Ecto.Changeset{valid?: true}
 
-      iex> Case.changeset(%Case{}, %{identifier: ""})
+      iex> Case.changeset(%Case{}, %{identifier: "", tags: ["osint"]})
       %Ecto.Changeset{valid?: false}
   """
   @spec changeset(t() | Ecto.Changeset.t(), map()) :: Ecto.Changeset.t()
@@ -123,7 +135,9 @@ defmodule Prismatic.Investigations.Case do
       :priority,
       :title,
       :description,
-      :metadata
+      :metadata,
+      :tags,
+      :assigned_to
     ])
     |> validate_required([:identifier, :identifier_type])
     |> validate_length(:identifier, min: 1, max: 255)

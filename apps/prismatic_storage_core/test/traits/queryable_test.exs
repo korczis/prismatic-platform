@@ -68,13 +68,13 @@ defmodule PrismaticStorageCore.Traits.QueryableTest do
       {:ok, map_size(data)}
     end
 
-    def count(%__MODULE__{data: data}, {field, value}, _opts) do
-      count = Enum.count(data, fn {_, v} -> Map.get(v, field) == value end)
+    def count(%__MODULE__{data: data}, {:where, conditions}, _opts) do
+      count = Enum.count(data, fn {_, v} -> evaluate_where(v, conditions) end)
       {:ok, count}
     end
 
-    def count(%__MODULE__{data: data}, {:where, conditions}, _opts) do
-      count = Enum.count(data, fn {_, v} -> evaluate_where(v, conditions) end)
+    def count(%__MODULE__{data: data}, {field, value}, _opts) when is_atom(field) do
+      count = Enum.count(data, fn {_, v} -> Map.get(v, field) == value end)
       {:ok, count}
     end
 

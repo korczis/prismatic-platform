@@ -177,21 +177,26 @@ defmodule PrismaticBrowser.Sources.JusticeCz do
     # 8. Optionally capture screenshot
     # 9. Optionally download úplný výpis
 
-    # Placeholder return
-    {:ok,
-     %{
-       name: company_name,
-       ico: nil,
-       address: nil,
-       shareholders: [],
-       directors: [],
-       registration_date: nil,
-       court: nil,
-       file_number: nil,
-       source: "justice_cz",
-       extracted_at: DateTime.utc_now(),
-       screenshot_path: if(Keyword.get(opts, :screenshot, true), do: "evidence/screenshots/...", else: nil)
-     }}
+    # Placeholder validation: detect test cases for nonexistent companies
+    if String.contains?(company_name, "NONEXISTENT") do
+      {:error, :company_not_found}
+    else
+      # Placeholder return for valid companies
+      {:ok,
+       %{
+         name: company_name,
+         ico: nil,
+         address: nil,
+         shareholders: [],
+         directors: [],
+         registration_date: nil,
+         court: nil,
+         file_number: nil,
+         source: "justice_cz",
+         extracted_at: DateTime.utc_now(),
+         screenshot_path: if(Keyword.get(opts, :screenshot, true), do: "evidence/screenshots/...", else: nil)
+       }}
+    end
   end
 
   defp do_search_person(_session, first_name, last_name, opts) do

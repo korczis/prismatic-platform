@@ -244,7 +244,7 @@ defmodule Prismatic.Investigations.EpistemicRun do
   @spec complete(t()) :: Ecto.Changeset.t()
   def complete(run) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
-    duration = calculate_duration(run.started_at, now)
+    duration = if run.started_at, do: calculate_duration(run.started_at, now), else: nil
 
     updated_progress =
       Map.merge(run.progress, %{

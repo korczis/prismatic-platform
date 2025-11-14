@@ -59,6 +59,12 @@ defmodule Prismatic.LLM.Clients.Local do
   defp select_response(prompt) do
     # Simple logic to vary responses based on prompt content
     cond do
+      # Entity extraction prompts - return JSON format with actual extracted entities
+      String.contains?(prompt, "Extract ALL entities") or
+        String.contains?(prompt, "Return ONLY valid JSON") or
+          String.contains?(prompt, "entity extraction") ->
+        extract_entities_from_prompt(prompt)
+
       String.contains?(String.downcase(prompt), "error") ->
         "Error simulation: This response demonstrates error handling in the local adapter."
 
@@ -172,5 +178,130 @@ defmodule Prismatic.LLM.Clients.Local do
         timestamp: DateTime.utc_now()
       }
     }
+  end
+
+  # Helper to extract entities from prompt text for realistic mock responses
+  defp extract_entities_from_prompt(prompt) do
+    # Extract the text to analyze (after "Text to analyze:" marker)
+    text =
+      case String.split(prompt, "Text to analyze:", parts: 2) do
+        [_, text_part] -> String.trim(text_part)
+        _ -> prompt
+      end
+
+    entities = []
+
+    # Extract emails
+    emails =
+      Regex.scan(~r/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/, text)
+      |> Enum.map(&List.first/1)
+      |> Enum.uniq()
+      |> Enum.map(fn email ->
+        %{
+          "type" => "email",
+          "value" => email,
+          "normalized" => String.downcase(email),
+          "confidence" => 0.95,
+          "context" => "contact information"
+        }
+      end)
+
+    # Extract phone numbers
+    phones =
+      Regex.scan(~r/\+?[\d\s\-\(\)]{10,}/, text)
+      |> Enum.map(&List.first/1)
+      |> Enum.filter(fn phone ->
+        digit_count = String.replace(phone, ~r/\D/, "") |> String.length()
+        digit_count >= 10 && String.length(phone) <= 25
+      end)
+      |> Enum.map(fn phone ->
+        %{
+          "type" => "phone",
+          "value" => phone,
+          "normalized" => String.replace(phone, ~r/\D/, ""),
+          "confidence" => 0.92,
+          "context" => "contact phone"
+        }
+      end)
+
+    # Extract company IDs (IČO - 8 digits)
+    company_ids =
+      Regex.scan(~r/\b(\d{8})\b/, text)
+      |> Enum.map(&List.last/1)
+      |> Enum.uniq()
+      |> Enum.map(fn ico ->
+        %{
+          "type" => "company_id",
+          "value" => ico,
+          "normalized" => ico,
+          "confidence" => 0.98,
+          "context" => "IČO registration number"
+        }
+      end)
+
+    # Extract URLs
+    urls =
+      Regex.scan(~r/https?:\/\/[^\s]+/, text)
+      |> Enum.map(&List.first/1)
+      |> Enum.map(fn url ->
+        %{
+          "type" => "url",
+          "value" => url,
+          "normalized" => String.trim(url),
+          "confidence" => 0.99,
+          "context" => "website"
+        }
+      end)
+
+    # Extract person names (simple pattern: capitalized words)
+    person_names =
+      Regex.scan(~r/\b[A-Z][a-z]+\s+[A-Z][a-z]+\b/, text)
+      |> Enum.map(&List.first/1)
+      |> Enum.uniq()
+      |> Enum.map(fn name ->
+        %{
+          "type" => "person",
+          "value" => name,
+          "normalized" => name |> String.downcase() |> String.replace(" ", "_"),
+          "confidence" => 0.85,
+          "context" => "individual name"
+        }
+      end)
+
+    # Extract company names (pattern: words ending with s.r.o., a.s., Corp, etc.)
+    company_names =
+      Regex.scan(~r/\b[A-Z][a-zA-Z\s]+(?:s\.r\.o\.|a\.s\.|Corp|Inc|Ltd)\.?/, text)
+      |> Enum.map(&List.first/1)
+      |> Enum.map(fn company ->
+        %{
+          "type" => "company",
+          "value" => company,
+          "normalized" => company |> String.downcase() |> String.replace(~r/\s+/, "_"),
+          "confidence" => 0.88,
+          "context" => "organization"
+        }
+      end)
+
+    # Combine all entities
+    all_entities =
+      entities ++ emails ++ phones ++ company_ids ++ urls ++ person_names ++ company_names
+
+    # If no entities found, return generic mock entities
+    final_entities =
+      if all_entities == [] do
+        [
+          %{
+            "type" => "email",
+            "value" => "john@example.com",
+            "normalized" => "john@example.com",
+            "confidence" => 0.95,
+            "context" => "contact information"
+          }
+        ]
+      else
+        all_entities
+      end
+
+    Jason.encode!(%{"entities" => final_entities})
   end
 end

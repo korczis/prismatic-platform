@@ -28,10 +28,10 @@ defmodule PrismaticStorageCore.Traits.StorableTest do
     def put(%__MODULE__{storage: storage} = adapter, key, value, opts) do
       # Handle conditional puts
       cond do
-        Keyword.get(opts, :nx) and Map.has_key?(storage, key) ->
+        Keyword.get(opts, :nx, false) and Map.has_key?(storage, key) ->
           {:error, :condition_not_met}
 
-        Keyword.get(opts, :xx) and not Map.has_key?(storage, key) ->
+        Keyword.get(opts, :xx, false) and not Map.has_key?(storage, key) ->
           {:error, :condition_not_met}
 
         true ->

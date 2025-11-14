@@ -19,13 +19,81 @@ defmodule Prismatic.Investigations.ErrorHandler do
   - **Fallback** - Use cached or default values
   - **Skip** - Continue without failed component
   - **Fail fast** - Stop immediately for critical errors
+
+  ## Result Caching
+
+  Agent results are cached in ETS for performance optimization and recovery.
+  Cache entries expire after 1 hour by default.
   """
 
   require Logger
 
+  @result_cache_table :investigation_result_cache
+  @cache_ttl_ms :timer.hours(1)
+
   @type error_type :: :validation | :storage | :agent | :mcp | :system
   @type error_severity :: :low | :medium | :high | :critical
   @type recovery_strategy :: :retry | :fallback | :skip | :fail_fast
+
+  @doc """
+  Initialize the result cache ETS table.
+  Called automatically by application startup.
+  """
+  def init_result_cache do
+    unless :ets.whereis(@result_cache_table) do
+      :ets.new(@result_cache_table, [
+        :set,
+        :public,
+        :named_table,
+        read_concurrency: true
+      ])
+    end
+
+    :ok
+  end
+
+  @doc """
+  Store agent result in cache with current timestamp.
+
+  ## Examples
+
+      iex> ErrorHandler.set_cached_result({run_id, agent_id}, result)
+      :ok
+  """
+  @spec set_cached_result({String.t(), String.t()}, term()) :: :ok
+  def set_cached_result(cache_key, result) do
+    init_result_cache()
+    timestamp = System.system_time(:millisecond)
+    :ets.insert(@result_cache_table, {cache_key, {result, timestamp}})
+    :ok
+  end
+
+  @doc """
+  Clear expired entries from cache.
+  Should be called periodically by a cleanup process.
+  """
+  @spec clear_expired_cache() :: :ok
+  def clear_expired_cache do
+    init_result_cache()
+    current_time = System.system_time(:millisecond)
+
+    expired_keys =
+      :ets.foldl(
+        fn {key, {_result, timestamp}}, acc ->
+          if current_time - timestamp >= @cache_ttl_ms do
+            [key | acc]
+          else
+            acc
+          end
+        end,
+        [],
+        @result_cache_table
+      )
+
+    Enum.each(expired_keys, &:ets.delete(@result_cache_table, &1))
+    Logger.debug("Cleared #{length(expired_keys)} expired cache entries")
+    :ok
+  end
 
   @doc """
   Handle error with appropriate recovery strategy.
@@ -122,10 +190,25 @@ defmodule Prismatic.Investigations.ErrorHandler do
 
   defp format_validation_error(error), do: inspect(error)
 
-  defp get_cached_result(%{run_id: _run_id, agent_id: agent_id}) do
-    # TODO(PLAT-002): Implement result caching [priority:medium]
-    Logger.info("Attempting to get cached result for agent #{agent_id}")
-    nil
+  defp get_cached_result(%{run_id: run_id, agent_id: agent_id}) do
+    init_result_cache()
+    cache_key = {run_id, agent_id}
+
+    case :ets.lookup(@result_cache_table, cache_key) do
+      [{^cache_key, {result, timestamp}}] ->
+        if System.system_time(:millisecond) - timestamp < @cache_ttl_ms do
+          Logger.info("Cache hit for agent #{agent_id} in run #{run_id}")
+          {:ok, result}
+        else
+          Logger.debug("Cache expired for agent #{agent_id}")
+          :ets.delete(@result_cache_table, cache_key)
+          nil
+        end
+
+      [] ->
+        Logger.debug("Cache miss for agent #{agent_id}")
+        nil
+    end
   end
 
   defp get_cached_result(_), do: nil

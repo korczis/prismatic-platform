@@ -253,7 +253,16 @@ defmodule Prismatic.Investigations.Storage.EpistemicReportStorage do
       end
 
     cache_key = "report_export:#{report.id}:#{format}"
-    PrismaticStorage.put(:cache, cache_key, content, ttl: :timer.hours(1))
+
+    # GOLF PHASE 3 FIX: Safe cache - don't crash if adapter not configured
+    # In test environment, :cache adapter may not be available
+    case PrismaticStorage.put(:cache, cache_key, content, ttl: :timer.hours(1)) do
+      :ok -> :ok
+      # Silently skip caching if adapter not available
+      {:error, :adapter_not_found} -> :ok
+      # Silently skip caching on other errors
+      {:error, _reason} -> :ok
+    end
   end
 
   @spec invalidate_cached_exports(report_id()) :: :ok
