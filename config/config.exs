@@ -107,10 +107,10 @@ config :prismatic, Oban,
      ]},
 
     # Error handling and retries
-    {Oban.Plugins.Lifeline, rescue_after: to_timeout(minute: 30)},
+    {Oban.Plugins.Lifeline, rescue_after: :timer.minutes(30)},
 
     # Rate limiting and job management
-    {Oban.Plugins.Gossip, interval: to_timeout(second: 10)}
+    {Oban.Plugins.Gossip, interval: :timer.seconds(10)}
   ],
   queues: [
     # 2 concurrent discovery workers
