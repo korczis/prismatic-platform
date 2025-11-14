@@ -206,29 +206,30 @@ defmodule IR.Validator do
   end
 
   defp dfs_cycle_detect(node_id, graph, visited, rec_stack) do
-    visited = MapSet.put(visited, node_id)
-    rec_stack = MapSet.put(rec_stack, node_id)
+    # Add current node to visited and recursion stack
+    new_visited = MapSet.put(visited, node_id)
+    new_rec_stack = MapSet.put(rec_stack, node_id)
 
     neighbors = Map.get(graph, node_id, [])
 
     cycle =
       Enum.find_value(neighbors, fn neighbor ->
         cond do
-          MapSet.member?(rec_stack, neighbor) ->
-            # Cycle found
+          MapSet.member?(new_rec_stack, neighbor) ->
+            # Cycle found - neighbor is in current recursion path
             [node_id, neighbor]
 
-          MapSet.member?(visited, neighbor) ->
-            # Already visited, no cycle
+          MapSet.member?(new_visited, neighbor) ->
+            # Already visited in previous DFS path, no cycle from here
             nil
 
           true ->
-            # Recurse
-            dfs_cycle_detect(neighbor, graph, visited, rec_stack)
+            # Recurse with accumulated visited and recursion stack
+            dfs_cycle_detect(neighbor, graph, new_visited, new_rec_stack)
         end
       end)
 
-    # Return cycle (rec_stack cleanup not needed since it's functional)
+    # Return cycle if found
     cycle
   end
 

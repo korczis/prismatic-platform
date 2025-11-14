@@ -113,8 +113,15 @@ defmodule IR.Node do
 
   @doc """
   Returns true if node is a source node (no dependencies).
+
+  A source node is one that either:
+  1. Has explicit external inputs (`from: "external"`), or
+  2. Has no inputs at all (empty list)
+
+  Note: Empty input list means the node doesn't depend on other nodes.
   """
   @spec source_node?(t()) :: boolean()
+  def source_node?(%__MODULE__{inputs: []}), do: true
   def source_node?(%__MODULE__{inputs: inputs}) do
     Enum.all?(inputs, fn input -> input.from == "external" end)
   end

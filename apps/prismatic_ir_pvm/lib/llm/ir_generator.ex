@@ -89,7 +89,7 @@ defmodule LLM.IRGenerator do
   # Main generation loop with refinement
   defp generation_loop(workflow_description, llm_client, opts, metrics, remaining_iterations) do
     if remaining_iterations <= 0 do
-      {:error, "Max iterations reached without valid IR", metrics}
+      {:error, "Max iterations reached without valid IR", finalize_metrics(metrics, false)}
     else
       iteration = metrics.iterations + 1
       Logger.debug("Generation iteration #{iteration}")
@@ -158,7 +158,7 @@ defmodule LLM.IRGenerator do
           end
 
         {:error, llm_error} ->
-          {:error, "LLM generation failed: #{llm_error}", metrics}
+          {:error, "LLM generation failed: #{llm_error}", finalize_metrics(metrics, false)}
       end
     end
   end
