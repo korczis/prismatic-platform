@@ -20,7 +20,7 @@ variables:
   POSTGRES_HOST: "postgres"
 
 default:
-  image: hexpm/elixir:1.16.3-erlang-26.2.5.4-debian-bookworm-20250113
+  image: elixir:1.16-otp-26
   before_script:
     - apt-get update -y && apt-get install -y curl git make gcc g++ build-essential
     - mix local.hex --force
