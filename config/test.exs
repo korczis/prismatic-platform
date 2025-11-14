@@ -96,6 +96,9 @@ config :prismatic, :chaos,
     gc_pressure_max: 0.75
   ]
 
+# Set environment to :test for conditional worker supervision
+config :prismatic, :env, :test
+
 # MCP (Model Context Protocol) configuration for testing
 config :prismatic, :mcp,
   # Enable MCP endpoints in test environment

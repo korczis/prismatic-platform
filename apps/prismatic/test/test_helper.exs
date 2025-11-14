@@ -1,84 +1,32 @@
 # Configure ExUnit first (before starting app)
 ExUnit.start()
 
-# MINIMAL TEST ENVIRONMENT SETUP
-# DO NOT start full :prismatic application - it has worker processes that crash
-# Instead, start only the essential services needed for E2E tests
+# TEST ENVIRONMENT SETUP
+# Start :prismatic application with env: :test configuration
+# This skips problematic workers (Runtime.Coordinator, etc.) while starting Repo
+IO.puts("🔧 Starting Prismatic application in test mode...")
 
-IO.puts("🔧 Setting up minimal test environment (skipping full app)...")
+# Start Prismatic application (includes Repo, PubSub, and test-safe workers)
+case Application.ensure_all_started(:prismatic) do
+  {:ok, _apps} ->
+    IO.puts("✅ Prismatic application started successfully")
 
-# Start Phoenix.PubSub FIRST - required for all mycelial event tests
-case Process.whereis(Prismatic.PubSub) do
-  nil ->
-    {:ok, _} =
-      Supervisor.start_link(
-        [{Phoenix.PubSub, name: Prismatic.PubSub}],
-        strategy: :one_for_one,
-        name: Prismatic.Test.PubSubSupervisor
-      )
+    # Configure Ecto Sandbox for concurrent test isolation
+    if Code.ensure_loaded?(Prismatic.Repo) do
+      Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, :manual)
+      IO.puts("✅ Database sandbox configured for Prismatic.Repo")
+    end
 
-    IO.puts("✅ Started Prismatic.PubSub for event tests")
-
-  _pid ->
-    IO.puts("✅ Prismatic.PubSub already running")
+  {:error, {app, reason}} ->
+    IO.puts("⚠️  Failed to start #{app}: #{inspect(reason)}")
+    IO.puts("   Some tests may fail without full application")
 end
 
-# Configure Ecto Sandbox for concurrent test isolation (if Repo is available)
-if Code.ensure_loaded?(Prismatic.Repo) do
-  try do
-    Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, :manual)
-    IO.puts("✅ Database sandbox configured for Prismatic.Repo")
-  rescue
-    e in RuntimeError ->
-      IO.puts("⚠️  Skipping database sandbox - Repo not started: #{inspect(e)}")
-  end
-else
-  IO.puts("ℹ️  Prismatic.Repo not available - skipping database sandbox")
-end
-
-# Start Embeddings Cache for Vector Memory tests (if available)
-if Code.ensure_loaded?(Prismatic.Embeddings.Cache) do
-  case Prismatic.Embeddings.Cache.start_link() do
-    {:ok, _} -> IO.puts("✅ Embeddings Cache started")
-    {:error, {:already_started, _}} -> IO.puts("ℹ️  Embeddings Cache already running")
-    {:error, reason} -> IO.puts("⚠️  Embeddings Cache start skipped: #{inspect(reason)}")
-  end
-else
-  IO.puts("ℹ️  Embeddings Cache not available - skipping")
-end
-
-# Start Agent Registry for agent tests
-case Registry.start_link(keys: :unique, name: Prismatic.AgentRegistry) do
-  {:ok, _} -> IO.puts("✅ Agent Registry started")
-  {:error, {:already_started, _}} -> IO.puts("ℹ️  Agent Registry already running")
-  {:error, reason} -> IO.puts("⚠️  Agent Registry start failed: #{inspect(reason)}")
-end
-
-# Start MCP Coordinator Registry for MCP tests
-case Registry.start_link(keys: :unique, name: Prismatic.MCP.CoordinatorRegistry) do
-  {:ok, _} -> IO.puts("✅ MCP Coordinator Registry started")
-  {:error, {:already_started, _}} -> IO.puts("ℹ️  MCP Coordinator Registry already running")
-  {:error, reason} -> IO.puts("⚠️  MCP Coordinator Registry start failed: #{inspect(reason)}")
-end
-
-# Start Eliminator Agent Registry for eliminator supervisor tests
-case Registry.start_link(keys: :unique, name: Prismatic.Agents.Eliminator.Registry) do
-  {:ok, _} -> IO.puts("✅ Eliminator Agent Registry started")
-  {:error, {:already_started, _}} -> IO.puts("ℹ️  Eliminator Agent Registry already running")
-  {:error, reason} -> IO.puts("⚠️  Eliminator Agent Registry start failed: #{inspect(reason)}")
-end
-
-# Start Society Registry for society coordinator tests
-case Registry.start_link(keys: :unique, name: :society_registry) do
-  {:ok, _} -> IO.puts("✅ Society Registry started")
-  {:error, {:already_started, _}} -> IO.puts("ℹ️  Society Registry already running")
-  {:error, reason} -> IO.puts("⚠️  Society Registry start failed: #{inspect(reason)}")
-end
-
-# Verify PubSub is still available (sanity check)
-case Process.whereis(Prismatic.PubSub) do
-  nil -> IO.puts("⚠️  WARNING: Prismatic.PubSub disappeared - tests may fail")
-  _pid -> IO.puts("✅ Prismatic.PubSub verified available for tests")
+# Start Investigations Registry for RunCoordinator tests (not in application.ex)
+case Registry.start_link(keys: :unique, name: Prismatic.Investigations.Registry) do
+  {:ok, _} -> IO.puts("✅ Investigations Registry started")
+  {:error, {:already_started, _}} -> IO.puts("ℹ️  Investigations Registry already running")
+  {:error, reason} -> IO.puts("⚠️  Investigations Registry start failed: #{inspect(reason)}")
 end
 
 # Load test support modules
