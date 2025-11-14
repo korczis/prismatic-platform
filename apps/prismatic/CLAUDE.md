@@ -4,7 +4,7 @@
 
 `prismatic` is the core business logic application of the Prismatic Platform. It implements a sophisticated multi-domain system leveraging advanced Elixir/OTP patterns including:
 
-- **Domain-Driven Design** with 8+ major domains (LLM, OSINT, Agents, Storage, Crawlers, Registries, Prompts, Property Intelligence)
+- **Domain-Driven Design** with 9+ major domains (LLM, OSINT, Investigations, Agents, Storage, Crawlers, Registries, Prompts, Property Intelligence)
 - **Advanced OTP Supervision Trees** with fault-tolerant hierarchical process supervision
 - **Behaviour-Based Architecture** for extensible protocol implementations
 - **Protocol Pattern** for polymorphic type-based dispatch
@@ -645,6 +645,14 @@ lib/prismatic/
 │           ├── isir.ex
 │           ├── court_cases.ex
 │           └── executors.ex
+│
+├── investigations/             # Investigations Domain (NEW - 2025-11-14)
+│   ├── case.ex                 # Investigation case schema
+│   ├── epistemic_run.ex        # Pipeline execution tracker
+│   ├── ir_result.ex            # IR agent output artifacts
+│   ├── epistemic_report.ex     # Final synthesized reports
+│   ├── run_coordinator.ex      # GenServer: Orchestration (Wave 2)
+│   └── error_handler.ex        # Error handling and recovery
 │
 ├── storage/                    # Storage Domain
 │   ├── supervisor.ex           # Domain supervisor
@@ -1596,6 +1604,297 @@ PrismaticStorage.migrate(
 # Enable detailed telemetry
 PrismaticStorage.enable_telemetry(:detailed)
 ```
+
+## Investigations Domain (NEW - November 2025)
+
+### Overview
+
+The Investigations domain implements **Epistemic OSINT Report generation** - an end-to-end pipeline for intelligence gathering, analysis, and report synthesis with multi-agent orchestration.
+
+**Status**: Wave 1 Complete (Database Foundation) - Wave 2 Ready (Orchestration & UI)
+
+### Architecture
+
+**4 Core Schemas**:
+1. **Case** - Investigation target entity
+2. **EpistemicRun** - Pipeline execution state machine
+3. **IRResult** - Individual agent output artifacts
+4. **EpistemicReport** - Final synthesized report
+
+**6 Ecto Associations**:
+- Case ↔ EpistemicRun (has_many / belongs_to)
+- Case ↔ EpistemicReport (has_many through runs)
+- EpistemicRun ↔ IRResult (has_many / belongs_to)
+- EpistemicRun ↔ EpistemicReport (has_one / belongs_to)
+
+**19 Context Functions**:
+- Case CRUD: `list_cases/1`, `get_case!/1`, `get_case_with_runs/1`, `create_case/1`, `update_case/2`
+- Run lifecycle: `start_epistemic_run/1`, `update_run_progress/4`, `complete_run/1`, `fail_run/2`, `list_runs_for_case/1`, `get_run!/1`, `get_run_with_results/1`
+- IR management: `create_ir_result/1`, `list_ir_results/2`
+- Report ops: `create_report/1`, `get_report_for_run/1`, `get_report!/1`
+- Helpers: `filter_ir_results/2`, `paginate/2`
+
+### E2E Pipeline (8 Steps)
+
+1. **Case Creation** - User submits identifier → Case stored (Ecto + Meilisearch + Kuzu)
+2. **Case Storage** - Multi-backend persistence with full-text search and graph indexing
+3. **Run Initialization** - Create EpistemicRun + MCP context + select agents
+4. **OSINT Collection** - Agents fetch data → IRResult records (osint_data type)
+5. **IR Analysis** - Reasoning agents process OSINT → IRResult records (analysis type)
+6. **Quality Validation** - Consistency checks and cross-validation (optional for MVP)
+7. **Report Synthesis** - Aggregate all IRResults → EpistemicReport with markdown export
+8. **Completion** - Mark run complete, broadcast to LiveView, enable export
+
+### MCP Coordination
+
+**6 MCP Topics**:
+- `mcp:epistemic:init` - Run initialization broadcast
+- `mcp:epistemic:osint_collection` - OSINT phase coordination
+- `mcp:epistemic:ir_analysis` - Analysis phase coordination
+- `mcp:epistemic:validation` - Quality validation phase
+- `mcp:epistemic:synthesis` - Report synthesis phase
+- `mcp:epistemic:complete` - Completion broadcast to UI
+
+**Blackboard Integration**:
+```elixir
+# Create blackboard for run coordination
+POST /api/mcp/exec → {tool: "blackboard.create", key: "epistemic_run:#{run_id}"}
+
+# Append agent results
+POST /api/mcp/exec → {tool: "blackboard.append", key: "epistemic_run:#{run_id}", value: ir_result}
+
+# Read aggregated results
+POST /api/mcp/exec → {tool: "blackboard.get", key: "epistemic_run:#{run_id}"}
+```
+
+### Agent Orchestration
+
+**OSINT Fetchers** (3 agents):
+- `email-intelligence-specialist` - Email breaches, reputation, WHOIS
+- `osint-engines-specialist` - Multi-engine OSINT (Google, Bing, DuckDuckGo, etc.)
+- `czech-business-intelligence-specialist` - Czech business registry (IČO lookup)
+
+**IR/Reasoning** (2 agents):
+- `risk-intelligence-commander` - Risk assessment and scoring
+- `identity-intelligence-commander` - Identity verification and correlation
+
+**Report Synthesis**:
+- `ReportBuilderModule` - Aggregates IRResults into coherent EpistemicReport
+
+### Database Schema
+
+**investigation_cases**:
+```elixir
+id: uuid (PK)
+identifier: string (unique, required)      # Email, IČO, phone, URL, IP, etc.
+identifier_type: enum                      # :email, :ico, :phone, :url, :domain, :ip, :person
+status: enum                               # :pending, :active, :completed, :archived
+priority: enum                             # :low, :normal, :high, :urgent
+metadata: jsonb (GIN indexed)
+assigned_to: string
+tags: array<string> (GIN indexed)
+inserted_at, updated_at: datetime
+```
+
+**epistemic_runs**:
+```elixir
+id: uuid (PK)
+case_id: uuid (FK → investigation_cases)
+status: enum                              # 9 states (pending → completed/failed/cancelled)
+progress: jsonb                           # {current_phase, completion_pct, agents_active, artifacts_collected}
+mcp_context: jsonb                        # {blackboard_key, society_id, run_metadata}
+agents_used: array<string>
+error_message: text
+started_at, completed_at: datetime
+duration_ms: integer
+metadata: jsonb
+```
+
+**ir_results**:
+```elixir
+id: uuid (PK)
+run_id: uuid (FK → epistemic_runs)
+agent_id: string (required)
+result_type: enum                         # :osint_data, :analysis, :evidence, :metadata
+osint_data: jsonb (GIN indexed)
+analysis: jsonb (GIN indexed)
+evidence: jsonb (GIN indexed)
+confidence_score: float
+timestamp: datetime
+metadata: jsonb
+```
+
+**epistemic_reports**:
+```elixir
+id: uuid (PK)
+run_id: uuid (FK → epistemic_runs, unique)
+summary: text (required)
+sources: jsonb                            # Array of source objects with URLs, timestamps
+risk_assessment: jsonb                    # {level, factors, mitigation, score}
+evidence: jsonb                           # Array of evidence objects
+recommendations: jsonb                    # Array of recommendation objects
+confidence_score: float
+generated_at: datetime
+```
+
+### Usage Examples
+
+**Create Investigation Case**:
+```elixir
+alias Prismatic.Investigations
+
+# Create case for email investigation
+{:ok, case} = Investigations.create_case(%{
+  identifier: "jan.hladik@example.com",
+  identifier_type: :email,
+  priority: :high,
+  tags: ["osint", "email-investigation"]
+})
+
+# Start epistemic run
+{:ok, run} = Investigations.start_epistemic_run(case)
+# => %EpistemicRun{status: :pending, progress: %{completion_pct: 0, ...}}
+```
+
+**Orchestrate OSINT Collection**:
+```elixir
+# Update run progress (would be called by RunCoordinator)
+{:ok, run} = Investigations.update_run_progress(run, :osint_collection, 35, %{
+  agents_active: ["osint-engines-specialist", "email-intelligence-specialist"],
+  artifacts_collected: 12
+})
+```
+
+**Create IR Results from Agents**:
+```elixir
+# Agent "osint-engines-specialist" creates OSINT result
+{:ok, result1} = Investigations.create_ir_result(%{
+  run_id: run.id,
+  agent_id: "osint-engines-specialist",
+  result_type: :osint_data,
+  osint_data: %{
+    domain_info: %{registrar: "...", nameservers: [...]},
+    social_profiles: [...],
+    email_breaches: [...]
+  },
+  confidence_score: 0.87
+})
+
+# Agent "risk-intelligence-commander" creates analysis
+{:ok, result2} = Investigations.create_ir_result(%{
+  run_id: run.id,
+  agent_id: "risk-intelligence-commander",
+  result_type: :analysis,
+  analysis: %{
+    risk_level: :medium,
+    risk_factors: ["exposed email breach", "domain registration anomaly"],
+    risk_score: 0.63
+  },
+  confidence_score: 0.92
+})
+```
+
+**Complete Run and Generate Report**:
+```elixir
+# Mark run as completed
+{:ok, run} = Investigations.complete_run(run)
+
+# Synthesize final report
+{:ok, report} = Investigations.create_report(%{
+  run_id: run.id,
+  summary: "Comprehensive OSINT investigation completed for jan.hladik@example.com. Found 3 email breaches, 2 social profiles, domain registration in Czech Republic.",
+  sources: [
+    %{type: "haveibeenpwned", url: "...", timestamp: "2025-11-14T10:30:00Z"},
+    %{type: "czech_business_registry", url: "...", timestamp: "2025-11-14T10:35:00Z"}
+  ],
+  risk_assessment: %{
+    level: :medium,
+    factors: ["Email exposed in 3 breaches", "Domain registration recent"],
+    mitigation: ["Enable 2FA", "Monitor for phishing"],
+    score: 0.65
+  },
+  evidence: [
+    %{type: "breach", source: "LinkedIn 2021", severity: "high"},
+    %{type: "domain", source: "WHOIS", data: %{...}}
+  ],
+  recommendations: [
+    %{priority: "high", action: "Enable multi-factor authentication"},
+    %{priority: "medium", action: "Monitor email for suspicious activity"}
+  ],
+  confidence_score: 0.85
+})
+
+# Export to markdown
+markdown = Prismatic.Investigations.EpistemicReport.to_markdown(report)
+# => "# Epistemic OSINT Report\n\n**Generated**: 2025-11-14 ...\n\n## Summary\n..."
+```
+
+**Query Investigations**:
+```elixir
+# List all cases
+cases = Investigations.list_cases()
+
+# List with filters
+high_priority_cases = Investigations.list_cases(priority: :high, status: :active)
+
+# Get case with all runs
+case_with_runs = Investigations.get_case_with_runs(case.id)
+
+# Get run with all results and report
+run_with_data = Investigations.get_run_with_results(run.id)
+
+# List IR results with filters
+osint_results = Investigations.list_ir_results(run.id, result_type: :osint_data)
+```
+
+### Implementation Status (Wave 1 Complete - Nov 14, 2025)
+
+**✅ Wave 1: Database Foundation** (70 min):
+- A.1: Migrations verified (4 tables with indexes and constraints)
+- A.2: Migrations executed successfully
+- A.3: Ecto associations added (6 relationships)
+- A.4: Context functions created (19 CRUD operations)
+- BONUS: DateTime precision bug fix (13 locations)
+
+**⏳ Wave 2: Orchestration & UI** (175-205 min) - Ready:
+- BRAVO SQUAD: RunCoordinator GenServer + MCP integration
+- CHARLIE SQUAD: 5 LiveView pages (Cases table, Case detail, Run progress, Export)
+
+**⏳ Wave 3: Testing & Quality** (200-500 min):
+- E2E tests, unit tests, LiveView tests
+- Process.sleep and String.to_atom quality fixes
+
+**⏳ Wave 4: Integration** (95 min):
+- Integration testing with mock agents
+- UI walkthrough and performance verification
+
+### Critical Bug Fix (Wave 1)
+
+**DateTime Precision Mismatch**:
+- **Problem**: Ecto `:utc_datetime` requires `:second` precision, `DateTime.utc_now()` returns `:microsecond`
+- **Solution**: Applied `DateTime.truncate(:second)` to all `DateTime.utc_now()` calls
+- **Locations**: 13 fixes across 4 schemas (Case, EpistemicRun, IRResult, EpistemicReport)
+- **Impact**: Production-critical - prevents runtime database errors
+
+### Related Documentation
+
+**Session Context**:
+- Wave 1 Complete: `.claude/session-context/2025-11-14-epistemic-osint-wave1-complete-session.md`
+- Specification: `.claude/session-context/2025-11-14-epistemic-osint-mvp-specification-session.md`
+
+**Implementation Files**:
+- `lib/prismatic/investigations/case.ex`
+- `lib/prismatic/investigations/epistemic_run.ex`
+- `lib/prismatic/investigations/ir_result.ex`
+- `lib/prismatic/investigations/epistemic_report.ex`
+- `lib/prismatic/investigations.ex` (context with 19 functions)
+- `priv/repo/migrations/20251113232647_create_investigation_tables.exs`
+
+**UI Files** (Wave 2 - pending):
+- `lib/prismatic_web/live/case_detail_live.ex`
+- `lib/prismatic_web/live/epistemic_run_live.ex`
+- `lib/prismatic_web/components/case_form_component.ex`
+- `lib/prismatic_web/controllers/export_controller.ex`
 
 ---
 
