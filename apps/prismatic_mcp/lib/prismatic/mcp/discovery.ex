@@ -40,6 +40,7 @@ defmodule Prismatic.MCP.Discovery do
   @doc """
   Starts the Discovery Service.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -92,6 +93,8 @@ defmodule Prismatic.MCP.Discovery do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Check if table already exists (from previous run) and reuse it, or create new
     table =
@@ -119,6 +122,8 @@ defmodule Prismatic.MCP.Discovery do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:register, instance}, _from, state) do
     instance_id = Map.get(instance, :id, generate_id())
 
@@ -180,6 +185,7 @@ defmodule Prismatic.MCP.Discovery do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:health_check, state) do
     # Perform health checks on all registered instances
     instances = :ets.tab2list(@table_name)

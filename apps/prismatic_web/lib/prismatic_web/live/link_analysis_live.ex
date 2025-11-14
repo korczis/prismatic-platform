@@ -373,8 +373,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           <%= if @loading do %>
             <div class="absolute inset-0 bg-white/50 dark:bg-slate-900/50 flex items-center justify-center z-50">
               <div class="flex items-center space-x-2 bg-white dark:bg-slate-800 px-4 py-2 rounded-lg shadow-lg">
-                <div class="animate-spin h-4 w-4 border-2 border-blue-600 border-t-transparent rounded-full">
-                </div>
+                <div class="animate-spin h-4 w-4 border-2 border-blue-600 border-t-transparent rounded-full"></div>
                 <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
                   Processing...
                 </span>
@@ -439,8 +438,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
             </span>
             <%= if @selection_count > 0 do %>
               <span>
-                Selected:
-                <span class="font-medium text-blue-600 dark:text-blue-400">{@selection_count}</span>
+                Selected: <span class="font-medium text-blue-600 dark:text-blue-400">{@selection_count}</span>
               </span>
             <% end %>
           </div>

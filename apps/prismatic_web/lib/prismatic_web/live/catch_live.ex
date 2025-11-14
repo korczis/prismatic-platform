@@ -859,11 +859,9 @@ defmodule PrismaticWeb.CatchLive do
                             {provider_info.name}
                             <!-- Status indicator -->
                             <%= if provider_info.status == :healthy do %>
-                              <div class="w-2 h-2 bg-green-400 rounded-full ml-auto" title="Healthy">
-                              </div>
+                              <div class="w-2 h-2 bg-green-400 rounded-full ml-auto" title="Healthy"></div>
                             <% else %>
-                              <div class="w-2 h-2 bg-red-400 rounded-full ml-auto" title="Error">
-                              </div>
+                              <div class="w-2 h-2 bg-red-400 rounded-full ml-auto" title="Error"></div>
                             <% end %>
                           </div>
                           <div class="text-xs opacity-70">
@@ -910,8 +908,7 @@ defmodule PrismaticWeb.CatchLive do
                   <div>
                     <strong>Provider:</strong> {if @current_llm_provider &&
                                                      @available_providers[@current_llm_provider],
-                                                   do:
-                                                     @available_providers[@current_llm_provider].name,
+                                                   do: @available_providers[@current_llm_provider].name,
                                                    else: "Unknown"}
                   </div>
                   <div><strong>Model:</strong> {@current_llm_model}</div>

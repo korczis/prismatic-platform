@@ -191,7 +191,7 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
           severity: :medium,
           category: :debt_accumulation,
           description: "TODO without ticket reference creates untracked debt",
-          prevention: "Format: # TODO(PLAT-123): Description [priority:level]",
+          prevention: "Format: \"TODO(PLAT-123): Description [priority:level]\"",
           ai_context: "Untracked TODOs accumulate invisible technical debt"
         },
 

@@ -1,7 +1,7 @@
 import Config
 
 # ✨ Console backend configuration with rich metadata
-config :logger, :default_formatter,
+config :logger, :console,
   format: "[$level] $message $metadata\n",
   metadata: [
     :application,

@@ -89,7 +89,12 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
           default: "standard",
           description: "Feature scaling method"
         },
-        parallel_processing: %{type: :boolean, required: false, default: true, description: "Enable parallel processing"},
+        parallel_processing: %{
+          type: :boolean,
+          required: false,
+          default: true,
+          description: "Enable parallel processing"
+        },
         gpu_acceleration: %{type: :boolean, required: false, default: true, description: "Use GPU for computation"},
         gpu_allocation: %{type: :integer, required: false, min: 0, max: 8, default: 2, description: "GPUs to allocate"}
       },
@@ -339,7 +344,12 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
           default: 24,
           description: "Maximum retraining frequency"
         },
-        incremental_learning: %{type: :boolean, required: false, default: false, description: "Use incremental learning"},
+        incremental_learning: %{
+          type: :boolean,
+          required: false,
+          default: false,
+          description: "Use incremental learning"
+        },
         data_buffer_size: %{
           type: :integer,
           required: false,
@@ -527,7 +537,12 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
           default: true,
           description: "Multivariate drift detection"
         },
-        root_cause_analysis: %{type: :boolean, required: false, default: true, description: "Perform root cause analysis"},
+        root_cause_analysis: %{
+          type: :boolean,
+          required: false,
+          default: true,
+          description: "Perform root cause analysis"
+        },
         visualization_enabled: %{
           type: :boolean,
           required: false,

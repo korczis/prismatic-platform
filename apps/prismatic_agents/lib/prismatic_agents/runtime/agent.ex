@@ -145,41 +145,42 @@ defmodule PrismaticAgents.Runtime.Agent do
   @impl true
   def init(agent_spec) do
     # Validate required fields
-    with :ok <- validate_agent_spec(agent_spec) do
-      # Register with Registry
-      Registry.register_agent(self(), agent_spec)
+    case validate_agent_spec(agent_spec) do
+      :ok ->
+        # Register with Registry
+        Registry.register_agent(self(), agent_spec)
 
-      # Initialize state
-      state = %{
-        id: agent_spec.id,
-        type: agent_spec.type,
-        capabilities: agent_spec.capabilities,
-        config: Map.get(agent_spec, :config, %{}),
-        metadata: Map.get(agent_spec, :metadata, %{}),
-        status: :idle,
-        task_count: 0,
-        total_duration: 0,
-        success_count: 0,
-        error_count: 0,
-        current_task: nil,
-        started_at: DateTime.utc_now(),
-        last_task_at: nil
-      }
+        # Initialize state
+        state = %{
+          id: agent_spec.id,
+          type: agent_spec.type,
+          capabilities: agent_spec.capabilities,
+          config: Map.get(agent_spec, :config, %{}),
+          metadata: Map.get(agent_spec, :metadata, %{}),
+          status: :idle,
+          task_count: 0,
+          total_duration: 0,
+          success_count: 0,
+          error_count: 0,
+          current_task: nil,
+          started_at: DateTime.utc_now(),
+          last_task_at: nil
+        }
 
-      # Schedule first heartbeat
-      schedule_heartbeat()
+        # Schedule first heartbeat
+        schedule_heartbeat()
 
-      # Emit telemetry
-      :telemetry.execute(
-        [:prismatic_agents, :agent, :started],
-        %{count: 1},
-        %{agent_id: agent_spec.id, type: agent_spec.type}
-      )
+        # Emit telemetry
+        :telemetry.execute(
+          [:prismatic_agents, :agent, :started],
+          %{count: 1},
+          %{agent_id: agent_spec.id, type: agent_spec.type}
+        )
 
-      Logger.info("Agent started: #{agent_spec.id} (#{agent_spec.type})")
+        Logger.info("Agent started: #{agent_spec.id} (#{agent_spec.type})")
 
-      {:ok, state}
-    else
+        {:ok, state}
+
       {:error, reason} ->
         {:stop, reason}
     end

@@ -16,6 +16,9 @@ defmodule Prismatic.Mycelium.EpistemicGraph.Node do
   - `source` - Atom identifying the source agent/system
   - `context` - Reference to case/session (optional)
   - `timestamp` - UTC datetime of creation
+  - `last_reinforced_at` - UTC datetime of last reinforcement (defaults to timestamp)
+  - `priority_score` - Calculated priority for reasoning queue (0.0-1.0), defaults to 0.5
+  - `persistent` - Boolean flag to prevent expiration for important nodes, defaults to false
   - `provenance` - List of `{source, weight, description}` tuples
   - `revision` - Integer version counter for updates
   - `metadata` - Additional flexible metadata map
@@ -51,6 +54,9 @@ defmodule Prismatic.Mycelium.EpistemicGraph.Node do
           source: atom() | nil,
           context: binary() | nil,
           timestamp: DateTime.t(),
+          last_reinforced_at: DateTime.t() | nil,
+          priority_score: float(),
+          persistent: boolean(),
           provenance: [{atom(), float(), binary()}],
           revision: non_neg_integer(),
           metadata: map()
@@ -69,6 +75,9 @@ defmodule Prismatic.Mycelium.EpistemicGraph.Node do
              :source,
              :context,
              :timestamp,
+             :last_reinforced_at,
+             :priority_score,
+             :persistent,
              :provenance,
              :revision,
              :metadata
@@ -82,6 +91,9 @@ defmodule Prismatic.Mycelium.EpistemicGraph.Node do
     field(:source, Ecto.Enum, values: [:system, :agent, :user, :external, :inference])
     field(:context, :string)
     field(:timestamp, :utc_datetime_usec)
+    field(:last_reinforced_at, :utc_datetime_usec)
+    field(:priority_score, :float, default: 0.5)
+    field(:persistent, :boolean, default: false)
     field(:provenance, {:array, :map}, default: [])
     field(:revision, :integer, default: 1)
     field(:metadata, :map, default: %{})
@@ -144,6 +156,9 @@ defmodule Prismatic.Mycelium.EpistemicGraph.Node do
       :source,
       :context,
       :timestamp,
+      :last_reinforced_at,
+      :priority_score,
+      :persistent,
       :provenance,
       :revision,
       :metadata
@@ -152,7 +167,9 @@ defmodule Prismatic.Mycelium.EpistemicGraph.Node do
     |> validate_inclusion(:type, @valid_types)
     |> validate_number(:confidence, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
     |> validate_number(:entropy, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
+    |> validate_number(:priority_score, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
     |> validate_number(:revision, greater_than_or_equal_to: 1)
+    |> default_last_reinforced_at()
     |> validate_provenance()
     |> validate_content()
   end
@@ -280,6 +297,18 @@ defmodule Prismatic.Mycelium.EpistemicGraph.Node do
 
       _ ->
         add_error(changeset, :content, "must be a map")
+    end
+  end
+
+  defp default_last_reinforced_at(changeset) do
+    case get_field(changeset, :last_reinforced_at) do
+      nil ->
+        # Default to timestamp if not provided
+        timestamp = get_field(changeset, :timestamp)
+        put_change(changeset, :last_reinforced_at, timestamp)
+
+      _datetime ->
+        changeset
     end
   end
 end

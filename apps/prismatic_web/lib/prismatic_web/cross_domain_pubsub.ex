@@ -605,17 +605,27 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     # Add IP addresses if present
     entities =
       case get_in(event, [:indicators, :ip_addresses]) do
-        nil -> entities
-        ips when is_list(ips) -> Enum.reduce(ips, entities, &MapSet.put(&2, &1))
-        _ -> entities
+        nil ->
+          entities
+
+        ips when is_list(ips) ->
+          Enum.reduce(ips, entities, &MapSet.put(&2, &1))
+
+        _ ->
+          entities
       end
 
     # Add domains if present
     entities =
       case get_in(event, [:indicators, :domains]) do
-        nil -> entities
-        domains when is_list(domains) -> Enum.reduce(domains, entities, &MapSet.put(&2, &1))
-        _ -> entities
+        nil ->
+          entities
+
+        domains when is_list(domains) ->
+          Enum.reduce(domains, entities, &MapSet.put(&2, &1))
+
+        _ ->
+          entities
       end
 
     entities

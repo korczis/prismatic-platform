@@ -42,11 +42,13 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
   @doc """
   Starts the generic coordination bridge
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @impl true
+@spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     # Subscribe to generic coordination topics
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:system")
@@ -75,6 +77,7 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
   end
 
   @impl true
+@spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:health_check, state) do
     # Check health of all LLM providers
     provider_health = check_all_provider_health()
@@ -122,6 +125,8 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
   end
 
   @impl true
+@spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:coordinate_task, task_spec}, _from, state) do
     # Generic task coordination across providers
     result = coordinate_generic_task(task_spec, state)
@@ -299,7 +304,7 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
     constraints = Map.get(task_spec, "constraints", %{})
     available_providers = state.active_providers
 
-    if length(available_providers) == 0 do
+    if Enum.empty?(available_providers) do
       {:error, :no_providers_available}
     else
       # Use LLM router's selection logic

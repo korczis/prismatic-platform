@@ -74,7 +74,7 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
   @impl true
   def put(%__MODULE__{conn: conn, namespace: ns}, _ns_param, key, value) do
     k = redis_key(ns, key)
-    :ok = Redix.command!(conn, ["SET", k, Jason.encode!(value)])
+    "OK" = Redix.command!(conn, ["SET", k, Jason.encode!(value)])
     {:ok, value}
   end
 

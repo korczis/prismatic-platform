@@ -59,6 +59,7 @@ defmodule Prismatic.TacticalOps.Commander do
   @doc """
   Starts the Tactical Operations Commander GenServer.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end

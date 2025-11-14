@@ -30,9 +30,12 @@ defmodule Prismatic.DataSources.Registry do
   @default_connectors %{
     "czech_justice" => Prismatic.DataSources.Connectors.CzechJustice,
     "czech_media" => Prismatic.DataSources.Connectors.CzechMedia,
-    "linkedin" => Prismatic.DataSources.Connectors.LinkedIn,
-    "companies_house_uk" => Prismatic.DataSources.Connectors.CompaniesHouse,
-    "eu_sanctions" => Prismatic.DataSources.Connectors.EUSanctions
+    "czech_ares" => Prismatic.DataSources.Connectors.CzechAres,
+    "email_validation" => Prismatic.DataSources.Connectors.EmailValidator
+    # Placeholder connectors (will return :not_found until implemented):
+    # "linkedin" => Prismatic.DataSources.Connectors.LinkedIn,
+    # "companies_house_uk" => Prismatic.DataSources.Connectors.CompaniesHouse,
+    # "eu_sanctions" => Prismatic.DataSources.Connectors.EUSanctions
   }
 
   ## Client API
@@ -40,6 +43,7 @@ defmodule Prismatic.DataSources.Registry do
   @doc """
   Start the registry GenServer.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -169,11 +173,15 @@ defmodule Prismatic.DataSources.Registry do
   ## Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     {:ok, %{connectors: @default_connectors}}
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:register, name, module}, _from, state) do
     new_state = put_in(state, [:connectors, name], module)
     Logger.info("Registered connector: #{name} -> #{inspect(module)}")

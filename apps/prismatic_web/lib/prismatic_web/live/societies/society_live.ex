@@ -405,14 +405,27 @@ defmodule PrismaticWeb.Societies.SocietyLive do
     end)
   end
 
+  # Safe argument parsing with whitelist
+  @allowed_arg_keys ~w(name type status mode debug timeout retries)a
+  @allowed_arg_strings Enum.map(@allowed_arg_keys, &Atom.to_string/1)
+
   defp parse_args(args_string) do
-    # Simple key=value parser
+    # Simple key=value parser with atom whitelist
     args_string
     |> String.split()
     |> Enum.reduce(%{}, fn pair, acc ->
       case String.split(pair, "=", parts: 2) do
-        [key, value] -> Map.put(acc, String.to_atom(key), value)
-        _ -> acc
+        [key, value] ->
+          # Only allow whitelisted keys to prevent memory exhaustion
+          if key in @allowed_arg_strings do
+            Map.put(acc, String.to_existing_atom(key), value)
+          else
+            # Unknown keys are kept as strings
+            Map.put(acc, key, value)
+          end
+
+        _ ->
+          acc
       end
     end)
   end

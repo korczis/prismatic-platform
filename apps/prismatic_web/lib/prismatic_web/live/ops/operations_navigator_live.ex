@@ -283,8 +283,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
     <!-- Command Palette Modal -->
         <%= if @show_command_palette do %>
           <div class="fixed inset-0 z-50 overflow-hidden">
-            <div class="absolute inset-0 bg-black bg-opacity-50" phx-click="close_command_palette">
-            </div>
+            <div class="absolute inset-0 bg-black bg-opacity-50" phx-click="close_command_palette"></div>
             <div class="relative mx-auto mt-24 max-w-2xl">
               <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700">
                 <div class="p-4 border-b border-gray-200 dark:border-gray-700">
@@ -374,8 +373,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                         "w-full text-left px-3 py-2 rounded-lg text-sm transition-all duration-200",
                         if(@selected_category == category,
                           do: "bg-indigo-100 text-indigo-900 dark:bg-indigo-900 dark:text-indigo-100",
-                          else:
-                            "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                          else: "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                         )
                       ]}
                     >

@@ -255,8 +255,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                       "flex items-center space-x-3",
                       if(@selected_app && @selected_app.id == app.id,
                         do: "bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700",
-                        else:
-                          "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
+                        else: "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
                       )
                     ]}
                   >
@@ -318,8 +317,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                           "p-3 rounded-lg border text-left transition-colors",
                           if(@selected_prompt && @selected_prompt.id == prompt.id,
                             do: "border-blue-500 bg-blue-50 dark:bg-blue-900 dark:border-blue-400",
-                            else:
-                              "border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
+                            else: "border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
                           )
                         ]}
                       >

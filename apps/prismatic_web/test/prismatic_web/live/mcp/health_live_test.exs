@@ -493,7 +493,11 @@ defmodule PrismaticWeb.Mcp.HealthLiveTest do
       assert html =~ "Success Rate Threshold"
     end
 
-    test "shows alert indicators when thresholds exceeded", %{conn: conn, servers: servers, health_status: health_status} do
+    test "shows alert indicators when thresholds exceeded", %{
+      conn: conn,
+      servers: servers,
+      health_status: health_status
+    } do
       expect(McpAutoLoader, :get_config, fn ->
         %{"mcpServers" => servers}
       end)
@@ -547,7 +551,11 @@ defmodule PrismaticWeb.Mcp.HealthLiveTest do
       assert html =~ ~r/aria-label=\"Success rate\"/
     end
 
-    test "has proper color contrast for status indicators", %{conn: conn, servers: servers, health_status: health_status} do
+    test "has proper color contrast for status indicators", %{
+      conn: conn,
+      servers: servers,
+      health_status: health_status
+    } do
       expect(McpAutoLoader, :get_config, fn ->
         %{"mcpServers" => servers}
       end)

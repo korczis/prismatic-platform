@@ -56,7 +56,7 @@ defmodule Mix.Tasks.Hygiene.Scan do
         pattern: ~r/#\s*TODO[^(]/,
         message: "TODO without ticket reference (tracking requirement)",
         severity: :warning,
-        suggestion: "Format: # TODO(PLAT-456): Description [priority:high, security]"
+        suggestion: "Format: \"TODO(PLAT-456): Description [priority:high, security]\""
       }
     }
   end

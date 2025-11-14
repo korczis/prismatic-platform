@@ -323,7 +323,18 @@ defmodule PrismaticStorage.Router do
             {:ok, result}
 
           {:error, _reason} when attempt < max_retries ->
-            Process.sleep(retry_delay)
+            # Use receive/after instead of Process.sleep to allow message handling
+            # and avoid blocking the process scheduler
+            ref = make_ref()
+            Process.send_after(self(), {__MODULE__, :retry_delay_complete, ref}, retry_delay)
+
+            receive do
+              {__MODULE__, :retry_delay_complete, ^ref} -> :ok
+            after
+              # Safety timeout slightly longer than delay
+              retry_delay + 100 -> :ok
+            end
+
             new_delay = retry_delay * backoff_factor
 
             execute_with_retry_impl(

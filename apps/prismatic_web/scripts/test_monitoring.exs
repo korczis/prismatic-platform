@@ -4,7 +4,7 @@
 # Run with: mix run scripts/test_monitoring.exs
 
 IO.puts("🚀 Testing Prismatic Monitoring Dashboard & Performance Optimization")
-IO.puts("=" |> String.duplicate(80))
+"=" |> String.duplicate(80) |> IO.puts()
 
 # Test 1: Verify ETS tables exist and are accessible
 IO.puts("\n📊 Testing ETS Tables...")
@@ -19,6 +19,7 @@ tables_to_check = [
 Enum.each(tables_to_check, fn table ->
   try do
     info = :ets.info(table)
+
     if info do
       IO.puts("  ✅ #{table}: Available (size: #{info[:size]})")
     else
@@ -51,6 +52,7 @@ Enum.each(test_routes, fn route ->
 
   # Update route statistics
   key = {:route_stats, route}
+
   stats = %{
     total_requests: :rand.uniform(100) + 10,
     total_duration: :rand.uniform(5000) + 1000,
@@ -60,6 +62,7 @@ Enum.each(test_routes, fn route ->
     avg_response_time: :rand.uniform(300) + 100,
     success_rate: 95.0 + :rand.uniform() * 4.9
   }
+
   :ets.insert(:route_statistics, {key, stats})
 
   IO.puts("  ✅ #{route}: Test metrics inserted")
@@ -70,6 +73,7 @@ IO.puts("\n💾 Testing Cache Functionality...")
 
 # Test apps cache
 test_cache_key = "test_apps_list_user_123"
+
 test_apps = [
   %{id: 1, name: "Test App 1", slug: "test-app-1"},
   %{id: 2, name: "Test App 2", slug: "test-app-2"}
@@ -83,6 +87,7 @@ timestamp = System.system_time(:millisecond)
 case :ets.lookup(:apps_cache, test_cache_key) do
   [{^test_cache_key, cached_apps, ^timestamp}] ->
     IO.puts("  ✅ Apps cache: Write/Read successful (#{length(cached_apps)} items)")
+
   [] ->
     IO.puts("  ❌ Apps cache: Failed to retrieve cached data")
 end
@@ -96,14 +101,19 @@ cache_stats = %{
   cache_misses: :rand.uniform(20) + 5,
   last_updated: System.system_time(:second)
 }
+
 :ets.insert(:system_health, {{:cache_stats, :apps}, cache_stats})
 
 # Verify stats retrieval
 case :ets.lookup(:system_health, {:cache_stats, :apps}) do
   [{_key, stats}] ->
     total = stats.cache_hits + stats.cache_misses
-    hit_rate = (stats.cache_hits / total) * 100
-    IO.puts("  ✅ Cache stats: #{Float.round(hit_rate, 1)}% hit rate (#{stats.cache_hits} hits, #{stats.cache_misses} misses)")
+    hit_rate = stats.cache_hits / total * 100
+
+    IO.puts(
+      "  ✅ Cache stats: #{Float.round(hit_rate, 1)}% hit rate (#{stats.cache_hits} hits, #{stats.cache_misses} misses)"
+    )
+
   [] ->
     IO.puts("  ❌ Cache stats: No data found")
 end
@@ -142,42 +152,45 @@ try do
   # Test if we can load route metrics like the dashboard would
   routes = ["/apps", "/societies", "/agents/management", "/chat", "/osint", "/llm"]
 
-  route_metrics = Enum.map(routes, fn route ->
-    case Enum.find(all_route_stats, fn {{:route_stats, path}, _stats} -> path == route end) do
-      {_key, stats} ->
-        %{
-          path: route,
-          total_requests: stats.total_requests || 0,
-          avg_response_time: Float.round(stats.avg_response_time || 0, 1),
-          success_rate: Float.round(stats.success_rate || 0, 1),
-          error_count: stats.error_count || 0
-        }
-      nil ->
-        %{path: route, total_requests: 0, avg_response_time: 0, success_rate: 0, error_count: 0}
-    end
-  end)
+  route_metrics =
+    Enum.map(routes, fn route ->
+      case Enum.find(all_route_stats, fn {{:route_stats, path}, _stats} -> path == route end) do
+        {_key, stats} ->
+          %{
+            path: route,
+            total_requests: stats.total_requests || 0,
+            avg_response_time: Float.round(stats.avg_response_time || 0, 1),
+            success_rate: Float.round(stats.success_rate || 0, 1),
+            error_count: stats.error_count || 0
+          }
+
+        nil ->
+          %{path: route, total_requests: 0, avg_response_time: 0, success_rate: 0, error_count: 0}
+      end
+    end)
 
   total_requests = Enum.sum(Enum.map(route_metrics, & &1.total_requests))
-  avg_response = if length(route_metrics) > 0 do
-    total_response = Enum.sum(Enum.map(route_metrics, & &1.avg_response_time))
-    Float.round(total_response / length(route_metrics), 1)
-  else
-    0.0
-  end
+
+  avg_response =
+    if length(route_metrics) > 0 do
+      total_response = Enum.sum(Enum.map(route_metrics, & &1.avg_response_time))
+      Float.round(total_response / length(route_metrics), 1)
+    else
+      0.0
+    end
 
   IO.puts("  ✅ Route metrics processing: #{length(route_metrics)} routes analyzed")
   IO.puts("  📊 Total requests across all routes: #{total_requests}")
   IO.puts("  ⏱️ Average response time: #{avg_response}ms")
-
 rescue
   e ->
     IO.puts("  ❌ Error testing dashboard components: #{inspect(e)}")
 end
 
 # Final Summary
-IO.puts("\n" <> "=" |> String.duplicate(80))
+("\n" <> "=") |> String.duplicate(80) |> IO.puts()
 IO.puts("🎯 MONITORING DASHBOARD VALIDATION COMPLETE")
-IO.puts("=" |> String.duplicate(80))
+"=" |> String.duplicate(80) |> IO.puts()
 
 summary = [
   "✅ ETS tables initialized and operational",

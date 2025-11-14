@@ -152,7 +152,8 @@ defmodule PrismaticWeb.Contexts.InvestigationsTest do
     test "list_investigations_paginated/1 returns paginated results" do
       # Create multiple investigations
       for i <- 1..5 do
-        {:ok, _investigation} = Investigations.create_investigation(%{@valid_attrs | "target" => "test#{i}@example.com"})
+        {:ok, _investigation} =
+          Investigations.create_investigation(%{@valid_attrs | "target" => "test#{i}@example.com"})
       end
 
       filter_params = %{page: 1, page_size: 3, sort_by: "created_at_desc"}

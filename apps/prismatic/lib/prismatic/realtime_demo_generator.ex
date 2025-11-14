@@ -14,6 +14,7 @@ defmodule Prismatic.RealtimeDemoGenerator do
 
   # Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -29,6 +30,8 @@ defmodule Prismatic.RealtimeDemoGenerator do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     Logger.info("[RealtimeDemoGenerator] Started - Broadcasting demo events every #{@interval}ms")
 
@@ -39,12 +42,14 @@ defmodule Prismatic.RealtimeDemoGenerator do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast(:generate_event, state) do
     broadcast_all_events()
     {:noreply, %{state | event_count: state.event_count + 1}}
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:generate_events, state) do
     broadcast_all_events()
     schedule_next_event()

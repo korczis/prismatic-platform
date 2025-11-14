@@ -188,7 +188,8 @@ defmodule Prismatic.OSINT.Enrichment.MetadataParser do
     |> Enum.reduce(%{}, fn line, acc ->
       case String.split(line, ":", parts: 2) do
         [key, value] ->
-          key = key |> String.trim() |> String.to_atom()
+          # SECURITY: Use string keys instead of creating arbitrary atoms to prevent atom table exhaustion
+          key = String.trim(key)
           value = String.trim(value)
           Map.put(acc, key, value)
 

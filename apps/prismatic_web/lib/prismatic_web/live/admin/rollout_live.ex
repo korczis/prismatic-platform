@@ -309,9 +309,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
                   <td class="px-6 py-4">{batch.after}</td>
                   <td class="px-6 py-4">
                     <span class="text-green-600 dark:text-green-400 font-semibold">
-                      -{batch.before - batch.after} ({round(
-                        (batch.before - batch.after) / batch.before * 100
-                      )}%)
+                      -{batch.before - batch.after} ({round((batch.before - batch.after) / batch.before * 100)}%)
                     </span>
                   </td>
                   <td class="px-6 py-4">

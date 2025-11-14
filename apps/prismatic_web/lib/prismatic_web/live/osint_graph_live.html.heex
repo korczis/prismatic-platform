@@ -25,8 +25,7 @@
           </span>
           <span>•</span>
           <span>
-            Nodes:
-            <span class="font-medium text-gray-900 dark:text-white">{length(@graph_nodes)}</span>
+            Nodes: <span class="font-medium text-gray-900 dark:text-white">{length(@graph_nodes)}</span>
           </span>
         </div>
       </div>
@@ -75,8 +74,7 @@
                   "block w-full text-left px-3 py-2 text-sm rounded-md transition-colors",
                   if(@graph_layout == layout,
                     do: "bg-blue-100 dark:bg-blue-900 text-blue-900 dark:text-blue-100",
-                    else:
-                      "hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                    else: "hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
                   )
                 ]}
               >
@@ -242,12 +240,10 @@
       <div class="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg p-3 shadow-sm">
         <div class="text-xs text-gray-500 dark:text-gray-400 space-y-1">
           <div>
-            Nodes:
-            <span class="font-medium text-gray-900 dark:text-white">{length(@graph_nodes)}</span>
+            Nodes: <span class="font-medium text-gray-900 dark:text-white">{length(@graph_nodes)}</span>
           </div>
           <div>
-            Edges:
-            <span class="font-medium text-gray-900 dark:text-white">{length(@graph_edges)}</span>
+            Edges: <span class="font-medium text-gray-900 dark:text-white">{length(@graph_edges)}</span>
           </div>
           <div>
             Selected:

@@ -547,16 +547,39 @@ defmodule PrismaticCore.Auth.JWT do
     end
   end
 
-  # Converts string keys to atoms
+  # Safe JWT claim keys whitelist (CRITICAL: prevents memory exhaustion from malicious tokens)
+  # This list defines which JWT claims can be safely converted from strings to atoms
+  @jwt_safe_keys ~w(iss aud exp iat jti nbf sub user_id role email scope permissions)a
+  _ = @jwt_safe_keys  # Suppress unused warning - this is intentionally here as documentation
+
+  # Converts string keys to atoms ONLY for whitelisted JWT claims
+  # SECURITY: JWT payloads come from external sources and must not create arbitrary atoms
   defp atomize_keys(map) when is_map(map) do
     Map.new(map, fn
       {key, value} when is_binary(key) and is_map(value) ->
-        {String.to_atom(key), atomize_keys(value)}
+        # Recursively handle nested maps (but keep unknown keys as strings)
+        case key do
+          k when k in ["iss", "aud", "exp", "iat", "jti", "nbf", "sub", "user_id", "role", "email", "scope", "permissions"] ->
+            {String.to_existing_atom(k), atomize_keys(value)}
+
+          _ ->
+            # Unknown keys stay as strings - safe
+            {key, atomize_keys(value)}
+        end
 
       {key, value} when is_binary(key) ->
-        {String.to_atom(key), value}
+        # Only convert whitelisted keys to atoms
+        case key do
+          k when k in ["iss", "aud", "exp", "iat", "jti", "nbf", "sub", "user_id", "role", "email", "scope", "permissions"] ->
+            {String.to_existing_atom(k), value}
+
+          _ ->
+            # Unknown keys stay as strings - safe
+            {key, value}
+        end
 
       {key, value} when is_map(value) ->
+        # Already atom keys, recursively handle nested maps
         {key, atomize_keys(value)}
 
       {key, value} ->

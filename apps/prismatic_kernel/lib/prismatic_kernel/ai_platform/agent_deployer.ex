@@ -10,6 +10,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
 
   require Logger
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -45,6 +46,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   # GenServer Callbacks
 
   @impl true
+@spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     Logger.info("Starting Agent Deployer")
 
@@ -59,6 +61,8 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   end
 
   @impl true
+@spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:get_status, _from, state) do
     {:reply, state.status, state}
   end

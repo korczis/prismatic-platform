@@ -36,6 +36,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
 
   ## Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     worker_id = Keyword.get(opts, :worker_id, generate_worker_id())
     opts = Keyword.put(opts, :worker_id, worker_id)

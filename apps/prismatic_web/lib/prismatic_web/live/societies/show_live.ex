@@ -201,9 +201,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
                 {@society.name}
               </h1>
               <p class="mt-2 text-gray-600 dark:text-gray-300">
-                {String.capitalize(to_string(@society.kind))} society • {String.capitalize(
-                  to_string(@society.status)
-                )}
+                {String.capitalize(to_string(@society.kind))} society • {String.capitalize(to_string(@society.status))}
               </p>
             </div>
             <div class="flex space-x-3">

@@ -554,7 +554,7 @@ defmodule Prismatic.MendelCase.Assertions do
             event_matches_pattern?(event, pattern)
           end)
 
-        if length(matching_events) == 0 do
+        if Enum.empty?(matching_events) do
           ["No events matching pattern: #{inspect(pattern)}" | acc]
         else
           acc
@@ -739,7 +739,7 @@ defmodule Prismatic.MendelCase.Assertions do
     required_capabilities = task.requirements.capabilities
     available_capabilities = executor.capabilities
 
-    if length(required_capabilities) == 0 do
+    if Enum.empty?(required_capabilities) do
       1.0
     else
       matching_capabilities =

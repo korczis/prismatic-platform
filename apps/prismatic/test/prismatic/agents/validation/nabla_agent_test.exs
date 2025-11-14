@@ -145,10 +145,12 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
 
         with_mock NablaEngine,
           score_confidence: fn _engine, _findings, opts ->
+            # TEST SAFETY: Bounded atom creation (known scoring methods) - safe for tests
             assert Keyword.get(opts, :method) == String.to_atom(method)
 
             {:ok,
              %{
+               # TEST SAFETY: Bounded atom creation (known scoring methods) - safe for tests
                method: String.to_atom(method),
                overall_confidence: 0.7,
                computation_time_ms: 100

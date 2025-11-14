@@ -523,7 +523,7 @@ defmodule PrismaticWeb.Transcendental.OmniscientCore do
   # Helper Functions for Calculations
 
   defp calculate_integration_quality(system_states) do
-    if length(system_states) == 0, do: 0.0, else: 0.8 + (:rand.uniform() * 0.2)
+    if Enum.empty?(system_states), do: 0.0, else: 0.8 + (:rand.uniform() * 0.2)
   end
 
   defp build_coordination_matrix(system_state_pairs) do

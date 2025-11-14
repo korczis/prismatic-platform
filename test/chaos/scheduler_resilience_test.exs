@@ -165,7 +165,10 @@ defmodule Chaos.SchedulerResilienceTest do
       delayed_count =
         results
         |> Enum.drop(1)
-        |> Enum.count(fn {_i, {:ok, _ref}} -> true; _ -> false end)
+        |> Enum.count(fn
+          {_i, {:ok, _ref}} -> true
+          _ -> false
+        end)
 
       assert delayed_count > 0, "Expected some requests to be delayed"
 

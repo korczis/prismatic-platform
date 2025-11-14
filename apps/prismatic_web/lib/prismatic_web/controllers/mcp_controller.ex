@@ -378,15 +378,19 @@ defmodule PrismaticWeb.McpController do
     request_body:
       {"Tool execution request", "application/json", %Reference{"$ref": "#/components/schemas/MCPExecRequest"}},
     responses: [
-      ok: {"Tool executed successfully", "application/json", %Reference{"$ref": "#/components/schemas/MCPExecResponse"}},
-      bad_request: {"Invalid tool or arguments", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
-      unauthorized: {"Authentication required", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
+      ok:
+        {"Tool executed successfully", "application/json", %Reference{"$ref": "#/components/schemas/MCPExecResponse"}},
+      bad_request:
+        {"Invalid tool or arguments", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
+      unauthorized:
+        {"Authentication required", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
       forbidden: {"Insufficient permissions", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
       not_found: {"Tool not found", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
       request_timeout: {"Execution timed out", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
       too_many_requests:
         {"Concurrency limit reached", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
-      internal_server_error: {"Execution failed", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+      internal_server_error:
+        {"Execution failed", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
     ]
   )
 
@@ -1019,6 +1023,7 @@ defmodule PrismaticWeb.McpController do
 
   # Private helper functions
 
+  @spec ensure_mcp_enabled(Plug.Conn.t(), map()) :: Plug.Conn.t()
   defp ensure_mcp_enabled(conn, _opts) do
     if Application.get_env(:prismatic, :mcp)[:enabled] do
       conn
@@ -1030,6 +1035,7 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
+  @spec rate_limit_mcp(Plug.Conn.t(), map()) :: Plug.Conn.t()
   defp rate_limit_mcp(conn, _opts) do
     # Bypass rate limiting in test environment when configured
     env = System.get_env("MIX_ENV") || "dev"
@@ -1089,6 +1095,7 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
+  @spec authenticate_mcp(Plug.Conn.t(), map()) :: Plug.Conn.t()
   defp authenticate_mcp(conn, _opts) do
     require_auth = Application.get_env(:prismatic, :mcp)[:require_auth]
 
@@ -1108,6 +1115,7 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
+  @spec authorize_mcp_exec(Plug.Conn.t(), map()) :: Plug.Conn.t()
   defp authorize_mcp_exec(conn, _opts) do
     require_auth = Application.get_env(:prismatic, :mcp)[:require_auth]
 

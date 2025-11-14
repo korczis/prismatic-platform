@@ -443,7 +443,6 @@ defmodule PrismaticWeb.PromptIdeLive do
         Include:
         - @moduledoc with overview
         - @doc for all public functions
-        - @spec typespecs
         - Usage examples
         - Edge cases to consider
         """

@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.Repo.Migrations.MigratePlainTextPasswords do
+  @moduledoc false
   use Ecto.Migration
 
   def up do
@@ -9,11 +10,11 @@ defmodule PrismaticWeb.Repo.Migrations.MigratePlainTextPasswords do
 
     # For now, we'll add a flag to track which users need password reset
     alter table(:users) do
-      add :password_reset_required, :boolean, default: true
+      add(:password_reset_required, :boolean, default: true)
     end
 
     # Mark all existing users as needing password reset
-    execute "UPDATE users SET password_reset_required = true WHERE hashed_password IS NOT NULL"
+    execute("UPDATE users SET password_reset_required = true WHERE hashed_password IS NOT NULL")
 
     # In production, you might want to:
     # execute "UPDATE users SET hashed_password = NULL WHERE hashed_password IS NOT NULL"
@@ -21,7 +22,7 @@ defmodule PrismaticWeb.Repo.Migrations.MigratePlainTextPasswords do
 
   def down do
     alter table(:users) do
-      remove :password_reset_required
+      remove(:password_reset_required)
     end
   end
 end

@@ -1326,7 +1326,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   defp status_badge_class("ACTIVE"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
 
-  defp status_badge_class("PENDING_CREATION"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp status_badge_class("PENDING_CREATION"),
+    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
 
   defp status_badge_class("INACTIVE"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
 
@@ -1844,8 +1845,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
         <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
           <div>
             <p class="text-sm text-gray-700 dark:text-gray-300" data-current-page={@page}>
-              Showing page <span class="font-medium">{@page}</span>
-              of <span class="font-medium">{@total_pages}</span>
+              Showing page <span class="font-medium">{@page}</span> of <span class="font-medium">{@total_pages}</span>
             </p>
           </div>
           <div>
@@ -1876,8 +1876,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
                     class={[
                       "relative inline-flex items-center px-4 py-2 border text-sm font-medium",
                       if(page_num == @page,
-                        do:
-                          "z-10 bg-blue-50 dark:bg-blue-900 border-blue-500 text-blue-600 dark:text-blue-200",
+                        do: "z-10 bg-blue-50 dark:bg-blue-900 border-blue-500 text-blue-600 dark:text-blue-200",
                         else:
                           "bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600"
                       )
@@ -1934,7 +1933,9 @@ defmodule PrismaticWeb.AgentRegistryLive do
   # Enhanced table helper functions
 
   defp get_agent_avatar_class("INTELLIGENCE_COMMANDER"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-  defp get_agent_avatar_class("COORDINATOR"), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+
+  defp get_agent_avatar_class("COORDINATOR"),
+    do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
 
   defp get_agent_avatar_class("TACTICAL_SQUAD"),
     do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"

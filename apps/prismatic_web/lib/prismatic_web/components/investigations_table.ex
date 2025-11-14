@@ -277,9 +277,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                 <input
                   type="checkbox"
                   phx-click={@on_select_all}
-                  checked={
-                    length(@selected_ids) == length(@investigations) && length(@investigations) > 0
-                  }
+                  checked={length(@selected_ids) == length(@investigations) && length(@investigations) > 0}
                   class="w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 rounded focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                 />
               </th>
@@ -450,8 +448,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                     class={[
                       "relative inline-flex items-center px-4 py-2 border text-sm font-medium",
                       if(page_num == @page,
-                        do:
-                          "z-10 bg-indigo-50 dark:bg-indigo-900 border-indigo-500 text-indigo-600 dark:text-indigo-200",
+                        do: "z-10 bg-indigo-50 dark:bg-indigo-900 border-indigo-500 text-indigo-600 dark:text-indigo-200",
                         else:
                           "bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600"
                       )
@@ -970,7 +967,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
       diff < 3600 -> "#{div(diff, 60)}m ago"
       diff < 86_400 -> "#{div(diff, 3600)}h ago"
       diff < 2_592_000 -> "#{div(diff, 86_400)}d ago"
-      true -> Calendar.strftime(datetime, "%Y-%m-%d")
+      true -> Calendar.strftime(datetime, "%Y-%m-%d-%H-%M-%S")
     end
   end
 end

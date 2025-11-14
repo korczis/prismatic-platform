@@ -36,6 +36,7 @@ run_test() {
             -r .aiad/lib/loader.ex \
             -r .aiad/lib/detection.ex \
             -r .aiad/lib/bootstrap.ex \
+            -r .aiad/lib/adapters.ex \
             -e "$test_code" 2>&1 | grep -q "✓"; then
     echo -e "${GREEN}✓ PASSED${NC}"
     TESTS_PASSED=$((TESTS_PASSED + 1))
@@ -398,6 +399,107 @@ run_test "Multiple bootstraps are idempotent" '
 {:ok, result3} = AIAD.Bootstrap.run(base_path: ".aiad")
 if result3.status == :ok do
   IO.puts("✓")
+else
+  IO.puts("✗")
+end
+'
+
+echo ""
+echo "═══ Adapter Tests ═══"
+echo ""
+
+# Test 31: Detect adapters
+run_test "Detect available adapters" '
+adapters = AIAD.Adapters.detect()
+if length(adapters) > 0 do
+  IO.puts("✓")
+else
+  IO.puts("✗")
+end
+'
+
+# Test 32: Export to Zed
+run_test "Export to Zed adapter" '
+{:ok, context} = AIAD.Loader.build_runtime_context(".aiad")
+{:ok, plan} = AIAD.Loader.build_merge_plan(context)
+case AIAD.Adapters.Zed.export(context, plan) do
+  {:ok, path} when is_binary(path) -> IO.puts("✓")
+  _ -> IO.puts("✗")
+end
+'
+
+# Test 33: Export to Aide
+run_test "Export to Aide adapter" '
+{:ok, context} = AIAD.Loader.build_runtime_context(".aiad")
+{:ok, plan} = AIAD.Loader.build_merge_plan(context)
+case AIAD.Adapters.Aide.export(context, plan) do
+  {:ok, path} when is_binary(path) -> IO.puts("✓")
+  _ -> IO.puts("✗")
+end
+'
+
+# Test 34: Export to Generic
+run_test "Export to Generic adapter" '
+{:ok, context} = AIAD.Loader.build_runtime_context(".aiad")
+{:ok, plan} = AIAD.Loader.build_merge_plan(context)
+case AIAD.Adapters.Generic.export(context, plan) do
+  {:ok, path} when is_binary(path) -> IO.puts("✓")
+  _ -> IO.puts("✗")
+end
+'
+
+# Test 35: Export all adapters
+run_test "Export all adapters at once" '
+{:ok, context} = AIAD.Loader.build_runtime_context(".aiad")
+{:ok, plan} = AIAD.Loader.build_merge_plan(context)
+{:ok, results} = AIAD.Adapters.export_all(context, plan)
+if results.success_count >= 1 do
+  IO.puts("✓")
+else
+  IO.puts("✗")
+end
+'
+
+# Test 36: Verify Zed export format
+run_test "Zed export has valid format" '
+if File.exists?(".zed/aiad-index.json") do
+  {:ok, content} = File.read(".zed/aiad-index.json")
+  {:ok, json} = JSON.decode(content)
+  if Map.has_key?(json, "zed_version") and Map.has_key?(json, "agents") do
+    IO.puts("✓")
+  else
+    IO.puts("✗")
+  end
+else
+  IO.puts("✗")
+end
+'
+
+# Test 37: Verify Aide export format
+run_test "Aide export has valid format" '
+if File.exists?(".aide/aiad-index.json") do
+  {:ok, content} = File.read(".aide/aiad-index.json")
+  {:ok, json} = JSON.decode(content)
+  if Map.has_key?(json, "aide_version") and Map.has_key?(json, "workflows") do
+    IO.puts("✓")
+  else
+    IO.puts("✗")
+  end
+else
+  IO.puts("✗")
+end
+'
+
+# Test 38: Verify Generic export format
+run_test "Generic export has valid format" '
+if File.exists?(".aiad/export.json") do
+  {:ok, content} = File.read(".aiad/export.json")
+  {:ok, json} = JSON.decode(content)
+  if Map.has_key?(json, "index") and Map.has_key?(json["index"], "by_role") do
+    IO.puts("✓")
+  else
+    IO.puts("✗")
+  end
 else
   IO.puts("✗")
 end

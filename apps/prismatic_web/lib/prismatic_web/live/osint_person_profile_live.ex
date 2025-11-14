@@ -15,25 +15,25 @@ defmodule PrismaticWeb.OsintPersonProfileLive do
   use PrismaticWeb, :live_view
 
   alias Phoenix.PubSub
-  alias Prismatic.OSINT.Investigation
-  alias Prismatic.OSINT.Investigations
+  alias Prismatic.OSINT.PersonProfile
+  alias Prismatic.Repo
 
   @impl true
-  def mount(%{"id" => investigation_id}, _session, socket) do
-    case Investigations.get_investigation(investigation_id) do
-      {:ok, investigation} ->
+  def mount(%{"id" => profile_id}, _session, socket) do
+    case load_investigation_data(profile_id) do
+      {:ok, profile} ->
         if connected?(socket) do
           # Subscribe to investigation updates
-          PubSub.subscribe(Prismatic.PubSub, "osint:investigations")
-          PubSub.subscribe(Prismatic.PubSub, "osint:investigation:#{investigation.investigation_id}")
+          PubSub.subscribe(Prismatic.PubSub, "investigations")
+          PubSub.subscribe(Prismatic.PubSub, "person:investigation:#{profile.id}")
         end
 
-        person_data = extract_person_data(investigation)
+        person_data = extract_person_data(profile)
 
         {:ok,
          socket
-         |> assign(:page_title, "Person Profile: #{investigation.target_name}")
-         |> assign(:investigation, investigation)
+         |> assign(:page_title, "Person Profile: #{profile.full_name}")
+         |> assign(:profile, profile)
          |> assign(:person_data, person_data)
          |> assign(:active_tab, "overview")
          |> assign(:loading, false)}
@@ -41,7 +41,7 @@ defmodule PrismaticWeb.OsintPersonProfileLive do
       {:error, _} ->
         {:ok,
          socket
-         |> put_flash(:error, "Investigation not found")
+         |> put_flash(:error, "Person profile not found")
          |> push_navigate(to: ~p"/osint/investigate")}
     end
   end
@@ -57,26 +57,44 @@ defmodule PrismaticWeb.OsintPersonProfileLive do
   end
 
   def handle_event("refresh_data", _params, socket) do
-    # Refresh person data
-    person_data = extract_person_data(socket.assigns.investigation)
+    # Reload profile from database
+    case load_investigation_data(socket.assigns.profile.id) do
+      {:ok, profile} ->
+        person_data = extract_person_data(profile)
 
-    {:noreply,
-     socket
-     |> assign(:person_data, person_data)
-     |> put_flash(:info, "Data refreshed")}
+        {:noreply,
+         socket
+         |> assign(:profile, profile)
+         |> assign(:person_data, person_data)
+         |> put_flash(:info, "Data refreshed")}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, "Failed to refresh data")}
+    end
   end
 
   @impl true
-  def handle_info({:investigation_updated, investigation_id}, socket) do
-    if socket.assigns.investigation.investigation_id == investigation_id do
-      case Investigations.get_investigation_by_investigation_id(investigation_id) do
-        {:ok, updated_investigation} ->
-          person_data = extract_person_data(updated_investigation)
+  def handle_info({:investigation_progress, profile_id, progress}, socket) do
+    if socket.assigns.profile.id == profile_id do
+      # Update progress indicator
+      {:noreply, assign(socket, :progress, progress)}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_info({:investigation_completed, profile_id, _metadata}, socket) do
+    if socket.assigns.profile.id == profile_id do
+      # Reload profile with completed data
+      case load_investigation_data(profile_id) do
+        {:ok, profile} ->
+          person_data = extract_person_data(profile)
 
           {:noreply,
            socket
-           |> assign(:investigation, updated_investigation)
-           |> assign(:person_data, person_data)}
+           |> assign(:profile, profile)
+           |> assign(:person_data, person_data)
+           |> put_flash(:info, "Investigation completed")}
 
         {:error, _} ->
           {:noreply, socket}
@@ -86,108 +104,104 @@ defmodule PrismaticWeb.OsintPersonProfileLive do
     end
   end
 
-  def handle_info({:person_data_updated, investigation_id, data_type}, socket) do
-    if socket.assigns.investigation.investigation_id == investigation_id do
-      # Update specific data section
-      updated_person_data =
-        Map.update!(socket.assigns.person_data, data_type, fn existing ->
-          Map.put(existing, :updated_at, DateTime.utc_now())
-        end)
-
-      {:noreply,
-       socket
-       |> assign(:person_data, updated_person_data)
-       |> push_event("data_updated", %{type: data_type})}
-    else
-      {:noreply, socket}
-    end
+  def handle_info(_message, socket) do
+    {:noreply, socket}
   end
 
   # Private Functions
 
-  defp extract_person_data(%Investigation{} = investigation) do
-    results = get_in(investigation.metadata, ["results"]) || %{}
+  defp load_investigation_data(profile_id) when is_binary(profile_id) do
+    case Repo.get(PersonProfile, profile_id) do
+      nil ->
+        {:error, :not_found}
 
-    %{
-      basic_info: extract_basic_info(investigation, results),
-      political: extract_political_data(results),
-      business: extract_business_data(results),
-      legal: extract_legal_data(results),
-      property: extract_property_data(results),
-      media: extract_media_data(results),
-      social: extract_social_data(results),
-      relationships: extract_relationships(results)
-    }
+      profile ->
+        # Preload all associations
+        loaded_profile =
+          Repo.preload(profile, [
+            :business_connections,
+            :property_ownerships,
+            :court_involvements,
+            :media_mentions,
+            :political_activities,
+            :financial_declarations,
+            :timeline_events,
+            :evidence,
+            :related_persons,
+            :alerts
+          ])
+
+        {:ok, loaded_profile}
+    end
   end
 
-  defp extract_basic_info(investigation, results) do
+  defp extract_person_data(%PersonProfile{} = profile) do
     %{
-      name: investigation.target_name,
-      aliases: get_in(results, ["aliases"]) || [],
-      birth_date: get_in(results, ["birth_date"]),
-      location: investigation.target_location,
-      photos: get_in(results, ["photos"]) || [],
-      occupation: get_in(results, ["occupation"]),
-      education: get_in(results, ["education"]) || []
+      basic_info: %{
+        name: profile.full_name,
+        first_name: profile.first_name,
+        last_name: profile.last_name,
+        birth_name: profile.birth_name,
+        birth_date: profile.date_of_birth,
+        birth_place: profile.birth_place,
+        nationality: profile.nationality || [],
+        rodne_cislo: profile.rodne_cislo,
+        occupation: profile.occupation,
+        employer: profile.employer,
+        education: profile.education || [],
+        bio_summary: profile.bio_summary,
+        public_profile_url: profile.public_profile_url,
+        social_media_links: profile.social_media_links || %{}
+      },
+      political: %{
+        party: profile.political_party,
+        position: profile.political_position,
+        parliamentary_status: profile.parliamentary_status,
+        elected_date: profile.elected_date,
+        activities: profile.political_activities || []
+      },
+      business: %{
+        connections: profile.business_connections || [],
+        total_count: length(profile.business_connections || [])
+      },
+      legal: %{
+        court_cases: profile.court_involvements || [],
+        total_count: length(profile.court_involvements || [])
+      },
+      property: %{
+        ownerships: profile.property_ownerships || [],
+        total_count: length(profile.property_ownerships || [])
+      },
+      media: %{
+        mentions: profile.media_mentions || [],
+        total_count: length(profile.media_mentions || [])
+      },
+      financial: %{
+        declarations: profile.financial_declarations || [],
+        total_count: length(profile.financial_declarations || [])
+      },
+      timeline: %{
+        events: profile.timeline_events || [],
+        total_count: length(profile.timeline_events || [])
+      },
+      evidence: %{
+        items: profile.evidence || [],
+        total_count: length(profile.evidence || [])
+      },
+      relationships: %{
+        related_persons: profile.related_persons || [],
+        total_count: length(profile.related_persons || [])
+      },
+      alerts: %{
+        items: profile.alerts || [],
+        total_count: length(profile.alerts || [])
+      },
+      investigation: %{
+        status: profile.investigation_status,
+        risk_score: profile.risk_score,
+        confidence_score: profile.confidence_score
+      }
     }
-  end
-
-  defp extract_political_data(results) do
-    %{
-      party: get_in(results, ["political", "party"]),
-      party_history: get_in(results, ["political", "party_history"]) || [],
-      positions: get_in(results, ["political", "positions"]) || [],
-      elections: get_in(results, ["political", "elections"]) || [],
-      voting_record: get_in(results, ["political", "voting_record"]) || []
-    }
-  end
-
-  defp extract_business_data(results) do
-    %{
-      companies: get_in(results, ["business", "companies"]) || [],
-      roles: get_in(results, ["business", "roles"]) || [],
-      ownership: get_in(results, ["business", "ownership"]) || [],
-      board_memberships: get_in(results, ["business", "board_memberships"]) || [],
-      financial_interests: get_in(results, ["business", "financial_interests"]) || []
-    }
-  end
-
-  defp extract_legal_data(results) do
-    %{
-      court_cases: get_in(results, ["legal", "court_cases"]) || [],
-      isir_proceedings: get_in(results, ["legal", "isir_proceedings"]) || [],
-      enforcement: get_in(results, ["legal", "enforcement"]) || [],
-      judgments: get_in(results, ["legal", "judgments"]) || []
-    }
-  end
-
-  defp extract_property_data(results) do
-    %{
-      real_estate: get_in(results, ["property", "real_estate"]) || [],
-      vehicles: get_in(results, ["property", "vehicles"]) || [],
-      assets: get_in(results, ["property", "assets"]) || []
-    }
-  end
-
-  defp extract_media_data(results) do
-    %{
-      news_mentions: get_in(results, ["media", "news"]) || [],
-      interviews: get_in(results, ["media", "interviews"]) || [],
-      press_releases: get_in(results, ["media", "press_releases"]) || [],
-      publications: get_in(results, ["media", "publications"]) || []
-    }
-  end
-
-  defp extract_social_data(results) do
-    %{
-      profiles: get_in(results, ["social", "profiles"]) || [],
-      posts: get_in(results, ["social", "posts"]) || [],
-      connections: get_in(results, ["social", "connections"]) || []
-    }
-  end
-
-  defp extract_relationships(results) do
-    get_in(results, ["relationships"]) || []
   end
 
   # Template Helper Functions

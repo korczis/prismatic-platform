@@ -64,6 +64,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
 
   # Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -79,6 +80,8 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     Logger.info(
       "[RealtimeIntelligenceGenerator] Started - Broadcasting real intelligence every #{@interval}ms"
@@ -101,12 +104,14 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast(:generate_intelligence, state) do
     broadcast_all_intelligence(state)
     {:noreply, %{state | event_count: state.event_count + 1}}
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:generate_intelligence, state) do
     broadcast_all_intelligence(state)
     schedule_next_generation()
@@ -493,20 +498,37 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
   # === Helper Functions ===
 
   defp get_system_load do
-    # Get system load from Erlang statistics
-    {input, output} = :erlang.statistics(:io)
+    try do
+      # Get system load from Erlang statistics
+      # :erlang.statistics(:io) returns {{:input, InBytes}, {:output, OutBytes}}
+      {{:input, input_bytes}, {:output, output_bytes}} = :erlang.statistics(:io)
 
-    # Calculate rough load based on I/O and process count
-    process_count = :erlang.system_info(:process_count)
-    max_processes = :erlang.system_info(:process_limit)
+      # Calculate rough load based on I/O and process count
+      process_count = :erlang.system_info(:process_count)
+      max_processes = :erlang.system_info(:process_limit)
 
-    # Combine I/O rate and process utilization for load estimate
-    io_rate = input + output
-    process_utilization = process_count / max_processes * 100
+      # Combine I/O rate and process utilization for load estimate
+      io_rate = input_bytes + output_bytes
+      process_utilization = process_count / max_processes * 100
 
-    # Simple heuristic: weight I/O rate and process utilization
-    load = min(100, Float.round((io_rate / 10000 + process_utilization) / 2, 1))
-    max(0, load)
+      # Simple heuristic: weight I/O rate and process utilization
+      load = min(100, Float.round((io_rate / 10_000 + process_utilization) / 2, 1))
+      max(0, load)
+    rescue
+      e in ArithmeticError ->
+        Logger.warning(
+          "[Intelligence] Failed to calculate system load (ArithmeticError): #{inspect(e)}"
+        )
+
+        # Fallback to process-based load only
+        process_count = :erlang.system_info(:process_count)
+        max_processes = :erlang.system_info(:process_limit)
+        Float.round(process_count / max_processes * 100, 1)
+
+      e ->
+        Logger.warning("[Intelligence] Unexpected error calculating system load: #{inspect(e)}")
+        0.0
+    end
   end
 
   defp get_registry_count(pid) do

@@ -99,7 +99,7 @@ defmodule Prismatic.LLM.ContextWindowTruncationTest do
       config = %{max_context_tokens: 4000}
 
       # Should handle empty list
-      assert length(empty_conversation.context_window) == 0
+      assert Enum.empty?(empty_conversation.context_window)
 
       # Test single message
       single_message = [%{role: "system", content: "Hello"}]

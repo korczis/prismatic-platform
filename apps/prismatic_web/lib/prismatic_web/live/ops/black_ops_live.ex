@@ -223,8 +223,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                       class={[
                         "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
                         if(@selected_category == category,
-                          do:
-                            "bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-100 font-medium",
+                          do: "bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-100 font-medium",
                           else:
                             "bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
                         )
@@ -239,8 +238,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                     class={[
                       "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
                       if(@selected_category == :all,
-                        do:
-                          "bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-100 font-medium",
+                        do: "bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-100 font-medium",
                         else:
                           "bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
                       )

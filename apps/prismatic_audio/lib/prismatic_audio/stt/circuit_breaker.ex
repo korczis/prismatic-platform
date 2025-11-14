@@ -33,6 +33,7 @@ defmodule PrismaticAudio.STT.CircuitBreaker do
 
   # Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     provider = Keyword.fetch!(opts, :provider)
     GenServer.start_link(__MODULE__, provider, name: via_tuple(provider))
@@ -53,6 +54,8 @@ defmodule PrismaticAudio.STT.CircuitBreaker do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(provider) do
     state = %__MODULE__{
       provider: provider,
@@ -67,6 +70,8 @@ defmodule PrismaticAudio.STT.CircuitBreaker do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:call, fun}, _from, %{state: :open} = state) do
     if should_attempt_reset?(state) do
       # Transition to half_open and try the call
@@ -86,6 +91,7 @@ defmodule PrismaticAudio.STT.CircuitBreaker do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast(:reset, state) do
     {:noreply, %{state | state: :closed, failures: [], consecutive_successes: 0}}
   end

@@ -463,10 +463,8 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
                       "w-full text-left p-3 rounded-lg transition-all",
                       "flex items-start space-x-3",
                       if(@selected_operation && @selected_operation.id == operation.id,
-                        do:
-                          "bg-blue-50 dark:bg-blue-900 border-2 border-blue-500 dark:border-blue-400 shadow-lg",
-                        else:
-                          "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
+                        do: "bg-blue-50 dark:bg-blue-900 border-2 border-blue-500 dark:border-blue-400 shadow-lg",
+                        else: "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
                       )
                     ]}
                   >

@@ -283,13 +283,17 @@ defmodule PrismaticStorage.Metrics do
   # Private functions
 
   defp get_adapter_name(adapter) do
-    # Use the adapter's module name
-    adapter.__struct__
-    |> Module.split()
-    |> List.last()
-    |> String.downcase()
-    |> String.to_atom()
+    # SECURITY: Use adapter's module name (known adapters registered at compile-time)
+    adapter_name =
+      adapter.__struct__
+      |> Module.split()
+      |> List.last()
+      |> String.downcase()
+
+    # Try to convert to existing atom (adapters pre-registered)
+    String.to_existing_atom(adapter_name)
   rescue
+    # ArgumentError if atom doesn't exist OR any other error from __struct__
     _ -> :unknown
   end
 

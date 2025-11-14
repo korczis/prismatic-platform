@@ -1,0 +1,281 @@
+# AIAD Runtime Manifest
+#
+# Extends manifest.toml with runtime-specific configuration for
+# agent orchestration, MCP integration, PubSub topics, and feature flags.
+#
+# Version: 1.0.0
+# Status: Production Ready
+
+version: 1
+extends: "manifest.toml"  # Inherits base configuration
+
+# Runtime agents with operational metadata
+agents:
+  - id: "supreme.orchestrator"
+    role: supreme
+    capabilities:
+      - "coordination"
+      - "policy_enforce"
+      - "audit"
+    priority: 100
+    authority: 100
+    topics_pub:
+      - "blackboard:control"
+      - "ir:telemetry"
+      - "aiad:workflow"
+    topics_sub:
+      - "mcp:status"
+      - "quality:reports"
+      - "agent:status"
+    mcp_required: true
+    health_check_interval_ms: 5000
+    max_inflight: 64
+    restart_strategy: "transient"
+
+  - id: "tactical.reconciler"
+    role: tactical
+    capabilities:
+      - "reasoning"
+      - "merge"
+      - "repair"
+    priority: 70
+    authority: 70
+    topics_pub:
+      - "ir:update"
+      - "ir:conflict"
+      - "bb:merge"
+    topics_sub:
+      - "bb:shared_knowledge"
+      - "mcp:reasoning"
+    mcp_required: true
+    health_check_interval_ms: 10000
+    max_inflight: 32
+    restart_strategy: "transient"
+
+  # Placeholder for specialist agents (dynamically registered)
+  - id: "specialist.*"
+    role: specialist
+    priority: 50
+    authority: 50
+    topics_pub:
+      - "specialist:*"
+    topics_sub:
+      - "blackboard:*"
+    mcp_required: false
+    health_check_interval_ms: 30000
+    max_inflight: 16
+    restart_strategy: "temporary"
+
+# MCP server endpoints
+mcp:
+  - name: "prismatic-mcp"
+    endpoint: "http://localhost:4000/api/mcp"
+    health: required
+    priority: 1
+    tools:
+      - "blackboard.*"
+      - "compile_check"
+      - "agent_status"
+      - "platform_health"
+    timeout_ms: 5000
+    circuit_breaker: "mcp_breaker"
+
+  - name: "filesystem"
+    endpoint: "stdio://mcp-filesystem"
+    health: required
+    priority: 3
+    tools:
+      - "read_file"
+      - "write_file"
+      - "list_directory"
+    timeout_ms: 3000
+    circuit_breaker: "mcp_breaker"
+
+  - name: "reasoning"
+    endpoint: "stdio://mcp-reasoning"
+    health: optional
+    priority: 2
+    tools:
+      - "infer"
+      - "reason"
+      - "validate_logic"
+    timeout_ms: 30000
+    circuit_breaker: "ir_inference_breaker"
+
+# Blackboard PubSub topics
+blackboard:
+  topics:
+    - name: "shared_knowledge"
+      retention_ms: 60000
+      qos: "at_least_once"
+      codec: "json_v1"
+      subscribers:
+        - "tactical.reconciler"
+        - "specialist.*"
+
+    - name: "reasoning"
+      retention_ms: 120000
+      qos: "at_least_once"
+      codec: "json_v1"
+      subscribers:
+        - "tactical.reconciler"
+        - "supreme.orchestrator"
+
+    - name: "conflicts"
+      retention_ms: 300000
+      qos: "never_drop"
+      codec: "json_v1"
+      subscribers:
+        - "supreme.orchestrator"
+
+    - name: "control"
+      retention_ms: 30000
+      qos: "at_least_once"
+      codec: "json_v1"
+      subscribers:
+        - "tactical.*"
+        - "specialist.*"
+
+# UI routes for LiveView dashboards
+ui:
+  routes:
+    - path: "/admin/overview"
+      component: "AIAD.OverviewLive"
+      topics:
+        - "aiad:workflow"
+        - "registry:health"
+
+    - path: "/admin/reasoning"
+      component: "AIAD.ReasoningLive"
+      topics:
+        - "ir:telemetry"
+        - "ir:update"
+        - "ir:conflict"
+
+    - path: "/admin/blackboard"
+      component: "AIAD.BlackboardLive"
+      topics:
+        - "bb:*"
+
+    - path: "/admin/mcp"
+      component: "AIAD.MCPLive"
+      topics:
+        - "mcp:*"
+
+    - path: "/admin/quality"
+      component: "AIAD.QualityLive"
+      topics:
+        - "quality:*"
+
+# Feature flags for gradual rollout
+feature_flags:
+  # Reasoning features
+  external_inference_enabled: true
+  coherence_auto_repair: true
+  adaptive_batching: true
+
+  # MCP features
+  mcp_circuit_breakers: true
+  mcp_health_probes: true
+  mcp_telemetry: true
+
+  # Blackboard features
+  crdt_conflict_resolution: true
+  blackboard_snapshots: true
+
+  # UI features
+  real_time_dashboards: true
+  cross_link_events: true
+
+  # Operational features
+  context_persistence: true
+  workflow_orchestration: true
+  policy_enforcement: true
+
+# Runtime configuration
+runtime:
+  # Supervisor strategy
+  supervisor:
+    strategy: "one_for_one"
+    max_restarts: 5
+    max_seconds: 60
+
+  # ETS tables
+  ets_tables:
+    - name: "aiad_registry"
+      type: "set"
+      access: "public"
+      compressed: true
+
+    - name: "aiad_cache"
+      type: "set"
+      access: "public"
+      compressed: true
+
+    - name: "aiad_telemetry"
+      type: "ordered_set"
+      access: "public"
+      compressed: false  # For time-series data
+
+  # GenServer pools
+  pools:
+    workflow_engine:
+      size: 4
+      overflow: 8
+
+    telemetry_bus:
+      size: 2
+      overflow: 4
+
+# SLO targets
+slos:
+  # Workflow SLOs
+  startup_duration_ms: 5000
+  reasoning_cycle_ms: 5000
+  audit_duration_ms: 120000
+  shutdown_duration_ms: 10000
+
+  # Performance SLOs
+  ir_p95_latency_ms: 300
+  ir_p99_latency_ms: 600
+  blackboard_convergence_ms: 2000
+  ui_render_ms: 1000
+
+  # Reliability SLOs
+  coherence_index_min: 0.92
+  coherence_alert_threshold: 0.88
+  mcp_error_rate_max: 0.05
+  mcp_breaker_open_threshold: 0.10
+
+  # Throughput SLOs
+  reasoning_throughput_min_per_min: 12
+  blackboard_throughput_min_per_min: 5000
+
+# Monitoring configuration
+monitoring:
+  telemetry_enabled: true
+  metrics_export_interval_ms: 60000
+  snapshot_interval_ms: 600000  # 10 minutes
+
+  # Alert channels
+  alert_channels:
+    - name: "pager"
+      type: "pagerduty"
+      severity: ["critical", "high"]
+
+    - name: "monitoring"
+      type: "slack"
+      severity: ["warning", "info"]
+
+  # Health check
+  health_check:
+    enabled: true
+    interval_ms: 30000
+    timeout_ms: 5000
+
+# Metadata
+metadata:
+  created: "2025-11-11"
+  updated: "2025-11-11"
+  version: "1.0.0"
+  schema_version: "1.0.0"

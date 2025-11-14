@@ -1,0 +1,380 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aiad.dev/schemas/registry.schema.json",
+  "title": "AIAD Runtime Registry Schema",
+  "description": "Schema for AIAD runtime agent registry with health monitoring",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["version", "timestamp", "agents", "mcp", "health"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Registry schema version"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Registry snapshot timestamp (ISO 8601)"
+    },
+    "agents": {
+      "type": "array",
+      "description": "Registered agents with runtime state",
+      "items": {
+        "$ref": "#/definitions/agent"
+      }
+    },
+    "mcp": {
+      "type": "object",
+      "description": "MCP server health and metrics",
+      "additionalProperties": {
+        "$ref": "#/definitions/mcp_server"
+      }
+    },
+    "health": {
+      "type": "object",
+      "description": "Global system health metrics",
+      "required": ["coherence_idx", "entropy_avg", "convergence_ms_p95"],
+      "properties": {
+        "coherence_idx": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Global coherence index"
+        },
+        "entropy_avg": {
+          "type": "number",
+          "minimum": 0.0,
+          "description": "Average entropy across epistemic graph"
+        },
+        "convergence_ms_p95": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "P95 convergence time in milliseconds"
+        },
+        "active_agents": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of active agents"
+        },
+        "total_agents": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total registered agents"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional registry metadata",
+      "properties": {
+        "node": {
+          "type": "string",
+          "description": "Erlang node name"
+        },
+        "instance_id": {
+          "type": "string",
+          "description": "Unique instance identifier"
+        },
+        "uptime_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "System uptime in milliseconds"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "agent": {
+      "type": "object",
+      "required": ["id", "pid", "node", "state", "uptime_ms", "inflight"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+          "description": "Agent identifier (e.g., supreme.orchestrator)",
+          "examples": ["supreme.orchestrator", "tactical.reconciler", "specialist.osint"]
+        },
+        "pid": {
+          "type": "string",
+          "pattern": "^<\\d+\\.\\d+\\.\\d+>$",
+          "description": "Erlang process ID",
+          "examples": ["<0.123.0>", "<0.456.1>"]
+        },
+        "node": {
+          "type": "string",
+          "description": "Erlang node name",
+          "examples": ["prismatic@localhost", "prismatic-prod-01@10.0.1.5"]
+        },
+        "state": {
+          "type": "string",
+          "enum": ["running", "degraded", "stopped", "restarting"],
+          "description": "Agent runtime state"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["supreme", "tactical", "specialist", "background"],
+          "description": "Agent role classification"
+        },
+        "authority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Agent authority level (0-100)"
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Scheduling priority"
+        },
+        "uptime_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Agent uptime in milliseconds"
+        },
+        "inflight": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of in-flight operations"
+        },
+        "total_operations": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total operations processed"
+        },
+        "error_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total errors encountered"
+        },
+        "last_error": {
+          "type": ["object", "null"],
+          "description": "Most recent error details",
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "stack_trace": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "health": {
+          "type": "object",
+          "description": "Agent-specific health metrics",
+          "properties": {
+            "last_heartbeat": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "response_time_ms_p95": {
+              "type": "number",
+              "minimum": 0
+            },
+            "success_rate": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0
+            },
+            "memory_mb": {
+              "type": "number",
+              "minimum": 0
+            },
+            "cpu_percent": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "topics": {
+          "type": "object",
+          "description": "PubSub topic subscriptions",
+          "properties": {
+            "publishing": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "subscribed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "mcp_server": {
+      "type": "object",
+      "required": ["status", "latency_ms_p95", "error_rate", "circuit"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["healthy", "degraded", "unhealthy", "not_loaded"],
+          "description": "MCP server health status"
+        },
+        "latency_ms_p95": {
+          "type": "number",
+          "minimum": 0,
+          "description": "P95 latency in milliseconds"
+        },
+        "latency_ms_p99": {
+          "type": "number",
+          "minimum": 0,
+          "description": "P99 latency in milliseconds"
+        },
+        "error_rate": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Error rate (0.0-1.0)"
+        },
+        "circuit": {
+          "type": "string",
+          "enum": ["closed", "open", "half_open"],
+          "description": "Circuit breaker state"
+        },
+        "total_requests": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total requests processed"
+        },
+        "failed_requests": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Failed requests"
+        },
+        "last_request": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "Timestamp of last request"
+        },
+        "uptime_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Server uptime in milliseconds"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "version": 1,
+      "timestamp": "2025-11-11T18:30:00.000Z",
+      "agents": [
+        {
+          "id": "supreme.orchestrator",
+          "pid": "<0.123.0>",
+          "node": "prismatic@localhost",
+          "state": "running",
+          "role": "supreme",
+          "authority": 100,
+          "priority": 100,
+          "uptime_ms": 3600000,
+          "inflight": 4,
+          "total_operations": 1523,
+          "error_count": 0,
+          "last_error": null,
+          "health": {
+            "last_heartbeat": "2025-11-11T18:29:55.000Z",
+            "response_time_ms_p95": 45.2,
+            "success_rate": 1.0,
+            "memory_mb": 128.5,
+            "cpu_percent": 12.3
+          },
+          "topics": {
+            "publishing": ["blackboard:control", "ir:telemetry"],
+            "subscribed": ["mcp:status", "quality:reports"]
+          }
+        },
+        {
+          "id": "tactical.reconciler",
+          "pid": "<0.456.0>",
+          "node": "prismatic@localhost",
+          "state": "running",
+          "role": "tactical",
+          "authority": 70,
+          "priority": 70,
+          "uptime_ms": 3580000,
+          "inflight": 12,
+          "total_operations": 8472,
+          "error_count": 3,
+          "last_error": {
+            "timestamp": "2025-11-11T17:15:30.000Z",
+            "reason": "inference_timeout",
+            "stack_trace": ["Prismatic.Agents.IR.infer/2", "Prismatic.CoherenceAudit.run/1"]
+          },
+          "health": {
+            "last_heartbeat": "2025-11-11T18:29:50.000Z",
+            "response_time_ms_p95": 285.7,
+            "success_rate": 0.9996,
+            "memory_mb": 256.8,
+            "cpu_percent": 35.2
+          },
+          "topics": {
+            "publishing": ["ir:update", "ir:conflict", "bb:merge"],
+            "subscribed": ["bb:shared_knowledge", "mcp:reasoning"]
+          }
+        }
+      ],
+      "mcp": {
+        "prismatic-mcp": {
+          "status": "healthy",
+          "latency_ms_p95": 125.3,
+          "latency_ms_p99": 287.4,
+          "error_rate": 0.002,
+          "circuit": "closed",
+          "total_requests": 15234,
+          "failed_requests": 30,
+          "last_request": "2025-11-11T18:29:58.000Z",
+          "uptime_ms": 3600000
+        },
+        "filesystem": {
+          "status": "healthy",
+          "latency_ms_p95": 45.2,
+          "latency_ms_p99": 102.8,
+          "error_rate": 0.0,
+          "circuit": "closed",
+          "total_requests": 8472,
+          "failed_requests": 0,
+          "last_request": "2025-11-11T18:29:57.000Z",
+          "uptime_ms": 3600000
+        },
+        "reasoning": {
+          "status": "degraded",
+          "latency_ms_p95": 845.7,
+          "latency_ms_p99": 1523.4,
+          "error_rate": 0.08,
+          "circuit": "half_open",
+          "total_requests": 1234,
+          "failed_requests": 98,
+          "last_request": "2025-11-11T18:28:30.000Z",
+          "uptime_ms": 3500000
+        }
+      },
+      "health": {
+        "coherence_idx": 0.94,
+        "entropy_avg": 0.35,
+        "convergence_ms_p95": 1523,
+        "active_agents": 2,
+        "total_agents": 2
+      },
+      "metadata": {
+        "node": "prismatic@localhost",
+        "instance_id": "inst-001",
+        "uptime_ms": 3600000
+      }
+    }
+  ]
+}

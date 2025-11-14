@@ -21,6 +21,7 @@ defmodule PrismaticWeb.AgentRegistryController do
   - status: Filter by status
   - search: Search by name, specialization, or capabilities
   """
+  @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, params) do
     agents =
       case params do
@@ -66,6 +67,7 @@ defmodule PrismaticWeb.AgentRegistryController do
 
   GET /agents/:id
   """
+  @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, %{"id" => id}) do
     case AgentRegistry.get_agent(id) do
       nil ->

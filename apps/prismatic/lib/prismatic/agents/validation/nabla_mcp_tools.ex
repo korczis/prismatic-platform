@@ -496,8 +496,43 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
     confidence_intervals = Map.get(params, "confidence_intervals", [0.68, 0.95, 0.99])
     samples = Map.get(params, "samples", 10_000)
 
-    # Convert string uncertainty types to atoms
-    uncertainty_types_atoms = Enum.map(uncertainty_types, &String.to_atom/1)
+    # SECURITY: Validate and convert uncertainty types with whitelist (fixes String.to_atom memory safety)
+    uncertainty_types_atoms =
+      Enum.flat_map(uncertainty_types, fn type_str ->
+        type_normalized = String.downcase(to_string(type_str))
+
+        case type_normalized do
+          "aleatory" ->
+            [:aleatory]
+
+          "epistemic" ->
+            [:epistemic]
+
+          "model" ->
+            [:model]
+
+          "measurement" ->
+            [:measurement]
+
+          "ontological" ->
+            [:ontological]
+
+          other ->
+            Logger.warning("Invalid uncertainty type rejected: #{other}",
+              mcp_tool: "quantify_uncertainty",
+              validation: "uncertainty_types",
+              security: "atom_exhaustion_prevention"
+            )
+
+            []
+        end
+      end)
+
+    # Fallback to defaults if validation produced empty list
+    uncertainty_types_atoms =
+      if Enum.empty?(uncertainty_types_atoms),
+        do: [:aleatory, :epistemic, :model, :measurement],
+        else: uncertainty_types_atoms
 
     task = %{
       type: "quantify_uncertainty",
@@ -595,8 +630,46 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
     calibration_bins = Map.get(params, "calibration_bins", 10)
     bootstrap_samples = Map.get(params, "bootstrap_samples", 1000)
 
-    # Convert string analysis types to atoms
-    analysis_types_atoms = Enum.map(analysis_types, &String.to_atom/1)
+    # SECURITY: Validate and convert analysis types with whitelist (fixes String.to_atom memory safety)
+    analysis_types_atoms =
+      Enum.flat_map(analysis_types, fn type_str ->
+        type_normalized = String.downcase(to_string(type_str))
+
+        case type_normalized do
+          "calibration" ->
+            [:calibration]
+
+          "overconfidence" ->
+            [:overconfidence]
+
+          "underconfidence" ->
+            [:underconfidence]
+
+          "reliability" ->
+            [:reliability]
+
+          "accuracy" ->
+            [:accuracy]
+
+          "discrimination" ->
+            [:discrimination]
+
+          other ->
+            Logger.warning("Invalid analysis type rejected: #{other}",
+              mcp_tool: "meta_analysis",
+              validation: "analysis_types",
+              security: "atom_exhaustion_prevention"
+            )
+
+            []
+        end
+      end)
+
+    # Fallback to defaults if validation produced empty list
+    analysis_types_atoms =
+      if Enum.empty?(analysis_types_atoms),
+        do: [:calibration, :overconfidence, :underconfidence, :reliability],
+        else: analysis_types_atoms
 
     task = %{
       type: "meta_analysis",

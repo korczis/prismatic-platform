@@ -58,6 +58,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
 
   ## Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -123,6 +124,8 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   ## Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     Logger.info("[MCPDecoupling] Initializing search indexing cascade prevention")
 
@@ -141,6 +144,8 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:enable, _from, state) do
     Logger.info("[MCPDecoupling] Protection ENABLED")
     {:reply, :ok, %{state | enabled: true}}
@@ -294,6 +299,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:track_indexing, frame_id, update_type}, state) do
     now = System.monotonic_time(:millisecond)
 
@@ -323,6 +329,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info({:debounce_flush, frame_id}, state) do
     # Flush pending updates for this frame
     case Map.get(state.pending_updates, frame_id) do

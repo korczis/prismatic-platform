@@ -12,15 +12,21 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   - Early stopping detection
   - Distributed training coordination
   """
-
   use GenServer
 
   alias PrismaticWeb.Ops.AuditStore
 
   require Logger
+  # Valid event types for cognitive operations (prevents atom table exhaustion)
+  @valid_event_types ~w(
+    execution_started execution_completed execution_failed
+    metrics_updated convergence_detected optimization_applied
+    resource_allocated resource_deallocated
+  )
 
   # Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -112,6 +118,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     state = %{
       executions: %{},
@@ -124,6 +131,8 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:start_execution, operation_id, executor_id, parameters}, _from, state) do
     execution_id = generate_execution_id()
 
@@ -186,6 +195,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:update_progress, execution_id, stage_name, progress_data}, state) do
     case Map.get(state.executions, execution_id) do
       nil ->
@@ -378,8 +388,18 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "cognitive_ops:executions",
-      {String.to_atom(event_type), data}
+      {safe_string_to_event_type(event_type), data}
     )
+  end
+
+  # Safe event type conversion to prevent atom table exhaustion
+  defp safe_string_to_event_type(event_type) when event_type in @valid_event_types do
+    String.to_existing_atom(event_type)
+  end
+
+  defp safe_string_to_event_type(_invalid_event_type) do
+    # Default fallback event type
+    :execution_unknown
   end
 
   defp detect_convergence(metrics_history, _current_metrics) do

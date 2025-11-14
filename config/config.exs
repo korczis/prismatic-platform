@@ -67,16 +67,16 @@ config :libcluster,
     ]
   ]
 
+config :logger, :console,
+  format: "$time $metadata[$level] $message\n",
+  metadata: []
+
 # Configures Elixir's Logger
 config :logger,
-  backends: [:console],
   level: :debug,
   compile_time_purge_matching: [
     [level_lower_than: :debug]
   ]
-
-# metadata: [] # Temporarily disabled due to Elixir 1.18 compatibility issue
-# Metadata should be added at runtime by the code that's logging
 
 # Register text/event-stream MIME type for SSE endpoints
 config :mime, :types, %{

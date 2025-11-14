@@ -103,6 +103,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   @doc """
   Start the orchestrator GenServer.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -160,11 +161,24 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   ## Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Initialize ETS table for fast result lookup
     :ets.new(:osint_investigations, [:set, :named_table, :public, read_concurrency: true])
 
-    Logger.info("OSINT Investigation Orchestrator started")
+    Logger.info("[InvestigationOrchestrator] Orchestrator started successfully",
+      ets_table: :osint_investigations,
+      read_concurrency: true,
+      module: __MODULE__
+    )
+
+    # Emit telemetry for orchestrator startup
+    :telemetry.execute(
+      [:prismatic, :osint, :orchestrator, :started],
+      %{count: 1, timestamp: System.system_time(:millisecond)},
+      %{module: __MODULE__}
+    )
 
     {:ok,
      %{
@@ -175,8 +189,20 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:start_investigation, params}, _from, state) do
     investigation_id = generate_investigation_id(params.type)
+    start_time = System.monotonic_time(:millisecond)
+
+    Logger.info("[InvestigationOrchestrator] Starting new investigation",
+      investigation_id: investigation_id,
+      type: params[:type],
+      target: params[:target],
+      operation_profile: params[:operation_profile] || :balanced,
+      priority: params[:priority] || :normal,
+      active_count: state.active_count
+    )
 
     case validate_investigation_params(params) do
       {:ok, validated_params} ->
@@ -212,9 +238,47 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
             total_count: state.total_count + 1
         }
 
+        # Emit telemetry for investigation started
+        duration_ms = System.monotonic_time(:millisecond) - start_time
+
+        :telemetry.execute(
+          [:prismatic, :osint, :investigation, :started],
+          %{count: 1, duration_ms: duration_ms, active_count: new_state.active_count},
+          %{
+            investigation_id: investigation_id,
+            type: investigation.type,
+            operation_profile: investigation.operation_profile,
+            priority: investigation.priority
+          }
+        )
+
+        Logger.info("[InvestigationOrchestrator] Investigation created successfully",
+          investigation_id: investigation_id,
+          type: investigation.type,
+          active_count: new_state.active_count,
+          total_count: new_state.total_count,
+          duration_ms: duration_ms
+        )
+
         {:reply, {:ok, investigation_id}, new_state}
 
       {:error, reason} ->
+        duration_ms = System.monotonic_time(:millisecond) - start_time
+
+        Logger.error("[InvestigationOrchestrator] Investigation validation failed",
+          investigation_id: investigation_id,
+          error: inspect(reason),
+          params: inspect(params),
+          duration_ms: duration_ms
+        )
+
+        # Emit telemetry for validation failure
+        :telemetry.execute(
+          [:prismatic, :osint, :investigation, :validation_failed],
+          %{count: 1, duration_ms: duration_ms},
+          %{error: reason, type: params[:type]}
+        )
+
         {:reply, {:error, reason}, state}
     end
   end
@@ -314,6 +378,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info({:execute_investigation, investigation_id}, state) do
     case Map.get(state.investigations, investigation_id) do
       nil ->
@@ -417,10 +482,21 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   def handle_info({:correlate_results, investigation_id}, state) do
     case Map.get(state.investigations, investigation_id) do
       nil ->
+        Logger.warning(
+          "[InvestigationOrchestrator] Cannot correlate results - investigation not found",
+          investigation_id: investigation_id
+        )
+
         {:noreply, state}
 
       investigation ->
-        Logger.info("Correlating results for investigation #{investigation_id}")
+        start_time = System.monotonic_time(:millisecond)
+
+        Logger.info("[InvestigationOrchestrator] Starting result correlation",
+          investigation_id: investigation_id,
+          source_count: map_size(investigation.source_results),
+          type: investigation.type
+        )
 
         updated_investigation = update_investigation_state(investigation, :correlating, 91)
 
@@ -429,6 +505,8 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
         # Calculate confidence scores
         results_with_confidence = calculate_confidence_scores(correlated_results)
+
+        correlation_duration_ms = System.monotonic_time(:millisecond) - start_time
 
         # Complete investigation
         final_investigation = %{
@@ -457,6 +535,44 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
             :millisecond
           )
 
+        # Count successful vs failed sources
+        {successful_sources, failed_sources} =
+          Enum.reduce(final_investigation.source_results, {0, 0}, fn
+            {_source, {:ok, _data}}, {success, fail} -> {success + 1, fail}
+            {_source, _error}, {success, fail} -> {success, fail + 1}
+          end)
+
+        Logger.info("[InvestigationOrchestrator] Investigation completed successfully",
+          investigation_id: investigation_id,
+          type: final_investigation.type,
+          total_duration_ms: duration_ms,
+          correlation_duration_ms: correlation_duration_ms,
+          source_count: map_size(final_investigation.source_results),
+          successful_sources: successful_sources,
+          failed_sources: failed_sources,
+          result_count: map_size(results_with_confidence),
+          overall_confidence: Map.get(results_with_confidence, :overall_confidence)
+        )
+
+        # Emit telemetry for investigation completion
+        :telemetry.execute(
+          [:prismatic, :osint, :investigation, :completed],
+          %{
+            duration_ms: duration_ms,
+            correlation_duration_ms: correlation_duration_ms,
+            source_count: map_size(final_investigation.source_results),
+            successful_sources: successful_sources,
+            failed_sources: failed_sources,
+            result_count: map_size(results_with_confidence)
+          },
+          %{
+            investigation_id: investigation_id,
+            type: final_investigation.type,
+            operation_profile: final_investigation.operation_profile,
+            overall_confidence: Map.get(results_with_confidence, :overall_confidence)
+          }
+        )
+
         # Emit mycelial step_finished event
         RuntimeAdapter.step_finished(
           investigation_id,
@@ -465,7 +581,9 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
           %{
             type: final_investigation.type,
             source_count: map_size(final_investigation.source_results),
-            result_count: length(results_with_confidence)
+            result_count: map_size(results_with_confidence),
+            successful_sources: successful_sources,
+            failed_sources: failed_sources
           },
           duration_ms,
           :investigation_orchestrator,
@@ -631,6 +749,12 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
     sources
     |> Enum.map(fn source_name ->
+      # Broadcast source started event
+      broadcast_event(
+        investigation.pubsub_topic,
+        {:source_started, investigation.investigation_id, source_name}
+      )
+
       task =
         Task.async(fn ->
           query_source_with_retry(investigation, source_name, profile_config)
@@ -643,20 +767,78 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
   defp query_source_with_retry(investigation, source_name, profile_config, attempt \\ 1) do
     max_attempts = 3
+    start_time = System.monotonic_time(:millisecond)
 
     try do
       result = query_source(investigation, source_name, profile_config)
+      duration_ms = System.monotonic_time(:millisecond) - start_time
+
+      # Broadcast source completed event
+      broadcast_event(
+        investigation.pubsub_topic,
+        {:source_completed, investigation.investigation_id, source_name, result}
+      )
+
+      # Emit telemetry for successful source query
+      :telemetry.execute(
+        [:prismatic, :osint, :source, :query, :success],
+        %{duration_ms: duration_ms, attempt: attempt},
+        %{
+          investigation_id: investigation.investigation_id,
+          source: source_name,
+          type: investigation.type
+        }
+      )
+
+      Logger.info("[InvestigationOrchestrator] Source query successful",
+        investigation_id: investigation.investigation_id,
+        source: source_name,
+        attempt: attempt,
+        duration_ms: duration_ms,
+        result_type: elem(result, 0)
+      )
+
       send(self(), {:source_result, investigation.investigation_id, source_name, result})
       result
     rescue
       error ->
-        Logger.warning("Source query failed: #{source_name}, attempt #{attempt}/#{max_attempts}",
-          error: inspect(error)
+        duration_ms = System.monotonic_time(:millisecond) - start_time
+
+        Logger.warning("[InvestigationOrchestrator] Source query failed",
+          investigation_id: investigation.investigation_id,
+          source: source_name,
+          attempt: attempt,
+          max_attempts: max_attempts,
+          duration_ms: duration_ms,
+          error_type: error.__struct__,
+          error_message: Exception.message(error),
+          error: inspect(error),
+          stacktrace: Exception.format_stacktrace(__STACKTRACE__)
+        )
+
+        # Emit telemetry for query failure
+        :telemetry.execute(
+          [:prismatic, :osint, :source, :query, :failure],
+          %{duration_ms: duration_ms, attempt: attempt, max_attempts: max_attempts},
+          %{
+            investigation_id: investigation.investigation_id,
+            source: source_name,
+            error_type: error.__struct__,
+            will_retry: attempt < max_attempts
+          }
         )
 
         if attempt < max_attempts do
           # Non-blocking exponential backoff
           backoff_ms = 1000 * attempt
+
+          Logger.info("[InvestigationOrchestrator] Scheduling retry for source",
+            investigation_id: investigation.investigation_id,
+            source: source_name,
+            next_attempt: attempt + 1,
+            backoff_ms: backoff_ms
+          )
+
           ref = make_ref()
           Process.send_after(self(), {:retry_source_complete, ref}, backoff_ms)
 
@@ -666,6 +848,32 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
           end
         else
           result = {:error, {:max_retries, error}}
+
+          Logger.error("[InvestigationOrchestrator] Source query exhausted all retries",
+            investigation_id: investigation.investigation_id,
+            source: source_name,
+            total_attempts: max_attempts,
+            total_duration_ms: duration_ms,
+            final_error: Exception.message(error)
+          )
+
+          # Emit telemetry for max retries exceeded
+          :telemetry.execute(
+            [:prismatic, :osint, :source, :query, :max_retries_exceeded],
+            %{duration_ms: duration_ms, attempts: max_attempts},
+            %{
+              investigation_id: investigation.investigation_id,
+              source: source_name,
+              error_type: error.__struct__
+            }
+          )
+
+          # Broadcast source failed event
+          broadcast_event(
+            investigation.pubsub_topic,
+            {:source_failed, investigation.investigation_id, source_name, error}
+          )
+
           send(self(), {:source_result, investigation.investigation_id, source_name, result})
           result
         end
@@ -673,77 +881,130 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   end
 
   defp query_source(investigation, source_name, _profile_config) do
-    # Route to appropriate source handler
-    case source_name do
-      "czech_ares" ->
-        query_czech_ares(investigation.target)
+    # Check rate limit before making request
+    case Prismatic.OSINT.RateLimiter.check_rate_limit(source_name) do
+      :ok ->
+        Logger.debug("[InvestigationOrchestrator] Rate limit check passed",
+          investigation_id: investigation.investigation_id,
+          source: source_name
+        )
 
-      "czech_justice" ->
-        query_czech_justice(investigation.target)
+        # Execute with circuit breaker protection
+        result =
+          Prismatic.OSINT.CircuitBreaker.call(source_name, fn ->
+            # All sources now use the unified DataSources.Registry
+            # Target is passed as a map for consistency across connectors
+            target_map = build_target_map(investigation)
 
-      "email_validation" ->
-        query_email_validation(investigation.target)
+            case SourceRegistry.execute(source_name, target_map, %{}) do
+              {:ok, data} -> {:ok, data}
+              {:error, reason} -> {:error, reason}
+            end
+          end)
 
-      "linkedin" ->
-        query_linkedin(investigation.target)
+        case result do
+          {:error, :circuit_open} ->
+            Logger.warning("[InvestigationOrchestrator] Circuit breaker open",
+              investigation_id: investigation.investigation_id,
+              source: source_name
+            )
 
-      _ ->
-        # Use generic source registry
-        case SourceRegistry.execute(source_name, %{target: investigation.target}, %{}) do
-          {:ok, data} -> {:ok, data}
-          {:error, reason} -> {:error, reason}
+            # Emit telemetry for circuit breaker open
+            :telemetry.execute(
+              [:prismatic, :osint, :source, :circuit_open],
+              %{count: 1},
+              %{investigation_id: investigation.investigation_id, source: source_name}
+            )
+
+          _ ->
+            :ok
+        end
+
+        result
+
+      {:error, :rate_limited} ->
+        Logger.warning("[InvestigationOrchestrator] Rate limit exceeded, waiting...",
+          investigation_id: investigation.investigation_id,
+          source: source_name,
+          timeout_ms: 5_000
+        )
+
+        # Emit telemetry for rate limit hit
+        :telemetry.execute(
+          [:prismatic, :osint, :source, :rate_limited],
+          %{count: 1, timeout_ms: 5_000},
+          %{investigation_id: investigation.investigation_id, source: source_name}
+        )
+
+        # Wait for rate limit to clear (max 5 seconds)
+        case Prismatic.OSINT.RateLimiter.wait_for_rate_limit(source_name, timeout: 5_000) do
+          :ok ->
+            Logger.info("[InvestigationOrchestrator] Rate limit cleared, retrying",
+              investigation_id: investigation.investigation_id,
+              source: source_name
+            )
+
+            # Retry after rate limit clears with circuit breaker
+            Prismatic.OSINT.CircuitBreaker.call(source_name, fn ->
+              target_map = build_target_map(investigation)
+
+              case SourceRegistry.execute(source_name, target_map, %{}) do
+                {:ok, data} -> {:ok, data}
+                {:error, reason} -> {:error, reason}
+              end
+            end)
+
+          {:error, :timeout} ->
+            Logger.error("[InvestigationOrchestrator] Rate limit wait timeout",
+              investigation_id: investigation.investigation_id,
+              source: source_name,
+              timeout_ms: 5_000
+            )
+
+            # Emit telemetry for rate limit timeout
+            :telemetry.execute(
+              [:prismatic, :osint, :source, :rate_limit_timeout],
+              %{count: 1, timeout_ms: 5_000},
+              %{investigation_id: investigation.investigation_id, source: source_name}
+            )
+
+            {:error, :rate_limit_timeout}
         end
     end
   end
 
-  defp query_czech_ares(_target) do
-    # Mock implementation - replace with actual ARES client
-    {:ok,
-     %{
-       source: "czech_ares",
-       confidence: 0.95,
-       data: %{
-         business_name: "Example Company s.r.o.",
-         ico: "12345678",
-         registered_address: "Prague, Czech Republic"
-       }
-     }}
-  end
+  # Build target map from investigation for connector compatibility
+  defp build_target_map(investigation) do
+    case investigation.type do
+      :person ->
+        %{
+          "name" => investigation.target,
+          "email" => investigation.target,
+          "target" => investigation.target
+        }
 
-  defp query_czech_justice(_target) do
-    {:ok,
-     %{
-       source: "czech_justice",
-       confidence: 0.90,
-       data: %{
-         court_cases: [],
-         insolvencies: []
-       }
-     }}
-  end
+      :company ->
+        %{
+          "company_name" => investigation.target,
+          "name" => investigation.target,
+          "target" => investigation.target
+        }
 
-  defp query_email_validation(email) do
-    {:ok,
-     %{
-       source: "email_validation",
-       confidence: 0.98,
-       data: %{
-         valid: String.contains?(email, "@"),
-         format: "valid",
-         domain: email |> String.split("@") |> List.last()
-       }
-     }}
-  end
+      :email ->
+        %{
+          "email" => investigation.target,
+          "target" => investigation.target
+        }
 
-  defp query_linkedin(_target) do
-    {:ok,
-     %{
-       source: "linkedin",
-       confidence: 0.80,
-       data: %{
-         profiles_found: 0
-       }
-     }}
+      :domain ->
+        %{
+          "domain" => investigation.target,
+          "target" => investigation.target
+        }
+
+      _ ->
+        %{"target" => investigation.target}
+    end
   end
 
   defp correlate_source_results(investigation) do
@@ -776,8 +1037,193 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
     }
   end
 
-  defp extract_related_entities(_grouped) do
-    []
+  defp extract_related_entities(grouped) do
+    # Extract entities mentioned across all successful results
+    # Entities include: people, companies, locations, emails, phone numbers
+
+    grouped
+    |> Enum.flat_map(fn {_entity_type, results} ->
+      results
+      |> Enum.filter(fn {_source, result} -> match?({:ok, _}, result) end)
+      |> Enum.flat_map(fn {source, {:ok, data}} ->
+        extract_entities_from_data(data, source)
+      end)
+    end)
+    |> Enum.uniq_by(fn entity -> {entity.type, normalize_entity_id(entity.identifier)} end)
+    |> Enum.map(fn entity ->
+      # Add occurrence count for prioritization
+      occurrence_count = count_entity_occurrences(entity, grouped)
+      Map.put(entity, :occurrence_count, occurrence_count)
+    end)
+    |> Enum.sort_by(& &1.occurrence_count, :desc)
+  end
+
+  defp extract_entities_from_data(data, source) do
+    result_data = Map.get(data, :data, %{})
+    entities = []
+
+    # Extract companies (IČO, company names)
+    entities =
+      entities ++
+        extract_company_entities(result_data, source)
+
+    # Extract people (names, emails)
+    entities =
+      entities ++
+        extract_person_entities(result_data, source)
+
+    # Extract locations (addresses, cities)
+    entities =
+      entities ++
+        extract_location_entities(result_data, source)
+
+    # Extract email addresses
+    entities =
+      entities ++
+        extract_email_entities(result_data, source)
+
+    entities
+  end
+
+  defp extract_company_entities(data, source) do
+    entities = []
+
+    # Extract from business_name field (ARES)
+    entities =
+      if name = data[:business_name] || data["business_name"] do
+        entities ++
+          [
+            %{
+              type: :company,
+              identifier: name,
+              source: source,
+              metadata: %{ico: data[:ico] || data["ico"]}
+            }
+          ]
+      else
+        entities
+      end
+
+    # Extract from company_info.name (CzechJustice)
+    entities =
+      if company_info = data[:company_info] || data["company_info"] do
+        if name = company_info[:name] || company_info["name"] do
+          entities ++
+            [
+              %{
+                type: :company,
+                identifier: name,
+                source: source,
+                metadata: %{ico: company_info[:ico] || company_info["ico"]}
+              }
+            ]
+        else
+          entities
+        end
+      else
+        entities
+      end
+
+    entities
+  end
+
+  defp extract_person_entities(data, source) do
+    entities = []
+
+    # Extract from beneficial_owners (CzechJustice)
+    entities =
+      if owners = data[:beneficial_owners] || data["beneficial_owners"] do
+        entities ++
+          Enum.map(owners, fn owner ->
+            %{
+              type: :person,
+              identifier: owner[:name] || owner["name"],
+              source: source,
+              metadata: %{
+                role: "beneficial_owner",
+                share: owner[:share] || owner["share"]
+              }
+            }
+          end)
+      else
+        entities
+      end
+
+    entities
+  end
+
+  defp extract_location_entities(data, source) do
+    entities = []
+
+    # Extract from registered_address (ARES)
+    entities =
+      if address = data[:registered_address] || data["registered_address"] do
+        city = address[:city] || address["city"]
+        full = address[:full] || address["full"]
+
+        entities =
+          if city do
+            entities ++
+              [
+                %{
+                  type: :location,
+                  identifier: city,
+                  source: source,
+                  metadata: %{type: "city", full_address: full}
+                }
+              ]
+          else
+            entities
+          end
+
+        entities
+      else
+        entities
+      end
+
+    entities
+  end
+
+  defp extract_email_entities(data, source) do
+    # Extract from email validation results
+    if email = data[:email] || data["email"] do
+      [
+        %{
+          type: :email,
+          identifier: email,
+          source: source,
+          metadata: %{
+            valid: data[:valid] || data["valid"],
+            is_disposable: get_in(data, [:metadata, :is_disposable]) || false
+          }
+        }
+      ]
+    else
+      []
+    end
+  end
+
+  defp normalize_entity_id(identifier) when is_binary(identifier) do
+    identifier |> String.downcase() |> String.trim()
+  end
+
+  defp normalize_entity_id(identifier), do: identifier
+
+  defp count_entity_occurrences(entity, grouped) do
+    normalized_id = normalize_entity_id(entity.identifier)
+
+    grouped
+    |> Enum.flat_map(fn {_type, results} ->
+      results
+      |> Enum.filter(fn {_source, result} -> match?({:ok, _}, result) end)
+      |> Enum.flat_map(fn {source, {:ok, data}} ->
+        extract_entities_from_data(data, source)
+      end)
+    end)
+    |> Enum.count(fn e ->
+      e.type == entity.type and
+        normalize_entity_id(e.identifier) == normalized_id
+    end)
   end
 
   defp find_corroborated_facts(source_results) do
@@ -800,12 +1246,376 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
     end)
   end
 
-  defp build_timeline(_source_results) do
-    []
+  defp build_timeline(source_results) do
+    # Extract temporal events from all sources
+    # Events include: establishment dates, termination dates, court case dates, breach dates
+
+    source_results
+    |> Enum.filter(fn {_source, result} -> match?({:ok, _}, result) end)
+    |> Enum.flat_map(fn {source, {:ok, data}} ->
+      extract_temporal_events(data, source)
+    end)
+    |> Enum.reject(&is_nil(&1.date))
+    |> Enum.sort_by(& &1.date, {:asc, Date})
+    |> Enum.with_index()
+    |> Enum.map(fn {event, index} ->
+      Map.put(event, :sequence_number, index + 1)
+    end)
   end
 
-  defp build_relationship_network(_source_results) do
-    %{nodes: [], edges: []}
+  # Extract temporal events using functional approach (reduces complexity from 29 to ~8)
+  defp extract_temporal_events(data, source) do
+    result_data = Map.get(data, :data, %{})
+
+    [
+      extract_company_dates(result_data, source),
+      extract_court_proceedings(result_data, source),
+      extract_breach_dates(result_data, source),
+      extract_media_dates(result_data, source)
+    ]
+    |> List.flatten()
+    |> Enum.reject(&is_nil/1)
+  end
+
+  # Extract company establishment/termination dates
+  defp extract_company_dates(result_data, source) do
+    business_name = result_data[:business_name] || result_data["business_name"]
+
+    [
+      create_event_if_date(
+        result_data[:establishment_date] || result_data["establishment_date"],
+        :company_established,
+        "Company established",
+        source,
+        business_name
+      ),
+      create_event_if_date(
+        result_data[:termination_date] || result_data["termination_date"],
+        :company_terminated,
+        "Company terminated",
+        source,
+        business_name
+      )
+    ]
+  end
+
+  # Extract court proceedings dates
+  defp extract_court_proceedings(result_data, source) do
+    case result_data[:court_proceedings] || result_data["court_proceedings"] do
+      nil ->
+        []
+
+      proceedings ->
+        Enum.flat_map(proceedings, fn proc ->
+          case proc[:filed_date] || proc["filed_date"] do
+            nil ->
+              []
+
+            date ->
+              [
+                %{
+                  date: normalize_date(date),
+                  event_type: :court_case_filed,
+                  description: "Court case filed: #{proc[:case_number] || proc["case_number"]}",
+                  source: source,
+                  entity: proc[:case_number] || proc["case_number"],
+                  metadata: %{
+                    court: proc[:court] || proc["court"],
+                    type: proc[:type] || proc["type"]
+                  }
+                }
+              ]
+          end
+        end)
+    end
+  end
+
+  # Extract data breach dates
+  defp extract_breach_dates(result_data, source) do
+    case get_in(result_data, [:breaches, :breaches]) do
+      nil ->
+        []
+
+      breaches ->
+        Enum.map(breaches, fn breach ->
+          %{
+            date: normalize_date(breach[:breach_date] || breach["breach_date"]),
+            event_type: :data_breach,
+            description: "Data breach: #{breach[:name] || breach["name"]}",
+            source: source,
+            entity: breach[:name] || breach["name"],
+            metadata: %{
+              pwn_count: breach[:pwn_count] || breach["pwn_count"],
+              data_classes: breach[:data_classes] || breach["data_classes"]
+            }
+          }
+        end)
+    end
+  end
+
+  # Extract media article dates
+  defp extract_media_dates(result_data, source) do
+    case result_data[:results] || result_data["results"] do
+      nil ->
+        []
+
+      results ->
+        Enum.map(results, fn article ->
+          %{
+            date: normalize_date(article[:published_at] || article["published_at"]),
+            event_type: :media_mention,
+            description: article[:title] || article["title"] || "Media mention",
+            source: source,
+            entity: article[:source] || article["source"],
+            metadata: %{
+              sentiment: article[:sentiment_label] || article["sentiment_label"],
+              url: article[:url] || article["url"]
+            }
+          }
+        end)
+    end
+  end
+
+  # Helper to create event only if date exists
+  defp create_event_if_date(nil, _type, _desc, _source, _entity), do: nil
+
+  defp create_event_if_date(date, event_type, description, source, entity) do
+    %{
+      date: normalize_date(date),
+      event_type: event_type,
+      description: description,
+      source: source,
+      entity: entity,
+      metadata: %{}
+    }
+  end
+
+  defp normalize_date(%Date{} = date), do: date
+  defp normalize_date(%DateTime{} = datetime), do: DateTime.to_date(datetime)
+
+  defp normalize_date(date_string) when is_binary(date_string) do
+    case Date.from_iso8601(date_string) do
+      {:ok, date} -> date
+      {:error, _} -> nil
+    end
+  end
+
+  defp normalize_date(_), do: nil
+
+  defp build_relationship_network(source_results) do
+    # Build knowledge graph with nodes (entities) and edges (relationships)
+    # Nodes: Companies, people, locations, emails
+    # Edges: Ownership, employment, location, association
+
+    # Extract all entities as nodes
+    nodes =
+      source_results
+      |> Enum.filter(fn {_source, result} -> match?({:ok, _}, result) end)
+      |> Enum.flat_map(fn {source, {:ok, data}} ->
+        result_data = Map.get(data, :data, %{})
+        extract_graph_nodes(result_data, source)
+      end)
+      |> Enum.uniq_by(fn node -> {node.type, normalize_entity_id(node.id)} end)
+      |> Enum.with_index()
+      |> Enum.map(fn {node, index} ->
+        Map.put(node, :node_id, "node_#{index}")
+      end)
+
+    # Build edges between nodes
+    edges =
+      source_results
+      |> Enum.filter(fn {_source, result} -> match?({:ok, _}, result) end)
+      |> Enum.flat_map(fn {source, {:ok, data}} ->
+        result_data = Map.get(data, :data, %{})
+        extract_graph_edges(result_data, source, nodes)
+      end)
+      |> Enum.uniq_by(fn edge ->
+        {edge.from_node, edge.to_node, edge.relationship_type}
+      end)
+
+    %{nodes: nodes, edges: edges}
+  end
+
+  defp extract_graph_nodes(data, source) do
+    nodes = []
+
+    # Extract company node (ARES)
+    nodes =
+      if name = data[:business_name] || data["business_name"] do
+        nodes ++
+          [
+            %{
+              id: name,
+              type: :company,
+              label: name,
+              source: source,
+              attributes: %{
+                ico: data[:ico] || data["ico"],
+                legal_form: data[:legal_form] || data["legal_form"],
+                status: data[:legal_status] || data["legal_status"]
+              }
+            }
+          ]
+      else
+        nodes
+      end
+
+    # Extract person nodes (beneficial owners)
+    nodes =
+      if owners = data[:beneficial_owners] || data["beneficial_owners"] do
+        nodes ++
+          Enum.map(owners, fn owner ->
+            %{
+              id: owner[:name] || owner["name"],
+              type: :person,
+              label: owner[:name] || owner["name"],
+              source: source,
+              attributes: %{
+                role: "beneficial_owner",
+                share: owner[:share] || owner["share"],
+                birth_year: owner[:birth_year] || owner["birth_year"]
+              }
+            }
+          end)
+      else
+        nodes
+      end
+
+    # Extract location node (address)
+    nodes =
+      if address = data[:registered_address] || data["registered_address"] do
+        city = address[:city] || address["city"]
+
+        nodes =
+          if city do
+            nodes ++
+              [
+                %{
+                  id: city,
+                  type: :location,
+                  label: city,
+                  source: source,
+                  attributes: %{
+                    full_address: address[:full] || address["full"],
+                    postal_code: address[:postal_code] || address["postal_code"]
+                  }
+                }
+              ]
+          else
+            nodes
+          end
+
+        nodes
+      else
+        nodes
+      end
+
+    # Extract email node
+    nodes =
+      if email = data[:email] || data["email"] do
+        nodes ++
+          [
+            %{
+              id: email,
+              type: :email,
+              label: email,
+              source: source,
+              attributes: %{
+                valid: data[:valid] || data["valid"],
+                is_disposable: get_in(data, [:metadata, :is_disposable]) || false
+              }
+            }
+          ]
+      else
+        nodes
+      end
+
+    nodes
+  end
+
+  defp extract_graph_edges(data, source, nodes) do
+    edges = []
+
+    # Create ownership edges (person -> company)
+    edges =
+      if owners = data[:beneficial_owners] || data["beneficial_owners"] do
+        company_name = data[:business_name] || data["business_name"]
+
+        company_node = find_node_by_id(nodes, company_name, :company)
+
+        owner_nodes =
+          Enum.map(owners, fn owner ->
+            find_node_by_id(nodes, owner[:name] || owner["name"], :person)
+          end)
+
+        edges ++
+          Enum.flat_map(owner_nodes, fn owner_node ->
+            if company_node && owner_node do
+              owner = Enum.find(owners, fn o -> (o[:name] || o["name"]) == owner_node.id end)
+
+              [
+                %{
+                  from_node: owner_node.node_id,
+                  to_node: company_node.node_id,
+                  relationship_type: :owns,
+                  label: "owns #{owner[:share] || owner["share"] || "?"}%",
+                  source: source,
+                  attributes: %{
+                    share_percentage: owner[:share] || owner["share"]
+                  }
+                }
+              ]
+            else
+              []
+            end
+          end)
+      else
+        edges
+      end
+
+    # Create location edges (company -> location)
+    edges =
+      if address = data[:registered_address] || data["registered_address"] do
+        city = address[:city] || address["city"]
+        company_name = data[:business_name] || data["business_name"]
+
+        company_node = find_node_by_id(nodes, company_name, :company)
+        location_node = find_node_by_id(nodes, city, :location)
+
+        edges =
+          if company_node && location_node do
+            edges ++
+              [
+                %{
+                  from_node: company_node.node_id,
+                  to_node: location_node.node_id,
+                  relationship_type: :located_at,
+                  label: "registered in",
+                  source: source,
+                  attributes: %{
+                    address: address[:full] || address["full"]
+                  }
+                }
+              ]
+          else
+            edges
+          end
+
+        edges
+      else
+        edges
+      end
+
+    edges
+  end
+
+  defp find_node_by_id(nodes, id, type) do
+    normalized_id = normalize_entity_id(id)
+
+    Enum.find(nodes, fn node ->
+      node.type == type and
+        normalize_entity_id(node.id) == normalized_id
+    end)
   end
 
   defp calculate_confidence_scores(correlated_results) do

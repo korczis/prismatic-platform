@@ -67,6 +67,7 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
   @doc """
   Starts the society GenServer.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -131,6 +132,8 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
   ## Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     state = %{
       investigations: %{},
@@ -148,6 +151,8 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:start_investigation, subject}, _from, state) do
     investigation_id = Ecto.UUID.generate()
 
@@ -211,6 +216,7 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:finding, investigation_id, finding}, state) do
     case Map.get(state.investigations, investigation_id) do
       nil ->

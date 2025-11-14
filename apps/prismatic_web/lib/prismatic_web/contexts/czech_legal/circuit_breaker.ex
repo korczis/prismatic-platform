@@ -29,6 +29,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
   @doc """
   Start the circuit breaker GenServer.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -78,6 +79,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     state = %{
       circuits: %{},
@@ -88,6 +90,8 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:allow?, source}, _from, state) do
     circuit = get_circuit(state, source)
 
@@ -111,6 +115,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:record_success, source}, state) do
     circuit = get_circuit(state, source)
 
@@ -205,6 +210,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info({:reset_to_half_open, source}, state) do
     Logger.info("Circuit breaker for #{source} moving to half-open (testing recovery)")
 

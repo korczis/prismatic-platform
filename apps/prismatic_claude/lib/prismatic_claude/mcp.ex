@@ -694,7 +694,6 @@ defmodule PrismaticClaude.MCP do
     end
   end
 
-
   defp task_context_to_agent_request(%TaskContext{} = context, agent_spec) do
     # Convert TaskContext to the format expected by the real agent system
     try do

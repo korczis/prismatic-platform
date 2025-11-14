@@ -50,6 +50,14 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
     ok error
   )a
 
+  # String versions of valid atoms for safe conversion
+  @valid_atom_strings ~w(
+    true false nil
+    yes no
+    success failure
+    ok error
+  )
+
   @doc """
   Parses a Prolog variable binding string into an Elixir map.
 
@@ -360,10 +368,10 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
     rescue
       ArgumentError ->
         # Atom doesn't exist yet - check if we should create it
-        if String.to_atom(string) in whitelist do
+        if string in @valid_atom_strings do
           # Only create atom if it's in our whitelist
           # This is safe because whitelist is compile-time constant
-          String.to_atom(string)
+          String.to_existing_atom(string)
         else
           # Return as string to prevent atom table exhaustion
           string

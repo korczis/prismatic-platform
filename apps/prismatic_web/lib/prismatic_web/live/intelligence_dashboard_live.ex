@@ -282,8 +282,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
           <div class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
             <div class="flex items-center space-x-2">
               <span class="relative flex h-3 w-3">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75">
-                </span>
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
               </span>
               <span>Live</span>
@@ -646,8 +645,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
         <div class="space-y-2 max-h-96 overflow-y-auto">
           <%= for event <- @events do %>
             <div class="flex items-start space-x-3 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-              <div class={"flex-shrink-0 mt-1 w-2 h-2 rounded-full #{severity_color(event.severity)}"}>
-              </div>
+              <div class={"flex-shrink-0 mt-1 w-2 h-2 rounded-full #{severity_color(event.severity)}"}></div>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between">
                   <span class="text-sm font-medium text-gray-900 dark:text-white">

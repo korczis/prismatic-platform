@@ -85,8 +85,8 @@ defmodule PrismaticWeb.AdapterCreationLive do
     form_data = socket.assigns.form_data
     updated_form = update_form_field(form_data, field, value)
 
-    # Clear validation errors for this field
-    form_errors = Map.delete(socket.assigns.form_errors, String.to_atom(field))
+    # Clear validation errors for this field (using safe string key)
+    form_errors = Map.delete(socket.assigns.form_errors, field)
 
     {:noreply,
      socket
@@ -295,8 +295,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
                   "inline-flex items-center text-white font-medium rounded-lg text-sm px-6 py-2.5 transition-all duration-200",
                   if(@form_loading,
                     do: "bg-gray-400 cursor-not-allowed",
-                    else:
-                      "bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 dark:focus:ring-indigo-800"
+                    else: "bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 dark:focus:ring-indigo-800"
                   )
                 ]}
               >
@@ -497,7 +496,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           do:
             Map.put(
               acc,
-              String.to_atom("config_#{field}"),
+              "config_#{field}",
               "#{String.capitalize(field)} is required"
             ),
           else: acc
@@ -517,7 +516,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           do:
             Map.put(
               acc,
-              String.to_atom("config_#{field}"),
+              "config_#{field}",
               "#{String.capitalize(field)} is required"
             ),
           else: acc
@@ -985,7 +984,8 @@ defmodule PrismaticWeb.AdapterCreationLive do
        %{
          title: "PostgreSQL",
          subtitle: "Relational Database",
-         description: "Robust relational database with ACID compliance, perfect for structured data and complex queries.",
+         description:
+           "Robust relational database with ACID compliance, perfect for structured data and complex queries.",
          features: ["ACID", "Persistent", "SQL", "Transactions"],
          performance: 4,
          complexity: 3,
@@ -1007,7 +1007,8 @@ defmodule PrismaticWeb.AdapterCreationLive do
        %{
          title: "KuzuDB",
          subtitle: "Graph Database",
-         description: "High-performance graph database optimized for complex relationship queries and network analysis.",
+         description:
+           "High-performance graph database optimized for complex relationship queries and network analysis.",
          features: ["Graph", "Relationships", "Analytics", "Traversal"],
          performance: 4,
          complexity: 4,

@@ -48,6 +48,7 @@ defmodule PrismaticWeb.MetricsController do
 
   - Content-Type: text/plain; version=0.0.4; charset=utf-8
   """
+  @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, params) do
     include_help = Map.get(params, "include_help", "true") == "true"
 

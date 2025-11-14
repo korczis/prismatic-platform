@@ -128,6 +128,8 @@ defmodule Prismatic.Storage.Telemetry.OperationCollector do
   ## Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     Logger.info("Starting OperationCollector (registered as :prismatic_telemetry_collector)")
 
@@ -143,6 +145,7 @@ defmodule Prismatic.Storage.Telemetry.OperationCollector do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:record_operation, operation_type, latency_ms, status}, state) do
     # Update operation counts
     new_total = state.total_operations + 1
@@ -193,6 +196,8 @@ defmodule Prismatic.Storage.Telemetry.OperationCollector do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:get_metrics, _from, state) do
     # Calculate latency percentiles
     latency_stats = calculate_latency_stats(state.latency_samples)

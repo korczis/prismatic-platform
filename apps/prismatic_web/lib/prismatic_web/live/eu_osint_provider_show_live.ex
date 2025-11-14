@@ -16,6 +16,9 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
   alias PrismaticWeb.Contexts.EuOsintProviders
   alias PrismaticWeb.OSINTComponents
 
+  # Valid time periods for metrics (prevents atom table exhaustion)
+  @valid_period_strings ~w(hour day week month year)
+
   @impl true
   def mount(%{"id" => provider_id}, _session, socket) do
     # Initialize the providers system
@@ -72,7 +75,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
 
   @impl true
   def handle_event("change_metrics_period", %{"period" => period}, socket) do
-    period_atom = String.to_atom(period)
+    period_atom = validate_period(period)
 
     socket =
       socket
@@ -97,8 +100,18 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
         {:noreply, socket}
 
       {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to refresh: #{inspect(reason)}")}
+        {:noreply, put_flash(socket, :error, "Failed to refresh provider: #{inspect(reason)}")}
     end
+  end
+
+  # Safe period validation to prevent atom table exhaustion
+  defp validate_period(period) when period in @valid_period_strings do
+    String.to_existing_atom(period)
+  end
+
+  defp validate_period(_invalid_period) do
+    # Default fallback
+    :day
   end
 
   # PubSub message handlers

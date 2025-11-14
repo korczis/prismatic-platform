@@ -212,8 +212,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
               <!-- Graph will be rendered here by JavaScript hook -->
               <div class="flex items-center justify-center h-full">
                 <div class="text-center">
-                  <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto mb-4">
-                  </div>
+                  <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto mb-4"></div>
                   <p class="text-gray-600 dark:text-gray-400">Loading intelligence graph...</p>
                 </div>
               </div>

@@ -33,6 +33,10 @@ defmodule PrismaticStorageMeilisearch.MixProject do
       {:req, "~> 0.5"},
       {:jason, "~> 1.2"},
 
+      # Testing dependencies
+      {:bypass, "~> 2.1", only: :test},
+      {:plug, "~> 1.15", only: :test},
+
       # Development and testing
       {:ex_doc, "~> 0.31", only: :dev, runtime: false}
     ]

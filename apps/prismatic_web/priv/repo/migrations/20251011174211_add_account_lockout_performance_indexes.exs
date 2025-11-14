@@ -41,46 +41,56 @@ defmodule PrismaticWeb.Repo.Migrations.AddAccountLockoutPerformanceIndexes do
     # Optimizes: "SELECT * FROM users WHERE failed_login_attempts >= ?"
     # Use case: Checking if user is approaching lockout threshold
     # Impact: 20-30% faster for lockout checks
-    create_if_not_exists index(:users, [:failed_login_attempts],
-      where: "failed_login_attempts > 0",
-      name: :users_failed_login_attempts_idx,
-      comment: "Partial index for users with failed login attempts"
+    create_if_not_exists(
+      index(:users, [:failed_login_attempts],
+        where: "failed_login_attempts > 0",
+        name: :users_failed_login_attempts_idx,
+        comment: "Partial index for users with failed login attempts"
+      )
     )
 
     # Index 2: Index on locked_until for expiration checks
     # Optimizes: "SELECT * FROM users WHERE locked_until IS NOT NULL AND locked_until > ?"
     # Use case: Auto-unlock expired accounts, check if currently locked
     # Impact: 15-25% faster for lock expiration queries
-    create_if_not_exists index(:users, [:locked_until],
-      name: :users_locked_until_idx,
-      comment: "Index for account lockout expiration checks"
+    create_if_not_exists(
+      index(:users, [:locked_until],
+        name: :users_locked_until_idx,
+        comment: "Index for account lockout expiration checks"
+      )
     )
 
     # Index 3: Index on last_failed_login_at for window validation
     # Optimizes: "SELECT * FROM users WHERE last_failed_login_at > ?"
     # Use case: 24-hour attempt window validation
     # Impact: 10-20% faster for window checks
-    create_if_not_exists index(:users, [:last_failed_login_at],
-      name: :users_last_failed_login_at_idx,
-      comment: "Index for failed login attempt window validation"
+    create_if_not_exists(
+      index(:users, [:last_failed_login_at],
+        name: :users_last_failed_login_at_idx,
+        comment: "Index for failed login attempt window validation"
+      )
     )
 
     # Index 4: Composite index on audit_events for lockout audit queries
     # Optimizes: "SELECT * FROM audit_events WHERE actor_id = ? AND action = ? ORDER BY inserted_at"
     # Use case: Exponential backoff calculation, audit trail lookup
     # Impact: 40-50% faster for audit queries
-    create_if_not_exists index(:audit_events, [:actor_id, :action, :inserted_at],
-      name: :audit_events_actor_action_time_idx,
-      comment: "Composite index for account lockout audit queries"
+    create_if_not_exists(
+      index(:audit_events, [:actor_id, :action, :inserted_at],
+        name: :audit_events_actor_action_time_idx,
+        comment: "Composite index for account lockout audit queries"
+      )
     )
 
     # Index 5: Index on audit_events.actor_id for general user audit lookups
     # Optimizes: "SELECT * FROM audit_events WHERE actor_id = ?"
     # Use case: General audit event queries by user
     # Impact: 30-40% faster for user audit lookups
-    create_if_not_exists index(:audit_events, [:actor_id],
-      name: :audit_events_actor_id_idx,
-      comment: "Index for audit event lookups by actor"
+    create_if_not_exists(
+      index(:audit_events, [:actor_id],
+        name: :audit_events_actor_id_idx,
+        comment: "Index for audit event lookups by actor"
+      )
     )
   end
 end

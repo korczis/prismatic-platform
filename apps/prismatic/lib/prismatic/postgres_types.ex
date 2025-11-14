@@ -111,5 +111,5 @@ defmodule Prismatic.PostgresTypes do
   def encode_params(_params, _types), do: []
   def decode_params(_params, _types), do: []
   def format(_format), do: :binary
-  def oids(), do: %{}
+  def oids, do: %{}
 end

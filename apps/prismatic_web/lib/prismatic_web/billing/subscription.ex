@@ -14,32 +14,71 @@ defmodule PrismaticWeb.Billing.Subscription do
   @foreign_key_type :binary_id
 
   schema "subscriptions" do
+    belongs_to(:tenant, PrismaticWeb.Tenants.Tenant)
     belongs_to(:user, PrismaticWeb.Accounts.User)
-    belongs_to(:customer, PrismaticWeb.Billing.Customer)
 
     # Stripe references
     field(:stripe_customer_id, :string)
     field(:stripe_subscription_id, :string)
     field(:stripe_price_id, :string)
+    field(:stripe_invoice_id, :string)
 
     # Subscription configuration
     field(:tier, :string)
     field(:status, :string)
     field(:billing_interval, :string)
 
-    # Trial and billing periods
+    # Trial management
+    field(:trial_start, :utc_datetime)
     field(:trial_end, :utc_datetime)
+    field(:trial_extended_days, :integer)
     field(:current_period_start, :utc_datetime)
     field(:current_period_end, :utc_datetime)
+    field(:billing_cycle_anchor, :utc_datetime)
+
+    # Cancellation management
+    field(:cancel_at_period_end, :boolean)
+    field(:canceled_at, :utc_datetime)
+    field(:cancellation_reason, :string)
+    field(:cancellation_feedback, :map)
+
+    # Payment methods
+    field(:default_payment_method_id, :string)
+    field(:payment_method_type, :string)
 
     # Feature limits (denormalized for fast access)
-    field(:investigations_limit, :integer)
-    field(:users_limit, :integer)
-    field(:api_enabled, :boolean)
-    field(:api_calls_per_day, :integer)
+    field(:max_users, :integer)
+    field(:max_investigations, :integer)
+    field(:max_storage_bytes, :integer)
+    field(:api_rate_limit_per_hour, :integer)
+
+    # Current usage tracking
+    field(:current_users, :integer)
+    field(:current_investigations, :integer)
+    field(:current_storage_bytes, :integer)
+    field(:current_api_calls_today, :integer)
+
+    # Metered billing
+    field(:metered_users_total, :integer)
+    field(:metered_storage_gb_months, :decimal)
+    field(:metered_api_calls_total, :integer)
+    field(:last_metered_at, :utc_datetime)
+
+    # Pricing
+    field(:amount_cents, :integer)
+    field(:currency, :string)
+    field(:discount_percent, :decimal)
+    field(:discount_code, :string)
+    field(:tax_percent, :decimal)
+    field(:total_amount_cents, :integer)
 
     # Additional metadata
     field(:metadata, :map)
+    field(:settings, :map)
+
+    # Audit fields
+    field(:created_by_id, :binary_id)
+    field(:updated_by_id, :binary_id)
 
     timestamps()
   end
@@ -68,24 +107,51 @@ defmodule PrismaticWeb.Billing.Subscription do
   def changeset(subscription, attrs) do
     subscription
     |> cast(attrs, [
+      :tenant_id,
       :user_id,
       :stripe_customer_id,
       :stripe_subscription_id,
       :stripe_price_id,
+      :stripe_invoice_id,
       :tier,
       :status,
       :billing_interval,
+      :trial_start,
       :trial_end,
+      :trial_extended_days,
       :current_period_start,
       :current_period_end,
-      :investigations_limit,
-      :users_limit,
-      :api_enabled,
-      :api_calls_per_day,
-      :metadata
+      :billing_cycle_anchor,
+      :cancel_at_period_end,
+      :canceled_at,
+      :cancellation_reason,
+      :cancellation_feedback,
+      :default_payment_method_id,
+      :payment_method_type,
+      :max_users,
+      :max_investigations,
+      :max_storage_bytes,
+      :api_rate_limit_per_hour,
+      :current_users,
+      :current_investigations,
+      :current_storage_bytes,
+      :current_api_calls_today,
+      :metered_users_total,
+      :metered_storage_gb_months,
+      :metered_api_calls_total,
+      :last_metered_at,
+      :amount_cents,
+      :currency,
+      :discount_percent,
+      :discount_code,
+      :tax_percent,
+      :total_amount_cents,
+      :metadata,
+      :settings,
+      :created_by_id,
+      :updated_by_id
     ])
     |> validate_required([
-      :user_id,
       :stripe_customer_id,
       :stripe_subscription_id,
       :stripe_price_id,
@@ -93,17 +159,27 @@ defmodule PrismaticWeb.Billing.Subscription do
       :status,
       :billing_interval,
       :current_period_start,
-      :current_period_end
+      :current_period_end,
+      :max_users,
+      :max_investigations,
+      :max_storage_bytes,
+      :api_rate_limit_per_hour,
+      :amount_cents,
+      :currency
     ])
     |> validate_inclusion(:tier, @tiers)
     |> validate_inclusion(:status, @statuses)
     |> validate_inclusion(:billing_interval, @intervals)
-    |> validate_number(:investigations_limit, greater_than_or_equal_to: 0)
-    |> validate_number(:users_limit, greater_than_or_equal_to: 1)
-    |> validate_number(:api_calls_per_day, greater_than_or_equal_to: 0)
-    |> unique_constraint(:user_id)
-    |> unique_constraint(:stripe_customer_id)
-    |> unique_constraint(:stripe_subscription_id)
+    |> validate_number(:max_investigations, greater_than_or_equal_to: 0)
+    |> validate_number(:max_users, greater_than_or_equal_to: 1)
+    |> validate_number(:api_rate_limit_per_hour, greater_than_or_equal_to: 0)
+    |> validate_number(:amount_cents, greater_than_or_equal_to: 0)
+    |> unique_constraint(:tenant_id, name: :subscriptions_tenant_id_unique)
+    |> unique_constraint(:stripe_customer_id, name: :subscriptions_stripe_customer_id_unique)
+    |> unique_constraint(:stripe_subscription_id, name: :subscriptions_stripe_subscription_id_unique)
+    |> foreign_key_constraint(:tenant_id)
+    |> foreign_key_constraint(:user_id)
+    |> check_constraint(:max_users, name: :positive_quotas)
     |> apply_tier_limits()
   end
 
@@ -115,7 +191,8 @@ defmodule PrismaticWeb.Billing.Subscription do
       investigations: 50,
       users: 1,
       api: false,
-      api_calls_per_day: 0
+      # Set to 1 to satisfy positive_quotas constraint (DB requires > 0)
+      api_calls_per_day: 1
     }
   end
 
@@ -135,6 +212,11 @@ defmodule PrismaticWeb.Billing.Subscription do
       api: true,
       api_calls_per_day: :unlimited
     }
+  end
+
+  def tier_limits(_invalid_tier) do
+    # Default to starter tier for invalid tiers
+    tier_limits("starter")
   end
 
   @doc """
@@ -252,13 +334,18 @@ defmodule PrismaticWeb.Billing.Subscription do
         limits = tier_limits(tier)
 
         changeset
-        |> put_change(:investigations_limit, normalize_limit(limits.investigations))
-        |> put_change(:users_limit, normalize_limit(limits.users))
-        |> put_change(:api_enabled, limits.api)
-        |> put_change(:api_calls_per_day, normalize_limit(limits.api_calls_per_day))
+        |> put_change(:max_investigations, normalize_limit(limits.investigations))
+        |> put_change(:max_users, normalize_limit(limits.users))
+        |> put_change(:api_rate_limit_per_hour, convert_daily_to_hourly(limits.api_calls_per_day))
     end
   end
 
-  defp normalize_limit(:unlimited), do: -1
+  defp convert_daily_to_hourly(:unlimited), do: 999_999
+  # Minimum 1 to satisfy positive_quotas constraint
+  defp convert_daily_to_hourly(daily_limit) when is_integer(daily_limit) and daily_limit > 0 do
+    max(1, div(daily_limit, 24))
+  end
+
+  defp normalize_limit(:unlimited), do: 999_999
   defp normalize_limit(value) when is_integer(value), do: value
 end

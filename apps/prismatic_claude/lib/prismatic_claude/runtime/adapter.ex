@@ -115,6 +115,13 @@ defmodule PrismaticClaude.Runtime.Adapter do
   # ===== Providers =====
 
   defmodule Local do
+    @moduledoc """
+    Local provider adapter for runtime LLM interactions.
+
+    Handles local LLM model configurations and payload building
+    for local inference engines like Ollama.
+    """
+
     def build(p) do
       %{
         provider: "local",
@@ -143,6 +150,10 @@ defmodule PrismaticClaude.Runtime.Adapter do
   end
 
   defmodule Ollama do
+    @moduledoc """
+    Ollama adapter for local LLM execution.
+    """
+
     def build(p) do
       %{
         provider: "ollama",
@@ -166,6 +177,10 @@ defmodule PrismaticClaude.Runtime.Adapter do
   end
 
   defmodule LMStudio do
+    @moduledoc """
+    LM Studio adapter for local LLM inference via OpenAI-compatible API.
+    """
+
     def build(p) do
       %{
         provider: "lmstudio",
@@ -193,6 +208,10 @@ defmodule PrismaticClaude.Runtime.Adapter do
   end
 
   defmodule Anthropic do
+    @moduledoc """
+    Anthropic Claude API adapter for production LLM inference.
+    """
+
     def build(p) do
       %{
         provider: "anthropic",
@@ -234,9 +253,8 @@ defmodule PrismaticClaude.Runtime.Adapter do
 
     case Finch.request(req, PrismaticClaude.Finch) do
       {:ok, %Finch.Response{status: s, body: b}} when s in 200..299 ->
-        with {:ok, j} <- Jason.decode(b) do
-          j
-        else
+        case Jason.decode(b) do
+          {:ok, j} -> j
           _ -> %{"raw" => b}
         end
 

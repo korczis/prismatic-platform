@@ -84,10 +84,11 @@ defmodule Prismatic.Catch.RAG do
     - {:error, reason}
   """
   def delete_evidence(evidence_id) when is_binary(evidence_id) do
-    with {:ok, _response} <- meilisearch_delete(evidence_id) do
-      Logger.info("Deleted evidence #{evidence_id} from search index")
-      :ok
-    else
+    case meilisearch_delete(evidence_id) do
+      {:ok, _response} ->
+        Logger.info("Deleted evidence #{evidence_id} from search index")
+        :ok
+
       {:error, reason} = error ->
         Logger.error("Failed to delete evidence #{evidence_id}: #{inspect(reason)}")
         error

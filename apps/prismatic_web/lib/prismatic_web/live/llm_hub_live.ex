@@ -1203,8 +1203,7 @@ defmodule PrismaticWeb.LlmHubLive do
                         "w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                         if(@current_society && @current_society.id == society.id,
                           do: "bg-blue-50 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300",
-                          else:
-                            "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                          else: "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                         )
                       ]}
                     >
@@ -1241,8 +1240,7 @@ defmodule PrismaticWeb.LlmHubLive do
                           "w-full text-left px-3 py-2 rounded-lg text-sm transition-colors",
                           if(@current_agent && @current_agent.id == agent.id,
                             do: "bg-green-50 text-green-700 dark:bg-green-900/50 dark:text-green-300",
-                            else:
-                              "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                            else: "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                           )
                         ]}
                       >
@@ -1277,10 +1275,8 @@ defmodule PrismaticWeb.LlmHubLive do
                         class={[
                           "w-full text-left px-3 py-2 rounded-lg text-sm transition-colors",
                           if(@current_conversation && @current_conversation.id == conversation.id,
-                            do:
-                              "bg-purple-50 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300",
-                            else:
-                              "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                            do: "bg-purple-50 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300",
+                            else: "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                           )
                         ]}
                       >

@@ -205,8 +205,15 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
   defp check_type(:list, value) when is_list(value), do: true
   defp check_type(:map, value) when is_map(value), do: true
   defp check_type(:datetime, %DateTime{}), do: true
-  defp check_type(:url, value) when is_binary(value), do: String.starts_with?(value, ["http://", "https://"])
-  defp check_type(:email, value) when is_binary(value), do: String.contains?(value, "@")
+
+  defp check_type(:url, value) when is_binary(value) do
+    String.starts_with?(value, ["http://", "https://"])
+  end
+
+  defp check_type(:email, value) when is_binary(value) do
+    String.contains?(value, "@")
+  end
+
   defp check_type(:regex, %Regex{}), do: true
 
   defp check_type(:ip_address, value) when is_binary(value) do
@@ -366,9 +373,17 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
   defp coerce_value(:string, value) when is_binary(value), do: value
   defp coerce_value(:string, value), do: to_string(value)
   defp coerce_value(:integer, value) when is_integer(value), do: value
-  defp coerce_value(:integer, value) when is_binary(value), do: String.to_integer(value)
+
+  defp coerce_value(:integer, value) when is_binary(value) do
+    String.to_integer(value)
+  end
+
   defp coerce_value(:float, value) when is_float(value), do: value
-  defp coerce_value(:float, value) when is_binary(value), do: String.to_float(value)
+
+  defp coerce_value(:float, value) when is_binary(value) do
+    String.to_float(value)
+  end
+
   defp coerce_value(:boolean, true), do: true
   defp coerce_value(:boolean, false), do: false
   defp coerce_value(:boolean, "true"), do: true

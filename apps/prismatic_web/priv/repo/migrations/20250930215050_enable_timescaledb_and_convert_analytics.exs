@@ -1,4 +1,5 @@
 defmodule Prismatic.Repo.Migrations.EnableTimescaledbAndConvertAnalytics do
+  @moduledoc false
   use Ecto.Migration
 
   def up do

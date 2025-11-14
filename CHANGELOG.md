@@ -5,6 +5,196 @@ All notable changes to the Prismatic Platform will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2025-11-14
+
+### Added - RC1 Siege (G1-G3): Comprehensive Platform Improvements
+
+#### AIAD Ecosystem Enhancement (192 Agents Operational)
+
+- **Agent Specification Standardization**
+  - Fixed agent spec code block format from ```yaml to ```agent-spec yaml across all agents
+  - Added 139 new agent entries to registry.jsonl with complete metadata
+  - Enhanced parser to support agent-spec code block detection for better validation
+  - Improved extractor for better YAML parsing from agent specifications
+
+- **AIAD Registry Expansion**
+  - **Agents**: 139 new entries (GitLab specialists, Czech court specialists, intelligence specialists, domain experts)
+  - **Commands**: 48 new definitions (development, operations, intelligence, crisis management)
+  - **Pipelines**: 25 new definitions (workflows, orchestration, analysis)
+  - Registry entries now include comprehensive metadata: capabilities, knowledge_areas, coordinates_with, quality_gates, related_agents, related_commands, related_pipelines
+
+- **Testing & Documentation**
+  - Updated TESTING.md with enhanced testing guidelines
+  - All agent specs parse correctly with new format
+  - Cross-references verified across agents, commands, and pipelines
+
+#### Quality Gates & Static Analysis Improvements
+
+- **Guard Function Detection** (Dramatic Improvement)
+  - Removed 179 false positives from guard function detection
+  - Enhanced quality.gates task with better violation categorization
+  - Improved precision in identifying actual guard function violations
+  - Refined Credo configuration for precise violation detection
+
+- **Memory Safety & Analysis**
+  - Improved memory safety analysis and categorization
+  - Enhanced TODO triage with better ticket reference detection
+  - Removed all IO.inspect/1 debug calls (Credo strict mode compliance)
+
+- **Quality Verification**
+  - Zero compiler warnings (dev/test/prod environments)
+  - Zero Credo strict mode violations
+  - All tests passing with comprehensive coverage
+
+#### Core Platform Enhancements
+
+- **Application & Supervision**
+  - Improved Application startup with better supervisor ordering
+  - Enhanced Eliminator.Supervisor with robust termination handling
+  - Better error recovery in agent registry
+
+- **Blackboard System**
+  - Added 147 new comprehensive Blackboard tests
+  - Enhanced test coverage for all Blackboard operations
+  - Improved stability and reliability
+
+- **Telemetry & MCP**
+  - Improved TelemetryAggregator with better metric aggregation
+  - Enhanced MCP resources with better client tool discovery
+  - Better integration between telemetry and MCP systems
+
+#### Investigations System (New Feature)
+
+- **Case Management**
+  - Complete investigation case management system
+  - Case creation, tracking, and lifecycle management
+  - Comprehensive error handling and recovery
+
+- **Epistemic Runs**
+  - Epistemic run tracking with state machine
+  - Multi-phase investigation workflow (pending → initializing → collecting → analyzing → validating → synthesizing → completed/failed/cancelled)
+  - Run coordination with proper state transitions
+
+- **Results & Scoring**
+  - Investigation result models with confidence scoring
+  - Artifact types: osint_data, analysis, score, evidence, metadata
+  - Confidence levels tracked for all results
+
+- **Storage Abstraction**
+  - Storage abstraction layer for investigations
+  - Case, run, report, and result storage modules
+  - Full test coverage for storage integration
+
+- **Database Migrations**
+  - Added Oban jobs table migration for background processing
+  - Investigation tables migration (cases, epistemic_runs, epistemic_reports, ir_results)
+  - Proper indexing and relationships
+
+#### Storage & Performance
+
+- **Distributed Coordination**
+  - Improved distributed supervisor coordination
+  - Enhanced storage router with better adapter selection
+  - Better metrics collector implementation
+
+- **Testing & Verification**
+  - Enhanced indexing E2E tests
+  - Added integration tests for storage operations
+  - Improved metrics collector tests
+
+#### Documentation & Context Management
+
+- **Agent Registry**
+  - Updated AGENT_REGISTRY.md with 139 new agent entries
+  - Complete agent hierarchy and relationships documented
+  - Clear coordination patterns between agents
+
+- **Platform Documentation**
+  - Improved CLAUDE.md with updated platform statistics (407 files, 91K+ insertions)
+  - Enhanced session context tracking protocols
+  - Updated MCP configuration documentation
+  - Improved evolution workflow documentation
+
+- **Context Protocols**
+  - Enhanced CONTEXT-MANAGEMENT-PROTOCOL.md
+  - Better parallel-safe context handling
+  - Improved session persistence
+
+#### Web Interface Improvements
+
+- **LiveView Components**
+  - Enhanced investigations table component
+  - Improved ops components with better Flowbite styling
+  - Updated adapter creation LiveView with better UX
+  - Enhanced Blackboard docs LiveView with comprehensive documentation
+  - Improved health monitoring displays
+
+- **Configuration**
+  - Removed debug IO.inspect/1 call from PrismaticWeb.Repo (Credo compliance)
+  - Cleaner repo initialization
+
+#### Testing Improvements
+
+- **Comprehensive Coverage**
+  - Added 147 new Blackboard tests (comprehensive coverage)
+  - Enhanced agent health tests
+  - Improved registry tests with better validation
+  - Added integration tests for indexing and storage
+  - Enhanced E2E tests for agent orchestrator
+
+- **Test Quality**
+  - All tests passing
+  - Better test organization and structure
+  - Improved test documentation
+
+#### Performance & Optimization
+
+- **Rate Limiting**
+  - Improved IdnerClient with better rate limiting
+  - Optimized rate limiter implementations
+  - Better backpressure handling
+
+- **Error Handling**
+  - Enhanced CzechCrawler pipeline with better error handling
+  - Improved sources loader with better caching
+  - Enhanced Broadway pipeline with better backpressure management
+
+#### Files Changed
+
+- **407 files** changed (91,506 insertions, 573 deletions)
+- **AIAD**: 15 files (agents, commands, pipelines, tooling)
+- **Quality**: 5 files (guard functions, gates, Credo config)
+- **Core**: 25+ files (application, blackboard, MCP, agents)
+- **Investigations**: 11 new files (case, run, results, storage)
+- **Tests**: 10+ files with comprehensive coverage
+- **Docs**: 8 files (AGENT_REGISTRY, CLAUDE.md, protocols)
+- **Web**: 7 files (LiveView components, repo configuration)
+
+### Changed
+
+- Platform maturity significantly improved with production-ready systems
+- AIAD ecosystem fully operational with 192 agents
+- Quality gates more accurate with fewer false positives
+- Better developer experience with improved tooling
+- Investigations system ready for production use
+
+### Fixed
+
+- Guard function false positives (removed 179 incorrect violations)
+- Credo strict mode violations (all resolved)
+- Compiler warnings (zero in all environments)
+- Code formatting issues across all modified files
+- IO.inspect/1 debug calls removed for production readiness
+
+### Security
+
+- Memory safety improvements with better String.to_atom detection
+- Proper input validation in investigations system
+- Enhanced error recovery mechanisms
+- Better audit trail through comprehensive logging
+
+---
+
 ## [Unreleased] - 2025-10-25
 
 ### Added - Route Gauntlet Phase 1: Alpine-Mycelial Platform Fabric

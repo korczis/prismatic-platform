@@ -174,19 +174,19 @@ defmodule AIAD.Bootstrap do
         opts = merge_manifest_options(context, opts)
 
         # Phase 3: Validation
-        {phase3_result, phases, errors, warnings} =
+        {_phase3_result, phases, errors, warnings} =
           run_phase(:validation, phases, errors, warnings, fn ->
             validate(context, opts)
           end)
 
         # Phase 4: Planning
-        {phase4_result, plan, phases, errors, warnings} =
+        {_phase4_result, plan, phases, errors, warnings} =
           run_phase_with_result(:planning, phases, errors, warnings, fn ->
             plan(context, opts)
           end)
 
         # Phase 5: Export
-        {phase5_result, export_path, phases, errors, warnings} =
+        {_phase5_result, export_path, phases, errors, warnings} =
           if Keyword.get(opts, :export, true) do
             run_phase_with_result(:export, phases, errors, warnings, fn ->
               export(context, plan, opts)

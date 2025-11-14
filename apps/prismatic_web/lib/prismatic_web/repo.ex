@@ -31,11 +31,9 @@ defmodule PrismaticWeb.Repo do
     |> all()
   end
 
-  # Debug log to print the DB URL at startup for Fly.io deploy troubleshooting
+  # Configuration initialization for Fly.io deployment
   @impl true
   def init(_type, config) do
-    url = Keyword.get(config, :url)
-    IO.puts("[DEBUG] PrismaticWeb.Repo starting with DB URL: #{url}")
     {:ok, config}
   end
 end

@@ -663,114 +663,112 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     backend_name = Map.get(adapter, backend_type)
 
     # Use circuit breaker and retry for backend resolution
-    with {:ok, result} <-
-           with_resilience(backend_name, fn ->
-             case backend_name do
-               nil ->
-                 {:error, :backend_not_configured}
+    case with_resilience(backend_name, fn ->
+           case backend_name do
+             nil ->
+               {:error, :backend_not_configured}
 
-               :ets ->
-                 # Create ETS adapter instance with table configuration
-                 # Use dynamic module loading to avoid compile-time dependency
-                 adapter_module = Module.concat([PrismaticStorageEts])
+             :ets ->
+               # Create ETS adapter instance with table configuration
+               # Use dynamic module loading to avoid compile-time dependency
+               adapter_module = Module.concat([PrismaticStorageEts])
 
-                 if Code.ensure_loaded?(adapter_module) do
+               if Code.ensure_loaded?(adapter_module) do
+                 backend_adapter =
+                   adapter_module.new(
+                     table_name: :osint_reports_cache,
+                     table_type: :set,
+                     default_ttl: Map.get(adapter.config, :cache_ttl, 3600) * 1000
+                   )
+
+                 {:ok, backend_adapter}
+               else
+                 {:error, :ets_adapter_not_loaded}
+               end
+
+             :ecto ->
+               # Create Ecto adapter instance
+               # Note: Requires Repo to be configured in application
+               adapter_module = Module.concat([PrismaticStorageEcto])
+
+               if Code.ensure_loaded?(adapter_module) do
+                 repo = Application.get_env(:prismatic_storage_core, :repo)
+
+                 if repo do
                    backend_adapter =
                      adapter_module.new(
-                       table_name: :osint_reports_cache,
-                       table_type: :set,
-                       default_ttl: Map.get(adapter.config, :cache_ttl, 3600) * 1000
+                       repo: repo,
+                       table_name: "osint_reports",
+                       timeout: 15_000
                      )
 
                    {:ok, backend_adapter}
                  else
-                   {:error, :ets_adapter_not_loaded}
+                   {:error, :ecto_repo_not_configured}
                  end
+               else
+                 {:error, :ecto_adapter_not_loaded}
+               end
 
-               :ecto ->
-                 # Create Ecto adapter instance
-                 # Note: Requires Repo to be configured in application
-                 adapter_module = Module.concat([PrismaticStorageEcto])
+             :meilisearch ->
+               # Create Meilisearch adapter instance
+               adapter_module =
+                 Module.concat([PrismaticStorageMeilisearch, Adapters, MeilisearchAdapter])
 
-                 if Code.ensure_loaded?(adapter_module) do
-                   repo = Application.get_env(:prismatic_storage_core, :repo)
+               if Code.ensure_loaded?(adapter_module) do
+                 meilisearch_config =
+                   Application.get_env(
+                     :prismatic_storage_meilisearch,
+                     PrismaticStorageMeilisearch,
+                     []
+                   )
 
-                   if repo do
-                     backend_adapter =
-                       adapter_module.new(
-                         repo: repo,
-                         table_name: "osint_reports",
-                         timeout: 15_000
-                       )
+                 host = Keyword.get(meilisearch_config, :host, "http://localhost:7700")
+                 api_key = Keyword.get(meilisearch_config, :api_key)
 
-                     {:ok, backend_adapter}
-                   else
-                     {:error, :ecto_repo_not_configured}
-                   end
-                 else
-                   {:error, :ecto_adapter_not_loaded}
-                 end
+                 backend_adapter =
+                   adapter_module.new(
+                     url: host,
+                     api_key: api_key,
+                     index: Map.get(adapter.config, :search_index, "osint_reports")
+                   )
 
-               :meilisearch ->
-                 # Create Meilisearch adapter instance
-                 adapter_module =
-                   Module.concat([PrismaticStorageMeilisearch, Adapters, MeilisearchAdapter])
+                 {:ok, backend_adapter}
+               else
+                 {:error, :meilisearch_adapter_not_loaded}
+               end
 
-                 if Code.ensure_loaded?(adapter_module) do
-                   meilisearch_config =
-                     Application.get_env(
-                       :prismatic_storage_meilisearch,
-                       PrismaticStorageMeilisearch,
-                       []
-                     )
+             :kuzudb ->
+               # Create KuzuDB adapter instance
+               adapter_module = Module.concat([PrismaticStorageKuzuDB, Adapters, KuzuDBAdapter])
 
-                   host = Keyword.get(meilisearch_config, :host, "http://localhost:7700")
-                   api_key = Keyword.get(meilisearch_config, :api_key)
+               if Code.ensure_loaded?(adapter_module) do
+                 kuzudb_config =
+                   Application.get_env(:prismatic_storage_kuzudb, PrismaticStorageKuzuDB, [])
 
-                   backend_adapter =
-                     adapter_module.new(
-                       url: host,
-                       api_key: api_key,
-                       index: Map.get(adapter.config, :search_index, "osint_reports")
-                     )
+                 host = Keyword.get(kuzudb_config, :host, "http://localhost:8000")
+                 db_path = Keyword.get(kuzudb_config, :database_path, "/tmp/kuzu_db")
 
-                   {:ok, backend_adapter}
-                 else
-                   {:error, :meilisearch_adapter_not_loaded}
-                 end
+                 backend_adapter =
+                   adapter_module.new(
+                     url: host,
+                     db: db_path
+                   )
 
-               :kuzudb ->
-                 # Create KuzuDB adapter instance
-                 adapter_module = Module.concat([PrismaticStorageKuzuDB, Adapters, KuzuDBAdapter])
+                 {:ok, backend_adapter}
+               else
+                 {:error, :kuzudb_adapter_not_loaded}
+               end
 
-                 if Code.ensure_loaded?(adapter_module) do
-                   kuzudb_config =
-                     Application.get_env(:prismatic_storage_kuzudb, PrismaticStorageKuzuDB, [])
+             :redis ->
+               # Redis adapter not yet implemented - return placeholder error
+               {:error, :redis_adapter_not_implemented}
 
-                   host = Keyword.get(kuzudb_config, :host, "http://localhost:8000")
-                   db_path = Keyword.get(kuzudb_config, :database_path, "/tmp/kuzu_db")
-
-                   backend_adapter =
-                     adapter_module.new(
-                       url: host,
-                       db: db_path
-                     )
-
-                   {:ok, backend_adapter}
-                 else
-                   {:error, :kuzudb_adapter_not_loaded}
-                 end
-
-               :redis ->
-                 # Redis adapter not yet implemented - return placeholder error
-                 {:error, :redis_adapter_not_implemented}
-
-               _ ->
-                 {:error, {:unsupported_backend, backend_name}}
-             end
-           end) do
-      {:ok, result}
-    else
+             _ ->
+               {:error, {:unsupported_backend, backend_name}}
+           end
+         end) do
+      {:ok, result} -> {:ok, result}
       error -> error
     end
   end

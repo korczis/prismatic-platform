@@ -70,6 +70,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   alias Prismatic.LLM.Router
   alias PrismaticWeb.LLM.CostTracker
   alias PrismaticWeb.LLM.Orchestrator
+  alias PrismaticWeb.Redis.LLMCache
 
   require Logger
 
@@ -288,6 +289,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
     |> load_orchestrator_status()
     |> load_provider_info()
     |> load_cost_metrics()
+    |> load_cache_metrics()
     |> load_routing_metrics()
     |> load_society_status()
   end
@@ -339,6 +341,30 @@ defmodule PrismaticWeb.LLM.DashboardLive do
       end
 
     assign(socket, :cost_metrics, cost_metrics)
+  end
+
+  defp load_cache_metrics(socket) do
+    cache_metrics =
+      if Code.ensure_loaded?(LLMCache) and function_exported?(LLMCache, :stats, 0) do
+        case LLMCache.stats() do
+          stats when is_map(stats) -> stats
+          _ -> default_cache_metrics()
+        end
+      else
+        default_cache_metrics()
+      end
+
+    assign(socket, :cache_metrics, cache_metrics)
+  end
+
+  defp default_cache_metrics do
+    %{
+      cache_hits: 0,
+      cache_misses: 0,
+      cache_errors: 0,
+      hit_rate: 0.0,
+      estimated_savings_usd: 0.0
+    }
   end
 
   defp load_routing_metrics(socket) do
@@ -435,7 +461,11 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   end
 
   defp calculate_response_length({:ok, %{content: text}}), do: String.length(text)
-  defp calculate_response_length({:ok, text}) when is_binary(text), do: String.length(text)
+
+  defp calculate_response_length({:ok, text}) when is_binary(text) do
+    String.length(text)
+  end
+
   defp calculate_response_length(_), do: 0
 
   defp format_error(:backend_not_configured), do: "Backend not configured"
@@ -506,6 +536,8 @@ defmodule PrismaticWeb.LLM.DashboardLive do
             <.render_comparison_tab assigns={assigns} />
           <% :routing -> %>
             <.render_routing_tab assigns={assigns} />
+          <% :cache -> %>
+            <.render_cache_tab assigns={assigns} />
           <% :costs -> %>
             <.render_costs_tab assigns={assigns} />
           <% :society -> %>
@@ -541,6 +573,12 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           icon="hero-arrows-right-left"
         />
         <.tab_button tab={:routing} active_tab={@active_tab} label="Routing" icon="hero-map" />
+        <.tab_button
+          tab={:cache}
+          active_tab={@active_tab}
+          label="Cache"
+          icon="hero-bolt"
+        />
         <.tab_button
           tab={:costs}
           active_tab={@active_tab}
@@ -582,7 +620,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Quick Stats -->
-      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
         <.llm_stat_card
           title="Active Providers"
           value={count_healthy_providers(@assigns.provider_health)}
@@ -591,10 +629,17 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           color="green"
         />
         <.llm_stat_card
+          title="Cache Hit Rate"
+          value={format_percentage(@assigns.cache_metrics[:hit_rate] || 0.0)}
+          subtitle="efficiency"
+          icon="hero-bolt"
+          color={if((@assigns.cache_metrics[:hit_rate] || 0.0) >= 0.8, do: "green", else: "yellow")}
+        />
+        <.llm_stat_card
           title="Active Requests"
           value={@assigns.orchestrator_status[:active_requests] || 0}
           subtitle="in progress"
-          icon="hero-bolt"
+          icon="hero-clock"
           color="blue"
         />
         <.llm_stat_card
@@ -602,7 +647,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           value={@assigns.orchestrator_status[:queue_length] || 0}
           subtitle="pending"
           icon="hero-queue-list"
-          color="yellow"
+          color="orange"
         />
         <.llm_stat_card
           title="Total Cost"
@@ -641,9 +686,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           />
           <.metric_row
             label="Average Response Time"
-            value={
-              format_duration(@assigns.orchestrator_status[:metrics][:average_response_time] || 0)
-            }
+            value={format_duration(@assigns.orchestrator_status[:metrics][:average_response_time] || 0)}
           />
         </div>
       </div>
@@ -833,6 +876,110 @@ defmodule PrismaticWeb.LLM.DashboardLive do
             label="Cost Savings (Routing Optimization)"
             value={"$#{format_cost(@cost_metrics[:savings] || 0.0)}"}
           />
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp render_cache_tab(assigns) do
+    ~H"""
+    <div class="space-y-6">
+      <div class="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
+        <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
+          LLM Response Cache Performance
+        </h2>
+
+        <div class="space-y-4">
+          <.metric_row
+            label="Cache Hit Rate"
+            value={format_cache_hit_rate(@cache_metrics[:hit_rate] || 0.0)}
+          />
+          <.metric_row label="Cache Hits" value={@cache_metrics[:cache_hits] || 0} />
+          <.metric_row label="Cache Misses" value={@cache_metrics[:cache_misses] || 0} />
+          <.metric_row label="Cache Errors" value={@cache_metrics[:cache_errors] || 0} />
+          <.metric_row
+            label="Estimated Cost Savings"
+            value={"$#{format_cost(@cache_metrics[:estimated_savings_usd] || 0.0)}"}
+          />
+        </div>
+      </div>
+      
+    <!-- Cache Performance Indicator -->
+      <div class="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
+        <h3 class="mb-4 text-md font-semibold text-gray-900 dark:text-white">
+          Performance Target
+        </h3>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-gray-600 dark:text-gray-400">Target Hit Rate:</span>
+            <span class="font-medium text-gray-900 dark:text-white">80%</span>
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-gray-600 dark:text-gray-400">Current Hit Rate:</span>
+            <span class={[
+              "font-medium",
+              if((@cache_metrics[:hit_rate] || 0.0) >= 0.8,
+                do: "text-green-600 dark:text-green-400",
+                else: "text-yellow-600 dark:text-yellow-400"
+              )
+            ]}>
+              {format_percentage(@cache_metrics[:hit_rate] || 0.0)}
+            </span>
+          </div>
+          <!-- Progress Bar -->
+          <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+            <div
+              class={[
+                "h-2.5 rounded-full",
+                if((@cache_metrics[:hit_rate] || 0.0) >= 0.8,
+                  do: "bg-green-600 dark:bg-green-400",
+                  else: "bg-yellow-600 dark:bg-yellow-400"
+                )
+              ]}
+              style={"width: #{min((@cache_metrics[:hit_rate] || 0.0) * 100, 100)}%"}
+            >
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    <!-- Cache Benefits -->
+      <div class="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
+        <h3 class="mb-4 text-md font-semibold text-gray-900 dark:text-white">
+          Cache Benefits
+        </h3>
+        <div class="space-y-3 text-sm text-gray-600 dark:text-gray-400">
+          <div class="flex items-start">
+            <.icon name="hero-bolt" class="w-5 h-5 mr-2 text-blue-500 flex-shrink-0" />
+            <span>
+              Cache hits respond in
+              <span class="font-medium text-gray-900 dark:text-white">
+                &lt;5ms
+              </span>
+              (200-2000× faster than API calls)
+            </span>
+          </div>
+          <div class="flex items-start">
+            <.icon name="hero-currency-dollar" class="w-5 h-5 mr-2 text-green-500 flex-shrink-0" />
+            <span>
+              Estimated savings of
+              <span class="font-medium text-gray-900 dark:text-white">
+                $#{format_cost(@cache_metrics[:estimated_savings_usd] || 0.0)}
+              </span>
+              from reduced API calls
+            </span>
+          </div>
+          <div class="flex items-start">
+            <.icon name="hero-clock" class="w-5 h-5 mr-2 text-purple-500 flex-shrink-0" />
+            <span>
+              Responses cached for
+              <span class="font-medium text-gray-900 dark:text-white">
+                24 hours
+              </span>
+              with automatic invalidation
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -1033,6 +1180,16 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   defp format_duration(ms) when is_number(ms) and ms < 1000, do: "#{round(ms)}ms"
   defp format_duration(ms) when is_number(ms), do: "#{Float.round(ms / 1000, 2)}s"
   defp format_duration(_), do: "N/A"
+
+  defp format_percentage(rate) when is_number(rate), do: "#{Float.round(rate * 100, 1)}%"
+
+  defp format_percentage(_), do: "0.0%"
+
+  defp format_cache_hit_rate(rate) when is_number(rate) and rate >= 0.8, do: "#{Float.round(rate * 100, 1)}% ✓"
+
+  defp format_cache_hit_rate(rate) when is_number(rate), do: "#{Float.round(rate * 100, 1)}%"
+
+  defp format_cache_hit_rate(_), do: "0.0%"
 
   defp format_timestamp(datetime) do
     Calendar.strftime(datetime, "%H:%M:%S")

@@ -368,7 +368,8 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   defp generate_mock_check_details(:quality, "warning"),
     do: %{message: "Code quality needs attention", credo_score: 7.8, issues: 8}
 
-  defp generate_mock_check_details(:quality, "failed"), do: %{message: "Code quality poor", credo_score: 5.1, issues: 25}
+  defp generate_mock_check_details(:quality, "failed"),
+    do: %{message: "Code quality poor", credo_score: 5.1, issues: 25}
 
   defp generate_mock_check_details(:security, "passed"),
     do: %{message: "No security issues found", vulnerabilities: 0, warnings: 1}

@@ -1553,7 +1553,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     insights = []
 
     insights =
-      if length(nodes) == 0 do
+      if Enum.empty?(nodes) do
         ["Graph is empty - no nodes or edges present" | insights]
       else
         insights

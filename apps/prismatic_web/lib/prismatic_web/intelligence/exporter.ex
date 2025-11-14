@@ -98,11 +98,13 @@ defmodule PrismaticWeb.Intelligence.Exporter do
 
   # GenServer Implementation
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     ensure_export_directory()
     schedule_cleanup()
@@ -117,6 +119,8 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:start_export, export_request}, _from, state) do
     if map_size(state.active_exports) >= state.max_concurrent do
       {:reply, {:error, :max_concurrent_exports_reached}, state}
@@ -183,6 +187,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info({:export_completed, export_id, result}, state) do
     case Map.pop(state.active_exports, export_id) do
       {nil, _active_exports} ->
@@ -411,6 +416,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
 
   defp date_path(datetime) do
     date = DateTime.to_date(datetime)
+
     "#{date.year}/#{String.pad_leading(to_string(date.month), 2, "0")}/#{String.pad_leading(to_string(date.day), 2, "0")}"
   end
 

@@ -38,6 +38,7 @@ defmodule Prismatic.MCP.Router do
   @doc """
   Starts the Router.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -126,6 +127,8 @@ defmodule Prismatic.MCP.Router do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     table = :ets.new(@table_name, [:named_table, :public, :set, {:read_concurrency, true}])
 
@@ -140,6 +143,8 @@ defmodule Prismatic.MCP.Router do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:route_request, opts}, _from, state) do
     strategy = Keyword.get(opts, :strategy, @default_strategy)
     exclude = Keyword.get(opts, :exclude, [])
@@ -195,6 +200,7 @@ defmodule Prismatic.MCP.Router do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:request_start, instance_id}, state) do
     metrics = get_or_create_metrics(instance_id)
     updated = %{metrics | active_connections: metrics.active_connections + 1}

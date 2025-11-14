@@ -676,17 +676,27 @@ defmodule Prismatic.StreamProcessing.Broadway.Producer do
     # Forward demand to the upstream GenStage producer
     Logger.debug("[Broadway.Producer] Handling demand: #{demand}")
 
-    # If not yet subscribed, subscribe now
+    # If not yet subscribed, subscribe now with error handling
     if state.subscription_ref == nil do
-      subscription_ref =
-        GenStage.async_subscribe(self(),
-          to: state.producer,
-          max_demand: state.max_demand,
-          min_demand: state.min_demand
-        )
+      try do
+        subscription_ref =
+          GenStage.async_subscribe(self(),
+            to: state.producer,
+            max_demand: state.max_demand,
+            min_demand: state.min_demand
+          )
 
-      updated_state = %{state | subscription_ref: subscription_ref}
-      {:noreply, [], updated_state}
+        updated_state = %{state | subscription_ref: subscription_ref}
+        {:noreply, [], updated_state}
+      rescue
+        error ->
+          Logger.warning(
+            "[Broadway.Producer] Failed to subscribe to EventProducer: #{inspect(error)}"
+          )
+
+          # Return empty events list and keep trying on next demand
+          {:noreply, [], state}
+      end
     else
       {:noreply, [], state}
     end

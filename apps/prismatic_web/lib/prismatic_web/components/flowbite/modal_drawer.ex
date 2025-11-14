@@ -298,8 +298,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
       <div class="bg-white dark:bg-gray-800 rounded-lg p-8 flex flex-col items-center space-y-4">
         <!-- Spinner -->
         <svg class="animate-spin h-12 w-12 text-indigo-600" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
-          </circle>
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path
             class="opacity-75"
             fill="currentColor"

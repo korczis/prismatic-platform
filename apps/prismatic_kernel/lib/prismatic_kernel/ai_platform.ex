@@ -36,6 +36,7 @@ defmodule Prismatic.Kernel.AiPlatform do
   @doc """
   Starts the AI Platform integration system.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -78,6 +79,7 @@ defmodule Prismatic.Kernel.AiPlatform do
   # GenServer Callbacks
 
   @impl true
+@spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     Logger.info("Starting AI Platform Integration System")
 
@@ -105,6 +107,8 @@ defmodule Prismatic.Kernel.AiPlatform do
   end
 
   @impl true
+@spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:set_auto_mode, enabled}, _from, state) do
     Logger.info("AI Platform auto mode #{if enabled, do: "enabled", else: "disabled"}")
 
@@ -152,6 +156,7 @@ defmodule Prismatic.Kernel.AiPlatform do
   end
 
   @impl true
+@spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast(:auto_sync_systems, %{auto_mode: true} = state) do
     Logger.debug("Triggering automatic AI systems sync")
 
@@ -172,6 +177,7 @@ defmodule Prismatic.Kernel.AiPlatform do
   end
 
   @impl true
+@spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:periodic_sync, %{auto_mode: true} = state) do
     spawn(fn -> auto_sync_systems() end)
     {:noreply, state}

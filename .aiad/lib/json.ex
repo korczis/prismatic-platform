@@ -20,7 +20,7 @@ defmodule AIAD.JSON do
     try do
       # Try to use Jason if it's loaded
       if Code.ensure_loaded?(Jason) do
-        Jason.decode(json_string)
+        apply(Jason, :decode, [json_string])
       else
         # Fallback to simple decoder
         {:ok, decode_value(String.trim(json_string))}
@@ -227,15 +227,27 @@ defmodule AIAD.JSON do
     "[#{Enum.join(elements, ",")}]"
   end
 
-  defp encode_value(value) when is_map(value) do
-    pairs =
-      value
-      |> Enum.map(fn {k, v} ->
-        key = if is_atom(k), do: Atom.to_string(k), else: k
-        "#{encode_value(key)}:#{encode_value(v)}"
-      end)
+  defp encode_value(%DateTime{} = value) do
+    encode_value(DateTime.to_iso8601(value))
+  end
 
-    "{#{Enum.join(pairs, ",")}}"
+  defp encode_value(value) when is_map(value) do
+    # Check if it's a struct with __struct__ key
+    if Map.has_key?(value, :__struct__) do
+      # Convert struct to map, removing __struct__ key
+      value
+      |> Map.from_struct()
+      |> encode_value()
+    else
+      pairs =
+        value
+        |> Enum.map(fn {k, v} ->
+          key = if is_atom(k), do: Atom.to_string(k), else: k
+          "#{encode_value(key)}:#{encode_value(v)}"
+        end)
+
+      "{#{Enum.join(pairs, ",")}}"
+    end
   end
 
   defp encode_value(value) when is_atom(value) do

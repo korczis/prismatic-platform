@@ -2,18 +2,20 @@
 # Run with: mix run priv/repo/seeds.exs
 
 import Ecto.Query
-alias PrismaticWeb.Repo
-alias PrismaticWeb.Ops.Operation
+
 alias PrismaticWeb.Accounts.User
+alias PrismaticWeb.Ops.Operation
+alias PrismaticWeb.Repo
 
 # Ensure we have a test user (Tomas Korcak)
-user = Repo.get_by(User, email: "test@example.com") ||
-  Repo.insert!(%User{
-    id: Ecto.UUID.generate(),
-    email: "test@example.com",
-    inserted_at: DateTime.utc_now(),
-    updated_at: DateTime.utc_now()
-  })
+user =
+  Repo.get_by(User, email: "test@example.com") ||
+    Repo.insert!(%User{
+      id: Ecto.UUID.generate(),
+      email: "test@example.com",
+      inserted_at: DateTime.utc_now(),
+      updated_at: DateTime.utc_now()
+    })
 
 IO.puts("✅ Test user created/found: #{user.email}")
 
@@ -128,7 +130,6 @@ sample_operations = [
       compliance_level: "maximum"
     }
   },
-
   %{
     name: "Classified Incident Handling Protocol",
     description: "Secure evidence chain-of-custody for lawful requests with legal oversight",
@@ -149,7 +150,6 @@ sample_operations = [
       vault_encryption: "aes_256_gcm"
     }
   },
-
   %{
     name: "Lawful Assistance Coordinator",
     description: "Court/LE request compliance with proper authorization workflow",
@@ -209,9 +209,11 @@ sample_operations = [
 # Insert sample operations
 Enum.each(sample_operations, fn attrs ->
   changeset = Operation.create_changeset(attrs)
+
   case Repo.insert(changeset) do
     {:ok, operation} ->
       IO.puts("✅ Created operation: #{operation.name} (#{operation.operation_type})")
+
     {:error, changeset} ->
       IO.puts("❌ Failed to create operation: #{attrs.name}")
       IO.inspect(changeset.errors)

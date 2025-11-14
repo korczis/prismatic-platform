@@ -1,0 +1,223 @@
+defmodule PrismaticWeb.CzechEntitiesLive do
+  @moduledoc """
+  Czech Entity Search and Exploration Dashboard.
+
+  Provides full-text search and exploration of extracted Czech entities:
+  - Court cases and legal references
+  - Companies and business IDs
+  - People and parties
+  - Financial amounts and tax IDs
+  - Real estate properties and cadastral numbers
+
+  Features:
+  - Full-text search across all entity types
+  - Filter by entity type (legal, corporate, financial, real estate)
+  - Entity detail views with source links
+  - Export functionality (CSV, JSON)
+  - Advanced search with filters
+  """
+
+  use PrismaticWeb, :live_view
+
+  import Ecto.Query
+
+  alias Prismatic.Catch.Evidence
+  alias Prismatic.Repo
+
+  @entity_types [:legal, :corporate, :financial, :real_estate]
+  @per_page 20
+
+  @impl true
+@spec mount(map(), map(), Phoenix.LiveView.Socket.t()) ::
+          {:ok, Phoenix.LiveView.Socket.t()} | {:ok, Phoenix.LiveView.Socket.t(), keyword()}
+  def mount(_params, _session, socket) do
+    {:ok,
+     socket
+     |> assign(:page_title, "Czech Entity Search")
+     |> assign(:search_query, "")
+     |> assign(:selected_type, :all)
+     |> assign(:entities, [])
+     |> assign(:total_count, 0)
+     |> assign(:page, 1)
+     |> assign(:loading, false)
+     |> assign(:selected_entity, nil)
+     |> assign(:entity_types, @entity_types)
+     |> assign(:stats, get_entity_stats())}
+  end
+
+  @impl true
+@spec handle_params(map(), String.t(), Phoenix.LiveView.Socket.t()) ::
+          {:noreply, Phoenix.LiveView.Socket.t()}
+  def handle_params(params, _url, socket) do
+    query = params["q"] || ""
+    type = String.to_atom(params["type"] || "all")
+    page = String.to_integer(params["page"] || "1")
+
+    {:noreply,
+     socket
+     |> assign(:search_query, query)
+     |> assign(:selected_type, type)
+     |> assign(:page, page)
+     |> perform_search(query, type, page)}
+  end
+
+  @impl true
+@spec handle_event(String.t(), map(), Phoenix.LiveView.Socket.t()) ::
+          {:noreply, Phoenix.LiveView.Socket.t()} | {:reply, map(), Phoenix.LiveView.Socket.t()}
+  def handle_event("search", %{"query" => query}, socket) do
+    {:noreply, push_patch(socket, to: ~p"/czech-entities?q=#{query}&type=#{socket.assigns.selected_type}")}
+  end
+
+  @impl true
+  def handle_event("filter_type", %{"type" => type}, socket) do
+    {:noreply, push_patch(socket, to: ~p"/czech-entities?q=#{socket.assigns.search_query}&type=#{type}")}
+  end
+
+  @impl true
+  def handle_event("view_entity", %{"id" => id}, socket) do
+    case Repo.get(Evidence, id) do
+      nil ->
+        {:noreply, put_flash(socket, :error, "Entity not found")}
+
+      entity ->
+        {:noreply, assign(socket, :selected_entity, entity)}
+    end
+  end
+
+  @impl true
+  def handle_event("close_detail", _params, socket) do
+    {:noreply, assign(socket, :selected_entity, nil)}
+  end
+
+  @impl true
+  def handle_event("next_page", _params, socket) do
+    next_page = socket.assigns.page + 1
+
+    {:noreply,
+     push_patch(socket,
+       to: ~p"/czech-entities?q=#{socket.assigns.search_query}&type=#{socket.assigns.selected_type}&page=#{next_page}"
+     )}
+  end
+
+  @impl true
+  def handle_event("prev_page", _params, socket) do
+    prev_page = max(1, socket.assigns.page - 1)
+
+    {:noreply,
+     push_patch(socket,
+       to: ~p"/czech-entities?q=#{socket.assigns.search_query}&type=#{socket.assigns.selected_type}&page=#{prev_page}"
+     )}
+  end
+
+  # Private functions
+
+  @spec perform_search(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
+  defp perform_search(socket, query, type, page) do
+    socket
+    |> assign(:loading, true)
+    |> then(fn socket ->
+      {entities, total} = search_entities(query, type, page)
+
+      socket
+      |> assign(:entities, entities)
+      |> assign(:total_count, total)
+      |> assign(:loading, false)
+    end)
+  end
+
+  defp search_entities(query, type, page) do
+    base_query =
+      from(e in Evidence,
+        where: fragment("? -> 'crawler_source' IS NOT NULL", e.meta),
+        order_by: [desc: e.inserted_at]
+      )
+
+    query_with_type =
+      if type == :all do
+        base_query
+      else
+        from(e in base_query,
+          where: fragment("? ->> 'data_classification' = ?", e.meta, ^to_string(type))
+        )
+      end
+
+    query_with_search =
+      if query == "" do
+        query_with_type
+      else
+        search_pattern = "%#{query}%"
+
+        from(e in query_with_type,
+          where:
+            ilike(e.extracted_text, ^search_pattern) or
+              ilike(fragment("? ->> 'source_url'", e.meta), ^search_pattern)
+        )
+      end
+
+    total = Repo.aggregate(query_with_search, :count, :id)
+
+    entities =
+      query_with_search
+      |> limit(^@per_page)
+      |> offset(^((page - 1) * @per_page))
+      |> Repo.all()
+
+    {entities, total}
+  end
+
+  defp get_entity_stats do
+    query =
+      from(e in Evidence,
+        where: fragment("? -> 'crawler_source' IS NOT NULL", e.meta),
+        group_by: fragment("? ->> 'data_classification'", e.meta),
+        select: {fragment("? ->> 'data_classification'", e.meta), count(e.id)}
+      )
+
+    stats = query |> Repo.all() |> Map.new()
+
+    %{
+      total: stats |> Map.values() |> Enum.sum(),
+      legal: Map.get(stats, "legal", 0),
+      corporate: Map.get(stats, "corporate", 0),
+      financial: Map.get(stats, "financial", 0),
+      real_estate: Map.get(stats, "real_estate", 0)
+    }
+  end
+
+  defp entity_type_display(:legal), do: "Legal"
+  defp entity_type_display(:corporate), do: "Corporate"
+  defp entity_type_display(:financial), do: "Financial"
+  defp entity_type_display(:real_estate), do: "Real Estate"
+  defp entity_type_display(:all), do: "All Types"
+
+  defp entity_type_icon(:legal), do: "hero-scale"
+  defp entity_type_icon(:corporate), do: "hero-building-office"
+  defp entity_type_icon(:financial), do: "hero-currency-dollar"
+  defp entity_type_icon(:real_estate), do: "hero-home"
+  defp entity_type_icon(:all), do: "hero-squares-2x2"
+
+  @spec entity_type_color(String.t()) :: String.t()
+  defp entity_type_color(:legal), do: "text-blue-600 bg-blue-100 dark:bg-blue-900 dark:text-blue-300"
+  @spec entity_type_color(String.t()) :: String.t()
+  defp entity_type_color(:corporate), do: "text-green-600 bg-green-100 dark:bg-green-900 dark:text-green-300"
+  @spec entity_type_color(String.t()) :: String.t()
+  defp entity_type_color(:financial), do: "text-yellow-600 bg-yellow-100 dark:bg-yellow-900 dark:text-yellow-300"
+  @spec entity_type_color(String.t()) :: String.t()
+  defp entity_type_color(:real_estate), do: "text-red-600 bg-red-100 dark:bg-red-900 dark:text-red-300"
+  @spec entity_type_color(String.t()) :: String.t()
+  defp entity_type_color(:all), do: "text-gray-600 bg-gray-100 dark:bg-gray-700 dark:text-gray-300"
+
+  defp truncate_text(nil), do: ""
+
+  @spec truncate_text(String.t()) :: String.t()
+  defp truncate_text(text) when byte_size(text) > 200 do
+    String.slice(text, 0, 200) <> "..."
+  end
+
+  @spec truncate_text(String.t()) :: String.t()
+  defp truncate_text(text), do: text
+
+  defp total_pages(total_count, per_page \\ @per_page) do
+    ceil(total_count / per_page)
+  end
+end

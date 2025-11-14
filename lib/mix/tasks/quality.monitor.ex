@@ -135,8 +135,12 @@ defmodule Mix.Tasks.Quality.Monitor do
       save_history(new_history)
     end
 
-    # Sleep until next check
-    Process.sleep(state.interval)
+    # Schedule next check using proper process timer
+    receive do
+      :stop -> :ok
+    after
+      state.interval -> :ok
+    end
 
     # Continue loop
     monitor_loop(%{new_state | history: new_history, last_score: quality_score})

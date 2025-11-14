@@ -635,8 +635,7 @@ defmodule PrismaticWeb.EliminatorLive do
                 <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
                   <div>
                     <p class="text-sm text-gray-700 dark:text-gray-300">
-                      Page <span class="font-medium">{@page}</span>
-                      of <span class="font-medium">{@total_pages}</span>
+                      Page <span class="font-medium">{@page}</span> of <span class="font-medium">{@total_pages}</span>
                     </p>
                   </div>
                   <div>

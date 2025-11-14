@@ -42,6 +42,7 @@ defmodule PrismaticWeb.SocietiesApiController do
     ]
   )
 
+  @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, params) do
     # Apply filters if provided
     societies =
@@ -86,6 +87,7 @@ defmodule PrismaticWeb.SocietiesApiController do
     ]
   )
 
+  @spec create(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def create(conn, %{"society" => society_params}) do
     case Societies.create_society(society_params) do
       {:ok, society} ->
@@ -122,6 +124,7 @@ defmodule PrismaticWeb.SocietiesApiController do
     ]
   )
 
+  @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, %{"id" => id}) do
     society = Societies.get_society!(id)
     stats = Societies.get_society_stats(id)
@@ -153,6 +156,7 @@ defmodule PrismaticWeb.SocietiesApiController do
     ]
   )
 
+  @spec update(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def update(conn, %{"id" => id, "society" => society_params}) do
     society = Societies.get_society!(id)
 
@@ -189,6 +193,7 @@ defmodule PrismaticWeb.SocietiesApiController do
     ]
   )
 
+  @spec delete(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def delete(conn, %{"id" => id}) do
     society = Societies.get_society!(id)
 

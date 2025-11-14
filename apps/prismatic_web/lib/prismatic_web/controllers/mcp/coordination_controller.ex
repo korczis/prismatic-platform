@@ -330,6 +330,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
     )
   end
 
+  @spec stream_events(Plug.Conn.t(), map()) :: Plug.Conn.t()
   defp stream_events(conn, filter) do
     # Subscribe to appropriate PubSub topics based on filter
     topics =

@@ -164,6 +164,7 @@ defmodule Prismatic.AgentsOrchestratorE2ETest do
           {:ok, ^task_id} =
             Orchestrator.execute_agent(
               task_id: task_id,
+              # TEST SAFETY: Bounded atom creation (i ∈ [1,3]) - safe for tests
               agent_id: String.to_atom("agent_#{i}"),
               context: %{"task_index" => i}
             )
@@ -302,6 +303,7 @@ defmodule Prismatic.AgentsOrchestratorE2ETest do
             {:ok, ^task_id} =
               Orchestrator.execute_agent(
                 task_id: task_id,
+                # TEST SAFETY: Bounded atom creation (i ∈ [1,10]) - safe for tests
                 agent_id: String.to_atom("agent_#{i}"),
                 context: %{"task_number" => i}
               )
@@ -497,6 +499,7 @@ defmodule Prismatic.AgentsOrchestratorE2ETest do
     ]
 
     # Add numbered agents for parallel tests (use atoms)
+    # TEST SAFETY: Bounded atom creation (i ∈ [1,5]) - safe for tests
     numbered_agents =
       for i <- 1..5 do
         %{
@@ -528,6 +531,7 @@ defmodule Prismatic.AgentsOrchestratorE2ETest do
       :fast_agent
     ]
 
+    # TEST SAFETY: Bounded atom creation (i ∈ [1,5]) - safe for tests
     numbered_agent_ids = for i <- 1..5, do: String.to_atom("agent_#{i}")
 
     all_agent_ids = mock_agent_ids ++ numbered_agent_ids

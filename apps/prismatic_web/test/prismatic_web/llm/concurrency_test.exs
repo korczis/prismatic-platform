@@ -209,7 +209,9 @@ defmodule PrismaticWeb.LLM.ConcurrencyTest do
     allowed = Enum.count(results, &(&1 == :ok))
     blocked = Enum.count(results, &match?({:error, :rate_limited, _}, &1))
 
-    Logger.info("✅ Rate limiter throughput: #{Float.round(throughput, 2)} req/s (#{allowed} allowed, #{blocked} blocked)")
+    Logger.info(
+      "✅ Rate limiter throughput: #{Float.round(throughput, 2)} req/s (#{allowed} allowed, #{blocked} blocked)"
+    )
 
     # Rate limiter memory should be reasonable
     stats = RateLimiter.get_stats()

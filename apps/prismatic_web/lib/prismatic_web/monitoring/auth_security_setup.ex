@@ -73,6 +73,7 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
   @doc """
   Starts the auth security setup supervisor.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -116,6 +117,7 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
   ## Server Callbacks
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Perform setup on initialization
     setup()
@@ -124,6 +126,8 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:status, _from, state) do
     {:reply, status(), state}
   end

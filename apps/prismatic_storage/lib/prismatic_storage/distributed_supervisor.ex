@@ -267,8 +267,18 @@ defmodule PrismaticStorage.DistributedSupervisor do
           :ok
 
         _count ->
-          Process.sleep(100)
-          do_wait_for_quorum(min_members, wait_until)
+          # Use receive/after instead of Process.sleep to allow message handling
+          # and avoid blocking the process scheduler
+          ref = make_ref()
+          Process.send_after(self(), {__MODULE__, :quorum_check_retry, ref}, 100)
+
+          receive do
+            {__MODULE__, :quorum_check_retry, ^ref} ->
+              do_wait_for_quorum(min_members, wait_until)
+          after
+            # Safety timeout slightly longer than delay
+            200 -> do_wait_for_quorum(min_members, wait_until)
+          end
       end
     end
   end

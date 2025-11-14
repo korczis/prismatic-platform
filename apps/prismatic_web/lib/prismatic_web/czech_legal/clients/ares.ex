@@ -360,17 +360,21 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
 
   ## GenServer for rate limiting (future enhancement)
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(_opts) do
     GenServer.start_link(__MODULE__, %{}, name: __MODULE__)
   end
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(state) do
     # Initialize rate limiter
     {:ok, Map.put(state, :requests, [])}
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:check_rate_limit}, _from, state) do
     now = System.monotonic_time(:millisecond)
     one_minute_ago = now - 60_000

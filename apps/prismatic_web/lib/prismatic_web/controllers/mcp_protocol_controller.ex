@@ -388,15 +388,19 @@ defmodule PrismaticWeb.MCPProtocolController do
     request_body:
       {"Tool execution request", "application/json", %Reference{"$ref": "#/components/schemas/MCPExecRequest"}},
     responses: [
-      ok: {"Tool executed successfully", "application/json", %Reference{"$ref": "#/components/schemas/MCPExecResponse"}},
-      bad_request: {"Invalid tool or arguments", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
-      unauthorized: {"Authentication required", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
+      ok:
+        {"Tool executed successfully", "application/json", %Reference{"$ref": "#/components/schemas/MCPExecResponse"}},
+      bad_request:
+        {"Invalid tool or arguments", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
+      unauthorized:
+        {"Authentication required", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
       forbidden: {"Insufficient permissions", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
       not_found: {"Tool not found", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
       request_timeout: {"Execution timed out", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
       too_many_requests:
         {"Concurrency limit reached", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
-      internal_server_error: {"Execution failed", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+      internal_server_error:
+        {"Execution failed", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
     ]
   )
 

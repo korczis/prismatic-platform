@@ -10,6 +10,7 @@ defmodule Prismatic.Investigations do
 
   alias Prismatic.Repo
   alias Prismatic.Investigations.Investigation
+  alias Prismatic.Investigations.{Case, EpistemicRun, IRResult, EpistemicReport}
 
   require Logger
 
@@ -297,6 +298,337 @@ defmodule Prismatic.Investigations do
         {:error, :workflow_start_failed}
     end
   end
+
+  # ============================================================================
+  # EPISTEMIC OSINT MVP - CASE FUNCTIONS
+  # ============================================================================
+
+  @doc """
+  List all cases with optional filters.
+
+  ## Options
+    * `:status` - Filter by status
+    * `:priority` - Filter by priority
+    * `:identifier_type` - Filter by identifier type
+    * `:limit` - Maximum results (default: 100)
+    * `:offset` - Pagination offset
+
+  ## Examples
+
+      iex> list_cases()
+      {:ok, [%Case{}, ...]}
+
+      iex> list_cases(status: :initialized, limit: 10)
+      {:ok, [%Case{}, ...]}
+  """
+  @spec list_cases(opts) :: {:ok, list(Case.t())} | {:error, term()}
+  def list_cases(opts \\ []) do
+    try do
+      query = from(c in Case)
+
+      query =
+        Enum.reduce(opts, query, fn
+          {:status, status}, q when is_atom(status) ->
+            from c in q, where: c.status == ^status
+
+          {:priority, priority}, q when is_atom(priority) ->
+            from c in q, where: c.priority == ^priority
+
+          {:identifier_type, type}, q when is_atom(type) ->
+            from c in q, where: c.identifier_type == ^type
+
+          _other, q ->
+            q
+        end)
+
+      limit = Keyword.get(opts, :limit, 100)
+      offset = Keyword.get(opts, :offset, 0)
+
+      query =
+        query
+        |> order_by([c], desc: c.inserted_at)
+        |> limit(^limit)
+        |> offset(^offset)
+
+      cases = Repo.all(query)
+      {:ok, cases}
+    rescue
+      e ->
+        Logger.error("Failed to list cases: #{inspect(e)}")
+        {:error, :database_error}
+    end
+  end
+
+  @doc """
+  Get case by ID.
+
+  ## Examples
+
+      iex> get_case!("abc-123")
+      %Case{}
+  """
+  @spec get_case!(binary()) :: Case.t()
+  def get_case!(id), do: Repo.get!(Case, id)
+
+  @doc """
+  Get case by ID with associations preloaded.
+
+  ## Examples
+
+      iex> get_case_with_runs("abc-123")
+      {:ok, %Case{epistemic_runs: [...]}}
+  """
+  @spec get_case_with_runs(binary()) :: {:ok, Case.t()} | {:error, :not_found}
+  def get_case_with_runs(id) do
+    case Repo.get(Case, id) do
+      nil -> {:error, :not_found}
+      case_record -> {:ok, Repo.preload(case_record, [:epistemic_runs, :epistemic_reports])}
+    end
+  end
+
+  @doc """
+  Create new case.
+
+  ## Examples
+
+      iex> create_case(%{identifier: "test@example.com", identifier_type: :email})
+      {:ok, %Case{}}
+  """
+  @spec create_case(map()) :: {:ok, Case.t()} | {:error, Ecto.Changeset.t()}
+  def create_case(attrs) do
+    %Case{}
+    |> Case.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Update case.
+
+  ## Examples
+
+      iex> update_case(case, %{status: :running})
+      {:ok, %Case{}}
+  """
+  @spec update_case(Case.t(), map()) :: {:ok, Case.t()} | {:error, Ecto.Changeset.t()}
+  def update_case(%Case{} = case_record, attrs) do
+    case_record
+    |> Case.changeset(attrs)
+    |> Repo.update()
+  end
+
+  # ============================================================================
+  # EPISTEMIC OSINT MVP - EPISTEMIC RUN FUNCTIONS
+  # ============================================================================
+
+  @doc """
+  Start new epistemic run for case.
+
+  ## Examples
+
+      iex> start_epistemic_run(case)
+      {:ok, %EpistemicRun{status: :pending}}
+  """
+  @spec start_epistemic_run(Case.t()) :: {:ok, EpistemicRun.t()} | {:error, term()}
+  def start_epistemic_run(%Case{} = case_record) do
+    %EpistemicRun{}
+    |> EpistemicRun.changeset(%{case_id: case_record.id, status: :pending})
+    |> Repo.insert()
+  end
+
+  @doc """
+  Update run progress.
+
+  ## Examples
+
+      iex> update_run_progress(run, :collecting, 35, %{agents_active: ["osint-1"]})
+      {:ok, %EpistemicRun{}}
+  """
+  @spec update_run_progress(EpistemicRun.t(), atom(), integer(), map()) ::
+          {:ok, EpistemicRun.t()} | {:error, term()}
+  def update_run_progress(%EpistemicRun{} = run, phase, completion_pct, extra \\ %{}) do
+    run
+    |> EpistemicRun.update_progress(phase, completion_pct, extra)
+    |> Repo.update()
+  end
+
+  @doc """
+  Complete run successfully.
+
+  ## Examples
+
+      iex> complete_run(run)
+      {:ok, %EpistemicRun{status: :completed}}
+  """
+  @spec complete_run(EpistemicRun.t()) :: {:ok, EpistemicRun.t()} | {:error, term()}
+  def complete_run(%EpistemicRun{} = run) do
+    run
+    |> EpistemicRun.complete()
+    |> Repo.update()
+  end
+
+  @doc """
+  Fail run with error message.
+
+  ## Examples
+
+      iex> fail_run(run, "Agent timeout")
+      {:ok, %EpistemicRun{status: :failed}}
+  """
+  @spec fail_run(EpistemicRun.t(), String.t()) :: {:ok, EpistemicRun.t()} | {:error, term()}
+  def fail_run(%EpistemicRun{} = run, error_message) do
+    run
+    |> EpistemicRun.fail(error_message)
+    |> Repo.update()
+  end
+
+  @doc """
+  List runs for case.
+
+  ## Examples
+
+      iex> list_runs_for_case("case-id")
+      [%EpistemicRun{}, ...]
+  """
+  @spec list_runs_for_case(binary()) :: [EpistemicRun.t()]
+  def list_runs_for_case(case_id) do
+    Repo.all(
+      from r in EpistemicRun,
+        where: r.case_id == ^case_id,
+        order_by: [desc: r.inserted_at]
+    )
+  end
+
+  @doc """
+  Get run by ID.
+
+  ## Examples
+
+      iex> get_run!("run-id")
+      %EpistemicRun{}
+  """
+  @spec get_run!(binary()) :: EpistemicRun.t()
+  def get_run!(id), do: Repo.get!(EpistemicRun, id)
+
+  @doc """
+  Get run with all results and report preloaded.
+
+  ## Examples
+
+      iex> get_run_with_results("run-id")
+      {:ok, %EpistemicRun{ir_results: [...], epistemic_report: %{}}}
+  """
+  @spec get_run_with_results(binary()) :: {:ok, EpistemicRun.t()} | {:error, :not_found}
+  def get_run_with_results(id) do
+    case Repo.get(EpistemicRun, id) do
+      nil -> {:error, :not_found}
+      run -> {:ok, Repo.preload(run, [:ir_results, :epistemic_report, :case])}
+    end
+  end
+
+  # ============================================================================
+  # EPISTEMIC OSINT MVP - IR RESULT FUNCTIONS
+  # ============================================================================
+
+  @doc """
+  Create IR result artifact.
+
+  ## Examples
+
+      iex> create_ir_result(%{
+      ...>   run_id: run.id,
+      ...>   agent_id: "osint-1",
+      ...>   artifact_type: :osint_data,
+      ...>   confidence: 0.85,
+      ...>   data: %{result: "value"}
+      ...> })
+      {:ok, %IRResult{}}
+  """
+  @spec create_ir_result(map()) :: {:ok, IRResult.t()} | {:error, term()}
+  def create_ir_result(attrs) do
+    %IRResult{}
+    |> IRResult.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  List IR results for run.
+
+  ## Options
+    * `:artifact_type` - Filter by artifact type
+
+  ## Examples
+
+      iex> list_ir_results("run-id")
+      [%IRResult{}, ...]
+
+      iex> list_ir_results("run-id", artifact_type: :osint_data)
+      [%IRResult{}, ...]
+  """
+  @spec list_ir_results(binary(), keyword()) :: [IRResult.t()]
+  def list_ir_results(run_id, opts \\ []) do
+    query = from r in IRResult, where: r.run_id == ^run_id
+
+    query =
+      if artifact_type = Keyword.get(opts, :artifact_type) do
+        from r in query, where: r.artifact_type == ^artifact_type
+      else
+        query
+      end
+
+    Repo.all(from r in query, order_by: [asc: r.inserted_at])
+  end
+
+  # ============================================================================
+  # EPISTEMIC OSINT MVP - REPORT FUNCTIONS
+  # ============================================================================
+
+  @doc """
+  Create epistemic report.
+
+  ## Examples
+
+      iex> create_report(%{
+      ...>   case_id: case.id,
+      ...>   run_id: run.id,
+      ...>   summary: "Investigation complete",
+      ...>   sections: [%{title: "Findings", content: "...", confidence: 0.9}]
+      ...> })
+      {:ok, %EpistemicReport{}}
+  """
+  @spec create_report(map()) :: {:ok, EpistemicReport.t()} | {:error, term()}
+  def create_report(attrs) do
+    %EpistemicReport{}
+    |> EpistemicReport.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Get report for run.
+
+  ## Examples
+
+      iex> get_report_for_run("run-id")
+      %EpistemicReport{}
+  """
+  @spec get_report_for_run(binary()) :: EpistemicReport.t() | nil
+  def get_report_for_run(run_id) do
+    Repo.get_by(EpistemicReport, run_id: run_id)
+  end
+
+  @doc """
+  Get report by ID.
+
+  ## Examples
+
+      iex> get_report!("report-id")
+      %EpistemicReport{}
+  """
+  @spec get_report!(binary()) :: EpistemicReport.t()
+  def get_report!(id), do: Repo.get!(EpistemicReport, id)
+
+  # ============================================================================
+  # PRIVATE HELPER FUNCTIONS (LEGACY INVESTIGATION)
+  # ============================================================================
 
   # Private helper functions
 

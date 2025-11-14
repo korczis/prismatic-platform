@@ -40,6 +40,7 @@ defmodule Prismatic.MCP.Orchestrator do
   @doc """
   Starts the Orchestrator.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     instance_id = Keyword.get(opts, :instance_id, generate_instance_id())
     GenServer.start_link(__MODULE__, Map.put(opts, :instance_id, instance_id), name: __MODULE__)
@@ -117,6 +118,8 @@ defmodule Prismatic.MCP.Orchestrator do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     instance_id = Map.fetch!(opts, :instance_id)
 
@@ -143,6 +146,8 @@ defmodule Prismatic.MCP.Orchestrator do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:get_role, _from, state) do
     {:reply, state.role, state}
   end
@@ -214,6 +219,7 @@ defmodule Prismatic.MCP.Orchestrator do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast(:trigger_election, state) do
     Logger.info("Starting leader election (term #{state.election_term + 1})")
 
@@ -245,6 +251,7 @@ defmodule Prismatic.MCP.Orchestrator do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info({:election_timeout, term}, state) do
     if state.election_term == term and state.role == :candidate do
       # Become leader

@@ -70,6 +70,8 @@ defmodule Prismatic.Storage.Telemetry.HeartbeatEmitter do
   ## Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     interval = Keyword.get(opts, :interval, @heartbeat_interval)
 
@@ -88,6 +90,7 @@ defmodule Prismatic.Storage.Telemetry.HeartbeatEmitter do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:emit_heartbeat, state) do
     # Gather system metadata
     metadata = gather_system_metadata(state)

@@ -1,0 +1,174 @@
+# /archer-supreme - Command Specification
+
+**Command**: `/archer-supreme`
+**Agent**: `archer-supreme`
+**Category**: crisis-management
+**Priority**: critical
+
+## Description
+
+Ultimate authority intelligence operation for impossible missions
+
+## Command Specification
+
+```command-spec yaml
+command-spec:
+  id: "archer-supreme"
+  name: "/archer-supreme"
+  version: "1.0.0"
+  agent: "archer-supreme"
+
+  invocation:
+    prefix: "/"
+    argument_hint: "[impossible-mission] [unlimited-resources]"
+    model: "claude-sonnet-4-20250514"
+    tools: [Task, WebFetch, Bash, Grep, Glob, Read, Edit, Write]
+      parameters:
+    - name: "arg1"
+      position: 1
+      required: true
+      type: "string"
+
+    - name: "arg2"
+      position: 2
+      required: false
+      type: "string"
+
+
+  metadata:
+    category: "crisis-management"
+    priority: "critical"
+    source: ".claude/commands/archer-supreme.md"
+    migrated_at: "2025-11-13T20:11:20.353132Z"
+    migration_tool: "strategic-command-migrator"
+    aiad_version: "1.0.0"
+```
+
+## Agent Association
+
+This command invokes the **archer-supreme** agent, which provides:
+- Strategic execution capabilities
+- Expert domain knowledge
+- Coordinated multi-agent workflows
+- Quality-assured deliverables
+
+## Parameters
+
+- **$1** (arg1): (required)
+- **$2** (arg2): (optional)
+
+
+
+
+## Original Documentation
+
+
+# 🏆 Operation Archer Supreme - Ultimate Authority Command
+
+**Classification**: COSMIC CLEARANCE REQUIRED
+**Command Authority**: Prismatic Supreme Commander (GENERAL ARCHER)
+**Mission Type**: Impossible Mission Coordination
+
+Execute impossible mission with unlimited authority and resource allocation.
+
+## Supreme Command Authorization
+- **Mission Classification**: IMPOSSIBLE
+- **Authority Level**: UNLIMITED
+- **Resource Allocation**: INFINITE
+- **Success Guarantee**: ARCHER LEVEL CONFIDENCE
+
+## Mission Parameters
+- **Impossible Challenge**: $1
+- **Resource Authorization**: $2 (default: unlimited)
+- **Innovation Authority**: ENABLED
+- **Timeline Flexibility**: WHATEVER NECESSARY
+
+## 🔄 Mandatory Context Management
+
+**BEFORE STARTING MISSION**:
+1. ✅ Load latest session context from `.claude/session-context/`
+2. ✅ Review previous ARCHER SUPREME missions and outcomes
+3. ✅ Check for related mission archives in `.claude/reports/ARCHER-SUPREME-MISSION-ARCHIVE/`
+4. ✅ Understand current platform state and recent changes
+
+**DURING MISSION**:
+1. ✅ Auto-save context every 30 minutes
+2. ✅ Save context after each phase completion
+3. ✅ Document all decisions with rationale
+4. ✅ Log all files modified and deliverables created
+
+**AT MISSION END**:
+1. ✅ **MANDATORY**: Save complete mission context to `.claude/session-context/YYYY-MM-DD-archer-supreme-{mission-name}-session.md`
+2. ✅ Include: objectives, all phases, all agents, all deliverables, all decisions, restoration instructions
+3. ✅ Create mission archive in `.claude/reports/ARCHER-SUPREME-MISSION-ARCHIVE/` (if COSMIC CLEARANCE)
+4. ✅ Verify context file completeness and future restoration capability
+
+**Enforcement**: ABSOLUTE - Context saving is non-negotiable for ARCHER SUPREME missions
+
+See `.claude/protocols/CONTEXT-MANAGEMENT-PROTOCOL.md` for complete protocol.
+
+---
+
+## Supreme Strategic Synthesis
+
+Activating ultimate command authority for impossible mission: **$1** with resources: **${2:-unlimited}**
+
+### Phase 0: Context Loading and Mission Preparation (5-10 minutes)
+- Load latest session context
+- Review previous missions and learnings
+- Understand current platform state
+- Identify starting checkpoint
+
+### Phase 1: Mission Impossible Assessment (0-30 minutes)
+- Situation analysis with unlimited agent coordination
+- Classification of impossibility factors
+- Resource requirement estimation (unlimited authorization)
+- Innovation requirement identification
+
+### Phase 2: Supreme Strategic Synthesis (30-120 minutes)
+- Strategic intelligence analysis (Prismatic Guru coordination)
+- Tactical execution planning (all available specialists)
+- Innovation strategy development
+- Multi-agent formation deployment
+
+### Phase 3: Operation Execution (Variable - whatever time required)
+- All-agent coordination deployment
+- Real-time adaptation and course correction
+- Continuous success metric monitoring
+- Innovation implementation as required
+
+### Phase 4: Mission Completion Validation (30-60 minutes)
+- Success criteria verification
+- Innovation documentation for future use
+- Mission pattern library update
+- Archer-level confidence confirmation
+
+### Phase 5: Context Preservation and Handoff (15-30 minutes - MANDATORY)
+- **MANDATORY**: Save complete session context
+- Create mission archive (if COSMIC CLEARANCE)
+- Document all deliverables with full paths
+- Write restoration instructions for future sessions
+- Verify context file written successfully
+- Announce context save location
+
+**Context save is THE FINAL STEP - mission not complete until context saved.**
+
+## Supreme Authority Activation
+
+Engaging Prismatic Supreme Commander with unlimited coordination:
+
+**MISSION**: $1
+**AUTHORIZATION**: COSMIC CLEARANCE
+**AGENTS**: ALL AVAILABLE
+**TIMELINE**: WHATEVER IS NECESSARY FOR SUCCESS
+
+Through unlimited authority, innovative strategic-tactical synthesis, and archer-level belief in inevitable success, achieve the impossible.
+
+
+---
+
+**Migration Information**:
+- **Source**: .claude/commands/archer-supreme.md
+- **Migrated**: 2025-11-13T20:11:20.354434Z
+- **Tool**: Strategic Command Migrator (Wave 1)
+- **AIAD Version**: 1.0.0

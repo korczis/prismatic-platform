@@ -710,79 +710,13 @@ defmodule Prismatic.Mendel.Health do
     try do
       status =
         case subsystem do
-          :mendel_engine ->
-            # Check if Mendel engine is responsive
-            case Process.whereis(Prismatic.Mendel) do
-              nil ->
-                :unhealthy
-
-              pid when is_pid(pid) ->
-                if Process.alive?(pid) do
-                  # Try a health check call with timeout
-                  try do
-                    GenServer.call(Prismatic.Mendel, :health, 5000)
-                    :healthy
-                  rescue
-                    _ -> :degraded
-                  catch
-                    :exit, _ -> :unhealthy
-                  end
-                else
-                  :unhealthy
-                end
-            end
-
-          :mcp_registry ->
-            case Process.whereis(Prismatic.Mendel.MCP.Registry) do
-              nil -> :unhealthy
-              pid when is_pid(pid) -> if Process.alive?(pid), do: :healthy, else: :unhealthy
-            end
-
-          :mcp_dispatcher ->
-            case Process.whereis(Prismatic.Mendel.MCP.Dispatcher) do
-              nil -> :unhealthy
-              pid when is_pid(pid) -> if Process.alive?(pid), do: :healthy, else: :unhealthy
-            end
-
-          :llm_gateway ->
-            # Check LLM Gateway health (optional module - may not be loaded)
-            if Code.ensure_loaded?(PrismaticWeb.LLM.Gateway) do
-              try do
-                PrismaticWeb.LLM.Gateway.health_check()
-                :healthy
-              rescue
-                _ -> :degraded
-              catch
-                _ -> :unhealthy
-              end
-            else
-              :unknown
-            end
-
-          :blackboard ->
-            # Check Blackboard health (optional module - may not be loaded)
-            if Code.ensure_loaded?(PrismaticClaude.Blackboard) do
-              try do
-                PrismaticClaude.Blackboard.health_check()
-                :healthy
-              rescue
-                _ -> :degraded
-              catch
-                _ -> :unhealthy
-              end
-            else
-              :unknown
-            end
-
-          :pubsub ->
-            # Check PubSub health
-            case Process.whereis(PrismaticWeb.PubSub) do
-              nil -> :unhealthy
-              pid when is_pid(pid) -> if Process.alive?(pid), do: :healthy, else: :unhealthy
-            end
-
-          _ ->
-            :unknown
+          :mendel_engine -> check_mendel_engine_health()
+          :mcp_registry -> check_process_health(Prismatic.Mendel.MCP.Registry)
+          :mcp_dispatcher -> check_process_health(Prismatic.Mendel.MCP.Dispatcher)
+          :llm_gateway -> check_llm_gateway_health()
+          :blackboard -> check_blackboard_health()
+          :pubsub -> check_process_health(PrismaticWeb.PubSub)
+          _ -> :unknown
         end
 
       response_time_ms = System.monotonic_time(:millisecond) - start_time
@@ -806,6 +740,68 @@ defmodule Prismatic.Mendel.Health do
           response_time_ms: response_time_ms,
           error: inspect(error)
         }
+    end
+  end
+
+  # Helper: Check Mendel engine health with GenServer call
+  defp check_mendel_engine_health do
+    case Process.whereis(Prismatic.Mendel) do
+      nil ->
+        :unhealthy
+
+      pid when is_pid(pid) ->
+        if Process.alive?(pid) do
+          try do
+            GenServer.call(Prismatic.Mendel, :health, 5000)
+            :healthy
+          rescue
+            _ -> :degraded
+          catch
+            :exit, _ -> :unhealthy
+          end
+        else
+          :unhealthy
+        end
+    end
+  end
+
+  # Helper: Check generic process health
+  defp check_process_health(process_name) do
+    case Process.whereis(process_name) do
+      nil -> :unhealthy
+      pid when is_pid(pid) -> if Process.alive?(pid), do: :healthy, else: :unhealthy
+    end
+  end
+
+  # Helper: Check LLM Gateway health (optional module)
+  defp check_llm_gateway_health do
+    if Code.ensure_loaded?(PrismaticWeb.LLM.Gateway) do
+      try do
+        PrismaticWeb.LLM.Gateway.health_check()
+        :healthy
+      rescue
+        _ -> :degraded
+      catch
+        _ -> :unhealthy
+      end
+    else
+      :unknown
+    end
+  end
+
+  # Helper: Check Blackboard health (optional module)
+  defp check_blackboard_health do
+    if Code.ensure_loaded?(PrismaticClaude.Blackboard) do
+      try do
+        PrismaticClaude.Blackboard.health_check()
+        :healthy
+      rescue
+        _ -> :degraded
+      catch
+        _ -> :unhealthy
+      end
+    else
+      :unknown
     end
   end
 

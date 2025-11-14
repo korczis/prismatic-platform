@@ -175,14 +175,40 @@ defmodule Prismatic.Agents.Eliminator.Supervisor do
   """
   @spec restart_agent(String.t()) :: {:ok, pid()} | {:error, term()}
   def restart_agent(agent_id) do
-    # Stop existing agent (if running)
-    stop_agent(agent_id)
+    # ARCHER SUPREME FIX: Look up PID before stopping for process monitoring
+    case Registry.lookup(AgentRegistry, agent_id) do
+      [{pid, _metadata}] when is_pid(pid) ->
+        # Agent is running, monitor termination
+        ref = Process.monitor(pid)
 
-    # Brief delay for cleanup
-    Process.sleep(100)
+        case stop_agent(agent_id) do
+          :ok ->
+            # Wait for process termination instead of blocking sleep
+            receive do
+              {:DOWN, ^ref, :process, ^pid, _reason} ->
+                # Process has terminated, safe to start new instance
+                start_agent(agent_id)
+            after
+              5_000 ->
+                # Timeout waiting for termination
+                Process.demonitor(ref, [:flush])
 
-    # Start new instance
-    start_agent(agent_id)
+                Logger.warning(
+                  "[Eliminator.Supervisor] Timeout waiting for agent #{agent_id} termination"
+                )
+
+                {:error, :termination_timeout}
+            end
+
+          {:error, _reason} = error ->
+            Process.demonitor(ref, [:flush])
+            error
+        end
+
+      [] ->
+        # Agent not running, start immediately
+        start_agent(agent_id)
+    end
   end
 
   @doc """

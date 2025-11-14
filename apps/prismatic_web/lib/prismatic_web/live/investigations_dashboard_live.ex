@@ -71,6 +71,9 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
     investigations = inv_load_investigations()
     stats = inv_calculate_stats(investigations)
 
+    # Subscribe to all active investigations for real-time updates
+    subscribe_to_investigations(investigations)
+
     socket =
       socket
       |> assign(:page_title, "Investigations Dashboard")
@@ -84,6 +87,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
       |> assign(:sort_by, "inserted_at")
       |> assign(:sort_direction, :desc)
       |> assign(:stats, stats)
+      |> assign(:source_progress, %{})
 
     {:ok, socket}
   end
@@ -160,6 +164,118 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
       end
 
     {:noreply, assign(socket, :view_mode, view_mode)}
+  end
+
+  # ============================================================================
+  # PubSub Event Handlers (Real-Time Updates)
+  # ============================================================================
+
+  @impl true
+  def handle_info(%{event: {:investigation_started, investigation_id}}, socket) do
+    # Reload investigations to get the new one
+    investigations = inv_load_investigations()
+    stats = inv_calculate_stats(investigations)
+
+    socket =
+      socket
+      |> assign(:investigations, investigations)
+      |> assign(:stats, stats)
+      |> inv_apply_filters()
+      |> put_flash(:info, "New investigation started: #{investigation_id}")
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info(%{event: {:progress_update, investigation_id, progress, metadata}}, socket) do
+    # Update progress for specific investigation
+    investigations =
+      Enum.map(socket.assigns.investigations, fn inv ->
+        if inv.id == investigation_id do
+          %{inv | progress: progress, metadata: Map.merge(inv.metadata || %{}, metadata)}
+        else
+          inv
+        end
+      end)
+
+    socket =
+      socket
+      |> assign(:investigations, investigations)
+      |> inv_apply_filters()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info(%{event: {:investigation_completed, investigation_id, _results}}, socket) do
+    # Reload to get final state
+    investigations = inv_load_investigations()
+    stats = inv_calculate_stats(investigations)
+
+    socket =
+      socket
+      |> assign(:investigations, investigations)
+      |> assign(:stats, stats)
+      |> inv_apply_filters()
+      |> put_flash(:success, "Investigation #{investigation_id} completed")
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info(%{event: {:investigation_stopped, investigation_id}}, socket) do
+    investigations = inv_load_investigations()
+    stats = inv_calculate_stats(investigations)
+
+    socket =
+      socket
+      |> assign(:investigations, investigations)
+      |> assign(:stats, stats)
+      |> inv_apply_filters()
+      |> put_flash(:info, "Investigation #{investigation_id} stopped")
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info(%{event: {:source_started, investigation_id, source_name}}, socket) do
+    # Track source progress
+    source_progress =
+      socket.assigns.source_progress
+      |> Map.put_new(investigation_id, %{})
+      |> Map.update!(investigation_id, fn sources ->
+        Map.put(sources, source_name, :running)
+      end)
+
+    {:noreply, assign(socket, :source_progress, source_progress)}
+  end
+
+  @impl true
+  def handle_info(%{event: {:source_completed, investigation_id, source_name, _result}}, socket) do
+    # Update source progress
+    source_progress =
+      Map.update(socket.assigns.source_progress, investigation_id, %{}, fn sources ->
+        Map.put(sources, source_name, :completed)
+      end)
+
+    {:noreply, assign(socket, :source_progress, source_progress)}
+  end
+
+  @impl true
+  def handle_info(%{event: {:source_failed, investigation_id, source_name, _error}}, socket) do
+    # Update source progress
+    source_progress =
+      Map.update(socket.assigns.source_progress, investigation_id, %{}, fn sources ->
+        Map.put(sources, source_name, :failed)
+      end)
+
+    {:noreply, assign(socket, :source_progress, source_progress)}
+  end
+
+  # Catch-all for unknown PubSub messages
+  @impl true
+  def handle_info(_msg, socket) do
+    {:noreply, socket}
   end
 
   # ============================================================================
@@ -542,13 +658,14 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
                   Created {inv_sort_icon(@sort_by, "inserted_at", @sort_direction)}
                 </button>
               </th>
+              <th scope="col" class="px-6 py-3">Progress</th>
               <th scope="col" class="px-6 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
             <%= if Enum.empty?(@filtered_investigations) do %>
               <tr>
-                <td colspan="7" class="px-6 py-8 text-center text-gray-500">
+                <td colspan="8" class="px-6 py-8 text-center text-gray-500">
                   <div class="flex flex-col items-center justify-center">
                     <svg
                       class="w-12 h-12 mb-4 text-gray-400"
@@ -590,6 +707,31 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
                   </td>
                   <td class="px-6 py-4 text-gray-500">
                     {inv_format_date(investigation.inserted_at)}
+                  </td>
+                  <td class="px-6 py-4">
+                    <%= if investigation.status in ["in_progress", "running", "active"] do %>
+                      <div class="w-full">
+                        <div class="flex items-center justify-between mb-1">
+                          <span class="text-xs text-gray-600">
+                            {Map.get(investigation.metadata || %{}, :progress, 0)}%
+                          </span>
+                          <%= if source_count = get_in(@source_progress, [investigation.id]) do %>
+                            <span class="text-xs text-gray-500">
+                              {map_size(source_count)} sources active
+                            </span>
+                          <% end %>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                          <div
+                            class="bg-indigo-600 h-2 rounded-full transition-all duration-300"
+                            style={"width: #{Map.get(investigation.metadata || %{}, :progress, 0)}%"}
+                          >
+                          </div>
+                        </div>
+                      </div>
+                    <% else %>
+                      <span class="text-sm text-gray-500">—</span>
+                    <% end %>
                   </td>
                   <td class="px-6 py-4 text-right">
                     <.link
@@ -972,5 +1114,26 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
 
   defp inv_format_date(%NaiveDateTime{} = datetime) do
     Calendar.strftime(datetime, "%Y-%m-%d %H:%M:%S")
+  end
+
+  defp subscribe_to_investigations(investigations) do
+    # Subscribe to PubSub topics for all active investigations
+    active_investigations =
+      Enum.filter(investigations, fn inv ->
+        inv.status in ["created", "pending", "in_progress", "running", "active"]
+      end)
+
+    Enum.each(active_investigations, fn inv ->
+      topic = "osint:investigation:#{inv.id}"
+
+      if Code.ensure_loaded?(PrismaticWeb.Endpoint) do
+        PrismaticWeb.Endpoint.subscribe(topic)
+      end
+    end)
+
+    # Also subscribe to global investigation topic for new investigations
+    if Code.ensure_loaded?(PrismaticWeb.Endpoint) do
+      PrismaticWeb.Endpoint.subscribe("osint:investigations:new")
+    end
   end
 end

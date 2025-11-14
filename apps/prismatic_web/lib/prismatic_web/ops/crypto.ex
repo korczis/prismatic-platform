@@ -134,7 +134,8 @@ defmodule PrismaticWeb.Ops.Crypto do
       end
   """
   @spec verify_signature(signing_data(), binary(), binary()) :: :ok | {:error, term()}
-  def verify_signature(data, signature_b64, public_key_b64) when is_binary(signature_b64) and is_binary(public_key_b64) do
+  def verify_signature(data, signature_b64, public_key_b64)
+      when is_binary(signature_b64) and is_binary(public_key_b64) do
     with {:ok, message} <- encode_signing_data(data),
          {:ok, signature} <- Base.decode64(signature_b64),
          {:ok, public_key} <- Base.decode64(public_key_b64) do

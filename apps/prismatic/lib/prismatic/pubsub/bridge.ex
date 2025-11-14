@@ -70,6 +70,7 @@ defmodule Prismatic.PubSub.Bridge do
 
   ## Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -112,6 +113,8 @@ defmodule Prismatic.PubSub.Bridge do
   ## Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Defer subscriptions to ensure PubSub is fully started
     Process.send_after(self(), :subscribe_to_topics, 100)
@@ -140,6 +143,7 @@ defmodule Prismatic.PubSub.Bridge do
   ## Handle Outbound Events (Storage → PubSub)
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:publish_run_event, event_type, run_id, payload}, state) do
     event =
       build_event(event_type, %{
@@ -230,6 +234,7 @@ defmodule Prismatic.PubSub.Bridge do
   ## Handle Inbound Commands (UI → Orchestrator)
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(%{topic: topic, payload: command}, state) when topic == @topics.commands do
     handle_command(command, state)
   end

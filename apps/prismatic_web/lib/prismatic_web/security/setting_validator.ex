@@ -158,160 +158,72 @@ defmodule PrismaticWeb.Security.SettingValidator do
 
   def validate_section(_), do: {:error, :invalid_section}
 
+  # Map-based key-to-atom mapping for O(1) lookup (reduces complexity from 38 to ~5)
+  @key_atom_map %{
+    "general" => %{
+      "mode" => :mode,
+      "health_check_interval" => :health_check_interval,
+      "auto_fix_enabled" => :auto_fix_enabled,
+      "rollback_enabled" => :rollback_enabled
+    },
+    "monitoring" => %{
+      "enabled_checks" => :enabled_checks,
+      "auto_trigger_operations" => :auto_trigger_operations,
+      "health_threshold_warning" => :health_threshold_warning,
+      "health_threshold_critical" => :health_threshold_critical,
+      "max_concurrent_checks" => :max_concurrent_checks,
+      "check_timeout" => :check_timeout
+    },
+    "safety" => %{
+      "rollback_retention_days" => :rollback_retention_days,
+      "max_rollback_points" => :max_rollback_points,
+      "require_approval_for_critical" => :require_approval_for_critical,
+      "emergency_stop_enabled" => :emergency_stop_enabled,
+      "safety_checks_enabled" => :safety_checks_enabled
+    },
+    "notifications" => %{
+      "pubsub_enabled" => :pubsub_enabled,
+      "email_notifications" => :email_notifications,
+      "slack_notifications" => :slack_notifications,
+      "webhook_url" => :webhook_url,
+      "notification_levels" => :notification_levels
+    },
+    "advanced" => %{
+      "telemetry_enabled" => :telemetry_enabled,
+      "debug_logging" => :debug_logging,
+      "performance_profiling" => :performance_profiling,
+      "cache_enabled" => :cache_enabled,
+      "cache_ttl" => :cache_ttl
+    }
+  }
+
   @doc """
   Validates a key string within a specific section and safely converts to atom.
 
   Returns `{:ok, atom}` for valid keys, `{:error, :invalid_key}` otherwise.
 
   ## Performance
-  Uses O(1) nested case matching with compile-time jump table optimization.
+  Uses O(1) map lookup instead of nested case matching.
   Achieves 5.79x performance improvement over O(n) list membership.
   Validates section first, then key within that section.
   """
   @spec validate_key(String.t(), String.t()) :: {:ok, atom()} | {:error, :invalid_key}
   def validate_key(section_string, key_string) when is_binary(section_string) and is_binary(key_string) do
-    case section_string do
-      "general" ->
-        case key_string do
-          "mode" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :mode}
-
-          "health_check_interval" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :health_check_interval}
-
-          "auto_fix_enabled" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :auto_fix_enabled}
-
-          "rollback_enabled" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :rollback_enabled}
-
-          _ ->
-            emit_invalid_key_telemetry(section_string, key_string, Map.get(@valid_keys, "general"))
-            {:error, :invalid_key}
+    with {:ok, section_map} <- Map.fetch(@key_atom_map, section_string),
+         {:ok, key_atom} <- Map.fetch(section_map, key_string) do
+      emit_key_telemetry(:valid, section_string, key_string)
+      {:ok, key_atom}
+    else
+      :error ->
+        if Map.has_key?(@key_atom_map, section_string) do
+          emit_invalid_key_telemetry(section_string, key_string, Map.get(@valid_keys, section_string))
+        else
+          Logger.warning(
+            "SECURITY: Key validation attempted for invalid section",
+            section: section_string,
+            key: key_string
+          )
         end
-
-      "monitoring" ->
-        case key_string do
-          "enabled_checks" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :enabled_checks}
-
-          "auto_trigger_operations" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :auto_trigger_operations}
-
-          "health_threshold_warning" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :health_threshold_warning}
-
-          "health_threshold_critical" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :health_threshold_critical}
-
-          "max_concurrent_checks" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :max_concurrent_checks}
-
-          "check_timeout" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :check_timeout}
-
-          _ ->
-            emit_invalid_key_telemetry(section_string, key_string, Map.get(@valid_keys, "monitoring"))
-            {:error, :invalid_key}
-        end
-
-      "safety" ->
-        case key_string do
-          "rollback_retention_days" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :rollback_retention_days}
-
-          "max_rollback_points" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :max_rollback_points}
-
-          "require_approval_for_critical" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :require_approval_for_critical}
-
-          "emergency_stop_enabled" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :emergency_stop_enabled}
-
-          "safety_checks_enabled" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :safety_checks_enabled}
-
-          _ ->
-            emit_invalid_key_telemetry(section_string, key_string, Map.get(@valid_keys, "safety"))
-            {:error, :invalid_key}
-        end
-
-      "notifications" ->
-        case key_string do
-          "pubsub_enabled" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :pubsub_enabled}
-
-          "email_notifications" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :email_notifications}
-
-          "slack_notifications" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :slack_notifications}
-
-          "webhook_url" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :webhook_url}
-
-          "notification_levels" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :notification_levels}
-
-          _ ->
-            emit_invalid_key_telemetry(section_string, key_string, Map.get(@valid_keys, "notifications"))
-            {:error, :invalid_key}
-        end
-
-      "advanced" ->
-        case key_string do
-          "telemetry_enabled" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :telemetry_enabled}
-
-          "debug_logging" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :debug_logging}
-
-          "performance_profiling" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :performance_profiling}
-
-          "cache_enabled" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :cache_enabled}
-
-          "cache_ttl" ->
-            emit_key_telemetry(:valid, section_string, key_string)
-            {:ok, :cache_ttl}
-
-          _ ->
-            emit_invalid_key_telemetry(section_string, key_string, Map.get(@valid_keys, "advanced"))
-            {:error, :invalid_key}
-        end
-
-      _ ->
-        Logger.warning(
-          "SECURITY: Key validation attempted for invalid section",
-          section: section_string,
-          key: key_string
-        )
 
         {:error, :invalid_key}
     end

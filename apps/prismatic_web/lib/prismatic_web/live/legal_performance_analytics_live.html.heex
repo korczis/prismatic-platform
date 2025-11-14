@@ -683,8 +683,7 @@
           <div class="space-y-4">
             <%= for milestone <- @timeline_performance.milestones do %>
               <div class="flex items-center space-x-4">
-                <div class={"flex-shrink-0 w-4 h-4 rounded-full #{milestone_status_color(milestone.status)}"}>
-                </div>
+                <div class={"flex-shrink-0 w-4 h-4 rounded-full #{milestone_status_color(milestone.status)}"}></div>
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center justify-between">
                     <p class="text-sm font-medium text-gray-900 dark:text-white">

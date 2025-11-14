@@ -64,7 +64,8 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
       view
       |> form("#prompt-form",
         prompt: %{
-          body: "Hello {{NAME:string}}, you are {{AGE:int}} years old and your status is {{STATUS:enum(active,inactive)}}"
+          body:
+            "Hello {{NAME:string}}, you are {{AGE:int}} years old and your status is {{STATUS:enum(active,inactive)}}"
         }
       )
       |> render_change()

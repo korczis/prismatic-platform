@@ -91,6 +91,7 @@ defmodule PrismaticWeb.PromptApiController do
       }
 
   """
+  @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, params) do
     page = String.to_integer(params["page"] || "1")
     per_page = min(String.to_integer(params["per_page"] || "20"), 100)
@@ -148,6 +149,7 @@ defmodule PrismaticWeb.PromptApiController do
       }
 
   """
+  @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, %{"id" => id}) do
     case PromptLibrary.get_prompt(id) do
       {:ok, prompt} ->
@@ -194,6 +196,7 @@ defmodule PrismaticWeb.PromptApiController do
       }
 
   """
+  @spec create(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def create(conn, %{"prompt" => prompt_params}) do
     with {:ok, prompt} <- PromptLibrary.create_prompt(prompt_params),
          :ok <- PromptAnalytics.track_creation(prompt.id, get_current_user(conn)) do
@@ -232,6 +235,7 @@ defmodule PrismaticWeb.PromptApiController do
       }
 
   """
+  @spec update(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def update(conn, %{"id" => id, "prompt" => prompt_params}) do
     with {:ok, existing} <- PromptLibrary.get_prompt(id),
          {:ok, updated} <- PromptLibrary.update_prompt(existing, prompt_params),
@@ -265,6 +269,7 @@ defmodule PrismaticWeb.PromptApiController do
       }
 
   """
+  @spec delete(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def delete(conn, %{"id" => id}) do
     with {:ok, prompt} <- PromptLibrary.get_prompt(id),
          {:ok, _deleted} <- PromptLibrary.delete_prompt(prompt),

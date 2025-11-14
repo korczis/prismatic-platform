@@ -72,7 +72,9 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
     # Generate operation ID with intelligence designation
     operation_id = "FINT_OP_#{System.unique_integer([:positive])}_#{System.system_time(:second)}"
 
-    Logger.info("🎯 ANALYTICS INTELLIGENCE: Starting financial intelligence operation #{operation_id} for #{target_name}")
+    Logger.info(
+      "🎯 ANALYTICS INTELLIGENCE: Starting financial intelligence operation #{operation_id} for #{target_name}"
+    )
 
     # Create financial profile for analytical processing
     financial_profile = %{

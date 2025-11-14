@@ -133,7 +133,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
     # PLAT-2090: ✅ IMPLEMENTED - Multi-tenancy user association
     has_many(:users, PrismaticWeb.Accounts.User)
 
-    timestamps(type: :utc_datetime)
+    timestamps()
   end
 
   @doc """
@@ -380,13 +380,13 @@ defmodule PrismaticWeb.Tenants.Tenant do
   end
 
   defp set_trial_period(changeset) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     # Configurable
     trial_duration_days = 14
 
     changeset
     |> put_change(:trial_started_at, now)
-    |> put_change(:trial_ends_at, DateTime.add(now, trial_duration_days, :day))
+    |> put_change(:trial_ends_at, now |> DateTime.add(trial_duration_days, :day) |> DateTime.truncate(:second))
     |> put_change(:lifecycle_state, :trial)
   end
 
@@ -418,7 +418,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
   end
 
   defp set_lifecycle_timestamp(changeset, state) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     case state do
       :active -> put_change(changeset, :activated_at, now)

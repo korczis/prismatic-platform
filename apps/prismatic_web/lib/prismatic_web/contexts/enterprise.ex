@@ -330,7 +330,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
         select: %{
           total_revenue: sum(r.revenue_amount),
           recurring_revenue: sum(fragment("CASE WHEN ? THEN ? ELSE 0 END", r.is_recurring, r.revenue_amount)),
-          new_customer_revenue: sum(fragment("CASE WHEN ? = 'new' THEN ? ELSE 0 END", r.customer_type, r.revenue_amount)),
+          new_customer_revenue:
+            sum(fragment("CASE WHEN ? = 'new' THEN ? ELSE 0 END", r.customer_type, r.revenue_amount)),
           expansion_revenue:
             sum(
               fragment(

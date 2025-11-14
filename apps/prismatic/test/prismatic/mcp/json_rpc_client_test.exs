@@ -98,7 +98,7 @@ defmodule Prismatic.MCP.JsonRpcClientTest do
 
   describe "subscribe_events/3" do
     test "subscribes to single topic" do
-      callback = fn event -> IO.inspect(event, label: "Event") end
+      callback = fn _event -> :ok end
 
       assert {:ok, ref} = Client.subscribe_events(["mcp:test"], callback)
       assert is_reference(ref)

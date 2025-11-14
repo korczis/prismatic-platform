@@ -58,8 +58,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
           <!-- Logo/Icon -->
           <div class="inline-flex items-center justify-center mb-8 animate-fade-in">
             <div class="relative">
-              <div class="absolute inset-0 bg-indigo-600 rounded-3xl blur-2xl opacity-50 animate-pulse">
-              </div>
+              <div class="absolute inset-0 bg-indigo-600 rounded-3xl blur-2xl opacity-50 animate-pulse"></div>
               <div class="relative w-24 h-24 bg-indigo-600 rounded-3xl flex items-center justify-center shadow-2xl">
                 <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />

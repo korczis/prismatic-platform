@@ -336,9 +336,7 @@ defmodule PrismaticWeb.OsintReportsLive do
       <%= if length(@reports) > 0 do %>
         <div class="mt-6 flex items-center justify-between">
           <div class="text-sm text-gray-700 dark:text-gray-300">
-            Showing {(@page - 1) * @per_page + 1} to {min(@page * @per_page, length(@reports))} of {length(
-              @reports
-            )} results
+            Showing {(@page - 1) * @per_page + 1} to {min(@page * @per_page, length(@reports))} of {length(@reports)} results
           </div>
           <div class="flex space-x-2">
             <button

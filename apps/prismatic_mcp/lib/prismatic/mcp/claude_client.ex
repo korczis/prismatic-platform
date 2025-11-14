@@ -127,6 +127,7 @@ defmodule Prismatic.MCP.ClaudeClient do
   @doc """
   Start the Claude client process.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -184,6 +185,8 @@ defmodule Prismatic.MCP.ClaudeClient do
   ## GenServer Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     state = %{
       initialized_at: DateTime.utc_now(),
@@ -202,6 +205,8 @@ defmodule Prismatic.MCP.ClaudeClient do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:execute_tool, tool_name, params}, _from, state) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -249,11 +254,13 @@ defmodule Prismatic.MCP.ClaudeClient do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast(_request, state) do
     {:noreply, state}
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(_info, state) do
     {:noreply, state}
   end

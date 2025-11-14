@@ -36,6 +36,7 @@ defmodule PrismaticAudio.Session do
 
   # Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     session_id = Keyword.fetch!(opts, :session_id)
     GenServer.start_link(__MODULE__, opts, name: via_tuple(session_id))
@@ -72,6 +73,8 @@ defmodule PrismaticAudio.Session do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     session_id = Keyword.fetch!(opts, :session_id)
     user_id = Keyword.get(opts, :user_id)
@@ -111,6 +114,7 @@ defmodule PrismaticAudio.Session do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:process_audio, audio_data}, state) do
     new_buffer = state.buffer <> audio_data
 
@@ -139,6 +143,8 @@ defmodule PrismaticAudio.Session do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:update_config, config}, _from, state) do
     new_config = Map.merge(state.config, config)
     {:reply, :ok, %{state | config: new_config}}
@@ -163,6 +169,7 @@ defmodule PrismaticAudio.Session do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:check_idle, state) do
     idle_ms = System.monotonic_time(:millisecond) - state.last_activity
 
@@ -176,6 +183,7 @@ defmodule PrismaticAudio.Session do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(reason, state) do
     Logger.info("Audio session stopped: #{state.session_id}, reason: #{inspect(reason)}")
 

@@ -2571,8 +2571,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       class="sr-only"
                     />
                     <div class="flex items-center">
-                      <div class="w-4 h-4 bg-blue-600 border-2 border-blue-600 rounded-full mr-3">
-                      </div>
+                      <div class="w-4 h-4 bg-blue-600 border-2 border-blue-600 rounded-full mr-3"></div>
                       <div>
                         <div class="text-sm font-medium text-gray-900 dark:text-white">
                           🎯 Comprehensive

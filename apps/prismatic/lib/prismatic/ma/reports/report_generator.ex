@@ -57,7 +57,7 @@ defmodule Prismatic.MA.Reports.ReportGenerator do
   Creates directory structure: reports/YYYY-MM-DD-company-name/
   """
   def save(report_data, output_dir \\ "reports") do
-    date_str = Calendar.strftime(report_data.generated_at, "%Y-%m-%d")
+    date_str = Calendar.strftime(report_data.generated_at, "%Y-%m-%d-%H-%M-%S")
     company_slug = slugify(report_data.subject.name)
     report_dir = Path.join([output_dir, "#{date_str}-#{company_slug}"])
 

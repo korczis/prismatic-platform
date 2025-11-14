@@ -21,6 +21,7 @@ defmodule PrismaticWeb.InvestigationsController do
 
   POST /api/investigations
   """
+  @spec create(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def create(conn, %{"investigation" => investigation_params}) do
     with {:ok, validated_params} <- validate_investigation_params(investigation_params),
          {:ok, rate_limit} <- check_rate_limit(conn),
@@ -76,6 +77,7 @@ defmodule PrismaticWeb.InvestigationsController do
 
   GET /api/investigations/:id
   """
+  @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, %{"id" => id}) do
     with {:ok, investigation} <- get_investigation_with_details(id),
          {:ok, _permission} <- check_investigation_access(conn, investigation) do
@@ -112,6 +114,7 @@ defmodule PrismaticWeb.InvestigationsController do
 
   GET /api/investigations
   """
+  @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, params) do
     with {:ok, filter_params} <- validate_filter_params(params),
          {:ok, investigations} <- list_investigations(filter_params) do
@@ -150,6 +153,7 @@ defmodule PrismaticWeb.InvestigationsController do
 
   PUT /api/investigations/:id
   """
+  @spec update(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def update(conn, %{"id" => id, "investigation" => update_params}) do
     with {:ok, investigation} <- get_investigation_with_details(id),
          {:ok, _permission} <- check_investigation_access(conn, investigation),
@@ -196,6 +200,7 @@ defmodule PrismaticWeb.InvestigationsController do
 
   DELETE /api/investigations/:id
   """
+  @spec delete(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def delete(conn, %{"id" => id}) do
     with {:ok, investigation} <- get_investigation_with_details(id),
          {:ok, _permission} <- check_investigation_access(conn, investigation),

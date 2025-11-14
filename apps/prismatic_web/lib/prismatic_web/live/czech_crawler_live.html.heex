@@ -4,8 +4,7 @@
     <div class="flex items-center justify-between">
       <div>
         <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-          <.icon name="hero-flag" class="w-8 h-8 inline-block mr-2 text-blue-600" />
-          Czech Crawler Dashboard
+          <.icon name="hero-flag" class="w-8 h-8 inline-block mr-2 text-blue-600" /> Czech Crawler Dashboard
         </h1>
         <p class="mt-2 text-gray-600 dark:text-gray-400">
           Monitor Czech public data sources: Justice, ARES, Tax Admin, ČÚZK
@@ -195,8 +194,7 @@
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
         <div class="p-6">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-            <.icon name="hero-heart" class="w-5 h-5 inline-block mr-2 text-red-500" />
-            Pipeline Health
+            <.icon name="hero-heart" class="w-5 h-5 inline-block mr-2 text-red-500" /> Pipeline Health
           </h2>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div class="text-center">
@@ -237,8 +235,7 @@
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
         <div class="p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            <.icon name="hero-server-stack" class="w-5 h-5 inline-block mr-2 text-blue-500" />
-            Data Sources
+            <.icon name="hero-server-stack" class="w-5 h-5 inline-block mr-2 text-blue-500" /> Data Sources
           </h3>
           <div class="space-y-4">
             <%= for {source_name, source_data} <- @dashboard_data.sources do %>
@@ -278,8 +275,7 @@
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
         <div class="p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            <.icon name="hero-queue-list" class="w-5 h-5 inline-block mr-2 text-green-500" />
-            Job Queues
+            <.icon name="hero-queue-list" class="w-5 h-5 inline-block mr-2 text-green-500" /> Job Queues
           </h3>
           <div class="space-y-4">
             <%= for {queue_type, queue_data} <- @dashboard_data.pipeline.queues do %>
@@ -311,8 +307,7 @@
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
         <div class="p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            <.icon name="hero-clock" class="w-5 h-5 inline-block mr-2 text-yellow-500" />
-            Rate Limiting Status
+            <.icon name="hero-clock" class="w-5 h-5 inline-block mr-2 text-yellow-500" /> Rate Limiting Status
           </h3>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <%= for {source_name, rate_data} <- @dashboard_data.rate_limiting do %>
@@ -358,8 +353,7 @@
     <!-- Data Visualization Charts -->
     <div class="mt-8">
       <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-6">
-        <.icon name="hero-chart-bar-square" class="w-6 h-6 inline-block mr-2 text-blue-600" />
-        Real-Time Analytics
+        <.icon name="hero-chart-bar-square" class="w-6 h-6 inline-block mr-2 text-blue-600" /> Real-Time Analytics
       </h2>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
@@ -434,8 +428,7 @@
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
           <div class="p-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-              <.icon name="hero-clock" class="w-5 h-5 inline-block mr-2 text-purple-500" />
-              Recent Activities
+              <.icon name="hero-clock" class="w-5 h-5 inline-block mr-2 text-purple-500" /> Recent Activities
             </h3>
             <div class="space-y-3">
               <%= for activity <- Enum.take(@dashboard_data.recent_activities, 10) do %>

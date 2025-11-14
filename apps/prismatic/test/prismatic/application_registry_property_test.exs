@@ -67,6 +67,7 @@ defmodule Prismatic.ApplicationRegistryPropertyTest do
 
     property "accepts any atom as application name" do
       check all(name_string <- string(:alphanumeric, min_length: 1), max_runs: 100) do
+        # TEST SAFETY: Property-based testing with bounded runs (max_runs: 100) - safe for tests
         name = String.to_atom(name_string)
 
         metadata = %{
@@ -98,6 +99,7 @@ defmodule Prismatic.ApplicationRegistryPropertyTest do
               dep_count <- integer(0..10),
               max_runs: 50
             ) do
+        # TEST SAFETY: Property-based testing with bounded atoms (i ∈ [1,10], max_runs: 50) - safe for tests
         dependencies = for i <- 1..dep_count, do: String.to_atom("dep_#{i}")
 
         metadata = %{

@@ -355,7 +355,7 @@ defmodule PrismaticWeb.Transcendental.RealityInterface do
   end
 
   defp calculate_modification_coherence(modification_history) do
-    if length(modification_history) == 0 do
+    if Enum.empty?(modification_history) do
       1.0
     else
       # Check for conflicting modifications

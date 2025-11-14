@@ -86,7 +86,7 @@ defmodule OsintBatchOperations do
     stats = Osint.get_system_stats()
 
     IO.puts("\n📊 OSINT System Status")
-    IO.puts("=" |> String.duplicate(60))
+    "=" |> String.duplicate(60) |> IO.puts()
     IO.puts("")
     IO.puts("  Total Reports: #{stats.total_reports}")
     IO.puts("  Active Investigations: #{stats.active_analyses}")
@@ -98,12 +98,11 @@ defmodule OsintBatchOperations do
     status_counts =
       reports
       |> Enum.group_by(& &1.status)
-      |> Enum.map(fn {status, reports} -> {status, length(reports)} end)
-      |> Enum.into(%{})
+      |> Map.new(fn {status, reports} -> {status, length(reports)} end)
 
     IO.puts("Status Breakdown:")
-    ["queued", "running", "completed", "failed"]
-    |> Enum.each(fn status ->
+
+    Enum.each(["queued", "running", "completed", "failed"], fn status ->
       count = Map.get(status_counts, status, 0)
       IO.puts("  #{String.pad_trailing(status, 12)}: #{count}")
     end)
@@ -120,14 +119,13 @@ defmodule OsintBatchOperations do
     if length(type_counts) > 0 do
       IO.puts("Report Types:")
 
-      type_counts
-      |> Enum.each(fn {type, count} ->
+      Enum.each(type_counts, fn {type, count} ->
         IO.puts("  #{String.pad_trailing(type, 15)}: #{count}")
       end)
     end
 
     IO.puts("")
-    IO.puts("=" |> String.duplicate(60))
+    "=" |> String.duplicate(60) |> IO.puts()
     :ok
   end
 
@@ -180,7 +178,7 @@ defmodule OsintBatchOperations do
       reports
       |> Enum.filter(fn report ->
         report.status == "completed" and
-          DateTime.compare(report.completed_at || report.created_at, cutoff_date) == :lt
+          DateTime.before?(report.completed_at || report.created_at, cutoff_date)
       end)
       |> Enum.map(fn report ->
         Osint.delete_report(report.id)
@@ -199,9 +197,7 @@ defmodule OsintBatchOperations do
   def start_queued_investigations do
     reports = Osint.list_reports()
 
-    queued =
-      reports
-      |> Enum.filter(&(&1.status == "queued"))
+    queued = Enum.filter(reports, &(&1.status == "queued"))
 
     IO.puts("🚀 Starting #{length(queued)} queued investigations...")
 
@@ -239,8 +235,7 @@ defmodule OsintBatchOperations do
     headers = ["ID", "Target", "Type", "Status", "Progress", "Created", "Completed"]
 
     rows =
-      reports
-      |> Enum.map(fn report ->
+      Enum.map(reports, fn report ->
         [
           report.id,
           report.target,
@@ -252,10 +247,7 @@ defmodule OsintBatchOperations do
         ]
       end)
 
-    csv_content =
-      [headers | rows]
-      |> Enum.map(&Enum.join(&1, ","))
-      |> Enum.join("\n")
+    csv_content = Enum.map_join([headers | rows], "\n", &Enum.join(&1, ","))
 
     case output_path do
       nil ->
@@ -346,10 +338,11 @@ defmodule OsintBatchOperations.CLI do
         OsintBatchOperations.display_status()
 
       ["export", "--format", format | rest] ->
-        output = Enum.find_value(rest, fn
-          "--output" <> _ -> nil
-          path -> path
-        end)
+        output =
+          Enum.find_value(rest, fn
+            "--output" <> _ -> nil
+            path -> path
+          end)
 
         OsintBatchOperations.export_reports(String.to_atom(format), output)
 

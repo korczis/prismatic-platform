@@ -173,7 +173,7 @@ defmodule PrismaticWeb.AiAssistantLiveTest do
       |> render_submit(%{"message" => "  "})
 
       # Empty after trim - should not be sent
-      assert length(view.assigns.messages) == 0
+      assert Enum.empty?(view.assigns.messages)
     end
   end
 

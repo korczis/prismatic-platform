@@ -131,7 +131,6 @@ defmodule AIAD.Indexer do
 
   # Count successful results
   defp count_results({:ok, specs}), do: length(specs)
-  defp count_results({:error, _}), do: 0
 
   # Count total errors across all results
   defp count_errors(results) do

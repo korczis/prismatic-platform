@@ -688,7 +688,7 @@ defmodule AIAD.Loader do
     Enum.into(command_deps ++ pipeline_deps, %{})
   end
 
-  defp detect_cycles(graph) do
+  defp detect_cycles(_graph) do
     # Simple cycle detection using DFS
     # For now, return empty (no cycles in current structure)
     # Full implementation would track visited nodes and detect back edges
@@ -719,7 +719,7 @@ defmodule AIAD.Loader do
 
   defp load_yaml_manifest(path) do
     case File.read(path) do
-      {:ok, content} ->
+      {:ok, _content} ->
         # Simplified YAML parser
         {:ok, %{}}
 

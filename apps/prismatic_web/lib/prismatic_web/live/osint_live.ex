@@ -477,8 +477,7 @@ defmodule PrismaticWeb.OsintLive do
                     example@company.com
                   </div>
                   <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                    <div class="bg-blue-600 dark:bg-blue-500 h-2 rounded-full" style="width: 65%">
-                    </div>
+                    <div class="bg-blue-600 dark:bg-blue-500 h-2 rounded-full" style="width: 65%"></div>
                   </div>
                 </div>
 
@@ -516,8 +515,7 @@ defmodule PrismaticWeb.OsintLive do
                     Monitoring 1,248 accounts
                   </div>
                   <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                    <div class="bg-amber-600 dark:bg-amber-500 h-2 rounded-full" style="width: 25%">
-                    </div>
+                    <div class="bg-amber-600 dark:bg-amber-500 h-2 rounded-full" style="width: 25%"></div>
                   </div>
                 </div>
               </div>

@@ -1516,7 +1516,13 @@ defmodule PrismaticWeb.DueDiligenceLive do
     }
   end
 
-  defp generate_strategic_recommendation(_subject, _company_data, _financial_analysis, _market_analysis, _risk_assessment) do
+  defp generate_strategic_recommendation(
+         _subject,
+         _company_data,
+         _financial_analysis,
+         _market_analysis,
+         _risk_assessment
+       ) do
     %{
       overall_recommendation: :conditional_go,
       recommendation_summary: "CONDITIONAL GO - Proceed with strategic merger subject to due diligence conditions",

@@ -139,6 +139,7 @@ defmodule PrismaticWeb.AuthController do
 
   # Private functions
 
+  @spec complete_login(Plug.Conn.t(), map()) :: Plug.Conn.t()
   defp complete_login(conn, user) do
     conn
     |> put_flash(:success, "Successfully authenticated!")
@@ -187,7 +188,9 @@ defmodule PrismaticWeb.AuthController do
   end
 
   defp extract_email(%Ueberauth.Auth{info: %{email: email}}) when not is_nil(email), do: email
-  defp extract_email(%Ueberauth.Auth{extra: %{raw_info: %{user: %{"email" => email}}}}) when not is_nil(email), do: email
+
+  defp extract_email(%Ueberauth.Auth{extra: %{raw_info: %{user: %{"email" => email}}}}) when not is_nil(email),
+    do: email
 
   defp extract_email(_), do: nil
 

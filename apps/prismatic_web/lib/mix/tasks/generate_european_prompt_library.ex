@@ -411,8 +411,49 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
     """)
   end
 
+  # Allowed country codes (bounded set)
+  @allowed_countries ~w(de fr it es pl nl be cz at se dk fi no pt gr ie hu ro bg sk hr si ee lv lt lu mt cy)a
+
   defp generate_country_prompts(country) do
-    country_atom = String.to_atom(country)
+    # Validate country is in allowed list before converting to atom
+    country_atom =
+      case country do
+        c
+        when c in [
+               "de",
+               "fr",
+               "it",
+               "es",
+               "pl",
+               "nl",
+               "be",
+               "cz",
+               "at",
+               "se",
+               "dk",
+               "fi",
+               "no",
+               "pt",
+               "gr",
+               "ie",
+               "hu",
+               "ro",
+               "bg",
+               "sk",
+               "hr",
+               "si",
+               "ee",
+               "lv",
+               "lt",
+               "lu",
+               "mt",
+               "cy"
+             ] ->
+          String.to_existing_atom(c)
+
+        _ ->
+          raise ArgumentError, "Invalid country code: #{country}. Must be one of: #{inspect(@allowed_countries)}"
+      end
 
     IO.puts("🚀 GENERATING PROMPTS FOR: #{String.upcase(country)}")
     IO.puts("Target: 1,000 prompts (10 categories × 10 subcategories × 10 prompts)")
@@ -593,7 +634,8 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
       financial_intelligence: "Investigate financial intelligence patterns and risks in",
       technology_intelligence: "Research technology intelligence trends and innovations within",
       government_intelligence: "Monitor government intelligence activities and policy developments in",
-      international_intelligence: "Assess international intelligence relationships and cross-border activities affecting",
+      international_intelligence:
+        "Assess international intelligence relationships and cross-border activities affecting",
       cyber_intelligence: "Evaluate cyber intelligence threats and digital security landscape of",
       academic_intelligence: "Study academic intelligence networks and research developments in"
     }

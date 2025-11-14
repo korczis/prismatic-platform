@@ -132,8 +132,7 @@
 <!-- Loading State -->
   <%= if @loading do %>
     <div class="flex items-center justify-center py-12" role="status" aria-live="polite">
-      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500" aria-hidden="true">
-      </div>
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500" aria-hidden="true"></div>
       <span class="ml-3 text-gray-300">Loading intelligence data...</span>
     </div>
   <% else %>
@@ -414,9 +413,7 @@
                   <div>
                     <p class="text-white font-medium">{discovery.name}</p>
                     <p class="text-xs text-gray-400">
-                      {String.capitalize(discovery.type)} • {relative_time(
-                        discovery.discovered_at
-                      )}
+                      {String.capitalize(discovery.type)} • {relative_time(discovery.discovered_at)}
                     </p>
                   </div>
                 </div>

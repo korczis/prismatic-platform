@@ -176,8 +176,7 @@
                     "font-medium",
                     if(metric.error_count == 0,
                       do: "text-green-600",
-                      else:
-                        if(metric.error_count < 5, do: "text-yellow-600", else: "text-red-600")
+                      else: if(metric.error_count < 5, do: "text-yellow-600", else: "text-red-600")
                     )
                   ]}>
                     {metric.error_count}

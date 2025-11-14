@@ -358,12 +358,14 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
     # Simplified YAML parsing - handles basic key: value pairs and lists
     lines = String.split(yaml, "\n")
 
+    # SAFETY: Keep YAML keys as strings to prevent memory exhaustion from arbitrary file content
+    # Agent spec files could contain any keys, creating atoms would exhaust atom table
     frontmatter =
       Enum.reduce(lines, %{}, fn line, acc ->
         cond do
           String.contains?(line, ": ") ->
             [key, value] = String.split(line, ": ", parts: 2)
-            key = String.trim(key) |> String.to_atom()
+            key = String.trim(key)  # Keep as string - SAFE
             value = String.trim(value) |> parse_yaml_value()
             Map.put(acc, key, value)
 

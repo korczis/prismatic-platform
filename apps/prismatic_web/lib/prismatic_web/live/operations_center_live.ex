@@ -169,9 +169,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
                   <.operation_card
                     operation={operation}
                     selected={@selected_operation == operation.id}
-                    execution_result={
-                      if @selected_operation == operation.id, do: @execution_result, else: nil
-                    }
+                    execution_result={if @selected_operation == operation.id, do: @execution_result, else: nil}
                     executing={@executing && @selected_operation == operation.id}
                   />
                 <% end %>
@@ -228,8 +226,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
       "bg-gradient-to-br from-white to-gray-50 dark:from-gray-700 dark:to-gray-800 rounded-lg border p-4 transition-all",
       if(@selected,
         do: "border-indigo-500 shadow-lg ring-2 ring-indigo-500/20",
-        else:
-          "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:shadow-md"
+        else: "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:shadow-md"
       )
     ]}>
       <!-- Header -->
@@ -286,8 +283,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
         class={[
           "w-full inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md transition-colors",
           if(Map.get(@operation, :requires_approval),
-            do:
-              "text-red-700 bg-red-100 hover:bg-red-200 dark:bg-red-900 dark:text-red-200 dark:hover:bg-red-800",
+            do: "text-red-700 bg-red-100 hover:bg-red-200 dark:bg-red-900 dark:text-red-200 dark:hover:bg-red-800",
             else: "text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500"
           ),
           if(@executing, do: "opacity-50 cursor-not-allowed", else: "")

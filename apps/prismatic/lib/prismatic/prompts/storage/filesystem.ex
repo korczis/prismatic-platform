@@ -496,9 +496,10 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
     |> Enum.reduce(%{}, fn line, acc ->
       case String.split(line, "=", parts: 2) do
         [key, value] ->
+          # SECURITY: Use string keys instead of creating arbitrary atoms to prevent atom table exhaustion
           key = String.trim(key)
           value = String.trim(value) |> parse_toml_value()
-          Map.put(acc, String.to_atom(key), value)
+          Map.put(acc, key, value)
 
         _ ->
           acc

@@ -296,7 +296,10 @@ defmodule PrismaticWeb.Prompts.Executor do
   defp validate_timeout(_), do: {:error, "Missing required option: timeout"}
 
   defp validate_run_id(%{run_id: run_id}) when is_binary(run_id) and byte_size(run_id) > 0, do: :ok
-  defp validate_run_id(%{run_id: run_id}), do: {:error, "Invalid run_id: #{inspect(run_id)}. Must be a non-empty string"}
+
+  defp validate_run_id(%{run_id: run_id}),
+    do: {:error, "Invalid run_id: #{inspect(run_id)}. Must be a non-empty string"}
+
   defp validate_run_id(_), do: {:error, "Missing required option: run_id"}
 
   # INTEGRATION_SEAM: External systems can implement this behaviour to create custom

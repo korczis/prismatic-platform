@@ -258,8 +258,7 @@ defmodule PrismaticWeb.Components.ChatInput do
       <div class="text-xs text-gray-500 dark:text-gray-400 space-y-1">
         <p>
           Press <kbd class="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded border">Enter</kbd>
-          to send,
-          <kbd class="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded border">Shift+Enter</kbd>
+          to send, <kbd class="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded border">Shift+Enter</kbd>
           for new line
         </p>
         <%= if !@current_agent do %>

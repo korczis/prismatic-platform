@@ -313,7 +313,11 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         :telemetry.execute(
           [:prismatic_web, :cognition, :snapshot_created],
           %{duration: duration, snapshot_size_bytes: calculate_snapshot_size(snapshot) * 1024},
-          %{snapshot_id: snapshot.snapshot_id, entity_count: count_entities_in_snapshot(snapshot), user: "dashboard_user"}
+          %{
+            snapshot_id: snapshot.snapshot_id,
+            entity_count: count_entities_in_snapshot(snapshot),
+            user: "dashboard_user"
+          }
         )
 
         Logger.info("Cognitive snapshot created successfully",
@@ -739,8 +743,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         aria-modal="true"
       >
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-          <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
-          </div>
+          <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
           <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
             <div class="p-6">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
@@ -918,8 +921,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         aria-modal="true"
       >
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-          <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
-          </div>
+          <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
           <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
             <div class="p-6">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
@@ -1150,9 +1152,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
                   Created: {format_timestamp(snapshot.created_at)}
                 </p>
                 <p class="text-xs text-gray-500 dark:text-gray-400">
-                  Entities: {count_entities_in_snapshot(snapshot)} • Size: {calculate_snapshot_size(
-                    snapshot
-                  )}KB
+                  Entities: {count_entities_in_snapshot(snapshot)} • Size: {calculate_snapshot_size(snapshot)}KB
                 </p>
               </div>
               <div class="flex items-center space-x-2">

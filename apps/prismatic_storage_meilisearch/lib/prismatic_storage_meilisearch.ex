@@ -295,8 +295,13 @@ defmodule PrismaticStorageMeilisearch do
 
   """
   @spec normalize_key(term()) :: key()
-  def normalize_key(key) when is_binary(key), do: String.downcase(key)
-  def normalize_key(key), do: key |> to_string() |> String.downcase()
+  def normalize_key(key) when is_binary(key) do
+    String.downcase(key)
+  end
+
+  def normalize_key(key) do
+    key |> to_string() |> String.downcase()
+  end
 
   @doc """
   Generates a unique key for storage.

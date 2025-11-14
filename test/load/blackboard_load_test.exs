@@ -580,7 +580,7 @@ defmodule Prismatic.Blackboard.LoadTest do
           "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
           "random_value" => :rand.uniform(1000)
         },
-        tags: [:load_test, String.to_atom(prefix)],
+        tags: [:load_test, prefix],  # Use string instead of atom for safety
         meta: Prismatic.Blackboard.Types.Meta.new("load_test"),
         provenance: Prismatic.Blackboard.Types.Provenance.new()
       }

@@ -9,18 +9,16 @@
 #   cd apps/prismatic_web
 #   mix run benchmark/validators_baseline.exs
 
+alias PrismaticWeb.Security.DisclosureValidator
+alias PrismaticWeb.Security.InvestigationValidator
+alias PrismaticWeb.Security.OperationsValidator
+alias PrismaticWeb.Security.SettingValidator
+
 # Compile the validators
 Code.require_file("../lib/prismatic_web/security/operations_validator.ex", __DIR__)
 Code.require_file("../lib/prismatic_web/security/investigation_validator.ex", __DIR__)
 Code.require_file("../lib/prismatic_web/security/disclosure_validator.ex", __DIR__)
 Code.require_file("../lib/prismatic_web/security/setting_validator.ex", __DIR__)
-
-alias PrismaticWeb.Security.{
-  OperationsValidator,
-  InvestigationValidator,
-  DisclosureValidator,
-  SettingValidator
-}
 
 IO.puts("\n" <> String.duplicate("=", 80))
 IO.puts("🏹 ARCHER SUPREME PERFORMANCE BASELINE - Validator Benchmarks")

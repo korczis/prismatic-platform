@@ -81,7 +81,8 @@ defmodule PrismaticWeb.Plugs.InputValidator do
 
   defp validate_query_param("classification", value) do
     if value not in @valid_classifications do
-      raise ArgumentError, "Invalid classification: #{value}. Must be one of: #{Enum.join(@valid_classifications, ", ")}"
+      raise ArgumentError,
+            "Invalid classification: #{value}. Must be one of: #{Enum.join(@valid_classifications, ", ")}"
     end
   end
 

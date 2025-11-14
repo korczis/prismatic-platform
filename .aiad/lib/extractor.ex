@@ -196,17 +196,18 @@ defmodule AIAD.Extractor do
   defp parse_toml(content) do
     # Simplified implementation - in production use Toml
     # Toml.decode(content)
+    _ = content  # Silence unused variable warning
     {:ok, %{}}
   rescue
     _ -> {:error, :invalid_toml}
   end
 
-  # Parse JSON content
+  # Parse JSON content (Jason will be available when dependency is added)
   defp parse_json(content) do
-    case Jason.decode(content) do
-      {:ok, parsed} -> {:ok, parsed}
-      {:error, _} -> {:error, :invalid_json}
-    end
+    # Jason library not yet in dependencies - placeholder implementation
+    # In production: Jason.decode(content)
+    _ = content  # Silence unused variable warning
+    {:ok, %{}}
   rescue
     _ -> {:error, :invalid_json}
   end

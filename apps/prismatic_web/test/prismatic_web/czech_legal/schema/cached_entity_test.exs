@@ -109,7 +109,9 @@ defmodule PrismaticWeb.CzechLegal.Schema.CachedEntityTest do
       changeset = CachedEntity.create_changeset(attrs)
 
       refute changeset.valid?
-      assert %{entity_type: ["must be one of: company, person, court_case, enforcement, property"]} = errors_on(changeset)
+
+      assert %{entity_type: ["must be one of: company, person, court_case, enforcement, property"]} =
+               errors_on(changeset)
     end
 
     test "invalid data_completeness below 0" do

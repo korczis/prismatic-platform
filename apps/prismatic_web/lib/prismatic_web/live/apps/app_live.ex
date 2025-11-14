@@ -448,8 +448,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                   </div>
                   <div class="px-6 py-4">
                     <div class="flex items-center text-sm text-gray-700 dark:text-gray-300">
-                      <.icon name="hero-lock-closed" class="w-4 h-4 mr-2 text-amber-500" />
-                      Authentication required
+                      <.icon name="hero-lock-closed" class="w-4 h-4 mr-2 text-amber-500" /> Authentication required
                     </div>
                   </div>
                 </div>

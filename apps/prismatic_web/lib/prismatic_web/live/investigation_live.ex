@@ -765,8 +765,7 @@ defmodule PrismaticWeb.InvestigationLive do
                   "px-4 py-3 rounded-lg transition-colors text-sm font-medium",
                   if(Map.get(@phase_loading, "anomaly_detection", false),
                     do: "bg-gray-100 dark:bg-gray-700 text-gray-400 cursor-not-allowed",
-                    else:
-                      "bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-800"
+                    else: "bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-800"
                   )
                 ]}
               >

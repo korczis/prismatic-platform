@@ -4,6 +4,7 @@
 # that demonstrate the platform's integrated capabilities.
 
 import Ecto.Query
+
 alias PrismaticWeb.Repo
 alias PrismaticWeb.Schemas.AppRegistry
 
@@ -191,22 +192,25 @@ end
 IO.puts("✅ Seeded #{Repo.aggregate(AppRegistry, :count, :id)} applications in registry")
 
 # Display seeded applications
-apps = Repo.all(from a in AppRegistry, order_by: a.name)
+apps = Repo.all(from(a in AppRegistry, order_by: a.name))
 
 IO.puts("\n📱 Seeded Applications:")
+
 Enum.each(apps, fn app ->
   capabilities_str = Enum.join(app.capabilities, ", ")
   IO.puts("  • #{app.name} (#{app.slug}) - #{capabilities_str} - #{app.route}")
 end)
 
 IO.puts("\n🎯 Featured Applications:")
-featured_apps = Repo.all(from a in AppRegistry, where: a.is_featured == true, order_by: a.name)
+featured_apps = Repo.all(from(a in AppRegistry, where: a.is_featured == true, order_by: a.name))
+
 Enum.each(featured_apps, fn app ->
   IO.puts("  ⭐ #{app.name} - #{app.summary}")
 end)
 
 IO.puts("\n🧪 Beta Applications:")
-beta_apps = Repo.all(from a in AppRegistry, where: a.is_beta == true, order_by: a.name)
+beta_apps = Repo.all(from(a in AppRegistry, where: a.is_beta == true, order_by: a.name))
+
 Enum.each(beta_apps, fn app ->
   IO.puts("  🚧 #{app.name} - #{app.summary}")
 end)

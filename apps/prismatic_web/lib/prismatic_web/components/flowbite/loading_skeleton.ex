@@ -209,8 +209,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
       <!-- Status Indicator -->
       <span class="relative flex h-3 w-3">
         <%= if @status == :connecting do %>
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75">
-          </span>
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
         <% end %>
         <span class={"relative inline-flex rounded-full h-3 w-3 #{status_color(@status)}"}></span>
       </span>
@@ -237,8 +236,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
       fill="none"
       viewBox="0 0 24 24"
     >
-      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
-      </circle>
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
       <path
         class="opacity-75"
         fill="currentColor"
@@ -258,8 +256,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
   def shimmer(assigns) do
     ~H"""
     <div class={"relative overflow-hidden #{@class}"}>
-      <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent animate-shimmer">
-      </div>
+      <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent animate-shimmer"></div>
       {render_slot(@inner_block)}
     </div>
     """

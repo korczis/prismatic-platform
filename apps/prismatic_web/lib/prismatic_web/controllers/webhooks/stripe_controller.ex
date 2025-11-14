@@ -97,6 +97,7 @@ defmodule PrismaticWeb.Webhooks.StripeController do
   - 400 Bad Request - Invalid signature or malformed request
   - 500 Internal Server Error - Processing failed (Stripe will retry)
   """
+  @spec create(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def create(conn, _params) do
     telemetry_start = System.monotonic_time()
 
@@ -1157,7 +1158,12 @@ defmodule PrismaticWeb.Webhooks.StripeController do
         )
 
         # Schedule access review after grace period (handled by background job)
-        schedule_access_review(subscription.id, :payment_failed, DateTime.add(DateTime.utc_now(), 3 * 24 * 3600, :second))
+        schedule_access_review(
+          subscription.id,
+          :payment_failed,
+          DateTime.add(DateTime.utc_now(), 3 * 24 * 3600, :second)
+        )
+
         :ok
 
       :canceled ->

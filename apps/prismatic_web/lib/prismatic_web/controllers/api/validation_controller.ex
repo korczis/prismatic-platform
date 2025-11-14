@@ -98,6 +98,7 @@ defmodule PrismaticWeb.API.ValidationController do
         "message": "Validation request accepted and queued for processing"
       }
   """
+  @spec create(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def create(conn, params) do
     Logger.info("Received validation request", investigation_id: params["investigation_id"])
 
@@ -200,6 +201,7 @@ defmodule PrismaticWeb.API.ValidationController do
         "metadata": {...}
       }
   """
+  @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, %{"session_id" => session_id}) do
     Logger.info("Fetching validation result", session_id: session_id)
 

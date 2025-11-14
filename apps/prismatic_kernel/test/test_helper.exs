@@ -1,5 +1,8 @@
 ExUnit.start()
 
+# Load test support files
+Code.require_file("support/async_test_helpers.ex", __DIR__)
+
 # Ensure required applications are started
 Application.ensure_all_started(:phoenix_pubsub)
 
@@ -24,6 +27,7 @@ unless Process.whereis(PrismaticKernel.PubSub) do
   try do
     Registry.keys(PrismaticKernel.PubSub, self())
   rescue
-    ArgumentError -> raise "PrismaticKernel.PubSub Registry not properly initialized"
+    e in ArgumentError ->
+      reraise "PrismaticKernel.PubSub Registry not properly initialized", __STACKTRACE__
   end
 end

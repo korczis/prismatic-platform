@@ -36,11 +36,13 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   @doc """
   Starts the live coordination bridge
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @impl true
+@spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     # Subscribe to all coordination topics
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:system")
@@ -71,6 +73,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   end
 
   @impl true
+@spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:initialize_connection, state) do
     case establish_claude_connection() do
       {:ok, _connection} ->
@@ -180,6 +183,8 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   end
 
   @impl true
+@spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:send_to_claude, message}, _from, state) do
     result = send_to_claude(message, state)
     {:reply, result, state}

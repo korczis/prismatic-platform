@@ -41,7 +41,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStoreTest do
       assert :ok = MemoryStore.clear()
 
       {:ok, nodes} = MemoryStore.list_nodes()
-      assert length(nodes) == 0
+      assert Enum.empty?(nodes)
     end
   end
 

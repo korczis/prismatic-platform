@@ -4,8 +4,7 @@
     <div class="flex items-center justify-between">
       <div>
         <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-          <.icon name="hero-magnifying-glass" class="w-8 h-8 inline-block mr-2 text-blue-600" />
-          Czech Entity Search
+          <.icon name="hero-magnifying-glass" class="w-8 h-8 inline-block mr-2 text-blue-600" /> Czech Entity Search
         </h1>
         <p class="mt-2 text-gray-600 dark:text-gray-400">
           Search and explore extracted Czech entities from public data sources
@@ -161,16 +160,10 @@
                 <div class="flex items-center gap-2 mb-2">
                   <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{entity_type_color(String.to_atom(entity.meta["data_classification"] || "all"))}"}>
                     <.icon
-                      name={
-                        entity_type_icon(
-                          String.to_atom(entity.meta["data_classification"] || "all")
-                        )
-                      }
+                      name={entity_type_icon(String.to_atom(entity.meta["data_classification"] || "all"))}
                       class="w-3 h-3 mr-1"
                     />
-                    {entity_type_display(
-                      String.to_atom(entity.meta["data_classification"] || "all")
-                    )}
+                    {entity_type_display(String.to_atom(entity.meta["data_classification"] || "all"))}
                   </span>
                   <span class="text-xs text-gray-500 dark:text-gray-400">
                     {Calendar.strftime(entity.inserted_at, "%Y-%m-%d %H:%M")}
@@ -192,8 +185,7 @@
                   </span>
                   <%= if entity.meta["ico"] do %>
                     <span>
-                      <.icon name="hero-identification" class="w-4 h-4 inline-block mr-1" />
-                      IČO: {entity.meta["ico"]}
+                      <.icon name="hero-identification" class="w-4 h-4 inline-block mr-1" /> IČO: {entity.meta["ico"]}
                     </span>
                   <% end %>
                 </div>
@@ -265,16 +257,10 @@
           <div>
             <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{entity_type_color(String.to_atom(@selected_entity.meta["data_classification"] || "all"))}"}>
               <.icon
-                name={
-                  entity_type_icon(
-                    String.to_atom(@selected_entity.meta["data_classification"] || "all")
-                  )
-                }
+                name={entity_type_icon(String.to_atom(@selected_entity.meta["data_classification"] || "all"))}
                 class="w-4 h-4 mr-2"
               />
-              {entity_type_display(
-                String.to_atom(@selected_entity.meta["data_classification"] || "all")
-              )}
+              {entity_type_display(String.to_atom(@selected_entity.meta["data_classification"] || "all"))}
             </span>
           </div>
           

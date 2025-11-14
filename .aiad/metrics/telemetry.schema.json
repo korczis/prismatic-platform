@@ -1,0 +1,386 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aiad.dev/schemas/telemetry-event.schema.json",
+  "title": "AIAD Telemetry Event Schema",
+  "description": "OpenTelemetry-compatible event schema for AIAD runtime telemetry",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["event_name", "timestamp", "trace_id", "span_id", "measurements", "metadata"],
+  "properties": {
+    "event_name": {
+      "type": "array",
+      "description": "Event name as atom path (e.g., [:prismatic, :aiad, :workflow, :step])",
+      "minItems": 2,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z_][a-z0-9_]*$"
+      },
+      "examples": [
+        ["prismatic", "aiad", "workflow", "start"],
+        ["prismatic", "ir", "update"],
+        ["prismatic", "mcp", "request"]
+      ]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with microsecond precision"
+    },
+    "trace_id": {
+      "type": "string",
+      "description": "Unique trace identifier (UUID or hex string)",
+      "pattern": "^[0-9a-f]{32}$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "span_id": {
+      "type": "string",
+      "description": "Unique span identifier within trace",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "parent_span_id": {
+      "type": ["string", "null"],
+      "description": "Parent span ID for nested operations",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "context_id": {
+      "type": "string",
+      "description": "Session or workflow context identifier"
+    },
+    "measurements": {
+      "type": "object",
+      "description": "Numeric measurements and metrics",
+      "properties": {
+        "duration_ms": {
+          "type": "number",
+          "description": "Operation duration in milliseconds",
+          "minimum": 0
+        },
+        "latency_ms": {
+          "type": "number",
+          "description": "Latency in milliseconds",
+          "minimum": 0
+        },
+        "count": {
+          "type": "integer",
+          "description": "Event count",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "description": "Bytes processed",
+          "minimum": 0
+        },
+        "coherence_index": {
+          "type": "number",
+          "description": "Coherence index (0.0-1.0)",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "coherence_delta": {
+          "type": "number",
+          "description": "Change in coherence index",
+          "minimum": -1.0,
+          "maximum": 1.0
+        },
+        "error_rate": {
+          "type": "number",
+          "description": "Error rate (0.0-1.0)",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "throughput": {
+          "type": "number",
+          "description": "Operations per second",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Contextual metadata and tags",
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "description": "Agent identifier"
+        },
+        "workflow_id": {
+          "type": "string",
+          "description": "Workflow identifier"
+        },
+        "step_id": {
+          "type": "string",
+          "description": "Workflow step identifier"
+        },
+        "topic": {
+          "type": "string",
+          "description": "PubSub topic name"
+        },
+        "operation": {
+          "type": "string",
+          "description": "Operation type"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["success", "failure", "degraded", "timeout"],
+          "description": "Operation status"
+        },
+        "node": {
+          "type": "string",
+          "description": "Erlang node name"
+        },
+        "pid": {
+          "type": "string",
+          "description": "Process identifier"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["debug", "info", "warning", "error", "critical"],
+          "description": "Event severity"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Arbitrary tags for filtering",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "resource": {
+      "type": "object",
+      "description": "Resource attributes (OpenTelemetry Resource)",
+      "properties": {
+        "service.name": {
+          "type": "string",
+          "const": "prismatic-aiad"
+        },
+        "service.version": {
+          "type": "string",
+          "description": "AIAD runtime version"
+        },
+        "service.instance.id": {
+          "type": "string",
+          "description": "Unique instance identifier"
+        },
+        "host.name": {
+          "type": "string",
+          "description": "Hostname"
+        },
+        "process.pid": {
+          "type": "integer",
+          "description": "OS process ID"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "workflow_events": {
+      "description": "Workflow lifecycle events",
+      "oneOf": [
+        {
+          "properties": {
+            "event_name": {
+              "const": ["prismatic", "aiad", "workflow", "start"]
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_name": {
+              "const": ["prismatic", "aiad", "workflow", "step"]
+            },
+            "metadata": {
+              "required": ["workflow_id", "step_id"]
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_name": {
+              "const": ["prismatic", "aiad", "workflow", "complete"]
+            },
+            "measurements": {
+              "required": ["duration_ms"]
+            }
+          }
+        }
+      ]
+    },
+    "ir_events": {
+      "description": "Intermediate Representation events",
+      "oneOf": [
+        {
+          "properties": {
+            "event_name": {
+              "const": ["prismatic", "ir", "update"]
+            },
+            "measurements": {
+              "required": ["latency_ms"]
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_name": {
+              "const": ["prismatic", "ir", "conflict"]
+            },
+            "measurements": {
+              "required": ["count", "coherence_index"]
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_name": {
+              "const": ["prismatic", "ir", "repair"]
+            },
+            "metadata": {
+              "required": ["status"]
+            }
+          }
+        }
+      ]
+    },
+    "mcp_events": {
+      "description": "MCP tool events",
+      "oneOf": [
+        {
+          "properties": {
+            "event_name": {
+              "const": ["prismatic", "mcp", "request"]
+            },
+            "measurements": {
+              "required": ["latency_ms"]
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_name": {
+              "const": ["prismatic", "mcp", "error"]
+            },
+            "metadata": {
+              "required": ["status"]
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_name": {
+              "const": ["prismatic", "mcp", "circuit"]
+            },
+            "metadata": {
+              "required": ["status"],
+              "properties": {
+                "status": {
+                  "enum": ["open", "closed", "half_open"]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "blackboard_events": {
+      "description": "Blackboard events",
+      "oneOf": [
+        {
+          "properties": {
+            "event_name": {
+              "const": ["prismatic", "bb", "broadcast"]
+            },
+            "metadata": {
+              "required": ["topic"]
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_name": {
+              "const": ["prismatic", "bb", "merge"]
+            },
+            "measurements": {
+              "required": ["duration_ms"]
+            }
+          }
+        }
+      ]
+    },
+    "ui_events": {
+      "description": "UI interaction events",
+      "properties": {
+        "event_name": {
+          "const": ["prismatic", "ui", "link", "follow"]
+        },
+        "metadata": {
+          "required": ["source", "target"],
+          "properties": {
+            "source": {
+              "type": "string",
+              "description": "Source UI element"
+            },
+            "target": {
+              "type": "string",
+              "description": "Target route or element"
+            },
+            "data_source": {
+              "type": "string",
+              "description": "Data source identifier (module, PID, node_id)"
+            }
+          }
+        }
+      }
+    },
+    "quality_events": {
+      "description": "Quality gate events",
+      "properties": {
+        "event_name": {
+          "const": ["prismatic", "quality", "gate", "status"]
+        },
+        "metadata": {
+          "required": ["gate", "status"],
+          "properties": {
+            "gate": {
+              "type": "string",
+              "enum": ["compile", "credo", "test", "coverage", "dialyzer"]
+            },
+            "status": {
+              "enum": ["pass", "fail", "skip"]
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "event_name": ["prismatic", "aiad", "workflow", "step"],
+      "timestamp": "2025-11-11T18:30:00.123456Z",
+      "trace_id": "550e8400e29b41d4a716446655440000",
+      "span_id": "6ba7b8109dad11d1",
+      "parent_span_id": "80f198ee56343ba1",
+      "context_id": "session-2025-11-11-001",
+      "measurements": {
+        "duration_ms": 125.5,
+        "count": 1
+      },
+      "metadata": {
+        "workflow_id": "startup",
+        "step_id": "load_manifest",
+        "status": "success",
+        "agent_id": "supreme.orchestrator",
+        "node": "prismatic@localhost",
+        "severity": "info"
+      },
+      "resource": {
+        "service.name": "prismatic-aiad",
+        "service.version": "1.0.0",
+        "service.instance.id": "inst-001",
+        "host.name": "prismatic-prod-01"
+      }
+    }
+  ]
+}

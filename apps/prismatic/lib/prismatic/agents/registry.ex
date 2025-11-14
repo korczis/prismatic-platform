@@ -152,6 +152,19 @@ defmodule Prismatic.Agents.Registry do
     GenServer.call(__MODULE__, {:update_status, agent_id, status})
   end
 
+  @doc """
+  Get the total count of registered agents.
+
+  ## Examples
+
+      iex> Prismatic.Agents.Registry.get_agent_count()
+      5
+  """
+  @spec get_agent_count() :: non_neg_integer()
+  def get_agent_count do
+    GenServer.call(__MODULE__, :get_agent_count)
+  end
+
   # Server Callbacks
 
   @impl true
@@ -279,6 +292,12 @@ defmodule Prismatic.Agents.Registry do
 
         {:reply, :ok, state}
     end
+  end
+
+  @impl true
+  def handle_call(:get_agent_count, _from, state) do
+    count = map_size(state.agents)
+    {:reply, count, state}
   end
 
   # Private Functions

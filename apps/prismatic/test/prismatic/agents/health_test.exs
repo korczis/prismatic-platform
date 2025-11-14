@@ -270,6 +270,7 @@ defmodule Prismatic.Agents.HealthTest do
               end
             end)
 
+          # TEST SAFETY: Bounded atom creation (i ∈ [1,5]) - safe for tests
           Process.register(pid, String.to_atom("test_agent_#{i}"))
           {String.to_atom("test_agent_#{i}"), pid}
         end)

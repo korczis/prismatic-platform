@@ -362,11 +362,13 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiter do
       :ets.select_delete(@table_name, [
         {{{:ip, :"$1"}, %{first_attempt_at: :"$2", locked_until: :"$3"}},
          [
-           {:andalso, {:orelse, {:"=:=", :"$3", nil}, {:<, :"$3", {cutoff, :datetime}}}, {:<, :"$2", {cutoff, :datetime}}}
+           {:andalso, {:orelse, {:"=:=", :"$3", nil}, {:<, :"$3", {cutoff, :datetime}}},
+            {:<, :"$2", {cutoff, :datetime}}}
          ], [true]},
         {{{:email, :"$1"}, %{first_attempt_at: :"$2", locked_until: :"$3"}},
          [
-           {:andalso, {:orelse, {:"=:=", :"$3", nil}, {:<, :"$3", {cutoff, :datetime}}}, {:<, :"$2", {cutoff, :datetime}}}
+           {:andalso, {:orelse, {:"=:=", :"$3", nil}, {:<, :"$3", {cutoff, :datetime}}},
+            {:<, :"$2", {cutoff, :datetime}}}
          ], [true]}
       ])
 

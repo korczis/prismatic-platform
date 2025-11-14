@@ -479,7 +479,19 @@ defmodule Prismatic.Societies.Runtime.Router do
         {:error, "Society not found: #{command.society}"}
 
       society ->
-        role = String.to_atom(command[:role] || "worker")
+        # SECURITY: Validate role with whitelist to prevent atom table exhaustion
+        role_string = command[:role] || "worker"
+
+        role =
+          case role_string do
+            "worker" -> :worker
+            "supervisor" -> :supervisor
+            "coordinator" -> :coordinator
+            "manager" -> :manager
+            "admin" -> :admin
+            # Default to safe fallback
+            _ -> :worker
+          end
 
         case Prismatic.Societies.add_member(society, command.agent_id, role) do
           {:ok, member} ->

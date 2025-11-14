@@ -70,6 +70,7 @@ defmodule Prismatic.Agents.Agent do
   # Default implementations of behaviour callbacks (used when module is used directly)
 
   @impl Prismatic.Agents.Behaviour
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     agent_id = Keyword.fetch!(opts, :agent_id)
     name = Keyword.get(opts, :name, {:via, Registry, {Prismatic.AgentRegistry, agent_id}})

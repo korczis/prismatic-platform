@@ -54,6 +54,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
 
   ## Public API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: @registry_name)
   end
@@ -129,6 +130,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   ## GenServer Callbacks
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     # Register default executors
     executors = %{
@@ -167,6 +169,8 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:list_executors, _from, state) do
     {:reply, state.executors, state}
   end
@@ -194,6 +198,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:update_load, executor}, state) do
     new_load_counters = Map.update(state.load_counters, executor, 1, &(&1 + 1))
     new_state = %{state | load_counters: new_load_counters}
@@ -232,6 +237,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:health_check, state) do
     new_state = perform_health_check(state)
 

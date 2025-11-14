@@ -234,7 +234,20 @@ defmodule Prismatic.CzechCrawler.Pipeline do
         {:ok, %{rows: rows}} ->
           stats =
             Enum.reduce(rows, %{}, fn [state, count], acc ->
-              Map.put(acc, String.to_atom(state), count)
+              # SECURITY: Map Oban job states to whitelisted atoms to prevent atom table exhaustion
+              state_atom =
+                case state do
+                  "available" -> :available
+                  "scheduled" -> :scheduled
+                  "executing" -> :executing
+                  "retryable" -> :retryable
+                  "completed" -> :completed
+                  "discarded" -> :discarded
+                  # Safe fallback for unexpected states
+                  _ -> :unknown
+                end
+
+              Map.put(acc, state_atom, count)
             end)
 
           # Add default values for missing states

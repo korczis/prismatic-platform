@@ -55,6 +55,7 @@ defmodule PrismaticWeb.SSEConsumer do
   @doc """
   Starts the SSE consumer for a specific execution.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(execution_id) do
     GenServer.start_link(__MODULE__, execution_id, name: via_tuple(execution_id))
   end
@@ -77,6 +78,7 @@ defmodule PrismaticWeb.SSEConsumer do
   # ============================================================================
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(execution_id) do
     state = %{
       execution_id: execution_id,
@@ -93,6 +95,7 @@ defmodule PrismaticWeb.SSEConsumer do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:connect, state) do
     case establish_connection(state.execution_id, state.last_event_id) do
       {:ok, connection} ->

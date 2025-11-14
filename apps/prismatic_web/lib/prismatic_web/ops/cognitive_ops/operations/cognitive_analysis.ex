@@ -30,7 +30,12 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.CognitiveAnalysis do
       requires_ethical_review: true,
       risk_assessment: :high,
       parameters: %{
-        data_sources: %{type: :list, required: true, min_length: 1, description: "Data sources for knowledge extraction"},
+        data_sources: %{
+          type: :list,
+          required: true,
+          min_length: 1,
+          description: "Data sources for knowledge extraction"
+        },
         entity_extraction_model: %{
           type: :string,
           required: false,
@@ -150,7 +155,12 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.CognitiveAnalysis do
           default: true,
           description: "Perform sensitivity analysis"
         },
-        bootstrapping: %{type: :boolean, required: false, default: true, description: "Use bootstrapping for uncertainty"},
+        bootstrapping: %{
+          type: :boolean,
+          required: false,
+          default: true,
+          description: "Use bootstrapping for uncertainty"
+        },
         bootstrap_iterations: %{
           type: :integer,
           required: false,
@@ -500,7 +510,12 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.CognitiveAnalysis do
           default: true,
           description: "Generate global explanations"
         },
-        local_explanations: %{type: :boolean, required: false, default: true, description: "Generate local explanations"},
+        local_explanations: %{
+          type: :boolean,
+          required: false,
+          default: true,
+          description: "Generate local explanations"
+        },
         feature_importance: %{type: :boolean, required: false, default: true, description: "Compute feature importance"},
         interaction_effects: %{
           type: :boolean,

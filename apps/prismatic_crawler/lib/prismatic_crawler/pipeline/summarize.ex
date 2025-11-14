@@ -151,7 +151,6 @@ defmodule PrismaticCrawler.Pipeline.Summarize do
     """
   end
 
-
   @spec extract_summary(
           String.t() | nil,
           String.t(),

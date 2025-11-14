@@ -26,6 +26,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   - order_by: Sort field (default: inserted_at)
   - order: Sort direction (asc/desc, default: desc)
   """
+  @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, params) do
     opts = build_list_options(params)
     entities = CzechLegalCache.list_cached_entities(opts)
@@ -44,6 +45,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   @doc """
   Gets a specific cached entity by ID.
   """
+  @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, %{"id" => id}) do
     case CzechLegalCache.get_cached_entity(id) do
       nil ->
@@ -72,6 +74,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   @doc """
   Creates a new cached entity.
   """
+  @spec create(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def create(conn, %{"cached_entity" => entity_params}) do
     case CzechLegalCache.create_cached_entity(entity_params) do
       {:ok, entity} ->
@@ -101,6 +104,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   @doc """
   Updates an existing cached entity.
   """
+  @spec update(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def update(conn, %{"id" => id, "cached_entity" => entity_params}) do
     case CzechLegalCache.get_cached_entity(id) do
       nil ->
@@ -120,6 +124,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   @doc """
   Deletes a cached entity.
   """
+  @spec delete(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def delete(conn, %{"id" => id}) do
     case CzechLegalCache.get_cached_entity(id) do
       nil ->

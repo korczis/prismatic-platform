@@ -182,7 +182,8 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
     optimizations =
       if historical_data.avg_completion_time > 60 do
         [
-          {:increase_timeout, "Increase analysis timeout to #{round(historical_data.avg_completion_time * 1.5)} seconds"}
+          {:increase_timeout,
+           "Increase analysis timeout to #{round(historical_data.avg_completion_time * 1.5)} seconds"}
           | optimizations
         ]
       else

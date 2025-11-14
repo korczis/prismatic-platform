@@ -107,8 +107,7 @@
             class={[
               "inline-flex items-center px-3 py-2 border shadow-sm text-sm leading-4 font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500",
               if(@show_logs,
-                do:
-                  "border-indigo-500 text-indigo-600 bg-indigo-50 dark:bg-indigo-900 dark:text-indigo-400",
+                do: "border-indigo-500 text-indigo-600 bg-indigo-50 dark:bg-indigo-900 dark:text-indigo-400",
                 else:
                   "border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
               )
@@ -236,8 +235,7 @@ For validation: Enter PVM code with macros"
                       ]}
                     >
                       <%= if @compiling do %>
-                        <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" />
-                        Executing...
+                        <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" /> Executing...
                       <% else %>
                         <.icon name="hero-cog-6-tooth" class="w-4 h-4 mr-2" />
                         Execute {if @selected_tool,
@@ -285,8 +283,7 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
                       ]}
                     >
                       <%= if @compiling do %>
-                        <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" />
-                        Compiling...
+                        <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" /> Compiling...
                       <% else %>
                         <.icon name="hero-play" class="w-4 h-4 mr-2" /> Compile to IR
                       <% end %>
@@ -481,9 +478,7 @@ HYGIENE_CHECK → COMPILE → VALIDATE → REPORT"
                         </div>
                         <%= if @compilation_result.token_savings do %>
                           <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                            Compilation time: {format_compilation_time(
-                              @compilation_result.compilation_time_ms
-                            )}
+                            Compilation time: {format_compilation_time(@compilation_result.compilation_time_ms)}
                           </div>
                         <% end %>
                       </div>

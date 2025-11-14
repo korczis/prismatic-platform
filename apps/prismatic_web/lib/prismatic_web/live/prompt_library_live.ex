@@ -497,10 +497,8 @@ defmodule PrismaticWeb.PromptLibraryLive do
                         </span>
                       </div>
                       <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
-                        {String.slice(entry.result.content, 0..150)}{if String.length(
-                                                                          entry.result.content
-                                                                        ) > 150,
-                                                                        do: "..."}
+                        {String.slice(entry.result.content, 0..150)}{if String.length(entry.result.content) > 150,
+                          do: "..."}
                       </p>
                     </div>
                   <% end %>

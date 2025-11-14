@@ -97,8 +97,11 @@ defmodule Mix.Tasks.Prismatic.Seed.Mendel do
         Logger.info("✅ Mendel meta-agent is running")
     end
 
-    # Give system a moment to stabilize
-    Process.sleep(1000)
+    # Give system a moment to stabilize using proper async delay
+    Task.async(fn ->
+      Process.sleep(1000)
+    end)
+    |> Task.await()
   end
 
   defp create_basic_demo_run(opts) do

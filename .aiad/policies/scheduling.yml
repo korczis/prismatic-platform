@@ -1,0 +1,162 @@
+# AIAD Runtime: Scheduling Policy
+#
+# Defines agent priorities, concurrency limits, quotas, and backpressure strategies.
+# Enforced by AIAD.Runtime.PolicyEnforcer module.
+#
+# Version: 1.0.0
+# Status: Production Ready
+
+version: 1
+name: "AIAD Scheduling Policy"
+description: "Agent priority and resource allocation rules"
+enforced_by: "AIAD.Runtime.PolicyEnforcer"
+
+# Agent priority levels (0-100)
+priorities:
+  supreme:
+    level: 100
+    description: "Supreme orchestrator - highest priority"
+    agents:
+      - "supreme.orchestrator"
+    preemptive: true  # Can preempt lower priority agents
+
+  tactical:
+    level: 70
+    description: "Tactical reconcilers and coordinators"
+    agents:
+      - "tactical.reconciler"
+      - "tactical.*"
+    preemptive: false
+
+  specialist:
+    level: 50
+    description: "Domain specialists and executors"
+    agents:
+      - "specialist.*"
+    preemptive: false
+
+  background:
+    level: 20
+    description: "Background tasks and maintenance"
+    agents:
+      - "background.*"
+      - "maintenance.*"
+    preemptive: false
+
+# Concurrency limits (per agent class)
+concurrency_limits:
+  supreme:
+    max_concurrent: 4
+    description: "Supreme agents limited to prevent resource contention"
+
+  tactical:
+    max_concurrent: 16
+    description: "Tactical agents - moderate concurrency"
+
+  specialist:
+    max_concurrent: 64
+    description: "Specialist agents - high concurrency"
+
+  background:
+    max_concurrent: 8
+    description: "Background tasks - low concurrency"
+
+# Global limits
+global_limits:
+  max_total_agents: 200
+  max_inflight_operations: 1000
+  max_memory_mb: 2048  # Per-agent memory limit
+
+# Per-agent quotas
+quotas:
+  per_agent_inflight: 64
+  per_agent_memory_mb: 256
+  per_agent_cpu_percent: 25
+
+# Backpressure strategies
+backpressure:
+  hypotheses:
+    strategy: "drop_oldest"
+    threshold: 500
+    description: "Drop oldest hypotheses if queue exceeds 500"
+
+  contradictions:
+    strategy: "never_drop"
+    threshold: null
+    description: "Never drop contradictions - always process"
+
+  telemetry:
+    strategy: "sample"
+    threshold: 1000
+    sample_rate: 0.1  # Sample 10% when over threshold
+    description: "Sample telemetry events under high load"
+
+  blackboard_frames:
+    strategy: "coalesce"
+    threshold: 200
+    window_ms: 500
+    description: "Coalesce frames within 500ms window when over 200"
+
+# Queue priority rules
+queue_priority:
+  - queue: "critical"
+    min_priority: 80
+    description: "Critical operations only (supreme + high tactical)"
+
+  - queue: "high"
+    min_priority: 60
+    description: "High priority operations"
+
+  - queue: "normal"
+    min_priority: 30
+    description: "Normal operations"
+
+  - queue: "background"
+    min_priority: 0
+    description: "Background and maintenance tasks"
+
+# Work stealing rules
+work_stealing:
+  enabled: true
+  min_idle_time_ms: 1000  # Steal work after 1s idle
+  priority_threshold: 10  # Only steal from agents within 10 priority levels
+  max_steal_batch: 10     # Steal max 10 items at a time
+
+# Scheduling algorithm
+algorithm:
+  type: "weighted_round_robin"
+  weight_by: "priority"
+  quantum_ms: 100  # Time slice for each agent
+
+# Preemption rules
+preemption:
+  enabled: true
+  min_priority_delta: 30  # Preempt only if priority difference >= 30
+  grace_period_ms: 1000   # Allow 1s to complete current operation
+  checkpoint_required: true  # Require operation checkpoint before preemption
+
+# Resource reservations
+reservations:
+  # Reserve resources for critical agents
+  - agent_pattern: "supreme.*"
+    cpu_percent: 20
+    memory_mb: 512
+
+  - agent_pattern: "tactical.reconciler"
+    cpu_percent: 15
+    memory_mb: 256
+
+# Overload protection
+overload_protection:
+  enabled: true
+  cpu_threshold_percent: 80
+  memory_threshold_percent: 85
+  action: "reject_new_work"
+  grace_period_ms: 5000
+
+# Metadata
+metadata:
+  created: "2025-11-11"
+  updated: "2025-11-11"
+  version: "1.0.0"
+  tags: ["scheduling", "priority", "concurrency"]

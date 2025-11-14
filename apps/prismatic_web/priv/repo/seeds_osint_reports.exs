@@ -1,8 +1,8 @@
 # OSINT Reports Seed Data
 # This script seeds the database with sample OSINT reports for demonstration
 
-alias PrismaticWeb.Contexts.OsintPersistent
 alias PrismaticStorageCore.Canonical.OsintReport
+alias PrismaticWeb.Contexts.OsintPersistent
 
 # Ensure the storage system is available
 Application.ensure_all_started(:prismatic_storage)

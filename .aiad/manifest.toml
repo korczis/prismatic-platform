@@ -37,9 +37,67 @@ endpoints = [
 
 write_back = false
 
+# RC1 Configuration
+[rc1]
+enabled = true
+execution_matrix = "pipelines/rc1-execution.pipe.md"
+orchestrator = "commands/rc1-orchestrate.cmd.md"
+validation_policy = "policies/epistemic-validation.md"
+target_readiness = "100%"
+current_readiness = "97%"
+estimated_duration = "9 days"
+average_roc_score = 9.1
+
+# RC1 Specialized Agents
+agents = [
+  "epistemic-graph-specialist.agent.md",
+  "society-coordinator.agent.md",
+  "formal-reasoning-specialist.agent.md",
+  "repair-society-coordinator.agent.md",
+  "ui-flowbite-specialist.agent.md",
+  "billing-integration-specialist.agent.md",
+  "telemetry-specialist.agent.md",
+  "aiad-meta-specialist.agent.md",
+  "release-coordinator.agent.md"
+]
+
+# RC1 Strategic Objectives
+objectives = [
+  "epistemic_graph_decay",
+  "coherence_audit_repair",
+  "repair_society_integration",
+  "blackboard_ir_ui_crosslink",
+  "lean4_prolog_bridges",
+  "societies_decision_viz",
+  "stripe_redix_integration",
+  "telemetry_enrichment",
+  "aiad_self_audit",
+  "rc1_freeze_release"
+]
+
+# GitLab Integration Configuration
+[gitlab]
+enabled = true
+integration_agents = [
+  "gitlab-ci-specialist.agent.md",
+  "gitlab-mr-specialist.agent.md",
+  "gitlab-api-specialist.agent.md",
+  "gitlab-security-specialist.agent.md"
+]
+workflows = [
+  "gitlab-integration.workflow.md"
+]
+commands = [
+  "gitlab-ci.cmd.md",
+  "gitlab-mr.cmd.md",
+  "gitlab-api.cmd.md"
+]
+
 # Prismatic-specific configuration
 [prismatic]
 agent_registry = ".claude/AGENT_REGISTRY.md"
 command_registry = ".claude/COMMAND_REGISTRY.md"
 mcp_servers = ".claude/mcp-servers.json"
 session_context = ".claude/session-context"
+gitlab_ci_config = ".gitlab-ci.yml"
+gitlab_templates = ".gitlab/"

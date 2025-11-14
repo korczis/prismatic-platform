@@ -709,8 +709,18 @@ defmodule Prismatic.MCP.Blackboard do
     # Apply filter
     entries =
       case Keyword.get(opts, :filter) do
-        nil -> entries
-        filter_fn when is_function(filter_fn, 1) -> Enum.filter(entries, filter_fn)
+        nil ->
+          entries
+
+        filter_fn when is_function(filter_fn, 1) ->
+          Enum.filter(entries, filter_fn)
+
+        filter_map when is_map(filter_map) ->
+          Enum.filter(entries, fn entry ->
+            Enum.all?(filter_map, fn {key, value} ->
+              Map.get(entry.data, key) == value || Map.get(entry.data, to_string(key)) == value
+            end)
+          end)
       end
 
     # Apply sorting

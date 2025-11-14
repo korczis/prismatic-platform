@@ -105,48 +105,56 @@ defmodule Prismatic.Reasoning.DeductiveReasoner do
 
   # Modus Ponens: A → B, A is true → assert B
   defp apply_modus_ponens(store, node) do
-    case store.get_edges(node.id) do
-      {:ok, edges} ->
-        # Find derivation edges where this node is the source (A → B)
-        derivation_edges =
-          Enum.filter(edges, fn edge ->
-            edge.from == node.id && Edge.derives?(edge) &&
-              edge.weight >= @minimum_derivation_weight
-          end)
+    with {:ok, edges} <- store.get_edges(node.id),
+         derivation_edges <- find_derivation_edges(edges, node.id),
+         {:ok, new_nodes} <- derive_from_edges(store, derivation_edges, node) do
+      {:ok, new_nodes}
+    else
+      {:error, reason} -> {:error, reason}
+    end
+  end
 
-        # If node A has high confidence, derive B
-        if node.confidence >= @minimum_premise_confidence do
-          new_nodes =
-            Enum.reduce(derivation_edges, [], fn edge, acc ->
-              case store.get_node(edge.to) do
-                {:ok, target_node} ->
-                  # Check if we need to create or update the derived node
-                  # Derive with confidence = min(premise_confidence, edge_weight)
-                  derived_confidence = min(node.confidence, edge.weight)
+  defp find_derivation_edges(edges, node_id) do
+    Enum.filter(edges, fn edge ->
+      edge.from == node_id && Edge.derives?(edge) &&
+        edge.weight >= @minimum_derivation_weight
+    end)
+  end
 
-                  # Only create new node if it would increase confidence significantly
-                  if derived_confidence > target_node.confidence + 0.1 do
-                    case create_derived_node(store, target_node, node, derived_confidence) do
-                      {:ok, new_node} -> [new_node | acc]
-                      {:error, _} -> acc
-                    end
-                  else
-                    acc
-                  end
+  defp derive_from_edges(store, derivation_edges, node) do
+    if node.confidence >= @minimum_premise_confidence do
+      new_nodes =
+        Enum.reduce(derivation_edges, [], fn edge, acc ->
+          derive_single_edge(store, edge, node, acc)
+        end)
 
-                {:error, _} ->
-                  acc
-              end
-            end)
+      {:ok, new_nodes}
+    else
+      {:ok, []}
+    end
+  end
 
-          {:ok, new_nodes}
+  defp derive_single_edge(store, edge, source_node, acc) do
+    case store.get_node(edge.to) do
+      {:ok, target_node} ->
+        derived_confidence = min(source_node.confidence, edge.weight)
+
+        if should_derive?(derived_confidence, target_node.confidence) do
+          case create_derived_node(store, target_node, source_node, derived_confidence) do
+            {:ok, new_node} -> [new_node | acc]
+            {:error, _} -> acc
+          end
         else
-          {:ok, []}
+          acc
         end
 
-      {:error, reason} ->
-        {:error, reason}
+      {:error, _} ->
+        acc
     end
+  end
+
+  defp should_derive?(derived_confidence, target_confidence) do
+    derived_confidence > target_confidence + 0.1
   end
 
   # Conjunction: A true, B true → assert (A ∧ B)

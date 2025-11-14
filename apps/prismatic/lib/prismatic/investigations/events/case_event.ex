@@ -171,11 +171,13 @@ defmodule Prismatic.Investigations.Events.CaseEvent do
       String.to_existing_atom(string)
     rescue
       ArgumentError ->
-        # If not existing, check against whitelist before creating
-        atom_value = String.to_atom(string)
+        # SECURITY: Validate string against whitelist BEFORE creating atom to prevent atom table exhaustion
+        valid_atoms = @valid_event_types ++ @valid_agent_types
+        string_atoms = Enum.map(valid_atoms, &to_string/1)
 
-        if atom_value in (@valid_event_types ++ @valid_agent_types) do
-          atom_value
+        if string in string_atoms do
+          # Safe: string is in whitelist, find corresponding atom
+          Enum.find(valid_atoms, fn atom -> to_string(atom) == string end)
         else
           # Log warning about unknown atom for security audit
           Logger.warning("[CaseEvent] Unknown atom attempted: #{string}")

@@ -36,6 +36,7 @@ defmodule PrismaticStorage.Analytics do
   ## Public API
 
   @doc "Start the analytics collector"
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -88,6 +89,8 @@ defmodule PrismaticStorage.Analytics do
   ## GenServer Implementation
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     collection_interval = Keyword.get(opts, :collection_interval, @default_collection_interval)
 
@@ -148,6 +151,8 @@ defmodule PrismaticStorage.Analytics do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:get_current_metrics, _from, state) do
     metrics = build_current_metrics(state)
     {:reply, metrics, state}
@@ -190,6 +195,7 @@ defmodule PrismaticStorage.Analytics do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:record_operation, adapter, operation, duration_us, success}, state) do
     record_operation_metrics(state, adapter, operation, duration_us, success)
     {:noreply, state}
@@ -202,6 +208,7 @@ defmodule PrismaticStorage.Analytics do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:collect_metrics, state) do
     collect_and_store_metrics(state)
     schedule_collection(state.collection_interval)

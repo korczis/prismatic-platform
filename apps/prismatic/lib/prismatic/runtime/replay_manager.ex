@@ -73,6 +73,7 @@ defmodule Prismatic.Runtime.ReplayManager do
 
   ## Client API
 
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -170,6 +171,8 @@ defmodule Prismatic.Runtime.ReplayManager do
   ## Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Create ETS tables
     :ets.new(@events_table, [:named_table, :ordered_set, :public, read_concurrency: true])
@@ -195,6 +198,8 @@ defmodule Prismatic.Runtime.ReplayManager do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:start_capture, opts}, _from, state) do
     capture_id = generate_id("capture")
 
@@ -394,6 +399,7 @@ defmodule Prismatic.Runtime.ReplayManager do
   ## Handle PubSub Events (Auto-Capture)
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info({:prismatic, topic, payload}, state) do
     if state.auto_capture do
       event = %{

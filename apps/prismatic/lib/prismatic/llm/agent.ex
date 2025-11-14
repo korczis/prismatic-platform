@@ -177,6 +177,7 @@ defmodule Prismatic.LLM.Agent do
 
       {:ok, pid} = Prismatic.LLM.Agent.start_link(config)
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(config) do
     GenServer.start_link(__MODULE__, config)
   end
@@ -192,6 +193,7 @@ defmodule Prismatic.LLM.Agent do
       # Later, use by name
       Prismatic.LLM.Agent.send_message(:my_agent, conv_id, "Hello", [])
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(config, opts) do
     GenServer.start_link(__MODULE__, config, opts)
   end
@@ -239,6 +241,8 @@ defmodule Prismatic.LLM.Agent do
   ## Server Callbacks
 
   @impl true
+  @spec init(term()) ::
+          {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(config) do
     Logger.info("[Agent] Initializing agent: #{config.id}")
 
@@ -254,6 +258,8 @@ defmodule Prismatic.LLM.Agent do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:send_message, conversation_id, message, opts}, _from, state) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -460,6 +466,7 @@ defmodule Prismatic.LLM.Agent do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(reason, state) do
     Logger.info("[Agent] Agent #{state.agent_id} terminating: #{inspect(reason)}")
     run_terminate_hooks(reason, state)

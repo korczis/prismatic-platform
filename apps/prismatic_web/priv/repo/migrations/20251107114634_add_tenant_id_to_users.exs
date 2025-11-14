@@ -9,11 +9,12 @@ defmodule PrismaticWeb.Repo.Migrations.AddTenantIdToUsers do
 
   def change do
     alter table(:users) do
-      add :tenant_id, references(:tenants, on_delete: :restrict, type: :binary_id),
+      add(:tenant_id, references(:tenants, on_delete: :restrict, type: :binary_id),
         null: true,
         comment: "Optional tenant association for multi-tenancy"
+      )
     end
 
-    create index(:users, [:tenant_id], comment: "Index for tenant user lookups")
+    create(index(:users, [:tenant_id], comment: "Index for tenant user lookups"))
   end
 end

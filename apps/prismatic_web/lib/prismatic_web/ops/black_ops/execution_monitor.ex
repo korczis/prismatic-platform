@@ -124,6 +124,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   # GenServer callbacks
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(initial_state) do
     # Schedule periodic metrics collection
     Process.send_after(self(), :collect_metrics, 1000)
@@ -132,6 +133,8 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:update_progress, stage_name, progress_data}, _from, state) do
     updated_stages = update_stage_progress(state.stages, stage_name, progress_data)
     progress_percentage = calculate_overall_progress(updated_stages)
@@ -272,6 +275,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:collect_metrics, state) do
     # Collect current system metrics
     current_metrics = collect_system_metrics()
@@ -339,8 +343,16 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   defp update_metrics(current_metrics, progress_data) do
     current_metrics
     |> Map.update(:operations_count, 1, &(&1 + 1))
-    |> Map.update(:items_processed, progress_data[:items_processed] || 0, &(&1 + (progress_data[:items_processed] || 0)))
-    |> Map.update(:bytes_processed, progress_data[:bytes_processed] || 0, &(&1 + (progress_data[:bytes_processed] || 0)))
+    |> Map.update(
+      :items_processed,
+      progress_data[:items_processed] || 0,
+      &(&1 + (progress_data[:items_processed] || 0))
+    )
+    |> Map.update(
+      :bytes_processed,
+      progress_data[:bytes_processed] || 0,
+      &(&1 + (progress_data[:bytes_processed] || 0))
+    )
   end
 
   defp collect_system_metrics do

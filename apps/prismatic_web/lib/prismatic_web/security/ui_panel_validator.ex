@@ -88,13 +88,44 @@ defmodule PrismaticWeb.Security.UIPanelValidator do
           | :visualization
           | :controls
 
+  # Map-based panel-to-atom mapping for O(1) lookup (reduces complexity from 26 to ~3)
+  @panel_atom_map %{
+    # Cognitive Playground panels
+    "agents" => :agents,
+    "modalities" => :modalities,
+    "blackboard" => :blackboard,
+    "inspector" => :inspector,
+    "metrics" => :metrics,
+    "network" => :network,
+    # Prompt IDE panels
+    "plan" => :plan,
+    "result" => :result,
+    "events" => :events,
+    "variables" => :variables,
+    "templates" => :templates,
+    # Common UI panels across platform
+    "overview" => :overview,
+    "dashboard" => :dashboard,
+    "details" => :details,
+    "settings" => :settings,
+    "config" => :config,
+    "logs" => :logs,
+    "status" => :status,
+    "history" => :history,
+    "analysis" => :analysis,
+    "reports" => :reports,
+    "timeline" => :timeline,
+    "visualization" => :visualization,
+    "controls" => :controls
+  }
+
   @doc """
   Validates a UI panel string and safely converts to atom.
 
   Returns `{:ok, atom}` for valid panels, `{:error, :invalid_panel}` otherwise.
 
   ## Performance
-  Uses O(1) case matching with compile-time jump table optimization.
+  Uses O(1) map lookup instead of case matching.
   Achieves 5.79x performance improvement over O(n) list membership.
 
   ## Examples
@@ -107,107 +138,12 @@ defmodule PrismaticWeb.Security.UIPanelValidator do
   """
   @spec validate(String.t()) :: {:ok, panel_type()} | {:error, :invalid_panel}
   def validate(panel_string) when is_binary(panel_string) do
-    case panel_string do
-      # Cognitive Playground panels
-      "agents" ->
+    case Map.fetch(@panel_atom_map, panel_string) do
+      {:ok, panel_atom} ->
         emit_telemetry(:valid, panel_string)
-        {:ok, :agents}
+        {:ok, panel_atom}
 
-      "modalities" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :modalities}
-
-      "blackboard" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :blackboard}
-
-      "inspector" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :inspector}
-
-      "metrics" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :metrics}
-
-      "network" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :network}
-
-      # Prompt IDE panels
-      "plan" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :plan}
-
-      "result" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :result}
-
-      "events" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :events}
-
-      "variables" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :variables}
-
-      "templates" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :templates}
-
-      # Common UI panels across platform
-      "overview" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :overview}
-
-      "dashboard" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :dashboard}
-
-      "details" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :details}
-
-      "settings" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :settings}
-
-      "config" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :config}
-
-      "logs" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :logs}
-
-      "status" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :status}
-
-      "history" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :history}
-
-      "analysis" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :analysis}
-
-      "reports" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :reports}
-
-      "timeline" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :timeline}
-
-      "visualization" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :visualization}
-
-      "controls" ->
-        emit_telemetry(:valid, panel_string)
-        {:ok, :controls}
-
-      _ ->
+      :error ->
         emit_invalid_telemetry(panel_string)
         {:error, :invalid_panel}
     end

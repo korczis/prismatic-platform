@@ -526,9 +526,6 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
         {:ok, result} when is_map(result) ->
           {:ok, result}
 
-        {:ok, :connected} ->
-          {:ok, %{status: :connected, latency_ms: 0}}
-
         {:error, reason} ->
           Logger.warning("PrismaticStorage.test_connection failed: #{inspect(reason)}")
           {:error, reason}

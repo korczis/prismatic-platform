@@ -487,8 +487,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
       <div class="p-6">
         <div class="flex items-center justify-between mb-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
-            <.icon name="hero-exclamation-triangle" class="h-5 w-5 mr-2 text-red-600" />
-            Active Incidents
+            <.icon name="hero-exclamation-triangle" class="h-5 w-5 mr-2 text-red-600" /> Active Incidents
           </h3>
           <span class={[
             "px-3 py-1 text-xs font-medium rounded-full",
@@ -657,9 +656,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
             <div class="flex justify-between mb-2">
               <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Memory Usage</span>
               <span class="text-sm text-gray-500 dark:text-gray-400">
-                {format_bytes(@resource_usage.memory_used)} / {format_bytes(
-                  @resource_usage.memory_total
-                )}
+                {format_bytes(@resource_usage.memory_used)} / {format_bytes(@resource_usage.memory_total)}
               </span>
             </div>
             <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-3">
@@ -730,8 +727,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
       <div class="p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6 flex items-center">
-          <.icon name="hero-currency-dollar" class="h-5 w-5 mr-2 text-green-600" />
-          Cost & Quota Monitor
+          <.icon name="hero-currency-dollar" class="h-5 w-5 mr-2 text-green-600" /> Cost & Quota Monitor
         </h3>
         
     <!-- Budget Overview -->

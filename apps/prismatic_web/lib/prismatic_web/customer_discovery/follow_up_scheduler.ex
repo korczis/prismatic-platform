@@ -60,6 +60,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
     - `:batch_size` - Maximum follow-ups to process per batch (default: 10)
 
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -157,6 +158,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   # Server Callbacks
 
   @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     poll_interval = Keyword.get(opts, :poll_interval_ms, @poll_interval_ms)
     batch_size = Keyword.get(opts, :batch_size, @batch_size)
@@ -179,6 +181,8 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   end
 
   @impl true
+  @spec handle_call(term(), {pid(), term()}, term()) ::
+          {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:schedule_sequence, prospect, sequence_type}, _from, state) do
     sequence_type_str = to_string(sequence_type)
 
@@ -258,7 +262,11 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
     stats = %{
       pending_count: Repo.aggregate(from(f in ScheduledFollowUp, where: f.status == "pending"), :count, :id),
       due_count:
-        Repo.aggregate(from(f in ScheduledFollowUp, where: f.status == "pending" and f.scheduled_at <= ^now), :count, :id),
+        Repo.aggregate(
+          from(f in ScheduledFollowUp, where: f.status == "pending" and f.scheduled_at <= ^now),
+          :count,
+          :id
+        ),
       executed_today:
         Repo.aggregate(
           from(f in ScheduledFollowUp, where: f.status == "executed" and f.executed_at >= ^yesterday),
@@ -277,12 +285,14 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   end
 
   @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast(:process_now, state) do
     send(self(), :process_due_follow_ups)
     {:noreply, state}
   end
 
   @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:process_due_follow_ups, state) do
     # Process due follow-ups
     process_due_follow_ups(state.batch_size)

@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.Repo.Migrations.UpdateLlmSchemaForHub do
+  @moduledoc false
   use Ecto.Migration
 
   def up do
@@ -78,9 +79,11 @@ defmodule PrismaticWeb.Repo.Migrations.UpdateLlmSchemaForHub do
     create table(:llm_memories, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:conversation_id, references(:llm_conversations, type: :binary_id, on_delete: :delete_all), null: false)
-      add(:type, :string, null: false) # short, long, vector, episodic
+      # short, long, vector, episodic
+      add(:type, :string, null: false)
       add(:content, :text, null: false)
-      add(:embedding, :map) # for vector memory
+      # for vector memory
+      add(:embedding, :map)
       add(:importance_score, :float, default: 1.0)
       add(:decay_factor, :float, default: 1.0)
       add(:access_count, :integer, default: 0)
@@ -144,7 +147,8 @@ defmodule PrismaticWeb.Repo.Migrations.UpdateLlmSchemaForHub do
     end
 
     # Restore original constraint
-    create(constraint(:llm_conversations, :agent_or_society_not_both,
-             check: "(agent_id IS NULL) != (society_id IS NULL)"))
+    create(
+      constraint(:llm_conversations, :agent_or_society_not_both, check: "(agent_id IS NULL) != (society_id IS NULL)")
+    )
   end
 end
