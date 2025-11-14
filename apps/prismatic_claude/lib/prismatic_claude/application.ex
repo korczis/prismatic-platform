@@ -43,7 +43,11 @@ defmodule PrismaticClaude.Application do
       # MCP Auto-Loader: Automatic MCP server discovery and loading
       PrismaticClaude.McpAutoLoader,
       # MCP Connector: Bidirectional bridge to Prismatic MCP server
-      PrismaticClaude.Bridges.McpConnector
+      PrismaticClaude.Bridges.McpConnector,
+      # Biological Systems - Mycelial Organism
+      PrismaticClaude.NutrientFlow,
+      PrismaticClaude.Energy,
+      PrismaticClaude.Symbiosis
     ]
 
     result = Supervisor.start_link(children, strategy: :one_for_one, name: __MODULE__)

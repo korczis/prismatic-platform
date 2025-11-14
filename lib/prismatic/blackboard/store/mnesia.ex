@@ -885,7 +885,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
 
   defp build_transcript_match_spec(_criteria) do
     # Simple implementation - return all transcripts
-    [{:bb_transcripts, :"$1", :"$2", :"$3", :"$4", :"$5", :"$6"}, [], [:"$_"]]
+    [{{:bb_transcripts, :"$1", :"$2", :"$3", :"$4", :"$5", :"$6"}, [], [:"$_"]}]
   end
 
   defp evaluate_frame_query(_frame, _query) do
@@ -917,7 +917,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
 
   defp delete_frame_indexes(frame_id, _state) do
     # Remove all index entries for this frame
-    match_spec = [{:bb_indexes, :"$1", frame_id, :"$2", :"$3"}, [], [:"$_"]}
+    match_spec = [{{:bb_indexes, :"$1", frame_id, :"$2", :"$3"}, [], [:"$_"]}]
     records = :mnesia.dirty_select(:bb_indexes, match_spec)
 
     Enum.each(records, fn record ->

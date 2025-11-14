@@ -19,6 +19,9 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
   alias Prismatic.Investigations.RunCoordinator
   alias Prismatic.Repo
 
+  # Tag all tests as integration to enable automatic sandbox allowance for spawned GenServers
+  @moduletag :integration
+
   setup do
     # Create test case and run
     case_record =

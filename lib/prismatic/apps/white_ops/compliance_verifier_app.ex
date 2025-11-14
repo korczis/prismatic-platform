@@ -894,4 +894,57 @@ defmodule Prismatic.Apps.WhiteOps.ComplianceVerifierApp do
       - **Severity**: #{finding.severity}
       - **Area**: #{finding.area}
       - **Reference**: #{finding.article_reference}
-      - **Description**: #{finding.description
+      - **Description**: #{finding.description}"
+    end)
+    |> Enum.join("\n\n")
+  end
+
+  defp format_data_subject_rights(rights) do
+    rights
+    |> Enum.map(fn {right, data} ->
+      "- **#{String.capitalize(to_string(right))}**: #{if data.implemented, do: "Implemented", else: "Not Implemented"}"
+    end)
+    |> Enum.join("\n")
+  end
+
+  defp format_technical_measures(measures) do
+    """
+    - **Encryption**: #{measures.encryption.status} (#{measures.encryption.strength})
+    - **Pseudonymization**: #{measures.pseudonymization.status} (#{measures.pseudonymization.coverage} coverage)
+    - **Access Controls**: #{measures.access_controls.status} (#{measures.access_controls.type})
+    - **Audit Logging**: #{measures.audit_logging.status} (#{measures.audit_logging.retention} retention)
+    - **Backup/Recovery**: #{measures.backup_recovery.status} (RTO: #{measures.backup_recovery.rto}, RPO: #{measures.backup_recovery.rpo})
+    """
+  end
+
+  defp determine_compliance_level(score) when score >= 90, do: "excellent"
+  defp determine_compliance_level(score) when score >= 75, do: "good"
+  defp determine_compliance_level(score) when score >= 60, do: "acceptable"
+  defp determine_compliance_level(_score), do: "needs improvement"
+
+  defp determine_readiness_level(score) when score >= 90, do: "fully ready"
+  defp determine_readiness_level(score) when score >= 75, do: "mostly ready"
+  defp determine_readiness_level(score) when score >= 60, do: "partially ready"
+  defp determine_readiness_level(_score), do: "not ready"
+
+  defp format_audit_readiness_report(result) do
+    """
+    # Audit Readiness Assessment Report
+
+    **Organization**: #{result.organization}
+    **Audit Type**: #{result.audit_type}
+    **Assessment Date**: #{result.assessment_date}
+    **Overall Readiness Score**: #{result.overall_readiness_score}%
+    **Readiness Level**: #{determine_readiness_level(result.overall_readiness_score)}
+
+    ## Executive Summary
+
+    This assessment evaluates audit readiness for #{result.audit_type} audit.
+    The organization demonstrates #{determine_readiness_level(result.overall_readiness_score)} readiness.
+
+    ## Next Steps
+
+    Review identified gaps and implement recommended improvements before audit date.
+    """
+  end
+end

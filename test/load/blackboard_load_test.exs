@@ -467,7 +467,7 @@ defmodule Prismatic.Blackboard.LoadTest do
       # Rapidly insert frames to stress the system
       stress_tasks = for i <- 1..10 do
         Task.async(fn ->
-          batch = Enum.slice(stress_frames, (i-1) * 500, 500)
+          batch = Enum.slice(stress_frames, (i - 1) * 500, 500)
           try do
             Enum.each(batch, &Store.put_frame/1)
             :ok
@@ -677,7 +677,7 @@ defmodule Prismatic.Blackboard.LoadTest do
   end
 
   defp monitor_loop(test_name, sample_count) do
-    receive
+    receive do
       :stop -> :ok
     after
       5000 ->  # Sample every 5 seconds
@@ -697,7 +697,7 @@ defmodule Prismatic.Blackboard.LoadTest do
   end
 
   defp pool_monitor_loop(runtime, test_name, sample_count) do
-    receive
+    receive do
       :stop -> :ok
     after
       2000 ->  # Sample every 2 seconds

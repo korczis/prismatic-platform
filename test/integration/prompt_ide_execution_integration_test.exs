@@ -115,36 +115,6 @@ defmodule PrismaticWeb.PromptIdeExecutionIntegrationTest do
       {:ok, result} = Orchestrator.chat_request(execution_request)
       assert is_binary(result.content)
     end
-      prompt_with_context = """
-      Review this code:
-      {{CODE_CONTEXT}}
-
-      Current system state:
-      {{STATE_CONTEXT}}
-      """
-
-      variables = %{
-        "CODE_CONTEXT" => code_attachment.content,
-        "STATE_CONTEXT" => inspect(state_attachment.content)
-      }
-
-      {:ok, rendered} = Renderer.render(prompt_with_context, variables)
-
-      # 3. Verify context integration
-      assert rendered =~ "defmodule Sample"
-      assert rendered =~ "active_processes: 42"
-
-      # 4. Execute with context
-      execution_request = %{
-        messages: [%{role: "user", content: rendered}],
-        agent: get_test_agent(),
-        conversation_id: "context_test",
-        track_cost: true
-      }
-
-      {:ok, result} = Orchestrator.chat_request(execution_request)
-      assert is_binary(result.content)
-    end
   end
 
   describe "SSE Consumer Integration" do

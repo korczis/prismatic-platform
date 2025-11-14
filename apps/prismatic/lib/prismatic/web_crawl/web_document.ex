@@ -1,0 +1,830 @@
+defmodule Prismatic.WebCrawl.WebDocument do
+  @moduledoc """
+  Schema for persisting crawled web documents with metadata and content.
+
+  This schema stores the results from MicroCrawler operations, providing
+  persistent storage for crawled web pages with full content, metadata,
+  and indexing support.
+
+  ## Features
+
+  - **Complete content storage**: Full HTML, extracted text, and metadata
+  - **Deduplication support**: Content hashing and canonical URL tracking
+  - **Search optimization**: Structured for Meilisearch indexing
+  - **Crawl metadata**: Timestamps, source information, and quality metrics
+  - **Link graph support**: Inbound/outbound link tracking
+  - **Domain analytics**: Domain-based grouping and statistics
+
+  ## Storage Strategy
+
+  The schema is designed for efficient querying and indexing:
+
+  - **Primary keys**: UUID-based for distribution
+  - **Canonical URLs**: Normalized URLs for deduplication
+  - **Content hashing**: SHA256 for content-based deduplication
+  - **JSON fields**: Flexible metadata storage
+  - **Indexes**: Optimized for search and analytics queries
+
+  ## Usage
+
+      # Create from crawler results
+      {:ok, document} = WebDocument.from_crawler_result(page_result, crawl_metadata)
+
+      # Store in database
+      {:ok, document} = WebDocument.create(document_attrs)
+
+      # Find by canonical URL
+      {:ok, document} = WebDocument.get_by_canonical_url("https://example.com/page")
+
+      # Search by content
+      documents = WebDocument.search_content("keyword")
+  """
+
+  use Ecto.Schema
+  import Ecto.Changeset
+  import Ecto.Query
+
+  alias Prismatic.Repo
+  alias Prismatic.WebCrawl.UrlCanonicalizer
+
+  @typedoc "Web document record"
+  @type t :: %__MODULE__{
+          id: String.t(),
+          url: String.t(),
+          canonical_url: String.t(),
+          title: String.t() | nil,
+          content: String.t() | nil,
+          content_hash: String.t(),
+          summary: String.t() | nil,
+          word_count: integer(),
+          language: String.t() | nil,
+          domain: String.t(),
+          subdomain: String.t() | nil,
+          path: String.t(),
+          query_params: map() | nil,
+          status_code: integer(),
+          content_type: String.t() | nil,
+          metadata: map(),
+          links: list(map()),
+          images: list(map()),
+          tables: list(map()) | nil,
+          crawl_metadata: map(),
+          source_campaign: String.t() | nil,
+          tags: list(String.t()),
+          quality_score: float() | nil,
+          is_duplicate: boolean(),
+          duplicate_of: String.t() | nil,
+          crawled_at: DateTime.t(),
+          indexed_at: DateTime.t() | nil,
+          updated_at: DateTime.t(),
+          inserted_at: DateTime.t()
+        }
+
+  @typedoc "Attributes for creating a web document"
+  @type create_attrs :: %{
+          required(:url) => String.t(),
+          optional(:content) => String.t() | nil,
+          optional(:title) => String.t() | nil,
+          optional(:status_code) => integer(),
+          optional(atom()) => any()
+        }
+
+  @typedoc "Search result with relevance scoring"
+  @type search_result :: %{
+          document: t(),
+          relevance_score: float(),
+          match_snippet: String.t() | nil
+        }
+
+  @primary_key {:id, :binary_id, autogenerate: true}
+  @foreign_key_type :binary_id
+
+  schema "web_documents" do
+    # Core URL and identification
+    field :url, :string
+    field :canonical_url, :string
+    field :content_hash, :string
+    field :domain, :string
+    field :subdomain, :string
+    field :path, :string
+    field :query_params, :map
+
+    # HTTP response metadata
+    field :status_code, :integer
+    field :content_type, :string
+
+    # Content and extraction
+    field :title, :string
+    field :content, :string
+    field :summary, :string
+    field :word_count, :integer, default: 0
+    field :language, :string
+
+    # Structured data (JSON fields)
+    field :metadata, :map, default: %{}
+    field :links, {:array, :map}, default: []
+    field :images, {:array, :map}, default: []
+    field :tables, {:array, :map}
+
+    # Crawl tracking
+    field :crawl_metadata, :map, default: %{}
+    field :source_campaign, :string
+    field :tags, {:array, :string}, default: []
+
+    # Quality and deduplication
+    field :quality_score, :float
+    field :is_duplicate, :boolean, default: false
+    field :duplicate_of, :binary_id
+
+    # Timestamps
+    field :crawled_at, :utc_datetime
+    field :indexed_at, :utc_datetime
+
+    timestamps(type: :utc_datetime)
+  end
+
+  ## Changesets
+
+  @doc """
+  Changeset for creating a new web document.
+
+  ## Required fields
+    - `:url` - Original URL
+    - `:status_code` - HTTP response code
+
+  ## Automatic fields
+    - `:canonical_url` - Computed from URL
+    - `:content_hash` - Computed from content
+    - `:domain`, `:path` - Parsed from URL
+    - `:word_count` - Computed from content
+    - `:crawled_at` - Current timestamp
+
+  ## Examples
+      iex> WebDocument.create_changeset(%{url: "https://example.com", status_code: 200})
+      %Ecto.Changeset{valid?: true}
+
+      iex> WebDocument.create_changeset(%{url: "invalid", status_code: 200})
+      %Ecto.Changeset{valid?: false}
+  """
+  @spec create_changeset(create_attrs()) :: Ecto.Changeset.t()
+  def create_changeset(attrs) do
+    %__MODULE__{}
+    |> cast(attrs, [
+      :url,
+      :title,
+      :content,
+      :summary,
+      :word_count,
+      :language,
+      :status_code,
+      :content_type,
+      :metadata,
+      :links,
+      :images,
+      :tables,
+      :source_campaign,
+      :tags,
+      :quality_score,
+      :crawled_at
+    ])
+    |> validate_required([:url, :status_code])
+    |> validate_url()
+    |> validate_status_code()
+    |> validate_word_count()
+    |> put_canonical_url()
+    |> put_content_hash()
+    |> put_url_components()
+    |> put_crawled_at()
+    |> unique_constraint(:canonical_url, name: :web_documents_canonical_url_index)
+    |> unique_constraint(:content_hash, name: :web_documents_content_hash_index)
+  end
+
+  @doc """
+  Changeset for updating an existing web document.
+
+  Allows updating content, metadata, and quality scores while preserving
+  core identification fields.
+  """
+  @spec update_changeset(t(), map()) :: Ecto.Changeset.t()
+  def update_changeset(document, attrs) do
+    document
+    |> cast(attrs, [
+      :title,
+      :content,
+      :summary,
+      :word_count,
+      :language,
+      :content_type,
+      :metadata,
+      :links,
+      :images,
+      :tables,
+      :tags,
+      :quality_score,
+      :indexed_at,
+      :is_duplicate,
+      :duplicate_of
+    ])
+    |> validate_word_count()
+    |> put_content_hash()
+  end
+
+  ## Public API
+
+  @doc """
+  Creates a web document from MicroCrawler page result.
+
+  Converts a page result from MicroCrawler into a WebDocument with
+  appropriate metadata and crawl tracking information.
+
+  ## Parameters
+    - `page_result` - Result from MicroCrawler.crawl/2
+    - `crawl_metadata` - Additional crawl context (campaign, tags, etc.)
+
+  ## Returns
+    - `{:ok, document}` - Successfully created document
+    - `{:error, changeset}` - Validation errors
+
+  ## Examples
+      page_result = %{
+        url: "https://example.com/page",
+        title: "Example Page",
+        content: "Page content...",
+        status_code: 200,
+        # ... other fields
+      }
+
+      crawl_metadata = %{
+        campaign: "competitor_analysis",
+        user_agent: "CustomBot/1.0",
+        crawl_depth: 1
+      }
+
+      {:ok, document} = WebDocument.from_crawler_result(page_result, crawl_metadata)
+  """
+  @spec from_crawler_result(map(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
+  def from_crawler_result(page_result, crawl_metadata \\ %{}) do
+    attrs = %{
+      url: page_result.url,
+      title: page_result.title,
+      content: page_result.content,
+      summary: page_result.summary,
+      word_count: page_result.word_count || 0,
+      language: page_result.language,
+      status_code: page_result.status_code || 200,
+      metadata: page_result.metadata || %{},
+      links: page_result.links || [],
+      images: page_result.images || [],
+      tables: page_result.tables,
+      quality_score: page_result.confidence_score,
+      crawl_metadata:
+        Map.merge(crawl_metadata, %{
+          fetch_duration_ms: page_result.fetch_duration_ms,
+          extraction_duration_ms: page_result.extraction_duration_ms,
+          crawl_timestamp: page_result.crawl_timestamp,
+          error: page_result.error
+        }),
+      source_campaign: Map.get(crawl_metadata, :campaign),
+      tags: Map.get(crawl_metadata, :tags, []),
+      crawled_at: page_result.crawl_timestamp || DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+
+    create_changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Creates a new web document record.
+
+  ## Examples
+      {:ok, document} = WebDocument.create(%{
+        url: "https://example.com/page",
+        title: "Example Page",
+        content: "Page content...",
+        status_code: 200
+      })
+  """
+  @spec create(create_attrs()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
+  def create(attrs) do
+    create_changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Updates an existing web document.
+
+  ## Examples
+      {:ok, updated} = WebDocument.update(document, %{quality_score: 0.95})
+  """
+  @spec update(t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
+  def update(document, attrs) do
+    update_changeset(document, attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Gets a web document by ID.
+
+  ## Examples
+      {:ok, document} = WebDocument.get("01234567-89ab-cdef-0123-456789abcdef")
+      {:error, :not_found} = WebDocument.get("nonexistent-id")
+  """
+  @spec get(String.t()) :: {:ok, t()} | {:error, :not_found}
+  def get(id) do
+    case Repo.get(__MODULE__, id) do
+      nil -> {:error, :not_found}
+      document -> {:ok, document}
+    end
+  end
+
+  @doc """
+  Gets a web document by canonical URL.
+
+  Useful for deduplication and checking if a URL has already been crawled.
+
+  ## Examples
+      {:ok, document} = WebDocument.get_by_canonical_url("https://example.com/page")
+      {:error, :not_found} = WebDocument.get_by_canonical_url("https://new-site.com")
+  """
+  @spec get_by_canonical_url(String.t()) :: {:ok, t()} | {:error, :not_found}
+  def get_by_canonical_url(canonical_url) do
+    case Repo.get_by(__MODULE__, canonical_url: canonical_url) do
+      nil -> {:error, :not_found}
+      document -> {:ok, document}
+    end
+  end
+
+  @doc """
+  Gets web document by content hash.
+
+  Used for content-based deduplication to find documents with identical content.
+
+  ## Examples
+      {:ok, document} = WebDocument.get_by_content_hash("sha256:abc123...")
+  """
+  @spec get_by_content_hash(String.t()) :: {:ok, t()} | {:error, :not_found}
+  def get_by_content_hash(content_hash) do
+    case Repo.get_by(__MODULE__, content_hash: content_hash) do
+      nil -> {:error, :not_found}
+      document -> {:ok, document}
+    end
+  end
+
+  @doc """
+  Lists web documents with optional filtering.
+
+  ## Options
+    - `:domain` - Filter by domain
+    - `:language` - Filter by language
+    - `:min_quality_score` - Minimum quality threshold
+    - `:tags` - Filter by tags (any match)
+    - `:limit` - Maximum results (default: 100)
+    - `:offset` - Result offset for pagination
+
+  ## Examples
+      # Get all documents from example.com
+      documents = WebDocument.list(domain: "example.com")
+
+      # Get high-quality English documents
+      documents = WebDocument.list(
+        language: "en",
+        min_quality_score: 0.8,
+        limit: 50
+      )
+  """
+  @spec list(keyword()) :: list(t())
+  def list(opts \\ []) do
+    query = base_query()
+
+    query
+    |> maybe_filter_domain(opts[:domain])
+    |> maybe_filter_language(opts[:language])
+    |> maybe_filter_quality_score(opts[:min_quality_score])
+    |> maybe_filter_tags(opts[:tags])
+    |> limit(^Keyword.get(opts, :limit, 100))
+    |> offset(^Keyword.get(opts, :offset, 0))
+    |> order_by(desc: :crawled_at)
+    |> Repo.all()
+  end
+
+  @doc """
+  Searches web documents by content.
+
+  Performs full-text search across title, content, and summary fields.
+
+  ## Parameters
+    - `search_term` - Search query string
+    - `opts` - Search options
+
+  ## Options
+    - `:domain` - Limit search to specific domain
+    - `:language` - Limit search to specific language
+    - `:limit` - Maximum results (default: 50)
+
+  ## Examples
+      # Basic content search
+      results = WebDocument.search_content("artificial intelligence")
+
+      # Domain-specific search
+      results = WebDocument.search_content("API documentation", domain: "github.com")
+  """
+  @spec search_content(String.t(), keyword()) :: list(search_result())
+  def search_content(search_term, opts \\ []) when is_binary(search_term) do
+    query = base_query()
+    search_query = "%#{search_term}%"
+
+    query
+    |> where(
+      [d],
+      ilike(d.title, ^search_query) or
+        ilike(d.content, ^search_query) or
+        ilike(d.summary, ^search_query)
+    )
+    |> maybe_filter_domain(opts[:domain])
+    |> maybe_filter_language(opts[:language])
+    |> limit(^Keyword.get(opts, :limit, 50))
+    |> order_by([d], desc: d.quality_score, desc: d.crawled_at)
+    |> Repo.all()
+    |> Enum.map(fn document ->
+      %{
+        document: document,
+        relevance_score: calculate_relevance_score(document, search_term),
+        match_snippet: extract_match_snippet(document, search_term)
+      }
+    end)
+  end
+
+  @doc """
+  Gets domain statistics for analytics.
+
+  ## Returns
+    Map with domain analytics including page counts, average quality,
+    and crawl frequency.
+
+  ## Examples
+      stats = WebDocument.domain_statistics()
+      # => %{
+      #   "example.com" => %{
+      #     page_count: 150,
+      #     avg_quality_score: 0.78,
+      #     last_crawled: ~U[2025-11-14 10:30:00Z]
+      #   }
+      # }
+  """
+  @spec domain_statistics() :: map()
+  def domain_statistics do
+    query =
+      from d in __MODULE__,
+        group_by: d.domain,
+        select: {
+          d.domain,
+          count(d.id),
+          avg(d.quality_score),
+          max(d.crawled_at),
+          sum(d.word_count)
+        }
+
+    query
+    |> Repo.all()
+    |> Enum.map(fn {domain, count, avg_quality, last_crawled, total_words} ->
+      {domain,
+       %{
+         page_count: count,
+         avg_quality_score: if(avg_quality, do: Float.round(avg_quality, 2), else: nil),
+         last_crawled: last_crawled,
+         total_words: total_words || 0
+       }}
+    end)
+    |> Map.new()
+  end
+
+  @doc """
+  Detects and marks duplicate documents.
+
+  Scans for documents with identical content hashes and marks duplicates.
+  Returns the number of duplicates found and marked.
+
+  ## Returns
+    - `{:ok, count}` - Number of duplicates marked
+  """
+  @spec detect_duplicates() :: {:ok, integer()}
+  def detect_duplicates do
+    duplicate_query =
+      from d in __MODULE__,
+        group_by: d.content_hash,
+        having: count(d.id) > 1,
+        select: d.content_hash
+
+    duplicate_hashes = Repo.all(duplicate_query)
+
+    marked_count =
+      Enum.reduce(duplicate_hashes, 0, fn content_hash, acc ->
+        # Get all documents with this hash, ordered by crawled_at
+        documents =
+          from(d in __MODULE__,
+            where: d.content_hash == ^content_hash,
+            order_by: d.crawled_at
+          )
+          |> Repo.all()
+
+        # Keep first as original, mark rest as duplicates
+        case documents do
+          [original | duplicates] ->
+            duplicate_ids = Enum.map(duplicates, & &1.id)
+
+            from(d in __MODULE__, where: d.id in ^duplicate_ids)
+            |> Repo.update_all(
+              set: [
+                is_duplicate: true,
+                duplicate_of: original.id,
+                updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+              ]
+            )
+
+            acc + length(duplicates)
+
+          _ ->
+            acc
+        end
+      end)
+
+    {:ok, marked_count}
+  end
+
+  @doc """
+  Deletes old documents based on age and quality criteria.
+
+  Removes documents older than specified age with quality score below threshold.
+
+  ## Parameters
+    - `max_age_days` - Maximum age in days
+    - `min_quality_threshold` - Minimum quality score to preserve
+
+  ## Returns
+    - `{:ok, count}` - Number of documents deleted
+
+  ## Examples
+      # Delete low-quality documents older than 30 days
+      {:ok, 42} = WebDocument.cleanup_old_documents(30, 0.5)
+  """
+  @spec cleanup_old_documents(integer(), float()) :: {:ok, integer()}
+  def cleanup_old_documents(max_age_days, min_quality_threshold \\ 0.0) do
+    cutoff_date =
+      DateTime.utc_now()
+      |> DateTime.add(-max_age_days, :day)
+      |> DateTime.truncate(:second)
+
+    {count, _} =
+      from(d in __MODULE__,
+        where: d.crawled_at < ^cutoff_date,
+        where: is_nil(d.quality_score) or d.quality_score < ^min_quality_threshold
+      )
+      |> Repo.delete_all()
+
+    {:ok, count}
+  end
+
+  ## Private Functions
+
+  @spec base_query() :: Ecto.Query.t()
+  defp base_query do
+    from d in __MODULE__, as: :document
+  end
+
+  @spec maybe_filter_domain(Ecto.Query.t(), String.t() | nil) :: Ecto.Query.t()
+  defp maybe_filter_domain(query, nil), do: query
+
+  defp maybe_filter_domain(query, domain) do
+    where(query, [d], d.domain == ^domain)
+  end
+
+  @spec maybe_filter_language(Ecto.Query.t(), String.t() | nil) :: Ecto.Query.t()
+  defp maybe_filter_language(query, nil), do: query
+
+  defp maybe_filter_language(query, language) do
+    where(query, [d], d.language == ^language)
+  end
+
+  @spec maybe_filter_quality_score(Ecto.Query.t(), float() | nil) :: Ecto.Query.t()
+  defp maybe_filter_quality_score(query, nil), do: query
+
+  defp maybe_filter_quality_score(query, min_score) do
+    where(query, [d], not is_nil(d.quality_score) and d.quality_score >= ^min_score)
+  end
+
+  @spec maybe_filter_tags(Ecto.Query.t(), list(String.t()) | nil) :: Ecto.Query.t()
+  defp maybe_filter_tags(query, nil), do: query
+  defp maybe_filter_tags(query, []), do: query
+
+  defp maybe_filter_tags(query, tags) when is_list(tags) do
+    where(query, [d], fragment("? && ?", d.tags, ^tags))
+  end
+
+  ## Changeset Helpers
+
+  @spec validate_url(Ecto.Changeset.t()) :: Ecto.Changeset.t()
+  defp validate_url(changeset) do
+    validate_change(changeset, :url, fn :url, url ->
+      if UrlCanonicalizer.valid_url?(url) do
+        []
+      else
+        [url: "invalid URL format"]
+      end
+    end)
+  end
+
+  @spec validate_status_code(Ecto.Changeset.t()) :: Ecto.Changeset.t()
+  defp validate_status_code(changeset) do
+    validate_inclusion(changeset, :status_code, 100..599,
+      message: "must be a valid HTTP status code"
+    )
+  end
+
+  @spec validate_word_count(Ecto.Changeset.t()) :: Ecto.Changeset.t()
+  defp validate_word_count(changeset) do
+    validate_number(changeset, :word_count, greater_than_or_equal_to: 0)
+  end
+
+  @spec put_canonical_url(Ecto.Changeset.t()) :: Ecto.Changeset.t()
+  defp put_canonical_url(changeset) do
+    case get_field(changeset, :url) do
+      nil ->
+        changeset
+
+      url ->
+        canonical_url = UrlCanonicalizer.canonicalize(url)
+        put_change(changeset, :canonical_url, canonical_url)
+    end
+  end
+
+  @spec put_content_hash(Ecto.Changeset.t()) :: Ecto.Changeset.t()
+  defp put_content_hash(changeset) do
+    content = get_field(changeset, :content) || ""
+    title = get_field(changeset, :title) || ""
+
+    # Create hash from title + content for better deduplication
+    hash_input = "#{title}\n#{content}"
+
+    content_hash =
+      :crypto.hash(:sha256, hash_input)
+      |> Base.encode16(case: :lower)
+      |> then(&"sha256:#{&1}")
+
+    put_change(changeset, :content_hash, content_hash)
+  end
+
+  @spec put_url_components(Ecto.Changeset.t()) :: Ecto.Changeset.t()
+  defp put_url_components(changeset) do
+    case get_field(changeset, :url) do
+      nil ->
+        changeset
+
+      url ->
+        case URI.parse(url) do
+          %URI{host: host, path: path, query: query} when not is_nil(host) ->
+            # Extract domain and subdomain
+            domain_parts = String.split(host, ".")
+
+            {subdomain, domain} =
+              case domain_parts do
+                [single] ->
+                  {nil, single}
+
+                parts when length(parts) >= 2 ->
+                  [domain_part1, domain_part2 | rest] = Enum.reverse(parts)
+                  domain = "#{domain_part2}.#{domain_part1}"
+
+                  subdomain =
+                    case Enum.reverse(rest) do
+                      [] -> nil
+                      parts -> Enum.join(parts, ".")
+                    end
+
+                  {subdomain, domain}
+              end
+
+            # Parse query parameters
+            query_params =
+              case query do
+                nil -> %{}
+                q when is_binary(q) -> URI.decode_query(q)
+              end
+
+            changeset
+            |> put_change(:domain, domain)
+            |> put_change(:subdomain, subdomain)
+            |> put_change(:path, path || "/")
+            |> put_change(:query_params, if(query_params == %{}, do: nil, else: query_params))
+
+          _ ->
+            changeset
+        end
+    end
+  end
+
+  @spec put_crawled_at(Ecto.Changeset.t()) :: Ecto.Changeset.t()
+  defp put_crawled_at(changeset) do
+    case get_field(changeset, :crawled_at) do
+      nil ->
+        put_change(changeset, :crawled_at, DateTime.utc_now() |> DateTime.truncate(:second))
+
+      _ ->
+        changeset
+    end
+  end
+
+  ## Search Helpers
+
+  @spec calculate_relevance_score(t(), String.t()) :: float()
+  defp calculate_relevance_score(document, search_term) do
+    search_lower = String.downcase(search_term)
+
+    # Title match has highest weight
+    title_score =
+      if document.title do
+        title_lower = String.downcase(document.title)
+
+        cond do
+          String.contains?(title_lower, search_lower) -> 1.0
+          true -> 0.0
+        end
+      else
+        0.0
+      end
+
+    # Content match has medium weight
+    content_score =
+      if document.content do
+        content_lower = String.downcase(document.content)
+
+        if String.contains?(content_lower, search_lower) do
+          # Calculate term frequency
+          term_count =
+            (content_lower
+             |> String.split(search_lower)
+             |> length()) - 1
+
+          # Normalize by content length (simple TF calculation)
+          word_count = max(document.word_count, 1)
+          term_count / word_count
+        else
+          0.0
+        end
+      else
+        0.0
+      end
+
+    # Summary match has medium weight
+    summary_score =
+      if document.summary do
+        summary_lower = String.downcase(document.summary)
+
+        if String.contains?(summary_lower, search_lower) do
+          0.5
+        else
+          0.0
+        end
+      else
+        0.0
+      end
+
+    # Quality bonus
+    quality_bonus = document.quality_score || 0.0
+
+    # Weighted combination
+    title_score * 0.5 + content_score * 0.3 + summary_score * 0.2 + quality_bonus * 0.1
+  end
+
+  @spec extract_match_snippet(t(), String.t()) :: String.t() | nil
+  defp extract_match_snippet(document, search_term) do
+    search_lower = String.downcase(search_term)
+
+    # Try title first
+    cond do
+      document.title && String.contains?(String.downcase(document.title), search_lower) ->
+        document.title
+
+      document.summary && String.contains?(String.downcase(document.summary), search_lower) ->
+        document.summary
+
+      document.content && String.contains?(String.downcase(document.content), search_lower) ->
+        content_lower = String.downcase(document.content)
+
+        case String.split(content_lower, search_lower, parts: 2) do
+          [before, after_text] ->
+            # Extract context around match
+            before_words = String.split(before) |> Enum.take(-10)
+            after_words = String.split(after_text) |> Enum.take(10)
+
+            context = Enum.join(before_words ++ [search_term] ++ after_words, " ")
+            "..." <> String.slice(context, 0, 200) <> "..."
+
+          _ ->
+            nil
+        end
+
+      true ->
+        nil
+    end
+  end
+end

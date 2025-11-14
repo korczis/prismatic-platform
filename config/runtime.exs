@@ -177,4 +177,11 @@ if config_env() == :prod do
   # Stripe integration for subscription billing and payment processing
   config :stripity_stripe,
     api_key: System.get_env("STRIPE_SECRET_KEY")
+
+  # ============================================================================
+  # M3 OSINT INFRASTRUCTURE CONFIGURATION
+  # ============================================================================
+  # Import M3 production configuration
+  # Includes: WebFetch, MicroCrawler, HtmlExtract, Meilisearch, WebDocument, SearchQuery
+  import_config "m3_production.exs"
 end

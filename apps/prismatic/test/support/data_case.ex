@@ -59,22 +59,46 @@ defmodule Prismatic.DataCase do
     after
       # Check every 50ms for new processes
       50 ->
-        # Allow any new RunCoordinator processes
-        Registry.select(Prismatic.Investigations.Registry, [
-          {{:"$1", :"$2", :"$3"}, [], [{{:"$1", :"$2"}}]}
-        ])
-        |> Enum.each(fn {_run_id, pid} ->
-          if Process.alive?(pid) do
-            try do
-              Sandbox.allow(Prismatic.Repo, owner_pid, pid)
-            rescue
-              # Already allowed or process died
-              _ -> :ok
-            end
-          end
-        end)
+        # Grant sandbox access to ALL registered GenServers that might need database access
+
+        # 1. Allow RunCoordinator processes (Investigations.Registry)
+        allow_registry_processes(Prismatic.Investigations.Registry, owner_pid)
+
+        # 2. Allow MCP Executor Workers (MCP.Exec.WorkerRegistry)
+        allow_registry_processes(Prismatic.MCP.Exec.WorkerRegistry, owner_pid)
+
+        # 3. Allow Prompt Executors (Prompts.ExecutorRegistry)
+        allow_registry_processes(Prismatic.Prompts.ExecutorRegistry, owner_pid)
 
         auto_allow_loop(owner_pid, ref)
+    end
+  end
+
+  # Helper: Allow all processes in a Registry
+  defp allow_registry_processes(registry_name, owner_pid) do
+    case Process.whereis(registry_name) do
+      nil ->
+        :ok
+
+      _registry_pid ->
+        try do
+          Registry.select(registry_name, [
+            {{:"$1", :"$2", :"$3"}, [], [{{:"$1", :"$2"}}]}
+          ])
+          |> Enum.each(fn {_key, pid} ->
+            if Process.alive?(pid) do
+              try do
+                Sandbox.allow(Prismatic.Repo, owner_pid, pid)
+              rescue
+                # Already allowed or process died
+                _ -> :ok
+              end
+            end
+          end)
+        rescue
+          # Registry might not exist or might be stopping
+          _ -> :ok
+        end
     end
   end
 
@@ -97,20 +121,37 @@ defmodule Prismatic.DataCase do
 
     # GOLF PHASE 3 FIX: Retry Sandbox.start_owner! to handle Repo registration race
     # The Repo may not be fully registered in Ecto.Repo.Registry when tests start
-    # Retry up to 20 times with 100ms delays (max 2000ms wait)
-    # Longer timeout needed for slow CI environments and parallel test runs
+    # Retry up to 30 times with 50ms delays (max 1500ms wait)
+    # Handles both exceptions and {:error, ...} return values
     pid =
-      Enum.reduce_while(1..20, nil, fn attempt, _acc ->
-        try do
-          owner_pid = Sandbox.start_owner!(Prismatic.Repo, shared: shared_mode)
-          {:halt, owner_pid}
-        rescue
-          error in [RuntimeError, ArgumentError] ->
-            if attempt < 20 do
-              Process.sleep(100)
+      Enum.reduce_while(1..30, nil, fn attempt, _acc ->
+        result =
+          try do
+            # start_owner! can either return {:error, ...} or raise
+            case Sandbox.start_owner!(Prismatic.Repo, shared: shared_mode) do
+              {:error, _reason} -> :retry
+              owner_pid when is_pid(owner_pid) -> {:ok, owner_pid}
+            end
+          rescue
+            # Catch ALL exceptions during Repo startup race condition
+            _error -> :retry
+          end
+
+        case result do
+          {:ok, owner_pid} ->
+            {:halt, owner_pid}
+
+          :retry ->
+            if attempt < 30 do
+              Process.sleep(50)
               {:cont, nil}
             else
-              reraise error, __STACKTRACE__
+              # Final attempt failed - raise clear error
+              raise RuntimeError, """
+              Failed to start database sandbox after 30 attempts (1500ms).
+              This usually means the Prismatic.Repo is not started.
+              Check that the application is properly started in test_helper.exs
+              """
             end
         end
       end)
