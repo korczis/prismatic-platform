@@ -450,21 +450,19 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     max_evidence_items
   )a
 
+  # SECURITY: Atom map ensures all atoms are created at compile-time (zero memory leak risk)
+  @safe_policy_atoms Map.new(@safe_policy_keys, fn atom -> {Atom.to_string(atom), atom} end)
+
   defp get_policy_atom_safe(policy_map, key) when is_binary(key) do
-    try do
-      # Try existing atom first
-      atom_key = String.to_existing_atom(key)
-      Map.get(policy_map, atom_key)
-    rescue
-      ArgumentError ->
-        # Only create atom if it's in our whitelist
-        atom_key = String.to_atom(key)
-        if atom_key in @safe_policy_keys do
-          Map.get(policy_map, atom_key)
-        else
-          Logger.warning("[MCPBridge] Attempted unsafe policy atom: #{key}")
-          nil
-        end
+    case Map.get(@safe_policy_atoms, key) do
+      nil ->
+        # Not in whitelist - reject with warning
+        Logger.warning("[MCPBridge] Attempted unsafe policy atom: #{key}")
+        nil
+
+      atom_key ->
+        # Whitelisted key - use pre-created compile-time atom
+        Map.get(policy_map, atom_key)
     end
   end
 

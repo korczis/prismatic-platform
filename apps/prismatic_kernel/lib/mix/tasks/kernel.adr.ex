@@ -133,7 +133,7 @@ defmodule Mix.Tasks.Kernel.Adr do
     Mix.shell().info(String.duplicate("-", 80))
 
     Enum.each(adrs, fn adr ->
-      created = Calendar.strftime(adr.created_at, "%Y-%m-%d")
+      created = Calendar.strftime(adr.created_at, "%Y-%m-%d-%H-%M-%S")
       title = String.slice(adr.title, 0, 47)
       title = if String.length(adr.title) > 47, do: title <> "...", else: title
 
@@ -148,7 +148,7 @@ defmodule Mix.Tasks.Kernel.Adr do
     Mix.shell().info("# #{adr.number}. #{adr.title}")
     Mix.shell().info("")
     Mix.shell().info("**Status**: #{format_status(adr.status)}")
-    Mix.shell().info("**Date**: #{Calendar.strftime(adr.created_at, "%Y-%m-%d")}")
+    Mix.shell().info("**Date**: #{Calendar.strftime(adr.created_at, "%Y-%m-%d-%H-%M-%S")}")
     Mix.shell().info("**Author**: #{adr.author}")
 
     if adr.operation_id do
@@ -175,7 +175,7 @@ defmodule Mix.Tasks.Kernel.Adr do
       Mix.shell().info("## #{adr.number}. #{adr.title}")
       Mix.shell().info("")
       Mix.shell().info("- **Status**: #{format_status(adr.status)}")
-      Mix.shell().info("- **Created**: #{Calendar.strftime(adr.created_at, "%Y-%m-%d")}")
+      Mix.shell().info("- **Created**: #{Calendar.strftime(adr.created_at, "%Y-%m-%d-%H-%M-%S")}")
       Mix.shell().info("- **Author**: #{adr.author}")
       Mix.shell().info("")
     end)

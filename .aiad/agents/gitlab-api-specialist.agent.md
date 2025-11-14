@@ -45,7 +45,7 @@ Expert in GitLab API integration, automation workflows, webhooks, and programmat
 
 ## Agent Specification
 
-```yaml
+```agent-spec yaml
 agent-spec:
   name: gitlab-api-specialist
   version: 1.0.0

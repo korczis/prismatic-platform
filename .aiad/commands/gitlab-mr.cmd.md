@@ -11,7 +11,7 @@ Manage GitLab merge requests, code review automation, approval workflows, and qu
 
 ## Command Specification
 
-```yaml
+```command-spec yaml
 command-spec:
   name: gitlab-mr
   version: 1.0.0

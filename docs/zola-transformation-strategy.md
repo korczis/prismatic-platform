@@ -316,28 +316,28 @@ class DocumentationMigrator:
             "legal": ["ghl"],
             "reference": ["iex-helpers", "api"]
         }
-    
+
     def analyze_content(self, file_path):
         """Analyze markdown content to determine metadata"""
         with open(file_path, 'r', encoding='utf-8') as f:
             content = f.read()
-        
+
         # Extract title
         title_match = re.search(r'^#\s+(.+)$', content, re.MULTILINE)
         title = title_match.group(1) if title_match else file_path.stem
-        
+
         # Detect content type
         content_type = self.detect_content_type(file_path, content)
-        
+
         # Extract tags
         tags = self.extract_tags(content, file_path)
-        
+
         # Assess difficulty
         difficulty = self.assess_difficulty(content)
-        
+
         # Detect language
         language = self.detect_language(content, file_path)
-        
+
         return {
             "title": title,
             "content_type": content_type,
@@ -345,19 +345,19 @@ class DocumentationMigrator:
             "difficulty": difficulty,
             "language": language
         }
-    
+
     def generate_frontmatter(self, file_path):
         """Generate appropriate TOML frontmatter"""
         analysis = self.analyze_content(file_path)
-        
+
         # Base metadata
         frontmatter = {
             "title": analysis["title"],
             "description": f"Documentation for {analysis['title']}",
-            "date": datetime.now().strftime("%Y-%m-%d"),
+            "date": datetime.now().strftime("%Y-%m-%d-%H-%M-%S"),
             "weight": 10
         }
-        
+
         # Taxonomies
         frontmatter["taxonomies"] = {
             "tags": analysis["tags"],
@@ -368,36 +368,36 @@ class DocumentationMigrator:
             "language": [analysis["language"]],
             "status": ["complete"]
         }
-        
+
         # Extra metadata based on content type
         frontmatter["extra"] = self.generate_extra_metadata(analysis)
-        
+
         return frontmatter
-    
+
     def migrate_file(self, file_path):
         """Add frontmatter to a single file"""
         if self.has_frontmatter(file_path):
             print(f"Skipping {file_path} - already has frontmatter")
             return
-        
+
         frontmatter = self.generate_frontmatter(file_path)
-        
+
         # Read existing content
         with open(file_path, 'r', encoding='utf-8') as f:
             content = f.read()
-        
+
         # Generate TOML frontmatter
         toml_frontmatter = self.dict_to_toml(frontmatter)
-        
+
         # Write updated file
         with open(file_path, 'w', encoding='utf-8') as f:
             f.write("+++\n")
             f.write(toml_frontmatter)
             f.write("+++\n\n")
             f.write(content)
-        
+
         print(f"Migrated: {file_path}")
-    
+
     def migrate_all(self):
         """Migrate all markdown files"""
         for md_file in self.docs_path.rglob("*.md"):

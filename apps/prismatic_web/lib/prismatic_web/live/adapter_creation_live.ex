@@ -85,8 +85,8 @@ defmodule PrismaticWeb.AdapterCreationLive do
     form_data = socket.assigns.form_data
     updated_form = update_form_field(form_data, field, value)
 
-    # Clear validation errors for this field
-    form_errors = Map.delete(socket.assigns.form_errors, String.to_atom(field))
+    # Clear validation errors for this field (using safe string key)
+    form_errors = Map.delete(socket.assigns.form_errors, field)
 
     {:noreply,
      socket
@@ -496,7 +496,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           do:
             Map.put(
               acc,
-              String.to_atom("config_#{field}"),
+              "config_#{field}",
               "#{String.capitalize(field)} is required"
             ),
           else: acc
@@ -516,7 +516,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           do:
             Map.put(
               acc,
-              String.to_atom("config_#{field}"),
+              "config_#{field}",
               "#{String.capitalize(field)} is required"
             ),
           else: acc

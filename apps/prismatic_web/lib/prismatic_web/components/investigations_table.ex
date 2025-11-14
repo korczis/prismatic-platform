@@ -967,7 +967,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
       diff < 3600 -> "#{div(diff, 60)}m ago"
       diff < 86_400 -> "#{div(diff, 3600)}h ago"
       diff < 2_592_000 -> "#{div(diff, 86_400)}d ago"
-      true -> Calendar.strftime(datetime, "%Y-%m-%d")
+      true -> Calendar.strftime(datetime, "%Y-%m-%d-%H-%M-%S")
     end
   end
 end

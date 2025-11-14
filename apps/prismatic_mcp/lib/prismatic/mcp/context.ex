@@ -193,9 +193,42 @@ defmodule Prismatic.MCP.Context do
 
   # Private Helpers
 
+  # SECURITY: Memory-safe namespace to atom conversion with validation
+  defp safe_namespace_to_atom(namespace) when is_binary(namespace) do
+    try do
+      String.to_existing_atom(namespace)
+    rescue
+      ArgumentError ->
+        # Namespace atom doesn't exist yet - only allow known namespaces
+        case namespace do
+          "session" ->
+            :session
+
+          "task" ->
+            :task
+
+          "cache" ->
+            :cache
+
+          "config" ->
+            :config
+
+          _ ->
+            Logger.warning(
+              "[MCP Context] Unknown namespace: #{namespace}, falling back to :cache"
+            )
+
+            :cache
+        end
+    end
+  end
+
+  defp safe_namespace_to_atom(namespace) when is_atom(namespace), do: namespace
+
   defp do_put_internal(key, value, opts) do
     namespace = Keyword.get(opts, :namespace, "cache")
-    ttl = Keyword.get(opts, :ttl, Map.get(@default_ttls, String.to_atom(namespace)))
+    namespace_atom = safe_namespace_to_atom(namespace)
+    ttl = Keyword.get(opts, :ttl, Map.get(@default_ttls, namespace_atom))
     metadata = Keyword.get(opts, :metadata, %{})
 
     now = DateTime.utc_now()
@@ -261,7 +294,8 @@ defmodule Prismatic.MCP.Context do
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:put, key, value, opts}, _from, state) do
     namespace = Keyword.get(opts, :namespace, "cache")
-    ttl = Keyword.get(opts, :ttl, Map.get(@default_ttls, String.to_atom(namespace)))
+    namespace_atom = safe_namespace_to_atom(namespace)
+    ttl = Keyword.get(opts, :ttl, Map.get(@default_ttls, namespace_atom))
     metadata = Keyword.get(opts, :metadata, %{})
 
     now = DateTime.utc_now()

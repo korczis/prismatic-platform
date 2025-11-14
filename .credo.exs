@@ -21,13 +21,35 @@
           {Credo.Check.Design.TagFIXME, false},  # Disabled - FIXME tags are acceptable documentation
           {Credo.Check.Design.TagTODO, false},   # Disabled - TODO tags are acceptable documentation
 
-          ## Custom P0 Checks - LLM Architecture Enforcement
+          ## Custom P0 Checks - Enterprise Quality Gates
           {Prismatic.LLM.Credo.Check.LLMAdapterEnforcement,
            [
              priority: :high,
              exclude_paths: ["test/", "priv/", ".iex.exs"],
              whitelist_modules: []
            ]},
+
+          ## P0 Memory Safety - Atom Table Protection
+          ## DISABLED: Custom check incompatible with current Credo version
+          ## Using mix quality.memory_safety fallback detection
+          ## {Prismatic.Credo.Check.MemorySafety,
+          ##  [
+          ##    priority: :high,
+          ##    exclude_paths: ["config/", "test/support/", "priv/repo/migrations/", "lib/mix/tasks/"],
+          ##    whitelist_modules: ["Phoenix.Socket.Transport", "Ecto.Migration", "Mix.Task"],
+          ##    max_violations: 0
+          ##  ]},
+
+          ## P0 Timing Patterns - Concurrency Protection
+          ## DISABLED: Custom check incompatible with current Credo version
+          ## Using mix quality.timing_patterns fallback detection
+          ## {Prismatic.Credo.Check.TimingPatterns,
+          ##  [
+          ##    priority: :high,
+          ##    exclude_paths: ["test/", "config/", "priv/repo/migrations/"],
+          ##    whitelist_modules: [],
+          ##    max_violations: 0
+          ##  ]},
 
           ## Readability Checks
           {Credo.Check.Readability.AliasOrder, false},

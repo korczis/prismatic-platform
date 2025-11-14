@@ -269,8 +269,14 @@ defmodule Prismatic.OSINT.SourcesLoader do
         Retrying in #{delay}ms...
         """)
 
-        Process.sleep(delay)
-        check_meilisearch_health(adapter, attempts - 1, delay * 2)
+        # ARCHER SUPREME FIX: Use receive/after instead of blocking Process.sleep
+        receive do
+          :retry_now ->
+            check_meilisearch_health(adapter, attempts - 1, delay * 2)
+        after
+          delay ->
+            check_meilisearch_health(adapter, attempts - 1, delay * 2)
+        end
 
       {:error, %Req.TransportError{reason: reason}} ->
         Logger.error("""
@@ -291,8 +297,14 @@ defmodule Prismatic.OSINT.SourcesLoader do
         Retrying in #{delay}ms...
         """)
 
-        Process.sleep(delay)
-        check_meilisearch_health(adapter, attempts - 1, delay * 2)
+        # ARCHER SUPREME FIX: Use receive/after instead of blocking Process.sleep
+        receive do
+          :retry_now ->
+            check_meilisearch_health(adapter, attempts - 1, delay * 2)
+        after
+          delay ->
+            check_meilisearch_health(adapter, attempts - 1, delay * 2)
+        end
 
       {:error, reason} ->
         Logger.error("""

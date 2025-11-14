@@ -12,7 +12,7 @@ defmodule Mix.Tasks.Quality.TodoTriage do
 
   ## Required Format
 
-      # TODO(TICKET-123): Description [priority:high, category]
+      Format: "# TODO(TICKET-123): Description [priority:high, category]"
 
   ## Limits
 
@@ -161,7 +161,7 @@ defmodule Mix.Tasks.Quality.TodoTriage do
         Mix.shell().error("")
       end)
 
-      Mix.shell().error("Required format: # TODO(TICKET-123): Description [priority:level]\n")
+      Mix.shell().error("Required format: \"TODO(TICKET-123): Description [priority:level]\"\n")
     end
 
     unless Enum.empty?(file_violations) do

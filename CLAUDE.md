@@ -467,6 +467,12 @@ MIX_ENV=prod mix compile --warnings-as-errors
 - ❌ TODO comments without ticket references
 - ✅ Format: `# TODO(TICKET-123): Description [priority:high]`
 
+**Test Coverage Violations (ARCHER SUPREME MANDATE)**:
+- ❌ Bug fixes without 100% comprehensive test coverage
+- ❌ Features without complete test suites
+- ❌ Missing regression tests for fixed bugs
+- ✅ **MANDATORY**: See [Test Coverage Protocol](.claude/protocols/MANDATORY-TEST-COVERAGE-PROTOCOL.md)
+
 #### Mandatory Verification Workflow
 
 **After EVERY code change, BEFORE marking ANY task as complete**:
@@ -480,17 +486,19 @@ mix clean && \
   MIX_ENV=prod mix compile --warnings-as-errors && \
   mix credo --strict && \
   mix quality.gates && \
-  mix test && \
-  echo "✅ ALL QUALITY GATES PASSED"
+  mix test --cover && \
+  mix test.coverage.check --threshold 100 && \
+  echo "✅ ALL QUALITY GATES PASSED (INCLUDING 100% TEST COVERAGE)"
 ```
 
 **Non-Negotiable Rules**:
 1. **ZERO warnings** in any compilation mode (dev/test/prod)
 2. **ALL tests pass** - no failures, no pending tests
-3. **Zero Credo violations** in strict mode
-4. **All quality gates pass** - no static analysis violations
-5. **Server must start** successfully without runtime errors
-6. **NO EXCEPTIONS**
+3. **100% test coverage** - comprehensive tests for all changes (ARCHER SUPREME)
+4. **Zero Credo violations** in strict mode
+5. **All quality gates pass** - no static analysis violations
+6. **Server must start** successfully without runtime errors
+7. **NO EXCEPTIONS**
 
 **See**: [Quality Gates](#code-quality-gates) section below for complete details
 

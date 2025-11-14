@@ -10,7 +10,7 @@
 
 ## Agent Specification
 
-```yaml
+```agent-spec yaml
 agent-spec:
   id: repair-society-coordinator
   name: Repair Society Coordinator

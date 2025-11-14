@@ -293,10 +293,18 @@ defmodule Prismatic.Healing.CompileIngest do
       Regex.match?(~r/^(.+):(\d+):\s*(warning|error):\s*(.+)$/, line) ->
         case Regex.run(~r/^(.+):(\d+):\s*(warning|error):\s*(.+)$/, line) do
           [_, file, line_num, severity, message] ->
+            # SECURITY: Map severity to whitelisted atoms to prevent atom table exhaustion
+            severity_atom =
+              case severity do
+                "warning" -> :warning
+                "error" -> :error
+                _ -> :unknown
+              end
+
             %{
               file: file,
               line: String.to_integer(line_num),
-              severity: String.to_atom(severity),
+              severity: severity_atom,
               message: String.trim(message),
               raw_line: line
             }

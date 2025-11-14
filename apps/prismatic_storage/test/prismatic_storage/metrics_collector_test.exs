@@ -4,13 +4,20 @@ defmodule PrismaticStorage.MetricsCollectorTest do
 
   alias PrismaticStorage.MetricsCollector
 
+  setup do
+    # Start MetricsCollector for tests since it's not started by the application in test
+    case GenServer.start_link(MetricsCollector, [], name: MetricsCollector) do
+      {:ok, pid} -> {:ok, pid: pid}
+      {:error, {:already_started, pid}} -> {:ok, pid: pid}
+    end
+  end
+
   describe "GenServer lifecycle" do
-    test "MetricsCollector is running" do
-      # MetricsCollector is started by the application
-      # We just verify it's running
-      pid = Process.whereis(MetricsCollector)
+    test "MetricsCollector is running", %{pid: pid} do
+      # MetricsCollector is started in setup
       assert pid != nil
       assert Process.alive?(pid)
+      assert Process.whereis(MetricsCollector) == pid
     end
   end
 
@@ -39,16 +46,14 @@ defmodule PrismaticStorage.MetricsCollectorTest do
   end
 
   describe "handle_info/2" do
-    test "handles :collect_metrics message" do
-      pid = Process.whereis(MetricsCollector)
+    test "handles :collect_metrics message", %{pid: pid} do
       send(pid, :collect_metrics)
       :timer.sleep(50)
       # Should not crash
       assert Process.alive?(pid)
     end
 
-    test "handles :DOWN message" do
-      pid = Process.whereis(MetricsCollector)
+    test "handles :DOWN message", %{pid: pid} do
       send(pid, {:DOWN, make_ref(), :process, self(), :normal})
       :timer.sleep(50)
       # Should not crash

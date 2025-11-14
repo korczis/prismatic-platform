@@ -585,6 +585,6 @@ defmodule PrismaticWeb.Components.OpsComponents do
 
   # Utility functions
   defp format_date(datetime) do
-    Calendar.strftime(datetime, "%Y-%m-%d")
+    Calendar.strftime(datetime, "%Y-%m-%d-%H-%M-%S")
   end
 end

@@ -369,6 +369,212 @@ defmodule Prismatic.Agents.RegistryTest do
     end
   end
 
+  describe "get_agent_count/0 - Bug Fix: FunctionClauseError (ARCHER SUPREME)" do
+    test "returns zero count for empty registry" do
+      # Ensure registry is empty
+      agents = Registry.list_agents()
+      assert agents == []
+
+      # Verify count is zero
+      count = Registry.get_agent_count()
+      assert count == 0
+      assert is_integer(count)
+    end
+
+    test "returns correct count for single agent" do
+      Registry.register_agent("single-agent", %{type: :worker, pid: self()})
+
+      count = Registry.get_agent_count()
+      assert count == 1
+    end
+
+    test "returns correct count for multiple agents" do
+      # Register multiple agents
+      Enum.each(1..15, fn i ->
+        Registry.register_agent("agent-#{i}", %{
+          type: :worker,
+          pid: self(),
+          index: i
+        })
+      end)
+
+      count = Registry.get_agent_count()
+      assert count == 15
+    end
+
+    test "count increases when agents are registered" do
+      # Initial count
+      initial_count = Registry.get_agent_count()
+      assert initial_count == 0
+
+      # Register first agent
+      Registry.register_agent("count-test-1", %{type: :worker, pid: self()})
+      count1 = Registry.get_agent_count()
+      assert count1 == 1
+
+      # Register second agent
+      Registry.register_agent("count-test-2", %{type: :analyst, pid: self()})
+      count2 = Registry.get_agent_count()
+      assert count2 == 2
+
+      # Register third agent
+      Registry.register_agent("count-test-3", %{type: :coordinator, pid: self()})
+      count3 = Registry.get_agent_count()
+      assert count3 == 3
+    end
+
+    test "count decreases when agents are unregistered" do
+      # Register agents
+      Registry.register_agent("count-decrease-1", %{type: :worker, pid: self()})
+      Registry.register_agent("count-decrease-2", %{type: :worker, pid: self()})
+      Registry.register_agent("count-decrease-3", %{type: :worker, pid: self()})
+
+      # Verify initial count
+      initial_count = Registry.get_agent_count()
+      assert initial_count == 3
+
+      # Unregister one agent
+      Registry.unregister_agent("count-decrease-1")
+      count1 = Registry.get_agent_count()
+      assert count1 == 2
+
+      # Unregister another agent
+      Registry.unregister_agent("count-decrease-2")
+      count2 = Registry.get_agent_count()
+      assert count2 == 1
+
+      # Unregister final agent
+      Registry.unregister_agent("count-decrease-3")
+      count3 = Registry.get_agent_count()
+      assert count3 == 0
+    end
+
+    test "count remains same when re-registering same agent (idempotent)" do
+      agent_id = "idempotent-count-test"
+
+      # Initial registration
+      Registry.register_agent(agent_id, %{type: :worker, pid: self(), version: 1})
+      count1 = Registry.get_agent_count()
+      assert count1 == 1
+
+      # Re-register same agent (should overwrite, not add)
+      Registry.register_agent(agent_id, %{type: :worker, pid: self(), version: 2})
+      count2 = Registry.get_agent_count()
+      assert count2 == 1
+    end
+
+    test "count handles concurrent registrations correctly" do
+      # Register agents concurrently
+      tasks =
+        Enum.map(1..25, fn i ->
+          Task.async(fn ->
+            Registry.register_agent("concurrent-count-#{i}", %{
+              type: :worker,
+              pid: self(),
+              index: i
+            })
+          end)
+        end)
+
+      # Wait for all registrations to complete
+      results = Task.await_many(tasks)
+      assert Enum.all?(results, &(&1 == :ok))
+
+      # Verify count matches expected
+      final_count = Registry.get_agent_count()
+      assert final_count == 25
+    end
+
+    test "count remains consistent with list_agents length" do
+      # Test various scenarios to ensure consistency
+
+      # Empty state
+      count0 = Registry.get_agent_count()
+      agents0 = Registry.list_agents()
+      assert count0 == length(agents0)
+
+      # Register some agents
+      Enum.each(1..7, fn i ->
+        Registry.register_agent("consistency-#{i}", %{type: :worker, pid: self()})
+      end)
+
+      count1 = Registry.get_agent_count()
+      agents1 = Registry.list_agents()
+      assert count1 == length(agents1)
+      assert count1 == 7
+
+      # Unregister some agents
+      Registry.unregister_agent("consistency-3")
+      Registry.unregister_agent("consistency-5")
+
+      count2 = Registry.get_agent_count()
+      agents2 = Registry.list_agents()
+      assert count2 == length(agents2)
+      assert count2 == 5
+
+      # Register more agents
+      Enum.each(8..12, fn i ->
+        Registry.register_agent("consistency-#{i}", %{type: :analyst, pid: self()})
+      end)
+
+      final_count = Registry.get_agent_count()
+      final_agents = Registry.list_agents()
+      assert final_count == length(final_agents)
+      assert final_count == 10
+    end
+
+    test "get_agent_count responds properly to GenServer.call format" do
+      # This test validates the bug fix specifically
+      # The issue was FunctionClauseError in handle_call/3 for :get_agent_count
+
+      # Test direct GenServer call (what was failing before)
+      count_result = GenServer.call(Registry, :get_agent_count)
+      assert is_integer(count_result)
+      assert count_result >= 0
+
+      # Test via public API (should be same result)
+      api_count = Registry.get_agent_count()
+      assert api_count == count_result
+    end
+
+    test "get_agent_count works under load" do
+      # Stress test to ensure stability under concurrent access
+
+      # Pre-register some agents
+      Enum.each(1..5, fn i ->
+        Registry.register_agent("load-test-#{i}", %{type: :worker, pid: self()})
+      end)
+
+      # Concurrent count queries
+      count_tasks =
+        Enum.map(1..50, fn _i ->
+          Task.async(fn -> Registry.get_agent_count() end)
+        end)
+
+      # Concurrent registrations
+      register_tasks =
+        Enum.map(6..15, fn i ->
+          Task.async(fn ->
+            Registry.register_agent("load-test-#{i}", %{type: :worker, pid: self()})
+          end)
+        end)
+
+      # Wait for all operations
+      count_results = Task.await_many(count_tasks)
+      register_results = Task.await_many(register_tasks)
+
+      # All count calls should succeed and return valid integers
+      assert Enum.all?(count_results, &(is_integer(&1) and &1 >= 0))
+      assert Enum.all?(register_results, &(&1 == :ok))
+
+      # Final count should be consistent
+      final_count = Registry.get_agent_count()
+      final_agents = Registry.list_agents()
+      assert final_count == length(final_agents)
+      assert final_count == 15
+    end
+  end
+
   describe "ETS integration" do
     test "supports concurrent reads from ETS" do
       # Register agents
@@ -481,7 +687,7 @@ defmodule Prismatic.Agents.RegistryTest do
       result = Registry.register_agent(nil, %{type: :worker, pid: self()})
 
       # Should handle gracefully (implementation-dependent)
-      assert match?(:ok | {:error, _}, result)
+      assert result in [:ok] or match?({:error, _}, result)
     end
 
     test "handles malformed metadata gracefully" do
@@ -491,7 +697,7 @@ defmodule Prismatic.Agents.RegistryTest do
       result = Registry.register_agent(agent_id, %{pid: self()})
 
       # Should not crash
-      assert match?(:ok | {:error, _}, result)
+      assert result in [:ok] or match?({:error, _}, result)
     end
 
     test "handles operations on crashed agent processes" do

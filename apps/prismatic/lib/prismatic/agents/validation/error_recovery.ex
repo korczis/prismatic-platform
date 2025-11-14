@@ -245,8 +245,9 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
           :exponential_backoff ->
             updated_manager = increment_retry_count(recovery_manager)
             backoff_delay = calculate_backoff_delay(updated_manager)
-            Process.sleep(backoff_delay)
-            {:retry, updated_manager}
+            # ARCHER SUPREME FIX: Return delay instruction instead of blocking
+            # The calling GenServer should handle this with Process.send_after
+            {:retry_after, updated_manager, backoff_delay}
 
           :alternative_agent ->
             case find_alternative_agent(context) do

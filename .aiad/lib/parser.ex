@@ -110,6 +110,10 @@ defmodule AIAD.Parser do
       {:start, lang} ->
         extract_code_blocks(rest, blocks, {lang, length(blocks)}, [])
 
+      :end ->
+        # Closing fence without opening - ignore and continue
+        extract_code_blocks(rest, blocks, nil, [])
+
       :none ->
         extract_code_blocks(rest, blocks, nil, [])
     end
@@ -160,6 +164,7 @@ defmodule AIAD.Parser do
   defp parse_yaml(content) do
     # For now, return empty map
     # In production: YamlElixir.read_from_string(content)
+    _ = content  # Silence unused variable warning
     {:ok, %{}}
   rescue
     _ -> {:error, :invalid_yaml}
@@ -169,6 +174,7 @@ defmodule AIAD.Parser do
   defp parse_toml(content) do
     # For now, return empty map
     # In production: Toml.decode(content)
+    _ = content  # Silence unused variable warning
     {:ok, %{}}
   rescue
     _ -> {:error, :invalid_toml}

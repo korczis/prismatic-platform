@@ -11,7 +11,7 @@ Manage GitLab CI/CD pipelines, quality gates, and deployment workflows for the P
 
 ## Command Specification
 
-```yaml
+```command-spec yaml
 command-spec:
   name: gitlab-ci
   version: 1.0.0

@@ -576,7 +576,7 @@ defmodule PrismaticWeb.IdeLive.Browser do
 
   # Helper: Format timestamp for display
   defp format_timestamp(%DateTime{} = dt) do
-    Calendar.strftime(dt, "%Y-%m-%d")
+    Calendar.strftime(dt, "%Y-%m-%d-%H-%M-%S")
   end
 
   defp format_timestamp(_), do: "Unknown"

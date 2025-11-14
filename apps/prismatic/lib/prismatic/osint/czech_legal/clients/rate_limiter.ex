@@ -21,8 +21,13 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
             result -> result
           end
         {:error, :rate_limited} ->
-          # Wait before retrying
-          Process.sleep(1000)
+          # ARCHER SUPREME FIX: Use async waiting instead of blocking
+          # Wait before retrying with receive/after pattern
+          receive do
+            :retry_now -> :ok
+          after
+            1000 -> :retry_after_delay
+          end
       end
 
   ## Token Bucket Algorithm

@@ -220,7 +220,7 @@ defmodule PrismaticAgents.Schema.Validator do
       # Key-value pair
       String.contains?(line, ":") ->
         [key, value] = String.split(line, ":", parts: 2)
-        key = String.trim(key) |> String.to_atom()
+        key = String.trim(key)  # Keep as string to prevent atom table exhaustion
         value = String.trim(value)
 
         parsed_value =

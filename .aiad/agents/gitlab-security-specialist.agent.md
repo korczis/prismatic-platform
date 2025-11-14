@@ -38,7 +38,7 @@ Expert in GitLab security features, dependency scanning, secret detection, compl
 
 ## Agent Specification
 
-```yaml
+```agent-spec yaml
 agent-spec:
   name: gitlab-security-specialist
   version: 1.0.0
@@ -98,7 +98,7 @@ agent-spec:
 ## GitLab Security Features Integration
 
 ### Dependency Scanning
-```yaml
+```agent-spec yaml
 # .gitlab-ci.yml
 dependency_scanning:
   stage: security
@@ -113,7 +113,7 @@ dependency_scanning:
 ```
 
 ### Secret Detection
-```yaml
+```agent-spec yaml
 # .gitlab-ci.yml
 secret_detection:
   stage: security
@@ -128,7 +128,7 @@ secret_detection:
 ```
 
 ### Container Scanning
-```yaml
+```agent-spec yaml
 # .gitlab-ci.yml
 container_scanning:
   stage: security
@@ -142,7 +142,7 @@ container_scanning:
 ```
 
 ### SAST (Static Application Security Testing)
-```yaml
+```agent-spec yaml
 # .gitlab-ci.yml
 sast:
   stage: security
@@ -159,7 +159,7 @@ sast:
 ## Security Policies
 
 ### Merge Request Approval Policy
-```yaml
+```agent-spec yaml
 # .gitlab/security-policies/mr-approval.yml
 ---
 name: Security Approval Required
@@ -181,7 +181,7 @@ rules:
 ```
 
 ### Vulnerability Remediation Policy
-```yaml
+```agent-spec yaml
 # .gitlab/security-policies/vulnerability-remediation.yml
 ---
 name: Critical Vulnerability Remediation

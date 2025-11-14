@@ -1401,107 +1401,121 @@ defmodule PrismaticWeb.BlackboardDocsLive do
 
   # Background Tasks
   defp run_test_suite(suite) do
-    # Simulate test execution
-    Process.sleep(2000)
+    # Simulate test execution using async Task to avoid blocking
+    Task.async(fn ->
+      Process.sleep(2000)
 
-    results =
-      case suite do
-        "all" ->
-          %{
-            passed: 247,
-            failed: 3,
-            skipped: 8,
-            total: 258,
-            duration: 1245,
-            details: [
-              %{name: "Frame storage test", status: :passed, duration: 45, error: nil},
-              %{name: "KS execution test", status: :passed, duration: 123, error: nil},
-              %{
-                name: "Agenda fairness test",
-                status: :failed,
-                duration: 67,
-                error: "Fairness score exceeded threshold"
-              }
-            ]
-          }
+      results =
+        case suite do
+          "all" ->
+            %{
+              passed: 247,
+              failed: 3,
+              skipped: 8,
+              total: 258,
+              duration: 1245,
+              details: [
+                %{name: "Frame storage test", status: :passed, duration: 45, error: nil},
+                %{name: "KS execution test", status: :passed, duration: 123, error: nil},
+                %{
+                  name: "Agenda fairness test",
+                  status: :failed,
+                  duration: 67,
+                  error: "Fairness score exceeded threshold"
+                }
+              ]
+            }
 
-        "unit" ->
-          %{
-            passed: 156,
-            failed: 2,
-            skipped: 4,
-            total: 162,
-            duration: 678,
-            details: []
-          }
+          "unit" ->
+            %{
+              passed: 156,
+              failed: 2,
+              skipped: 4,
+              total: 162,
+              duration: 678,
+              details: []
+            }
 
-        "integration" ->
-          %{
-            passed: 91,
-            failed: 1,
-            skipped: 4,
-            total: 96,
-            duration: 567,
-            details: []
-          }
-      end
+          "integration" ->
+            %{
+              passed: 91,
+              failed: 1,
+              skipped: 4,
+              total: 96,
+              duration: 567,
+              details: []
+            }
+        end
 
-    Phoenix.PubSub.broadcast(
-      Prismatic.PubSub,
-      "test_results",
-      {:test_results_updated, results}
-    )
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        "test_results",
+        {:test_results_updated, results}
+      )
+    end)
+
+    :ok
   end
 
   defp generate_documentation do
-    Process.sleep(3000)
+    # Simulate documentation generation using async Task to avoid blocking
+    Task.async(fn ->
+      Process.sleep(3000)
 
-    status = %{
-      total_modules: 47,
-      documented_modules: 45,
-      completion_percentage: 96,
-      status: :excellent
-    }
+      status = %{
+        total_modules: 47,
+        documented_modules: 45,
+        completion_percentage: 96,
+        status: :excellent
+      }
 
-    Phoenix.PubSub.broadcast(Prismatic.PubSub, "doc_generation", {:docs_generated, status})
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, "doc_generation", {:docs_generated, status})
+    end)
+
+    :ok
   end
 
   defp run_performance_benchmarks do
-    Process.sleep(5000)
+    # Simulate performance benchmarking using async Task to avoid blocking
+    Task.async(fn ->
+      Process.sleep(5000)
 
-    results = %{
-      overall_score: 9.1,
-      summary: [
-        %{name: "Throughput", score: "2.8K", unit: "ops/sec"},
-        %{name: "Latency", score: "9", unit: "ms avg"},
-        %{name: "Memory", score: "41", unit: "MB peak"},
-        %{name: "Reliability", score: "99.9", unit: "% uptime"}
-      ],
-      categories: [
-        %{
-          name: "Frame Operations",
-          benchmarks: [
-            %{
-              name: "Storage",
-              description: "Frame persistence",
-              result: "2,147",
-              unit: "ops/sec",
-              trend: :up,
-              trend_text: "+16%"
-            },
-            %{
-              name: "Retrieval",
-              description: "Cache + DB reads",
-              result: "9,431",
-              unit: "ops/sec",
-              trend: :up,
-              trend_text: "+14.5%"
-            }
-          ]
-        }
-      ]
-    }
+      results = %{
+        overall_score: 9.1,
+        summary: [
+          %{name: "Throughput", score: "2.8K", unit: "ops/sec"},
+          %{name: "Latency", score: "9", unit: "ms avg"},
+          %{name: "Memory", score: "41", unit: "MB peak"},
+          %{name: "Reliability", score: "99.9", unit: "% uptime"}
+        ],
+        categories: [
+          %{
+            name: "Frame Operations",
+            benchmarks: [
+              %{
+                name: "Storage",
+                description: "Frame persistence",
+                result: "2,147",
+                unit: "ops/sec",
+                trend: :up,
+                trend_text: "+16%"
+              },
+              %{
+                name: "Retrieval",
+                description: "Cache + DB reads",
+                result: "9,431",
+                unit: "ops/sec",
+                trend: :up,
+                trend_text: "+14.5%"
+              }
+            ]
+          }
+        ]
+      }
 
-    Phoenix.PubSub.broadcast(Prismatic.PubSub, "benchmarks", {:benchmarks_completed, results})
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, "benchmarks", {:benchmarks_completed, results})
+    end)
+
+    :ok
   end
 end

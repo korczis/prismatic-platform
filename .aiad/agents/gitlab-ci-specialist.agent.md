@@ -47,7 +47,7 @@ Expert in GitLab CI/CD pipeline design, optimization, quality gates, and deploym
 
 ## Agent Specification
 
-```yaml
+```agent-spec yaml
 agent-spec:
   name: gitlab-ci-specialist
   version: 1.0.0

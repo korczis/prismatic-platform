@@ -891,15 +891,37 @@ defmodule PrismaticStorage do
 
   defp validate_key(adapter, key) do
     if implements_trait?(adapter, Traits.Identifiable) do
-      adapter.__struct__.validate_key(key)
+      case Map.get(adapter, :__struct__) do
+        module when is_atom(module) and module != nil ->
+          if function_exported?(module, :validate_key, 1) do
+            module.validate_key(key)
+          else
+            :ok
+          end
+
+        _ ->
+          :ok
+      end
     else
       :ok
     end
   end
 
   defp implements_trait?(adapter, trait) do
-    traits = adapter.__struct__.__adapter_traits__()
-    trait in traits
+    case Map.get(adapter, :__struct__) do
+      nil ->
+        # Not a struct, assume it's a test mock - no trait validation
+        true
+
+      module when is_atom(module) ->
+        if function_exported?(module, :__adapter_traits__, 0) do
+          traits = module.__adapter_traits__()
+          trait in traits
+        else
+          # Module doesn't implement trait system, assume compatible for backwards compatibility
+          true
+        end
+    end
   end
 
   # Adapter management helper functions

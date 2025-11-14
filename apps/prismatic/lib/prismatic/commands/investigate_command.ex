@@ -121,7 +121,15 @@ defmodule Prismatic.Commands.InvestigateCommand do
   defp parse_key_value(args) do
     case String.split(args, ":", parts: 2) do
       [key, value] when key in ["ico", "name", "country"] ->
-        {:ok, %{String.to_atom(key) => value}}
+        # SECURITY: Map string to whitelisted atom to prevent atom table exhaustion
+        key_atom =
+          case key do
+            "ico" -> :ico
+            "name" -> :name
+            "country" -> :country
+          end
+
+        {:ok, %{key_atom => value}}
 
       _ ->
         {:error, :invalid_args}

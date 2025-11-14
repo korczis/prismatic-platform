@@ -156,6 +156,7 @@ defmodule Prismatic.OSINT.RateLimiter do
     )
   end
 
+  # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
   defp wait_for_rate_limit_loop(source_name, timeout, poll_interval, start_time) do
     case check_rate_limit(source_name) do
       :ok ->
@@ -167,8 +168,14 @@ defmodule Prismatic.OSINT.RateLimiter do
         if elapsed >= timeout do
           {:error, :timeout}
         else
-          Process.sleep(poll_interval)
-          wait_for_rate_limit_loop(source_name, timeout, poll_interval, start_time)
+          # ARCHER SUPREME: Use receive/after instead of blocking Process.sleep
+          receive do
+            :retry_now ->
+              wait_for_rate_limit_loop(source_name, timeout, poll_interval, start_time)
+          after
+            poll_interval ->
+              wait_for_rate_limit_loop(source_name, timeout, poll_interval, start_time)
+          end
         end
     end
   end

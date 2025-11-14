@@ -6,11 +6,11 @@
 
 # IDEA-0004 — Accessibility and Internationalization Standards
 
-**Status:** Draft  
-**Created:** 2025-09-06  
-**Updated:** 2025-09-06  
-**Owner:** @tomas  
-**Category:** quality  
+**Status:** Draft
+**Created:** 2025-09-06
+**Updated:** 2025-09-06
+**Owner:** @tomas
+**Category:** quality
 **Priority:** high
 
 ---
@@ -114,8 +114,8 @@ _If we implement comprehensive WCAG 2.1 AA accessibility standards and robust in
 
 ## 🤖 Agent Impact
 
-**Affected Agents:** all  
-**Compatibility:** hybrid  
+**Affected Agents:** all
+**Compatibility:** hybrid
 **Implementation Complexity:** high
 
 **Agent Benefits:**
@@ -227,7 +227,7 @@ _If we implement comprehensive WCAG 2.1 AA accessibility standards and robust in
 
 ## 📈 Effort Estimate
 
-**Complexity:** complex  
+**Complexity:** complex
 **Time Estimate:** 6-months
 
 **Dependencies:**
@@ -276,7 +276,7 @@ _If we implement comprehensive WCAG 2.1 AA accessibility standards and robust in
 
 ## 🗳️ Votes
 
-**Upvotes:** 1  
+**Upvotes:** 1
 **Downvotes:** 0
 
 ---
@@ -329,9 +329,9 @@ const focusTrap = {
     );
     const firstElement = focusableElements[0];
     const lastElement = focusableElements[focusableElements.length - 1];
-    
+
     firstElement.focus();
-    
+
     element.addEventListener('keydown', (e) => {
       if (e.key === 'Tab') {
         if (e.shiftKey && document.activeElement === firstElement) {
@@ -389,7 +389,7 @@ defmodule PrismaticWeb.A11yHelpers do
   def announce_to_screen_reader(socket, message) do
     push_event(socket, "aria-announce", %{message: message, politeness: "polite"})
   end
-  
+
   def announce_urgent(socket, message) do
     push_event(socket, "aria-announce", %{message: message, politeness: "assertive"})
   end
@@ -411,9 +411,9 @@ dgettext("errors", "Invalid input")
 # Date/time localization
 defmodule PrismaticWeb.LocaleHelpers do
   def format_date(date, locale \\ "en") do
-    Timex.format!(date, "%Y-%m-%d", :strftime)
+    Timex.format!(date, "%Y-%m-%d-%H-%M-%S", :strftime)
   end
-  
+
   def format_currency(amount, currency, locale \\ "en") do
     Number.Currency.number_to_currency(amount, unit: currency)
   end
@@ -459,16 +459,16 @@ describe('Accessibility Tests', () => {
     cy.visit('/dashboard');
     cy.injectAxe();
   });
-  
+
   it('should not have any accessibility violations', () => {
     cy.checkA11y();
   });
-  
+
   it('should be keyboard navigable', () => {
     cy.get('body').tab();
     cy.focused().should('have.attr', 'tabindex', '0');
   });
-  
+
   it('should announce dynamic content changes', () => {
     cy.get('[data-testid="agent-start"]').click();
     cy.get('[aria-live="polite"]').should('contain', 'Agent started successfully');
@@ -480,16 +480,16 @@ describe('Accessibility Tests', () => {
 ```elixir
 defmodule PrismaticWeb.I18nTest do
   use PrismaticWeb.ConnCase
-  
+
   test "renders in different locales", %{conn: conn} do
     # Test English
     conn = get(conn, "/", %{"locale" => "en"})
     assert html_response(conn, 200) =~ "Welcome"
-    
+
     # Test Spanish
     conn = get(conn, "/", %{"locale" => "es"})
     assert html_response(conn, 200) =~ "Bienvenido"
-    
+
     # Test Arabic (RTL)
     conn = get(conn, "/", %{"locale" => "ar"})
     response = html_response(conn, 200)
@@ -512,7 +512,7 @@ defmodule Sig.Agents.I18n do
       _ -> message
     end
   end
-  
+
   def cultural_adaptation(data, locale) do
     %{
       dates: format_dates_for_locale(data.dates, locale),
@@ -542,6 +542,6 @@ end
 
 ---
 
-**Template Version:** 1.0.0  
-**Schema:** [idea.schema.json](../schemas/idea.schema.json)  
+**Template Version:** 1.0.0
+**Schema:** [idea.schema.json](../schemas/idea.schema.json)
 **ADR Reference:** [ADR-0011](../adrs/adr-0011-ideas-system-architecture.md)

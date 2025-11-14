@@ -13,6 +13,16 @@ This guide covers testing strategies for AIAD components:
 - Loaders (manifest, registry)
 - Runtime (bootstrap, adapters)
 
+## ⚠️ MANDATORY TEST COVERAGE REQUIREMENT
+
+**ARCHER SUPREME DIRECTIVE**: ALL AIAD components, bug fixes, and feature implementations MUST implement 100% comprehensive test coverage.
+
+**Enforcement**:
+- See [Test Coverage Protocol](../../.claude/protocols/MANDATORY-TEST-COVERAGE-PROTOCOL.md)
+- NO bug fixes or features can be marked complete without comprehensive tests
+- ALL modifications require regression tests
+- Test coverage is verified through automated CI/CD gates
+
 ---
 
 ## Test Structure

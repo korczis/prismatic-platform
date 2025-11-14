@@ -245,18 +245,24 @@ defmodule Prismatic.MCP.Resources do
          }}
 
       _ ->
-        # Try to get specific config value
-        case Application.get_env(:prismatic, String.to_atom(key)) do
+        # SECURITY: Validate config key against whitelist to prevent atom table exhaustion
+        case safe_config_key_to_atom(key) do
           nil ->
             {:error, :not_found}
 
-          value ->
-            {:ok,
-             %{
-               uri: "config://#{key}",
-               mimeType: "text/plain",
-               text: inspect(value)
-             }}
+          config_atom ->
+            case Application.get_env(:prismatic, config_atom) do
+              nil ->
+                {:error, :not_found}
+
+              value ->
+                {:ok,
+                 %{
+                   uri: "config://#{key}",
+                   mimeType: "text/plain",
+                   text: inspect(value)
+                 }}
+            end
         end
     end
   end
@@ -342,4 +348,31 @@ defmodule Prismatic.MCP.Resources do
       _ -> "application/octet-stream"
     end
   end
+
+  # SECURITY: Whitelist of allowed configuration keys to prevent atom table exhaustion
+  @allowed_config_keys ~w(
+    repo endpoint finch telemetry phoenix live_view error_handler
+    pubsub_server instrumenters secret_key_base live_view_signing_salt
+    log_level logger ecto_repos generators code_reloader
+    mcp osint storage crawlers agents investigations
+    blackboard prompt_library embedding_cache
+  )
+
+  # SECURITY: Atom map ensures all atoms are created at compile-time (zero memory leak risk)
+  @allowed_config_atoms Map.new(@allowed_config_keys, fn key -> {key, String.to_atom(key)} end)
+
+  defp safe_config_key_to_atom(key) when is_binary(key) do
+    case Map.get(@allowed_config_atoms, key) do
+      nil ->
+        # Not in whitelist - reject with warning
+        Logger.warning("[MCP Resources] Blocked unsafe config key: #{key}")
+        nil
+
+      atom ->
+        # Whitelisted key - return pre-created compile-time atom
+        atom
+    end
+  end
+
+  defp safe_config_key_to_atom(_), do: nil
 end

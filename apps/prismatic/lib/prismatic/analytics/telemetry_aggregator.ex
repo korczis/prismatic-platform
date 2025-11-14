@@ -239,14 +239,12 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
       [:phoenix, :endpoint, :stop]
     ]
 
-    Enum.each(events, fn event ->
-      :telemetry.attach(
-        "#{__MODULE__}-#{inspect(event)}",
-        event,
-        &handle_event/4,
-        nil
-      )
-    end)
+    :telemetry.attach_many(
+      "#{__MODULE__}-events",
+      events,
+      &__MODULE__.handle_event/4,
+      nil
+    )
 
     # Attach to error events
     error_events = [
@@ -255,17 +253,15 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
       [:prismatic, :osint, :query, :exception]
     ]
 
-    Enum.each(error_events, fn event ->
-      :telemetry.attach(
-        "#{__MODULE__}-error-#{inspect(event)}",
-        event,
-        &handle_error_event/4,
-        nil
-      )
-    end)
+    :telemetry.attach_many(
+      "#{__MODULE__}-errors",
+      error_events,
+      &__MODULE__.handle_error_event/4,
+      nil
+    )
   end
 
-  defp handle_event(_event_name, measurements, metadata, _config) do
+  def handle_event(_event_name, measurements, metadata, _config) do
     # Skip if tables don't exist yet (during startup)
     unless table_exists?(@table_events) and table_exists?(@table_counters) do
       :ok
@@ -294,7 +290,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     end
   end
 
-  defp handle_error_event(_event_name, _measurements, metadata, _config) do
+  def handle_error_event(_event_name, _measurements, metadata, _config) do
     # Skip if tables don't exist yet (during startup)
     unless table_exists?(@table_events) and table_exists?(@table_counters) do
       :ok

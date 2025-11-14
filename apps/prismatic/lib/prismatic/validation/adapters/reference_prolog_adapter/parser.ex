@@ -7,10 +7,18 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Parser do
   - Rules: `valid_company(X) :- company(X, active)`
   - Variables: Start with uppercase or underscore
   - Atoms: Start with lowercase
+
+  ## Security
+
+  Uses validation to prevent atom table exhaustion from untrusted Prolog source code.
+  Limits predicate and atom names to reasonable lengths and formats.
   """
 
   @type fact :: {atom(), [term()]}
   @type rule :: {atom(), [term()], [fact()]}
+
+  # Maximum identifier length for user-defined predicates/atoms (prevents memory abuse)
+  @max_identifier_length 64
 
   @doc """
   Parse a fact string into internal representation.
@@ -33,7 +41,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Parser do
       String.contains?(fact_string, "(") ->
         case Regex.run(~r/^(\w+)\((.*)\)$/, fact_string) do
           [_, predicate, args_str] ->
-            predicate_atom = String.to_atom(predicate)
+            predicate_atom = validate_prolog_identifier!(predicate)
             args = if String.trim(args_str) == "", do: [], else: parse_args(args_str)
             {predicate_atom, args}
 
@@ -43,7 +51,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Parser do
 
       # just predicate (no args) - must be valid identifier
       Regex.match?(~r/^\w+$/, fact_string) ->
-        {String.to_atom(fact_string), []}
+        {validate_prolog_identifier!(fact_string), []}
 
       # Invalid syntax
       true ->
@@ -98,7 +106,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Parser do
     cond do
       # Variable (uppercase or underscore)
       Regex.match?(~r/^[A-Z_]/, term_str) ->
-        String.to_atom(term_str)
+        validate_prolog_identifier!(term_str)
 
       # Integer
       Regex.match?(~r/^\d+$/, term_str) ->
@@ -114,7 +122,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Parser do
 
       # Atom (lowercase)
       true ->
-        String.to_atom(term_str)
+        validate_prolog_identifier!(term_str)
     end
   end
 
@@ -143,5 +151,25 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Parser do
       # Add the last part
       if last_part != "", do: parts ++ [last_part], else: parts
     end)
+  end
+
+  # SECURITY: Validate and convert Prolog identifiers to atoms
+  # Ensures identifiers are reasonable and won't exhaust atom table
+  defp validate_prolog_identifier!(identifier) when is_binary(identifier) do
+    identifier = String.trim(identifier)
+
+    # Check length
+    if String.length(identifier) > @max_identifier_length do
+      raise ArgumentError,
+            "Prolog identifier too long (max #{@max_identifier_length}): #{String.slice(identifier, 0, 20)}..."
+    end
+
+    # Check format (alphanumeric + underscore only)
+    unless Regex.match?(~r/^[a-zA-Z_][a-zA-Z0-9_]*$/, identifier) do
+      raise ArgumentError, "Invalid Prolog identifier format: #{identifier}"
+    end
+
+    # Safe to convert - validated format and length
+    String.to_atom(identifier)
   end
 end

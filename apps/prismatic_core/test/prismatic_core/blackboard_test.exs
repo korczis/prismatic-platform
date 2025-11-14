@@ -552,6 +552,153 @@ defmodule Prismatic.BlackboardTest do
     end
   end
 
+  describe "put/3 - Legacy API storage operations" do
+    test "puts value successfully with atom namespace and key" do
+      assert {:ok, frame_id} = Blackboard.put(:test_namespace, :test_key, %{data: "test_value"})
+      assert is_binary(frame_id)
+      assert frame_id == "test_namespace:test_key"
+    end
+
+    test "puts simple value" do
+      assert {:ok, frame_id} = Blackboard.put(:simple, :value, "simple_string")
+      assert frame_id == "simple:value"
+    end
+
+    test "puts complex nested map value" do
+      complex_value = %{
+        level1: %{
+          level2: %{
+            data: [1, 2, 3],
+            metadata: %{timestamp: DateTime.utc_now()}
+          }
+        }
+      }
+
+      assert {:ok, frame_id} = Blackboard.put(:complex, :data, complex_value)
+      assert frame_id == "complex:data"
+    end
+
+    test "puts list value" do
+      list_value = [1, 2, 3, %{nested: "value"}]
+      assert {:ok, frame_id} = Blackboard.put(:list, :data, list_value)
+      assert frame_id == "list:data"
+    end
+
+    test "puts nil value" do
+      assert {:ok, frame_id} = Blackboard.put(:nil_test, :data, nil)
+      assert frame_id == "nil_test:data"
+    end
+
+    test "puts atom value" do
+      assert {:ok, frame_id} = Blackboard.put(:atom_test, :data, :some_atom)
+      assert frame_id == "atom_test:data"
+    end
+
+    test "puts number value" do
+      assert {:ok, frame_id} = Blackboard.put(:number_test, :data, 42)
+      assert frame_id == "number_test:data"
+    end
+
+    test "puts boolean value" do
+      assert {:ok, true_frame} = Blackboard.put(:bool_test, :true_data, true)
+      assert {:ok, false_frame} = Blackboard.put(:bool_test, :false_data, false)
+      assert true_frame == "bool_test:true_data"
+      assert false_frame == "bool_test:false_data"
+    end
+
+    test "multiple puts with same namespace different keys" do
+      assert {:ok, frame1} = Blackboard.put(:shared, :key1, "value1")
+      assert {:ok, frame2} = Blackboard.put(:shared, :key2, "value2")
+      assert frame1 == "shared:key1"
+      assert frame2 == "shared:key2"
+      assert frame1 != frame2
+    end
+
+    test "multiple puts with different namespaces same key" do
+      assert {:ok, frame1} = Blackboard.put(:namespace1, :shared_key, "value1")
+      assert {:ok, frame2} = Blackboard.put(:namespace2, :shared_key, "value2")
+      assert frame1 == "namespace1:shared_key"
+      assert frame2 == "namespace2:shared_key"
+      assert frame1 != frame2
+    end
+
+    test "puts large data structure" do
+      large_data = %{
+        entries: Enum.map(1..1000, fn i ->
+          {:"key_#{i}", %{index: i, data: String.duplicate("data", 10)}}
+        end) |> Map.new()
+      }
+
+      assert {:ok, frame_id} = Blackboard.put(:large, :dataset, large_data)
+      assert frame_id == "large:dataset"
+    end
+
+    test "concurrent put operations" do
+      tasks = for i <- 1..50 do
+        Task.async(fn ->
+          Blackboard.put(:concurrent, :"key_#{i}", %{index: i, timestamp: DateTime.utc_now()})
+        end)
+      end
+
+      results = Task.await_many(tasks)
+
+      # All should succeed and return proper frame IDs
+      assert Enum.all?(results, fn
+        {:ok, frame_id} when is_binary(frame_id) -> String.starts_with?(frame_id, "concurrent:key_")
+        _ -> false
+      end)
+
+      # All frame IDs should be unique
+      frame_ids = Enum.map(results, fn {:ok, frame_id} -> frame_id end)
+      assert length(frame_ids) == length(Enum.uniq(frame_ids))
+    end
+
+    test "put with blackboard unavailable returns proper tuple" do
+      # The put function should still return {:ok, frame_id} even when
+      # blackboard is unavailable (stub mode)
+      assert {:ok, frame_id} = Blackboard.put(:unavailable_test, :key, "value")
+      assert frame_id == "unavailable_test:key"
+    end
+
+    test "return value format matches coordinator expectations" do
+      # This test specifically validates the bug fix for CaseClauseError
+      # The coordinator expects {:ok, result} | {:error, reason} tuples, not :ok atoms
+      result = Blackboard.put(:coordinator_test, :validation, %{test: "data"})
+
+      # Must be a tuple starting with :ok or :error
+      assert is_tuple(result)
+      assert elem(result, 0) in [:ok, :error]
+
+      case result do
+        {:ok, frame_id} ->
+          assert is_binary(frame_id)
+          assert frame_id == "coordinator_test:validation"
+        {:error, _reason} ->
+          # Error is also acceptable
+          :ok
+      end
+    end
+  end
+
+  describe "get/2 - Legacy API retrieval operations" do
+    test "gets value with atom namespace and key returns nil (stub behavior)" do
+      # The get function should return nil for non-existent values in stub mode
+      assert nil == Blackboard.get(:test_namespace, :test_key)
+    end
+
+    test "gets value after put returns nil (stub behavior)" do
+      # In stub mode, put succeeds but get returns nil since there's no actual storage
+      assert {:ok, _frame_id} = Blackboard.put(:get_test, :key, "value")
+      assert nil == Blackboard.get(:get_test, :key)
+    end
+
+    test "get with various namespace/key combinations" do
+      assert nil == Blackboard.get(:namespace1, :key1)
+      assert nil == Blackboard.get(:namespace2, :key2)
+      assert nil == Blackboard.get(:long_namespace_name, :long_key_name)
+    end
+  end
+
   describe "Edge cases and error handling" do
     test "handles nil frame_id gracefully in get_frame" do
       # get_frame/1 in stub doesn't have guard, accepts any value

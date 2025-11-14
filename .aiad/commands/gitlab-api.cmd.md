@@ -11,7 +11,7 @@ Interact with GitLab API for automation, integration, and programmatic repositor
 
 ## Command Specification
 
-```yaml
+```command-spec yaml
 command-spec:
   name: gitlab-api
   version: 1.0.0

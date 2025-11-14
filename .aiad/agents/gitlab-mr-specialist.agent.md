@@ -39,7 +39,7 @@ Expert in GitLab merge request workflows, code review automation, approval rules
 
 ## Agent Specification
 
-```yaml
+```agent-spec yaml
 agent-spec:
   name: gitlab-mr-specialist
   version: 1.0.0

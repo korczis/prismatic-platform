@@ -317,6 +317,7 @@ defmodule Prismatic.Reasoning.EngineTest do
 
   defp node_content do
     let [key <- utf8(), value <- utf8()] do
+      # TEST SAFETY: Property-based testing generator - bounded by PropCheck framework
       %{String.to_atom(key) => value}
     end
   end

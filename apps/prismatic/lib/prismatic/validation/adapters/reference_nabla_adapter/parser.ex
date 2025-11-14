@@ -45,7 +45,15 @@ defmodule Prismatic.Validation.Adapters.ReferenceNablaAdapter.Parser do
 
         case String.split(claim_string, pattern, parts: 2) do
           [subject, proposition] ->
-            {String.trim(subject), String.to_atom(modality), String.trim(proposition)}
+            # SECURITY: Map string to whitelisted atom to prevent atom table exhaustion
+            modality_atom =
+              case modality do
+                "knows" -> :knows
+                "believes" -> :believes
+                "doubts" -> :doubts
+              end
+
+            {String.trim(subject), modality_atom, String.trim(proposition)}
 
           _ ->
             raise ArgumentError, "Invalid claim format: #{claim_string}"
