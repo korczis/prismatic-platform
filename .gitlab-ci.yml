@@ -11,8 +11,8 @@ stages:
 
 variables:
   MIX_ENV: "test"
-  ELIXIR_VERSION: "1.16.2-otp-26"
-  ERLANG_VERSION: "26.2.5"
+  ELIXIR_VERSION: "1.17-otp-27"
+  ERLANG_VERSION: "27"
   NODE_VERSION: "20.14.0"
   POSTGRES_DB: "prismatic_test"
   POSTGRES_USER: "postgres"
@@ -20,7 +20,7 @@ variables:
   POSTGRES_HOST: "postgres"
 
 default:
-  image: elixir:1.16-otp-26
+  image: elixir:1.17-otp-27
   before_script:
     - apt-get update -y && apt-get install -y curl git make gcc g++ build-essential
     - mix local.hex --force
