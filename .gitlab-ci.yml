@@ -226,7 +226,7 @@ quality:gates:summary:
 test:unit:
   stage: test
   services:
-    - name: postgres:14
+    - name: timescale/timescaledb:latest-pg17
       alias: postgres
     - name: getmeili/meilisearch:v1.5
       alias: meilisearch
@@ -262,7 +262,7 @@ test:unit:
 test:integration:
   stage: test
   services:
-    - name: postgres:14
+    - name: timescale/timescaledb:latest-pg17
       alias: postgres
     - name: getmeili/meilisearch:v1.5
       alias: meilisearch
