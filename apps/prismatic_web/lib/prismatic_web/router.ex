@@ -384,12 +384,15 @@ defmodule PrismaticWeb.Router do
 
     # Investigation Platform - Case Management & Multi-Tenant Architecture
     live "/investigations/cases", InvestigationCaseDashboardLive, :index
-    live "/investigations/cases/:case_id", InvestigationCaseDetailLive, :show
+    live "/investigations/cases/:case_id", CaseDetailLive, :show
     live "/investigations/cases/:case_id/workflow", InvestigationCaseDetailLive, :workflow
     live "/investigations/cases/:case_id/sources", InvestigationCaseDetailLive, :sources
     live "/investigations/cases/:case_id/graph", InvestigationCaseDetailLive, :graph
     live "/investigations/cases/:case_id/evidence", InvestigationCaseDetailLive, :evidence
     live "/investigations/cases/:case_id/legal", InvestigationCaseDetailLive, :legal
+
+    # Investigation Platform - Epistemic Run Progress Monitoring
+    live "/investigations/runs/:run_id", RunProgressLive, :show
 
     # Investigation Platform - Source Template Registry
     live "/investigations/sources/templates", SourceTemplateLibraryLive, :index

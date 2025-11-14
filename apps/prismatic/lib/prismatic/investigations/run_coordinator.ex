@@ -7,6 +7,16 @@ defmodule Prismatic.Investigations.RunCoordinator do
   - Agent society activation and coordination
   - Progress tracking and real-time updates
   - Error recovery and graceful degradation
+  - MCP context management and agent result aggregation
+
+  ## State Machine
+
+  The coordinator manages run progression through these phases:
+  - `:init` (pending) → `:osint_collection` (collecting)
+  - → `:ir_analysis` (analyzing) → `:quality_validation` (validating)
+  - → `:report_synthesis` (synthesizing) → `:complete` (completed)
+
+  Terminal states: `:failed`, `:cancelled`
 
   ## Usage
 
@@ -19,12 +29,25 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
       # Complete run
       RunCoordinator.complete(pid)
+
+  ## MCP Integration
+
+  Coordinates agents via MCP blackboard:
+  - Creates blackboard context on init
+  - Broadcasts phase transitions via Phoenix.PubSub
+  - Aggregates IRResults from agent outputs
   """
 
   use GenServer
   require Logger
 
-  alias Prismatic.Investigations.{Storage, StateMachine}
+  alias Prismatic.Investigations
+  alias Prismatic.Investigations.StateMachine
+  alias Prismatic.Investigations.AgentSelector
+  alias Prismatic.Investigations.MCPContextManager
+  alias Prismatic.Investigations.PhaseExecutor
+
+  @vsn "1.0.0"
 
   @type run_id :: Ecto.UUID.t()
   @type phase ::
@@ -39,8 +62,12 @@ defmodule Prismatic.Investigations.RunCoordinator do
           current_phase: phase(),
           completion_pct: integer(),
           agents_active: [String.t()],
+          agents_completed: [String.t()],
+          artifacts_collected: integer(),
+          mcp_context: map(),
           started_at: DateTime.t(),
-          errors: [map()]
+          errors: [map()],
+          version: String.t()
         }
 
   ## Client API
@@ -60,6 +87,19 @@ defmodule Prismatic.Investigations.RunCoordinator do
   end
 
   @doc """
+  Start a new run with full initialization.
+
+  ## Examples
+
+      iex> RunCoordinator.start_run(run_id)
+      {:ok, %{run_id: run_id, phase: :osint_collection, ...}}
+  """
+  @spec start_run(run_id()) :: {:ok, map()} | {:error, term()}
+  def start_run(run_id) do
+    GenServer.call(via_tuple(run_id), :start_run)
+  end
+
+  @doc """
   Execute specific phase of the run.
 
   ## Examples
@@ -70,6 +110,32 @@ defmodule Prismatic.Investigations.RunCoordinator do
   @spec execute_phase(pid(), phase()) :: :ok | {:error, term()}
   def execute_phase(pid, phase) do
     GenServer.call(pid, {:execute_phase, phase})
+  end
+
+  @doc """
+  Advance to next phase in state machine progression.
+
+  ## Examples
+
+      iex> RunCoordinator.advance_phase(pid, %{agents_active: ["osint-1"]})
+      {:ok, :osint_collection}
+  """
+  @spec advance_phase(pid(), map()) :: {:ok, phase()} | {:error, term()}
+  def advance_phase(pid, progress_data \\ %{}) do
+    GenServer.call(pid, {:advance_phase, progress_data})
+  end
+
+  @doc """
+  Handle agent response (IRResult) from MCP agent.
+
+  ## Examples
+
+      iex> RunCoordinator.handle_agent_response(pid, "osint-1", %{...})
+      :ok
+  """
+  @spec handle_agent_response(pid(), String.t(), map()) :: :ok | {:error, term()}
+  def handle_agent_response(pid, agent_id, result_data) do
+    GenServer.cast(pid, {:agent_response, agent_id, result_data})
   end
 
   @doc """
@@ -108,7 +174,20 @@ defmodule Prismatic.Investigations.RunCoordinator do
   """
   @spec fail(pid(), String.t()) :: :ok
   def fail(pid, error_message) do
-    GenServer.cast(pid, {:fail, error_message})
+    GenServer.call(pid, {:fail, error_message})
+  end
+
+  @doc """
+  Get current run status and state.
+
+  ## Examples
+
+      iex> RunCoordinator.get_run_status(pid)
+      {:ok, %{run_id: "...", phase: :collecting, completion: 50, ...}}
+  """
+  @spec get_run_status(pid()) :: {:ok, map()} | {:error, term()}
+  def get_run_status(pid) do
+    GenServer.call(pid, :get_status)
   end
 
   ## Server Callbacks
@@ -119,28 +198,126 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
     started_at = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    # Mark run as started in storage with initialized status
-    {:ok, _run} =
-      Storage.update_run_progress(
-        run_id,
-        :init,
-        0,
-        %{started_at: started_at}
-      )
+    # Fetch run from database (get_run! will raise if not found)
+    try do
+      _run = Investigations.get_run!(run_id)
 
-    state = %{
-      run_id: run_id,
-      current_phase: :init,
-      completion_pct: 0,
-      agents_active: [],
-      started_at: started_at,
-      errors: []
+      state = %{
+        run_id: run_id,
+        current_phase: :init,
+        completion_pct: 0,
+        agents_active: [],
+        agents_completed: [],
+        artifacts_collected: 0,
+        mcp_context: %{},
+        started_at: started_at,
+        errors: [],
+        version: "1.0.0"
+      }
+
+      # Use handle_continue for async initialization
+      {:ok, state, {:continue, :initialize_run}}
+    rescue
+      Ecto.NoResultsError ->
+        Logger.error("Run not found: #{run_id}")
+        {:stop, :run_not_found}
+    end
+  end
+
+  @impl true
+  def handle_continue(:initialize_run, state) do
+    Logger.info("Initializing run: #{state.run_id}")
+
+    # Create MCP blackboard context for agent coordination
+    blackboard_key = "epistemic_run:#{state.run_id}"
+
+    mcp_context = %{
+      blackboard_key: blackboard_key,
+      society_id: "osint-society",
+      run_metadata: %{
+        run_id: state.run_id,
+        started_at: state.started_at
+      }
     }
 
-    # Schedule initial phase execution
-    send(self(), :initialize_run)
+    # Update state with MCP context
+    updated_state = %{state | mcp_context: mcp_context}
 
-    {:ok, state}
+    # Update run in database with MCP context
+    run = Investigations.get_run!(state.run_id)
+
+    run
+    |> Prismatic.Investigations.EpistemicRun.set_mcp_context(mcp_context)
+    |> Prismatic.Repo.update()
+
+    # Broadcast initialization
+    broadcast_phase_change(updated_state, :init, :osint_collection)
+
+    # Auto-advance to first phase
+    send(self(), :auto_advance_phase)
+
+    {:noreply, updated_state}
+  end
+
+  @impl true
+  def handle_call(:start_run, _from, state) do
+    Logger.info("Starting run: #{state.run_id}")
+
+    run = Investigations.get_run!(state.run_id)
+
+    # Select agents based on case identifier type
+    case_record = Investigations.get_case!(run.case_id)
+
+    agents =
+      case AgentSelector.select_agents(case_record) do
+        {:ok, selected_agents} ->
+          Logger.info("Selected #{length(selected_agents)} agents: #{inspect(selected_agents)}")
+          selected_agents
+
+        {:error, reason} ->
+          Logger.error("Agent selection failed: #{inspect(reason)}, using default agents")
+          AgentSelector.reasoning_agents()
+      end
+
+    # Create MCP context with selected agents
+    mcp_options = %{
+      identifier: case_record.identifier,
+      identifier_type: case_record.identifier_type,
+      agents: agents,
+      priority: case_record.priority
+    }
+
+    {:ok, mcp_context} = MCPContextManager.create_context(state.run_id, mcp_options)
+
+    # Update state with MCP context and agents
+    updated_state = %{
+      state
+      | mcp_context: mcp_context,
+        agents_active: Enum.map(agents, &Atom.to_string/1)
+    }
+
+    # Update database to initializing with MCP context
+    {:ok, _updated_run} =
+      run
+      |> Prismatic.Investigations.EpistemicRun.start()
+      |> Prismatic.Investigations.EpistemicRun.set_mcp_context(mcp_context)
+      |> Prismatic.Repo.update()
+
+    # Broadcast initialization
+    MCPContextManager.broadcast_phase(state.run_id, :init, :osint_collection, mcp_context)
+
+    # Advance to collecting phase automatically
+    send(self(), {:execute_phase, :osint_collection})
+
+    result = %{
+      run_id: updated_state.run_id,
+      phase: :init,
+      started_at: updated_state.started_at,
+      mcp_context: mcp_context,
+      agents: agents
+    }
+
+    {:reply, {:ok, result}, updated_state}
   end
 
   @impl true
@@ -153,16 +330,36 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
     case StateMachine.validate_transition(current_status, target_status) do
       :ok ->
-        # Update storage with new phase (Storage expects phase, not status)
-        {:ok, _run} =
-          Storage.update_run_progress(
-            state.run_id,
-            phase,
-            state.completion_pct,
-            %{agents_active: state.agents_active}
-          )
+        # Calculate completion percentage based on phase
+        completion_pct = StateMachine.phase_completion(phase)
 
-        new_state = %{state | current_phase: phase}
+        # Update database
+        run = Investigations.get_run!(state.run_id)
+
+        {:ok, _run} =
+          run
+          |> Prismatic.Investigations.EpistemicRun.update_progress(
+            phase,
+            completion_pct,
+            %{
+              agents_active: state.agents_active,
+              agents_completed: state.agents_completed,
+              artifacts_collected: state.artifacts_collected
+            }
+          )
+          |> Prismatic.Repo.update()
+
+        # Broadcast phase change (both internal and MCP)
+        broadcast_phase_change(state, state.current_phase, phase)
+
+        MCPContextManager.broadcast_phase(
+          state.run_id,
+          state.current_phase,
+          phase,
+          state.mcp_context
+        )
+
+        new_state = %{state | current_phase: phase, completion_pct: completion_pct}
         {:reply, :ok, new_state}
 
       {:error, reason} ->
@@ -175,56 +372,209 @@ defmodule Prismatic.Investigations.RunCoordinator do
   end
 
   @impl true
-  def handle_call(:complete, _from, state) do
-    Logger.info("Completing run: #{state.run_id}")
+  def handle_call({:advance_phase, progress_data}, _from, state) do
+    Logger.info("Advancing phase for run: #{state.run_id}")
 
-    case Storage.complete_run(state.run_id) do
-      {:ok, _run} ->
-        {:stop, :normal, :ok, state}
+    case StateMachine.next_phase(state.current_phase) do
+      {:ok, next_phase} ->
+        # Update state with progress data
+        updated_state =
+          state
+          |> update_state_with_progress(progress_data)
+
+        # Execute the phase transition
+        case handle_call({:execute_phase, next_phase}, nil, updated_state) do
+          {:reply, :ok, final_state} ->
+            # Execute phase logic after successful transition
+            execute_phase_async(final_state.run_id, next_phase, final_state)
+            {:reply, {:ok, next_phase}, final_state}
+
+          {:reply, error, final_state} ->
+            {:reply, error, final_state}
+        end
+
+      {:error, :final_phase} ->
+        # Already at final phase, complete the run
+        handle_call(:complete, nil, state)
 
       {:error, reason} = error ->
-        Logger.error("Failed to complete run: #{inspect(reason)}")
+        Logger.error("Cannot advance phase: #{inspect(reason)}")
         {:reply, error, state}
     end
   end
 
   @impl true
-  def handle_cast({:update_progress, completion_pct, extra_data}, state) do
-    agents_active = Map.get(extra_data, :agents_active, state.agents_active)
+  def handle_call(:get_status, _from, state) do
+    status = %{
+      run_id: state.run_id,
+      current_phase: state.current_phase,
+      completion_pct: state.completion_pct,
+      agents_active: state.agents_active,
+      agents_completed: state.agents_completed,
+      artifacts_collected: state.artifacts_collected,
+      started_at: state.started_at,
+      errors: state.errors,
+      mcp_context: state.mcp_context
+    }
 
-    # Update storage with real-time broadcasting
-    {:ok, _run} =
-      Storage.update_run_progress(
-        state.run_id,
-        state.current_phase,
-        completion_pct,
-        %{agents_active: agents_active}
-      )
-
-    new_state = %{state | completion_pct: completion_pct, agents_active: agents_active}
-
-    {:noreply, new_state}
+    {:reply, {:ok, status}, state}
   end
 
   @impl true
-  def handle_cast({:fail, error_message}, state) do
+  def handle_call({:fail, error_message}, _from, state) do
     Logger.error("Run failed: #{error_message}")
 
-    # Mark run as failed in storage
-    # TODO(PLAT-001): Implement Storage.fail_run/2 [priority:high]
-    # For now, just log and stop
+    run = Investigations.get_run!(state.run_id)
+
+    {:ok, _run} =
+      run
+      |> Prismatic.Investigations.EpistemicRun.fail(error_message)
+      |> Prismatic.Repo.update()
 
     new_state = %{
       state
       | errors: [%{message: error_message, timestamp: DateTime.utc_now()} | state.errors]
     }
 
-    {:stop, :shutdown, new_state}
+    # Cleanup MCP context
+    MCPContextManager.cleanup_context(state.run_id)
+
+    # Broadcast failure
+    broadcast_run_failed(new_state, error_message)
+
+    {:stop, :normal, :ok, new_state}
   end
 
   @impl true
-  def handle_info(:initialize_run, state) do
-    Logger.info("Initializing run: #{state.run_id}")
+  def handle_call(:complete, _from, state) do
+    Logger.info("Completing run: #{state.run_id}")
+
+    run = Investigations.get_run!(state.run_id)
+
+    {:ok, _run} =
+      run
+      |> Prismatic.Investigations.EpistemicRun.complete()
+      |> Prismatic.Repo.update()
+
+    # Cleanup MCP context
+    MCPContextManager.cleanup_context(state.run_id)
+
+    # Broadcast completion
+    broadcast_run_completed(state)
+
+    {:stop, :normal, :ok, state}
+  end
+
+  @impl true
+  def handle_cast({:update_progress, completion_pct, extra_data}, state) do
+    agents_active = Map.get(extra_data, :agents_active, state.agents_active)
+    agents_completed = Map.get(extra_data, :agents_completed, state.agents_completed)
+    artifacts_collected = Map.get(extra_data, :artifacts_collected, state.artifacts_collected)
+
+    # Update database
+    run = Investigations.get_run!(state.run_id)
+
+    {:ok, _run} =
+      run
+      |> Prismatic.Investigations.EpistemicRun.update_progress(
+        state.current_phase,
+        completion_pct,
+        %{
+          agents_active: agents_active,
+          agents_completed: agents_completed,
+          artifacts_collected: artifacts_collected
+        }
+      )
+      |> Prismatic.Repo.update()
+
+    # Broadcast progress update
+    broadcast_progress_update(state, completion_pct)
+
+    new_state = %{
+      state
+      | completion_pct: completion_pct,
+        agents_active: agents_active,
+        agents_completed: agents_completed,
+        artifacts_collected: artifacts_collected
+    }
+
+    {:noreply, new_state}
+  end
+
+  @impl true
+  def handle_cast({:agent_response, agent_id, result_data}, state) do
+    Logger.info("Received agent response from #{agent_id}")
+
+    # Create IRResult in database
+    case Investigations.create_ir_result(
+           Map.merge(result_data, %{
+             run_id: state.run_id,
+             agent_id: agent_id
+           })
+         ) do
+      {:ok, _ir_result} ->
+        # Update agents_completed if not already present
+        agents_completed =
+          if agent_id in state.agents_completed do
+            state.agents_completed
+          else
+            [agent_id | state.agents_completed]
+          end
+
+        # Remove from agents_active
+        agents_active = List.delete(state.agents_active, agent_id)
+
+        # Increment artifacts count
+        artifacts_collected = state.artifacts_collected + 1
+
+        updated_state = %{
+          state
+          | agents_completed: agents_completed,
+            agents_active: agents_active,
+            artifacts_collected: artifacts_collected
+        }
+
+        # Broadcast artifact received
+        broadcast_artifact_received(updated_state, agent_id)
+
+        {:noreply, updated_state}
+
+      {:error, reason} ->
+        Logger.error("Failed to create IRResult: #{inspect(reason)}")
+
+        error = %{
+          agent_id: agent_id,
+          reason: reason,
+          timestamp: DateTime.utc_now()
+        }
+
+        {:noreply, %{state | errors: [error | state.errors]}}
+    end
+  end
+
+  @impl true
+  def handle_cast(:auto_advance, state) do
+    Logger.info("Auto-advancing to next phase for run: #{state.run_id}")
+
+    case handle_call({:advance_phase, %{}}, nil, state) do
+      {:reply, {:ok, _next_phase}, new_state} ->
+        {:noreply, new_state}
+
+      {:reply, {:error, reason}, new_state} ->
+        Logger.error("Auto-advance failed: #{inspect(reason)}")
+        {:noreply, new_state}
+
+      {:reply, :ok, new_state} ->
+        {:noreply, new_state}
+
+      {:stop, :normal, :ok, new_state} ->
+        {:noreply, new_state}
+    end
+  end
+
+  @impl true
+  def handle_info(:auto_advance_phase, state) do
+    Logger.info("Auto-advancing to first phase for run: #{state.run_id}")
 
     # Transition to OSINT collection phase
     send(self(), {:execute_phase, :osint_collection})
@@ -234,44 +584,269 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
   @impl true
   def handle_info({:execute_phase, phase}, state) do
-    Logger.info("Executing phase #{phase} for run: #{state.run_id}")
+    Logger.info("Executing phase #{phase} (async) for run: #{state.run_id}")
 
-    # Convert phases to statuses for state machine validation
-    current_status = StateMachine.phase_to_status(state.current_phase)
-    target_status = StateMachine.phase_to_status(phase)
-
-    case StateMachine.validate_transition(current_status, target_status) do
-      :ok ->
-        # Update storage with new phase (Storage expects phase, not status)
-        {:ok, _run} =
-          Storage.update_run_progress(
-            state.run_id,
-            phase,
-            state.completion_pct,
-            %{agents_active: state.agents_active}
-          )
-
-        new_state = %{state | current_phase: phase}
+    # Use synchronous handle_call internally
+    case handle_call({:execute_phase, phase}, nil, state) do
+      {:reply, :ok, new_state} ->
         {:noreply, new_state}
 
-      {:error, reason} ->
-        Logger.error(
-          "Invalid phase transition #{current_status} -> #{target_status}: #{inspect(reason)}"
-        )
+      {:reply, {:error, reason}, new_state} ->
+        Logger.error("Failed to execute phase #{phase}: #{inspect(reason)}")
 
-        {:noreply, %{state | errors: [%{phase: phase, reason: reason} | state.errors]}}
+        error = %{
+          phase: phase,
+          reason: reason,
+          timestamp: DateTime.utc_now()
+        }
+
+        {:noreply, %{new_state | errors: [error | new_state.errors]}}
     end
   end
 
   @impl true
   def terminate(reason, state) do
     Logger.info("RunCoordinator terminating for run #{state.run_id}: #{inspect(reason)}")
+
+    # Cleanup: Cancel any pending MCP operations if needed
+    # For now, just log termination
+
     :ok
+  end
+
+  @impl true
+  def code_change("1.0.0", state, _extra) do
+    # No changes needed for version 1.0.0
+    {:ok, state}
+  end
+
+  @impl true
+  def code_change(old_vsn, state, _extra) do
+    Logger.info("Hot-swapping RunCoordinator from version #{old_vsn}")
+
+    # Default migration: add new fields with defaults
+    migrated_state =
+      state
+      |> Map.put_new(:agents_completed, [])
+      |> Map.put_new(:artifacts_collected, 0)
+      |> Map.put_new(:mcp_context, %{})
+      |> Map.put_new(:version, "1.0.0")
+
+    {:ok, migrated_state}
   end
 
   ## Private Functions
 
+  @spec via_tuple(run_id()) :: {:via, Registry, {Prismatic.Investigations.Registry, run_id()}}
   defp via_tuple(run_id) do
     {:via, Registry, {Prismatic.Investigations.Registry, run_id}}
+  end
+
+  @spec update_state_with_progress(state(), map()) :: state()
+  defp update_state_with_progress(state, progress_data) do
+    state
+    |> Map.merge(%{
+      agents_active: Map.get(progress_data, :agents_active, state.agents_active),
+      agents_completed: Map.get(progress_data, :agents_completed, state.agents_completed),
+      artifacts_collected: Map.get(progress_data, :artifacts_collected, state.artifacts_collected)
+    })
+  end
+
+  @spec broadcast_phase_change(state(), phase(), phase()) :: :ok
+  defp broadcast_phase_change(state, from_phase, to_phase) do
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "epistemic_run:#{state.run_id}",
+      {:phase_change, %{run_id: state.run_id, from: from_phase, to: to_phase}}
+    )
+
+    # Also broadcast to general topic
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "epistemic_runs",
+      {:phase_change, state.run_id, from_phase, to_phase}
+    )
+
+    :ok
+  end
+
+  @spec broadcast_progress_update(state(), integer()) :: :ok
+  defp broadcast_progress_update(state, completion_pct) do
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "epistemic_run:#{state.run_id}",
+      {:progress_update,
+       %{
+         run_id: state.run_id,
+         phase: state.current_phase,
+         completion_pct: completion_pct,
+         agents_active: state.agents_active,
+         artifacts_collected: state.artifacts_collected
+       }}
+    )
+
+    :ok
+  end
+
+  @spec broadcast_artifact_received(state(), String.t()) :: :ok
+  defp broadcast_artifact_received(state, agent_id) do
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "epistemic_run:#{state.run_id}",
+      {:artifact_received,
+       %{
+         run_id: state.run_id,
+         agent_id: agent_id,
+         artifacts_collected: state.artifacts_collected
+       }}
+    )
+
+    :ok
+  end
+
+  @spec broadcast_run_completed(state()) :: :ok
+  defp broadcast_run_completed(state) do
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "epistemic_run:#{state.run_id}",
+      {:run_completed,
+       %{
+         run_id: state.run_id,
+         agents_completed: state.agents_completed,
+         artifacts_collected: state.artifacts_collected
+       }}
+    )
+
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "epistemic_runs",
+      {:run_completed, state.run_id}
+    )
+
+    :ok
+  end
+
+  @spec broadcast_run_failed(state(), String.t()) :: :ok
+  defp broadcast_run_failed(state, error_message) do
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "epistemic_run:#{state.run_id}",
+      {:run_failed, %{run_id: state.run_id, error: error_message}}
+    )
+
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "epistemic_runs",
+      {:run_failed, state.run_id, error_message}
+    )
+
+    :ok
+  end
+
+  @spec execute_phase_async(run_id(), phase(), state()) :: :ok
+  defp execute_phase_async(run_id, phase, state) do
+    Logger.info("Executing phase #{phase} asynchronously for run: #{run_id}")
+
+    # Get run and case data
+    run = Investigations.get_run!(run_id)
+    case_record = Investigations.get_case!(run.case_id)
+
+    # Build phase options
+    phase_opts = %{
+      identifier: case_record.identifier,
+      identifier_type: case_record.identifier_type,
+      case_id: case_record.id,
+      agents: state.agents_active |> Enum.map(&String.to_existing_atom/1),
+      reasoning_agents: [:risk_intelligence_commander, :identity_intelligence_commander],
+      priority: case_record.priority
+    }
+
+    # Execute phase in background
+    Task.start(fn ->
+      try do
+        result =
+          case phase do
+            :osint_collection ->
+              PhaseExecutor.execute_osint_collection(run_id, phase_opts)
+
+            :ir_analysis ->
+              # Fetch OSINT results first
+              osint_results = Investigations.list_ir_results(run_id, artifact_type: :osint_data)
+              PhaseExecutor.execute_ir_analysis(run_id, osint_results, phase_opts)
+
+            :quality_validation ->
+              all_results = Investigations.list_ir_results(run_id)
+              PhaseExecutor.execute_quality_validation(run_id, all_results, phase_opts)
+
+            :report_synthesis ->
+              all_results = Investigations.list_ir_results(run_id)
+              PhaseExecutor.execute_report_synthesis(run_id, all_results, phase_opts)
+
+            _ ->
+              Logger.warning("Unknown phase for execution: #{phase}")
+              {:ok, []}
+          end
+
+        case result do
+          {:ok, _data} ->
+            Logger.info("Phase #{phase} execution completed successfully for run: #{run_id}")
+
+            # Auto-advance to next phase if not complete
+            if phase != :report_synthesis do
+              via = via_tuple(run_id)
+
+              case GenServer.whereis(via) do
+                nil ->
+                  Logger.warning(
+                    "RunCoordinator not found for run: #{run_id}, cannot auto-advance"
+                  )
+
+                pid ->
+                  GenServer.cast(pid, :auto_advance)
+              end
+            else
+              # Report synthesis complete, mark run as complete
+              via = via_tuple(run_id)
+
+              case GenServer.whereis(via) do
+                nil ->
+                  Logger.warning("RunCoordinator not found for run: #{run_id}")
+
+                pid ->
+                  GenServer.call(pid, :complete)
+              end
+            end
+
+          {:error, reason} ->
+            Logger.error("Phase #{phase} execution failed for run: #{run_id}: #{inspect(reason)}")
+
+            # Fail the run
+            via = via_tuple(run_id)
+
+            case GenServer.whereis(via) do
+              nil ->
+                Logger.warning("RunCoordinator not found for run: #{run_id}, cannot fail run")
+
+              pid ->
+                GenServer.call(pid, {:fail, "Phase #{phase} failed: #{inspect(reason)}"})
+            end
+        end
+      rescue
+        error ->
+          Logger.error("Phase #{phase} execution crashed for run: #{run_id}: #{inspect(error)}")
+
+          via = via_tuple(run_id)
+
+          case GenServer.whereis(via) do
+            nil ->
+              Logger.warning("RunCoordinator not found for run: #{run_id}")
+
+            pid ->
+              GenServer.call(pid, {:fail, "Phase #{phase} crashed: #{inspect(error)}"})
+          end
+      end
+    end)
+
+    :ok
   end
 end

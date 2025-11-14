@@ -92,6 +92,9 @@ defmodule Prismatic.Application do
           PrismaticAgents.Orchestrator,
           Prismatic.Agents.Mendel,
 
+          # INVESTIGATIONS: OSINT-only E2E MVP - Epistemic Investigation Pipeline
+          Prismatic.Investigations.Supervisor,
+
           # MYCELIUM: Epistemic Graph & Coherence System - The Memory Substrate
           Prismatic.Societies.RepairQueue,
           Prismatic.Societies.RepairSociety,

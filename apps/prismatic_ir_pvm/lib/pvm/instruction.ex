@@ -1,0 +1,299 @@
+defmodule PVM.Instruction do
+  @moduledoc """
+  PVM (Program Verifiable Model) instruction definition.
+
+  PVM instructions are the executable "bytecode" compiled from IR nodes.
+  Each instruction represents a single atomic operation that can be:
+  - Validated before execution
+  - Executed deterministically
+  - Logged for audit trail
+  - Replayed for debugging
+
+  ## Instruction Types
+
+  - `:read_data` - Fetch data from external source (maps to IR :input nodes)
+  - `:transform` - Process data through function/agent (maps to IR :transform nodes)
+  - `:aggregate` - Combine multiple inputs (maps to IR :aggregate nodes)
+  - `:write_data` - Persist data or trigger side effect (maps to IR :side_effect nodes)
+  - `:write_output` - Write final output data (maps to IR :output nodes)
+  - `:branch` - Conditional execution (compiled from guards)
+  - `:call_tool` - Call MCP server tool
+  - `:parallel_begin` - Start parallel execution group
+  - `:parallel_end` - End parallel execution group
+  - `:log` - Log message for audit trail
+  - `:assert` - Runtime assertion
+
+  ## Instruction Structure
+
+  Each instruction has:
+  - `op` - Operation type (one of the types above)
+  - `id` - Unique instruction ID (for debugging/logging)
+  - `node_id` - Original IR node ID (for traceability)
+  - `args` - Operation-specific arguments
+  - `inputs` - List of input register names
+  - `outputs` - List of output register names
+  - `metadata` - Additional metadata (tags, constraints, etc.)
+  """
+
+  @enforce_keys [:op, :id, :node_id, :args, :inputs, :outputs]
+  defstruct [:op, :id, :node_id, :args, :inputs, :outputs, :metadata]
+
+  @type op ::
+          :read_data
+          | :transform
+          | :aggregate
+          | :write_data
+          | :write_output
+          | :branch
+          | :call_tool
+          | :parallel_begin
+          | :parallel_end
+          | :log
+          | :assert
+
+  @type t :: %__MODULE__{
+          op: op(),
+          id: String.t(),
+          node_id: String.t(),
+          args: map(),
+          inputs: [String.t()],
+          outputs: [String.t()],
+          metadata: map() | nil
+        }
+
+  @doc """
+  Creates a new PVM instruction.
+  """
+  @spec new(keyword()) :: t()
+  def new(attrs) do
+    defaults = [metadata: %{}]
+    struct!(__MODULE__, defaults ++ attrs)
+  end
+
+  @doc """
+  Converts a map (from database JSONB) to a PVM.Instruction struct.
+
+  Handles both string keys (from JSON/JSONB) and atom keys.
+
+  ## Examples
+
+      iex> PVM.Instruction.from_map(%{
+      ...>   "op" => "read_data",
+      ...>   "id" => "i1",
+      ...>   "node_id" => "n1",
+      ...>   "args" => %{"source" => "api"},
+      ...>   "inputs" => [],
+      ...>   "outputs" => ["r1"],
+      ...>   "metadata" => %{}
+      ...> })
+      %PVM.Instruction{op: :read_data, id: "i1", ...}
+  """
+  @spec from_map(map()) :: t()
+  def from_map(map) when is_map(map) do
+    %__MODULE__{
+      op: normalize_op(map["op"] || map[:op]),
+      id: map["id"] || map[:id],
+      node_id: map["node_id"] || map[:node_id],
+      args: normalize_args(map["args"] || map[:args] || %{}),
+      inputs: map["inputs"] || map[:inputs] || [],
+      outputs: map["outputs"] || map[:outputs] || [],
+      metadata: map["metadata"] || map[:metadata] || %{}
+    }
+  end
+
+  # Converts string op to atom
+  defp normalize_op(op) when is_atom(op), do: op
+  defp normalize_op(op) when is_binary(op), do: String.to_existing_atom(op)
+
+  # Normalizes args to have atom keys where needed
+  defp normalize_args(args) when is_map(args) do
+    args
+    |> Enum.map(fn {k, v} ->
+      key = if is_binary(k), do: String.to_existing_atom(k), else: k
+      {key, v}
+    end)
+    |> Map.new()
+  end
+
+  @doc """
+  Returns true if instruction is a control flow instruction.
+  """
+  @spec control_flow?(t()) :: boolean()
+  def control_flow?(%__MODULE__{op: op}) when op in [:branch, :parallel_begin, :parallel_end],
+    do: true
+
+  def control_flow?(%__MODULE__{}), do: false
+
+  @doc """
+  Returns true if instruction has side effects.
+  """
+  @spec side_effect?(t()) :: boolean()
+  def side_effect?(%__MODULE__{op: op}) when op in [:write_data, :write_output, :call_tool],
+    do: true
+
+  def side_effect?(%__MODULE__{}), do: false
+
+  @doc """
+  Returns true if instruction is parallelizable.
+  """
+  @spec parallelizable?(t()) :: boolean()
+  def parallelizable?(%__MODULE__{op: op}) when op in [:read_data, :transform, :aggregate],
+    do: true
+
+  def parallelizable?(%__MODULE__{}), do: false
+
+  @doc """
+  Validates instruction structure.
+  """
+  @spec validate(t()) :: :ok | {:error, String.t()}
+  def validate(%__MODULE__{} = instruction) do
+    cond do
+      instruction.id == nil || instruction.id == "" ->
+        {:error, "Instruction ID cannot be empty"}
+
+      instruction.node_id == nil || instruction.node_id == "" ->
+        {:error, "Instruction must reference original node ID"}
+
+      !is_map(instruction.args) ->
+        {:error, "Instruction args must be a map"}
+
+      !is_list(instruction.inputs) ->
+        {:error, "Instruction inputs must be a list"}
+
+      !is_list(instruction.outputs) ->
+        {:error, "Instruction outputs must be a list"}
+
+      true ->
+        validate_op_specific(instruction)
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :read_data} = instruction) do
+    if Map.has_key?(instruction.args, :source) do
+      :ok
+    else
+      {:error, "read_data instruction requires :source in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :transform} = instruction) do
+    if Map.has_key?(instruction.args, :operation) do
+      :ok
+    else
+      {:error, "transform instruction requires :operation in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :aggregate} = instruction) do
+    if length(instruction.inputs) >= 2 do
+      :ok
+    else
+      {:error, "aggregate instruction requires at least 2 inputs"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :write_data} = instruction) do
+    if Map.has_key?(instruction.args, :destination) do
+      :ok
+    else
+      {:error, "write_data instruction requires :destination in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :write_output} = instruction) do
+    if Map.has_key?(instruction.args, :destination) do
+      :ok
+    else
+      {:error, "write_output instruction requires :destination in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :branch} = instruction) do
+    cond do
+      !Map.has_key?(instruction.args, :condition) ->
+        {:error, "branch instruction requires :condition in args"}
+
+      !Map.has_key?(instruction.args, :on_true) ->
+        {:error, "branch instruction requires :on_true in args"}
+
+      !Map.has_key?(instruction.args, :on_false) ->
+        {:error, "branch instruction requires :on_false in args"}
+
+      true ->
+        :ok
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :call_tool} = instruction) do
+    cond do
+      !Map.has_key?(instruction.args, :server) ->
+        {:error, "call_tool instruction requires :server in args"}
+
+      !Map.has_key?(instruction.args, :tool) ->
+        {:error, "call_tool instruction requires :tool in args"}
+
+      true ->
+        :ok
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :parallel_begin} = instruction) do
+    if Map.has_key?(instruction.args, :group_id) do
+      :ok
+    else
+      {:error, "parallel_begin instruction requires :group_id in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :parallel_end} = instruction) do
+    if Map.has_key?(instruction.args, :group_id) do
+      :ok
+    else
+      {:error, "parallel_end instruction requires :group_id in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :log}), do: :ok
+  defp validate_op_specific(%__MODULE__{op: :assert}), do: :ok
+
+  @doc """
+  Returns human-readable description of instruction.
+  """
+  @spec describe(t()) :: String.t()
+  def describe(%__MODULE__{} = instruction) do
+    case instruction.op do
+      :read_data ->
+        "Read data from #{instruction.args.source}"
+
+      :transform ->
+        "Transform via #{instruction.args.operation}"
+
+      :aggregate ->
+        "Aggregate #{length(instruction.inputs)} inputs"
+
+      :write_data ->
+        "Write data to #{instruction.args.destination}"
+
+      :write_output ->
+        "Write output to #{instruction.args.destination}"
+
+      :branch ->
+        "Branch on #{instruction.args.condition}"
+
+      :call_tool ->
+        "Call #{instruction.args.server}.#{instruction.args.tool}"
+
+      :parallel_begin ->
+        "Begin parallel group #{instruction.args.group_id}"
+
+      :parallel_end ->
+        "End parallel group #{instruction.args.group_id}"
+
+      :log ->
+        "Log: #{Map.get(instruction.args, :message, "")}"
+
+      :assert ->
+        "Assert: #{Map.get(instruction.args, :condition, "")}"
+    end
+  end
+end

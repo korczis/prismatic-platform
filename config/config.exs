@@ -35,6 +35,11 @@ config :esbuild,
       ~w(js/app.js --bundle --target=es2022 --outdir=../priv/static/assets/js --external:/fonts/* --external:/images/* --alias:@=.),
     cd: Path.expand("../apps/prismatic_web/assets", __DIR__),
     env: %{"NODE_PATH" => [Path.expand("../deps", __DIR__), Mix.Project.build_path()]}
+  ],
+  prismatic_ir_pvm_web: [
+    args: ~w(js/app.js --bundle --target=es2017 --outdir=../priv/static/assets --external:/fonts/* --external:/images/*),
+    cd: Path.expand("../apps/prismatic_ir_pvm_web/assets", __DIR__),
+    env: %{"NODE_PATH" => Path.expand("../deps", __DIR__)}
   ]
 
 # Configure Horde for distributed registry and supervisor
@@ -177,6 +182,23 @@ config :prismatic, Prismatic.OSINT.Enrichment,
     use_case: %{model: "claude-sonnet-4-20250514", max_tokens: 8000, temperature: 0.5},
     validator: %{model: "claude-sonnet-4-20250514", max_tokens: 4000, temperature: 0.1}
   }
+
+# Configure Justice/ISIR client endpoints and settings
+config :prismatic, Prismatic.Registries.JusticeClient,
+  # Czech Commercial Register URL
+  commercial_register_url: System.get_env("JUSTICE_COMMERCIAL_URL", "https://or.justice.cz"),
+  # Czech Insolvency Register (ISIR) URL
+  insolvency_register_url: System.get_env("JUSTICE_INSOLVENCY_URL", "https://isir.justice.cz"),
+  # Czech Court Decisions URL
+  court_decisions_url: System.get_env("JUSTICE_COURT_URL", "https://infosoud.justice.cz"),
+  # Request timeout in milliseconds
+  timeout_ms: String.to_integer(System.get_env("JUSTICE_TIMEOUT_MS", "30000")),
+  # Maximum number of retries for failed requests
+  max_retries: String.to_integer(System.get_env("JUSTICE_MAX_RETRIES", "2")),
+  # Rate limiting: maximum requests per minute
+  rate_limit_requests: 60,
+  # Rate limiting: window in milliseconds (1 minute)
+  rate_limit_window_ms: 60_000
 
 # Configure Ecto global settings for binary_id and microsecond timestamps
 config :prismatic, Prismatic.Repo,
@@ -415,6 +437,10 @@ config :prismatic_core, :rbac,
   enable_context_permissions: true,
   # Cache permissions for performance
   cache_permissions: true
+
+# Configure IR/PVM Ecto repository
+config :prismatic_ir_pvm,
+  ecto_repos: [PrismaticIrPvm.Repo]
 
 # Configure Prismatic Self-Healing Kernel
 config :prismatic_kernel,
@@ -721,16 +747,20 @@ config :stripity_stripe,
 
 config :tailwind,
   version: "3.4.13",
-
-  # Import reference data configuration
-  # Import environment specific config. This must remain at the bottom
-  # of this file so it overrides the configuration defined above.
   prismatic_web: [
     args: ~w(
       --input=assets/css/app.css
       --output=priv/static/assets/css/app.css
     ),
     cd: Path.expand("../apps/prismatic_web", __DIR__)
+  ],
+  prismatic_ir_pvm_web: [
+    args: ~w(
+      --config=tailwind.config.js
+      --input=css/app.css
+      --output=../priv/static/assets/app.css
+    ),
+    cd: Path.expand("../apps/prismatic_ir_pvm_web/assets", __DIR__)
   ]
 
 # Configure Tesla to disable deprecated builder warning

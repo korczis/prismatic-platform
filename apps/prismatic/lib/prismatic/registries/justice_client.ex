@@ -133,6 +133,7 @@ defmodule Prismatic.Registries.JusticeClient do
   # Private functions for Commercial Register
 
   defp make_commercial_request(endpoint, params) do
+    start_time = System.monotonic_time(:millisecond)
     url = @base_url <> endpoint
 
     options = [
@@ -149,18 +150,36 @@ defmodule Prismatic.Registries.JusticeClient do
       max_retries: 2
     ]
 
-    case Req.get(options) do
-      {:ok, %{status: 200, body: body}} ->
-        {:ok, body}
+    result =
+      case Req.get(options) do
+        {:ok, %{status: 200, body: body}} ->
+          {:ok, body}
 
-      {:ok, %{status: status}} ->
-        Logger.error("Commercial register error: status=#{status}")
-        {:error, {:api_error, status}}
+        {:ok, %{status: status}} ->
+          Logger.error("Commercial register error: status=#{status}")
+          {:error, {:api_error, status}}
 
-      {:error, reason} ->
-        Logger.error("Commercial register request failed: #{inspect(reason)}")
-        {:error, {:request_failed, reason}}
-    end
+        {:error, reason} ->
+          Logger.error("Commercial register request failed: #{inspect(reason)}")
+          {:error, {:request_failed, reason}}
+      end
+
+    # Emit telemetry event
+    duration_ms = System.monotonic_time(:millisecond) - start_time
+
+    :telemetry.execute(
+      [:prismatic, :osint, :justice, :request],
+      %{count: 1, duration_ms: duration_ms},
+      %{
+        source: :commercial_register,
+        endpoint: endpoint,
+        query_type: :commercial,
+        status: extract_status(result),
+        success: match?({:ok, _}, result)
+      }
+    )
+
+    result
   end
 
   defp parse_commercial_results(html) do
@@ -224,6 +243,7 @@ defmodule Prismatic.Registries.JusticeClient do
   # Private functions for Insolvency Register
 
   defp make_insolvency_request(endpoint, params) do
+    start_time = System.monotonic_time(:millisecond)
     url = @insolvency_url <> endpoint
 
     options = [
@@ -239,18 +259,36 @@ defmodule Prismatic.Registries.JusticeClient do
       max_retries: 2
     ]
 
-    case Req.get(options) do
-      {:ok, %{status: 200, body: body}} ->
-        {:ok, body}
+    result =
+      case Req.get(options) do
+        {:ok, %{status: 200, body: body}} ->
+          {:ok, body}
 
-      {:ok, %{status: status}} ->
-        Logger.error("Insolvency register error: status=#{status}")
-        {:error, {:api_error, status}}
+        {:ok, %{status: status}} ->
+          Logger.error("Insolvency register error: status=#{status}")
+          {:error, {:api_error, status}}
 
-      {:error, reason} ->
-        Logger.error("Insolvency register request failed: #{inspect(reason)}")
-        {:error, {:request_failed, reason}}
-    end
+        {:error, reason} ->
+          Logger.error("Insolvency register request failed: #{inspect(reason)}")
+          {:error, {:request_failed, reason}}
+      end
+
+    # Emit telemetry event
+    duration_ms = System.monotonic_time(:millisecond) - start_time
+
+    :telemetry.execute(
+      [:prismatic, :osint, :justice, :request],
+      %{count: 1, duration_ms: duration_ms},
+      %{
+        source: :isir,
+        endpoint: endpoint,
+        query_type: :insolvency,
+        status: extract_status(result),
+        success: match?({:ok, _}, result)
+      }
+    )
+
+    result
   end
 
   defp parse_insolvency_results(html) do
@@ -313,6 +351,7 @@ defmodule Prismatic.Registries.JusticeClient do
   # Private functions for Court Decisions
 
   defp make_court_request(endpoint, params) do
+    start_time = System.monotonic_time(:millisecond)
     url = @court_decisions_url <> endpoint
 
     options = [
@@ -325,16 +364,34 @@ defmodule Prismatic.Registries.JusticeClient do
       receive_timeout: 30_000
     ]
 
-    case Req.get(options) do
-      {:ok, %{status: 200, body: body}} ->
-        {:ok, body}
+    result =
+      case Req.get(options) do
+        {:ok, %{status: 200, body: body}} ->
+          {:ok, body}
 
-      {:ok, %{status: status}} ->
-        {:error, {:api_error, status}}
+        {:ok, %{status: status}} ->
+          {:error, {:api_error, status}}
 
-      {:error, reason} ->
-        {:error, {:request_failed, reason}}
-    end
+        {:error, reason} ->
+          {:error, {:request_failed, reason}}
+      end
+
+    # Emit telemetry event
+    duration_ms = System.monotonic_time(:millisecond) - start_time
+
+    :telemetry.execute(
+      [:prismatic, :osint, :justice, :request],
+      %{count: 1, duration_ms: duration_ms},
+      %{
+        source: :court_decisions,
+        endpoint: endpoint,
+        query_type: :court,
+        status: extract_status(result),
+        success: match?({:ok, _}, result)
+      }
+    )
+
+    result
   end
 
   defp parse_court_decisions(html) do
@@ -367,6 +424,12 @@ defmodule Prismatic.Registries.JusticeClient do
   end
 
   # Utility parsing functions
+
+  # Extract HTTP status code from result tuple for telemetry
+  defp extract_status({:ok, _}), do: 200
+  defp extract_status({:error, {:api_error, status}}), do: status
+  defp extract_status({:error, {:request_failed, _}}), do: 0
+  defp extract_status(_), do: nil
 
   defp extract_text(element) do
     element

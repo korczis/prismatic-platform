@@ -1,0 +1,149 @@
+defmodule PrismaticIrPvmWebWeb.WorkflowLive.GraphComponent do
+  use PrismaticIrPvmWebWeb, :live_component
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="workflow-graph-container">
+      <div class="mb-4 flex justify-between items-center">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Workflow Graph</h3>
+        <div class="flex gap-2">
+          <button
+            phx-click="reset_view"
+            phx-target={@myself}
+            class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded text-gray-700 dark:text-gray-300"
+          >
+            Reset View
+          </button>
+          <button
+            phx-click="export_graph"
+            phx-target={@myself}
+            class="px-3 py-1 text-sm bg-blue-600 text-white hover:bg-blue-700 rounded"
+          >
+            Export PNG
+          </button>
+        </div>
+      </div>
+
+      <div
+        id={"workflow-graph-#{@id}"}
+        phx-hook="WorkflowGraph"
+        data-workflow={Jason.encode!(@graph_data)}
+        class="border rounded-lg bg-white dark:bg-gray-800"
+        style="min-height: 600px;"
+        phx-update="ignore"
+      >
+      </div>
+
+      <%= if @selected_node do %>
+        <div class="mt-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+          <h4 class="font-semibold mb-2 text-gray-900 dark:text-white">
+            Node Details: {@selected_node["id"]}
+          </h4>
+          <dl class="grid grid-cols-2 gap-2 text-sm">
+            <dt class="font-medium text-gray-500 dark:text-gray-400">Type:</dt>
+            <dd class="text-gray-900 dark:text-white">{@selected_node["kind"]}</dd>
+
+            <%= if @selected_node["op"] do %>
+              <dt class="font-medium text-gray-500 dark:text-gray-400">Operation:</dt>
+              <dd class="text-gray-900 dark:text-white">{@selected_node["op"]}</dd>
+            <% end %>
+
+            <%= if @selected_node["inputs"] && length(@selected_node["inputs"]) > 0 do %>
+              <dt class="font-medium text-gray-500 dark:text-gray-400">Inputs:</dt>
+              <dd class="text-gray-900 dark:text-white">
+                {Enum.join(@selected_node["inputs"], ", ")}
+              </dd>
+            <% end %>
+
+            <%= if @selected_node["outputs"] && length(@selected_node["outputs"]) > 0 do %>
+              <dt class="font-medium text-gray-500 dark:text-gray-400">Outputs:</dt>
+              <dd class="text-gray-900 dark:text-white">
+                {Enum.join(@selected_node["outputs"], ", ")}
+              </dd>
+            <% end %>
+          </dl>
+        </div>
+      <% end %>
+
+      <div class="mt-4 p-4 bg-blue-50 dark:bg-gray-800 rounded-lg border border-blue-200 dark:border-gray-700">
+        <h4 class="font-semibold mb-2 text-gray-900 dark:text-white">Legend</h4>
+        <div class="grid grid-cols-3 gap-2 text-sm">
+          <div class="flex items-center gap-2">
+            <div class="w-4 h-4 rounded-full bg-blue-500"></div>
+            <span class="text-gray-700 dark:text-gray-300">Input</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="w-4 h-4 rounded-full bg-purple-500"></div>
+            <span class="text-gray-700 dark:text-gray-300">Transform</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="w-4 h-4 rounded-full bg-red-500"></div>
+            <span class="text-gray-700 dark:text-gray-300">Side Effect</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="w-4 h-4 rounded-full bg-amber-500"></div>
+            <span class="text-gray-700 dark:text-gray-300">Decision</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="w-4 h-4 rounded-full bg-green-500"></div>
+            <span class="text-gray-700 dark:text-gray-300">Aggregate</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="w-4 h-4 rounded-full bg-cyan-500"></div>
+            <span class="text-gray-700 dark:text-gray-300">MCP Call</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  @impl true
+  def update(assigns, socket) do
+    {:ok,
+     socket
+     |> assign(assigns)
+     |> assign_new(:selected_node, fn -> nil end)
+     |> assign_graph_data()}
+  end
+
+  @impl true
+  def handle_event("node_clicked", %{"node_id" => node_id}, socket) do
+    workflow = socket.assigns.workflow
+    node = Enum.find(workflow.nodes, fn n -> n["id"] == node_id end)
+
+    {:noreply,
+     socket
+     |> assign(:selected_node, node)
+     |> push_event("highlight_node", %{node_id: node_id})}
+  end
+
+  @impl true
+  def handle_event("node_dragged", %{"node_id" => _node_id, "x" => _x, "y" => _y}, socket) do
+    # Could store node positions in metadata for persistence
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("reset_view", _params, socket) do
+    {:noreply, push_event(socket, "update_graph", socket.assigns.graph_data)}
+  end
+
+  @impl true
+  def handle_event("export_graph", _params, socket) do
+    # Could implement SVG to PNG export
+    {:noreply, put_flash(socket, :info, "Export feature coming soon")}
+  end
+
+  defp assign_graph_data(socket) do
+    workflow = socket.assigns.workflow
+
+    graph_data = %{
+      nodes: workflow.nodes,
+      edges: workflow.edges
+    }
+
+    assign(socket, :graph_data, graph_data)
+  end
+end

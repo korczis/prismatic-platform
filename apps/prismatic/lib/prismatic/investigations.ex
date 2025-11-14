@@ -416,6 +416,24 @@ defmodule Prismatic.Investigations do
     |> Repo.update()
   end
 
+  @doc """
+  Return changeset for case.
+
+  Used for form validation and rendering.
+
+  ## Examples
+
+      iex> change_case(case)
+      %Ecto.Changeset{}
+
+      iex> change_case(case, %{identifier: "new@example.com"})
+      %Ecto.Changeset{}
+  """
+  @spec change_case(Case.t(), map()) :: Ecto.Changeset.t()
+  def change_case(%Case{} = case_record, attrs \\ %{}) do
+    Case.changeset(case_record, attrs)
+  end
+
   # ============================================================================
   # EPISTEMIC OSINT MVP - EPISTEMIC RUN FUNCTIONS
   # ============================================================================

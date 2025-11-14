@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: prismatic_ir_pvm_dev
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ir_pvm_network
+
+  ir_pvm:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    environment:
+      MIX_ENV: dev
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/prismatic_ir_pvm_dev
+      POOL_SIZE: "10"
+
+      # LLM API Keys (optional)
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+
+      # MCP Configuration
+      MCP_ENABLED: "true"
+      MCP_REGISTRY_PATH: /app/priv/mcp_registry
+
+    ports:
+      - "4000:4000"
+    volumes:
+      - .:/app
+      - /app/deps
+      - /app/_build
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ir_pvm_network
+    command: >
+      sh -c "
+        mix deps.get &&
+        mix ecto.create &&
+        mix ecto.migrate &&
+        mix run --no-halt
+      "
+
+volumes:
+  postgres_data:
+
+networks:
+  ir_pvm_network:
+    driver: bridge

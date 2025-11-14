@@ -149,6 +149,18 @@ config :prismatic_core, :rate_limiter,
   # Enable for testing functionality
   enabled: true
 
+# Configure IR/PVM Repo for testing
+config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "prismatic_ir_pvm_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: 10,
+  ownership_timeout: 60_000,
+  queue_target: 5000,
+  queue_interval: 1000
+
 # Disable SystemCollector in test environment to prevent spawn loop issues
 config :prismatic_storage, PrismaticStorage.Telemetry.SystemCollector,
   enabled: false,
