@@ -101,3 +101,80 @@ mcp_servers = ".claude/mcp-servers.json"
 session_context = ".claude/session-context"
 gitlab_ci_config = ".gitlab-ci.yml"
 gitlab_templates = ".gitlab/"
+
+# ADR (Architecture Decision Records) Integration
+[tools.adr]
+name = "Architecture Decision Records"
+version = "1.0.0"
+description = "Living decision intelligence system with automated creation, validation, and impact analysis"
+category = "governance"
+enabled = true
+
+# ADR Capabilities
+capabilities = [
+  "adr.create",      # Create new ADRs with standardized templates
+  "adr.list",        # List ADRs with filtering and search
+  "adr.validate",    # Validate ADR completeness and compliance
+  "adr.status",      # Update ADR status with transition validation
+  "adr.impact",      # Track decision impact on codebase
+  "adr.report",      # Generate ADR summary reports
+  "adr.search",      # Search ADRs by content, tags, agents, commands
+  "adr.analyze"      # Analyze cross-references and dependencies
+]
+
+# ADR Storage Configuration
+[tools.adr.storage]
+database = "PostgreSQL"  # Primary storage
+cache = "ETS"            # Fast lookup cache
+search = "Meilisearch"   # Full-text search
+path = "docs/adr/"       # Markdown file location
+
+# ADR Quality Gates
+[tools.adr.quality]
+enabled = true
+enforce_completeness = true      # Require minimum completeness score
+minimum_score = 70               # 0-100 completeness threshold
+require_reviewers = true         # Must have at least one reviewer
+require_cross_references = true  # Must link to affected agents/commands
+block_on_violations = true       # Block commits if validation fails
+
+# ADR Cross-Reference Configuration
+[tools.adr.cross_references]
+enabled = true
+track_agents = true              # Link ADRs to affected agents
+track_commands = true            # Link ADRs to affected commands
+track_modules = true             # Link ADRs to Elixir modules
+auto_detect = true               # Automatically detect cross-references
+
+# ADR Impact Tracking
+[tools.adr.impact]
+enabled = true
+baseline_on_create = true        # Create baseline metrics on ADR creation
+track_code_changes = true        # Monitor files affected by decision
+track_test_coverage = true       # Monitor test coverage changes
+track_performance = true         # Monitor performance metrics
+retention_days = 365             # Keep impact data for 1 year
+
+# ADR CLI Integration
+[tools.adr.cli]
+tasks = [
+  "mix adr.create",
+  "mix adr.list",
+  "mix adr.validate",
+  "mix adr.status",
+  "mix adr.impact",
+  "mix adr.report"
+]
+
+# ADR Agents
+[tools.adr.agents]
+specialists = [
+  "adr-specialist.agent.md",
+  "architecture-review-specialist.agent.md"
+]
+
+# ADR Slash Command
+[tools.adr.commands]
+enabled = true
+command_file = ".claude/commands/adr.md"
+integration = "unified-orchestrator"
