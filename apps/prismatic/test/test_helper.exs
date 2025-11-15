@@ -1,5 +1,7 @@
 # Configure ExUnit first (before starting app)
+# E2E tests are excluded by default - run with: mix test --include e2e
 ExUnit.start()
+ExUnit.configure(exclude: [:e2e], timeout: 60_000)
 
 # TEST ENVIRONMENT SETUP
 # Start :prismatic application with env: :test configuration

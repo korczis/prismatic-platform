@@ -163,6 +163,42 @@ defmodule Prismatic.Investigations.ErrorHandler do
     end
   end
 
+  @doc """
+  Format error for human-readable display.
+
+  Used by RunCoordinator when failing runs.
+
+  ## Examples
+
+      iex> ErrorHandler.format_error({:timeout, :mcp_blackboard})
+      "Timeout: mcp_blackboard"
+
+      iex> ErrorHandler.format_error("Agent crashed")
+      "Agent crashed"
+  """
+  @spec format_error(term()) :: String.t()
+  def format_error(error) when is_binary(error), do: error
+
+  def format_error({:timeout, component}) do
+    "Timeout: #{component}"
+  end
+
+  def format_error({:error, reason}) when is_binary(reason) do
+    "Error: #{reason}"
+  end
+
+  def format_error({:error, reason}) do
+    "Error: #{inspect(reason)}"
+  end
+
+  def format_error({type, details}) when is_atom(type) do
+    "#{type |> to_string() |> String.capitalize()}: #{inspect(details)}"
+  end
+
+  def format_error(error) do
+    inspect(error)
+  end
+
   ## Private Helpers
 
   defp retryable?(error) do

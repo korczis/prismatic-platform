@@ -759,6 +759,19 @@ defmodule Prismatic.Investigations.RunCoordinator do
       priority: case_record.priority
     }
 
+    # Broadcast phase start event to LiveView
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "cases",
+      {:phase_started, %{run_id: run_id, phase: phase, case_id: case_record.id}}
+    )
+
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "epistemic_run:#{run_id}",
+      {:phase_started, %{run_id: run_id, phase: phase}}
+    )
+
     # Execute phase in background
     Task.start(fn ->
       try do
@@ -789,6 +802,19 @@ defmodule Prismatic.Investigations.RunCoordinator do
           {:ok, _data} ->
             Logger.info("Phase #{phase} execution completed successfully for run: #{run_id}")
 
+            # Broadcast phase completion to LiveView
+            Phoenix.PubSub.broadcast(
+              Prismatic.PubSub,
+              "cases",
+              {:phase_completed, %{run_id: run_id, phase: phase, case_id: case_record.id}}
+            )
+
+            Phoenix.PubSub.broadcast(
+              Prismatic.PubSub,
+              "epistemic_run:#{run_id}",
+              {:phase_completed, %{run_id: run_id, phase: phase}}
+            )
+
             # Auto-advance to next phase if not complete
             if phase != :report_synthesis do
               via = via_tuple(run_id)
@@ -818,6 +844,20 @@ defmodule Prismatic.Investigations.RunCoordinator do
           {:error, reason} ->
             Logger.error("Phase #{phase} execution failed for run: #{run_id}: #{inspect(reason)}")
 
+            # Broadcast phase failure to LiveView
+            Phoenix.PubSub.broadcast(
+              Prismatic.PubSub,
+              "cases",
+              {:phase_failed,
+               %{run_id: run_id, phase: phase, case_id: case_record.id, error: reason}}
+            )
+
+            Phoenix.PubSub.broadcast(
+              Prismatic.PubSub,
+              "epistemic_run:#{run_id}",
+              {:phase_failed, %{run_id: run_id, phase: phase, error: reason}}
+            )
+
             # Fail the run
             via = via_tuple(run_id)
 
@@ -832,6 +872,20 @@ defmodule Prismatic.Investigations.RunCoordinator do
       rescue
         error ->
           Logger.error("Phase #{phase} execution crashed for run: #{run_id}: #{inspect(error)}")
+
+          # Broadcast crash to LiveView
+          Phoenix.PubSub.broadcast(
+            Prismatic.PubSub,
+            "cases",
+            {:phase_crashed,
+             %{run_id: run_id, phase: phase, case_id: case_record.id, error: error}}
+          )
+
+          Phoenix.PubSub.broadcast(
+            Prismatic.PubSub,
+            "epistemic_run:#{run_id}",
+            {:phase_crashed, %{run_id: run_id, phase: phase, error: error}}
+          )
 
           via = via_tuple(run_id)
 

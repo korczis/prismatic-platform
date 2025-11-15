@@ -64,7 +64,10 @@ defmodule Prismatic.Investigations.Supervisor do
       {DynamicSupervisor, strategy: :one_for_one, name: @run_supervisor_name},
 
       # Task.Supervisor for agent execution tasks - parallel agent invocation
-      {Task.Supervisor, name: @task_supervisor_name}
+      {Task.Supervisor, name: @task_supervisor_name},
+
+      # Circuit Breaker for MCP client fault tolerance - prevents cascading failures
+      Prismatic.Investigations.MCPClient.CircuitBreaker
     ]
 
     Logger.info("Starting Investigations supervisor with #{length(children)} children")

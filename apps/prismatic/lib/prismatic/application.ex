@@ -194,6 +194,9 @@ defmodule Prismatic.Application do
           # NEW: ChatSession Registry (for per-conversation processes)
           {Registry, keys: :unique, name: PrismaticWeb.LLM.ChatRegistry},
 
+          # Production Pipeline - APM, Health Checks, Monitoring
+          Prismatic.Production.Supervisor,
+
           # NEW: Domain Supervisors (Phase 1.1 - OTP Supervision Trees)
           # Order is important: Storage must start before LLM (dependency)
           Prismatic.Storage.Supervisor,
