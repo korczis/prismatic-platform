@@ -391,7 +391,8 @@ defmodule PrismaticWeb.Router do
     live "/investigations/cases/:case_id/evidence", InvestigationCaseDetailLive, :evidence
     live "/investigations/cases/:case_id/legal", InvestigationCaseDetailLive, :legal
 
-    # Investigation Platform - Epistemic Run Progress Monitoring
+    # Investigation Platform - Epistemic Run Orchestration (Wave 2)
+    live "/investigations/runs", RunOrchestratorLive, :index
     live "/investigations/runs/:run_id", RunProgressLive, :show
 
     # Investigation Platform - Source Template Registry
