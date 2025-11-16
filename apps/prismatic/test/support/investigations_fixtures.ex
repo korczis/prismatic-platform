@@ -7,6 +7,15 @@ defmodule Prismatic.InvestigationsFixtures do
 
   alias Prismatic.Investigations
 
+  # Convenience aliases for shorter function names
+  def case_fixture(attrs \\ %{}), do: investigation_case_fixture(attrs)
+  def run_fixture(case_record, attrs \\ %{}), do: epistemic_run_fixture(case_record, attrs)
+
+  def result_fixture(run, agent_id \\ "default-agent", attrs \\ %{}),
+    do: ir_result_fixture(run, agent_id, attrs)
+
+  def report_fixture(run, attrs \\ %{}), do: epistemic_report_fixture(run, attrs)
+
   @doc """
   Generate a unique test case.
 

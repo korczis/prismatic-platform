@@ -46,8 +46,15 @@ defmodule Prismatic.Investigations.RunCoordinator do
   alias Prismatic.Investigations.AgentSelector
   alias Prismatic.Investigations.MCPContextManager
   alias Prismatic.Investigations.PhaseExecutor
+  alias Prismatic.Investigations.MCPClient
 
   @vsn "1.0.0"
+
+  # MCP server configuration
+  @mcp_server_url "http://localhost:3000/api/mcp/exec"
+  @mcp_timeout 30_000
+  @mcp_max_retries 3
+  @mcp_retry_delay 1_000
 
   @type run_id :: Ecto.UUID.t()
   @type phase ::
@@ -228,17 +235,50 @@ defmodule Prismatic.Investigations.RunCoordinator do
   def handle_continue(:initialize_run, state) do
     Logger.info("Initializing run: #{state.run_id}")
 
+    # Check MCP health before initialization
+    mcp_healthy =
+      case MCPClient.health_check() do
+        :ok ->
+          Logger.info("MCP server health check passed")
+          true
+
+        {:error, reason} ->
+          Logger.warning(
+            "MCP server health check failed: #{inspect(reason)} (continuing with ETS fallback)"
+          )
+
+          false
+      end
+
     # Create MCP blackboard context for agent coordination
     blackboard_key = "epistemic_run:#{state.run_id}"
 
     mcp_context = %{
       blackboard_key: blackboard_key,
       society_id: "osint-society",
+      mcp_healthy: mcp_healthy,
       run_metadata: %{
         run_id: state.run_id,
         started_at: state.started_at
       }
     }
+
+    # Initialize MCP blackboard only if health check passed
+    if mcp_healthy do
+      case initialize_blackboard(state.run_id, mcp_context) do
+        :ok ->
+          Logger.info("MCP blackboard initialized for run: #{state.run_id}")
+
+        {:error, reason} ->
+          Logger.warning(
+            "MCP blackboard initialization failed for run: #{state.run_id}: #{inspect(reason)} (continuing with ETS fallback)"
+          )
+      end
+    else
+      Logger.info(
+        "Skipping MCP blackboard initialization due to health check failure (using ETS fallback)"
+      )
+    end
 
     # Update state with MCP context
     updated_state = %{state | mcp_context: mcp_context}
@@ -436,8 +476,9 @@ defmodule Prismatic.Investigations.RunCoordinator do
       | errors: [%{message: error_message, timestamp: DateTime.utc_now()} | state.errors]
     }
 
-    # Cleanup MCP context
+    # Cleanup MCP context (both MCPContextManager and blackboard)
     MCPContextManager.cleanup_context(state.run_id)
+    cleanup_blackboard(state.run_id)
 
     # Broadcast failure
     broadcast_run_failed(new_state, error_message)
@@ -456,8 +497,9 @@ defmodule Prismatic.Investigations.RunCoordinator do
       |> Prismatic.Investigations.EpistemicRun.complete()
       |> Prismatic.Repo.update()
 
-    # Cleanup MCP context
+    # Cleanup MCP context (both MCPContextManager and blackboard)
     MCPContextManager.cleanup_context(state.run_id)
+    cleanup_blackboard(state.run_id)
 
     # Broadcast completion
     broadcast_run_completed(state)
@@ -759,6 +801,14 @@ defmodule Prismatic.Investigations.RunCoordinator do
       priority: case_record.priority
     }
 
+    # Write phase start to MCP blackboard
+    append_to_blackboard(run_id, "phase_events", %{
+      event: :phase_started,
+      phase: phase,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      metadata: phase_opts
+    })
+
     # Broadcast phase start event to LiveView
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
@@ -802,6 +852,13 @@ defmodule Prismatic.Investigations.RunCoordinator do
           {:ok, _data} ->
             Logger.info("Phase #{phase} execution completed successfully for run: #{run_id}")
 
+            # Write phase completion to MCP blackboard
+            append_to_blackboard(run_id, "phase_events", %{
+              event: :phase_completed,
+              phase: phase,
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+            })
+
             # Broadcast phase completion to LiveView
             Phoenix.PubSub.broadcast(
               Prismatic.PubSub,
@@ -843,6 +900,14 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
           {:error, reason} ->
             Logger.error("Phase #{phase} execution failed for run: #{run_id}: #{inspect(reason)}")
+
+            # Write phase failure to MCP blackboard
+            append_to_blackboard(run_id, "phase_events", %{
+              event: :phase_failed,
+              phase: phase,
+              error: inspect(reason),
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+            })
 
             # Broadcast phase failure to LiveView
             Phoenix.PubSub.broadcast(
@@ -900,6 +965,136 @@ defmodule Prismatic.Investigations.RunCoordinator do
     end)
 
     :ok
+  end
+
+  ## MCP Blackboard Integration
+
+  # Call MCP tool with exponential backoff retry.
+  @spec call_mcp_tool_with_retry(String.t(), map(), integer()) ::
+          {:ok, term()} | {:error, term()}
+  defp call_mcp_tool_with_retry(tool_name, params, attempt \\ 1) do
+    case call_mcp_tool(tool_name, params) do
+      {:ok, result} ->
+        {:ok, result}
+
+      {:error, reason} when attempt < @mcp_max_retries ->
+        delay = (@mcp_retry_delay * :math.pow(2, attempt - 1)) |> round()
+
+        Logger.warning(
+          "MCP tool #{tool_name} failed (attempt #{attempt}/#{@mcp_max_retries}), retrying in #{delay}ms: #{inspect(reason)}"
+        )
+
+        # Use receive with timeout instead of Process.sleep for interruptible backoff
+        receive do
+          :cancel_retry -> {:error, :retry_cancelled}
+        after
+          delay -> call_mcp_tool_with_retry(tool_name, params, attempt + 1)
+        end
+
+      {:error, reason} ->
+        Logger.error(
+          "MCP tool #{tool_name} failed after #{@mcp_max_retries} attempts: #{inspect(reason)}"
+        )
+
+        {:error, {:max_retries_exceeded, reason}}
+    end
+  end
+
+  # Call MCP tool via HTTP POST.
+  @spec call_mcp_tool(String.t(), map()) :: {:ok, term()} | {:error, term()}
+  defp call_mcp_tool(tool_name, params) do
+    payload = %{
+      tool: tool_name,
+      arguments: params
+    }
+
+    Logger.debug("Calling MCP tool: #{tool_name} with params: #{inspect(params)}")
+
+    case Req.post(@mcp_server_url,
+           json: payload,
+           receive_timeout: @mcp_timeout,
+           retry: false
+         ) do
+      {:ok, %Req.Response{status: 200, body: body}} ->
+        Logger.debug("MCP tool #{tool_name} succeeded: #{inspect(body)}")
+        {:ok, body}
+
+      {:ok, %Req.Response{status: status, body: body}} ->
+        Logger.error("MCP tool #{tool_name} failed with status #{status}: #{inspect(body)}")
+        {:error, {:http_error, status, body}}
+
+      {:error, reason} ->
+        Logger.error("MCP tool #{tool_name} request failed: #{inspect(reason)}")
+        {:error, {:request_failed, reason}}
+    end
+  rescue
+    error ->
+      Logger.error("MCP tool #{tool_name} exception: #{inspect(error)}")
+      {:error, {:exception, error}}
+  end
+
+  # Initialize MCP blackboard for run.
+  @spec initialize_blackboard(run_id(), map()) :: :ok | {:error, term()}
+  defp initialize_blackboard(run_id, context) do
+    blackboard_key = "epistemic_run:#{run_id}"
+
+    Logger.info("Initializing MCP blackboard for run: #{run_id}")
+
+    case call_mcp_tool_with_retry("blackboard.create", %{
+           key: blackboard_key,
+           value: context,
+           ttl: 3600
+         }) do
+      {:ok, _result} ->
+        Logger.info("MCP blackboard initialized successfully for run: #{run_id}")
+        :ok
+
+      {:error, reason} ->
+        Logger.error("Failed to initialize MCP blackboard for run: #{run_id}: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  # Append data to MCP blackboard.
+  @spec append_to_blackboard(run_id(), String.t(), term()) :: :ok | {:error, term()}
+  defp append_to_blackboard(run_id, key, value) do
+    blackboard_key = "epistemic_run:#{run_id}:#{key}"
+
+    Logger.debug("Appending to MCP blackboard: #{blackboard_key}")
+
+    case call_mcp_tool_with_retry("blackboard.append", %{
+           key: blackboard_key,
+           value: value
+         }) do
+      {:ok, _result} ->
+        :ok
+
+      {:error, reason} ->
+        Logger.error("Failed to append to MCP blackboard: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  # Cleanup MCP blackboard for completed run (private helper)
+  @spec cleanup_blackboard(run_id()) :: :ok | {:error, term()}
+  defp cleanup_blackboard(run_id) do
+    blackboard_key = "epistemic_run:#{run_id}"
+
+    Logger.info("Cleaning up MCP blackboard for run: #{run_id}")
+
+    case call_mcp_tool("blackboard.delete", %{key: blackboard_key}) do
+      {:ok, _result} ->
+        Logger.info("MCP blackboard cleanup successful for run: #{run_id}")
+        :ok
+
+      {:error, reason} ->
+        Logger.warning(
+          "MCP blackboard cleanup failed for run: #{run_id}: #{inspect(reason)} (non-critical)"
+        )
+
+        # Don't fail on cleanup errors
+        :ok
+    end
   end
 
   # Normalize result_data to match IRResult schema format.
