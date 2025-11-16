@@ -1,4 +1,6 @@
 defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
+  doctest PrismaticWeb.Contexts.CzechLegalCache
+
   use PrismaticWeb.DataCase, async: true
 
   alias PrismaticWeb.Contexts.CzechLegalCache

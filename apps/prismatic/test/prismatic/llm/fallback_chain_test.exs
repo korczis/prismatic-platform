@@ -1,5 +1,6 @@
 defmodule Prismatic.LLM.FallbackChainTest do
   use ExUnit.Case, async: false
+  doctest Prismatic.LLM.FallbackChain
 
   alias Prismatic.LLM.FallbackChain
   alias Prismatic.LLM.Client.Mock

@@ -1,5 +1,6 @@
 defmodule Prismatic.Investigations.ReplayManagerTest do
   use ExUnit.Case, async: false
+  doctest Prismatic.Investigations.ReplayManager
 
   alias Prismatic.Investigations.ReplayManager
 

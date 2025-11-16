@@ -1,5 +1,6 @@
 defmodule Prismatic.OSINT.CzechLegal.AlertTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.OSINT.CzechLegal.Alert
   alias Prismatic.OSINT.CzechLegal.Alert
 
   @valid_attrs %{

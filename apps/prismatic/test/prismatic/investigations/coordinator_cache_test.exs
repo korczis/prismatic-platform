@@ -1,4 +1,6 @@
 defmodule Prismatic.Investigations.CoordinatorCacheTest do
+  doctest Prismatic.Investigations.CoordinatorCache
+
   use Prismatic.DataCase, async: true
 
   alias Prismatic.Investigations.CoordinatorCache

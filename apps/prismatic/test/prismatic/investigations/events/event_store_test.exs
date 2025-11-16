@@ -1,4 +1,6 @@
 defmodule Prismatic.Investigations.Events.EventStoreTest do
+  doctest Prismatic.Investigations.Events.EventStore
+
   @moduledoc """
   Comprehensive test suite for EventStore production implementation.
 

@@ -1,5 +1,6 @@
 defmodule Prismatic.Coherence.OrchestratorTest do
   use ExUnit.Case, async: false
+  doctest Prismatic.Coherence.Orchestrator
 
   alias Prismatic.Blackboard.Frame
   alias Prismatic.Coherence.Orchestrator

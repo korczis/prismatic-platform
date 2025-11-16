@@ -12,6 +12,7 @@ defmodule PrismaticWeb.LLM.RequestValidatorTest do
   """
 
   use ExUnit.Case, async: true
+  doctest PrismaticWeb.LLM.RequestValidator
 
   import PrismaticWeb.LLMTestHelpers
 

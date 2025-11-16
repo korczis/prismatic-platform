@@ -14,6 +14,7 @@ defmodule Prismatic.MCP.IntrospectionTest do
   """
 
   use ExUnit.Case, async: false
+  doctest Prismatic.MCP.Introspection
 
   alias Prismatic.MCP.Introspection
 

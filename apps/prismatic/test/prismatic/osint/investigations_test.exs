@@ -1,4 +1,6 @@
 defmodule Prismatic.OSINT.InvestigationsTest do
+  doctest Prismatic.OSINT.Investigations
+
   @moduledoc """
   Comprehensive test suite for Investigations context.
 

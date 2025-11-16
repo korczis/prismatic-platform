@@ -1,5 +1,6 @@
 defmodule Prismatic.PromptEngine.TemplateEngineTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.PromptEngine.TemplateEngine
   use PropCheck
 
   alias Prismatic.PromptEngine.TemplateEngine

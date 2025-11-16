@@ -4,6 +4,7 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
   """
 
   use ExUnit.Case, async: true
+  doctest PrismaticWeb.Flowbite.LLM
 
   alias PrismaticWeb.Flowbite.LLM
 

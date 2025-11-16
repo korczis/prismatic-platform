@@ -1,4 +1,6 @@
 defmodule Prismatic.SocietiesTest do
+  doctest Prismatic.Societies
+
   use Prismatic.DataCase
 
   alias Prismatic.Societies

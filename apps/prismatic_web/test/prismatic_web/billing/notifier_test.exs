@@ -1,4 +1,6 @@
 defmodule PrismaticWeb.Billing.NotifierTest do
+  doctest PrismaticWeb.Billing.Notifier
+
   use PrismaticWeb.DataCase, async: true
 
   import Swoosh.TestAssertions

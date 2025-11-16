@@ -1,5 +1,6 @@
 defmodule Prismatic.Prompts.PromptQueueTest do
   use ExUnit.Case, async: false
+  doctest Prismatic.Prompts.PromptQueue
 
   alias Prismatic.Prompts.PromptQueue
 

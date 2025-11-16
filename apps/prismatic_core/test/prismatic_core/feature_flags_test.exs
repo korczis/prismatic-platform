@@ -1,5 +1,6 @@
 defmodule PrismaticCore.FeatureFlagsTest do
   use ExUnit.Case, async: false
+  doctest PrismaticCore.FeatureFlags
 
   alias PrismaticCore.FeatureFlags
 

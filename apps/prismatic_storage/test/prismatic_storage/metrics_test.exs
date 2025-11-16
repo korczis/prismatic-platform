@@ -1,5 +1,6 @@
 defmodule PrismaticStorage.MetricsTest do
   use ExUnit.Case
+  doctest PrismaticStorage.Metrics
 
   alias PrismaticStorage.Metrics
 

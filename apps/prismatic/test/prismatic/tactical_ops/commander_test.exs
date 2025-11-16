@@ -7,6 +7,7 @@ defmodule Prismatic.TacticalOps.CommanderTest do
   """
 
   use ExUnit.Case, async: false
+  doctest Prismatic.TacticalOps.Commander
 
   alias Prismatic.TacticalOps.Commander
   alias Prismatic.TacticalOps.Supervisor, as: TacticalSupervisor

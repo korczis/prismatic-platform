@@ -1,5 +1,6 @@
 defmodule Prismatic.MCP.StateTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.MCP.State
 
   alias Prismatic.MCP.State
 

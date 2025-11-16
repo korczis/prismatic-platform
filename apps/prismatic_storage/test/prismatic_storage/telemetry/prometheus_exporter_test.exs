@@ -1,5 +1,6 @@
 defmodule PrismaticStorage.Telemetry.PrometheusExporterTest do
   use ExUnit.Case, async: false
+  doctest PrismaticStorage.Telemetry.PrometheusExporter
 
   @moduletag :slow
   @moduletag :integration

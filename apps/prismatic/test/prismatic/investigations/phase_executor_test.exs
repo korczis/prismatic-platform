@@ -1,4 +1,6 @@
 defmodule Prismatic.Investigations.PhaseExecutorTest do
+  doctest Prismatic.Investigations.PhaseExecutor
+
   use Prismatic.DataCase, async: true
 
   alias Prismatic.Investigations

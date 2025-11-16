@@ -240,6 +240,7 @@ end
 
 defmodule PrismaticStorageEctoTest do
   use ExUnit.Case
+  doctest PrismaticStorageEcto
 
   setup_all do
     # Initialize TestRepo ETS table

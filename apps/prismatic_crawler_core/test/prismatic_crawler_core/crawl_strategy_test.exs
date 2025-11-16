@@ -1,5 +1,6 @@
 defmodule PrismaticCrawlerCore.CrawlStrategyTest do
   use ExUnit.Case, async: true
+  doctest PrismaticCrawlerCore.CrawlStrategy
   alias PrismaticCrawlerCore.CrawlStrategy
 
   describe "breadth_first_crawl/2" do

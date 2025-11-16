@@ -1,5 +1,6 @@
 defmodule PrismaticCrawlerCore.RecursionLimiterTest do
   use ExUnit.Case, async: true
+  doctest PrismaticCrawlerCore.RecursionLimiter
   alias PrismaticCrawlerCore.RecursionLimiter
 
   describe "init/1" do

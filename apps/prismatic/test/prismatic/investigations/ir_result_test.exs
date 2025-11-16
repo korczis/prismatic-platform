@@ -1,4 +1,6 @@
 defmodule Prismatic.Investigations.IRResultTest do
+  doctest Prismatic.Investigations.IRResult
+
   use Prismatic.DataCase, async: true
 
   import Prismatic.InvestigationsFixtures

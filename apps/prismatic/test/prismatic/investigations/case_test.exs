@@ -1,4 +1,6 @@
 defmodule Prismatic.Investigations.CaseTest do
+  doctest Prismatic.Investigations.Case
+
   use Prismatic.DataCase, async: true
 
   alias Prismatic.Investigations.Case

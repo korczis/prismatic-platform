@@ -1,5 +1,6 @@
 defmodule PrismaticClaude.Telemetry.MetricsTest do
   use ExUnit.Case, async: false
+  doctest PrismaticClaude.Telemetry.Metrics
 
   alias PrismaticClaude.Telemetry.Metrics
 

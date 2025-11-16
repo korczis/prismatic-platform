@@ -1,5 +1,6 @@
 defmodule PrismaticAgents.RegistryTest do
   use ExUnit.Case, async: true
+  doctest PrismaticAgents.Registry
 
   alias PrismaticAgents.Registry
 

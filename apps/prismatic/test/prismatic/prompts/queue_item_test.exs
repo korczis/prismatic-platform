@@ -1,4 +1,6 @@
 defmodule Prismatic.Prompts.QueueItemTest do
+  doctest Prismatic.Prompts.QueueItem
+
   use Prismatic.DataCase, async: true
 
   alias Prismatic.Prompts.QueueItem

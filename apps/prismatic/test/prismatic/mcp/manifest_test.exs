@@ -1,5 +1,6 @@
 defmodule Prismatic.MCP.ManifestTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.MCP.Manifest
 
   alias Prismatic.MCP.Manifest
 

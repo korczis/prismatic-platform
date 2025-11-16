@@ -1,5 +1,6 @@
 defmodule LLM.MCPRegistryTest do
   use ExUnit.Case, async: false
+  doctest LLM.MCPRegistry
 
   alias LLM.MCPRegistry
 

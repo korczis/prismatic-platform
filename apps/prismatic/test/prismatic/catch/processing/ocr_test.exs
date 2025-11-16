@@ -1,5 +1,6 @@
 defmodule Prismatic.Catch.Processing.OCRTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.Catch.Processing.OCR
   alias Prismatic.Catch.Processing.OCR
 
   doctest OCR

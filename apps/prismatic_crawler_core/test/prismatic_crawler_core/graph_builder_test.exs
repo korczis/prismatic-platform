@@ -1,5 +1,6 @@
 defmodule PrismaticCrawlerCore.GraphBuilderTest do
   use ExUnit.Case, async: true
+  doctest PrismaticCrawlerCore.GraphBuilder
   alias PrismaticCrawlerCore.GraphBuilder
 
   describe "build_osint_graph/2" do

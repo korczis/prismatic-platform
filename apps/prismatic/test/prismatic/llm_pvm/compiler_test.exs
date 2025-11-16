@@ -1,5 +1,6 @@
 defmodule Prismatic.LlmPvm.CompilerTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.LlmPvm.Compiler
   use ExUnitProperties
 
   alias Prismatic.LlmPvm.Compiler

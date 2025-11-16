@@ -1,4 +1,6 @@
 defmodule PrismaticWeb.AppsTest do
+  doctest PrismaticWeb.Apps
+
   use PrismaticWeb.DataCase, async: true
 
   alias PrismaticWeb.Apps

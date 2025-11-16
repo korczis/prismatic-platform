@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.Prompts.ExecutorTest do
   use ExUnit.Case, async: true
+  doctest PrismaticWeb.Prompts.Executor
 
   alias PrismaticWeb.Prompts.Executor
 

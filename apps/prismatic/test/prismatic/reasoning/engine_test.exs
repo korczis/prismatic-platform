@@ -1,5 +1,6 @@
 defmodule Prismatic.Reasoning.EngineTest do
   use ExUnit.Case, async: false
+  doctest Prismatic.Reasoning.Engine
   use PropCheck
 
   alias Prismatic.Mycelium.EpistemicGraph.MemoryStore

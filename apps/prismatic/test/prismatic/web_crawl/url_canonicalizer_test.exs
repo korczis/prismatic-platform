@@ -15,6 +15,7 @@ defmodule Prismatic.WebCrawl.UrlCanonicalizerTest do
   """
 
   use ExUnit.Case, async: true
+  doctest Prismatic.WebCrawl.UrlCanonicalizer
 
   alias Prismatic.WebCrawl.UrlCanonicalizer
 

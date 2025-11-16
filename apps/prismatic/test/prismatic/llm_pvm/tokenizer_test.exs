@@ -1,5 +1,6 @@
 defmodule Prismatic.LlmPvm.TokenizerTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.LlmPvm.Tokenizer
   use ExUnitProperties
 
   alias Prismatic.LlmPvm.Tokenizer

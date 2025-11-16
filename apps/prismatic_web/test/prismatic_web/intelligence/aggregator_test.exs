@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.Intelligence.AggregatorTest do
   use ExUnit.Case, async: true
+  doctest PrismaticWeb.Intelligence.Aggregator
 
   alias PrismaticWeb.Intelligence.Aggregator
 

@@ -14,6 +14,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
 
   # Not async due to shared state in GenServers
   use ExUnit.Case, async: false
+  doctest Prismatic.WebFetch.Fetcher
 
   alias Prismatic.WebFetch.{Fetcher, RateLimiter, RequestCache}
 

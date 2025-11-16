@@ -10,6 +10,7 @@ defmodule Prismatic.Registries.JusticeClientTest do
   """
 
   use ExUnit.Case, async: true
+  doctest Prismatic.Registries.JusticeClient
 
   # Test fixtures module
   defmodule Fixtures do

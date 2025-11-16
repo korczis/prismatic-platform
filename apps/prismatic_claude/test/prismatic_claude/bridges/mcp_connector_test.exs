@@ -14,6 +14,7 @@ defmodule PrismaticClaude.Bridges.McpConnectorTest do
   """
 
   use ExUnit.Case, async: true
+  doctest PrismaticClaude.Bridges.McpConnector
   alias PrismaticClaude.Bridges.McpConnector
   import ExUnit.CaptureLog
 

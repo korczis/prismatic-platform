@@ -15,6 +15,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
   """
 
   use ExUnit.Case, async: true
+  doctest PrismaticClaude.Bridges.MCPBridge
   alias PrismaticClaude.Bridges.MCPBridge
   import ExUnit.CaptureLog
 

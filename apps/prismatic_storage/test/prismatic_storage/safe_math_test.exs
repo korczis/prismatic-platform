@@ -1,5 +1,6 @@
 defmodule PrismaticStorage.SafeMathTest do
   use ExUnit.Case, async: true
+  doctest PrismaticStorage.SafeMath
 
   alias PrismaticStorage.SafeMath
 

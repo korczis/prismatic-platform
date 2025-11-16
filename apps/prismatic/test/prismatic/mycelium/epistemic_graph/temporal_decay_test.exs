@@ -1,5 +1,6 @@
 defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
   use ExUnit.Case, async: false
+  doctest Prismatic.Mycelium.EpistemicGraph.TemporalDecay
 
   alias Prismatic.Mycelium.EpistemicGraph.{TemporalDecay, Node, MemoryStore}
 

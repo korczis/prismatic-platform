@@ -1,5 +1,6 @@
 defmodule PrismaticClaude.Diff.SemanticTest do
   use ExUnit.Case, async: true
+  doctest PrismaticClaude.Diff.Semantic
 
   alias PrismaticClaude.Diff.Semantic
 

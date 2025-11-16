@@ -1,5 +1,6 @@
 defmodule Prismatic.LLM.ClientTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.LLM.Client
 
   alias Prismatic.LLM.Client
 

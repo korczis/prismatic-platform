@@ -1,5 +1,6 @@
 defmodule Prismatic.Agents.Societies.DueDiligenceSocietyTest do
   use ExUnit.Case, async: false
+  doctest Prismatic.Agents.Societies.DueDiligenceSociety
 
   alias Prismatic.Agents.Societies.DueDiligenceSociety
   alias Prismatic.OSINT.{Finding, Summary}

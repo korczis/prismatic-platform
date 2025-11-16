@@ -1,5 +1,6 @@
 defmodule PrismaticCore.Auth.JWTMiddlewareTest do
   use ExUnit.Case, async: false
+  doctest PrismaticCore.Auth.JWTMiddleware
   use Plug.Test
 
   alias PrismaticCore.Auth.{JWT, JWTMiddleware}

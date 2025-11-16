@@ -1,4 +1,6 @@
 defmodule PrismaticWeb.Contexts.InvestigationPlatformTest do
+  doctest PrismaticWeb.Contexts.InvestigationPlatform
+
   @moduledoc """
   Comprehensive tests for InvestigationPlatform context.
 

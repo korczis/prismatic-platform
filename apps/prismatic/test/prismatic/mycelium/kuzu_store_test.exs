@@ -1,5 +1,6 @@
 defmodule Prismatic.Mycelium.KuzuStoreTest do
   use ExUnit.Case, async: false
+  doctest Prismatic.Mycelium.KuzuStore
 
   alias Prismatic.Mycelium.KuzuStore
   alias Prismatic.Mycelium.EpistemicGraph.{Node, Edge}
