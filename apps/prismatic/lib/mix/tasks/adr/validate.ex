@@ -24,6 +24,7 @@ defmodule Mix.Tasks.Adr.Validate do
   @shortdoc "Validate ADR completeness and compliance"
 
   @impl Mix.Task
+  @spec run(OptionParser.argv()) :: :ok | no_return()
   def run(args) do
     Mix.Task.run("app.start")
 
@@ -61,6 +62,7 @@ defmodule Mix.Tasks.Adr.Validate do
     end
   end
 
+  @spec validate_adr(map(), boolean()) :: map()
   defp validate_adr(adr, fix_mode) do
     Mix.shell().info(
       "Validating ADR-#{String.pad_leading("#{adr.number}", 3, "0")}: #{adr.title}"
@@ -99,6 +101,7 @@ defmodule Mix.Tasks.Adr.Validate do
     }
   end
 
+  @spec check_required_fields(map(), [String.t()], [String.t()]) :: {[String.t()], [String.t()]}
   defp check_required_fields(adr, errors, warnings) do
     errors =
       if !adr.title || String.length(adr.title) < 10 do
@@ -124,6 +127,7 @@ defmodule Mix.Tasks.Adr.Validate do
     {errors, warnings}
   end
 
+  @spec check_content_quality(map(), [String.t()], [String.t()]) :: {[String.t()], [String.t()]}
   defp check_content_quality(adr, errors, warnings) do
     warnings =
       if !adr.content || String.length(adr.content) < 500 do
@@ -142,6 +146,7 @@ defmodule Mix.Tasks.Adr.Validate do
     {errors, warnings}
   end
 
+  @spec check_file_sync(map(), [String.t()], [String.t()], [String.t()], boolean()) :: {[String.t()], [String.t()], [String.t()]}
   defp check_file_sync(adr, errors, warnings, fixes_applied, fix_mode) do
     if File.exists?(adr.file_path) do
       # File exists, check if content matches
@@ -170,6 +175,7 @@ defmodule Mix.Tasks.Adr.Validate do
     end
   end
 
+  @spec check_cross_references(map(), [String.t()], [String.t()]) :: {[String.t()], [String.t()]}
   defp check_cross_references(adr, errors, warnings) do
     # Check affected modules exist
     warnings =
@@ -191,6 +197,7 @@ defmodule Mix.Tasks.Adr.Validate do
     {errors, warnings}
   end
 
+  @spec check_completeness(map(), [String.t()], [String.t()], boolean()) :: {[String.t()], [String.t()]}
   defp check_completeness(adr, warnings, fixes_applied, _fix_mode) do
     score = Prismatic.ADR.ADR.completeness_score(adr)
 
@@ -204,6 +211,7 @@ defmodule Mix.Tasks.Adr.Validate do
     {warnings, fixes_applied}
   end
 
+  @spec module_exists?(String.t()) :: boolean()
   defp module_exists?(module_name) do
     try do
       _ = String.to_existing_atom("Elixir.#{module_name}")
@@ -213,6 +221,7 @@ defmodule Mix.Tasks.Adr.Validate do
     end
   end
 
+  @spec print_result(map(), [String.t()], [String.t()], [String.t()]) :: :ok
   defp print_result(_adr, errors, warnings, fixes_applied) do
     status =
       cond do
@@ -244,6 +253,7 @@ defmodule Mix.Tasks.Adr.Validate do
     Mix.shell().info("")
   end
 
+  @spec print_summary([map()], boolean()) :: :ok
   defp print_summary(results, strict) do
     total = length(results)
     passed = Enum.count(results, fn r -> r.errors == 0 && r.warnings == 0 end)

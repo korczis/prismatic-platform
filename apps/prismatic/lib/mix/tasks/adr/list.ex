@@ -30,6 +30,7 @@ defmodule Mix.Tasks.Adr.List do
   @shortdoc "List and search ADRs"
 
   @impl Mix.Task
+  @spec run(OptionParser.argv()) :: :ok | no_return()
   def run(args) do
     Mix.Task.run("app.start")
 
@@ -63,6 +64,7 @@ defmodule Mix.Tasks.Adr.List do
     end
   end
 
+  @spec build_filter_opts(keyword()) :: keyword()
   defp build_filter_opts(opts) do
     filter_opts = []
 
@@ -108,6 +110,7 @@ defmodule Mix.Tasks.Adr.List do
     filter_opts
   end
 
+  @spec print_table(list()) :: :ok
   defp print_table(adrs) do
     if Enum.empty?(adrs) do
       Mix.shell().info(
@@ -120,6 +123,7 @@ defmodule Mix.Tasks.Adr.List do
     end
   end
 
+  @spec print_table_rows(list()) :: :ok
   defp print_table_rows(adrs) do
     Mix.shell().info("\n" <> IO.ANSI.cyan() <> "Architecture Decision Records" <> IO.ANSI.reset())
 
@@ -163,6 +167,7 @@ defmodule Mix.Tasks.Adr.List do
     :ok
   end
 
+  @spec print_json(list()) :: :ok
   defp print_json(adrs) do
     data =
       Enum.map(adrs, fn adr ->
@@ -183,6 +188,7 @@ defmodule Mix.Tasks.Adr.List do
     Mix.shell().info(Jason.encode!(data, pretty: true))
   end
 
+  @spec print_markdown(list()) :: :ok
   defp print_markdown(adrs) do
     Mix.shell().info("# Architecture Decision Records\n")
     Mix.shell().info("**Total**: #{length(adrs)} ADR(s)\n")

@@ -16,6 +16,7 @@ defmodule Mix.Tasks.Adr.Report do
   @shortdoc "Generate ADR reports and dashboards"
 
   @impl Mix.Task
+  @spec run(OptionParser.argv()) :: :ok | no_return()
   def run(args) do
     Mix.Task.run("app.start")
 
@@ -47,6 +48,7 @@ defmodule Mix.Tasks.Adr.Report do
     end
   end
 
+  @spec generate_terminal_report(map(), list(), list()) :: String.t()
   defp generate_terminal_report(stats, _adrs, needs_review) do
     """
 
@@ -88,6 +90,7 @@ defmodule Mix.Tasks.Adr.Report do
     """
   end
 
+  @spec generate_markdown_report(map(), list(), list()) :: String.t()
   defp generate_markdown_report(stats, _adrs, needs_review) do
     """
     # ADR Dashboard

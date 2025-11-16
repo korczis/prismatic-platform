@@ -16,6 +16,7 @@ defmodule Mix.Tasks.Adr.Impact do
   @shortdoc "Analyze ADR codebase impact"
 
   @impl Mix.Task
+  @spec run(OptionParser.argv()) :: :ok | no_return()
   def run(args) do
     Mix.Task.run("app.start")
 
@@ -45,6 +46,7 @@ defmodule Mix.Tasks.Adr.Impact do
     end
   end
 
+  @spec create_baseline(map()) :: :ok
   defp create_baseline(adr) do
     Mix.shell().info("\n🔍 Creating baseline snapshot for ADR-#{adr.number}...\n")
 
@@ -60,6 +62,7 @@ defmodule Mix.Tasks.Adr.Impact do
     end
   end
 
+  @spec compare_with_baseline(map()) :: :ok
   defp compare_with_baseline(adr) do
     baseline = ADR.latest_impact_snapshot(adr.id)
 
@@ -74,6 +77,7 @@ defmodule Mix.Tasks.Adr.Impact do
     end
   end
 
+  @spec show_current_impact(map()) :: :ok
   defp show_current_impact(adr) do
     Mix.shell().info("\n🔍 Current impact analysis for ADR-#{adr.number}...\n")
 
@@ -81,6 +85,7 @@ defmodule Mix.Tasks.Adr.Impact do
     print_impact_metrics_map(metrics)
   end
 
+  @spec collect_impact_metrics(map()) :: map()
   defp collect_impact_metrics(adr) do
     affected_files = get_affected_files(adr.affected_modules)
     git_info = get_git_info()
@@ -98,6 +103,7 @@ defmodule Mix.Tasks.Adr.Impact do
     }
   end
 
+  @spec get_affected_files(list() | nil) :: list()
   defp get_affected_files(nil), do: []
 
   defp get_affected_files(modules) do
@@ -108,6 +114,7 @@ defmodule Mix.Tasks.Adr.Impact do
     end)
   end
 
+  @spec module_to_paths(String.t()) :: [String.t()]
   defp module_to_paths(module_name) do
     parts = String.split(module_name, ".")
     joined = Enum.join(parts, "/")
@@ -120,6 +127,7 @@ defmodule Mix.Tasks.Adr.Impact do
     ]
   end
 
+  @spec get_git_info() :: map()
   defp get_git_info do
     {commit_sha, _} = System.cmd("git", ["rev-parse", "HEAD"])
     {branch, _} = System.cmd("git", ["rev-parse", "--abbrev-ref", "HEAD"])
@@ -132,11 +140,13 @@ defmodule Mix.Tasks.Adr.Impact do
     _ -> %{commit_sha: "unknown", branch: "unknown"}
   end
 
+  @spec get_quality_score() :: integer()
   defp get_quality_score do
     # Integrate with quality gates if available
     0
   end
 
+  @spec print_impact_metrics(map()) :: :ok
   defp print_impact_metrics(snapshot) do
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     Mix.shell().info("Impact Metrics:")
@@ -150,6 +160,7 @@ defmodule Mix.Tasks.Adr.Impact do
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
   end
 
+  @spec print_impact_metrics_map(map()) :: :ok
   defp print_impact_metrics_map(metrics) do
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     Mix.shell().info("Files Changed:    #{metrics.files_changed}")
@@ -159,6 +170,7 @@ defmodule Mix.Tasks.Adr.Impact do
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
   end
 
+  @spec print_comparison(map(), map()) :: :ok
   defp print_comparison(baseline, current) do
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     Mix.shell().info("Comparison:")
@@ -177,6 +189,7 @@ defmodule Mix.Tasks.Adr.Impact do
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
   end
 
+  @spec compare_metric(String.t(), integer(), integer()) :: :ok
   defp compare_metric(name, baseline, current) do
     delta = current - baseline
     delta_str = if delta >= 0, do: "+#{delta}", else: "#{delta}"
