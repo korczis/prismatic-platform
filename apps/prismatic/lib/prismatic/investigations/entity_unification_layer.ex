@@ -1,0 +1,661 @@
+defmodule Prismatic.Investigations.EntityUnificationLayer do
+  @moduledoc """
+  Advanced entity unification and deduplication for OSINT investigations.
+
+  Provides sophisticated entity merging capabilities that combine entities from
+  multiple sources with different confidence levels, attributes, and provenance.
+
+  Core functions:
+  - Fuzzy entity matching across sources
+  - Confidence-weighted attribute merging
+  - Provenance tracking for audit trails
+  - Entity resolution with conflict detection
+  - Cross-source entity correlation
+
+  Used by Step 4 of OSINT MVP 7×7 protocol for entity consolidation.
+  """
+
+  require Logger
+  alias Prismatic.Investigations.IRResult
+
+  @type entity_id :: String.t()
+  @type source_id :: String.t()
+  @type confidence_score :: float()
+
+  @type unified_entity :: %{
+          id: entity_id(),
+          type: atom(),
+          canonical_attributes: map(),
+          source_attributes: %{source_id() => map()},
+          confidence_scores: %{source_id() => confidence_score()},
+          provenance: [map()],
+          unified_at: DateTime.t(),
+          conflict_flags: [atom()],
+          similarity_scores: %{entity_id() => float()}
+        }
+
+  @type unification_result :: %{
+          unified_entities: %{entity_id() => unified_entity()},
+          duplicate_groups: [list(entity_id())],
+          unresolved_conflicts: [map()],
+          unification_stats: map()
+        }
+
+  @doc """
+  Unify entities from multiple OSINT sources.
+
+  Combines entities that represent the same real-world object but may have
+  different attributes, confidence levels, and source provenance.
+
+  ## Parameters
+  - `entities` - List of entities from different sources
+  - `opts` - Options including:
+    - `:similarity_threshold` - Minimum similarity for merging (default: 0.85)
+    - `:confidence_strategy` - How to merge confidence scores (:max, :average, :weighted)
+    - `:conflict_resolution` - How to handle attribute conflicts (:merge, :highest_confidence, :manual)
+    - `:fuzzy_matching` - Enable fuzzy string matching (default: true)
+
+  ## Returns
+  - `{:ok, unification_result}` with unified entities and metadata
+  - `{:error, reason}` if unification fails
+
+  ## Example
+      iex> entities = [
+      ...>   %{id: "person_1", type: :person, attributes: %{name: "John Doe", age: 30}, source: "linkedin", confidence: 0.9},
+      ...>   %{id: "person_2", type: :person, attributes: %{name: "John D.", age: 30}, source: "facebook", confidence: 0.7}
+      ...> ]
+      iex> EntityUnificationLayer.unify_entities(entities, similarity_threshold: 0.8)
+      {:ok, %{unified_entities: %{"unified_person_john_doe" => %{...}}}}
+  """
+  @spec unify_entities([map()], keyword()) :: {:ok, unification_result()} | {:error, term()}
+  def unify_entities(entities, opts \\ []) when is_list(entities) do
+    similarity_threshold = Keyword.get(opts, :similarity_threshold, 0.85)
+    confidence_strategy = Keyword.get(opts, :confidence_strategy, :weighted)
+    conflict_resolution = Keyword.get(opts, :conflict_resolution, :merge)
+    fuzzy_matching = Keyword.get(opts, :fuzzy_matching, true)
+
+    Logger.info("Starting entity unification",
+      entities: length(entities),
+      threshold: similarity_threshold
+    )
+
+    try do
+      # Group entities by type for more efficient comparison
+      entities_by_type = Enum.group_by(entities, & &1.type)
+
+      # Find duplicate groups within each type
+      duplicate_groups =
+        entities_by_type
+        |> Enum.flat_map(fn {_type, type_entities} ->
+          find_duplicate_groups(type_entities, similarity_threshold, fuzzy_matching)
+        end)
+
+      # Unify entities within each duplicate group
+      {unified_entities, conflicts} =
+        duplicate_groups
+        |> Enum.reduce({%{}, []}, fn group, {acc_entities, acc_conflicts} ->
+          case unify_entity_group(group, confidence_strategy, conflict_resolution) do
+            {:ok, unified_entity} ->
+              {Map.put(acc_entities, unified_entity.id, unified_entity), acc_conflicts}
+            {:error, conflict} ->
+              {acc_entities, [conflict | acc_conflicts]}
+          end
+        end)
+
+      # Add non-duplicate entities as-is
+      standalone_entities = find_standalone_entities(entities, duplicate_groups)
+      standalone_unified = convert_standalone_entities(standalone_entities)
+
+      final_unified_entities = Map.merge(unified_entities, standalone_unified)
+
+      stats = %{
+        input_entities: length(entities),
+        unified_entities: map_size(final_unified_entities),
+        duplicate_groups: length(duplicate_groups),
+        reduction_ratio: 1 - (map_size(final_unified_entities) / max(length(entities), 1)),
+        conflicts_detected: length(conflicts)
+      }
+
+      result = %{
+        unified_entities: final_unified_entities,
+        duplicate_groups: duplicate_groups,
+        unresolved_conflicts: conflicts,
+        unification_stats: stats
+      }
+
+      {:ok, result}
+    rescue
+      e ->
+        Logger.error("Entity unification failed", error: Exception.message(e))
+        {:error, {:unification_failed, Exception.message(e)}}
+    end
+  end
+
+  @doc """
+  Calculate similarity between two entities.
+
+  Uses multiple similarity metrics including name similarity, attribute overlap,
+  and fuzzy string matching to determine if entities represent the same object.
+
+  ## Parameters
+  - `entity1` - First entity to compare
+  - `entity2` - Second entity to compare
+  - `opts` - Options for similarity calculation
+
+  ## Returns
+  - Float between 0.0 (no similarity) and 1.0 (identical)
+  """
+  @spec calculate_similarity(map(), map(), keyword()) :: float()
+  def calculate_similarity(entity1, entity2, opts \\ []) do
+    fuzzy_matching = Keyword.get(opts, :fuzzy_matching, true)
+
+    # Different types cannot be similar
+    if entity1.type != entity2.type, do: 0.0, else: calculate_typed_similarity(entity1, entity2, fuzzy_matching)
+  end
+
+  @doc """
+  Resolve conflicts between entity attributes.
+
+  When multiple sources provide different values for the same attribute,
+  this function provides strategies for conflict resolution.
+
+  ## Parameters
+  - `conflicts` - List of conflicting attribute values with metadata
+  - `strategy` - Resolution strategy (:highest_confidence, :merge, :manual)
+
+  ## Returns
+  - Resolved attribute value and metadata
+  """
+  @spec resolve_attribute_conflicts([map()], atom()) :: map()
+  def resolve_attribute_conflicts(conflicts, strategy \\ :highest_confidence) do
+    case strategy do
+      :highest_confidence ->
+        resolve_by_confidence(conflicts)
+      :merge ->
+        resolve_by_merge(conflicts)
+      :manual ->
+        %{value: :requires_manual_resolution, conflicts: conflicts, resolution_needed: true}
+    end
+  end
+
+  @doc """
+  Update unified entity with new information.
+
+  When new OSINT data becomes available, update existing unified entities
+  while preserving provenance and handling new conflicts.
+
+  ## Parameters
+  - `unified_entity` - Existing unified entity
+  - `new_entity` - New entity data to integrate
+  - `opts` - Update options
+
+  ## Returns
+  - Updated unified entity
+  """
+  @spec update_unified_entity(unified_entity(), map(), keyword()) :: {:ok, unified_entity()} | {:error, term()}
+  def update_unified_entity(unified_entity, new_entity, opts \\ []) do
+    confidence_strategy = Keyword.get(opts, :confidence_strategy, :weighted)
+
+    try do
+      # Check if new entity is similar enough to update
+      similarity = calculate_similarity(
+        %{type: unified_entity.type, attributes: unified_entity.canonical_attributes},
+        new_entity
+      )
+
+      if similarity >= 0.8 do
+        updated_entity = merge_entity_data(unified_entity, new_entity, confidence_strategy)
+        {:ok, updated_entity}
+      else
+        {:error, {:similarity_too_low, similarity}}
+      end
+    rescue
+      e ->
+        {:error, {:update_failed, Exception.message(e)}}
+    end
+  end
+
+  # Private functions
+
+  defp find_duplicate_groups(entities, threshold, fuzzy_matching) do
+    # Use union-find algorithm for efficient duplicate group detection
+    groups = []
+    visited = MapSet.new()
+
+    Enum.reduce(entities, groups, fn entity, acc_groups ->
+      if MapSet.member?(visited, entity.id) do
+        acc_groups
+      else
+        group = find_similar_entities(entity, entities, threshold, fuzzy_matching)
+        if length(group) > 1 do
+          [group | acc_groups]
+        else
+          acc_groups
+        end
+      end
+    end)
+  end
+
+  defp find_similar_entities(target_entity, entities, threshold, fuzzy_matching) do
+    Enum.filter(entities, fn entity ->
+      calculate_similarity(target_entity, entity, fuzzy_matching: fuzzy_matching) >= threshold
+    end)
+  end
+
+  defp calculate_typed_similarity(entity1, entity2, fuzzy_matching) do
+    case entity1.type do
+      :person -> calculate_person_similarity(entity1, entity2, fuzzy_matching)
+      :company -> calculate_company_similarity(entity1, entity2, fuzzy_matching)
+      :email -> calculate_email_similarity(entity1, entity2)
+      :phone -> calculate_phone_similarity(entity1, entity2)
+      :url -> calculate_url_similarity(entity1, entity2)
+      _ -> calculate_generic_similarity(entity1, entity2, fuzzy_matching)
+    end
+  end
+
+  defp calculate_person_similarity(person1, person2, fuzzy_matching) do
+    attrs1 = person1.attributes
+    attrs2 = person2.attributes
+
+    name_sim = if fuzzy_matching do
+      fuzzy_string_similarity(attrs1[:name] || "", attrs2[:name] || "")
+    else
+      exact_match_score(attrs1[:name], attrs2[:name])
+    end
+
+    # Additional person-specific similarity factors
+    age_sim = numeric_similarity(attrs1[:age], attrs2[:age], tolerance: 2)
+    email_sim = exact_match_score(attrs1[:email], attrs2[:email])
+    location_sim = fuzzy_string_similarity(attrs1[:location] || "", attrs2[:location] || "")
+
+    # Weighted combination
+    (name_sim * 0.5) + (age_sim * 0.2) + (email_sim * 0.2) + (location_sim * 0.1)
+  end
+
+  defp calculate_company_similarity(company1, company2, fuzzy_matching) do
+    attrs1 = company1.attributes
+    attrs2 = company2.attributes
+
+    name_sim = if fuzzy_matching do
+      fuzzy_string_similarity(attrs1[:name] || "", attrs2[:name] || "")
+    else
+      exact_match_score(attrs1[:name], attrs2[:name])
+    end
+
+    # Company-specific similarity factors
+    domain_sim = exact_match_score(attrs1[:domain], attrs2[:domain])
+    industry_sim = fuzzy_string_similarity(attrs1[:industry] || "", attrs2[:industry] || "")
+    location_sim = fuzzy_string_similarity(attrs1[:location] || "", attrs2[:location] || "")
+
+    # Weighted combination
+    (name_sim * 0.4) + (domain_sim * 0.3) + (industry_sim * 0.2) + (location_sim * 0.1)
+  end
+
+  defp calculate_email_similarity(email1, email2) do
+    # For emails, exact match is required
+    exact_match_score(email1.attributes[:address], email2.attributes[:address])
+  end
+
+  defp calculate_phone_similarity(phone1, phone2) do
+    # Normalize phone numbers before comparison
+    norm1 = normalize_phone_number(phone1.attributes[:number] || "")
+    norm2 = normalize_phone_number(phone2.attributes[:number] || "")
+    exact_match_score(norm1, norm2)
+  end
+
+  defp calculate_url_similarity(url1, url2) do
+    # Normalize URLs before comparison
+    norm1 = normalize_url(url1.attributes[:url] || "")
+    norm2 = normalize_url(url2.attributes[:url] || "")
+    exact_match_score(norm1, norm2)
+  end
+
+  defp calculate_generic_similarity(entity1, entity2, fuzzy_matching) do
+    # Generic attribute-based similarity
+    attrs1 = entity1.attributes
+    attrs2 = entity2.attributes
+
+    common_keys = Map.keys(attrs1) |> Enum.filter(&Map.has_key?(attrs2, &1))
+
+    if length(common_keys) == 0 do
+      0.0
+    else
+      similarities = Enum.map(common_keys, fn key ->
+        val1 = attrs1[key]
+        val2 = attrs2[key]
+
+        cond do
+          is_binary(val1) and is_binary(val2) and fuzzy_matching ->
+            fuzzy_string_similarity(val1, val2)
+          is_binary(val1) and is_binary(val2) ->
+            exact_match_score(val1, val2)
+          is_number(val1) and is_number(val2) ->
+            numeric_similarity(val1, val2, tolerance: 0.1)
+          true ->
+            exact_match_score(val1, val2)
+        end
+      end)
+
+      Enum.sum(similarities) / length(similarities)
+    end
+  end
+
+  defp unify_entity_group(entities, confidence_strategy, conflict_resolution) do
+    if length(entities) < 2 do
+      {:ok, convert_entity_to_unified(hd(entities))}
+    else
+      base_entity = select_base_entity(entities, confidence_strategy)
+
+      unified_id = generate_unified_id(entities)
+
+      {canonical_attributes, conflicts} = merge_all_attributes(entities, conflict_resolution)
+
+      source_attributes = Enum.into(entities, %{}, fn entity ->
+        {entity.source || "unknown", entity.attributes}
+      end)
+
+      confidence_scores = Enum.into(entities, %{}, fn entity ->
+        {entity.source || "unknown", entity.confidence || 0.5}
+      end)
+
+      provenance = Enum.map(entities, fn entity ->
+        %{
+          source: entity.source || "unknown",
+          original_id: entity.id,
+          confidence: entity.confidence || 0.5,
+          merged_at: DateTime.utc_now()
+        }
+      end)
+
+      similarity_scores = calculate_intra_group_similarities(entities)
+
+      unified_entity = %{
+        id: unified_id,
+        type: base_entity.type,
+        canonical_attributes: canonical_attributes,
+        source_attributes: source_attributes,
+        confidence_scores: confidence_scores,
+        provenance: provenance,
+        unified_at: DateTime.utc_now(),
+        conflict_flags: extract_conflict_flags(conflicts),
+        similarity_scores: similarity_scores
+      }
+
+      if length(conflicts) == 0 do
+        {:ok, unified_entity}
+      else
+        {:error, %{type: :unresolved_conflicts, unified_entity: unified_entity, conflicts: conflicts}}
+      end
+    end
+  end
+
+  defp find_standalone_entities(entities, duplicate_groups) do
+    duplicate_ids = duplicate_groups |> List.flatten() |> Enum.map(& &1.id) |> MapSet.new()
+    Enum.filter(entities, fn entity -> not MapSet.member?(duplicate_ids, entity.id) end)
+  end
+
+  defp convert_standalone_entities(entities) do
+    Enum.into(entities, %{}, fn entity ->
+      unified = convert_entity_to_unified(entity)
+      {unified.id, unified}
+    end)
+  end
+
+  defp convert_entity_to_unified(entity) do
+    %{
+      id: entity.id,
+      type: entity.type,
+      canonical_attributes: entity.attributes,
+      source_attributes: %{(entity.source || "unknown") => entity.attributes},
+      confidence_scores: %{(entity.source || "unknown") => (entity.confidence || 0.5)},
+      provenance: [%{
+        source: entity.source || "unknown",
+        original_id: entity.id,
+        confidence: entity.confidence || 0.5,
+        merged_at: DateTime.utc_now()
+      }],
+      unified_at: DateTime.utc_now(),
+      conflict_flags: [],
+      similarity_scores: %{}
+    }
+  end
+
+  # TODO(PLAT-XXXX): Implement proper entity data merging logic
+  # This is a stub implementation to unblock Phase 1 NanoPubSub verification
+  # Priority: HIGH - Implement confidence-weighted attribute merging
+  defp merge_entity_data(unified_entity, _new_entity, _confidence_strategy) do
+    Logger.warning("[EntityUnificationLayer] merge_entity_data/3 is a stub - returning unified_entity unchanged")
+    unified_entity
+  end
+
+  defp select_base_entity(entities, strategy) do
+    case strategy do
+      :weighted -> Enum.max_by(entities, fn e -> (e.confidence || 0.5) * attribute_completeness_score(e) end)
+      :max -> Enum.max_by(entities, &(&1.confidence || 0.5))
+      :average -> hd(entities)  # Use first as base for average strategy
+    end
+  end
+
+  defp attribute_completeness_score(entity) do
+    attrs = entity.attributes
+    # Score based on number of non-nil, non-empty attributes
+    filled_attrs = Enum.count(attrs, fn {_k, v} -> v != nil and v != "" end)
+    filled_attrs / max(map_size(attrs), 1)
+  end
+
+  defp generate_unified_id(entities) do
+    # Generate a deterministic unified ID based on entity characteristics
+    base_names = entities
+    |> Enum.map(&(get_primary_identifier(&1)))
+    |> Enum.sort()
+    |> Enum.join("_")
+
+    type = hd(entities).type
+    "unified_#{type}_#{sanitize_identifier(base_names)}"
+  end
+
+  defp get_primary_identifier(entity) do
+    attrs = entity.attributes
+
+    case entity.type do
+      :person -> attrs[:name] || attrs[:email] || "unknown"
+      :company -> attrs[:name] || attrs[:domain] || "unknown"
+      :email -> attrs[:address] || "unknown"
+      :phone -> attrs[:number] || "unknown"
+      :url -> attrs[:url] || "unknown"
+      _ -> attrs[:name] || Map.values(attrs) |> hd() || "unknown"
+    end
+  end
+
+  defp sanitize_identifier(str) do
+    str
+    |> String.downcase()
+    |> String.replace(~r/[^a-z0-9_]/, "_")
+    |> String.slice(0, 50)  # Limit length
+  end
+
+  defp merge_all_attributes(entities, conflict_resolution) do
+    # Merge attributes from all entities, detecting conflicts
+    all_attrs = Enum.flat_map(entities, fn entity ->
+      Enum.map(entity.attributes, fn {key, value} ->
+        %{key: key, value: value, source: entity.source, confidence: entity.confidence || 0.5}
+      end)
+    end)
+
+    # Group by attribute key
+    attrs_by_key = Enum.group_by(all_attrs, & &1.key)
+
+    {merged_attrs, conflicts} = Enum.reduce(attrs_by_key, {%{}, []}, fn {key, attr_values}, {acc_attrs, acc_conflicts} ->
+      unique_values = Enum.uniq_by(attr_values, & &1.value)
+
+      if length(unique_values) == 1 do
+        # No conflict
+        {Map.put(acc_attrs, key, hd(unique_values).value), acc_conflicts}
+      else
+        # Conflict detected
+        resolved = resolve_attribute_conflicts(unique_values, conflict_resolution)
+
+        if resolved[:resolution_needed] do
+          {acc_attrs, [%{key: key, values: unique_values, resolution: resolved} | acc_conflicts]}
+        else
+          {Map.put(acc_attrs, key, resolved.value), acc_conflicts}
+        end
+      end
+    end)
+
+    {merged_attrs, conflicts}
+  end
+
+  defp calculate_intra_group_similarities(entities) do
+    if length(entities) < 2 do
+      %{}
+    else
+      for e1 <- entities, e2 <- entities, e1.id != e2.id, into: %{} do
+        {e2.id, calculate_similarity(e1, e2)}
+      end
+    end
+  end
+
+  defp extract_conflict_flags(conflicts) do
+    Enum.map(conflicts, fn conflict ->
+      case conflict.key do
+        :name -> :name_conflict
+        :email -> :email_conflict
+        :age -> :age_conflict
+        :location -> :location_conflict
+        _ -> :attribute_conflict
+      end
+    end)
+  end
+
+  defp resolve_by_confidence(conflicts) do
+    highest_confidence = Enum.max_by(conflicts, & &1.confidence)
+    %{
+      value: highest_confidence.value,
+      resolution_method: :highest_confidence,
+      source: highest_confidence.source,
+      confidence: highest_confidence.confidence
+    }
+  end
+
+  defp resolve_by_merge(conflicts) do
+    # Attempt to merge compatible values
+    case hd(conflicts).key do
+      key when key in [:name, :location] ->
+        # For strings, concatenate unique parts
+        values = Enum.map(conflicts, & &1.value) |> Enum.uniq()
+        %{value: Enum.join(values, " / "), resolution_method: :merged, sources: Enum.map(conflicts, & &1.source)}
+
+      key when key in [:age] ->
+        # For numbers, take average
+        values = Enum.map(conflicts, & &1.value) |> Enum.filter(&is_number/1)
+        if length(values) > 0 do
+          avg = Enum.sum(values) / length(values)
+          %{value: Float.round(avg, 1), resolution_method: :averaged}
+        else
+          resolve_by_confidence(conflicts)
+        end
+
+      _ ->
+        # Fallback to highest confidence
+        resolve_by_confidence(conflicts)
+    end
+  end
+
+  # String similarity utilities
+
+  defp fuzzy_string_similarity(str1, str2) when is_binary(str1) and is_binary(str2) do
+    if str1 == str2 do
+      1.0
+    else
+      # Simple Levenshtein-based similarity
+      distance = levenshtein_distance(str1, str2)
+      max_len = max(String.length(str1), String.length(str2))
+
+      if max_len == 0 do
+        1.0
+      else
+        1.0 - (distance / max_len)
+      end
+    end
+  end
+
+  defp fuzzy_string_similarity(_str1, _str2), do: 0.0
+
+  defp exact_match_score(val1, val2) do
+    if val1 == val2 and val1 != nil, do: 1.0, else: 0.0
+  end
+
+  defp numeric_similarity(num1, num2, opts) when is_number(num1) and is_number(num2) do
+    tolerance = Keyword.get(opts, :tolerance, 0.1)
+    diff = abs(num1 - num2)
+    max_val = max(abs(num1), abs(num2))
+
+    if max_val == 0 do
+      1.0
+    else
+      max(0.0, 1.0 - (diff / max_val) / tolerance)
+    end
+  end
+
+  defp numeric_similarity(_num1, _num2, _opts), do: 0.0
+
+  defp levenshtein_distance(str1, str2) do
+    # Simple Levenshtein distance implementation
+    len1 = String.length(str1)
+    len2 = String.length(str2)
+
+    cond do
+      len1 == 0 -> len2
+      len2 == 0 -> len1
+      true -> calculate_levenshtein(str1, str2, len1, len2)
+    end
+  end
+
+  defp calculate_levenshtein(str1, str2, len1, len2) do
+    # Initialize matrix
+    matrix = for i <- 0..len1, into: %{} do
+      {i, Map.new(for j <- 0..len2, do: {j, if(i == 0, do: j, else: if(j == 0, do: i, else: 0))})}
+    end
+
+    # Fill matrix
+    final_matrix = Enum.reduce(1..len1, matrix, fn i, acc_matrix ->
+      Enum.reduce(1..len2, acc_matrix, fn j, inner_matrix ->
+        char1 = String.at(str1, i - 1)
+        char2 = String.at(str2, j - 1)
+
+        cost = if char1 == char2, do: 0, else: 1
+
+        min_val = min(
+          inner_matrix[i - 1][j] + 1,      # deletion
+          min(
+            inner_matrix[i][j - 1] + 1,    # insertion
+            inner_matrix[i - 1][j - 1] + cost  # substitution
+          )
+        )
+
+        put_in(inner_matrix[i][j], min_val)
+      end)
+    end)
+
+    final_matrix[len1][len2]
+  end
+
+  # Utility functions
+
+  defp normalize_phone_number(phone) when is_binary(phone) do
+    phone
+    |> String.replace(~r/[^\d]/, "")  # Remove non-digits
+    |> String.trim_leading("1")       # Remove country code
+  end
+
+  defp normalize_phone_number(_), do: ""
+
+  defp normalize_url(url) when is_binary(url) do
+    url
+    |> String.downcase()
+    |> String.trim_trailing("/")
+  end
+
+  defp normalize_url(_), do: ""
+end

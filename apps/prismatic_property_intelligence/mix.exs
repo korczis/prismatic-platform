@@ -41,7 +41,7 @@ defmodule PrismaticPropertyIntelligence.MixProject do
       {:jason, "~> 1.4"},
 
       # HTML parsing
-      {:floki, "~> 0.35"},
+      {:floki, "~> 0.38.0"},
 
       # Caching and rate limiting
       {:cachex, "~> 3.6"},

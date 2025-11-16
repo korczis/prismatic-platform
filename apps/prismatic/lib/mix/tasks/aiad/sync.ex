@@ -5,12 +5,15 @@ defmodule Mix.Tasks.Aiad.Sync do
   Supports bidirectional synchronization:
   - AIAD → Registry (default): Export AIAD agents to AGENT_REGISTRY.md
   - Registry → AIAD (write-back): Update .agent.md files from registry changes
+  - Cross-tool sync: Sync to multiple AI development tools
 
   ## Usage
 
       mix aiad.sync                    # Full sync with backup and validation
       mix aiad.sync --dry-run          # Preview changes
       mix aiad.sync --write-back       # Write registry changes back to .agent.md
+      mix aiad.sync --tool claude-code # Sync to specific tool
+      mix aiad.sync --all-tools        # Sync to all configured tools
       mix aiad.sync --list-history     # Show sync history
       mix aiad.sync --rollback <id>    # Rollback previous sync
       mix aiad.sync --verify <id>      # Verify sync integrity
@@ -18,6 +21,8 @@ defmodule Mix.Tasks.Aiad.Sync do
   ## Options
 
     * `--to PATH` - Target registry path (default: .claude/AGENT_REGISTRY.md)
+    * `--tool TOOL` - Sync to specific tool (claude-code, zed, aide, generic)
+    * `--all-tools` - Sync to all configured tools
     * `--dry-run` - Preview changes without writing files
     * `--write-back` - Write registry changes back to .agent.md files
     * `--no-backup` - Skip backup creation (DANGEROUS)
@@ -27,8 +32,12 @@ defmodule Mix.Tasks.Aiad.Sync do
     * `--list-history` - List all sync operations
     * `--limit N` - Limit history results (default: 10)
     * `--verbose` - Detailed output
+    * `--resolve-strategy STRATEGY` - Conflict resolution strategy (default: fail_on_conflict)
+      Strategies: aiad_wins, registry_wins, auto_merge, interactive, fail_on_conflict
+    * `--detect-conflicts` - Detect and report conflicts without resolving
 
-  Leverages AIAD.Bridge.Sync infrastructure (~4,400 LOC) + WriteBackEngine (~400 LOC).
+  Leverages AIAD.Bridge.Sync infrastructure (~4,400 LOC) + WriteBackEngine (~400 LOC)
+  + ConflictResolver (~500 LOC) + Cross-Tool Integration (~1,400 LOC).
   """
 
   use Mix.Task
@@ -47,6 +56,8 @@ defmodule Mix.Tasks.Aiad.Sync do
       OptionParser.parse(args,
         strict: [
           to: :string,
+          tool: :string,
+          all_tools: :boolean,
           dry_run: :boolean,
           write_back: :boolean,
           backup: :boolean,
@@ -55,7 +66,9 @@ defmodule Mix.Tasks.Aiad.Sync do
           verify: :string,
           list_history: :boolean,
           limit: :integer,
-          verbose: :boolean
+          verbose: :boolean,
+          resolve_strategy: :string,
+          detect_conflicts: :boolean
         ]
       )
 
@@ -63,6 +76,8 @@ defmodule Mix.Tasks.Aiad.Sync do
       opts[:list_history] -> list_history(opts)
       opts[:rollback] -> perform_rollback(opts[:rollback], opts)
       opts[:verify] -> verify_sync(opts[:verify], opts)
+      opts[:all_tools] -> perform_multi_tool_sync(opts)
+      opts[:tool] -> perform_tool_sync(opts[:tool], opts)
       opts[:write_back] -> perform_write_back(opts)
       true -> perform_sync(opts)
     end
@@ -94,11 +109,13 @@ defmodule Mix.Tasks.Aiad.Sync do
          ) do
       {:ok, result} ->
         display_result(result, config)
+
         if config.dry_run do
           Mix.shell().info("\n✅ Dry-run complete. No files modified.\n")
         else
           Mix.shell().info("\n✅ Sync complete successfully.\n")
         end
+
         :ok
 
       {:error, reason} ->
@@ -115,10 +132,12 @@ defmodule Mix.Tasks.Aiad.Sync do
     case AIAD.Bridge.Sync.rollback(sync_id) do
       {:ok, :rolled_back} ->
         Mix.shell().info("✅ Rollback successful\n")
+
         if verbose do
           Mix.shell().info("Registry restored from backup.")
           Mix.shell().info("Previous sync #{sync_id} has been reversed.\n")
         end
+
         :ok
 
       {:error, reason} ->
@@ -135,10 +154,12 @@ defmodule Mix.Tasks.Aiad.Sync do
     case AIAD.Bridge.Sync.verify(sync_id) do
       {:ok, :verified} ->
         Mix.shell().info("✅ Sync verified successfully\n")
+
         if verbose do
           Mix.shell().info("Registry state matches expected sync result.")
           Mix.shell().info("All agent counts and checksums valid.\n")
         end
+
         :ok
 
       {:error, reason} ->
@@ -159,6 +180,7 @@ defmodule Mix.Tasks.Aiad.Sync do
         Enum.each(histories, fn history ->
           display_history_entry(history, verbose)
         end)
+
         Mix.shell().info("\nTotal: #{length(histories)} sync operation(s)\n")
         :ok
 
@@ -200,6 +222,7 @@ defmodule Mix.Tasks.Aiad.Sync do
     Mix.shell().info("")
 
     total_changes = changes.added + changes.removed + changes.modified
+
     status_icon =
       cond do
         total_changes == 0 -> "⚪"
@@ -245,6 +268,10 @@ defmodule Mix.Tasks.Aiad.Sync do
     config = build_config(opts)
     verbose = config.verbose
     dry_run = config.dry_run
+    detect_conflicts = Keyword.get(opts, :detect_conflicts, false)
+
+    resolve_strategy =
+      parse_resolve_strategy(Keyword.get(opts, :resolve_strategy, "fail_on_conflict"))
 
     Mix.shell().info("\n🔄 Starting Write-Back: Registry → AIAD")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
@@ -264,6 +291,7 @@ defmodule Mix.Tasks.Aiad.Sync do
         case AIAD.Loader.build_runtime_context(@default_base_path) do
           {:ok, aiad_context} ->
             aiad_agents = extract_aiad_agents(aiad_context)
+
             if verbose do
               Mix.shell().info("  ✓ Loaded #{length(aiad_agents)} agents from AIAD\n")
             end
@@ -279,19 +307,45 @@ defmodule Mix.Tasks.Aiad.Sync do
                   Mix.shell().info("\n✅ No changes detected. Registry and AIAD are in sync.\n")
                   :ok
                 else
-                  # Step 4: Write back changes
-                  if dry_run do
-                    Mix.shell().info("\n💡 Dry-run mode. No files will be modified.\n")
-                    :ok
-                  else
-                    case confirm_write_back(changes) do
-                      :yes ->
-                        perform_write_back_operation(changes, config)
+                  # Step 3.5: Detect conflicts (if both AIAD and Registry modified)
+                  # For MVP, use simplified conflict detection based on modification times
+                  # TODO: Implement full base_state tracking for true three-way merge
+                  # Placeholder - would load from .aiad/.sync/last_sync.json
+                  base_state = %{}
 
-                      :no ->
-                        Mix.shell().info("\n❌ Write-back cancelled by user.\n")
-                        :ok
-                    end
+                  case AIAD.Bridge.ConflictResolver.detect_conflicts(
+                         changes,
+                         %{modified: []},
+                         base_state
+                       ) do
+                    {:ok, conflicts} when conflicts != [] ->
+                      Mix.shell().info("\n⚠️  Conflicts Detected!")
+                      Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+
+                      conflict_report =
+                        AIAD.Bridge.ConflictResolver.format_conflicts(conflicts,
+                          show_diffs: verbose
+                        )
+
+                      Mix.shell().info(conflict_report)
+
+                      handle_conflicts_mode(
+                        conflicts,
+                        detect_conflicts,
+                        resolve_strategy,
+                        changes,
+                        config,
+                        verbose,
+                        dry_run
+                      )
+
+                    {:ok, []} ->
+                      # No conflicts - proceed with write-back
+                      handle_no_conflicts(changes, config, dry_run)
+
+                    {:error, reason} ->
+                      Mix.shell().error("\n❌ Conflict detection failed: #{inspect(reason)}\n")
+                      System.halt(10)
                   end
                 end
 
@@ -333,14 +387,17 @@ defmodule Mix.Tasks.Aiad.Sync do
 
     if verbose && not Enum.empty?(changes.modified) do
       Mix.shell().info("Modified Agents:")
+
       Enum.each(changes.modified, fn change ->
         Mix.shell().info("  • #{change.agent_id}")
+
         if map_size(change.changes) > 0 do
           Enum.each(change.changes, fn {field, _} ->
             Mix.shell().info("    - #{field} updated")
           end)
         end
       end)
+
       Mix.shell().info("")
     end
   end
@@ -361,10 +418,10 @@ defmodule Mix.Tasks.Aiad.Sync do
     Mix.shell().info("\n🚀 Writing back changes...")
 
     case AIAD.Bridge.WriteBackEngine.write_back_changes(changes,
-      base_path: @default_base_path,
-      backup: config.auto_backup,
-      validate: config.auto_validate
-    ) do
+           base_path: @default_base_path,
+           backup: config.auto_backup,
+           validate: config.auto_validate
+         ) do
       {:ok, results} ->
         Mix.shell().info("\n✅ Write-back complete!")
         Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
@@ -372,6 +429,7 @@ defmodule Mix.Tasks.Aiad.Sync do
 
         if config.verbose do
           Mix.shell().info("\nUpdated files:")
+
           Enum.each(results, fn result ->
             Mix.shell().info("  ✓ #{result.agent_path} (#{result.changes_applied} changes)")
           end)
@@ -383,9 +441,11 @@ defmodule Mix.Tasks.Aiad.Sync do
       {:error, {:partial_failure, failures}} ->
         Mix.shell().error("\n⚠️  Partial failure during write-back")
         Mix.shell().error("Failed operations:")
+
         Enum.each(failures, fn {:error, reason} ->
           Mix.shell().error("  ✗ #{inspect(reason)}")
         end)
+
         System.halt(8)
 
       {:error, reason} ->
@@ -394,7 +454,288 @@ defmodule Mix.Tasks.Aiad.Sync do
     end
   end
 
-  defp format_timestamp(timestamp) when is_struct(timestamp, DateTime), do: DateTime.to_iso8601(timestamp)
+  defp format_timestamp(timestamp) when is_struct(timestamp, DateTime),
+    do: DateTime.to_iso8601(timestamp)
+
   defp format_timestamp(timestamp) when is_binary(timestamp), do: timestamp
   defp format_timestamp(_), do: "unknown"
+
+  defp parse_resolve_strategy(nil), do: :fail_on_conflict
+  defp parse_resolve_strategy("aiad_wins"), do: :aiad_wins
+  defp parse_resolve_strategy("registry_wins"), do: :registry_wins
+  defp parse_resolve_strategy("auto_merge"), do: :auto_merge
+  defp parse_resolve_strategy("interactive"), do: :interactive
+  defp parse_resolve_strategy("fail_on_conflict"), do: :fail_on_conflict
+
+  defp parse_resolve_strategy(strategy) do
+    Mix.shell().error("❌ Invalid resolve strategy: #{strategy}")
+
+    Mix.shell().error(
+      "Valid strategies: aiad_wins, registry_wins, auto_merge, interactive, fail_on_conflict"
+    )
+
+    System.halt(11)
+  end
+
+  defp handle_conflicts(conflicts, strategy, changes, config, verbose, dry_run) do
+    Mix.shell().info("\n🔧 Resolving conflicts with strategy: #{strategy_name(strategy)}")
+
+    case AIAD.Bridge.ConflictResolver.resolve_conflicts(
+           conflicts,
+           strategy: strategy,
+           dry_run: dry_run,
+           verbose: verbose
+         ) do
+      {:ok, resolutions} ->
+        if verbose do
+          Mix.shell().info("\n✅ Successfully resolved #{length(resolutions)} conflicts")
+        end
+
+        # Validation check
+        case AIAD.Bridge.ConflictResolver.validate_resolution(conflicts, resolutions) do
+          :ok ->
+            if dry_run do
+              Mix.shell().info("\n💡 Dry-run mode. Resolution preview complete.\n")
+              :ok
+            else
+              # Apply resolutions to changes
+              updated_changes = apply_resolutions_to_changes(changes, resolutions)
+
+              case confirm_write_back(updated_changes) do
+                :yes ->
+                  perform_write_back_operation(updated_changes, config)
+
+                :no ->
+                  Mix.shell().info("\n❌ Write-back cancelled by user.\n")
+                  :ok
+              end
+            end
+
+          {:error, reason} ->
+            Mix.shell().error("\n❌ Resolution validation failed: #{inspect(reason)}\n")
+            System.halt(12)
+        end
+
+      {:error, :unresolved_conflicts} ->
+        Mix.shell().error(
+          "\n❌ Conflicts remain unresolved. Use --resolve-strategy to specify resolution.\n"
+        )
+
+        Mix.shell().error("Available strategies:")
+        Mix.shell().error("  --resolve-strategy aiad_wins       (AIAD changes win)")
+        Mix.shell().error("  --resolve-strategy registry_wins   (Registry changes win)")
+        Mix.shell().error("  --resolve-strategy auto_merge      (Attempt intelligent merge)")
+
+        Mix.shell().error(
+          "  --resolve-strategy interactive     (Manual field-by-field resolution)\n"
+        )
+
+        System.halt(13)
+
+      {:error, :partial_auto_merge_failure} ->
+        Mix.shell().error(
+          "\n❌ Auto-merge partially failed. Some conflicts could not be automatically resolved."
+        )
+
+        Mix.shell().error("Use --resolve-strategy interactive for manual resolution.\n")
+        System.halt(14)
+
+      {:error, reason} ->
+        Mix.shell().error("\n❌ Conflict resolution failed: #{inspect(reason)}\n")
+        System.halt(15)
+    end
+  end
+
+  defp apply_resolutions_to_changes(changes, resolutions) do
+    # Group resolutions by agent_id
+    resolutions_by_agent = Enum.group_by(resolutions, & &1.agent_id)
+
+    # Update modified changes with resolved values
+    updated_modified =
+      Enum.map(changes.modified, fn change ->
+        case Map.get(resolutions_by_agent, change.agent_id) do
+          nil ->
+            # No conflicts for this agent
+            change
+
+          agent_resolutions ->
+            # Apply resolved values to change
+            updated_changes =
+              Enum.reduce(agent_resolutions, change.changes, fn resolution, acc ->
+                Map.put(acc, resolution.field, %{
+                  # Old value not needed for write-back
+                  old: nil,
+                  new: resolution.resolved_value
+                })
+              end)
+
+            %{change | changes: updated_changes}
+        end
+      end)
+
+    %{changes | modified: updated_modified}
+  end
+
+  defp strategy_name(:aiad_wins), do: "AIAD WINS"
+  defp strategy_name(:registry_wins), do: "REGISTRY WINS"
+  defp strategy_name(:auto_merge), do: "AUTO-MERGE"
+  defp strategy_name(:interactive), do: "INTERACTIVE"
+  defp strategy_name(:fail_on_conflict), do: "FAIL ON CONFLICT"
+
+  defp perform_tool_sync(tool_name, opts) do
+    tool = parse_tool(tool_name)
+    verbose = Keyword.get(opts, :verbose, false)
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    resolve_strategy =
+      parse_resolve_strategy(Keyword.get(opts, :resolve_strategy, "fail_on_conflict"))
+
+    Mix.shell().info("\n🔄 Syncing to tool: #{format_tool_name(tool)}")
+    Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
+
+    case AIAD.Bridge.SyncProtocol.sync(tool,
+           trigger: :manual,
+           resolve_strategy: resolve_strategy,
+           dry_run: dry_run,
+           verbose: verbose
+         ) do
+      {:ok, result} ->
+        Mix.shell().info("\n✅ Sync complete!")
+        Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+        Mix.shell().info("Tool: #{format_tool_name(tool)}")
+        Mix.shell().info("Status: #{result.status}")
+        Mix.shell().info("Changes: #{result.changes}")
+        Mix.shell().info("Duration: #{result.duration_ms}ms")
+
+        if result.conflicts && length(result.conflicts) > 0 do
+          Mix.shell().info("Conflicts: #{length(result.conflicts)}")
+        end
+
+        Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
+        :ok
+
+      {:error, reason} ->
+        Mix.shell().error("\n❌ Sync failed: #{inspect(reason)}\n")
+        System.halt(1)
+    end
+  end
+
+  defp perform_multi_tool_sync(opts) do
+    verbose = Keyword.get(opts, :verbose, false)
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    resolve_strategy =
+      parse_resolve_strategy(Keyword.get(opts, :resolve_strategy, "fail_on_conflict"))
+
+    Mix.shell().info("\n🔄 Syncing to all configured tools")
+    Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
+
+    # Detect available tools
+    case AIAD.Bridge.ToolDetector.detect_tools() do
+      {:ok, tools} ->
+        available_tools = Enum.filter(tools, fn t -> t.status == :available end)
+
+        if Enum.empty?(available_tools) do
+          Mix.shell().error("No available tools found")
+          System.halt(1)
+        end
+
+        Mix.shell().info("Found #{length(available_tools)} available tools\n")
+
+        # Sync to each tool
+        results =
+          Enum.map(available_tools, fn tool ->
+            Mix.shell().info("Syncing to: #{format_tool_name(tool.name)}")
+
+            case AIAD.Bridge.SyncProtocol.sync(tool.name,
+                   trigger: :manual,
+                   resolve_strategy: resolve_strategy,
+                   dry_run: dry_run,
+                   verbose: verbose
+                 ) do
+              {:ok, result} ->
+                Mix.shell().info(
+                  "  ✓ Complete (#{result.changes} changes, #{result.duration_ms}ms)\n"
+                )
+
+                {:ok, tool.name, result}
+
+              {:error, reason} ->
+                Mix.shell().error("  ✗ Failed: #{inspect(reason)}\n")
+                {:error, tool.name, reason}
+            end
+          end)
+
+        # Summary
+        successful = Enum.count(results, fn {status, _, _} -> status == :ok end)
+        failed = Enum.count(results, fn {status, _, _} -> status == :error end)
+
+        Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+        Mix.shell().info("Summary:")
+        Mix.shell().info("  Successful: #{successful}")
+        Mix.shell().info("  Failed: #{failed}")
+        Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
+
+        if failed > 0 do
+          System.halt(1)
+        end
+
+        :ok
+
+      {:error, reason} ->
+        Mix.shell().error("Failed to detect tools: #{inspect(reason)}")
+        System.halt(1)
+    end
+  end
+
+  defp parse_tool("claude-code"), do: :claude_code
+  defp parse_tool("zed"), do: :zed
+  defp parse_tool("aide"), do: :aide
+  defp parse_tool("generic"), do: :generic
+
+  defp parse_tool(tool) do
+    Mix.shell().error("Unknown tool: #{tool}")
+    Mix.shell().error("Valid tools: claude-code, zed, aide, generic")
+    System.halt(1)
+  end
+
+  defp format_tool_name(:claude_code), do: "Claude Code"
+  defp format_tool_name(:zed), do: "Zed Editor"
+  defp format_tool_name(:aide), do: "Aide"
+  defp format_tool_name(:generic), do: "Generic"
+  defp format_tool_name(other), do: to_string(other)
+
+  defp handle_no_conflicts(changes, config, dry_run) do
+    if dry_run do
+      Mix.shell().info("\n💡 Dry-run mode. No files will be modified.\n")
+      :ok
+    else
+      case confirm_write_back(changes) do
+        :yes ->
+          perform_write_back_operation(changes, config)
+
+        :no ->
+          Mix.shell().info("\n❌ Write-back cancelled by user.\n")
+          :ok
+      end
+    end
+  end
+
+  defp handle_conflicts_mode(
+         conflicts,
+         detect_conflicts,
+         resolve_strategy,
+         changes,
+         config,
+         verbose,
+         dry_run
+       ) do
+    if detect_conflicts do
+      Mix.shell().info("\n💡 --detect-conflicts mode. No resolution attempted.\n")
+      :ok
+    else
+      # Attempt resolution
+      handle_conflicts(conflicts, resolve_strategy, changes, config, verbose, dry_run)
+    end
+  end
 end

@@ -725,17 +725,61 @@ defmodule Prismatic.Registries.JusticeClient do
 
   # Placeholder functions for detailed extraction
   # These would need to be implemented based on actual HTML structure
+  #
+  # TODO(PLAT-2103): Implement justice.cz HTML parsing functions
+  # Priority: medium
+  # Effort: 24h (8h HTML analysis + 16h implementation)
+  # Context: Requires reverse-engineering actual justice.cz HTML structure
+  # Impact: Returns nil - partial data extraction, missing detail fields
+  # Blocked: Waiting for API access or HTML structure documentation
+  # Alternative: Use manual browser inspection to map CSS selectors
 
+  # TODO(PLAT-2103): Extract case number from insolvency detail page
+  # Context: HTML structure unknown - needs CSS selector mapping
+  # Alternative: Use Floki.find(document, ".case-number") pattern when structure known
   defp extract_case_number_detail(_document), do: nil
+
+  # TODO(PLAT-2103): Extract court name from insolvency detail page
+  # Context: HTML structure unknown - needs CSS selector mapping
   defp extract_court_detail(_document), do: nil
+
+  # TODO(PLAT-2103): Extract filing date from insolvency detail page
+  # Context: HTML structure unknown - needs CSS selector mapping
   defp extract_date_filed(_document), do: nil
+
+  # TODO(PLAT-2103): Extract case status from insolvency detail page
+  # Context: HTML structure unknown - needs CSS selector mapping
   defp extract_case_status(_document), do: nil
+
+  # TODO(PLAT-2103): Extract debtor name from insolvency detail page
+  # Context: HTML structure unknown - needs CSS selector mapping
   defp extract_debtor_name(_document), do: nil
+
+  # TODO(PLAT-2103): Extract debtor IČO from insolvency detail page
+  # Context: HTML structure unknown - needs CSS selector mapping
   defp extract_debtor_ico(_document), do: nil
+
+  # TODO(PLAT-2103): Extract debtor address from insolvency detail page
+  # Context: HTML structure unknown - needs CSS selector mapping
   defp extract_debtor_address(_document), do: nil
+
+  # TODO(PLAT-2103): Extract debtor type (person/company) from detail page
+  # Context: HTML structure unknown - needs CSS selector mapping
   defp extract_debtor_type(_document), do: nil
+
+  # TODO(PLAT-2103): Extract administrator name from insolvency detail page
+  # Context: HTML structure unknown - needs CSS selector mapping
   defp extract_administrator_name(_document), do: nil
+
+  # TODO(PLAT-2103): Extract administrator address from detail page
+  # Context: HTML structure unknown - needs CSS selector mapping
   defp extract_administrator_address(_document), do: nil
+
+  # TODO(PLAT-2103): Extract administrator phone from detail page
+  # Context: HTML structure unknown - needs CSS selector mapping
   defp extract_administrator_phone(_document), do: nil
+
+  # TODO(PLAT-2103): Extract administrator email from detail page
+  # Context: HTML structure unknown - needs CSS selector mapping
   defp extract_administrator_email(_document), do: nil
 end

@@ -15,7 +15,33 @@ related:
 
 ## Overview
 
-`prismatic_storage_redis` is a distributed caching and pub/sub storage adapter for Prismatic Storage, built on Redis via the Redix client. It provides high-performance distributed caching, session storage, real-time messaging, and data structures, making it ideal for distributed applications, real-time features, and high-throughput caching scenarios.
+`prismatic_storage_redis` is a **basic** Redis storage adapter for Prismatic Storage, built on Redis via the Redix client.
+
+⚠️ **IMPLEMENTATION STATUS: BASIC/LIMITED** ⚠️
+
+This adapter provides only fundamental Redis operations. For advanced storage features, use the ETS or Ecto adapters instead.
+
+## ACTUAL IMPLEMENTATION STATUS
+
+### ✅ IMPLEMENTED FEATURES:
+- Basic key-value operations (get/put/delete/exists)
+- Simple pattern-based querying
+- Basic streaming support
+- Simplified transaction wrapper
+- Basic batch operations
+
+### ❌ NOT IMPLEMENTED:
+- Advanced Redis data structures (lists, sets, sorted sets, hashes, streams)
+- TTL/expiration support
+- Pub/Sub messaging
+- Connection pooling
+- Atomic operations beyond simple transactions
+- Performance optimization
+- Error handling and reconnection
+- Most features described in the extensive documentation below
+
+### 📚 DOCUMENTATION NOTE:
+The comprehensive documentation below represents the **planned/design** specification, not the current implementation. Use this documentation as a reference for future development, but understand that most features described are not yet implemented.
 
 ## Purpose
 

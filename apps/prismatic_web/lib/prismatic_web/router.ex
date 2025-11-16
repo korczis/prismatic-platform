@@ -401,6 +401,10 @@ defmodule PrismaticWeb.Router do
     live "/investigations/cases/:case_id/evidence", InvestigationCaseDetailLive, :evidence
     live "/investigations/cases/:case_id/legal", InvestigationCaseDetailLive, :legal
 
+    # OSINT Investigation Console - Step 6 of OSINT MVP 7×7 protocol (ARCHER SUPREME)
+    live "/investigations/console", InvestigationConsoleLive, :index
+    live "/investigations/console/:case_id", InvestigationConsoleLive, :show
+
     # Investigation Platform - Epistemic Run Orchestration (Wave 2 - CHARLIE SQUAD)
     live "/investigations/runs", RunOrchestratorLive, :index
     live "/investigations/runs/:id", RunProgressLive, :show

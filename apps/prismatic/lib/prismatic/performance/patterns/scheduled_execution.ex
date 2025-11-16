@@ -395,7 +395,7 @@ defmodule Prismatic.Performance.Patterns.ScheduledExecution do
       # Cancel from another process
       send(worker_pid, :cancel_retry)
   """
-  @spec retry_with_receive((() -> term()), delay(), keyword()) ::
+  @spec retry_with_receive((-> term()), delay(), keyword()) ::
           {:ok, term()} | {:error, term()}
   def retry_with_receive(operation, delay_ms, opts \\ []) do
     cancel_message = Keyword.get(opts, :cancel_message, :cancel_retry)

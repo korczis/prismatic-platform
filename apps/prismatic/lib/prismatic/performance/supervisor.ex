@@ -18,12 +18,9 @@ defmodule Prismatic.Performance.Supervisor do
   def init(_opts) do
     children = [
       # Registries for pattern instances
-      {Registry,
-       keys: :unique, name: Prismatic.Performance.CircuitBreakerRegistry},
-      {Registry,
-       keys: :unique, name: Prismatic.Performance.RateLimiterRegistry},
-      {Registry,
-       keys: :unique, name: Prismatic.Performance.AsyncQueueRegistry}
+      {Registry, keys: :unique, name: Prismatic.Performance.CircuitBreakerRegistry},
+      {Registry, keys: :unique, name: Prismatic.Performance.RateLimiterRegistry},
+      {Registry, keys: :unique, name: Prismatic.Performance.AsyncQueueRegistry}
     ]
 
     Supervisor.init(children, strategy: :one_for_one)

@@ -84,6 +84,12 @@ defmodule Prismatic.Audio.TTS.Mock do
     delay_ms = Keyword.get(opts, :delay_ms, config[:delay_ms])
     streaming = Keyword.get(opts, :streaming, false)
 
+    # TODO(PLAT-2111): Replace Process.sleep with receive/after for interruptible simulation
+    # Priority: low
+    # Effort: 1h
+    # Context: Mock TTS adapter uses blocking sleep to simulate synthesis delay
+    # Impact: Blocks test processes during audio generation simulation
+    # Alternative: Use receive do; after delay_ms -> :ok; end for interruptible delay
     # Simulate processing delay
     unless streaming, do: Process.sleep(delay_ms)
 
@@ -183,6 +189,12 @@ defmodule Prismatic.Audio.TTS.Mock do
         sample_count = div(sample_rate * word_duration_ms, 1000)
         audio_data = generate_silence(sample_count, format)
 
+        # TODO(PLAT-2111): Replace Process.sleep with receive/after for interruptible simulation
+        # Priority: low
+        # Effort: 1h
+        # Context: Mock TTS streaming uses blocking sleep to simulate word-by-word synthesis
+        # Impact: Blocks stream in test mode, prevents graceful interruption
+        # Alternative: Use receive do; after delay -> :ok; end within Stream.map
         # Simulate streaming delay
         Process.sleep(div(word_duration_ms, 2))
 

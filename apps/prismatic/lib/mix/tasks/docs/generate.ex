@@ -339,7 +339,14 @@ defmodule Mix.Tasks.Docs.Generate do
         # Organize by year/month
         %{mtime: mtime} = File.stat!(report_file)
         {{year, month, _}, _} = :calendar.now_to_datetime(mtime)
-        year_month_dir = Path.join([archive_dir, Integer.to_string(year), String.pad_leading(Integer.to_string(month), 2, "0")])
+
+        year_month_dir =
+          Path.join([
+            archive_dir,
+            Integer.to_string(year),
+            String.pad_leading(Integer.to_string(month), 2, "0")
+          ])
+
         File.mkdir_p!(year_month_dir)
 
         archive_path = Path.join(year_month_dir, filename)
@@ -496,23 +503,17 @@ defmodule Mix.Tasks.Docs.Generate do
 
     ## Quick Stats
 
-    #{Enum.map(categorized, fn {category, agents} ->
-      "- **#{category}**: #{length(agents)} agents"
-    end) |> Enum.join("\n")}
+    #{Enum.map(categorized, fn {category, agents} -> "- **#{category}**: #{length(agents)} agents" end) |> Enum.join("\n")}
 
     ---
 
     ## Agents by Category
 
-    #{Enum.map(categorized, fn {category, agents} ->
-      """
+    #{Enum.map(categorized, fn {category, agents} -> """
       ### #{String.capitalize(to_string(category))}
 
-      #{Enum.map(agents, fn agent ->
-        "- **[#{agent.name}](#{agent.file})** - #{Map.get(agent, :description, "No description")}"
-      end) |> Enum.join("\n")}
-      """
-    end) |> Enum.join("\n")}
+      #{Enum.map(agents, fn agent -> "- **[#{agent.name}](#{agent.file})** - #{Map.get(agent, :description, "No description")}" end) |> Enum.join("\n")}
+      """ end) |> Enum.join("\n")}
 
     ---
 
@@ -533,23 +534,17 @@ defmodule Mix.Tasks.Docs.Generate do
 
     ## Quick Stats
 
-    #{Enum.map(categorized, fn {category, commands} ->
-      "- **#{category}**: #{length(commands)} commands"
-    end) |> Enum.join("\n")}
+    #{Enum.map(categorized, fn {category, commands} -> "- **#{category}**: #{length(commands)} commands" end) |> Enum.join("\n")}
 
     ---
 
     ## Commands by Category
 
-    #{Enum.map(categorized, fn {category, commands} ->
-      """
+    #{Enum.map(categorized, fn {category, commands} -> """
       ### #{String.capitalize(to_string(category))}
 
-      #{Enum.map(commands, fn command ->
-        "- **#{command.name}** - #{Map.get(command, :description, "No description")}\n  - File: `#{command.file}`\n  - Agent: #{Map.get(command, :agent, "N/A")}"
-      end) |> Enum.join("\n")}
-      """
-    end) |> Enum.join("\n")}
+      #{Enum.map(commands, fn command -> "- **#{command.name}** - #{Map.get(command, :description, "No description")}\n  - File: `#{command.file}`\n  - Agent: #{Map.get(command, :agent, "N/A")}" end) |> Enum.join("\n")}
+      """ end) |> Enum.join("\n")}
 
     ---
 
@@ -570,13 +565,11 @@ defmodule Mix.Tasks.Docs.Generate do
 
     ## Quick Navigation
 
-    #{Enum.map(categorized, fn {category, docs} ->
-      "### #{String.capitalize(to_string(category))} (#{length(docs)} documents)\n\n#{Enum.take(docs, 10) |> Enum.map(fn doc ->
+    #{Enum.map(categorized, fn {category, docs} -> "### #{String.capitalize(to_string(category))} (#{length(docs)} documents)\n\n#{Enum.take(docs, 10) |> Enum.map(fn doc ->
         relative = Path.relative_to(doc, @base_path)
         basename = Path.basename(doc, ".md") |> String.replace("-", " ") |> String.capitalize()
         "- [#{basename}](#{relative})"
-      end) |> Enum.join("\n")}"
-    end) |> Enum.join("\n\n")}
+      end) |> Enum.join("\n")}" end) |> Enum.join("\n\n")}
 
     ---
 

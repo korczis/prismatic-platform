@@ -122,7 +122,7 @@ defmodule Prismatic.Performance.Patterns.CircuitBreaker do
 
   @type state :: :closed | :open | :half_open
   @type circuit_name :: atom()
-  @type operation :: (() -> {:ok, term()} | {:error, term()})
+  @type operation :: (-> {:ok, term()} | {:error, term()})
 
   defstruct [
     :name,

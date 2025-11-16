@@ -71,21 +71,24 @@ defmodule Mix.Tasks.Aiad.Status do
 
   @requirements ["app.config"]
 
+  # Detect AIAD lib path (from umbrella root)
+  @aiad_lib_path Path.expand("../../../../../../.aiad/lib", __DIR__)
+
   # Add AIAD lib to code path
-  Code.prepend_path(Path.join([File.cwd!(), ".aiad", "lib"]))
+  Code.prepend_path(@aiad_lib_path)
 
   # Require AIAD modules
-  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "json.ex"]))
-  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "parser.ex"]))
-  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "extractor.ex"]))
-  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "builder.ex"]))
-  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "detection.ex"]))
-  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "bootstrap.ex"]))
+  Code.require_file(Path.join([@aiad_lib_path, "json.ex"]))
+  Code.require_file(Path.join([@aiad_lib_path, "parser.ex"]))
+  Code.require_file(Path.join([@aiad_lib_path, "extractor.ex"]))
+  Code.require_file(Path.join([@aiad_lib_path, "builder.ex"]))
+  Code.require_file(Path.join([@aiad_lib_path, "detection.ex"]))
+  Code.require_file(Path.join([@aiad_lib_path, "bootstrap.ex"]))
 
   # Bridge modules
-  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "bridge", "parser.ex"]))
-  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "bridge", "validator.ex"]))
-  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "bridge", "sync.ex"]))
+  Code.require_file(Path.join([@aiad_lib_path, "bridge", "parser.ex"]))
+  Code.require_file(Path.join([@aiad_lib_path, "bridge", "validator.ex"]))
+  Code.require_file(Path.join([@aiad_lib_path, "bridge", "sync.ex"]))
 
   alias AIAD.Bridge.{Parser, Validator, Sync}
 

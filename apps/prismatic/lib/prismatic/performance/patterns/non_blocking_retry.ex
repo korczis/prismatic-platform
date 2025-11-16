@@ -58,7 +58,7 @@ defmodule Prismatic.Performance.Patterns.NonBlockingRetry do
 
   require Logger
 
-  @type operation :: (() -> {:ok, term()} | {:error, term()})
+  @type operation :: (-> {:ok, term()} | {:error, term()})
   @type retry_strategy :: :exponential | :linear | :fixed | :fibonacci
   @type retry_options :: [
           max_retries: non_neg_integer(),

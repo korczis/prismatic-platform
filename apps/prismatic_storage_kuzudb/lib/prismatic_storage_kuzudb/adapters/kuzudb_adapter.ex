@@ -32,29 +32,82 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
   end
 
   # CanonicalStorable trait
+  #
+  # NOTE: KuzuDB is a graph database optimized for relationship-heavy data.
+  # The canonical storage features below are designed for document-oriented data
+  # and may not map cleanly to graph models. These functions return :not_implemented
+  # while we evaluate whether graph-specific canonical representations are needed.
 
-  # Stubs for all required but unimplemented callbacks
+  # TODO(PLAT-2100): Implement or remove canonical storage features for graph adapter
+  # Priority: medium
+  # Effort: 16h (8h evaluation + 8h implementation)
+  # Context: Graph databases use node/edge model, not canonical documents. Consider:
+  #   - Implementing graph-specific canonical format (nodes + edges as canonical)
+  #   - Removing CanonicalStorable trait from KuzuDB adapter
+  #   - Creating GraphStorable trait as alternative
+  # Impact: Users calling canonical functions will receive :not_implemented error
+  # See: CLAUDE.md section "Graph Modeling" for KuzuDB patterns
+
   @impl true
+  # TODO(PLAT-2100): Get canonical representation of graph entity
+  # Impact: Returns :not_implemented - canonical format not defined for graphs
   def get_canonical(_adapter, _key, _opts), do: {:error, :not_implemented}
+
   @impl true
+  # TODO(PLAT-2100): Get version history of graph entity
+  # Impact: Returns :not_implemented - versioning not implemented for graph nodes
   def get_versions(_adapter, _key), do: {:error, :not_implemented}
+
   @impl true
+  # TODO(PLAT-2100): Migrate graph entity to target version
+  # Impact: Returns :not_implemented - graph versioning not supported
   def migrate_to(_adapter, _target_version), do: {:error, :not_implemented}
+
   @impl true
+  # TODO(PLAT-2100): Optimize graph query cache
+  # Impact: Returns :not_implemented - KuzuDB handles caching internally
+  # Context: KuzuDB has built-in buffer pool, external cache optimization may not be needed
   def optimize_cache(_adapter, _opts), do: {:error, :not_implemented}
+
   @impl true
+  # TODO(PLAT-2100): Store canonical representation of graph entity
+  # Impact: Returns :not_implemented - canonical format not defined
   def put_canonical(_adapter, _canonical), do: {:error, :not_implemented}
+
   @impl true
+  # TODO(PLAT-2100): Query graph relationships (already supported via Cypher)
+  # Impact: Returns :not_implemented - use query/2 with Cypher MATCH instead
+  # Context: KuzuDB natively supports relationship queries via Cypher language
+  # Example: query(adapter, "MATCH (a)-[r:FOLLOWS]->(b) RETURN r")
   def query_relationships(_adapter, _spec), do: {:error, :not_implemented}
+
   @impl true
+  # TODO(PLAT-2100): Refresh semantic embeddings for graph entities
+  # Impact: Returns :not_implemented - semantic search not implemented
+  # Context: Would require vector embeddings integration (e.g., pgvector, Qdrant)
   def refresh_semantics(_adapter, _opts), do: {:error, :not_implemented}
+
   @impl true
+  # TODO(PLAT-2100): Semantic similarity search across graph
+  # Impact: Returns :not_implemented - vector search not available
+  # Context: KuzuDB focuses on graph traversal, not vector similarity
   def search_semantic(_adapter, _spec), do: {:error, :not_implemented}
+
   @impl true
+  # TODO(PLAT-2100): Stream canonical entities from graph
+  # Impact: Returns :not_implemented - use stream/2 for graph streaming instead
   def stream_canonical(_adapter, _opts), do: {:error, :not_implemented}
+
   @impl true
+  # TODO(PLAT-2100): Update entity relationships in graph
+  # Impact: Returns :not_implemented - use put/4 with relationship type instead
+  # Example: put(adapter, "follows:alice:bob", %{type: "relationship", ...})
   def update_relationships(_adapter, _id, _relationships, _opts), do: {:error, :not_implemented}
+
   @impl true
+  # TODO(PLAT-2100): Validate graph integrity (foreign keys, constraints)
+  # Impact: Returns :not_implemented - KuzuDB enforces schema at write time
+  # Context: Graph constraints validated during CREATE/MERGE operations
   def validate_integrity(_adapter, _opts), do: {:error, :not_implemented}
 
   @impl true
@@ -136,6 +189,13 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
     end
   end
 
+  # TODO(PLAT-2100): Implement aggregate functions for graph queries
+  # Priority: medium
+  # Effort: 4h
+  # Context: KuzuDB supports native aggregation via Cypher (COUNT, SUM, AVG, etc.)
+  # Impact: Returns :not_implemented - use Cypher aggregation instead
+  # Example: query(adapter, "MATCH (n:User) RETURN COUNT(n) as total")
+  # See: KuzuDB Cypher documentation for GROUP BY, COUNT, SUM, AVG, MIN, MAX
   def aggregate(_adapter, _query_spec, _aggregation), do: {:error, :not_implemented}
 
   # Streamable trait
@@ -153,6 +213,13 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
     fun.()
   end
 
+  # TODO(PLAT-2100): Implement transaction rollback for KuzuDB
+  # Priority: high
+  # Effort: 8h
+  # Context: KuzuDB supports ROLLBACK via Cypher, but current transaction/2 is a no-op
+  # Impact: Returns :not_implemented - transactions aren't actually atomic currently
+  # Required: Implement real BEGIN/COMMIT/ROLLBACK using KuzuDB transaction API
+  # See: KuzuDB transaction documentation for proper implementation
   def rollback(_adapter, _reason) do
     {:error, :not_implemented}
   end

@@ -375,6 +375,15 @@ erl_crash.dump
 *.bak
 *.bak2
 *.bak3
+*.bak4
+*.bak5
+*.bak6
+*.bak7
+*.bak8
+*.bak9
+*.bak*
+*.broken
+*.disabled
 
 # Misplaced app directories
 apps/*/apps/

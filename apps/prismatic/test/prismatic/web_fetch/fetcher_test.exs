@@ -71,7 +71,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
 
   setup_all do
     # Start test HTTP server
-    {:ok, _} = Plug.Cowboy.http(TestServer, [], port: 4001)
+    {:ok, _} = Plug.Cowboy.http(TestServer, [], port: Prismatic.Config.get(:test_port))
     :ok
   end
 
@@ -96,18 +96,19 @@ defmodule Prismatic.WebFetch.FetcherTest do
 
   describe "fetch/2 - SUCCESS cases" do
     test "successfully fetches simple HTTP response", %{fetcher: fetcher} do
-      assert {:ok, response} = Fetcher.fetch("http://localhost:4001/success")
+      test_url = Prismatic.Config.get_test_url("/success")
+      assert {:ok, response} = Fetcher.fetch(test_url)
 
       assert response.status == 200
       assert response.body == "success response"
-      assert response.url == "http://localhost:4001/success"
+      assert response.url == test_url
       assert is_integer(response.duration_ms)
       assert is_binary(response.request_id)
       assert is_list(response.headers)
     end
 
     test "successfully fetches JSON response", %{fetcher: fetcher} do
-      assert {:ok, response} = Fetcher.fetch("http://localhost:4001/json")
+      assert {:ok, response} = Fetcher.fetch(Prismatic.Config.get_test_url("/json"))
 
       assert response.status == 200
       assert String.contains?(response.body, "hello")
@@ -128,7 +129,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
       ]
 
       assert {:ok, response} =
-               Fetcher.fetch("http://localhost:4001/success",
+               Fetcher.fetch(Prismatic.Config.get_test_url("/success"),
                  headers: custom_headers
                )
 
@@ -147,7 +148,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
     end
 
     test "follows redirects by default", %{fetcher: fetcher} do
-      assert {:ok, response} = Fetcher.fetch("http://localhost:4001/redirect")
+      assert {:ok, response} = Fetcher.fetch(Prismatic.Config.get_test_url("/redirect"))
 
       # Should get the final response after redirect
       assert response.status == 200
@@ -157,7 +158,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
 
   describe "fetch/2 - ERROR cases" do
     test "handles HTTP error responses", %{fetcher: fetcher} do
-      assert {:ok, response} = Fetcher.fetch("http://localhost:4001/error/404")
+      assert {:ok, response} = Fetcher.fetch(Prismatic.Config.get_test_url("/error/404"))
 
       assert response.status == 404
       assert response.body == "error 404"
@@ -165,7 +166,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
 
     test "handles connection timeout", %{fetcher: fetcher} do
       assert {:error, reason} =
-               Fetcher.fetch("http://localhost:4001/slow",
+               Fetcher.fetch(Prismatic.Config.get_test_url("/slow"),
                  timeout: 500
                )
 
@@ -190,8 +191,8 @@ defmodule Prismatic.WebFetch.FetcherTest do
   describe "fetch_batch/2" do
     test "fetches multiple URLs concurrently", %{fetcher: fetcher} do
       urls = [
-        "http://localhost:4001/success",
-        "http://localhost:4001/json",
+        Prismatic.Config.get_test_url("/success"),
+        Prismatic.Config.get_test_url("/json"),
         "https://httpbin.org/get"
       ]
 
@@ -211,8 +212,8 @@ defmodule Prismatic.WebFetch.FetcherTest do
 
     test "handles mixed success and failure in batch", %{fetcher: fetcher} do
       urls = [
-        "http://localhost:4001/success",
-        "http://localhost:4001/error/500",
+        Prismatic.Config.get_test_url("/success"),
+        Prismatic.Config.get_test_url("/error/500"),
         "https://invalid.domain.local"
       ]
 
@@ -231,7 +232,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
     end
 
     test "respects batch_size parameter", %{fetcher: fetcher} do
-      urls = List.duplicate("http://localhost:4001/success", 10)
+      urls = List.duplicate(Prismatic.Config.get_test_url("/success"), 10)
 
       start_time = System.monotonic_time(:millisecond)
       assert {:ok, results} = Fetcher.fetch_batch(urls, batch_size: 2)
@@ -252,7 +253,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
 
   describe "request deduplication" do
     test "returns cached response for duplicate requests", %{fetcher: fetcher} do
-      url = "http://localhost:4001/success"
+      url = Prismatic.Config.get_test_url("/success")
 
       # First request
       assert {:ok, response1} = Fetcher.fetch(url)
@@ -272,7 +273,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
     end
 
     test "can skip deduplication when requested", %{fetcher: fetcher} do
-      url = "http://localhost:4001/success"
+      url = Prismatic.Config.get_test_url("/success")
 
       # First request
       assert {:ok, response1} = Fetcher.fetch(url)
@@ -325,7 +326,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
       # 2 requests per second
       GenServer.call(fetcher, {:update_rate_limit, 2})
 
-      urls = List.duplicate("http://localhost:4001/success", 5)
+      urls = List.duplicate(Prismatic.Config.get_test_url("/success"), 5)
 
       start_time = System.monotonic_time(:millisecond)
       assert {:ok, results} = Fetcher.fetch_batch(urls, batch_size: 5)
@@ -348,7 +349,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
       tasks =
         for _ <- 1..10 do
           Task.async(fn ->
-            Fetcher.fetch("http://localhost:4001/success")
+            Fetcher.fetch(Prismatic.Config.get_test_url("/success"))
           end)
         end
 
@@ -369,8 +370,8 @@ defmodule Prismatic.WebFetch.FetcherTest do
       Fetcher.reset_stats()
 
       # Make some requests
-      assert {:ok, _} = Fetcher.fetch("http://localhost:4001/success")
-      assert {:ok, _} = Fetcher.fetch("http://localhost:4001/error/404")
+      assert {:ok, _} = Fetcher.fetch(Prismatic.Config.get_test_url("/success"))
+      assert {:ok, _} = Fetcher.fetch(Prismatic.Config.get_test_url("/error/404"))
       assert {:error, _} = Fetcher.fetch("https://invalid.domain.local")
 
       stats = Fetcher.get_stats()
@@ -385,10 +386,10 @@ defmodule Prismatic.WebFetch.FetcherTest do
       Fetcher.reset_stats()
 
       # First request (miss)
-      assert {:ok, _} = Fetcher.fetch("http://localhost:4001/success")
+      assert {:ok, _} = Fetcher.fetch(Prismatic.Config.get_test_url("/success"))
 
       # Second request (hit)
-      assert {:ok, _} = Fetcher.fetch("http://localhost:4001/success")
+      assert {:ok, _} = Fetcher.fetch(Prismatic.Config.get_test_url("/success"))
 
       stats = Fetcher.get_stats()
       assert stats.cache_hits >= 1
@@ -415,7 +416,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
       start_time = System.monotonic_time(:millisecond)
 
       assert {:error, _reason} =
-               Fetcher.fetch("http://localhost:4001/slow",
+               Fetcher.fetch(Prismatic.Config.get_test_url("/slow"),
                  timeout: 100
                )
 
@@ -442,7 +443,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
     test "handles priority requests", %{fetcher: fetcher} do
       # High priority request should succeed even under rate limiting
       assert {:ok, response} =
-               Fetcher.fetch("http://localhost:4001/success",
+               Fetcher.fetch(Prismatic.Config.get_test_url("/success"),
                  priority: :high
                )
 
@@ -453,7 +454,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
   describe "error handling and edge cases" do
     test "handles malformed response gracefully", %{fetcher: fetcher} do
       # Most servers handle this gracefully, but we test error handling
-      result = Fetcher.fetch("http://localhost:4001/success")
+      result = Fetcher.fetch(Prismatic.Config.get_test_url("/success"))
 
       # Should either succeed or fail gracefully (not crash)
       assert match?({:ok, _}, result) or match?({:error, _}, result)
@@ -461,7 +462,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
 
     test "handles large responses", %{fetcher: fetcher} do
       assert {:ok, response} =
-               Fetcher.fetch("http://localhost:4001/large",
+               Fetcher.fetch(Prismatic.Config.get_test_url("/large"),
                  timeout: 15_000
                )
 
@@ -470,7 +471,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
     end
 
     test "handles concurrent requests to same URL", %{fetcher: fetcher} do
-      url = "http://localhost:4001/success"
+      url = Prismatic.Config.get_test_url("/success")
 
       # Start multiple concurrent requests
       tasks =

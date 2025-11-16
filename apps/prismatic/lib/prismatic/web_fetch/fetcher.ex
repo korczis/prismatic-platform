@@ -504,13 +504,14 @@ defmodule Prismatic.WebFetch.Fetcher do
 
         # NON-BLOCKING RETRY: Use Task.async + yield instead of blocking Process.sleep
         # This allows the process to remain responsive during retry delays
-        task = Task.async(fn ->
-          receive do
-            :cancel -> {:error, :cancelled}
-          after
-            trunc(delay) -> :retry
-          end
-        end)
+        task =
+          Task.async(fn ->
+            receive do
+              :cancel -> {:error, :cancelled}
+            after
+              trunc(delay) -> :retry
+            end
+          end)
 
         case Task.yield(task, trunc(delay) + 100) || Task.shutdown(task) do
           {:ok, :retry} ->
