@@ -154,6 +154,16 @@ defmodule PrismaticWeb.Router do
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
+  # Orchestration API pipeline (Custom GPT integration)
+  pipeline :orchestration_api do
+    plug RequestLogger
+    plug CORS
+    plug RateLimiter, rate_limit: 100, window_size: 60
+    plug :accepts, ["json"]
+    plug PrismaticWeb.Plugs.OrchestrationAuth
+    plug PutApiSpec, module: PrismaticWeb.ApiSpec
+  end
+
   # Public landing page scope - NO authentication required
   scope "/", PrismaticWeb do
     pipe_through :browser
@@ -382,18 +392,23 @@ defmodule PrismaticWeb.Router do
     live "/investigations", InvestigationLive, :index
     live "/investigations/:investigation_id", InvestigationLive, :show
 
-    # Investigation Platform - Case Management & Multi-Tenant Architecture
-    live "/investigations/cases", InvestigationCaseDashboardLive, :index
-    live "/investigations/cases/:case_id", CaseDetailLive, :show
+    # Investigation Platform - Case Management & Multi-Tenant Architecture (GOLF Wave 2)
+    live "/investigations/cases", Investigation.CasesLive, :index
+    live "/investigations/cases/:id", Investigation.CaseDetailLive, :show
     live "/investigations/cases/:case_id/workflow", InvestigationCaseDetailLive, :workflow
     live "/investigations/cases/:case_id/sources", InvestigationCaseDetailLive, :sources
     live "/investigations/cases/:case_id/graph", InvestigationCaseDetailLive, :graph
     live "/investigations/cases/:case_id/evidence", InvestigationCaseDetailLive, :evidence
     live "/investigations/cases/:case_id/legal", InvestigationCaseDetailLive, :legal
 
-    # Investigation Platform - Epistemic Run Orchestration (Wave 2)
+    # Investigation Platform - Epistemic Run Orchestration (Wave 2 - CHARLIE SQUAD)
     live "/investigations/runs", RunOrchestratorLive, :index
-    live "/investigations/runs/:run_id", RunProgressLive, :show
+    live "/investigations/runs/:id", RunProgressLive, :show
+    live "/investigations/reports/:id", Investigation.ReportDetailLive, :show
+
+    # Investigation Export - Report downloads in multiple formats
+    get "/investigations/export/case/:id", InvestigationExportController, :export_case
+    get "/investigations/export/report/:id", InvestigationExportController, :export_report
 
     # Investigation Platform - Source Template Registry
     live "/investigations/sources/templates", SourceTemplateLibraryLive, :index
@@ -1043,6 +1058,13 @@ defmodule PrismaticWeb.Router do
       get "/export.json", PromptQueueExportController, :export_json
       get "/export.csv", PromptQueueExportController, :export_csv
     end
+  end
+
+  # Orchestration API routes removed - feature not implemented in current architecture
+
+  # Protected API routes (authentication required)
+  scope "/api", PrismaticWeb do
+    pipe_through :secure_sse_protected_api
 
     # Investigation Platform API - OSINT Case Management with Multi-Tenant Architecture
     scope "/investigations" do

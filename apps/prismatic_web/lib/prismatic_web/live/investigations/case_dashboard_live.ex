@@ -36,7 +36,7 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
 
   @impl true
   def handle_params(params, _uri, socket) do
-    filter_status = Map.get(params, "status", "all") |> String.to_existing_atom()
+    filter_status = params |> Map.get("status", "all") |> String.to_existing_atom()
 
     socket =
       socket
@@ -46,7 +46,7 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
     {:noreply, socket}
   rescue
     ArgumentError ->
-      {:noreply, assign(socket, :filter_status, :all) |> load_cases()}
+      {:noreply, socket |> assign(:filter_status, :all) |> load_cases()}
   end
 
   @impl true
@@ -199,8 +199,7 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
               class={[
                 "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm",
                 if(@filter_status == :all,
-                  do:
-                    "border-blue-500 text-blue-600 dark:text-blue-400",
+                  do: "border-blue-500 text-blue-600 dark:text-blue-400",
                   else:
                     "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
@@ -214,8 +213,7 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
               class={[
                 "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm",
                 if(@filter_status == :active,
-                  do:
-                    "border-blue-500 text-blue-600 dark:text-blue-400",
+                  do: "border-blue-500 text-blue-600 dark:text-blue-400",
                   else:
                     "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
@@ -229,8 +227,7 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
               class={[
                 "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm",
                 if(@filter_status == :completed,
-                  do:
-                    "border-blue-500 text-blue-600 dark:text-blue-400",
+                  do: "border-blue-500 text-blue-600 dark:text-blue-400",
                   else:
                     "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
@@ -350,13 +347,20 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
                       <span class={[
                         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                         case case_record.status do
-                          :active -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+                          :active ->
+                            "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+
                           :completed ->
                             "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+
                           :pending ->
                             "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-                          :failed -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-                          _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+
+                          :failed ->
+                            "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+
+                          _ ->
+                            "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
                         end
                       ]}>
                         {case_record.status}
@@ -366,12 +370,20 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
                       <span class={[
                         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                         case case_record.priority do
-                          :urgent -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-                          :high -> "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
+                          :urgent ->
+                            "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+
+                          :high ->
+                            "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
+
                           :normal ->
                             "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-                          :low -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
-                          _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+
+                          :low ->
+                            "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+
+                          _ ->
+                            "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
                         end
                       ]}>
                         {case_record.priority}

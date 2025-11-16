@@ -42,7 +42,7 @@ defmodule PrismaticWeb.Billing.Customer do
     field(:metadata, :map, default: %{})
 
     # TODO(PLAT-001): Re-enable associations once customer_id foreign key is
-    # added to schemas [priority:medium, technical-debt]
+    # added to schemas [priority:medium] [estimated:3h]
     # has_many(:subscriptions, PrismaticWeb.Billing.Subscription,
     #   foreign_key: :customer_id)
     # has_many(:payment_events, PrismaticWeb.Billing.PaymentEvent,
