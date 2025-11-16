@@ -229,8 +229,11 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
   }}
   ```
   """
-  def validate_data_quality(dataset, opts \\ []) do
+  def validate_data_quality(dataset_params, opts \\ []) do
     Logger.info("Vector C: Starting data quality validation")
+
+    # Handle both formats: %{dataset: %{sources...}} and %{sources...}
+    dataset = Map.get(dataset_params, :dataset, dataset_params)
 
     with {:ok, completeness} <- QualityValidator.check_completeness(dataset),
          {:ok, accuracy} <- QualityValidator.check_accuracy(dataset, opts),

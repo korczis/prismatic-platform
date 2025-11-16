@@ -542,7 +542,7 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
   end
 
   # Health check implementations
-  defp check_memory_store_health(timeout) do
+  defp check_memory_store_health(_timeout) do
     try do
       # Quick ETS health check
       case :ets.info(:blackboard_frames) do
@@ -562,23 +562,23 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
     end
   end
 
-  defp check_query_engine_health(timeout) do
+  defp check_query_engine_health(_timeout) do
     # Mock query engine health check
     # In real implementation, would test actual query performance
     :healthy
   end
 
-  defp check_coordination_health(timeout) do
+  defp check_coordination_health(_timeout) do
     # Check if coordination processes are responsive
     :healthy
   end
 
-  defp check_telemetry_health(timeout) do
+  defp check_telemetry_health(_timeout) do
     # Check telemetry system responsiveness
     :healthy
   end
 
-  defp check_generic_subsystem_health(subsystem, timeout) do
+  defp check_generic_subsystem_health(subsystem, _timeout) do
     # Generic health check for unknown subsystems
     Logger.debug("Generic health check", subsystem: subsystem)
     :healthy

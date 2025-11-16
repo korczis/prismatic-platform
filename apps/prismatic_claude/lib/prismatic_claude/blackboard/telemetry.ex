@@ -339,7 +339,7 @@ defmodule PrismaticClaude.Blackboard.Telemetry do
     })
   end
 
-  defp emit_metric([:blackboard, :error, :circuit_breaker], measurements, metadata) do
+  defp emit_metric([:blackboard, :error, :circuit_breaker], _measurements, metadata) do
     increment_counter("blackboard_circuit_breaker_events_total", %{
       circuit: Map.get(metadata, :circuit_name, "unknown"),
       event: Map.get(metadata, :event_type, "unknown")

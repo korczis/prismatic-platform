@@ -74,41 +74,49 @@ Benchee.run(
     # ===== VECTOR C: Data Quality Validation =====
     "Quality Validation (Small dataset)" => fn ->
       UniversalDetector.validate_data_quality(%{
-        source_a: %{
-          name: "Test",
-          email: "test@example.com",
-          age: 30,
-          timestamp: DateTime.utc_now()
+        dataset: %{
+          source_a: [
+            %{
+              name: "Test",
+              email: "test@example.com",
+              age: 30,
+              timestamp: DateTime.utc_now()
+            }
+          ]
         }
       })
     end,
     "Quality Validation (Medium dataset)" => fn ->
-      dataset =
-        for i <- 1..100, into: %{} do
-          {:"source_#{i}",
-           %{
-             name: "Test #{i}",
-             email: "test#{i}@example.com",
-             age: 20 + rem(i, 50),
-             timestamp: DateTime.utc_now()
-           }}
-        end
+      records = for i <- 1..100 do
+        %{
+          name: "Test #{i}",
+          email: "test#{i}@example.com",
+          age: 20 + rem(i, 50),
+          timestamp: DateTime.utc_now()
+        }
+      end
 
-      UniversalDetector.validate_data_quality(dataset)
+      UniversalDetector.validate_data_quality(%{
+        dataset: %{
+          source_a: records
+        }
+      })
     end,
     "Quality Validation (Large dataset)" => fn ->
-      dataset =
-        for i <- 1..500, into: %{} do
-          {:"source_#{i}",
-           %{
-             name: "Test #{i}",
-             email: "test#{i}@example.com",
-             age: 20 + rem(i, 50),
-             timestamp: DateTime.utc_now()
-           }}
-        end
+      records = for i <- 1..500 do
+        %{
+          name: "Test #{i}",
+          email: "test#{i}@example.com",
+          age: 20 + rem(i, 50),
+          timestamp: DateTime.utc_now()
+        }
+      end
 
-      UniversalDetector.validate_data_quality(dataset)
+      UniversalDetector.validate_data_quality(%{
+        dataset: %{
+          source_a: records
+        }
+      })
     end,
 
     # ===== VECTOR D: Pattern & Anomaly Detection =====
@@ -191,7 +199,11 @@ Benchee.run(
       UniversalDetector.detect_all(
         %{
           entity_name: "Test Company",
-          identifiers: %{ico: "12345678"}
+          identifiers: %{ico: "12345678"},
+          domains: [:czech_legal],
+          dataset: %{
+            source_a: [%{name: "Test", value: 0.9}]
+          }
         },
         vectors: [:entity, :quality]
       )
@@ -203,7 +215,11 @@ Benchee.run(
           identifiers: %{ico: "12345678"},
           domains: [:czech_legal],
           indicators: ["192.168.1.1"],
-          data: Enum.to_list(1..100)
+          behavior_data: %{network_activity: [], process_behavior: []},
+          dataset: %{source_a: [%{name: "Test", value: 0.9}]},
+          data: Enum.to_list(1..100),
+          focus_company: "Test Company",
+          market_context: %{industry: "technology", geographic_scope: :global}
         },
         vectors: [:entity, :threat, :quality, :pattern, :competitive]
       )
