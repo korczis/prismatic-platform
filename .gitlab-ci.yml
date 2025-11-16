@@ -219,6 +219,27 @@ quality:gates:summary:
     - if: $CI_PIPELINE_SOURCE == "push"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
+# Enhanced quality gates with JSON reporting for CI integration
+quality:gates:ci:
+  stage: quality
+  script:
+    - echo "🔍 Running comprehensive quality gates with JSON reporting..."
+    - mix quality.gates_ci --output quality-gates-report.json --format gitlab-ci
+    - echo "📊 Quality report generated at quality-gates-report.json"
+  artifacts:
+    reports:
+      codequality: quality-gates-report.json
+    paths:
+      - quality-gates-report.json
+      - .quality_baseline.json
+    expire_in: 30 days
+  needs:
+    - quality:gates:summary
+  allow_failure: false
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
 # ============================================================================
 # STAGE: TEST - Unit and Integration Tests
 # ============================================================================
@@ -408,3 +429,86 @@ docs:generate:
   allow_failure: true
   rules:
     - if: $CI_COMMIT_REF_NAME == "main"
+
+# ============================================================================
+# DOCUMENTATION AUTOMATION (BRAVO SQUAD - Master Blueprint Week 1)
+# ============================================================================
+
+# Generate AIAD agent/command catalogs and update knowledge index
+documentation:automation:
+  stage: quality
+  script:
+    - echo "📚 Running documentation automation pipeline..."
+    - mix docs.generate --skip-validation
+    - echo "✅ Documentation automation complete"
+  artifacts:
+    paths:
+      - .claude/AGENT_REGISTRY.md
+      - .claude/COMMAND_REGISTRY.md
+      - .claude/KNOWLEDGE_INDEX.md
+      - .claude/knowledge-index.json
+      - .claude/knowledge-stats.json
+    expire_in: 30 days
+  needs: ["setup:deps"]
+  allow_failure: false
+  rules:
+    - if: $CI_COMMIT_REF_NAME == "main"
+    - if: $CI_COMMIT_REF_NAME == "develop"
+
+# Validate documentation quality
+documentation:validate:
+  stage: quality
+  script:
+    - echo "🔍 Validating documentation quality..."
+    - mix docs.validate --format json > docs-validation.json
+    - mix docs.validate --report
+    - echo "📊 Documentation validation complete"
+  artifacts:
+    reports:
+      codequality: docs-validation.json
+    paths:
+      - docs-validation.json
+      - .claude/docs-validation-report.html
+    expire_in: 30 days
+  needs: ["setup:deps"]
+  allow_failure: true  # Don't block pipeline on documentation warnings
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# Update knowledge index (incremental, fast)
+documentation:index:
+  stage: quality
+  script:
+    - echo "📇 Updating knowledge index (incremental)..."
+    - mix docs.index --incremental --export-json --stats
+    - echo "✅ Knowledge index updated"
+  artifacts:
+    paths:
+      - .claude/KNOWLEDGE_INDEX.md
+      - .claude/knowledge-index.json
+      - .claude/knowledge-stats.json
+    expire_in: 30 days
+  needs: ["setup:deps"]
+  allow_failure: false
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# Archive old sessions and reports (scheduled job)
+documentation:archive:
+  stage: build
+  script:
+    - echo "📦 Archiving old sessions and reports..."
+    - mix docs.archive --reports --create-index
+    - echo "✅ Archival complete"
+  artifacts:
+    paths:
+      - .claude/session-context/archive/
+      - .claude/reports/archive/
+    expire_in: 90 days
+  needs: ["setup:deps"]
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  when: manual
