@@ -43,7 +43,15 @@ config :prismatic_web, :redis,
   sync_connect: false,
   exit_on_disconnection: false
 
-if config_env() == :prod do
+# Safely get config environment (works in both mix and release contexts)
+is_prod =
+  try do
+    Config.config_env() == :prod
+  rescue
+    _ -> true  # Default to prod for releases
+  end
+
+if is_prod do
   # Database configuration - Optional for staging, required for production
   database_url = System.get_env("DATABASE_URL") || "ecto://postgres:postgres@localhost/prismatic_staging"
 
@@ -181,7 +189,11 @@ if config_env() == :prod do
   # ============================================================================
   # M3 OSINT INFRASTRUCTURE CONFIGURATION
   # ============================================================================
-  # Import M3 production configuration
+  # Import M3 production configuration if available
   # Includes: WebFetch, MicroCrawler, HtmlExtract, Meilisearch, WebDocument, SearchQuery
-  import_config "m3_production.exs"
+  m3_config_path = Path.join(__DIR__, "m3_production.exs")
+
+  if File.exists?(m3_config_path) do
+    import_config "m3_production.exs"
+  end
 end

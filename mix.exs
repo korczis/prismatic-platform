@@ -347,9 +347,20 @@ defmodule Prismatic.Umbrella.MixProject do
           prismatic_agents: :permanent,
           prismatic_kernel: :permanent
         ],
-        version: "0.1.0",
+        version: "0.3.0",
         steps: [:assemble, :tar],
-        overlays: ["rel/overlays"]
+
+        # Runtime configuration
+        include_erts: true,
+        strip_beams: Mix.env() == :prod,
+
+        # Cookie for distributed Erlang (should be set via env var in production)
+        cookie: "${RELEASE_COOKIE}",
+
+        # Pre/post start hooks
+        config_providers: [
+          {Config.Reader, {:system, "RELEASE_ROOT", "/releases/0.3.0/runtime.exs"}}
+        ]
       ]
     ]
   end
