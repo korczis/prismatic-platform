@@ -25,11 +25,10 @@ updates:
       prefix: "deps"
       prefix-development: "deps-dev"
       include: "scope"
-    # Security updates are prioritized
+    # Allow all dependency updates (security updates are auto-prioritized)
     allow:
       - dependency-type: "direct"
       - dependency-type: "indirect"
-        update-type: "security"
     # Group related updates
     groups:
       phoenix:
@@ -75,7 +74,6 @@ updates:
     allow:
       - dependency-type: "direct"
       - dependency-type: "indirect"
-        update-type: "security"
     groups:
       frontend-framework:
         patterns:
