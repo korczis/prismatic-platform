@@ -289,9 +289,10 @@ defmodule Mix.Tasks.Docs.Archive do
 
   # Create index file for archive directory
   defp create_index_for_directory(archive_dir, title, verbose) do
-    return unless File.exists?(archive_dir)
-
-    log_verbose(verbose, "  Creating index for #{archive_dir}")
+    unless File.exists?(archive_dir) do
+      :ok
+    else
+      log_verbose(verbose, "  Creating index for #{archive_dir}")
 
     # Find all archived files
     archived_files =
@@ -368,6 +369,7 @@ defmodule Mix.Tasks.Docs.Archive do
     File.write!(index_file, content)
 
     log_verbose(verbose, "  ✓ Created index: #{index_file}")
+    end
   end
 
   # Extract display date from filename

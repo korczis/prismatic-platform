@@ -537,7 +537,7 @@ defmodule Mix.Tasks.Docs.Index do
   end
 
   # Calculate documentation coverage
-  defp calculate_coverage(index) do
+  defp calculate_coverage(_index) do
     # Simple heuristic: percentage of code files with documentation
     # For now, just return 100 as placeholder
     100

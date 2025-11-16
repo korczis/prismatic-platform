@@ -587,7 +587,7 @@ defmodule Mix.Tasks.Docs.Generate do
   end
 
   # Merge results
-  defp merge_results(state, result, verbose) do
+  defp merge_results(state, result, _verbose) do
     %{
       generated: state.generated + result.generated,
       updated: state.updated + result.updated,

@@ -441,7 +441,7 @@ defmodule Mix.Tasks.Docs.Validate do
     content = File.read!(link.source_absolute)
 
     headings =
-      Regex.scan(~r/^#{1,6}\s+(.+)$/m, content)
+      Regex.scan(~r/^#{"{1,6}"}\s+(.+)$/m, content)
       |> Enum.map(fn [_, heading] -> headingize(heading) end)
 
     if anchor in headings do
@@ -457,31 +457,34 @@ defmodule Mix.Tasks.Docs.Validate do
 
   # Check file format issues
   defp check_file_format(file, verbose) do
-    content = File.read!(file)
     relative_path = Path.relative_to(file, @base_path)
-    issues = []
 
-    # Check heading hierarchy
-    issues = issues ++ check_heading_hierarchy(content, relative_path)
+    try do
+      content = File.read!(file)
+      issues = []
 
-    # Check trailing whitespace
-    issues = issues ++ check_trailing_whitespace(content, relative_path)
+      # Check heading hierarchy
+      issues = issues ++ check_heading_hierarchy(content, relative_path)
 
-    # Check code block language tags
-    issues = issues ++ check_code_blocks(content, relative_path)
+      # Check trailing whitespace
+      issues = issues ++ check_trailing_whitespace(content, relative_path)
 
-    log_verbose(verbose, "    #{relative_path}: #{length(issues)} issue(s)")
+      # Check code block language tags
+      issues = issues ++ check_code_blocks(content, relative_path)
 
-    issues
-  rescue
-    e ->
-      [{:error, %{file: relative_path, message: "Error reading file: #{inspect(e)}"}}]
+      log_verbose(verbose, "    #{relative_path}: #{length(issues)} issue(s)")
+
+      issues
+    rescue
+      e ->
+        [{:error, %{file: relative_path, message: "Error reading file: #{inspect(e)}"}}]
+    end
   end
 
   # Check heading hierarchy
   defp check_heading_hierarchy(content, file_path) do
     headings =
-      Regex.scan(~r/^(#{1,6})\s+(.+)$/m, content)
+      Regex.scan(~r/^(#{"{1,6}"})\s+(.+)$/m, content)
       |> Enum.map(fn [_, level, _text] -> String.length(level) end)
 
     # Check for skipped levels
@@ -763,7 +766,7 @@ defmodule Mix.Tasks.Docs.Validate do
     </head>
     <body>
       <h1>Documentation Validation Report</h1>
-      <p>Generated: #{DateTime.utc_today()}</p>
+      <p>Generated: #{Date.utc_today()}</p>
 
       <div class="summary">
         <h2>Summary</h2>
