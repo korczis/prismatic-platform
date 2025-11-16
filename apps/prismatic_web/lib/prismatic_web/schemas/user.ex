@@ -7,6 +7,20 @@ defmodule PrismaticWeb.Schemas.User do
 
   import Ecto.Changeset
 
+  @type role :: :user | :admin | :super_admin
+
+  @type t :: %__MODULE__{
+          id: Ecto.UUID.t() | nil,
+          email: String.t() | nil,
+          name: String.t() | nil,
+          role: role(),
+          is_active: boolean(),
+          last_login_at: DateTime.t() | nil,
+          preferences: map(),
+          inserted_at: DateTime.t() | nil,
+          updated_at: DateTime.t() | nil
+        }
+
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
@@ -22,6 +36,7 @@ defmodule PrismaticWeb.Schemas.User do
   end
 
   @doc false
+  @spec changeset(t(), map()) :: Ecto.Changeset.t()
   def changeset(user, attrs) do
     user
     |> cast(attrs, [:email, :name, :role, :is_active, :last_login_at, :preferences])
