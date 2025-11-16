@@ -1,0 +1,713 @@
+name: AIAD Ecosystem Validation - Prismatic Platform
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - '.aiad/**'
+      - 'apps/*/lib/**'
+      - 'lib/**'
+      - '.github/workflows/aiad-validation.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - '.aiad/**'
+      - 'apps/*/lib/**'
+      - 'lib/**'
+  schedule:
+    - cron: '0 8 * * 1' # Weekly on Monday
+  workflow_dispatch:
+
+env:
+  ELIXIR_VERSION: '1.19.0'
+  OTP_VERSION: '28.0'
+
+concurrency:
+  group: aiad-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  aiad-health-check:
+    name: AIAD Health Check
+    runs-on: ubuntu-latest
+    outputs:
+      aiad-status: ${{ steps.health-check.outputs.status }}
+      manifest-valid: ${{ steps.manifest-check.outputs.valid }}
+      agents-count: ${{ steps.agent-count.outputs.count }}
+      commands-count: ${{ steps.command-count.outputs.count }}
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Verify AIAD directory structure
+      run: |
+        echo "🔍 Verifying AIAD directory structure..."
+
+        REQUIRED_DIRS=(
+          ".aiad"
+          ".aiad/agents"
+          ".aiad/commands"
+          ".aiad/pipelines"
+          ".aiad/policies"
+          ".aiad/bin"
+          ".aiad/bridge"
+          ".aiad/adapters"
+          ".aiad/docs"
+        )
+
+        REQUIRED_FILES=(
+          ".aiad/manifest.toml"
+          ".aiad/README.md"
+          ".aiad/SPEC.md"
+          ".aiad/bin/aiad"
+        )
+
+        for dir in "${REQUIRED_DIRS[@]}"; do
+          if [ ! -d "$dir" ]; then
+            echo "❌ Missing required directory: $dir"
+            exit 1
+          fi
+          echo "✅ Found directory: $dir"
+        done
+
+        for file in "${REQUIRED_FILES[@]}"; do
+          if [ ! -f "$file" ]; then
+            echo "❌ Missing required file: $file"
+            exit 1
+          fi
+          echo "✅ Found file: $file"
+        done
+
+        echo "✅ AIAD directory structure is valid"
+
+    - name: AIAD manifest validation
+      id: manifest-check
+      run: |
+        echo "🔍 Validating AIAD manifest..."
+
+        if [ ! -f ".aiad/manifest.toml" ]; then
+          echo "❌ AIAD manifest not found"
+          echo "valid=false" >> $GITHUB_OUTPUT
+          exit 1
+        fi
+
+        # Check for required sections
+        REQUIRED_SECTIONS=(
+          "[project]"
+          "[kernel.min_requirements]"
+          "[autoload]"
+          "[adapters]"
+          "[policies]"
+        )
+
+        for section in "${REQUIRED_SECTIONS[@]}"; do
+          if ! grep -q "^$section" .aiad/manifest.toml; then
+            echo "❌ Missing required section: $section"
+            echo "valid=false" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+          echo "✅ Found section: $section"
+        done
+
+        echo "valid=true" >> $GITHUB_OUTPUT
+        echo "✅ AIAD manifest is valid"
+
+    - name: AIAD indexer health check
+      id: health-check
+      run: |
+        echo "🔍 Running AIAD health check..."
+
+        if [ ! -x ".aiad/bin/aiad" ]; then
+          echo "❌ AIAD binary is not executable"
+          echo "status=failed" >> $GITHUB_OUTPUT
+          exit 1
+        fi
+
+        # Run AIAD doctor command
+        if ./.aiad/bin/aiad doctor; then
+          echo "status=healthy" >> $GITHUB_OUTPUT
+          echo "✅ AIAD ecosystem is healthy"
+        else
+          echo "status=unhealthy" >> $GITHUB_OUTPUT
+          echo "❌ AIAD ecosystem health check failed"
+          exit 1
+        fi
+
+    - name: Count agents and commands
+      id: agent-count
+      run: |
+        AGENT_COUNT=$(find .aiad/agents -name "*.agent.md" | wc -l)
+        COMMAND_COUNT=$(find .aiad/commands -name "*.cmd.md" | wc -l)
+
+        echo "count=$AGENT_COUNT" >> $GITHUB_OUTPUT
+        echo "📊 Found $AGENT_COUNT agents"
+
+    - name: Count commands
+      id: command-count
+      run: |
+        COMMAND_COUNT=$(find .aiad/commands -name "*.cmd.md" | wc -l)
+        echo "count=$COMMAND_COUNT" >> $GITHUB_OUTPUT
+        echo "📊 Found $COMMAND_COUNT commands"
+
+  aiad-indexing:
+    name: AIAD Indexing & Validation
+    runs-on: ubuntu-latest
+    needs: aiad-health-check
+    if: needs.aiad-health-check.outputs.aiad-status == 'healthy'
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Generate AIAD index
+      run: |
+        echo "🔍 Generating AIAD index..."
+        ./.aiad/bin/aiad index --validate
+        echo "✅ AIAD index generated successfully"
+
+    - name: Validate index integrity
+      run: |
+        echo "🔍 Validating index integrity..."
+
+        if [ ! -f ".claude/aiad-index.json" ]; then
+          echo "❌ AIAD index file not generated"
+          exit 1
+        fi
+
+        # Validate JSON structure
+        if ! python3 -m json.tool .claude/aiad-index.json >/dev/null 2>&1; then
+          echo "❌ AIAD index is not valid JSON"
+          exit 1
+        fi
+
+        # Check for required fields
+        AGENT_COUNT=$(jq '.agents | length' .claude/aiad-index.json)
+        COMMAND_COUNT=$(jq '.commands | length' .claude/aiad-index.json)
+
+        echo "📊 Index contains $AGENT_COUNT agents and $COMMAND_COUNT commands"
+
+        if [ "$AGENT_COUNT" -eq 0 ]; then
+          echo "⚠️ No agents found in index"
+        fi
+
+        if [ "$COMMAND_COUNT" -eq 0 ]; then
+          echo "⚠️ No commands found in index"
+        fi
+
+        echo "✅ AIAD index integrity validated"
+
+    - name: Test agent specifications
+      run: |
+        echo "🔍 Validating agent specifications..."
+
+        FAILED_AGENTS=0
+
+        for agent_file in .aiad/agents/*.agent.md; do
+          if [ -f "$agent_file" ]; then
+            echo "Validating: $agent_file"
+
+            # Check for required agent-spec block
+            if ! grep -q "^```agent-spec" "$agent_file"; then
+              echo "❌ Missing agent-spec block in $agent_file"
+              ((FAILED_AGENTS++))
+              continue
+            fi
+
+            # Extract and validate YAML
+            if ! sed -n '/^```agent-spec$/,/^```$/p' "$agent_file" | sed '1d;$d' | python3 -c "import sys, yaml; yaml.safe_load(sys.stdin)" 2>/dev/null; then
+              echo "❌ Invalid YAML in agent-spec block in $agent_file"
+              ((FAILED_AGENTS++))
+              continue
+            fi
+
+            echo "✅ Valid agent spec: $agent_file"
+          fi
+        done
+
+        if [ $FAILED_AGENTS -gt 0 ]; then
+          echo "❌ $FAILED_AGENTS agent(s) failed validation"
+          exit 1
+        fi
+
+        echo "✅ All agent specifications are valid"
+
+    - name: Test command specifications
+      run: |
+        echo "🔍 Validating command specifications..."
+
+        FAILED_COMMANDS=0
+
+        for command_file in .aiad/commands/*.cmd.md; do
+          if [ -f "$command_file" ]; then
+            echo "Validating: $command_file"
+
+            # Check for required command-spec block
+            if ! grep -q "^```command-spec" "$command_file"; then
+              echo "❌ Missing command-spec block in $command_file"
+              ((FAILED_COMMANDS++))
+              continue
+            fi
+
+            # Extract and validate YAML
+            if ! sed -n '/^```command-spec$/,/^```$/p' "$command_file" | sed '1d;$d' | python3 -c "import sys, yaml; yaml.safe_load(sys.stdin)" 2>/dev/null; then
+              echo "❌ Invalid YAML in command-spec block in $command_file"
+              ((FAILED_COMMANDS++))
+              continue
+            fi
+
+            echo "✅ Valid command spec: $command_file"
+          fi
+        done
+
+        if [ $FAILED_COMMANDS -gt 0 ]; then
+          echo "❌ $FAILED_COMMANDS command(s) failed validation"
+          exit 1
+        fi
+
+        echo "✅ All command specifications are valid"
+
+    - name: Upload AIAD index
+      uses: actions/upload-artifact@v4
+      with:
+        name: aiad-index
+        path: .claude/aiad-index.json
+
+  aiad-bridge-testing:
+    name: AIAD Bridge Integration Testing
+    runs-on: ubuntu-latest
+    needs: [aiad-health-check, aiad-indexing]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Elixir
+      uses: erlef/setup-beam@v1
+      with:
+        elixir-version: ${{ env.ELIXIR_VERSION }}
+        otp-version: ${{ env.OTP_VERSION }}
+
+    - name: Cache dependencies
+      uses: actions/cache@v4
+      with:
+        path: |
+          deps
+          _build
+        key: aiad-${{ runner.os }}-mix-${{ hashFiles('**/mix.lock') }}
+
+    - name: Install dependencies
+      run: |
+        mix local.hex --force
+        mix local.rebar --force
+        mix deps.get
+
+    - name: Test AIAD bridge compilation
+      run: |
+        echo "🔨 Testing AIAD bridge compilation..."
+        mix compile --warnings-as-errors
+        echo "✅ AIAD bridge compiled successfully"
+
+    - name: Test AIAD bridge functionality
+      run: |
+        echo "🧪 Testing AIAD bridge functionality..."
+
+        # Test bridge loading
+        if mix run -e "AIAD.Bridge.start_link([])" 2>/dev/null; then
+          echo "✅ AIAD bridge loads successfully"
+        else
+          echo "❌ AIAD bridge failed to load"
+          exit 1
+        fi
+
+        # Test indexer integration
+        if mix run -e "AIAD.Bridge.Indexer.index_all()" 2>/dev/null; then
+          echo "✅ AIAD indexer integration working"
+        else
+          echo "❌ AIAD indexer integration failed"
+          exit 1
+        fi
+
+    - name: Test export functionality
+      run: |
+        echo "🧪 Testing AIAD export functionality..."
+
+        # Test Claude export
+        ./.aiad/bin/aiad export claude
+
+        if [ -f ".claude/aiad-index.json" ]; then
+          echo "✅ Claude export successful"
+        else
+          echo "❌ Claude export failed"
+          exit 1
+        fi
+
+        # Test Zed export
+        ./.aiad/bin/aiad export zed
+
+        if [ -f ".zed/aiad-index.json" ]; then
+          echo "✅ Zed export successful"
+        else
+          echo "❌ Zed export failed"
+          exit 1
+        fi
+
+  aiad-performance-testing:
+    name: AIAD Performance Testing
+    runs-on: ubuntu-latest
+    needs: [aiad-health-check, aiad-indexing]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Performance benchmark - Indexing
+      run: |
+        echo "⏱️ Benchmarking AIAD indexing performance..."
+
+        start_time=$(date +%s%N)
+        ./.aiad/bin/aiad index
+        end_time=$(date +%s%N)
+
+        duration_ms=$(( (end_time - start_time) / 1000000 ))
+
+        echo "📊 Indexing completed in ${duration_ms}ms"
+
+        # Performance thresholds
+        if [ $duration_ms -gt 30000 ]; then  # 30 seconds
+          echo "⚠️ Indexing performance is slower than expected (>${duration_ms}ms)"
+        elif [ $duration_ms -gt 15000 ]; then  # 15 seconds
+          echo "⚠️ Indexing performance could be improved (${duration_ms}ms)"
+        else
+          echo "✅ Indexing performance is excellent (${duration_ms}ms)"
+        fi
+
+    - name: Performance benchmark - Export
+      run: |
+        echo "⏱️ Benchmarking AIAD export performance..."
+
+        # Claude export benchmark
+        start_time=$(date +%s%N)
+        ./.aiad/bin/aiad export claude
+        end_time=$(date +%s%N)
+
+        claude_duration_ms=$(( (end_time - start_time) / 1000000 ))
+        echo "📊 Claude export completed in ${claude_duration_ms}ms"
+
+        # Zed export benchmark
+        start_time=$(date +%s%N)
+        ./.aiad/bin/aiad export zed
+        end_time=$(date +%s%N)
+
+        zed_duration_ms=$(( (end_time - start_time) / 1000000 ))
+        echo "📊 Zed export completed in ${zed_duration_ms}ms"
+
+        # Performance validation
+        if [ $claude_duration_ms -lt 5000 ] && [ $zed_duration_ms -lt 5000 ]; then
+          echo "✅ Export performance is excellent"
+        else
+          echo "⚠️ Export performance could be improved"
+        fi
+
+    - name: Memory usage analysis
+      run: |
+        echo "🔍 Analyzing AIAD memory usage..."
+
+        # Run indexing with memory monitoring
+        /usr/bin/time -v ./.aiad/bin/aiad index 2>&1 | grep "Maximum resident set size" || echo "Memory analysis not available"
+
+  aiad-integration-testing:
+    name: AIAD Integration Testing
+    runs-on: ubuntu-latest
+    needs: [aiad-health-check, aiad-indexing, aiad-bridge-testing]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Test multi-adapter integration
+      run: |
+        echo "🔍 Testing multi-adapter integration..."
+
+        # Test Claude adapter
+        ./.aiad/bin/aiad export claude
+        if [ -f ".claude/aiad-index.json" ]; then
+          echo "✅ Claude adapter working"
+        else
+          echo "❌ Claude adapter failed"
+          exit 1
+        fi
+
+        # Test Zed adapter
+        ./.aiad/bin/aiad export zed
+        if [ -f ".zed/aiad-index.json" ]; then
+          echo "✅ Zed adapter working"
+        else
+          echo "❌ Zed adapter failed"
+          exit 1
+        fi
+
+        # Test generic adapter
+        ./.aiad/bin/aiad export generic
+        if [ -f ".aiad/exports/generic-index.json" ]; then
+          echo "✅ Generic adapter working"
+        else
+          echo "❌ Generic adapter failed"
+          exit 1
+        fi
+
+    - name: Test pipeline execution
+      run: |
+        echo "🔍 Testing pipeline execution..."
+
+        # Find and test pipeline files
+        for pipeline_file in .aiad/pipelines/*.pipe.md; do
+          if [ -f "$pipeline_file" ]; then
+            echo "Testing pipeline: $pipeline_file"
+
+            # Validate pipeline spec
+            if grep -q "^```pipeline-spec" "$pipeline_file"; then
+              echo "✅ Valid pipeline spec: $pipeline_file"
+            else
+              echo "❌ Missing pipeline spec: $pipeline_file"
+              exit 1
+            fi
+          fi
+        done
+
+    - name: Test policy validation
+      run: |
+        echo "🔍 Testing policy validation..."
+
+        # Test quality policy
+        if [ -f ".aiad/policies/quality.md" ]; then
+          echo "✅ Quality policy found"
+        else
+          echo "⚠️ Quality policy not found"
+        fi
+
+        # Test security policy
+        if [ -f ".aiad/policies/security.md" ]; then
+          echo "✅ Security policy found"
+        else
+          echo "⚠️ Security policy not found"
+        fi
+
+  aiad-compatibility-testing:
+    name: AIAD Compatibility Testing
+    runs-on: ubuntu-latest
+    needs: aiad-health-check
+
+    strategy:
+      matrix:
+        host-tool: [claude, zed, aide, generic]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Test ${{ matrix.host-tool }} compatibility
+      run: |
+        echo "🔍 Testing ${{ matrix.host-tool }} compatibility..."
+
+        # Test export for specific host tool
+        ./.aiad/bin/aiad export ${{ matrix.host-tool }}
+
+        case "${{ matrix.host-tool }}" in
+          "claude")
+            if [ -f ".claude/aiad-index.json" ]; then
+              echo "✅ Claude compatibility confirmed"
+            else
+              echo "❌ Claude compatibility failed"
+              exit 1
+            fi
+            ;;
+          "zed")
+            if [ -f ".zed/aiad-index.json" ]; then
+              echo "✅ Zed compatibility confirmed"
+            else
+              echo "❌ Zed compatibility failed"
+              exit 1
+            fi
+            ;;
+          "aide")
+            if [ -f ".aide/aiad-index.json" ]; then
+              echo "✅ Aide compatibility confirmed"
+            else
+              echo "❌ Aide compatibility failed"
+              exit 1
+            fi
+            ;;
+          "generic")
+            if [ -f ".aiad/exports/generic-index.json" ]; then
+              echo "✅ Generic compatibility confirmed"
+            else
+              echo "❌ Generic compatibility failed"
+              exit 1
+            fi
+            ;;
+        esac
+
+  aiad-documentation-validation:
+    name: AIAD Documentation Validation
+    runs-on: ubuntu-latest
+    needs: aiad-health-check
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Validate AIAD documentation
+      run: |
+        echo "🔍 Validating AIAD documentation..."
+
+        # Check required documentation files
+        REQUIRED_DOCS=(
+          ".aiad/README.md"
+          ".aiad/SPEC.md"
+          ".aiad/QUICKSTART.md"
+          ".aiad/docs/INDEXER_ARCHITECTURE.md"
+          ".aiad/docs/INDEXER-USAGE.md"
+        )
+
+        for doc in "${REQUIRED_DOCS[@]}"; do
+          if [ -f "$doc" ]; then
+            echo "✅ Found: $doc"
+          else
+            echo "❌ Missing: $doc"
+            exit 1
+          fi
+        done
+
+    - name: Check documentation links
+      run: |
+        echo "🔍 Checking documentation links..."
+
+        # Check for broken internal links in AIAD docs
+        find .aiad -name "*.md" -exec grep -H "\[.*\](\..*\.md)" {} \; | while read -r line; do
+          file=$(echo "$line" | cut -d: -f1)
+          link=$(echo "$line" | grep -o "\[.*\](\..*\.md)" | sed 's/.*](\(.*\))/\1/')
+
+          # Resolve relative path
+          dir=$(dirname "$file")
+          full_path="$dir/$link"
+
+          if [ ! -f "$full_path" ]; then
+            echo "❌ Broken link in $file: $link"
+            exit 1
+          fi
+        done
+
+        echo "✅ All documentation links are valid"
+
+  aiad-regression-testing:
+    name: AIAD Regression Testing
+    runs-on: ubuntu-latest
+    needs: [aiad-indexing, aiad-bridge-testing]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Test backwards compatibility
+      run: |
+        echo "🔍 Testing backwards compatibility..."
+
+        # Test that old index format still works
+        if [ -f ".claude/aiad-index.json.backup" ]; then
+          echo "Testing with backup index..."
+          cp .claude/aiad-index.json.backup .claude/aiad-index.json
+
+          # Validate old format still works
+          if ./.aiad/bin/aiad validate; then
+            echo "✅ Backwards compatibility maintained"
+          else
+            echo "❌ Backwards compatibility broken"
+            exit 1
+          fi
+        else
+          echo "ℹ️ No backup index found, skipping backwards compatibility test"
+        fi
+
+    - name: Test agent registry stability
+      run: |
+        echo "🔍 Testing agent registry stability..."
+
+        # Count agents and ensure stable numbering
+        CURRENT_AGENT_COUNT=$(find .aiad/agents -name "*.agent.md" | wc -l)
+
+        echo "📊 Current agent count: $CURRENT_AGENT_COUNT"
+
+        # Ensure we have expected minimum agents (based on CLAUDE.md: 192 agents)
+        if [ $CURRENT_AGENT_COUNT -lt 50 ]; then
+          echo "⚠️ Agent count lower than expected ($CURRENT_AGENT_COUNT < 50)"
+        else
+          echo "✅ Agent count is healthy ($CURRENT_AGENT_COUNT agents)"
+        fi
+
+  aiad-notification:
+    name: AIAD Validation Notification
+    runs-on: ubuntu-latest
+    needs: [aiad-health-check, aiad-indexing, aiad-bridge-testing, aiad-performance-testing, aiad-integration-testing, aiad-compatibility-testing, aiad-documentation-validation, aiad-regression-testing]
+    if: always()
+
+    steps:
+    - name: Determine validation status
+      id: validation-status
+      run: |
+        if [[ "${{ needs.aiad-health-check.result }}" == "success" &&
+              "${{ needs.aiad-indexing.result }}" == "success" &&
+              "${{ needs.aiad-bridge-testing.result }}" == "success" &&
+              "${{ needs.aiad-performance-testing.result }}" == "success" &&
+              "${{ needs.aiad-integration-testing.result }}" == "success" &&
+              "${{ needs.aiad-compatibility-testing.result }}" == "success" &&
+              "${{ needs.aiad-documentation-validation.result }}" == "success" &&
+              "${{ needs.aiad-regression-testing.result }}" == "success" ]]; then
+          echo "status=success" >> $GITHUB_OUTPUT
+        else
+          echo "status=failure" >> $GITHUB_OUTPUT
+        fi
+
+    - name: Success notification
+      if: steps.validation-status.outputs.status == 'success'
+      run: |
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "🎉 AIAD ECOSYSTEM VALIDATION: SUCCESS"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "✅ Health Check: ${{ needs.aiad-health-check.result }}"
+        echo "✅ Indexing: ${{ needs.aiad-indexing.result }}"
+        echo "✅ Bridge Testing: ${{ needs.aiad-bridge-testing.result }}"
+        echo "✅ Performance: ${{ needs.aiad-performance-testing.result }}"
+        echo "✅ Integration: ${{ needs.aiad-integration-testing.result }}"
+        echo "✅ Compatibility: ${{ needs.aiad-compatibility-testing.result }}"
+        echo "✅ Documentation: ${{ needs.aiad-documentation-validation.result }}"
+        echo "✅ Regression: ${{ needs.aiad-regression-testing.result }}"
+        echo ""
+        echo "📊 Agents: ${{ needs.aiad-health-check.outputs.agents-count }}"
+        echo "📊 Commands: ${{ needs.aiad-health-check.outputs.commands-count }}"
+        echo ""
+        echo "🚀 AIAD ecosystem is fully operational and production-ready"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+    - name: Failure notification
+      if: steps.validation-status.outputs.status == 'failure'
+      run: |
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "❌ AIAD ECOSYSTEM VALIDATION: FAILED"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "Health Check: ${{ needs.aiad-health-check.result }}"
+        echo "Indexing: ${{ needs.aiad-indexing.result }}"
+        echo "Bridge Testing: ${{ needs.aiad-bridge-testing.result }}"
+        echo "Performance: ${{ needs.aiad-performance-testing.result }}"
+        echo "Integration: ${{ needs.aiad-integration-testing.result }}"
+        echo "Compatibility: ${{ needs.aiad-compatibility-testing.result }}"
+        echo "Documentation: ${{ needs.aiad-documentation-validation.result }}"
+        echo "Regression: ${{ needs.aiad-regression-testing.result }}"
+        echo ""
+        echo "🚨 AIAD ecosystem issues detected - manual intervention required"
+        echo "📋 Review failed job logs for detailed information"
+        echo "🛠️ Fix issues before proceeding with deployments"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        exit 1

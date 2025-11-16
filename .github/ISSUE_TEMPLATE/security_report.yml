@@ -1,0 +1,301 @@
+name: 🔒 Security Vulnerability Report
+description: Report a security vulnerability (CONFIDENTIAL)
+title: "[SECURITY] "
+labels: ["security", "vulnerability", "P0-critical", "confidential"]
+assignees: ["security-team"]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        # ⚠️ SECURITY VULNERABILITY REPORT
+
+        **IMPORTANT: This is for reporting security vulnerabilities only.**
+
+        For general security questions, please use our [security documentation](docs/SECURITY.md) or contact security@prismatic-platform.dev.
+
+        **Responsible Disclosure:**
+        - We follow responsible disclosure practices
+        - Please do NOT discuss this vulnerability publicly until we've had a chance to address it
+        - We aim to acknowledge security reports within 24 hours
+        - We will keep you informed throughout the remediation process
+
+        **Before submitting:**
+        - [ ] I have confirmed this is a legitimate security vulnerability
+        - [ ] I have not disclosed this vulnerability publicly
+        - [ ] I have read our [Security Policy](SECURITY.md)
+
+  - type: dropdown
+    id: vulnerability-type
+    attributes:
+      label: 🎯 Vulnerability Type
+      description: What type of security vulnerability is this?
+      options:
+        - "Authentication Bypass"
+        - "Authorization/Access Control"
+        - "SQL Injection"
+        - "Cross-Site Scripting (XSS)"
+        - "Cross-Site Request Forgery (CSRF)"
+        - "Remote Code Execution (RCE)"
+        - "Local File Inclusion (LFI)"
+        - "Server-Side Request Forgery (SSRF)"
+        - "Information Disclosure"
+        - "Denial of Service (DoS)"
+        - "Cryptographic Weakness"
+        - "Input Validation"
+        - "Session Management"
+        - "Configuration Security"
+        - "Dependency Vulnerability"
+        - "Infrastructure Security"
+        - "Other"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: 🚨 CVSS Severity
+      description: Estimated severity level (we'll verify with formal CVSS scoring)
+      options:
+        - "Critical (9.0-10.0) - Immediate threat to system security"
+        - "High (7.0-8.9) - Significant security risk"
+        - "Medium (4.0-6.9) - Moderate security risk"
+        - "Low (0.1-3.9) - Minor security risk"
+        - "Unknown - Need assessment"
+    validations:
+      required: true
+
+  - type: textarea
+    id: vulnerability-summary
+    attributes:
+      label: 📋 Vulnerability Summary
+      description: Brief description of the vulnerability
+      placeholder: "Provide a concise summary of the security issue"
+    validations:
+      required: true
+
+  - type: textarea
+    id: affected-components
+    attributes:
+      label: 🎯 Affected Components
+      description: Which parts of the system are affected?
+      placeholder: |
+        - Specific modules, files, or endpoints
+        - Version ranges affected
+        - Deployment environments (dev/staging/prod)
+      value: |
+        **Components:**
+        -
+
+        **Versions:**
+        -
+
+        **Environments:**
+        -
+    validations:
+      required: true
+
+  - type: textarea
+    id: attack-vector
+    attributes:
+      label: 🔓 Attack Vector
+      description: How can this vulnerability be exploited?
+      placeholder: |
+        Describe the attack path:
+        1. Attacker does X
+        2. System responds with Y
+        3. Attacker can then Z
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction-steps
+    attributes:
+      label: 🔄 Proof of Concept
+      description: Step-by-step reproduction (please be responsible with sensitive examples)
+      placeholder: |
+        1. Step one
+        2. Step two
+        3. Observe the security issue
+
+        **Evidence:**
+        [Attach screenshots, logs, or other evidence - ensure no sensitive data is exposed]
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact-assessment
+    attributes:
+      label: 💥 Impact Assessment
+      description: What are the potential consequences of this vulnerability?
+      placeholder: |
+        **Confidentiality Impact:**
+        - What data could be exposed?
+
+        **Integrity Impact:**
+        - What data could be modified?
+
+        **Availability Impact:**
+        - What services could be disrupted?
+
+        **Business Impact:**
+        - Financial implications
+        - Regulatory compliance issues
+        - Reputation damage
+    validations:
+      required: true
+
+  - type: dropdown
+    id: exploit-complexity
+    attributes:
+      label: ⚙️ Exploit Complexity
+      description: How difficult is this vulnerability to exploit?
+      options:
+        - "Low - Easy to exploit, no special conditions"
+        - "Medium - Some skill or conditions required"
+        - "High - Significant skill and specific conditions needed"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: authentication-required
+    attributes:
+      label: 🔐 Authentication Required
+      description: Does the attacker need to be authenticated?
+      options:
+        - "None - No authentication needed"
+        - "Low - Basic user account needed"
+        - "High - Administrative access required"
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment-details
+    attributes:
+      label: 🌍 Environment Details
+      description: Technical environment information
+      value: |
+        **Platform Version:**
+        **Elixir/OTP Version:**
+        **Database:**
+        **Deployment Method:**
+        **Operating System:**
+        **Browser (if applicable):**
+        **Network Configuration:**
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: remediation-suggestions
+    attributes:
+      label: 🛠️ Suggested Remediation
+      description: Do you have suggestions for fixing this vulnerability?
+      placeholder: |
+        - Immediate mitigation steps
+        - Long-term fixes
+        - Configuration changes
+        - Code modifications
+
+  - type: textarea
+    id: references
+    attributes:
+      label: 📚 References
+      description: Relevant security advisories, CVEs, or documentation
+      placeholder: |
+        - CVE references
+        - Security advisory links
+        - OWASP references
+        - Academic papers
+        - Similar vulnerabilities
+
+  - type: input
+    id: discovery-method
+    attributes:
+      label: 🔍 Discovery Method
+      description: How did you discover this vulnerability?
+      placeholder: "e.g., Manual testing, Automated scan, Code review, Third-party report"
+
+  - type: checkboxes
+    id: disclosure-agreement
+    attributes:
+      label: 🤝 Responsible Disclosure Agreement
+      description: Please confirm your agreement to responsible disclosure
+      options:
+        - label: I agree to keep this vulnerability confidential until it is resolved
+          required: true
+        - label: I will not exploit this vulnerability beyond what is necessary to demonstrate it
+          required: true
+        - label: I will not access, modify, or delete data belonging to others
+          required: true
+        - label: I understand that testing should only be done on my own systems or with explicit permission
+          required: true
+        - label: I agree to provide additional information if requested by the security team
+          required: true
+
+  - type: checkboxes
+    id: researcher-info
+    attributes:
+      label: 👤 Researcher Information (Optional)
+      description: For our security acknowledgments and bug bounty program
+      options:
+        - label: I would like to be credited in security advisories (provide contact info below)
+        - label: I am interested in participating in a bug bounty program if available
+        - label: I consent to being contacted about this vulnerability and future security research
+
+  - type: textarea
+    id: contact-info
+    attributes:
+      label: 📞 Contact Information (Optional)
+      description: How can we reach you for follow-up? (This will be kept confidential)
+      placeholder: |
+        Email:
+        Security researcher handle:
+        Organization (if applicable):
+        Preferred contact method:
+
+        Note: This information will only be used for security-related communications
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: 📋 Additional Context
+      description: Any other relevant information
+      placeholder: |
+        - Timeline constraints
+        - Related vulnerabilities
+        - Previous communications
+        - Special considerations
+
+  - type: markdown
+    attributes:
+      value: |
+        ---
+
+        **For Prismatic Platform Security Team:**
+
+        **Response SLA:**
+        - Initial acknowledgment: Within 24 hours
+        - Severity assessment: Within 48 hours
+        - Remediation timeline: Based on severity
+          - Critical: 24-72 hours
+          - High: 1-7 days
+          - Medium: 2-4 weeks
+          - Low: Next security release
+
+        **Process:**
+        1. 🔍 **Triage** - Validate and assess vulnerability
+        2. 📊 **CVSS Scoring** - Formal severity assessment
+        3. 🛠️ **Remediation** - Develop and test fix
+        4. 🚀 **Deployment** - Deploy fix to production
+        5. 📢 **Disclosure** - Coordinate public disclosure
+        6. 🏆 **Recognition** - Credit researcher if desired
+
+        **Security Labels:**
+        - 🔴 **P0-critical**: Immediate security threat
+        - 🟠 **P1-high**: Significant security risk
+        - 🟡 **P2-medium**: Moderate security risk
+        - 🟢 **P3-low**: Minor security risk
+        - 🔵 **security-enhancement**: Proactive security improvement
+
+        **Confidentiality:** This issue will remain private until resolution and coordinated disclosure.

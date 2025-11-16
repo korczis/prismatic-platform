@@ -1,0 +1,187 @@
+name: 🐛 Bug Report
+description: Report a bug to help us improve
+title: "[BUG] "
+labels: ["bug", "triage"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this bug report!
+
+        **Before submitting:**
+        - [ ] I have searched existing issues to make sure this bug hasn't been reported
+        - [ ] I have checked the latest version to see if the bug still exists
+        - [ ] I have read the [troubleshooting guide](docs/TROUBLESHOOTING.md)
+
+  - type: textarea
+    id: bug-description
+    attributes:
+      label: 🐛 Bug Description
+      description: A clear and concise description of what the bug is
+      placeholder: Describe what happened and what you expected to happen
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction-steps
+    attributes:
+      label: 🔄 Steps to Reproduce
+      description: Steps to reproduce the behavior
+      placeholder: |
+        1. Go to '...'
+        2. Click on '...'
+        3. Scroll down to '...'
+        4. See error
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: ✅ Expected Behavior
+      description: A clear and concise description of what you expected to happen
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual-behavior
+    attributes:
+      label: ❌ Actual Behavior
+      description: A clear and concise description of what actually happened
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 📸 Screenshots/Logs
+      description: If applicable, add screenshots or error logs to help explain your problem
+      placeholder: Paste screenshots or logs here
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: 🚨 Severity
+      description: How severe is this bug?
+      options:
+        - "Critical - System unusable/data loss"
+        - "High - Major feature broken"
+        - "Medium - Minor feature issue"
+        - "Low - Cosmetic issue"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: 🧩 Component
+      description: Which component is affected?
+      options:
+        - "Core Platform"
+        - "Web Interface"
+        - "API"
+        - "Authentication"
+        - "Database/Storage"
+        - "Agents System"
+        - "AIAD Integration"
+        - "MCP Servers"
+        - "OSINT Modules"
+        - "Performance/Monitoring"
+        - "Documentation"
+        - "CI/CD"
+        - "Security"
+        - "Other"
+    validations:
+      required: true
+
+  - type: input
+    id: prismatic-version
+    attributes:
+      label: 📦 Prismatic Platform Version
+      description: What version of Prismatic Platform are you running?
+      placeholder: "e.g., v0.3.0, latest main branch, commit sha"
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: 🌍 Environment Details
+      description: Please provide environment information
+      value: |
+        **OS:**
+        **Elixir Version:**
+        **OTP Version:**
+        **Database:**
+        **Browser (if web issue):**
+        **Deployment Method:**
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: configuration
+    attributes:
+      label: ⚙️ Configuration
+      description: Relevant configuration details (please redact sensitive information)
+      placeholder: |
+        # mix.exs dependencies
+        # environment variables (redacted)
+        # config files (redacted)
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: 📋 Additional Context
+      description: Add any other context about the problem here
+      placeholder: |
+        - Recent changes made
+        - Related issues
+        - Workarounds found
+        - Impact on users
+
+  - type: checkboxes
+    id: quality-checklist
+    attributes:
+      label: ✅ Quality Checklist
+      description: Please confirm the following
+      options:
+        - label: I have provided a clear description of the bug
+          required: true
+        - label: I have included steps to reproduce the issue
+          required: true
+        - label: I have specified the expected vs actual behavior
+          required: true
+        - label: I have included relevant environment information
+          required: true
+        - label: I have checked that this isn't a duplicate issue
+          required: true
+        - label: I have redacted any sensitive information from logs/config
+          required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        ---
+
+        **For Prismatic Platform Team:**
+
+        This bug report will be triaged according to our [Bug Triage Process](docs/CONTRIBUTING.md#bug-triage).
+
+        **Priority Guidelines:**
+        - 🔴 **P0 (Critical)**: System down, data loss, security vulnerability
+        - 🟠 **P1 (High)**: Major feature broken, significant user impact
+        - 🟡 **P2 (Medium)**: Minor feature issue, moderate user impact
+        - 🟢 **P3 (Low)**: Cosmetic issue, minimal user impact
+
+        **Expected Response Times:**
+        - P0: Within 2 hours
+        - P1: Within 1 business day
+        - P2: Within 3 business days
+        - P3: Within 1 week
