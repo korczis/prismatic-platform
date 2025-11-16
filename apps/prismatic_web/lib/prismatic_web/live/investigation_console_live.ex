@@ -15,14 +15,12 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
 
   use PrismaticWeb, :live_view
 
+  alias Prismatic.Investigations
   alias Prismatic.Investigations.{
     Case,
-    DAGOrchestrator,
     EntityUnificationLayer,
-    GraphInferenceEngine,
-    IRResult
+    GraphInferenceEngine
   }
-  alias PrismaticCrawlerCore.{CrawlStrategy, GraphBuilder, RecursionLimiter}
 
   require Logger
 
@@ -41,7 +39,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
         }
 
   @impl true
-  def mount(params, session, socket) do
+  def mount(params, _session, socket) do
     case_id = params["case_id"]
 
     socket =
@@ -808,11 +806,11 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
   defp maybe_load_case(socket, nil), do: socket
 
   defp maybe_load_case(socket, case_id) do
-    case Case.get_by_id(case_id) do
-      {:ok, investigation_case} ->
-        assign(socket, :investigation_state, %{socket.assigns.investigation_state | case: investigation_case})
-
-      {:error, _reason} ->
+    try do
+      investigation_case = Investigations.get_case!(case_id)
+      assign(socket, :investigation_state, %{socket.assigns.investigation_state | case: investigation_case})
+    rescue
+      Ecto.NoResultsError ->
         socket
     end
   end

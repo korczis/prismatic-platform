@@ -199,27 +199,22 @@ defmodule PrismaticCrawlerCore.CrawlStrategy do
             new_visited = MapSet.put(state.visited, url)
 
             # Simulate crawl (in production, this would call actual crawler)
-            case simulate_crawl(url, state.extract_links) do
-              {:ok, links, artifact} ->
-                # Add discovered links to queue at next depth
-                new_queue_with_links =
-                  Enum.reduce(links, new_queue, fn link, q ->
-                    :queue.in({link, depth + 1}, q)
-                  end)
+            {:ok, links, artifact} = simulate_crawl(url, state.extract_links)
 
-                new_state = %{
-                  state
-                  | visited: new_visited,
-                    queue: new_queue_with_links,
-                    artifacts: [artifact | state.artifacts]
-                }
+            # Add discovered links to queue at next depth
+            new_queue_with_links =
+              Enum.reduce(links, new_queue, fn link, q ->
+                :queue.in({link, depth + 1}, q)
+              end)
 
-                execute_bfs(new_state)
+            new_state = %{
+              state
+              | visited: new_visited,
+                queue: new_queue_with_links,
+                artifacts: [artifact | state.artifacts]
+            }
 
-              {:error, _reason} ->
-                # Failed to crawl, continue with next
-                execute_bfs(%{state | visited: new_visited, queue: new_queue})
-            end
+            execute_bfs(new_state)
         end
 
       {:empty, _} ->
@@ -248,24 +243,19 @@ defmodule PrismaticCrawlerCore.CrawlStrategy do
             # Crawl this URL
             new_visited = MapSet.put(state.visited, url)
 
-            case simulate_crawl(url, state.extract_links) do
-              {:ok, links, artifact} ->
-                # Add discovered links to TOP of stack (DFS behavior)
-                new_stack = links ++ rest_stack
+            {:ok, links, artifact} = simulate_crawl(url, state.extract_links)
 
-                new_state = %{
-                  state
-                  | visited: new_visited,
-                    stack: new_stack,
-                    artifacts: [artifact | state.artifacts]
-                }
+            # Add discovered links to TOP of stack (DFS behavior)
+            new_stack = links ++ rest_stack
 
-                execute_dfs(new_state)
+            new_state = %{
+              state
+              | visited: new_visited,
+                stack: new_stack,
+                artifacts: [artifact | state.artifacts]
+            }
 
-              {:error, _reason} ->
-                # Failed to crawl, continue with next
-                execute_dfs(%{state | visited: new_visited, stack: rest_stack})
-            end
+            execute_dfs(new_state)
         end
     end
   end
