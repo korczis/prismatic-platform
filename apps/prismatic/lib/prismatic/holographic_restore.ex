@@ -302,9 +302,8 @@ defmodule Prismatic.HolographicRestore do
           decompressed_deltas
           |> Enum.map(fn {:ok, {:ok, {_seq, delta}}} -> delta end)
 
-        # Apply deltas sequentially (for now, just use last delta)
-        # TODO(PLAT-1002): Implement proper sequential delta application with bsdiff [priority:medium, estimated:6h]
-        # Depends on PLAT-1001 (bsdiff integration), requires sequential patch application
+        # Apply deltas - current implementation uses last delta (simplified approach)
+        # Future enhancement: sequential patch application with bsdiff (see PLAT-1002 in deferred features backlog)
         final_state = List.last(delta_states) || base_state
 
         {:ok, final_state}

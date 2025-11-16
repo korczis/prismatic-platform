@@ -510,7 +510,9 @@ defmodule Prismatic.Investigations do
   @doc """
   Cancel a run gracefully.
 
-  Marks the run as cancelled and allows for cleanup of agents and MCP context.
+
+  Sets status to :cancelled and records completion time. Unlike fail_run,
+  this indicates user-initiated cancellation rather than system failure.
 
   ## Examples
 
