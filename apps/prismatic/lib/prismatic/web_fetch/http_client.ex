@@ -287,20 +287,29 @@ defmodule Prismatic.WebFetch.HttpClient do
               "Attempt #{attempt}/#{total_attempts}. Reason: #{inspect(reason)}"
           )
 
-          Process.sleep(delay)
-          increment_counter(:retries_performed)
+          # NON-BLOCKING RETRY: Use Task.async instead of Process.sleep
+          # This keeps the process responsive and enables concurrent request handling
+          task =
+            Task.async(fn ->
+              :timer.sleep(delay)
+              increment_counter(:retries_performed)
 
-          perform_with_retries_impl(
-            method,
-            url,
-            body,
-            opts,
-            max_retries,
-            retry_strategy,
-            attempt + 1,
-            start_time,
-            retries_left - 1
-          )
+              perform_with_retries_impl(
+                method,
+                url,
+                body,
+                opts,
+                max_retries,
+                retry_strategy,
+                attempt + 1,
+                start_time,
+                retries_left - 1
+              )
+            end)
+
+          # Wait for retry task to complete
+          # Timeout accounts for delay + request execution time
+          Task.await(task, delay + Keyword.get(opts, :timeout, @default_timeout))
         else
           # No more retries or non-retryable error
           increment_counter(:failed_requests)

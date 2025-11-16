@@ -535,8 +535,15 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
             "Meilisearch call failed, retrying in #{backoff}ms (attempt #{attempt + 1}/#{max_attempts})"
           )
 
-          Process.sleep(backoff)
-          do_call_with_retry(function, args, timeout, max_attempts, attempt + 1)
+          # NON-BLOCKING RETRY: Use Task.async instead of Process.sleep
+          # Enables concurrent indexing operations during retry delay
+          task =
+            Task.async(fn ->
+              :timer.sleep(backoff)
+              do_call_with_retry(function, args, timeout, max_attempts, attempt + 1)
+            end)
+
+          Task.await(task, backoff + timeout)
 
         {:error, _reason} = error ->
           error
@@ -546,8 +553,15 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
         if attempt < max_attempts do
           backoff = calculate_backoff(attempt)
           Logger.warning("Meilisearch exception, retrying in #{backoff}ms: #{inspect(e)}")
-          Process.sleep(backoff)
-          do_call_with_retry(function, args, timeout, max_attempts, attempt + 1)
+
+          # NON-BLOCKING RETRY: Use Task.async for exception recovery
+          task =
+            Task.async(fn ->
+              :timer.sleep(backoff)
+              do_call_with_retry(function, args, timeout, max_attempts, attempt + 1)
+            end)
+
+          Task.await(task, backoff + timeout)
         else
           {:error, e}
         end

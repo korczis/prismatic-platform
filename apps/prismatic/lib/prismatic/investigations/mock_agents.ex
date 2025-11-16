@@ -74,9 +74,13 @@ defmodule Prismatic.Investigations.MockAgents do
   def generate_response(agent_id, identifier, opts \\ []) do
     delay_ms = Keyword.get(opts, :delay_ms, get_delay(agent_id))
 
-    # Simulate agent processing time
+    # Simulate agent processing time with non-blocking delay
     if delay_ms > 0 do
-      Process.sleep(delay_ms)
+      receive do
+        :cancel_processing -> {:error, :cancelled}
+      after
+        delay_ms -> :ok
+      end
     end
 
     Logger.info("MockAgent #{agent_id} processing identifier: #{identifier}")

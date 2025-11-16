@@ -25,7 +25,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   use GenServer
   require Logger
 
-  alias PrismaticCrawler.{HttpClient, SearchStrategy, StateManager}
+  alias PrismaticCrawler.{HttpClient, SearchStrategy, StateManager, TokenBucketRateLimiter}
 
   defstruct [
     :target_name,
@@ -440,7 +440,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           []
       end
 
-      Process.sleep(config.rate_limit)
+      # Non-blocking rate limiting with TokenBucketRateLimiter
+      acquire_rate_limit_token(:justice_or)
 
       acc_results ++ strategy_results
     end)
@@ -532,7 +533,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           []
       end
 
-      Process.sleep(config.rate_limit)
+      # Non-blocking rate limiting with TokenBucketRateLimiter
+      acquire_rate_limit_token(:cuzk)
 
       acc_results ++ strategy_results
     end)
@@ -620,7 +622,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           []
       end
 
-      Process.sleep(config.rate_limit)
+      # Non-blocking rate limiting with TokenBucketRateLimiter
+      acquire_rate_limit_token(:isir)
 
       acc_results ++ strategy_results
     end)
@@ -722,7 +725,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           []
       end
 
-      Process.sleep(config.rate_limit)
+      # Non-blocking rate limiting with TokenBucketRateLimiter
+      acquire_rate_limit_token(:court_registry)
 
       acc_results ++ strategy_results
     end)
@@ -752,7 +756,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           []
       end
 
-      Process.sleep(config.rate_limit)
+      # Non-blocking rate limiting with TokenBucketRateLimiter
+      acquire_rate_limit_token(:court_registry)
 
       acc_results ++ strategy_results
     end)
@@ -825,7 +830,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           []
       end
 
-      Process.sleep(config.rate_limit)
+      # Non-blocking rate limiting with TokenBucketRateLimiter
+      acquire_rate_limit_token(:czso)
 
       acc_results ++ strategy_results
     end)
@@ -922,7 +928,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           []
       end
 
-      Process.sleep(config.rate_limit)
+      # Non-blocking rate limiting with TokenBucketRateLimiter
+      acquire_rate_limit_token(:professional)
 
       acc_results ++ strategy_results
     end)
@@ -950,7 +957,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           []
       end
 
-      Process.sleep(config.rate_limit)
+      # Non-blocking rate limiting with TokenBucketRateLimiter
+      acquire_rate_limit_token(:professional)
 
       acc_results ++ strategy_results
     end)
@@ -978,7 +986,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
           []
       end
 
-      Process.sleep(config.rate_limit)
+      # Non-blocking rate limiting with TokenBucketRateLimiter
+      acquire_rate_limit_token(:professional)
 
       acc_results ++ strategy_results
     end)
@@ -2388,5 +2397,46 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     timestamp = DateTime.utc_now() |> DateTime.to_unix()
     name_hash = :crypto.hash(:md5, target_name) |> Base.encode16(case: :lower)
     "czech_registry_#{String.slice(name_hash, 0, 8)}_#{timestamp}"
+  end
+
+  defp ensure_rate_limiter_started(registry_key) do
+    config = Map.get(@czech_registries, registry_key)
+
+    case TokenBucketRateLimiter.start_limiter(registry_key, config) do
+      {:ok, _pid} ->
+        Logger.debug("Rate limiter started for #{registry_key}")
+        :ok
+      {:error, {:already_started, _pid}} ->
+        Logger.debug("Rate limiter already running for #{registry_key}")
+        :ok
+      error ->
+        Logger.warning("Failed to start rate limiter for #{registry_key}: #{inspect(error)}")
+        error
+    end
+  end
+
+  defp acquire_rate_limit_token(registry_key) do
+    # Ensure rate limiter is started first
+    case ensure_rate_limiter_started(registry_key) do
+      :ok ->
+        # Acquire token with non-blocking approach
+        case TokenBucketRateLimiter.acquire_token(registry_key) do
+          :ok -> :ok
+          {:error, :rate_limited} ->
+            # Use timeout-based token acquisition for non-blocking operation
+            case TokenBucketRateLimiter.acquire_token_with_timeout(registry_key, 5000) do
+              :ok -> :ok
+              {:error, :timeout} ->
+                Logger.warning("Rate limit timeout for registry #{registry_key}")
+                :ok  # Continue anyway to avoid blocking indefinitely
+            end
+          error ->
+            Logger.warning("Rate limiter error for #{registry_key}: #{inspect(error)}")
+            :ok  # Fall back to continuing without rate limiting
+        end
+      error ->
+        Logger.warning("Rate limiter startup failed for #{registry_key}: #{inspect(error)}")
+        :ok  # Fall back to continuing without rate limiting
+    end
   end
 end

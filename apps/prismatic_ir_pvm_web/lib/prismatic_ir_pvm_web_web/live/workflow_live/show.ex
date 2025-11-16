@@ -514,28 +514,8 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
 
       # Simulate execution (PVM integration will be completed later)
       # For now, we'll simulate a successful execution
-      # Simulate processing time
-      Process.sleep(1000)
-
-      result = %{
-        status: "completed",
-        outputs: workflow.outputs,
-        executed_at: DateTime.utc_now()
-      }
-
-      # Update execution in store
-      ExecutionStore.update_execution(execution.id, %{
-        status: "completed",
-        completed_at: DateTime.utc_now(),
-        runtime_state: result
-      })
-
-      # Broadcast completion
-      Phoenix.PubSub.broadcast(
-        PrismaticIrPvmWeb.PubSub,
-        "workflow:#{workflow.id}",
-        {:execution_completed, execution.execution_id, result}
-      )
+      # Non-blocking event-driven simulation with PubSub progress events
+      Process.send_after(self(), {:simulate_completion, execution.execution_id, workflow.id, workflow.outputs, execution.id}, 1000)
     rescue
       error ->
         Logger.error("Execution failed: #{inspect(error)}")

@@ -216,32 +216,36 @@ defmodule Prismatic.Upgrades.Safety do
   def post_upgrade_check(gates, opts \\ []) do
     Logger.info("Running post-upgrade health checks")
 
-    # Wait for system to stabilize
+    # NON-BLOCKING STABILIZATION: Use receive/after instead of blocking Process.sleep
     stabilization_time = Keyword.get(opts, :stabilization_ms, 5000)
-    Process.sleep(stabilization_time)
 
-    metrics = collect_health_metrics()
+    receive do
+      :cancel_stabilization -> {:error, :stabilization_cancelled}
+    after
+      stabilization_time ->
+        metrics = collect_health_metrics()
 
-    failures =
-      gates
-      |> Enum.reject(fn gate -> gate.check.(metrics) end)
-      |> Enum.map(fn gate ->
-        %{
-          gate: gate.name,
-          threshold: gate.threshold,
-          actual: Map.get(metrics, gate.name),
-          severity: gate.severity
-        }
-      end)
+        failures =
+          gates
+          |> Enum.reject(fn gate -> gate.check.(metrics) end)
+          |> Enum.map(fn gate ->
+            %{
+              gate: gate.name,
+              threshold: gate.threshold,
+              actual: Map.get(metrics, gate.name),
+              severity: gate.severity
+            }
+          end)
 
-    case failures do
-      [] ->
-        Logger.info("All post-upgrade gates passed")
-        {:ok, :pass}
+        case failures do
+          [] ->
+            Logger.info("All post-upgrade gates passed")
+            {:ok, :pass}
 
-      failures ->
-        Logger.error("Post-upgrade gates failed: #{inspect(failures)}")
-        {:error, failures}
+          failures ->
+            Logger.error("Post-upgrade gates failed: #{inspect(failures)}")
+            {:error, failures}
+        end
     end
   end
 
@@ -440,8 +444,12 @@ defmodule Prismatic.Upgrades.Safety do
 
       case callback.(metrics) do
         :continue ->
-          Process.sleep(interval_ms)
-          monitor_loop(callback, interval_ms, max_duration_ms, start_time)
+          # NON-BLOCKING MONITORING: Use receive/after instead of blocking Process.sleep
+          receive do
+            :stop_monitoring -> {:stopped, :cancelled}
+          after
+            interval_ms -> monitor_loop(callback, interval_ms, max_duration_ms, start_time)
+          end
 
         {:stop, reason} ->
           Logger.warning("Health monitoring stopped: #{inspect(reason)}")

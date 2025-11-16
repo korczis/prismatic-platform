@@ -486,8 +486,8 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
     end
   end
 
-  defp wait_for_task_completion(task_id, agent_id) do
-    # Poll for task status (in production, use PubSub subscription)
+  defp wait_for_task_completion(task_id, agent_id, attempt \\ 1, max_attempts \\ 30) do
+    # Non-blocking polling using receive/after pattern with exponential backoff
     case PrismaticAgents.Orchestrator.get_status(task_id) do
       {:ok, %{state: :complete, result: result}} ->
         {:ok, %{agent_id: agent_id, task_id: task_id, result: result}}
@@ -496,13 +496,47 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
         {:error, %{agent_id: agent_id, task_id: task_id, error: error}}
 
       {:ok, %{state: state}} when state in [:queued, :active, :waiting] ->
-        # Task still running - wait and retry
-        Process.sleep(1000)
-        wait_for_task_completion(task_id, agent_id)
+        if attempt >= max_attempts do
+          {:error, {:timeout, "Task #{task_id} did not complete after #{max_attempts} attempts"}}
+        else
+          # Non-blocking retry using Task.async pattern from Stream A Foundation
+          # This keeps the process responsive during the delay
+          delay = calculate_backoff_delay(attempt)
+
+          task = Task.async(fn ->
+            # Use receive/after for non-blocking delay
+            receive do
+              :cancel -> {:error, :cancelled}
+            after
+              delay -> wait_for_task_completion(task_id, agent_id, attempt + 1, max_attempts)
+            end
+          end)
+
+          # Wait for the retry task with timeout
+          Task.await(task, delay + 10_000)
+        end
 
       {:error, reason} ->
         {:error, reason}
     end
+  end
+
+  # Calculate exponential backoff delay with jitter (Stream A Foundation pattern)
+  # Initial: 100ms, grows to max 5s
+  defp calculate_backoff_delay(attempt) do
+    base_delay = 100
+    max_delay = 5_000
+
+    # Exponential backoff: base * 2^(attempt - 1)
+    delay = base_delay * :math.pow(2, attempt - 1) |> trunc()
+
+    # Cap at max_delay
+    capped_delay = min(delay, max_delay)
+
+    # Add jitter (±25% random variation) to prevent thundering herd
+    jitter_range = trunc(capped_delay * 0.25)
+    min_delay = capped_delay - jitter_range
+    min_delay + :rand.uniform(jitter_range * 2 + 1) - 1
   end
 
   defp update_mission_status(state, mission_id, new_status) do

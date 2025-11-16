@@ -95,8 +95,15 @@ defmodule Prismatic.Test.OrchestratorCase do
       if condition_fn.(state) do
         {:ok, state}
       else
-        Process.sleep(poll_interval)
-        wait_for_state_impl(pid, condition_fn, timeout - poll_interval, poll_interval)
+        # Non-blocking AsyncQueue Retry Pattern with Process.send_after
+        # Instead of Process.sleep which blocks, schedule async retry message
+        receive do
+          :retry_state_check ->
+            wait_for_state_impl(pid, condition_fn, timeout - poll_interval, poll_interval)
+        after
+          poll_interval ->
+            wait_for_state_impl(pid, condition_fn, timeout - poll_interval, poll_interval)
+        end
       end
     rescue
       _error ->

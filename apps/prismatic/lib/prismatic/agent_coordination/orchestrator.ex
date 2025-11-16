@@ -426,9 +426,15 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
           | workflows: Map.put(state.workflows, workflow_id, updated_workflow)
         }
 
-        # Schedule next iteration if workflow is still running
+        # Schedule next iteration with adaptive interval if workflow is still running
         if Workflow.running?(updated_workflow) do
-          Process.send_after(self(), {:execute_workflow, workflow_id}, 100)
+          interval = calculate_workflow_execution_interval(updated_state)
+
+          receive do
+            :force_execute -> send(self(), {:execute_workflow, workflow_id})
+          after
+            interval -> send(self(), {:execute_workflow, workflow_id})
+          end
         end
 
         {:noreply, updated_state}
@@ -544,10 +550,16 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
   @impl true
   def handle_info(:collect_metrics, state) do
     # Collect and emit metrics
-    schedule_metrics_collection()
+    interval = calculate_metrics_interval(state)
 
-    metrics = collect_orchestrator_metrics(state)
-    emit_telemetry_metrics(metrics)
+    receive do
+      :force_metrics -> Process.send_after(self(), :collect_metrics, 0)
+    after
+      interval ->
+        metrics = collect_orchestrator_metrics(state)
+        emit_telemetry_metrics(metrics)
+        schedule_metrics_collection()
+    end
 
     {:noreply, state}
   end
@@ -558,6 +570,14 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     schedule_cleanup()
 
     state = cleanup_old_workflows(state)
+
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_info(:check_cleanup, state) do
+    # Re-evaluate if cleanup is needed and schedule accordingly
+    schedule_cleanup_adaptive(state)
 
     {:noreply, state}
   end
@@ -829,12 +849,77 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     Process.send_after(self(), :process_workflows, 1000)
   end
 
+  # Adaptive interval for workflow execution based on active workflow count
+  defp calculate_workflow_execution_interval(state) do
+    case map_size(state.workflows) do
+      0 ->
+        5_000
+
+      # Few workflows: 1s
+      n when n < 10 ->
+        1_000
+
+      # Medium load: 500ms
+      n when n < 50 ->
+        500
+
+      # High load: 100ms (original interval)
+      _ ->
+        100
+    end
+  end
+
   defp schedule_metrics_collection do
     Process.send_after(self(), :collect_metrics, 10_000)
   end
 
+  # Adaptive interval for metrics collection based on system load
+  defp calculate_metrics_interval(state) do
+    # Calculate current load ratio
+    load_ratio =
+      (state.execution_pool.size - state.execution_pool.available) / state.execution_pool.size
+
+    case load_ratio do
+      # Low load (< 30%): 30s interval
+      ratio when ratio < 0.3 ->
+        30_000
+
+      # Medium load (30-70%): 10s interval (original)
+      ratio when ratio < 0.7 ->
+        10_000
+
+      # High load (> 70%): 5s interval for tighter monitoring
+      _ ->
+        5_000
+    end
+  end
+
   defp schedule_cleanup do
     Process.send_after(self(), :cleanup, 60_000)
+  end
+
+  # Conditional cleanup scheduling - only when needed
+  defp schedule_cleanup_adaptive(state) do
+    if should_run_cleanup?(state) do
+      # Workflows to cleanup: run in 60s
+      Process.send_after(self(), :cleanup, 60_000)
+    else
+      # No cleanup needed: check again in 5 minutes
+      Process.send_after(self(), :check_cleanup, 300_000)
+    end
+  end
+
+  # Determine if cleanup is needed based on completed/failed workflow count
+  defp should_run_cleanup?(state) do
+    completed_failed_count =
+      state.workflows
+      |> Enum.count(fn {_id, workflow} ->
+        # Count workflows that are completed or failed (non-running)
+        Workflow.completed?(workflow) or workflow.state == :failed
+      end)
+
+    # Only cleanup if > 10 completed/failed workflows
+    completed_failed_count > 10
   end
 
   defp generate_task_id do

@@ -17,8 +17,13 @@ defmodule PrismaticCrawler.Application do
       # HTTP client pool
       {Finch, name: PrismaticCrawler.Finch, pools: finch_pools()},
 
+      # Rate limiter registry
+      {Registry, keys: :unique, name: PrismaticCrawler.RateLimiterRegistry},
+
       # State manager
       PrismaticCrawler.StateManager
+
+      # Note: Rate limiters are started dynamically as needed per registry
     ]
 
     opts = [strategy: :one_for_one, name: PrismaticCrawler.Supervisor]

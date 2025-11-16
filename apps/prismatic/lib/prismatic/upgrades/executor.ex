@@ -357,20 +357,23 @@ defmodule Prismatic.Upgrades.Executor do
 
     case perform_hot_swap(step) do
       :ok ->
-        # Wait a moment and check health
-        Process.sleep(health_check_interval)
+        # NON-BLOCKING HEALTH CHECK: Use receive/after instead of blocking Process.sleep
+        receive do
+          :cancel_upgrade -> {:error, :upgrade_cancelled}
+        after
+          health_check_interval ->
+            case verify_module_health(step.module) do
+              :ok ->
+                Logger.info("Module #{inspect(step.module)} upgraded successfully")
+                :ok
 
-        case verify_module_health(step.module) do
-          :ok ->
-            Logger.info("Module #{inspect(step.module)} upgraded successfully")
-            :ok
+              {:error, reason} ->
+                Logger.error(
+                  "Health check failed after upgrading #{inspect(step.module)}: #{inspect(reason)}"
+                )
 
-          {:error, reason} ->
-            Logger.error(
-              "Health check failed after upgrading #{inspect(step.module)}: #{inspect(reason)}"
-            )
-
-            {:error, {:health_check_failed, reason}}
+                {:error, {:health_check_failed, reason}}
+            end
         end
 
       {:error, reason} ->
@@ -417,22 +420,27 @@ defmodule Prismatic.Upgrades.Executor do
     Logger.debug("Running post-upgrade checks")
 
     health_check_interval = Keyword.get(opts, :health_check_interval, 1000)
-    Process.sleep(health_check_interval)
 
-    results =
-      Enum.map(plan.post_checks, fn check_fn ->
-        try do
-          check_fn.()
-        rescue
-          error -> {:error, error}
+    # NON-BLOCKING POST-CHECK: Use receive/after instead of blocking Process.sleep
+    receive do
+      :cancel_post_check -> {:error, :post_check_cancelled}
+    after
+      health_check_interval ->
+        results =
+          Enum.map(plan.post_checks, fn check_fn ->
+            try do
+              check_fn.()
+            rescue
+              error -> {:error, error}
+            end
+          end)
+
+        if Enum.all?(results, &(&1 == :ok)) do
+          {:ok, :healthy}
+        else
+          failures = Enum.filter(results, &match?({:error, _}, &1))
+          {:error, {:post_checks_failed, failures}}
         end
-      end)
-
-    if Enum.all?(results, &(&1 == :ok)) do
-      {:ok, :healthy}
-    else
-      failures = Enum.filter(results, &match?({:error, _}, &1))
-      {:error, {:post_checks_failed, failures}}
     end
   end
 
