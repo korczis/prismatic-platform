@@ -16,6 +16,7 @@ defmodule Mix.Tasks.Adr.Status do
   @shortdoc "Update ADR status"
 
   @impl Mix.Task
+  @spec run(OptionParser.argv()) :: :ok | no_return()
   def run(args) do
     Mix.Task.run("app.start")
 
@@ -42,6 +43,7 @@ defmodule Mix.Tasks.Adr.Status do
     end
   end
 
+  @spec update_status(map(), atom(), keyword()) :: :ok
   defp update_status(adr, new_status, opts) do
     updates = %{status: new_status}
 
@@ -75,6 +77,7 @@ defmodule Mix.Tasks.Adr.Status do
     end
   end
 
+  @spec print_valid_transitions(atom()) :: :ok
   defp print_valid_transitions(current_status) do
     valid_next =
       case current_status do
