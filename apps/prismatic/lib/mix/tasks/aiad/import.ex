@@ -1,0 +1,601 @@
+defmodule Mix.Tasks.Aiad.Import do
+  @moduledoc """
+  Import agents from Claude Code registry back into AIAD format.
+
+  Implements reverse sync (Registry → AIAD) with conflict detection,
+  validation, and safe write-back support.
+
+  ## Features
+
+  - **Registry Parsing**: Parse AGENT_REGISTRY.md into AIAD format
+  - **Conflict Detection**: Detect conflicts with existing AIAD agents
+  - **Safe Write-Back**: Create/update .agent.md files in .aiad/agents/
+  - **Validation**: Validate agent specs before writing
+  - **Backup Support**: Automatic backup of modified agents
+  - **Dry-Run Mode**: Preview changes before writing
+
+  ## Usage
+
+      # Import all agents from registry
+      mix aiad.import
+
+      # Import with dry-run preview
+      mix aiad.import --dry-run
+
+      # Import from specific file
+      mix aiad.import --from .claude/AGENT_REGISTRY.md
+
+      # Import with conflict resolution
+      mix aiad.import --strategy registry-wins
+      mix aiad.import --strategy aiad-wins
+      mix aiad.import --strategy manual
+
+      # Import specific agents
+      mix aiad.import --only estimator,planner
+
+      # Import with validation
+      mix aiad.import --validate
+
+  ## Options
+
+  - `--from` - Source registry file [default: .claude/AGENT_REGISTRY.md]
+  - `--to` - Target AIAD directory [default: .aiad/agents/]
+  - `--strategy` - Conflict resolution (registry-wins, aiad-wins, manual) [default: manual]
+  - `--dry-run` - Preview changes without writing
+  - `--validate` - Validate agents before writing
+  - `--backup` - Create backup before writing [default: true]
+  - `--only` - Comma-separated list of agent IDs to import
+  - `--skip` - Comma-separated list of agent IDs to skip
+  - `--stats` - Show detailed statistics
+  - `--json` - Output JSON format
+
+  ## Examples
+
+      # Standard import workflow
+      mix aiad.import --validate --stats
+
+      # Preview changes
+      mix aiad.import --dry-run --stats
+
+      # Import with registry-wins strategy
+      mix aiad.import --strategy registry-wins
+
+      # Import specific agents
+      mix aiad.import --only estimator.v1,planner.v1
+
+  ## Safety
+
+  This task modifies .aiad/agents/ files. Always:
+  - Review changes with --dry-run first
+  - Commit existing work before importing
+  - Use --backup to preserve original files
+  - Run --validate to ensure correctness
+
+  ## Exit Codes
+
+  - 0: Success
+  - 1: Import failed
+  - 2: Validation failed
+  - 3: Conflict resolution required
+  """
+
+  use Mix.Task
+
+  @shortdoc "Import agents from Claude Code registry to AIAD format"
+
+  @requirements ["app.config"]
+
+  # Add AIAD lib to code path
+  Code.prepend_path(Path.join([File.cwd!(), ".aiad", "lib"]))
+
+  # Require AIAD modules
+  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "json.ex"]))
+  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "parser.ex"]))
+  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "extractor.ex"]))
+  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "builder.ex"]))
+
+  # Bridge modules
+  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "bridge", "parser.ex"]))
+  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "bridge", "merger.ex"]))
+
+  alias AIAD.Bridge.Parser
+
+  @impl Mix.Task
+  def run(args) do
+    {opts, _args, _invalid} =
+      OptionParser.parse(args,
+        strict: [
+          from: :string,
+          to: :string,
+          strategy: :string,
+          dry_run: :boolean,
+          validate: :boolean,
+          backup: :boolean,
+          only: :string,
+          skip: :string,
+          stats: :boolean,
+          json: :boolean
+        ],
+        aliases: [
+          f: :from,
+          t: :to,
+          s: :strategy,
+          d: :dry_run,
+          v: :validate
+        ]
+      )
+
+    start_time = System.monotonic_time(:millisecond)
+
+    result = perform_import(opts)
+
+    duration = System.monotonic_time(:millisecond) - start_time
+
+    case result do
+      {:ok, output} ->
+        if Keyword.get(opts, :json, false) do
+          output_json(output, duration)
+        else
+          output_text(output, duration, opts)
+        end
+
+        exit({:shutdown, 0})
+
+      {:error, reason} ->
+        Mix.shell().error("\n❌ Import failed: #{reason}")
+        exit({:shutdown, 1})
+    end
+  end
+
+  # Perform import from registry to AIAD
+  defp perform_import(opts) do
+    from = Keyword.get(opts, :from, ".claude/AGENT_REGISTRY.md")
+    to = Keyword.get(opts, :to, ".aiad/agents/")
+    strategy_str = Keyword.get(opts, :strategy, "manual")
+    strategy = normalize_strategy(strategy_str)
+    dry_run = Keyword.get(opts, :dry_run, false)
+    validate_first = Keyword.get(opts, :validate, true)
+    backup = Keyword.get(opts, :backup, true)
+    only_agents = parse_agent_list(Keyword.get(opts, :only))
+    skip_agents = parse_agent_list(Keyword.get(opts, :skip))
+
+    Mix.shell().info("\n=== AIAD Import (Registry → AIAD) ===")
+    Mix.shell().info("From: #{from}")
+    Mix.shell().info("To: #{to}")
+    Mix.shell().info("Strategy: #{strategy}")
+    Mix.shell().info("Mode: #{if dry_run, do: "DRY RUN", else: "LIVE"}")
+    Mix.shell().info("")
+
+    # Step 1: Parse registry file
+    Mix.shell().info("Parsing registry...")
+
+    case Parser.parse_agent_registry(from) do
+      {:ok, registry_agents} ->
+        Mix.shell().info("✓ Parsed #{length(registry_agents)} agents from registry")
+
+        # Step 2: Filter agents if requested
+        filtered_agents =
+          registry_agents
+          |> filter_agents(only_agents, skip_agents)
+
+        Mix.shell().info("✓ Processing #{length(filtered_agents)} agents")
+
+        # Step 3: Load existing AIAD agents
+        existing_agents = load_existing_agents(to)
+        Mix.shell().info("✓ Found #{map_size(existing_agents)} existing AIAD agents")
+
+        # Step 4: Detect conflicts
+        conflicts = detect_conflicts(filtered_agents, existing_agents, strategy)
+
+        if conflicts != [] and strategy == :manual do
+          Mix.shell().info("")
+          Mix.shell().error("⚠️  Conflicts detected (#{length(conflicts)} agents)")
+          Mix.shell().info("\nUse --strategy registry-wins or --strategy aiad-wins to auto-resolve")
+          Mix.shell().info("Or manually resolve conflicts in .aiad/agents/")
+          Mix.shell().info("")
+
+          Enum.each(conflicts, fn conflict ->
+            Mix.shell().info("  - #{conflict.agent_id}")
+          end)
+
+          exit({:shutdown, 3})
+        end
+
+        # Step 5: Validate agents if requested
+        if validate_first do
+          Mix.shell().info("\nValidating agents...")
+          validation_errors = validate_agents(filtered_agents)
+
+          if validation_errors != [] do
+            Mix.shell().error("⚠️  Validation failed for #{length(validation_errors)} agents")
+
+            Enum.each(validation_errors, fn {id, errors} ->
+              Mix.shell().info("  #{id}:")
+              Enum.each(errors, fn error ->
+                Mix.shell().info("    - #{error}")
+              end)
+            end)
+
+            exit({:shutdown, 2})
+          end
+
+          Mix.shell().info("✓ All agents valid")
+        end
+
+        # Step 6: Convert to AIAD format and write
+        Mix.shell().info("\nWriting agents to #{to}...")
+
+        write_results =
+          filtered_agents
+          |> Enum.map(fn agent ->
+            write_agent_file(agent, to, strategy, existing_agents, dry_run, backup)
+          end)
+
+        # Step 7: Analyze results
+        results = analyze_write_results(write_results)
+
+        {:ok,
+         %{
+           registry_file: from,
+           aiad_directory: to,
+           strategy: strategy,
+           dry_run: dry_run,
+           agents_processed: length(filtered_agents),
+           agents_written: results.written,
+           agents_skipped: results.skipped,
+           agents_failed: results.failed,
+           conflicts_detected: length(conflicts),
+           conflicts_resolved: if(conflicts != [], do: length(conflicts), else: 0)
+         }}
+
+      {:error, reason} ->
+        {:error, "Failed to parse registry: #{reason}"}
+    end
+  end
+
+  # Load existing AIAD agents
+  defp load_existing_agents(aiad_dir) do
+    if File.dir?(aiad_dir) do
+      Path.join(aiad_dir, "*.agent.md")
+      |> Path.wildcard()
+      |> Enum.map(&load_agent_file/1)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.into(%{}, fn agent -> {agent["id"], agent} end)
+    else
+      %{}
+    end
+  end
+
+  # Load single agent file
+  defp load_agent_file(file_path) do
+    case File.read(file_path) do
+      {:ok, content} ->
+        case AIAD.Extractor.extract_agent_spec(content) do
+          {:ok, spec} -> spec
+          _ -> nil
+        end
+
+      _ ->
+        nil
+    end
+  end
+
+  # Detect conflicts between registry and AIAD agents
+  defp detect_conflicts(registry_agents, existing_agents, strategy) do
+    if strategy == :manual do
+      registry_agents
+      |> Enum.map(fn agent ->
+        id = agent["id"]
+
+        case Map.get(existing_agents, id) do
+          nil ->
+            nil
+
+          existing_agent ->
+            if has_conflicts?(agent, existing_agent) do
+              %{agent_id: id, registry: agent, aiad: existing_agent}
+            else
+              nil
+            end
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
+    else
+      # Auto-resolve based on strategy
+      []
+    end
+  end
+
+  # Check if two agents have conflicts
+  defp has_conflicts?(agent1, agent2) do
+    agent1["version"] != agent2["version"] or
+      agent1["roles"] != agent2["roles"] or
+      agent1["capabilities"] != agent2["capabilities"]
+  end
+
+  # Validate agents
+  defp validate_agents(agents) do
+    agents
+    |> Enum.map(fn agent ->
+      errors = validate_agent(agent)
+
+      if errors != [] do
+        {agent["id"], errors}
+      else
+        nil
+      end
+    end)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  # Validate single agent
+  defp validate_agent(agent) do
+    errors = []
+
+    errors =
+      if is_nil(agent["id"]) or agent["id"] == "" do
+        ["Missing agent ID" | errors]
+      else
+        errors
+      end
+
+    errors =
+      if is_nil(agent["version"]) or agent["version"] == "" do
+        ["Missing version" | errors]
+      else
+        errors
+      end
+
+    errors =
+      if is_nil(agent["roles"]) or agent["roles"] == [] do
+        ["Missing roles" | errors]
+      else
+        errors
+      end
+
+    Enum.reverse(errors)
+  end
+
+  # Write agent to AIAD file
+  defp write_agent_file(agent, aiad_dir, strategy, existing_agents, dry_run, backup) do
+    id = agent["id"]
+    filename = "#{String.replace(id, ".", "-")}.agent.md"
+    filepath = Path.join(aiad_dir, filename)
+
+    existing_agent = Map.get(existing_agents, id)
+
+    # Determine if we should write based on strategy
+    should_write =
+      case {existing_agent, strategy} do
+        {nil, _} -> true
+        {_existing, :registry_wins} -> true
+        {_existing, :aiad_wins} -> false
+        {_existing, :manual} -> false
+      end
+
+    if should_write do
+      # Create backup if file exists
+      if backup and File.exists?(filepath) and not dry_run do
+        backup_path = "#{filepath}.backup-#{timestamp()}"
+        File.copy!(filepath, backup_path)
+      end
+
+      # Generate AIAD format content
+      content = agent_to_aiad_markdown(agent)
+
+      if dry_run do
+        {:ok, %{agent_id: id, action: :would_write, path: filepath}}
+      else
+        # Ensure directory exists
+        File.mkdir_p!(aiad_dir)
+
+        case File.write(filepath, content) do
+          :ok ->
+            {:ok, %{agent_id: id, action: :written, path: filepath}}
+
+          {:error, reason} ->
+            {:error, %{agent_id: id, action: :failed, reason: reason}}
+        end
+      end
+    else
+      {:ok, %{agent_id: id, action: :skipped, reason: "strategy: #{strategy}"}}
+    end
+  end
+
+  # Convert agent to AIAD markdown format
+  defp agent_to_aiad_markdown(agent) do
+    id = agent["id"]
+    name = agent["name"] || format_name_from_id(id)
+    version = agent["version"] || "1.0.0"
+    roles = agent["roles"] || []
+    capabilities = agent["capabilities"] || []
+    description = agent["description"] || ""
+    metadata = agent["metadata"] || %{}
+
+    """
+    # #{name}
+
+    #{description}
+
+    ```agent-spec yaml
+    id: "#{id}"
+    version: "#{version}"
+    roles: #{format_yaml_list(roles)}
+    capabilities: #{format_yaml_list(capabilities)}
+    #{format_metadata(metadata)}
+    ```
+
+    ## Usage
+
+    ```bash
+    /#{String.replace(id, ".v1", "")}
+    ```
+
+    ## Description
+
+    #{description}
+
+    ## Roles
+
+    #{format_roles(roles)}
+
+    ## Capabilities
+
+    #{format_capabilities(capabilities)}
+
+    ---
+
+    *Generated by AIAD Import*
+    *Source: Claude Code AGENT_REGISTRY.md*
+    """
+  end
+
+  # Format YAML list
+  defp format_yaml_list([]), do: "[]"
+
+  defp format_yaml_list(items) do
+    formatted =
+      items
+      |> Enum.map(fn item -> "  - \"#{item}\"" end)
+      |> Enum.join("\n")
+
+    "\n#{formatted}"
+  end
+
+  # Format metadata
+  defp format_metadata(metadata) when metadata == %{}, do: ""
+
+  defp format_metadata(metadata) do
+    metadata
+    |> Enum.map(fn {key, value} ->
+      "#{key}: \"#{value}\""
+    end)
+    |> Enum.join("\n")
+  end
+
+  # Format roles section
+  defp format_roles([]), do: "No roles defined."
+
+  defp format_roles(roles) do
+    roles
+    |> Enum.map(fn role -> "- **#{String.capitalize(role)}**" end)
+    |> Enum.join("\n")
+  end
+
+  # Format capabilities section
+  defp format_capabilities([]), do: "No capabilities defined."
+
+  defp format_capabilities(capabilities) do
+    capabilities
+    |> Enum.map(fn cap -> "- #{format_capability_name(cap)}" end)
+    |> Enum.join("\n")
+  end
+
+  # Format capability name
+  defp format_capability_name(cap) do
+    cap
+    |> String.split("-")
+    |> Enum.map(&String.capitalize/1)
+    |> Enum.join(" ")
+  end
+
+  # Format name from ID
+  defp format_name_from_id(id) do
+    id
+    |> String.split(".")
+    |> hd()
+    |> String.split("-")
+    |> Enum.map(&String.capitalize/1)
+    |> Enum.join(" ")
+  end
+
+  # Analyze write results
+  defp analyze_write_results(results) do
+    written = Enum.count(results, fn r -> match?({:ok, %{action: :written}}, r) end)
+    skipped = Enum.count(results, fn r -> match?({:ok, %{action: :skipped}}, r) end)
+    failed = Enum.count(results, fn r -> match?({:error, _}, r) end)
+
+    %{written: written, skipped: skipped, failed: failed}
+  end
+
+  # Parse comma-separated agent list
+  defp parse_agent_list(nil), do: nil
+
+  defp parse_agent_list(str) do
+    str
+    |> String.split(",")
+    |> Enum.map(&String.trim/1)
+    |> Enum.reject(&(&1 == ""))
+  end
+
+  # Filter agents based on only/skip lists
+  defp filter_agents(agents, nil, nil), do: agents
+
+  defp filter_agents(agents, only_list, skip_list) do
+    agents
+    |> Enum.filter(fn agent ->
+      id = agent["id"]
+
+      include_by_only = is_nil(only_list) or id in only_list
+      exclude_by_skip = not is_nil(skip_list) and id in skip_list
+
+      include_by_only and not exclude_by_skip
+    end)
+  end
+
+  # Output as JSON
+  defp output_json(result, duration) do
+    output =
+      result
+      |> Map.put(:duration_ms, duration)
+      |> Map.put(:timestamp, DateTime.utc_now() |> DateTime.to_iso8601())
+
+    IO.puts(AIAD.JSON.encode!(output))
+  end
+
+  # Output as text
+  defp output_text(result, duration, opts) do
+    show_stats = Keyword.get(opts, :stats, false)
+
+    Mix.shell().info("\n=== Import Results ===")
+
+    if result.dry_run do
+      Mix.shell().info("Mode: DRY RUN (no changes written)")
+    end
+
+    Mix.shell().info("\nAgents:")
+    Mix.shell().info("  Processed: #{result.agents_processed}")
+    Mix.shell().info("  Written: #{result.agents_written}")
+    Mix.shell().info("  Skipped: #{result.agents_skipped}")
+    Mix.shell().info("  Failed: #{result.agents_failed}")
+
+    if result.conflicts_detected > 0 do
+      Mix.shell().info("\nConflicts:")
+      Mix.shell().info("  Detected: #{result.conflicts_detected}")
+      Mix.shell().info("  Resolved: #{result.conflicts_resolved}")
+    end
+
+    if show_stats do
+      Mix.shell().info("\nImport Details:")
+      Mix.shell().info("  Registry: #{result.registry_file}")
+      Mix.shell().info("  AIAD Directory: #{result.aiad_directory}")
+      Mix.shell().info("  Strategy: #{result.strategy}")
+    end
+
+    Mix.shell().info("\nDuration: #{duration}ms")
+    Mix.shell().info("\n✅ Import completed successfully")
+  end
+
+  # Normalize strategy string to atom
+  defp normalize_strategy("aiad-wins"), do: :aiad_wins
+  defp normalize_strategy("aiad_wins"), do: :aiad_wins
+  defp normalize_strategy("registry-wins"), do: :registry_wins
+  defp normalize_strategy("registry_wins"), do: :registry_wins
+  defp normalize_strategy("manual"), do: :manual
+  defp normalize_strategy(_), do: :manual
+
+  # Generate timestamp
+  defp timestamp do
+    DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(":", "-")
+  end
+end
