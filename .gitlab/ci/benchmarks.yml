@@ -1,0 +1,143 @@
+# GitLab CI/CD Benchmark Configuration
+#
+# Automated performance regression detection for Prismatic Platform
+#
+# This file defines benchmark jobs that run on schedule and merge requests
+# to detect performance regressions before they reach production.
+
+.benchmark_base:
+  stage: test
+  image: elixir:1.19
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}-benchmark"
+    paths:
+      - deps/
+      - _build/
+      - benchmarks/results/
+      - benchmarks/baselines/
+  before_script:
+    - mix local.hex --force
+    - mix local.rebar --force
+    - mix deps.get
+    - mix deps.compile
+    - mix compile
+  artifacts:
+    name: "benchmark-results-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - benchmarks/results/
+      - benchmarks/baselines/
+    reports:
+      junit: benchmarks/results/junit.xml
+    expire_in: 30 days
+  only:
+    - schedules
+    - merge_requests
+    - main
+    - develop
+
+# Run all benchmarks (scheduled nightly)
+benchmark:all:
+  extends: .benchmark_base
+  script:
+    - echo "Running comprehensive benchmark suite..."
+    - mix bench --ci --save-baseline
+  only:
+    - schedules
+
+# Run storage benchmarks (fast, runs on MRs)
+benchmark:storage:
+  extends: .benchmark_base
+  script:
+    - echo "Running storage benchmarks..."
+    - mix bench storage --ci
+  only:
+    - merge_requests
+
+# Run web benchmarks (fast, runs on MRs)
+benchmark:web:
+  extends: .benchmark_base
+  script:
+    - echo "Running web benchmarks..."
+    - mix bench web --ci
+  only:
+    - merge_requests
+
+# Run agent benchmarks (medium, runs on MRs)
+benchmark:agents:
+  extends: .benchmark_base
+  script:
+    - echo "Running agent benchmarks..."
+    - mix bench agents --ci
+  only:
+    - merge_requests
+
+# Run intelligence benchmarks (slower, runs on schedule)
+benchmark:intelligence:
+  extends: .benchmark_base
+  script:
+    - echo "Running intelligence benchmarks..."
+    - mix bench intelligence --ci
+  only:
+    - schedules
+    - main
+
+# Run infrastructure benchmarks (fast, runs on MRs)
+benchmark:infrastructure:
+  extends: .benchmark_base
+  script:
+    - echo "Running infrastructure benchmarks..."
+    - mix bench infrastructure --ci
+  only:
+    - merge_requests
+
+# Regression detection job
+benchmark:regression:
+  extends: .benchmark_base
+  script:
+    - echo "Checking for performance regressions..."
+    - mix bench --ci --compare-baseline
+  allow_failure: true
+  only:
+    - merge_requests
+    - main
+
+# Baseline update job (runs on main branch)
+benchmark:baseline:
+  extends: .benchmark_base
+  script:
+    - echo "Updating performance baseline..."
+    - mix bench --save-baseline
+  only:
+    - main
+  when: manual
+
+# Performance report generation
+benchmark:report:
+  stage: deploy
+  image: node:18
+  dependencies:
+    - benchmark:all
+  script:
+    - echo "Generating performance dashboard..."
+    - npm install -g http-server
+    - http-server benchmarks/results -p 8080 &
+    - echo "Performance reports available at artifacts"
+  artifacts:
+    name: "benchmark-reports-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - benchmarks/results/
+    expose_as: "Performance Reports"
+  only:
+    - schedules
+    - main
+
+# Performance budget enforcement
+benchmark:budget:
+  extends: .benchmark_base
+  script:
+    - echo "Checking performance budgets..."
+    - mix performance.benchmark --check
+  allow_failure: false
+  only:
+    - merge_requests
+    - main
