@@ -2,6 +2,8 @@
 ### Enterprise-Grade AI-Orchestrated Development & Intelligence Platform
 
 [![CI/CD](https://img.shields.io/badge/CI%2FCD-GitLab-orange)](https://gitlab.com/korczis/prismatic-platform/-/pipelines)
+[![GitHub CI/CD](https://github.com/korczis/prismatic-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/korczis/prismatic-platform/actions/workflows/ci.yml)
+[![Quality Gates](https://github.com/korczis/prismatic-platform/actions/workflows/quality-gates.yml/badge.svg)](https://github.com/korczis/prismatic-platform/actions/workflows/quality-gates.yml)
 [![Quality Score](https://img.shields.io/badge/Quality-100%2F100-brightgreen)](.claude/session-context/LATEST_SESSION.md)
 [![Test Coverage](https://img.shields.io/badge/Coverage-100%25-brightgreen)](.claude/protocols/MANDATORY-TEST-COVERAGE-PROTOCOL.md)
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple)](https://elixir-lang.org/)

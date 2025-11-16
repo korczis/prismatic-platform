@@ -6,14 +6,11 @@ name: CI/CD Pipeline
 
 on:
   push:
+    # Run on ALL branches for comprehensive coverage
     branches:
-      - main
-      - develop
-      - 'claude/**'
+      - '**'
   pull_request:
-    branches:
-      - main
-      - develop
+    # Run on ALL pull requests regardless of target branch
   workflow_dispatch:
 
 env:
