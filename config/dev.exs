@@ -353,6 +353,11 @@ config :prismatic_web, PrismaticWeb.Plugs.McpAuth,
   bypass_in_dev: true,
   allowed_ips: ["127.0.0.1", "::1"]
 
+# Orchestration API Authentication - Bypass in development for localhost
+config :prismatic_web, PrismaticWeb.Plugs.OrchestrationAuth,
+  bypass_in_dev: true,
+  api_keys: System.get_env("PRISMATIC_ORCHESTRATION_API_KEYS", "")
+
 # Database configuration for PrismaticWeb app (LLM Hub)
 config :prismatic_web, PrismaticWeb.Repo,
   username: "postgres",

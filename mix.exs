@@ -19,7 +19,8 @@ defmodule Prismatic.Umbrella.MixProject do
       elixirc_options: elixirc_options(Mix.env()),
 
       # ✨ NEW: Consolidate protocols for production performance
-      consolidate_protocols: Mix.env() != :dev,
+      # Disabled for dev AND test to avoid protocol consolidation race conditions in large umbrella
+      consolidate_protocols: Mix.env() == :prod,
 
       # ✨ NEW: Enable SASL reports for better error tracking
       extra_applications: [:logger, :sasl],
