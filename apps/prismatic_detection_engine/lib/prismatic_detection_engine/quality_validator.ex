@@ -308,7 +308,22 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   end
 
   # Completeness calculation functions
-  defp calculate_source_completeness(data, required_fields, optional_fields) do
+  defp calculate_source_completeness(data, required_fields, optional_fields) when is_list(data) do
+    # For lists of records, calculate average completeness across all records
+    if Enum.empty?(data) do
+      0.0
+    else
+      completeness_scores = Enum.map(data, fn record ->
+        required_score = calculate_field_completeness(record, required_fields)
+        optional_score = calculate_field_completeness(record, optional_fields)
+        (required_score * 0.8) + (optional_score * 0.2)
+      end)
+      Enum.sum(completeness_scores) / length(completeness_scores)
+    end
+  end
+
+  defp calculate_source_completeness(data, required_fields, optional_fields) when is_map(data) do
+    # For single record, calculate directly
     required_score = calculate_field_completeness(data, required_fields)
     optional_score = calculate_field_completeness(data, optional_fields)
 
@@ -316,9 +331,13 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     (required_score * 0.8) + (optional_score * 0.2)
   end
 
-  defp calculate_field_completeness(data, fields) do
+  defp calculate_field_completeness(data, fields) when is_map(data) do
     present_count = Enum.count(fields, &field_present?(data, &1))
     present_count / length(fields)
+  end
+
+  defp calculate_field_completeness(_data, fields) when is_list(fields) and length(fields) == 0 do
+    1.0  # No fields required means 100% complete
   end
 
   defp field_present?(data, field) do
@@ -339,25 +358,36 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   defp analyze_missing_fields(dataset, required_fields) do
     dataset
     |> Enum.flat_map(fn {source, data} ->
-      missing = Enum.filter(required_fields, &(!field_present?(data, &1)))
+      # Handle both list of records and single record
+      records_to_check = if is_list(data), do: data, else: [data]
+
+      missing = Enum.flat_map(records_to_check, fn record ->
+        Enum.filter(required_fields, &(!field_present?(record, &1)))
+      end)
+      |> Enum.uniq()
+
       Enum.map(missing, fn field -> {source, field} end)
     end)
     |> Enum.group_by(fn {_source, field} -> field end)
     |> Map.new(fn {field, occurrences} ->
-      sources = Enum.map(occurrences, fn {source, _field} -> source end)
+      sources = Enum.map(occurrences, fn {source, _field} -> source end) |> Enum.uniq()
       {field, %{count: length(sources), sources: sources}}
     end)
   end
 
   defp calculate_field_population_rates(dataset, fields) do
-    total_records = dataset |> Map.values() |> length()
+    total_sources = map_size(dataset)
 
     fields
     |> Map.new(fn field ->
       populated_count = dataset
-      |> Enum.count(fn {_source, data} -> field_present?(data, field) end)
+      |> Enum.count(fn {_source, data} ->
+        # Handle both list of records and single record
+        records_to_check = if is_list(data), do: data, else: [data]
+        Enum.any?(records_to_check, &field_present?(&1, field))
+      end)
 
-      {field, populated_count / total_records}
+      {field, if(total_sources > 0, do: populated_count / total_sources, else: 0.0)}
     end)
   end
 
@@ -379,18 +409,51 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   end
 
   # Accuracy calculation functions
-  defp validate_source_accuracy(data, validation_rules, _reference_data) do
+  defp validate_source_accuracy(data, validation_rules, _reference_data) when is_list(data) do
+    # For lists of records, calculate average accuracy across all records
+    if Enum.empty?(data) do
+      %{
+        accuracy_score: 0.0,
+        validation_results: [],
+        violations: []
+      }
+    else
+      results = Enum.map(data, fn record ->
+        validate_single_record_accuracy(record, validation_rules)
+      end)
+
+      avg_score = results
+      |> Enum.map(& &1.accuracy_score)
+      |> then(fn scores -> Enum.sum(scores) / length(scores) end)
+
+      all_violations = results
+      |> Enum.flat_map(& &1.violations)
+      |> Enum.uniq()
+
+      %{
+        accuracy_score: avg_score,
+        validation_results: [],
+        violations: all_violations
+      }
+    end
+  end
+
+  defp validate_source_accuracy(data, validation_rules, _reference_data) when is_map(data) do
+    validate_single_record_accuracy(data, validation_rules)
+  end
+
+  defp validate_single_record_accuracy(record, validation_rules) do
     validation_results = validation_rules
     |> Enum.map(fn {field, validator} ->
-      field_value = Map.get(data, field)
+      field_value = Map.get(record, field)
       {field, validator.(field_value)}
     end)
 
     passed_validations = Enum.count(validation_results, fn {_field, result} -> result end)
-    total_validations = length(validation_results)
+    total_validations = length(validation_rules)
 
     %{
-      accuracy_score: passed_validations / total_validations,
+      accuracy_score: if(total_validations > 0, do: passed_validations / total_validations, else: 1.0),
       validation_results: validation_results,
       violations: Enum.filter(validation_results, fn {_field, result} -> !result end)
     }

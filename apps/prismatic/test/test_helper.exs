@@ -56,6 +56,13 @@ case Registry.start_link(keys: :unique, name: Prismatic.Investigations.Registry)
   {:error, reason} -> IO.puts("⚠️  Investigations Registry start failed: #{inspect(reason)}")
 end
 
+# Start AgentRegistry for NanoPubSub benchmark tests (agent discovery)
+case Registry.start_link(keys: :unique, name: Prismatic.AgentRegistry) do
+  {:ok, _} -> IO.puts("✅ AgentRegistry started for NanoPubSub tests")
+  {:error, {:already_started, _}} -> IO.puts("ℹ️  AgentRegistry already running")
+  {:error, reason} -> IO.puts("⚠️  AgentRegistry start failed: #{inspect(reason)}")
+end
+
 # Load test support modules
 Code.require_file("test/support/llm_test_config.exs", File.cwd!())
 
