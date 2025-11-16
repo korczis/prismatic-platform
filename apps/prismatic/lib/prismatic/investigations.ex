@@ -508,6 +508,23 @@ defmodule Prismatic.Investigations do
   end
 
   @doc """
+  Cancel a run gracefully.
+
+  Marks the run as cancelled and allows for cleanup of agents and MCP context.
+
+  ## Examples
+
+      iex> cancel_run(run)
+      {:ok, %EpistemicRun{status: :cancelled}}
+  """
+  @spec cancel_run(EpistemicRun.t()) :: {:ok, EpistemicRun.t()} | {:error, term()}
+  def cancel_run(%EpistemicRun{} = run) do
+    run
+    |> EpistemicRun.cancel()
+    |> Repo.update()
+  end
+
+  @doc """
   List runs for case.
 
   ## Examples

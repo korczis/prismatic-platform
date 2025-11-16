@@ -41,14 +41,14 @@ defmodule PrismaticWeb.Billing.Customer do
     field(:phone, :string)
     field(:metadata, :map, default: %{})
 
-    # TODO(PLAT-001): Re-enable associations once customer_id foreign key is
-    # added to schemas [priority:medium] [estimated:3h]
-    # has_many(:subscriptions, PrismaticWeb.Billing.Subscription,
-    #   foreign_key: :customer_id)
-    # has_many(:payment_events, PrismaticWeb.Billing.PaymentEvent,
-    #   foreign_key: :customer_id)
-    # has_many(:audit_logs, PrismaticWeb.Billing.Schemas.AuditLog,
-    #   foreign_key: :customer_id)
+    # Associations (payment_events and audit_logs have customer_id FK)
+    has_many(:payment_events, PrismaticWeb.Billing.PaymentEvent,
+      foreign_key: :customer_id)
+    has_many(:audit_logs, PrismaticWeb.Billing.Schemas.AuditLog,
+      foreign_key: :customer_id)
+
+    # Note: Subscription schema uses stripe_customer_id (string) instead of customer_id FK
+    # If needed in future, add belongs_to(:customer, Customer) to Subscription schema
 
     timestamps()
   end

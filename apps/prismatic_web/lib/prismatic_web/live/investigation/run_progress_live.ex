@@ -45,10 +45,8 @@ defmodule PrismaticWeb.RunProgressLive do
     socket = assign(socket, :cancelling, true)
 
     Task.start(fn ->
-      # Use fail to cancel the run (cancel_run not yet implemented)
-      # TODO(PLAT-1005): Implement proper cancel_run in RunCoordinator [priority:high, estimated:4h]
-      # Should gracefully stop agents, clean up MCP context, and mark run as cancelled (not failed)
-      case Investigations.fail_run(run, "Cancelled by user") do
+      # Gracefully cancel the run, marking it as cancelled (not failed)
+      case Investigations.cancel_run(run) do
         {:ok, _result} ->
           Phoenix.PubSub.broadcast(
             Prismatic.PubSub,
