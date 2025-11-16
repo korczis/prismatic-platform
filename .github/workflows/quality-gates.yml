@@ -2,9 +2,11 @@ name: Quality Gates - Zero Warning Enforcement
 
 on:
   push:
-    branches: [ main, develop ]
+    # Run on ALL branches for comprehensive quality enforcement
+    branches:
+      - '**'
   pull_request:
-    branches: [ main, develop ]
+    # Run on ALL pull requests regardless of target branch
 
 env:
   MIX_ENV: test
