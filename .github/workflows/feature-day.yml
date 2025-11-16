@@ -26,8 +26,8 @@ jobs:
 
     env:
       MIX_ENV: test
-      ELIXIR_VERSION: '1.18.4'
-      OTP_VERSION: '27.0'
+      ELIXIR_VERSION: '1.19'
+      OTP_VERSION: '28'
 
     steps:
       - name: Checkout code
