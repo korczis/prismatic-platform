@@ -340,7 +340,7 @@ All quality gates must pass before merge:
 ## 📖 Further Reading
 
 ### General Resources
-- [AIAD Specification](../ SPEC.md)
+- [AIAD Specification](../SPEC.md)
 - [Quality Gates Documentation](../../.claude/docs/QUALITY_GATES.md)
 - [CI/CD Integration](../../.claude/docs/CI-CD-INTEGRATION.md)
 

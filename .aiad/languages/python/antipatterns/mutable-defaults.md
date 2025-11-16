@@ -280,8 +280,7 @@ def test_mutable_default_bug():
 
 ## 🔗 Related Patterns
 
-- [Global State Antipattern](./global-state.md)
-- [Factory Pattern Best Practice](../patterns/factory.md)
+*Additional antipattern and best practice documentation will be added as the Python language guide expands.*
 
 ---
 
