@@ -538,8 +538,48 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   end
 
   # Timeliness calculation functions
-  defp analyze_source_timeliness(data, freshness_requirements, current_time) do
-    timestamp = Map.get(data, :timestamp) || Map.get(data, :last_updated)
+  defp analyze_source_timeliness(data, freshness_requirements, current_time) when is_list(data) do
+    # For lists of records, calculate average timeliness across all records
+    if Enum.empty?(data) do
+      %{
+        timeliness_score: 0.0,
+        age_seconds: nil,
+        last_updated: nil,
+        error: :no_data
+      }
+    else
+      results = Enum.map(data, fn record ->
+        analyze_single_record_timeliness(record, freshness_requirements, current_time)
+      end)
+
+      # Calculate average score from all records
+      avg_score = results
+      |> Enum.map(& &1.timeliness_score)
+      |> Enum.reject(&is_nil/1)
+      |> then(fn scores ->
+        if Enum.empty?(scores), do: 0.0, else: Enum.sum(scores) / length(scores)
+      end)
+
+      # Get most recent timestamp
+      most_recent = results
+      |> Enum.map(& &1.last_updated)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.max(DateTime, fn -> nil end)
+
+      %{
+        timeliness_score: avg_score,
+        age_seconds: if(most_recent, do: DateTime.diff(current_time, most_recent, :second), else: nil),
+        last_updated: most_recent
+      }
+    end
+  end
+
+  defp analyze_source_timeliness(data, freshness_requirements, current_time) when is_map(data) do
+    analyze_single_record_timeliness(data, freshness_requirements, current_time)
+  end
+
+  defp analyze_single_record_timeliness(record, freshness_requirements, current_time) do
+    timestamp = Map.get(record, :timestamp) || Map.get(record, :last_updated)
 
     if timestamp do
       age = DateTime.diff(current_time, timestamp, :second)
