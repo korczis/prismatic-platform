@@ -1,4 +1,6 @@
 defmodule Prismatic.Investigations.RunCoordinatorTest do
+  doctest Prismatic.Investigations.RunCoordinator
+
   @moduledoc """
   Comprehensive test suite for RunCoordinator GenServer.
 

@@ -1,5 +1,6 @@
 defmodule Prismatic.MCP.ToolsTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.MCP.Tools
 
   alias Prismatic.MCP.Tools
 

@@ -1,5 +1,6 @@
 defmodule Prismatic.Investigations.AgentSelectorTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.Investigations.AgentSelector
 
   alias Prismatic.Investigations.AgentSelector
   alias Prismatic.Investigations.Case

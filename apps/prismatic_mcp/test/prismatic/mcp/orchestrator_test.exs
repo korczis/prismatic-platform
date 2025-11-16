@@ -1,5 +1,6 @@
 defmodule Prismatic.MCP.OrchestratorTest do
   use ExUnit.Case, async: false
+  doctest Prismatic.MCP.Orchestrator
 
   alias Prismatic.MCP.{Orchestrator, Context, PubSub, Capability}
 

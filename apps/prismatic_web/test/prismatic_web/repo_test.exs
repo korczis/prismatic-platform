@@ -13,6 +13,7 @@ defmodule PrismaticWeb.RepoTest do
   """
 
   use ExUnit.Case, async: true
+  doctest PrismaticWeb.Repo
   use PrismaticWeb.ConnCase
 
   import Ecto.Query

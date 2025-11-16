@@ -1,5 +1,6 @@
 defmodule Prismatic.MCP.HealthTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.MCP.Health
 
   alias Prismatic.MCP.Health
 

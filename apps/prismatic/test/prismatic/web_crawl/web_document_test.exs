@@ -1,4 +1,6 @@
 defmodule Prismatic.WebCrawl.WebDocumentTest do
+  doctest Prismatic.WebCrawl.WebDocument
+
   use Prismatic.DataCase, async: true
 
   alias Prismatic.WebCrawl.WebDocument

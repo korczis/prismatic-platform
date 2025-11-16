@@ -1,5 +1,6 @@
 defmodule Prismatic.Mycelium.EpistemicGraph.EdgeTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.Mycelium.EpistemicGraph.Edge
 
   alias Prismatic.Mycelium.EpistemicGraph.Edge
 

@@ -1,5 +1,6 @@
 defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
   use ExUnit.Case, async: false
+  doctest Prismatic.Coherence.RepairTicketGenerator
 
   alias Prismatic.Blackboard.Frame
   alias Prismatic.Coherence.RepairTicketGenerator

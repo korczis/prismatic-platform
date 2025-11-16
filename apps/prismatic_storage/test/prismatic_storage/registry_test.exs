@@ -1,5 +1,6 @@
 defmodule PrismaticStorage.RegistryTest do
   use ExUnit.Case, async: true
+  doctest PrismaticStorage.Registry
 
   alias PrismaticStorage.Registry
 

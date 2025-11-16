@@ -1,4 +1,6 @@
 defmodule Prismatic.ReplayTest do
+  doctest Prismatic.Replay
+
   @moduledoc """
   Tests for Prismatic.Replay - Unified replay engine.
 

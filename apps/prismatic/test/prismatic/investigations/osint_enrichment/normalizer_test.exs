@@ -11,6 +11,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.NormalizerTest do
   """
 
   use ExUnit.Case, async: true
+  doctest Prismatic.Investigations.OsintEnrichment.Normalizer
 
   alias Prismatic.Investigations.OsintEnrichment.Normalizer
 

@@ -5,6 +5,7 @@ defmodule PrismaticWeb.Dashboard.MetricCalculatorTest do
   """
 
   use ExUnit.Case, async: true
+  doctest PrismaticWeb.Dashboard.MetricCalculator
   use ExUnitProperties
 
   alias PrismaticWeb.Dashboard.MetricCalculator

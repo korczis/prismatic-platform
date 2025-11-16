@@ -1,4 +1,6 @@
 defmodule PrismaticWeb.BillingTest do
+  doctest PrismaticWeb.Billing
+
   @moduledoc """
   Tests for Billing context module.
 

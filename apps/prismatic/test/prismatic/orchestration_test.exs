@@ -1,4 +1,6 @@
 defmodule Prismatic.OrchestrationTest do
+  doctest Prismatic.Orchestration
+
   use Prismatic.DataCase, async: true
 
   alias Prismatic.Orchestration

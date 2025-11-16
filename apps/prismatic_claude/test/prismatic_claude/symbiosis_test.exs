@@ -7,6 +7,7 @@ defmodule PrismaticClaude.SymbiosisTest do
   """
 
   use ExUnit.Case, async: false
+  doctest PrismaticClaude.Symbiosis
 
   alias PrismaticClaude.Symbiosis
 

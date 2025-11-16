@@ -1,5 +1,6 @@
 defmodule PrismaticAgents.Health.MonitorTest do
   use ExUnit.Case, async: false
+  doctest PrismaticAgents.Health.Monitor
 
   alias PrismaticAgents.Health.Monitor
   alias PrismaticAgents.Runtime.Agent

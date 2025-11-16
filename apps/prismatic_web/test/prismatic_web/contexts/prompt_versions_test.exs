@@ -1,4 +1,6 @@
 defmodule PrismaticWeb.Contexts.PromptVersionsTest do
+  doctest PrismaticWeb.Contexts.PromptVersions
+
   use PrismaticWeb.DataCase
 
   alias PrismaticWeb.Contexts.Prompts

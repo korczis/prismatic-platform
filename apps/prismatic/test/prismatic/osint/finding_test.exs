@@ -1,5 +1,6 @@
 defmodule Prismatic.OSINT.FindingTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.OSINT.Finding
 
   alias Prismatic.OSINT.Finding
 

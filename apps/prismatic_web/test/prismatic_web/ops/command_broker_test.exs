@@ -1,4 +1,6 @@
 defmodule PrismaticWeb.Ops.CommandBrokerTest do
+  doctest PrismaticWeb.Ops.CommandBroker
+
   use PrismaticWeb.DataCase
 
   alias PrismaticWeb.Mock.RVEServer

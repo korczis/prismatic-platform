@@ -1,5 +1,6 @@
 defmodule PrismaticStorageKuzudbTest do
   use ExUnit.Case
+  doctest PrismaticStorageKuzudb
 
   use PrismaticStorageCore.ContractTest,
     adapter_module: PrismaticStorageKuzudb,

@@ -12,6 +12,7 @@ defmodule PrismaticStorage.RetryHelperTest do
   """
 
   use ExUnit.Case, async: false
+  doctest PrismaticStorage.RetryHelper
 
   alias PrismaticStorage.RetryHelper
   alias PrismaticStorage.CircuitBreaker

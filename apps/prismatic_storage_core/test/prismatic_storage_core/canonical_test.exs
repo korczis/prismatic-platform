@@ -1,5 +1,6 @@
 defmodule PrismaticStorageCore.CanonicalTest do
   use ExUnit.Case, async: true
+  doctest PrismaticStorageCore.Canonical
 
   alias PrismaticStorageCore.Canonical
 

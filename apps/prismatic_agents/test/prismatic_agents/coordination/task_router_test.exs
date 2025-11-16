@@ -1,5 +1,6 @@
 defmodule PrismaticAgents.Coordination.TaskRouterTest do
   use ExUnit.Case, async: false
+  doctest PrismaticAgents.Coordination.TaskRouter
 
   alias PrismaticAgents.Coordination.TaskRouter
   alias PrismaticAgents.Runtime.Agent

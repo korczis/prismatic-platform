@@ -1,5 +1,6 @@
 defmodule Prismatic.MCP.ResourcesTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.MCP.Resources
 
   alias Prismatic.MCP.Resources
 

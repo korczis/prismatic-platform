@@ -1,5 +1,6 @@
 defmodule Prismatic.CacheTest do
   use ExUnit.Case, async: false
+  doctest Prismatic.Cache
 
   alias Prismatic.Cache
 

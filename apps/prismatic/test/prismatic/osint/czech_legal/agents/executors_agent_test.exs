@@ -1,5 +1,6 @@
 defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgentTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent
 
   alias Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent
 

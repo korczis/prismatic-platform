@@ -10,6 +10,7 @@ defmodule PrismaticWeb.LLM.CircuitBreakerTest do
   """
 
   use ExUnit.Case, async: true
+  doctest PrismaticWeb.LLM.CircuitBreaker
 
   import PrismaticWeb.LLMTestHelpers
 

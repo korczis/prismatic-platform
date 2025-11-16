@@ -1,5 +1,6 @@
 defmodule PrismaticCrawler.IngestionTest do
   use ExUnit.Case, async: false
+  doctest PrismaticCrawler.Ingestion
 
   alias PrismaticCrawler.Ingestion
   alias PrismaticCrawler.Pipeline.{Fetch, Parse, Summarize, Store}

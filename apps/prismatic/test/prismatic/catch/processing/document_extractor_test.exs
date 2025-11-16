@@ -1,5 +1,6 @@
 defmodule Prismatic.Catch.Processing.DocumentExtractorTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.Catch.Processing.DocumentExtractor
   alias Prismatic.Catch.Processing.DocumentExtractor
 
   doctest DocumentExtractor

@@ -1,5 +1,6 @@
 defmodule Prismatic.Production.APMTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.Production.APM
 
   alias Prismatic.Production.APM
 

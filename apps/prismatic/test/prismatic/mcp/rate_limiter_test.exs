@@ -1,6 +1,7 @@
 defmodule Prismatic.MCP.RateLimiterTest do
   # Not async since it uses shared ETS table
   use ExUnit.Case, async: false
+  doctest Prismatic.MCP.RateLimiter
 
   alias Prismatic.MCP.RateLimiter
 
