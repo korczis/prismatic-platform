@@ -1,7 +1,8 @@
 # Prismatic Platform
 ### Enterprise-Grade AI-Orchestrated Development & Intelligence Platform
 
-[![CI/CD](https://img.shields.io/badge/CI%2FCD-GitLab-orange)](https://gitlab.com/korczis/prismatic-platform/-/pipelines)
+[![GitHub Actions](https://github.com/korczis/prismatic-platform/workflows/CI%2FCD%20Pipeline/badge.svg)](https://github.com/korczis/prismatic-platform/actions)
+[![GitLab CI](https://img.shields.io/badge/CI%2FCD-GitLab-orange)](https://gitlab.com/korczis/prismatic-platform/-/pipelines)
 [![Quality Score](https://img.shields.io/badge/Quality-100%2F100-brightgreen)](.claude/session-context/LATEST_SESSION.md)
 [![Test Coverage](https://img.shields.io/badge/Coverage-100%25-brightgreen)](.claude/protocols/MANDATORY-TEST-COVERAGE-PROTOCOL.md)
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple)](https://elixir-lang.org/)
