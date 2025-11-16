@@ -2,13 +2,778 @@ defmodule PrismaticBlackboard.Query.Builder do
   @moduledoc """
   Fluent Query Builder for Blackboard System.
 
-  Placeholder module for the extracted Blackboard app.
+  Provides a chainable, type-safe API for constructing complex queries against
+  the Blackboard's biological memory architecture. Inspired by MongoDB and
+  Elasticsearch query builders.
+
+  ## Features
+
+  - **Fluent API**: Chainable methods for readable query construction
+  - **Type Safety**: Full typespec coverage with compile-time validation
+  - **12+ Operators**: eq, ne, gt, gte, lt, lte, in, nin, regex, exists, size, contains
+  - **Logical Operators**: AND, OR, NOT with proper nesting
+  - **Memory-Tier Filtering**: Target specific tiers (hot, warm, cold, pattern, stats)
+  - **Temporal Queries**: within_hours, within_days, since, until
+  - **Aggregations**: count, sum, avg, min, max, group_by
+  - **Ordering & Pagination**: order_by, limit, skip
+  - **Validation**: Comprehensive error checking with helpful messages
+
+  ## Usage Examples
+
+      # Simple field query
+      query = Builder.new()
+      |> Builder.where(:type, "investigation")
+      |> Builder.where(:status, "active")
+
+      # Complex logical query
+      query = Builder.new()
+      |> Builder.where(:type, "task")
+      |> Builder.or_where([
+        Builder.condition(:priority, :gte, "high"),
+        Builder.condition(:urgent, true)
+      ])
+
+      # Memory-tier and temporal filtering
+      query = Builder.new()
+      |> Builder.memory_tier(:hot)
+      |> Builder.within_hours(24)
+      |> Builder.where(:agent_id, "agent-123")
+
+      # Aggregation query
+      query = Builder.new()
+      |> Builder.where(:type, "metric")
+      |> Builder.aggregate(:avg, :response_time_ms)
+      |> Builder.group_by(:agent_id)
+
+      # Ordering and pagination
+      query = Builder.new()
+      |> Builder.where(:status, "completed")
+      |> Builder.order_by(:created_at, :desc)
+      |> Builder.limit(50)
+      |> Builder.skip(100)
+
+      # Execute query
+      {:ok, results} = PrismaticBlackboard.query(blackboard, query)
   """
 
-  defstruct [:conditions, :logical_operators, :memory_tiers, :temporal_filters]
+  alias PrismaticBlackboard.Query.Builder
 
-  @type t :: %__MODULE__{}
+  @type operator ::
+          :eq
+          | :ne
+          | :gt
+          | :gte
+          | :lt
+          | :lte
+          | :in
+          | :nin
+          | :regex
+          | :exists
+          | :size
+          | :contains
 
+  @type logical_operator :: :and | :or | :not
+
+  @type memory_tier :: :hot | :warm | :cold | :pattern | :stats
+
+  @type condition :: {atom(), operator(), term()}
+
+  @type logical_condition :: {logical_operator(), [condition() | logical_condition()]}
+
+  @type order_direction :: :asc | :desc
+
+  @type aggregation :: {atom(), atom(), atom() | nil}
+
+  @type t :: %__MODULE__{
+          conditions: [condition()],
+          logical_operators: [logical_condition()],
+          memory_tiers: [memory_tier()],
+          temporal_filters: map(),
+          aggregations: [aggregation()],
+          ordering: [{atom(), order_direction()}],
+          limit: non_neg_integer() | nil,
+          skip: non_neg_integer() | nil,
+          grouping: [atom()],
+          search_query: String.t() | nil,
+          search_options: map(),
+          validated: boolean()
+        }
+
+  defstruct conditions: [],
+            logical_operators: [],
+            memory_tiers: [:hot, :warm, :cold],
+            temporal_filters: %{},
+            aggregations: [],
+            ordering: [],
+            limit: nil,
+            skip: nil,
+            grouping: [],
+            search_query: nil,
+            search_options: %{},
+            validated: false
+
+  # Builder Creation
+
+  @doc """
+  Create a new query builder instance.
+
+  ## Examples
+
+      builder = Builder.new()
+      # Returns empty builder ready for chaining
+  """
+  @spec new() :: t()
   def new, do: %__MODULE__{}
-  def compile(_builder), do: {:ok, %{}}
+
+  # Field Conditions
+
+  @doc """
+  Add a simple equality condition to the query.
+
+  ## Parameters
+  - `builder` - Current builder instance
+  - `field` - Field name as atom
+  - `value` - Expected value
+
+  ## Examples
+
+      Builder.new()
+      |> Builder.where(:type, "investigation")
+      |> Builder.where(:status, "active")
+  """
+  @spec where(t(), atom(), term()) :: t()
+  def where(%Builder{} = builder, field, value) when is_atom(field) do
+    condition = {field, :eq, value}
+    %{builder | conditions: [condition | builder.conditions]}
+  end
+
+  @doc """
+  Add a condition with a specific operator.
+
+  ## Parameters
+  - `builder` - Current builder instance
+  - `field` - Field name as atom
+  - `operator` - Comparison operator
+  - `value` - Comparison value
+
+  ## Examples
+
+      Builder.new()
+      |> Builder.condition(:priority, :gte, 5)
+      |> Builder.condition(:created_at, :gt, ~U[2024-01-01 00:00:00Z])
+  """
+  @spec condition(t(), atom(), operator(), term()) :: t()
+  def condition(%Builder{} = builder, field, operator, value)
+      when is_atom(field) and operator in [:eq, :ne, :gt, :gte, :lt, :lte, :in, :nin, :regex, :exists, :size, :contains] do
+    condition = {field, operator, value}
+    %{builder | conditions: [condition | builder.conditions]}
+  end
+
+  @doc """
+  Shorthand for creating a standalone condition (for use in logical operators).
+
+  ## Examples
+
+      Builder.condition(:priority, :gte, 5)
+      # Returns: {:priority, :gte, 5}
+  """
+  @spec condition(atom(), operator(), term()) :: condition()
+  def condition(field, operator, value)
+      when is_atom(field) and operator in [:eq, :ne, :gt, :gte, :lt, :lte, :in, :nin, :regex, :exists, :size, :contains] do
+    {field, operator, value}
+  end
+
+  # Logical Operators
+
+  @doc """
+  Add AND logical operator with nested conditions.
+
+  ## Parameters
+  - `builder` - Current builder instance
+  - `conditions` - List of conditions to AND together
+
+  ## Examples
+
+      Builder.new()
+      |> Builder.and_where([
+        Builder.condition(:type, :eq, "task"),
+        Builder.condition(:status, :eq, "active")
+      ])
+  """
+  @spec and_where(t(), [condition() | logical_condition()]) :: t()
+  def and_where(%Builder{} = builder, conditions) when is_list(conditions) do
+    logical_condition = {:and, conditions}
+    %{builder | logical_operators: [logical_condition | builder.logical_operators]}
+  end
+
+  @doc """
+  Add OR logical operator with nested conditions.
+
+  ## Parameters
+  - `builder` - Current builder instance
+  - `conditions` - List of conditions to OR together
+
+  ## Examples
+
+      Builder.new()
+      |> Builder.or_where([
+        Builder.condition(:priority, :eq, "high"),
+        Builder.condition(:urgent, :eq, true)
+      ])
+  """
+  @spec or_where(t(), [condition() | logical_condition()]) :: t()
+  def or_where(%Builder{} = builder, conditions) when is_list(conditions) do
+    logical_condition = {:or, conditions}
+    %{builder | logical_operators: [logical_condition | builder.logical_operators]}
+  end
+
+  @doc """
+  Add NOT logical operator to negate conditions.
+
+  ## Parameters
+  - `builder` - Current builder instance
+  - `conditions` - List of conditions to negate
+
+  ## Examples
+
+      Builder.new()
+      |> Builder.not_where([
+        Builder.condition(:status, :eq, "deleted")
+      ])
+  """
+  @spec not_where(t(), [condition() | logical_condition()]) :: t()
+  def not_where(%Builder{} = builder, conditions) when is_list(conditions) do
+    logical_condition = {:not, conditions}
+    %{builder | logical_operators: [logical_condition | builder.logical_operators]}
+  end
+
+  # Standalone logical operator helpers
+
+  @doc """
+  Create standalone OR condition for nesting.
+
+  ## Examples
+
+      Builder.new()
+      |> Builder.and_where([
+        Builder.or_([
+          Builder.condition(:priority, :eq, "high"),
+          Builder.condition(:urgent, :eq, true)
+        ])
+      ])
+  """
+  @spec or_([condition() | logical_condition()]) :: logical_condition()
+  def or_(conditions) when is_list(conditions), do: {:or, conditions}
+
+  @doc """
+  Create standalone AND condition for nesting.
+
+  ## Examples
+
+      Builder.new()
+      |> Builder.or_where([
+        Builder.and_([
+          Builder.condition(:type, :eq, "task"),
+          Builder.condition(:status, :eq, "active")
+        ])
+      ])
+  """
+  @spec and_([condition() | logical_condition()]) :: logical_condition()
+  def and_(conditions) when is_list(conditions), do: {:and, conditions}
+
+  @doc """
+  Create standalone NOT condition for nesting.
+
+  ## Examples
+
+      Builder.new()
+      |> Builder.and_where([
+        Builder.not_([
+          Builder.condition(:status, :eq, "deleted")
+        ])
+      ])
+  """
+  @spec not_([condition() | logical_condition()]) :: logical_condition()
+  def not_(conditions) when is_list(conditions), do: {:not, conditions}
+
+  # Memory Tier Filtering
+
+  @doc """
+  Filter query to specific memory tier(s).
+
+  ## Parameters
+  - `builder` - Current builder instance
+  - `tier` - Single tier or list of tiers to query
+
+  ## Examples
+
+      # Single tier
+      Builder.new() |> Builder.memory_tier(:hot)
+
+      # Multiple tiers
+      Builder.new() |> Builder.memory_tier([:hot, :warm])
+  """
+  @spec memory_tier(t(), memory_tier() | [memory_tier()]) :: t()
+  def memory_tier(%Builder{} = builder, tier) when is_atom(tier) do
+    memory_tier(builder, [tier])
+  end
+
+  def memory_tier(%Builder{} = builder, tiers) when is_list(tiers) do
+    valid_tiers = [:hot, :warm, :cold, :pattern, :stats]
+    validated_tiers = Enum.filter(tiers, &(&1 in valid_tiers))
+    %{builder | memory_tiers: validated_tiers}
+  end
+
+  # Temporal Filtering
+
+  @doc """
+  Filter to frames created within the last N hours.
+
+  ## Examples
+
+      Builder.new() |> Builder.within_hours(24)
+  """
+  @spec within_hours(t(), non_neg_integer()) :: t()
+  def within_hours(%Builder{} = builder, hours) when is_integer(hours) and hours > 0 do
+    cutoff = DateTime.utc_now() |> DateTime.add(-hours * 3600, :second)
+    temporal_filter = {:since, cutoff}
+    %{builder | temporal_filters: Map.put(builder.temporal_filters, :since, cutoff)}
+  end
+
+  @doc """
+  Filter to frames created within the last N days.
+
+  ## Examples
+
+      Builder.new() |> Builder.within_days(7)
+  """
+  @spec within_days(t(), non_neg_integer()) :: t()
+  def within_days(%Builder{} = builder, days) when is_integer(days) and days > 0 do
+    cutoff = DateTime.utc_now() |> DateTime.add(-days * 86400, :second)
+    %{builder | temporal_filters: Map.put(builder.temporal_filters, :since, cutoff)}
+  end
+
+  @doc """
+  Filter to frames created since a specific datetime.
+
+  ## Examples
+
+      Builder.new() |> Builder.since(~U[2024-01-01 00:00:00Z])
+  """
+  @spec since(t(), DateTime.t()) :: t()
+  def since(%Builder{} = builder, %DateTime{} = datetime) do
+    %{builder | temporal_filters: Map.put(builder.temporal_filters, :since, datetime)}
+  end
+
+  @doc """
+  Filter to frames created until a specific datetime.
+
+  ## Examples
+
+      Builder.new() |> Builder.until(~U[2024-12-31 23:59:59Z])
+  """
+  @spec until(t(), DateTime.t()) :: t()
+  def until(%Builder{} = builder, %DateTime{} = datetime) do
+    %{builder | temporal_filters: Map.put(builder.temporal_filters, :until, datetime)}
+  end
+
+  # Aggregations
+
+  @doc """
+  Add aggregation to query.
+
+  ## Parameters
+  - `builder` - Current builder instance
+  - `type` - Aggregation type (:count, :sum, :avg, :min, :max)
+  - `field` - Field to aggregate (nil for count)
+  - `alias_name` - Optional alias for aggregation result
+
+  ## Examples
+
+      Builder.new()
+      |> Builder.aggregate(:count, nil)
+      |> Builder.aggregate(:avg, :response_time_ms, :avg_response)
+  """
+  @spec aggregate(t(), atom(), atom() | nil, atom() | nil) :: t()
+  def aggregate(%Builder{} = builder, type, field, alias_name \\ nil)
+      when type in [:count, :sum, :avg, :min, :max] do
+    aggregation = {type, field, alias_name}
+    %{builder | aggregations: [aggregation | builder.aggregations]}
+  end
+
+  @doc """
+  Group results by field(s).
+
+  ## Examples
+
+      Builder.new()
+      |> Builder.aggregate(:count, nil)
+      |> Builder.group_by(:agent_id)
+
+      Builder.new()
+      |> Builder.aggregate(:avg, :response_time)
+      |> Builder.group_by([:agent_id, :task_type])
+  """
+  @spec group_by(t(), atom() | [atom()]) :: t()
+  def group_by(%Builder{} = builder, field) when is_atom(field) do
+    group_by(builder, [field])
+  end
+
+  def group_by(%Builder{} = builder, fields) when is_list(fields) do
+    %{builder | grouping: fields}
+  end
+
+  # Ordering & Pagination
+
+  @doc """
+  Order results by field in specified direction.
+
+  ## Examples
+
+      Builder.new()
+      |> Builder.order_by(:created_at, :desc)
+      |> Builder.order_by(:priority, :asc)
+  """
+  @spec order_by(t(), atom(), order_direction()) :: t()
+  def order_by(%Builder{} = builder, field, direction \\ :asc)
+      when is_atom(field) and direction in [:asc, :desc] do
+    ordering = {field, direction}
+    %{builder | ordering: builder.ordering ++ [ordering]}
+  end
+
+  @doc """
+  Limit number of results returned.
+
+  ## Examples
+
+      Builder.new() |> Builder.limit(100)
+  """
+  @spec limit(t(), non_neg_integer()) :: t()
+  def limit(%Builder{} = builder, count) when is_integer(count) and count >= 0 do
+    %{builder | limit: count}
+  end
+
+  @doc """
+  Skip N results (for pagination).
+
+  ## Examples
+
+      Builder.new()
+      |> Builder.limit(50)
+      |> Builder.skip(100)  # Page 3
+  """
+  @spec skip(t(), non_neg_integer()) :: t()
+  def skip(%Builder{} = builder, count) when is_integer(count) and count >= 0 do
+    %{builder | skip: count}
+  end
+
+  # Full-text Search
+
+  @doc """
+  Add full-text search query.
+
+  ## Parameters
+  - `builder` - Current builder instance
+  - `query` - Search query string
+  - `opts` - Search options (boost, min_score, fields, etc.)
+
+  ## Examples
+
+      Builder.new()
+      |> Builder.search("entity analysis", boost: 2.0)
+      |> Builder.min_score(0.5)
+  """
+  @spec search(t(), String.t(), keyword()) :: t()
+  def search(%Builder{} = builder, query_string, opts \\ []) when is_binary(query_string) do
+    builder
+    |> Map.put(:search_query, query_string)
+    |> Map.put(:search_options, Map.merge(builder.search_options, Map.new(opts)))
+  end
+
+  @doc """
+  Set minimum score for search results.
+
+  ## Examples
+
+      Builder.new()
+      |> Builder.search("investigation")
+      |> Builder.min_score(0.7)
+  """
+  @spec min_score(t(), float()) :: t()
+  def min_score(%Builder{} = builder, score) when is_float(score) and score >= 0.0 and score <= 1.0 do
+    put_in(builder.search_options[:min_score], score)
+  end
+
+  # Validation & Compilation
+
+  @doc """
+  Validate the query builder and ensure all constraints are met.
+
+  ## Returns
+  - `{:ok, builder}` - Validation passed
+  - `{:error, reasons}` - Validation failed with reasons
+
+  ## Examples
+
+      {:ok, validated_builder} = Builder.new()
+      |> Builder.where(:type, "task")
+      |> Builder.validate()
+  """
+  @spec validate(t()) :: {:ok, t()} | {:error, [String.t()]}
+  def validate(%Builder{} = builder) do
+    errors = []
+
+    # Validate conditions
+    errors =
+      if builder.conditions == [] and builder.logical_operators == [] and builder.search_query == nil do
+        ["Query must have at least one condition or search query" | errors]
+      else
+        errors
+      end
+
+    # Validate aggregations
+    errors =
+      if builder.aggregations != [] and builder.grouping == [] do
+        ["Aggregations require GROUP BY clause" | errors]
+      else
+        errors
+      end
+
+    # Validate pagination
+    errors =
+      if builder.skip != nil and builder.limit == nil do
+        ["SKIP requires LIMIT to be set" | errors]
+      else
+        errors
+      end
+
+    # Validate temporal filters
+    errors =
+      case {builder.temporal_filters[:since], builder.temporal_filters[:until]} do
+        {%DateTime{} = since, %DateTime{} = until} when since > until ->
+          ["SINCE date must be before UNTIL date" | errors]
+
+        _ ->
+          errors
+      end
+
+    case errors do
+      [] -> {:ok, %{builder | validated: true}}
+      errors -> {:error, Enum.reverse(errors)}
+    end
+  end
+
+  @doc """
+  Compile the query builder into executable query format.
+
+  Automatically validates the query before compilation.
+
+  ## Returns
+  - `{:ok, compiled_query}` - Successfully compiled
+  - `{:error, reasons}` - Compilation failed
+
+  ## Examples
+
+      {:ok, query} = Builder.new()
+      |> Builder.where(:type, "investigation")
+      |> Builder.compile()
+  """
+  @spec compile(t()) :: {:ok, map()} | {:error, term()}
+  def compile(%Builder{} = builder) do
+    with {:ok, validated_builder} <- validate(builder) do
+      compiled = %{
+        conditions: Enum.reverse(validated_builder.conditions),
+        logical_operators: Enum.reverse(validated_builder.logical_operators),
+        memory_tiers: validated_builder.memory_tiers,
+        temporal_filters: validated_builder.temporal_filters,
+        aggregations: Enum.reverse(validated_builder.aggregations),
+        grouping: validated_builder.grouping,
+        ordering: validated_builder.ordering,
+        limit: validated_builder.limit,
+        skip: validated_builder.skip,
+        search_query: validated_builder.search_query,
+        search_options: validated_builder.search_options
+      }
+
+      {:ok, compiled}
+    end
+  end
+
+  # Helper Functions
+
+  @doc """
+  Get a human-readable representation of the query.
+
+  ## Examples
+
+      query = Builder.new()
+      |> Builder.where(:type, "task")
+      |> Builder.where(:status, "active")
+
+      Builder.to_string(query)
+      # Returns: "WHERE type = \"task\" AND status = \"active\""
+  """
+  @spec to_string(t()) :: String.t()
+  def to_string(%Builder{} = builder) do
+    parts = []
+
+    # Conditions
+    parts =
+      if builder.conditions != [] do
+        condition_str =
+          builder.conditions
+          |> Enum.reverse()
+          |> Enum.map(&format_condition/1)
+          |> Enum.join(" AND ")
+
+        ["WHERE #{condition_str}" | parts]
+      else
+        parts
+      end
+
+    # Logical operators
+    parts =
+      if builder.logical_operators != [] do
+        logical_str =
+          builder.logical_operators
+          |> Enum.reverse()
+          |> Enum.map(&format_logical_condition/1)
+          |> Enum.join(" ")
+
+        [logical_str | parts]
+      else
+        parts
+      end
+
+    # Memory tiers
+    parts =
+      if builder.memory_tiers != [:hot, :warm, :cold] do
+        tier_str = builder.memory_tiers |> Enum.map(&Atom.to_string/1) |> Enum.join(", ")
+        ["MEMORY TIERS [#{tier_str}]" | parts]
+      else
+        parts
+      end
+
+    # Temporal filters
+    parts =
+      case builder.temporal_filters do
+        %{since: since, until: until_time} ->
+          ["BETWEEN #{format_datetime(since)} AND #{format_datetime(until_time)}" | parts]
+
+        %{since: since} ->
+          ["SINCE #{format_datetime(since)}" | parts]
+
+        %{until: until_time} ->
+          ["UNTIL #{format_datetime(until_time)}" | parts]
+
+        _ ->
+          parts
+      end
+
+    # Aggregations
+    parts =
+      if builder.aggregations != [] do
+        agg_str =
+          builder.aggregations
+          |> Enum.reverse()
+          |> Enum.map(&format_aggregation/1)
+          |> Enum.join(", ")
+
+        ["AGGREGATE #{agg_str}" | parts]
+      else
+        parts
+      end
+
+    # Grouping
+    parts =
+      if builder.grouping != [] do
+        group_str = builder.grouping |> Enum.map(&Atom.to_string/1) |> Enum.join(", ")
+        ["GROUP BY #{group_str}" | parts]
+      else
+        parts
+      end
+
+    # Ordering
+    parts =
+      if builder.ordering != [] do
+        order_str =
+          builder.ordering
+          |> Enum.map(fn {field, dir} -> "#{field} #{String.upcase(Atom.to_string(dir))}" end)
+          |> Enum.join(", ")
+
+        ["ORDER BY #{order_str}" | parts]
+      else
+        parts
+      end
+
+    # Pagination
+    parts =
+      case {builder.limit, builder.skip} do
+        {nil, nil} -> parts
+        {limit, nil} -> ["LIMIT #{limit}" | parts]
+        {limit, skip} -> ["LIMIT #{limit} SKIP #{skip}" | parts]
+      end
+
+    Enum.reverse(parts) |> Enum.join(" ")
+  end
+
+  # Private Helpers
+
+  defp format_condition({field, operator, value}) do
+    op_str =
+      case operator do
+        :eq -> "="
+        :ne -> "!="
+        :gt -> ">"
+        :gte -> ">="
+        :lt -> "<"
+        :lte -> "<="
+        :in -> "IN"
+        :nin -> "NOT IN"
+        :regex -> "MATCHES"
+        :exists -> "EXISTS"
+        :size -> "SIZE"
+        :contains -> "CONTAINS"
+      end
+
+    value_str = format_value(value)
+    "#{field} #{op_str} #{value_str}"
+  end
+
+  defp format_logical_condition({:and, conditions}) do
+    formatted = Enum.map(conditions, &format_nested_condition/1)
+    "(#{Enum.join(formatted, " AND ")})"
+  end
+
+  defp format_logical_condition({:or, conditions}) do
+    formatted = Enum.map(conditions, &format_nested_condition/1)
+    "(#{Enum.join(formatted, " OR ")})"
+  end
+
+  defp format_logical_condition({:not, conditions}) do
+    formatted = Enum.map(conditions, &format_nested_condition/1)
+    "NOT (#{Enum.join(formatted, " AND ")})"
+  end
+
+  defp format_nested_condition({field, operator, value}) do
+    format_condition({field, operator, value})
+  end
+
+  defp format_nested_condition({logical_op, _conditions} = logical_condition)
+       when logical_op in [:and, :or, :not] do
+    format_logical_condition(logical_condition)
+  end
+
+  defp format_value(value) when is_binary(value), do: "\"#{value}\""
+  defp format_value(value) when is_atom(value), do: ":#{value}"
+  defp format_value(value) when is_list(value), do: "[#{Enum.map(value, &format_value/1) |> Enum.join(", ")}]"
+  defp format_value(value), do: inspect(value)
+
+  defp format_datetime(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
+
+  defp format_aggregation({type, nil, nil}), do: "#{String.upcase(Atom.to_string(type))}(*)"
+  defp format_aggregation({type, field, nil}), do: "#{String.upcase(Atom.to_string(type))}(#{field})"
+
+  defp format_aggregation({type, field, alias_name}),
+    do: "#{String.upcase(Atom.to_string(type))}(#{field}) AS #{alias_name}"
 end
