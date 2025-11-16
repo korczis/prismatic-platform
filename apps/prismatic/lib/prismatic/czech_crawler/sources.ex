@@ -118,6 +118,7 @@ defmodule Prismatic.CzechCrawler.Sources do
   @doc """
   Get configuration for a specific source.
   """
+  @spec get_config(term()) :: {:ok, term()} | {:error, term()}
   def get_config(source_name) do
     case Map.get(@sources, source_name) do
       nil -> {:error, :source_not_found}
@@ -128,6 +129,7 @@ defmodule Prismatic.CzechCrawler.Sources do
   @doc """
   List all available sources.
   """
+  @spec list_sources() :: list()
   def list_sources do
     @sources
   end
@@ -135,6 +137,7 @@ defmodule Prismatic.CzechCrawler.Sources do
   @doc """
   Get sources by priority (value score).
   """
+  @spec list_by_priority() :: list()
   def list_by_priority do
     @sources
     |> Enum.sort_by(fn {_name, config} -> config.value end, :desc)
@@ -144,6 +147,7 @@ defmodule Prismatic.CzechCrawler.Sources do
   @doc """
   Get sources by data type.
   """
+  @spec get_sources_by_type(term()) :: {:ok, term()} | {:error, term()}
   def get_sources_by_type(data_type) do
     @sources
     |> Enum.filter(fn {_name, config} ->
@@ -155,6 +159,7 @@ defmodule Prismatic.CzechCrawler.Sources do
   @doc """
   Get sources that need updates based on frequency.
   """
+  @spec get_sources_needing_update() :: {:ok, term()} | {:error, term()}
   def get_sources_needing_update do
     now = DateTime.utc_now()
 
@@ -168,6 +173,7 @@ defmodule Prismatic.CzechCrawler.Sources do
   @doc """
   Build full URL for a source endpoint.
   """
+  @spec build_url(term(), term(), term()) :: term()
   def build_url(source_name, endpoint, params \\ %{}) do
     with {:ok, config} <- get_config(source_name),
          {:ok, endpoint_template} <- get_endpoint_template(config, endpoint) do
@@ -181,6 +187,7 @@ defmodule Prismatic.CzechCrawler.Sources do
   @doc """
   Get rate limit for a source.
   """
+  @spec get_rate_limit(term()) :: {:ok, term()} | {:error, term()}
   def get_rate_limit(source_name) do
     case get_config(source_name) do
       {:ok, config} -> {:ok, config.rate_limit}
@@ -191,6 +198,7 @@ defmodule Prismatic.CzechCrawler.Sources do
   @doc """
   Validate source configuration.
   """
+  @spec validate_source(term()) :: :ok | {:error, term()}
   def validate_source(source_name) do
     with {:ok, config} <- get_config(source_name) do
       validations = [

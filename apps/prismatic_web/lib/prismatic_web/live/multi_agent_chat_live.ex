@@ -18,6 +18,7 @@ defmodule PrismaticWeb.MultiAgentChatLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Load available societies
     societies = Societies.list_active_societies()
@@ -41,6 +42,7 @@ defmodule PrismaticWeb.MultiAgentChatLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_society", %{"society_id" => society_id}, socket) do
     society = Enum.find(socket.assigns.societies, &(&1.id == society_id))
 
@@ -54,11 +56,13 @@ defmodule PrismaticWeb.MultiAgentChatLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_input", %{"message" => message}, socket) do
     {:noreply, assign(socket, :user_input, message)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("send_message", %{"message" => message}, socket) when byte_size(message) > 0 do
     # Add user message
     user_message = %{
@@ -215,6 +219,7 @@ defmodule PrismaticWeb.MultiAgentChatLive do
   defp generate_id, do: 16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-gray-900 dark:to-gray-800 p-6">

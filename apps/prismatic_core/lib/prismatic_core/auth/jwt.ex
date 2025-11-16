@@ -594,6 +594,7 @@ defmodule PrismaticCore.Auth.JWT do
   end
 
   @doc false
+  @spec init_blacklist_table() :: term()
   def init_blacklist_table do
     try do
       :ets.new(:jwt_blacklist, [:named_table, :set, :public, read_concurrency: true])

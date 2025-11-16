@@ -36,6 +36,7 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
 
       ReqClient.get(url, max_retries: 5, timeout: 60_000)
   """
+  @spec get(term(), term()) :: term()
   def get(url, opts \\ []) do
     max_retries = Keyword.get(opts, :max_retries, 3)
     retry_delay = Keyword.get(opts, :retry_delay, 1000)
@@ -84,6 +85,7 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
   @doc """
   Performs POST request with automatic retries and rate limiting.
   """
+  @spec post(term(), term(), term()) :: term()
   def post(url, body, opts \\ []) do
     max_retries = Keyword.get(opts, :max_retries, 3)
     retry_delay = Keyword.get(opts, :retry_delay, 1000)
@@ -126,6 +128,7 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
 
       ReqClient.download("https://infodeska.justice.cz/file.pdf", "/tmp/file.pdf")
   """
+  @spec download(term(), term(), term()) :: term()
   def download(url, local_path, opts \\ []) do
     case get(url, opts) do
       {:ok, %Req.Response{body: body}} ->
@@ -218,6 +221,7 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
   Initializes the rate limiter ETS table.
   Should be called in application start.
   """
+  @spec init_rate_limiter() :: term()
   def init_rate_limiter do
     :ets.new(:rate_limiter, [:named_table, :public, :set])
   end

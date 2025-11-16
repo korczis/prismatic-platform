@@ -6,6 +6,7 @@ defmodule PrismaticStorageEts.Application do
   use Application
 
   @impl true
+  @spec start(term(), term()) :: term()
   def start(_type, _args) do
     children = [
       # Starts a worker by calling: PrismaticStorageEts.Worker.start_link(arg)

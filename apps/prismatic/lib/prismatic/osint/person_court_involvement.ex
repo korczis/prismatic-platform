@@ -35,6 +35,7 @@ defmodule Prismatic.OSINT.PersonCourtInvolvement do
     timestamps(type: :utc_datetime)
   end
 
+  @spec changeset(term(), term()) :: term()
   def changeset(involvement, attrs) do
     involvement
     |> cast(attrs, [

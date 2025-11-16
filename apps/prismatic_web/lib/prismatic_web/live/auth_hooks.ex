@@ -34,6 +34,7 @@ defmodule PrismaticWeb.AuthHooks do
   """
   def on_mount(mode, params, session, socket)
 
+  @spec on_mount(term(), term(), term(), term()) :: term()
   def on_mount(:mount_current_user, _params, session, socket) do
     socket =
       case session["user_token"] do
@@ -53,6 +54,7 @@ defmodule PrismaticWeb.AuthHooks do
     {:cont, socket}
   end
 
+  @spec on_mount(term(), term(), term(), term()) :: term()
   def on_mount(:require_authenticated_user, params, session, socket) do
     case on_mount(:mount_current_user, params, session, socket) do
       {:cont, socket} ->
@@ -67,6 +69,7 @@ defmodule PrismaticWeb.AuthHooks do
     end
   end
 
+  @spec on_mount(term(), term(), term(), term()) :: term()
   def on_mount(:redirect_if_authenticated, params, session, socket) do
     case on_mount(:mount_current_user, params, session, socket) do
       {:cont, socket} ->

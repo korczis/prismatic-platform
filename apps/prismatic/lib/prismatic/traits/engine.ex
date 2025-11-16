@@ -286,6 +286,7 @@ defmodule Prismatic.Traits.Engine do
           {:ok, trait_set()} | {:error, term()}
   def merge(set1, set2, policy, opts \\ [])
 
+  @spec merge(term(), term(), term(), term()) :: term()
   def merge(set1, set2, :max, opts) do
     confidence_strategy = Keyword.get(opts, :confidence_strategy, :max)
 
@@ -301,6 +302,7 @@ defmodule Prismatic.Traits.Engine do
     {:ok, merged}
   end
 
+  @spec merge(term(), term(), term(), term()) :: term()
   def merge(set1, set2, :min, opts) do
     confidence_strategy = Keyword.get(opts, :confidence_strategy, :min)
 
@@ -316,6 +318,7 @@ defmodule Prismatic.Traits.Engine do
     {:ok, merged}
   end
 
+  @spec merge(term(), term(), term(), term()) :: term()
   def merge(set1, set2, :weighted, opts) do
     weights = Keyword.get(opts, :weights)
     confidence_strategy = Keyword.get(opts, :confidence_strategy, :weighted)
@@ -406,6 +409,7 @@ defmodule Prismatic.Traits.Engine do
     |> min(max)
   end
 
+  @spec clamp(term(), term()) :: term()
   def clamp(value, _constraints) when is_number(value), do: value
 
   # ============================================================================
@@ -453,6 +457,7 @@ defmodule Prismatic.Traits.Engine do
           composites: non_neg_integer(),
           total: non_neg_integer()
         }
+  @spec count() :: term()
   def count do
     trait_count = length(list_traits())
     composite_count = length(list_composites())

@@ -22,6 +22,7 @@ defmodule PrismaticWeb.GraphAnalysisLive do
 
   require Logger
 
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -45,6 +46,7 @@ defmodule PrismaticWeb.GraphAnalysisLive do
     {:ok, socket}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"investigation_id" => inv_id} = params, _uri, socket) do
     socket =
       socket
@@ -55,6 +57,7 @@ defmodule PrismaticWeb.GraphAnalysisLive do
     {:noreply, socket}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"entity_id" => entity_id} = params, _uri, socket) do
     socket =
       socket
@@ -64,6 +67,7 @@ defmodule PrismaticWeb.GraphAnalysisLive do
     {:noreply, socket}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _uri, socket) do
     {:noreply, apply_filters(socket, params)}
   end
@@ -93,11 +97,13 @@ defmodule PrismaticWeb.GraphAnalysisLive do
   end
 
   # Event handlers
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_entity", %{"entity_id" => _entity_id}, socket) do
     # Feature not yet implemented - graph entity selection requires backend integration
     {:noreply, put_flash(socket, :info, "Graph entity selection coming soon")}
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("find_path", %{"from" => from_id, "to" => to_id}, socket) do
     max_depth = socket.assigns.max_depth
 
@@ -122,6 +128,7 @@ defmodule PrismaticWeb.GraphAnalysisLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("detect_patterns", _params, socket) do
     investigation_id = socket.assigns[:investigation_id]
 
@@ -139,11 +146,13 @@ defmodule PrismaticWeb.GraphAnalysisLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_graph", %{"format" => format}, socket) do
     # Feature not yet implemented - graph export requires backend integration
     {:noreply, put_flash(socket, :info, "Graph export to #{format} coming soon")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_filters", params, socket) do
     socket =
       socket
@@ -155,6 +164,7 @@ defmodule PrismaticWeb.GraphAnalysisLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_layout", %{"layout" => layout}, socket) do
     socket =
       socket
@@ -164,6 +174,7 @@ defmodule PrismaticWeb.GraphAnalysisLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("set_max_depth", %{"depth" => depth}, socket) do
     {:noreply, assign(socket, :max_depth, String.to_integer(depth))}
   end

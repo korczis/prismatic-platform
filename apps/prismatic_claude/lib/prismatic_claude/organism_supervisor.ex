@@ -33,6 +33,7 @@ defmodule PrismaticClaude.OrganismSupervisor do
 
   require Logger
 
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(init_arg) do
     Supervisor.start_link(__MODULE__, init_arg, name: __MODULE__)
   end
@@ -102,6 +103,7 @@ defmodule PrismaticClaude.OrganismSupervisor do
   @doc """
   Gets the current health status of the organism.
   """
+  @spec health_check() :: term()
   def health_check do
     %{
       supervisor: :alive,
@@ -114,6 +116,7 @@ defmodule PrismaticClaude.OrganismSupervisor do
   @doc """
   Performs emergency restart of a specific component.
   """
+  @spec emergency_restart(term()) :: term()
   def emergency_restart(component) do
     case Supervisor.terminate_child(__MODULE__, component) do
       :ok ->
@@ -136,6 +139,7 @@ defmodule PrismaticClaude.OrganismSupervisor do
   @doc """
   Gracefully shuts down the organism.
   """
+  @spec graceful_shutdown() :: term()
   def graceful_shutdown do
     Logger.info("🌙 Organism entering hibernation...")
 

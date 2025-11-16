@@ -5,6 +5,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
   import PrismaticWeb.Components.PageHeader
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -14,6 +15,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
@@ -25,6 +27,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <.page_header title={@page_title} subtitle={@page_subtitle} />
@@ -520,20 +523,24 @@ defmodule PrismaticWeb.SettingsSecurityLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save_authentication_settings", _params, socket) do
     # Implement save logic for authentication settings
     {:noreply, put_flash(socket, :info, "Authentication settings saved successfully")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save_encryption_settings", _params, socket) do
     # Implement save logic for encryption settings
     {:noreply, put_flash(socket, :info, "Encryption settings saved successfully")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save_audit_settings", _params, socket) do
     # Implement save logic for audit settings
     {:noreply, put_flash(socket, :info, "Audit settings saved successfully")}

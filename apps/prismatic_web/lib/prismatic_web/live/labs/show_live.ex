@@ -14,6 +14,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => lab_id}, _session, socket) do
     if connected?(socket) do
       # Subscribe to lab-specific events
@@ -39,17 +40,20 @@ defmodule PrismaticWeb.Labs.ShowLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     tab = params["tab"] || "overview"
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_experiment", %{"experiment" => experiment_params}, socket) do
     experiment_id = "exp_#{System.unique_integer()}"
 
@@ -74,6 +78,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_data", _params, socket) do
     {:noreply, load_initial_data(socket)}
   end
@@ -89,6 +94,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

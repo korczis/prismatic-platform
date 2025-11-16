@@ -55,18 +55,22 @@ defmodule EpRun.Error do
     "Invalid field '#{field}': #{inspect(reason)}"
   end
 
+  @spec format(term()) :: term()
   def format(:timeout) do
     "Operation timed out"
   end
 
+  @spec format(term()) :: term()
   def format(:unavailable) do
     "Service unavailable"
   end
 
+  @spec format(term()) :: term()
   def format(:invariant_violation) do
     "Invariant violation detected"
   end
 
+  @spec format(term(), term(), term()) :: term()
   def format({:upstream, module, reason}) do
     "Upstream error from #{module}: #{inspect(reason)}"
   end

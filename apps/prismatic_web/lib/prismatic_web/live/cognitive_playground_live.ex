@@ -57,6 +57,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   # Note: Panel and entity type validation now handled by centralized security modules
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to cognitive system events
@@ -94,6 +95,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _uri, socket) do
     socket =
       case params do
@@ -114,6 +116,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_panel", %{"panel" => panel}, socket) do
     socket =
       socket
@@ -124,6 +127,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("select_entity", %{"type" => type, "id" => id}, socket) do
     entity = {safe_entity_type(type), id}
 
@@ -138,6 +142,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("close_inspector", _params, socket) do
     socket =
       socket
@@ -149,6 +154,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_replay_mode", _params, socket) do
     new_replay_mode = not socket.assigns.replay_mode
 
@@ -161,6 +167,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("set_replay_time", %{"timestamp" => timestamp_str}, socket) do
     case DateTime.from_iso8601(timestamp_str) do
       {:ok, timestamp, _offset} ->
@@ -177,12 +184,14 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_event_stream", _params, socket) do
     new_paused = not socket.assigns.event_stream_paused
     {:noreply, assign(socket, :event_stream_paused, new_paused)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_event_buffer", _params, socket) do
     {:noreply, assign(socket, :event_buffer, [])}
   end
@@ -219,6 +228,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_data", _params, socket) do
     socket =
       socket
@@ -295,6 +305,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   ## Template
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_page={@current_page}>

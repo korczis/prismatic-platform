@@ -138,6 +138,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   @doc """
   Creates a new society agent.
   """
+  @spec create_society_agent(term()) :: {:ok, term()} | {:error, term()}
   def create_society_agent(attrs \\ %{}) do
     attrs = Map.put_new(attrs, :joined_at, DateTime.utc_now())
 
@@ -149,6 +150,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   @doc """
   Updates an existing society agent.
   """
+  @spec update_society_agent(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_society_agent(%__MODULE__{} = society_agent, attrs) do
     society_agent
     |> changeset(attrs)
@@ -158,6 +160,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   @doc """
   Deletes a society agent.
   """
+  @spec delete_society_agent(term()) :: :ok | {:error, term()}
   def delete_society_agent(%__MODULE__{} = society_agent) do
     Repo.delete(society_agent)
   end
@@ -179,6 +182,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   @doc """
   Lists all agents for a society.
   """
+  @spec list_agents_by_society(term()) :: list()
   def list_agents_by_society(society_id) do
     Repo.all(from(sa in __MODULE__, where: sa.society_id == ^society_id))
   end
@@ -186,6 +190,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   @doc """
   Lists active agents for a society.
   """
+  @spec list_active_agents_by_society(term()) :: list()
   def list_active_agents_by_society(society_id) do
     Repo.all(from(sa in __MODULE__, where: sa.society_id == ^society_id and sa.status == "active"))
   end
@@ -193,6 +198,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   @doc """
   Lists agents by role.
   """
+  @spec list_agents_by_role(term(), term()) :: list()
   def list_agents_by_role(society_id, role) do
     Repo.all(from(sa in __MODULE__, where: sa.society_id == ^society_id and sa.role == ^role))
   end
@@ -200,6 +206,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   @doc """
   Lists agents with specific capabilities.
   """
+  @spec list_agents_with_capabilities(term(), term()) :: list()
   def list_agents_with_capabilities(society_id, capabilities) when is_list(capabilities) do
     Repo.all(
       from(sa in __MODULE__,
@@ -212,6 +219,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   @doc """
   Updates agent performance metrics.
   """
+  @spec update_performance_metrics(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_performance_metrics(%__MODULE__{} = society_agent, metrics) do
     society_agent
     |> changeset(metrics)
@@ -221,6 +229,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   @doc """
   Updates last active timestamp.
   """
+  @spec touch_last_active(term()) :: term()
   def touch_last_active(%__MODULE__{} = society_agent) do
     society_agent
     |> changeset(%{last_active_at: DateTime.utc_now()})
@@ -230,6 +239,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   @doc """
   Increments task completion count.
   """
+  @spec increment_tasks_completed(term()) :: term()
   def increment_tasks_completed(%__MODULE__{} = society_agent) do
     society_agent
     |> changeset(%{
@@ -242,6 +252,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   @doc """
   Increments task failure count.
   """
+  @spec increment_tasks_failed(term()) :: term()
   def increment_tasks_failed(%__MODULE__{} = society_agent) do
     society_agent
     |> changeset(%{
@@ -254,6 +265,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   @doc """
   Calculates and updates contribution score based on performance.
   """
+  @spec calculate_contribution_score(term()) :: term()
   def calculate_contribution_score(%__MODULE__{} = society_agent) do
     total_tasks = society_agent.tasks_completed + society_agent.tasks_failed
 
@@ -277,6 +289,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   @doc """
   Gets agent statistics.
   """
+  @spec get_agent_stats(term()) :: {:ok, term()} | {:error, term()}
   def get_agent_stats(%__MODULE__{} = society_agent) do
     total_tasks = society_agent.tasks_completed + society_agent.tasks_failed
     success_rate = if total_tasks > 0, do: society_agent.tasks_completed / total_tasks * 100, else: 0.0

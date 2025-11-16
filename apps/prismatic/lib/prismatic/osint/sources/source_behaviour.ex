@@ -24,6 +24,7 @@ defmodule Prismatic.OSINT.Sources.SourceBehaviour do
         alias Prismatic.OSINT.Sources.SourceBehaviour
 
         @impl true
+        @spec search(term(), term()) :: term()
         def search(query, opts \\ []) do
           case perform_search(query, opts) do
             {:ok, results} ->
@@ -35,6 +36,7 @@ defmodule Prismatic.OSINT.Sources.SourceBehaviour do
         end
 
         @impl true
+        @spec get_details(term(), term()) :: {:ok, term()} | {:error, term()}
         def get_details(source_id, opts \\ []) do
           case fetch_profile(source_id, opts) do
             {:ok, profile} ->
@@ -49,6 +51,7 @@ defmodule Prismatic.OSINT.Sources.SourceBehaviour do
         end
 
         @impl true
+        @spec health_check() :: term()
         def health_check do
           case api_client_available?() do
             true -> :ok
@@ -57,6 +60,7 @@ defmodule Prismatic.OSINT.Sources.SourceBehaviour do
         end
 
         @impl true
+        @spec rate_limit_info() :: term()
         def rate_limit_info do
           %SourceBehaviour.RateLimitStatus{
             limit: 100,
@@ -100,6 +104,7 @@ defmodule Prismatic.OSINT.Sources.SourceBehaviour do
 
   Sources should implement rate limiting to avoid API restrictions:
 
+      @spec search(term(), term()) :: term()
       def search(query, opts) do
         with :ok <- check_rate_limit(),
              {:ok, results} <- perform_search(query, opts) do
@@ -280,6 +285,7 @@ defmodule Prismatic.OSINT.Sources.SourceBehaviour do
 
   ## Examples
 
+      @spec search(term(), term()) :: term()
       def search(query, opts) do
         results = perform_search(query, opts)
 
@@ -322,6 +328,7 @@ defmodule Prismatic.OSINT.Sources.SourceBehaviour do
 
   ## Examples
 
+      @spec search(term(), term()) :: term()
       def search(query, opts) do
         start_time = System.monotonic_time()
 

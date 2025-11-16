@@ -133,6 +133,7 @@ defmodule Prismatic.Mendel.Health do
   @doc """
   Start the Health Monitor.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -418,10 +419,12 @@ defmodule Prismatic.Mendel.Health do
   end
 
   @impl true
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.0.0", state, _extra) do
     {:ok, state}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change(old_vsn, state, _extra) do
     Logger.info("🧬 Health Monitor: Code change from #{old_vsn} to 1.0.0")
     {:ok, state}

@@ -49,6 +49,7 @@ defmodule Prismatic.Runtime.Telemetry do
 
   Call this during application startup to enable telemetry collection.
   """
+  @spec attach_handlers() :: term()
   def attach_handlers do
     handlers = [
       {
@@ -87,6 +88,7 @@ defmodule Prismatic.Runtime.Telemetry do
   @doc """
   Detach all Runtime telemetry handlers.
   """
+  @spec detach_handlers() :: term()
   def detach_handlers do
     [
       "runtime-coordinator-heartbeat",
@@ -100,6 +102,7 @@ defmodule Prismatic.Runtime.Telemetry do
   @doc """
   Get telemetry metrics for Phoenix LiveDashboard integration.
   """
+  @spec metrics() :: term()
   def metrics do
     [
       # Coordinator Heartbeat
@@ -185,6 +188,7 @@ defmodule Prismatic.Runtime.Telemetry do
   @doc """
   Emit heartbeat telemetry event.
   """
+  @spec emit_heartbeat(term(), term(), term()) :: term()
   def emit_heartbeat(metrics, agents, system) do
     :telemetry.execute(
       [:prismatic, :runtime, :coordinator, :heartbeat],
@@ -208,6 +212,7 @@ defmodule Prismatic.Runtime.Telemetry do
   @doc """
   Emit event published telemetry.
   """
+  @spec emit_event_published(term(), term(), term()) :: term()
   def emit_event_published(event_type, event_name, payload) do
     :telemetry.execute(
       [:prismatic, :runtime, :event, :published],
@@ -225,6 +230,7 @@ defmodule Prismatic.Runtime.Telemetry do
   @doc """
   Emit adapter call telemetry.
   """
+  @spec emit_adapter_call(term(), term(), term(), term()) :: term()
   def emit_adapter_call(event_type, event_name, duration, result) do
     :telemetry.execute(
       [:prismatic, :runtime, :adapter],
@@ -243,6 +249,7 @@ defmodule Prismatic.Runtime.Telemetry do
   @doc """
   Emit performance metrics.
   """
+  @spec emit_performance(term(), term(), term()) :: term()
   def emit_performance(latency_ms, throughput, queue_depth) do
     :telemetry.execute(
       [:prismatic, :runtime, :performance],
@@ -260,6 +267,7 @@ defmodule Prismatic.Runtime.Telemetry do
   @doc """
   Emit metrics updated event.
   """
+  @spec emit_metrics_updated(term(), term()) :: term()
   def emit_metrics_updated(old_metrics, new_metrics) do
     :telemetry.execute(
       [:prismatic, :runtime, :coordinator, :metrics_updated],
@@ -278,6 +286,7 @@ defmodule Prismatic.Runtime.Telemetry do
   @doc """
   Emit health status change event.
   """
+  @spec emit_health_changed(term(), term(), term()) :: term()
   def emit_health_changed(old_health, new_health, metrics) do
     :telemetry.execute(
       [:prismatic, :runtime, :coordinator, :health_changed],

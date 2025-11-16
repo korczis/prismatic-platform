@@ -58,6 +58,7 @@ defmodule Prismatic.MCP.Client do
       iex> Client.execute_tool("echo", %{message: "Hello"}, instance_id: "instance-1")
       {:ok, %{result: "Hello"}}
   """
+  @spec execute_tool(term(), term(), term()) :: term()
   def execute_tool(tool_name, params, opts \\ []) do
     start_time = System.monotonic_time()
 
@@ -137,6 +138,7 @@ defmodule Prismatic.MCP.Client do
       iex> Client.list_tools()
       {:ok, [%{name: "echo", description: "Echo a message"}]}
   """
+  @spec list_tools(term()) :: list()
   def list_tools(opts \\ []) do
     start_time = System.monotonic_time()
     use_cache = Keyword.get(opts, :cache, true)
@@ -203,6 +205,7 @@ defmodule Prismatic.MCP.Client do
       iex> Client.describe()
       {:ok, %{capabilities: ["tools", "resources"], version: "1.0.0"}}
   """
+  @spec describe(term()) :: term()
   def describe(opts \\ []) do
     start_time = System.monotonic_time()
     use_cache = Keyword.get(opts, :cache, true)
@@ -269,6 +272,7 @@ defmodule Prismatic.MCP.Client do
       iex> Client.call_jsonrpc("tools/list", %{})
       {:ok, %{...}}
   """
+  @spec call_jsonrpc(term(), term(), term()) :: term()
   def call_jsonrpc(method, params, opts \\ []) do
     with {:ok, instance} <- select_instance(opts) do
       call_jsonrpc(instance, method, params, opts)

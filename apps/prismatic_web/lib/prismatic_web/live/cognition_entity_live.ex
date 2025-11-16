@@ -17,6 +17,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
   alias Prismatic.Traits
 
   @impl true
+  @spec mount(term(), term(), term(), term()) :: term()
   def mount(%{"entity_type" => entity_type, "entity_id" => entity_id}, _session, socket) do
     if connected?(socket) do
       # Subscribe to entity-specific events
@@ -46,17 +47,20 @@ defmodule PrismaticWeb.CognitionEntityLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     tab = params["tab"] || "overview"
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_update_modal", %{"modality" => modality}, socket) do
     socket =
       socket
@@ -67,11 +71,13 @@ defmodule PrismaticWeb.CognitionEntityLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("hide_update_modal", _params, socket) do
     {:noreply, assign(socket, :show_update_modal, false)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("update_modality", %{"modality" => modality, "value" => value}, socket) do
     case Modalities.set_state(socket.assigns.entity_type, socket.assigns.entity_id, modality, String.to_float(value), %{
            actor: "dashboard_user",
@@ -92,6 +98,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("assign_trait", %{"trait_id" => trait_id, "strength" => strength}, socket) do
     case Traits.attach_trait(
            socket.assigns.entity_type,
@@ -113,6 +120,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_data", _params, socket) do
     {:noreply, load_initial_data(socket)}
   end
@@ -128,6 +136,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

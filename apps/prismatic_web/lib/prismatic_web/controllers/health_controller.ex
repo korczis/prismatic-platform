@@ -24,6 +24,7 @@ defmodule PrismaticWeb.HealthController do
 
   Redirects to standardized health check format.
   """
+  @spec health(term(), term()) :: term()
   def health(conn, params) do
     index(conn, params)
   end

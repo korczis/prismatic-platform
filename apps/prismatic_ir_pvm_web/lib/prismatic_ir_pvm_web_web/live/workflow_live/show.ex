@@ -17,6 +17,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => id}, _session, socket) do
     tenant_id = get_tenant_id(socket)
 
@@ -45,6 +46,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
@@ -60,6 +62,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute", _params, socket) do
     workflow = socket.assigns.workflow
     tenant_id = socket.assigns.tenant_id
@@ -156,6 +159,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div>

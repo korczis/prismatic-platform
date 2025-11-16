@@ -16,6 +16,7 @@ defmodule Mix.Tasks.Users.CreateAdmin do
   alias PrismaticWeb.Accounts.User
   alias PrismaticWeb.Repo
 
+  @spec run(term()) :: term()
   def run(args) do
     Mix.Task.run("app.start")
 

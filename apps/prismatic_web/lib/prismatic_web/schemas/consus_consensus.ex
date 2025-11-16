@@ -31,6 +31,7 @@ defmodule PrismaticWeb.Schemas.ConsusConsensus do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(consensus, attrs) do
     consensus
     |> cast(attrs, [
@@ -63,6 +64,7 @@ defmodule PrismaticWeb.Schemas.ConsusConsensus do
   @doc """
   Creates a changeset for a new consensus.
   """
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     attrs_with_defaults =
       attrs

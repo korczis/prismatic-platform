@@ -42,6 +42,7 @@ defmodule Prismatic.MCP.Events.SSESupervisor do
   @doc """
   Start the SSE supervisor.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(init_arg) do
     DynamicSupervisor.start_link(__MODULE__, init_arg, name: __MODULE__)
   end
@@ -63,6 +64,7 @@ defmodule Prismatic.MCP.Events.SSESupervisor do
   """
   @spec start_stream(Plug.Conn.t(), String.t(), String.t() | nil, map()) ::
           {:ok, pid()} | {:error, term()}
+  @spec start_stream(term(), term(), term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_stream(conn, client_id, last_event_id, params) do
     # Check if client already has an active connection
     case get_stream_worker(client_id) do

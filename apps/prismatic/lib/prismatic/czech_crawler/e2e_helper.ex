@@ -28,6 +28,7 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
 
   Checks that all modules are loaded and basic functions work.
   """
+  @spec quick_validation() :: term()
   def quick_validation do
     IO.puts("\n🔍 CZECH CRAWLER QUICK VALIDATION")
     IO.puts("=" |> String.duplicate(50))
@@ -73,6 +74,7 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
 
   Tests the full flow: discovery → extraction → processing → storage
   """
+  @spec run_e2e_test(term()) :: term()
   def run_e2e_test(source \\ "justice") do
     IO.puts("\n🚀 CZECH CRAWLER END-TO-END TEST")
     IO.puts("=" |> String.duplicate(50))
@@ -103,6 +105,7 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
 
   Returns health status for all Czech Crawler components.
   """
+  @spec check_health() :: term()
   def check_health do
     IO.puts("\n🏥 CZECH CRAWLER HEALTH CHECK")
     IO.puts("=" |> String.duplicate(50))
@@ -121,6 +124,7 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
   @doc """
   Display current pipeline statistics in a readable format.
   """
+  @spec show_stats() :: term()
   def show_stats do
     IO.puts("\n📊 CZECH CRAWLER STATISTICS")
     IO.puts("=" |> String.duplicate(50))
@@ -139,6 +143,7 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
   @doc """
   Trigger discovery for a specific source and report the result.
   """
+  @spec trigger_source(term()) :: term()
   def trigger_source(source) do
     IO.puts("\n🎯 TRIGGERING DISCOVERY: #{source}")
     IO.puts("=" |> String.duplicate(50))
@@ -159,6 +164,7 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
   @doc """
   Trigger discovery for all sources.
   """
+  @spec trigger_all() :: term()
   def trigger_all do
     IO.puts("\n🎯 TRIGGERING ALL SOURCE DISCOVERY")
     IO.puts("=" |> String.duplicate(50))

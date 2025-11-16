@@ -447,6 +447,7 @@ defmodule PrismaticWeb.Billing.StripeContracts do
           user_id :: term(),
           amount :: non_neg_integer()
         ) :: idempotency_key()
+  @spec generate_idempotency_key(term(), term(), term(), term()) :: term()
   def generate_idempotency_key(operation, action, user_id, amount) do
     timestamp = System.system_time(:second)
     uuid = UUID.uuid4()
@@ -524,6 +525,7 @@ defmodule PrismaticWeb.Billing.StripeContracts do
     }
   end
 
+  @spec normalize_response(term(), term()) :: term()
   def normalize_response(response, :subscription) do
     %{
       id: response["id"],
@@ -537,6 +539,7 @@ defmodule PrismaticWeb.Billing.StripeContracts do
     }
   end
 
+  @spec normalize_response(term(), term()) :: term()
   def normalize_response(response, :customer) do
     %{
       id: response["id"],
@@ -546,6 +549,7 @@ defmodule PrismaticWeb.Billing.StripeContracts do
     }
   end
 
+  @spec normalize_response(term(), term()) :: term()
   def normalize_response(response, :webhook_event) do
     %{
       id: response["id"],

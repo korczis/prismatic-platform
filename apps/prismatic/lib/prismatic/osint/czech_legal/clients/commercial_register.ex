@@ -35,6 +35,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
 
   Returns list of matching companies with basic information.
   """
+  @spec search_by_name(term()) :: term()
   def search_by_name(company_name) when is_binary(company_name) do
     sanitized_name = Base.sanitize_query(company_name)
 
@@ -71,6 +72,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
 
   More precise search using the unique company identifier.
   """
+  @spec search_by_ico(term()) :: term()
   def search_by_ico(ico) when is_binary(ico) do
     sanitized_ico = String.replace(ico, ~r/\D/, "")
 
@@ -103,6 +105,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
 
   Retrieves full company record including all available details.
   """
+  @spec get_company_details(term()) :: {:ok, term()} | {:error, term()}
   def get_company_details(company_id) when is_binary(company_id) do
     Logger.info("Czech Commercial Register detail fetch: #{company_id}")
 
@@ -337,6 +340,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
   @doc """
   Health check for Commercial Register API.
   """
+  @spec health_check() :: term()
   def health_check do
     case Base.get(@base_url, timeout: 10_000) do
       {:ok, _} -> {:ok, :healthy}

@@ -65,6 +65,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Logger do
   end
 
   @impl true
+  @spec before_turn(term(), term(), term()) :: term()
   def before_turn(message, agent_state, decorator_state) do
     agent_id = agent_state.agent_id
 
@@ -85,6 +86,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Logger do
   end
 
   @impl true
+  @spec after_turn(term(), term(), term()) :: term()
   def after_turn(turn, agent_state, decorator_state) do
     agent_id = agent_state.agent_id
 
@@ -110,6 +112,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Logger do
   end
 
   @impl true
+  @spec on_error(term(), term(), term()) :: term()
   def on_error(error, agent_state, decorator_state) do
     agent_id = agent_state.agent_id
 
@@ -119,6 +122,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Logger do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(reason, decorator_state) do
     Logger.info(
       "[AgentLogger] Terminating - Processed #{decorator_state.turn_count} turns - Reason: #{inspect(reason)}"

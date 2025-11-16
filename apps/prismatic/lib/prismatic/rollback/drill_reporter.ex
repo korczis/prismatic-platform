@@ -27,6 +27,7 @@ defmodule Prismatic.Rollback.DrillReporter do
   @doc """
   Generates comprehensive drill report in Markdown format.
   """
+  @spec generate_report(term(), term()) :: term()
   def generate_report(results, opts \\ []) do
     max_time = Keyword.get(opts, :max_time, 600_000)
     strict_mode = Keyword.get(opts, :strict, false)

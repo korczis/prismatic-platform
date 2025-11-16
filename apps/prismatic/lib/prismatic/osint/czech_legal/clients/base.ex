@@ -15,6 +15,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   @doc """
   Make HTTP GET request with retry logic and error handling.
   """
+  @spec get(term(), term()) :: term()
   def get(url, opts \\ []) do
     headers = build_headers(opts[:headers] || [])
     params = opts[:params] || []
@@ -63,6 +64,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   @doc """
   Make HTTP POST request with retry logic and error handling.
   """
+  @spec post(term(), term(), term()) :: term()
   def post(url, body, opts \\ []) do
     headers = build_headers(opts[:headers] || [])
     timeout = opts[:timeout] || @default_timeout
@@ -107,6 +109,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   Parse HTML response using Floki (if available).
   Falls back to simple string extraction if Floki is not available.
   """
+  @spec parse_html(term()) :: term()
   def parse_html(html) when is_binary(html) do
     # Parse HTML with Floki for proper DOM structure access
     case Floki.parse_document(html) do
@@ -118,6 +121,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   @doc """
   Extract text content from HTML element using Floki.
   """
+  @spec extract_text(term(), term()) :: term()
   def extract_text(html, selector) when is_binary(html) and is_binary(selector) do
     case parse_html(html) do
       {:ok, document} ->
@@ -132,6 +136,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
     end
   end
 
+  @spec extract_text(term(), term()) :: term()
   def extract_text(document, selector) when is_list(document) and is_binary(selector) do
     document
     |> Floki.find(selector)
@@ -155,6 +160,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   Rate limit requests to avoid overwhelming Czech government servers.
   Uses non-blocking delay pattern.
   """
+  @spec rate_limit(term()) :: term()
   def rate_limit(delay_ms \\ 1000) do
     # Use Process.send_after for non-blocking delay
     ref = make_ref()
@@ -168,6 +174,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   @doc """
   Sanitize search query for Czech legal databases.
   """
+  @spec sanitize_query(term()) :: term()
   def sanitize_query(query) when is_binary(query) do
     query
     |> String.trim()

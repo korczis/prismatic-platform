@@ -91,6 +91,7 @@ defmodule Prismatic.Investigations.Storage.CaseStorage do
   """
   @spec find_by_identifier(String.t(), identifier_type()) ::
           {:ok, Case.t()} | {:error, :not_found}
+  @spec find_by_identifier(term(), term()) :: term() | nil
   def find_by_identifier(identifier, identifier_type) do
     case Repo.get_by(Case, identifier: identifier, identifier_type: identifier_type) do
       nil -> {:error, :not_found}

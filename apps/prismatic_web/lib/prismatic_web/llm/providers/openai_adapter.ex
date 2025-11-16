@@ -50,6 +50,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
   ]
 
   @impl true
+  @spec chat(term(), term()) :: term()
   def chat(messages, opts) do
     with {:ok, validated_messages} <- validate_messages(messages),
          {:ok, validated_opts} <- Behaviour.validate_chat_opts(opts),
@@ -63,6 +64,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
   end
 
   @impl true
+  @spec token_estimate(term(), term()) :: term()
   def token_estimate(messages, _opts) do
     # Use rough estimation: ~4 chars per token for GPT models
     # For production, consider using tiktoken library via NIF
@@ -81,6 +83,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
   end
 
   @impl true
+  @spec cancel_request(term()) :: term()
   def cancel_request(_request_id) do
     # OpenAI doesn't support request cancellation via API
     # Client-side cancellation would require tracking request PIDs
@@ -89,6 +92,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
   end
 
   @impl true
+  @spec provider_info() :: term()
   def provider_info do
     %{
       name: "openai",
@@ -475,6 +479,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
   - text-embedding-3-large (3072 dimensions, better quality)
   - text-embedding-ada-002 (1536 dimensions, legacy)
   """
+  @spec embed(term(), term()) :: term()
   def embed(text_or_texts, opts \\ %{}) do
     with {:ok, config} <- get_config() do
       is_batch = is_list(text_or_texts)
@@ -544,6 +549,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
   - `capabilities` - List of supported features
   - `created` - Unix timestamp of model creation
   """
+  @spec list_models() :: list()
   def list_models do
     with {:ok, config} <- get_config() do
       url = "#{config.base_url}/models"
@@ -618,6 +624,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
   defp guess_capabilities(_), do: [:chat]
 
   @impl true
+  @spec chat_stream(term(), term()) :: term()
   def chat_stream(messages, options) do
     # Convenience wrapper for streaming chat - delegates to chat with stream?: true
     stream_options = Keyword.put(options, :stream?, true)

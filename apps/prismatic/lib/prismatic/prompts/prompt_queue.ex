@@ -33,6 +33,7 @@ defmodule Prismatic.Prompts.PromptQueue do
   @doc """
   Start the durable prompt queue GenServer.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -471,6 +472,7 @@ defmodule Prismatic.Prompts.PromptQueue do
   end
 
   @impl GenServer
+  @spec handle_continue(term(), term()) :: term()
   def handle_continue(:warm_cache, state) do
     # Load pending and running items into cache
     query =

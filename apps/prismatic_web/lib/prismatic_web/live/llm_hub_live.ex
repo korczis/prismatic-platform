@@ -42,6 +42,7 @@ defmodule PrismaticWeb.LlmHubLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time updates
@@ -106,6 +107,7 @@ defmodule PrismaticWeb.LlmHubLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     socket =
       socket
@@ -247,14 +249,17 @@ defmodule PrismaticWeb.LlmHubLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_left_panel", _params, socket) do
     {:noreply, assign(socket, :left_panel_open, !socket.assigns.left_panel_open)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_right_panel", _params, socket) do
     {:noreply, assign(socket, :right_panel_open, !socket.assigns.right_panel_open)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_society", %{"id" => society_id}, socket) do
     case Repo.get(LlmSocieties, society_id) do
       nil ->
@@ -275,6 +280,7 @@ defmodule PrismaticWeb.LlmHubLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_agent", %{"id" => agent_id}, socket) do
     case Repo.get(LlmAgents, agent_id) do
       nil ->
@@ -294,11 +300,13 @@ defmodule PrismaticWeb.LlmHubLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_conversation", %{"id" => conversation_id}, socket) do
     socket = load_conversation(socket, conversation_id)
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("new_conversation", %{"title" => title}, socket) do
     case socket.assigns.current_agent do
       nil ->
@@ -328,6 +336,7 @@ defmodule PrismaticWeb.LlmHubLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("send_message", %{"message" => message}, socket) do
     case {socket.assigns.current_agent, socket.assigns.current_conversation} do
       {nil, _} ->
@@ -360,6 +369,7 @@ defmodule PrismaticWeb.LlmHubLive do
 
   # PLAT-1271: Implement stream cancellation ✅
   # Cancels ongoing LLM streaming response and cleans up resources
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_stream", _params, socket) do
     # Get current streaming task reference if exists
     stream_task_ref = socket.assigns[:stream_task_ref]
@@ -391,11 +401,13 @@ defmodule PrismaticWeb.LlmHubLive do
       {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("memory_mode_change", %{"mode" => mode}, socket) do
     socket = assign(socket, :memory_mode, mode)
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     socket =
       socket
@@ -405,6 +417,7 @@ defmodule PrismaticWeb.LlmHubLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("apply_prompt", %{"prompt_id" => prompt_id}, socket) do
     case PromptLibrary.get_by_slug_version(prompt_id) do
       {:ok, prompt} ->
@@ -418,6 +431,7 @@ defmodule PrismaticWeb.LlmHubLive do
 
   # PLAT-1272: Implement export functionality ✅
   # Exports conversation in multiple formats (JSON, Markdown, CSV)
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_conversation", %{"format" => format}, socket) do
     case socket.assigns.current_conversation do
       nil ->
@@ -460,6 +474,7 @@ defmodule PrismaticWeb.LlmHubLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("new_conversation", _params, socket) do
     case socket.assigns.current_agent do
       nil ->
@@ -491,6 +506,7 @@ defmodule PrismaticWeb.LlmHubLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_society", %{"society-id" => society_id}, socket) do
     case Repo.get(LlmSocieties, society_id) do
       nil ->
@@ -512,6 +528,7 @@ defmodule PrismaticWeb.LlmHubLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_agent", %{"agent-id" => agent_id}, socket) do
     case Repo.get(LlmAgents, agent_id) do
       nil ->
@@ -532,16 +549,19 @@ defmodule PrismaticWeb.LlmHubLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_conversation", %{"conversation-id" => conversation_id}, socket) do
     socket = load_conversation(socket, conversation_id)
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_right_tab", %{"tab" => tab}, socket) do
     tab_atom = String.to_existing_atom(tab)
     {:noreply, assign(socket, :right_panel_tab, tab_atom)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search_conversations", %{"query" => query}, socket) do
     socket =
       socket
@@ -553,6 +573,7 @@ defmodule PrismaticWeb.LlmHubLive do
 
   # PLAT-1274: Implement memory clearing ✅
   # Clears short-term memory for the current agent/conversation
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_short_term_memory", _params, socket) do
     case socket.assigns.current_agent do
       nil ->
@@ -585,6 +606,7 @@ defmodule PrismaticWeb.LlmHubLive do
 
   # PLAT-1275: Implement memory consolidation ✅
   # Consolidates short-term memories into long-term storage
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("consolidate_memory", _params, socket) do
     case socket.assigns.current_agent do
       nil ->
@@ -1136,6 +1158,7 @@ defmodule PrismaticWeb.LlmHubLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="h-screen flex flex-col bg-gray-50 dark:bg-gray-900">

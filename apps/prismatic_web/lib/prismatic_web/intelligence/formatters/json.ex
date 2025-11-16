@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.JSON do
   Includes complete metadata, searchable content, and structured relationships.
   """
 
+  @spec format(term(), term()) :: term()
   def format(intelligence, opts \\ []) do
     include_content = Keyword.get(opts, :include_content, false)
     max_content_length = Keyword.get(opts, :max_content_length, 1000)

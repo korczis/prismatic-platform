@@ -54,6 +54,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Serializer do
     term
   end
 
+  @spec serialize_fact(term()) :: term()
   def serialize_fact(term) when is_tuple(term) do
     case tuple_size(term) do
       0 ->
@@ -71,6 +72,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Serializer do
     end
   end
 
+  @spec serialize_fact(term()) :: term()
   def serialize_fact(term) do
     serialize_term(term)
   end
@@ -102,23 +104,28 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Serializer do
     serialize_atom(term)
   end
 
+  @spec serialize_term(term()) :: term()
   def serialize_term(term) when is_binary(term) do
     serialize_string(term)
   end
 
+  @spec serialize_term(term()) :: term()
   def serialize_term(term) when is_integer(term) do
     Integer.to_string(term)
   end
 
+  @spec serialize_term(term()) :: term()
   def serialize_term(term) when is_float(term) do
     Float.to_string(term)
   end
 
+  @spec serialize_term(term()) :: term()
   def serialize_term(term) when is_list(term) do
     elements = Enum.map(term, &serialize_term/1)
     "[#{Enum.join(elements, ", ")}]"
   end
 
+  @spec serialize_term(term()) :: term()
   def serialize_term(term) when is_tuple(term) do
     case tuple_size(term) do
       0 ->
@@ -136,6 +143,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Serializer do
     end
   end
 
+  @spec serialize_term(term()) :: term()
   def serialize_term(term) when is_map(term) do
     # Convert map to compound term with key-value pairs
     pairs =
@@ -148,14 +156,17 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Serializer do
     "fact(#{pairs})"
   end
 
+  @spec serialize_term(term()) :: term()
   def serialize_term(term) when is_boolean(term) do
     if term, do: "true", else: "false"
   end
 
+  @spec serialize_term(term()) :: term()
   def serialize_term(nil) do
     "null"
   end
 
+  @spec serialize_term(term()) :: term()
   def serialize_term(term) do
     # Fallback for unknown types
     inspect(term)

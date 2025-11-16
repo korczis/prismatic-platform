@@ -79,6 +79,7 @@ defmodule Artifact.V1 do
     end
   end
 
+  @spec new(term()) :: t()
   def new(_attrs) do
     {:error, Error.invalid(:attrs, :not_map)}
   end
@@ -155,10 +156,12 @@ defmodule Artifact.V1 do
     byte_size(content)
   end
 
+  @spec size(term(), term()) :: term()
   def size(%__MODULE__{kind: :binary, content: content}) when is_binary(content) do
     byte_size(content)
   end
 
+  @spec size(term(), term()) :: term()
   def size(%__MODULE__{kind: :json, content: content}) do
     content
     |> Jason.encode!()

@@ -63,10 +63,12 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @spec enable() :: term()
   def enable do
     GenServer.call(__MODULE__, :enable)
   end
 
+  @spec disable() :: term()
   def disable do
     GenServer.call(__MODULE__, :disable)
   end
@@ -82,6 +84,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   - {:error, :circuit_breaker_active} - Indexing paused
   - {:error, :insignificant_change} - Change too small to index
   """
+  @spec check_indexing(term(), term(), term()) :: term()
   def check_indexing(frame_id, update_type, opts \\ []) do
     GenServer.call(__MODULE__, {:check_indexing, frame_id, update_type, opts})
   end
@@ -89,6 +92,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   @doc """
   Track an indexing operation.
   """
+  @spec track_indexing(term(), term()) :: term()
   def track_indexing(frame_id, update_type) do
     GenServer.cast(__MODULE__, {:track_indexing, frame_id, update_type})
   end
@@ -96,6 +100,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   @doc """
   Monitor indexing cascades.
   """
+  @spec monitor_cascades() :: term()
   def monitor_cascades do
     GenServer.call(__MODULE__, :monitor_cascades)
   end
@@ -103,6 +108,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   @doc """
   Get MCP decoupling statistics.
   """
+  @spec stats() :: term()
   def stats do
     GenServer.call(__MODULE__, :stats)
   end
@@ -110,6 +116,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   @doc """
   Force flush pending updates (execute batch indexing).
   """
+  @spec flush_pending() :: term()
   def flush_pending do
     GenServer.call(__MODULE__, :flush_pending)
   end
@@ -117,6 +124,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   @doc """
   Emergency stop all indexing.
   """
+  @spec emergency_stop() :: term()
   def emergency_stop do
     GenServer.call(__MODULE__, :emergency_stop)
   end

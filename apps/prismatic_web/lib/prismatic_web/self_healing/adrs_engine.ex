@@ -16,6 +16,7 @@ defmodule PrismaticWeb.SelfHealing.ADRSEngine do
       iex> PrismaticWeb.SelfHealing.ADRSEngine.suggest_improvement(%{module: "MyModule"})
       {:ok, "Consider implementing connection pooling for better performance"}
   """
+  @spec suggest_improvement(term()) :: term()
   def suggest_improvement(_analysis) do
     # Mock implementation - replace with actual ADR logic
     suggestions = [
@@ -37,6 +38,7 @@ defmodule PrismaticWeb.SelfHealing.ADRSEngine do
       iex> PrismaticWeb.SelfHealing.ADRSEngine.process_event(%{type: :self_development_suggestion})
       {:ok, :processed}
   """
+  @spec process_event(term()) :: term()
   def process_event(event) when is_map(event) do
     Logger.debug("Processing ADR event: #{inspect(event)}")
 

@@ -27,6 +27,7 @@ defmodule PrismaticWeb.Components.DegradedModeBanner do
 
   attr :class, :string, default: ""
 
+  @spec degraded_mode_banner(term()) :: term()
   def degraded_mode_banner(assigns) do
     # Check current degraded mode status
     status = check_degraded_status()

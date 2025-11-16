@@ -57,6 +57,7 @@ defmodule PrismaticAgents.Health.Monitor do
   Exposes a /healthz endpoint for external monitoring.
   Returns a summary of system health, including status, unhealthy agents, and degraded agents.
   """
+  @spec healthz_summary() :: term()
   def healthz_summary do
     {:ok, health} = system_health()
     %{

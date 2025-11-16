@@ -90,6 +90,7 @@ defmodule Prismatic.Coherence.Orchestrator do
   """
   @spec analyze_and_repair([Frame.t()], keyword()) ::
           {:ok, orchestration_result()} | {:error, term()}
+  @spec analyze_and_repair(term(), term()) :: term()
   def analyze_and_repair(frames, opts \\ []) when is_list(frames) do
     emit_telemetry? = Keyword.get(opts, :emit_telemetry, true)
     detector_opts = Keyword.get(opts, :detector_opts, [])
@@ -173,6 +174,7 @@ defmodule Prismatic.Coherence.Orchestrator do
   """
   @spec detect_violations([Frame.t()], keyword()) ::
           {:ok, [Detector.violation()]} | {:error, term()}
+  @spec detect_violations(term(), term()) :: term()
   def detect_violations(frames, opts \\ []) when is_list(frames) do
     Detector.detect(frames, opts)
   end
@@ -200,6 +202,7 @@ defmodule Prismatic.Coherence.Orchestrator do
   """
   @spec generate_tickets([Detector.violation()], keyword()) ::
           {:ok, non_neg_integer()} | {:error, term()}
+  @spec generate_tickets(term(), term()) :: term()
   def generate_tickets(violations, opts \\ []) when is_list(violations) do
     RepairTicketGenerator.process_violations(violations, opts)
   end

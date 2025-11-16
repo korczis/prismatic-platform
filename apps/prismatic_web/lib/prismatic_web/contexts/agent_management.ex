@@ -24,6 +24,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   @doc """
   Lists all agents with optional filtering and pagination.
   """
+  @spec list_agents(term()) :: list()
   def list_agents(opts \\ []) do
     query = from(a in AgentRegistry, order_by: [desc: a.inserted_at])
 
@@ -48,6 +49,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   @doc """
   Gets a single agent by ID.
   """
+  @spec get_agent(term()) :: {:ok, term()} | {:error, term()}
   def get_agent(id) do
     case Repo.get(AgentRegistry, id) do
       nil -> {:error, :not_found}
@@ -58,6 +60,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   @doc """
   Gets a single agent by agent_key.
   """
+  @spec get_agent_by_key(term()) :: {:ok, term()} | {:error, term()}
   def get_agent_by_key(agent_key) do
     case Repo.get_by(AgentRegistry, agent_key: agent_key) do
       nil -> {:error, :not_found}
@@ -68,6 +71,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   @doc """
   Creates a new agent with validation.
   """
+  @spec create_agent(term()) :: {:ok, term()} | {:error, term()}
   def create_agent(attrs) do
     %AgentRegistry{}
     |> AgentRegistry.changeset(attrs)
@@ -86,6 +90,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   @doc """
   Updates an existing agent.
   """
+  @spec update_agent(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_agent(%AgentRegistry{} = agent, attrs) do
     agent
     |> AgentRegistry.changeset(attrs)
@@ -128,6 +133,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   @doc """
   Deletes an agent and all associated executions.
   """
+  @spec delete_agent(term()) :: :ok | {:error, term()}
   def delete_agent(%AgentRegistry{} = agent) do
     Repo.transaction(fn ->
       # Delete all executions first
@@ -148,6 +154,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   @doc """
   Deletes an agent by ID.
   """
+  @spec delete_agent_by_id(term()) :: :ok | {:error, term()}
   def delete_agent_by_id(agent_id) do
     case get_agent(agent_id) do
       {:ok, agent} -> delete_agent(agent)
@@ -160,6 +167,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   @doc """
   Records a new agent execution.
   """
+  @spec record_execution(term(), term()) :: term()
   def record_execution(agent_id, execution_attrs) do
     attrs = Map.put(execution_attrs, :agent_id, agent_id)
 
@@ -180,6 +188,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   @doc """
   Gets execution history for an agent.
   """
+  @spec get_agent_executions(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_agent_executions(agent_id, opts \\ []) do
     limit = Keyword.get(opts, :limit, 50)
 
@@ -198,6 +207,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   @doc """
   Updates agent health metrics based on recent executions.
   """
+  @spec update_agent_health(term()) :: {:ok, term()} | {:error, term()}
   def update_agent_health(agent_id) do
     case get_agent(agent_id) do
       {:ok, agent} ->
@@ -218,6 +228,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   @doc """
   Gets comprehensive agent statistics.
   """
+  @spec get_agent_stats() :: {:ok, term()} | {:error, term()}
   def get_agent_stats do
     total_agents = Repo.aggregate(AgentRegistry, :count, :id)
     active_agents = Repo.aggregate(from(a in AgentRegistry, where: a.status == "active"), :count, :id)
@@ -349,6 +360,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   @doc """
   Validates agent creation parameters.
   """
+  @spec validate_agent_params(term()) :: :ok | {:error, term()}
   def validate_agent_params(params) do
     errors = []
 
@@ -392,6 +404,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   @doc """
   Performs bulk status update on multiple agents.
   """
+  @spec bulk_update_status(term(), term()) :: term()
   def bulk_update_status(agent_ids, status) when is_list(agent_ids) do
     query = from(a in AgentRegistry, where: a.id in ^agent_ids)
 
@@ -411,6 +424,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   @doc """
   Performs health check on all agents.
   """
+  @spec perform_health_check_all() :: term()
   def perform_health_check_all do
     agents = list_agents()
 
@@ -441,6 +455,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   Syncs all .claude/agents/*.md files to the database.
   Parses frontmatter and imports agent definitions.
   """
+  @spec sync_claude_agents() :: term()
   def sync_claude_agents do
     # Try multiple possible paths for the .claude/agents directory
     possible_paths = [

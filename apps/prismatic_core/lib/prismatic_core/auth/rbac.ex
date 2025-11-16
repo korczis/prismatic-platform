@@ -455,6 +455,7 @@ defmodule PrismaticCore.Auth.RBAC do
   end
 
   @impl true
+  @spec code_change(term(), term(), term()) :: term()
   def code_change(_old_vsn, state, _extra) do
     Logger.info("RBAC code changed, reloading configuration")
     {:ok, state}
@@ -673,6 +674,7 @@ defmodule PrismaticCore.Auth.RBAC do
   end
 
   @doc false
+  @spec init_rbac_tables() :: term()
   def init_rbac_tables do
     try do
       :ets.new(:rbac_data, [:named_table, :set, :public, read_concurrency: true])

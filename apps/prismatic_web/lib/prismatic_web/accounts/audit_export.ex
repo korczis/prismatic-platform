@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Accounts.AuditExport do
   @doc """
   Exports audit events to NDJSON.
   """
+  @spec to_ndjson(term()) :: term()
   def to_ndjson(events) do
     Enum.map_join(events, "\n", &Jason.encode!/1)
   end
@@ -13,6 +14,7 @@ defmodule PrismaticWeb.Accounts.AuditExport do
   @doc """
   Exports audit events to CSV.
   """
+  @spec to_csv(term()) :: term()
   def to_csv(events) do
     headers = ["id", "actor_id", "action", "subject_type", "subject_id", "meta", "inserted_at"]
 
@@ -35,6 +37,7 @@ defmodule PrismaticWeb.Accounts.AuditExport do
   @doc """
   Redacts PII from meta.
   """
+  @spec redact_pii(term()) :: term()
   def redact_pii(meta) do
     meta
     |> Map.update("email", nil, &redact_email/1)

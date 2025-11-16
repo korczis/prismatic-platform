@@ -17,6 +17,7 @@ defmodule PrismaticWeb.Mcp.EventsLive do
   @max_events 100
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to all MCP event topics
@@ -41,6 +42,7 @@ defmodule PrismaticWeb.Mcp.EventsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     filter_type = Map.get(params, "type", "all")
     filter_priority = Map.get(params, "priority", "all")
@@ -57,16 +59,19 @@ defmodule PrismaticWeb.Mcp.EventsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_type", %{"type" => type}, socket) do
     {:noreply, push_patch(socket, to: ~p"/mcp/events?type=#{type}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_priority", %{"priority" => priority}, socket) do
     {:noreply, push_patch(socket, to: ~p"/mcp/events?priority=#{priority}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"search" => search}, socket) do
     {:noreply,
      socket
@@ -75,6 +80,7 @@ defmodule PrismaticWeb.Mcp.EventsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_pause", _params, socket) do
     paused = !socket.assigns.paused
 
@@ -85,6 +91,7 @@ defmodule PrismaticWeb.Mcp.EventsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_events", _params, socket) do
     {:noreply,
      socket
@@ -116,6 +123,7 @@ defmodule PrismaticWeb.Mcp.EventsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 space-y-6">

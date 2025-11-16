@@ -60,14 +60,17 @@ defmodule Prismatic.Societies.RepairSociety do
 
   ## Public API
 
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @spec metadata() :: term()
   def metadata do
     GenServer.call(__MODULE__, :metadata)
   end
 
+  @spec health_check() :: term()
   def health_check do
     GenServer.call(__MODULE__, :health_check)
   end
@@ -161,6 +164,7 @@ defmodule Prismatic.Societies.RepairSociety do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(_reason, state) do
     Logger.info("[RepairSociety] Shutting down repair society")
 

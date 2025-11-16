@@ -33,6 +33,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
         summary: %{...}
       }}
   """
+  @spec comprehensive_search(term()) :: term()
   def comprehensive_search(query) when is_binary(query) do
     Logger.info("Starting comprehensive Czech registry search for: #{query}")
 
@@ -67,6 +68,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   @doc """
   Search specifically for business entities.
   """
+  @spec search_business(term()) :: term()
   def search_business(business_name) when is_binary(business_name) do
     Logger.info("Searching for business: #{business_name}")
 
@@ -84,6 +86,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   @doc """
   Search specifically for individuals.
   """
+  @spec search_person(term()) :: term()
   def search_person(person_name) when is_binary(person_name) do
     Logger.info("Searching for person: #{person_name}")
 
@@ -107,6 +110,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   @doc """
   Search property records.
   """
+  @spec search_property(term()) :: term()
   def search_property(address_or_owner) when is_binary(address_or_owner) do
     Logger.info("Searching property records for: #{address_or_owner}")
 
@@ -125,6 +129,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   @doc """
   Get detailed entity report combining all available information.
   """
+  @spec get_entity_report(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_entity_report(identifier, type \\ :auto) when is_binary(identifier) do
     Logger.info("Generating entity report for: #{identifier} (type: #{type})")
 
@@ -139,6 +144,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   @doc """
   Check for any legal issues or red flags across all registries.
   """
+  @spec check_legal_status(term()) :: term()
   def check_legal_status(identifier) when is_binary(identifier) do
     Logger.info("Checking legal status for: #{identifier}")
 

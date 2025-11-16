@@ -17,6 +17,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTactics 
   @doc """
   Recognize and analyze pretexting patterns in social engineering attacks.
   """
+  @spec recognize_pretexting_patterns(term()) :: term()
   def recognize_pretexting_patterns(_params) do
     Logger.info("[SOCIAL ENGINEERING] Pretexting Pattern Recognition started")
 
@@ -56,6 +57,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTactics 
   @doc """
   Model trust exploitation patterns in social engineering campaigns.
   """
+  @spec model_trust_exploitation(term()) :: term()
   def model_trust_exploitation(_params) do
     Logger.info("[SOCIAL ENGINEERING] Trust Exploitation Modeling started")
 
@@ -97,6 +99,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTactics 
   @doc """
   Detect manipulation of reciprocity principle for compliance.
   """
+  @spec detect_reciprocity_manipulation(term()) :: term()
   def detect_reciprocity_manipulation(_params) do
     Logger.info("[SOCIAL ENGINEERING] Reciprocity Manipulation Detection started")
 
@@ -126,6 +129,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTactics 
   @doc """
   Analyze fabrication of social proof for manipulation.
   """
+  @spec analyze_social_proof_fabrication(term()) :: term()
   def analyze_social_proof_fabrication(_params) do
     Logger.info("[SOCIAL ENGINEERING] Social Proof Fabrication Analysis started")
 
@@ -166,6 +170,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTactics 
   @doc """
   Identify artificial scarcity tactics for urgency manipulation.
   """
+  @spec identify_scarcity_tactics(term()) :: term()
   def identify_scarcity_tactics(_params) do
     Logger.info("[SOCIAL ENGINEERING] Scarcity Tactics Identification started")
 
@@ -203,6 +208,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTactics 
   @doc """
   Detect artificial urgency creation for hasty decision-making.
   """
+  @spec detect_urgency_manipulation(term()) :: term()
   def detect_urgency_manipulation(_params) do
     Logger.info("[SOCIAL ENGINEERING] Urgency Manipulation Detection started")
 
@@ -237,6 +243,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTactics 
   @doc """
   Analyze complex multi-stage social engineering influence campaigns.
   """
+  @spec analyze_multi_stage_campaign(term()) :: term()
   def analyze_multi_stage_campaign(params) do
     Logger.info("[SOCIAL ENGINEERING] Multi-Stage Influence Campaign Analysis started")
 

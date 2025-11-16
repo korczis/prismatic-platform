@@ -12,6 +12,7 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   alias PrismaticWeb.Contexts.EnterpriseAgents
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(params, _session, socket) do
     # Load real agent market intelligence data
     market_intelligence = EnterpriseAgents.get_market_intelligence()
@@ -30,15 +31,18 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, uri, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params, uri)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_market_data", _params, socket) do
     # Reload real agent market intelligence data
     market_intelligence = EnterpriseAgents.get_market_intelligence()
@@ -52,11 +56,13 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_market_report", _params, socket) do
     # Implement export functionality
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_market_analysis", %{"type" => analysis_type}, socket) do
     socket = assign(socket, :analysis_running, true)
 
@@ -66,11 +72,13 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("navigate_to_segment", %{"segment" => segment}, socket) do
     segment_slug = segment |> String.downcase() |> String.replace(" ", "-")
     {:noreply, push_navigate(socket, to: ~p"/enterprise/market/segments/#{segment_slug}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("navigate_to_competitor", %{"competitor" => competitor}, socket) do
     competitor_slug =
       competitor |> String.downcase() |> String.replace(" ", "-") |> String.replace(".", "")
@@ -78,11 +86,13 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
     {:noreply, push_navigate(socket, to: ~p"/enterprise/market/competitors/#{competitor_slug}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("navigate_to_trend", %{"trend" => trend}, socket) do
     trend_slug = trend |> String.downcase() |> String.replace(" ", "-")
     {:noreply, push_navigate(socket, to: ~p"/enterprise/market/trends/#{trend_slug}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("navigate_to_region", %{"region" => region}, socket) do
     region_slug = region |> String.downcase() |> String.replace(" ", "-")
     {:noreply, push_navigate(socket, to: ~p"/enterprise/market/regions/#{region_slug}")}
@@ -971,6 +981,7 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

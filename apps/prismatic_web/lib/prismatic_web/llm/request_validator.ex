@@ -117,6 +117,7 @@ defmodule PrismaticWeb.LLM.RequestValidator do
   """
   @spec validate_message_content(list(map())) ::
           :ok | {:error, :missing_content | :empty_message}
+  @spec validate_message_content(term()) :: :ok | {:error, term()}
   def validate_message_content(messages) do
     case Enum.find_index(messages, &invalid_content?/1) do
       nil ->
@@ -226,6 +227,7 @@ defmodule PrismaticWeb.LLM.RequestValidator do
   """
   @spec validate_options(keyword()) ::
           :ok | {:error, :invalid_max_tokens | :invalid_temperature}
+  @spec validate_options(term()) :: :ok | {:error, term()}
   def validate_options(opts) do
     with :ok <- validate_max_tokens(opts) do
       validate_temperature(opts)

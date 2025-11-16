@@ -178,6 +178,7 @@ defmodule Prismatic.Graph.EntityGraph do
   """
   @spec create_entity(KuzuAdapter.t(), entity_type(), map(), keyword()) ::
           {:ok, entity()} | {:error, term()}
+  @spec create_entity(term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_entity(adapter, entity_type, properties, opts \\ []) do
     entity_id = Keyword.get(opts, :id, generate_entity_id(entity_type))
     now = DateTime.utc_now()
@@ -323,6 +324,7 @@ defmodule Prismatic.Graph.EntityGraph do
   """
   @spec get_entity(KuzuAdapter.t(), entity_id()) ::
           {:ok, entity()} | {:error, :not_found | term()}
+  @spec get_entity(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_entity(adapter, entity_id) do
     case KuzuAdapter.get(adapter, entity_id) do
       {:ok, data} ->
@@ -373,6 +375,7 @@ defmodule Prismatic.Graph.EntityGraph do
   """
   @spec find_shortest_path(KuzuAdapter.t(), entity_id(), entity_id(), keyword()) ::
           {:ok, map()} | {:error, :not_found | term()}
+  @spec find_shortest_path(term(), term(), term(), term()) :: term() | nil
   def find_shortest_path(adapter, from_entity, to_entity, opts \\ []) do
     max_hops = Keyword.get(opts, :max_hops, 5)
     relationship_types = Keyword.get(opts, :relationship_types)
@@ -446,6 +449,7 @@ defmodule Prismatic.Graph.EntityGraph do
   """
   @spec temporal_relationships(KuzuAdapter.t(), entity_id(), Date.t(), Date.t()) ::
           {:ok, [relationship()]} | {:error, term()}
+  @spec temporal_relationships(term(), term(), term(), term()) :: term()
   def temporal_relationships(adapter, entity_id, from_date, to_date) do
     cypher = """
     MATCH (e {_key: $entity_id})-[r]-(other)
@@ -497,6 +501,7 @@ defmodule Prismatic.Graph.EntityGraph do
   """
   @spec find_connections(KuzuAdapter.t(), entity_id(), keyword()) ::
           {:ok, [entity()]} | {:error, term()}
+  @spec find_connections(term(), term(), term()) :: term() | nil
   def find_connections(adapter, entity_id, opts \\ []) do
     max_hops = Keyword.get(opts, :max_hops, 2)
     relationship_types = Keyword.get(opts, :relationship_types)
@@ -558,6 +563,7 @@ defmodule Prismatic.Graph.EntityGraph do
   """
   @spec update_entity(KuzuAdapter.t(), entity_id(), map()) ::
           {:ok, entity()} | {:error, term()}
+  @spec update_entity(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_entity(adapter, entity_id, updates) do
     with {:ok, entity} <- get_entity(adapter, entity_id) do
       updated_properties =
@@ -782,6 +788,7 @@ defmodule Prismatic.Graph.EntityGraph do
   defmodule UUID do
     @moduledoc false
 
+    @spec uuid4() :: term()
     def uuid4 do
       <<u0::32, u1::16, _::4, u2::12, _::2, u3::14, u4::48>> = :crypto.strong_rand_bytes(16)
 

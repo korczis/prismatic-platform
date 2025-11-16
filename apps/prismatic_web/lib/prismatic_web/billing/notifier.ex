@@ -43,6 +43,7 @@ defmodule PrismaticWeb.Billing.Notifier do
       {:ok, %Swoosh.Email{}}
 
   """
+  @spec trial_ending_email(term()) :: term()
   def trial_ending_email(%Subscription{} = subscription) do
     with {:ok, tenant} <- get_tenant_for_subscription(subscription),
          {:ok, days_remaining} <- calculate_days_remaining(subscription),
@@ -104,6 +105,7 @@ defmodule PrismaticWeb.Billing.Notifier do
     - `{:error, reason}` - Failed to send email
 
   """
+  @spec payment_failed_email(term()) :: term()
   def payment_failed_email(%Subscription{} = subscription) do
     with {:ok, tenant} <- get_tenant_for_subscription(subscription),
          {:ok, email} <- build_payment_failed_email(subscription, tenant),

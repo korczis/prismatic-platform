@@ -122,18 +122,22 @@ defmodule Prismatic.Modalities.Decay do
   @spec apply(decay_type(), float(), non_neg_integer(), decay_params()) :: float()
   def apply(type, initial_value, elapsed_seconds, params)
 
+  @spec apply(term(), term(), term(), term()) :: term()
   def apply(:exponential, initial_value, elapsed_seconds, %{half_life: half_life}) do
     exponential(initial_value, elapsed_seconds, half_life)
   end
 
+  @spec apply(term(), term(), term(), term()) :: term()
   def apply(:linear, initial_value, elapsed_seconds, %{rate: rate}) do
     linear(initial_value, elapsed_seconds, rate)
   end
 
+  @spec apply(term(), term(), term(), term(), term()) :: term()
   def apply(:step, initial_value, elapsed_seconds, %{interval: interval, step_factor: step_factor}) do
     step(initial_value, elapsed_seconds, interval, step_factor)
   end
 
+  @spec apply(term(), term(), term(), term(), term()) :: term()
   def apply(:logistic, initial_value, elapsed_seconds, %{midpoint: midpoint, steepness: steepness}) do
     logistic(initial_value, elapsed_seconds, midpoint, steepness)
   end

@@ -8,6 +8,7 @@ defmodule PrismaticWeb.Deploy do
   alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.Deployment
 
+  @spec list_deployments(term()) :: list()
   def list_deployments(opts \\ []) do
     limit = Keyword.get(opts, :limit, 50)
 
@@ -19,10 +20,12 @@ defmodule PrismaticWeb.Deploy do
 
   def get_deployment!(id), do: Repo.get!(Deployment, id)
 
+  @spec get_deployment_by_deployment_id(term()) :: {:ok, term()} | {:error, term()}
   def get_deployment_by_deployment_id(deployment_id) do
     Repo.get_by(Deployment, deployment_id: deployment_id)
   end
 
+  @spec create_deployment(term()) :: {:ok, term()} | {:error, term()}
   def create_deployment(attrs \\ %{}) do
     %Deployment{}
     |> Map.merge(attrs)
@@ -30,12 +33,14 @@ defmodule PrismaticWeb.Deploy do
     |> Repo.insert()
   end
 
+  @spec update_deployment(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_deployment(%Deployment{} = deployment, attrs) do
     deployment
     |> Deployment.complete_changeset(attrs)
     |> Repo.update()
   end
 
+  @spec get_current_version() :: {:ok, term()} | {:error, term()}
   def get_current_version do
     case get_latest_successful_deployment() do
       %Deployment{version: version} -> version
@@ -43,6 +48,7 @@ defmodule PrismaticWeb.Deploy do
     end
   end
 
+  @spec get_latest_successful_deployment() :: {:ok, term()} | {:error, term()}
   def get_latest_successful_deployment do
     Deployment
     |> where([d], d.status == "success")
@@ -51,6 +57,7 @@ defmodule PrismaticWeb.Deploy do
     |> Repo.one()
   end
 
+  @spec trigger_rollback(term()) :: term()
   def trigger_rollback(target_version) do
     current_version = get_current_version()
 
@@ -80,6 +87,7 @@ defmodule PrismaticWeb.Deploy do
     end
   end
 
+  @spec get_pipeline_status() :: {:ok, term()} | {:error, term()}
   def get_pipeline_status do
     latest = get_latest_deployment()
 

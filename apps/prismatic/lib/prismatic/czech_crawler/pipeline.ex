@@ -22,6 +22,7 @@ defmodule Prismatic.CzechCrawler.Pipeline do
   @doc """
   Trigger discovery for all configured sources.
   """
+  @spec trigger_discovery() :: term()
   def trigger_discovery do
     sources = Sources.get_sources_needing_update()
 
@@ -37,6 +38,7 @@ defmodule Prismatic.CzechCrawler.Pipeline do
   @doc """
   Trigger discovery for a specific source.
   """
+  @spec trigger_source_discovery(term(), term()) :: term()
   def trigger_source_discovery(source_name, endpoint \\ "updates") do
     case Sources.get_config(source_name) do
       {:ok, _source_config} ->
@@ -63,6 +65,7 @@ defmodule Prismatic.CzechCrawler.Pipeline do
   @doc """
   Get pipeline statistics and health.
   """
+  @spec get_pipeline_stats() :: {:ok, term()} | {:error, term()}
   def get_pipeline_stats do
     with {:ok, discovery_stats} <- get_queue_stats(:discovery),
          {:ok, extraction_stats} <- get_queue_stats(:extraction),
@@ -90,6 +93,7 @@ defmodule Prismatic.CzechCrawler.Pipeline do
   @doc """
   Get data from storage with unified interface.
   """
+  @spec get_data(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_data(key, adapter \\ :cache) do
     case PrismaticStorage.get(adapter, key) do
       {:ok, data} -> {:ok, data}
@@ -101,6 +105,7 @@ defmodule Prismatic.CzechCrawler.Pipeline do
   @doc """
   Store data across multiple adapters.
   """
+  @spec store_data(term(), term(), term()) :: term()
   def store_data(key, data, adapters \\ [:database, :cache]) do
     results =
       Enum.map(adapters, fn adapter ->
@@ -122,6 +127,7 @@ defmodule Prismatic.CzechCrawler.Pipeline do
   @doc """
   Search processed data.
   """
+  @spec search_data(term(), term()) :: term()
   def search_data(query, options \\ []) do
     search_adapter = Keyword.get(options, :adapter, :search)
 
@@ -134,6 +140,7 @@ defmodule Prismatic.CzechCrawler.Pipeline do
   @doc """
   Get evidence records by source.
   """
+  @spec get_evidence_by_source(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_evidence_by_source(source_name, options \\ []) do
     limit = Keyword.get(options, :limit, 100)
     offset = Keyword.get(options, :offset, 0)
@@ -164,6 +171,7 @@ defmodule Prismatic.CzechCrawler.Pipeline do
   @doc """
   Monitor pipeline performance.
   """
+  @spec monitor_pipeline() :: term()
   def monitor_pipeline do
     with {:ok, stats} <- get_pipeline_stats() do
       health = stats.pipeline_health

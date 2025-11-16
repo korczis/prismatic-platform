@@ -35,6 +35,7 @@ defmodule Prismatic.IntelligenceSupervisor do
   @doc """
   Starts the intelligence supervision tree.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -96,6 +97,7 @@ defmodule Prismatic.IntelligenceSupervisor do
   @doc """
   Gets the status of all circuit breakers in the supervision tree.
   """
+  @spec circuit_breaker_status() :: term()
   def circuit_breaker_status do
     services = [
       :blackboard_service,
@@ -122,6 +124,7 @@ defmodule Prismatic.IntelligenceSupervisor do
 
   Useful for manual recovery or testing.
   """
+  @spec reset_all_circuit_breakers() :: term()
   def reset_all_circuit_breakers do
     services = [
       :blackboard_service,

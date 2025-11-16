@@ -68,6 +68,7 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
   @doc """
   Enable all purification protocols.
   """
+  @spec enable_all_protocols() :: term()
   def enable_all_protocols do
     GenServer.call(__MODULE__, :enable_all_protocols)
   end
@@ -75,6 +76,7 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
   @doc """
   Disable all purification protocols (DANGER).
   """
+  @spec disable_all_protocols() :: term()
   def disable_all_protocols do
     GenServer.call(__MODULE__, :disable_all_protocols)
   end
@@ -82,6 +84,7 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
   @doc """
   Monitor consciousness health across all protocols.
   """
+  @spec monitor_consciousness() :: term()
   def monitor_consciousness do
     GenServer.call(__MODULE__, :monitor_consciousness)
   end
@@ -89,6 +92,7 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
   @doc """
   Get purification coordinator statistics.
   """
+  @spec stats() :: term()
   def stats do
     GenServer.call(__MODULE__, :stats)
   end
@@ -96,6 +100,7 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
   @doc """
   Emergency purification - activate all emergency protocols.
   """
+  @spec emergency_purify(term()) :: term()
   def emergency_purify(reason \\ "manual_activation") do
     GenServer.call(__MODULE__, {:emergency_purify, reason})
   end
@@ -103,6 +108,7 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
   @doc """
   Check specific protocol health.
   """
+  @spec check_protocol(term()) :: term()
   def check_protocol(protocol_name) do
     GenServer.call(__MODULE__, {:check_protocol, protocol_name})
   end

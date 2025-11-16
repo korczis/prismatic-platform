@@ -2,6 +2,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.GraphComponent do
   use PrismaticIrPvmWebWeb, :live_component
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="workflow-graph-container">
@@ -100,6 +101,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.GraphComponent do
   end
 
   @impl true
+  @spec update(term(), term()) :: term()
   def update(assigns, socket) do
     {:ok,
      socket
@@ -109,6 +111,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.GraphComponent do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("node_clicked", %{"node_id" => node_id}, socket) do
     workflow = socket.assigns.workflow
     node = Enum.find(workflow.nodes, fn n -> n["id"] == node_id end)
@@ -120,17 +123,20 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.GraphComponent do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term(), term()) :: term()
   def handle_event("node_dragged", %{"node_id" => _node_id, "x" => _x, "y" => _y}, socket) do
     # Could store node positions in metadata for persistence
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reset_view", _params, socket) do
     {:noreply, push_event(socket, "update_graph", socket.assigns.graph_data)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_graph", _params, socket) do
     # Could implement SVG to PNG export
     {:noreply, put_flash(socket, :info, "Export feature coming soon")}

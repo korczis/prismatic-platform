@@ -5,6 +5,7 @@ defmodule PrismaticWeb.LegalCasesLive do
   import PrismaticWeb.Components.PageHeader
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -14,6 +15,7 @@ defmodule PrismaticWeb.LegalCasesLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
@@ -25,6 +27,7 @@ defmodule PrismaticWeb.LegalCasesLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <.page_header title={@page_title} subtitle={@page_subtitle} />
@@ -160,6 +163,7 @@ defmodule PrismaticWeb.LegalCasesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_by_status", %{"value" => status}, socket) do
     filters = Map.put(socket.assigns.filters, :status, status)
     cases = filter_cases(get_legal_cases(), filters)
@@ -170,6 +174,7 @@ defmodule PrismaticWeb.LegalCasesLive do
      |> assign(:cases, cases)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_by_type", %{"value" => type}, socket) do
     filters = Map.put(socket.assigns.filters, :type, type)
     cases = filter_cases(get_legal_cases(), filters)
@@ -180,11 +185,13 @@ defmodule PrismaticWeb.LegalCasesLive do
      |> assign(:cases, cases)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("view_case", %{"id" => case_id}, socket) do
     # Navigate to case details or show modal
     {:noreply, push_navigate(socket, to: ~p"/legal/cases/#{case_id}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("new_case", _params, socket) do
     # Navigate to new case form
     {:noreply, push_navigate(socket, to: ~p"/legal/cases/new")}

@@ -78,6 +78,7 @@ defmodule Prismatic.Reasoning.DeductiveReasoner do
   """
   @spec deduce_from_premises(module(), [binary()]) ::
           {:ok, [Node.t()]} | {:error, term()}
+  @spec deduce_from_premises(term(), term()) :: term()
   def deduce_from_premises(store, premise_ids) when is_list(premise_ids) do
     # Get all premise nodes
     premises =

@@ -59,6 +59,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   @doc """
   Gets a cached entity by cache_key.
   """
+  @spec show_by_key(term(), term()) :: term()
   def show_by_key(conn, %{"cache_key" => cache_key}) do
     track_access = Map.get(conn.params, "track_access", "true") == "true"
 
@@ -91,6 +92,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   @doc """
   Upserts a cached entity (create or update based on cache_key).
   """
+  @spec upsert(term(), term()) :: term()
   def upsert(conn, %{"cached_entity" => entity_params}) do
     case CzechLegalCache.upsert_cached_entity(entity_params) do
       {:ok, entity} ->
@@ -149,6 +151,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   - limit: Maximum results (default: 100)
   - offset: Pagination offset (default: 0)
   """
+  @spec search(term(), term()) :: term()
   def search(conn, %{"q" => query} = params) do
     opts = [
       limit: parse_int(params["limit"], 100),
@@ -166,6 +169,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
     })
   end
 
+  @spec search(term(), term()) :: term()
   def search(conn, _params) do
     conn
     |> put_status(:bad_request)
@@ -175,6 +179,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   @doc """
   Gets cache statistics.
   """
+  @spec statistics(term(), term()) :: term()
   def statistics(conn, _params) do
     stats = CzechLegalCache.get_statistics()
     json(conn, %{data: stats})
@@ -186,6 +191,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   Query parameters:
   - limit: Number of results (default: 10)
   """
+  @spec top_accessed(term(), term()) :: term()
   def top_accessed(conn, params) do
     limit = parse_int(params["limit"], 10)
     entities = CzechLegalCache.get_top_accessed(limit)
@@ -202,6 +208,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   Query parameters:
   - limit: Number of results (default: 10)
   """
+  @spec recently_accessed(term(), term()) :: term()
   def recently_accessed(conn, params) do
     limit = parse_int(params["limit"], 10)
     entities = CzechLegalCache.get_recently_accessed(limit)
@@ -215,6 +222,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   @doc """
   Evicts expired cache entries.
   """
+  @spec evict_expired(term(), term()) :: term()
   def evict_expired(conn, _params) do
     {count, _} = CzechLegalCache.evict_expired()
 
@@ -234,6 +242,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   - priority: Priority level to evict (default: cold)
   - limit: Maximum entries to evict (default: 1000)
   """
+  @spec evict_stale(term(), term()) :: term()
   def evict_stale(conn, params) do
     opts = [
       days: parse_int(params["days"], 30),
@@ -259,6 +268,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   @doc """
   Auto-promotes frequently accessed entries to higher priority.
   """
+  @spec auto_promote(term(), term()) :: term()
   def auto_promote(conn, _params) do
     count = CzechLegalCache.auto_promote_hot_entries()
 
@@ -276,6 +286,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   Body parameters:
   - priority: New priority level (hot, warm, cold)
   """
+  @spec promote(term(), term(), term()) :: term()
   def promote(conn, %{"id" => id, "priority" => new_priority}) do
     case CzechLegalCache.get_cached_entity(id) do
       nil ->
@@ -292,6 +303,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
     end
   end
 
+  @spec promote(term(), term()) :: term()
   def promote(conn, _params) do
     conn
     |> put_status(:bad_request)
@@ -308,6 +320,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   - verification_score: Verification score (optional)
   - expires_at: Expiration timestamp (optional)
   """
+  @spec refresh(term(), term()) :: term()
   def refresh(conn, %{"id" => id} = params) do
     case CzechLegalCache.get_cached_entity(id) do
       nil ->

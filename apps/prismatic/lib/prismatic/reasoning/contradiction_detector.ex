@@ -109,6 +109,7 @@ defmodule Prismatic.Reasoning.ContradictionDetector do
   """
   @spec detect_mutual_contradictions(module()) ::
           {:ok, [contradiction()]} | {:error, term()}
+  @spec detect_mutual_contradictions(term()) :: term()
   def detect_mutual_contradictions(store) do
     case store.list_nodes() do
       {:ok, nodes} ->
@@ -135,6 +136,7 @@ defmodule Prismatic.Reasoning.ContradictionDetector do
   """
   @spec detect_confidence_conflicts(module(), float()) ::
           {:ok, [contradiction()]} | {:error, term()}
+  @spec detect_confidence_conflicts(term(), term()) :: term()
   def detect_confidence_conflicts(store, threshold \\ @high_confidence_threshold) do
     with {:ok, nodes} <- store.list_nodes() do
       high_confidence_nodes =

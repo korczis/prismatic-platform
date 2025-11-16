@@ -78,6 +78,7 @@ defmodule PrismaticClaude.Replay.Aggregator do
   """
   @spec generate_society_report(society_id()) ::
           {:ok, report()} | {:error, :not_found | term()}
+  @spec generate_society_report(term()) :: term()
   def generate_society_report(society_id) do
     Logger.info("Generating society report for: #{society_id}")
 

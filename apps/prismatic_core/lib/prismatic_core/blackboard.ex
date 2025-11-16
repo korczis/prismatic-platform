@@ -42,6 +42,7 @@ defmodule Prismatic.Blackboard do
   @doc """
   Child specification for supervision tree.
   """
+  @spec child_spec(term()) :: term()
   def child_spec(opts) do
     %{
       id: __MODULE__,
@@ -341,6 +342,7 @@ defmodule Prismatic.Blackboard do
     end
   end
 
+  @spec get_frame(term()) :: {:ok, term()} | {:error, term()}
   def get_frame(_invalid_frame_id) do
     nil  # Handle nil, atom, or other invalid inputs gracefully
   end

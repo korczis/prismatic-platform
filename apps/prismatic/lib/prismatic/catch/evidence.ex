@@ -52,6 +52,7 @@ defmodule Prismatic.Catch.Evidence do
   - meta (arbitrary metadata map)
   - extracted_text (populated by background job)
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(evidence, attrs) do
     evidence
     |> cast(attrs, [

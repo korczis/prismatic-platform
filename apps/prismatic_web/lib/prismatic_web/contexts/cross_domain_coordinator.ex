@@ -46,6 +46,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
   @doc """
   Starts the CrossDomainCoordinator GenServer.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -84,6 +85,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
   @spec coordinate_intelligence_storage(map(), keyword()) ::
           {:ok, %{canonical_id: String.t(), backends_updated: [atom()]}}
           | {:error, term()}
+  @spec coordinate_intelligence_storage(term(), term()) :: term()
   def coordinate_intelligence_storage(osint_data, opts \\ []) do
     GenServer.call(__MODULE__, {:coordinate_intelligence, osint_data, opts})
   end
@@ -121,6 +123,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
   @spec coordinate_enterprise_analytics(map(), keyword()) ::
           {:ok, %{canonical_id: String.t(), dashboard_updated: boolean()}}
           | {:error, term()}
+  @spec coordinate_enterprise_analytics(term(), term()) :: term()
   def coordinate_enterprise_analytics(business_data, opts \\ []) do
     GenServer.call(__MODULE__, {:coordinate_enterprise, business_data, opts})
   end
@@ -156,6 +159,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
   @spec coordinate_legal_intelligence(map(), keyword()) ::
           {:ok, %{canonical_id: String.t(), intelligence_correlated: boolean()}}
           | {:error, term()}
+  @spec coordinate_legal_intelligence(term(), term()) :: term()
   def coordinate_legal_intelligence(case_data, opts \\ []) do
     GenServer.call(__MODULE__, {:coordinate_legal, case_data, opts})
   end
@@ -182,6 +186,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
   @spec coordinate_ai_memory(map(), keyword()) ::
           {:ok, %{canonical_id: String.t(), memory_persisted: boolean()}}
           | {:error, term()}
+  @spec coordinate_ai_memory(term(), term()) :: term()
   def coordinate_ai_memory(agent_data, opts \\ []) do
     GenServer.call(__MODULE__, {:coordinate_ai_memory, agent_data, opts})
   end

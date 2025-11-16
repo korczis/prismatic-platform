@@ -43,6 +43,7 @@ defmodule PrismaticWeb.AuthHealthController do
 
   Returns 200 if healthy, 503 if degraded.
   """
+  @spec auth_health(term(), term()) :: term()
   def auth_health(conn, _params) do
     health_data = %{
       cache: check_cache_health(),
@@ -70,6 +71,7 @@ defmodule PrismaticWeb.AuthHealthController do
   @doc """
   Cache subsystem health check.
   """
+  @spec cache_health(term(), term()) :: term()
   def cache_health(conn, _params) do
     health = check_cache_health()
     http_status = health_to_http_status(health.status)
@@ -89,6 +91,7 @@ defmodule PrismaticWeb.AuthHealthController do
   @doc """
   Token cleanup subsystem health check.
   """
+  @spec cleanup_health(term(), term()) :: term()
   def cleanup_health(conn, _params) do
     health = check_cleanup_health()
     http_status = health_to_http_status(health.status)
@@ -108,6 +111,7 @@ defmodule PrismaticWeb.AuthHealthController do
   @doc """
   Rate limiting subsystem health check.
   """
+  @spec rate_limit_health(term(), term()) :: term()
   def rate_limit_health(conn, _params) do
     health = check_rate_limit_health()
     http_status = health_to_http_status(health.status)
@@ -127,6 +131,7 @@ defmodule PrismaticWeb.AuthHealthController do
   @doc """
   Account lockout subsystem health check.
   """
+  @spec lockout_health(term(), term()) :: term()
   def lockout_health(conn, _params) do
     health = check_lockout_health()
     http_status = health_to_http_status(health.status)

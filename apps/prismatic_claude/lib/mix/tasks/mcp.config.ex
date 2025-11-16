@@ -27,6 +27,7 @@ defmodule Mix.Tasks.Mcp.Config do
   @shortdoc "Manage MCP configuration"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Mix.Task.run("app.start")
 

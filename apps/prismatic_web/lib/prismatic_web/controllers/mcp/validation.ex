@@ -19,6 +19,7 @@ defmodule PrismaticWeb.MCP.Validation do
         use PrismaticWeb, :controller
         import PrismaticWeb.MCP.Validation
 
+        @spec some_action(term(), term()) :: term()
         def some_action(conn, params) do
           with {:ok, priority} <- validate_priority(params["priority"]),
                {:ok, opts} <- build_query_opts(params) do
@@ -64,6 +65,7 @@ defmodule PrismaticWeb.MCP.Validation do
   """
   def parse_priority(nil), do: {:ok, :normal}
 
+  @spec parse_priority(term()) :: term()
   def parse_priority(priority) when is_binary(priority) do
     case priority do
       "low" -> {:ok, :low}
@@ -93,6 +95,7 @@ defmodule PrismaticWeb.MCP.Validation do
   """
   def parse_order_by(nil), do: {:ok, :created_at}
 
+  @spec parse_order_by(term()) :: term()
   def parse_order_by(field) when is_binary(field) do
     case field do
       "created_at" -> {:ok, :created_at}
@@ -122,6 +125,7 @@ defmodule PrismaticWeb.MCP.Validation do
   """
   def parse_scope(nil), do: {:ok, :all}
 
+  @spec parse_scope(term()) :: term()
   def parse_scope(scope) when is_binary(scope) do
     case scope do
       "all" -> {:ok, :all}
@@ -150,6 +154,7 @@ defmodule PrismaticWeb.MCP.Validation do
   """
   def parse_detail(nil), do: {:ok, :normal}
 
+  @spec parse_detail(term()) :: term()
   def parse_detail(detail) when is_binary(detail) do
     case detail do
       "minimal" -> {:ok, :minimal}
@@ -176,6 +181,7 @@ defmodule PrismaticWeb.MCP.Validation do
   """
   def parse_message_type(nil), do: {:ok, :system}
 
+  @spec parse_message_type(term()) :: term()
   def parse_message_type(type) when is_binary(type) do
     case type do
       "system" -> {:ok, :system}
@@ -206,6 +212,7 @@ defmodule PrismaticWeb.MCP.Validation do
   """
   def validate_priority(nil), do: {:ok, :normal}
 
+  @spec validate_priority(term()) :: :ok | {:error, term()}
   def validate_priority(priority) when is_binary(priority) do
     if priority in ["low", "normal", "high", "critical"] do
       {:ok, String.to_existing_atom(priority)}
@@ -229,6 +236,7 @@ defmodule PrismaticWeb.MCP.Validation do
       iex> validate_topic("invalid")
       {:error, "Topic must start with 'mcp:'"}
   """
+  @spec validate_topic(term()) :: :ok | {:error, term()}
   def validate_topic(topic) when is_binary(topic) do
     if String.starts_with?(topic, "mcp:") do
       {:ok, topic}
@@ -252,6 +260,7 @@ defmodule PrismaticWeb.MCP.Validation do
       iex> validate_instance_id("invalid")
       {:error, "Invalid instance_id format"}
   """
+  @spec validate_instance_id(term()) :: :ok | {:error, term()}
   def validate_instance_id(instance_id) when is_binary(instance_id) do
     if String.starts_with?(instance_id, "mcp_instance_") do
       {:ok, instance_id}
@@ -275,6 +284,7 @@ defmodule PrismaticWeb.MCP.Validation do
       iex> validate_handshake_params(%{"name" => ""})
       {:error, :missing_name}
   """
+  @spec validate_handshake_params(term()) :: :ok | {:error, term()}
   def validate_handshake_params(params) do
     cond do
       not is_binary(params["name"]) or String.trim(params["name"]) == "" ->
@@ -303,6 +313,7 @@ defmodule PrismaticWeb.MCP.Validation do
       iex> build_blackboard_opts(%{"priority" => "high", "ttl" => 300})
       [priority: :high, ttl: 300]
   """
+  @spec build_blackboard_opts(term()) :: term()
   def build_blackboard_opts(params) do
     []
     |> maybe_add_opt(:priority, params["priority"], &parse_priority_value/1)
@@ -321,6 +332,7 @@ defmodule PrismaticWeb.MCP.Validation do
       iex> build_query_opts(%{"priority" => "high", "limit" => 50})
       [priority: :high, limit: 50]
   """
+  @spec build_query_opts(term()) :: term()
   def build_query_opts(params) do
     []
     |> maybe_add_opt(:priority, params["priority"], &parse_priority_value/1)
@@ -340,6 +352,7 @@ defmodule PrismaticWeb.MCP.Validation do
       iex> build_agent_invoke_opts(%{"priority" => "high", "timeout" => 5000})
       [priority: :high, timeout: 5000]
   """
+  @spec build_agent_invoke_opts(term()) :: term()
   def build_agent_invoke_opts(params) do
     []
     |> maybe_add_opt(:priority, params["priority"], &parse_priority_value/1)
@@ -358,6 +371,7 @@ defmodule PrismaticWeb.MCP.Validation do
       iex> build_pubsub_event(%{"event_type" => "test", "data" => %{}})
       {:ok, %{event_type: "test", data: %{}, timestamp: ~U[...], source: "unknown"}}
   """
+  @spec build_pubsub_event(term()) :: term()
   def build_pubsub_event(params) do
     {:ok,
      %{

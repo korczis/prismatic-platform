@@ -28,11 +28,13 @@ defmodule PrismaticWeb.CzechLegal.Schema.CachedEntity do
 
   Delegates to create_changeset for consistency.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(entity, attrs) do
     create_changeset(entity, attrs)
   end
 
   @doc false
+  @spec create_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(entity, attrs) do
     entity
     |> cast(attrs, [:cache_key, :entity_type, :entity_data, :data, :access_count, :last_accessed, :ttl, :priority])
@@ -41,6 +43,7 @@ defmodule PrismaticWeb.CzechLegal.Schema.CachedEntity do
   end
 
   @doc false
+  @spec update_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_changeset(entity, attrs) do
     entity
     |> cast(attrs, [:entity_data, :access_count, :last_accessed, :priority])
@@ -48,6 +51,7 @@ defmodule PrismaticWeb.CzechLegal.Schema.CachedEntity do
   end
 
   @doc false
+  @spec access_changeset(term(), term()) :: term()
   def access_changeset(entity, attrs) do
     entity
     |> cast(attrs, [:access_count, :last_accessed])
@@ -55,6 +59,7 @@ defmodule PrismaticWeb.CzechLegal.Schema.CachedEntity do
   end
 
   @doc false
+  @spec promote_priority_changeset(term(), term()) :: term()
   def promote_priority_changeset(entity, attrs) do
     entity
     |> cast(attrs, [:priority])

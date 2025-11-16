@@ -38,6 +38,7 @@ defmodule PrismaticWeb.Schemas.ValidationSession do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(session, attrs) do
     session
     |> cast(attrs, [
@@ -65,6 +66,7 @@ defmodule PrismaticWeb.Schemas.ValidationSession do
   @doc """
   Creates a changeset for a new validation session.
   """
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     attrs_with_defaults =
       attrs
@@ -78,6 +80,7 @@ defmodule PrismaticWeb.Schemas.ValidationSession do
   @doc """
   Updates session progress when requests are completed.
   """
+  @spec update_progress_changeset(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_progress_changeset(session, completed_count, failed_count) do
     total_processed = completed_count + failed_count
 
@@ -100,6 +103,7 @@ defmodule PrismaticWeb.Schemas.ValidationSession do
   @doc """
   Starts a validation session.
   """
+  @spec start_session_changeset(term()) :: {:ok, pid()} | {:error, term()}
   def start_session_changeset(session) do
     changeset(session, %{
       status: :running,
@@ -110,6 +114,7 @@ defmodule PrismaticWeb.Schemas.ValidationSession do
   @doc """
   Completes a validation session.
   """
+  @spec complete_session_changeset(term(), term()) :: term()
   def complete_session_changeset(session, final_metadata \\ %{}) do
     updated_metadata = Map.merge(session.session_metadata || %{}, final_metadata)
 
@@ -123,6 +128,7 @@ defmodule PrismaticWeb.Schemas.ValidationSession do
   @doc """
   Fails a validation session with error information.
   """
+  @spec fail_session_changeset(term(), term()) :: term()
   def fail_session_changeset(session, error_reason) do
     metadata = Map.put(session.session_metadata || %{}, :error, error_reason)
 

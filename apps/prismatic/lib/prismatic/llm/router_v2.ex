@@ -259,6 +259,7 @@ defmodule Prismatic.LLM.RouterV2 do
   ## Hot Code Upgrade Support
 
   @impl GenServer
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.0.0", old_state, _extra) do
     # Upgrade from v1 to v2 - add hysteresis state
     Logger.info("[RouterV2] Upgrading from v1.0.0 to v#{@vsn}")
@@ -294,6 +295,7 @@ defmodule Prismatic.LLM.RouterV2 do
     {:ok, new_state}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("2.0.0", old_state, _extra) do
     # Upgrade from v2.0.0 to v2.1.0 - add circuit breaker and exponential backoff
     Logger.info("[RouterV2] Upgrading from v2.0.0 to v#{@vsn}")
@@ -326,6 +328,7 @@ defmodule Prismatic.LLM.RouterV2 do
     {:ok, new_state}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change(old_vsn, state, _extra) do
     Logger.warning("[RouterV2] Unknown version upgrade from #{old_vsn}")
     {:ok, state}

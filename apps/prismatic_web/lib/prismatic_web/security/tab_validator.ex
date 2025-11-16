@@ -235,6 +235,7 @@ defmodule PrismaticWeb.Security.TabValidator do
     end
   end
 
+  @spec validate_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_with_fallback(_, default_tab) when is_atom(default_tab), do: default_tab
 
   @doc """

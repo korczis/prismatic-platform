@@ -33,6 +33,7 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
 
   def init(opts), do: opts
 
+  @spec call(term(), term()) :: term()
   def call(conn, _opts) do
     config = Application.get_env(:prismatic_web, :security, [])
 

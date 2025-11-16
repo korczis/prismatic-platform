@@ -154,6 +154,7 @@ defmodule PrismaticWeb.MCPProtocolController do
     ]
   )
 
+  @spec describe(term(), term()) :: term()
   def describe(conn, _params) do
     with_telemetry(:describe, %{caller: get_caller_info(conn)}, fn ->
       try do
@@ -240,6 +241,7 @@ defmodule PrismaticWeb.MCPProtocolController do
     ]
   )
 
+  @spec state(term(), term()) :: term()
   def state(conn, params) do
     with_telemetry(:state, %{caller: get_caller_info(conn)}, fn ->
       try do
@@ -321,6 +323,7 @@ defmodule PrismaticWeb.MCPProtocolController do
     ]
   )
 
+  @spec tools(term(), term()) :: term()
   def tools(conn, _params) do
     with_telemetry(:tools, %{caller: get_caller_info(conn)}, fn ->
       try do
@@ -404,6 +407,7 @@ defmodule PrismaticWeb.MCPProtocolController do
     ]
   )
 
+  @spec exec(term(), term()) :: term()
   def exec(conn, params) do
     execution_id = generate_execution_id()
 
@@ -533,6 +537,7 @@ defmodule PrismaticWeb.MCPProtocolController do
     ]
   )
 
+  @spec events(term(), term()) :: term()
   def events(conn, params) do
     client_id = generate_client_id()
     last_event_id = get_last_event_id(conn)
@@ -685,6 +690,7 @@ defmodule PrismaticWeb.MCPProtocolController do
     ]
   )
 
+  @spec jsonrpc(term(), term()) :: term()
   def jsonrpc(conn, params) do
     with_telemetry(:jsonrpc, %{caller: get_caller_info(conn)}, fn ->
       try do

@@ -57,6 +57,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
   attr :show_insights, :boolean, default: true, doc: "Show LLM-powered insights"
   attr :class, :string, default: "", doc: "Additional CSS classes"
 
+  @spec investigations_table(term()) :: term()
   def investigations_table(assigns) do
     assigns = assign_derived_values(assigns)
 

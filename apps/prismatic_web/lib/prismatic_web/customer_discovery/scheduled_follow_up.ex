@@ -89,6 +89,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ScheduledFollowUp do
   - max_retries (default: 3)
   - execution_result
   """
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     %__MODULE__{}
     |> cast(attrs, [
@@ -121,6 +122,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ScheduledFollowUp do
 
   Records execution timestamp and result details.
   """
+  @spec execute_changeset(term(), term()) :: term()
   def execute_changeset(follow_up, execution_result) do
     follow_up
     |> cast(%{}, [])
@@ -135,6 +137,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ScheduledFollowUp do
 
   Records failure reason and increments retry count.
   """
+  @spec fail_changeset(term(), term()) :: term()
   def fail_changeset(follow_up, error_message) do
     new_retry_count = follow_up.retry_count + 1
 
@@ -158,6 +161,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ScheduledFollowUp do
 
   Records cancellation reason and timestamp.
   """
+  @spec cancel_changeset(term(), term()) :: term()
   def cancel_changeset(follow_up, reason) do
     follow_up
     |> cast(%{}, [])
@@ -172,6 +176,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ScheduledFollowUp do
 
   Updates scheduled_at timestamp, resets retry count, and sets status to pending.
   """
+  @spec reschedule_changeset(term(), term()) :: term()
   def reschedule_changeset(follow_up, new_scheduled_at) do
     follow_up
     |> cast(%{}, [])

@@ -111,6 +111,7 @@ defmodule PrismaticWeb.MCPBlackboardController do
         }
       }
   """
+  @spec blackboard_put(term(), term()) :: term()
   def blackboard_put(conn, params) do
     frame = params["frame"]
     key = params["key"]
@@ -173,6 +174,7 @@ defmodule PrismaticWeb.MCPBlackboardController do
         }
       }
   """
+  @spec blackboard_get(term(), term()) :: term()
   def blackboard_get(conn, params) do
     frame = params["frame"]
     key = params["key"]
@@ -265,6 +267,7 @@ defmodule PrismaticWeb.MCPBlackboardController do
     ]
   )
 
+  @spec blackboard_query(term(), term()) :: term()
   def blackboard_query(conn, params) do
     frame = params["frame"]
 
@@ -313,6 +316,7 @@ defmodule PrismaticWeb.MCPBlackboardController do
         "memory_kb": 256
       }
   """
+  @spec health(term(), term()) :: term()
   def health(conn, _params) do
     with_telemetry(:blackboard_health, %{}, fn ->
       try do

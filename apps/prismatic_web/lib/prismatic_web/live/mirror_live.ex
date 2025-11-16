@@ -35,6 +35,7 @@ defmodule PrismaticWeb.MirrorLive do
   # ============================================================================
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to mirror events
@@ -64,6 +65,7 @@ defmodule PrismaticWeb.MirrorLive do
   # ============================================================================
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_chaos_config", params, socket) do
     chaos_config = %{
       delay_ms: parse_integer(params["delay_ms"], 0),
@@ -77,21 +79,25 @@ defmodule PrismaticWeb.MirrorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_protocol", %{"protocol" => protocol}, socket) do
     {:noreply, assign(socket, :selected_protocol, protocol)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_auto_scroll", _params, socket) do
     {:noreply, assign(socket, :auto_scroll, !socket.assigns.auto_scroll)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_events", _params, socket) do
     {:noreply, assign(socket, :recent_events, [])}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("test_http", params, socket) do
     # Trigger HTTP echo test
     case test_http_echo(socket.assigns.chaos_config, params) do
@@ -106,6 +112,7 @@ defmodule PrismaticWeb.MirrorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("test_websocket", params, socket) do
     session_id = params["session_id"] || generate_session_id()
 

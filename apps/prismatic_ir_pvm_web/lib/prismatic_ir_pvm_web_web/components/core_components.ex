@@ -29,6 +29,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
 
   slot :inner_block, doc: "the optional inner block that renders the flash message"
 
+  @spec flash(term()) :: term()
   def flash(assigns) do
     assigns = assign_new(assigns, :id, fn -> "flash-#{assigns.kind}" end)
 
@@ -68,6 +69,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
   attr :flash, :map, required: true, doc: "the map of flash messages"
   attr :id, :string, default: "flash-group", doc: "the optional id of flash container"
 
+  @spec flash_group(term()) :: term()
   def flash_group(assigns) do
     ~H"""
     <div id={@id}>
@@ -121,6 +123,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
   attr :on_cancel, JS, default: %JS{}
   slot :inner_block, required: true
 
+  @spec modal(term()) :: term()
   def modal(assigns) do
     ~H"""
     <div
@@ -187,6 +190,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
 
   slot :inner_block, required: true
 
+  @spec button(term()) :: term()
   def button(assigns) do
     ~H"""
     <button
@@ -226,6 +230,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
   slot :inner_block, required: true
   slot :actions, doc: "the slot for form actions, such as a submit button"
 
+  @spec simple_form(term()) :: term()
   def simple_form(assigns) do
     ~H"""
     <.form :let={f} for={@for} as={@as} {@rest}>
@@ -289,6 +294,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
 
   slot :inner_block
 
+  @spec input(term()) :: term()
   def input(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do
     assigns
     |> assign(field: nil, id: assigns.id || field.id)
@@ -298,6 +304,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
     |> input()
   end
 
+  @spec input(term()) :: term()
   def input(%{type: "checkbox"} = assigns) do
     assigns =
       assign_new(assigns, :checked, fn ->
@@ -324,6 +331,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
     """
   end
 
+  @spec input(term()) :: term()
   def input(%{type: "select"} = assigns) do
     ~H"""
     <div>
@@ -343,6 +351,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
     """
   end
 
+  @spec input(term()) :: term()
   def input(%{type: "textarea"} = assigns) do
     ~H"""
     <div>
@@ -363,6 +372,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
     """
   end
 
+  @spec input(term()) :: term()
   def input(assigns) do
     ~H"""
     <div>
@@ -391,6 +401,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
   attr :for, :string, default: nil
   slot :inner_block, required: true
 
+  @spec label(term()) :: term()
   def label(assigns) do
     ~H"""
     <label for={@for} class="block text-sm font-semibold leading-6 text-zinc-800 dark:text-gray-200">
@@ -404,6 +415,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
   """
   slot :inner_block, required: true
 
+  @spec error(term()) :: term()
   def error(assigns) do
     ~H"""
     <p class="mt-3 flex gap-3 text-sm leading-6 text-rose-600 phx-no-feedback:hidden">
@@ -434,6 +446,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
   attr :name, :string, required: true
   attr :class, :string, default: nil
 
+  @spec icon(term()) :: term()
   def icon(%{name: "hero-" <> _} = assigns) do
     ~H"""
     <span class={[@name, @class]} />
@@ -442,6 +455,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
 
   ## JS Commands
 
+  @spec show(term()) :: term()
   def show(js \\ %JS{}, selector) do
     JS.show(js,
       to: selector,
@@ -452,6 +466,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
     )
   end
 
+  @spec hide(term()) :: term()
   def hide(js \\ %JS{}, selector) do
     JS.hide(js,
       to: selector,
@@ -463,6 +478,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
     )
   end
 
+  @spec show_modal(term()) :: term()
   def show_modal(js \\ %JS{}, id) when is_binary(id) do
     js
     |> JS.show(to: "##{id}")
@@ -475,6 +491,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
     |> JS.focus_first(to: "##{id}-content")
   end
 
+  @spec hide_modal(term()) :: term()
   def hide_modal(js \\ %JS{}, id) do
     js
     |> JS.hide(
@@ -490,6 +507,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
   @doc """
   Translates an error message using gettext.
   """
+  @spec translate_error(term(), term()) :: term()
   def translate_error({msg, opts}) do
     if count = opts[:count] do
       Gettext.dngettext(PrismaticIrPvmWebWeb.Gettext, "errors", msg, msg, count, opts)
@@ -498,6 +516,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
     end
   end
 
+  @spec translate_error(term()) :: term()
   def translate_error(msg) do
     Gettext.dgettext(PrismaticIrPvmWebWeb.Gettext, "errors", msg)
   end
@@ -505,6 +524,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
   @doc """
   Translates the errors for a field from a keyword list of errors.
   """
+  @spec translate_errors(term(), term()) :: term()
   def translate_errors(errors, field) when is_list(errors) do
     for {^field, {msg, opts}} <- errors, do: translate_error({msg, opts})
   end

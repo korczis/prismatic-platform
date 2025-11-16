@@ -11,6 +11,7 @@ defmodule PrismaticWeb.Auth.Guardian do
   Options:
   - ttl: {value, unit} - token time-to-live (default: {1, :hour})
   """
+  @spec encode_and_sign(term(), term()) :: term()
   def encode_and_sign(user, claims \\ %{}, opts \\ []) do
     ttl = Keyword.get(opts, :ttl, {1, :hour})
     expires_at = calculate_expiry(ttl)
@@ -35,6 +36,7 @@ defmodule PrismaticWeb.Auth.Guardian do
   @doc """
   Verify and decode a JWT token.
   """
+  @spec decode_and_verify(term(), term()) :: term()
   def decode_and_verify(token, expected_claims \\ %{}) do
     payload = :erlang.binary_to_term(Base.url_decode64!(token))
 
@@ -58,6 +60,7 @@ defmodule PrismaticWeb.Auth.Guardian do
   @doc """
   Get user from token claims.
   """
+  @spec resource_from_claims(term()) :: term()
   def resource_from_claims(claims) do
     # In a real implementation, fetch user from database
     # For now, return a mock user with the claims data

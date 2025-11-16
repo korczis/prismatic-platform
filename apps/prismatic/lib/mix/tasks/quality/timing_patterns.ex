@@ -39,6 +39,7 @@ defmodule Mix.Tasks.Quality.TimingPatterns do
   ]
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     count_only = "--count-only" in args
     fix_mode = "--fix" in args
@@ -149,6 +150,7 @@ defmodule Mix.Tasks.Quality.TimingPatterns do
 
     2. Implement exponential backoff:
 
+       @spec retry_with_backoff(term(), term()) :: term()
        def retry_with_backoff(fun, attempt \\\\ 1, max \\\\ 5) do
          case fun.() do
            {:error, _} when attempt < max ->

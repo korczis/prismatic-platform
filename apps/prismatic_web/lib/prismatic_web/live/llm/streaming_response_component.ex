@@ -24,6 +24,7 @@ defmodule PrismaticWeb.Live.LLM.StreamingResponseComponent do
   use PrismaticWeb, :live_component
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div id={@id} class="streaming-response-container">
@@ -71,6 +72,7 @@ defmodule PrismaticWeb.Live.LLM.StreamingResponseComponent do
   end
 
   @impl true
+  @spec update(term(), term()) :: term()
   def update(assigns, socket) do
     {:ok,
      socket
@@ -81,6 +83,7 @@ defmodule PrismaticWeb.Live.LLM.StreamingResponseComponent do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_stream", _params, socket) do
     # Send cancel event to parent LiveView
     send(self(), {:cancel_stream, socket.assigns.id})

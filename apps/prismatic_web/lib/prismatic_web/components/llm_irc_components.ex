@@ -99,6 +99,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   attr :on_change, JS, default: %JS{}
   attr :class, :string, default: nil
 
+  @spec provider_switcher(term()) :: term()
   def provider_switcher(assigns) do
     ~H"""
     <div
@@ -213,6 +214,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   attr :on_search, JS, default: %JS{}
   attr :class, :string, default: nil
 
+  @spec society_list(term()) :: term()
   def society_list(assigns) do
     ~H"""
     <div class={["flex flex-col h-full bg-white dark:bg-gray-800", @class]}>
@@ -348,6 +350,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   attr :collapsible, :boolean, default: false
   attr :class, :string, default: nil
 
+  @spec channel_list(term()) :: term()
   def channel_list(assigns) do
     ~H"""
     <div class={["bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700", @class]}>
@@ -440,6 +443,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   attr :copyable, :boolean, default: true
   attr :class, :string, default: nil
 
+  @spec message_item(term()) :: term()
   def message_item(assigns) do
     ~H"""
     <div class={["flex gap-3", message_alignment(@role), @class]}>
@@ -585,6 +589,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   attr :max_length, :integer, default: 4000
   attr :class, :string, default: nil
 
+  @spec input_bar(term()) :: term()
   def input_bar(assigns) do
     ~H"""
     <div class={[
@@ -712,6 +717,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   attr :on_load_history, JS, default: %JS{}
   attr :class, :string, default: nil
 
+  @spec message_stream(term()) :: term()
   def message_stream(assigns) do
     ~H"""
     <div class={[
@@ -797,6 +803,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   attr :recent_topics, :list, default: []
   attr :class, :string, default: nil
 
+  @spec empty_state(term()) :: term()
   def empty_state(assigns) do
     ~H"""
     <div class={[

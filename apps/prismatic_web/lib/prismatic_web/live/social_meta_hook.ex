@@ -35,6 +35,7 @@ defmodule PrismaticWeb.SocialMetaHook do
   - `:page_title` - Page title for <title> tag
   - `:current_url` - Full URL for og:url tag
   """
+  @spec on_mount(term(), term(), term(), term()) :: term()
   def on_mount(:default, _params, _session, socket) do
     socket = attach_hook(socket, :set_social_meta, :handle_params, &set_social_meta/3)
     {:cont, socket}

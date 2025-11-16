@@ -41,6 +41,7 @@ defmodule PrismaticCzechCourts.Clients.InfoDeskaClient do
       InfoDeskaClient.get_court_bulletin("201001")
       InfoDeskaClient.get_court_bulletin("201001", from_date: ~D[2025-01-01])
   """
+  @spec get_court_bulletin(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_court_bulletin(subjkod, opts \\ []) do
     url = build_bulletin_url(subjkod, opts)
 
@@ -63,6 +64,7 @@ defmodule PrismaticCzechCourts.Clients.InfoDeskaClient do
 
   Returns a list of document metadata without downloading the actual files.
   """
+  @spec list_documents(term(), term()) :: list()
   def list_documents(subjkod, opts \\ []) do
     case get_court_bulletin(subjkod, opts) do
       {:ok, %{documents: documents}} ->
@@ -85,6 +87,7 @@ defmodule PrismaticCzechCourts.Clients.InfoDeskaClient do
     * `{:ok, map}` - Success with file content or path
     * `{:error, term}` - Error details
   """
+  @spec download_document(term(), term(), term()) :: term()
   def download_document(subjkod, document_id, local_path \\ nil) do
     url = build_document_url(subjkod, document_id)
 
@@ -118,6 +121,7 @@ defmodule PrismaticCzechCourts.Clients.InfoDeskaClient do
     * `{:ok, list}` - List of new documents
     * `{:error, term}` - Error details
   """
+  @spec check_new_documents(term(), term()) :: term()
   def check_new_documents(subjkod, last_check_timestamp) do
     case list_documents(subjkod) do
       {:ok, documents} ->
@@ -144,6 +148,7 @@ defmodule PrismaticCzechCourts.Clients.InfoDeskaClient do
     * `{:ok, map}` - Map of subjkod => bulletin data
     * `{:error, map}` - Map of subjkod => error for failed fetches
   """
+  @spec get_multiple_bulletins(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_multiple_bulletins(subjkods, opts \\ []) do
     results =
       subjkods

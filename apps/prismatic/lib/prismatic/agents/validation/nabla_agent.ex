@@ -172,6 +172,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
   end
 
   @impl Prismatic.Agents.Behaviour
+  @spec handle_task(term(), term()) :: term()
   def handle_task(task, state) do
     custom_state = Map.get(state, :custom_state, %__MODULE__{})
 
@@ -203,11 +204,13 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
   end
 
   @impl Prismatic.Agents.Behaviour
+  @spec get_capabilities() :: {:ok, term()} | {:error, term()}
   def get_capabilities do
     @agent_capabilities
   end
 
   @impl Prismatic.Agents.Behaviour
+  @spec health_check(term()) :: term()
   def health_check(state) do
     custom_state = Map.get(state, :custom_state, %__MODULE__{})
 

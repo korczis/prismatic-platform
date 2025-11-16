@@ -74,6 +74,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
   @doc """
   Start the Tactical Command agent.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -151,6 +152,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
   # AgentBehaviour Callbacks
 
   @impl true
+  @spec capabilities() :: term()
   def capabilities do
     [
       :tactical_execution,
@@ -164,6 +166,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
   end
 
   @impl true
+  @spec execute(term(), term()) :: term()
   def execute(task, _context) do
     case task.type do
       :tactical_operation -> execute_operation(task.params)

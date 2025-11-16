@@ -219,6 +219,7 @@ defmodule Prismatic.LinkAnalysis.Types do
   @spec add_node(graph(), graph_node()) :: {:ok, graph()} | {:error, :invalid_node}
   def add_node(_graph, %{id: nil}), do: {:error, :invalid_node}
 
+  @spec add_node(term(), term()) :: term()
   def add_node(graph, graph_node) do
     is_new_node = not Map.has_key?(graph.nodes, graph_node.id)
 
@@ -278,6 +279,7 @@ defmodule Prismatic.LinkAnalysis.Types do
              :invalid_edge | :source_node_not_found | :target_node_not_found | :invalid_weight}
   def add_edge(_graph, %{id: nil}), do: {:error, :invalid_edge}
 
+  @spec add_edge(term(), term(), term(), term()) :: term()
   def add_edge(graph, %{source: source, target: target, weight: weight} = graph_edge) do
     cond do
       not Map.has_key?(graph.nodes, source) ->

@@ -68,6 +68,7 @@ defmodule Mix.Tasks.Docs.Archive do
   @default_report_age_days 30
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _, _} =
       OptionParser.parse(args,

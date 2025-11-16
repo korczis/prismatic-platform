@@ -73,6 +73,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Normalizer do
     end
   end
 
+  @spec normalize_isir_entity(term(), term(), term()) :: term()
   def normalize_isir_entity(_raw_data, _source, _case_id) do
     {:error, :invalid_input}
   end
@@ -108,6 +109,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Normalizer do
   """
   @spec validate_entities(list(normalized_entity()), keyword()) ::
           {:ok, list(normalized_entity())} | {:error, :validation_failed, map()}
+  @spec validate_entities(term(), term()) :: :ok | {:error, term()}
   def validate_entities(entities, opts \\ []) when is_list(entities) do
     strict_mode = Keyword.get(opts, :strict, false)
     min_confidence = Keyword.get(opts, :min_confidence, 0.7)
@@ -149,6 +151,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Normalizer do
   @spec clean_text(String.t() | nil) :: String.t() | nil
   def clean_text(nil), do: nil
 
+  @spec clean_text(term()) :: term()
   def clean_text(text) when is_binary(text) do
     text
     |> String.replace("&nbsp;", " ")
@@ -184,6 +187,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Normalizer do
   @spec extract_ico(String.t() | nil) :: {:ok, String.t()} | {:error, :invalid_ico}
   def extract_ico(nil), do: {:error, :invalid_ico}
 
+  @spec extract_ico(term()) :: term()
   def extract_ico(text) when is_binary(text) do
     # Extract all potential IČO numbers from text
     ico_pattern = ~r/\b(\d{8})\b/

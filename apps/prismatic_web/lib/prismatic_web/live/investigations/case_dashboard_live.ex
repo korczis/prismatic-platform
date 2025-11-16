@@ -14,6 +14,7 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Subscribe to case events for real-time updates
     if connected?(socket) do
@@ -35,6 +36,7 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _uri, socket) do
     filter_status = params |> Map.get("status", "all") |> String.to_existing_atom()
 
@@ -75,10 +77,12 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_by_status", %{"status" => status}, socket) do
     {:noreply, push_patch(socket, to: ~p"/investigations/cases?status=#{status}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_case", _params, socket) do
     # Redirect to case creation page (future implementation)
     {:noreply, put_flash(socket, :info, "Case creation coming soon")}
@@ -127,6 +131,7 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-white dark:bg-gray-900">

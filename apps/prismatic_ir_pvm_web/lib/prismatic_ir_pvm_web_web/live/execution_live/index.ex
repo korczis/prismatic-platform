@@ -4,6 +4,7 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Index do
   alias PrismaticIrPvm.Stores.ExecutionStore
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     tenant_id = socket.assigns.tenant_id
 
@@ -15,6 +16,7 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Index do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div>

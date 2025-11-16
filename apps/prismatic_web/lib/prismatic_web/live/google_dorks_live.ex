@@ -15,6 +15,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -36,6 +37,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_category", %{"category" => category}, socket) do
     filtered_dorks =
       if category == "all" do
@@ -53,6 +55,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_dork", %{"id" => dork_id}, socket) do
     dork = Enum.find(socket.assigns.dork_templates, &(&1.id == dork_id))
 
@@ -64,10 +67,12 @@ defmodule PrismaticWeb.GoogleDorksLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_query", %{"query" => query}, socket) do
     {:noreply, assign(socket, :custom_query, query)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_search", _params, socket) do
     if socket.assigns.custom_query == "" do
       {:noreply, put_flash(socket, :error, "Please enter a search query")}
@@ -86,6 +91,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_results", _params, socket) do
     socket =
       socket
@@ -99,6 +105,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
   # PLAT-1242: Implement actual export functionality ✅
   # Exports search results in multiple formats (CSV, JSON, Markdown)
   # Triggers browser download via push_event
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_results", %{"format" => format}, socket) do
     Logger.info("Exporting search results in format: #{format}")
 
@@ -142,6 +149,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_advanced", _params, socket) do
     {:noreply, assign(socket, :show_advanced, !socket.assigns.show_advanced)}
   end
@@ -250,6 +258,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

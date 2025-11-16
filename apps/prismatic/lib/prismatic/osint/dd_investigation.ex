@@ -42,10 +42,12 @@ defmodule Prismatic.OSINT.DDInvestigation do
       iex> create_investigation("abc123", "Company Name")
       {:ok, %DDInvestigation{}}
   """
+  @spec create_investigation(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_investigation(investigation_id, subject) when is_binary(subject) do
     create_investigation(investigation_id, %{name: subject})
   end
 
+  @spec create_investigation(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_investigation(investigation_id, subject) when is_map(subject) do
     %DDInvestigation{}
     |> changeset(%{
@@ -60,6 +62,7 @@ defmodule Prismatic.OSINT.DDInvestigation do
   @doc """
   Completes an investigation with summary results.
   """
+  @spec complete_investigation(term(), term()) :: term()
   def complete_investigation(investigation_id, summary) do
     started_at = summary.started_at
     completed_at = summary.completed_at
@@ -93,6 +96,7 @@ defmodule Prismatic.OSINT.DDInvestigation do
   @doc """
   Gets an investigation by investigation_id.
   """
+  @spec get_investigation(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation(investigation_id) do
     Repo.get_by(DDInvestigation, investigation_id: investigation_id)
     |> Repo.preload(:findings)
@@ -106,6 +110,7 @@ defmodule Prismatic.OSINT.DDInvestigation do
       iex> list_investigations(limit: 10, status: "completed")
       [%DDInvestigation{}, ...]
   """
+  @spec list_investigations(term()) :: list()
   def list_investigations(opts \\ []) do
     limit = Keyword.get(opts, :limit, 50)
     status = Keyword.get(opts, :status)
@@ -126,6 +131,7 @@ defmodule Prismatic.OSINT.DDInvestigation do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(investigation, attrs) do
     investigation
     |> cast(attrs, [

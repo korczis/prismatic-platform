@@ -24,6 +24,7 @@ defmodule Prismatic.Registries.JusticeClient do
       iex> JusticeClient.search_commercial_register("Padeliky Brno")
       {:ok, [%{ico: "12345678", name: "Padeliky Brno s.r.o.", court: "Krajský soud v Brně"}]}
   """
+  @spec search_commercial_register(term()) :: term()
   def search_commercial_register(query) when is_binary(query) do
     Logger.info("Searching commercial register for: #{query}")
 
@@ -44,6 +45,7 @@ defmodule Prismatic.Registries.JusticeClient do
   @doc """
   Get detailed commercial register information by IČO.
   """
+  @spec get_commercial_details(term()) :: {:ok, term()} | {:error, term()}
   def get_commercial_details(ico) when is_binary(ico) do
     Logger.info("Fetching commercial register details for IČO: #{ico}")
 
@@ -66,6 +68,7 @@ defmodule Prismatic.Registries.JusticeClient do
       iex> JusticeClient.search_insolvency("Martin Pavlik")
       {:ok, [%{case_number: "INS 12345/23", debtor: "Martin Pavlik", status: "active"}]}
   """
+  @spec search_insolvency(term()) :: term()
   def search_insolvency(query) when is_binary(query) do
     Logger.info("Searching insolvency register for: #{query}")
 
@@ -86,6 +89,7 @@ defmodule Prismatic.Registries.JusticeClient do
   @doc """
   Get detailed insolvency case information.
   """
+  @spec get_insolvency_details(term()) :: {:ok, term()} | {:error, term()}
   def get_insolvency_details(case_id) when is_binary(case_id) do
     Logger.info("Fetching insolvency details for case: #{case_id}")
 
@@ -101,6 +105,7 @@ defmodule Prismatic.Registries.JusticeClient do
   @doc """
   Search court decisions by person or company name.
   """
+  @spec search_court_decisions(term()) :: term()
   def search_court_decisions(query) when is_binary(query) do
     Logger.info("Searching court decisions for: #{query}")
 
@@ -122,6 +127,7 @@ defmodule Prismatic.Registries.JusticeClient do
   @doc """
   Get criminal records extract (public portion only).
   """
+  @spec get_criminal_records(term()) :: {:ok, term()} | {:error, term()}
   def get_criminal_records(person_data) when is_map(person_data) do
     Logger.info("Requesting criminal records extract")
 

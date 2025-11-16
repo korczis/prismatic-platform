@@ -52,6 +52,7 @@ defmodule Prismatic.Prompts.PromptRun do
   @doc """
   Changeset for creating prompt runs.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(prompt_run, attrs) do
     prompt_run
     |> cast(attrs, [
@@ -79,6 +80,7 @@ defmodule Prismatic.Prompts.PromptRun do
   @doc """
   Create a new prompt run in queued state.
   """
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     %__MODULE__{}
     |> changeset(attrs)
@@ -89,6 +91,7 @@ defmodule Prismatic.Prompts.PromptRun do
   @doc """
   Update prompt run to completed state.
   """
+  @spec complete_changeset(term(), term()) :: term()
   def complete_changeset(prompt_run, attrs) do
     prompt_run
     |> changeset(attrs)
@@ -99,6 +102,7 @@ defmodule Prismatic.Prompts.PromptRun do
   @doc """
   Update prompt run to error state.
   """
+  @spec error_changeset(term(), term()) :: term()
   def error_changeset(prompt_run, attrs) do
     prompt_run
     |> changeset(attrs)

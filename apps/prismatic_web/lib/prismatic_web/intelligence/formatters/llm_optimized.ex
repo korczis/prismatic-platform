@@ -22,6 +22,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
   # Use 90% of context limit for safety
   @safety_margin 0.9
 
+  @spec format(term(), term()) :: term()
   def format(intelligence, opts \\ []) do
     target_model = Keyword.get(opts, :target_model, :claude)
     _include_cross_refs = Keyword.get(opts, :include_cross_refs, true)

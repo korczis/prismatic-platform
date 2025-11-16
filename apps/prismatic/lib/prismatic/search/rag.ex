@@ -101,6 +101,7 @@ defmodule Prismatic.Search.RAG do
   """
   @spec retrieve_context(String.t(), user_context(), rag_options()) ::
           {:ok, [context_item()]} | {:error, term()}
+  @spec retrieve_context(term(), term(), term()) :: term()
   def retrieve_context(query, user_context, opts \\ []) do
     domains = Keyword.get(opts, :domains, [:mcp, :societies, :llm])
     limit = Keyword.get(opts, :limit, 10)
@@ -155,6 +156,7 @@ defmodule Prismatic.Search.RAG do
   """
   @spec find_similar_conversations(String.t(), user_context(), rag_options()) ::
           {:ok, [context_item()]} | {:error, term()}
+  @spec find_similar_conversations(term(), term(), term()) :: term() | nil
   def find_similar_conversations(query, user_context, opts \\ []) do
     limit = Keyword.get(opts, :limit, 5)
     threshold = Keyword.get(opts, :threshold, 0.65)
@@ -218,6 +220,7 @@ defmodule Prismatic.Search.RAG do
   """
   @spec find_execution_precedents(String.t(), user_context(), rag_options()) ::
           {:ok, [context_item()]} | {:error, term()}
+  @spec find_execution_precedents(term(), term(), term()) :: term() | nil
   def find_execution_precedents(query, user_context, opts \\ []) do
     limit = Keyword.get(opts, :limit, 5)
     threshold = Keyword.get(opts, :threshold, 0.7)
@@ -265,6 +268,7 @@ defmodule Prismatic.Search.RAG do
   """
   @spec recall_episodic_memory(String.t(), user_context(), rag_options()) ::
           {:ok, [context_item()]} | {:error, term()}
+  @spec recall_episodic_memory(term(), term(), term()) :: term()
   def recall_episodic_memory(agent_or_user_id, user_context, opts \\ []) do
     query = Keyword.get(opts, :query)
     limit = Keyword.get(opts, :limit, 10)

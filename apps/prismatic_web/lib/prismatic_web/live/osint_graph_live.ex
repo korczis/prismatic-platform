@@ -16,6 +16,7 @@ defmodule PrismaticWeb.OsintGraphLive do
 
   # Import OSINT context for entity management
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Initialize graph state
     socket =
@@ -63,6 +64,7 @@ defmodule PrismaticWeb.OsintGraphLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
@@ -184,11 +186,13 @@ defmodule PrismaticWeb.OsintGraphLive do
   # ==== EVENT HANDLERS ====
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("graph_initialized", _params, socket) do
     Logger.info("OSINT Graph: Cytoscape.js graph initialized")
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("node_selected", %{"node_id" => node_id, "position" => position}, socket) do
     Logger.info("OSINT Graph: Node selected - #{node_id}")
 
@@ -205,6 +209,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("node_deselected", %{"node_id" => node_id}, socket) do
     Logger.info("OSINT Graph: Node deselected - #{node_id}")
 
@@ -219,6 +224,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term(), term(), term()) :: term()
   def handle_event("donut_action", %{"ring" => ring, "action" => action, "node_id" => node_id}, socket) do
     Logger.info("OSINT Graph: Donut action - #{ring}/#{action} on #{node_id}")
 
@@ -249,6 +255,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     then(case_result, &{:noreply, &1})
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("layout_change", %{"layout" => layout}, socket) do
     Logger.info("OSINT Graph: Layout changed to #{layout}")
 
@@ -260,6 +267,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("zoom_change", %{"zoom" => zoom, "center" => center}, socket) do
     socket =
       socket
@@ -269,6 +277,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_minimap", _params, socket) do
     socket =
       socket
@@ -278,6 +287,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_lasso", _params, socket) do
     socket =
       socket
@@ -287,6 +297,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("lasso_selection", %{"nodes" => node_ids}, socket) do
     Logger.info("OSINT Graph: Lasso selection - #{length(node_ids)} nodes")
 
@@ -299,6 +310,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("keyboard_shortcut", %{"key" => key, "modifiers" => modifiers}, socket) do
     Logger.info("OSINT Graph: Keyboard shortcut - #{key} with #{inspect(modifiers)}")
 
@@ -306,6 +318,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_performance_mode", _params, socket) do
     performance_mode = !socket.assigns.performance_mode
 
@@ -321,6 +334,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_accessibility", _params, socket) do
     accessibility_mode = !socket.assigns.accessibility_mode
 
@@ -339,16 +353,19 @@ defmodule PrismaticWeb.OsintGraphLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("close_keyboard_shortcuts", _params, socket) do
     {:noreply, assign(socket, :keyboard_shortcuts_visible, false)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("stop_propagation", _params, socket) do
     # This event is used to stop propagation in the modal
     # Just ignore it and return the socket unchanged
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("add_entity", %{"entity" => entity_params}, socket) do
     Logger.info("OSINT Graph: Adding entity - #{inspect(entity_params)}")
 
@@ -372,6 +389,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("remove_entities", %{"entity_ids" => entity_ids}, socket) do
     Logger.info("OSINT Graph: Removing entities - #{inspect(entity_ids)}")
 

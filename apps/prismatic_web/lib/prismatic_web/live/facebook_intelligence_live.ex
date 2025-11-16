@@ -22,6 +22,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "facebook_intelligence")
@@ -40,6 +41,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     section = Map.get(params, "section", "profiles")
     profile_id = Map.get(params, "profile_id")
@@ -53,16 +55,19 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_section", %{"section" => section}, socket) do
     {:noreply, push_patch(socket, to: ~p"/osint/social/facebook?section=#{section}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_profile", %{"id" => id}, socket) do
     {:noreply, push_patch(socket, to: ~p"/osint/social/facebook?section=profiles&profile_id=#{id}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     {:noreply,
      socket
@@ -71,6 +76,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_type", %{"type" => type}, socket) do
     {:noreply,
      socket
@@ -79,6 +85,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     {:noreply,
      socket
@@ -87,6 +94,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_profile", %{"id" => id}, socket) do
     # Export profile data logic
     {:noreply, put_flash(socket, :info, "Exporting profile #{id}...")}
@@ -109,6 +117,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

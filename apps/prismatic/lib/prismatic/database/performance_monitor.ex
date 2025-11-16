@@ -58,6 +58,7 @@ defmodule Prismatic.Database.PerformanceMonitor do
   ## Dashboard Integration
 
       # In LiveView
+      @spec mount(term(), term(), term()) :: term()
       def mount(_params, _session, socket) do
         if connected?(socket) do
           PerformanceMonitor.subscribe_alerts()
@@ -109,6 +110,7 @@ defmodule Prismatic.Database.PerformanceMonitor do
   - `:enable_query_explain` - Run EXPLAIN on slow queries (default: false)
   - `:alert_on_slow_queries` - PubSub alerts for slow queries (default: true)
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end

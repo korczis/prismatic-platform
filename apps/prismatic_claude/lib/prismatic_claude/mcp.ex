@@ -51,6 +51,7 @@ defmodule PrismaticClaude.MCP do
   Main entry point - routes TaskContext energy through the organism.
   Returns processed response or error.
   """
+  @spec route_energy(term()) :: term()
   def route_energy(%TaskContext{} = task_context) do
     :telemetry.execute([:mcp, :routing, :start], %{}, %{
       uuid: task_context.uuid,
@@ -96,6 +97,7 @@ defmodule PrismaticClaude.MCP do
   Analyzes TaskContext and creates a routing plan.
   This is where the organism's intelligence manifests - deciding how to process nutrition.
   """
+  @spec analyze_and_plan(term()) :: term()
   def analyze_and_plan(%TaskContext{} = context) do
     entropy = TaskContext.entropy(context)
     suggested_agents = TaskContext.suggest_agents(context)
@@ -276,6 +278,7 @@ defmodule PrismaticClaude.MCP do
   @doc """
   Executes the routing plan - sends TaskContext to selected agents.
   """
+  @spec execute_routing_plan(term(), term()) :: term()
   def execute_routing_plan(%TaskContext{} = context, routing_plan) do
     context = TaskContext.add_trace(context, :mcp_routing, "mcp_router", routing_plan)
 
@@ -395,6 +398,7 @@ defmodule PrismaticClaude.MCP do
       {:ok, result} = MCP.execute_agent(agent_spec, %{"action" => "test"})
 
   """
+  @spec execute_agent(term(), term()) :: term()
   def execute_agent(agent_spec, context) when is_map(agent_spec) and is_map(context) do
     # Extract agent metadata from spec
     agent_metadata = Map.get(agent_spec, :spec, agent_spec)
@@ -480,6 +484,7 @@ defmodule PrismaticClaude.MCP do
   Routes a TaskContext to a specific agent for processing using the real agent system.
   Event-driven with PubSub coordination and blackboard pattern integration.
   """
+  @spec route_to_agent(term(), term()) :: term()
   def route_to_agent(%TaskContext{} = context, agent_id) do
     :telemetry.execute([:mcp, :agent, :route], %{}, %{
       agent: agent_id,
@@ -999,6 +1004,7 @@ defmodule PrismaticClaude.MCP do
   Forces a model switch based on entropy threshold.
   Called when context entropy exceeds configured threshold.
   """
+  @spec maybe_switch_model(term(), term()) :: term()
   def maybe_switch_model(%TaskContext{} = context, current_model) do
     entropy = TaskContext.entropy(context)
 

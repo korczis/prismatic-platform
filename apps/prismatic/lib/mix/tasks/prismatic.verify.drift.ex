@@ -47,6 +47,7 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
   import Ecto.Query
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _, _} =
       OptionParser.parse(args,

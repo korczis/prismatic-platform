@@ -24,6 +24,7 @@ defmodule PrismaticWeb.Ops.BlackOps.OperationsRegistry do
   @doc """
   Get all Black Operations across all categories.
   """
+  @spec list_all_operations() :: list()
   def list_all_operations do
     %{
       psychological_warfare: PsychologicalWarfare.list_operations(),
@@ -44,6 +45,7 @@ defmodule PrismaticWeb.Ops.BlackOps.OperationsRegistry do
   @doc """
   Get operation by ID (searches across all categories).
   """
+  @spec get_operation(term()) :: {:ok, term()} | {:error, term()}
   def get_operation(operation_id) do
     categories = [:psychological_warfare, :digital_infiltration, :deception_misdirection, :advanced_osint_surveillance]
 
@@ -57,6 +59,7 @@ defmodule PrismaticWeb.Ops.BlackOps.OperationsRegistry do
   @doc """
   Execute operation by ID.
   """
+  @spec execute_operation(term(), term(), term()) :: term()
   def execute_operation(operation_id, executor_id, parameters) do
     cond do
       String.starts_with?(operation_id, "PSYOP_") ->
@@ -79,6 +82,7 @@ defmodule PrismaticWeb.Ops.BlackOps.OperationsRegistry do
   @doc """
   Get operation statistics.
   """
+  @spec get_statistics() :: {:ok, term()} | {:error, term()}
   def get_statistics do
     all_ops = list_all_operations()
 
@@ -104,6 +108,7 @@ defmodule PrismaticWeb.Ops.BlackOps.OperationsRegistry do
   @doc """
   Search operations by criteria.
   """
+  @spec search_operations(term()) :: term()
   def search_operations(criteria) do
     all_operations_list =
       list_all_operations()

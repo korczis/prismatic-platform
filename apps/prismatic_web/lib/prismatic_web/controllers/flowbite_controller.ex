@@ -51,6 +51,7 @@ defmodule PrismaticWeb.FlowbiteController do
         }
       }
   """
+  @spec generate(term(), term()) :: term()
   def generate(conn, %{"prompt" => prompt} = params) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -100,6 +101,7 @@ defmodule PrismaticWeb.FlowbiteController do
     end
   end
 
+  @spec generate(term(), term()) :: term()
   def generate(conn, _params) do
     conn
     |> put_status(:bad_request)
@@ -128,6 +130,7 @@ defmodule PrismaticWeb.FlowbiteController do
         "changes_made": ["Added dark mode classes", "Improved accessibility"]
       }
   """
+  @spec enhance(term(), term()) :: term()
   def enhance(conn, %{"html" => html} = params) do
     enhancements = Map.get(params, "enhancements", ["dark_mode", "accessibility", "responsive"])
     runtime = params |> Map.get("runtime", "auto") |> parse_runtime()
@@ -165,6 +168,7 @@ defmodule PrismaticWeb.FlowbiteController do
     end
   end
 
+  @spec enhance(term(), term()) :: term()
   def enhance(conn, _params) do
     conn
     |> put_status(:bad_request)
@@ -190,6 +194,7 @@ defmodule PrismaticWeb.FlowbiteController do
         ]
       }
   """
+  @spec list_components(term(), term()) :: list()
   def list_components(conn, _params) do
     components = [
       %{name: "accordion", description: "Collapsible content sections", category: "content"},
@@ -238,6 +243,7 @@ defmodule PrismaticWeb.FlowbiteController do
         "best_practices": "..."
       }
   """
+  @spec get_knowledge(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_knowledge(conn, %{"component" => component_name}) do
     component = String.to_existing_atom(component_name)
 
@@ -270,6 +276,7 @@ defmodule PrismaticWeb.FlowbiteController do
       })
   end
 
+  @spec get_knowledge(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_knowledge(conn, _params) do
     conn
     |> put_status(:bad_request)
@@ -291,6 +298,7 @@ defmodule PrismaticWeb.FlowbiteController do
         "llm_runtimes": ["ollama", "lmstudio"]
       }
   """
+  @spec health(term(), term()) :: term()
   def health(conn, _params) do
     runtimes = Gateway.get_available_runtimes()
 

@@ -173,6 +173,7 @@ defmodule PrismaticWeb.Telemetry.SystemHealth do
           memory_usage: non_neg_integer(),
           disk_usage: non_neg_integer()
         }
+  @spec all_metrics() :: list()
   def all_metrics do
     {:ok, cpu} = cpu_usage()
     {:ok, memory} = memory_usage()

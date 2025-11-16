@@ -134,6 +134,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   @doc """
   Start comprehensive investigation of target individual.
   """
+  @spec investigate(term(), term()) :: term()
   def investigate(target_name, opts \\ []) do
     GenServer.call(__MODULE__, {:investigate, target_name, opts}, 60_000)
   end
@@ -141,6 +142,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   @doc """
   Get current investigation status and preliminary results.
   """
+  @spec get_status(term()) :: {:ok, term()} | {:error, term()}
   def get_status(investigation_id) do
     GenServer.call(__MODULE__, {:get_status, investigation_id})
   end
@@ -148,6 +150,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   @doc """
   Get comprehensive investigation report with correlation analysis.
   """
+  @spec get_report(term()) :: {:ok, term()} | {:error, term()}
   def get_report(investigation_id) do
     GenServer.call(__MODULE__, {:get_report, investigation_id})
   end

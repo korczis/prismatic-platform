@@ -24,6 +24,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
                     )
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to blackboard events for real-time updates
@@ -51,6 +52,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     frame = Map.get(params, "frame", "agents")
     filter_priority = Map.get(params, "priority", "all")
@@ -67,16 +69,19 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_frame", %{"frame" => frame}, socket) do
     {:noreply, push_patch(socket, to: ~p"/mcp/blackboard?frame=#{frame}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_priority", %{"priority" => priority}, socket) do
     {:noreply, push_patch(socket, to: ~p"/mcp/blackboard?priority=#{priority}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"search" => search}, socket) do
     {:noreply,
      socket
@@ -85,6 +90,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("delete_entry", %{"frame" => frame, "key" => key}, socket) do
     case @blackboard_tools.execute_tool("blackboard.delete", %{
            "frame" => frame,
@@ -117,6 +123,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 space-y-6">

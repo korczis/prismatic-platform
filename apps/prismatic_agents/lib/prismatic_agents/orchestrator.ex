@@ -115,6 +115,7 @@ defmodule PrismaticAgents.Orchestrator do
   - `{:error, reason}` - Failed to queue task
 
   """
+  @spec execute_agent(term()) :: term()
   def execute_agent(opts) do
     GenServer.call(__MODULE__, {:execute_agent, opts})
   end
@@ -122,6 +123,7 @@ defmodule PrismaticAgents.Orchestrator do
   @doc """
   Get the current status of a task.
   """
+  @spec get_status(term()) :: {:ok, term()} | {:error, term()}
   def get_status(task_id) do
     GenServer.call(__MODULE__, {:get_status, task_id})
   end
@@ -129,6 +131,7 @@ defmodule PrismaticAgents.Orchestrator do
   @doc """
   Get the current state of all agents.
   """
+  @spec get_agents_state() :: {:ok, term()} | {:error, term()}
   def get_agents_state do
     GenServer.call(__MODULE__, :get_agents_state)
   end
@@ -136,6 +139,7 @@ defmodule PrismaticAgents.Orchestrator do
   @doc """
   Cancel a running task.
   """
+  @spec cancel_task(term()) :: term()
   def cancel_task(task_id) do
     GenServer.call(__MODULE__, {:cancel_task, task_id})
   end
@@ -143,6 +147,7 @@ defmodule PrismaticAgents.Orchestrator do
   @doc """
   Get orchestrator health metrics.
   """
+  @spec get_health_metrics() :: {:ok, term()} | {:error, term()}
   def get_health_metrics do
     GenServer.call(__MODULE__, :get_health_metrics)
   end
@@ -173,6 +178,7 @@ defmodule PrismaticAgents.Orchestrator do
         }
       )
   """
+  @spec start_run(term(), term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_run(title, society, dependencies \\ %{}) do
     GenServer.call(__MODULE__, {:start_run, title, society, dependencies})
   end
@@ -202,6 +208,7 @@ defmodule PrismaticAgents.Orchestrator do
         priority: :high
       )
   """
+  @spec enqueue_step(term(), term(), term(), term()) :: term()
   def enqueue_step(run_id, agent_spec, input, opts \\ []) do
     GenServer.call(__MODULE__, {:enqueue_step, run_id, agent_spec, input, opts})
   end
@@ -230,6 +237,7 @@ defmodule PrismaticAgents.Orchestrator do
       #   completed_at: nil
       # }
   """
+  @spec get_run_status(term()) :: {:ok, term()} | {:error, term()}
   def get_run_status(run_id) do
     GenServer.call(__MODULE__, {:get_run_status, run_id})
   end
@@ -256,6 +264,7 @@ defmodule PrismaticAgents.Orchestrator do
       # List runs for a society
       {:ok, society_runs} = PrismaticAgents.Orchestrator.list_runs(society: "DataScience")
   """
+  @spec list_runs(term()) :: list()
   def list_runs(filters \\ []) do
     GenServer.call(__MODULE__, {:list_runs, filters})
   end
@@ -276,6 +285,7 @@ defmodule PrismaticAgents.Orchestrator do
 
       :ok = PrismaticAgents.Orchestrator.cancel_run(run_id)
   """
+  @spec cancel_run(term()) :: term()
   def cancel_run(run_id) do
     GenServer.call(__MODULE__, {:cancel_run, run_id})
   end

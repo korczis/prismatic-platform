@@ -55,6 +55,7 @@ defmodule PrismaticWeb.Accounts.Permissions do
   @doc """
   Returns the list of capabilities for a given role.
   """
+  @spec capabilities(term()) :: term()
   def capabilities(role) when is_atom(role) do
     Map.get(@permissions, role, [])
   end
@@ -69,6 +70,7 @@ defmodule PrismaticWeb.Accounts.Permissions do
   @doc """
   Returns the classification levels accessible to a given role.
   """
+  @spec accessible_classification_levels(term()) :: term()
   def accessible_classification_levels(role) when is_atom(role) do
     case role do
       :admin -> [:public, :internal, :confidential, :secret, :top_secret]
@@ -89,6 +91,7 @@ defmodule PrismaticWeb.Accounts.Permissions do
   @doc """
   Returns the taxonomy categories accessible to a given role.
   """
+  @spec accessible_taxonomy_categories(term()) :: term()
   def accessible_taxonomy_categories(role) when is_atom(role) do
     case role do
       :admin -> [:white, :gray, :tactical, :strategic, :psychological, :cognitive, :black]

@@ -193,6 +193,7 @@ defmodule Mix.Tasks.Generate27kOsint do
     %{id: "10-analytics-dashboard", name: "Analytics Dashboard"}
   ]
 
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _, _} =
       OptionParser.parse(args,
@@ -390,6 +391,7 @@ defmodule Mix.Tasks.Generate27kOsint do
       Provides access to #{String.downcase(subcategory.name)} data.
       \"\"\"
 
+      @spec query(term()) :: term()
       def query(params) do
         # Implementation for #{application.name}
         {:ok, data} = fetch_data(params)

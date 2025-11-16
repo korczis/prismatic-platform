@@ -45,6 +45,7 @@ defmodule PrismaticWeb.CaseDetailLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"case_id" => case_id}, _session, socket) do
     case Investigations.get_case_with_runs(case_id) do
       {:error, :not_found} ->
@@ -84,11 +85,13 @@ defmodule PrismaticWeb.CaseDetailLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_run", _params, socket) do
     case_obj = socket.assigns.case
 
@@ -112,6 +115,7 @@ defmodule PrismaticWeb.CaseDetailLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     case_id = socket.assigns.case.id
 
@@ -143,6 +147,7 @@ defmodule PrismaticWeb.CaseDetailLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("fetch_ares_data", _params, socket) do
     case_obj = socket.assigns.case
 
@@ -170,6 +175,7 @@ defmodule PrismaticWeb.CaseDetailLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_run", %{"run_id" => run_id}, socket) do
     case Investigations.get_run!(run_id) do
       nil ->

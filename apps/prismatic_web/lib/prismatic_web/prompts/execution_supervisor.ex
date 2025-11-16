@@ -52,11 +52,13 @@ defmodule PrismaticWeb.Prompts.ExecutionSupervisor do
   @max_timeout 900_000
   @cleanup_interval 30_000
 
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     opts = Keyword.put_new(opts, :name, __MODULE__)
     Task.Supervisor.start_link(opts)
   end
 
+  @spec child_spec(term()) :: term()
   def child_spec(opts) do
     %{
       id: __MODULE__,
@@ -80,6 +82,7 @@ defmodule PrismaticWeb.Prompts.ExecutionSupervisor do
   - `:cleanup_on_exit` - Whether to run cleanup on task exit (default: true)
 
   """
+  @spec start_execution(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_execution(fun, opts \\ []) when is_function(fun, 0) do
     timeout = Keyword.get(opts, :timeout, @default_timeout)
     run_id = Keyword.get(opts, :run_id)
@@ -141,6 +144,7 @@ defmodule PrismaticWeb.Prompts.ExecutionSupervisor do
   and resource cleanup due to their long-running nature.
 
   """
+  @spec start_stream_execution(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_stream_execution(fun, opts \\ []) when is_function(fun, 0) do
     # Longer timeout for streams
     timeout = Keyword.get(opts, :timeout, @default_timeout * 2)
@@ -193,6 +197,7 @@ defmodule PrismaticWeb.Prompts.ExecutionSupervisor do
   giving it time to clean up resources before forcefully killing it.
 
   """
+  @spec terminate_execution(term(), term()) :: term()
   def terminate_execution(task, reason \\ :shutdown, timeout \\ 5_000) do
     if Process.alive?(task.pid) do
       # Send shutdown signal
@@ -218,6 +223,7 @@ defmodule PrismaticWeb.Prompts.ExecutionSupervisor do
   Returns information about active tasks, resource usage, and performance metrics.
 
   """
+  @spec get_execution_stats() :: {:ok, term()} | {:error, term()}
   def get_execution_stats do
     children = Task.Supervisor.children(__MODULE__)
     active_count = length(children)
@@ -238,6 +244,7 @@ defmodule PrismaticWeb.Prompts.ExecutionSupervisor do
   to clean up any lingering resources or state.
 
   """
+  @spec cleanup_execution(term()) :: term()
   def cleanup_execution(run_id) when is_binary(run_id) do
     Logger.debug("Cleaning up execution resources for run_id: #{run_id}")
 
@@ -262,6 +269,7 @@ defmodule PrismaticWeb.Prompts.ExecutionSupervisor do
   and monitor execution health.
 
   """
+  @spec start_cleanup_process() :: {:ok, pid()} | {:error, term()}
   def start_cleanup_process do
     Task.Supervisor.start_child(__MODULE__, fn ->
       cleanup_loop()

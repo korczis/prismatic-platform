@@ -42,46 +42,55 @@ defmodule PrismaticStorage.Analytics do
   end
 
   @doc "Get current real-time metrics"
+  @spec get_current_metrics() :: {:ok, term()} | {:error, term()}
   def get_current_metrics do
     GenServer.call(__MODULE__, :get_current_metrics)
   end
 
   @doc "Get historical timeseries data"
+  @spec get_timeseries(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_timeseries(metric_name, time_range \\ :last_hour) do
     GenServer.call(__MODULE__, {:get_timeseries, metric_name, time_range})
   end
 
   @doc "Get performance aggregates for a time period"
+  @spec get_aggregates(term()) :: {:ok, term()} | {:error, term()}
   def get_aggregates(time_period \\ :last_hour) do
     GenServer.call(__MODULE__, {:get_aggregates, time_period})
   end
 
   @doc "Get latency distribution histogram"
+  @spec get_latency_histogram(term()) :: {:ok, term()} | {:error, term()}
   def get_latency_histogram(adapter \\ :all, time_range \\ :last_hour) do
     GenServer.call(__MODULE__, {:get_latency_histogram, adapter, time_range})
   end
 
   @doc "Get operations per second data"
+  @spec get_operations_data(term()) :: {:ok, term()} | {:error, term()}
   def get_operations_data(time_range \\ :last_hour) do
     GenServer.call(__MODULE__, {:get_operations_data, time_range})
   end
 
   @doc "Get error rate analytics"
+  @spec get_error_analytics(term()) :: {:ok, term()} | {:error, term()}
   def get_error_analytics(time_range \\ :last_hour) do
     GenServer.call(__MODULE__, {:get_error_analytics, time_range})
   end
 
   @doc "Get resource utilization metrics"
+  @spec get_resource_metrics() :: {:ok, term()} | {:error, term()}
   def get_resource_metrics do
     GenServer.call(__MODULE__, :get_resource_metrics)
   end
 
   @doc "Record a storage operation for analytics"
+  @spec record_operation(term(), term(), term(), term()) :: term()
   def record_operation(adapter, operation, duration_us, success \\ true) do
     GenServer.cast(__MODULE__, {:record_operation, adapter, operation, duration_us, success})
   end
 
   @doc "Force collection of current metrics"
+  @spec collect_metrics() :: term()
   def collect_metrics do
     GenServer.cast(__MODULE__, :collect_metrics)
   end
@@ -241,6 +250,7 @@ defmodule PrismaticStorage.Analytics do
     )
   end
 
+  @spec handle_telemetry_event(term(), term(), term(), term()) :: term()
   def handle_telemetry_event(event_name, measurements, metadata, collector_pid) do
     send(collector_pid, {:telemetry_event, event_name, measurements, metadata})
   end

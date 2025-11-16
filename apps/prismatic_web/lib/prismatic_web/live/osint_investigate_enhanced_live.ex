@@ -28,6 +28,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   ]
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -65,6 +66,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     investigation_type = parse_investigation_type(params["type"])
 
@@ -77,6 +79,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_investigation_type", %{"type" => type}, socket) do
     investigation_type = String.to_existing_atom(type)
 
@@ -89,6 +92,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_operation_profile", %{"profile" => profile}, socket) do
     operation_profile = String.to_existing_atom(profile)
     socket = assign(socket, :operation_profile, operation_profile)
@@ -96,6 +100,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_investigation", %{"target" => target}, socket) do
     case validate_target(target, socket.assigns.investigation_type) do
       {:ok, normalized_target} ->
@@ -141,6 +146,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("stop_investigation", _params, socket) do
     case socket.assigns[:investigation_id] do
       nil ->
@@ -164,6 +170,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_results", %{"format" => format}, socket) do
     case socket.assigns[:results] do
       results when map_size(results) > 0 ->
@@ -188,6 +195,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("view_investigation", %{"id" => investigation_id}, socket) do
     {:noreply, push_navigate(socket, to: ~p"/osint/investigations/#{investigation_id}")}
   end
@@ -283,6 +291,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   ## Render Function
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

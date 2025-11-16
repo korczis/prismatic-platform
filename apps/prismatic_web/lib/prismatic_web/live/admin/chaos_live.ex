@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Admin.ChaosLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -22,11 +23,13 @@ defmodule PrismaticWeb.Admin.ChaosLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_all_tests", _params, socket) do
     socket = assign(socket, :running, true)
 
@@ -38,6 +41,7 @@ defmodule PrismaticWeb.Admin.ChaosLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_scenario", %{"scenario" => scenario}, socket) do
     socket =
       socket
@@ -52,6 +56,7 @@ defmodule PrismaticWeb.Admin.ChaosLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("view_playbook", _params, socket) do
     {:noreply, put_flash(socket, :info, "Opening chaos playbook...")}
   end
@@ -101,6 +106,7 @@ defmodule PrismaticWeb.Admin.ChaosLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">

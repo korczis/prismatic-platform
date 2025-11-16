@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Plugs.Log406 do
 
   def init(opts), do: opts
 
+  @spec call(term(), term()) :: term()
   def call(conn, _opts) do
     register_before_send(conn, fn conn ->
       if conn.status == 406 do

@@ -39,14 +39,17 @@ defmodule PrismaticAudio.STT.CircuitBreaker do
     GenServer.start_link(__MODULE__, provider, name: via_tuple(provider))
   end
 
+  @spec call(term(), term()) :: term()
   def call(provider, fun) when is_function(fun, 0) do
     GenServer.call(via_tuple(provider), {:call, fun})
   end
 
+  @spec status(term()) :: term()
   def status(provider) do
     GenServer.call(via_tuple(provider), :status)
   end
 
+  @spec reset(term()) :: term()
   def reset(provider) do
     GenServer.cast(via_tuple(provider), :reset)
   end

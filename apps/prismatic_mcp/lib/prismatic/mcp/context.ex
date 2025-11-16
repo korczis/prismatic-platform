@@ -74,6 +74,7 @@ defmodule Prismatic.MCP.Context do
       iex> Context.put("task:456", %{status: :running}, namespace: "task", ttl: 7200)
       :ok
   """
+  @spec put(term(), term(), term()) :: term()
   def put(key, value, opts \\ []) do
     GenServer.call(__MODULE__, {:put, key, value, opts})
   end
@@ -91,6 +92,7 @@ defmodule Prismatic.MCP.Context do
       iex> Context.get("nonexistent")
       {:error, :not_found}
   """
+  @spec get(term(), term()) :: term()
   def get(key, opts \\ []) do
     namespace = Keyword.get(opts, :namespace, "cache")
     full_key = {namespace, key}
@@ -118,6 +120,7 @@ defmodule Prismatic.MCP.Context do
       iex> Context.delete("user:123")
       :ok
   """
+  @spec delete(term(), term()) :: term()
   def delete(key, opts \\ []) do
     GenServer.call(__MODULE__, {:delete, key, opts})
   end
@@ -136,6 +139,7 @@ defmodule Prismatic.MCP.Context do
       ...> end)
       {:ok, 1}
   """
+  @spec update(term(), term(), term()) :: term()
   def update(key, update_fn, opts \\ []) do
     GenServer.call(__MODULE__, {:update, key, update_fn, opts})
   end
@@ -148,6 +152,7 @@ defmodule Prismatic.MCP.Context do
       iex> Context.list_keys(namespace: "session")
       ["user:123", "user:456"]
   """
+  @spec list_keys(term()) :: list()
   def list_keys(opts \\ []) do
     namespace = Keyword.get(opts, :namespace, "cache")
 
@@ -172,6 +177,7 @@ defmodule Prismatic.MCP.Context do
         expired_entries: 3
       }
   """
+  @spec stats() :: term()
   def stats do
     GenServer.call(__MODULE__, :stats)
   end
@@ -187,6 +193,7 @@ defmodule Prismatic.MCP.Context do
       iex> Context.clear()  # Clear all
       :ok
   """
+  @spec clear(term()) :: term()
   def clear(opts \\ []) do
     GenServer.call(__MODULE__, {:clear, opts})
   end

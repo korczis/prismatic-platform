@@ -55,6 +55,7 @@ defmodule PrismaticWeb.Components.TypographyComponents do
 
   slot :inner_block, required: true
 
+  @spec heading(term()) :: term()
   def heading(assigns) do
     base_classes =
       case assigns.level do
@@ -166,6 +167,7 @@ defmodule PrismaticWeb.Components.TypographyComponents do
 
   slot :inner_block, required: true
 
+  @spec body_text(term()) :: term()
   def body_text(assigns) do
     size_classes =
       case assigns.size do
@@ -232,6 +234,7 @@ defmodule PrismaticWeb.Components.TypographyComponents do
 
   slot :inner_block, required: true
 
+  @spec caption(term()) :: term()
   def caption(assigns) do
     color_classes =
       case assigns.color do
@@ -292,6 +295,7 @@ defmodule PrismaticWeb.Components.TypographyComponents do
   attr :class, :string, default: ""
   attr :rest, :global
 
+  @spec section_heading(term()) :: term()
   def section_heading(assigns) do
     spacing_classes =
       case assigns.spacing do
@@ -334,6 +338,7 @@ defmodule PrismaticWeb.Components.TypographyComponents do
   attr :class, :string, default: ""
   attr :rest, :global
 
+  @spec metric_display(term()) :: term()
   def metric_display(assigns) do
     value_classes =
       case assigns.size do
@@ -407,6 +412,7 @@ defmodule PrismaticWeb.Components.TypographyComponents do
 
   slot :inner_block, required: true
 
+  @spec status_badge(term()) :: term()
   def status_badge(assigns) do
     size_classes =
       case assigns.size do

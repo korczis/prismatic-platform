@@ -22,6 +22,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
   alias Prismatic.Blackboard
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to agent updates
@@ -48,6 +49,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     case params do
       %{"template" => template_id} ->
@@ -71,6 +73,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_template", %{"template_id" => template_id}, socket) do
     :telemetry.execute(
       [:prismatic_web, :agent_builder, :template_clicked],
@@ -82,6 +85,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("update_config", %{"field" => field, "value" => value}, socket) do
     updated_config = Map.put(socket.assigns.agent_config, field, value)
 
@@ -101,6 +105,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("test_agent", _params, socket) do
     :telemetry.execute(
       [:prismatic_web, :agent_builder, :test_started],
@@ -128,6 +133,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("deploy_agent", _params, socket) do
     case validate_config(socket.assigns.agent_config, socket.assigns.selected_template) do
       [] ->
@@ -163,6 +169,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reset_config", _params, socket) do
     default_config = default_config_for_template(socket.assigns.selected_template)
 
@@ -181,6 +188,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
   end
 
   @impl true
+  @spec handle_async(term(), term(), term(), term()) :: term()
   def handle_async(:test_agent, {:ok, results}, socket) do
     :telemetry.execute(
       [:prismatic_web, :agent_builder, :test_completed],
@@ -202,6 +210,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
   end
 
   @impl true
+  @spec handle_async(term(), term(), term(), term()) :: term()
   def handle_async(:deploy_agent, {:ok, agent}, socket) do
     :telemetry.execute(
       [:prismatic_web, :agent_builder, :deploy_completed],
@@ -378,6 +387,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 space-y-6">

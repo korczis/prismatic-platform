@@ -10,6 +10,7 @@ defmodule PrismaticCrawler.Application do
   require Logger
 
   @impl true
+  @spec start(term(), term()) :: term()
   def start(_type, _args) do
     Logger.info("Starting PrismaticCrawler Application")
 

@@ -25,6 +25,7 @@ defmodule PrismaticWeb.RouteStatusLive do
   ]
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -35,12 +36,14 @@ defmodule PrismaticWeb.RouteStatusLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("check_all", _params, socket) do
     send(self(), :check_routes)
     {:noreply, assign(socket, :checking, true)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("check_route", %{"path" => path}, socket) do
     result = check_single_route(path)
     results = Map.put(socket.assigns.results, path, result)
@@ -107,6 +110,7 @@ defmodule PrismaticWeb.RouteStatusLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">

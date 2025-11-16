@@ -418,6 +418,7 @@ defmodule PrismaticCore.Types do
   """
   @spec to_string_safe(term()) :: String.t()
   def to_string_safe(value) when is_binary(value), do: value
+  @spec to_string_safe(term()) :: term()
   def to_string_safe(value) when is_atom(value), do: Atom.to_string(value)
   def to_string_safe(value), do: inspect(value)
 

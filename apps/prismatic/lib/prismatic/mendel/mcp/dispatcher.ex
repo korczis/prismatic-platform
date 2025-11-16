@@ -121,6 +121,7 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
   @doc """
   Start the MCP Dispatcher.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -150,6 +151,7 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
   """
   @spec execute_tool(String.t(), map(), keyword()) ::
           {:ok, term()} | {:ok, String.t()} | {:error, term()}
+  @spec execute_tool(term(), term()) :: term()
   def execute_tool(tool_name, arguments \\ %{}, options \\ []) do
     GenServer.call(__MODULE__, {:execute_tool, tool_name, arguments, options})
   end
@@ -364,10 +366,12 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
   end
 
   @impl true
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.0.0", state, _extra) do
     {:ok, state}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change(old_vsn, state, _extra) do
     Logger.info("🧬 Dispatcher: Code change from #{old_vsn} to 1.0.0")
     {:ok, state}

@@ -192,6 +192,7 @@ defmodule PrismaticWeb.Schemas.PromptCollection do
   @spec get_full_path(t()) :: String.t()
   def get_full_path(%__MODULE__{name: name, parent: nil}), do: name
 
+  @spec get_full_path(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_full_path(%__MODULE__{name: name, parent: %__MODULE__{} = parent}) do
     "#{get_full_path(parent)} / #{name}"
   end

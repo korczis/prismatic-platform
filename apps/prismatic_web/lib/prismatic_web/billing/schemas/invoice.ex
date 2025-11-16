@@ -70,6 +70,7 @@ defmodule PrismaticWeb.Billing.Schemas.Invoice do
   @doc """
   Changeset for creating an invoice.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(invoice, attrs) do
     invoice
     |> cast(attrs, [
@@ -120,6 +121,7 @@ defmodule PrismaticWeb.Billing.Schemas.Invoice do
   @doc """
   Marks invoice as paid.
   """
+  @spec mark_paid(term(), term()) :: term()
   def mark_paid(invoice, paid_at \\ nil) do
     now = paid_at || NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
 
@@ -135,6 +137,7 @@ defmodule PrismaticWeb.Billing.Schemas.Invoice do
   @doc """
   Marks invoice as void.
   """
+  @spec mark_void(term()) :: term()
   def mark_void(invoice) do
     invoice
     |> change()
@@ -144,6 +147,7 @@ defmodule PrismaticWeb.Billing.Schemas.Invoice do
   @doc """
   Records a failed payment attempt.
   """
+  @spec record_payment_failure(term()) :: term()
   def record_payment_failure(invoice) do
     now = NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
 
@@ -166,6 +170,7 @@ defmodule PrismaticWeb.Billing.Schemas.Invoice do
   @doc """
   Calculates days overdue.
   """
+  @spec days_overdue(term()) :: term()
   def days_overdue(%__MODULE__{} = invoice) do
     if overdue?(invoice) do
       now = NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)

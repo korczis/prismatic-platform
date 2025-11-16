@@ -30,6 +30,7 @@ defmodule PrismaticWeb.SocietyChatLive do
   require Logger
 
   @impl Phoenix.LiveView
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"society_id" => society_id}, _session, socket) do
     if connected?(socket) do
       # Subscribe to society messages
@@ -62,6 +63,7 @@ defmodule PrismaticWeb.SocietyChatLive do
   end
 
   @impl Phoenix.LiveView
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"agent_id" => agent_id}, _session, socket) do
     if connected?(socket) do
       # Subscribe to direct messages
@@ -84,6 +86,7 @@ defmodule PrismaticWeb.SocietyChatLive do
   end
 
   @impl Phoenix.LiveView
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Default: society list view
     societies = Societies.list_active_societies()
@@ -97,6 +100,7 @@ defmodule PrismaticWeb.SocietyChatLive do
   end
 
   @impl Phoenix.LiveView
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("send_message", %{"message" => message_text}, socket) do
     case socket.assigns.channel_type do
       :society ->
@@ -110,6 +114,7 @@ defmodule PrismaticWeb.SocietyChatLive do
   end
 
   @impl Phoenix.LiveView
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_message", %{"message" => message_text}, socket) do
     {:noreply, assign(socket, :message_input, message_text)}
   end
@@ -141,6 +146,7 @@ defmodule PrismaticWeb.SocietyChatLive do
   end
 
   @impl Phoenix.LiveView
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="flex h-screen bg-gray-50 dark:bg-gray-900">

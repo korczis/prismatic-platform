@@ -171,6 +171,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.CalendlyClient do
   """
   @spec get_freebusy(DateTime.t(), DateTime.t()) ::
           {:ok, list({DateTime.t(), DateTime.t()})} | {:error, term()}
+  @spec get_freebusy(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_freebusy(start_time, end_time) do
     Logger.debug("Querying Calendly availability", start: start_time, end: end_time)
 

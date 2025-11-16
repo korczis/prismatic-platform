@@ -34,6 +34,7 @@ defmodule Prismatic.Crawler.Schema.Place do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(place, attrs) do
     place
     |> cast(attrs, [

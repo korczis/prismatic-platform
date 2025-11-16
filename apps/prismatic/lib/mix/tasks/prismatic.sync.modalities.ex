@@ -23,6 +23,7 @@ defmodule Mix.Tasks.Prismatic.Sync.Modalities do
   alias Prismatic.Social.Loaders.ModalitiesLoader
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(_args) do
     # Start only necessary apps for database access
     {:ok, _} = Application.ensure_all_started(:postgrex)

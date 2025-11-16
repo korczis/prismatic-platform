@@ -24,6 +24,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to all MCP coordination topics for real-time updates
@@ -57,17 +58,20 @@ defmodule PrismaticWeb.MCPDashboardLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
 
   # User interaction events
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_frame", %{"frame" => frame}, socket) do
     {:noreply, socket |> assign(:blackboard_frame, frame) |> fetch_frame_contents()}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_state", _params, socket) do
     {:noreply, socket |> fetch_mcp_state() |> add_event("Manual refresh triggered", :info)}
   end
@@ -121,6 +125,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

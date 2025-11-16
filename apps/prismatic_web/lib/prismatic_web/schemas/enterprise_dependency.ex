@@ -285,6 +285,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseDependency do
   ]
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(dependency, attrs) do
     dependency
     |> cast(attrs, @required_fields ++ @optional_fields)
@@ -322,11 +323,13 @@ defmodule PrismaticWeb.Schemas.EnterpriseDependency do
     end
   end
 
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     changeset(%__MODULE__{}, attrs)
   end
 
   # Dependency analytics queries
+  @spec critical_dependencies_query(term()) :: term()
   def critical_dependencies_query(entity_id) do
     from(d in __MODULE__,
       where:
@@ -338,6 +341,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseDependency do
     )
   end
 
+  @spec dependency_health_overview_query(term()) :: term()
   def dependency_health_overview_query(entity_id) do
     from(d in __MODULE__,
       where:
@@ -354,6 +358,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseDependency do
     )
   end
 
+  @spec vendor_risk_analysis_query(term()) :: term()
   def vendor_risk_analysis_query(entity_id) do
     from(d in __MODULE__,
       where:

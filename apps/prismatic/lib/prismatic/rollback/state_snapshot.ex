@@ -49,6 +49,7 @@ defmodule Prismatic.Rollback.StateSnapshot do
 
   Returns snapshot struct with timestamped data.
   """
+  @spec create_snapshot(term()) :: {:ok, term()} | {:error, term()}
   def create_snapshot(config) do
     start_time = System.monotonic_time(:millisecond)
     snapshot_id = generate_snapshot_id()
@@ -97,6 +98,7 @@ defmodule Prismatic.Rollback.StateSnapshot do
       comparison_duration_ms: integer()
     }
   """
+  @spec compare_snapshots(term(), term()) :: term()
   def compare_snapshots(snapshot1, snapshot2) do
     start_time = System.monotonic_time(:millisecond)
 

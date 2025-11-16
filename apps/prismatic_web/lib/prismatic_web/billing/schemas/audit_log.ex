@@ -106,6 +106,7 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLog do
   @doc """
   Changeset for creating an audit log entry.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(audit_log, attrs) do
     audit_log
     |> cast(attrs, [
@@ -140,6 +141,7 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLog do
   @doc """
   Marks audit log as successfully processed.
   """
+  @spec mark_processed(term()) :: term()
   def mark_processed(audit_log) do
     audit_log
     |> change()
@@ -150,6 +152,7 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLog do
   @doc """
   Records processing failure.
   """
+  @spec mark_failed(term(), term()) :: term()
   def mark_failed(audit_log, error_message) do
     audit_log
     |> change()
@@ -161,6 +164,7 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLog do
   @doc """
   Creates changeset for customer event.
   """
+  @spec customer_event_changeset(term()) :: term()
   def customer_event_changeset(attrs) do
     changeset(
       %__MODULE__{},
@@ -175,6 +179,7 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLog do
   @doc """
   Creates changeset for payment event.
   """
+  @spec payment_event_changeset(term()) :: term()
   def payment_event_changeset(attrs) do
     severity =
       case attrs[:event_type] do
@@ -195,6 +200,7 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLog do
   @doc """
   Creates changeset for webhook event.
   """
+  @spec webhook_event_changeset(term()) :: term()
   def webhook_event_changeset(attrs) do
     changeset(
       %__MODULE__{},
@@ -209,6 +215,7 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLog do
   @doc """
   Creates changeset for security event.
   """
+  @spec security_event_changeset(term()) :: term()
   def security_event_changeset(attrs) do
     changeset(
       %__MODULE__{},

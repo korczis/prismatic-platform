@@ -315,6 +315,7 @@ defmodule PrismaticWeb.Security.CategoryValidator do
     end
   end
 
+  @spec validate_adr_category_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_adr_category_with_fallback(_, default_category) when is_atom(default_category), do: default_category
 
   @doc """
@@ -329,6 +330,7 @@ defmodule PrismaticWeb.Security.CategoryValidator do
     end
   end
 
+  @spec validate_general_category_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_general_category_with_fallback(_, default_category) when is_atom(default_category), do: default_category
 
   @doc """
@@ -343,5 +345,6 @@ defmodule PrismaticWeb.Security.CategoryValidator do
     end
   end
 
+  @spec validate_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_with_fallback(_, default_category) when is_atom(default_category), do: default_category
 end

@@ -226,6 +226,7 @@ defmodule Prismatic.LLM do
 
   @spec chat(String.t(), context(), opts()) :: {:ok, String.t()} | {:error, term()}
   @impl true
+  @spec chat(term(), term(), term()) :: term()
   def chat(prompt, context, opts) when is_binary(prompt) do
     messages = build_messages(prompt, context)
     chat_with_messages(messages, opts)
@@ -289,6 +290,7 @@ defmodule Prismatic.LLM do
 
   @spec stream(String.t(), context(), opts()) :: {:ok, Enumerable.t()} | {:error, term()}
   @impl true
+  @spec stream(term(), term(), term()) :: term()
   def stream(prompt, context, opts) when is_binary(prompt) do
     messages = build_messages(prompt, context)
     stream_with_messages(messages, opts)
@@ -335,6 +337,7 @@ defmodule Prismatic.LLM do
   @spec embed(String.t() | [String.t()], opts()) ::
           {:ok, [float()] | [[float()]]} | {:error, term()}
   @impl true
+  @spec embed(term(), term()) :: term()
   def embed(text_or_texts, opts) do
     provider = get_provider(opts)
 
@@ -355,6 +358,7 @@ defmodule Prismatic.LLM do
 
   @spec count_tokens(String.t(), opts()) :: {:ok, non_neg_integer()} | {:error, term()}
   @impl true
+  @spec count_tokens(term(), term()) :: non_neg_integer()
   def count_tokens(text, opts) do
     provider = get_provider(opts)
 
@@ -369,6 +373,7 @@ defmodule Prismatic.LLM do
 
   @spec list_models(opts()) :: {:ok, [String.t()]} | {:error, term()}
   @impl true
+  @spec list_models(term()) :: list()
   def list_models(opts) do
     provider = get_provider(opts)
 
@@ -383,6 +388,7 @@ defmodule Prismatic.LLM do
 
   @spec health_check(opts()) :: :ok | {:error, term()}
   @impl true
+  @spec health_check(term()) :: term()
   def health_check(opts) do
     provider = get_provider(opts)
 
@@ -434,6 +440,7 @@ defmodule Prismatic.LLM do
   """
   @spec get_provider_config(provider()) ::
           {:ok, provider_config()} | {:error, :provider_not_configured}
+  @spec get_provider_config(term()) :: {:ok, term()} | {:error, term()}
   def get_provider_config(provider) do
     case get_provider_config_from_app(provider) do
       nil -> {:error, :provider_not_configured}

@@ -10,6 +10,7 @@ defmodule PrismaticAudio.Telemetry do
   """
   use Supervisor
 
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts) do
     Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -32,6 +33,7 @@ defmodule PrismaticAudio.Telemetry do
     ]
   end
 
+  @spec dispatch_system_metrics() :: term()
   def dispatch_system_metrics do
     :telemetry.execute(
       [:prismatic_audio, :vm, :memory],

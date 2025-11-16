@@ -166,6 +166,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
           {:ok, OsintReport.t()} | {:error, String.t()}
   def update_report(report_id, attrs, modified_by \\ "system")
 
+  @spec update_report(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_report(report_id, attrs, modified_by) when is_binary(report_id) do
     case get_report(report_id) do
       nil -> {:error, "Report not found"}
@@ -173,6 +174,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
     end
   end
 
+  @spec update_report(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_report(%OsintReport{} = report, attrs, modified_by) do
     # Build update map from attributes
     updates = build_update_map(attrs)
@@ -204,6 +206,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
           {:ok, OsintReport.t()} | {:error, String.t()}
   def delete_report(report_id, deleted_by \\ "system")
 
+  @spec delete_report(term(), term()) :: :ok | {:error, term()}
   def delete_report(report_id, deleted_by) when is_binary(report_id) do
     case get_report(report_id) do
       nil -> {:error, "Report not found"}
@@ -211,6 +214,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
     end
   end
 
+  @spec delete_report(term(), term()) :: :ok | {:error, term()}
   def delete_report(%OsintReport{} = report, deleted_by) do
     case OsintReports.archive_report(@reports_adapter, report.id, deleted_by) do
       {:ok, archived_report} ->
@@ -234,6 +238,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   """
   @spec permanently_delete_report(report_id(), user_id()) ::
           {:ok, :deleted} | {:error, String.t()}
+  @spec permanently_delete_report(term(), term()) :: term()
   def permanently_delete_report(report_id, deleted_by \\ "system") do
     case PrismaticStorage.delete(@reports_adapter, report_id) do
       :ok ->
@@ -337,6 +342,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   """
   @spec add_finding(report_id(), map(), user_id()) ::
           {:ok, OsintReport.t()} | {:error, String.t()}
+  @spec add_finding(term(), term(), term()) :: term()
   def add_finding(report_id, finding_attrs, _added_by \\ "system") do
     case get_report(report_id) do
       nil ->
@@ -369,6 +375,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   """
   @spec update_status(report_id(), String.t(), user_id()) ::
           {:ok, OsintReport.t()} | {:error, String.t()}
+  @spec update_status(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_status(report_id, new_status, modified_by \\ "system") do
     case get_report(report_id) do
       nil ->
@@ -389,6 +396,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   """
   @spec create_version(report_id(), String.t(), String.t(), user_id()) ::
           {:ok, OsintReport.t()} | {:error, String.t()}
+  @spec create_version(term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_version(report_id, new_version, change_summary, changed_by \\ "system") do
     case get_report(report_id) do
       nil ->
@@ -476,6 +484,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Starts an investigation for a report.
   """
+  @spec start_investigation(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_investigation(report_id, investigator \\ "system") do
     update_status(report_id, :in_review, investigator)
   end
@@ -483,6 +492,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Completes an investigation.
   """
+  @spec complete_investigation(term(), term()) :: term()
   def complete_investigation(report_id, investigator \\ "system") do
     update_status(report_id, :active, investigator)
   end
@@ -490,6 +500,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Deletes an investigation (soft delete by archiving the report).
   """
+  @spec delete_investigation(term()) :: :ok | {:error, term()}
   def delete_investigation(report_id) do
     delete_report(report_id, "system")
   end
@@ -697,6 +708,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   List investigations with filtering and pagination.
   """
+  @spec list_investigations(term()) :: list()
   def list_investigations(opts \\ []) do
     # Delegate to the new Investigations context
     %{
@@ -724,6 +736,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Get investigation by ID with details.
   """
+  @spec get_investigation(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation(id) do
     case Investigations.get_investigation(id) do
       nil -> {:error, :not_found}
@@ -734,6 +747,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Get investigation with comprehensive details.
   """
+  @spec get_investigation_with_details(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation_with_details(id) do
     case Investigations.get_investigation_with_details(id) do
       {:ok, investigation} -> {:ok, format_investigation_for_compatibility(investigation)}
@@ -744,6 +758,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Get investigation details (analysis results, etc.).
   """
+  @spec get_investigation_details(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation_details(_id) do
     # Mock implementation
     {:ok,
@@ -759,6 +774,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Get investigation metrics for dashboard.
   """
+  @spec get_investigation_metrics() :: {:ok, term()} | {:error, term()}
   def get_investigation_metrics do
     Investigations.get_investigation_metrics()
   end
@@ -766,6 +782,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Create new investigation.
   """
+  @spec create_investigation(term()) :: {:ok, term()} | {:error, term()}
   def create_investigation(params) do
     investigation_attrs = %{
       "investigation_id" => params[:id] || params["id"],
@@ -790,6 +807,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Update investigation.
   """
+  @spec update_investigation(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_investigation(id, params) do
     case Investigations.get_investigation(id) do
       nil ->
@@ -806,6 +824,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Archive investigation (soft delete).
   """
+  @spec archive_investigation(term()) :: term()
   def archive_investigation(id) do
     case Investigations.get_investigation(id) do
       nil ->
@@ -822,6 +841,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Soft delete investigation.
   """
+  @spec soft_delete_investigation(term()) :: term()
   def soft_delete_investigation(id) do
     case Investigations.get_investigation(id) do
       nil ->
@@ -838,6 +858,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   List investigations with pagination.
   """
+  @spec list_investigations_paginated(term()) :: list()
   def list_investigations_paginated(filter_params) do
     Investigations.list_investigations_paginated(filter_params)
   end

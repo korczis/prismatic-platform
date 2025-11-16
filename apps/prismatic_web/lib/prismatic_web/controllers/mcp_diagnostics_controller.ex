@@ -45,6 +45,7 @@ defmodule PrismaticWeb.MCPDiagnosticsController do
         }
       }
   """
+  @spec compile_scan(term(), term()) :: term()
   def compile_scan(conn, _params) do
     with_telemetry(:compile_scan, %{caller: get_caller_info(conn)}, fn ->
       case McpRunner.run_command(:compile, timeout: 30_000) do
@@ -80,6 +81,7 @@ defmodule PrismaticWeb.MCPDiagnosticsController do
         }
       }
   """
+  @spec credo_scan(term(), term()) :: term()
   def credo_scan(conn, _params) do
     with_telemetry(:credo_scan, %{caller: get_caller_info(conn)}, fn ->
       case McpRunner.run_command(:credo, timeout: 30_000) do
@@ -116,6 +118,7 @@ defmodule PrismaticWeb.MCPDiagnosticsController do
         }
       }
   """
+  @spec tests_run(term(), term()) :: term()
   def tests_run(conn, _params) do
     with_telemetry(:tests_run, %{caller: get_caller_info(conn)}, fn ->
       case McpRunner.run_command(:tests, timeout: 30_000) do
@@ -158,6 +161,7 @@ defmodule PrismaticWeb.MCPDiagnosticsController do
         }
       }
   """
+  @spec routes_snapshot(term(), term()) :: term()
   def routes_snapshot(conn, _params) do
     with_telemetry(:routes_snapshot, %{caller: get_caller_info(conn)}, fn ->
       routes =
@@ -203,6 +207,7 @@ defmodule PrismaticWeb.MCPDiagnosticsController do
         }
       }
   """
+  @spec routes_coverage(term(), term()) :: term()
   def routes_coverage(conn, _params) do
     with_telemetry(:routes_coverage, %{caller: get_caller_info(conn)}, fn ->
       routes = get_all_routes()
@@ -232,6 +237,7 @@ defmodule PrismaticWeb.MCPDiagnosticsController do
         }
       }
   """
+  @spec routes_scaffold(term(), term()) :: term()
   def routes_scaffold(conn, _params) do
     with_telemetry(:routes_scaffold, %{caller: get_caller_info(conn)}, fn ->
       routes = get_all_routes()
@@ -262,6 +268,7 @@ defmodule PrismaticWeb.MCPDiagnosticsController do
         "timestamp": "2025-10-24T12:00:00Z"
       }
   """
+  @spec health(term(), term()) :: term()
   def health(conn, _params) do
     json(conn, %{
       status: "healthy",

@@ -405,6 +405,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
   """
   @spec create_spore(String.t(), spore_pattern(), keyword()) ::
           {:ok, String.t()} | {:error, term()}
+  @spec create_spore(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_spore(thread_id, pattern, opts \\ []) do
     GenServer.call(__MODULE__, {:create_spore, thread_id, pattern, opts})
   end
@@ -728,12 +729,14 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
   end
 
   @impl true
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.0.0", state, _extra) do
     # Future version migration will go here
     {:ok, state}
   end
 
   @impl true
+  @spec code_change(term(), term(), term()) :: term()
   def code_change(_old_vsn, state, _extra) do
     {:ok, state}
   end

@@ -178,6 +178,7 @@ defmodule Prismatic.Trust.Prompts.ContradictionAnalyzer do
           artifacts :: [artifact()],
           policy :: policy()
         ) :: %{system: String.t(), developer: String.t(), user: String.t()}
+  @spec build_prompt(term(), term(), term()) :: term()
   def build_prompt(question, timeline, artifacts \\ [], policy \\ default_policy()) do
     %{
       system: @system_prompt,
@@ -203,6 +204,7 @@ defmodule Prismatic.Trust.Prompts.ContradictionAnalyzer do
   """
   @spec format_user_prompt(String.t(), [timeline_entry()], [artifact()], policy()) ::
           String.t()
+  @spec format_user_prompt(term(), term(), term(), term()) :: term()
   def format_user_prompt(question, timeline, artifacts, policy) do
     """
     question: #{question}

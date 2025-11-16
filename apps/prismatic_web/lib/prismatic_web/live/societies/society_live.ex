@@ -44,6 +44,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
   on_mount {PrismaticWeb.AuthHooks, :require_authenticated_user}
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"society_id" => society_id}, _session, socket) do
     if connected?(socket) do
       # Subscribe to society-specific events
@@ -91,6 +92,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
@@ -98,6 +100,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
   ## Event Handlers - User Actions
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("send_message", %{"message" => content}, socket) do
     content = String.trim(content)
 
@@ -114,11 +117,13 @@ defmodule PrismaticWeb.Societies.SocietyLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_input", %{"value" => value}, socket) do
     {:noreply, assign(socket, :command_input, value)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("navigate_history", %{"direction" => "up"}, socket) do
     history = socket.assigns.command_history
     index = socket.assigns.history_index
@@ -141,6 +146,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("navigate_history", %{"direction" => "down"}, socket) do
     history = socket.assigns.command_history
     index = socket.assigns.history_index
@@ -163,6 +169,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_state", _params, socket) do
     society_id = socket.assigns.society_id
 
@@ -462,6 +469,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
   ## Template
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="flex h-screen bg-gray-50 dark:bg-gray-900">

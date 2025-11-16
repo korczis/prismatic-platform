@@ -45,6 +45,7 @@ defmodule PrismaticWeb.Plugs.McpAuth do
   def init(opts), do: opts
 
   @impl true
+  @spec call(term(), term()) :: term()
   def call(conn, _opts) do
     config = Application.get_env(:prismatic_web, __MODULE__, [])
 

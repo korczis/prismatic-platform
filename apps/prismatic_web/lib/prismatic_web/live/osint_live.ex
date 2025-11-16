@@ -17,6 +17,7 @@ defmodule PrismaticWeb.OsintLive do
   alias PrismaticWeb.Contexts.Osint
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -29,6 +30,7 @@ defmodule PrismaticWeb.OsintLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
@@ -50,6 +52,7 @@ defmodule PrismaticWeb.OsintLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(%{live_action: :index} = assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -388,6 +391,7 @@ defmodule PrismaticWeb.OsintLive do
     """
   end
 
+  @spec render(term()) :: term()
   def render(%{live_action: :breach} = assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -527,6 +531,7 @@ defmodule PrismaticWeb.OsintLive do
     """
   end
 
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

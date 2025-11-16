@@ -24,6 +24,7 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
   @valid_backends ~w(openai anthropic ollama gemini together groq mistral)a
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"backend" => backend_name}, _session, socket) do
     backend_atom = safe_backend_name(backend_name)
 
@@ -73,6 +74,7 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("ping_backend", _params, socket) do
     socket = assign(socket, :pinging, true)
     pid = self()
@@ -87,17 +89,20 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_test_mode", _params, socket) do
     {:noreply, assign(socket, :test_mode, !socket.assigns.test_mode)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_test", %{"prompt" => _prompt}, socket) do
     socket = put_flash(socket, :info, "Test execution not yet implemented - coming soon!")
     {:noreply, socket}
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <.kernel_layout current_tab="llm" page_title={@page_title}>

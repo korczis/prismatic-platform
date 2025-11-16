@@ -27,6 +27,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
   alias PrismaticWeb.Contexts.Osint
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -50,6 +51,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
@@ -76,6 +78,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
   ## Event Handlers
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_investigation", %{"email_investigation" => params}, socket) do
     target_email = params["target_email"]
     operation_profile = params["operation_profile"] || "comprehensive"
@@ -96,6 +99,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("stop_investigation", _params, socket) do
     case socket.assigns.analysis_id do
       nil ->
@@ -117,6 +121,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_results", _params, socket) do
     socket =
       socket
@@ -136,10 +141,12 @@ defmodule PrismaticWeb.EmailInvestigationLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_modules", %{"modules" => modules}, socket) do
     {:noreply, assign(socket, :selected_modules, modules)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_profile", %{"profile" => profile}, socket) do
     {:noreply, assign(socket, :operation_profile, profile)}
   end

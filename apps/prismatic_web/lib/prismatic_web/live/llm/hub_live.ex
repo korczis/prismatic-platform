@@ -70,6 +70,7 @@ defmodule PrismaticWeb.LLM.HubLive do
   # ----------------------------------------------------------------------------
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"provider" => provider_str}, _session, socket) do
     provider = String.to_existing_atom(provider_str)
 
@@ -91,12 +92,14 @@ defmodule PrismaticWeb.LLM.HubLive do
     {:ok, socket}
   end
 
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Default to first configured provider
     mount(%{"provider" => Atom.to_string(@default_provider)}, nil, socket)
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"provider" => provider_str}, _uri, socket) do
     provider = String.to_existing_atom(provider_str)
 
@@ -114,6 +117,7 @@ defmodule PrismaticWeb.LLM.HubLive do
     {:noreply, socket}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
@@ -123,6 +127,7 @@ defmodule PrismaticWeb.LLM.HubLive do
   # ----------------------------------------------------------------------------
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_provider", %{"provider" => provider_str}, socket) do
     provider = String.to_existing_atom(provider_str)
 
@@ -130,6 +135,7 @@ defmodule PrismaticWeb.LLM.HubLive do
     {:noreply, push_navigate(socket, to: ~p"/llm/#{provider}")}
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("join_channel", %{"society" => society_id, "channel" => channel_id}, socket) do
     provider = socket.assigns.current_provider
 
@@ -140,6 +146,7 @@ defmodule PrismaticWeb.LLM.HubLive do
      )}
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("create_society", %{"name" => name, "description" => desc}, socket) do
     provider = socket.assigns.current_provider
 
@@ -157,6 +164,7 @@ defmodule PrismaticWeb.LLM.HubLive do
     end
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("create_channel", %{"society" => society_id, "name" => name}, socket) do
     provider = socket.assigns.current_provider
 
@@ -263,6 +271,7 @@ defmodule PrismaticWeb.LLM.HubLive do
   # ----------------------------------------------------------------------------
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="flex h-screen bg-gray-900 text-gray-100">

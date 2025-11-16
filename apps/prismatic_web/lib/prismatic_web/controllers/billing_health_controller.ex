@@ -20,6 +20,7 @@ defmodule PrismaticWeb.BillingHealthController do
 
   Returns comprehensive health status of billing subsystem.
   """
+  @spec health(term(), term()) :: term()
   def health(conn, _params) do
     health_status = %{
       status: "healthy",
@@ -51,6 +52,7 @@ defmodule PrismaticWeb.BillingHealthController do
 
   Returns supervisor tree status.
   """
+  @spec supervisor_status(term(), term()) :: term()
   def supervisor_status(conn, _params) do
     status = check_supervisor()
 

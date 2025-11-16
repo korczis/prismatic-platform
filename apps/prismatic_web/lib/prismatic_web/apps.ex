@@ -186,6 +186,7 @@ defmodule PrismaticWeb.Apps do
   """
   @spec update_app(User.t(), AppRegistry.t(), map()) ::
           {:ok, AppRegistry.t()} | {:error, Ecto.Changeset.t() | :unauthorized}
+  @spec update_app(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_app(%User{} = user, %AppRegistry{} = app, attrs) do
     if can_modify_app?(user, app) do
       app
@@ -223,6 +224,7 @@ defmodule PrismaticWeb.Apps do
   """
   @spec update_app_health(User.t(), AppRegistry.t(), String.t()) ::
           {:ok, AppRegistry.t()} | {:error, Ecto.Changeset.t() | :unauthorized}
+  @spec update_app_health(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_app_health(%User{} = user, %AppRegistry{} = app, health_status) do
     if can_modify_app?(user, app) do
       app
@@ -263,6 +265,7 @@ defmodule PrismaticWeb.Apps do
   """
   @spec update_app_metrics(User.t(), AppRegistry.t(), map()) ::
           {:ok, AppRegistry.t()} | {:error, Ecto.Changeset.t() | :unauthorized}
+  @spec update_app_metrics(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_app_metrics(%User{} = user, %AppRegistry{} = app, metrics) do
     if can_modify_app?(user, app) do
       app

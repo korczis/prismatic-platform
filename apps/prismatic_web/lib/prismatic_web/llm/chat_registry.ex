@@ -3,6 +3,7 @@ defmodule PrismaticWeb.LLM.ChatRegistry do
   Registry for managing chat sessions across the application.
   """
 
+  @spec child_spec(term()) :: term()
   def child_spec(_opts) do
     Registry.child_spec(
       keys: :unique,

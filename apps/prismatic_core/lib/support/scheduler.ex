@@ -132,6 +132,7 @@ defmodule Support.Scheduler do
   ## Examples
 
       # Before (blocking loop)
+      @spec periodic_work() :: term()
       def periodic_work do
         # do work
         Process.sleep(5000)
@@ -170,6 +171,7 @@ defmodule Support.Scheduler do
   ## Examples
 
       # Before (blocking retry)
+      @spec retry_request(term(), term()) :: term()
       def retry_request(request, attempt \\\\ 1) do
         case make_request(request) do
           {:ok, result} -> result
@@ -182,6 +184,7 @@ defmodule Support.Scheduler do
       end
 
       # After (message-driven)
+      @spec retry_request(term(), term()) :: term()
       def retry_request(request, attempt \\\\ 1) do
         case make_request(request) do
           {:ok, result} -> result
@@ -238,6 +241,7 @@ defmodule Support.Scheduler do
   """
   @spec schedule_with_rate_limit(pid(), message(), bucket_name(), delay()) ::
     {:ok, reference()} | {:error, :rate_limited}
+  @spec schedule_with_rate_limit(term(), term(), term(), term()) :: term()
   def schedule_with_rate_limit(pid, message, bucket_name, min_interval) do
     case check_rate_limit(bucket_name, min_interval) do
       :ok ->
@@ -260,12 +264,14 @@ defmodule Support.Scheduler do
   @spec simulate_work(:fast | :medium | :slow) :: :ok
   def simulate_work(:fast), do: :ok
 
+  @spec simulate_work(term()) :: term()
   def simulate_work(:medium) do
     # Simulate medium work with 100 iterations
     for _ <- 1..100, do: _ = :math.sin(1)
     :ok
   end
 
+  @spec simulate_work(term()) :: term()
   def simulate_work(:slow) do
     # Simulate slow work with 1000 iterations
     for _ <- 1..1000, do: _ = :math.sin(1)

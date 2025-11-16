@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
   attr :current_user, :map, required: true
   attr :class, :string, default: ""
 
+  @spec operation_card(term()) :: term()
   def operation_card(assigns) do
     ~H"""
     <div class={[
@@ -115,6 +116,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
   attr :taxonomy, :atom, required: true
   attr :class, :string, default: ""
 
+  @spec taxonomy_badge(term()) :: term()
   def taxonomy_badge(assigns) do
     ~H"""
     <span class={[
@@ -133,6 +135,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
   attr :classification, :atom, required: true
   attr :class, :string, default: ""
 
+  @spec classification_badge(term()) :: term()
   def classification_badge(assigns) do
     ~H"""
     <span class={[
@@ -151,6 +154,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
   attr :status, :atom, required: true
   attr :class, :string, default: ""
 
+  @spec ops_status_badge(term()) :: term()
   def ops_status_badge(assigns) do
     ~H"""
     <span class={[
@@ -169,6 +173,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
   attr :priority, :atom, required: true
   attr :class, :string, default: ""
 
+  @spec priority_badge(term()) :: term()
   def priority_badge(assigns) do
     ~H"""
     <span class={[
@@ -187,6 +192,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
   attr :stats, :map, required: true
   attr :class, :string, default: ""
 
+  @spec ops_stats_overview(term()) :: term()
   def ops_stats_overview(assigns) do
     ~H"""
     <div class={[
@@ -229,6 +235,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
   attr :icon, :string, required: true
   attr :color, :string, required: true
 
+  @spec ops_stat_card(term()) :: term()
   def ops_stat_card(assigns) do
     ~H"""
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
@@ -262,6 +269,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
   attr :selected_classification, :atom, required: true
   attr :user_permissions, :map, required: true
 
+  @spec ops_filters_section(term()) :: term()
   def ops_filters_section(assigns) do
     ~H"""
     <div class="space-y-4">
@@ -371,6 +379,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
   attr :operations, :list, required: true
   attr :current_user, :map, required: true
 
+  @spec operations_cards(term()) :: term()
   def operations_cards(assigns) do
     ~H"""
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -387,6 +396,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
   attr :operations, :list, required: true
   attr :current_user, :map, required: true
 
+  @spec operations_table(term()) :: term()
   def operations_table(assigns) do
     ~H"""
     <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -470,6 +480,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
   attr :has_filters, :boolean, required: true
   attr :can_create, :boolean, required: true
 
+  @spec ops_empty_state(term()) :: term()
   def ops_empty_state(assigns) do
     ~H"""
     <div class="text-center py-12">

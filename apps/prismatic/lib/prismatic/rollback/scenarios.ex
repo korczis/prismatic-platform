@@ -49,6 +49,7 @@ defmodule Prismatic.Rollback.Scenarios do
   @doc """
   Returns all available drill scenarios.
   """
+  @spec all_scenarios() :: list()
   def all_scenarios do
     [
       bad_deployment_scenario(),
@@ -61,6 +62,7 @@ defmodule Prismatic.Rollback.Scenarios do
   @doc """
   Gets specific scenario by ID.
   """
+  @spec get_scenario(term()) :: {:ok, term()} | {:error, term()}
   def get_scenario(scenario_id) do
     all_scenarios()
     |> Enum.find(fn s -> s.id == scenario_id end)

@@ -18,6 +18,7 @@ defmodule PrismaticWeb.OSINTComponents do
       iex> format_number(1234567)
       "1,234,567"
   """
+  @spec format_number(term()) :: term()
   def format_number(number) when is_integer(number) do
     number
     |> to_string()
@@ -45,8 +46,11 @@ defmodule PrismaticWeb.OSINTComponents do
       iex> health_score_color(45)
       "text-red-400"
   """
+  @spec health_score_color(term()) :: term()
   def health_score_color(score) when score >= 90, do: "text-green-400"
+  @spec health_score_color(term()) :: term()
   def health_score_color(score) when score >= 70, do: "text-yellow-400"
+  @spec health_score_color(term()) :: term()
   def health_score_color(score) when score >= 50, do: "text-orange-400"
   def health_score_color(_score), do: "text-red-400"
 
@@ -70,10 +74,15 @@ defmodule PrismaticWeb.OSINTComponents do
   @doc """
   Get CSS classes for health status dot colors.
   """
+  @spec health_() :: term()
   def health_dot_color(:healthy), do: "bg-green-400"
+  @spec health_() :: term()
   def health_dot_color(:degraded), do: "bg-yellow-400"
+  @spec health_() :: term()
   def health_dot_color(:unhealthy), do: "bg-red-400"
+  @spec health_() :: term()
   def health_dot_color(:critical), do: "bg-red-500"
+  @spec health_() :: term()
   def health_dot_color(_), do: "bg-gray-400"
 
   @doc """
@@ -87,8 +96,11 @@ defmodule PrismaticWeb.OSINTComponents do
       iex> verification_rate_color(0.65)
       "bg-yellow-500"
   """
+  @spec verification_rate_color(term()) :: term()
   def verification_rate_color(rate) when rate >= 0.8, do: "bg-green-500"
+  @spec verification_rate_color(term()) :: term()
   def verification_rate_color(rate) when rate >= 0.6, do: "bg-yellow-500"
+  @spec verification_rate_color(term()) :: term()
   def verification_rate_color(rate) when rate >= 0.4, do: "bg-orange-500"
   def verification_rate_color(_rate), do: "bg-red-500"
 
@@ -103,8 +115,11 @@ defmodule PrismaticWeb.OSINTComponents do
       iex> success_rate_classes(0.75)
       "bg-yellow-900 text-yellow-200"
   """
+  @spec success_rate_classes(term()) :: term()
   def success_rate_classes(rate) when rate >= 0.9, do: "bg-green-900 text-green-200"
+  @spec success_rate_classes(term()) :: term()
   def success_rate_classes(rate) when rate >= 0.7, do: "bg-yellow-900 text-yellow-200"
+  @spec success_rate_classes(term()) :: term()
   def success_rate_classes(rate) when rate >= 0.5, do: "bg-orange-900 text-orange-200"
   def success_rate_classes(_rate), do: "bg-red-900 text-red-200"
 
@@ -134,6 +149,7 @@ defmodule PrismaticWeb.OSINTComponents do
       iex> entity_type_icon("company")
       # Returns Phoenix.HTML.raw() with company icon SVG
   """
+  @spec entity_type_icon(term()) :: term()
   def entity_type_icon("company") do
     Phoenix.HTML.raw("""
     <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -142,6 +158,7 @@ defmodule PrismaticWeb.OSINTComponents do
     """)
   end
 
+  @spec entity_type_icon(term()) :: term()
   def entity_type_icon("person") do
     Phoenix.HTML.raw("""
     <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -150,6 +167,7 @@ defmodule PrismaticWeb.OSINTComponents do
     """)
   end
 
+  @spec entity_type_icon(term()) :: term()
   def entity_type_icon("email") do
     Phoenix.HTML.raw("""
     <svg class="w-4 h-4 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -158,6 +176,7 @@ defmodule PrismaticWeb.OSINTComponents do
     """)
   end
 
+  @spec entity_type_icon(term()) :: term()
   def entity_type_icon("phone") do
     Phoenix.HTML.raw("""
     <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -166,6 +185,7 @@ defmodule PrismaticWeb.OSINTComponents do
     """)
   end
 
+  @spec entity_type_icon(term()) :: term()
   def entity_type_icon("address") do
     Phoenix.HTML.raw("""
     <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -175,6 +195,7 @@ defmodule PrismaticWeb.OSINTComponents do
     """)
   end
 
+  @spec entity_type_icon(term()) :: term()
   def entity_type_icon(_) do
     Phoenix.HTML.raw("""
     <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -194,6 +215,7 @@ defmodule PrismaticWeb.OSINTComponents do
       iex> relative_time(DateTime.add(DateTime.utc_now(), -3600))
       "1 hour ago"
   """
+  @spec relative_time(term()) :: term()
   def relative_time(datetime) do
     diff = DateTime.diff(DateTime.utc_now(), datetime, :second)
 
@@ -229,6 +251,7 @@ defmodule PrismaticWeb.OSINTComponents do
   attr :color, :string, default: "gray"
   attr :size, :string, default: "sm"
 
+  @spec tier_badge(term()) :: term()
   def tier_badge(assigns) do
     ~H"""
     <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-#{@color}-100 text-#{@color}-800"}>
@@ -247,6 +270,7 @@ defmodule PrismaticWeb.OSINTComponents do
   attr :status, :string, required: true
   attr :show_text, :boolean, default: false
 
+  @spec health_indicator(term()) :: term()
   def health_indicator(assigns) do
     ~H"""
     <div class="flex items-center space-x-2">
@@ -267,6 +291,7 @@ defmodule PrismaticWeb.OSINTComponents do
   """
   attr :category, :string, required: true
 
+  @spec category_chip(term()) :: term()
   def category_chip(assigns) do
     ~H"""
     <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
@@ -287,6 +312,7 @@ defmodule PrismaticWeb.OSINTComponents do
   attr :test_result, :map, default: %{}
   attr :rest, :global
 
+  @spec test_panel(term()) :: term()
   def test_panel(assigns) do
     ~H"""
     <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4" {@rest}>

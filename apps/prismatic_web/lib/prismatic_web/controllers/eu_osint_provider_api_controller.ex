@@ -49,6 +49,7 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
   }
   ```
   """
+  @spec list_providers(term(), term()) :: list()
   def list_providers(conn, params) do
     # Initialize providers system
     EuOsintProviders.init()
@@ -114,6 +115,7 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
   }
   ```
   """
+  @spec get_provider(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_provider(conn, %{"id" => provider_id}) do
     case EuOsintProviders.get_provider(provider_id) do
       {:ok, provider} ->
@@ -159,6 +161,7 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
   }
   ```
   """
+  @spec test_provider(term(), term()) :: term()
   def test_provider(conn, %{"id" => provider_id}) do
     case EuOsintProviders.test_provider(provider_id) do
       {:ok, :test_started} ->
@@ -219,6 +222,7 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
   }
   ```
   """
+  @spec get_metrics(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_metrics(conn, %{"id" => provider_id} = params) do
     # Security: Validate time period against whitelist
     period_str = params["period"] || "last_24h"
@@ -268,6 +272,7 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
   }
   ```
   """
+  @spec health_check(term(), term()) :: term()
   def health_check(conn, %{"id" => provider_id}) do
     case EuOsintProviders.get_provider(provider_id) do
       {:ok, provider} ->

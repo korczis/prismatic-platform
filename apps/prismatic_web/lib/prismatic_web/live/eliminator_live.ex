@@ -28,6 +28,7 @@ defmodule PrismaticWeb.EliminatorLive do
   ## LiveView Callbacks
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       schedule_refresh()
@@ -53,6 +54,7 @@ defmodule PrismaticWeb.EliminatorLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
@@ -60,16 +62,19 @@ defmodule PrismaticWeb.EliminatorLive do
   ## Event Handlers - New Execution
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_new_execution", _params, socket) do
     {:noreply, assign(socket, show_new_execution_form: true)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("hide_new_execution", _params, socket) do
     {:noreply, assign(socket, show_new_execution_form: false)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_execution", params, socket) do
     case start_audit_execution(socket.assigns.agent, params) do
       {:ok, execution_id} ->
@@ -89,6 +94,7 @@ defmodule PrismaticWeb.EliminatorLive do
   ## Event Handlers - Execution Control
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("stop_execution", %{"execution_id" => execution_id}, socket) do
     # Stop the execution (implementation depends on Eliminator API)
     socket =
@@ -103,6 +109,7 @@ defmodule PrismaticWeb.EliminatorLive do
   ## Event Handlers - Result Viewing
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("view_result", %{"execution_id" => execution_id}, socket) do
     execution = Repo.get(AgentExecution, execution_id)
 
@@ -112,6 +119,7 @@ defmodule PrismaticWeb.EliminatorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("hide_result_modal", _params, socket) do
     {:noreply, assign(socket, show_result_modal: false, selected_execution: nil)}
   end
@@ -119,6 +127,7 @@ defmodule PrismaticWeb.EliminatorLive do
   ## Event Handlers - Table Controls
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("sort", %{"by" => field}, socket) do
     field_atom = String.to_existing_atom(field)
     current_sort_by = socket.assigns.sort_by
@@ -140,6 +149,7 @@ defmodule PrismaticWeb.EliminatorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter", %{"status" => status}, socket) do
     socket =
       socket
@@ -150,6 +160,7 @@ defmodule PrismaticWeb.EliminatorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("page", %{"page" => page}, socket) do
     socket =
       socket
@@ -160,6 +171,7 @@ defmodule PrismaticWeb.EliminatorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     socket =
       socket
@@ -425,6 +437,7 @@ defmodule PrismaticWeb.EliminatorLive do
   ## Render
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

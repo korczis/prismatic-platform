@@ -22,6 +22,7 @@ defmodule PrismaticWeb.Schemas.User do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(user, attrs) do
     user
     |> cast(attrs, [:email, :name, :role, :is_active, :last_login_at, :preferences])

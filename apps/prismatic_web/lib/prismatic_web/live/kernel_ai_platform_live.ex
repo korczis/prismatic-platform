@@ -34,6 +34,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
   alias Prismatic.Kernel.PubSub
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to AI platform events
@@ -60,19 +61,23 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"tab" => tab}, _uri, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, push_patch(socket, to: ~p"/kernel/ai-platform?tab=#{tab}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_auto_mode", _params, socket) do
     new_auto_mode = !socket.assigns.auto_mode
 
@@ -88,6 +93,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("trigger_sync", %{"system" => system}, socket) do
     case trigger_system_sync(system) do
       :ok ->
@@ -98,6 +104,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("optimize_system", %{"system" => system}, socket) do
     case trigger_system_optimization(system) do
       :ok ->
@@ -108,6 +115,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("deploy_agent", %{"agent_type" => agent_type}, socket) do
     case AgentDeployer.deploy_agent(agent_type) do
       {:ok, agent_id} ->
@@ -118,6 +126,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("generate_prompts", %{"category" => category}, socket) do
     case PromptGenerator.generate_category_prompts(category) do
       {:ok, count} ->
@@ -128,6 +137,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("emergency_stop", _params, socket) do
     case AiPlatform.emergency_stop() do
       :ok ->
@@ -381,6 +391,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">

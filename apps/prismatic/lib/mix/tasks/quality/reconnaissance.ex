@@ -153,6 +153,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
   }
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, [], []} =
       OptionParser.parse(args,
@@ -206,6 +207,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
   # Made public (@doc false) to suppress "unused function" warnings for pattern-based dispatch
 
   @doc false
+  @spec check_god_object(term(), term()) :: term()
   def check_god_object(content, context) do
     lines = String.split(content, "\n")
 
@@ -235,6 +237,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
   end
 
   @doc false
+  @spec check_long_method(term(), term()) :: term()
   def check_long_method(content, context) do
     # Find method and count lines until 'end'
     lines = String.split(content, "\n")
@@ -263,6 +266,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
   end
 
   @doc false
+  @spec check_magic_numbers(term(), term()) :: term()
   def check_magic_numbers(_content, context) do
     # Skip common acceptable numbers
     number = context.match
@@ -282,6 +286,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
   end
 
   @doc false
+  @spec check_todo_quality(term(), term()) :: term()
   def check_todo_quality(_content, context) do
     todo_text = context.match
 
@@ -303,6 +308,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
   end
 
   @doc false
+  @spec check_duplicate_code(term(), term()) :: term()
   def check_duplicate_code(content, context) do
     # This would require more sophisticated analysis
     # For now, identify potential candidates
@@ -325,6 +331,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
   end
 
   @doc false
+  @spec check_dead_code(term(), term()) :: term()
   def check_dead_code(content, context) do
     # Simplified dead code detection
     # Real implementation would track function usage across codebase
@@ -351,6 +358,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
   end
 
   @doc false
+  @spec check_feature_envy(term(), term()) :: term()
   def check_feature_envy(content, context) do
     # Count method calls on external objects vs self
     lines = String.split(content, "\n")
@@ -371,6 +379,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
   end
 
   @doc false
+  @spec check_data_clumps(term(), term()) :: term()
   def check_data_clumps(_content, context) do
     parameters = context.match
 
@@ -389,6 +398,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
   end
 
   @doc false
+  @spec check_hardcoded_strings(term(), term()) :: term()
   def check_hardcoded_strings(_content, context) do
     string_value = context.match
 
@@ -404,6 +414,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
   end
 
   @doc false
+  @spec check_security_issues(term(), term()) :: term()
   def check_security_issues(_content, context) do
     function_call = context.match
 
@@ -439,6 +450,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
   end
 
   @doc false
+  @spec check_performance_issues(term(), term()) :: term()
   def check_performance_issues(_content, context) do
     %{
       severity: :high,

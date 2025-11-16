@@ -209,6 +209,7 @@ defmodule Prismatic.Mendel.Planner do
   """
   @spec validate_dag(%{task_id() => task()}, %{task_id() => [task_id()]}) ::
           :ok | {:error, [task_id()]}
+  @spec validate_dag(term(), term()) :: :ok | {:error, term()}
   def validate_dag(tasks, dependencies) do
     task_ids = Map.keys(tasks)
 

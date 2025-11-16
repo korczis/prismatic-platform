@@ -119,6 +119,7 @@ defmodule Prismatic.Agents.Eliminator do
   """
   @spec start_link(opts()) :: GenServer.on_start()
   @impl PrismaticCore.Behaviour.Agent
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts) do
     agent_id = Keyword.fetch!(opts, :agent_id)
     name = Keyword.get(opts, :name, {:via, Registry, {Prismatic.AgentRegistry, agent_id}})
@@ -275,6 +276,7 @@ defmodule Prismatic.Agents.Eliminator do
   """
   @spec handle_task(agent_ref(), task()) :: {:ok, task_result()} | {:error, term()}
   @impl PrismaticCore.Behaviour.Agent
+  @spec handle_task(term(), term()) :: term()
   def handle_task(agent, task) do
     case task do
       %{type: "execute_audit", input: input} ->
@@ -303,6 +305,7 @@ defmodule Prismatic.Agents.Eliminator do
   """
   @spec get_capabilities(agent_ref()) :: {:ok, capabilities()} | {:error, term()}
   @impl PrismaticCore.Behaviour.Agent
+  @spec get_capabilities(term()) :: {:ok, term()} | {:error, term()}
   def get_capabilities(agent) do
     GenServer.call(agent, :get_capabilities)
   end
@@ -312,6 +315,7 @@ defmodule Prismatic.Agents.Eliminator do
   """
   @spec health_check(agent_ref()) :: {:ok, health_status()} | {:error, term()}
   @impl PrismaticCore.Behaviour.Agent
+  @spec health_check(term()) :: term()
   def health_check(agent) do
     GenServer.call(agent, :health_check)
   end
@@ -321,6 +325,7 @@ defmodule Prismatic.Agents.Eliminator do
   """
   @spec get_status(agent_ref()) :: {:ok, agent_status()} | {:error, term()}
   @impl PrismaticCore.Behaviour.Agent
+  @spec get_status(term()) :: {:ok, term()} | {:error, term()}
   def get_status(agent) do
     GenServer.call(agent, :get_status)
   end

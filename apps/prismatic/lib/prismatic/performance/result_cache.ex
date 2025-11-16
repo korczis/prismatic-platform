@@ -54,6 +54,7 @@ defmodule Prismatic.Performance.ResultCache do
   - `:default_ttl` - Default TTL in milliseconds (default: 1 hour)
   - `:enable_redis` - Use Redis for L2 cache (default: false)
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end

@@ -57,6 +57,7 @@ defmodule Prismatic.ApplicationRegistry do
       defmodule MyApp do
         @behaviour Prismatic.RegisteredApplication
 
+        @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
         def start_link(_opts) do
           # ... start your application ...
 
@@ -67,6 +68,7 @@ defmodule Prismatic.ApplicationRegistry do
         end
 
         @impl true
+        @spec registration_metadata() :: term()
         def registration_metadata do
           %{
             name: :my_app,
@@ -79,11 +81,13 @@ defmodule Prismatic.ApplicationRegistry do
         end
 
         @impl true
+        @spec health_check() :: term()
         def health_check do
           {:ok, %{status: :healthy, latency_ms: 5}}
         end
 
         @impl true
+        @spec application_metadata() :: term()
         def application_metadata do
           %{
             processes: Process.list() |> length(),
@@ -92,6 +96,7 @@ defmodule Prismatic.ApplicationRegistry do
         end
 
         @impl true
+        @spec telemetry_events() :: term()
         def telemetry_events do
           [[:my_app, :request, :start], [:my_app, :request, :stop]]
         end
@@ -228,6 +233,7 @@ defmodule Prismatic.ApplicationRegistry do
 
   Applications can declare dependencies:
 
+      @spec registration_metadata() :: term()
       def registration_metadata do
         %{
           name: :my_app,
@@ -726,6 +732,7 @@ defmodule Prismatic.ApplicationRegistry do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(reason, _state) do
     Logger.info("[ApplicationRegistry] Terminating: #{inspect(reason)}")
     :ok

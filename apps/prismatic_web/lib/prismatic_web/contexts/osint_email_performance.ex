@@ -13,6 +13,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
   @doc """
   Monitors analysis performance and provides optimization recommendations.
   """
+  @spec monitor_analysis_performance(term()) :: term()
   def monitor_analysis_performance(analysis_id) do
     case OsintEmailAnalysis.get_analysis_status(analysis_id) do
       {:ok, status} ->
@@ -28,6 +29,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
   @doc """
   Optimizes analysis pipeline based on historical performance data.
   """
+  @spec optimize_analysis_pipeline(term()) :: term()
   def optimize_analysis_pipeline(options \\ []) do
     case get_historical_performance_data() do
       {:ok, historical_data} ->
@@ -43,6 +45,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
   @doc """
   Provides real-time performance dashboard data.
   """
+  @spec get_performance_dashboard_data() :: {:ok, term()} | {:error, term()}
   def get_performance_dashboard_data do
     %{
       active_analyses: count_active_analyses(),
@@ -58,6 +61,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
   @doc """
   Implements caching strategies for improved performance.
   """
+  @spec implement_caching_strategy(term(), term()) :: term()
   def implement_caching_strategy(email, cache_options \\ []) do
     cache_key = generate_cache_key(email, cache_options)
     # 1 hour default
@@ -77,6 +81,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
   @doc """
   Manages concurrent analysis limits to prevent system overload.
   """
+  @spec check_concurrency_limits() :: term()
   def check_concurrency_limits do
     active_count = count_active_analyses()
     max_concurrent = Application.get_env(:prismatic_web, :max_concurrent_analyses, 10)
@@ -96,6 +101,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
   @doc """
   Implements circuit breaker pattern for external service calls.
   """
+  @spec check_circuit_breaker(term()) :: term()
   def check_circuit_breaker(service_name) do
     case get_service_health(service_name) do
       {:ok, :healthy} -> {:ok, :closed}
@@ -107,6 +113,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
   @doc """
   Provides performance benchmarking for different analysis modules.
   """
+  @spec benchmark_analysis_modules() :: term()
   def benchmark_analysis_modules do
     modules = [
       "email_validation",

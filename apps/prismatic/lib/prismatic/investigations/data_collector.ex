@@ -25,6 +25,7 @@ defmodule Prismatic.Investigations.DataCollector do
 
   Executes connectors in parallel based on priority, handles failures gracefully.
   """
+  @spec fetch_all(term()) :: {:ok, term()} | {:error, term()}
   def fetch_all(%Investigation{template: template} = investigation) do
     data_sources = get_in(template, ["data_sources"]) || []
 
@@ -81,6 +82,7 @@ defmodule Prismatic.Investigations.DataCollector do
   @doc """
   Fetch data from specific source.
   """
+  @spec fetch_source(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def fetch_source(%Investigation{} = investigation, connector_name, config \\ %{}) do
     target = %{
       type: investigation.target_type,

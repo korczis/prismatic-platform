@@ -41,6 +41,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
   attr :show_label, :boolean, default: false
   attr :size, :atom, default: :md, values: [:sm, :md, :lg]
 
+  @spec advanced_theme_toggle(term()) :: term()
   def advanced_theme_toggle(assigns) do
     size_classes =
       case assigns.size do
@@ -147,6 +148,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
   attr :class, :string, default: ""
   attr :show_advanced, :boolean, default: false
 
+  @spec theme_settings_panel(term()) :: term()
   def theme_settings_panel(assigns) do
     ~H"""
     <div class={[
@@ -486,6 +488,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
   attr :id, :string, required: true
   attr :placement, :string, default: "bottom-end"
 
+  @spec theme_dropdown(term()) :: term()
   def theme_dropdown(assigns) do
     ~H"""
     <div class="relative">
@@ -608,6 +611,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
   attr :class, :string, default: ""
   attr :interactive, :boolean, default: true
 
+  @spec theme_preview(term()) :: term()
   def theme_preview(assigns) do
     theme_classes =
       case assigns.theme do

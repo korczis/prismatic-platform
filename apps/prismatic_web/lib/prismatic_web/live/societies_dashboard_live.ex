@@ -117,6 +117,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
   # LiveView Lifecycle
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to society events
@@ -142,6 +143,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
   # Event Handlers
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_task", %{"society_type" => society_type} = params, socket) do
     # ARCHER SUPREME SECURITY: Validate society type before atom conversion
     society_atom = SocietyValidator.validate_society_type_with_fallback(society_type, :custom)
@@ -171,6 +173,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_create_task_modal", %{"society_type" => society_type}, socket) do
     # ARCHER SUPREME SECURITY: Validate society type before atom conversion
     society_atom = SocietyValidator.validate_society_type_with_fallback(society_type, :custom)
@@ -183,11 +186,13 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("hide_create_task_modal", _params, socket) do
     socket = assign(socket, :show_create_task_modal, false)
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("pause_society", %{"society_type" => society_type}, socket) do
     # ARCHER SUPREME SECURITY: Validate society type before atom conversion
     society_atom = SocietyValidator.validate_society_type_with_fallback(society_type, :custom)
@@ -201,6 +206,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("resume_society", %{"society_type" => society_type}, socket) do
     # ARCHER SUPREME SECURITY: Validate society type before atom conversion
     society_atom = SocietyValidator.validate_society_type_with_fallback(society_type, :custom)
@@ -214,6 +220,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_task", %{"task_id" => task_id}, socket) do
     case Orchestrator.cancel_task(task_id) do
       :ok ->
@@ -230,6 +237,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_dashboard", _params, socket) do
     socket =
       socket
@@ -240,6 +248,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_tab", %{"tab" => tab}, socket) do
     # ARCHER SUPREME SECURITY: Validate tab before atom conversion
     tab_atom = SocietyValidator.validate_tab_with_fallback(tab, :overview)

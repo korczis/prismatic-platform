@@ -73,6 +73,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       
       {:ok, test_suite} = LegalCaseTestSuite.create_comprehensive_test_suite(case_params)
   """
+  @spec create_comprehensive_test_suite(term()) :: {:ok, term()} | {:error, term()}
   def create_comprehensive_test_suite(case_params) do
     case_id = generate_case_id(case_params)
 
@@ -101,6 +102,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
 
   Analyzuje relevantní rozhodnutí NS ČR a jejich aplikovatelnost na konkrétní případ.
   """
+  @spec test_supreme_court_precedents(term(), term()) :: term()
   def test_supreme_court_precedents(case_params, paragraphs) do
     Logger.info("⚖️ Testování judikátů NS ČR pro paragrafy: #{Enum.join(paragraphs, ", ")}")
 
@@ -123,6 +125,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
 
   Analyzuje přípustnost, průkaznost a váhu jednotlivých důkazů.
   """
+  @spec test_evidence_strength(term(), term()) :: term()
   def test_evidence_strength(evidence_list, case_type) do
     Logger.info("📋 Testování síly důkazů pro #{case_type} případ")
 
@@ -145,6 +148,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
 
   Vyhledává a analyzuje podobné případy z české judikatury.
   """
+  @spec comparative_case_analysis(term()) :: term()
   def comparative_case_analysis(case_params) do
     Logger.info("🔍 Komparativní analýza podobných případů")
 
@@ -165,6 +169,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
 
   Testuje logickou konzistenci a právní obhajitelnost argumentů.
   """
+  @spec test_legal_arguments(term(), term()) :: term()
   def test_legal_arguments(legal_claims, case_params) do
     Logger.info("🧪 Unit testing právních argumentů")
 

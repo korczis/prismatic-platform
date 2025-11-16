@@ -24,6 +24,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
   # ===== LiveView Callbacks =====
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Subscribe to real-time updates
     if connected?(socket) do
@@ -42,22 +43,26 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     tab = Map.get(params, "tab", "overview")
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, push_patch(socket, to: ~p"/biological-systems?tab=#{tab}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_metrics", _, socket) do
     {:noreply, load_all_metrics(socket)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("optimize_relationship", %{"pair" => pair_str}, socket) do
     [comp_a, comp_b] = String.split(pair_str, ":")
     comp_a_atom = String.to_existing_atom(comp_a)
@@ -311,6 +316,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
   # ===== Render Function =====
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

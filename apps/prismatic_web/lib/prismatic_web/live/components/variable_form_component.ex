@@ -49,6 +49,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   attr :errors, :map, default: %{}, doc: "Validation errors for variables"
   attr :target, :any, default: nil, doc: "LiveView target for events"
 
+  @spec variable_form_component(term()) :: term()
   def variable_form_component(assigns) do
     ~H"""
     <div class="space-y-4">
@@ -127,6 +128,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   attr :error, :string, default: nil
   attr :target, :any, default: nil
 
+  @spec variable_input(term()) :: term()
   def variable_input(assigns) do
     type = Map.get(assigns.var_spec, "type", "string")
     assigns = assign(assigns, :input_type, type)
@@ -187,6 +189,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   attr :value, :any, default: nil
   attr :target, :any, default: nil
 
+  @spec string_input(term()) :: term()
   def string_input(assigns) do
     ~H"""
     <input
@@ -208,6 +211,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   attr :value, :any, default: nil
   attr :target, :any, default: nil
 
+  @spec text_input(term()) :: term()
   def text_input(assigns) do
     ~H"""
     <textarea
@@ -229,6 +233,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   attr :target, :any, default: nil
   attr :type, :string, required: true
 
+  @spec number_input(term()) :: term()
   def number_input(assigns) do
     step = if assigns.type == "float", do: "0.01", else: "1"
     assigns = assign(assigns, :step, step)
@@ -254,6 +259,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   attr :value, :any, default: nil
   attr :target, :any, default: nil
 
+  @spec boolean_input(term()) :: term()
   def boolean_input(assigns) do
     checked =
       case assigns.value do
@@ -289,6 +295,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   attr :value, :any, default: nil
   attr :target, :any, default: nil
 
+  @spec date_input(term()) :: term()
   def date_input(assigns) do
     ~H"""
     <input
@@ -309,6 +316,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   attr :value, :any, default: nil
   attr :target, :any, default: nil
 
+  @spec datetime_input(term()) :: term()
   def datetime_input(assigns) do
     ~H"""
     <input
@@ -329,6 +337,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   attr :value, :any, default: nil
   attr :target, :any, default: nil
 
+  @spec enum_input(term()) :: term()
   def enum_input(assigns) do
     enum_values = Map.get(assigns.var_spec, "enum_values", [])
     options = Enum.map(enum_values, &{&1, &1})
@@ -356,6 +365,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   attr :value, :any, default: nil
   attr :target, :any, default: nil
 
+  @spec list_string_input(term()) :: list()
   def list_string_input(assigns) do
     list_value =
       case assigns.value do
@@ -390,6 +400,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   attr :value, :any, default: nil
   attr :target, :any, default: nil
 
+  @spec list_int_input(term()) :: list()
   def list_int_input(assigns) do
     list_value =
       case assigns.value do
@@ -424,6 +435,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   attr :value, :any, default: nil
   attr :target, :any, default: nil
 
+  @spec json_input(term()) :: term()
   def json_input(assigns) do
     json_value =
       case assigns.value do

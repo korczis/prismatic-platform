@@ -135,6 +135,7 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
   """
   @spec index_document(WebDocument.t(), index_options()) ::
           {:ok, String.t() | integer()} | {:error, term()}
+  @spec index_document(term(), term()) :: term()
   def index_document(%WebDocument{} = document, opts \\ []) do
     start_time = System.monotonic_time()
     metadata = %{operation: :index_document, document_id: document.id}
@@ -211,6 +212,7 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
   """
   @spec index_batch([WebDocument.t()], index_options()) ::
           {:ok, [String.t() | integer()]} | {:error, term()}
+  @spec index_batch(term(), term()) :: term()
   def index_batch(documents, opts \\ []) when is_list(documents) do
     batch_size = Keyword.get(opts, :batch_size, @default_batch_size)
     index_name = get_index_name(opts)

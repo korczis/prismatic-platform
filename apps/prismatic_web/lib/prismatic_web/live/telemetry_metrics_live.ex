@@ -42,6 +42,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
   alias PrismaticWeb.Components.Telemetry.ViolationMetricsComponent
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to telemetry metrics updates
@@ -141,6 +142,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
   # User Actions
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_json", _params, socket) do
     case safe_export_json() do
       {:ok, json} ->
@@ -158,6 +160,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_markdown", _params, socket) do
     case safe_export_markdown() do
       {:ok, markdown} ->
@@ -175,6 +178,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reset_metrics", _params, socket) do
     case safe_reset_metrics() do
       :ok ->
@@ -197,6 +201,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("set_refresh_interval", %{"interval" => interval_str}, socket) do
     interval = String.to_integer(interval_str)
 
@@ -215,6 +220,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
   # Template - Mycelial Coordination Layer
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">

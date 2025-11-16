@@ -17,6 +17,7 @@ defmodule PrismaticWeb.KernelAdrLive do
 
   # ARCHER SUPREME SECURITY: Import category validator for secure ADR analysis
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to ADR updates
@@ -44,6 +45,7 @@ defmodule PrismaticWeb.KernelAdrLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"id" => adr_id}, _uri, socket) do
     case find_adr_by_id(socket.assigns.adrs, adr_id) do
       nil ->
@@ -63,6 +65,7 @@ defmodule PrismaticWeb.KernelAdrLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply,
      socket
@@ -121,6 +124,7 @@ defmodule PrismaticWeb.KernelAdrLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     {:noreply,
      socket
@@ -129,6 +133,7 @@ defmodule PrismaticWeb.KernelAdrLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_status", %{"status" => status}, socket) do
     {:noreply,
      socket
@@ -137,11 +142,13 @@ defmodule PrismaticWeb.KernelAdrLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, String.to_existing_atom(tab))}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("trigger_deep_analysis", %{"category" => category}, socket) do
     if socket.assigns.selected_adr do
       adr_id = socket.assigns.selected_adr.id
@@ -164,6 +171,7 @@ defmodule PrismaticWeb.KernelAdrLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("trigger_prompt_analysis", _params, socket) do
     if socket.assigns.selected_adr do
       adr_id = socket.assigns.selected_adr.id
@@ -185,6 +193,7 @@ defmodule PrismaticWeb.KernelAdrLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("create_adr", %{"title" => title, "context" => context}, socket) do
     # create_adr always returns :ok
     :ok = PrismaticKernel.ADR.Manager.create_adr(nil, context, %{title: title})
@@ -196,6 +205,7 @@ defmodule PrismaticWeb.KernelAdrLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     {:noreply,
      socket
@@ -471,6 +481,7 @@ defmodule PrismaticWeb.KernelAdrLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(%{view: :index} = assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -603,6 +614,7 @@ defmodule PrismaticWeb.KernelAdrLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(%{view: :show} = assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

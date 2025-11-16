@@ -26,6 +26,7 @@ defmodule PrismaticWeb.CzechCrawlerLive do
   @refresh_interval to_timeout(second: 5)
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to Czech crawler progress events
@@ -50,6 +51,7 @@ defmodule PrismaticWeb.CzechCrawlerLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("trigger_discovery", %{"source" => source}, socket) do
     case Pipeline.trigger_source_discovery(source) do
       {:ok, :scheduled} ->
@@ -63,6 +65,7 @@ defmodule PrismaticWeb.CzechCrawlerLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("trigger_all_discovery", _params, socket) do
     case Pipeline.trigger_discovery() do
       {:ok, count} ->
@@ -76,6 +79,7 @@ defmodule PrismaticWeb.CzechCrawlerLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("monitor_pipeline", _params, socket) do
     case Pipeline.monitor_pipeline() do
       {:ok, health} ->
@@ -89,6 +93,7 @@ defmodule PrismaticWeb.CzechCrawlerLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("dismiss_error", _params, socket) do
     {:noreply,
      socket
@@ -97,6 +102,7 @@ defmodule PrismaticWeb.CzechCrawlerLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term(), term()) :: term()
   def handle_event("chart_point_clicked", %{"time" => time, "type" => type, "count" => count}, socket) do
     # Handle chart point click - show detailed drill-down
     Logger.info("Chart point clicked: time=#{time}, type=#{type}, count=#{count}")
@@ -114,6 +120,7 @@ defmodule PrismaticWeb.CzechCrawlerLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("close_drill_down", _params, socket) do
     {:noreply,
      socket
@@ -126,16 +133,19 @@ defmodule PrismaticWeb.CzechCrawlerLive do
   # Filter event handlers
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_filters", _params, socket) do
     {:noreply, assign(socket, :filters_expanded, !socket.assigns.filters_expanded)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_date_range", %{"date_range" => range}, socket) do
     {:noreply, assign(socket, :date_range, range)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_source", %{"source" => source}, socket) do
     selected = socket.assigns.selected_sources
 
@@ -150,6 +160,7 @@ defmodule PrismaticWeb.CzechCrawlerLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_entity_type", %{"type" => type}, socket) do
     selected = socket.assigns.selected_entity_types
 
@@ -164,11 +175,13 @@ defmodule PrismaticWeb.CzechCrawlerLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_ico", %{"ico" => ico}, socket) do
     {:noreply, assign(socket, :ico_filter, ico)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("apply_filters", _params, socket) do
     Logger.info("Applying filters: #{inspect(socket.assigns)}")
 
@@ -182,6 +195,7 @@ defmodule PrismaticWeb.CzechCrawlerLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reset_filters", _params, socket) do
     socket =
       socket

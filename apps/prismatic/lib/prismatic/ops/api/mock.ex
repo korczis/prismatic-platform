@@ -10,6 +10,7 @@ defmodule Prismatic.Ops.API.Mock do
   require Logger
 
   @impl true
+  @spec get_metrics() :: {:ok, term()} | {:error, term()}
   def get_metrics do
     case read_mock_file("metrics.json") do
       {:ok, data} ->
@@ -22,6 +23,7 @@ defmodule Prismatic.Ops.API.Mock do
   end
 
   @impl true
+  @spec get_playbook_runs(term()) :: {:ok, term()} | {:error, term()}
   def get_playbook_runs(opts \\ []) do
     limit = Keyword.get(opts, :limit, 10)
     status_filter = Keyword.get(opts, :status)
@@ -42,6 +44,7 @@ defmodule Prismatic.Ops.API.Mock do
   end
 
   @impl true
+  @spec get_pending_mrs(term()) :: {:ok, term()} | {:error, term()}
   def get_pending_mrs(opts \\ []) do
     limit = Keyword.get(opts, :limit, 20)
     status_filter = Keyword.get(opts, :status)
@@ -62,6 +65,7 @@ defmodule Prismatic.Ops.API.Mock do
   end
 
   @impl true
+  @spec get_run_details(term()) :: {:ok, term()} | {:error, term()}
   def get_run_details(run_id) do
     case get_playbook_runs(limit: 100) do
       {:ok, runs} ->

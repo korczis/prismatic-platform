@@ -104,6 +104,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStore do
   end
 
   @impl true
+  @spec insert_node(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def insert_node(type, content, opts \\ []) do
     with {:ok, node} <- Node.new(type, content, opts) do
       # Insert into primary table
@@ -121,6 +122,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStore do
   end
 
   @impl true
+  @spec link_nodes(term(), term(), term(), term()) :: term()
   def link_nodes(from_id, to_id, relation, weight \\ 1.0, meta \\ %{}) do
     with {:ok, _from_node} <- get_node(from_id),
          {:ok, _to_node} <- get_node(to_id),
@@ -141,6 +143,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStore do
   end
 
   @impl true
+  @spec get_node(term()) :: {:ok, term()} | {:error, term()}
   def get_node(id) do
     case :ets.lookup(@nodes_table, id) do
       [{^id, node}] -> {:ok, node}
@@ -149,6 +152,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStore do
   end
 
   @impl true
+  @spec get_edges(term()) :: {:ok, term()} | {:error, term()}
   def get_edges(node_id) do
     # Get outgoing edges
     outgoing =
@@ -172,6 +176,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStore do
   end
 
   @impl true
+  @spec list_nodes(term()) :: list()
   def list_nodes(filters \\ %{}) do
     nodes =
       case filters do
@@ -209,6 +214,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStore do
   end
 
   @impl true
+  @spec delete_node(term()) :: :ok | {:error, term()}
   def delete_node(id) do
     case get_node(id) do
       {:ok, node} ->
@@ -239,6 +245,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStore do
   end
 
   @impl true
+  @spec update_confidence(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_confidence(id, new_confidence) do
     with {:ok, node} <- get_node(id),
          {:ok, updated_node} <- Node.update_confidence(node, new_confidence) do

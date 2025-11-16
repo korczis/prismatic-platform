@@ -74,16 +74,19 @@ defmodule Prismatic.Runtime.Coordinator do
   end
 
   @doc "Get current aggregated metrics"
+  @spec get_metrics() :: {:ok, term()} | {:error, term()}
   def get_metrics do
     GenServer.call(__MODULE__, :get_metrics)
   end
 
   @doc "Force immediate heartbeat pulse"
+  @spec pulse() :: term()
   def pulse do
     GenServer.cast(__MODULE__, :force_pulse)
   end
 
   @doc "Get current system health status"
+  @spec health_status() :: term()
   def health_status do
     GenServer.call(__MODULE__, :health_status)
   end

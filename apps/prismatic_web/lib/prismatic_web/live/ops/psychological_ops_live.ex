@@ -10,6 +10,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     operations = OperationsRegistry.all_operations()
 
@@ -37,6 +38,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_operation", %{"operation_id" => operation_id_str}, socket) do
     case PsychologicalOpsValidator.validate_operation_id(operation_id_str) do
       {:ok, operation_id} ->
@@ -55,6 +57,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_operation", %{"operation_id" => operation_id_str}, socket) do
     case PsychologicalOpsValidator.validate_operation_id(operation_id_str) do
       {:ok, operation_id} ->
@@ -73,6 +76,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_category", %{"category" => category}, socket) do
     category_atom =
       if category == "all" do
@@ -88,6 +92,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_auth_level", %{"level" => level}, socket) do
     level_atom =
       if level == "all" do
@@ -103,6 +108,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_risk_level", %{"risk" => risk}, socket) do
     risk_atom =
       if risk == "all" do
@@ -118,6 +124,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_filters", _params, socket) do
     socket =
       socket
@@ -223,6 +230,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     filtered_ops =
       filtered_operations(

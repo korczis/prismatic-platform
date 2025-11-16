@@ -494,6 +494,7 @@ defmodule Prismatic.LLM.Provider do
   """
   @spec embed(t(), String.t() | [String.t()], keyword()) ::
           {:ok, [float()] | [[float()]]} | {:error, term()}
+  @spec embed(term(), term(), term()) :: term()
   def embed(%Provider{} = provider, text, opts \\ []) do
     if :embeddings in provider.capabilities do
       provider.interface.embed(text, opts)

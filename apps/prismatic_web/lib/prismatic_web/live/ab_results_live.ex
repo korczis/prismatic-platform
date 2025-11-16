@@ -8,6 +8,7 @@ defmodule PrismaticWeb.AbResultsLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to live updates
@@ -22,11 +23,13 @@ defmodule PrismaticWeb.AbResultsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     {:noreply, assign(socket, :runs, load_runs())}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_json", _params, socket) do
     runs = socket.assigns.runs
     json = Jason.encode!(runs, pretty: true)
@@ -41,6 +44,7 @@ defmodule PrismaticWeb.AbResultsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter", %{"filter" => filter_type}, socket) do
     {:noreply, assign(socket, :filter, filter_type)}
   end
@@ -53,6 +57,7 @@ defmodule PrismaticWeb.AbResultsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="container mx-auto px-4 py-8">

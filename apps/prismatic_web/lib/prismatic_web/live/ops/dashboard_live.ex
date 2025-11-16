@@ -34,6 +34,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
   @refresh_interval 5_000
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to operations events
@@ -53,10 +54,12 @@ defmodule PrismaticWeb.Ops.DashboardLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"operation_type" => operation_type}, _url, socket) do
     {:noreply, assign(socket, :selected_operation_type, operation_type)}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
@@ -84,11 +87,13 @@ defmodule PrismaticWeb.Ops.DashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_operation", %{"type" => operation_type}, socket) do
     {:noreply, push_patch(socket, to: ~p"/ops/dashboard/#{operation_type}")}
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

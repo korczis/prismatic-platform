@@ -14,6 +14,7 @@ defmodule Prismatic.Search.Indexes.MCPExecutions do
 
   def index_name, do: @index_name
 
+  @spec settings() :: term()
   def settings do
     %{
       primaryKey: "id",
@@ -47,6 +48,7 @@ defmodule Prismatic.Search.Indexes.MCPExecutions do
     }
   end
 
+  @spec rbac_permissions() :: term()
   def rbac_permissions do
     %{
       read: "mcp:executions:read",
@@ -55,6 +57,7 @@ defmodule Prismatic.Search.Indexes.MCPExecutions do
     }
   end
 
+  @spec rbac_filter(term()) :: term()
   def rbac_filter(user_context) do
     cond do
       user_context.role in [:super_admin, :mcp_admin] ->
@@ -68,6 +71,7 @@ defmodule Prismatic.Search.Indexes.MCPExecutions do
     end
   end
 
+  @spec to_document(term(), term()) :: term()
   def to_document(execution, embedding) do
     %{
       id: "exec:#{execution.id}",

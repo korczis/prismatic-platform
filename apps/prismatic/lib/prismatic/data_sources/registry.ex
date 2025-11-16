@@ -59,6 +59,7 @@ defmodule Prismatic.DataSources.Registry do
       iex> Registry.register("invalid", "not a module")
       {:error, :invalid_connector}
   """
+  @spec register(term(), term()) :: term()
   def register(name, module) when is_binary(name) and is_atom(module) do
     if Code.ensure_loaded?(module) && function_exported?(module, :fetch, 2) do
       GenServer.call(__MODULE__, {:register, name, module})
@@ -70,6 +71,7 @@ defmodule Prismatic.DataSources.Registry do
   @doc """
   Unregister a connector.
   """
+  @spec unregister(term()) :: term()
   def unregister(name) when is_binary(name) do
     GenServer.call(__MODULE__, {:unregister, name})
   end
@@ -85,6 +87,7 @@ defmodule Prismatic.DataSources.Registry do
       iex> Registry.get("nonexistent")
       {:error, :not_found}
   """
+  @spec get(term()) :: term()
   def get(name) when is_binary(name) do
     GenServer.call(__MODULE__, {:get, name})
   end
@@ -97,6 +100,7 @@ defmodule Prismatic.DataSources.Registry do
       iex> Registry.list()
       ["czech_justice", "czech_media", "linkedin"]
   """
+  @spec list() :: term()
   def list do
     GenServer.call(__MODULE__, :list)
   end
@@ -112,6 +116,7 @@ defmodule Prismatic.DataSources.Registry do
         ...
       ]
   """
+  @spec list_with_metadata() :: list()
   def list_with_metadata do
     GenServer.call(__MODULE__, :list_with_metadata)
   end
@@ -127,6 +132,7 @@ defmodule Prismatic.DataSources.Registry do
       iex> Registry.execute("nonexistent", %{}, %{})
       {:error, :connector_not_found}
   """
+  @spec execute(term(), term(), term()) :: term()
   def execute(connector_name, target, config \\ %{}) do
     with {:ok, module} <- get(connector_name),
          :ok <- validate_connector_config(module, config) do
@@ -143,6 +149,7 @@ defmodule Prismatic.DataSources.Registry do
   @doc """
   Validate connector configuration.
   """
+  @spec validate_config(term(), term()) :: :ok | {:error, term()}
   def validate_config(connector_name, config) do
     with {:ok, module} <- get(connector_name) do
       validate_connector_config(module, config)
@@ -158,6 +165,7 @@ defmodule Prismatic.DataSources.Registry do
       iex> Registry.load_from_config("config/connectors.yaml")
       :ok
   """
+  @spec load_from_config(term()) :: term()
   def load_from_config(path) do
     with {:ok, content} <- File.read(path),
          {:ok, config} <- parse_config(path, content) do

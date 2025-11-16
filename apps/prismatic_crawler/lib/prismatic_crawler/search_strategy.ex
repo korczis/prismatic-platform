@@ -24,6 +24,7 @@ defmodule PrismaticCrawler.SearchStrategy do
   - Individual components: "John Smith", "Company ABC", "Prague"
   - Fuzzy variations: "John Smith", "Company ABC" (with diacritics)
   """
+  @spec analyze_query(term()) :: term()
   def analyze_query(query_string) do
     Logger.info("Analyzing query: #{query_string}")
 

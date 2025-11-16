@@ -32,6 +32,7 @@ defmodule PrismaticWeb.Schemas.ValidationSociety do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(society, attrs) do
     society
     |> cast(attrs, [
@@ -58,6 +59,7 @@ defmodule PrismaticWeb.Schemas.ValidationSociety do
   @doc """
   Creates a changeset for a new validation society.
   """
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     attrs_with_defaults =
       attrs
@@ -74,6 +76,7 @@ defmodule PrismaticWeb.Schemas.ValidationSociety do
   @doc """
   Updates society activity timestamp.
   """
+  @spec update_activity_changeset(term()) :: {:ok, term()} | {:error, term()}
   def update_activity_changeset(society) do
     changeset(society, %{
       last_activity: DateTime.utc_now()
@@ -83,6 +86,7 @@ defmodule PrismaticWeb.Schemas.ValidationSociety do
   @doc """
   Adds an agent to the society.
   """
+  @spec add_agent_changeset(term(), term()) :: term()
   def add_agent_changeset(society, agent_id) do
     current_agents = society.agents || []
 
@@ -103,6 +107,7 @@ defmodule PrismaticWeb.Schemas.ValidationSociety do
   @doc """
   Removes an agent from the society.
   """
+  @spec remove_agent_changeset(term(), term()) :: term()
   def remove_agent_changeset(society, agent_id) do
     current_agents = society.agents || []
     updated_agents = List.delete(current_agents, agent_id)
@@ -116,6 +121,7 @@ defmodule PrismaticWeb.Schemas.ValidationSociety do
   @doc """
   Updates society status.
   """
+  @spec update_status_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_status_changeset(society, new_status) do
     changeset(society, %{
       status: new_status,

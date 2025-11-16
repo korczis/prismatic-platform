@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Telemetry.Deployment do
   @doc """
   Emits a deployment started event.
   """
+  @spec emit_deployment_started(term(), term()) :: term()
   def emit_deployment_started(version, deployment_id) do
     :telemetry.execute(
       [:deployment, :started],
@@ -17,6 +18,7 @@ defmodule PrismaticWeb.Telemetry.Deployment do
   @doc """
   Emits a deployment completed event.
   """
+  @spec emit_deployment_completed(term(), term(), term()) :: term()
   def emit_deployment_completed(version, deployment_id, duration_ms) do
     :telemetry.execute(
       [:deployment, :completed],
@@ -28,6 +30,7 @@ defmodule PrismaticWeb.Telemetry.Deployment do
   @doc """
   Emits a deployment failed event.
   """
+  @spec emit_deployment_failed(term(), term(), term()) :: term()
   def emit_deployment_failed(version, deployment_id, reason) do
     :telemetry.execute(
       [:deployment, :failed],
@@ -39,6 +42,7 @@ defmodule PrismaticWeb.Telemetry.Deployment do
   @doc """
   Emits a rollback triggered event.
   """
+  @spec emit_rollback_triggered(term(), term(), term()) :: term()
   def emit_rollback_triggered(from_version, to_version, rollback_id) do
     :telemetry.execute(
       [:deployment, :rollback, :triggered],
@@ -50,6 +54,7 @@ defmodule PrismaticWeb.Telemetry.Deployment do
   @doc """
   Emits a rollback completed event.
   """
+  @spec emit_rollback_completed(term(), term(), term(), term()) :: term()
   def emit_rollback_completed(from_version, to_version, rollback_id, duration_ms) do
     :telemetry.execute(
       [:deployment, :rollback, :completed],
@@ -61,6 +66,7 @@ defmodule PrismaticWeb.Telemetry.Deployment do
   @doc """
   Emits a health check event.
   """
+  @spec emit_health_check(term(), term(), term()) :: term()
   def emit_health_check(component, status, response_time_ms) do
     :telemetry.execute(
       [:deployment, :health_check],
@@ -72,6 +78,7 @@ defmodule PrismaticWeb.Telemetry.Deployment do
   @doc """
   Emits a pipeline status change event.
   """
+  @spec emit_pipeline_status_change(term(), term(), term()) :: term()
   def emit_pipeline_status_change(old_status, new_status, version) do
     :telemetry.execute(
       [:deployment, :pipeline, :status_change],

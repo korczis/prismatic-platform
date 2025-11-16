@@ -64,6 +64,7 @@ defmodule Prismatic.LLM.Adapters.OllamaAdapter do
   @default_model "llama3:latest"
   @default_timeout 120_000
 
+  @spec chat(term(), term()) :: term()
   def chat(messages, context \\ %{}, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -87,6 +88,7 @@ defmodule Prismatic.LLM.Adapters.OllamaAdapter do
     end
   end
 
+  @spec stream(term(), term()) :: term()
   def stream(messages, context \\ %{}, opts \\ []) do
     with {:ok, base_url} <- get_base_url(),
          {:ok, request_body} <- build_request(messages, opts, stream: true) do
@@ -94,6 +96,7 @@ defmodule Prismatic.LLM.Adapters.OllamaAdapter do
     end
   end
 
+  @spec health_check(term()) :: term()
   def health_check(_opts \\ []) do
     # get_base_url/0 always returns {:ok, url}
     {:ok, base_url} = get_base_url()

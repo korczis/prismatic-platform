@@ -14,6 +14,7 @@ defmodule Mix.Tasks.Prismatic.Tokens.Issue do
   alias PrismaticWeb.Repo
 
   @impl Mix.Task
+  @spec run(term(), term(), term()) :: term()
   def run([email, name, type | scopes]) do
     Mix.Task.run("app.start")
 
@@ -24,6 +25,7 @@ defmodule Mix.Tasks.Prismatic.Tokens.Issue do
     Mix.shell().info("Token issued: #{token}")
   end
 
+  @spec run(term()) :: term()
   def run(_) do
     Mix.shell().error("Usage: mix prismatic.tokens.issue <email> <name> <type> [scopes]")
   end

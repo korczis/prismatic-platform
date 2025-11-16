@@ -26,6 +26,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
   @update_interval 10_000
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       :timer.send_interval(@update_interval, self(), :update_metrics)
@@ -49,6 +50,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     socket =
       socket
@@ -59,6 +61,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_namespace", %{"namespace" => namespace}, socket) do
     # ARCHER SUPREME SECURITY: Validate namespace before atom conversion
     namespace_atom =
@@ -89,6 +92,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_filters", _params, socket) do
     socket =
       socket
@@ -100,6 +104,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <.kernel_layout current_tab="blackboard" page_title="Blackboard">

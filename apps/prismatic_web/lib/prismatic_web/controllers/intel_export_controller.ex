@@ -79,6 +79,7 @@ defmodule PrismaticWeb.IntelExportController do
   Downloads export content with appropriate content type and headers.
   GET /api/intel-export/:id/download
   """
+  @spec download(term(), term()) :: term()
   def download(conn, %{"id" => export_id}) do
     case Exporter.get_export_content(export_id) do
       {:ok, content} ->
@@ -170,6 +171,7 @@ defmodule PrismaticWeb.IntelExportController do
   Gets real-time export status with progress information.
   GET /api/intel-export/:id/status
   """
+  @spec status(term(), term()) :: term()
   def status(conn, %{"id" => export_id}) do
     case Exporter.get_export_status(export_id) do
       {:ok, status} ->
@@ -193,6 +195,7 @@ defmodule PrismaticWeb.IntelExportController do
   Gets export preview/summary without downloading full content.
   GET /api/intel-export/:id/preview
   """
+  @spec preview(term(), term()) :: term()
   def preview(conn, %{"id" => export_id}) do
     case Exporter.get_export_content(export_id) do
       {:ok, content} ->

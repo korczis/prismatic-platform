@@ -78,6 +78,7 @@ defmodule PrismaticStorage.Telemetry do
 
   Emits start, stop, and exception events around the given function.
   """
+  @spec instrument_operation(term(), term(), term(), term()) :: term()
   def instrument_operation(adapter, operation, key, fun) do
     metadata = %{adapter: adapter, operation: operation, key: key}
 
@@ -100,6 +101,7 @@ defmodule PrismaticStorage.Telemetry do
       )
 
   """
+  @spec emit_event(term(), term(), term()) :: term()
   def emit_event(event_name, measurements, metadata) do
     :telemetry.execute(event_name, measurements, metadata)
   end
@@ -107,6 +109,7 @@ defmodule PrismaticStorage.Telemetry do
   @doc """
   Emits a telemetry event for adapter health check.
   """
+  @spec emit_health_check(term(), term(), term(), term()) :: term()
   def emit_health_check(adapter, status, details, duration_microseconds) do
     :telemetry.execute(
       [:prismatic_storage, :adapter, :health_check],
@@ -125,6 +128,7 @@ defmodule PrismaticStorage.Telemetry do
   @doc """
   Emits a telemetry event for migration start.
   """
+  @spec emit_migration_start(term(), term(), term()) :: term()
   def emit_migration_start(source, target, total_items) do
     :telemetry.execute(
       [:prismatic_storage, :migration, :start],
@@ -140,6 +144,7 @@ defmodule PrismaticStorage.Telemetry do
   @doc """
   Emits a telemetry event for migration progress.
   """
+  @spec emit_migration_progress(term(), term(), term(), term()) :: term()
   def emit_migration_progress(source, target, items_processed, items_remaining) do
     total = items_processed + items_remaining
     percentage = if total > 0, do: items_processed / total * 100, else: 0.0
@@ -161,6 +166,7 @@ defmodule PrismaticStorage.Telemetry do
   @doc """
   Emits a telemetry event for migration completion.
   """
+  @spec emit_migration_stop(term(), term(), term(), term(), term()) :: term()
   def emit_migration_stop(source, target, duration_microseconds, items_migrated, success) do
     :telemetry.execute(
       [:prismatic_storage, :migration, :stop],
@@ -179,6 +185,7 @@ defmodule PrismaticStorage.Telemetry do
   @doc """
   Instruments a streaming operation with telemetry events.
   """
+  @spec instrument_stream(term(), term(), term()) :: term()
   def instrument_stream(adapter, query, fun) do
     metadata = %{adapter: adapter, query: query}
 
@@ -192,6 +199,7 @@ defmodule PrismaticStorage.Telemetry do
   @doc """
   Emits a telemetry event for each item in a stream.
   """
+  @spec emit_stream_item(term(), term()) :: term()
   def emit_stream_item(adapter, item_size) do
     :telemetry.execute(
       [:prismatic_storage, :stream, :item],
@@ -209,6 +217,7 @@ defmodule PrismaticStorage.Telemetry do
   All values are guaranteed to be non-nil numbers to prevent arithmetic errors
   in downstream consumers.
   """
+  @spec get_vm_stats() :: {:ok, term()} | {:error, term()}
   def get_vm_stats do
     try do
       build_vm_stats()
@@ -292,6 +301,7 @@ defmodule PrismaticStorage.Telemetry do
   @doc """
   Collects adapter-specific metrics from all registered adapters.
   """
+  @spec collect_adapter_metrics() :: term()
   def collect_adapter_metrics do
     # For now, use mock data for adapter metrics collection
     # In a real implementation, this would query the adapter registry
@@ -350,6 +360,7 @@ defmodule PrismaticStorage.Telemetry do
   @doc """
   Collects current system metrics for periodic reporting.
   """
+  @spec collect_system_metrics() :: term()
   def collect_system_metrics do
     adapter_metrics = collect_adapter_metrics()
 
@@ -375,6 +386,7 @@ defmodule PrismaticStorage.Telemetry do
   @doc """
   Attaches default telemetry handlers for logging and monitoring.
   """
+  @spec attach_default_handlers() :: term()
   def attach_default_handlers do
     # Attach console logger for operations
     :telemetry.attach_many(
@@ -410,6 +422,7 @@ defmodule PrismaticStorage.Telemetry do
   @doc """
   Detaches all default telemetry handlers.
   """
+  @spec detach_default_handlers() :: term()
   def detach_default_handlers do
     :telemetry.detach("prismatic-storage-console-logger")
     :telemetry.detach("prismatic-storage-health-logger")

@@ -48,6 +48,7 @@ defmodule Prismatic.ADR.PatternMiner do
   - `:success_failure` - Predictive success/failure indicators
   - `:cross_domain` - Multi-domain propagation patterns
   """
+  @spec mine_patterns() :: term()
   def mine_patterns do
     adrs = ADR.list_adrs()
 
@@ -80,6 +81,7 @@ defmodule Prismatic.ADR.PatternMiner do
   - Estimated timeline
   - Success probability
   """
+  @spec recommend_pattern(term()) :: term()
   def recommend_pattern(new_adr_attrs) do
     patterns = mine_patterns()
     similar_adrs = find_similar_adrs(new_adr_attrs)
@@ -111,6 +113,7 @@ defmodule Prismatic.ADR.PatternMiner do
 
   Returns list of ADRs sorted by similarity score (highest first).
   """
+  @spec find_similar_adrs(term()) :: term() | nil
   def find_similar_adrs(attrs) do
     all_adrs = ADR.list_adrs()
 

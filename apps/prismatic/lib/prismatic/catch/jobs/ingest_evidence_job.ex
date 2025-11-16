@@ -43,6 +43,7 @@ defmodule Prismatic.Catch.Jobs.IngestEvidenceJob do
   ## Returns
     {:ok, task} - Task reference
   """
+  @spec enqueue(term(), term()) :: term()
   def enqueue(evidence_id, type) when is_binary(evidence_id) do
     task =
       Task.Supervisor.async_nolink(Prismatic.TaskSupervisor, fn ->
@@ -63,6 +64,7 @@ defmodule Prismatic.Catch.Jobs.IngestEvidenceJob do
     :ok - Job succeeded
     {:error, reason} - Job failed
   """
+  @spec perform(term(), term()) :: term()
   def perform(evidence_id, type) when is_binary(evidence_id) do
     Logger.info("Starting evidence ingestion job: #{evidence_id} (#{type})")
 

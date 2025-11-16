@@ -319,6 +319,7 @@ defmodule Prismatic.NGAGeonamesLoader do
   - adm1: First-level admin division
   - And many others...
   """
+  @spec parse_nga_line(term(), term()) :: term()
   def parse_nga_line(line, import_batch_id \\ nil, data_source \\ :nga_geonames) do
     fields =
       line

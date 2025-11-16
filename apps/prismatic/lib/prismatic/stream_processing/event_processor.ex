@@ -94,6 +94,7 @@ defmodule Prismatic.StreamProcessing.EventProcessor do
       {:ok, pid} = EventProcessor.start_link([])
       {:ok, pid} = EventProcessor.start_link([stages: 8])
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenStage.start_link(__MODULE__, opts, name: name)
@@ -113,6 +114,7 @@ defmodule Prismatic.StreamProcessing.EventProcessor do
         circuit_breaker_state: :closed
       }
   """
+  @spec get_stats() :: {:ok, term()} | {:error, term()}
   def get_stats do
     GenServer.call(__MODULE__, :get_stats)
   end
@@ -120,6 +122,7 @@ defmodule Prismatic.StreamProcessing.EventProcessor do
   @doc """
   Returns current processed event count.
   """
+  @spec get_processed_count() :: {:ok, term()} | {:error, term()}
   def get_processed_count do
     GenServer.call(__MODULE__, :get_processed_count)
   end
@@ -127,6 +130,7 @@ defmodule Prismatic.StreamProcessing.EventProcessor do
   @doc """
   Triggers circuit breaker manually (for testing).
   """
+  @spec trip_circuit_breaker() :: term()
   def trip_circuit_breaker do
     GenServer.call(__MODULE__, :trip_circuit_breaker)
   end
@@ -168,6 +172,7 @@ defmodule Prismatic.StreamProcessing.EventProcessor do
   end
 
   @impl true
+  @spec handle_events(term(), term(), term()) :: term()
   def handle_events(events, _from, state) do
     start_time = System.monotonic_time(:millisecond)
 

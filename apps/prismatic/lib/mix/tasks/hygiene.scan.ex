@@ -71,6 +71,7 @@ defmodule Mix.Tasks.Hygiene.Scan do
   @whitelist_config "config/hygiene_whitelist.exs"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _} =
       OptionParser.parse!(args, strict: [strict: :boolean, baseline: :boolean, format: :string])

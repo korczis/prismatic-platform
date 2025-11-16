@@ -69,6 +69,7 @@ defmodule PrismaticWeb.DemoRunLive do
   }
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to execution events
@@ -97,11 +98,13 @@ defmodule PrismaticWeb.DemoRunLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_scenario", %{"scenario" => scenario_key}, socket) do
     {:noreply, assign(socket, :selected_scenario, scenario_key)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_demo", %{"scenario" => scenario_key}, socket) do
     scenario = Map.get(@demo_scenarios, scenario_key)
     demo_run_id = "demo-run-#{System.unique_integer([:positive])}"
@@ -145,6 +148,7 @@ defmodule PrismaticWeb.DemoRunLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_csv", _params, socket) do
     timeline = socket.assigns.timeline
     scores = socket.assigns.scores
@@ -180,6 +184,7 @@ defmodule PrismaticWeb.DemoRunLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_json", _params, socket) do
     timeline = socket.assigns.timeline
     scores = socket.assigns.scores
@@ -211,6 +216,7 @@ defmodule PrismaticWeb.DemoRunLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("correlation_stats", params, socket) do
     # Receive correlation statistics from JavaScript and update socket
     stats = %{

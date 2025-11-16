@@ -31,6 +31,7 @@ defmodule Prismatic.OSINT.PersonPoliticalActivity do
     timestamps(type: :utc_datetime)
   end
 
+  @spec changeset(term(), term()) :: term()
   def changeset(activity, attrs) do
     activity
     |> cast(attrs, [

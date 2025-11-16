@@ -140,6 +140,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
   """
   @spec get_memories(String.t(), memory_type(), keyword()) ::
           {:ok, [memory_item()]} | {:error, term()}
+  @spec get_memories(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_memories(agent_id, memory_type, opts \\ []) do
     GenServer.call(__MODULE__, {:get_memories, agent_id, memory_type, opts})
   end
@@ -159,6 +160,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
   """
   @spec search_memories(String.t(), String.t() | [float()], keyword()) ::
           {:ok, [memory_item()]} | {:error, term()}
+  @spec search_memories(term(), term(), term()) :: term()
   def search_memories(agent_id, query, opts \\ []) do
     GenServer.call(__MODULE__, {:search_memories, agent_id, query, opts})
   end
@@ -333,12 +335,14 @@ defmodule PrismaticWeb.LLM.MemoryManager do
   end
 
   @impl true
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.0.0", state, _extra) do
     # Migration from version 1.0.0 (no changes needed for initial version)
     # ETS table short_term_memories persists across hot-swaps automatically
     {:ok, state}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.1.0", old_state, _extra) do
     # Example migration from v1.0.0 to v1.1.0
     # Handles: ETS schema migration, consolidation queue, agent configs
@@ -420,6 +424,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
     {:ok, final_state}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.2.0", old_state, _extra) do
     # Example: Breaking ETS schema change for short-term memories
     Logger.info("Migrating MemoryManager from v1.1.0 to v1.2.0 (breaking ETS schema)")
@@ -475,6 +480,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
     {:ok, final_state}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change(old_vsn, state, _extra) do
     # Default: verify ETS table exists and is accessible
     Logger.info("code_change called for MemoryManager from unknown version #{inspect(old_vsn)}")

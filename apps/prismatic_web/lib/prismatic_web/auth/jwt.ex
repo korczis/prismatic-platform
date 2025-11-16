@@ -132,6 +132,7 @@ defmodule PrismaticWeb.Auth.JWT do
   # Joken.Config implementation
 
   @impl Joken.Config
+  @spec token_config() :: term()
   def token_config do
     default_claims(
       iss: @issuer,
@@ -200,6 +201,7 @@ defmodule PrismaticWeb.Auth.JWT do
   end
 
   # Override the signer to use our secret
+  @spec get_signer() :: {:ok, term()} | {:error, term()}
   def get_signer do
     Joken.Signer.create("HS256", get_secret_key())
   end

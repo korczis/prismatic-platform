@@ -12,6 +12,7 @@ defmodule PrismaticStorage.AdapterHealth do
         use PrismaticStorage.AdapterHealth, adapter: :my_adapter
 
         # Health check will be called periodically
+        @spec perform_health_check() :: term()
         def perform_health_check do
           # Your health check logic
           :ok

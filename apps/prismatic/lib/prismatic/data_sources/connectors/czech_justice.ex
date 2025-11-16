@@ -29,6 +29,7 @@ defmodule Prismatic.DataSources.Connectors.CzechJustice do
   @timeout 30_000
 
   @impl true
+  @spec fetch(term(), term()) :: term()
   def fetch(target, config) do
     with {:ok, search_query} <- build_search_query(target, config),
          {:ok, html} <- fetch_html(search_query),
@@ -45,6 +46,7 @@ defmodule Prismatic.DataSources.Connectors.CzechJustice do
   end
 
   @impl true
+  @spec validate_config(term()) :: :ok | {:error, term()}
   def validate_config(config) do
     required = ["search_fields"]
 
@@ -55,6 +57,7 @@ defmodule Prismatic.DataSources.Connectors.CzechJustice do
   end
 
   @impl true
+  @spec metadata() :: term()
   def metadata do
     %{
       name: "Czech Business Registry (justice.cz)",

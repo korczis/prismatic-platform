@@ -98,6 +98,7 @@ defmodule Prismatic.Database.QueryCache do
   - `:max_size` - Maximum cache size (default: 10,000 entries)
   - `:stats_enabled` - Enable statistics tracking (default: true)
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end

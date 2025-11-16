@@ -47,6 +47,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
   attr :auto_send, :boolean, default: false
   attr :class, :string, default: ""
 
+  @spec voice_io(term()) :: term()
   def voice_io(assigns) do
     ~H"""
     <div
@@ -187,6 +188,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
   attr :auto_send, :boolean, default: false
   attr :disabled, :boolean, default: false
 
+  @spec voice_button(term()) :: term()
   def voice_button(assigns) do
     ~H"""
     <div

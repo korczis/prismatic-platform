@@ -41,6 +41,7 @@ defmodule PrismaticWeb.Osint.EvidenceExporter do
   - `{:ok, export_data}` - Successfully generated export
   - `{:error, reason}` - Export generation failed
   """
+  @spec generate_package(term(), term()) :: term()
   def generate_package(intelligence_data, options \\ []) do
     format = Keyword.get(options, :format, :json)
     timestamp = DateTime.utc_now()
@@ -64,6 +65,7 @@ defmodule PrismaticWeb.Osint.EvidenceExporter do
   @doc """
   Generates JSON evidence export with full audit trail.
   """
+  @spec generate_json_export(term()) :: term()
   def generate_json_export(package) do
     json_data =
       package
@@ -77,6 +79,7 @@ defmodule PrismaticWeb.Osint.EvidenceExporter do
   @doc """
   Generates PDF evidence report (placeholder - requires PDF library).
   """
+  @spec generate_pdf_export(term()) :: term()
   def generate_pdf_export(package) do
     # In production, use a PDF generation library like PdfGenerator or Puppeteer
     Logger.info("[ARCHER SUPREME] PDF export requested - Feature placeholder")
@@ -93,6 +96,7 @@ defmodule PrismaticWeb.Osint.EvidenceExporter do
   @doc """
   Generates ZIP archive with all formats and documentation.
   """
+  @spec generate_zip_export(term()) :: term()
   def generate_zip_export(package) do
     # In production, use :zip module to create archive
     Logger.info("[ARCHER SUPREME] ZIP archive export requested - Feature placeholder")

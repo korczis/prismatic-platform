@@ -76,6 +76,7 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
   }
 
   @impl true
+  @spec execute(term(), term()) :: term()
   def execute(rendered_text, opts) when is_binary(rendered_text) and is_map(opts) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -105,6 +106,7 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
   def execute(_, _), do: Executor.error_result(:invalid_input, "Invalid input parameters")
 
   @impl true
+  @spec get_info() :: {:ok, term()} | {:error, term()}
   def get_info do
     %{
       name: "Society Execution Adapter",
@@ -121,6 +123,7 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
   end
 
   @impl true
+  @spec validate_options(term()) :: :ok | {:error, term()}
   def validate_options(opts) when is_map(opts) do
     with :ok <- Executor.validate_common_options(opts) do
       validate_society_options(opts)

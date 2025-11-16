@@ -9,6 +9,7 @@ defmodule Prismatic.Orchestration.APIAdapter do
 
   ## Case → Session Transformation
 
+  @spec case_to_session(term()) :: term()
   def case_to_session(%Case{} = case_record) do
     %{
       session_id: case_record.id,
@@ -24,6 +25,7 @@ defmodule Prismatic.Orchestration.APIAdapter do
 
   ## EpistemicRun → Job Transformation
 
+  @spec run_to_job(term()) :: term()
   def run_to_job(%EpistemicRun{} = run) do
     %{
       job_id: run.id,
@@ -36,6 +38,7 @@ defmodule Prismatic.Orchestration.APIAdapter do
     }
   end
 
+  @spec run_to_job_status(term()) :: term()
   def run_to_job_status(%EpistemicRun{} = run) do
     progress = run.progress || %{}
 
@@ -56,6 +59,7 @@ defmodule Prismatic.Orchestration.APIAdapter do
 
   ## IRResult → Artifact Transformation
 
+  @spec ir_result_to_artifact(term()) :: term()
   def ir_result_to_artifact(%IRResult{} = result) do
     %{
       artifact_id: result.id,
@@ -71,6 +75,7 @@ defmodule Prismatic.Orchestration.APIAdapter do
 
   ## EpistemicReport → API Report Transformation
 
+  @spec report_to_api(term()) :: term()
   def report_to_api(%EpistemicReport{} = report) do
     %{
       report_id: report.id,
@@ -87,6 +92,7 @@ defmodule Prismatic.Orchestration.APIAdapter do
 
   ## Error Handling
 
+  @spec changeset_to_error(term()) :: term()
   def changeset_to_error(changeset) do
     errors =
       Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
@@ -100,6 +106,7 @@ defmodule Prismatic.Orchestration.APIAdapter do
 
   ## Health Check
 
+  @spec health_check() :: term()
   def health_check do
     {:ok,
      %{

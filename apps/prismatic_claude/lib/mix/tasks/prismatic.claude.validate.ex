@@ -24,6 +24,7 @@ defmodule Mix.Tasks.Prismatic.Claude.Validate do
   alias PrismaticClaude
 
   @impl true
+  @spec run(term()) :: term()
   def run([path]) do
     Mix.Task.run("app.start")
 

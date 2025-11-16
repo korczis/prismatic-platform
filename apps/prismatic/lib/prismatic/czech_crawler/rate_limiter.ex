@@ -46,6 +46,7 @@ defmodule Prismatic.CzechCrawler.RateLimiter do
   - {:error, :rate_limited} - Rate limit exceeded
   - {:error, :backing_off} - In backoff period due to errors
   """
+  @spec request_permission(term(), term()) :: term()
   def request_permission(source, url) do
     GenServer.call(__MODULE__, {:request, source, url})
   end
@@ -53,6 +54,7 @@ defmodule Prismatic.CzechCrawler.RateLimiter do
   @doc """
   Report a successful request (resets error count).
   """
+  @spec report_success(term()) :: term()
   def report_success(source) do
     GenServer.cast(__MODULE__, {:success, source})
   end
@@ -60,6 +62,7 @@ defmodule Prismatic.CzechCrawler.RateLimiter do
   @doc """
   Report an error (may trigger backoff).
   """
+  @spec report_error(term(), term()) :: term()
   def report_error(source, error_type) do
     GenServer.cast(__MODULE__, {:error, source, error_type})
   end
@@ -67,6 +70,7 @@ defmodule Prismatic.CzechCrawler.RateLimiter do
   @doc """
   Get current status for all sources.
   """
+  @spec get_status() :: {:ok, term()} | {:error, term()}
   def get_status do
     GenServer.call(__MODULE__, :get_status)
   end

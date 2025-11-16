@@ -72,6 +72,7 @@ defmodule PrismaticWeb.CustomerDiscovery.EmailService do
       {:error, :invalid_email}
 
   """
+  @spec send_email(term(), term()) :: term()
   def send_email(%Prospect{} = prospect, template_id) when is_binary(template_id) do
     Logger.info("Preparing to send email",
       prospect_id: prospect.id,
@@ -134,6 +135,7 @@ defmodule PrismaticWeb.CustomerDiscovery.EmailService do
     - `{:error, reason}` - Failed to send
 
   """
+  @spec send_test_email(term(), term()) :: term()
   def send_test_email(to_email, template_id \\ "email_generic") do
     test_prospect = %Prospect{
       id: Ecto.UUID.generate(),
@@ -159,6 +161,7 @@ defmodule PrismaticWeb.CustomerDiscovery.EmailService do
     - `{:error, :invalid_smtp_credentials}` - Invalid SMTP credentials
 
   """
+  @spec validate_config() :: :ok | {:error, term()}
   def validate_config do
     required_vars = ["FROM_EMAIL", "FROM_NAME"]
 
@@ -186,6 +189,7 @@ defmodule PrismaticWeb.CustomerDiscovery.EmailService do
     - `available` - Number of emails available to send
 
   """
+  @spec rate_limit_status() :: term()
   def rate_limit_status do
     %{
       emails_sent: get_sent_count(),

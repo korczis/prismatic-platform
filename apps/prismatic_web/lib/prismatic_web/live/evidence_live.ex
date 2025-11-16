@@ -27,6 +27,7 @@ defmodule PrismaticWeb.EvidenceLive do
   # 10MB
   @max_file_size 10_000_000
 
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -55,6 +56,7 @@ defmodule PrismaticWeb.EvidenceLive do
     {:ok, socket}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"investigation_id" => inv_id} = params, _uri, socket) do
     socket =
       socket
@@ -65,6 +67,7 @@ defmodule PrismaticWeb.EvidenceLive do
     {:noreply, socket}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _uri, socket) do
     {:noreply, apply_filters(socket, params)}
   end
@@ -95,6 +98,7 @@ defmodule PrismaticWeb.EvidenceLive do
   end
 
   # Event handlers
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("verify_chain", %{"vault_id" => vault_id}, socket) do
     socket = assign(socket, :verification_in_progress, true)
 
@@ -120,6 +124,7 @@ defmodule PrismaticWeb.EvidenceLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_snapshot", %{"vault_id" => vault_id}, socket) do
     case create_vault_snapshot(vault_id) do
       {:ok, snapshot} ->
@@ -138,6 +143,7 @@ defmodule PrismaticWeb.EvidenceLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("download_evidence", %{"entry_id" => entry_id}, socket) do
     case get_evidence_entry(entry_id, socket.assigns.investigation_id) do
       {:ok, entry} ->
@@ -155,6 +161,7 @@ defmodule PrismaticWeb.EvidenceLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_type", %{"type" => type}, socket) do
     socket =
       socket
@@ -164,6 +171,7 @@ defmodule PrismaticWeb.EvidenceLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_source", %{"source" => source}, socket) do
     socket =
       socket
@@ -173,6 +181,7 @@ defmodule PrismaticWeb.EvidenceLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search_evidence", %{"query" => query}, socket) do
     socket =
       socket
@@ -182,6 +191,7 @@ defmodule PrismaticWeb.EvidenceLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("sort_evidence", %{"by" => sort_by}, socket) do
     {new_sort_by, new_sort_order} =
       if socket.assigns.sort_by == sort_by do
@@ -201,6 +211,7 @@ defmodule PrismaticWeb.EvidenceLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_entry", %{"entry_id" => entry_id}, socket) do
     case get_evidence_entry(entry_id, socket.assigns.investigation_id) do
       {:ok, entry} ->
@@ -211,14 +222,17 @@ defmodule PrismaticWeb.EvidenceLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("validate_upload", _params, socket) do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_upload", %{"ref" => ref}, socket) do
     {:noreply, cancel_upload(socket, :evidence_file, ref)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save_evidence", _params, socket) do
     investigation_id = socket.assigns[:investigation_id]
 

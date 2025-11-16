@@ -58,6 +58,7 @@ defmodule Prismatic.Adapters.Adapter do
   @doc """
   Builds a changeset for creating a new adapter.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(adapter, attrs) do
     adapter
     |> cast(attrs, [:name, :type, :description, :configuration, :status, :metadata])
@@ -73,6 +74,7 @@ defmodule Prismatic.Adapters.Adapter do
   @doc """
   Builds a changeset for updating adapter health metrics.
   """
+  @spec health_changeset(term(), term()) :: term()
   def health_changeset(adapter, attrs) do
     adapter
     |> cast(attrs, [
@@ -94,6 +96,7 @@ defmodule Prismatic.Adapters.Adapter do
   @doc """
   Builds a changeset for updating adapter status.
   """
+  @spec status_changeset(term(), term()) :: term()
   def status_changeset(adapter, attrs) do
     adapter
     |> cast(attrs, [:status])
@@ -113,6 +116,7 @@ defmodule Prismatic.Adapters.Adapter do
   @doc """
   Returns the display name for an adapter type.
   """
+  @spec type_display_name(term()) :: term()
   def type_display_name(type) do
     case type do
       "ets" -> "In-Memory (ETS)"
@@ -128,6 +132,7 @@ defmodule Prismatic.Adapters.Adapter do
   @doc """
   Returns the status color class for Flowbite badges.
   """
+  @spec status_color_class(term()) :: term()
   def status_color_class(status) do
     case status do
       "active" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
@@ -141,6 +146,7 @@ defmodule Prismatic.Adapters.Adapter do
   @doc """
   Returns the health color class for indicators.
   """
+  @spec health_color_class(term()) :: term()
   def health_color_class(healthy) do
     if healthy do
       "text-green-600 dark:text-green-400"

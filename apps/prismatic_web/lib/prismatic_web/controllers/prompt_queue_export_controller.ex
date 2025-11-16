@@ -66,6 +66,7 @@ defmodule PrismaticWeb.PromptQueueExportController do
   }
   ```
   """
+  @spec export_json(term(), term()) :: term()
   def export_json(conn, params) do
     with {:ok, options} <- parse_export_options(params),
          {:ok, items} <- fetch_export_data(options) do
@@ -117,6 +118,7 @@ defmodule PrismaticWeb.PromptQueueExportController do
   ## Response
   Returns CSV file with proper headers and UTF-8 encoding.
   """
+  @spec export_csv(term(), term()) :: term()
   def export_csv(conn, params) do
     with {:ok, options} <- parse_export_options(params),
          {:ok, items} <- fetch_export_data(options) do

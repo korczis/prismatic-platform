@@ -9,6 +9,7 @@ defmodule PrismaticWeb.Plugs.Auth do
 
   def init(opts), do: opts
 
+  @spec call(term(), term()) :: term()
   def call(conn, _opts) do
     case get_session(conn, :user_token) do
       nil ->

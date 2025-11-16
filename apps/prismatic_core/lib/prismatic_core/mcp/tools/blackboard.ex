@@ -115,6 +115,7 @@ defmodule PrismaticCore.MCP.Tools.Blackboard do
     end
   end
 
+  @spec execute_tool(term(), term()) :: term()
   def execute_tool(tool_name, params) do
     Logger.error("MCP Tools Blackboard: Invalid parameters - tool_name: #{inspect(tool_name)}, params: #{inspect(params)}")
     {:error, %{"code" => "INVALID_PARAMS", "message" => "tool_name must be string, params must be map"}}

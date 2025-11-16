@@ -121,6 +121,7 @@ defmodule Prismatic.Mendel.Assignment do
   """
   @spec assign_task(task(), keyword(), learning_engine()) ::
           {:ok, assignment()} | {:error, term()}
+  @spec assign_task(term(), term()) :: term()
   def assign_task(task, options \\ [], learning_engine \\ %{}) do
     try do
       # Step 1: Extract task requirements

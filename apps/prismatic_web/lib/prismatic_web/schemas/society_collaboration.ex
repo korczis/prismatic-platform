@@ -284,6 +284,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Creates a new society collaboration.
   """
+  @spec create_society_collaboration(term()) :: {:ok, term()} | {:error, term()}
   def create_society_collaboration(attrs \\ %{}) do
     attrs = Map.put_new(attrs, :started_at, DateTime.utc_now())
 
@@ -295,6 +296,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Updates an existing society collaboration.
   """
+  @spec update_society_collaboration(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_society_collaboration(%__MODULE__{} = society_collaboration, attrs) do
     society_collaboration
     |> changeset(attrs)
@@ -304,6 +306,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Deletes a society collaboration.
   """
+  @spec delete_society_collaboration(term()) :: :ok | {:error, term()}
   def delete_society_collaboration(%__MODULE__{} = society_collaboration) do
     Repo.delete(society_collaboration)
   end
@@ -327,6 +330,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Lists all collaborations for a society.
   """
+  @spec list_collaborations_by_society(term()) :: list()
   def list_collaborations_by_society(society_id) do
     from(c in __MODULE__, where: c.society_id == ^society_id)
     |> order_by([c], desc: c.started_at)
@@ -336,6 +340,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Lists active collaborations for a society.
   """
+  @spec list_active_collaborations_by_society(term()) :: list()
   def list_active_collaborations_by_society(society_id) do
     from(c in __MODULE__, where: c.society_id == ^society_id and c.status == "active")
     |> order_by([c], desc: c.started_at)
@@ -345,6 +350,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Lists collaborations by type.
   """
+  @spec list_collaborations_by_type(term(), term()) :: list()
   def list_collaborations_by_type(society_id, collaboration_type) do
     from(c in __MODULE__, where: c.society_id == ^society_id and c.collaboration_type == ^collaboration_type)
     |> order_by([c], desc: c.started_at)
@@ -354,6 +360,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Lists collaborations involving a specific agent.
   """
+  @spec list_collaborations_by_participant(term(), term()) :: list()
   def list_collaborations_by_participant(society_id, agent_id) do
     from(c in __MODULE__,
       where: c.society_id == ^society_id and ^agent_id in c.participants
@@ -365,6 +372,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Lists collaborations for an execution.
   """
+  @spec list_collaborations_by_execution(term()) :: list()
   def list_collaborations_by_execution(execution_id) do
     from(c in __MODULE__, where: c.execution_id == ^execution_id)
     |> order_by([c], desc: c.started_at)
@@ -374,6 +382,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Lists collaborations for a task.
   """
+  @spec list_collaborations_by_task(term()) :: list()
   def list_collaborations_by_task(task_id) do
     from(c in __MODULE__, where: c.task_id == ^task_id)
     |> order_by([c], desc: c.started_at)
@@ -383,6 +392,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Adds a communication entry to the log.
   """
+  @spec add_communication(term(), term()) :: term()
   def add_communication(%__MODULE__{} = collaboration, entry) do
     updated_log = collaboration.communication_log ++ [entry]
 
@@ -398,6 +408,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Adds a decision to the collaboration.
   """
+  @spec add_decision(term(), term()) :: term()
   def add_decision(%__MODULE__{} = collaboration, decision) do
     updated_decisions = collaboration.decisions ++ [decision]
 
@@ -413,6 +424,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Updates shared context.
   """
+  @spec update_shared_context(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_shared_context(%__MODULE__{} = collaboration, context_updates) do
     updated_context = Map.merge(collaboration.shared_context, context_updates)
 
@@ -427,6 +439,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Updates shared memory.
   """
+  @spec update_shared_memory(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_shared_memory(%__MODULE__{} = collaboration, memory_updates) do
     updated_memory = Map.merge(collaboration.shared_memory, memory_updates)
 
@@ -441,6 +454,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Ends a collaboration.
   """
+  @spec end_collaboration(term(), term()) :: term()
   def end_collaboration(%__MODULE__{} = collaboration, final_status \\ "completed") do
     collaboration
     |> changeset(%{
@@ -453,6 +467,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Calculates and updates consensus score based on decisions.
   """
+  @spec calculate_consensus_score(term()) :: term()
   def calculate_consensus_score(%__MODULE__{} = collaboration) do
     score =
       if length(collaboration.decisions) > 0 do
@@ -476,6 +491,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Calculates and updates efficiency score based on interactions and outcomes.
   """
+  @spec calculate_efficiency_score(term()) :: term()
   def calculate_efficiency_score(%__MODULE__{} = collaboration) do
     score =
       if collaboration.interaction_count > 0 and collaboration.decision_count > 0 do
@@ -496,6 +512,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Gets collaboration statistics.
   """
+  @spec get_collaboration_stats(term()) :: {:ok, term()} | {:error, term()}
   def get_collaboration_stats(%__MODULE__{} = collaboration) do
     duration =
       if collaboration.started_at and collaboration.ended_at do
@@ -527,6 +544,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Gets recent communications from the log.
   """
+  @spec get_recent_communications(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_recent_communications(%__MODULE__{} = collaboration, limit \\ 10) do
     collaboration.communication_log
     |> Enum.reverse()
@@ -536,6 +554,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   @doc """
   Gets recent decisions.
   """
+  @spec get_recent_decisions(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_recent_decisions(%__MODULE__{} = collaboration, limit \\ 5) do
     collaboration.decisions
     |> Enum.reverse()

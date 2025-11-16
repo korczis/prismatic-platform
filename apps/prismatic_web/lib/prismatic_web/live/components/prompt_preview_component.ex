@@ -39,6 +39,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
   attr :body, :string, default: "", doc: "Original prompt body"
   attr :errors, :list, default: [], doc: "Rendering errors"
 
+  @spec prompt_preview_component(term()) :: term()
   def prompt_preview_component(assigns) do
     stats = calculate_content_stats(assigns.content)
     assigns = assign(assigns, :stats, stats)
@@ -158,6 +159,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
 
   attr :content, :string, required: true
 
+  @spec raw_preview(term()) :: term()
   def raw_preview(assigns) do
     ~H"""
     <div class="space-y-2">
@@ -169,6 +171,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
 
   attr :content, :string, required: true
 
+  @spec html_preview(term()) :: term()
   def html_preview(assigns) do
     ~H"""
     <div class="space-y-2">
@@ -186,6 +189,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
   attr :variables, :map, default: %{}
   attr :variable_values, :map, default: %{}
 
+  @spec rendered_preview(term()) :: term()
   def rendered_preview(assigns) do
     highlighted_content = highlight_variables(assigns.content, assigns.variables)
     assigns = assign(assigns, :highlighted_content, highlighted_content)

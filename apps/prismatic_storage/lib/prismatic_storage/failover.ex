@@ -122,6 +122,7 @@ defmodule PrismaticStorage.Failover do
   """
   @spec execute_with_failover(atom(), atom(), atom(), atom(), list()) ::
           {:ok, result(), mode()} | {:error, term()}
+  @spec execute_with_failover(term(), term(), term(), term(), term()) :: term()
   def execute_with_failover(operation_type, primary_adapter, fallback_adapter, operation, args) do
     primary_circuit = adapter_to_circuit(primary_adapter)
 
@@ -181,6 +182,7 @@ defmodule PrismaticStorage.Failover do
           graph: status(),
           overall: status()
         }
+  @spec degraded_mode_status() :: term()
   def degraded_mode_status do
     search_status =
       case CircuitBreaker.status(:meilisearch) do

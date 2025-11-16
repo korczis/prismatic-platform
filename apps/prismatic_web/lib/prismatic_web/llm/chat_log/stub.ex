@@ -32,6 +32,7 @@ defmodule PrismaticWeb.LLM.ChatLog.Stub do
   @doc """
   Starts the stub chat log with ETS table initialization.
   """
+  @spec start_link() :: {:ok, pid()} | {:error, term()}
   def start_link do
     case :ets.whereis(@table_name) do
       :undefined ->
@@ -45,6 +46,7 @@ defmodule PrismaticWeb.LLM.ChatLog.Stub do
   end
 
   @impl true
+  @spec fetch(term(), term(), term(), term()) :: term()
   def fetch(provider, society_id, channel_id, opts \\ []) do
     limit = Keyword.get(opts, :limit, 50)
     before = Keyword.get(opts, :before)
@@ -68,6 +70,7 @@ defmodule PrismaticWeb.LLM.ChatLog.Stub do
   end
 
   @impl true
+  @spec fetch_recent(term(), term()) :: {:ok, term()} | {:error, term()}
   def fetch_recent(provider, limit) do
     messages =
       @table_name
@@ -86,6 +89,7 @@ defmodule PrismaticWeb.LLM.ChatLog.Stub do
   end
 
   @impl true
+  @spec store(term()) :: term()
   def store(message) do
     key = {
       message.provider,
@@ -169,6 +173,7 @@ defmodule PrismaticWeb.LLM.ChatLog.Stub do
   @doc """
   Seeds the chat log with sample messages for testing.
   """
+  @spec seed_sample_messages(term(), term(), term(), term()) :: term()
   def seed_sample_messages(provider, society_id, channel_id, count \\ 20) do
     base_time = DateTime.add(DateTime.utc_now(), -3600 * count, :second)
 
@@ -194,6 +199,7 @@ defmodule PrismaticWeb.LLM.ChatLog.Stub do
   @doc """
   Clears all messages from the chat log (for testing).
   """
+  @spec clear_all() :: term()
   def clear_all do
     :ets.delete_all_objects(@table_name)
     :ok
@@ -202,6 +208,7 @@ defmodule PrismaticWeb.LLM.ChatLog.Stub do
   @doc """
   Gets the total number of messages in the chat log.
   """
+  @spec count_messages() :: non_neg_integer()
   def count_messages do
     :ets.info(@table_name, :size)
   end

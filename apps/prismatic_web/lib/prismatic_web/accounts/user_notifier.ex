@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Accounts.UserNotifier do
   @doc """
   Deliver instructions to confirm account.
   """
+  @spec deliver_confirmation_instructions(term(), term()) :: term()
   def deliver_confirmation_instructions(user, url) do
     deliver(user.email, "Confirmation instructions", """
 
@@ -32,6 +33,7 @@ defmodule PrismaticWeb.Accounts.UserNotifier do
   @doc """
   Deliver instructions to reset a user password.
   """
+  @spec deliver_reset_password_instructions(term(), term()) :: term()
   def deliver_reset_password_instructions(user, url) do
     deliver(user.email, "Reset password instructions", """
 
@@ -52,6 +54,7 @@ defmodule PrismaticWeb.Accounts.UserNotifier do
   @doc """
   Deliver instructions to update a user email.
   """
+  @spec deliver_update_email_instructions(term(), term()) :: term()
   def deliver_update_email_instructions(user, url) do
     deliver(user.email, "Update email instructions", """
 
@@ -72,6 +75,7 @@ defmodule PrismaticWeb.Accounts.UserNotifier do
   @doc """
   Deliver account locked notification.
   """
+  @spec deliver_account_locked_notification(term(), term()) :: term()
   def deliver_account_locked_notification(user, duration_seconds) do
     duration_minutes = div(duration_seconds, 60)
 
@@ -97,6 +101,7 @@ defmodule PrismaticWeb.Accounts.UserNotifier do
   @doc """
   Deliver account unlocked notification.
   """
+  @spec deliver_account_unlocked_notification(term()) :: term()
   def deliver_account_unlocked_notification(user) do
     deliver(user.email, "Account Unlocked", """
 

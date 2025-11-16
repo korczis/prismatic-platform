@@ -55,6 +55,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
   @shortdoc "Search Czech registries for due diligence"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     # Start applications required for HTTP requests
     Application.ensure_all_started(:req)

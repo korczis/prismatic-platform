@@ -24,6 +24,7 @@ defmodule PrismaticWeb.ChartDataController do
   GET /api/chart-data/realtime
   Returns comprehensive real-time data for all dashboard charts.
   """
+  @spec realtime(term(), term()) :: term()
   def realtime(conn, _params) do
     chart_data = PrismaticStorage.ChartData.get_realtime_data()
     json(conn, %{data: chart_data, status: "ok", timestamp: DateTime.utc_now()})
@@ -40,6 +41,7 @@ defmodule PrismaticWeb.ChartDataController do
   GET /api/chart-data/system-health
   Returns system health metrics (CPU, Memory, Storage).
   """
+  @spec system_health(term(), term()) :: term()
   def system_health(conn, params) do
     # Security: Validate metric type against whitelist
     metric_type_str = Map.get(params, "type", "all")
@@ -62,6 +64,7 @@ defmodule PrismaticWeb.ChartDataController do
   GET /api/chart-data/adapter-performance
   Returns adapter-specific performance metrics.
   """
+  @spec adapter_performance(term(), term()) :: term()
   def adapter_performance(conn, params) do
     # Security: Validate adapter name against whitelist
     adapter_name =
@@ -88,6 +91,7 @@ defmodule PrismaticWeb.ChartDataController do
   GET /api/chart-data/operations-analytics
   Returns operations per second analytics and trends.
   """
+  @spec operations_analytics(term(), term()) :: term()
   def operations_analytics(conn, _params) do
     operations_data = PrismaticStorage.ChartData.get_operations_analytics_data()
     json(conn, %{data: operations_data, status: "ok", timestamp: DateTime.utc_now()})
@@ -104,6 +108,7 @@ defmodule PrismaticWeb.ChartDataController do
   GET /api/chart-data/latency-analytics
   Returns latency analytics and distribution data.
   """
+  @spec latency_analytics(term(), term()) :: term()
   def latency_analytics(conn, _params) do
     latency_data = PrismaticStorage.ChartData.get_latency_analytics_data()
     json(conn, %{data: latency_data, status: "ok", timestamp: DateTime.utc_now()})
@@ -120,6 +125,7 @@ defmodule PrismaticWeb.ChartDataController do
   GET /api/chart-data/historical
   Returns historical trend data for specific metrics.
   """
+  @spec historical(term(), term()) :: term()
   def historical(conn, params) do
     # Security: Validate parameters against whitelists
     metric_name_str = Map.get(params, "metric", "operations")
@@ -145,6 +151,7 @@ defmodule PrismaticWeb.ChartDataController do
   GET /api/chart-data/capacity-planning
   Returns capacity planning data and projections.
   """
+  @spec capacity_planning(term(), term()) :: term()
   def capacity_planning(conn, _params) do
     capacity_data = PrismaticStorage.ChartData.get_capacity_planning_data()
     json(conn, %{data: capacity_data, status: "ok", timestamp: DateTime.utc_now()})
@@ -161,6 +168,7 @@ defmodule PrismaticWeb.ChartDataController do
   GET /api/chart-data/migration-metrics
   Returns migration progress and statistics.
   """
+  @spec migration_metrics(term(), term()) :: term()
   def migration_metrics(conn, _params) do
     migration_data = PrismaticStorage.ChartData.get_migration_chart_data()
     json(conn, %{data: migration_data, status: "ok", timestamp: DateTime.utc_now()})
@@ -177,6 +185,7 @@ defmodule PrismaticWeb.ChartDataController do
   GET /api/chart-data/adapter/:adapter_name
   Returns detailed metrics for a specific adapter.
   """
+  @spec adapter_detail(term(), term()) :: term()
   def adapter_detail(conn, %{"adapter_name" => adapter_name}) do
     # Security: Validate adapter name against whitelist
     adapter_atom = Support.AtomValidator.validate_atom(adapter_name, @valid_adapter_names, :all)
@@ -198,6 +207,7 @@ defmodule PrismaticWeb.ChartDataController do
   GET /api/chart-data/health-summary
   Returns a health summary suitable for status displays.
   """
+  @spec health_summary(term(), term()) :: term()
   def health_summary(conn, _params) do
     chart_data = PrismaticStorage.ChartData.get_realtime_data()
 
@@ -228,6 +238,7 @@ defmodule PrismaticWeb.ChartDataController do
   POST /api/chart-data/webhook
   Webhook endpoint for external systems to push metrics.
   """
+  @spec webhook(term(), term()) :: term()
   def webhook(conn, params) do
     # Validate webhook payload
     case validate_webhook_payload(params) do

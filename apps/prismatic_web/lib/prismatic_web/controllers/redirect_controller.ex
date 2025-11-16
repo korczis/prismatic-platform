@@ -12,6 +12,7 @@ defmodule PrismaticWeb.RedirectController do
   @doc """
   Redirects /docs/api to the SwaggerUI interface at /swaggerui.
   """
+  @spec api_docs(term(), term()) :: term()
   def api_docs(conn, _params) do
     redirect(conn, to: "/swaggerui")
   end

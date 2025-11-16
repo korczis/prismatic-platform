@@ -45,6 +45,7 @@ defmodule PrismaticWeb.LLM.Client.Stub do
   ]
 
   @impl true
+  @spec send(term(), term(), term(), term()) :: term()
   def send(provider, society_id, channel_id, message) do
     Logger.debug("""
     [LLMClient.Stub] Sending message:
@@ -79,6 +80,7 @@ defmodule PrismaticWeb.LLM.Client.Stub do
   end
 
   @impl true
+  @spec list_agents(term(), term(), term()) :: list()
   def list_agents(_provider, _society_id, _channel_id) do
     # PLAT-LLM: ✅ IMPLEMENTED - Error simulation for testing error handling
     if should_simulate_error?() do
@@ -96,6 +98,7 @@ defmodule PrismaticWeb.LLM.Client.Stub do
   end
 
   @impl true
+  @spec cancel(term(), term()) :: term()
   def cancel(_provider, message_id) do
     Logger.debug("[LLMClient.Stub] Cancelling message: #{message_id}")
     :ok
@@ -132,6 +135,7 @@ defmodule PrismaticWeb.LLM.Client.Stub do
           """
 
           ```elixir
+          @spec example_function(term()) :: term()
           def example_function(param) do
             # Implementation here
             {:ok, result}

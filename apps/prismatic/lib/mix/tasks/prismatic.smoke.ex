@@ -46,6 +46,7 @@ defmodule Mix.Tasks.Prismatic.Smoke do
   @requirements ["app.config"]
 
   @doc false
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _remaining} =
       OptionParser.parse!(args,

@@ -21,6 +21,7 @@ defmodule PrismaticWeb.Mcp.ServerDetailLive do
                    )
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => server_name}, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:telemetry")
@@ -37,6 +38,7 @@ defmodule PrismaticWeb.Mcp.ServerDetailLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reload_server", _, socket) do
     result = @mcp_auto_loader.load_server(socket.assigns.server_name)
 
@@ -79,6 +81,7 @@ defmodule PrismaticWeb.Mcp.ServerDetailLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 space-y-6">

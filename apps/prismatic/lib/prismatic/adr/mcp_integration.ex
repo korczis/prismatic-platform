@@ -51,6 +51,7 @@ defmodule Prismatic.ADR.MCPIntegration do
   Publishes a complete ADR to MCP Blackboard with extracted
   patterns, propagations, and impacts.
   """
+  @spec publish_adr(term()) :: term()
   def publish_adr(%ADR{} = adr) do
     key = "#{@adr_namespace}:#{adr.number}"
 
@@ -81,6 +82,7 @@ defmodule Prismatic.ADR.MCPIntegration do
   Publishes a mined pattern to MCP Blackboard for sharing
   across Claude instances.
   """
+  @spec publish_pattern(term()) :: term()
   def publish_pattern(pattern) do
     pattern_id = generate_pattern_id(pattern)
     key = "#{@adr_namespace}:patterns:#{pattern_id}"
@@ -111,6 +113,7 @@ defmodule Prismatic.ADR.MCPIntegration do
   @doc """
   Publishes propagation status for ADR to specific domain.
   """
+  @spec publish_propagation(term(), term(), term()) :: term()
   def publish_propagation(adr_id, domain, adaptation) do
     key = "#{@adr_namespace}:propagation:#{adr_id}:#{domain}"
 
@@ -151,6 +154,7 @@ defmodule Prismatic.ADR.MCPIntegration do
 
   Returns up to 10 most relevant ADRs sorted by relevance score.
   """
+  @spec query_relevant_adrs(term()) :: term()
   def query_relevant_adrs(context) do
     Logger.info("[MCP] Querying relevant ADRs for context: #{inspect(context)}")
 
@@ -175,6 +179,7 @@ defmodule Prismatic.ADR.MCPIntegration do
   @doc """
   Queries patterns by category from MCP Blackboard.
   """
+  @spec query_patterns(term()) :: term()
   def query_patterns(category) do
     Logger.info("[MCP] Querying patterns for category: #{category}")
 
@@ -205,6 +210,7 @@ defmodule Prismatic.ADR.MCPIntegration do
   @doc """
   Gets all propagation statuses for a specific ADR.
   """
+  @spec get_adr_propagations(term()) :: {:ok, term()} | {:error, term()}
   def get_adr_propagations(adr_id) do
     # Query propagations using MCP Blackboard with server-side filtering
     # Propagation entries are stored as "propagation:{adr_id}:{domain}" in the "adr" frame
@@ -238,6 +244,7 @@ defmodule Prismatic.ADR.MCPIntegration do
   @doc """
   Subscribes to ADR changes for real-time updates.
   """
+  @spec subscribe_to_changes() :: term()
   def subscribe_to_changes do
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "adr:changes")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "adr:propagation")

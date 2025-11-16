@@ -113,6 +113,7 @@ defmodule PrismaticPropertyIntelligence.MarketData do
   """
   @spec get_average_price_per_sqm(String.t(), String.t() | nil, atom()) ::
           {:ok, float()} | {:error, term()}
+  @spec get_average_price_per_sqm(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_average_price_per_sqm(municipality, cadastral_area, property_type) do
     filters = %{
       municipality: municipality,

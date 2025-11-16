@@ -32,6 +32,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
   @doc """
   Search for insolvency proceedings by debtor name.
   """
+  @spec search_by_name(term()) :: term()
   def search_by_name(debtor_name) when is_binary(debtor_name) do
     sanitized_name = Base.sanitize_query(debtor_name)
 
@@ -61,6 +62,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
   @doc """
   Search for insolvency proceedings by IČO.
   """
+  @spec search_by_ico(term()) :: term()
   def search_by_ico(ico) when is_binary(ico) do
     sanitized_ico = String.replace(ico, ~r/\D/, "")
 
@@ -90,6 +92,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
   @doc """
   Get detailed insolvency proceeding information.
   """
+  @spec get_proceeding_details(term()) :: {:ok, term()} | {:error, term()}
   def get_proceeding_details(case_number) when is_binary(case_number) do
     Logger.info("ISIR proceeding detail fetch: #{case_number}")
 
@@ -461,6 +464,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
   @doc """
   Health check for ISIR API.
   """
+  @spec health_check() :: term()
   def health_check do
     case Base.get(@base_url, timeout: 10_000) do
       {:ok, _} -> {:ok, :healthy}

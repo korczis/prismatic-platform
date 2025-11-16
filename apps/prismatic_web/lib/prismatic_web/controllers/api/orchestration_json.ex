@@ -376,6 +376,7 @@ defmodule PrismaticWeb.API.OrchestrationView do
 
   ## View Functions
 
+  @spec render(term(), term()) :: term()
   def render("session.json", %{session: session}) do
     %{
       session_id: session.session_id,
@@ -389,6 +390,7 @@ defmodule PrismaticWeb.API.OrchestrationView do
     }
   end
 
+  @spec render(term(), term()) :: term()
   def render("sessions.json", %{sessions: sessions}) do
     %{
       sessions: Enum.map(sessions, &render("session.json", %{session: &1})),
@@ -396,6 +398,7 @@ defmodule PrismaticWeb.API.OrchestrationView do
     }
   end
 
+  @spec render(term(), term()) :: term()
   def render("job.json", %{job: job}) do
     %{
       job_id: job.job_id,
@@ -408,6 +411,7 @@ defmodule PrismaticWeb.API.OrchestrationView do
     }
   end
 
+  @spec render(term(), term()) :: term()
   def render("job_status.json", %{status: status}) do
     %{
       job_id: status.job_id,
@@ -421,6 +425,7 @@ defmodule PrismaticWeb.API.OrchestrationView do
     }
   end
 
+  @spec render(term(), term()) :: term()
   def render("artifacts.json", %{artifacts: artifacts}) do
     %{
       artifacts:
@@ -439,6 +444,7 @@ defmodule PrismaticWeb.API.OrchestrationView do
     }
   end
 
+  @spec render(term(), term()) :: term()
   def render("report.json", %{report: report}) do
     %{
       report_id: report.report_id,
@@ -453,6 +459,7 @@ defmodule PrismaticWeb.API.OrchestrationView do
     }
   end
 
+  @spec render(term(), term(), term()) :: term()
   def render("error.json", %{error: error, message: message}) do
     %{
       error: error,

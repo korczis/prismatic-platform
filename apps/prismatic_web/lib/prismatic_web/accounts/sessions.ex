@@ -11,6 +11,7 @@ defmodule PrismaticWeb.Accounts.Sessions do
   @doc """
   Creates a new session for a user.
   """
+  @spec create_session(term()) :: {:ok, term()} | {:error, term()}
   def create_session(user) do
     token = Ecto.UUID.generate()
     # 30 days
@@ -24,6 +25,7 @@ defmodule PrismaticWeb.Accounts.Sessions do
   @doc """
   Gets user by session token.
   """
+  @spec get_user_by_session(term()) :: {:ok, term()} | {:error, term()}
   def get_user_by_session(token) do
     now = NaiveDateTime.utc_now()
 
@@ -35,6 +37,7 @@ defmodule PrismaticWeb.Accounts.Sessions do
   @doc """
   Expires a session.
   """
+  @spec expire_session(term()) :: term()
   def expire_session(token) do
     Repo.update_all(from(s in Session, where: s.token == ^token), set: [expires_at: NaiveDateTime.utc_now()])
   end

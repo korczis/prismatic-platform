@@ -310,6 +310,7 @@ defmodule Prismatic.Modalities do
   """
   @spec read_state(entity_type(), entity_id(), String.t() | atom()) ::
           {:ok, modality_value()} | {:error, term()}
+  @spec read_state(term(), term(), term()) :: term()
   def read_state(entity_type, entity_id, modality) do
     modality_slug = to_string(modality)
 
@@ -350,6 +351,7 @@ defmodule Prismatic.Modalities do
   """
   @spec set_state(entity_type(), entity_id(), String.t() | atom(), modality_value(), map()) ::
           {:ok, modality_event()} | {:error, term()}
+  @spec set_state(term(), term(), term(), term(), term()) :: term()
   def set_state(entity_type, entity_id, modality, value, meta \\ %{}) do
     modality_slug = to_string(modality)
 
@@ -482,6 +484,7 @@ defmodule Prismatic.Modalities do
   @spec get_modality_history(entity_type(), entity_id(), String.t() | atom(), keyword()) :: [
           modality_event()
         ]
+  @spec get_modality_history(term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_modality_history(entity_type, entity_id, modality, opts \\ []) do
     modality_slug = to_string(modality)
     limit = Keyword.get(opts, :limit, 100)

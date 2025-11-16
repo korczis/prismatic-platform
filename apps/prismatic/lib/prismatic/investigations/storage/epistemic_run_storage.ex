@@ -84,6 +84,7 @@ defmodule Prismatic.Investigations.Storage.EpistemicRunStorage do
   """
   @spec update_progress(run_id(), EpistemicRun.phase(), integer(), map()) ::
           {:ok, EpistemicRun.t()} | {:error, :not_found | Ecto.Changeset.t()}
+  @spec update_progress(term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_progress(run_id, phase, completion_pct, extra_progress \\ %{}) do
     with {:ok, run} <- get(run_id) do
       run
@@ -121,6 +122,7 @@ defmodule Prismatic.Investigations.Storage.EpistemicRunStorage do
   """
   @spec fail(run_id(), String.t()) ::
           {:ok, EpistemicRun.t()} | {:error, :not_found | Ecto.Changeset.t()}
+  @spec fail(term(), term()) :: term()
   def fail(run_id, error_message) do
     with {:ok, run} <- get(run_id) do
       run

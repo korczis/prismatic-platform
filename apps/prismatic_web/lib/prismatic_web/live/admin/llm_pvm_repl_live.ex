@@ -23,6 +23,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
   # LiveView Lifecycle
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Subscribe to real-time logs (if needed in future)
     if connected?(socket) do
@@ -42,6 +43,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     example_id = params["example"]
 
@@ -58,6 +60,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
   # Event Handlers
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("compile", %{"code" => code}, socket) do
     Logger.info("LLM-PVM REPL: Compiling code (#{String.length(code)} chars)")
 
@@ -132,11 +135,13 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
     |> then(&{:noreply, &1})
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("load_example", %{"example_id" => example_id}, socket) do
     socket = load_example(socket, example_id)
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_editor", _params, socket) do
     socket =
       socket
@@ -147,6 +152,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("validate_macros", %{"code" => code}, socket) do
     case MacroRegistry.validate_macro_usage(code) do
       {:ok, valid_macros} ->
@@ -159,12 +165,14 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("get_macro_suggestions", %{"partial" => partial}, socket) do
     suggestions = MacroRegistry.get_suggestions(partial)
     socket = assign(socket, :macro_suggestions, suggestions)
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_result", %{"format" => format}, socket) do
     case socket.assigns[:compilation_result] do
       %{success: true, ir_json: ir_json} when not is_nil(ir_json) ->
@@ -176,6 +184,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_logs", _params, socket) do
     socket = assign(socket, :show_logs, not socket.assigns.show_logs)
     {:noreply, socket}
@@ -183,6 +192,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
 
   # MCP Tool Integration Event Handlers
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_mcp_mode", _params, socket) do
     new_mode = not socket.assigns.mcp_mode
 
@@ -203,11 +213,13 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_tool", %{"tool" => tool_id}, socket) do
     socket = assign(socket, :selected_tool, tool_id)
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_mcp_tool", %{"code" => code}, socket) do
     tool_id = socket.assigns.selected_tool
 
@@ -251,11 +263,13 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("estimate_tokens", %{"code" => code}, socket) do
     socket = estimate_tokens(socket, code)
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("get_live_suggestions", %{"partial" => partial}, socket) do
     if String.length(partial) >= 2 do
       task =

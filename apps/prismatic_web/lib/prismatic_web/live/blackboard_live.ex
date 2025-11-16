@@ -34,6 +34,7 @@ defmodule PrismaticWeb.BlackboardLive do
   ]
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Emit telemetry event for mount
     :telemetry.execute(
@@ -88,6 +89,7 @@ defmodule PrismaticWeb.BlackboardLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     # Handle route-based tab switching
     tab =
@@ -105,6 +107,7 @@ defmodule PrismaticWeb.BlackboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     # Emit telemetry event for tab switch
     :telemetry.execute(
@@ -153,6 +156,7 @@ defmodule PrismaticWeb.BlackboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_frame", %{"frame" => frame_params}, socket) do
     {:ok, frame} = create_test_frame(frame_params)
 
@@ -183,6 +187,7 @@ defmodule PrismaticWeb.BlackboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("register_ks", %{"ks_module" => module_name}, socket) do
     # Security: Validate module_name against whitelist
     if module_name in @allowed_ks_modules do
@@ -248,6 +253,7 @@ defmodule PrismaticWeb.BlackboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("unregister_ks", %{"ks_id" => ks_id}, socket) do
     ks_atom = String.to_existing_atom(ks_id)
 
@@ -263,12 +269,14 @@ defmodule PrismaticWeb.BlackboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_data", _params, socket) do
     {:noreply, load_initial_data(socket)}
   end
 
   # Alpine-Mycelial: Search frames event
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search_frames", %{"query" => query}, socket) do
     socket = assign(socket, :searching, true)
 
@@ -307,6 +315,7 @@ defmodule PrismaticWeb.BlackboardLive do
 
   # Alpine-Mycelial: Apply filter event
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("apply_filter", %{"filter" => filter_params}, socket) do
     :telemetry.execute(
       [:prismatic_web, :blackboard, :filter_applied],
@@ -322,6 +331,7 @@ defmodule PrismaticWeb.BlackboardLive do
 
   # Alpine-Mycelial: Select namespace event
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_namespace", %{"namespace" => namespace}, socket) do
     old_namespace = socket.assigns[:selected_namespace]
 
@@ -346,6 +356,7 @@ defmodule PrismaticWeb.BlackboardLive do
 
   # Alpine-Mycelial: Export frames event
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_frames", %{"format" => format}, socket) do
     socket = assign(socket, :exporting, true)
 
@@ -392,6 +403,7 @@ defmodule PrismaticWeb.BlackboardLive do
 
   # Alpine-Mycelial: Import frames event
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("import_frames", %{"data" => data}, socket) do
     socket = assign(socket, :importing, true)
 
@@ -547,6 +559,7 @@ defmodule PrismaticWeb.BlackboardLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

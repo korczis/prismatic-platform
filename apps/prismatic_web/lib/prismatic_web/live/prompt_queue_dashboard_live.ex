@@ -33,6 +33,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
   alias Prismatic.Prompts.PromptQueue
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to queue telemetry events
@@ -58,6 +59,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_demo", _params, socket) do
     # Execute demo scenario asynchronously
     socket = assign(socket, :demo_running, true)
@@ -137,6 +139,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <.live_component

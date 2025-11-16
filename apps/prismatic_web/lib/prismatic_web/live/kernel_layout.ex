@@ -15,6 +15,7 @@ defmodule PrismaticWeb.KernelLayout do
         use PrismaticWeb, :live_view
         import PrismaticWeb.KernelLayout
 
+        @spec render(term()) :: term()
         def render(assigns) do
           ~H\"""
           <.kernel_layout current_tab="overview" page_title="Kernel Overview">
@@ -58,6 +59,7 @@ defmodule PrismaticWeb.KernelLayout do
   attr :page_title, :string, default: "Kernel Management"
   slot :inner_block, required: true
 
+  @spec kernel_layout(term()) :: term()
   def kernel_layout(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

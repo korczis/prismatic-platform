@@ -84,6 +84,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
   end
 
   @impl true
+  @spec validate(term(), term()) :: term()
   def validate(input, state) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -143,6 +144,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
   end
 
   @impl true
+  @spec health() :: term()
   def health do
     # Simple health check - verify parser works
     try do
@@ -162,6 +164,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
   end
 
   @impl true
+  @spec capabilities() :: term()
   def capabilities do
     {:ok,
      %{

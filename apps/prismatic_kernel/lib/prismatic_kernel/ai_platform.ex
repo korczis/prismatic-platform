@@ -44,6 +44,7 @@ defmodule Prismatic.Kernel.AiPlatform do
   @doc """
   Sets the auto mode for AI platform automation.
   """
+  @spec set_auto_mode(term()) :: term()
   def set_auto_mode(enabled) when is_boolean(enabled) do
     GenServer.call(__MODULE__, {:set_auto_mode, enabled})
   end
@@ -51,6 +52,7 @@ defmodule Prismatic.Kernel.AiPlatform do
   @doc """
   Triggers emergency stop for all AI automation.
   """
+  @spec emergency_stop() :: term()
   def emergency_stop do
     GenServer.call(__MODULE__, :emergency_stop)
   end
@@ -58,6 +60,7 @@ defmodule Prismatic.Kernel.AiPlatform do
   @doc """
   Gets the current status of the AI platform.
   """
+  @spec get_status() :: {:ok, term()} | {:error, term()}
   def get_status do
     GenServer.call(__MODULE__, :get_status)
   end
@@ -65,6 +68,7 @@ defmodule Prismatic.Kernel.AiPlatform do
   @doc """
   Triggers automatic synchronization of all AI systems.
   """
+  @spec auto_sync_systems() :: term()
   def auto_sync_systems do
     GenServer.cast(__MODULE__, :auto_sync_systems)
   end
@@ -72,6 +76,7 @@ defmodule Prismatic.Kernel.AiPlatform do
   @doc """
   Gets active automation workflows.
   """
+  @spec get_active_workflows() :: {:ok, term()} | {:error, term()}
   def get_active_workflows do
     GenServer.call(__MODULE__, :get_active_workflows)
   end

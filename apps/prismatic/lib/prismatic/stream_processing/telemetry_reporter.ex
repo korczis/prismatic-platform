@@ -81,6 +81,7 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
   @doc """
   Gets current throughput (events per second).
   """
+  @spec get_throughput() :: {:ok, term()} | {:error, term()}
   def get_throughput do
     GenServer.call(__MODULE__, :get_throughput)
   end
@@ -88,6 +89,7 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
   @doc """
   Gets average processing latency.
   """
+  @spec get_avg_latency() :: {:ok, term()} | {:error, term()}
   def get_avg_latency do
     GenServer.call(__MODULE__, :get_avg_latency)
   end
@@ -122,6 +124,7 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
         }
       }
   """
+  @spec get_report() :: {:ok, term()} | {:error, term()}
   def get_report do
     GenServer.call(__MODULE__, :get_report)
   end

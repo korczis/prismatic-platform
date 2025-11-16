@@ -29,6 +29,7 @@ defmodule PrismaticBrowser.Telemetry do
         %{session_id: "abc123"}
       )
   """
+  @spec execute(term(), term(), term()) :: term()
   def execute(event_name, measurements, metadata \\ %{}) do
     :telemetry.execute(event_name, measurements, metadata)
   end
@@ -98,6 +99,7 @@ defmodule PrismaticBrowser.Telemetry do
 
       Telemetry.emit_start(:search, %{source: :justice_cz})
   """
+  @spec emit_start(term(), term()) :: term()
   def emit_start(operation, metadata \\ %{}) do
     execute([:browser_pool, :execute, :start], %{}, Map.put(metadata, :operation, operation))
   end
@@ -111,6 +113,7 @@ defmodule PrismaticBrowser.Telemetry do
       # ... do work ...
       Telemetry.emit_stop(:search, start_time, %{source: :justice_cz, result: :ok})
   """
+  @spec emit_stop(term(), term(), term()) :: term()
   def emit_stop(operation, start_time, metadata \\ %{}) do
     duration = System.monotonic_time() - start_time
     execute([:browser_pool, :execute, :stop], %{duration: duration}, Map.put(metadata, :operation, operation))
@@ -129,6 +132,7 @@ defmodule PrismaticBrowser.Telemetry do
           Telemetry.emit_exception(:search, start_time, %{reason: error, stacktrace: __STACKTRACE__})
       end
   """
+  @spec emit_exception(term(), term(), term()) :: term()
   def emit_exception(operation, start_time, metadata \\ %{}) do
     duration = System.monotonic_time() - start_time
     execute([:browser_pool, :execute, :exception], %{duration: duration}, Map.put(metadata, :operation, operation))
@@ -144,6 +148,7 @@ defmodule PrismaticBrowser.Telemetry do
         :ok
       end)
   """
+  @spec span(term(), term(), term()) :: term()
   def span(operation, metadata, fun) when is_function(fun, 0) do
     start_time = System.monotonic_time()
     emit_start(operation, metadata)

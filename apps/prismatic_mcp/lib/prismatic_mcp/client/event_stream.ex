@@ -87,6 +87,7 @@ defmodule PrismaticMcp.Client.EventStream do
 
   Returns `{:ok, stream_pid}` or `{:error, reason}`.
   """
+  @spec subscribe(term(), term(), term(), term(), term()) :: term()
   def subscribe(base_url, endpoints, auth_token, subscriber_pid, timeout \\ :timer.seconds(30)) do
     # Try SSE first
     case try_sse_subscription(base_url, endpoints, auth_token, subscriber_pid, timeout) do
@@ -111,6 +112,7 @@ defmodule PrismaticMcp.Client.EventStream do
 
   Returns `{:ok, poll_pid}`.
   """
+  @spec start_polling(term(), term(), term(), term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_polling(base_url, endpoints, auth_token, subscriber_pid, opts \\ []) do
     interval = Keyword.get(opts, :interval, @polling_interval)
 

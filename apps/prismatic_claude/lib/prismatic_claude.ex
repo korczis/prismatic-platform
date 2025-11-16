@@ -19,6 +19,7 @@ defmodule PrismaticClaude do
   Načti a validuj .claude manifesty z dané cesty.
   Vrací `{ok, items}` nebo `{:error, list_of_errors}`.
   """
+  @spec load_and_validate(term()) :: term()
   def load_and_validate(path) when is_binary(path) do
     with {:ok, items} <- Loader.discover(path),
          :ok <- Validator.validate_all(items) do
@@ -29,6 +30,7 @@ defmodule PrismaticClaude do
   @doc """
   Přelož validované .claude manifesty do kanonického modelu (AgentSpec/FlowSpec/ToolSpec/Prompt...).
   """
+  @spec to_canonical(term()) :: term()
   def to_canonical(valid_items) when is_list(valid_items) do
     Translator.to_canonical(valid_items)
   end
@@ -36,6 +38,7 @@ defmodule PrismaticClaude do
   @doc """
   Exportuj kanonické objekty zpět do .claude YAML (round-trip friendly).
   """
+  @spec export_canonical(term(), term()) :: term()
   def export_canonical(canon_items, out_dir) do
     Exporter.write_all(canon_items, out_dir)
   end

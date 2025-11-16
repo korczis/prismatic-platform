@@ -11,6 +11,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   @doc """
   Saves a completed email investigation with full metadata.
   """
+  @spec save_investigation(term(), term(), term()) :: term()
   def save_investigation(analysis_id, results, metadata \\ %{}) do
     # Use the new Investigations context for persistence
     Investigations.save_investigation(analysis_id, results, metadata)
@@ -19,6 +20,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   @doc """
   Retrieves a saved investigation by ID.
   """
+  @spec get_investigation(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation(analysis_id) do
     case Investigations.get_investigation_by_analysis_id(analysis_id) do
       nil -> {:error, "Investigation not found"}
@@ -29,6 +31,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   @doc """
   Lists all saved investigations with optional filtering.
   """
+  @spec list_investigations(term()) :: list()
   def list_investigations(filters \\ %{}) do
     # Convert filters to the new format
     opts = [
@@ -56,6 +59,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   @doc """
   Exports investigation data in various formats.
   """
+  @spec export_investigation(term(), term()) :: term()
   def export_investigation(analysis_id, format \\ :json) do
     case get_investigation(analysis_id) do
       {:ok, investigation} ->
@@ -74,6 +78,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   @doc """
   Searches investigations by target email or domain.
   """
+  @spec search_investigations(term()) :: term()
   def search_investigations(query) do
     case Investigations.search_investigations(query, type: "email") do
       investigations when is_list(investigations) ->
@@ -91,6 +96,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   @doc """
   Deletes an investigation and its history.
   """
+  @spec delete_investigation(term()) :: :ok | {:error, term()}
   def delete_investigation(analysis_id) do
     case Investigations.get_investigation_by_analysis_id(analysis_id) do
       nil ->
@@ -107,6 +113,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   @doc """
   Gets investigation statistics and analytics.
   """
+  @spec get_investigation_stats() :: {:ok, term()} | {:error, term()}
   def get_investigation_stats do
     case Investigations.list_investigations(type: "email", limit: 1000) do
       investigations when is_list(investigations) ->

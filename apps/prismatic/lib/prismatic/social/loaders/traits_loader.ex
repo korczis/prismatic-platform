@@ -59,6 +59,7 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
       {:ok, %{inserted: 5, updated: 2, skipped: 263, orphaned: 0, duration_ms: 245}}
 
   """
+  @spec reload_traits(term()) :: term()
   def reload_traits(server \\ __MODULE__) do
     GenServer.call(server, :reload_traits, :timer.seconds(30))
   end
@@ -79,6 +80,7 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
       }
 
   """
+  @spec stats(term()) :: term()
   def stats(server \\ __MODULE__) do
     GenServer.call(server, :stats)
   end

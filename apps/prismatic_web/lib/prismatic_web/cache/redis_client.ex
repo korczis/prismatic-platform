@@ -144,6 +144,7 @@ defmodule PrismaticWeb.Cache.RedisClient do
       {:ok, user} = RedisClient.get("user:123")
       {:error, :not_found} = RedisClient.get("nonexistent")
   """
+  @spec get(term()) :: term()
   def get(key) when is_binary(key) do
     telemetry_start = System.monotonic_time()
 
@@ -217,6 +218,7 @@ defmodule PrismaticWeb.Cache.RedisClient do
       # Set only if doesn't exist
       RedisClient.set("lock:123", "locked", nx: true)
   """
+  @spec set(term(), term(), term()) :: term()
   def set(key, value, opts \\ []) when is_binary(key) do
     telemetry_start = System.monotonic_time()
     ttl = Keyword.get(opts, :ttl)
@@ -267,6 +269,7 @@ defmodule PrismaticWeb.Cache.RedisClient do
 
       RedisClient.delete("user:123")
   """
+  @spec delete(term()) :: term()
   def delete(key) when is_binary(key) do
     telemetry_start = System.monotonic_time()
 
@@ -312,6 +315,7 @@ defmodule PrismaticWeb.Cache.RedisClient do
         :half_open -> "Redis recovery in progress"
       end
   """
+  @spec circuit_status() :: term()
   def circuit_status do
     GenServer.call(__MODULE__, :get_status)
   end

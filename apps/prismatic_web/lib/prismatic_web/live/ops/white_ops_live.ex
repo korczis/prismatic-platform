@@ -84,6 +84,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
   ]
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to White Ops society updates
@@ -106,6 +107,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     app_id = params["app"]
     prompt_id = params["prompt"]
@@ -121,6 +123,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_app", %{"app_id" => app_id}, socket) do
     # Navigate to SEO-friendly dedicated execution route
     route = get_app_execution_route(app_id)
@@ -128,6 +131,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_prompt", %{"prompt_id" => prompt_id}, socket) do
     app_id = socket.assigns.selected_app.id
 
@@ -138,16 +142,19 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_params", %{"params" => params}, socket) do
     {:noreply, assign(socket, :form_params, params)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_prompt", _params, socket) do
     {:noreply, execute_selected_prompt(socket)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_results", _params, socket) do
     {:noreply,
      socket
@@ -193,6 +200,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

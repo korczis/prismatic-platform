@@ -84,6 +84,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
   attr :trend_value, :string, default: nil
   attr :class, :string, default: ""
 
+  @spec stat_card(term()) :: term()
   def stat_card(assigns) do
     ~H"""
     <div class={[
@@ -137,6 +138,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
   attr :label, :string, default: nil
   attr :show_dot, :boolean, default: true
 
+  @spec health_badge(term()) :: term()
   def health_badge(%{status: :healthy} = assigns) do
     assigns = assign_new(assigns, :label, fn -> "Healthy" end)
 
@@ -150,6 +152,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
     """
   end
 
+  @spec health_badge(term()) :: term()
   def health_badge(%{status: :degraded} = assigns) do
     assigns = assign_new(assigns, :label, fn -> "Degraded" end)
 
@@ -163,6 +166,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
     """
   end
 
+  @spec health_badge(term()) :: term()
   def health_badge(%{status: :unhealthy} = assigns) do
     assigns = assign_new(assigns, :label, fn -> "Unhealthy" end)
 
@@ -176,6 +180,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
     """
   end
 
+  @spec health_badge(term()) :: term()
   def health_badge(%{status: :not_loaded} = assigns) do
     assigns = assign_new(assigns, :label, fn -> "Not Loaded" end)
 
@@ -189,6 +194,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
     """
   end
 
+  @spec health_badge(term()) :: term()
   def health_badge(%{status: :pending} = assigns) do
     assigns = assign_new(assigns, :label, fn -> "Pending" end)
 
@@ -202,6 +208,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
     """
   end
 
+  @spec health_badge(term()) :: term()
   def health_badge(assigns) do
     assigns = assign_new(assigns, :label, fn -> "Unknown" end)
 
@@ -228,6 +235,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
   attr :type, :string, required: true
   attr :color, :string, default: nil
 
+  @spec type_badge(term()) :: term()
   def type_badge(%{type: "http"} = assigns) do
     ~H"""
     <span class="inline-flex items-center px-2.5 py-0.5 text-xs font-medium text-purple-800 bg-purple-100 rounded dark:bg-purple-900 dark:text-purple-300">
@@ -236,6 +244,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
     """
   end
 
+  @spec type_badge(term()) :: term()
   def type_badge(%{type: "stdio"} = assigns) do
     ~H"""
     <span class="inline-flex items-center px-2.5 py-0.5 text-xs font-medium text-blue-800 bg-blue-100 rounded dark:bg-blue-900 dark:text-blue-300">
@@ -244,6 +253,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
     """
   end
 
+  @spec type_badge(term()) :: term()
   def type_badge(assigns) do
     ~H"""
     <span class="inline-flex items-center px-2.5 py-0.5 text-xs font-medium text-gray-800 bg-gray-100 rounded dark:bg-gray-700 dark:text-gray-300">
@@ -281,6 +291,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
   attr :phx_value, :map, default: %{}
   attr :disabled, :boolean, default: false
 
+  @spec toggle_switch(term()) :: term()
   def toggle_switch(assigns) do
     ~H"""
     <label class="relative inline-flex items-center cursor-pointer">
@@ -328,6 +339,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
   attr :count, :integer, default: nil
   attr :phx_click, :string, required: true
 
+  @spec filter_button(term()) :: term()
   def filter_button(assigns) do
     assigns = assign(assigns, :active, assigns.filter == assigns.current_filter)
 
@@ -388,6 +400,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
   attr :phx_change, :string, required: true
   attr :name, :string, required: true
 
+  @spec search_input(term()) :: term()
   def search_input(assigns) do
     ~H"""
     <div class="relative">

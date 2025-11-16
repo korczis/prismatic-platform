@@ -25,6 +25,7 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
   @doc """
   Initializes a new MeilisearchAdapter with the given options.
   """
+  @spec new(term()) :: t()
   def new(opts) do
     %__MODULE__{
       url: Keyword.fetch!(opts, :url),
@@ -35,6 +36,7 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
 
   # CanonicalStorable trait
   @impl true
+  @spec batch_operate(term(), term()) :: term()
   def batch_operate(adapter, %{operations: ops}) do
     Enum.map(ops, fn op ->
       case op[:action] do
@@ -78,6 +80,7 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
 
   # Storable trait
   @impl true
+  @spec put(term(), term(), term(), term()) :: term()
   def put(adapter, _namespace, key, value) do
     # Handle both maps and structs - extract map data first
     doc_data =
@@ -95,6 +98,7 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
   end
 
   @impl true
+  @spec get(term(), term(), term()) :: term()
   def get(adapter, _namespace, key) do
     resp = Req.get!(meili_url(adapter, "/documents/#{key}"), headers: meili_headers(adapter))
 
@@ -106,6 +110,7 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
   end
 
   @impl true
+  @spec delete(term(), term(), term()) :: term()
   def delete(adapter, _namespace, key) do
     resp = Req.delete!(meili_url(adapter, "/documents/#{key}"), headers: meili_headers(adapter))
 
@@ -125,6 +130,7 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
 
   # Queryable trait
   @impl true
+  @spec query(term(), term()) :: term()
   def query(adapter, query_spec) do
     params = %{q: query_spec[:q] || "", filter: query_spec[:filter] || nil}
 
@@ -135,6 +141,7 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
   end
 
   @impl true
+  @spec count(term(), term()) :: term()
   def count(adapter, query_spec) do
     {:ok, results} = query(adapter, query_spec)
     {:ok, length(results)}
@@ -144,6 +151,7 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
 
   # Streamable trait
   @impl true
+  @spec stream(term(), term()) :: term()
   def stream(adapter, query_spec) do
     {:ok, results} = query(adapter, query_spec)
     Stream.map(results, & &1)
@@ -151,15 +159,18 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
 
   # Transactional trait
   @impl true
+  @spec transaction(term(), term(), term()) :: term()
   def transaction(_adapter, fun, _opts \\ []) do
     fun.()
   end
 
+  @spec rollback(term(), term()) :: term()
   def rollback(_adapter, _reason) do
     {:error, :not_implemented}
   end
 
   # Add missing update/3 for batch_operate
+  @spec update(term(), term(), term()) :: term()
   def update(adapter, key, value) do
     put(adapter, nil, key, value)
   end

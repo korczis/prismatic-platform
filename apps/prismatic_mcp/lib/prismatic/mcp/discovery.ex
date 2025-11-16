@@ -57,6 +57,7 @@ defmodule Prismatic.MCP.Discovery do
       ...> })
       :ok
   """
+  @spec register_instance(term()) :: term()
   def register_instance(instance) do
     GenServer.call(__MODULE__, {:register, instance})
   end
@@ -69,6 +70,7 @@ defmodule Prismatic.MCP.Discovery do
       iex> Discovery.list_instances()
       [%{id: "instance-1", url: "http://localhost:5000/mcp", ...}]
   """
+  @spec list_instances() :: list()
   def list_instances do
     GenServer.call(__MODULE__, :list_instances)
   end
@@ -76,6 +78,7 @@ defmodule Prismatic.MCP.Discovery do
   @doc """
   Get instance by ID.
   """
+  @spec get_instance(term()) :: {:ok, term()} | {:error, term()}
   def get_instance(instance_id) do
     case :ets.lookup(@table_name, instance_id) do
       [{^instance_id, instance}] -> {:ok, instance}
@@ -86,6 +89,7 @@ defmodule Prismatic.MCP.Discovery do
   @doc """
   Get next available instance (round-robin).
   """
+  @spec next_instance() :: term()
   def next_instance do
     GenServer.call(__MODULE__, :next_instance)
   end

@@ -18,6 +18,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   @doc """
   Gets the current status of the blackboard sync.
   """
+  @spec get_status() :: {:ok, term()} | {:error, term()}
   def get_status do
     GenServer.call(__MODULE__, :get_status)
   end
@@ -25,6 +26,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   @doc """
   Syncs the knowledge base.
   """
+  @spec sync_knowledge_base() :: term()
   def sync_knowledge_base do
     GenServer.call(__MODULE__, :sync_knowledge_base)
   end
@@ -32,6 +34,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   @doc """
   Optimizes the knowledge structure.
   """
+  @spec optimize_knowledge_structure() :: term()
   def optimize_knowledge_structure do
     GenServer.call(__MODULE__, :optimize_knowledge_structure)
   end

@@ -57,6 +57,7 @@ defmodule PrismaticWeb.Plugs.RequireMfa do
     }
   end
 
+  @spec call(term(), term()) :: term()
   def call(conn, opts) do
     user = conn.assigns[:current_user]
 
@@ -175,6 +176,7 @@ defmodule PrismaticWeb.Plugs.RequireMfa do
       |> RequireMfa.mark_mfa_verified()
       |> redirect(to: "/dashboard")
   """
+  @spec mark_mfa_verified(term()) :: term()
   def mark_mfa_verified(conn) do
     conn
     |> put_session(:mfa_verified, true)
@@ -193,6 +195,7 @@ defmodule PrismaticWeb.Plugs.RequireMfa do
       |> RequireMfa.clear_mfa_verification()
       |> redirect(to: "/login")
   """
+  @spec clear_mfa_verification(term()) :: term()
   def clear_mfa_verification(conn) do
     conn
     |> delete_session(:mfa_verified)

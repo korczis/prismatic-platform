@@ -21,6 +21,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Subscribe to case events for real-time updates
     if connected?(socket) do
@@ -42,6 +43,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _uri, socket) do
     socket =
       socket
@@ -54,16 +56,19 @@ defmodule PrismaticWeb.Investigation.CasesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("new_case", _params, socket) do
     {:noreply, assign(socket, :show_form, true)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_form", _params, socket) do
     {:noreply, assign(socket, :show_form, false)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_case", params, socket) do
     case Investigations.create_case(params) do
       {:ok, case_record} ->
@@ -82,6 +87,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_status", %{"status" => status}, socket) do
     {:noreply,
      push_patch(socket,
@@ -91,6 +97,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_priority", %{"priority" => priority}, socket) do
     {:noreply,
      push_patch(socket,
@@ -100,11 +107,13 @@ defmodule PrismaticWeb.Investigation.CasesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_filters", _params, socket) do
     {:noreply, push_patch(socket, to: ~p"/investigations/cases?page=1", replace: true)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("paginate", %{"page" => page}, socket) do
     current_params = build_query_params(socket)
     {:noreply, push_patch(socket, to: ~p"/investigations/cases?#{current_params}&page=#{page}", replace: true)}
@@ -188,6 +197,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
   defp priority_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-white dark:bg-gray-900">

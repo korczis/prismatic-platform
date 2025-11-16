@@ -13,6 +13,7 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
         use Phoenix.Controller
         import PrismaticCore.Auth.RateLimiterHelpers
 
+        @spec index(term(), term()) :: term()
         def index(conn, _params) do
           case rate_limit_user(conn, "api:general") do
             :ok ->
@@ -36,6 +37,7 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
 
         def init(opts), do: opts
 
+        @spec call(term(), term()) :: term()
         def call(conn, opts) do
           category = Keyword.get(opts, :category, "api:general")
           max_requests = Keyword.get(opts, :max_requests, 60)
@@ -117,6 +119,7 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
   """
   @spec rate_limit_user(Plug.Conn.t(), String.t(), keyword()) ::
     :ok | {:error, :rate_limited, non_neg_integer()} | {:error, :no_user} | {:error, :disabled}
+  @spec rate_limit_user(term(), term(), term()) :: term()
   def rate_limit_user(conn, category, opts \\ []) do
     case get_user_id(conn) do
       {:ok, user_id} ->
@@ -151,6 +154,7 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
   """
   @spec rate_limit_ip(Plug.Conn.t(), String.t(), keyword()) ::
     :ok | {:error, :rate_limited, non_neg_integer()} | {:error, :disabled}
+  @spec rate_limit_ip(term(), term(), term()) :: term()
   def rate_limit_ip(conn, category, opts \\ []) do
     ip_address = get_client_ip(conn)
     identifier = "ip:#{ip_address}"
@@ -180,6 +184,7 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
   """
   @spec rate_limit_custom(String.t(), String.t(), keyword()) ::
     :ok | {:error, :rate_limited, non_neg_integer()} | {:error, :disabled}
+  @spec rate_limit_custom(term(), term(), term()) :: term()
   def rate_limit_custom(identifier, category, opts \\ []) do
     RateLimiter.check_rate_limit(identifier, category, opts)
   end
@@ -223,6 +228,7 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
   """
   @spec rate_limit_request(Plug.Conn.t(), String.t(), keyword()) ::
     :ok | {:error, :rate_limited, non_neg_integer()} | {:error, :disabled}
+  @spec rate_limit_request(term(), term(), term()) :: term()
   def rate_limit_request(conn, category, opts \\ []) do
     strategies = Keyword.get(opts, :strategies, [:user, :ip])
     user_multiplier = Keyword.get(opts, :user_multiplier, 1.0)
@@ -273,6 +279,7 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
   """
   @spec get_rate_limit_status(Plug.Conn.t(), String.t(), :user | :ip | String.t()) ::
     {:ok, map()} | {:error, :no_user} | {:error, :disabled}
+  @spec get_rate_limit_status(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_rate_limit_status(conn, category, strategy) do
     identifier = case strategy do
       :user ->
@@ -363,6 +370,7 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
 
         plug :rate_limit_plug, category: "api:general", max_requests: 100
 
+        @spec index(term(), term()) :: term()
         def index(conn, _params) do
           # This action is automatically rate limited
           json(conn, %{data: []})

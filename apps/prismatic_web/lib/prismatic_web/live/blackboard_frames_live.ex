@@ -16,6 +16,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:frames")
@@ -49,6 +50,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     socket =
       socket
@@ -59,6 +61,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter", %{"filter" => filter_params}, socket) do
     filters = merge_filters(socket.assigns.filters, filter_params)
 
@@ -71,6 +74,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("sort", %{"by" => sort_by}, socket) do
     {sort_by, sort_order} =
       case {sort_by, socket.assigns.sort_by, socket.assigns.sort_order} do
@@ -89,11 +93,13 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_view", %{"mode" => mode}, socket) do
     {:noreply, assign(socket, :view_mode, mode)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_frame", %{"frame_id" => frame_id}, socket) do
     selected = socket.assigns.selected_frames
 
@@ -108,27 +114,32 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_all", _params, socket) do
     frame_ids = MapSet.new(socket.assigns.filtered_frames, & &1.id)
     {:noreply, assign(socket, :selected_frames, frame_ids)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_selection", _params, socket) do
     {:noreply, assign(socket, :selected_frames, MapSet.new())}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_create_modal", _params, socket) do
     {:noreply, assign(socket, :show_create_modal, true)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("hide_create_modal", _params, socket) do
     {:noreply, assign(socket, :show_create_modal, false)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_frame", %{"frame" => frame_params}, socket) do
     # create_frame_from_params always returns {:ok, frame}
     {:ok, frame} = create_frame_from_params(frame_params)
@@ -143,6 +154,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_frame_details", %{"frame_id" => frame_id}, socket) do
     frame = Enum.find(socket.assigns.frames, &(&1.id == frame_id))
 
@@ -155,6 +167,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("hide_details_modal", _params, socket) do
     socket =
       socket
@@ -165,6 +178,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("delete_selected", _params, socket) do
     selected_count = MapSet.size(socket.assigns.selected_frames)
 
@@ -183,12 +197,14 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_frames", %{"format" => format}, socket) do
     # In real implementation, would export frames to specified format
     {:noreply, put_flash(socket, :info, "Exporting frames to #{format} format...")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     # Navigate to the appropriate route based on the tab
     route =
@@ -242,6 +258,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

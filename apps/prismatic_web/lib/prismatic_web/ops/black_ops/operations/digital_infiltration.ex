@@ -92,6 +92,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
   """
   @spec initiate_operation(operation_id(), target(), operation_params()) ::
           {:ok, operation_result()} | {:error, error_reason()}
+  @spec initiate_operation(term(), term(), term()) :: term()
   def initiate_operation(operation_id, target, params) do
     with {:ok, _} <- validate_authorization(params),
          {:ok, _} <- validate_target(target),
@@ -189,6 +190,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
   """
   @spec vulnerability_scan(target(), atom()) ::
           {:ok, list(map())} | {:error, error_reason()}
+  @spec vulnerability_scan(term(), term()) :: term()
   def vulnerability_scan(target, scan_type \\ :basic) do
     case validate_target(target) do
       {:ok, _} ->
@@ -347,6 +349,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
   """
   @spec execute_operation(atom(), target(), operation_params()) ::
           {:ok, operation_result()} | {:error, error_reason()}
+  @spec execute_operation(term(), term(), term()) :: term()
   def execute_operation(operation_type, target, params) do
     case operation_type do
       :reconnaissance -> reconnaissance(target, params)

@@ -34,6 +34,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
   attr :columns, :integer, default: 4, doc: "Number of skeleton columns"
   attr :class, :string, default: "", doc: "Additional CSS classes"
 
+  @spec table_skeleton(term()) :: term()
   def table_skeleton(assigns) do
     ~H"""
     <div class={"animate-pulse #{@class}"}>
@@ -62,6 +63,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
   attr :count, :integer, default: 1, doc: "Number of skeleton cards"
   attr :class, :string, default: "", doc: "Additional CSS classes"
 
+  @spec card_skeleton(term()) :: term()
   def card_skeleton(assigns) do
     ~H"""
     <div class={"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 #{@class}"}>
@@ -98,6 +100,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
   attr :height, :string, default: "h-64", doc: "Chart height class"
   attr :class, :string, default: "", doc: "Additional CSS classes"
 
+  @spec chart_skeleton(term()) :: term()
   def chart_skeleton(assigns) do
     ~H"""
     <div class={"animate-pulse bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 #{@class}"}>
@@ -173,6 +176,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
   attr :avatar, :boolean, default: false, doc: "Include avatar skeleton"
   attr :class, :string, default: "", doc: "Additional CSS classes"
 
+  @spec list_skeleton(term()) :: list()
   def list_skeleton(assigns) do
     ~H"""
     <div class={"space-y-3 #{@class}"}>
@@ -203,6 +207,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
   attr :show_label, :boolean, default: true, doc: "Show status label"
   attr :class, :string, default: "", doc: "Additional CSS classes"
 
+  @spec connection_status(term()) :: term()
   def connection_status(assigns) do
     ~H"""
     <div class={"flex items-center space-x-2 #{@class}"}>
@@ -229,6 +234,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
   attr :color, :string, default: "indigo", doc: "Spinner color: indigo, blue, emerald, etc."
   attr :class, :string, default: "", doc: "Additional CSS classes"
 
+  @spec spinner(term()) :: term()
   def spinner(assigns) do
     ~H"""
     <svg
@@ -253,6 +259,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
   attr :class, :string, default: "", doc: "Additional CSS classes"
   slot :inner_block, required: true
 
+  @spec shimmer(term()) :: term()
   def shimmer(assigns) do
     ~H"""
     <div class={"relative overflow-hidden #{@class}"}>

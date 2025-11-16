@@ -19,6 +19,7 @@ defmodule PrismaticStorage.SafeMath do
   """
   def safe_round(value, precision \\ 2)
 
+  @spec safe_round(term(), term()) :: term()
   def safe_round(value, precision) when is_number(value) and is_integer(precision) do
     Float.round(value * 1.0, precision)
   rescue
@@ -48,6 +49,7 @@ defmodule PrismaticStorage.SafeMath do
   @doc """
   Safely converts bytes to megabytes with proper rounding.
   """
+  @spec bytes_to_mb(term(), term()) :: term()
   def bytes_to_mb(bytes, precision \\ 2) do
     safe_divide(bytes, 1_048_576) |> safe_round(precision)
   end
@@ -55,6 +57,7 @@ defmodule PrismaticStorage.SafeMath do
   @doc """
   Safely calculates percentage with proper bounds checking.
   """
+  @spec safe_percentage(term(), term(), term()) :: term()
   def safe_percentage(value, total, precision \\ 2) do
     percentage = safe_divide(value, total) * 100
     safe_round(percentage, precision)
@@ -63,6 +66,7 @@ defmodule PrismaticStorage.SafeMath do
   @doc """
   Safely formats a number with K/M suffixes.
   """
+  @spec format_large_number(term()) :: term()
   def format_large_number(num) when is_number(num) do
     cond do
       num >= 1_000_000 ->

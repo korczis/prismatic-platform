@@ -51,16 +51,19 @@ defmodule Prismatic.Runtime.Topics do
 
   # Run Lifecycle Topics
   @doc "Run lifecycle events: started, status, finished"
+  @spec run(term()) :: term()
   def run(event) when event in ~w(started status finished)a do
     "#{@prefix}:run:#{event}"
   end
 
+  @spec run(term()) :: term()
   def run(event) when is_binary(event) and event in ~w(started status finished) do
     "#{@prefix}:run:#{event}"
   end
 
   # Step Execution Topics
   @doc "Step execution events: enqueued, started, finished, failed, timeout, retry"
+  @spec step(term()) :: term()
   def step(event) when event in ~w(enqueued started finished failed timeout retry)a do
     "#{@prefix}:step:#{event}"
   end
@@ -77,6 +80,7 @@ defmodule Prismatic.Runtime.Topics do
   def step_events, do: ~w(enqueued started finished failed timeout retry)
 
   @doc "List all core system topics"
+  @spec core_topics() :: term()
   def core_topics do
     [
       heartbeat(),
@@ -86,16 +90,19 @@ defmodule Prismatic.Runtime.Topics do
   end
 
   @doc "Generate all run topics"
+  @spec all_run_topics() :: list()
   def all_run_topics do
     Enum.map(run_events(), &run/1)
   end
 
   @doc "Generate all step topics"
+  @spec all_step_topics() :: list()
   def all_step_topics do
     Enum.map(step_events(), &step/1)
   end
 
   @doc "List all system topics"
+  @spec all_topics() :: list()
   def all_topics do
     core_topics() ++ all_run_topics() ++ all_step_topics()
   end
@@ -108,6 +115,7 @@ defmodule Prismatic.Runtime.Topics do
   def valid_topic?(_), do: false
 
   @doc "Extract event type from a topic"
+  @spec extract_event(term()) :: term()
   def extract_event(topic) when is_binary(topic) do
     case String.split(topic, ":") do
       ["prismatic", "run", event] -> {:run, event}

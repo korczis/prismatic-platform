@@ -24,6 +24,7 @@ defmodule Prismatic.OSINT.Investigation do
     timestamps(type: :utc_datetime_usec)
   end
 
+  @spec changeset(term(), term()) :: term()
   def changeset(investigation, attrs) do
     investigation
     |> cast(attrs, [

@@ -78,6 +78,7 @@ defmodule Prismatic.Social.Trait do
       true
 
   """
+  @spec create_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(trait, attrs) do
     trait
     |> cast(attrs, [
@@ -118,6 +119,7 @@ defmodule Prismatic.Social.Trait do
       2
 
   """
+  @spec update_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_changeset(trait, attrs) do
     trait
     |> cast(attrs, [
@@ -150,6 +152,7 @@ defmodule Prismatic.Social.Trait do
       iex> changeset = Trait.upsert_changeset(%Trait{}, attrs, existing_trait)
 
   """
+  @spec upsert_changeset(term(), term(), term()) :: term()
   def upsert_changeset(trait, attrs, existing_trait \\ nil) do
     changeset = create_changeset(trait, attrs)
 

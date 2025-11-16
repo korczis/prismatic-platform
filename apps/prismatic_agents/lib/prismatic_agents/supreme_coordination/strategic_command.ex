@@ -92,6 +92,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
   @doc """
   Start the Strategic Command agent.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -154,6 +155,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
   # AgentBehaviour Callbacks
 
   @impl true
+  @spec capabilities() :: term()
   def capabilities do
     [
       :strategic_planning,
@@ -167,6 +169,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
   end
 
   @impl true
+  @spec execute(term(), term()) :: term()
   def execute(task, _context) do
     case task.type do
       :plan_mission -> plan_mission(task.params)

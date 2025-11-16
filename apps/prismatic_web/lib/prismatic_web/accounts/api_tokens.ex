@@ -11,6 +11,7 @@ defmodule PrismaticWeb.Accounts.ApiTokens do
   @doc """
   Generates a new API token for a user.
   """
+  @spec generate_token(term(), term(), term()) :: term()
   def generate_token(user, name, type \\ :personal, scopes \\ [], expires_in_days \\ 365) do
     token = "prism_" <> Base.encode64(:crypto.strong_rand_bytes(32), padding: false)
     hashed = :sha256 |> :crypto.hash(token) |> Base.encode16(case: :lower)
@@ -35,6 +36,7 @@ defmodule PrismaticWeb.Accounts.ApiTokens do
   @doc """
   Verifies a token and returns the user if valid.
   """
+  @spec verify_token(term()) :: term()
   def verify_token(token) do
     case String.split(token, "_", parts: 2) do
       ["prism", raw] ->

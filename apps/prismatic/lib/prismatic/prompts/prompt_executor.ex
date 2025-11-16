@@ -47,6 +47,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
   @doc """
   Get worker statistics.
   """
+  @spec stats(term()) :: term()
   def stats(worker_id) do
     GenServer.call({:via, Registry, {Prismatic.Prompts.ExecutorRegistry, worker_id}}, :stats)
   rescue
@@ -56,6 +57,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
   @doc """
   Get status of all running executors.
   """
+  @spec list_executors() :: list()
   def list_executors do
     Registry.select(Prismatic.Prompts.ExecutorRegistry, [
       {{:"$1", :"$2", :"$3"}, [], [{{:"$1", :"$2"}}]}
@@ -72,6 +74,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
   @doc """
   Create multiple executor child specs for supervision.
   """
+  @spec child_specs(term()) :: term()
   def child_specs(count \\ 2) do
     1..count
     |> Enum.map(fn index ->

@@ -35,6 +35,7 @@ defmodule Prismatic.Mendel.Supervisor do
   @doc """
   Start the Mendel supervision tree.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -72,6 +73,7 @@ defmodule Prismatic.Mendel.Supervisor do
   @doc """
   Get health status of all supervised processes.
   """
+  @spec health_status() :: term()
   def health_status do
     children = Supervisor.which_children(__MODULE__)
 
@@ -103,6 +105,7 @@ defmodule Prismatic.Mendel.Supervisor do
   @doc """
   Restart a specific child process.
   """
+  @spec restart_child(term()) :: term()
   def restart_child(child_id) do
     case Supervisor.terminate_child(__MODULE__, child_id) do
       :ok ->
@@ -119,6 +122,7 @@ defmodule Prismatic.Mendel.Supervisor do
   @doc """
   Get current supervision statistics.
   """
+  @spec stats() :: term()
   def stats do
     children = Supervisor.which_children(__MODULE__)
     count_summary = Supervisor.count_children(__MODULE__)

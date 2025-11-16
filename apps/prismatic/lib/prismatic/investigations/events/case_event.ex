@@ -104,6 +104,7 @@ defmodule Prismatic.Investigations.Events.CaseEvent do
           data: map(),
           case_id: String.t()
         }
+  @spec to_domain_event(term()) :: term()
   def to_domain_event(%__MODULE__{} = event) do
     %{
       ts: event.ts,

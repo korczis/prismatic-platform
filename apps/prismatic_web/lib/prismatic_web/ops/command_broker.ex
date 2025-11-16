@@ -52,6 +52,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
       iex> PrismaticWeb.Ops.CommandBroker.get_command("nonexistent")
       {:error, :not_found}
   """
+  @spec get_command(term()) :: {:ok, term()} | {:error, term()}
   def get_command(command_id) do
     case :ets.lookup(@ets_table, command_id) do
       [{^command_id, command}] -> {:ok, command}
@@ -72,6 +73,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
       iex> PrismaticWeb.Ops.CommandBroker.get_command_with_audit("cmd_123")
       {:ok, %{command: %{...}, audit_events: [...]}}
   """
+  @spec get_command_with_audit(term()) :: {:ok, term()} | {:error, term()}
   def get_command_with_audit(command_id) do
     with {:ok, command} <- get_command(command_id) do
       audit_events = AuditStore.get_events_for_command(command_id)
@@ -94,6 +96,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
       iex> PrismaticWeb.Ops.CommandBroker.request_approval("cmd_123")
       {:ok, %{status: "pending_approval", approval_id: "..."}}
   """
+  @spec request_approval(term()) :: term()
   def request_approval(command_id) do
     case get_command(command_id) do
       {:ok, command} ->
@@ -134,6 +137,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
       iex> PrismaticWeb.Ops.CommandBroker.request_dry_run(%{name: "restart_service"})
       {:ok, %{steps: ["stop_service", "start_service"], estimated_time: 30}}
   """
+  @spec request_dry_run(term()) :: term()
   def request_dry_run(command) when is_map(command) do
     command_name = command[:name] || command["name"] || "unknown"
 
@@ -153,6 +157,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
     {:ok, dry_run_result}
   end
 
+  @spec request_dry_run(term()) :: term()
   def request_dry_run(command_name) when is_binary(command_name) do
     request_dry_run(%{name: command_name})
   end
@@ -171,6 +176,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
       iex> PrismaticWeb.Ops.CommandBroker.list_commands(%{status: "pending"})
       [%{id: "cmd_1", status: "pending"}, ...]
   """
+  @spec list_commands(term()) :: list()
   def list_commands(filters \\ %{}) do
     status_filter = filters[:status] || filters["status"]
     limit = filters[:limit] || filters["limit"] || 100
@@ -203,6 +209,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
       iex> PrismaticWeb.Ops.CommandBroker.create_command(%{name: "restart_service", params: %{}})
       {:ok, %{id: "cmd_...", status: "pending"}}
   """
+  @spec create_command(term()) :: {:ok, term()} | {:error, term()}
   def create_command(attrs) do
     command_id = generate_id("cmd")
 

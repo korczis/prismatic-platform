@@ -13,6 +13,7 @@ defmodule PrismaticWeb.Telemetry.Observability do
   @doc """
   Emits a metric collection event.
   """
+  @spec emit_metric_collected(term(), term(), term()) :: term()
   def emit_metric_collected(metric_name, value, metadata \\ %{}) do
     :telemetry.execute(
       [:observability, :metric, :collected],
@@ -24,6 +25,7 @@ defmodule PrismaticWeb.Telemetry.Observability do
   @doc """
   Emits an alert triggered event.
   """
+  @spec emit_alert_triggered(term(), term(), term()) :: term()
   def emit_alert_triggered(alert_id, severity, metadata \\ %{}) do
     :telemetry.execute(
       [:observability, :alert, :triggered],
@@ -35,6 +37,7 @@ defmodule PrismaticWeb.Telemetry.Observability do
   @doc """
   Emits an alert acknowledged event.
   """
+  @spec emit_alert_acknowledged(term(), term(), term()) :: term()
   def emit_alert_acknowledged(alert_id, user_id, metadata \\ %{}) do
     :telemetry.execute(
       [:observability, :alert, :acknowledged],
@@ -46,6 +49,7 @@ defmodule PrismaticWeb.Telemetry.Observability do
   @doc """
   Emits a circuit breaker state change event.
   """
+  @spec emit_circuit_breaker_state_change(term(), term(), term()) :: term()
   def emit_circuit_breaker_state_change(breaker_name, old_state, new_state) do
     :telemetry.execute(
       [:observability, :circuit_breaker, :state_change],
@@ -57,6 +61,7 @@ defmodule PrismaticWeb.Telemetry.Observability do
   @doc """
   Emits a performance threshold violation event.
   """
+  @spec emit_threshold_violation(term(), term(), term(), term()) :: term()
   def emit_threshold_violation(metric_name, threshold, actual_value, metadata \\ %{}) do
     :telemetry.execute(
       [:observability, :threshold, :violated],
@@ -68,6 +73,7 @@ defmodule PrismaticWeb.Telemetry.Observability do
   @doc """
   Emits a system health status change event.
   """
+  @spec emit_health_status_change(term(), term(), term(), term()) :: term()
   def emit_health_status_change(component, old_status, new_status, metadata \\ %{}) do
     :telemetry.execute(
       [:observability, :health, :status_change],
@@ -83,6 +89,7 @@ defmodule PrismaticWeb.Telemetry.Observability do
   @doc """
   Emits a latency measurement event.
   """
+  @spec emit_latency_measurement(term(), term(), term()) :: term()
   def emit_latency_measurement(operation, duration_ms, metadata \\ %{}) do
     :telemetry.execute(
       [:observability, :latency, :measured],
@@ -94,6 +101,7 @@ defmodule PrismaticWeb.Telemetry.Observability do
   @doc """
   Emits a throughput measurement event.
   """
+  @spec emit_throughput_measurement(term(), term(), term()) :: term()
   def emit_throughput_measurement(operation, count, metadata \\ %{}) do
     :telemetry.execute(
       [:observability, :throughput, :measured],
@@ -105,6 +113,7 @@ defmodule PrismaticWeb.Telemetry.Observability do
   @doc """
   Emits an error rate measurement event.
   """
+  @spec emit_error_rate_measurement(term(), term(), term(), term()) :: term()
   def emit_error_rate_measurement(operation, error_count, total_count, metadata \\ %{}) do
     error_rate = if total_count > 0, do: error_count / total_count * 100, else: 0
 
@@ -118,6 +127,7 @@ defmodule PrismaticWeb.Telemetry.Observability do
   @doc """
   Emits a dashboard view event.
   """
+  @spec emit_dashboard_viewed(term(), term(), term()) :: term()
   def emit_dashboard_viewed(dashboard_type, user_id, metadata \\ %{}) do
     :telemetry.execute(
       [:observability, :dashboard, :viewed],
@@ -129,6 +139,7 @@ defmodule PrismaticWeb.Telemetry.Observability do
   @doc """
   Emits a metrics export event.
   """
+  @spec emit_metrics_exported(term(), term(), term()) :: term()
   def emit_metrics_exported(format, metric_count, metadata \\ %{}) do
     :telemetry.execute(
       [:observability, :metrics, :exported],

@@ -16,6 +16,7 @@ defmodule Prismatic.OperationExecutor do
       iex> Prismatic.OperationExecutor.health_check()
       :ok
   """
+  @spec health_check() :: term()
   def health_check do
     # Mock implementation - replace with actual health check logic
     :ok
@@ -29,6 +30,7 @@ defmodule Prismatic.OperationExecutor do
       iex> Prismatic.OperationExecutor.execute(:test_operation, %{param: "value"}, %{})
       {:ok, %{result: "success"}}
   """
+  @spec execute(term(), term(), term()) :: term()
   def execute(operation, params, _options \\ %{}) do
     # Mock implementation - replace with actual operation execution
     Logger.info("Executing operation: #{operation} with params: #{inspect(params)}")

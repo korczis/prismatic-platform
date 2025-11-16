@@ -11,6 +11,7 @@ defmodule PrismaticWeb.Components.ChatInput do
   use PrismaticWeb, :live_component
 
   @impl true
+  @spec mount(term()) :: term()
   def mount(socket) do
     {:ok,
      socket
@@ -24,15 +25,18 @@ defmodule PrismaticWeb.Components.ChatInput do
   end
 
   @impl true
+  @spec update(term(), term()) :: term()
   def update(assigns, socket) do
     {:ok, assign(socket, assigns)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_message", %{"message" => message}, socket) do
     {:noreply, assign(socket, :message, message)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("send_message", params, socket) do
     message = String.trim(params["message"] || socket.assigns.message)
 
@@ -60,10 +64,12 @@ defmodule PrismaticWeb.Components.ChatInput do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_advanced", _params, socket) do
     {:noreply, assign(socket, :show_advanced, !socket.assigns.show_advanced)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_temperature", %{"temperature" => temp}, socket) do
     case Float.parse(temp) do
       {value, ""} when value >= 0.0 and value <= 2.0 ->
@@ -74,6 +80,7 @@ defmodule PrismaticWeb.Components.ChatInput do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_max_tokens", %{"max_tokens" => tokens}, socket) do
     case Integer.parse(tokens) do
       {value, ""} when value > 0 ->
@@ -84,11 +91,13 @@ defmodule PrismaticWeb.Components.ChatInput do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("remove_file", %{"file_id" => file_id}, socket) do
     files = Enum.reject(socket.assigns.files, &(&1.id == file_id))
     {:noreply, assign(socket, :files, files)}
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("key_down", %{"key" => "Enter", "shiftKey" => false}, socket) do
     if socket.assigns.message && String.trim(socket.assigns.message) != "" do
       handle_event("send_message", %{}, socket)
@@ -97,11 +106,13 @@ defmodule PrismaticWeb.Components.ChatInput do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("key_down", _params, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="space-y-3">

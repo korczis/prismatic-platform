@@ -45,6 +45,7 @@ defmodule PrismaticWeb.Billing.FakeStripeClient do
   require Logger
 
   @impl true
+  @spec create_checkout_session(term()) :: {:ok, term()} | {:error, term()}
   def create_checkout_session(params) do
     session_id = generate_session_id()
     customer_id = generate_customer_id()
@@ -75,6 +76,7 @@ defmodule PrismaticWeb.Billing.FakeStripeClient do
   end
 
   @impl true
+  @spec verify_webhook(term(), term(), term()) :: term()
   def verify_webhook(payload, signature, secret) do
     Logger.debug("[FakeStripeClient] Verifying webhook",
       payload_size: byte_size(payload),
@@ -122,6 +124,7 @@ defmodule PrismaticWeb.Billing.FakeStripeClient do
   end
 
   @impl true
+  @spec get_customer(term()) :: {:ok, term()} | {:error, term()}
   def get_customer(customer_id) do
     Logger.debug("[FakeStripeClient] Getting customer", customer_id: customer_id)
 
@@ -138,6 +141,7 @@ defmodule PrismaticWeb.Billing.FakeStripeClient do
   end
 
   @impl true
+  @spec get_session(term()) :: {:ok, term()} | {:error, term()}
   def get_session(session_id) do
     Logger.debug("[FakeStripeClient] Getting session", session_id: session_id)
 
@@ -173,6 +177,7 @@ defmodule PrismaticWeb.Billing.FakeStripeClient do
 
   Returns a properly formatted webhook event that can be sent to the webhook handler.
   """
+  @spec simulate_webhook_event(term(), term()) :: term()
   def simulate_webhook_event(event_type, data \\ %{}) do
     event_id = "evt_fake_#{:rand.uniform(999_999_999)}"
     timestamp = System.system_time(:second)
@@ -209,6 +214,7 @@ defmodule PrismaticWeb.Billing.FakeStripeClient do
 
   Use this to sign webhook payloads in tests.
   """
+  @spec generate_webhook_signature(term(), term()) :: term()
   def generate_webhook_signature(payload, secret) when is_binary(payload) and is_binary(secret) do
     timestamp = System.system_time(:second)
     signed_payload = "#{timestamp}.#{payload}"
@@ -222,6 +228,7 @@ defmodule PrismaticWeb.Billing.FakeStripeClient do
 
   Should be called during application startup in dev/test modes.
   """
+  @spec init_storage() :: term()
   def init_storage do
     case :ets.whereis(:fake_stripe_sessions) do
       :undefined ->
@@ -239,6 +246,7 @@ defmodule PrismaticWeb.Billing.FakeStripeClient do
 
   Useful for test cleanup.
   """
+  @spec clear_storage() :: term()
   def clear_storage do
     case :ets.whereis(:fake_stripe_sessions) do
       :undefined ->

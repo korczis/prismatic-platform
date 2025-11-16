@@ -327,6 +327,7 @@ defmodule PrismaticWeb.Contexts.Osint do
   @doc """
   Updates an osint report.
   """
+  @spec update_report(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_report(report_id, attrs) when is_binary(report_id) do
     case get_report(report_id) do
       nil -> {:error, "Report not found"}
@@ -334,6 +335,7 @@ defmodule PrismaticWeb.Contexts.Osint do
     end
   end
 
+  @spec update_report(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_report(report, attrs) do
     updated_report =
       report
@@ -354,6 +356,7 @@ defmodule PrismaticWeb.Contexts.Osint do
   @doc """
   Updates investigation progress for a report.
   """
+  @spec update_investigation_progress(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_investigation_progress(analysis_id, progress, data \\ %{}) do
     # Find report by analysis_id
     case find_report_by_analysis_id(analysis_id) do
@@ -394,6 +397,7 @@ defmodule PrismaticWeb.Contexts.Osint do
   @doc """
   Starts an investigation for a report.
   """
+  @spec start_investigation(term()) :: {:ok, pid()} | {:error, term()}
   def start_investigation(report_id) do
     case get_report(report_id) do
       nil ->
@@ -410,6 +414,7 @@ defmodule PrismaticWeb.Contexts.Osint do
   @doc """
   Completes an investigation with final results.
   """
+  @spec complete_investigation(term(), term()) :: term()
   def complete_investigation(analysis_id, final_data) do
     case find_report_by_analysis_id(analysis_id) do
       nil ->
@@ -438,6 +443,7 @@ defmodule PrismaticWeb.Contexts.Osint do
   @doc """
   Marks an investigation as failed.
   """
+  @spec fail_investigation(term(), term()) :: term()
   def fail_investigation(analysis_id, error_reason) do
     case find_report_by_analysis_id(analysis_id) do
       nil ->
@@ -456,6 +462,7 @@ defmodule PrismaticWeb.Contexts.Osint do
   @doc """
   Deletes an osint report.
   """
+  @spec delete_report(term()) :: :ok | {:error, term()}
   def delete_report(report_id) when is_binary(report_id) do
     case get_report(report_id) do
       nil -> {:error, "Report not found"}
@@ -463,6 +470,7 @@ defmodule PrismaticWeb.Contexts.Osint do
     end
   end
 
+  @spec delete_report(term()) :: :ok | {:error, term()}
   def delete_report(report) do
     case delete_from_storage("osint_report:#{report.id}") do
       :ok ->
@@ -477,6 +485,7 @@ defmodule PrismaticWeb.Contexts.Osint do
   @doc """
   Searches reports by target, type, or status.
   """
+  @spec search_reports(term(), term()) :: term()
   def search_reports(query, filters \\ %{}) do
     reports = list_reports()
 
@@ -490,6 +499,7 @@ defmodule PrismaticWeb.Contexts.Osint do
   @doc """
   Gets recent reports (last 10).
   """
+  @spec get_recent_reports(term()) :: {:ok, term()} | {:error, term()}
   def get_recent_reports(limit \\ 10) do
     list_reports()
     |> Enum.sort_by(& &1.created_at, {:desc, DateTime})
@@ -499,6 +509,7 @@ defmodule PrismaticWeb.Contexts.Osint do
   @doc """
   Gets active investigations (running status).
   """
+  @spec get_active_investigations() :: {:ok, term()} | {:error, term()}
   def get_active_investigations do
     list_reports()
     |> Enum.filter(&(&1.status == "running"))
@@ -508,6 +519,7 @@ defmodule PrismaticWeb.Contexts.Osint do
   @doc """
   Gets system statistics for OSINT operations with enterprise consolidation metrics.
   """
+  @spec get_system_stats() :: {:ok, term()} | {:error, term()}
   def get_system_stats do
     reports = list_reports()
 

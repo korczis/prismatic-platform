@@ -16,6 +16,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
   @update_interval 2_000
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to telemetry updates
@@ -53,6 +54,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     {:noreply,
      socket
@@ -192,6 +194,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
   defp status_icon(:critical), do: "✗"
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6">

@@ -57,6 +57,7 @@ defmodule Prismatic.MCP.Orchestrator do
       iex> Orchestrator.get_leader()
       {:error, :no_leader}
   """
+  @spec get_leader() :: {:ok, term()} | {:error, term()}
   def get_leader do
     case Context.get("orchestrator:leader", namespace: "config") do
       {:ok, leader_info} -> {:ok, leader_info.instance_id}
@@ -69,6 +70,7 @@ defmodule Prismatic.MCP.Orchestrator do
 
   Returns `:leader`, `:worker`, or `:candidate`.
   """
+  @spec get_role() :: {:ok, term()} | {:error, term()}
   def get_role do
     GenServer.call(__MODULE__, :get_role)
   end
@@ -87,6 +89,7 @@ defmodule Prismatic.MCP.Orchestrator do
       ...> })
       {:ok, "instance-2"}
   """
+  @spec assign_task(term()) :: term()
   def assign_task(task) do
     GenServer.call(__MODULE__, {:assign_task, task})
   end
@@ -102,6 +105,7 @@ defmodule Prismatic.MCP.Orchestrator do
         %{instance_id: "instance-3", status: :healthy, last_heartbeat: ~U[...]}
       ]
   """
+  @spec list_workers() :: list()
   def list_workers do
     GenServer.call(__MODULE__, :list_workers)
   end
@@ -111,6 +115,7 @@ defmodule Prismatic.MCP.Orchestrator do
 
   Used for testing or manual failover.
   """
+  @spec trigger_election() :: term()
   def trigger_election do
     GenServer.cast(__MODULE__, :trigger_election)
   end

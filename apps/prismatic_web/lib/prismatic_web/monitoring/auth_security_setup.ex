@@ -84,6 +84,7 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
   This is called automatically when the GenServer starts, but can also
   be called manually for testing or re-initialization.
   """
+  @spec setup() :: term()
   def setup do
     Logger.info("[AuthSecuritySetup] Initializing authentication security monitoring...")
 
@@ -105,6 +106,7 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
   @doc """
   Returns status of all monitoring components.
   """
+  @spec status() :: term()
   def status do
     %{
       metrics: metrics_status(),
@@ -305,6 +307,7 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
       get "/auth/health/cache", AuthHealthController, :cache_health
       # ... etc
   """
+  @spec routes() :: term()
   def routes do
     [
       {:get, "/auth/health", PrismaticWeb.AuthHealthController, :auth_health},
@@ -325,6 +328,7 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
       config :prismatic_web, :live_dashboard,
         additional_pages: #{inspect(__MODULE__)}.dashboard_pages()
   """
+  @spec dashboard_pages() :: term()
   def dashboard_pages do
     [
       auth_security: {PrismaticWeb.Telemetry.AuthSecurityPage, []}

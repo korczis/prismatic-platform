@@ -67,6 +67,7 @@ defmodule IRNode.V1 do
     end
   end
 
+  @spec new(term()) :: t()
   def new(_attrs) do
     {:error, Error.invalid(:attrs, :not_map)}
   end
@@ -203,6 +204,7 @@ defmodule IREdge.V1 do
     end
   end
 
+  @spec new(term()) :: t()
   def new(_attrs) do
     {:error, Error.invalid(:attrs, :not_map)}
   end
@@ -330,6 +332,7 @@ defmodule IR.V1 do
     end
   end
 
+  @spec new(term(), term()) :: t()
   def new(_nodes, _edges) do
     {:error, Error.invalid(:ir, :invalid_structure)}
   end

@@ -59,6 +59,7 @@ defmodule Prismatic.MCP.Telemetry do
 
   Should be called once during application startup.
   """
+  @spec attach_handlers() :: term()
   def attach_handlers do
     attach_client_handlers()
     attach_worker_handlers()
@@ -73,6 +74,7 @@ defmodule Prismatic.MCP.Telemetry do
 
   Used for cleanup or testing.
   """
+  @spec detach_handlers() :: term()
   def detach_handlers do
     :telemetry.detach("mcp-client-handler")
     :telemetry.detach("mcp-worker-handler")
@@ -87,6 +89,7 @@ defmodule Prismatic.MCP.Telemetry do
 
   Returns aggregated metrics across all components.
   """
+  @spec metrics() :: term()
   def metrics do
     %{
       client: client_metrics(),

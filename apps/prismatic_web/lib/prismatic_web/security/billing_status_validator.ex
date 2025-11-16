@@ -291,6 +291,7 @@ defmodule PrismaticWeb.Security.BillingStatusValidator do
     end
   end
 
+  @spec validate_subscription_status_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_subscription_status_with_fallback(_, default_status) when is_atom(default_status), do: default_status
 
   # DRY telemetry helpers - eliminate code duplication

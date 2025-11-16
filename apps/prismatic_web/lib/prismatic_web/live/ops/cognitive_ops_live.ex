@@ -20,6 +20,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
   alias PrismaticWeb.Security.OperationsValidator
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:cognitive_ops")
@@ -61,6 +62,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_operation", %{"operation_id" => operation_id}, socket) do
     operation = OperationsRegistry.get_operation(operation_id)
 
@@ -75,6 +77,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_category", %{"category" => category}, socket) do
     # ARCHER SUPREME SECURITY: Validate category (taxonomy) before atom conversion
     category_atom = OperationsValidator.validate_taxonomy_with_fallback(category, :tactical)
@@ -83,11 +86,13 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search_operations", %{"query" => query}, socket) do
     {:noreply, assign(socket, :search_query, query)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("request_authorization", %{"operation_id" => operation_id}, socket) do
     user = socket.assigns.current_user
 
@@ -119,6 +124,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_cognitive_operation", %{"operation_id" => operation_id}, socket) do
     user = socket.assigns.current_user
 
@@ -173,6 +179,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={assigns[:current_scope]} current_user={@current_user}>

@@ -25,26 +25,31 @@ defmodule Prismatic.Audio.TTS.PiperLocal do
   @behaviour Prismatic.Audio.TTS.Behaviour
 
   @impl true
+  @spec synthesize(term(), term()) :: term()
   def synthesize(_text, _opts \\ []) do
     {:error, :not_implemented}
   end
 
   @impl true
+  @spec health_check() :: term()
   def health_check do
     :error
   end
 
   @impl true
+  @spec list_voices(term()) :: list()
   def list_voices(_opts \\ []) do
     {:error, :not_implemented}
   end
 
   @impl true
+  @spec supported_formats() :: term()
   def supported_formats do
     [:wav, :opus]
   end
 
   @impl true
+  @spec supported_languages() :: term()
   def supported_languages do
     [
       "en",

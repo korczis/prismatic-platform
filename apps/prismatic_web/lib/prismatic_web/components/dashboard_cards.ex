@@ -59,6 +59,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
   attr :color, :string, default: "blue"
   attr :class, :string, default: ""
 
+  @spec metric_card(term()) :: term()
   def metric_card(assigns) do
     ~H"""
     <div class={[
@@ -153,6 +154,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
   attr :stats, :list, required: true
   attr :columns, :integer, default: 3
 
+  @spec stats_grid(term()) :: term()
   def stats_grid(assigns) do
     ~H"""
     <div class={[
@@ -204,6 +206,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
   attr :activities, :list, required: true
   attr :max_items, :integer, default: 5
 
+  @spec activity_feed(term()) :: term()
   def activity_feed(assigns) do
     ~H"""
     <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
@@ -264,6 +267,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
   attr :chart_id, :string, required: true
   attr :color, :string, default: "blue"
 
+  @spec performance_gauge(term()) :: term()
   def performance_gauge(assigns) do
     assigns = assign(assigns, :percentage, round(assigns.value / assigns.max_value * 100))
 

@@ -202,6 +202,7 @@ defmodule PrismaticClaude.Mendel do
   Records fitness score for a specific gene/pattern.
   Called by other parts of the organism when they observe results.
   """
+  @spec record_fitness(term(), term(), term()) :: term()
   def record_fitness(gene_id, fitness_score, metadata \\ %{}) do
     GenServer.cast(__MODULE__, {:record_fitness, gene_id, fitness_score, metadata})
   end
@@ -209,6 +210,7 @@ defmodule PrismaticClaude.Mendel do
   @doc """
   Gets current genetic status and evolution metrics.
   """
+  @spec get_genetic_status() :: {:ok, term()} | {:error, term()}
   def get_genetic_status do
     GenServer.call(__MODULE__, {:get_genetic_status})
   end
@@ -216,6 +218,7 @@ defmodule PrismaticClaude.Mendel do
   @doc """
   Gets fitness data for a specific gene.
   """
+  @spec get_fitness_data(term()) :: {:ok, term()} | {:error, term()}
   def get_fitness_data(gene_id) do
     GenServer.call(__MODULE__, {:get_fitness_data, gene_id})
   end
@@ -223,6 +226,7 @@ defmodule PrismaticClaude.Mendel do
   @doc """
   Adds an experimental gene for testing.
   """
+  @spec add_experimental_gene(term(), term()) :: term()
   def add_experimental_gene(gene_type, gene_data) do
     GenServer.cast(__MODULE__, {:add_experimental_gene, gene_type, gene_data})
   end
@@ -230,6 +234,7 @@ defmodule PrismaticClaude.Mendel do
   @doc """
   Forces an immediate evolution cycle (for testing).
   """
+  @spec force_evolution_cycle() :: term()
   def force_evolution_cycle do
     GenServer.call(__MODULE__, {:force_evolution_cycle})
   end
@@ -238,6 +243,7 @@ defmodule PrismaticClaude.Mendel do
   Gets the best gene of a specific type based on fitness.
   Used by other parts of the organism to get evolved behaviors.
   """
+  @spec get_best_gene(term()) :: {:ok, term()} | {:error, term()}
   def get_best_gene(gene_type) do
     case :ets.lookup(@gene_pool, gene_type) do
       [{^gene_type, genes}] ->
@@ -253,6 +259,7 @@ defmodule PrismaticClaude.Mendel do
   @doc """
   Gets all genes of a specific type, sorted by fitness.
   """
+  @spec get_genes_by_type(term()) :: {:ok, term()} | {:error, term()}
   def get_genes_by_type(gene_type) do
     case :ets.lookup(@gene_pool, gene_type) do
       [{^gene_type, genes}] ->
@@ -269,6 +276,7 @@ defmodule PrismaticClaude.Mendel do
   Evolves a specific prompt based on feedback.
   Returns a potentially mutated version.
   """
+  @spec evolve_prompt(term(), term()) :: term()
   def evolve_prompt(original_prompt, feedback_score) do
     # Record fitness for this prompt
     prompt_hash = hash_content(original_prompt)
@@ -285,6 +293,7 @@ defmodule PrismaticClaude.Mendel do
   @doc """
   Suggests routing strategy based on evolved preferences.
   """
+  @spec suggest_routing_strategy(term()) :: term()
   def suggest_routing_strategy(task_context) do
     entropy = PrismaticClaude.TaskContext.entropy(task_context)
 
@@ -304,6 +313,7 @@ defmodule PrismaticClaude.Mendel do
   @doc """
   Gets evolved parameters for a specific context.
   """
+  @spec get_evolved_parameters(term()) :: {:ok, term()} | {:error, term()}
   def get_evolved_parameters(context_type) do
     parameter_genes = get_genes_by_type(:parameter_genes)
 

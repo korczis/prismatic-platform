@@ -18,6 +18,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   @doc """
   Gets the current status of the society coordinator.
   """
+  @spec get_status() :: {:ok, term()} | {:error, term()}
   def get_status do
     GenServer.call(__MODULE__, :get_status)
   end
@@ -25,6 +26,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   @doc """
   Syncs with societies.
   """
+  @spec sync_societies() :: term()
   def sync_societies do
     GenServer.call(__MODULE__, :sync_societies)
   end
@@ -32,6 +34,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   @doc """
   Optimizes society structure.
   """
+  @spec optimize_society_structure() :: term()
   def optimize_society_structure do
     GenServer.call(__MODULE__, :optimize_society_structure)
   end

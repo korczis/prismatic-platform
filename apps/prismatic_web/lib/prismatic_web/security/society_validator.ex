@@ -219,6 +219,7 @@ defmodule PrismaticWeb.Security.SocietyValidator do
     end
   end
 
+  @spec validate_society_type_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_society_type_with_fallback(_, default_type) when is_atom(default_type), do: default_type
 
   @doc """
@@ -233,6 +234,7 @@ defmodule PrismaticWeb.Security.SocietyValidator do
     end
   end
 
+  @spec validate_status_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_status_with_fallback(_, default_status) when is_atom(default_status), do: default_status
 
   @doc """
@@ -246,6 +248,7 @@ defmodule PrismaticWeb.Security.SocietyValidator do
     end
   end
 
+  @spec validate_tab_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_tab_with_fallback(_, default_tab) when is_atom(default_tab), do: default_tab
 
   # Getters for valid values

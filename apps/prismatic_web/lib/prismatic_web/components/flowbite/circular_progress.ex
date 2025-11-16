@@ -56,6 +56,7 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgress do
   attr :aria_label, :string, default: nil
   attr :class, :string, default: ""
 
+  @spec circular_progress(term()) :: term()
   def circular_progress(assigns) do
     assigns =
       assigns

@@ -54,6 +54,7 @@ defmodule Mix.Tasks.Docs.Index do
   @stats_file Path.join(@base_path, ".claude/knowledge-stats.json")
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _, _} =
       OptionParser.parse(args,

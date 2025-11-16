@@ -29,6 +29,7 @@ defmodule PrismaticWeb.Schemas.AgentExecution do
   @doc """
   Changeset for creating or updating an agent execution entry.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(execution, attrs) do
     execution
     |> cast(attrs, [

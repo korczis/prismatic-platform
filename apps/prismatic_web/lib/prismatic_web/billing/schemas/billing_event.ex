@@ -77,6 +77,7 @@ defmodule PrismaticWeb.Billing.Schemas.BillingEvent do
   @doc """
   Changeset for creating a billing event.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(event, attrs) do
     event
     |> cast(attrs, [
@@ -109,6 +110,7 @@ defmodule PrismaticWeb.Billing.Schemas.BillingEvent do
   @doc """
   Marks event as successfully processed.
   """
+  @spec mark_processed(term()) :: term()
   def mark_processed(event) do
     event
     |> change()
@@ -119,6 +121,7 @@ defmodule PrismaticWeb.Billing.Schemas.BillingEvent do
   @doc """
   Records processing error and increments attempt counter.
   """
+  @spec record_error(term(), term()) :: term()
   def record_error(event, error_message) do
     event
     |> change()
@@ -136,6 +139,7 @@ defmodule PrismaticWeb.Billing.Schemas.BillingEvent do
   @doc """
   Maps Stripe event type string to our internal event type enum.
   """
+  @spec map_stripe_event_type(term()) :: term()
   def map_stripe_event_type(stripe_type) do
     case stripe_type do
       "customer.subscription.created" -> :subscription_created

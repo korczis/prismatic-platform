@@ -14,6 +14,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
   alias PrismaticWeb.Ops
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(params, _session, socket) do
     # Mock user for testing
     user = %{id: "test_user_id", email: "test@example.com", name: "Tomas Korcak", role: "admin"}
@@ -43,6 +44,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     category =
       case params["taxonomy"] do
@@ -64,6 +66,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_operation", %{"id" => operation_id}, socket) do
     user = socket.assigns.current_user
 
@@ -101,6 +104,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_result", _params, socket) do
     socket =
       socket
@@ -111,6 +115,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

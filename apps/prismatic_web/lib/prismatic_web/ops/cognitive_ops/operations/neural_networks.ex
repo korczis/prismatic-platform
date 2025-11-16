@@ -621,6 +621,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.NeuralNetworks do
   def get_operation(operation_id), do: Enum.find(@operations, &(&1.id == operation_id))
 
   @doc "Execute neural network operation"
+  @spec execute_operation(term(), term(), term()) :: term()
   def execute_operation(operation_id, executor_id, parameters) do
     operation = get_operation(operation_id)
 

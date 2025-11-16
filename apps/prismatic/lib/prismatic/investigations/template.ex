@@ -61,6 +61,7 @@ defmodule Prismatic.Investigations.Template do
   @doc """
   Changeset for creating/updating investigation templates.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(template, attrs) do
     template
     |> cast(attrs, [
@@ -99,6 +100,7 @@ defmodule Prismatic.Investigations.Template do
       iex> Template.load("nonexistent")
       {:error, :not_found}
   """
+  @spec load(term()) :: term()
   def load(slug) when is_binary(slug) do
     case Repo.get_by(__MODULE__, slug: slug, active: true) do
       nil -> {:error, :not_found}
@@ -114,6 +116,7 @@ defmodule Prismatic.Investigations.Template do
       iex> Template.load_from_config("config/investigation_types/ma_quick_scan.yaml")
       {:ok, %Template{}}
   """
+  @spec load_from_config(term()) :: term()
   def load_from_config(path) do
     with {:ok, content} <- File.read(path),
          {:ok, config} <- parse_config(path, content) do
@@ -132,6 +135,7 @@ defmodule Prismatic.Investigations.Template do
       iex> Template.list(category: "due_diligence")
       [%Template{category: "due_diligence"}, ...]
   """
+  @spec list(term()) :: term()
   def list(opts \\ []) do
     query = from t in __MODULE__, where: t.active == true
 
@@ -164,6 +168,7 @@ defmodule Prismatic.Investigations.Template do
       ...> })
       {:ok, %Investigation{}}
   """
+  @spec create_investigation(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_investigation(%__MODULE__{} = template, params) do
     # Build investigation attrs from template and params
     attrs = %{

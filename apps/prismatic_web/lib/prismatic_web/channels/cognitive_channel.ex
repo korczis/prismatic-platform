@@ -42,6 +42,7 @@ defmodule PrismaticWeb.CognitiveChannel do
   ## Channel Callbacks
 
   @impl true
+  @spec join(term(), term(), term()) :: term()
   def join("cognitive:global", _payload, socket) do
     # Subscribe to global cognitive events
     Events.subscribe_global()
@@ -56,6 +57,7 @@ defmodule PrismaticWeb.CognitiveChannel do
   end
 
   @impl true
+  @spec join(term(), term(), term()) :: term()
   def join("cognitive:society:" <> society_id, _payload, socket) do
     # Validate society exists
     _society = Societies.get_society!(society_id)
@@ -75,6 +77,7 @@ defmodule PrismaticWeb.CognitiveChannel do
   end
 
   @impl true
+  @spec join(term(), term(), term()) :: term()
   def join("cognitive:agent:" <> agent_id, _payload, socket) do
     # Subscribe to agent-specific events
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "agents:#{agent_id}")
@@ -92,6 +95,7 @@ defmodule PrismaticWeb.CognitiveChannel do
   end
 
   @impl true
+  @spec join(term(), term(), term()) :: term()
   def join("cognitive:blackboard", _payload, socket) do
     # Subscribe to blackboard events
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:*")
@@ -103,6 +107,7 @@ defmodule PrismaticWeb.CognitiveChannel do
   end
 
   @impl true
+  @spec join(term(), term(), term()) :: term()
   def join("cognitive:analytics", _payload, socket) do
     # Subscribe to analytics events
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "analytics:*")
@@ -117,6 +122,7 @@ defmodule PrismaticWeb.CognitiveChannel do
   ## Message Handlers
 
   @impl true
+  @spec handle_in(term(), term(), term(), term()) :: term()
   def handle_in("observe_entity", %{"type" => type, "id" => id}, socket) do
     case validate_entity_type(type) do
       {:ok, entity_type} ->
@@ -146,6 +152,7 @@ defmodule PrismaticWeb.CognitiveChannel do
   end
 
   @impl true
+  @spec handle_in(term(), term(), term(), term(), term()) :: term()
   def handle_in("mutate_entity", %{"type" => type, "id" => id, "changes" => changes}, socket) do
     case validate_entity_type(type) do
       {:ok, entity_type} ->
@@ -175,6 +182,7 @@ defmodule PrismaticWeb.CognitiveChannel do
   end
 
   @impl true
+  @spec handle_in(term(), term(), term(), term(), term()) :: term()
   def handle_in("get_history", %{"type" => type, "id" => id, "opts" => opts}, socket) do
     case validate_entity_type(type) do
       {:ok, entity_type} ->

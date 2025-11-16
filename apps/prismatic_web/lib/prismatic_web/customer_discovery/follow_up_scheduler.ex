@@ -84,6 +84,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
       {:ok, 3}  # 3 follow-ups scheduled
 
   """
+  @spec schedule_sequence(term(), term()) :: term()
   def schedule_sequence(%Prospect{} = prospect, sequence_type) when is_atom(sequence_type) do
     GenServer.call(__MODULE__, {:schedule_sequence, prospect, sequence_type})
   end
@@ -103,6 +104,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
     - `{:error, reason}` - Failed to cancel
 
   """
+  @spec cancel_sequence(term(), term(), term()) :: term()
   def cancel_sequence(prospect_id, sequence_type, reason \\ "manual_cancellation") do
     GenServer.call(__MODULE__, {:cancel_sequence, prospect_id, to_string(sequence_type), reason})
   end
@@ -121,6 +123,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
     - `{:error, reason}` - Failed to cancel
 
   """
+  @spec cancel_all_follow_ups(term(), term()) :: term()
   def cancel_all_follow_ups(prospect_id, reason \\ "manual_cancellation") do
     GenServer.call(__MODULE__, {:cancel_all_follow_ups, prospect_id, reason})
   end
@@ -128,6 +131,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   @doc """
   Returns count of pending follow-ups scheduled for future execution.
   """
+  @spec get_pending_count() :: {:ok, term()} | {:error, term()}
   def get_pending_count do
     GenServer.call(__MODULE__, :get_pending_count)
   end
@@ -144,6 +148,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
     - `failed_today` - Number failed in last 24 hours
 
   """
+  @spec get_statistics() :: {:ok, term()} | {:error, term()}
   def get_statistics do
     GenServer.call(__MODULE__, :get_statistics)
   end
@@ -151,6 +156,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   @doc """
   Triggers immediate processing of due follow-ups (for testing/debugging).
   """
+  @spec process_now() :: term()
   def process_now do
     GenServer.cast(__MODULE__, :process_now)
   end

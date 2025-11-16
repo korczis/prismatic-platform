@@ -117,6 +117,7 @@ defmodule PrismaticWeb.MCPPubSubController do
         }
       }
   """
+  @spec handshake(term(), term()) :: term()
   def handshake(conn, params) do
     with_telemetry(:handshake, %{caller: get_caller_info(conn)}, fn ->
       with {:ok, validated} <- validate_handshake_params(params),
@@ -178,6 +179,7 @@ defmodule PrismaticWeb.MCPPubSubController do
         }
       }
   """
+  @spec pub(term(), term()) :: term()
   def pub(conn, params) do
     topic = params["topic"]
 
@@ -240,6 +242,7 @@ defmodule PrismaticWeb.MCPPubSubController do
         }
       }
   """
+  @spec sub(term(), term()) :: term()
   def sub(conn, params) do
     topic = params["topic"]
     instance_id = params["instance_id"]
@@ -297,6 +300,7 @@ defmodule PrismaticWeb.MCPPubSubController do
         }
       }
   """
+  @spec unsub(term(), term()) :: term()
   def unsub(conn, params) do
     topic = params["topic"]
     instance_id = params["instance_id"]
@@ -350,6 +354,7 @@ defmodule PrismaticWeb.MCPPubSubController do
     ]
   )
 
+  @spec resources(term(), term()) :: term()
   def resources(conn, _params) do
     with_telemetry(:resources, %{caller: get_caller_info(conn)}, fn ->
       mcp_config = Application.get_env(:prismatic, :mcp, %{})

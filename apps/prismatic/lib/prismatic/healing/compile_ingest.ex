@@ -74,6 +74,7 @@ defmodule Prismatic.Healing.CompileIngest do
 
   ## Client API
 
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -251,11 +252,13 @@ defmodule Prismatic.Healing.CompileIngest do
   ## Hot Code Swapping
 
   @impl true
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.0.0", old_state, _extra) do
     # Initial version - no migration needed
     {:ok, old_state}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.1.0", old_state, _extra) do
     # Add pattern confidence tracking
     updated_pattern_db =

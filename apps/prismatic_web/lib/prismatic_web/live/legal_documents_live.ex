@@ -5,6 +5,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
   import PrismaticWeb.Components.PageHeader
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -14,6 +15,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
@@ -34,6 +36,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <.page_header title={@page_title} subtitle={@page_subtitle} />
@@ -319,6 +322,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_by_type", %{"value" => type}, socket) do
     filters = Map.put(socket.assigns.filters, :type, type)
     documents = filter_documents(get_legal_documents(), filters)
@@ -329,6 +333,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
      |> assign(:documents, documents)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_by_status", %{"value" => status}, socket) do
     filters = Map.put(socket.assigns.filters, :status, status)
     documents = filter_documents(get_legal_documents(), filters)
@@ -339,6 +344,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
      |> assign(:documents, documents)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("upload_document", _params, socket) do
     # PLAT-501: Implement document upload with file storage integration ✅
     # Note: This is a placeholder implementation showing the upload flow structure
@@ -366,6 +372,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
      |> put_flash(:info, "Document uploaded successfully. ID: #{document_id}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_template", _params, socket) do
     # PLAT-502: Implement document template creation and storage ✅
     # Note: This is a placeholder implementation showing the template creation flow
@@ -393,15 +400,18 @@ defmodule PrismaticWeb.LegalDocumentsLive do
      |> put_flash(:info, "Template created successfully. ID: #{template_id}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("preview_document", %{"id" => doc_id}, socket) do
     {:noreply, push_navigate(socket, to: ~p"/legal/documents/#{doc_id}/preview")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("download_document", %{"id" => doc_id}, socket) do
     # Implement download logic
     {:noreply, put_flash(socket, :info, "Download started for document #{doc_id}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("share_document", %{"id" => doc_id}, socket) do
     # Implement sharing logic
     {:noreply, put_flash(socket, :info, "Share link generated for document #{doc_id}")}

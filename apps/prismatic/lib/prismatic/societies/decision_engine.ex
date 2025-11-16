@@ -59,10 +59,12 @@ defmodule Prismatic.Societies.DecisionEngine do
           {:ok, decision()} | {:error, term()}
   def assign_task(task, available_members, policy \\ :capability)
 
+  @spec assign_task(term(), term(), term()) :: term()
   def assign_task(_task, [], _policy) do
     {:error, :no_available_members}
   end
 
+  @spec assign_task(term(), term(), term()) :: term()
   def assign_task(task, members, :priority) do
     # Prioritize members with highest contribution scores
     selected =
@@ -82,6 +84,7 @@ defmodule Prismatic.Societies.DecisionEngine do
     {:ok, decision}
   end
 
+  @spec assign_task(term(), term(), term()) :: term()
   def assign_task(task, members, :capability) do
     # Match required capabilities to member capabilities
     required_caps = extract_required_capabilities(task)
@@ -109,6 +112,7 @@ defmodule Prismatic.Societies.DecisionEngine do
     end
   end
 
+  @spec assign_task(term(), term(), term()) :: term()
   def assign_task(task, members, :load_balanced) do
     # Select members with lowest current task load
     selected =
@@ -128,6 +132,7 @@ defmodule Prismatic.Societies.DecisionEngine do
     {:ok, decision}
   end
 
+  @spec assign_task(term(), term(), term()) :: term()
   def assign_task(task, members, :risk_based) do
     # Assess risk and select accordingly
     risk = assess_risk(task, members)
@@ -166,6 +171,7 @@ defmodule Prismatic.Societies.DecisionEngine do
     {:ok, decision}
   end
 
+  @spec assign_task(term(), term(), term()) :: term()
   def assign_task(task, members, :voting) do
     # Simulate voting among leader/specialist members
     voters = Enum.filter(members, &(&1.role in [:leader, :specialist]))
@@ -194,6 +200,7 @@ defmodule Prismatic.Societies.DecisionEngine do
     {:ok, decision}
   end
 
+  @spec assign_task(term(), term(), term()) :: term()
   def assign_task(task, members, :round_robin) do
     # Simple round-robin assignment
     selected =

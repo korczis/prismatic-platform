@@ -18,6 +18,7 @@ defmodule PrismaticWeb.Accounts.ApiToken do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(api_token, attrs) do
     api_token
     |> cast(attrs, [:token_hash, :name, :type, :scopes, :expires_at, :revoked_at, :user_id])

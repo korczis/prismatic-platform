@@ -96,6 +96,7 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
           | {:fallback, map()}
           | {:escalate, map()}
           | {:abort, term()}
+  @spec handle_error(term(), term(), term()) :: term()
   def handle_error(recovery_manager, error, context) do
     # Classify the error
     error_classification = classify_error(error, context)

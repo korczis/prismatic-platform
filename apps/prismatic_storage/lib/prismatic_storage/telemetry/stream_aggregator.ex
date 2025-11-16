@@ -105,6 +105,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
   - `:broadcast_interval` - How often to broadcast to dashboards (default: 2s)
   - `:name` - Process name for registration (default: __MODULE__)
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenStage.start_link(__MODULE__, opts, name: name)
@@ -113,6 +114,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
   @doc """
   Gets current aggregated metrics.
   """
+  @spec get_current_metrics(term()) :: {:ok, term()} | {:error, term()}
   def get_current_metrics(server \\ __MODULE__) do
     GenStage.call(server, :get_current_metrics)
   end
@@ -120,6 +122,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
   @doc """
   Gets historical aggregated data for trend analysis.
   """
+  @spec get_historical_data(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_historical_data(metric_type, limit \\ 50, server \\ __MODULE__) do
     GenStage.call(server, {:get_historical_data, metric_type, limit})
   end
@@ -127,6 +130,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
   @doc """
   Gets processing statistics for monitoring the aggregator itself.
   """
+  @spec get_processing_stats(term()) :: {:ok, term()} | {:error, term()}
   def get_processing_stats(server \\ __MODULE__) do
     GenStage.call(server, :get_processing_stats)
   end
@@ -134,6 +138,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
   @doc """
   Manually triggers a dashboard broadcast.
   """
+  @spec trigger_broadcast(term()) :: term()
   def trigger_broadcast(server \\ __MODULE__) do
     GenStage.cast(server, :trigger_broadcast)
   end
@@ -198,6 +203,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
   end
 
   @impl true
+  @spec handle_events(term(), term(), term()) :: term()
   def handle_events(events, _from, state) do
     # Process events in batches for efficiency
     new_state =
@@ -237,6 +243,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(_reason, state) do
     if state.broadcast_timer_ref, do: Process.cancel_timer(state.broadcast_timer_ref)
     detach_telemetry_handlers()
@@ -799,6 +806,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
     :telemetry.detach(handler_id)
   end
 
+  @spec handle_telemetry_event(term(), term(), term(), term()) :: term()
   def handle_telemetry_event(event_name, measurements, metadata, %{aggregator_pid: pid}) do
     # Send telemetry event to the aggregator process
     send(pid, {:telemetry_event, event_name, measurements, metadata})

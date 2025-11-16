@@ -144,6 +144,7 @@ defmodule PrismaticWeb.Billing.EventIdempotence do
       iex> EventIdempotence.check_and_mark_processed("evt_12345")
       {:ok, :duplicate}
   """
+  @spec check_and_mark_processed(term()) :: term()
   def check_and_mark_processed(event_id) when is_binary(event_id) do
     telemetry_start = System.monotonic_time()
 
@@ -225,6 +226,7 @@ defmodule PrismaticWeb.Billing.EventIdempotence do
       # Remove from cache and database (permanent deletion)
       EventIdempotence.cleanup_old_events(days: 365, database: true)
   """
+  @spec cleanup_old_events(term()) :: term()
   def cleanup_old_events(opts) do
     days = Keyword.fetch!(opts, :days)
     cleanup_database = Keyword.get(opts, :database, false)

@@ -18,6 +18,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
   alias PrismaticWeb.Contexts.OsintPersistent
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time report updates
@@ -34,6 +35,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     socket =
       socket
@@ -44,6 +46,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"search" => search_params}, socket) do
     socket =
       socket
@@ -55,6 +58,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter", %{"filter" => filter_params}, socket) do
     socket =
       socket
@@ -65,6 +69,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_filters", _params, socket) do
     socket =
       socket
@@ -76,6 +81,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("paginate", %{"page" => page_str}, socket) do
     page = String.to_integer(page_str)
 
@@ -87,6 +93,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_per_page", %{"per_page" => per_page_str}, socket) do
     per_page = String.to_integer(per_page_str)
 
@@ -99,6 +106,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("sort", %{"field" => field}, socket) do
     {sort_field, sort_direction} =
       determine_sort(field, socket.assigns.sort_field, socket.assigns.sort_direction)
@@ -112,6 +120,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("select_report", %{"report_id" => report_id, "selected" => selected}, socket) do
     selected_reports =
       if selected == "true" do
@@ -123,6 +132,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     {:noreply, assign(socket, :selected_reports, selected_reports)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_all", %{"selected" => selected}, socket) do
     selected_reports =
       if selected == "true" do
@@ -134,6 +144,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     {:noreply, assign(socket, :selected_reports, selected_reports)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("bulk_action", %{"action" => action}, socket) do
     case action do
       "archive" -> bulk_archive_reports(socket)
@@ -143,6 +154,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_report", %{"report_id" => report_id}, socket) do
     case OsintPersistent.get_report(report_id) do
       nil ->
@@ -158,6 +170,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("close_modal", _params, socket) do
     socket =
       socket
@@ -168,6 +181,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("new_report", _params, socket) do
     socket =
       socket
@@ -177,6 +191,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_report", %{"report" => report_attrs}, socket) do
     case OsintPersistent.create_report(report_attrs) do
       {:ok, _report} ->
@@ -195,6 +210,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("edit_report", %{"report_id" => report_id}, socket) do
     case OsintPersistent.get_report(report_id) do
       nil ->
@@ -211,6 +227,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_report", %{"report" => report_attrs}, socket) do
     report = socket.assigns.selected_report
 
@@ -231,6 +248,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("delete_report", %{"report_id" => report_id}, socket) do
     case OsintPersistent.delete_report(report_id, "web_user") do
       {:ok, _archived_report} ->
@@ -247,6 +265,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     end
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("export_report", %{"report_id" => report_id, "format" => format}, socket) do
     case OsintPersistent.export_report(report_id, format) do
       {:ok, data} ->
@@ -264,6 +283,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     socket =
       socket
@@ -311,6 +331,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
   ## Template Rendering
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

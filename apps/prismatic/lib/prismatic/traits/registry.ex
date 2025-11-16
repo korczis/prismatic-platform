@@ -83,10 +83,12 @@ defmodule Prismatic.Traits.Registry do
       def all_traits, do: @traits |> Enum.reverse()
       def all_composites, do: @composites |> Enum.reverse()
 
+      @spec get_trait(term()) :: {:ok, term()} | {:error, term()}
       def get_trait(slug) do
         Enum.find(all_traits(), fn {s, _opts} -> s == slug end)
       end
 
+      @spec get_composite(term()) :: {:ok, term()} | {:error, term()}
       def get_composite(slug) do
         Enum.find(all_composites(), fn {s, _opts} -> s == slug end)
       end

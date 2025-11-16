@@ -54,6 +54,7 @@ defmodule PrismaticCore.Agent.Metadata do
   @doc """
   Puts metadata for a given agent id.
   """
+  @spec put(term(), term()) :: term()
   def put(agent_id, metadata) do
     ensure_table!()
     :ets.insert(@table, {agent_id, metadata})
@@ -64,6 +65,7 @@ defmodule PrismaticCore.Agent.Metadata do
   Gets metadata for a given agent id.
   Returns nil if not found.
   """
+  @spec get(term()) :: term()
   def get(agent_id) do
     ensure_table!()
     case :ets.lookup(@table, agent_id) do
@@ -75,6 +77,7 @@ defmodule PrismaticCore.Agent.Metadata do
   @doc """
   Deletes metadata for a given agent id.
   """
+  @spec delete(term()) :: term()
   def delete(agent_id) do
     ensure_table!()
     :ets.delete(@table, agent_id)
@@ -84,6 +87,7 @@ defmodule PrismaticCore.Agent.Metadata do
   @doc """
   Returns all agent metadata as a list of {agent_id, metadata} tuples.
   """
+  @spec all() :: term()
   def all do
     ensure_table!()
     :ets.tab2list(@table)
@@ -92,6 +96,7 @@ defmodule PrismaticCore.Agent.Metadata do
   @doc """
   Clears all agent metadata.
   """
+  @spec clear() :: term()
   def clear do
     ensure_table!()
     :ets.delete_all_objects(@table)

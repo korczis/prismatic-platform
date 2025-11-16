@@ -87,6 +87,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
   # ----------------------------------------------------------------------------
 
   @impl true
+  @spec mount(term(), term(), term(), term(), term()) :: term()
   def mount(%{"provider" => provider_str, "society" => society_id, "channel" => channel_id}, session, socket) do
     provider = String.to_existing_atom(provider_str)
 
@@ -129,6 +130,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
@@ -138,6 +140,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
   # ----------------------------------------------------------------------------
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("send_message", %{"content" => content}, socket) do
     content = String.trim(content)
 
@@ -156,6 +159,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("typing", _params, socket) do
     # Broadcast typing notification
     Phoenix.PubSub.broadcast(
@@ -170,10 +174,12 @@ defmodule PrismaticWeb.LLM.RoomLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_draft", %{"content" => content}, socket) do
     {:noreply, assign(socket, :message_draft, content)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("load_history", %{"before" => message_id}, socket) do
     {:noreply, load_older_messages(socket, message_id)}
   end
@@ -518,6 +524,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
   # ----------------------------------------------------------------------------
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="flex h-screen bg-gray-900 text-gray-100">

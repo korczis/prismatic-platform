@@ -16,6 +16,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
   alias Prismatic.Traits
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to trait events
@@ -42,27 +43,32 @@ defmodule PrismaticWeb.CognitionTraitsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     tab = params["tab"] || "overview"
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_create_modal", _params, socket) do
     {:noreply, assign(socket, :show_create_modal, true)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("hide_create_modal", _params, socket) do
     {:noreply, assign(socket, :show_create_modal, false)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_trait", %{"trait" => trait_params}, socket) do
     {:ok, trait} = Traits.create_trait(trait_params)
 
@@ -76,6 +82,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_data", _params, socket) do
     {:noreply, load_initial_data(socket)}
   end
@@ -91,6 +98,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

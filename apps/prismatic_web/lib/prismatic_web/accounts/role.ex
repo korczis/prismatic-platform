@@ -15,6 +15,7 @@ defmodule PrismaticWeb.Accounts.Role do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(role, attrs) do
     role
     |> cast(attrs, [:name, :description])

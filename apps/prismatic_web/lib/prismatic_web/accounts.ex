@@ -27,6 +27,7 @@ defmodule PrismaticWeb.Accounts do
       nil
 
   """
+  @spec get_user_by_email(term()) :: {:ok, term()} | {:error, term()}
   def get_user_by_email(email) when is_binary(email) do
     # Normalize email to lowercase for case-insensitive lookups
     normalized_email = String.downcase(email)
@@ -45,6 +46,7 @@ defmodule PrismaticWeb.Accounts do
       {:error, :invalid_credentials}
 
   """
+  @spec get_user_by_email_and_password(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_user_by_email_and_password(email, password) when is_binary(email) and is_binary(password) do
     # Normalize email to lowercase for case-insensitive lookups
     normalized_email = String.downcase(email)
@@ -115,6 +117,7 @@ defmodule PrismaticWeb.Accounts do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec register_user(term()) :: term()
   def register_user(attrs) do
     %User{}
     |> User.registration_changeset(attrs)
@@ -130,6 +133,7 @@ defmodule PrismaticWeb.Accounts do
       %Ecto.Changeset{data: %User{}}
 
   """
+  @spec change_user_registration(term(), term()) :: term()
   def change_user_registration(%User{} = user, attrs \\ %{}) do
     User.registration_changeset(user, attrs, hash_password: false, validate_email: false)
   end
@@ -145,6 +149,7 @@ defmodule PrismaticWeb.Accounts do
       %Ecto.Changeset{data: %User{}}
 
   """
+  @spec change_user_email(term(), term()) :: term()
   def change_user_email(user, attrs \\ %{}) do
     User.email_changeset(user, attrs, validate_email: false)
   end
@@ -162,6 +167,7 @@ defmodule PrismaticWeb.Accounts do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec apply_user_email(term(), term(), term()) :: term()
   def apply_user_email(user, password, attrs) do
     user
     |> User.email_changeset(attrs)
@@ -175,6 +181,7 @@ defmodule PrismaticWeb.Accounts do
   If the token matches, the user email is updated and the token is deleted.
   The confirmed_at date is also updated to the current time.
   """
+  @spec update_user_email(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_user_email(user, token) do
     context = "change:#{user.email}"
 
@@ -207,6 +214,7 @@ defmodule PrismaticWeb.Accounts do
       %Ecto.Changeset{data: %User{}}
 
   """
+  @spec change_user_password(term(), term()) :: term()
   def change_user_password(user, attrs \\ %{}) do
     User.password_changeset(user, attrs, hash_password: false)
   end
@@ -225,6 +233,7 @@ defmodule PrismaticWeb.Accounts do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec update_user_password(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_user_password(user, password, attrs) do
     alias PrismaticWeb.Accounts.UserCache
 
@@ -253,6 +262,7 @@ defmodule PrismaticWeb.Accounts do
   @doc """
   Generates a session token.
   """
+  @spec generate_user_session_token(term()) :: term()
   def generate_user_session_token(user) do
     {token, user_token} = UserToken.build_session_token(user)
     Repo.insert!(user_token)
@@ -265,6 +275,7 @@ defmodule PrismaticWeb.Accounts do
   Uses ETS caching layer for high-performance lookups.
   Cache hit: ~0.05ms, Cache miss: ~1.5ms (with DB query).
   """
+  @spec get_user_by_session_token(term()) :: {:ok, term()} | {:error, term()}
   def get_user_by_session_token(token) do
     alias PrismaticWeb.Accounts.UserCache
 
@@ -295,6 +306,7 @@ defmodule PrismaticWeb.Accounts do
 
   Also invalidates the cache entry for immediate logout.
   """
+  @spec delete_user_session_token(term()) :: :ok | {:error, term()}
   def delete_user_session_token(token) do
     alias PrismaticWeb.Accounts.UserCache
 
@@ -332,6 +344,7 @@ defmodule PrismaticWeb.Accounts do
       iex> delete_expired_tokens(batch_size: 500)
       {:ok, 156}
   """
+  @spec delete_expired_tokens(term()) :: :ok | {:error, term()}
   def delete_expired_tokens(opts \\ []) do
     import Ecto.Query
 
@@ -491,6 +504,7 @@ defmodule PrismaticWeb.Accounts do
   If the token matches, the user account is marked as confirmed
   and the token is deleted.
   """
+  @spec confirm_user(term()) :: term()
   def confirm_user(token) do
     with {:ok, query} <- UserToken.verify_email_token_query(token, "confirm"),
          %User{} = user <- Repo.one(query),
@@ -537,6 +551,7 @@ defmodule PrismaticWeb.Accounts do
       nil
 
   """
+  @spec get_user_by_reset_password_token(term()) :: {:ok, term()} | {:error, term()}
   def get_user_by_reset_password_token(token) do
     with {:ok, query} <- UserToken.verify_email_token_query(token, "reset_password"),
          %User{} = user <- Repo.one(query) do
@@ -558,6 +573,7 @@ defmodule PrismaticWeb.Accounts do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec reset_user_password(term(), term()) :: term()
   def reset_user_password(user, attrs) do
     Ecto.Multi.new()
     |> Ecto.Multi.update(:user, User.password_changeset(user, attrs))
@@ -580,6 +596,7 @@ defmodule PrismaticWeb.Accounts do
       [%Role{}, ...]
 
   """
+  @spec list_roles() :: list()
   def list_roles do
     Repo.all(Role)
   end
@@ -612,6 +629,7 @@ defmodule PrismaticWeb.Accounts do
       nil
 
   """
+  @spec get_role_by_name(term()) :: {:ok, term()} | {:error, term()}
   def get_role_by_name(name) when is_binary(name) do
     Repo.get_by(Role, name: name)
   end
@@ -628,6 +646,7 @@ defmodule PrismaticWeb.Accounts do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec create_role(term()) :: {:ok, term()} | {:error, term()}
   def create_role(attrs \\ %{}) do
     %Role{}
     |> Role.changeset(attrs)
@@ -646,6 +665,7 @@ defmodule PrismaticWeb.Accounts do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec update_role(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_role(%Role{} = role, attrs) do
     role
     |> Role.changeset(attrs)
@@ -664,6 +684,7 @@ defmodule PrismaticWeb.Accounts do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec delete_role(term()) :: :ok | {:error, term()}
   def delete_role(%Role{} = role) do
     Repo.delete(role)
   end
@@ -677,6 +698,7 @@ defmodule PrismaticWeb.Accounts do
       %Ecto.Changeset{data: %Role{}}
 
   """
+  @spec change_role(term(), term()) :: term()
   def change_role(%Role{} = role, attrs \\ %{}) do
     Role.changeset(role, attrs)
   end
@@ -693,6 +715,7 @@ defmodule PrismaticWeb.Accounts do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec assign_role(term(), term()) :: term()
   def assign_role(%User{} = user, %Role{} = role) do
     %RoleBinding{}
     |> RoleBinding.changeset(%{user_id: user.id, role_id: role.id})
@@ -711,6 +734,7 @@ defmodule PrismaticWeb.Accounts do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec remove_role(term(), term()) :: term()
   def remove_role(%User{} = user, %Role{} = role) do
     case Repo.get_by(RoleBinding, user_id: user.id, role_id: role.id) do
       nil -> {:error, :not_found}
@@ -721,6 +745,7 @@ defmodule PrismaticWeb.Accounts do
   @doc """
   Lists all users with their roles.
   """
+  @spec list_users_with_roles() :: list()
   def list_users_with_roles do
     User
     |> preload([u], role_bindings: :role)
@@ -730,6 +755,7 @@ defmodule PrismaticWeb.Accounts do
   @doc """
   Gets user roles as a list of role names.
   """
+  @spec get_user_roles(term()) :: {:ok, term()} | {:error, term()}
   def get_user_roles(%User{} = user) do
     user = Repo.preload(user, role_bindings: :role)
     Enum.map(user.role_bindings, & &1.role.name)
@@ -765,6 +791,7 @@ defmodule PrismaticWeb.Accounts do
   Until the schema migration is implemented, this returns a development
   fallback for testing purposes.
   """
+  @spec get_user_public_key(term()) :: {:ok, term()} | {:error, term()}
   def get_user_public_key(user_id) when is_integer(user_id) do
     case Repo.get(User, user_id) do
       nil ->
@@ -783,6 +810,7 @@ defmodule PrismaticWeb.Accounts do
     end
   end
 
+  @spec get_user_public_key(term()) :: {:ok, term()} | {:error, term()}
   def get_user_public_key(user_id) when is_binary(user_id) do
     case Integer.parse(user_id) do
       {id, ""} -> get_user_public_key(id)

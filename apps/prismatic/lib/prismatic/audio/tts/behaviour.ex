@@ -19,6 +19,7 @@ defmodule Prismatic.Audio.TTS.Behaviour do
         @behaviour Prismatic.Audio.TTS.Behaviour
 
         @impl true
+        @spec synthesize(term(), term()) :: term()
         def synthesize(text, opts) do
           # Generate audio from text
           {:ok, %{
@@ -34,6 +35,7 @@ defmodule Prismatic.Audio.TTS.Behaviour do
         def health_check, do: :ok
 
         @impl true
+        @spec list_voices(term()) :: list()
         def list_voices(_opts) do
           {:ok, [
             %{

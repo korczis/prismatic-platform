@@ -216,6 +216,7 @@ defmodule Prismatic.AgentCoordination.Protocol do
   """
   @spec request(agent_id(), agent_id(), message_type(), map(), keyword()) ::
           {:ok, map()} | {:error, term()}
+  @spec request(term(), term(), term(), term(), term()) :: term()
   def request(sender, receiver, type, payload, opts \\ []) do
     timeout = Keyword.get(opts, :timeout, 5000)
     correlation_id = generate_correlation_id()

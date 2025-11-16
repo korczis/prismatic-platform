@@ -11,6 +11,7 @@ defmodule PrismaticWeb.SourceTemplateDetailLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -23,15 +24,18 @@ defmodule PrismaticWeb.SourceTemplateDetailLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"template_id" => template_id}, _uri, socket) do
     {:noreply, assign(socket, :template_id, template_id)}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-white dark:bg-gray-900">

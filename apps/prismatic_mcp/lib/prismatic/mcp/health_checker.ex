@@ -58,6 +58,7 @@ defmodule Prismatic.MCP.HealthChecker do
   @doc """
   Trigger an immediate health check cycle (useful for testing).
   """
+  @spec check_now() :: term()
   def check_now do
     GenServer.cast(__MODULE__, :check_now)
   end
@@ -65,6 +66,7 @@ defmodule Prismatic.MCP.HealthChecker do
   @doc """
   Get health checker statistics.
   """
+  @spec get_stats() :: {:ok, term()} | {:error, term()}
   def get_stats do
     GenServer.call(__MODULE__, :get_stats)
   end

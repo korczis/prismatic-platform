@@ -32,6 +32,7 @@ defmodule PrismaticMcp.Examples.MCPIntegrationExample do
 
   Runs through the full lifecycle of MCP client operations.
   """
+  @spec run(term()) :: term()
   def run(base_url \\ @default_base_url) do
     Logger.info("🚀 Starting MCP Integration Demo")
     Logger.info("Target URL: #{base_url}")
@@ -65,6 +66,7 @@ defmodule PrismaticMcp.Examples.MCPIntegrationExample do
   @doc """
   Start MCP client with configuration.
   """
+  @spec start_client(term()) :: {:ok, pid()} | {:error, term()}
   def start_client(base_url \\ @default_base_url) do
     Logger.info("📡 Starting MCP client...")
 
@@ -91,6 +93,7 @@ defmodule PrismaticMcp.Examples.MCPIntegrationExample do
   @doc """
   Demonstrate endpoint discovery.
   """
+  @spec demo_discovery(term()) :: term()
   def demo_discovery(client \\ nil) do
     Logger.info("🔍 Starting endpoint discovery demo...")
 
@@ -121,6 +124,7 @@ defmodule PrismaticMcp.Examples.MCPIntegrationExample do
   @doc """
   Demonstrate handshake and authentication.
   """
+  @spec demo_handshake(term()) :: term()
   def demo_handshake(client \\ nil) do
     Logger.info("🤝 Starting handshake demo...")
 
@@ -151,6 +155,7 @@ defmodule PrismaticMcp.Examples.MCPIntegrationExample do
   @doc """
   Demonstrate event streaming.
   """
+  @spec demo_events(term()) :: term()
   def demo_events(client \\ nil) do
     Logger.info("📡 Starting event streaming demo...")
 
@@ -182,6 +187,7 @@ defmodule PrismaticMcp.Examples.MCPIntegrationExample do
   @doc """
   Demonstrate tool execution.
   """
+  @spec demo_tools(term()) :: term()
   def demo_tools(client \\ nil) do
     Logger.info("🔧 Starting tool execution demo...")
 
@@ -218,6 +224,7 @@ defmodule PrismaticMcp.Examples.MCPIntegrationExample do
   @doc """
   Demonstrate slash command registration.
   """
+  @spec demo_commands(term()) :: term()
   def demo_commands(client \\ nil) do
     Logger.info("⚡ Starting command registration demo...")
 
@@ -258,6 +265,7 @@ defmodule PrismaticMcp.Examples.MCPIntegrationExample do
   @doc """
   Utility function to receive and log events.
   """
+  @spec receive_events(term()) :: term()
   def receive_events(count \\ 10) do
     receive_events_loop(count, 0)
   end
@@ -285,6 +293,7 @@ defmodule PrismaticMcp.Examples.MCPIntegrationExample do
   @doc """
   Monitor client health and status.
   """
+  @spec monitor_client(term(), term()) :: term()
   def monitor_client(client, duration_seconds \\ 30) do
     Logger.info("💓 Starting client health monitor for #{duration_seconds} seconds...")
 
@@ -310,6 +319,7 @@ defmodule PrismaticMcp.Examples.MCPIntegrationExample do
   @doc """
   Clean up demo resources.
   """
+  @spec cleanup(term()) :: term()
   def cleanup(client) do
     Logger.info("🧹 Cleaning up demo resources...")
 
@@ -325,6 +335,7 @@ defmodule PrismaticMcp.Examples.MCPIntegrationExample do
   @doc """
   Run automated tests of the integration.
   """
+  @spec test_integration(term()) :: term()
   def test_integration(base_url \\ @default_base_url) do
     Logger.info("🧪 Starting integration tests...")
 

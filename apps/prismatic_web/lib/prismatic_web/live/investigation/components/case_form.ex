@@ -18,11 +18,13 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
   alias Prismatic.Investigations.Case
 
   @impl true
+  @spec mount(term()) :: term()
   def mount(socket) do
     {:ok, socket}
   end
 
   @impl true
+  @spec update(term(), term()) :: term()
   def update(assigns, socket) do
     changeset = Case.changeset(%Case{}, %{})
 
@@ -35,6 +37,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("validate", %{"case" => case_params}, socket) do
     changeset =
       %Case{}
@@ -45,6 +48,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save", %{"case" => case_params}, socket) do
     # Send event to parent LiveView
     send(self(), {socket.assigns.on_create, parse_case_params(case_params)})
@@ -52,6 +56,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel", _params, socket) do
     send(self(), socket.assigns.on_cancel)
     {:noreply, socket}
@@ -73,6 +78,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
   defp ensure_atom(value) when is_binary(value), do: String.to_existing_atom(value)
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div id="case-form-modal" class="fixed inset-0 z-50 overflow-y-auto" phx-hook="ModalFocus">

@@ -22,6 +22,7 @@ defmodule Prismatic.Search.Indexes.LLMMemory do
 
   def index_name, do: @index_name
 
+  @spec settings() :: term()
   def settings do
     %{
       primaryKey: "id",
@@ -64,6 +65,7 @@ defmodule Prismatic.Search.Indexes.LLMMemory do
     }
   end
 
+  @spec rbac_permissions() :: term()
   def rbac_permissions do
     %{
       read: "llm:memory:read",
@@ -72,6 +74,7 @@ defmodule Prismatic.Search.Indexes.LLMMemory do
     }
   end
 
+  @spec rbac_filter(term()) :: term()
   def rbac_filter(user_context) do
     cond do
       # Super admin and LLM admin see all
@@ -88,6 +91,7 @@ defmodule Prismatic.Search.Indexes.LLMMemory do
     end
   end
 
+  @spec to_document(term(), term()) :: term()
   def to_document(memory, embedding) do
     %{
       id: "llm_memory:#{memory.id}",

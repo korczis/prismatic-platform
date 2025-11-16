@@ -160,6 +160,7 @@ defmodule Prismatic.Accounts do
   """
   @spec apply_user_email(User.t(), password(), user_attrs()) ::
           {:ok, User.t()} | {:error, changeset()}
+  @spec apply_user_email(term(), term(), term()) :: term()
   def apply_user_email(user, password, attrs) do
     user
     |> User.email_changeset(attrs)
@@ -243,6 +244,7 @@ defmodule Prismatic.Accounts do
   """
   @spec update_user_password(User.t(), password(), user_attrs()) ::
           {:ok, User.t()} | {:error, changeset()}
+  @spec update_user_password(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_user_password(user, password, attrs) do
     changeset =
       user

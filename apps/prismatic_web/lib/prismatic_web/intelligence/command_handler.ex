@@ -27,6 +27,7 @@ defmodule PrismaticWeb.Intelligence.CommandHandler do
   @doc """
   Executes the /intel-export slash command with full parameter parsing and validation.
   """
+  @spec execute(term(), term()) :: term()
   def execute(command_args, context \\ %{}) do
     Logger.info("Executing /intel-export command: #{inspect(command_args)}")
 
@@ -48,6 +49,7 @@ defmodule PrismaticWeb.Intelligence.CommandHandler do
   @doc """
   Parses command arguments into structured format with validation.
   """
+  @spec parse_command_args(term()) :: term()
   def parse_command_args(args) when is_binary(args) do
     args
     |> String.trim()
@@ -55,14 +57,17 @@ defmodule PrismaticWeb.Intelligence.CommandHandler do
     |> parse_command_args()
   end
 
+  @spec parse_command_args(term()) :: term()
   def parse_command_args([]) do
     {:error, "Missing required arguments. Usage: /intel-export [scope] [format] [options]"}
   end
 
+  @spec parse_command_args(term()) :: term()
   def parse_command_args([_scope]) do
     {:error, "Missing format argument. Usage: /intel-export [scope] [format] [options]"}
   end
 
+  @spec parse_command_args(term(), term()) :: term()
   def parse_command_args([scope_str, format_str | options]) do
     with {:ok, scope} <- parse_scope(scope_str),
          {:ok, format} <- parse_format(format_str),
@@ -79,6 +84,7 @@ defmodule PrismaticWeb.Intelligence.CommandHandler do
   @doc """
   Provides command help and usage information.
   """
+  @spec help() :: term()
   def help do
     """
     ## /intel-export - Intelligence Export Command
@@ -119,6 +125,7 @@ defmodule PrismaticWeb.Intelligence.CommandHandler do
   @doc """
   Gets the current status of all active exports for the user.
   """
+  @spec get_export_status(term()) :: {:ok, term()} | {:error, term()}
   def get_export_status(context \\ %{}) do
     case validate_authorization(context) do
       {:ok, _user} ->
@@ -380,6 +387,7 @@ defmodule PrismaticWeb.Intelligence.CommandHandler do
   @doc """
   Special status command handler for checking export status.
   """
+  @spec handle_status_command(term()) :: term()
   def handle_status_command(context) do
     case get_export_status(context) do
       {:ok, status_info} ->

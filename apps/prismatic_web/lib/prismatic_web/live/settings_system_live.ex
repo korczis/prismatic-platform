@@ -5,6 +5,7 @@ defmodule PrismaticWeb.SettingsSystemLive do
   import PrismaticWeb.Components.PageHeader
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -14,6 +15,7 @@ defmodule PrismaticWeb.SettingsSystemLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
@@ -25,6 +27,7 @@ defmodule PrismaticWeb.SettingsSystemLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <.page_header title={@page_title} subtitle={@page_subtitle} />
@@ -393,25 +396,30 @@ defmodule PrismaticWeb.SettingsSystemLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save_general_settings", _params, socket) do
     # Implement save logic for general settings
     {:noreply, put_flash(socket, :info, "General settings saved successfully")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save_storage_settings", _params, socket) do
     # Implement save logic for storage settings
     {:noreply, put_flash(socket, :info, "Storage settings saved successfully")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save_performance_settings", _params, socket) do
     # Implement save logic for performance settings
     {:noreply, put_flash(socket, :info, "Performance settings saved successfully")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save_logging_settings", _params, socket) do
     # Implement save logic for logging settings
     {:noreply, put_flash(socket, :info, "Logging settings saved successfully")}

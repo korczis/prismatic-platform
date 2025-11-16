@@ -636,6 +636,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
   @doc """
   Get operation by ID.
   """
+  @spec get_operation(term()) :: {:ok, term()} | {:error, term()}
   def get_operation(operation_id) do
     Enum.find(@operations, &(&1.id == operation_id))
   end
@@ -643,6 +644,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
   @doc """
   Execute ML pipeline operation with full authorization and monitoring.
   """
+  @spec execute_operation(term(), term(), term()) :: term()
   def execute_operation(operation_id, executor_id, parameters) do
     operation = get_operation(operation_id)
 

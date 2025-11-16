@@ -33,16 +33,19 @@ defmodule PrismaticStorage.MetricsCollector do
   end
 
   @doc "Get the current collection statistics"
+  @spec get_stats() :: {:ok, term()} | {:error, term()}
   def get_stats do
     GenServer.call(__MODULE__, :get_stats)
   end
 
   @doc "Force immediate metrics collection"
+  @spec collect_now() :: term()
   def collect_now do
     GenServer.cast(__MODULE__, :collect_now)
   end
 
   @doc "Update collection interval"
+  @spec set_collection_interval(term()) :: term()
   def set_collection_interval(interval) when is_integer(interval) and interval > 0 do
     GenServer.cast(__MODULE__, {:set_collection_interval, interval})
   end

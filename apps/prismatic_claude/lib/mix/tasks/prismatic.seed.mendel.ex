@@ -32,6 +32,7 @@ defmodule Mix.Tasks.Prismatic.Seed.Mendel do
 
   @shortdoc "Initialize demo data for Mendel meta-agent testing"
 
+  @spec run(term()) :: term()
   def run(args) do
     # Start the application to ensure all processes are running
     Mix.Task.run("app.start")

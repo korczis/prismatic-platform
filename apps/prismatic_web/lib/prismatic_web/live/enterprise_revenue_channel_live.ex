@@ -10,6 +10,7 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
   def __live__, do: %{layout: {PrismaticWeb.Layouts, :app}}
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"channel_id" => channel_id}, _session, socket) do
     channel_data = get_revenue_channel_data(channel_id)
 
@@ -27,11 +28,13 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_channel_data", _params, socket) do
     %{channel_id: channel_id} = socket.assigns
 
@@ -44,12 +47,14 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("optimize_channel", %{"optimization_type" => optimization_type}, socket) do
     # Implement channel optimization action
     {:noreply, put_flash(socket, :info, "Channel optimization initiated: #{optimization_type}")}
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

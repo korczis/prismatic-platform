@@ -28,6 +28,7 @@ defmodule PrismaticWeb.ChaosDashboardLive do
   @update_interval 5_000
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to chaos telemetry events (graceful failure)
@@ -68,11 +69,13 @@ defmodule PrismaticWeb.ChaosDashboardLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term(), term()) :: term()
   def handle_event("inject_chaos", %{"layer" => layer, "severity" => severity, "strategy" => strategy}, socket) do
     layer_atom = String.to_existing_atom(layer)
     severity_atom = String.to_existing_atom(severity)
@@ -139,11 +142,13 @@ defmodule PrismaticWeb.ChaosDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_layer", %{"layer" => layer}, socket) do
     {:noreply, assign(socket, :selected_layer, String.to_existing_atom(layer))}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_result", _params, socket) do
     {:noreply, assign(socket, :injection_result, nil)}
   end

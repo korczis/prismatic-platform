@@ -11,6 +11,7 @@ defmodule PrismaticClaude.Validator do
     task: "claude_schemas/task.schema.json"
   }
 
+  @spec validate_all(term()) :: :ok | {:error, term()}
   def validate_all(items) do
     errors =
       items

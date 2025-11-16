@@ -33,6 +33,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
   @mission_phases [:initialization, :carousel_setup, :telemetry_init, :pubsub_connect, :ready]
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, session, socket) do
     mission_id = generate_mission_id()
     authority = get_user_authority(session)
@@ -82,6 +83,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("carousel_next", _params, socket) do
     with_circuit_breaker(socket, :carousel_next, fn ->
       items = socket.assigns.carousel_items
@@ -110,6 +112,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("carousel_prev", _params, socket) do
     with_circuit_breaker(socket, :carousel_prev, fn ->
       items = socket.assigns.carousel_items
@@ -136,6 +139,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("carousel_goto", %{"index" => index}, socket) do
     with_circuit_breaker(socket, :carousel_goto, fn ->
       index = String.to_integer(index)
@@ -161,6 +165,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_auto_rotate", _params, socket) do
     new_state = not socket.assigns.auto_rotate
 
@@ -174,6 +179,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cta_click", %{"action" => action}, socket) do
     with_circuit_breaker(socket, :cta_click, fn ->
       emit_telemetry(:cta_interaction, socket, %{action: action})

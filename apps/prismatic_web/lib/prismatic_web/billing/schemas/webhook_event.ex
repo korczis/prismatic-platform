@@ -46,6 +46,7 @@ defmodule PrismaticWeb.Billing.WebhookEvent do
 
   Required fields: stripe_event_id, event_type, status
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(webhook_event, attrs) do
     webhook_event
     |> cast(attrs, [
@@ -65,6 +66,7 @@ defmodule PrismaticWeb.Billing.WebhookEvent do
   @doc """
   Changeset for marking a webhook event as processing.
   """
+  @spec processing_changeset(term()) :: term()
   def processing_changeset(webhook_event) do
     change(webhook_event, status: "processing", processed_at: DateTime.utc_now())
   end
@@ -72,6 +74,7 @@ defmodule PrismaticWeb.Billing.WebhookEvent do
   @doc """
   Changeset for marking a webhook event as successfully processed.
   """
+  @spec success_changeset(term(), term()) :: term()
   def success_changeset(webhook_event, duration_ms) do
     change(webhook_event, status: "success", processing_duration_ms: duration_ms, processed_at: DateTime.utc_now())
   end
@@ -79,6 +82,7 @@ defmodule PrismaticWeb.Billing.WebhookEvent do
   @doc """
   Changeset for marking a webhook event as failed.
   """
+  @spec failed_changeset(term(), term(), term()) :: term()
   def failed_changeset(webhook_event, error_message, duration_ms) do
     change(webhook_event,
       status: "failed",

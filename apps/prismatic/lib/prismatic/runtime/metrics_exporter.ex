@@ -63,6 +63,7 @@ defmodule Prismatic.Runtime.MetricsExporter do
   - `:port` - HTTP port (default: 9568)
   - `:path` - Metrics path (default: "/metrics")
   """
+  @spec start_prometheus_exporter(term()) :: {:ok, pid()} | {:error, term()}
   def start_prometheus_exporter(opts \\ []) do
     GenServer.start_link(__MODULE__, {:prometheus, opts}, name: PrometheusExporter)
   end
@@ -73,6 +74,7 @@ defmodule Prismatic.Runtime.MetricsExporter do
   Reads configuration from:
   - `config :prismatic, :statsd, host: "localhost", port: 8125`
   """
+  @spec start_statsd_exporter(term()) :: {:ok, pid()} | {:error, term()}
   def start_statsd_exporter(opts \\ []) do
     GenServer.start_link(__MODULE__, {:statsd, opts}, name: StatsDExporter)
   end
@@ -80,6 +82,7 @@ defmodule Prismatic.Runtime.MetricsExporter do
   @doc """
   Export current metrics as JSON string.
   """
+  @spec export_json() :: term()
   def export_json do
     metrics = Coordinator.get_metrics()
     Jason.encode!(format_metrics_for_json(metrics), pretty: true)
@@ -88,6 +91,7 @@ defmodule Prismatic.Runtime.MetricsExporter do
   @doc """
   Export current metrics as Prometheus text format.
   """
+  @spec export_prometheus() :: term()
   def export_prometheus do
     metrics = Coordinator.get_metrics()
     format_prometheus_text(metrics)
@@ -96,6 +100,7 @@ defmodule Prismatic.Runtime.MetricsExporter do
   @doc """
   Push current metrics to StatsD.
   """
+  @spec push_statsd(term()) :: term()
   def push_statsd(host \\ "localhost", port \\ 8125) do
     metrics = Coordinator.get_metrics()
     send_statsd_metrics(metrics, host, port)

@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Security.AuthorizationError do
   defexception [:message, :action, :resource]
 
   @impl true
+  @spec exception(term()) :: term()
   def exception(opts) do
     action = Keyword.get(opts, :action, "unknown")
     resource = Keyword.get(opts, :resource, "unknown")

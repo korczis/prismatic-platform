@@ -44,6 +44,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   @doc """
   Creates a new alert rule.
   """
+  @spec create_alert_rule(term()) :: {:ok, term()} | {:error, term()}
   def create_alert_rule(rule_params) do
     GenServer.call(__MODULE__, {:create_alert_rule, rule_params})
   end
@@ -51,6 +52,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   @doc """
   Updates an existing alert rule.
   """
+  @spec update_alert_rule(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_alert_rule(rule_id, rule_params) do
     GenServer.call(__MODULE__, {:update_alert_rule, rule_id, rule_params})
   end
@@ -58,6 +60,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   @doc """
   Deletes an alert rule.
   """
+  @spec delete_alert_rule(term()) :: :ok | {:error, term()}
   def delete_alert_rule(rule_id) do
     GenServer.call(__MODULE__, {:delete_alert_rule, rule_id})
   end
@@ -65,6 +68,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   @doc """
   Gets all alert rules.
   """
+  @spec list_alert_rules() :: list()
   def list_alert_rules do
     GenServer.call(__MODULE__, :list_alert_rules)
   end
@@ -72,6 +76,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   @doc """
   Gets all active alerts.
   """
+  @spec list_active_alerts() :: list()
   def list_active_alerts do
     GenServer.call(__MODULE__, :list_active_alerts)
   end
@@ -79,6 +84,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   @doc """
   Acknowledges an alert.
   """
+  @spec acknowledge_alert(term(), term()) :: term()
   def acknowledge_alert(alert_id, user_id) do
     GenServer.call(__MODULE__, {:acknowledge_alert, alert_id, user_id})
   end
@@ -86,6 +92,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   @doc """
   Resolves an alert.
   """
+  @spec resolve_alert(term(), term(), term()) :: term()
   def resolve_alert(alert_id, user_id, resolution_note \\ nil) do
     GenServer.call(__MODULE__, {:resolve_alert, alert_id, user_id, resolution_note})
   end
@@ -93,6 +100,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   @doc """
   Manually triggers an alert for testing.
   """
+  @spec trigger_test_alert(term(), term()) :: term()
   def trigger_test_alert(rule_id, test_value) do
     GenServer.cast(__MODULE__, {:trigger_test_alert, rule_id, test_value})
   end

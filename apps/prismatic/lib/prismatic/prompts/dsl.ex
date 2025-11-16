@@ -129,6 +129,7 @@ defmodule Prismatic.Prompts.DSL do
     get_prompt_clauses =
       Enum.map(prompts, fn {name, opts, content} ->
         quote do
+          @spec get_prompt(term()) :: {:ok, term()} | {:error, term()}
           def get_prompt(unquote(name)) do
             Prismatic.Prompts.DSL.build_prompt(
               unquote(calling_module),
@@ -146,6 +147,7 @@ defmodule Prismatic.Prompts.DSL do
 
       Returns list of prompt names as atoms.
       """
+      @spec list_prompts() :: list()
       def list_prompts do
         unquote(prompt_list)
       end
@@ -164,6 +166,7 @@ defmodule Prismatic.Prompts.DSL do
 
       Returns list of prompt structs.
       """
+      @spec all_prompts() :: list()
       def all_prompts do
         Enum.map(list_prompts(), fn name ->
           {:ok, prompt} = get_prompt(name)
@@ -198,6 +201,7 @@ defmodule Prismatic.Prompts.DSL do
   end
 
   @doc false
+  @spec build_prompt(term(), term(), term(), term()) :: term()
   def build_prompt(module, name, opts, content) do
     id = generate_prompt_id(module, name)
 
@@ -255,6 +259,7 @@ defmodule Prismatic.Prompts.DSL do
       "myapp_prompts_hello"
 
   """
+  @spec generate_prompt_id(term(), term()) :: term()
   def generate_prompt_id(module, name) do
     module_parts =
       module
@@ -268,6 +273,7 @@ defmodule Prismatic.Prompts.DSL do
   @doc """
   Parses parameter definitions from keyword list to param_def map.
   """
+  @spec parse_params(term()) :: term()
   def parse_params(params) when is_list(params) do
     params
     |> Enum.map(fn {param_name, param_opts} ->
@@ -348,6 +354,7 @@ defmodule Prismatic.Prompts.DSL do
       {:ok, "Hello World"}
 
   """
+  @spec render(term(), term()) :: term()
   def render(%Types.Prompt{} = prompt, params) when is_map(params) do
     with {:ok, validated_params} <- validate_params(prompt, params),
          {:ok, rendered} <- render_template(prompt.content, validated_params) do
@@ -358,6 +365,7 @@ defmodule Prismatic.Prompts.DSL do
   @doc """
   Validates parameters against prompt parameter definitions.
   """
+  @spec validate_params(term(), term()) :: :ok | {:error, term()}
   def validate_params(%Types.Prompt{} = prompt, params) when is_map(params) do
     errors = []
 
@@ -471,6 +479,7 @@ defmodule Prismatic.Prompts.DSL do
 
   Supports {{variable}} syntax for parameter interpolation.
   """
+  @spec render_template(term(), term()) :: term()
   def render_template(template, params) when is_binary(template) and is_map(params) do
     rendered =
       Regex.replace(~r/\{\{(\w+)\}\}/, template, fn _match, var_name ->

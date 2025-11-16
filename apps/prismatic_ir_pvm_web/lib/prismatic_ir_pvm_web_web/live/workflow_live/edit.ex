@@ -4,6 +4,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Edit do
   alias PrismaticIrPvm.Stores.CaseStore
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => id}, _session, socket) do
     tenant_id = socket.assigns.tenant_id
     workflow = CaseStore.get_case!(id, tenant_id)
@@ -15,6 +16,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Edit do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div>

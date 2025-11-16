@@ -99,6 +99,7 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
   slot :header, doc: "Optional header content"
   slot :footer, doc: "Optional footer content"
 
+  @spec chart_container(term()) :: term()
   def chart_container(assigns) do
     assigns = assign_defaults(assigns)
 

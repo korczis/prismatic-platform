@@ -23,6 +23,7 @@ defmodule PrismaticWeb.Billing do
 
   Returns `{:ok, subscription}` if found, `{:error, :not_found}` otherwise.
   """
+  @spec get_subscription_by_user(term()) :: {:ok, term()} | {:error, term()}
   def get_subscription_by_user(user_id) do
     case Repo.get_by(Subscription, user_id: user_id) do
       nil -> {:error, :not_found}
@@ -33,6 +34,7 @@ defmodule PrismaticWeb.Billing do
   @doc """
   Gets a subscription by Stripe subscription ID.
   """
+  @spec get_subscription_by_stripe_id(term()) :: {:ok, term()} | {:error, term()}
   def get_subscription_by_stripe_id(stripe_subscription_id) do
     case Repo.get_by(Subscription, stripe_subscription_id: stripe_subscription_id) do
       nil -> {:error, :not_found}
@@ -43,6 +45,7 @@ defmodule PrismaticWeb.Billing do
   @doc """
   Gets a subscription by Stripe customer ID.
   """
+  @spec get_subscription_by_customer_id(term()) :: {:ok, term()} | {:error, term()}
   def get_subscription_by_customer_id(stripe_customer_id) do
     case Repo.get_by(Subscription, stripe_customer_id: stripe_customer_id) do
       nil -> {:error, :not_found}
@@ -53,6 +56,7 @@ defmodule PrismaticWeb.Billing do
   @doc """
   Creates a new subscription.
   """
+  @spec create_subscription(term()) :: {:ok, term()} | {:error, term()}
   def create_subscription(attrs \\ %{}) do
     %Subscription{}
     |> Subscription.create_changeset(attrs)
@@ -62,6 +66,7 @@ defmodule PrismaticWeb.Billing do
   @doc """
   Updates a subscription.
   """
+  @spec update_subscription(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_subscription(%Subscription{} = subscription, attrs) do
     subscription
     |> Subscription.update_changeset(attrs)
@@ -71,6 +76,7 @@ defmodule PrismaticWeb.Billing do
   @doc """
   Deletes a subscription.
   """
+  @spec delete_subscription(term()) :: :ok | {:error, term()}
   def delete_subscription(%Subscription{} = subscription) do
     Repo.delete(subscription)
   end
@@ -113,6 +119,7 @@ defmodule PrismaticWeb.Billing do
 
   Note: Enterprise tier has max_investigations = 999,999 which is treated as unlimited.
   """
+  @spec check_investigation_limit(term(), term()) :: term()
   def check_investigation_limit(user_id, current_count) do
     case get_subscription_by_user(user_id) do
       {:ok, %Subscription{max_investigations: limit}} when limit >= 999_999 ->
@@ -133,6 +140,7 @@ defmodule PrismaticWeb.Billing do
   @doc """
   Gets all active subscriptions.
   """
+  @spec list_active_subscriptions() :: list()
   def list_active_subscriptions do
     Subscription
     |> where([s], s.status in ["trialing", "active"])
@@ -144,6 +152,7 @@ defmodule PrismaticWeb.Billing do
 
   Returns subscriptions with trial ending in the next `days` days.
   """
+  @spec list_expiring_trials(term()) :: list()
   def list_expiring_trials(days \\ 3) do
     cutoff_date = DateTime.add(DateTime.utc_now(), days * 24 * 3600, :second)
     now = DateTime.utc_now()
@@ -158,6 +167,7 @@ defmodule PrismaticWeb.Billing do
   @doc """
   Gets subscriptions with payment issues.
   """
+  @spec list_subscriptions_with_payment_issues() :: list()
   def list_subscriptions_with_payment_issues do
     Subscription
     |> where([s], s.status in ["past_due", "incomplete"])
@@ -180,6 +190,7 @@ defmodule PrismaticWeb.Billing do
       iex> create_stripe_customer(tenant, user, %{tier: "professional"})
       {:ok, {%Stripe.Customer{}, %Subscription{}}}
   """
+  @spec create_stripe_customer(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_stripe_customer(tenant, user, attrs \\ %{}) do
     with {:ok, stripe_customer} <-
            Stripe.Customer.create(%{
@@ -221,6 +232,7 @@ defmodule PrismaticWeb.Billing do
       iex> create_stripe_subscription("cus_123", subscription, %{tier: :professional, trial_days: 14})
       {:ok, %Stripe.Subscription{}}
   """
+  @spec create_stripe_subscription(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_stripe_subscription(stripe_customer_id, local_subscription, opts \\ %{}) do
     tier = opts[:tier] || :professional
     billing_interval = opts[:billing_interval] || "monthly"
@@ -281,6 +293,7 @@ defmodule PrismaticWeb.Billing do
       iex> attach_payment_method("pm_123", "cus_456", %{set_as_default: true})
       {:ok, %Stripe.PaymentMethod{}}
   """
+  @spec attach_payment_method(term(), term(), term()) :: term()
   def attach_payment_method(payment_method_id, stripe_customer_id, opts \\ %{}) do
     set_as_default = Map.get(opts, :set_as_default, true)
 
@@ -316,6 +329,7 @@ defmodule PrismaticWeb.Billing do
 
   Fetches the latest subscription data from Stripe and updates the local record.
   """
+  @spec sync_subscription_from_stripe(term()) :: term()
   def sync_subscription_from_stripe(subscription_id) do
     with {:ok, subscription} <- get_subscription_by_stripe_id(subscription_id),
          {:ok, stripe_sub} <- Stripe.Subscription.retrieve(subscription_id),
@@ -332,6 +346,7 @@ defmodule PrismaticWeb.Billing do
   @doc """
   Cancels a subscription at period end.
   """
+  @spec cancel_subscription_at_period_end(term()) :: term()
   def cancel_subscription_at_period_end(%Subscription{} = subscription) do
     with {:ok, _stripe_sub} <-
            Stripe.Subscription.update(
@@ -347,6 +362,7 @@ defmodule PrismaticWeb.Billing do
   @doc """
   Immediately cancels a subscription.
   """
+  @spec cancel_subscription_immediately(term()) :: term()
   def cancel_subscription_immediately(%Subscription{} = subscription) do
     with {:ok, _stripe_sub} <-
            Stripe.Subscription.cancel(subscription.stripe_subscription_id) do
@@ -360,6 +376,7 @@ defmodule PrismaticWeb.Billing do
   @doc """
   Gets subscription by tenant ID.
   """
+  @spec get_subscription_by_tenant(term()) :: {:ok, term()} | {:error, term()}
   def get_subscription_by_tenant(tenant_id) do
     case Repo.get_by(Subscription, tenant_id: tenant_id) do
       nil -> {:error, :not_found}
@@ -370,6 +387,7 @@ defmodule PrismaticWeb.Billing do
   @doc """
   Lists invoices for a tenant.
   """
+  @spec list_invoices_by_tenant(term(), term()) :: list()
   def list_invoices_by_tenant(tenant_id, opts \\ []) do
     limit = Keyword.get(opts, :limit, 50)
 
@@ -385,6 +403,7 @@ defmodule PrismaticWeb.Billing do
   @doc """
   Lists payment methods for a tenant.
   """
+  @spec list_payment_methods(term()) :: list()
   def list_payment_methods(tenant_id) do
     Repo.all(
       from(pm in PrismaticWeb.Billing.Schemas.PaymentMethod,
@@ -397,6 +416,7 @@ defmodule PrismaticWeb.Billing do
   @doc """
   Creates a payment event record.
   """
+  @spec create_payment_event(term()) :: {:ok, term()} | {:error, term()}
   def create_payment_event(attrs \\ %{}) do
     %PaymentEvent{}
     |> PaymentEvent.changeset(attrs)
@@ -406,6 +426,7 @@ defmodule PrismaticWeb.Billing do
   @doc """
   Creates an access revocation record.
   """
+  @spec create_access_revocation(term()) :: {:ok, term()} | {:error, term()}
   def create_access_revocation(attrs \\ %{}) do
     # For now, return success with a mock ID
     # In production, this would create a real database record
@@ -423,6 +444,7 @@ defmodule PrismaticWeb.Billing do
   @doc """
   Upgrades subscription to new tier.
   """
+  @spec upgrade_subscription(term(), term()) :: term()
   def upgrade_subscription(%Subscription{} = subscription, new_tier) do
     with {:ok, _stripe_sub} <-
            Stripe.Subscription.update(subscription.stripe_subscription_id, %{

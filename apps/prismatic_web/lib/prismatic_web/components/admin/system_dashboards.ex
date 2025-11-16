@@ -26,6 +26,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
   attr :system_health, :map, required: true
   attr :recent_activity, :list, required: true
 
+  @spec overview_dashboard(term()) :: term()
   def overview_dashboard(assigns) do
     ~H"""
     <div class="p-8 space-y-8">
@@ -151,6 +152,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
   attr :societies, :list, required: true
   attr :coordination_status, :map, required: true
 
+  @spec agents_management(term()) :: term()
   def agents_management(assigns) do
     ~H"""
     <div class="p-8 space-y-8">
@@ -241,6 +243,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
   attr :inference_activity, :list, required: true
   attr :coherence_metrics, :map, required: true
 
+  @spec reasoning_visualization(term()) :: term()
   def reasoning_visualization(assigns) do
     ~H"""
     <div class="p-8 space-y-8">
@@ -346,6 +349,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
   attr :topics, :list, required: true
   attr :recent_activity, :list, required: true
 
+  @spec blackboard_introspection(term()) :: term()
   def blackboard_introspection(assigns) do
     ~H"""
     <div class="p-8 space-y-8">
@@ -471,6 +475,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
   attr :results, :list, required: true
   attr :query, :string, required: true
 
+  @spec search_results(term()) :: term()
   def search_results(assigns) do
     ~H"""
     <div class="p-8">
@@ -512,6 +517,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
   attr :migration_status, :map, required: true
   attr :performance_metrics, :map, required: true
 
+  @spec storage_visualization(term()) :: term()
   def storage_visualization(assigns) do
     ~H"""
     <div class="p-8 space-y-8">
@@ -637,6 +643,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
   attr :todo_metrics, :map, required: true
   attr :performance_profiles, :list, required: true
 
+  @spec quality_operations(term()) :: term()
   def quality_operations(assigns) do
     ~H"""
     <div class="p-8 space-y-8">
@@ -768,6 +775,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
   attr :feature_flags, :map, required: true
   attr :environment_vars, :map, required: true
 
+  @spec configuration_management(term()) :: term()
   def configuration_management(assigns) do
     ~H"""
     <div class="p-8 space-y-8">

@@ -89,6 +89,7 @@ defmodule PrismaticWeb.Schemas.LlmSocieties do
   @doc """
   Creates a new society.
   """
+  @spec create_society(term()) :: {:ok, term()} | {:error, term()}
   def create_society(attrs \\ %{}) do
     %__MODULE__{}
     |> changeset(attrs)
@@ -98,6 +99,7 @@ defmodule PrismaticWeb.Schemas.LlmSocieties do
   @doc """
   Updates an existing society.
   """
+  @spec update_society(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_society(%__MODULE__{} = society, attrs) do
     society
     |> changeset(attrs)
@@ -107,6 +109,7 @@ defmodule PrismaticWeb.Schemas.LlmSocieties do
   @doc """
   Soft deletes a society by marking it as inactive.
   """
+  @spec delete_society(term()) :: :ok | {:error, term()}
   def delete_society(%__MODULE__{} = society) do
     society
     |> changeset(%{is_active: false})
@@ -123,6 +126,7 @@ defmodule PrismaticWeb.Schemas.LlmSocieties do
   @doc """
   Lists all active societies.
   """
+  @spec list_active_societies() :: list()
   def list_active_societies do
     import Ecto.Query
 

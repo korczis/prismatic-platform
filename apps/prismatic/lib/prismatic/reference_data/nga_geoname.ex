@@ -158,6 +158,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
 
   Automatically creates PostGIS POINT geometry from lat/lon.
   """
+  @spec changeset(term()) :: term()
   def changeset(geoname \\ %NgaGeoname{}, attrs) do
     geoname
     |> cast(attrs, [
@@ -223,6 +224,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
   @doc """
   Base query with common preloads and filters.
   """
+  @spec base_query() :: term()
   def base_query do
     from g in NgaGeoname, as: :geoname
   end
@@ -230,6 +232,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
   @doc """
   Filter by country code (uses indexed column).
   """
+  @spec by_country(term()) :: term()
   def by_country(query \\ base_query(), country_code) do
     from g in query,
       where: g.country_code == ^country_code
@@ -252,6 +255,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
       by_admin_hierarchy(country_code: "CZ", admin1_code: "10")
       by_admin_hierarchy(country_code: "US", admin1_code: "CA", admin2_code: "075")
   """
+  @spec by_admin_hierarchy(term()) :: term()
   def by_admin_hierarchy(query \\ base_query(), opts) do
     query
     |> filter_if_present(:country_code, opts[:country_code])
@@ -265,6 +269,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
   Filter places with population above threshold.
   Uses partial index for optimal performance.
   """
+  @spec with_min_population(term()) :: term()
   def with_min_population(query \\ base_query(), min_population) do
     from g in query,
       where: not is_nil(g.population) and g.population >= ^min_population
@@ -274,6 +279,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
   Filter major cities (population > 100k).
   Uses dedicated partial index.
   """
+  @spec major_cities(term()) :: term()
   def major_cities(query \\ base_query()) do
     from g in query,
       where: g.feature_class == :P and g.population > 100_000
@@ -282,6 +288,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
   @doc """
   Order by population descending (most populous first).
   """
+  @spec order_by_population(term()) :: term()
   def order_by_population(query \\ base_query()) do
     from g in query,
       order_by: [desc_nulls_last: g.population]
@@ -327,6 +334,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
   - Sub-second response for 4M+ records
   - Distance calculated using geography type (haversine formula)
   """
+  @spec find_nearest(term(), term(), term()) :: term() | nil
   def find_nearest(lat, lon, opts \\ []) do
     max_distance_km = Keyword.get(opts, :max_distance_km, 100)
     limit_count = Keyword.get(opts, :limit, 10)
@@ -396,6 +404,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
   - Efficient for rectangular regions
   - Consider pagination for large result sets
   """
+  @spec in_bounding_box(term(), term(), term(), term(), term()) :: term()
   def in_bounding_box(min_lat, min_lon, max_lat, max_lon, opts \\ []) do
     feature_class = Keyword.get(opts, :feature_class)
     limit_count = Keyword.get(opts, :limit, 1000)
@@ -425,6 +434,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
       distance_between(prague_id, berlin_id)
       # => 280.5  (km)
   """
+  @spec distance_between(term(), term()) :: term()
   def distance_between(id1, id2) do
     query =
       from g1 in base_query(),
@@ -460,6 +470,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
   Uses ST_DWithin with geography type for accurate distance calculation.
   Spatial index optimization applies.
   """
+  @spec within_radius(term(), term(), term(), term()) :: term()
   def within_radius(lat, lon, radius_km, opts \\ []) do
     feature_class = Keyword.get(opts, :feature_class)
     min_population = Keyword.get(opts, :min_population)
@@ -543,6 +554,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
   - Sub-second for 4M+ records
   - Similarity scoring for ranking
   """
+  @spec search_by_name(term(), term()) :: term()
   def search_by_name(search_term, opts \\ []) do
     limit_count = Keyword.get(opts, :limit, 20)
     country_code = Keyword.get(opts, :country_code)
@@ -605,6 +617,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
       # Search with phrase
       fulltext_search("san francisco bay area", limit: 5)
   """
+  @spec fulltext_search(term(), term()) :: term()
   def fulltext_search(search_terms, opts \\ []) do
     limit_count = Keyword.get(opts, :limit, 20)
     country_code = Keyword.get(opts, :country_code)
@@ -667,6 +680,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
       |> Flow.map(&enrich_with_weather/1)
       |> Flow.into(external_db_sink)
   """
+  @spec stream_all(term()) :: term()
   def stream_all(opts \\ []) do
     batch_size = Keyword.get(opts, :batch_size, 1000)
 
@@ -699,6 +713,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
   - Skips validation (ensure data quality upstream)
   - Triggers still fire (search_vector auto-updated)
   """
+  @spec bulk_insert(term(), term()) :: term()
   def bulk_insert(records, opts \\ []) do
     Repo.insert_all(NgaGeoname, records, opts)
   end
@@ -715,6 +730,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
         on_conflict: {:replace, [:name, :population, :updated_at]}
       )
   """
+  @spec upsert(term(), term()) :: term()
   def upsert(records, opts \\ []) do
     default_opts = [
       on_conflict: {:replace_all_except, [:id, :inserted_at]},
@@ -738,6 +754,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
       # Refresh after importing new data
       NgaGeoname.refresh_statistics()
   """
+  @spec refresh_statistics() :: term()
   def refresh_statistics do
     Repo.query!("SELECT nga_refresh_country_stats()")
     :ok
@@ -756,6 +773,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
       #   ...
       # ]
   """
+  @spec country_statistics() :: term()
   def country_statistics do
     query = """
     SELECT
@@ -792,6 +810,7 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
 
   Run after bulk imports for optimal query performance.
   """
+  @spec analyze_table() :: term()
   def analyze_table do
     Repo.query!("ANALYZE nga_geonames")
     :ok

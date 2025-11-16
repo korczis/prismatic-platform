@@ -19,6 +19,7 @@ defmodule PrismaticWeb.PromptIdeLive do
   # ============================================================================
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Subscribe to SSE events if execution is active
     if connected?(socket) do
@@ -34,6 +35,7 @@ defmodule PrismaticWeb.PromptIdeLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"execution_id" => execution_id}, _uri, socket) do
     # Load existing execution for replay/continuation
     {:noreply,
@@ -42,6 +44,7 @@ defmodule PrismaticWeb.PromptIdeLive do
      |> push_event("scroll_to_execution", %{id: execution_id})}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
@@ -51,6 +54,7 @@ defmodule PrismaticWeb.PromptIdeLive do
   # ============================================================================
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("prompt_changed", %{"content" => content}, socket) do
     {:noreply,
      socket
@@ -59,6 +63,7 @@ defmodule PrismaticWeb.PromptIdeLive do
      |> maybe_auto_save()}
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("attach_context", %{"type" => type, "id" => id}, socket) do
     attachment = fetch_context_attachment(type, id)
 
@@ -68,6 +73,7 @@ defmodule PrismaticWeb.PromptIdeLive do
      |> put_flash(:info, "Attached #{type}: #{attachment.name}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("detach_context", %{"id" => id}, socket) do
     {:noreply,
      socket
@@ -79,6 +85,7 @@ defmodule PrismaticWeb.PromptIdeLive do
   # Event Handlers - Execution Control
   # ============================================================================
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("analyze_plan", _params, socket) do
     # Dry-run analysis without execution
     Logger.info("Starting plan analysis for prompt: #{socket.assigns.prompt.name}")
@@ -105,6 +112,7 @@ defmodule PrismaticWeb.PromptIdeLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_prompt", _params, socket) do
     # Start execution and begin SSE stream consumption
     Logger.info("Executing prompt: #{socket.assigns.prompt.name}")
@@ -144,6 +152,7 @@ defmodule PrismaticWeb.PromptIdeLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_execution", _params, socket) do
     # Wrap in try-rescue to make both success and error clauses reachable
     result =
@@ -169,6 +178,7 @@ defmodule PrismaticWeb.PromptIdeLive do
   # Event Handlers - LLM Runtime Control (K1: UI Placeholders)
   # ============================================================================
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_runtime", %{"value" => runtime}, socket) do
     # K2: Gateway integration - Fetch models for selected runtime
     runtime_atom = String.to_existing_atom(runtime)
@@ -190,6 +200,7 @@ defmodule PrismaticWeb.PromptIdeLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_model", %{"value" => model_id}, socket) do
     # K1: Placeholder - Backend integration in K2
     {:noreply,
@@ -198,6 +209,7 @@ defmodule PrismaticWeb.PromptIdeLive do
      |> put_flash(:info, "Model selected: #{model_id}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("stop_stream", _params, socket) do
     # K1: Placeholder - Backend integration in K2
     {:noreply,
@@ -206,6 +218,7 @@ defmodule PrismaticWeb.PromptIdeLive do
      |> put_flash(:warning, "Stream stopped")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_health", _params, socket) do
     # K2: Gateway integration - Get real health status from all runtimes
     health_status = Gateway.get_all_health_status()
@@ -219,6 +232,7 @@ defmodule PrismaticWeb.PromptIdeLive do
      |> put_flash(:info, "Health check complete: #{healthy_count}/3 runtimes healthy")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("dismiss_banner", _params, socket) do
     # K1: Dismiss fallback banner
     {:noreply, assign(socket, :fallback_banner, nil)}
@@ -228,6 +242,7 @@ defmodule PrismaticWeb.PromptIdeLive do
   # Event Handlers - UI State
   # ============================================================================
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_panel", %{"panel" => panel}, socket) do
     {:noreply,
      update(socket, :ui_state, fn ui ->
@@ -237,6 +252,7 @@ defmodule PrismaticWeb.PromptIdeLive do
      end)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_right_panel", %{"panel" => panel}, socket) do
     # ARCHER SUPREME SECURITY: Validate UI panel before atom conversion
     case PrismaticWeb.Security.UIPanelValidator.validate(panel) do
@@ -249,6 +265,7 @@ defmodule PrismaticWeb.PromptIdeLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_timeline", _params, socket) do
     {:noreply,
      socket
@@ -256,6 +273,7 @@ defmodule PrismaticWeb.PromptIdeLive do
      |> push_event("timeline_toggle", %{visible: !socket.assigns.ui_state.timeline_visible})}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("command_palette_open", _params, socket) do
     {:noreply,
      socket
@@ -263,6 +281,7 @@ defmodule PrismaticWeb.PromptIdeLive do
      |> push_event("focus_command_palette", %{})}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("command_palette_close", _params, socket) do
     {:noreply, assign(socket, :command_palette_open, false)}
   end
@@ -271,6 +290,7 @@ defmodule PrismaticWeb.PromptIdeLive do
   # Event Handlers - Timeline & Replay
   # ============================================================================
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("timeline_select", %{"execution_id" => id}, socket) do
     {:noreply,
      socket
@@ -278,6 +298,7 @@ defmodule PrismaticWeb.PromptIdeLive do
      |> push_patch(to: ~p"/prompt-ide?execution_id=#{id}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("replay_step", %{"step_index" => index}, socket) do
     step = Enum.at(socket.assigns.execution.steps, String.to_integer(index))
 
@@ -367,6 +388,7 @@ defmodule PrismaticWeb.PromptIdeLive do
     Review this Elixir code for best practices and suggest improvements:
 
     ```elixir
+    @spec calculate_total(term()) :: term()
     def calculate_total(items) do
       Enum.reduce(items, 0, fn item, acc -> acc + item.price end)
     end

@@ -20,6 +20,7 @@ defmodule PrismaticWeb.MCP.Auth do
         plug :authenticate_mcp when action in [:secure_action]
         plug :authorize_mcp_exec when action in [:exec_action]
 
+        @spec secure_action(term(), term()) :: term()
         def secure_action(conn, _params) do
           # conn.assigns[:mcp_user] available here
           json(conn, %{user: conn.assigns[:mcp_user]})
@@ -46,6 +47,7 @@ defmodule PrismaticWeb.MCP.Auth do
       config :prismatic, :mcp,
         enabled: true
   """
+  @spec ensure_mcp_enabled(term(), term()) :: term()
   def ensure_mcp_enabled(conn, _opts) do
     if Application.get_env(:prismatic, :mcp)[:enabled] do
       conn
@@ -73,6 +75,7 @@ defmodule PrismaticWeb.MCP.Auth do
         rate_limit_max_requests: 120,  # requests per minute
         require_auth: true
   """
+  @spec rate_limit_mcp(term(), term()) :: term()
   def rate_limit_mcp(conn, _opts) do
     # Bypass rate limiting in test environment when configured
     env = System.get_env("MIX_ENV") || "dev"
@@ -151,6 +154,7 @@ defmodule PrismaticWeb.MCP.Auth do
   On successful authentication, assigns:
   - `conn.assigns[:mcp_user]` - User information map
   """
+  @spec authenticate_mcp(term(), term()) :: term()
   def authenticate_mcp(conn, _opts) do
     require_auth = Application.get_env(:prismatic, :mcp)[:require_auth]
 
@@ -185,6 +189,7 @@ defmodule PrismaticWeb.MCP.Auth do
 
   - `conn.assigns[:mcp_user]` - Set by `authenticate_mcp/2`
   """
+  @spec authorize_mcp_exec(term(), term()) :: term()
   def authorize_mcp_exec(conn, _opts) do
     require_auth = Application.get_env(:prismatic, :mcp)[:require_auth]
 
@@ -222,6 +227,7 @@ defmodule PrismaticWeb.MCP.Auth do
         user: %{id: "user_123", email: "user@example.com"}
       }
   """
+  @spec get_caller_info(term()) :: {:ok, term()} | {:error, term()}
   def get_caller_info(conn) do
     %{
       ip: conn.remote_ip |> :inet.ntoa() |> to_string(),

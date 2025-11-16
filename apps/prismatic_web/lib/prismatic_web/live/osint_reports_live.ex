@@ -5,6 +5,7 @@ defmodule PrismaticWeb.OsintReportsLive do
   alias PrismaticWeb.Contexts.Osint
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -20,6 +21,7 @@ defmodule PrismaticWeb.OsintReportsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
@@ -47,6 +49,7 @@ defmodule PrismaticWeb.OsintReportsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"search" => %{"query" => query}}, socket) do
     socket =
       socket
@@ -57,6 +60,7 @@ defmodule PrismaticWeb.OsintReportsLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_type", %{"type" => type}, socket) do
     socket =
       socket
@@ -67,6 +71,7 @@ defmodule PrismaticWeb.OsintReportsLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_status", %{"status" => status}, socket) do
     socket =
       socket
@@ -77,6 +82,7 @@ defmodule PrismaticWeb.OsintReportsLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("delete_report", %{"id" => id}, socket) do
     case Osint.delete_report(id) do
       {:ok, _report} ->
@@ -93,6 +99,7 @@ defmodule PrismaticWeb.OsintReportsLive do
     end
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("export_report", %{"id" => id, "format" => format}, socket) do
     # PLAT-340: Implement export functionality ✅
     # Note: This is a placeholder implementation showing the export flow structure
@@ -134,6 +141,7 @@ defmodule PrismaticWeb.OsintReportsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(%{live_action: :index} = assigns) do
     ~H"""
     <div class="p-6">
@@ -355,6 +363,7 @@ defmodule PrismaticWeb.OsintReportsLive do
     """
   end
 
+  @spec render(term()) :: term()
   def render(%{live_action: :show} = assigns) do
     ~H"""
     <div class="p-6">
@@ -502,6 +511,7 @@ defmodule PrismaticWeb.OsintReportsLive do
     """
   end
 
+  @spec render(term()) :: term()
   def render(%{live_action: :edit} = assigns) do
     ~H"""
     <div class="p-6">

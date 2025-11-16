@@ -63,6 +63,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
   @doc """
   Start the rate limiter GenServer.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end

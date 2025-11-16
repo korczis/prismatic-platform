@@ -17,6 +17,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     user_id = get_user_id(socket)
     session_id = get_session_id(socket)
@@ -67,11 +68,13 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_prompt", %{"prompt" => prompt_params}, socket) do
     user_id = get_user_id(socket)
 
@@ -129,11 +132,13 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("client_changed", %{"client" => client}, socket) do
     {:noreply, assign(socket, :selected_client, client)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("replay_run", %{"run_id" => run_id}, socket) do
     case Repo.get(PromptRun, run_id) do
       nil ->
@@ -151,6 +156,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_output", _params, socket) do
     {:noreply,
      socket
@@ -160,6 +166,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
   end
 
   # K1: LLM Runtime Control Event Handlers (UI Placeholders)
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_runtime", %{"value" => runtime}, socket) do
     # K1: Placeholder - Backend integration in K2
     runtime_atom = String.to_existing_atom(runtime)
@@ -170,6 +177,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
      |> put_flash(:info, "Runtime selected: #{runtime}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_model", %{"value" => model_id}, socket) do
     # K1: Placeholder - Backend integration in K2
     {:noreply,
@@ -178,6 +186,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
      |> put_flash(:info, "Model selected: #{model_id}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("stop_stream", _params, socket) do
     # K1: Placeholder - Backend integration in K2
     {:noreply,
@@ -186,6 +195,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
      |> put_flash(:warning, "Stream stopped")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_health", _params, socket) do
     # K1: Placeholder - Backend integration in K2
     {:noreply,
@@ -194,6 +204,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
      |> put_flash(:info, "Health check initiated")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("dismiss_banner", _params, socket) do
     # K1: Dismiss fallback banner
     {:noreply, assign(socket, :fallback_banner, nil)}
@@ -313,6 +324,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
   ## Template
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="max-w-7xl mx-auto p-6 space-y-6">

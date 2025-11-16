@@ -5,6 +5,7 @@ defmodule PrismaticWeb.LegalComplianceLive do
   import PrismaticWeb.Components.PageHeader
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -14,6 +15,7 @@ defmodule PrismaticWeb.LegalComplianceLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
@@ -25,6 +27,7 @@ defmodule PrismaticWeb.LegalComplianceLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <.page_header title={@page_title} subtitle={@page_subtitle} />
@@ -222,6 +225,7 @@ defmodule PrismaticWeb.LegalComplianceLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_by_status", %{"value" => status}, socket) do
     filters = Map.put(socket.assigns.filters, :status, status)
     items = filter_items(get_compliance_items(), filters)
@@ -232,6 +236,7 @@ defmodule PrismaticWeb.LegalComplianceLive do
      |> assign(:compliance_items, items)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_by_category", %{"value" => category}, socket) do
     filters = Map.put(socket.assigns.filters, :category, category)
     items = filter_items(get_compliance_items(), filters)
@@ -242,6 +247,7 @@ defmodule PrismaticWeb.LegalComplianceLive do
      |> assign(:compliance_items, items)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("view_details", %{"id" => item_id}, socket) do
     {:noreply, push_navigate(socket, to: ~p"/legal/compliance/#{item_id}")}
   end

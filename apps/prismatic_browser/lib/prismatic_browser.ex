@@ -49,6 +49,7 @@ defmodule PrismaticBrowser do
   """
   @spec search_company(String.t(), keyword()) ::
           {:ok, map()} | {:error, term()}
+  @spec search_company(term(), term()) :: term()
   def search_company(company_name, opts \\ []) do
     BrowserPool.execute(fn session ->
       JusticeCz.search_company(session, company_name, opts)
@@ -68,6 +69,7 @@ defmodule PrismaticBrowser do
   """
   @spec search_person(String.t(), String.t(), keyword()) ::
           {:ok, list(map())} | {:error, term()}
+  @spec search_person(term(), term(), term()) :: term()
   def search_person(first_name, last_name, opts \\ []) do
     BrowserPool.execute(fn session ->
       JusticeCz.search_person(session, first_name, last_name, opts)
@@ -88,6 +90,7 @@ defmodule PrismaticBrowser do
   """
   @spec search_legal_proceedings(keyword()) ::
           {:ok, list(map())} | {:error, term()}
+  @spec search_legal_proceedings(term()) :: term()
   def search_legal_proceedings(opts) do
     BrowserPool.execute(fn session ->
       InfoSoudCz.search_proceedings(session, opts)
@@ -108,6 +111,7 @@ defmodule PrismaticBrowser do
   """
   @spec search_properties(keyword()) ::
           {:ok, list(map())} | {:error, term()}
+  @spec search_properties(term()) :: term()
   def search_properties(opts) do
     BrowserPool.execute(fn session ->
       CUZK.search_properties(session, opts)
@@ -126,6 +130,7 @@ defmodule PrismaticBrowser do
   """
   @spec search_trade_register(String.t(), keyword()) ::
           {:ok, map()} | {:error, term()}
+  @spec search_trade_register(term(), term()) :: term()
   def search_trade_register(ico, opts \\ []) do
     BrowserPool.execute(fn session ->
       RZP.search_by_ico(session, ico, opts)
@@ -144,6 +149,7 @@ defmodule PrismaticBrowser do
   """
   @spec download_financial_statements(String.t(), keyword()) ::
           {:ok, list(map())} | {:error, term()}
+  @spec download_financial_statements(term(), term()) :: term()
   def download_financial_statements(ico, opts \\ []) do
     BrowserPool.execute(fn session ->
       JusticeCz.download_financial_statements(session, ico, opts)

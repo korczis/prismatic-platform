@@ -39,6 +39,7 @@ defmodule Prismatic.Agents.Behaviour do
         end
 
         @impl true
+        @spec handle_task(term(), term()) :: term()
         def handle_task(task, state) do
           result = analyze_data(task.payload)
           new_state = update_in(state, [:tasks_completed], &(&1 + 1))
@@ -46,11 +47,13 @@ defmodule Prismatic.Agents.Behaviour do
         end
 
         @impl true
+        @spec get_capabilities() :: {:ok, term()} | {:error, term()}
         def get_capabilities do
           ["data_analysis", "statistics", "visualization"]
         end
 
         @impl true
+        @spec health_check(term()) :: term()
         def health_check(state) do
           {:ok, %{
             status: :healthy,

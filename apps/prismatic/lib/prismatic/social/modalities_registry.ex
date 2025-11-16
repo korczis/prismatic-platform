@@ -272,6 +272,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
   @doc """
   Get all epistemic modalities (information processing + knowledge representation).
   """
+  @spec epistemic_modalities() :: term()
   def epistemic_modalities do
     Map.merge(@epistemic_information_processing, @epistemic_knowledge_representation)
   end
@@ -485,6 +486,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
   @doc """
   Get all communicative modalities (transmission + reception).
   """
+  @spec communicative_modalities() :: term()
   def communicative_modalities do
     Map.merge(@communicative_transmission, @communicative_reception)
   end
@@ -690,6 +692,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
   @doc """
   Get all relational modalities (connection + conflict).
   """
+  @spec relational_modalities() :: term()
   def relational_modalities do
     Map.merge(@relational_connection, @relational_conflict)
   end
@@ -899,6 +902,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
   @doc """
   Get all transformative modalities (change + design).
   """
+  @spec transformative_modalities() :: term()
   def transformative_modalities do
     Map.merge(@transformative_change, @transformative_design)
   end
@@ -1124,6 +1128,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
   @doc """
   Get all crisis intervention modalities (stabilization + trauma-informed).
   """
+  @spec crisis_intervention_modalities() :: term()
   def crisis_intervention_modalities do
     Map.merge(@crisis_stabilization, @crisis_trauma_informed)
   end
@@ -1361,6 +1366,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
   @doc """
   Get all epistemological recovery modalities (repair + preventive).
   """
+  @spec epistemological_recovery_modalities() :: term()
   def epistemological_recovery_modalities do
     Map.merge(@epistemic_repair, @epistemic_preventive)
   end
@@ -1590,6 +1596,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
   @doc """
   Get all intercultural communication modalities (translation + bridging).
   """
+  @spec intercultural_communication_modalities() :: term()
   def intercultural_communication_modalities do
     Map.merge(@intercultural_translation, @intercultural_bridging)
   end
@@ -1807,6 +1814,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
   @doc """
   Get all organizational communication modalities (structural + cultural).
   """
+  @spec organizational_communication_modalities() :: term()
   def organizational_communication_modalities do
     Map.merge(@organizational_structural, @organizational_cultural)
   end
@@ -2024,6 +2032,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
   @doc """
   Get all ethical deliberation modalities (analysis + application).
   """
+  @spec ethical_deliberation_modalities() :: term()
   def ethical_deliberation_modalities do
     Map.merge(@ethical_analysis, @ethical_application)
   end
@@ -2237,6 +2246,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
   @doc """
   Get all meta-system operations modalities (analysis + design).
   """
+  @spec meta_system_operations_modalities() :: term()
   def meta_system_operations_modalities do
     Map.merge(@meta_analysis, @meta_design)
   end
@@ -2280,6 +2290,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       # Count modalities
       total = ModalitiesRegistry.total_count()  # => 200
   """
+  @spec all_modalities() :: list()
   def all_modalities do
     %{
       # Core Operational Dimensions (IDs 1-80)
@@ -2311,6 +2322,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
         ...
       }
   """
+  @spec get_modality(term()) :: {:ok, term()} | {:error, term()}
   def get_modality(modality_name) when is_atom(modality_name) do
     all_modalities()
     |> Enum.flat_map(fn {_dimension, modalities} -> Map.to_list(modalities) end)
@@ -2333,6 +2345,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
         ...
       }
   """
+  @spec get_modality_by_id(term()) :: {:ok, term()} | {:error, term()}
   def get_modality_by_id(id) when is_integer(id) do
     all_modalities()
     |> Enum.flat_map(fn {_dimension, modalities} -> Map.values(modalities) end)
@@ -2347,6 +2360,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       iex> ModalitiesRegistry.modalities_by_dimension(:epistemic)
       %{deconstruct: %{...}, analyze: %{...}, ...}
   """
+  @spec modalities_by_dimension(term()) :: term()
   def modalities_by_dimension(dimension) when is_atom(dimension) do
     Map.get(all_modalities(), dimension, %{})
   end
@@ -2359,6 +2373,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       iex> ModalitiesRegistry.search_modalities("translation")
       [%{name: "Translate", ...}, %{name: "Cultural Translation", ...}]
   """
+  @spec search_modalities(term()) :: term()
   def search_modalities(keyword) when is_binary(keyword) do
     keyword_lower = String.downcase(keyword)
 
@@ -2387,6 +2402,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
         transformative: 20
       }
   """
+  @spec count_by_dimension() :: non_neg_integer()
   def count_by_dimension do
     all_modalities()
     |> Enum.map(fn {dimension, modalities} ->
@@ -2403,6 +2419,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       iex> ModalitiesRegistry.total_count()
       200
   """
+  @spec total_count() :: term()
   def total_count do
     all_modalities()
     |> Enum.reduce(0, fn {_dimension, modalities}, acc ->
@@ -2439,6 +2456,7 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       true
 
   """
+  @spec registry_hash() :: term()
   def registry_hash do
     all_modalities()
     |> normalize_for_json()

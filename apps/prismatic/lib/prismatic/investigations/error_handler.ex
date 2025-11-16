@@ -39,6 +39,7 @@ defmodule Prismatic.Investigations.ErrorHandler do
   Initialize the result cache ETS table.
   Called automatically by application startup.
   """
+  @spec init_result_cache() :: term()
   def init_result_cache do
     unless :ets.whereis(@result_cache_table) do
       :ets.new(@result_cache_table, [
@@ -109,11 +110,13 @@ defmodule Prismatic.Investigations.ErrorHandler do
   @spec handle_error(error_type(), term(), map()) :: {:ok, term()} | {:error, term()}
   def handle_error(error_type, error, context \\ %{})
 
+  @spec handle_error(term(), term(), term()) :: term()
   def handle_error(:validation, error, context) do
     log_error(:validation, :high, error, context)
     {:fail_fast, format_validation_error(error)}
   end
 
+  @spec handle_error(term(), term(), term()) :: term()
   def handle_error(:storage, error, context) do
     log_error(:storage, :high, error, context)
 
@@ -123,6 +126,7 @@ defmodule Prismatic.Investigations.ErrorHandler do
     end
   end
 
+  @spec handle_error(term(), term(), term()) :: term()
   def handle_error(:agent, error, context) do
     log_error(:agent, :medium, error, context)
 
@@ -133,11 +137,13 @@ defmodule Prismatic.Investigations.ErrorHandler do
     end
   end
 
+  @spec handle_error(term(), term(), term()) :: term()
   def handle_error(:mcp, error, context) do
     log_error(:mcp, :high, error, context)
     {:retry, :exponential_backoff}
   end
 
+  @spec handle_error(term(), term(), term()) :: term()
   def handle_error(:system, error, context) do
     log_error(:system, :critical, error, context)
     {:fail_fast, "System error: #{inspect(error)}"}
@@ -179,22 +185,27 @@ defmodule Prismatic.Investigations.ErrorHandler do
   @spec format_error(term()) :: String.t()
   def format_error(error) when is_binary(error), do: error
 
+  @spec format_error(term(), term()) :: term()
   def format_error({:timeout, component}) do
     "Timeout: #{component}"
   end
 
+  @spec format_error(term(), term()) :: term()
   def format_error({:error, reason}) when is_binary(reason) do
     "Error: #{reason}"
   end
 
+  @spec format_error(term(), term()) :: term()
   def format_error({:error, reason}) do
     "Error: #{inspect(reason)}"
   end
 
+  @spec format_error(term(), term()) :: term()
   def format_error({type, details}) when is_atom(type) do
     "#{type |> to_string() |> String.capitalize()}: #{inspect(details)}"
   end
 
+  @spec format_error(term()) :: term()
   def format_error(error) do
     inspect(error)
   end

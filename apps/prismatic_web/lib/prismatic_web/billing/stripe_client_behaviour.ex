@@ -127,6 +127,7 @@ defmodule PrismaticWeb.Billing.StripeClientBehaviour do
 
   ## Example
 
+      @spec handle_webhook(term(), term()) :: term()
       def handle_webhook(conn, _params) do
         payload = conn.assigns.raw_body
         signature = get_req_header(conn, "stripe-signature")

@@ -43,6 +43,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   @doc """
   Send a user message and get streaming response.
   """
+  @spec send_message(term(), term(), term()) :: term()
   def send_message(conversation_id, content, opts \\ []) do
     GenServer.call(via_tuple(conversation_id), {:send_message, content, opts}, @stream_timeout)
   end
@@ -54,6 +55,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   And receives completion: `callback_fn.({:done, final_response})`
   Or error: `callback_fn.({:error, reason})`
   """
+  @spec send_message_stream(term(), term(), term()) :: term()
   def send_message_stream(conversation_id, content, callback_fn) when is_function(callback_fn, 1) do
     GenServer.call(via_tuple(conversation_id), {:send_stream, content, callback_fn}, @stream_timeout)
   end
@@ -61,6 +63,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   @doc """
   Cancel the current streaming request.
   """
+  @spec cancel_stream(term()) :: term()
   def cancel_stream(conversation_id) do
     GenServer.call(via_tuple(conversation_id), :cancel_stream)
   end
@@ -68,6 +71,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   @doc """
   Get current session status.
   """
+  @spec get_status(term()) :: {:ok, term()} | {:error, term()}
   def get_status(conversation_id) do
     GenServer.call(via_tuple(conversation_id), :get_status)
   end
@@ -75,6 +79,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   @doc """
   Subscribe to live updates for a conversation.
   """
+  @spec subscribe(term()) :: term()
   def subscribe(conversation_id) do
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "chat:#{conversation_id}")
   end
@@ -247,6 +252,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
     {:ok, %{state | live_view_pid: nil, current_stream: nil}}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.1.0", old_state, _extra) do
     # Example migration from v1.0.0 to v1.1.0
     # Handles: PID cleanup, streaming state recovery, LiveView notification
@@ -311,6 +317,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
     {:ok, migrated_state}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change(old_vsn, state, _extra) do
     # Default: reset PIDs that don't survive hot-swap
     Logger.info("code_change called for ChatSession #{state.conversation_id} from unknown version #{inspect(old_vsn)}")

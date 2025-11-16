@@ -24,6 +24,7 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
   @doc """
   Initializes a new EctoAdapter with the given repo and schema.
   """
+  @spec new(term()) :: t()
   def new(opts) do
     %__MODULE__{
       repo: Keyword.fetch!(opts, :repo),
@@ -58,6 +59,7 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
   def validate_integrity(_adapter, _opts), do: {:error, :not_implemented}
 
   @impl true
+  @spec batch_operate(term(), term()) :: term()
   def batch_operate(adapter, %{operations: ops}) do
     Enum.map(ops, fn op ->
       case op[:action] do
@@ -76,6 +78,7 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
 
   # Storable trait
   @impl true
+  @spec put(term(), term(), term(), term(), term()) :: term()
   def put(%__MODULE__{repo: repo, schema: schema}, _namespace, key, value) do
     struct = struct(schema, Map.put(Map.from_struct(value), :id, key))
     changeset = schema.changeset(struct, Map.from_struct(value))
@@ -87,6 +90,7 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
   end
 
   @impl true
+  @spec get(term(), term(), term(), term()) :: term()
   def get(%__MODULE__{repo: repo, schema: schema}, _namespace, key) do
     case repo.get(schema, key) do
       nil -> {:error, :not_found}
@@ -95,6 +99,7 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
   end
 
   @impl true
+  @spec delete(term(), term(), term(), term()) :: term()
   def delete(%__MODULE__{repo: repo, schema: schema}, _namespace, key) do
     case repo.get(schema, key) do
       nil -> {:error, :not_found}
@@ -108,17 +113,20 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
 
   # Queryable trait
   @impl true
+  @spec query(term(), term(), term()) :: term()
   def query(%__MODULE__{repo: repo, schema: schema}, query_spec) do
     query = from(s in schema, where: ^query_spec)
     {:ok, repo.all(query)}
   end
 
   @impl true
+  @spec count(term(), term(), term()) :: term()
   def count(%__MODULE__{repo: repo, schema: schema}, query_spec) do
     query = from(s in schema, where: ^query_spec)
     {:ok, repo.aggregate(query, :count, :id)}
   end
 
+  @spec aggregate(term(), term(), term(), term()) :: term()
   def aggregate(%__MODULE__{repo: repo, schema: schema}, query_spec, aggregation) do
     query = from(s in schema, where: ^query_spec)
     {:ok, repo.aggregate(query, aggregation, :id)}
@@ -126,6 +134,7 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
 
   # Streamable trait
   @impl true
+  @spec stream(term(), term(), term()) :: term()
   def stream(%__MODULE__{repo: repo, schema: schema}, query_spec) do
     query = from(s in schema, where: ^query_spec)
     repo.stream(query)
@@ -133,15 +142,18 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
 
   # Transactional trait
   @impl true
+  @spec transaction(term(), term(), term()) :: term()
   def transaction(%__MODULE__{repo: repo}, fun, opts \\ []) do
     repo.transaction(fun, opts)
   end
 
+  @spec rollback(term(), term()) :: term()
   def rollback(%__MODULE__{repo: repo}, reason) do
     repo.rollback(reason)
   end
 
   # Add missing update/3 for batch_operate
+  @spec update(term(), term(), term(), term()) :: term()
   def update(%__MODULE__{repo: repo, schema: schema}, key, value) do
     case repo.get(schema, key) do
       nil ->

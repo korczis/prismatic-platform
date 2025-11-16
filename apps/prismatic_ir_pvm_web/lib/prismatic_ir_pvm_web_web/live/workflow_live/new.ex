@@ -17,6 +17,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.New do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -29,11 +30,13 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.New do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("validate", %{"workflow" => params}, socket) do
     {:noreply, assign(socket, :description, params["description"] || "")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("generate", %{"workflow" => params}, socket) do
     description = params["description"]
     llm_client = params["llm_client"] || "claude"
@@ -120,6 +123,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.New do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="mx-auto max-w-4xl">

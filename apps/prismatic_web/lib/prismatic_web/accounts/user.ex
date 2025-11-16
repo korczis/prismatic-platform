@@ -58,6 +58,7 @@ defmodule PrismaticWeb.Accounts.User do
       submitting the form), this option can be set to `false`.
       Defaults to `true`.
   """
+  @spec registration_changeset(term(), term(), term()) :: term()
   def registration_changeset(user, attrs, opts \\ []) do
     user
     |> cast(attrs, [:email, :password])
@@ -70,6 +71,7 @@ defmodule PrismaticWeb.Accounts.User do
 
   It requires the email to change otherwise an error is added.
   """
+  @spec email_changeset(term(), term(), term()) :: term()
   def email_changeset(user, attrs, opts \\ []) do
     user
     |> cast(attrs, [:email])
@@ -92,6 +94,7 @@ defmodule PrismaticWeb.Accounts.User do
       validations on a LiveView form), this option can be set to `false`.
       Defaults to `true`.
   """
+  @spec password_changeset(term(), term(), term()) :: term()
   def password_changeset(user, attrs, opts \\ []) do
     user
     |> cast(attrs, [:password])
@@ -102,6 +105,7 @@ defmodule PrismaticWeb.Accounts.User do
   @doc """
   Confirms the account by setting `confirmed_at`.
   """
+  @spec confirm_changeset(term()) :: term()
   def confirm_changeset(user) do
     now = NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
     change(user, confirmed_at: now)
@@ -126,6 +130,7 @@ defmodule PrismaticWeb.Accounts.User do
   @doc """
   Validates the current password otherwise adds an error to the changeset.
   """
+  @spec validate_current_password(term(), term()) :: :ok | {:error, term()}
   def validate_current_password(changeset, password) do
     if valid_password?(changeset.data, password) do
       changeset
@@ -135,6 +140,7 @@ defmodule PrismaticWeb.Accounts.User do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(user, attrs) do
     user
     |> cast(attrs, [:email, :confirmed_at])

@@ -78,6 +78,7 @@ defmodule Prismatic.PubSub.Bridge do
   @doc """
   Publish a run event following the specification contract.
   """
+  @spec publish_run_event(term(), term(), term()) :: term()
   def publish_run_event(event_type, run_id, payload \\ %{}) do
     GenServer.cast(__MODULE__, {:publish_run_event, event_type, run_id, payload})
   end
@@ -85,6 +86,7 @@ defmodule Prismatic.PubSub.Bridge do
   @doc """
   Publish a step event following the specification contract.
   """
+  @spec publish_step_event(term(), term(), term(), term()) :: term()
   def publish_step_event(event_type, run_id, step_id, payload \\ %{}) do
     GenServer.cast(__MODULE__, {:publish_step_event, event_type, run_id, step_id, payload})
   end
@@ -92,6 +94,7 @@ defmodule Prismatic.PubSub.Bridge do
   @doc """
   Publish an agent event.
   """
+  @spec publish_agent_event(term(), term(), term()) :: term()
   def publish_agent_event(event_type, agent_id, payload \\ %{}) do
     GenServer.cast(__MODULE__, {:publish_agent_event, event_type, agent_id, payload})
   end
@@ -99,6 +102,7 @@ defmodule Prismatic.PubSub.Bridge do
   @doc """
   Publish heartbeat with current system state.
   """
+  @spec publish_heartbeat(term(), term()) :: term()
   def publish_heartbeat(agents_state, metrics \\ %{}) do
     GenServer.cast(__MODULE__, {:publish_heartbeat, agents_state, metrics})
   end
@@ -106,6 +110,7 @@ defmodule Prismatic.PubSub.Bridge do
   @doc """
   Publish blackboard change event.
   """
+  @spec publish_blackboard_event(term(), term(), term()) :: term()
   def publish_blackboard_event(event_type, key, payload \\ %{}) do
     GenServer.cast(__MODULE__, {:publish_blackboard_event, event_type, key, payload})
   end

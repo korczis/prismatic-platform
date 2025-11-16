@@ -329,6 +329,7 @@ defmodule PrismaticAgents.Runtime.Agent do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(reason, state) do
     Logger.info("Agent stopping: #{state.id} - Reason: #{inspect(reason)}")
 

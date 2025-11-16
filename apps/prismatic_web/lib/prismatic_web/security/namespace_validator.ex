@@ -138,6 +138,7 @@ defmodule PrismaticWeb.Security.NamespaceValidator do
     end
   end
 
+  @spec validate_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_with_fallback(_, default_namespace) when is_atom(default_namespace), do: default_namespace
 
   @doc """

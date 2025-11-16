@@ -5,6 +5,7 @@ defmodule PrismaticWeb.AgentCoordinationLive do
   alias PrismaticAgents.Coordination.TaskRouter
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket), do: schedule_refresh()
     {:ok, socket |> assign(:page_title, "Coordination") |> load_data()}

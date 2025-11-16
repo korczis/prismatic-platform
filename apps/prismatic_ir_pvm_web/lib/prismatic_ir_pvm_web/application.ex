@@ -4,6 +4,7 @@ defmodule PrismaticIrPvmWeb.Application do
   use Application
 
   @impl true
+  @spec start(term(), term()) :: term()
   def start(_type, _args) do
     children = [
       PrismaticIrPvmWebWeb.Telemetry,
@@ -17,6 +18,7 @@ defmodule PrismaticIrPvmWeb.Application do
   end
 
   @impl true
+  @spec config_change(term(), term(), term()) :: term()
   def config_change(changed, _new, removed) do
     PrismaticIrPvmWebWeb.Endpoint.config_change(changed, removed)
     :ok

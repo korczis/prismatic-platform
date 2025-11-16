@@ -16,6 +16,7 @@ defmodule Prismatic.Societies.WhiteOpsSociety do
       iex> Prismatic.Societies.WhiteOpsSociety.subscribe()
       :ok
   """
+  @spec subscribe() :: term()
   def subscribe do
     # Mock implementation - replace with actual subscription logic
     Logger.info("Subscribed to White Ops Society events")

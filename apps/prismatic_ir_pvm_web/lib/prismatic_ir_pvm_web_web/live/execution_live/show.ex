@@ -4,6 +4,7 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
   alias PrismaticIrPvm.Stores.ExecutionStore
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => id}, _session, socket) do
     tenant_id = socket.assigns.tenant_id
     execution = ExecutionStore.get_execution!(id, tenant_id, preload: [:program])
@@ -15,6 +16,7 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div>

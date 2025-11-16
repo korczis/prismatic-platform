@@ -70,6 +70,7 @@ defmodule PrismaticWeb.ObservabilityController do
     ]
   )
 
+  @spec get_metrics(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_metrics(conn, _params) do
     metrics = Collector.get_all_metrics()
 
@@ -117,6 +118,7 @@ defmodule PrismaticWeb.ObservabilityController do
     ]
   )
 
+  @spec get_health(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_health(conn, _params) do
     health_status = perform_comprehensive_health_check()
 
@@ -155,6 +157,7 @@ defmodule PrismaticWeb.ObservabilityController do
     ]
   )
 
+  @spec list_alerts(term(), term()) :: list()
   def list_alerts(conn, _params) do
     alerts = Engine.list_active_alerts()
     formatted_alerts = Enum.map(alerts, &PrismaticWeb.Alerts.Alert.format_for_display/1)
@@ -206,6 +209,7 @@ defmodule PrismaticWeb.ObservabilityController do
     ]
   )
 
+  @spec create_alert_rule(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_alert_rule(conn, %{"alert_rule" => rule_params}) do
     # Convert string keys to atoms for operator
     normalized_params = normalize_rule_params(rule_params)
@@ -260,6 +264,7 @@ defmodule PrismaticWeb.ObservabilityController do
     ]
   )
 
+  @spec acknowledge_alert(term(), term()) :: term()
   def acknowledge_alert(conn, %{"alert_id" => alert_id}) do
     user_id = get_current_user_id(conn)
 
@@ -314,6 +319,7 @@ defmodule PrismaticWeb.ObservabilityController do
     ]
   )
 
+  @spec get_circuit_breakers(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_circuit_breakers(conn, _params) do
     circuit_breaker_status = Collector.get_circuit_breaker_status()
     json(conn, circuit_breaker_status)
@@ -340,6 +346,7 @@ defmodule PrismaticWeb.ObservabilityController do
     ]
   )
 
+  @spec get_performance(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_performance(conn, params) do
     time_range = Map.get(params, "time_range", "1h")
 
@@ -365,6 +372,7 @@ defmodule PrismaticWeb.ObservabilityController do
     ]
   )
 
+  @spec export_metrics(term(), term()) :: term()
   def export_metrics(conn, params) do
     include_help = Map.get(params, "include_help", "true") == "true"
 

@@ -34,6 +34,7 @@ defmodule PrismaticWeb.SelfDevelopment.Engine do
   @doc """
   Registers a new analyzer module.
   """
+  @spec register_analyzer(term()) :: term()
   def register_analyzer(mod) when is_atom(mod) do
     analyzers = Process.get(@analyzers_key, [])
     Process.put(@analyzers_key, Enum.uniq([mod | analyzers]))
@@ -43,6 +44,7 @@ defmodule PrismaticWeb.SelfDevelopment.Engine do
   @doc """
   Registers a new improvement strategy module.
   """
+  @spec register_strategy(term()) :: term()
   def register_strategy(mod) when is_atom(mod) do
     strategies = Process.get(@strategies_key, [])
     Process.put(@strategies_key, Enum.uniq([mod | strategies]))
@@ -52,6 +54,7 @@ defmodule PrismaticWeb.SelfDevelopment.Engine do
   @doc """
   Returns the list of registered analyzers.
   """
+  @spec analyzers() :: term()
   def analyzers do
     Process.get(@analyzers_key, default_analyzers())
   end
@@ -59,6 +62,7 @@ defmodule PrismaticWeb.SelfDevelopment.Engine do
   @doc """
   Returns the list of registered improvement strategies.
   """
+  @spec strategies() :: term()
   def strategies do
     Process.get(@strategies_key, default_strategies())
   end
@@ -70,6 +74,7 @@ defmodule PrismaticWeb.SelfDevelopment.Engine do
     3. Applies improvement strategies.
     4. Monitors and logs feedback for future cycles.
   """
+  @spec run_self_development_cycle(term()) :: term()
   def run_self_development_cycle(opts \\ []) do
     Logger.info("[SelfDevelopment] Starting self-development cycle")
 
@@ -128,6 +133,7 @@ defmodule PrismaticWeb.SelfDevelopment.Engine do
   @doc """
   Monitors the effects of applied improvements (stub for extension).
   """
+  @spec monitor_improvement_effects(term()) :: term()
   def monitor_improvement_effects(_applied) do
     # Integrate with Telemetry, DiagnosticEngine, ADRS, etc.
     :ok
@@ -136,6 +142,7 @@ defmodule PrismaticWeb.SelfDevelopment.Engine do
   @doc """
   Suggests an improvement via ADRS subsystem.
   """
+  @spec suggest_improvement(term()) :: term()
   def suggest_improvement(pattern) do
     event = %{type: :self_development_suggestion, pattern: pattern}
     PrismaticWeb.SelfHealing.ADRSEngine.process_event(event)
@@ -164,6 +171,7 @@ defmodule PrismaticWeb.SelfDevelopment.Analyzers.PerformanceAnalyzer do
   @moduledoc """
   Analyzer for system performance metrics.
   """
+  @spec analyze(term()) :: term()
   def analyze(_opts) do
     # Example: Fetch slow modules from Telemetry or DiagnosticEngine
     slow_modules = PrismaticWeb.SelfHealing.DiagnosticEngine.get_slow_modules()
@@ -178,6 +186,7 @@ defmodule PrismaticWeb.SelfDevelopment.Analyzers.ErrorPatternAnalyzer do
   """
   require Logger
 
+  @spec analyze(term()) :: term()
   def analyze(_opts) do
     # Example: Fetch frequent errors from DiagnosticEngine
     error_patterns = PrismaticWeb.SelfHealing.DiagnosticEngine.get_frequent_errors()
@@ -202,6 +211,7 @@ defmodule PrismaticWeb.SelfDevelopment.Strategies.DynamicConfigTuning do
 
   def propose_improvement(_), do: []
 
+  @spec enact_improvement(term(), term()) :: term()
   def enact_improvement({:tune_config, mod}) do
     # Example: Call into config system to tune
     Logger.info("[SelfDevelopment] Tuning config for #{inspect(mod)}")
@@ -228,6 +238,7 @@ defmodule PrismaticWeb.SelfDevelopment.Strategies.ModuleReloading do
 
   def propose_improvement(_), do: []
 
+  @spec enact_improvement(term(), term()) :: term()
   def enact_improvement({:reload_module, mod}) do
     # Example: Reload module (stub)
     Logger.info("[SelfDevelopment] Reloading module #{inspect(mod)}")
@@ -255,6 +266,7 @@ defmodule PrismaticWeb.SelfDevelopment.Strategies.ADRSImprovement do
 
   def propose_improvement(_), do: []
 
+  @spec enact_improvement(term(), term()) :: term()
   def enact_improvement({:adrs_suggestion, pattern}) do
     # Example: Call ADRS engine to suggest improvement
     Logger.info("[SelfDevelopment] Proposing ADRS improvement for pattern #{inspect(pattern)}")

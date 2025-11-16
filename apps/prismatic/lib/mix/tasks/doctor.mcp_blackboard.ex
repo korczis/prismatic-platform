@@ -54,6 +54,7 @@ defmodule Mix.Tasks.Doctor.McpBlackboard do
   @shortdoc "Diagnose and fix MCP + Blackboard infrastructure"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _args, _} =
       OptionParser.parse(args,

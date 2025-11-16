@@ -51,6 +51,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
       ...> })
       {:ok, 480_000}  # 8 minutes lead time
   """
+  @spec record_deployment(term()) :: term()
   def record_deployment(params) do
     lead_time_ms =
       DateTime.diff(
@@ -79,6 +80,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
   @doc """
   Calculates average lead time over the specified period.
   """
+  @spec average_lead_time(term()) :: term()
   def average_lead_time(_days \\ 7) do
     # Query recent deployments and calculate average
     # This would integrate with your deployment tracking system
@@ -103,6 +105,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
       ...> })
       {:ok, 180_000}  # 3 minutes MTTR
   """
+  @spec record_incident(term()) :: term()
   def record_incident(params) do
     mttr_ms =
       DateTime.diff(
@@ -130,6 +133,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
   @doc """
   Calculates average MTTR over the specified period.
   """
+  @spec average_mttr(term()) :: term()
   def average_mttr(_days \\ 7) do
     # Query recent incidents and calculate average recovery time
     # Example: 4 minutes average
@@ -153,6 +157,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
       ...> })
       {:ok, %{flakiness_score: 0.02}}
   """
+  @spec record_test_result(term()) :: term()
   def record_test_result(params) do
     :telemetry.execute(
       [:prismatic, :ci, :test],
@@ -184,6 +189,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
   @doc """
   Returns list of flaky tests exceeding threshold.
   """
+  @spec get_flaky_tests(term()) :: {:ok, term()} | {:error, term()}
   def get_flaky_tests(_threshold \\ @flaky_test_threshold) do
     # Query test results and identify flaky tests
     []
@@ -205,6 +211,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
       ...> })
       :ok
   """
+  @spec record_cache_event(term()) :: term()
   def record_cache_event(params) do
     :telemetry.execute(
       [:prismatic, :ci, :cache],
@@ -233,6 +240,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
         docker: 0.83
       }
   """
+  @spec get_cache_hit_rates() :: {:ok, term()} | {:error, term()}
   def get_cache_hit_rates do
     # Query cache events and calculate hit rates per type
     %{
@@ -255,6 +263,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
       iex> get_deployment_success_rate(7)
       {:ok, 0.985}  # 98.5% success rate
   """
+  @spec get_deployment_success_rate(term()) :: {:ok, term()} | {:error, term()}
   def get_deployment_success_rate(_days \\ 30) do
     # Query deployments in timeframe
     # success_rate = successful_deployments / total_deployments
@@ -273,6 +282,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
       iex> get_change_failure_rate(30)
       {:ok, 0.015}  # 1.5% failure rate
   """
+  @spec get_change_failure_rate(term()) :: {:ok, term()} | {:error, term()}
   def get_change_failure_rate(_days \\ 30) do
     # Query deployments requiring rollback
     # failure_rate = rollbacks / total_deployments
@@ -298,6 +308,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
         change_failure: %{rate: 0.015, target: 0.02, meets_target: true}
       }
   """
+  @spec get_dashboard_metrics() :: {:ok, term()} | {:error, term()}
   def get_dashboard_metrics do
     {:ok, lead_time} = average_lead_time()
     {:ok, mttr} = average_mttr()

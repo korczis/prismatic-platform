@@ -31,6 +31,7 @@ defmodule PrismaticWeb.Schemas.LabQuota do
   @doc """
   Changeset for creating a user-specific quota
   """
+  @spec create_user_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_user_changeset(quota, attrs) do
     quota
     |> cast(attrs, [
@@ -59,6 +60,7 @@ defmodule PrismaticWeb.Schemas.LabQuota do
   @doc """
   Changeset for creating a role-based quota
   """
+  @spec create_role_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_role_changeset(quota, attrs) do
     quota
     |> cast(attrs, [
@@ -87,6 +89,7 @@ defmodule PrismaticWeb.Schemas.LabQuota do
   @doc """
   Changeset for updating quota limits
   """
+  @spec update_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_changeset(quota, attrs) do
     quota
     |> cast(attrs, [
@@ -144,6 +147,7 @@ defmodule PrismaticWeb.Schemas.LabQuota do
   @doc """
   Gets the target identifier (user_id or role_name)
   """
+  @spec target_identifier(term()) :: term()
   def target_identifier(quota) do
     cond do
       user_quota?(quota) -> {:user, quota.user_id}
@@ -155,6 +159,7 @@ defmodule PrismaticWeb.Schemas.LabQuota do
   @doc """
   Creates default quota limits for different user types
   """
+  @spec default_limits(term()) :: term()
   def default_limits(:admin) do
     %{
       max_concurrent_sessions: 10,
@@ -165,6 +170,7 @@ defmodule PrismaticWeb.Schemas.LabQuota do
     }
   end
 
+  @spec default_limits(term()) :: term()
   def default_limits(:power_user) do
     %{
       max_concurrent_sessions: 5,
@@ -175,6 +181,7 @@ defmodule PrismaticWeb.Schemas.LabQuota do
     }
   end
 
+  @spec default_limits(term()) :: term()
   def default_limits(:regular_user) do
     %{
       max_concurrent_sessions: 2,
@@ -185,6 +192,7 @@ defmodule PrismaticWeb.Schemas.LabQuota do
     }
   end
 
+  @spec default_limits(term()) :: term()
   def default_limits(:guest) do
     %{
       max_concurrent_sessions: 1,

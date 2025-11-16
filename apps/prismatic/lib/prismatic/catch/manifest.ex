@@ -41,6 +41,7 @@ defmodule Prismatic.Catch.Manifest do
   ## Optional fields
   - signature (cryptographic proof)
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(manifest, attrs) do
     manifest
     |> cast(attrs, [:version, :body, :signature, :case_id])

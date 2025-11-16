@@ -49,6 +49,7 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
       iex> Prismatic.OSINT.MeilisearchConfig.setup_index()
       {:ok, %{"taskUid" => 123}}
   """
+  @spec setup_index() :: term()
   def setup_index do
     with {:ok, _} <- create_index(),
          {:ok, _} <- update_settings() do
@@ -60,6 +61,7 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
   @doc """
   Creates the investigations index if it doesn't exist.
   """
+  @spec create_index() :: {:ok, term()} | {:error, term()}
   def create_index do
     client = get_client()
     url = "#{client.url}/indexes"
@@ -103,6 +105,7 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
   - **Typo tolerance**: Configuration for typo handling
   - **Synonyms**: Common search term synonyms
   """
+  @spec update_settings() :: {:ok, term()} | {:error, term()}
   def update_settings do
     client = get_client()
     url = "#{client.url}/indexes/#{@index_name}/settings"
@@ -135,6 +138,7 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
   - `{:ok, stats}` - Server is healthy with index statistics
   - `{:error, reason}` - Health check failed
   """
+  @spec health_check() :: term()
   def health_check do
     client = get_client()
 
@@ -161,6 +165,7 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
   }
   ```
   """
+  @spec get_index_stats() :: {:ok, term()} | {:error, term()}
   def get_index_stats do
     client = get_client()
     get_index_stats(client)
@@ -361,6 +366,7 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
       # Search with pagination
       search("investigation", limit: 50, offset: 100)
   """
+  @spec search(term(), term()) :: term()
   def search(query, opts \\ []) do
     client = get_client()
     url = "#{client.url}/indexes/#{@index_name}/search"
@@ -408,6 +414,7 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
   - `{:ok, task_uid}` - Deletion task started
   - `{:error, reason}` - Deletion failed
   """
+  @spec clear_index() :: term()
   def clear_index do
     client = get_client()
     url = "#{client.url}/indexes/#{@index_name}/documents"
@@ -435,6 +442,7 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
   - `{:ok, :deleted}` - Index deleted successfully
   - `{:error, reason}` - Deletion failed
   """
+  @spec delete_index() :: :ok | {:error, term()}
   def delete_index do
     client = get_client()
     url = "#{client.url}/indexes/#{@index_name}"

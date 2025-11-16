@@ -63,6 +63,7 @@ defmodule Prismatic.MCP.Cache do
 
   Returns `{:ok, result}` if found and not expired, `:miss` otherwise.
   """
+  @spec get_tool_result(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_tool_result(instance_id, tool_name, params) do
     params_hash = hash_params(params)
     key = {:tool, instance_id, tool_name, params_hash}
@@ -72,6 +73,7 @@ defmodule Prismatic.MCP.Cache do
   @doc """
   Cache tool execution result.
   """
+  @spec put_tool_result(term(), term(), term(), term()) :: term()
   def put_tool_result(instance_id, tool_name, params, result) do
     params_hash = hash_params(params)
     key = {:tool, instance_id, tool_name, params_hash}
@@ -81,6 +83,7 @@ defmodule Prismatic.MCP.Cache do
   @doc """
   Get cached tool list for instance.
   """
+  @spec get_tool_list(term()) :: {:ok, term()} | {:error, term()}
   def get_tool_list(instance_id) do
     key = {:tools, instance_id}
     get_cached(key, :tool_list)
@@ -89,6 +92,7 @@ defmodule Prismatic.MCP.Cache do
   @doc """
   Cache tool list for instance.
   """
+  @spec put_tool_list(term(), term()) :: term()
   def put_tool_list(instance_id, tools) do
     key = {:tools, instance_id}
     put_cached(key, tools, @tool_list_ttl, :tool_list)
@@ -97,6 +101,7 @@ defmodule Prismatic.MCP.Cache do
   @doc """
   Get cached server description.
   """
+  @spec get_description(term()) :: {:ok, term()} | {:error, term()}
   def get_description(instance_id) do
     key = {:describe, instance_id}
     get_cached(key, :description)
@@ -105,6 +110,7 @@ defmodule Prismatic.MCP.Cache do
   @doc """
   Cache server description.
   """
+  @spec put_description(term(), term()) :: term()
   def put_description(instance_id, description) do
     key = {:describe, instance_id}
     put_cached(key, description, @describe_ttl, :description)
@@ -115,6 +121,7 @@ defmodule Prismatic.MCP.Cache do
 
   Used when instance goes offline or is removed.
   """
+  @spec invalidate_instance(term()) :: term()
   def invalidate_instance(instance_id) do
     GenServer.cast(__MODULE__, {:invalidate_instance, instance_id})
   end
@@ -122,6 +129,7 @@ defmodule Prismatic.MCP.Cache do
   @doc """
   Clear entire cache.
   """
+  @spec clear_all() :: term()
   def clear_all do
     GenServer.call(__MODULE__, :clear_all)
   end
@@ -129,6 +137,7 @@ defmodule Prismatic.MCP.Cache do
   @doc """
   Get cache statistics.
   """
+  @spec stats() :: term()
   def stats do
     GenServer.call(__MODULE__, :stats)
   end

@@ -11,6 +11,7 @@ defmodule Mix.Tasks.Blackboard.Ks do
   @shortdoc "Manage Blackboard Knowledge Sources"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     case args do
       [] ->
@@ -101,6 +102,7 @@ defmodule Mix.Tasks.Blackboard.Ks.List do
   @shortdoc "List registered Knowledge Sources"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
@@ -357,6 +359,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Register do
   @shortdoc "Register Knowledge Source"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
@@ -514,6 +517,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Unregister do
   @shortdoc "Unregister Knowledge Sources"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
@@ -679,6 +683,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Test do
   @shortdoc "Test Knowledge Source execution"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
@@ -982,6 +987,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Discover do
   @shortdoc "Discover Knowledge Sources"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
@@ -1189,6 +1195,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Show do
   @shortdoc "Show Knowledge Source details"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 

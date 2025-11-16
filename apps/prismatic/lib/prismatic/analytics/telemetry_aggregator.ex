@@ -57,6 +57,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
   @doc """
   Starts the telemetry aggregator.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -261,6 +262,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     )
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event(_event_name, measurements, metadata, _config) do
     # Skip if tables don't exist yet (during startup)
     unless table_exists?(@table_events) and table_exists?(@table_counters) do
@@ -290,6 +292,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     end
   end
 
+  @spec handle_error_event(term(), term(), term(), term()) :: term()
   def handle_error_event(_event_name, _measurements, metadata, _config) do
     # Skip if tables don't exist yet (during startup)
     unless table_exists?(@table_events) and table_exists?(@table_counters) do

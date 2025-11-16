@@ -180,6 +180,7 @@ defmodule Prismatic.Upgrades.Executor do
   """
   @spec perform_rollback(Planner.upgrade_plan(), term()) ::
           {:ok, execution_result()} | {:error, term()}
+  @spec perform_rollback(term(), term()) :: term()
   def perform_rollback(plan, reason) do
     Logger.warning("Performing rollback for #{length(plan.modules)} modules")
 

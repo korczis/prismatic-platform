@@ -116,6 +116,7 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarService do
   """
   @spec create_interview_event(Prospect.t(), interview_params()) ::
           {:ok, calendar_event()} | {:error, term()}
+  @spec create_interview_event(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_interview_event(%Prospect{} = prospect, params) do
     Logger.info("Creating calendar event for interview",
       prospect_id: prospect.id,
@@ -187,6 +188,7 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarService do
   """
   @spec check_conflicts(DateTime.t(), integer()) ::
           {:ok, list()} | {:error, :conflicts_found, list()} | {:error, term()}
+  @spec check_conflicts(term(), term()) :: term()
   def check_conflicts(scheduled_at, duration) when is_integer(duration) and duration > 0 do
     end_time = DateTime.add(scheduled_at, duration * 60, :second)
 
@@ -269,6 +271,7 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarService do
   """
   @spec reschedule_interview_event(String.t(), DateTime.t(), integer() | nil) ::
           {:ok, calendar_event()} | {:error, term()}
+  @spec reschedule_interview_event(term(), term(), term()) :: term()
   def reschedule_interview_event(event_id, new_scheduled_at, new_duration \\ nil) do
     Logger.info("Rescheduling calendar event",
       event_id: event_id,
@@ -325,6 +328,7 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarService do
   """
   @spec get_available_slots(Date.t(), Date.t(), integer()) ::
           {:ok, list(DateTime.t())} | {:error, term()}
+  @spec get_available_slots(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_available_slots(start_date, end_date, duration) do
     start_datetime = DateTime.new!(start_date, ~T[09:00:00], "Etc/UTC")
     end_datetime = DateTime.new!(end_date, ~T[17:00:00], "Etc/UTC")

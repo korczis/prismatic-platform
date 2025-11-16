@@ -34,6 +34,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   @doc """
   Start monitoring a new cognitive operation execution.
   """
+  @spec start_execution(term(), term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_execution(operation_id, executor_id, parameters) do
     GenServer.call(__MODULE__, {:start_execution, operation_id, executor_id, parameters})
   end
@@ -41,6 +42,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   @doc """
   Update execution progress for a specific stage.
   """
+  @spec update_progress(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_progress(execution_id, stage_name, progress_data) do
     GenServer.cast(__MODULE__, {:update_progress, execution_id, stage_name, progress_data})
   end
@@ -48,6 +50,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   @doc """
   Record training metrics (loss, accuracy, etc.).
   """
+  @spec record_training_metrics(term(), term(), term()) :: term()
   def record_training_metrics(execution_id, epoch, metrics) do
     GenServer.cast(__MODULE__, {:record_training_metrics, execution_id, epoch, metrics})
   end
@@ -55,6 +58,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   @doc """
   Record resource utilization (GPU, CPU, memory).
   """
+  @spec record_resource_utilization(term(), term()) :: term()
   def record_resource_utilization(execution_id, utilization_data) do
     GenServer.cast(__MODULE__, {:record_resource_utilization, execution_id, utilization_data})
   end
@@ -62,6 +66,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   @doc """
   Create a checkpoint for model state.
   """
+  @spec create_checkpoint(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_checkpoint(execution_id, checkpoint_data) do
     GenServer.cast(__MODULE__, {:create_checkpoint, execution_id, checkpoint_data})
   end
@@ -69,6 +74,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   @doc """
   Complete a stage of execution.
   """
+  @spec complete_stage(term(), term(), term()) :: term()
   def complete_stage(execution_id, stage_name, results) do
     GenServer.cast(__MODULE__, {:complete_stage, execution_id, stage_name, results})
   end
@@ -76,6 +82,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   @doc """
   Complete entire execution.
   """
+  @spec complete_execution(term(), term()) :: term()
   def complete_execution(execution_id, final_results) do
     GenServer.cast(__MODULE__, {:complete_execution, execution_id, final_results})
   end
@@ -83,6 +90,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   @doc """
   Fail execution with error.
   """
+  @spec fail_execution(term(), term()) :: term()
   def fail_execution(execution_id, error_reason) do
     GenServer.cast(__MODULE__, {:fail_execution, execution_id, error_reason})
   end
@@ -90,6 +98,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   @doc """
   Get current execution status.
   """
+  @spec get_execution_status(term()) :: {:ok, term()} | {:error, term()}
   def get_execution_status(execution_id) do
     GenServer.call(__MODULE__, {:get_execution_status, execution_id})
   end
@@ -97,6 +106,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   @doc """
   Get all active executions.
   """
+  @spec list_active_executions() :: list()
   def list_active_executions do
     GenServer.call(__MODULE__, :list_active_executions)
   end
@@ -104,6 +114,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   @doc """
   Get training metrics history.
   """
+  @spec get_training_history(term()) :: {:ok, term()} | {:error, term()}
   def get_training_history(execution_id) do
     GenServer.call(__MODULE__, {:get_training_history, execution_id})
   end
@@ -111,6 +122,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   @doc """
   Get resource utilization history.
   """
+  @spec get_resource_history(term()) :: {:ok, term()} | {:error, term()}
   def get_resource_history(execution_id) do
     GenServer.call(__MODULE__, {:get_resource_history, execution_id})
   end

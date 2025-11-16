@@ -30,6 +30,7 @@ defmodule Mix.Tasks.Ratchet.Check do
 
   @shortdoc "Check quality gates against baseline"
 
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _} =
       OptionParser.parse!(args,

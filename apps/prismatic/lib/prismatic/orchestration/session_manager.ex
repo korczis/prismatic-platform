@@ -16,6 +16,7 @@ defmodule Prismatic.Orchestration.SessionManager do
   @doc """
   Create new orchestration session (maps to Case).
   """
+  @spec create_session(term()) :: {:ok, term()} | {:error, term()}
   def create_session(params) do
     case_params = %{
       identifier: params[:identifier] || params["identifier"],
@@ -41,6 +42,7 @@ defmodule Prismatic.Orchestration.SessionManager do
   @doc """
   Get session details.
   """
+  @spec get_session(term()) :: {:ok, term()} | {:error, term()}
   def get_session(session_id) do
     case Investigations.get_case_with_runs(session_id) do
       {:ok, case_record} ->
@@ -54,6 +56,7 @@ defmodule Prismatic.Orchestration.SessionManager do
   @doc """
   List sessions with filters.
   """
+  @spec list_sessions(term()) :: list()
   def list_sessions(opts \\ []) do
     case Investigations.list_cases(opts) do
       {:ok, cases} ->
@@ -68,6 +71,7 @@ defmodule Prismatic.Orchestration.SessionManager do
   @doc """
   Update session metadata.
   """
+  @spec update_session(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_session(session_id, updates) do
     with {:ok, case_record} <- get_case(session_id),
          {:ok, updated_case} <- Investigations.update_case(case_record, updates) do
@@ -78,6 +82,7 @@ defmodule Prismatic.Orchestration.SessionManager do
   @doc """
   Archive session (soft delete).
   """
+  @spec archive_session(term()) :: term()
   def archive_session(session_id) do
     with {:ok, case_record} <- get_case(session_id),
          {:ok, archived_case} <-
@@ -91,6 +96,7 @@ defmodule Prismatic.Orchestration.SessionManager do
   @doc """
   Start new job for session.
   """
+  @spec start_job(term()) :: {:ok, pid()} | {:error, term()}
   def start_job(session_id) do
     with {:ok, case_record} <- get_case(session_id),
          {:ok, run} <- Investigations.start_epistemic_run(case_record),
@@ -102,6 +108,7 @@ defmodule Prismatic.Orchestration.SessionManager do
   @doc """
   Get job status and progress.
   """
+  @spec get_job_status(term()) :: {:ok, term()} | {:error, term()}
   def get_job_status(job_id) do
     case Investigations.get_run_with_results(job_id) do
       {:ok, run} ->
@@ -115,6 +122,7 @@ defmodule Prismatic.Orchestration.SessionManager do
   @doc """
   List jobs for session.
   """
+  @spec list_jobs(term()) :: list()
   def list_jobs(session_id) do
     runs = Investigations.list_runs_for_case(session_id)
     jobs = Enum.map(runs, &APIAdapter.run_to_job/1)
@@ -124,6 +132,7 @@ defmodule Prismatic.Orchestration.SessionManager do
   @doc """
   Cancel running job.
   """
+  @spec cancel_job(term()) :: term()
   def cancel_job(job_id) do
     with {:ok, run} <- get_run(job_id),
          :ok <- cancel_coordinator(job_id),
@@ -137,6 +146,7 @@ defmodule Prismatic.Orchestration.SessionManager do
   @doc """
   List artifacts for job.
   """
+  @spec list_artifacts(term(), term()) :: list()
   def list_artifacts(job_id, opts \\ []) do
     artifacts =
       job_id
@@ -149,6 +159,7 @@ defmodule Prismatic.Orchestration.SessionManager do
   @doc """
   Get specific artifact.
   """
+  @spec get_artifact(term()) :: {:ok, term()} | {:error, term()}
   def get_artifact(_artifact_id) do
     # IRResult doesn't have get_by_id, so we need to fetch run first
     # This is a limitation of current API - could be improved
@@ -160,6 +171,7 @@ defmodule Prismatic.Orchestration.SessionManager do
   @doc """
   Get final report for job.
   """
+  @spec get_report(term()) :: {:ok, term()} | {:error, term()}
   def get_report(job_id) do
     case Investigations.get_report_for_run(job_id) do
       nil ->
@@ -173,6 +185,7 @@ defmodule Prismatic.Orchestration.SessionManager do
   @doc """
   Export report in specified format.
   """
+  @spec export_report(term(), term()) :: term()
   def export_report(report_id, format) do
     with {:ok, report} <- get_report_by_id(report_id) do
       case format do

@@ -199,6 +199,7 @@ defmodule Prismatic.Agents.Schema.AgentCoordinationState do
   Query active coordinations (planning or executing).
   """
   @spec active_coordinations :: Ecto.Query.t()
+  @spec active_coordinations() :: term()
   def active_coordinations do
     from c in __MODULE__,
       where: c.status in ["planning", "executing"],

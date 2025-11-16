@@ -51,6 +51,7 @@ defmodule Prismatic.OSINT.InvestigationRelation do
   @doc """
   Changeset for creating/updating investigation relations.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(relation, attrs) do
     relation
     |> cast(attrs, [

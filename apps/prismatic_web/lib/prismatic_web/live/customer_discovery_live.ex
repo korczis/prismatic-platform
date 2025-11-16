@@ -4,6 +4,7 @@ defmodule PrismaticWeb.CustomerDiscoveryLive do
   """
   use PrismaticWeb, :live_view
 
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     prospects = list_prospects()
 
@@ -16,6 +17,7 @@ defmodule PrismaticWeb.CustomerDiscoveryLive do
     {:ok, socket}
   end
 
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">

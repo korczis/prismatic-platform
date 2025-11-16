@@ -142,6 +142,7 @@ defmodule PrismaticWeb.Security.AnalysisTypeValidator do
     end
   end
 
+  @spec validate_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_with_fallback(_, default_analysis_type) when is_atom(default_analysis_type), do: default_analysis_type
 
   @doc """

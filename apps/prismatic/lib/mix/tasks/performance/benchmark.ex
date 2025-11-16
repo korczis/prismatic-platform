@@ -44,6 +44,7 @@ defmodule Mix.Tasks.Performance.Benchmark do
   @shortdoc "Run performance benchmarks"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Mix.Task.run("app.start")
 

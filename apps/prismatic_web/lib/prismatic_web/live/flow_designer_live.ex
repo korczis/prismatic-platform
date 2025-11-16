@@ -64,6 +64,7 @@ defmodule PrismaticWeb.FlowDesignerLive do
   ## LiveView Lifecycle
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to global runtime adapter events
@@ -96,6 +97,7 @@ defmodule PrismaticWeb.FlowDesignerLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
@@ -103,23 +105,27 @@ defmodule PrismaticWeb.FlowDesignerLive do
   ## Event Handlers
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_node", %{"node_id" => node_id}, socket) do
     node = Enum.find(socket.assigns.nodes, &(&1.id == node_id))
     {:noreply, assign(socket, :selected_node, node)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_selection", _params, socket) do
     {:noreply, assign(socket, :selected_node, nil)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_stats", _params, socket) do
     socket = load_runtime_stats(socket)
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_flow_history", _params, socket) do
     # Toggle flow history panel visibility (handled by JavaScript)
     {:noreply, socket}

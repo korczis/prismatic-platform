@@ -312,6 +312,7 @@ defmodule Prismatic.Traits do
   """
   @spec attach_trait(entity_type(), entity_id(), binary(), map()) ::
           {:ok, entity_trait()} | {:error, term()}
+  @spec attach_trait(term(), term(), term(), term()) :: term()
   def attach_trait(entity_type, entity_id, trait_id, params \\ %{}) do
     # Validate trait exists
     trait = get_trait!(trait_id)
@@ -357,6 +358,7 @@ defmodule Prismatic.Traits do
   """
   @spec detach_trait(entity_type(), entity_id(), binary()) ::
           {:ok, entity_trait()} | {:error, term()}
+  @spec detach_trait(term(), term(), term()) :: term()
   def detach_trait(entity_type, entity_id, trait_id) do
     # INTEGRATION_SEAM: Find and delete actual entity_trait record
     case find_entity_trait(entity_type, entity_id, trait_id) do

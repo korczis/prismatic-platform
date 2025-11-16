@@ -4,6 +4,7 @@ defmodule PrismaticWeb.Docs.HealthLive do
 
   alias PrismaticWeb.Docs.HealthChecker
 
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "docs_health_updates")
@@ -22,10 +23,12 @@ defmodule PrismaticWeb.Docs.HealthLive do
     {:ok, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_docs", %{"filter" => filter}, socket) do
     {:noreply, assign(socket, filter: filter)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("sort_docs", %{"sort_by" => sort_by}, socket) do
     current_order = socket.assigns.sort_order
     new_order = if socket.assigns.sort_by == sort_by && current_order == "asc", do: "desc", else: "asc"
@@ -33,6 +36,7 @@ defmodule PrismaticWeb.Docs.HealthLive do
     {:noreply, assign(socket, sort_by: sort_by, sort_order: new_order)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_report", %{"format" => format}, socket) when format != "" do
     case socket.assigns.health_report do
       nil ->
@@ -49,10 +53,12 @@ defmodule PrismaticWeb.Docs.HealthLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_report", _params, socket) do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_health_check", _params, socket) do
     case HealthChecker.run_health_check_async() do
       {:ok, check_id} ->

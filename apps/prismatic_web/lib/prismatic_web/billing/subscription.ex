@@ -90,6 +90,7 @@ defmodule PrismaticWeb.Billing.Subscription do
   @doc """
   Creates a changeset for a new subscription.
   """
+  @spec create_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(subscription, attrs) do
     changeset(subscription, attrs)
   end
@@ -97,6 +98,7 @@ defmodule PrismaticWeb.Billing.Subscription do
   @doc """
   Updates a changeset for an existing subscription.
   """
+  @spec update_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_changeset(subscription, attrs) do
     changeset(subscription, attrs)
   end
@@ -104,6 +106,7 @@ defmodule PrismaticWeb.Billing.Subscription do
   @doc """
   Creates a changeset for a new subscription.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(subscription, attrs) do
     subscription
     |> cast(attrs, [
@@ -186,6 +189,7 @@ defmodule PrismaticWeb.Billing.Subscription do
   @doc """
   Returns feature limits for a given tier.
   """
+  @spec tier_limits(term()) :: term()
   def tier_limits("starter") do
     %{
       investigations: 50,
@@ -196,6 +200,7 @@ defmodule PrismaticWeb.Billing.Subscription do
     }
   end
 
+  @spec tier_limits(term()) :: term()
   def tier_limits("professional") do
     %{
       investigations: 500,
@@ -205,6 +210,7 @@ defmodule PrismaticWeb.Billing.Subscription do
     }
   end
 
+  @spec tier_limits(term()) :: term()
   def tier_limits("enterprise") do
     %{
       investigations: :unlimited,
@@ -214,6 +220,7 @@ defmodule PrismaticWeb.Billing.Subscription do
     }
   end
 
+  @spec tier_limits(term()) :: term()
   def tier_limits(_invalid_tier) do
     # Default to starter tier for invalid tiers
     tier_limits("starter")
@@ -222,6 +229,7 @@ defmodule PrismaticWeb.Billing.Subscription do
   @doc """
   Returns comprehensive tier configuration including pricing, features, and limits.
   """
+  @spec tier_config(term()) :: term()
   def tier_config("starter") do
     %{
       name: "Starter",
@@ -241,6 +249,7 @@ defmodule PrismaticWeb.Billing.Subscription do
     }
   end
 
+  @spec tier_config(term()) :: term()
   def tier_config("professional") do
     %{
       name: "Professional",
@@ -260,6 +269,7 @@ defmodule PrismaticWeb.Billing.Subscription do
     }
   end
 
+  @spec tier_config(term()) :: term()
   def tier_config("enterprise") do
     %{
       name: "Enterprise",
@@ -309,6 +319,7 @@ defmodule PrismaticWeb.Billing.Subscription do
   Returns the number of days remaining in trial.
   Returns 0 if not in trial or trial has expired.
   """
+  @spec trial_days_remaining(term(), term()) :: term()
   def trial_days_remaining(%__MODULE__{status: "trialing", trial_end: trial_end}) when not is_nil(trial_end) do
     now = DateTime.utc_now()
 

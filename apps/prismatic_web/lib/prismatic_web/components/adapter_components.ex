@@ -36,6 +36,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
   attr :compact, :boolean, default: false
   attr :class, :string, default: ""
 
+  @spec adapter_card(term()) :: term()
   def adapter_card(assigns) do
     ~H"""
     <div class={[
@@ -89,6 +90,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
   attr :status, :atom, required: true
   attr :size, :string, default: "lg"
 
+  @spec adapter_type_icon(term()) :: term()
   def adapter_type_icon(assigns) do
     icon_classes =
       case assigns.size do
@@ -161,6 +163,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
   attr :status, :atom, required: true
   attr :size, :string, default: "sm"
 
+  @spec adapter_status_badge(term()) :: term()
   def adapter_status_badge(assigns) do
     {badge_text, badge_classes} =
       case assigns.status do
@@ -208,6 +211,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
   attr :metrics, :map, required: true
   attr :class, :string, default: ""
 
+  @spec adapter_metrics_summary(term()) :: term()
   def adapter_metrics_summary(assigns) do
     ~H"""
     <div class={["grid grid-cols-2 gap-4", @class]}>
@@ -260,6 +264,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
   attr :adapter, :map, required: true
   attr :current_user, :map, default: nil
 
+  @spec adapter_actions(term()) :: term()
   def adapter_actions(assigns) do
     ~H"""
     <div class="flex items-center space-x-2">
@@ -315,6 +320,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
   attr :result, :map, required: true
   attr :class, :string, default: ""
 
+  @spec connection_test_result(term()) :: term()
   def connection_test_result(assigns) do
     ~H"""
     <div class={["p-3 rounded-lg border", @class, result_classes(@result)]}>
@@ -370,6 +376,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
   attr :adapter, :map, required: true
   attr :class, :string, default: ""
 
+  @spec health_alert(term()) :: term()
   def health_alert(assigns) do
     ~H"""
     <div class={[

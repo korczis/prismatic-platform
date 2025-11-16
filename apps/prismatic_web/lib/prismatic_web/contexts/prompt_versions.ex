@@ -67,6 +67,7 @@ defmodule PrismaticWeb.Contexts.PromptVersions do
   """
   @spec create_version(Prompt.t(), String.t(), String.t() | nil, String.t() | nil) ::
           {:ok, PromptVersion.t()} | {:error, Ecto.Changeset.t()}
+  @spec create_version(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_version(%Prompt{} = prompt, version_number, published_by \\ nil, change_summary \\ nil) do
     prompt
     |> PromptVersion.from_prompt(version_number, published_by, change_summary)
@@ -204,6 +205,7 @@ defmodule PrismaticWeb.Contexts.PromptVersions do
   """
   @spec rollback_to_version(Prompt.t(), String.t(), String.t() | nil) ::
           {:ok, Prompt.t()} | {:error, String.t() | Ecto.Changeset.t()}
+  @spec rollback_to_version(term(), term(), term()) :: term()
   def rollback_to_version(%Prompt{} = prompt, version_id, updated_by \\ nil) do
     case get_version(version_id) do
       nil ->

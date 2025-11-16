@@ -40,6 +40,7 @@ defmodule Mix.Tasks.Security.Setup do
   require Logger
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Mix.Task.run("app.start")
 

@@ -26,6 +26,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   @chart_update_interval 5_000
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time financial data
@@ -56,6 +57,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     # Extract tab from URL params, default to "overview"
     tab = Map.get(params, "tab", "overview")
@@ -65,6 +67,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) when tab in @valid_tabs do
     # Update URL and load tab-specific data
     socket =
@@ -75,11 +78,13 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     {:noreply, push_patch(socket, to: ~p"/enterprise/financial?tab=#{tab}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => invalid_tab}, socket) do
     Logger.warning("Invalid tab selection: #{invalid_tab}")
     {:noreply, put_flash(socket, :error, "Invalid tab selection")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_data", _params, socket) do
     entity_id = socket.assigns.entity_id
 
@@ -94,6 +99,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_financial_report", %{"format" => format}, socket) do
     entity_id = socket.assigns.entity_id
 
@@ -106,6 +112,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_timeframe", %{"timeframe" => timeframe}, socket) do
     socket =
       socket
@@ -142,6 +149,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

@@ -22,6 +22,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to global run events
@@ -42,6 +43,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _uri, socket) do
     socket =
       socket
@@ -94,6 +96,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_run", %{"case_id" => case_id}, socket) do
     Logger.info("Starting new run for case: #{case_id}")
 
@@ -137,6 +140,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     {:noreply, load_cases_and_runs(socket)}
   end
@@ -204,6 +208,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
   defp status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

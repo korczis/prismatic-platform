@@ -329,6 +329,7 @@ defmodule PrismaticStorageKuzudb do
     String.downcase(key)
   end
 
+  @spec normalize_key(term()) :: term()
   def normalize_key(key) do
     key |> to_string() |> String.downcase()
   end
@@ -399,6 +400,7 @@ defmodule PrismaticStorageKuzudb do
   @spec query(t(), term(), opts()) :: {:ok, [term()]} | {:error, term()}
   def query(adapter, query_spec, opts \\ [])
 
+  @spec query(term(), term(), term(), term(), term()) :: term()
   def query(%__MODULE__{client: client, config: config} = adapter, {:cypher, cypher_query}, opts) do
     params = Keyword.get(opts, :params, %{})
     limit = Keyword.get(opts, :limit, 1000)
@@ -422,6 +424,7 @@ defmodule PrismaticStorageKuzudb do
     end
   end
 
+  @spec query(term(), term(), term(), term(), term()) :: term()
   def query(%__MODULE__{client: client, config: config} = adapter, {:pattern, pattern}, opts) do
     limit = Keyword.get(opts, :limit, 100)
 
@@ -439,6 +442,7 @@ defmodule PrismaticStorageKuzudb do
     end
   end
 
+  @spec query(term(), term(), term(), term()) :: term()
   def query(%__MODULE__{client: client, config: config} = adapter, :all, opts) do
     limit = Keyword.get(opts, :limit, 1000)
 
@@ -459,6 +463,7 @@ defmodule PrismaticStorageKuzudb do
     end
   end
 
+  @spec query(term(), term(), term()) :: term()
   def query(_adapter, _query_spec, _opts) do
     {:error, :unsupported_query}
   end
@@ -783,14 +788,17 @@ defmodule PrismaticStorageKuzudb do
     {:error, :no_active_transaction}
   end
 
+  @spec commit_transaction(term()) :: term()
   def commit_transaction(%__MODULE__{transaction_state: %{status: :committed}}) do
     {:error, :transaction_already_committed}
   end
 
+  @spec commit_transaction(term()) :: term()
   def commit_transaction(%__MODULE__{transaction_state: %{status: :rolled_back}}) do
     {:error, :transaction_already_rolled_back}
   end
 
+  @spec commit_transaction(term(), term()) :: term()
   def commit_transaction(%__MODULE__{transaction_state: %{status: :active, task: task}} = tx) do
     try do
       case Process.info(task.pid) do
@@ -837,14 +845,17 @@ defmodule PrismaticStorageKuzudb do
     {:error, :no_active_transaction}
   end
 
+  @spec rollback_transaction(term()) :: term()
   def rollback_transaction(%__MODULE__{transaction_state: %{status: :committed}}) do
     {:error, :transaction_already_committed}
   end
 
+  @spec rollback_transaction(term()) :: term()
   def rollback_transaction(%__MODULE__{transaction_state: %{status: :rolled_back}}) do
     {:error, :transaction_already_rolled_back}
   end
 
+  @spec rollback_transaction(term(), term()) :: term()
   def rollback_transaction(%__MODULE__{transaction_state: %{status: :active, task: task}} = tx) do
     try do
       case Process.info(task.pid) do

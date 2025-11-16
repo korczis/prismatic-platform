@@ -48,6 +48,7 @@ defmodule PrismaticWeb.Auth.Session do
   @spec create(AccountsUser.t(), map()) :: {:ok, String.t()} | {:error, term()}
   def create(user, request_info \\ %{})
 
+  @spec create(term(), term()) :: term()
   def create(%AccountsUser{} = user, request_info) when is_map(request_info) do
     Logger.debug("Auth.Session.create/2 called",
       user_id: user.id,

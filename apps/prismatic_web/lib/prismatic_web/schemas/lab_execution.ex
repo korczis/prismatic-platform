@@ -34,6 +34,7 @@ defmodule PrismaticWeb.Schemas.LabExecution do
   @doc """
   Changeset for creating a new execution
   """
+  @spec create_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(execution, attrs) do
     execution
     |> cast(attrs, [:session_id, :execution_type, :input_data, :started_at])
@@ -46,6 +47,7 @@ defmodule PrismaticWeb.Schemas.LabExecution do
   @doc """
   Changeset for updating execution status
   """
+  @spec status_changeset(term(), term()) :: term()
   def status_changeset(execution, status) when status in @statuses do
     execution
     |> change(status: status)
@@ -55,6 +57,7 @@ defmodule PrismaticWeb.Schemas.LabExecution do
   @doc """
   Changeset for completing an execution with results
   """
+  @spec complete_changeset(term(), term(), term()) :: term()
   def complete_changeset(execution, output_data, execution_time_ms \\ nil) do
     now = DateTime.utc_now()
 
@@ -69,6 +72,7 @@ defmodule PrismaticWeb.Schemas.LabExecution do
   @doc """
   Changeset for failing an execution with error
   """
+  @spec fail_changeset(term(), term(), term()) :: term()
   def fail_changeset(execution, error_message, execution_time_ms \\ nil) do
     now = DateTime.utc_now()
 
@@ -83,6 +87,7 @@ defmodule PrismaticWeb.Schemas.LabExecution do
   @doc """
   Changeset for timing out an execution
   """
+  @spec timeout_changeset(term()) :: term()
   def timeout_changeset(execution) do
     now = DateTime.utc_now()
 
@@ -96,6 +101,7 @@ defmodule PrismaticWeb.Schemas.LabExecution do
   @doc """
   Changeset for updating resource usage during execution
   """
+  @spec resource_usage_changeset(term(), term()) :: term()
   def resource_usage_changeset(execution, resource_usage) do
     execution
     |> cast(%{resource_usage: resource_usage}, [:resource_usage])

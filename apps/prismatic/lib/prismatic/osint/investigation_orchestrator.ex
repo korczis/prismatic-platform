@@ -126,6 +126,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   - `{:ok, investigation_id}` on success
   - `{:error, reason}` on failure
   """
+  @spec start_investigation(term()) :: {:ok, pid()} | {:error, term()}
   def start_investigation(params) do
     GenServer.call(__MODULE__, {:start_investigation, params}, 30_000)
   end
@@ -133,6 +134,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   @doc """
   Get investigation status and progress.
   """
+  @spec get_status(term()) :: {:ok, term()} | {:error, term()}
   def get_status(investigation_id) do
     GenServer.call(__MODULE__, {:get_status, investigation_id})
   end
@@ -140,6 +142,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   @doc """
   Get investigation results.
   """
+  @spec get_results(term()) :: {:ok, term()} | {:error, term()}
   def get_results(investigation_id) do
     GenServer.call(__MODULE__, {:get_results, investigation_id})
   end
@@ -147,6 +150,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   @doc """
   Stop a running investigation.
   """
+  @spec stop_investigation(term()) :: :ok
   def stop_investigation(investigation_id) do
     GenServer.call(__MODULE__, {:stop_investigation, investigation_id})
   end
@@ -154,6 +158,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   @doc """
   List all active investigations.
   """
+  @spec list_active_investigations() :: list()
   def list_active_investigations do
     GenServer.call(__MODULE__, :list_active)
   end

@@ -27,6 +27,7 @@ defmodule PrismaticWeb.UserNotifier do
   @doc """
   Deliver instructions to confirm account.
   """
+  @spec deliver_confirmation_instructions(term(), term()) :: term()
   def deliver_confirmation_instructions(user, url) do
     deliver(user.email, "Potvrzení registrace - Prismatic", """
 
@@ -47,6 +48,7 @@ defmodule PrismaticWeb.UserNotifier do
   @doc """
   Deliver instructions to reset a user password.
   """
+  @spec deliver_reset_password_instructions(term(), term()) :: term()
   def deliver_reset_password_instructions(user, url) do
     deliver(user.email, "Reset hesla - Prismatic", """
 
@@ -69,6 +71,7 @@ defmodule PrismaticWeb.UserNotifier do
   @doc """
   Deliver instructions to update a user email.
   """
+  @spec deliver_update_email_instructions(term(), term()) :: term()
   def deliver_update_email_instructions(user, url) do
     deliver(user.email, "Potvrzení změny emailu - Prismatic", """
 

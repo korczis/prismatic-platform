@@ -58,6 +58,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
   @doc """
   Get list of available providers (cached, fast)
   """
+  @spec available_providers() :: term()
   def available_providers do
     case GenServer.call(__MODULE__, :get_available, 1000) do
       providers when is_list(providers) -> {:ok, providers}
@@ -70,6 +71,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
   @doc """
   Get the best available provider based on priority and health
   """
+  @spec best_provider() :: term()
   def best_provider do
     case available_providers() do
       {:ok, [best | _]} -> {:ok, best}
@@ -81,6 +83,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
   @doc """
   Force immediate health check of all providers
   """
+  @spec check_all() :: term()
   def check_all do
     GenServer.call(__MODULE__, :check_all, 10_000)
   end
@@ -88,6 +91,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
   @doc """
   Check specific provider health
   """
+  @spec check_provider(term()) :: term()
   def check_provider(provider_name) do
     GenServer.call(__MODULE__, {:check_provider, provider_name}, 5_000)
   end

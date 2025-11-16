@@ -79,6 +79,7 @@ defmodule PrismaticWeb.Redis.SessionStore do
   end
 
   @impl true
+  @spec get(term(), term(), term()) :: term()
   def get(_conn, sid, opts) do
     namespace = opts.namespace
     start_time = System.monotonic_time(:millisecond)
@@ -111,6 +112,7 @@ defmodule PrismaticWeb.Redis.SessionStore do
   end
 
   @impl true
+  @spec put(term(), term(), term(), term()) :: term()
   def put(_conn, nil, data, opts) do
     # Generate new session ID
     sid = generate_session_id()
@@ -140,6 +142,7 @@ defmodule PrismaticWeb.Redis.SessionStore do
   end
 
   @impl true
+  @spec put(term(), term(), term(), term()) :: term()
   def put(_conn, sid, data, opts) do
     namespace = opts.namespace
     start_time = System.monotonic_time(:millisecond)
@@ -166,6 +169,7 @@ defmodule PrismaticWeb.Redis.SessionStore do
   end
 
   @impl true
+  @spec delete(term(), term(), term()) :: term()
   def delete(_conn, sid, opts) do
     namespace = opts.namespace
     start_time = System.monotonic_time(:millisecond)

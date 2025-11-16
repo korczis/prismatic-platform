@@ -251,6 +251,7 @@ defmodule PrismaticWeb.API.ValidationController do
         "count": 2
       }
   """
+  @spec sessions(term(), term()) :: term()
   def sessions(conn, _params) do
     Logger.info("Listing active sessions")
 
@@ -300,6 +301,7 @@ defmodule PrismaticWeb.API.ValidationController do
         }
       }
   """
+  @spec health(term(), term()) :: term()
   def health(conn, _params) do
     Logger.debug("Health check requested")
 

@@ -115,6 +115,7 @@ defmodule PrismaticWeb.Flowbite.LLM do
   """
   @spec generate_component(String.t(), atom(), keyword()) ::
           {:ok, map()} | {:error, atom()}
+  @spec generate_component(term(), term()) :: term()
   def generate_component(description, provider \\ :anthropic, options \\ []) do
     with {:ok, component_data} <- get_component_data(),
          {:ok, generated} <- call_ai_provider(provider, description, component_data, options) do

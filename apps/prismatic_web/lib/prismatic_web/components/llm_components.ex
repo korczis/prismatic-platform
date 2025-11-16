@@ -46,6 +46,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
   attr :show_left_panel, :boolean, default: true
   attr :show_right_panel, :boolean, default: true
 
+  @spec llm_toolbar(term()) :: term()
   def llm_toolbar(assigns) do
     ~H"""
     <div class="flex items-center justify-between p-4 bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">
@@ -125,6 +126,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
   attr :current_conversation, :map, default: nil
   attr :show, :boolean, default: true
 
+  @spec left_panel(term()) :: term()
   def left_panel(assigns) do
     ~H"""
     <div class={[
@@ -216,6 +218,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
   attr :streaming_message, :map, default: nil
   attr :typing, :boolean, default: false
 
+  @spec chat_interface(term()) :: term()
   def chat_interface(assigns) do
     ~H"""
     <div class="flex-1 flex flex-col">
@@ -253,6 +256,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
   attr :message, :map, required: true
   attr :streaming, :boolean, default: false
 
+  @spec message(term()) :: term()
   def message(assigns) do
     ~H"""
     <div class={[
@@ -322,6 +326,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
     """
   end
 
+  @spec typing_indicator(term()) :: term()
   def typing_indicator(assigns) do
     ~H"""
     <div class="flex justify-start">
@@ -345,6 +350,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
   attr :conversation_stats, :map, default: %{}
   attr :show, :boolean, default: true
 
+  @spec right_panel(term()) :: term()
   def right_panel(assigns) do
     ~H"""
     <div class={[
@@ -407,6 +413,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
 
   attr :memory_stats, :map, required: true
 
+  @spec memory_panel(term()) :: term()
   def memory_panel(assigns) do
     ~H"""
     <div class="p-4 h-full overflow-y-auto">
@@ -506,6 +513,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
 
   attr :search_results, :list, required: true
 
+  @spec search_panel(term()) :: term()
   def search_panel(assigns) do
     ~H"""
     <div class="p-4 h-full overflow-y-auto">
@@ -561,6 +569,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
 
   attr :conversation_stats, :map, required: true
 
+  @spec inspector_panel(term()) :: term()
   def inspector_panel(assigns) do
     ~H"""
     <div class="p-4 h-full overflow-y-auto">

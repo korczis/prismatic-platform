@@ -97,6 +97,7 @@ defmodule Prismatic.Graph.RelationshipAnalyzer do
   """
   @spec detect_circular_ownership(KuzuAdapter.t(), entity_id(), keyword()) ::
           {:ok, [cycle()]} | {:error, term()}
+  @spec detect_circular_ownership(term(), term(), term()) :: term()
   def detect_circular_ownership(adapter, starting_entity, opts \\ []) do
     max_length = Keyword.get(opts, :max_cycle_length, 10)
     min_confidence = Keyword.get(opts, :min_confidence, 0.5)
@@ -163,6 +164,7 @@ defmodule Prismatic.Graph.RelationshipAnalyzer do
   """
   @spec find_indirect_connections(KuzuAdapter.t(), entity_id(), entity_id(), keyword()) ::
           {:ok, [connection_path()]} | {:error, term()}
+  @spec find_indirect_connections(term(), term(), term(), term()) :: term() | nil
   def find_indirect_connections(adapter, from_entity, to_entity, opts \\ []) do
     max_hops = Keyword.get(opts, :max_hops, 5)
     relationship_types = Keyword.get(opts, :relationship_types)
@@ -240,6 +242,7 @@ defmodule Prismatic.Graph.RelationshipAnalyzer do
   """
   @spec identify_suspicious_clusters(KuzuAdapter.t(), keyword()) ::
           {:ok, [map()]} | {:error, term()}
+  @spec identify_suspicious_clusters(term(), term()) :: term()
   def identify_suspicious_clusters(adapter, opts \\ []) do
     min_size = Keyword.get(opts, :min_cluster_size, 3)
     min_density = Keyword.get(opts, :min_density, 0.6)
@@ -308,6 +311,7 @@ defmodule Prismatic.Graph.RelationshipAnalyzer do
   """
   @spec calculate_relationship_strength(KuzuAdapter.t(), entity_id(), entity_id()) ::
           {:ok, float()} | {:error, term()}
+  @spec calculate_relationship_strength(term(), term(), term()) :: term()
   def calculate_relationship_strength(adapter, entity_a, entity_b) do
     # Count direct relationships
     direct_cypher = """
@@ -377,6 +381,7 @@ defmodule Prismatic.Graph.RelationshipAnalyzer do
   """
   @spec detect_nominee_patterns(KuzuAdapter.t(), keyword()) ::
           {:ok, [map()]} | {:error, term()}
+  @spec detect_nominee_patterns(term(), term()) :: term()
   def detect_nominee_patterns(adapter, opts \\ []) do
     min_companies = Keyword.get(opts, :min_companies, 5)
     max_days = Keyword.get(opts, :max_active_days, 365)
@@ -450,6 +455,7 @@ defmodule Prismatic.Graph.RelationshipAnalyzer do
   """
   @spec analyze_transfer_velocity(KuzuAdapter.t(), entity_id(), keyword()) ::
           {:ok, map()} | {:error, term()}
+  @spec analyze_transfer_velocity(term(), term(), term()) :: term()
   def analyze_transfer_velocity(adapter, asset_id, opts \\ []) do
     time_window = Keyword.get(opts, :time_window_days, 90)
     min_transfers = Keyword.get(opts, :min_transfers, 5)
@@ -540,6 +546,7 @@ defmodule Prismatic.Graph.RelationshipAnalyzer do
   """
   @spec calculate_centrality(KuzuAdapter.t(), keyword()) ::
           {:ok, [map()]} | {:error, term()}
+  @spec calculate_centrality(term(), term()) :: term()
   def calculate_centrality(adapter, opts \\ []) do
     entity_type = Keyword.get(opts, :entity_type)
     limit = Keyword.get(opts, :limit, 20)

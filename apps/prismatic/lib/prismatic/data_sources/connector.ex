@@ -11,12 +11,14 @@ defmodule Prismatic.DataSources.Connector do
         @behaviour Prismatic.DataSources.Connector
 
         @impl true
+        @spec fetch(term(), term()) :: term()
         def fetch(target, config) do
           # Custom fetching logic
           {:ok, %{data: "..."}}
         end
 
         @impl true
+        @spec validate_config(term()) :: :ok | {:error, term()}
         def validate_config(config) do
           # Validate connector-specific config
           :ok

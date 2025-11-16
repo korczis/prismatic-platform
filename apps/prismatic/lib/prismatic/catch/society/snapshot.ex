@@ -119,6 +119,7 @@ defmodule Prismatic.Catch.Society.Snapshot do
   3. `state` must include required keys: "ir", "agents", "chat_history"
   4. If `created_by_type = :user` or `:agent`, `created_by_id` must be specified
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(snapshot, attrs) do
     snapshot
     |> cast(attrs, [

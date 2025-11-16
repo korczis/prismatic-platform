@@ -536,6 +536,7 @@ defmodule Prismatic.NGAGeoname do
     {lat, lon}
   end
 
+  @spec extract_coordinates(term(), term()) :: term()
   def extract_coordinates(%__MODULE__{latitude: lat, longitude: lon}) do
     {Decimal.to_float(lat), Decimal.to_float(lon)}
   end
@@ -546,6 +547,7 @@ defmodule Prismatic.NGAGeoname do
   @spec display_name(t()) :: String.t()
   def display_name(%__MODULE__{name: name, country_name: nil}), do: name
 
+  @spec display_name(term(), term()) :: term()
   def display_name(%__MODULE__{name: name, country_name: country}) do
     "#{name}, #{country}"
   end

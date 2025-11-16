@@ -106,6 +106,7 @@ defmodule Prismatic.Evidence.ChainValidator do
   @spec verify_chain([Vault.chain_entry()]) :: validation_result()
   def verify_chain([]), do: {:ok, :valid}
 
+  @spec verify_chain(term()) :: term()
   def verify_chain(chain) when is_list(chain) do
     Logger.debug("Verifying chain with #{length(chain)} entries")
 
@@ -158,6 +159,7 @@ defmodule Prismatic.Evidence.ChainValidator do
   """
   @spec generate_proof(Vault.chain_entry(), [Vault.chain_entry()]) ::
           {:ok, proof()} | {:error, term()}
+  @spec generate_proof(term(), term()) :: term()
   def generate_proof(entry, chain) do
     case verify_entry_in_chain(entry, chain) do
       {:ok, _index} ->
@@ -195,6 +197,7 @@ defmodule Prismatic.Evidence.ChainValidator do
   """
   @spec verify_entries_batch([Vault.chain_entry()]) ::
           {:ok, [{String.t(), :valid | :invalid}]}
+  @spec verify_entries_batch(term()) :: term()
   def verify_entries_batch(entries) do
     results =
       entries
@@ -222,6 +225,7 @@ defmodule Prismatic.Evidence.ChainValidator do
   """
   @spec detect_tampering(Vault.chain_entry()) ::
           {:ok, :no_tampering} | {:error, {:tampering_detected, map()}}
+  @spec detect_tampering(term()) :: term()
   def detect_tampering(entry) do
     recomputed_hash = recompute_entry_hash(entry)
 

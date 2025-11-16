@@ -53,6 +53,7 @@ defmodule Prismatic.MCP.Session do
   @doc """
   Child specification for supervision tree.
   """
+  @spec child_spec(term()) :: term()
   def child_spec(opts) do
     %{
       id: __MODULE__,
@@ -64,6 +65,7 @@ defmodule Prismatic.MCP.Session do
   end
 
   @doc "Start the session manager GenServer"
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end

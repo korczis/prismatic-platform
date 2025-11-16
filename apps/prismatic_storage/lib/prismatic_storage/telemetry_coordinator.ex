@@ -75,6 +75,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   This function aggregates data from all telemetry collectors to provide
   a complete view of system health and performance.
   """
+  @spec get_dashboard_data() :: {:ok, term()} | {:error, term()}
   def get_dashboard_data do
     try do
       # Collect data from all sources
@@ -103,6 +104,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   @doc """
   Gets real-time operations metrics for charts.
   """
+  @spec get_operations_metrics() :: {:ok, term()} | {:error, term()}
   def get_operations_metrics do
     try do
       case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
@@ -152,6 +154,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   @doc """
   Gets system health and resource utilization.
   """
+  @spec get_system_health() :: {:ok, term()} | {:error, term()}
   def get_system_health do
     try do
       # Get data from system collector
@@ -203,6 +206,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   @doc """
   Gets latency metrics and distribution.
   """
+  @spec get_latency_metrics() :: {:ok, term()} | {:error, term()}
   def get_latency_metrics do
     try do
       case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
@@ -259,6 +263,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   @doc """
   Gets error rate metrics and trends.
   """
+  @spec get_error_metrics() :: {:ok, term()} | {:error, term()}
   def get_error_metrics do
     try do
       case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
@@ -295,6 +300,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   @doc """
   Gets adapter-specific performance metrics.
   """
+  @spec get_adapter_performance() :: {:ok, term()} | {:error, term()}
   def get_adapter_performance do
     try do
       adapters = get_registered_adapters()
@@ -366,6 +372,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   @doc """
   Gets comprehensive health report.
   """
+  @spec get_health_report() :: {:ok, term()} | {:error, term()}
   def get_health_report do
     try do
       case Process.whereis(PrismaticStorage.Telemetry.HealthCollector) do
@@ -395,6 +402,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   @doc """
   Gets active alerts across all systems.
   """
+  @spec get_active_alerts() :: {:ok, term()} | {:error, term()}
   def get_active_alerts do
     try do
       # Collect alerts from all sources
@@ -459,6 +467,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   @doc """
   Subscribes to real-time telemetry updates via Phoenix PubSub.
   """
+  @spec subscribe_to_updates() :: term()
   def subscribe_to_updates do
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:dashboard")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:operations")
@@ -470,6 +479,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   @doc """
   Gets telemetry system status and statistics.
   """
+  @spec get_telemetry_status() :: {:ok, term()} | {:error, term()}
   def get_telemetry_status do
     collectors = [
       {:system_collector, PrismaticStorage.Telemetry.SystemCollector},

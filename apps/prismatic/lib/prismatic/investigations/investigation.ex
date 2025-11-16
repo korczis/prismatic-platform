@@ -26,6 +26,7 @@ defmodule Prismatic.Investigations.Investigation do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(investigation, attrs) do
     investigation
     |> cast(attrs, [
@@ -73,6 +74,7 @@ defmodule Prismatic.Investigations.Investigation do
   ## Returns
     - integer() - The total count of investigations
   """
+  @spec count() :: term()
   def count do
     Repo.aggregate(__MODULE__, :count, :id)
   end

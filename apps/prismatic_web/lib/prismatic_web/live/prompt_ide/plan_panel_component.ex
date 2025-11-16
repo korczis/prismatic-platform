@@ -20,6 +20,7 @@ defmodule PrismaticWeb.PromptIde.PlanPanelComponent do
   use PrismaticWeb, :live_component
 
   @impl true
+  @spec update(term(), term()) :: term()
   def update(assigns, socket) do
     {:ok,
      socket
@@ -29,6 +30,7 @@ defmodule PrismaticWeb.PromptIde.PlanPanelComponent do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_step", %{"step_index" => index}, socket) do
     index = String.to_integer(index)
 
@@ -43,6 +45,7 @@ defmodule PrismaticWeb.PromptIde.PlanPanelComponent do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="plan-panel h-full flex flex-col bg-white dark:bg-gray-800">

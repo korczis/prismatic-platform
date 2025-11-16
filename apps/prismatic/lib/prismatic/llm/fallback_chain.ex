@@ -131,6 +131,7 @@ defmodule Prismatic.LLM.FallbackChain do
   """
   @spec embed(String.t() | [String.t()], keyword()) ::
           {:ok, [float()] | [[float()]]} | {:error, term()}
+  @spec embed(term(), term()) :: term()
   def embed(text_or_texts, opts \\ []) do
     providers =
       get_provider_chain()

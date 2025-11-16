@@ -48,6 +48,7 @@ defmodule Prismatic.Investigations do
   """
   @spec list_investigations(opts) ::
           {:ok, list(Investigation.t())} | {:error, term()}
+  @spec list_investigations(term()) :: list()
   def list_investigations(opts \\ []) do
     try do
       query = from(i in Investigation)
@@ -78,6 +79,7 @@ defmodule Prismatic.Investigations do
   """
   @spec get_investigation(id) ::
           {:ok, Investigation.t()} | {:error, :not_found | term()}
+  @spec get_investigation(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation(id) when is_binary(id) do
     try do
       case Repo.get(Investigation, id) do
@@ -103,6 +105,7 @@ defmodule Prismatic.Investigations do
   """
   @spec get_investigation_with_details(id) ::
           {:ok, Investigation.t()} | {:error, :not_found | term()}
+  @spec get_investigation_with_details(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation_with_details(id) when is_binary(id) do
     # For now, same as get_investigation
     # Can be extended to preload associations:
@@ -138,6 +141,7 @@ defmodule Prismatic.Investigations do
   """
   @spec create_investigation(map) ::
           {:ok, Investigation.t()} | {:error, Ecto.Changeset.t() | term()}
+  @spec create_investigation(term()) :: {:ok, term()} | {:error, term()}
   def create_investigation(attrs) when is_map(attrs) do
     try do
       %Investigation{}
@@ -163,6 +167,7 @@ defmodule Prismatic.Investigations do
   """
   @spec update_investigation(Investigation.t(), map) ::
           {:ok, Investigation.t()} | {:error, Ecto.Changeset.t() | term()}
+  @spec update_investigation(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_investigation(%Investigation{} = investigation, attrs) when is_map(attrs) do
     try do
       investigation
@@ -185,6 +190,7 @@ defmodule Prismatic.Investigations do
   """
   @spec soft_delete_investigation(Investigation.t()) ::
           {:ok, Investigation.t()} | {:error, Ecto.Changeset.t() | term()}
+  @spec soft_delete_investigation(term()) :: term()
   def soft_delete_investigation(%Investigation{} = investigation) do
     update_investigation(investigation, %{
       status: :archived,
@@ -219,6 +225,7 @@ defmodule Prismatic.Investigations do
   """
   @spec list_investigations_paginated(map) ::
           {:ok, map} | {:error, term()}
+  @spec list_investigations_paginated(term()) :: list()
   def list_investigations_paginated(params) when is_map(params) do
     try do
       page = max(Map.get(params, :page, 1), 1)
@@ -282,6 +289,7 @@ defmodule Prismatic.Investigations do
   """
   @spec execute_workflow(Investigation.t()) ::
           {:ok, Investigation.t()} | {:error, term()}
+  @spec execute_workflow(term()) :: term()
   def execute_workflow(%Investigation{} = investigation) do
     Logger.info("Starting investigation workflow for #{investigation.id}")
 
@@ -471,6 +479,7 @@ defmodule Prismatic.Investigations do
   """
   @spec update_run_progress(EpistemicRun.t(), atom(), integer(), map()) ::
           {:ok, EpistemicRun.t()} | {:error, term()}
+  @spec update_run_progress(term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_run_progress(%EpistemicRun{} = run, phase, completion_pct, extra \\ %{}) do
     run
     |> EpistemicRun.update_progress(phase, completion_pct, extra)
@@ -703,6 +712,7 @@ defmodule Prismatic.Investigations do
   """
   @spec update_company_entity(CompanyEntity.t(), map()) ::
           {:ok, CompanyEntity.t()} | {:error, Ecto.Changeset.t()}
+  @spec update_company_entity(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_company_entity(%CompanyEntity{} = entity, attrs) do
     entity
     |> CompanyEntity.changeset(attrs)
@@ -724,6 +734,7 @@ defmodule Prismatic.Investigations do
   """
   @spec get_company_entity_by_unique_key(binary(), String.t(), String.t()) ::
           CompanyEntity.t() | nil
+  @spec get_company_entity_by_unique_key(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_company_entity_by_unique_key(case_id, identifier, source) do
     Repo.get_by(CompanyEntity, case_id: case_id, identifier: identifier, source: source)
   end

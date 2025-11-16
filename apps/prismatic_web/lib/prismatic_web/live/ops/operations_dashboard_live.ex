@@ -17,6 +17,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time updates
@@ -55,6 +56,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     view =
       case Map.get(params, "view") do
@@ -73,18 +75,21 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_auto_refresh", _params, socket) do
     new_state = !socket.assigns.auto_refresh
     {:noreply, assign(socket, :auto_refresh, new_state)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("set_refresh_interval", %{"interval" => interval}, socket) do
     interval_ms = String.to_integer(interval) * 1000
     {:noreply, assign(socket, :refresh_interval, interval_ms)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_dashboard", _params, socket) do
     socket =
       socket
@@ -97,6 +102,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("acknowledge_incident", %{"incident_id" => incident_id}, socket) do
     case acknowledge_incident(socket.assigns.current_user, incident_id) do
       {:ok, updated_incident} ->
@@ -116,6 +122,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("escalate_incident", %{"incident_id" => incident_id}, socket) do
     case escalate_incident(socket.assigns.current_user, incident_id) do
       {:ok, updated_incident} ->
@@ -134,6 +141,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("resolve_incident", %{"incident_id" => incident_id}, socket) do
     case resolve_incident(socket.assigns.current_user, incident_id) do
       {:ok, _resolved_incident} ->
@@ -153,6 +161,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("pause_queue", _params, socket) do
     case pause_operations_queue(socket.assigns.current_user) do
       {:ok, _queue} ->
@@ -169,6 +178,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("resume_queue", _params, socket) do
     case resume_operations_queue(socket.assigns.current_user) do
       {:ok, _queue} ->
@@ -185,6 +195,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("reorder_queue", %{"old_index" => old_idx, "new_index" => new_idx}, socket) do
     case reorder_queue_item(socket.assigns.current_user, old_idx, new_idx) do
       {:ok, updated_queue} ->
@@ -276,6 +287,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={assigns[:current_scope]} current_user={@current_user}>

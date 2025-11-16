@@ -193,6 +193,7 @@ defmodule Prismatic.Crypto.Signer do
   @spec verify(term(), signature() | binary(), binary() | nil) :: {:ok, :valid} | {:error, term()}
   def verify(data, signature, public_key \\ nil)
 
+  @spec verify(term(), term(), term()) :: term()
   def verify(data, %{} = signature, public_key) do
     # Extract public key from signature if not provided
     pub_key = public_key || signature.public_key
@@ -220,6 +221,7 @@ defmodule Prismatic.Crypto.Signer do
       {:error, :verification_exception}
   end
 
+  @spec verify(term(), term(), term()) :: term()
   def verify(data, signature_binary, public_key) when is_binary(signature_binary) do
     # Legacy format: just signature binary
     signature = %{

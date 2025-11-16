@@ -17,6 +17,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.MassPsychology do
   @doc """
   Analyze crowd behavior patterns and collective psychology manipulation.
   """
+  @spec analyze_crowd_psychology(term()) :: term()
   def analyze_crowd_psychology(params) do
     Logger.info("[MASS PSYCH] Crowd Psychology Analysis started")
 
@@ -45,6 +46,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.MassPsychology do
   @doc """
   Model social contagion effects and viral influence propagation.
   """
+  @spec model_social_contagion(term()) :: term()
   def model_social_contagion(params) do
     Logger.info("[MASS PSYCH] Social Contagion Modeling started")
 
@@ -73,6 +75,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.MassPsychology do
   @doc """
   Detect and analyze coordinated mass persuasion campaigns.
   """
+  @spec detect_mass_persuasion_campaign(term()) :: term()
   def detect_mass_persuasion_campaign(_params) do
     Logger.info("[MASS PSYCH] Mass Persuasion Campaign Detection started")
 
@@ -103,6 +106,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.MassPsychology do
   @doc """
   Assess vulnerability to groupthink and collective decision manipulation.
   """
+  @spec assess_groupthink_vulnerability(term()) :: term()
   def assess_groupthink_vulnerability(_params) do
     Logger.info("[MASS PSYCH] Groupthink Vulnerability Assessment started")
 
@@ -136,6 +140,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.MassPsychology do
   @doc """
   Detect manipulation of collective behavior and crowd dynamics.
   """
+  @spec detect_collective_behavior_manipulation(term()) :: term()
   def detect_collective_behavior_manipulation(_params) do
     Logger.info("[MASS PSYCH] Collective Behavior Manipulation Detection started")
 
@@ -170,6 +175,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.MassPsychology do
   @doc """
   Analyze information cascades and herding behavior exploitation.
   """
+  @spec analyze_information_cascade(term()) :: term()
   def analyze_information_cascade(_params) do
     Logger.info("[MASS PSYCH] Information Cascade Analysis started")
 
@@ -203,6 +209,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.MassPsychology do
   @doc """
   Model panic propagation dynamics and collective fear manipulation.
   """
+  @spec model_panic_propagation(term()) :: term()
   def model_panic_propagation(params) do
     Logger.info("[MASS PSYCH] Panic Propagation Modeling started")
 

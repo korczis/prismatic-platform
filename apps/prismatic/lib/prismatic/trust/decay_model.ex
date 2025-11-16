@@ -149,7 +149,9 @@ defmodule Prismatic.Trust.DecayModel do
   """
   @spec trust_level(trust :: float()) :: trust_level()
   def trust_level(trust) when trust >= 0.80, do: :high
+  @spec trust_level(term()) :: term()
   def trust_level(trust) when trust >= 0.50, do: :medium
+  @spec trust_level(term()) :: term()
   def trust_level(trust) when trust >= 0.20, do: :low
   def trust_level(_trust), do: :critical
 
@@ -198,6 +200,7 @@ defmodule Prismatic.Trust.DecayModel do
           expected_contradictions :: float(),
           opts :: keyword()
         ) :: float()
+  @spec project_trust_forward(term(), term(), term(), term()) :: term()
   def project_trust_forward(current_trust, days_forward, expected_contradictions, opts \\ []) do
     decay_rate = Keyword.get(opts, :decay_rate, @default_decay_rate)
     threshold = Keyword.get(opts, :threshold, @default_contradiction_threshold)
@@ -227,11 +230,13 @@ defmodule Prismatic.Trust.DecayModel do
           count :: integer(),
           severities :: [contradiction_severity()]
         ) :: float()
+  @spec calculate_weighted_contradictions(term(), term()) :: term()
   def calculate_weighted_contradictions(count, []) do
     # No severity data, assume all medium severity
     count * 1.0
   end
 
+  @spec calculate_weighted_contradictions(term(), term()) :: term()
   def calculate_weighted_contradictions(_count, severities) when is_list(severities) do
     severities
     |> Enum.map(&severity_weight/1)
@@ -299,6 +304,7 @@ defmodule Prismatic.Trust.DecayModel do
   """
   @spec explain_trust(trust :: float(), days :: integer(), contradictions :: integer()) ::
           String.t()
+  @spec explain_trust(term(), term(), term()) :: term()
   def explain_trust(trust, days, contradictions) do
     level = trust_level(trust)
     percentage = round(trust * 100)

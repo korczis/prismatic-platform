@@ -17,6 +17,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Load prompts after mount
@@ -40,6 +41,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     prompt_name = params["prompt"]
 
@@ -54,6 +56,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     socket =
       socket
@@ -64,6 +67,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_category", %{"category" => category}, socket) do
     category_atom = if category == "all", do: :all, else: category
 
@@ -76,17 +80,20 @@ defmodule PrismaticWeb.PromptLibraryLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_prompt", %{"name" => name}, socket) do
     {:noreply, push_patch(socket, to: ~p"/prompts?prompt=#{name}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("update_param", %{"param" => param, "value" => value}, socket) do
     params_form = Map.put(socket.assigns.params_form, param, value)
     {:noreply, assign(socket, :params_form, params_form)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_prompt", _params, socket) do
     if socket.assigns.selected_prompt do
       socket = assign(socket, :running, true)
@@ -98,11 +105,13 @@ defmodule PrismaticWeb.PromptLibraryLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_result", _params, socket) do
     {:noreply, assign(socket, :result, nil)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reload_prompts", _params, socket) do
     PromptEngine.reload()
     send(self(), :load_prompts)
@@ -234,6 +243,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
   # Template
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="container mx-auto px-4 py-8">
@@ -530,6 +540,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
       iex> PrismaticWeb.PromptLibrary.get_latest_by_slug("test-prompt")
       {:ok, %Prompt{}}
   """
+  @spec get_latest_by_slug(term()) :: {:ok, term()} | {:error, term()}
   def get_latest_by_slug(slug) do
     # Mock implementation - replace with actual database query
     {:ok,
@@ -551,6 +562,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
       iex> PrismaticWeb.PromptLibrary.create_or_update_version(%{slug: "test", content: "..."})
       {:ok, %Prompt{}}
   """
+  @spec create_or_update_version(term()) :: {:ok, term()} | {:error, term()}
   def create_or_update_version(attrs) do
     # Mock implementation - replace with actual database operations
     {:ok,

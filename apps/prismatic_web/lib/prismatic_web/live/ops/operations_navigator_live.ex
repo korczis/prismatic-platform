@@ -17,6 +17,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   alias PrismaticWeb.Ops
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to operation updates for real-time status
@@ -55,6 +56,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     category =
       case Map.get(params, "category") do
@@ -84,11 +86,13 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_command_palette", _params, socket) do
     {:noreply, assign(socket, :show_command_palette, !socket.assigns.show_command_palette)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("close_command_palette", _params, socket) do
     socket =
       socket
@@ -100,6 +104,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search_operations", %{"query" => query}, socket) do
     search_results =
       if String.length(query) >= 2 do
@@ -117,6 +122,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_operation", %{"operation_id" => operation_id}, socket) do
     case Ops.execute_operation(socket.assigns.current_user, operation_id) do
       {:ok, execution, _result} ->
@@ -138,6 +144,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("add_favorite", %{"operation_id" => operation_id}, socket) do
     current_favorites = socket.assigns.favorite_operations
 
@@ -156,6 +163,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("remove_favorite", %{"operation_id" => operation_id}, socket) do
     updated_favorites = List.delete(socket.assigns.favorite_operations, operation_id)
 
@@ -168,6 +176,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("reorder_favorites", %{"old_index" => old_idx, "new_index" => new_idx}, socket) do
     favorites = socket.assigns.favorite_operations
     {item, remaining} = List.pop_at(favorites, old_idx)
@@ -177,18 +186,21 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_category", %{"category" => category}, socket) do
     category_atom = String.to_atom(category)
     {:noreply, assign(socket, :selected_category, category_atom)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_view_mode", _params, socket) do
     new_mode = if socket.assigns.view_mode == :grid, do: :list, else: :grid
     {:noreply, assign(socket, :view_mode, new_mode)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("retry_operation", %{"execution_id" => execution_id}, socket) do
     # Find the execution and retry it
     case find_execution_by_id(socket.assigns.recent_operations, execution_id) do
@@ -227,6 +239,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={assigns[:current_scope]} current_user={@current_user}>

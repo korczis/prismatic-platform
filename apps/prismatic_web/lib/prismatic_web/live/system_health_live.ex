@@ -3,6 +3,7 @@ defmodule PrismaticWeb.SystemHealthLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Process.send_after(self(), :update_metrics, 1000)
@@ -21,6 +22,7 @@ defmodule PrismaticWeb.SystemHealthLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     # Check for live_action from assigns (comes from router as third parameter to live/3)
     {system_type, page_title} =
@@ -68,6 +70,7 @@ defmodule PrismaticWeb.SystemHealthLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     {:noreply,
      socket
@@ -195,6 +198,7 @@ defmodule PrismaticWeb.SystemHealthLive do
   defp get_bg_color(_), do: "bg-red-50 border-red-200"
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

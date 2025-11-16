@@ -120,6 +120,7 @@ defmodule PrismaticWeb.SocialMeta do
       iex> PrismaticWeb.SocialMeta.for_route("/dashboard")
       %{title: "Real-Time Dashboard - Prismatic", ...}
   """
+  @spec for_route(term()) :: term()
   def for_route(route) do
     # Try simple map lookup first, then fall back to case (reduces complexity from 36 to ~24)
     metadata =
@@ -352,6 +353,7 @@ defmodule PrismaticWeb.SocialMeta do
       iex> metadata = PrismaticWeb.SocialMeta.for_route("/dashboard")
       iex> PrismaticWeb.SocialMeta.og_tags(metadata)
   """
+  @spec og_tags(term()) :: term()
   def og_tags(metadata) do
     [
       {:meta, [property: "og:title", content: metadata.title], []},
@@ -370,6 +372,7 @@ defmodule PrismaticWeb.SocialMeta do
       iex> metadata = PrismaticWeb.SocialMeta.for_route("/dashboard")
       iex> PrismaticWeb.SocialMeta.twitter_tags(metadata)
   """
+  @spec twitter_tags(term()) :: term()
   def twitter_tags(metadata) do
     [
       {:meta, [name: "twitter:card", content: metadata.twitter_card], []},
@@ -388,6 +391,7 @@ defmodule PrismaticWeb.SocialMeta do
       iex> PrismaticWeb.SocialMeta.all_tags("/dashboard")
       [{:meta, [...], []}, ...]
   """
+  @spec all_tags(term()) :: list()
   def all_tags(route) do
     metadata = for_route(route)
     og_tags(metadata) ++ twitter_tags(metadata)

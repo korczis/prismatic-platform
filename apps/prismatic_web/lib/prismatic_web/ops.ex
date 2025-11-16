@@ -16,6 +16,7 @@ defmodule PrismaticWeb.Ops do
   @doc """
   Lists all operations with filtering support.
   """
+  @spec list_operations(term(), term()) :: list()
   def list_operations(user, filters \\ %{}) do
     base_query =
       from(o in Operation,
@@ -31,6 +32,7 @@ defmodule PrismaticWeb.Ops do
   @doc """
   Gets a specific operation by ID.
   """
+  @spec get_operation(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_operation(user, id) do
     case Repo.get(Operation, id) do
       nil ->
@@ -48,6 +50,7 @@ defmodule PrismaticWeb.Ops do
   @doc """
   Creates a new operation.
   """
+  @spec create_operation(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_operation(user, attrs) do
     attrs = Map.put(attrs, :created_by, user.id)
 
@@ -67,6 +70,7 @@ defmodule PrismaticWeb.Ops do
   @doc """
   Executes an operation with real backend connectivity.
   """
+  @spec execute_operation(term(), term(), term()) :: term()
   def execute_operation(user, operation_id, params \\ %{}) do
     with {:ok, operation} <- get_operation(user, operation_id),
          :ok <- validate_execution_permissions(user, operation),
@@ -88,6 +92,7 @@ defmodule PrismaticWeb.Ops do
   @doc """
   Gets all 90 operation definitions organized by category.
   """
+  @spec get_all_operation_definitions() :: {:ok, term()} | {:error, term()}
   def get_all_operation_definitions do
     %{
       navigation: get_navigation_operations(),
@@ -114,6 +119,7 @@ defmodule PrismaticWeb.Ops do
       {:error, :not_found}
 
   """
+  @spec update_operation(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_operation(user, operation_id, attrs) do
     with {:ok, operation} <- get_operation(user, operation_id),
          changeset = Operation.update_changeset(operation, attrs),
@@ -128,6 +134,7 @@ defmodule PrismaticWeb.Ops do
   @doc """
   Gets operations statistics for dashboard display.
   """
+  @spec get_operations_stats(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_operations_stats(user, time_range \\ :last_24h) do
     {start_time, end_time} = get_time_range(time_range)
 

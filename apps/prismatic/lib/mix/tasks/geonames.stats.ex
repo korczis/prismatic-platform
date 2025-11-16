@@ -36,6 +36,7 @@ defmodule Mix.Tasks.GeoNames.Stats do
   @shortdoc "Display NGA GeoNames statistics"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Mix.Task.run("app.start")
 

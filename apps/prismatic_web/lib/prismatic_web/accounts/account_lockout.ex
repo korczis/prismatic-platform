@@ -203,6 +203,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
   """
   @spec lock_account(User.t(), integer(), keyword()) ::
           {:ok, User.t()} | {:error, Ecto.Changeset.t()}
+  @spec lock_account(term(), term(), term()) :: term()
   def lock_account(%User{} = user, duration_minutes, opts \\ []) do
     now = DateTime.truncate(DateTime.utc_now(), :second)
 
@@ -324,6 +325,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
   @spec time_until_unlock(User.t()) :: {:ok, integer()} | {:error, :not_locked}
   def time_until_unlock(%User{locked_until: nil}), do: {:error, :not_locked}
 
+  @spec time_until_unlock(term()) :: term()
   def time_until_unlock(%User{locked_until: locked_until}) do
     now = DateTime.utc_now()
 

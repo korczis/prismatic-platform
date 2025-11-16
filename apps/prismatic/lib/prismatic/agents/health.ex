@@ -248,6 +248,7 @@ defmodule Prismatic.Agents.Health do
   """
   @spec score_to_status(health_score()) :: health_status()
   def score_to_status(score) when score >= 0.8, do: :healthy
+  @spec score_to_status(term()) :: term()
   def score_to_status(score) when score >= 0.5, do: :degraded
   def score_to_status(_score), do: :unhealthy
 

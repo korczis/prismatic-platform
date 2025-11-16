@@ -45,6 +45,7 @@ defmodule PrismaticAudio.Session do
   @doc """
   Processes incoming audio chunk.
   """
+  @spec process_audio(term(), term()) :: term()
   def process_audio(session_id, audio_data) do
     GenServer.cast(via_tuple(session_id), {:process_audio, audio_data})
   end
@@ -52,6 +53,7 @@ defmodule PrismaticAudio.Session do
   @doc """
   Updates session configuration.
   """
+  @spec update_config(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_config(session_id, config) do
     GenServer.call(via_tuple(session_id), {:update_config, config})
   end
@@ -59,6 +61,7 @@ defmodule PrismaticAudio.Session do
   @doc """
   Gets session statistics.
   """
+  @spec get_stats(term()) :: {:ok, term()} | {:error, term()}
   def get_stats(session_id) do
     GenServer.call(via_tuple(session_id), :get_stats)
   end
@@ -66,6 +69,7 @@ defmodule PrismaticAudio.Session do
   @doc """
   Stops the session.
   """
+  @spec stop(term()) :: term()
   def stop(session_id) do
     GenServer.stop(via_tuple(session_id))
   end

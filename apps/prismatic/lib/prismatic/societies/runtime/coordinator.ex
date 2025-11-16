@@ -186,6 +186,7 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
   end
 
   @impl GenServer
+  @spec terminate(term(), term()) :: term()
   def terminate(reason, state) do
     Logger.info("Coordinator terminating for society #{state.society.id}: #{inspect(reason)}")
 

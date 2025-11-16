@@ -43,6 +43,7 @@ defmodule Mix.Tasks.Quality.Gates do
   @shortdoc "Run all quality gate checks"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(_args) do
     Mix.shell().info("🔍 Running Quality Gates...\n")
 

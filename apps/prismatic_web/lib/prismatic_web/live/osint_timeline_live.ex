@@ -17,6 +17,7 @@ defmodule PrismaticWeb.OsintTimelineLive do
   alias Prismatic.OSINT.Investigations
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => investigation_id}, _session, socket) do
     case Investigations.get_investigation(investigation_id) do
       {:ok, investigation} ->
@@ -46,11 +47,13 @@ defmodule PrismaticWeb.OsintTimelineLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_events", %{"type" => type}, socket) do
     filtered_events = filter_events_by_type(socket.assigns.timeline_events, type)
 
@@ -60,6 +63,7 @@ defmodule PrismaticWeb.OsintTimelineLive do
      |> assign(:filtered_events, filtered_events)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_time_range", %{"range" => range}, socket) do
     filtered_events = filter_events_by_time(socket.assigns.timeline_events, range)
 
@@ -69,6 +73,7 @@ defmodule PrismaticWeb.OsintTimelineLive do
      |> assign(:filtered_events, filtered_events)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("sort_events", %{"order" => order}, socket) do
     sorted_events = sort_events(socket.assigns.filtered_events, order)
 
@@ -78,12 +83,14 @@ defmodule PrismaticWeb.OsintTimelineLive do
      |> assign(:filtered_events, sorted_events)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_event", %{"id" => event_id}, socket) do
     event = Enum.find(socket.assigns.timeline_events, fn e -> e.id == event_id end)
 
     {:noreply, assign(socket, :selected_event, event)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_timeline", %{"format" => format}, socket) do
     export_data = generate_timeline_export(socket.assigns.filtered_events, format)
 

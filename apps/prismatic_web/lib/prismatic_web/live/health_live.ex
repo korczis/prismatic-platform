@@ -11,6 +11,7 @@ defmodule PrismaticWeb.HealthLive do
   @refresh_interval 2000
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Schedule periodic health checks
@@ -32,6 +33,7 @@ defmodule PrismaticWeb.HealthLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="container mx-auto px-4 py-8">

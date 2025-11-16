@@ -15,6 +15,7 @@ defmodule PrismaticWeb.Accounts.RoleBinding do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(role_binding, attrs) do
     role_binding
     |> cast(attrs, [:user_id, :role_id])

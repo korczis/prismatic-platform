@@ -82,6 +82,7 @@ defmodule Mix.Tasks.Rollback.Drill do
   alias Prismatic.Rollback.Scenarios
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _argv, _} =
       OptionParser.parse(args,

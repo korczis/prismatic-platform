@@ -100,6 +100,7 @@ defmodule PrismaticWeb.Session.RedisStore do
   end
 
   @impl true
+  @spec get(term(), term(), term()) :: term()
   def get(_conn, sid, opts) when is_binary(sid) do
     telemetry_start = System.monotonic_time()
     namespace = opts[:namespace]
@@ -149,6 +150,7 @@ defmodule PrismaticWeb.Session.RedisStore do
   end
 
   @impl true
+  @spec put(term(), term(), term(), term()) :: term()
   def put(_conn, nil, data, opts) do
     # Generate new session ID
     sid = generate_session_id()
@@ -156,12 +158,14 @@ defmodule PrismaticWeb.Session.RedisStore do
     sid
   end
 
+  @spec put(term(), term(), term(), term()) :: term()
   def put(_conn, sid, data, opts) when is_binary(sid) do
     put_session(sid, data, opts)
     sid
   end
 
   @impl true
+  @spec delete(term(), term(), term()) :: term()
   def delete(_conn, sid, opts) when is_binary(sid) do
     telemetry_start = System.monotonic_time()
     namespace = opts[:namespace]

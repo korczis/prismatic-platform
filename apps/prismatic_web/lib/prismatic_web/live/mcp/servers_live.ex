@@ -24,6 +24,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
                    )
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to MCP system events for real-time updates
@@ -46,6 +47,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     filter = Map.get(params, "filter", "all")
     search = Map.get(params, "search", "")
@@ -59,6 +61,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("toggle_server", %{"server" => server_name, "enabled" => enabled_str}, socket) do
     enabled = enabled_str == "true"
 
@@ -84,6 +87,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reload_server", %{"server" => server_name}, socket) do
     result = @mcp_auto_loader.load_server(server_name)
 
@@ -113,17 +117,20 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_filter", %{"filter" => filter}, socket) do
     {:noreply, push_patch(socket, to: ~p"/mcp/servers?filter=#{filter}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"search" => search}, socket) do
     socket = assign(socket, :search, search)
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reload_all", _params, socket) do
     case @mcp_auto_loader.load_all(force: true) do
       {:ok, results} ->
@@ -158,6 +165,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   def handle_info(_msg, socket), do: {:noreply, socket}
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

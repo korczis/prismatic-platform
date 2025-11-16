@@ -107,6 +107,7 @@ defmodule Prismatic.Agents.Eliminator.MCPCoordinator do
   """
   @spec execute_audit_with_coordination(GenServer.server(), map(), keyword()) ::
           {:ok, map()} | {:error, term()}
+  @spec execute_audit_with_coordination(term(), term(), term()) :: term()
   def execute_audit_with_coordination(coordinator, input, opts \\ []) do
     GenServer.call(coordinator, {:execute_audit, input, opts}, :timer.minutes(15))
   end
@@ -116,6 +117,7 @@ defmodule Prismatic.Agents.Eliminator.MCPCoordinator do
   """
   @spec get_shared_artifacts(GenServer.server(), String.t(), map()) ::
           {:ok, [map()]} | {:error, term()}
+  @spec get_shared_artifacts(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_shared_artifacts(coordinator, artifact_type, filters \\ %{}) do
     GenServer.call(coordinator, {:get_artifacts, artifact_type, filters})
   end
@@ -125,6 +127,7 @@ defmodule Prismatic.Agents.Eliminator.MCPCoordinator do
   """
   @spec request_collaboration(GenServer.server(), map(), [String.t()]) ::
           {:ok, [map()]} | {:error, term()}
+  @spec request_collaboration(term(), term(), term()) :: term()
   def request_collaboration(coordinator, request, partners) do
     GenServer.call(coordinator, {:request_collaboration, request, partners}, :timer.minutes(10))
   end

@@ -16,6 +16,7 @@ defmodule Mix.Tasks.Routes.Scaffold do
   @shortdoc "Generate test scaffolds for routes without tests"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Mix.Task.run("compile")
     Mix.Task.run("app.start")

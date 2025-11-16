@@ -39,6 +39,7 @@ defmodule PrismaticWeb.Schemas.LabSession do
   @doc """
   Changeset for creating a new lab session
   """
+  @spec create_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(session, attrs) do
     session
     |> cast(attrs, [
@@ -60,6 +61,7 @@ defmodule PrismaticWeb.Schemas.LabSession do
   @doc """
   Changeset for updating session state and activity
   """
+  @spec update_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_changeset(session, attrs) do
     session
     |> cast(attrs, [:status, :state, :resource_usage, :last_activity_at])
@@ -70,6 +72,7 @@ defmodule PrismaticWeb.Schemas.LabSession do
   @doc """
   Changeset for terminating a session
   """
+  @spec terminate_changeset(term(), term()) :: term()
   def terminate_changeset(session, reason \\ "user_terminated") do
     session
     |> change(status: "terminated")

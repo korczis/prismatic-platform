@@ -8,6 +8,7 @@ defmodule PrismaticWeb.Billing.SuccessLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"session_id" => _session_id}, _session, socket) do
     # Stripe not configured - retrieve_checkout_session would always return error
     {:ok,
@@ -18,6 +19,7 @@ defmodule PrismaticWeb.Billing.SuccessLive do
      |> put_flash(:error, "Stripe is not configured")}
   end
 
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket

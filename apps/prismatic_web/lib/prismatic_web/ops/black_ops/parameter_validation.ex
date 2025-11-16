@@ -29,6 +29,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
       iex> validate_parameters(schema, params)
       {:ok, %{target_domain: "example.com", depth: 5, include_subdomains: false}}
   """
+  @spec validate_parameters(term(), term()) :: :ok | {:error, term()}
   def validate_parameters(schema, params) do
     case validate_all_parameters(schema, params) do
       {:ok, validated_params} -> {:ok, validated_params}
@@ -39,6 +40,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
   @doc """
   Validate individual parameter against its specification.
   """
+  @spec validate_parameter(term(), term(), term()) :: :ok | {:error, term()}
   def validate_parameter(param_name, param_spec, value) do
     with :ok <- validate_required(param_name, param_spec, value),
          :ok <- validate_type(param_name, param_spec, value),
@@ -63,6 +65,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
       iex> validate_dependencies(dependencies, params)
       :ok
   """
+  @spec validate_dependencies(term(), term()) :: :ok | {:error, term()}
   def validate_dependencies(dependencies, params) do
     Enum.reduce_while(dependencies, :ok, fn {param, rules}, _acc ->
       case check_dependency_rules(param, rules, params) do
@@ -75,6 +78,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
   @doc """
   Sanitize parameters for security (prevent injection, XSS, etc.).
   """
+  @spec sanitize_parameters(term()) :: term()
   def sanitize_parameters(params) do
     Map.new(params, fn {key, value} -> {key, sanitize_value(value)} end)
   end
@@ -92,6 +96,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
       iex> validate_business_rules(rules, params)
       :ok
   """
+  @spec validate_business_rules(term(), term()) :: :ok | {:error, term()}
   def validate_business_rules(rules, params) do
     failed_rules = Enum.reject(rules, fn rule -> rule.(params) end)
 

@@ -233,6 +233,7 @@ defmodule PrismaticClaude.Telemetry do
   @doc """
   Gets current vital signs of the organism.
   """
+  @spec get_current_vitals() :: {:ok, term()} | {:error, term()}
   def get_current_vitals do
     GenServer.call(__MODULE__, {:get_current_vitals})
   end
@@ -240,6 +241,7 @@ defmodule PrismaticClaude.Telemetry do
   @doc """
   Gets comprehensive metrics summary.
   """
+  @spec get_metrics_summary() :: {:ok, term()} | {:error, term()}
   def get_metrics_summary do
     GenServer.call(__MODULE__, {:get_metrics_summary})
   end
@@ -247,6 +249,7 @@ defmodule PrismaticClaude.Telemetry do
   @doc """
   Gets detailed health report.
   """
+  @spec get_health_report() :: {:ok, term()} | {:error, term()}
   def get_health_report do
     GenServer.call(__MODULE__, {:get_health_report})
   end
@@ -254,6 +257,7 @@ defmodule PrismaticClaude.Telemetry do
   @doc """
   Adds an observer process for real-time updates.
   """
+  @spec add_observer(term()) :: term()
   def add_observer(observer_pid \\ self()) do
     GenServer.cast(__MODULE__, {:add_observer, observer_pid})
   end
@@ -261,6 +265,7 @@ defmodule PrismaticClaude.Telemetry do
   @doc """
   Removes an observer process.
   """
+  @spec remove_observer(term()) :: term()
   def remove_observer(observer_pid \\ self()) do
     GenServer.cast(__MODULE__, {:remove_observer, observer_pid})
   end
@@ -268,6 +273,7 @@ defmodule PrismaticClaude.Telemetry do
   @doc """
   Gets biological dashboard data for UI display.
   """
+  @spec get_dashboard_data() :: {:ok, term()} | {:error, term()}
   def get_dashboard_data do
     case :ets.lookup(@vitals_table, "dashboard") do
       [{"dashboard", data}] -> data
@@ -278,6 +284,7 @@ defmodule PrismaticClaude.Telemetry do
   @doc """
   Gets recent alerts and health issues.
   """
+  @spec get_recent_alerts(term()) :: {:ok, term()} | {:error, term()}
   def get_recent_alerts(limit \\ 10) do
     :ets.tab2list(@alerts_table)
     |> Enum.sort_by(fn {timestamp, _alert} -> timestamp end, :desc)
@@ -288,6 +295,7 @@ defmodule PrismaticClaude.Telemetry do
   @doc """
   Manually records a custom metric.
   """
+  @spec record_metric(term(), term(), term()) :: term()
   def record_metric(name, value, metadata \\ %{}) do
     timestamp = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
 
@@ -305,6 +313,7 @@ defmodule PrismaticClaude.Telemetry do
   @doc """
   Gets historical metrics for a specific metric name.
   """
+  @spec get_metric_history(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_metric_history(metric_name, time_range \\ :last_hour) do
     cutoff = calculate_time_cutoff(time_range)
 

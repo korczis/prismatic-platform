@@ -41,6 +41,7 @@ defmodule PrismaticWeb.LlmComparisonLive do
   # LiveView Lifecycle
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to health updates
@@ -66,6 +67,7 @@ defmodule PrismaticWeb.LlmComparisonLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
@@ -73,11 +75,13 @@ defmodule PrismaticWeb.LlmComparisonLive do
   # Event Handlers
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_prompt", %{"prompt" => prompt}, socket) do
     {:noreply, assign(socket, :prompt, prompt)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_provider", %{"provider" => provider_str}, socket) do
     provider = String.to_existing_atom(provider_str)
     selected = socket.assigns.selected_providers
@@ -93,6 +97,7 @@ defmodule PrismaticWeb.LlmComparisonLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("compare", _params, socket) do
     prompt = socket.assigns.prompt
 
@@ -120,6 +125,7 @@ defmodule PrismaticWeb.LlmComparisonLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_results", _params, socket) do
     {:noreply,
      socket
@@ -130,6 +136,7 @@ defmodule PrismaticWeb.LlmComparisonLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_results", _params, socket) do
     export_data = %{
       exported_at: DateTime.utc_now(),
@@ -318,6 +325,7 @@ defmodule PrismaticWeb.LlmComparisonLive do
   defp status_color(_), do: "text-gray-600 dark:text-gray-400"
 
   # Template Helper Functions (available in .heex)
+  @spec render_provider_status(term()) :: term()
   def render_provider_status(assigns) do
     ~H"""
     <div class="flex items-center gap-2">

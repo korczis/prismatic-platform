@@ -36,11 +36,13 @@ defmodule PrismaticCore.Behaviour.Storage do
         @behaviour PrismaticCore.Behaviour.Storage
 
         @impl true
+        @spec get(term(), term()) :: term()
         def get(adapter, key) do
           # Implementation
         end
 
         @impl true
+        @spec put(term(), term(), term()) :: term()
         def put(adapter, key, value) do
           # Implementation
         end
@@ -381,6 +383,7 @@ defmodule PrismaticCore.Behaviour.Storage do
     Map.to_list(items)
   end
 
+  @spec normalize_batch_items(term()) :: term()
   def normalize_batch_items(items) when is_list(items) do
     items
   end
@@ -401,8 +404,11 @@ defmodule PrismaticCore.Behaviour.Storage do
   @spec validate_key(key()) :: :ok | {:error, reason()}
   def validate_key(nil), do: {:error, :nil_key}
   def validate_key(""), do: {:error, :empty_key}
+  @spec validate_key(term()) :: :ok | {:error, term()}
   def validate_key(key) when is_binary(key), do: :ok
+  @spec validate_key(term()) :: :ok | {:error, term()}
   def validate_key(key) when is_atom(key), do: :ok
+  @spec validate_key(term()) :: :ok | {:error, term()}
   def validate_key(key) when is_integer(key), do: :ok
   def validate_key(_), do: {:error, :invalid_key_type}
 

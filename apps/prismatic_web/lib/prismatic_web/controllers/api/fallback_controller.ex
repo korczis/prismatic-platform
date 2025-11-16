@@ -22,6 +22,7 @@ defmodule PrismaticWeb.API.FallbackController do
   - Forbidden errors (403)
   - Generic error messages (400 bad request)
   """
+  @spec call(term(), term(), term()) :: term()
   def call(conn, {:error, %Ecto.Changeset{} = changeset}) do
     conn
     |> put_status(:unprocessable_entity)
@@ -29,6 +30,7 @@ defmodule PrismaticWeb.API.FallbackController do
     |> render(:error, changeset: changeset)
   end
 
+  @spec call(term(), term(), term()) :: term()
   def call(conn, {:error, :not_found}) do
     conn
     |> put_status(:not_found)
@@ -36,6 +38,7 @@ defmodule PrismaticWeb.API.FallbackController do
     |> render(:"404")
   end
 
+  @spec call(term(), term(), term()) :: term()
   def call(conn, {:error, :unauthorized}) do
     conn
     |> put_status(:unauthorized)
@@ -43,6 +46,7 @@ defmodule PrismaticWeb.API.FallbackController do
     |> render(:"401")
   end
 
+  @spec call(term(), term(), term()) :: term()
   def call(conn, {:error, :forbidden}) do
     conn
     |> put_status(:forbidden)
@@ -50,6 +54,7 @@ defmodule PrismaticWeb.API.FallbackController do
     |> render(:"403")
   end
 
+  @spec call(term(), term(), term()) :: term()
   def call(conn, {:error, message}) when is_binary(message) do
     conn
     |> put_status(:bad_request)

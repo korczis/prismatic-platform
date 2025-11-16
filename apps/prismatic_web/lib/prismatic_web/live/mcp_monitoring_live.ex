@@ -21,6 +21,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
   on_mount PrismaticWeb.SocialMetaHook
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to MCP-related PubSub topics
@@ -86,6 +87,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     socket =
       socket
@@ -96,16 +98,19 @@ defmodule PrismaticWeb.MCPMonitoringLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_state", _params, socket) do
     {:noreply, load_mcp_state(socket)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_instances", _params, socket) do
     {:noreply, load_instances(socket)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_tool", %{"tool" => tool_name}, socket) do
     # Execute tool via MCP API with comprehensive error handling
     case execute_mcp_tool(tool_name, %{}) do
@@ -175,6 +180,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

@@ -62,6 +62,7 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   @doc """
   Enable entropy dampening protection.
   """
+  @spec enable() :: term()
   def enable do
     GenServer.call(__MODULE__, :enable)
   end
@@ -69,6 +70,7 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   @doc """
   Disable entropy dampening (use with caution).
   """
+  @spec disable() :: term()
   def disable do
     GenServer.call(__MODULE__, :disable)
   end
@@ -77,6 +79,7 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   Check if frame posting should be allowed.
   Returns {:ok, :allowed} or {:error, :rate_limited | :circuit_broken | :entropy_threshold}.
   """
+  @spec check_frame_post(term(), term()) :: term()
   def check_frame_post(source, frame_type) do
     GenServer.call(__MODULE__, {:check_frame_post, source, frame_type})
   end
@@ -84,6 +87,7 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   @doc """
   Monitor entropy variance in real-time.
   """
+  @spec monitor_entropy() :: term()
   def monitor_entropy do
     GenServer.call(__MODULE__, :monitor_entropy)
   end
@@ -91,6 +95,7 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   @doc """
   Force emergency dampening.
   """
+  @spec emergency_dampen(term()) :: term()
   def emergency_dampen(opts \\ []) do
     GenServer.call(__MODULE__, {:emergency_dampen, opts})
   end
@@ -98,6 +103,7 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   @doc """
   Get current entropy dampening statistics.
   """
+  @spec stats() :: term()
   def stats do
     GenServer.call(__MODULE__, :stats)
   end

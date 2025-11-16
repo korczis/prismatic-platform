@@ -101,6 +101,7 @@ defmodule PrismaticWeb.Conversation.FallacyDetector do
 
   Returns a list of detected fallacies with their matches and confidence scores.
   """
+  @spec detect(term()) :: term()
   def detect(text) when is_binary(text) do
     fallacy_patterns()
     |> Enum.flat_map(fn {fallacy_type, patterns} ->
@@ -129,6 +130,7 @@ defmodule PrismaticWeb.Conversation.FallacyDetector do
   @doc """
   Get description for a fallacy type.
   """
+  @spec describe(term()) :: term()
   def describe(fallacy_type) do
     @fallacy_descriptions[fallacy_type]
   end
@@ -136,6 +138,7 @@ defmodule PrismaticWeb.Conversation.FallacyDetector do
   @doc """
   Get all supported fallacy types.
   """
+  @spec supported_fallacies() :: term()
   def supported_fallacies do
     Map.keys(fallacy_patterns())
   end
@@ -143,6 +146,7 @@ defmodule PrismaticWeb.Conversation.FallacyDetector do
   @doc """
   Analyze conversation for fallacy patterns over time.
   """
+  @spec analyze_trend(term()) :: term()
   def analyze_trend(texts) when is_list(texts) do
     all_fallacies =
       texts

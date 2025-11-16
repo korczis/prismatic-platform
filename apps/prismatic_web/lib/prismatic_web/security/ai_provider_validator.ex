@@ -387,6 +387,7 @@ defmodule PrismaticWeb.Security.AIProviderValidator do
     end
   end
 
+  @spec validate_provider_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_provider_with_fallback(_, default_provider) when is_atom(default_provider), do: default_provider
 
   @doc """
@@ -403,5 +404,6 @@ defmodule PrismaticWeb.Security.AIProviderValidator do
     end
   end
 
+  @spec validate_agent_type_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_agent_type_with_fallback(_, default_type) when is_atom(default_type), do: default_type
 end

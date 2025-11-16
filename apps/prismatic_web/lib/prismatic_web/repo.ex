@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Repo do
       [%MySchema{}, ...]
 
   """
+  @spec paginate(term(), term()) :: term()
   def paginate(query, opts \\ []) do
     page = Keyword.get(opts, :page, 1)
     page_size = Keyword.get(opts, :page_size, 20)

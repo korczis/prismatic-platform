@@ -361,6 +361,7 @@ defmodule Prismatic.Investigations.PhaseExecutor do
   """
   @spec execute_report_synthesis(run_id(), ir_results(), phase_opts()) ::
           {:ok, Investigations.EpistemicReport.t()} | {:error, term()}
+  @spec execute_report_synthesis(term(), term(), term()) :: term()
   def execute_report_synthesis(run_id, all_results, opts) do
     Logger.info("Starting report synthesis phase for run: #{run_id}")
 
@@ -455,6 +456,7 @@ defmodule Prismatic.Investigations.PhaseExecutor do
   """
   @spec execute_full_pipeline(run_id(), phase_opts()) ::
           {:ok, Investigations.EpistemicReport.t()} | {:error, term()}
+  @spec execute_full_pipeline(term(), term()) :: term()
   def execute_full_pipeline(run_id, opts) do
     Logger.info("Executing full epistemic pipeline for run: #{run_id}")
 

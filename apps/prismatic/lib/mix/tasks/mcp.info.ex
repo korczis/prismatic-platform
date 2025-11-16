@@ -29,6 +29,7 @@ defmodule Mix.Tasks.Mcp.Info do
   @shortdoc "Display MCP endpoint configuration and status"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(_args) do
     Mix.Task.run("app.start")
 

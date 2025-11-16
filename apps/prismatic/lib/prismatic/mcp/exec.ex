@@ -87,6 +87,7 @@ defmodule Prismatic.MCP.Exec do
   def execute(tool_name, args, opts \\ [])
 
   # Agent deployment tool (PRIMARY ENFORCEMENT POINT)
+  @spec execute(term(), term(), term()) :: term()
   def execute("agent.deploy", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -153,6 +154,7 @@ defmodule Prismatic.MCP.Exec do
   end
 
   # Blackboard operations
+  @spec execute(term(), term(), term()) :: term()
   def execute("blackboard.list", _args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -165,6 +167,7 @@ defmodule Prismatic.MCP.Exec do
     end
   end
 
+  @spec execute(term(), term(), term()) :: term()
   def execute("blackboard.get", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -181,6 +184,7 @@ defmodule Prismatic.MCP.Exec do
     end
   end
 
+  @spec execute(term(), term(), term()) :: term()
   def execute("blackboard.post", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -200,6 +204,7 @@ defmodule Prismatic.MCP.Exec do
   end
 
   # System health tool
+  @spec execute(term(), term(), term()) :: term()
   def execute("system.health", _args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -227,6 +232,7 @@ defmodule Prismatic.MCP.Exec do
   end
 
   # Agent list tool
+  @spec execute(term(), term(), term()) :: term()
   def execute("agent.list", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -260,6 +266,7 @@ defmodule Prismatic.MCP.Exec do
   end
 
   # Agent status tool
+  @spec execute(term(), term(), term()) :: term()
   def execute("agent.status", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -280,6 +287,7 @@ defmodule Prismatic.MCP.Exec do
   end
 
   # Agent ping tool
+  @spec execute(term(), term(), term()) :: term()
   def execute("agent.ping", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -299,6 +307,7 @@ defmodule Prismatic.MCP.Exec do
   end
 
   # Society Management Tools
+  @spec execute(term(), term(), term()) :: term()
   def execute("society.create", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -387,6 +396,7 @@ defmodule Prismatic.MCP.Exec do
       {:error, %{type: "execution_error", message: Exception.message(e)}}
   end
 
+  @spec execute(term(), term(), term()) :: term()
   def execute("society.status", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -456,6 +466,7 @@ defmodule Prismatic.MCP.Exec do
       {:error, %{type: "execution_error", message: Exception.message(e)}}
   end
 
+  @spec execute(term(), term(), term()) :: term()
   def execute("society.agents.list", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -505,6 +516,7 @@ defmodule Prismatic.MCP.Exec do
       {:error, %{type: "execution_error", message: Exception.message(e)}}
   end
 
+  @spec execute(term(), term(), term()) :: term()
   def execute("society.agents.add", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -560,6 +572,7 @@ defmodule Prismatic.MCP.Exec do
       {:error, %{type: "execution_error", message: Exception.message(e)}}
   end
 
+  @spec execute(term(), term(), term()) :: term()
   def execute("society.agents.remove", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -605,6 +618,7 @@ defmodule Prismatic.MCP.Exec do
   end
 
   # Investigation Management Tools
+  @spec execute(term(), term(), term()) :: term()
   def execute("investigation.create", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -649,6 +663,7 @@ defmodule Prismatic.MCP.Exec do
       {:error, %{type: "execution_error", message: Exception.message(e)}}
   end
 
+  @spec execute(term(), term(), term()) :: term()
   def execute("investigation.plan", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -716,6 +731,7 @@ defmodule Prismatic.MCP.Exec do
       {:error, %{type: "execution_error", message: Exception.message(e)}}
   end
 
+  @spec execute(term(), term(), term()) :: term()
   def execute("investigation.step", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -755,6 +771,7 @@ defmodule Prismatic.MCP.Exec do
       {:error, %{type: "execution_error", message: Exception.message(e)}}
   end
 
+  @spec execute(term(), term(), term()) :: term()
   def execute("investigation.autorun", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -804,6 +821,7 @@ defmodule Prismatic.MCP.Exec do
       {:error, %{type: "execution_error", message: Exception.message(e)}}
   end
 
+  @spec execute(term(), term(), term()) :: term()
   def execute("investigation.snapshot", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -846,6 +864,7 @@ defmodule Prismatic.MCP.Exec do
   end
 
   # PVM Bytecode Tools
+  @spec execute(term(), term(), term()) :: term()
   def execute("pvm.compile", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -882,6 +901,7 @@ defmodule Prismatic.MCP.Exec do
       {:error, %{type: "execution_error", message: Exception.message(e)}}
   end
 
+  @spec execute(term(), term(), term()) :: term()
   def execute("pvm.validate_macros", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -914,6 +934,7 @@ defmodule Prismatic.MCP.Exec do
       {:error, %{type: "execution_error", message: Exception.message(e)}}
   end
 
+  @spec execute(term(), term(), term()) :: term()
   def execute("pvm.examples", _args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -930,6 +951,7 @@ defmodule Prismatic.MCP.Exec do
     end
   end
 
+  @spec execute(term(), term(), term()) :: term()
   def execute("pvm.tokenize", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -953,6 +975,7 @@ defmodule Prismatic.MCP.Exec do
       {:error, %{type: "execution_error", message: Exception.message(e)}}
   end
 
+  @spec execute(term(), term(), term()) :: term()
   def execute("pvm.macro_registry", _args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -973,6 +996,7 @@ defmodule Prismatic.MCP.Exec do
       {:error, %{type: "execution_error", message: Exception.message(e)}}
   end
 
+  @spec execute(term(), term(), term()) :: term()
   def execute("pvm.macro_suggestions", args, opts) do
     dry_run = Keyword.get(opts, :dry_run, false)
 
@@ -997,6 +1021,7 @@ defmodule Prismatic.MCP.Exec do
   end
 
   # Fallback for unknown tools
+  @spec execute(term(), term(), term()) :: term()
   def execute(tool_name, _args, _opts) do
     Logger.warning("[MCP.Exec] Unknown tool: #{tool_name}")
 

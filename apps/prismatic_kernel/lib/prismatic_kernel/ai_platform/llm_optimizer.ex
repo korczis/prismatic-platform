@@ -18,6 +18,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   @doc """
   Gets the current status of the LLM optimizer.
   """
+  @spec get_status() :: {:ok, term()} | {:error, term()}
   def get_status do
     GenServer.call(__MODULE__, :get_status)
   end
@@ -25,6 +26,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   @doc """
   Syncs with LLM providers.
   """
+  @spec sync_providers() :: term()
   def sync_providers do
     GenServer.call(__MODULE__, :sync_providers)
   end
@@ -32,6 +34,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   @doc """
   Optimizes provider allocation.
   """
+  @spec optimize_provider_allocation() :: term()
   def optimize_provider_allocation do
     GenServer.call(__MODULE__, :optimize_provider_allocation)
   end

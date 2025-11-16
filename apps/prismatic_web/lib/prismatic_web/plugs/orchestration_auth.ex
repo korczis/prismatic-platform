@@ -49,6 +49,7 @@ defmodule PrismaticWeb.Plugs.OrchestrationAuth do
   def init(opts), do: opts
 
   @impl true
+  @spec call(term(), term()) :: term()
   def call(conn, _opts) do
     config = Application.get_env(:prismatic_web, __MODULE__, [])
     env = System.get_env("MIX_ENV") || "dev"

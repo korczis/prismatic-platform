@@ -21,6 +21,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => case_id}, _session, socket) do
     # Subscribe to run updates for this case
     if connected?(socket) do
@@ -39,6 +40,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_run", _params, socket) do
     case_record = socket.assigns.case
 
@@ -84,6 +86,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_case", %{"format" => format}, socket) do
     case_record = socket.assigns.case
 
@@ -94,6 +97,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("archive_case", _params, socket) do
     case_record = socket.assigns.case
 
@@ -200,6 +204,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
   defp run_status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-white dark:bg-gray-900">

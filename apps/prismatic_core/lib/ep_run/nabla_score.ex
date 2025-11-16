@@ -62,6 +62,7 @@ defmodule NablaScore.V1 do
     end
   end
 
+  @spec new(term()) :: t()
   def new(_attrs) do
     {:error, Error.invalid(:attrs, :not_map)}
   end
@@ -93,6 +94,7 @@ defmodule NablaScore.V1 do
     {:ok, updated}
   end
 
+  @spec with_confidence(term(), term()) :: term()
   def with_confidence(%__MODULE__{}, _new_confidence) do
     {:error, Error.invalid(:confidence, :range)}
   end

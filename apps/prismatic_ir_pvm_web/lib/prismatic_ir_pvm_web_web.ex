@@ -19,6 +19,7 @@ defmodule PrismaticIrPvmWebWeb do
 
   def static_paths, do: ~w(assets fonts images favicon.ico robots.txt)
 
+  @spec router() :: term()
   def router do
     quote do
       use Phoenix.Router, helpers: false
@@ -29,12 +30,14 @@ defmodule PrismaticIrPvmWebWeb do
     end
   end
 
+  @spec channel() :: term()
   def channel do
     quote do
       use Phoenix.Channel
     end
   end
 
+  @spec controller() :: term()
   def controller do
     quote do
       use Phoenix.Controller,
@@ -48,6 +51,7 @@ defmodule PrismaticIrPvmWebWeb do
     end
   end
 
+  @spec live_view() :: term()
   def live_view do
     quote do
       use Phoenix.LiveView,
@@ -57,6 +61,7 @@ defmodule PrismaticIrPvmWebWeb do
     end
   end
 
+  @spec live_component() :: term()
   def live_component do
     quote do
       use Phoenix.LiveComponent
@@ -65,6 +70,7 @@ defmodule PrismaticIrPvmWebWeb do
     end
   end
 
+  @spec html() :: term()
   def html do
     quote do
       use Phoenix.Component
@@ -88,6 +94,7 @@ defmodule PrismaticIrPvmWebWeb do
     end
   end
 
+  @spec verified_routes() :: term()
   def verified_routes do
     quote do
       use Phoenix.VerifiedRoutes,

@@ -214,6 +214,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   @doc """
   Send a message to Claude Code
   """
+  @spec send_to_claude(term()) :: term()
   def send_to_claude(message) do
     GenServer.call(__MODULE__, {:send_to_claude, message})
   end
@@ -221,6 +222,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   @doc """
   Query Prismatic platform state
   """
+  @spec query_prismatic(term()) :: term()
   def query_prismatic(query) do
     GenServer.call(__MODULE__, {:query_prismatic, query})
   end
@@ -228,6 +230,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   @doc """
   Get current bridge status
   """
+  @spec get_status() :: {:ok, term()} | {:error, term()}
   def get_status do
     GenServer.call(__MODULE__, :get_status)
   end

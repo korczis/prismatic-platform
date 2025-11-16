@@ -74,6 +74,7 @@ defmodule PrismaticWeb.Accounts.UserCache do
       iex> UserCache.get_user_by_session_token("invalid_token")
       :miss
   """
+  @spec get_user_by_session_token(term()) :: {:ok, term()} | {:error, term()}
   def get_user_by_session_token(token) when is_binary(token) do
     cache_key = {:session_token, token}
 
@@ -101,6 +102,7 @@ defmodule PrismaticWeb.Accounts.UserCache do
       iex> UserCache.get_user_by_id(999)
       :miss
   """
+  @spec get_user_by_id(term()) :: {:ok, term()} | {:error, term()}
   def get_user_by_id(id) when is_integer(id) do
     cache_key = {:user_id, id}
 
@@ -131,6 +133,7 @@ defmodule PrismaticWeb.Accounts.UserCache do
       iex> UserCache.put_user(user)
       :ok
   """
+  @spec put_user(term(), term(), term()) :: term()
   def put_user(%{id: id, email: email} = user, session_token \\ nil) do
     expires_at = System.monotonic_time(:second) + @ttl_seconds
 
@@ -162,6 +165,7 @@ defmodule PrismaticWeb.Accounts.UserCache do
       iex> UserCache.invalidate_user(123)
       :ok
   """
+  @spec invalidate_user(term()) :: term()
   def invalidate_user(user_id) when is_integer(user_id) do
     GenServer.cast(__MODULE__, {:invalidate_user, user_id})
   end
@@ -174,6 +178,7 @@ defmodule PrismaticWeb.Accounts.UserCache do
       iex> UserCache.invalidate_session_token("token_123")
       :ok
   """
+  @spec invalidate_session_token(term()) :: term()
   def invalidate_session_token(token) when is_binary(token) do
     delete({:session_token, token})
     emit_telemetry(:eviction, :session_token)
@@ -192,6 +197,7 @@ defmodule PrismaticWeb.Accounts.UserCache do
         hit_rate: 0.95
       }
   """
+  @spec stats() :: term()
   def stats do
     info = :ets.info(@table_name)
 

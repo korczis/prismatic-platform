@@ -69,6 +69,7 @@ defmodule PrismaticWeb.Billing.Schemas.UsageRecord do
   @doc """
   Changeset for creating a usage record.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(record, attrs) do
     record
     |> cast(attrs, [
@@ -109,6 +110,7 @@ defmodule PrismaticWeb.Billing.Schemas.UsageRecord do
   @doc """
   Marks usage record as reported to Stripe.
   """
+  @spec mark_reported(term()) :: term()
   def mark_reported(record) do
     record
     |> change()
@@ -119,6 +121,7 @@ defmodule PrismaticWeb.Billing.Schemas.UsageRecord do
   @doc """
   Aggregates usage records by type and period.
   """
+  @spec aggregate_by_period(term(), term(), term(), term()) :: term()
   def aggregate_by_period(records, usage_type, period_start, period_end) do
     records
     |> Enum.filter(fn r ->
@@ -132,6 +135,7 @@ defmodule PrismaticWeb.Billing.Schemas.UsageRecord do
   @doc """
   Calculates overage cost based on quota limits.
   """
+  @spec calculate_overage_cost(term()) :: term()
   def calculate_overage_cost(%__MODULE__{} = record) do
     if record.quota_exceeded && record.overage_quantity > 0 do
       record.overage_quantity * (record.unit_price_cents || 0)

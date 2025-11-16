@@ -8,6 +8,7 @@ defmodule PrismaticWeb.EnterpriseRevenueMetricLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"metric_id" => metric_id}, _session, socket) do
     metric_data = get_revenue_metric_data(metric_id)
 
@@ -25,11 +26,13 @@ defmodule PrismaticWeb.EnterpriseRevenueMetricLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_metric_data", _params, socket) do
     %{metric_id: metric_id} = socket.assigns
 
@@ -42,16 +45,19 @@ defmodule PrismaticWeb.EnterpriseRevenueMetricLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("set_target", %{"target_value" => target_value}, socket) do
     # Implement target setting functionality
     {:noreply, put_flash(socket, :info, "Target value updated to #{target_value}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_alert", %{"threshold" => threshold}, socket) do
     # Implement alert creation functionality
     {:noreply, put_flash(socket, :info, "Alert created for threshold #{threshold}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_metric_analysis", _params, socket) do
     # Implement export functionality
     {:noreply, put_flash(socket, :info, "Metric analysis export initiated")}
@@ -259,6 +265,7 @@ defmodule PrismaticWeb.EnterpriseRevenueMetricLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

@@ -20,6 +20,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Behaviour do
         @behaviour Prismatic.OSINT.CzechLegal.Clients.Behaviour
 
         @impl true
+        @spec health_check() :: term()
         def health_check do
           # Implementation
           {:ok, :healthy}

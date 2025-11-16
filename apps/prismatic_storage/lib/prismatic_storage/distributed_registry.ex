@@ -72,6 +72,7 @@ defmodule PrismaticStorage.DistributedRegistry do
       ]
 
   """
+  @spec child_spec(term()) :: term()
   def child_spec(opts) do
     %{
       id: __MODULE__,
@@ -98,6 +99,7 @@ defmodule PrismaticStorage.DistributedRegistry do
       {:ok, _pid} = PrismaticStorage.DistributedRegistry.start_link([])
 
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, @registry_name)
     keys = Keyword.get(opts, :keys, :unique)
@@ -225,6 +227,7 @@ defmodule PrismaticStorage.DistributedRegistry do
       # => [{:node1@localhost, #PID<0.123.0>}, {:node2@localhost, #PID<0.456.0>}]
 
   """
+  @spec members() :: term()
   def members do
     Horde.Cluster.members(@registry_name)
   end
@@ -244,6 +247,7 @@ defmodule PrismaticStorage.DistributedRegistry do
       # }
 
   """
+  @spec health_check() :: term()
   def health_check do
     members = members()
     adapter_count = count_adapters()

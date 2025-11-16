@@ -73,6 +73,7 @@ defmodule Prismatic.System.SelfAwareness do
   """
   @spec ensure_fresh_test(max_age_seconds :: non_neg_integer()) ::
           SelfTest.test_result() | :not_needed
+  @spec ensure_fresh_test(term()) :: term()
   def ensure_fresh_test(max_age_seconds \\ 300) do
     case SelfTest.last_result() do
       nil ->

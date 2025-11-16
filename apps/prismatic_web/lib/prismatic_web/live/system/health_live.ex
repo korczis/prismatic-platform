@@ -15,6 +15,7 @@ defmodule PrismaticWeb.System.HealthLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to telemetry events
@@ -40,12 +41,14 @@ defmodule PrismaticWeb.System.HealthLive do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(_reason, _socket) do
     :telemetry.detach("#{__MODULE__}-self-test")
     :ok
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_self_test", _params, socket) do
     socket =
       socket
@@ -57,6 +60,7 @@ defmodule PrismaticWeb.System.HealthLive do
   end
 
   @impl true
+  @spec handle_async(term(), term(), term(), term()) :: term()
   def handle_async(:run_self_test, {:ok, result}, socket) do
     socket =
       socket
@@ -67,6 +71,7 @@ defmodule PrismaticWeb.System.HealthLive do
     {:noreply, socket}
   end
 
+  @spec handle_async(term(), term(), term(), term()) :: term()
   def handle_async(:run_self_test, {:exit, reason}, socket) do
     Logger.error("Self-test failed: #{inspect(reason)}")
 
@@ -100,6 +105,7 @@ defmodule PrismaticWeb.System.HealthLive do
   end
 
   # Telemetry handler
+  @spec handle_telemetry(term(), term(), term(), term()) :: term()
   def handle_telemetry(_event_name, _measurements, metadata, socket_id) do
     send_update(PrismaticWeb.System.HealthLive, id: socket_id, verdict: metadata.verdict)
   end
@@ -138,6 +144,7 @@ defmodule PrismaticWeb.System.HealthLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="space-y-6">

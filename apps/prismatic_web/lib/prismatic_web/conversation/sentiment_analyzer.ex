@@ -34,6 +34,7 @@ defmodule PrismaticWeb.Conversation.SentimentAnalyzer do
     * `negative_count` - Number of negative words
     * `confidence` - Confidence score (0.0 to 1.0)
   """
+  @spec analyze(term()) :: term()
   def analyze(text) when is_binary(text) do
     words = tokenize(text)
     word_count = length(words)
@@ -61,6 +62,7 @@ defmodule PrismaticWeb.Conversation.SentimentAnalyzer do
 
   Returns trend analysis with moving averages.
   """
+  @spec analyze_trend(term()) :: term()
   def analyze_trend(texts) when is_list(texts) do
     analyses = Enum.map(texts, &analyze/1)
 

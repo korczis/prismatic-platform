@@ -16,6 +16,7 @@ defmodule PrismaticWeb.Apps.AppLive do
   alias PrismaticWeb.Components.AppsComponents
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"slug" => slug}, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:registry")
@@ -105,6 +106,7 @@ defmodule PrismaticWeb.Apps.AppLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("launch_app", _params, socket) do
     user = socket.assigns[:current_user]
     app = socket.assigns.app
@@ -133,6 +135,7 @@ defmodule PrismaticWeb.Apps.AppLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     user = socket.assigns[:current_user]
     app = socket.assigns.app
@@ -243,6 +246,7 @@ defmodule PrismaticWeb.Apps.AppLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

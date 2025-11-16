@@ -122,6 +122,7 @@ defmodule PrismaticMcp.Cooperation.Envelope do
     end
   end
 
+  @spec validate_participants(term(), term()) :: :ok | {:error, term()}
   def validate_participants(_envelope_data, _session) do
     {:error, :missing_participants}
   end
@@ -135,6 +136,7 @@ defmodule PrismaticMcp.Cooperation.Envelope do
     validate_required_keys(payload, required_keys)
   end
 
+  @spec validate_payload(term(), term()) :: :ok | {:error, term()}
   def validate_payload(:plan, payload) do
     required_keys = [:steps]
 
@@ -147,11 +149,13 @@ defmodule PrismaticMcp.Cooperation.Envelope do
     end
   end
 
+  @spec validate_payload(term(), term()) :: :ok | {:error, term()}
   def validate_payload(:act, payload) do
     required_keys = [:approved]
     validate_required_keys(payload, required_keys)
   end
 
+  @spec validate_payload(term(), term()) :: :ok | {:error, term()}
   def validate_payload(:result, payload) do
     required_keys = [:status]
 
@@ -164,11 +168,13 @@ defmodule PrismaticMcp.Cooperation.Envelope do
     end
   end
 
+  @spec validate_payload(term(), term()) :: :ok | {:error, term()}
   def validate_payload(:checkpoint, payload) do
     required_keys = [:phase]
     validate_required_keys(payload, required_keys)
   end
 
+  @spec validate_payload(term(), term()) :: :ok | {:error, term()}
   def validate_payload(:escalation, payload) do
     required_keys = [:issue, :severity]
 

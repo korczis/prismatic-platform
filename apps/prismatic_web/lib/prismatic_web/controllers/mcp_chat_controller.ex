@@ -87,6 +87,7 @@ defmodule PrismaticWeb.MCPChatController do
         }
       }
   """
+  @spec chat_post(term(), term()) :: term()
   def chat_post(conn, params) do
     with_telemetry(:chat_post, %{channel: params["channel"], caller: get_caller_info(conn)}, fn ->
       channel = params["channel"]

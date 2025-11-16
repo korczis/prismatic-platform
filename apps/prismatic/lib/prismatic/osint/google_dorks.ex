@@ -21,6 +21,7 @@ defmodule Prismatic.OSINT.GoogleDorks do
       {[%GoogleDork{}, ...], %{total: 100, page: 1, per_page: 20, total_pages: 5}}
 
   """
+  @spec list_google_dorks(term()) :: list()
   def list_google_dorks(opts \\ []) do
     query = from g in GoogleDork, order_by: [desc: g.popularity_score, asc: g.name]
 
@@ -104,6 +105,7 @@ defmodule Prismatic.OSINT.GoogleDorks do
       ** (Ecto.NoResultsError)
 
   """
+  @spec get_google_() :: {:ok, term()} | {:error, term()}
   def get_google_dork!(id), do: Repo.get!(GoogleDork, id)
 
   @doc """
@@ -115,6 +117,7 @@ defmodule Prismatic.OSINT.GoogleDorks do
       %GoogleDork{}
 
   """
+  @spec get_google_dork_by_slug(term()) :: {:ok, term()} | {:error, term()}
   def get_google_dork_by_slug(slug) do
     Repo.all(GoogleDork)
     |> Enum.find(fn dork -> GoogleDork.slug_from_name(dork.name) == slug end)
@@ -132,6 +135,7 @@ defmodule Prismatic.OSINT.GoogleDorks do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec create_google_dork(term()) :: {:ok, term()} | {:error, term()}
   def create_google_dork(attrs \\ %{}) do
     %GoogleDork{}
     |> GoogleDork.changeset(attrs)
@@ -150,6 +154,7 @@ defmodule Prismatic.OSINT.GoogleDorks do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec update_google_dork(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_google_dork(%GoogleDork{} = google_dork, attrs) do
     google_dork
     |> GoogleDork.changeset(attrs)
@@ -168,6 +173,7 @@ defmodule Prismatic.OSINT.GoogleDorks do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec delete_google_dork(term()) :: :ok | {:error, term()}
   def delete_google_dork(%GoogleDork{} = google_dork) do
     Repo.delete(google_dork)
   end
@@ -181,6 +187,7 @@ defmodule Prismatic.OSINT.GoogleDorks do
       %Ecto.Changeset{data: %GoogleDork{}}
 
   """
+  @spec change_google_dork(term(), term()) :: term()
   def change_google_dork(%GoogleDork{} = google_dork, attrs \\ %{}) do
     GoogleDork.changeset(google_dork, attrs)
   end
@@ -194,6 +201,7 @@ defmodule Prismatic.OSINT.GoogleDorks do
       ["Files", "Vulnerabilities", "Login Pages", ...]
 
   """
+  @spec list_categories() :: list()
   def list_categories do
     GoogleDork
     |> select([g], g.category)
@@ -212,6 +220,7 @@ defmodule Prismatic.OSINT.GoogleDorks do
       ["pdf", "security", "admin", ...]
 
   """
+  @spec list_tags() :: list()
   def list_tags do
     GoogleDork
     |> select([g], fragment("unnest(?)", g.tags))
@@ -229,6 +238,7 @@ defmodule Prismatic.OSINT.GoogleDorks do
       {:ok, %GoogleDork{}}
 
   """
+  @spec increment_popularity(term()) :: term()
   def increment_popularity(%GoogleDork{} = google_dork) do
     google_dork
     |> Ecto.Changeset.change(popularity_score: google_dork.popularity_score + 1)

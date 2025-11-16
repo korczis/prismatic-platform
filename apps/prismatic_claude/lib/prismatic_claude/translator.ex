@@ -22,6 +22,7 @@ defmodule PrismaticClaude.Translator do
           flows: [FlowSpec.t()],
           tools: [ToolSpec.t()]
         }
+  @spec to_canonical(term()) :: term()
   def to_canonical(items) do
     Enum.reduce(items, %{agents: [], flows: [], tools: []}, fn it, acc ->
       source_ref = %{

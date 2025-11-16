@@ -137,6 +137,7 @@ defmodule Prismatic.Cognition do
           {:ok, cognitive_snapshot()} | {:error, term()}
   def observe(entity_type, entity_id, opts \\ [])
 
+  @spec observe(term(), term(), term()) :: term()
   def observe(:agent, agent_id, _opts) do
     # INTEGRATION_SEAM: Will integrate with Agents context when implemented
     case get_agent_state(agent_id) do
@@ -165,6 +166,7 @@ defmodule Prismatic.Cognition do
     end
   end
 
+  @spec observe(term(), term(), term()) :: term()
   def observe(:society, society_id, opts) do
     case Societies.get_society!(society_id) do
       society ->
@@ -214,6 +216,7 @@ defmodule Prismatic.Cognition do
       {:error, :entity_not_found}
   end
 
+  @spec observe(term(), term(), term()) :: term()
   def observe(:blackboard, frame_id, _opts) do
     # INTEGRATION_SEAM: Will integrate with Blackboard when available
     case get_blackboard_frame(frame_id) do
@@ -274,6 +277,7 @@ defmodule Prismatic.Cognition do
           {:ok, effect_result()} | {:error, term()}
   def mutate(entity_type, entity_id, changes, opts \\ [])
 
+  @spec mutate(term(), term(), term(), term()) :: term()
   def mutate(:agent, agent_id, changes, opts) do
     actor = Keyword.get(opts, :actor, "system")
     reason = Keyword.get(opts, :reason, "manual_update")
@@ -329,6 +333,7 @@ defmodule Prismatic.Cognition do
     end)
   end
 
+  @spec mutate(term(), term(), term(), term()) :: term()
   def mutate(:society, society_id, changes, opts) do
     actor = Keyword.get(opts, :actor, "system")
     reason = Keyword.get(opts, :reason, "manual_update")
@@ -509,6 +514,7 @@ defmodule Prismatic.Cognition do
   """
   @spec replay(entity_type(), entity_id(), DateTime.t(), keyword()) ::
           {:ok, cognitive_snapshot()} | {:error, term()}
+  @spec replay(term(), term(), term(), term()) :: term()
   def replay(entity_type, entity_id, target_time, _opts \\ []) do
     # Get all events up to target time
     {:ok, events} = history(entity_type, entity_id, to: target_time, limit: 10000)

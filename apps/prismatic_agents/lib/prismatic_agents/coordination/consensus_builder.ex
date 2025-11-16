@@ -108,6 +108,7 @@ defmodule PrismaticAgents.Coordination.ConsensusBuilder do
   """
   @spec build_consensus(list(opinion()), keyword()) ::
           {:ok, consensus_result()} | {:error, term()}
+  @spec build_consensus(term(), term()) :: term()
   def build_consensus(opinions, opts \\ []) do
     algorithm = Keyword.get(opts, :algorithm, :weighted_majority)
     importance = Keyword.get(opts, :importance, :medium)

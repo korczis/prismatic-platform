@@ -4,6 +4,7 @@ defmodule PrismaticWeb.LLM.ChatSupervisor do
   """
   use DynamicSupervisor
 
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(init_arg) do
     DynamicSupervisor.start_link(__MODULE__, init_arg, name: __MODULE__)
   end
@@ -16,6 +17,7 @@ defmodule PrismaticWeb.LLM.ChatSupervisor do
   @doc """
   Start a new chat session.
   """
+  @spec start_chat_session(term()) :: {:ok, pid()} | {:error, term()}
   def start_chat_session(conversation_id) do
     child_spec = {PrismaticWeb.LLM.ChatSession, [conversation_id: conversation_id]}
     DynamicSupervisor.start_child(__MODULE__, child_spec)
@@ -24,6 +26,7 @@ defmodule PrismaticWeb.LLM.ChatSupervisor do
   @doc """
   Stop a chat session.
   """
+  @spec stop_chat_session(term()) :: :ok
   def stop_chat_session(conversation_id) do
     case Registry.lookup(PrismaticWeb.LLM.ChatRegistry, conversation_id) do
       [{pid, _}] ->
@@ -37,6 +40,7 @@ defmodule PrismaticWeb.LLM.ChatSupervisor do
   @doc """
   List all active chat sessions.
   """
+  @spec list_chat_sessions() :: list()
   def list_chat_sessions do
     DynamicSupervisor.which_children(__MODULE__)
   end

@@ -110,6 +110,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
   ]
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -121,26 +122,31 @@ defmodule PrismaticWeb.Ops.NavigationLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"operation_type" => operation_type}, _url, socket) do
     category = Enum.find(@operation_categories, &(&1.id == operation_type))
     {:noreply, assign(socket, :selected_category, category)}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     {:noreply, assign(socket, :search_query, query)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_category", %{"category_id" => category_id}, socket) do
     {:noreply, push_patch(socket, to: ~p"/ops/navigation/#{category_id}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_favorite", %{"category_id" => category_id}, socket) do
     favorites = toggle_favorite(socket.assigns.favorites, category_id)
     save_favorites(favorites)
@@ -148,6 +154,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

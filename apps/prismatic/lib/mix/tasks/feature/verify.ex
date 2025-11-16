@@ -35,6 +35,7 @@ defmodule Mix.Tasks.Feature.Verify do
     all: :boolean
   ]
 
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, switches: @switches)
 

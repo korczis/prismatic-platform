@@ -38,6 +38,7 @@ defmodule Prismatic.OSINT.PersonInvestigationEvidence do
     timestamps(type: :utc_datetime)
   end
 
+  @spec changeset(term(), term()) :: term()
   def changeset(evidence, attrs) do
     evidence
     |> cast(attrs, [

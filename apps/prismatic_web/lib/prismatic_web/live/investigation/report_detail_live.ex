@@ -21,6 +21,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => report_id}, _session, socket) do
     socket =
       socket
@@ -32,6 +33,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export", %{"format" => format}, socket) do
     report = socket.assigns.report
 
@@ -87,6 +89,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
   defp confidence_color(_), do: "text-red-600 dark:text-red-400"
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-white dark:bg-gray-900">

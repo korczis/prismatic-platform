@@ -17,6 +17,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
   @blackboard_topic "prismatic:auth:login"
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, session, socket) do
     # Alpine-Mycelial: Subscribe to blackboard topic for cross-module coordination
     if connected?(socket) do
@@ -46,6 +47,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("validate", %{"email" => email, "password" => password}, socket) do
     socket =
       socket
@@ -56,6 +58,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("login", %{"email" => email, "password" => password}, socket) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -127,6 +130,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
   defp extract_email_domain(_), do: "unknown"
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

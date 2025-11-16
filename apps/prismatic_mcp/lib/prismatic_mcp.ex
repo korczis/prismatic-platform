@@ -12,6 +12,7 @@ defmodule PrismaticMcp do
       :world
 
   """
+  @spec hello() :: term()
   def hello do
     :world
   end

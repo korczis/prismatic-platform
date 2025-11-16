@@ -14,6 +14,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
   @rate_limit_window_seconds 60
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, session, socket) do
     # Get pending user ID from session
     pending_user_id = Map.get(session, "mfa_pending_user_id")
@@ -58,6 +59,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_backup_code", _params, socket) do
     {:noreply,
      socket
@@ -67,6 +69,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("code_input", %{"code" => code}, socket) do
     # Auto-submit when 6 digits are entered for TOTP
     if not socket.assigns.use_backup_code and String.length(code) == 6 do
@@ -77,6 +80,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("verify_code", %{"code" => code}, socket) do
     if socket.assigns.rate_limited do
       {:noreply, assign(socket, :error, "Too many attempts. Please wait before trying again.")}
@@ -164,6 +168,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">

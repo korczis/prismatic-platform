@@ -41,6 +41,7 @@ defmodule PrismaticWeb.ApiSpec do
   alias PrismaticWeb.Router
 
   @impl OpenApi
+  @spec spec() :: term()
   def spec do
     %OpenApi{
       servers: [

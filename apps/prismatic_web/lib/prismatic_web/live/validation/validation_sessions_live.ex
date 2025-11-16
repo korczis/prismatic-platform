@@ -8,6 +8,7 @@ defmodule PrismaticWeb.ValidationSessionsLive do
   alias Prismatic.Validation.Orchestrator
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Process.send_after(self(), :update, 2000)
@@ -27,6 +28,7 @@ defmodule PrismaticWeb.ValidationSessionsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6">

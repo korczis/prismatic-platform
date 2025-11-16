@@ -39,6 +39,7 @@ defmodule PrismaticBrowser.Sources.JusticeCz do
 
       JusticeCz.search_company(session, "Finsider.cz, s.r.o.")
   """
+  @spec search_company(term(), term(), term()) :: term()
   def search_company(session, company_name, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -94,6 +95,7 @@ defmodule PrismaticBrowser.Sources.JusticeCz do
 
       JusticeCz.search_person(session, "Ondřej", "Žáruba", dob: "1986-04-30")
   """
+  @spec search_person(term(), term(), term(), term()) :: term()
   def search_person(session, first_name, last_name, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -146,6 +148,7 @@ defmodule PrismaticBrowser.Sources.JusticeCz do
 
       JusticeCz.download_financial_statements(session, "06853919", years: 3)
   """
+  @spec download_financial_statements(term(), term(), term()) :: term()
   def download_financial_statements(_session, ico, opts \\ []) do
     years = Keyword.get(opts, :years, 3)
 

@@ -40,6 +40,7 @@ defmodule Mix.Tasks.Upgrade.Execute do
   alias Prismatic.Upgrades.{Executor, Safety}
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _argv, _} =
       OptionParser.parse(args,

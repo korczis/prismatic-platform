@@ -48,6 +48,7 @@ defmodule Support.AtomValidator do
   ## Integration with Phoenix/Ecto
 
       # Phoenix controller parameter validation
+      @spec create(term(), term()) :: term()
       def create(conn, %{"frame_type" => type_str}) do
         frame_type = Support.AtomValidator.validate_atom(
           type_str,
@@ -60,6 +61,7 @@ defmodule Support.AtomValidator do
       end
 
       # Ecto changeset validation
+      @spec changeset(term(), term()) :: term()
       def changeset(frame, attrs) do
         frame
         |> cast(attrs, [:type_str])
@@ -141,6 +143,7 @@ defmodule Support.AtomValidator do
     end
   end
 
+  @spec validate_atom(term(), term()) :: :ok | {:error, term()}
   def validate_atom(value, whitelist) when is_binary(value) and is_list(whitelist) do
     # Try to convert to existing atom
     atom =
@@ -266,6 +269,7 @@ defmodule Support.AtomValidator do
   """
   @spec validate_atom_list([String.t()], atom_whitelist()) ::
           {:ok, [atom()]} | {:error, String.t()}
+  @spec validate_atom_list(term(), term()) :: :ok | {:error, term()}
   def validate_atom_list(values, whitelist) when is_list(values) and is_list(whitelist) do
     results = Enum.map(values, &validate_atom(&1, whitelist))
 

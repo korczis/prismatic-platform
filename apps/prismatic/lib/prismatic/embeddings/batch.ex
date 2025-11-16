@@ -53,6 +53,7 @@ defmodule Prismatic.Embeddings.Batch do
   @doc """
   Starts the batch processing pipeline.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenStage.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -184,6 +185,7 @@ defmodule Prismatic.Embeddings.Batch do
   end
 
   @impl true
+  @spec handle_demand(term(), term()) :: term()
   def handle_demand(incoming_demand, state) do
     # Update demand and dispatch events
     new_demand = state.demand + incoming_demand
@@ -278,6 +280,7 @@ defmodule Prismatic.Embeddings.Batch.Consumer do
 
   @default_batch_size 50
 
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenStage.start_link(__MODULE__, opts)
   end
@@ -293,6 +296,7 @@ defmodule Prismatic.Embeddings.Batch.Consumer do
   end
 
   @impl true
+  @spec handle_events(term(), term(), term()) :: term()
   def handle_events(documents, _from, state) do
     batch_id = generate_batch_id()
 

@@ -23,6 +23,7 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
   # Keep charts performant
   @max_chart_points 20
 
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket = assign_defaults(socket)
 
@@ -42,6 +43,7 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
     {:ok, socket}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
@@ -76,6 +78,7 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
   end
 
   # Event handlers
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_dashboard", _params, socket) do
     socket =
       socket
@@ -85,6 +88,7 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_auto_refresh", %{"enabled" => enabled}, socket) do
     auto_refresh = enabled == "true"
 
@@ -96,6 +100,7 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_metrics", _params, socket) do
     metrics_data = prepare_export_data(socket.assigns)
 

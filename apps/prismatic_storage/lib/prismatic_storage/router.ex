@@ -59,6 +59,7 @@ defmodule PrismaticStorage.Router do
   """
   @spec execute_on_all([adapter_name()], operation(), args()) ::
           {:ok, [{adapter_name(), result()}]} | {:error, error()}
+  @spec execute_on_all(term(), term(), term()) :: term()
   def execute_on_all(adapter_names, operation, args) do
     results =
       adapter_names
@@ -95,6 +96,7 @@ defmodule PrismaticStorage.Router do
   """
   @spec execute_until_success([adapter_name()], operation(), args()) ::
           {:ok, result()} | {:error, error()}
+  @spec execute_until_success(term(), term(), term()) :: term()
   def execute_until_success(adapter_names, operation, args) do
     execute_until_success_impl(adapter_names, operation, args, [])
   end
@@ -112,6 +114,7 @@ defmodule PrismaticStorage.Router do
   """
   @spec execute_parallel([adapter_name()], operation(), args(), keyword()) ::
           {:ok, [{adapter_name(), result()}]} | {:error, error()}
+  @spec execute_parallel(term(), term(), term(), term()) :: term()
   def execute_parallel(adapter_names, operation, args, opts \\ []) do
     timeout = Keyword.get(opts, :timeout, 5000)
     max_concurrency = Keyword.get(opts, :max_concurrency, System.schedulers_online())
@@ -161,6 +164,7 @@ defmodule PrismaticStorage.Router do
   """
   @spec execute_with_retry(adapter_name(), operation(), args(), keyword()) ::
           {:ok, result()} | {:error, error()}
+  @spec execute_with_retry(term(), term(), term(), term()) :: term()
   def execute_with_retry(adapter_name, operation, args, opts \\ []) do
     max_retries = Keyword.get(opts, :max_retries, 3)
     retry_delay = Keyword.get(opts, :retry_delay, 100)
@@ -191,6 +195,7 @@ defmodule PrismaticStorage.Router do
   """
   @spec round_robin_execute([adapter_name()], operation(), args()) ::
           {:ok, result()} | {:error, error()}
+  @spec round_robin_execute(term(), term(), term()) :: term()
   def round_robin_execute(adapter_names, operation, args) do
     case get_next_adapter(adapter_names) do
       {:ok, adapter_name} ->
@@ -247,6 +252,7 @@ defmodule PrismaticStorage.Router do
   """
   @spec execute_with_failover(adapter_name(), [adapter_name()], operation(), args(), keyword()) ::
           {:ok, result(), map()} | {:error, error()}
+  @spec execute_with_failover(term(), term(), term(), term(), term()) :: term()
   def execute_with_failover(primary_adapter, fallback_adapters, operation, args, opts \\ []) do
     check_health = Keyword.get(opts, :check_health, true)
     emit_degraded_event = Keyword.get(opts, :emit_degraded_event, true)

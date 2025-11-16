@@ -13,6 +13,7 @@ defmodule PrismaticWeb.DashboardLive do
   on_mount PrismaticWeb.SocialMetaHook
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time updates (5 topics total)
@@ -238,6 +239,7 @@ defmodule PrismaticWeb.DashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     # Emit telemetry for refresh action
     :telemetry.execute(
@@ -256,11 +258,13 @@ defmodule PrismaticWeb.DashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_add_adapter_modal", _params, socket) do
     {:noreply, assign(socket, :show_add_adapter_modal, true)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("hide_add_adapter_modal", _params, socket) do
     socket =
       socket
@@ -271,22 +275,26 @@ defmodule PrismaticWeb.DashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_adapter_form", %{"name" => name}, socket) do
     adapter_form = Map.put(socket.assigns.adapter_form, :name, name)
     {:noreply, assign(socket, :adapter_form, adapter_form)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_adapter_form", %{"type" => type}, socket) do
     adapter_form = Map.put(socket.assigns.adapter_form, :type, type)
     {:noreply, assign(socket, :adapter_form, adapter_form)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_adapter_form", %{"config" => config}, socket) do
     adapter_form = Map.put(socket.assigns.adapter_form, :config, config)
     {:noreply, assign(socket, :adapter_form, adapter_form)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term(), term()) :: term()
   def handle_event("create_adapter", %{"name" => name, "type" => type, "config" => config}, socket) do
     case create_new_adapter(name, type, config) do
       {:ok, adapter} ->
@@ -336,6 +344,7 @@ defmodule PrismaticWeb.DashboardLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_adapters", _params, socket) do
     # Set loading state
     socket = assign(socket, :loading_adapters, true)
@@ -357,6 +366,7 @@ defmodule PrismaticWeb.DashboardLive do
        |> put_flash(:error, "Failed to refresh adapters")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("navigate_to_adapter", %{"adapter_id" => adapter_id}, socket) do
     # Emit telemetry for adapter navigation
     :telemetry.execute(
@@ -368,12 +378,14 @@ defmodule PrismaticWeb.DashboardLive do
     {:noreply, push_navigate(socket, to: ~p"/adapters/#{adapter_id}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("open_create_modal", _params, socket) do
     {:noreply, assign(socket, :show_add_adapter_modal, true)}
   end
 
   # NEW: Widget interaction events (collapse, expand, reorder)
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("widget_interaction", %{"widget_id" => widget_id, "action" => action} = _params, socket) do
     user_id = get_user_id(socket)
     session_id = get_session_id(socket)
@@ -428,6 +440,7 @@ defmodule PrismaticWeb.DashboardLive do
 
   # NEW: Filter applied events
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("filter_applied", %{"filter_type" => filter_type, "value" => value} = _params, socket) do
     user_id = get_user_id(socket)
     session_id = get_session_id(socket)
@@ -508,6 +521,7 @@ defmodule PrismaticWeb.DashboardLive do
 
   # NEW: Adapter action events (add, remove, configure)
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("adapter_action", %{"action" => action, "adapter_id" => adapter_id} = _params, socket) do
     user_id = get_user_id(socket)
     session_id = get_session_id(socket)
@@ -552,6 +566,7 @@ defmodule PrismaticWeb.DashboardLive do
 
   # NEW: Export data events
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("export_data", %{"format" => format, "scope" => scope} = _params, socket) do
     user_id = get_user_id(socket)
     session_id = get_session_id(socket)
@@ -594,6 +609,7 @@ defmodule PrismaticWeb.DashboardLive do
 
   # NEW: Connection status monitoring
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("connection_status_changed", %{"status" => status}, socket) do
     connection_status =
       case status do
@@ -609,6 +625,7 @@ defmodule PrismaticWeb.DashboardLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

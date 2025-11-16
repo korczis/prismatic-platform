@@ -287,11 +287,13 @@ defmodule Prismatic.LLM.IR.V2 do
   @spec assign_role(t(), atom(), agent_id(), keyword()) :: {:ok, t()} | {:error, term()}
   def assign_role(ir, role_type, agent_id, opts \\ [])
 
+  @spec assign_role(term(), term(), term(), term()) :: term()
   def assign_role(%__MODULE__{} = ir, :coordinator, agent_id, _opts) do
     updated_roles = Map.put(ir.roles, :coordinator, agent_id)
     {:ok, %{ir | roles: updated_roles, updated_at: DateTime.utc_now()}}
   end
 
+  @spec assign_role(term(), term(), term(), term()) :: term()
   def assign_role(ir, :analyst, agent_id, _opts) do
     updated_analysts = [agent_id | ir.roles.analysts] |> Enum.uniq()
     updated_roles = Map.put(ir.roles, :analysts, updated_analysts)
@@ -301,6 +303,7 @@ defmodule Prismatic.LLM.IR.V2 do
   # Valid specialist domains - explicit whitelist for memory safety
   @valid_domains ~w(legal financial technical operational compliance risk audit security privacy regulatory)a
 
+  @spec assign_role(term(), term(), term(), term()) :: term()
   def assign_role(ir, :specialist, agent_id, opts) do
     domain = Keyword.get(opts, :domain)
 
@@ -340,6 +343,7 @@ defmodule Prismatic.LLM.IR.V2 do
     end
   end
 
+  @spec assign_role(term(), term(), term(), term()) :: term()
   def assign_role(_ir, role_type, _agent_id, _opts) do
     {:error, {:invalid_role_type, role_type}}
   end

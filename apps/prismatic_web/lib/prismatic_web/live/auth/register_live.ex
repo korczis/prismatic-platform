@@ -18,6 +18,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
   @blackboard_topic "prismatic:auth:register"
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, session, socket) do
     # Alpine-Mycelial: Subscribe to blackboard topic for cross-module coordination
     if connected?(socket) do
@@ -42,6 +43,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save", %{"user" => user_params}, socket) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -99,6 +101,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("validate", %{"user" => user_params}, socket) do
     changeset =
       %User{}
@@ -122,6 +125,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
   defp extract_email_domain(_), do: "unknown"
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     # Convert changeset to form for input_value
     assigns = assign(assigns, :form, to_form(assigns.changeset, as: "user"))

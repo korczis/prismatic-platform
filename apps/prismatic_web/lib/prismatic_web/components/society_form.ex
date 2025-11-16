@@ -26,6 +26,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
   attr :launch_mode, :string, default: "dry"
   attr :is_launching, :boolean, default: false
 
+  @spec society_orchestration_form(term()) :: term()
   def society_orchestration_form(assigns) do
     ~H"""
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">

@@ -93,6 +93,7 @@ defmodule PrismaticWeb.Cache.CacheService do
       {:ok, user} = CacheService.fetch_user("user_123")
       {:error, :not_found} = CacheService.fetch_user("nonexistent")
   """
+  @spec fetch_user(term()) :: {:ok, term()} | {:error, term()}
   def fetch_user(user_id) when is_binary(user_id) do
     key = KeyDesign.user_profile_key(user_id)
     ttl = KeyDesign.user_profile_ttl()
@@ -120,6 +121,7 @@ defmodule PrismaticWeb.Cache.CacheService do
 
       {:ok, user} = CacheService.update_user("user_123", %{name: "New Name"})
   """
+  @spec update_user(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_user(user_id, changes) when is_binary(user_id) and is_map(changes) do
     # Update database first
     case update_user_in_database(user_id, changes) do
@@ -159,6 +161,7 @@ defmodule PrismaticWeb.Cache.CacheService do
   - Cache hit: ~5ms
   - Cache miss: ~100ms (complex DB query + cache write)
   """
+  @spec fetch_investigation(term()) :: {:ok, term()} | {:error, term()}
   def fetch_investigation(investigation_id) when is_binary(investigation_id) do
     key = KeyDesign.investigation_report_key(investigation_id)
     ttl = KeyDesign.investigation_report_ttl()
@@ -187,6 +190,7 @@ defmodule PrismaticWeb.Cache.CacheService do
         page: 1
       )
   """
+  @spec fetch_investigation_list(term(), term()) :: {:ok, term()} | {:error, term()}
   def fetch_investigation_list(user_id: user_id, page: page) do
     key = KeyDesign.investigation_list_key(user_id: user_id, page: page)
     ttl = KeyDesign.investigation_list_ttl()
@@ -208,6 +212,7 @@ defmodule PrismaticWeb.Cache.CacheService do
 
       CacheService.invalidate_investigation_list("user_123")
   """
+  @spec invalidate_investigation_list(term()) :: term()
   def invalidate_investigation_list(user_id) when is_binary(user_id) do
     pattern = "investigation:list:#{user_id}"
     KeyDesign.invalidate_namespace(pattern)
@@ -239,6 +244,7 @@ defmodule PrismaticWeb.Cache.CacheService do
   - Cache hit: ~2ms
   - Cache miss: ~30ms
   """
+  @spec fetch_session(term()) :: {:ok, term()} | {:error, term()}
   def fetch_session(session_id) when is_binary(session_id) do
     key = KeyDesign.user_session_key(session_id)
     ttl = KeyDesign.user_session_ttl()
@@ -254,6 +260,7 @@ defmodule PrismaticWeb.Cache.CacheService do
   @doc """
   Invalidates session on logout.
   """
+  @spec invalidate_session(term()) :: term()
   def invalidate_session(session_id) when is_binary(session_id) do
     key = KeyDesign.user_session_key(session_id)
     KeyDesign.invalidate_key(key)

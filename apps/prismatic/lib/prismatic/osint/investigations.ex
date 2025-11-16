@@ -92,6 +92,7 @@ defmodule Prismatic.OSINT.Investigations do
   """
   @spec update_investigation(Investigation.t(), map()) ::
           {:ok, Investigation.t()} | {:error, Ecto.Changeset.t()}
+  @spec update_investigation(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_investigation(%Investigation{} = investigation, attrs) do
     investigation
     |> Investigation.changeset(attrs)
@@ -109,6 +110,7 @@ defmodule Prismatic.OSINT.Investigations do
       iex> get_investigation_with_results("nonexistent")
       {:error, :not_found}
   """
+  @spec get_investigation_with_results(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation_with_results(investigation_id) do
     case Repo.get(Investigation, investigation_id) do
       nil ->
@@ -128,6 +130,7 @@ defmodule Prismatic.OSINT.Investigations do
       iex> get_recent_investigations("12345678", 10)
       [%Investigation{}, ...]
   """
+  @spec get_recent_investigations(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_recent_investigations(entity_id, limit \\ 10) do
     Investigation
     |> where([i], fragment("? ->> 'entity_id' = ?", i.metadata, ^entity_id))
@@ -202,6 +205,7 @@ defmodule Prismatic.OSINT.Investigations do
   """
   @spec get_investigation_by_investigation_id(String.t()) ::
           {:ok, Investigation.t()} | {:error, :not_found}
+  @spec get_investigation_by_investigation_id(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation_by_investigation_id(investigation_id) do
     case Repo.get_by(Investigation, investigation_id: investigation_id) do
       nil -> {:error, :not_found}

@@ -19,6 +19,7 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
   @page_size 20
 
   @impl true
+  @spec update(term(), term()) :: term()
   def update(assigns, socket) do
     {:ok,
      socket
@@ -30,11 +31,13 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_execution", %{"id" => id}, socket) do
     send(self(), {:timeline_select, id})
     {:noreply, assign(socket, :selected, id)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("next_page", _params, socket) do
     {:noreply,
      socket
@@ -42,6 +45,7 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
      |> paginate_executions()}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("prev_page", _params, socket) do
     {:noreply,
      socket
@@ -49,6 +53,7 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
      |> paginate_executions()}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("compare_executions", %{"ids" => ids}, socket) do
     # Open comparison view
     send(self(), {:compare_executions, ids})
@@ -56,6 +61,7 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="timeline-component h-full flex flex-col bg-white dark:bg-gray-800">

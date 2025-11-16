@@ -23,6 +23,7 @@ defmodule Prismatic.Registries.CuzkClient do
       iex> CuzkClient.search_by_address("Katlářská", "Brno")
       {:ok, [%{parcel_number: "123/4", address: "Katlářská 123, Brno", ...}]}
   """
+  @spec search_by_address(term(), term(), term()) :: term()
   def search_by_address(street, city, house_number \\ nil) do
     Logger.info("Searching ČÚZK for property: #{street}, #{city}")
 
@@ -45,6 +46,7 @@ defmodule Prismatic.Registries.CuzkClient do
       iex> CuzkClient.search_by_owner("Martin Pavlik")
       {:ok, [%{owner: "Martin Pavlik", properties: [...]}]}
   """
+  @spec search_by_owner(term()) :: term()
   def search_by_owner(owner_name) when is_binary(owner_name) do
     Logger.info("Searching ČÚZK for owner: #{owner_name}")
 
@@ -65,6 +67,7 @@ defmodule Prismatic.Registries.CuzkClient do
   @doc """
   Get detailed property information by parcel number.
   """
+  @spec get_property_details(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_property_details(parcel_number, cadastral_area) when is_binary(parcel_number) do
     Logger.info("Fetching property details for parcel: #{parcel_number} in #{cadastral_area}")
 
@@ -85,6 +88,7 @@ defmodule Prismatic.Registries.CuzkClient do
   @doc """
   Get ownership history for a property.
   """
+  @spec get_ownership_history(term()) :: {:ok, term()} | {:error, term()}
   def get_ownership_history(property_id) when is_binary(property_id) do
     Logger.info("Fetching ownership history for property: #{property_id}")
 
@@ -102,6 +106,7 @@ defmodule Prismatic.Registries.CuzkClient do
   @doc """
   Check for liens and encumbrances on a property.
   """
+  @spec get_liens_and_encumbrances(term()) :: {:ok, term()} | {:error, term()}
   def get_liens_and_encumbrances(property_id) when is_binary(property_id) do
     Logger.info("Checking liens for property: #{property_id}")
 
@@ -119,6 +124,7 @@ defmodule Prismatic.Registries.CuzkClient do
   @doc """
   Get property valuation information.
   """
+  @spec get_property_valuation(term()) :: {:ok, term()} | {:error, term()}
   def get_property_valuation(property_id) when is_binary(property_id) do
     Logger.info("Fetching valuation for property: #{property_id}")
 
@@ -136,6 +142,7 @@ defmodule Prismatic.Registries.CuzkClient do
   @doc """
   Search building permits related to a property.
   """
+  @spec get_building_permits(term()) :: {:ok, term()} | {:error, term()}
   def get_building_permits(property_id) when is_binary(property_id) do
     Logger.info("Searching building permits for property: #{property_id}")
 
@@ -153,6 +160,7 @@ defmodule Prismatic.Registries.CuzkClient do
   @doc """
   Get cadastral map information for area.
   """
+  @spec get_cadastral_map(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_cadastral_map(cadastral_area, coordinates \\ nil) do
     Logger.info("Fetching cadastral map for area: #{cadastral_area}")
 

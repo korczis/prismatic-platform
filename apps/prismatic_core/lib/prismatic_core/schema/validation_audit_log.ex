@@ -35,6 +35,7 @@ defmodule PrismaticCore.Schema.ValidationAuditLog do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(audit_log, attrs) do
     audit_log
     |> cast(attrs, [
@@ -60,6 +61,7 @@ defmodule PrismaticCore.Schema.ValidationAuditLog do
   @doc """
   Creates a changeset for a new audit log entry.
   """
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     attrs_with_defaults = Map.put_new(attrs, "metadata", %{})
 
@@ -69,6 +71,7 @@ defmodule PrismaticCore.Schema.ValidationAuditLog do
   @doc """
   Creates an audit log for request creation.
   """
+  @spec log_request_created(term(), term(), term(), term(), term()) :: term()
   def log_request_created(request_id, session_id, investigation_id, created_by, request_data) do
     attrs = %{
       request_id: request_id,
@@ -94,6 +97,7 @@ defmodule PrismaticCore.Schema.ValidationAuditLog do
   @doc """
   Creates an audit log for validation start.
   """
+  @spec log_validation_started(term(), term(), term()) :: term()
   def log_validation_started(request_id, agent_id, validator_type) do
     attrs = %{
       request_id: request_id,
@@ -115,6 +119,7 @@ defmodule PrismaticCore.Schema.ValidationAuditLog do
   @doc """
   Creates an audit log for validation completion.
   """
+  @spec log_validation_completed(term(), term(), term()) :: term()
   def log_validation_completed(request_id, agent_id, result_data) do
     attrs = %{
       request_id: request_id,
@@ -137,6 +142,7 @@ defmodule PrismaticCore.Schema.ValidationAuditLog do
   @doc """
   Creates an audit log for validation failure.
   """
+  @spec log_validation_failed(term(), term(), term()) :: term()
   def log_validation_failed(request_id, agent_id, error_reason) do
     attrs = %{
       request_id: request_id,

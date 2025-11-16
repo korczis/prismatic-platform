@@ -90,6 +90,7 @@ defmodule Prismatic.WebFetch.HttpClient do
   """
   @spec post(String.t(), String.t() | map(), http_options()) ::
           {:ok, http_response()} | {:error, http_error()}
+  @spec post(term(), term(), term()) :: term()
   def post(url, body, opts \\ []) do
     perform_request(:post, url, body, opts)
   end
@@ -99,6 +100,7 @@ defmodule Prismatic.WebFetch.HttpClient do
   """
   @spec put(String.t(), String.t() | map(), http_options()) ::
           {:ok, http_response()} | {:error, http_error()}
+  @spec put(term(), term(), term()) :: term()
   def put(url, body, opts \\ []) do
     perform_request(:put, url, body, opts)
   end

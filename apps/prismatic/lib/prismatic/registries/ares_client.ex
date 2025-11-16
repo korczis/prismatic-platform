@@ -25,6 +25,7 @@ defmodule Prismatic.Registries.AresClient do
       iex> AresClient.search_by_name("Nonexistent Company")
       {:ok, []}
   """
+  @spec search_by_name(term()) :: term()
   def search_by_name(name) when is_binary(name) do
     Logger.info("Searching ARES for business name: #{name}")
 
@@ -55,6 +56,7 @@ defmodule Prismatic.Registries.AresClient do
       iex> AresClient.get_by_ico("12345678")
       {:ok, %{ico: "12345678", name: "Company s.r.o.", address: %{...}, ...}}
   """
+  @spec get_by_ico(term()) :: {:ok, term()} | {:error, term()}
   def get_by_ico(ico) when is_binary(ico) do
     Logger.info("Fetching ARES details for IČO: #{ico}")
 
@@ -70,6 +72,7 @@ defmodule Prismatic.Registries.AresClient do
   @doc """
   Search for businesses by person name (statutory representatives).
   """
+  @spec search_by_person(term()) :: term()
   def search_by_person(name) when is_binary(name) do
     Logger.info("Searching ARES for person: #{name}")
 
@@ -95,6 +98,7 @@ defmodule Prismatic.Registries.AresClient do
   @doc """
   Get VAT information by DIČ (tax identification number).
   """
+  @spec get_vat_info(term()) :: {:ok, term()} | {:error, term()}
   def get_vat_info(dic) when is_binary(dic) do
     Logger.info("Fetching VAT info for DIČ: #{dic}")
 

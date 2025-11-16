@@ -60,6 +60,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
   slot :inner_block, required: true
   slot :footer_actions
 
+  @spec modal(term()) :: term()
   def modal(assigns) do
     ~H"""
     <div
@@ -159,6 +160,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
   attr :on_cancel, JS, default: %JS{}
   attr :danger, :boolean, default: false
 
+  @spec confirmation_modal(term()) :: term()
   def confirmation_modal(assigns) do
     ~H"""
     <.modal id={@id} title={@title} size="small" on_cancel={@on_cancel}>
@@ -238,6 +240,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
 
   slot :inner_block, required: true
 
+  @spec flowbite_form(term()) :: term()
   def flowbite_form(assigns) do
     ~H"""
     <.form :let={f} for={@for} as={@as} {@rest} class="space-y-6">
@@ -273,6 +276,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
     include:
       ~w(accept autocomplete capture cols disabled form list max maxlength min minlength multiple pattern placeholder readonly required rows size step)
 
+  @spec flowbite_input(term()) :: term()
   def flowbite_input(%{field: %FormField{} = field} = assigns) do
     assigns
     |> assign(field: nil, id: assigns.id || field.id)
@@ -282,6 +286,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
     |> flowbite_input()
   end
 
+  @spec flowbite_input(term()) :: term()
   def flowbite_input(%{type: "checkbox"} = assigns) do
     assigns =
       assign_new(assigns, :checked, fn ->
@@ -319,6 +324,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
     """
   end
 
+  @spec flowbite_input(term()) :: term()
   def flowbite_input(%{type: "select"} = assigns) do
     ~H"""
     <div class={["space-y-2", @class]}>
@@ -341,6 +347,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
     """
   end
 
+  @spec flowbite_input(term()) :: term()
   def flowbite_input(%{type: "textarea"} = assigns) do
     ~H"""
     <div class={["space-y-2", @class]}>
@@ -361,6 +368,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
     """
   end
 
+  @spec flowbite_input(term()) :: term()
   def flowbite_input(%{type: "file"} = assigns) do
     ~H"""
     <div class={["space-y-2", @class]}>
@@ -404,6 +412,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
     """
   end
 
+  @spec flowbite_input(term()) :: term()
   def flowbite_input(assigns) do
     ~H"""
     <div class={["space-y-2", @class]}>
@@ -436,6 +445,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
   attr :duration, :integer, default: 5000
   attr :show, :boolean, default: false
 
+  @spec toast(term()) :: term()
   def toast(assigns) do
     ~H"""
     <div

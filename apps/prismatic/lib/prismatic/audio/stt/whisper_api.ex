@@ -24,21 +24,25 @@ defmodule Prismatic.Audio.STT.WhisperAPI do
   @behaviour Prismatic.Audio.STT.Behaviour
 
   @impl true
+  @spec transcribe(term(), term()) :: term()
   def transcribe(_audio, _opts \\ []) do
     {:error, :not_implemented}
   end
 
   @impl true
+  @spec health_check() :: term()
   def health_check do
     :error
   end
 
   @impl true
+  @spec supported_formats() :: term()
   def supported_formats do
     [:webm, :wav, :opus, :mp3, :flac, :m4a, :mp4, :mpeg, :mpga, :oga, :ogg]
   end
 
   @impl true
+  @spec supported_languages() :: term()
   def supported_languages do
     # Whisper supports 99 languages
     [

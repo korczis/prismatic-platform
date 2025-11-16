@@ -48,6 +48,7 @@ defmodule Prismatic.Crawler.Worker do
   @doc """
   Manually trigger a crawl immediately.
   """
+  @spec trigger_crawl() :: term()
   def trigger_crawl do
     GenServer.call(__MODULE__, :trigger_crawl, :timer.minutes(30))
   end
@@ -55,6 +56,7 @@ defmodule Prismatic.Crawler.Worker do
   @doc """
   Get current crawler status.
   """
+  @spec get_status() :: {:ok, term()} | {:error, term()}
   def get_status do
     GenServer.call(__MODULE__, :get_status)
   end
@@ -62,6 +64,7 @@ defmodule Prismatic.Crawler.Worker do
   @doc """
   Enable or disable automatic crawling.
   """
+  @spec set_enabled(term()) :: term()
   def set_enabled(enabled) when is_boolean(enabled) do
     GenServer.call(__MODULE__, {:set_enabled, enabled})
   end
@@ -69,6 +72,7 @@ defmodule Prismatic.Crawler.Worker do
   @doc """
   Update crawl interval.
   """
+  @spec set_interval(term()) :: term()
   def set_interval(interval_ms) when is_integer(interval_ms) and interval_ms > 0 do
     GenServer.call(__MODULE__, {:set_interval, interval_ms})
   end

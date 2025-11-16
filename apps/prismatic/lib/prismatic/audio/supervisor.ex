@@ -58,6 +58,7 @@ defmodule Prismatic.Audio.Supervisor do
 
   - `:name` - Registered name for the supervisor (default: `__MODULE__`)
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     Supervisor.start_link(__MODULE__, opts, name: name)

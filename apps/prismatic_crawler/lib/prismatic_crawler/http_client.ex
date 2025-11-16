@@ -12,6 +12,7 @@ defmodule PrismaticCrawler.HttpClient do
   @doc """
   Perform GET request with intelligent retry and rate limiting.
   """
+  @spec get(term(), term()) :: term()
   def get(url, headers \\ [], opts \\ []) do
     timeout = Keyword.get(opts, :timeout, @default_timeout)
     retries = Keyword.get(opts, :retries, @max_retries)
@@ -40,6 +41,7 @@ defmodule PrismaticCrawler.HttpClient do
   @doc """
   Perform POST request with intelligent retry and rate limiting.
   """
+  @spec post(term(), term(), term()) :: term()
   def post(url, body, headers \\ [], opts \\ []) do
     timeout = Keyword.get(opts, :timeout, @default_timeout)
     retries = Keyword.get(opts, :retries, @max_retries)

@@ -21,6 +21,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
 
   # State management
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Perform mandatory Flowbite LLM consultation
@@ -50,6 +51,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("next_step", _params, socket) do
     current_step = socket.assigns.current_step
 
@@ -70,6 +72,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("previous_step", _params, socket) do
     current_step = socket.assigns.current_step
     new_step = max(current_step - 1, 1)
@@ -81,6 +84,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("update_form", %{"field" => field, "value" => value}, socket) do
     form_data = socket.assigns.form_data
     updated_form = update_form_field(form_data, field, value)
@@ -95,6 +99,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("test_connection", _params, socket) do
     {:noreply,
      socket
@@ -108,6 +113,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_adapter", _params, socket) do
     case validate_all_steps(socket.assigns.form_data) do
       {:ok, validated_data} ->
@@ -127,6 +133,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_creation", _params, socket) do
     {:noreply, redirect(socket, to: ~p"/adapters")}
   end
@@ -180,6 +187,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <!-- Breadcrumb Navigation -->

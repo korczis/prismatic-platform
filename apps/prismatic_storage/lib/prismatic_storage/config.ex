@@ -148,6 +148,7 @@ defmodule PrismaticStorage.Config do
     end
   end
 
+  @spec get_config_value(term()) :: {:ok, term()} | {:error, term()}
   def get_config_value(key) when is_atom(key) do
     get_config_value([key])
   end
@@ -206,6 +207,7 @@ defmodule PrismaticStorage.Config do
   """
   @spec update_config_value(config_key() | [config_key()], config_value()) ::
           :ok | {:error, term()}
+  @spec update_config_value(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_config_value(key_path, new_value) when is_list(key_path) do
     case get_config() do
       {:ok, current_config} ->
@@ -237,6 +239,7 @@ defmodule PrismaticStorage.Config do
     end
   end
 
+  @spec update_config_value(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_config_value(key, new_value) when is_atom(key) do
     update_config_value([key], new_value)
   end
@@ -279,6 +282,7 @@ defmodule PrismaticStorage.Config do
     end
   end
 
+  @spec validate_adapter_config(term(), term()) :: :ok | {:error, term()}
   def validate_adapter_config(_adapter_name, _invalid_config) do
     {:error, :invalid_adapter_config_format}
   end
@@ -303,6 +307,7 @@ defmodule PrismaticStorage.Config do
     end
   end
 
+  @spec validate_config(term()) :: :ok | {:error, term()}
   def validate_config(_config) do
     {:error, :config_must_be_map}
   end

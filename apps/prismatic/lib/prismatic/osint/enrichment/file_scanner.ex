@@ -101,6 +101,7 @@ defmodule Prismatic.OSINT.Enrichment.FileScanner do
   @spec filter_by_quality(inventory(), :stub | :incomplete | :complete | :high_quality) :: [
           file_entry()
         ]
+  @spec filter_by_quality(term(), term()) :: term()
   def filter_by_quality(%{files: files}, quality) do
     Enum.filter(files, &(&1.quality == quality))
   end

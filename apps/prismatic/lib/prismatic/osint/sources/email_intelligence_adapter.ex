@@ -49,6 +49,7 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
   alias Prismatic.OSINT.Sources.SourceBehaviour
 
   @impl SourceBehaviour
+  @spec search(term(), term()) :: term()
   def search(query, opts \\ []) do
     # Normalize email from query
     with {:ok, email} <- normalize_email(query),
@@ -74,6 +75,7 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
   end
 
   @impl SourceBehaviour
+  @spec get_details(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_details(email, opts \\ []) do
     case collect(email, Enum.into(opts, %{})) do
       {:ok, intelligence} -> {:ok, intelligence}
@@ -82,6 +84,7 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
   end
 
   @impl SourceBehaviour
+  @spec health_check() :: term()
   def health_check do
     # Check if we can perform basic email validation
     # validate_email always returns {:ok, _}, no error handling needed
@@ -91,6 +94,7 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
   end
 
   @impl SourceBehaviour
+  @spec rate_limit_info() :: term()
   def rate_limit_info do
     # Email intelligence has no hard rate limits (local processing)
     %SourceBehaviour.RateLimitStatus{
@@ -104,6 +108,7 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
   @doc """
   Perform comprehensive email intelligence gathering.
   """
+  @spec collect(term(), term()) :: term()
   def collect(target, config \\ %{}) do
     with {:ok, normalized_email} <- normalize_email(target),
          {:ok, validation} <- validate_email(normalized_email, config),
@@ -134,6 +139,7 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
   @doc """
   Validate email address with multiple verification levels.
   """
+  @spec validate_email(term(), term()) :: :ok | {:error, term()}
   def validate_email(email, config) do
     validation_level = Map.get(config, :validation_level, :standard)
 
@@ -171,6 +177,7 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
   @doc """
   Analyze email domain for company and infrastructure information.
   """
+  @spec analyze_domain(term(), term()) :: term()
   def analyze_domain(email, _config) do
     domain = extract_domain(email)
 
@@ -191,6 +198,7 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
   @doc """
   Discover social media profiles associated with email.
   """
+  @spec discover_social_profiles(term(), term()) :: term()
   def discover_social_profiles(email, config) do
     return_mock = Map.get(config, :mock_social, true)
 
@@ -223,6 +231,7 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
   @doc """
   Lookup email in breach databases.
   """
+  @spec lookup_breaches(term(), term()) :: term()
   def lookup_breaches(_email, config) do
     return_mock = Map.get(config, :mock_breaches, true)
 
@@ -249,6 +258,7 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
   @doc """
   Gather professional intelligence (company, title, industry).
   """
+  @spec gather_professional_intel(term(), term()) :: term()
   def gather_professional_intel(email, config) do
     domain = extract_domain(email)
     return_mock = Map.get(config, :mock_professional, true)

@@ -88,6 +88,7 @@ defmodule Prismatic.Crawler.Workers.IdnerCzWorker do
 
       {:ok, job} = IdnerCzWorker.enqueue_full_crawl(max_pages: 1000, priority: 1)
   """
+  @spec enqueue_full_crawl(term()) :: term()
   def enqueue_full_crawl(opts \\ []) do
     max_pages = Keyword.get(opts, :max_pages, 500)
     priority = Keyword.get(opts, :priority, 0)
@@ -120,6 +121,7 @@ defmodule Prismatic.Crawler.Workers.IdnerCzWorker do
 
       {:ok, job} = IdnerCzWorker.enqueue_incremental_crawl()
   """
+  @spec enqueue_incremental_crawl() :: term()
   def enqueue_incremental_crawl do
     # Find last successful crawl timestamp
     last_crawl =
@@ -165,6 +167,7 @@ defmodule Prismatic.Crawler.Workers.IdnerCzWorker do
 
       {:ok, job} = IdnerCzWorker.enqueue_category_crawl("politics")
   """
+  @spec enqueue_category_crawl(term()) :: term()
   def enqueue_category_crawl(category) when is_binary(category) do
     # Create CrawlJob record
     {:ok, crawl_job} =
@@ -197,6 +200,7 @@ defmodule Prismatic.Crawler.Workers.IdnerCzWorker do
       {count, _jobs} = IdnerCzWorker.cancel_all_pending()
       Logger.info("Cancelled pending jobs: count")
   """
+  @spec cancel_all_pending() :: term()
   def cancel_all_pending do
     # Cancel Oban jobs
     {oban_count, oban_jobs} =
@@ -229,6 +233,7 @@ defmodule Prismatic.Crawler.Workers.IdnerCzWorker do
       stats = IdnerCzWorker.queue_stats()
       # => %{pending: 2, running: 1, completed: 45, failed: 3}
   """
+  @spec queue_stats() :: term()
   def queue_stats do
     # Get counts by status from CrawlJob table
     counts =
@@ -246,6 +251,7 @@ defmodule Prismatic.Crawler.Workers.IdnerCzWorker do
   # Oban.Worker Callbacks
 
   @impl Oban.Worker
+  @spec perform(term(), term()) :: term()
   def perform(%Oban.Job{args: %{"job_type" => job_type, "crawl_job_id" => crawl_job_id} = args}) do
     Logger.info("Starting crawl job: #{job_type}, CrawlJob ID: #{crawl_job_id}")
 

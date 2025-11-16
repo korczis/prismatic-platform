@@ -100,6 +100,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
   end
 
   @impl true
+  @spec before_turn(term(), term(), term()) :: term()
   def before_turn(message, agent_state, decorator_state) do
     # Memory management happens in agent's build_context_messages
     # This hook just logs memory strategy
@@ -108,6 +109,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
   end
 
   @impl true
+  @spec after_turn(term(), term(), term()) :: term()
   def after_turn(turn, agent_state, decorator_state) do
     # After turn, check if memory management needed
     conversation_id = find_conversation_for_turn(agent_state, turn)
@@ -134,12 +136,14 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
   end
 
   @impl true
+  @spec on_error(term(), term(), term()) :: term()
   def on_error(_error, agent_state, decorator_state) do
     # No special error handling for memory
     {:ok, agent_state, decorator_state}
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(_reason, _decorator_state) do
     Logger.debug("[Memory] Decorator terminating")
     :ok

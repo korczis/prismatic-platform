@@ -127,6 +127,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec describe(term(), term()) :: term()
   def describe(conn, _params) do
     start_time = System.monotonic_time()
 
@@ -213,6 +214,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec state(term(), term()) :: term()
   def state(conn, params) do
     start_time = System.monotonic_time()
 
@@ -310,6 +312,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec tools(term(), term()) :: term()
   def tools(conn, _params) do
     start_time = System.monotonic_time()
 
@@ -394,6 +397,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec exec(term(), term()) :: term()
   def exec(conn, params) do
     start_time = System.monotonic_time()
     execution_id = generate_execution_id()
@@ -542,6 +546,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec events(term(), term()) :: term()
   def events(conn, params) do
     start_time = System.monotonic_time()
     client_id = generate_client_id()
@@ -692,6 +697,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec jsonrpc(term(), term()) :: term()
   def jsonrpc(conn, params) do
     start_time = System.monotonic_time()
 
@@ -783,6 +789,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec handshake(term(), term()) :: term()
   def handshake(conn, params) do
     start_time = System.monotonic_time()
     emit_telemetry(:handshake, :start, %{}, %{})
@@ -850,6 +857,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec pub(term(), term()) :: term()
   def pub(conn, params) do
     start_time = System.monotonic_time()
     emit_telemetry(:pub, :start, %{topic: params["topic"]}, %{})
@@ -905,6 +913,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec sub(term(), term()) :: term()
   def sub(conn, params) do
     start_time = System.monotonic_time()
     emit_telemetry(:sub, :start, %{topic: params["topic"]}, %{})
@@ -958,6 +967,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec unsub(term(), term()) :: term()
   def unsub(conn, params) do
     start_time = System.monotonic_time()
     emit_telemetry(:unsub, :start, %{topic: params["topic"]}, %{})
@@ -1002,6 +1012,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec resources(term(), term()) :: term()
   def resources(conn, _params) do
     start_time = System.monotonic_time()
     emit_telemetry(:resources, :start, %{}, %{})
@@ -1174,6 +1185,7 @@ defmodule PrismaticWeb.McpController do
   defp format_error_message(reason) when is_binary(reason), do: reason
   defp format_error_message(_), do: "An unexpected error occurred"
   # Diagnostic endpoints for healing system
+  @spec compile_scan(term(), term()) :: term()
   def compile_scan(conn, _params) do
     alias Prismatic.Healing.Planner
     alias Prismatic.McpRunner
@@ -1190,6 +1202,7 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
+  @spec credo_scan(term(), term()) :: term()
   def credo_scan(conn, _params) do
     alias Prismatic.Healing.Planner
     alias Prismatic.McpRunner
@@ -1206,6 +1219,7 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
+  @spec tests_run(term(), term()) :: term()
   def tests_run(conn, _params) do
     alias Prismatic.Healing.Planner
     alias Prismatic.McpRunner
@@ -1222,6 +1236,7 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
+  @spec routes_snapshot(term(), term()) :: term()
   def routes_snapshot(conn, _params) do
     # Use BEAM introspection directly - instant response
     routes =
@@ -1248,6 +1263,7 @@ defmodule PrismaticWeb.McpController do
     json(conn, %{status: "success", data: snapshot})
   end
 
+  @spec routes_coverage(term(), term()) :: term()
   def routes_coverage(conn, _params) do
     # Use BEAM introspection + filesystem analysis
     routes = get_all_routes()
@@ -1258,6 +1274,7 @@ defmodule PrismaticWeb.McpController do
     json(conn, %{status: "success", data: coverage_data})
   end
 
+  @spec routes_scaffold(term(), term()) :: term()
   def routes_scaffold(conn, _params) do
     # Scaffold generation via HTTP not recommended - use CLI instead
     routes = get_all_routes()
@@ -1343,6 +1360,7 @@ defmodule PrismaticWeb.McpController do
     }
   end
 
+  @spec health(term(), term()) :: term()
   def health(conn, _params) do
     json(conn, %{status: "healthy", timestamp: DateTime.utc_now()})
   end
@@ -1538,6 +1556,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec blackboard_put(term(), term()) :: term()
   def blackboard_put(conn, params) do
     start_time = System.monotonic_time()
     emit_telemetry(:blackboard_put, :start, %{}, %{frame: params["frame"]})
@@ -1588,6 +1607,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec blackboard_get(term(), term()) :: term()
   def blackboard_get(conn, params) do
     start_time = System.monotonic_time()
     frame = params["frame"]
@@ -1651,6 +1671,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec blackboard_query(term(), term()) :: term()
   def blackboard_query(conn, params) do
     start_time = System.monotonic_time()
     frame = params["frame"]
@@ -1755,6 +1776,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec agent_invoke(term(), term()) :: term()
   def agent_invoke(conn, params) do
     start_time = System.monotonic_time()
     agent_type = params["agent_type"]
@@ -1802,6 +1824,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec agent_list(term(), term()) :: term()
   def agent_list(conn, _params) do
     start_time = System.monotonic_time()
     emit_telemetry(:agent_list, :start, %{}, %{})
@@ -1830,6 +1853,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec agent_get(term(), term()) :: term()
   def agent_get(conn, params) do
     agent_type = params["agent_type"]
 
@@ -1893,6 +1917,7 @@ defmodule PrismaticWeb.McpController do
     ]
   )
 
+  @spec chat_post(term(), term()) :: term()
   def chat_post(conn, params) do
     start_time = System.monotonic_time()
     channel = params["channel"]

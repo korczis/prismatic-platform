@@ -70,6 +70,7 @@ defmodule PrismaticWeb.Contexts.Disclosure do
   - `{:error, changeset}` on validation failure
   - `{:error, :investigation_not_found}` if investigation doesn't exist
   """
+  @spec create_from_investigation(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_from_investigation(investigation_id, opts \\ []) do
     created_by = Keyword.fetch!(opts, :created_by)
 
@@ -123,6 +124,7 @@ defmodule PrismaticWeb.Contexts.Disclosure do
   - `{:ok, disclosure}` on successful advancement
   - `{:error, reason}` if advancement blocked by gates
   """
+  @spec advance_stage(term(), term(), term()) :: term()
   def advance_stage(disclosure, advanced_by, reason \\ nil) do
     with :ok <- validate_stage_advancement(disclosure) do
       changeset = Disclosure.advance_stage_changeset(disclosure, advanced_by, reason)
@@ -210,6 +212,7 @@ defmodule PrismaticWeb.Contexts.Disclosure do
   - `{:ok, disclosure}` on success
   - `{:error, changeset}` on validation failure
   """
+  @spec add_redaction(term(), term(), term()) :: term()
   def add_redaction(disclosure, redaction_attrs, created_by) do
     changeset = Disclosure.add_redaction_changeset(disclosure, redaction_attrs, created_by)
 
@@ -247,6 +250,7 @@ defmodule PrismaticWeb.Contexts.Disclosure do
 
   - `{:ok, suggestions}` - List of suggested redactions
   """
+  @spec suggest_redactions(term()) :: term()
   def suggest_redactions(document_content) do
     suggestions = []
 
@@ -337,6 +341,7 @@ defmodule PrismaticWeb.Contexts.Disclosure do
   - `{:ok, disclosure}` on success
   - `{:error, changeset}` on validation failure
   """
+  @spec add_stakeholder(term(), term(), term()) :: term()
   def add_stakeholder(disclosure, stakeholder_attrs, added_by) do
     changeset = Disclosure.add_stakeholder_changeset(disclosure, stakeholder_attrs, added_by)
 
@@ -374,6 +379,7 @@ defmodule PrismaticWeb.Contexts.Disclosure do
   - `{:ok, disclosure}` on successful notification
   - `{:error, reason}` on failure
   """
+  @spec notify_stakeholder(term(), term(), term()) :: term()
   def notify_stakeholder(disclosure, stakeholder_id, channel) do
     stakeholder =
       Enum.find(disclosure.stakeholders, fn s ->
@@ -433,6 +439,7 @@ defmodule PrismaticWeb.Contexts.Disclosure do
   - `{:ok, disclosure}` on successful publication
   - `{:error, reason}` if validation fails
   """
+  @spec publish(term(), term(), term()) :: term()
   def publish(disclosure, channels, published_by) when is_list(channels) do
     with :ok <- validate_publication_ready(disclosure) do
       changeset = Disclosure.publish_changeset(disclosure, channels, published_by)
@@ -476,6 +483,7 @@ defmodule PrismaticWeb.Contexts.Disclosure do
 
   - List of disclosures
   """
+  @spec list_disclosures(term()) :: list()
   def list_disclosures(filters \\ []) do
     query = from(d in Disclosure, order_by: [desc: d.updated_at])
 
@@ -505,6 +513,7 @@ defmodule PrismaticWeb.Contexts.Disclosure do
   - `{:ok, disclosure}` if found
   - `{:error, :not_found}` if not found
   """
+  @spec get_disclosure(term()) :: {:ok, term()} | {:error, term()}
   def get_disclosure(id) when is_binary(id) do
     query =
       from(d in Disclosure,

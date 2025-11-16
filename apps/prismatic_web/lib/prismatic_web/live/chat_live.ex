@@ -54,6 +54,7 @@ defmodule PrismaticWeb.ChatLive do
   ## LiveView Lifecycle
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, session, socket) do
     session_id = Map.get(session, "session_id") || generate_session_id()
 
@@ -91,6 +92,7 @@ defmodule PrismaticWeb.ChatLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
@@ -98,6 +100,7 @@ defmodule PrismaticWeb.ChatLive do
   ## Event Handlers
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_message", %{"message" => message}, socket) do
     # Limit message length
     truncated_message = String.slice(message, 0, @max_message_length)
@@ -109,6 +112,7 @@ defmodule PrismaticWeb.ChatLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("send_message", %{"message" => message}, socket) do
     message = String.trim(message)
 
@@ -156,6 +160,7 @@ defmodule PrismaticWeb.ChatLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_provider", %{"provider" => provider_str}, socket) do
     provider = String.to_existing_atom(provider_str)
 
@@ -167,11 +172,13 @@ defmodule PrismaticWeb.ChatLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_settings", _params, socket) do
     {:noreply, assign(socket, :show_settings, not socket.assigns.show_settings)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_temperature", %{"temperature" => temp_str}, socket) do
     case Float.parse(temp_str) do
       {temperature, ""} when temperature >= 0.0 and temperature <= 2.0 ->
@@ -183,6 +190,7 @@ defmodule PrismaticWeb.ChatLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_max_tokens", %{"max_tokens" => tokens_str}, socket) do
     case Integer.parse(tokens_str) do
       {max_tokens, ""} when max_tokens > 0 and max_tokens <= 8000 ->
@@ -194,6 +202,7 @@ defmodule PrismaticWeb.ChatLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_conversation", _params, socket) do
     socket =
       socket
@@ -207,6 +216,7 @@ defmodule PrismaticWeb.ChatLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_conversation", %{"format" => format}, socket) do
     case export_conversation(socket.assigns.messages, format) do
       {:ok, _content} ->
@@ -221,6 +231,7 @@ defmodule PrismaticWeb.ChatLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("retry_message", %{"message_id" => message_id}, socket) do
     case find_message_by_id(socket.assigns.messages, message_id) do
       %{type: :user, content: content} ->

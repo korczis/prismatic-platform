@@ -37,10 +37,12 @@ defmodule PrismaticWeb.CzechRegistriesLive do
   @impl true
   @spec handle_params(map(), String.t(), Socket.t()) ::
           {:noreply, Socket.t()}
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"registry" => registry}, _uri, socket) when registry in ~w(ares justice cuzk unified) do
     {:noreply, assign(socket, :active_tab, registry)}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
@@ -48,6 +50,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
   @impl true
   @spec handle_event(String.t(), map(), Socket.t()) ::
           {:noreply, Socket.t()}
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) when tab in ~w(ares justice cuzk unified) do
     {:noreply,
      socket
@@ -57,6 +60,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
      |> push_patch(to: ~p"/czech-registries/#{tab}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) when byte_size(query) > 0 do
     socket =
       socket
@@ -70,6 +74,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", _params, socket) do
     {:noreply, assign(socket, :error, "Please enter a search query")}
   end
@@ -219,11 +224,13 @@ defmodule PrismaticWeb.CzechRegistriesLive do
 
   @spec normalize_results(term()) :: list(map())
   def normalize_results(results) when is_list(results), do: results
+  @spec normalize_results(term()) :: term()
   def normalize_results(results) when is_map(results), do: [results]
   def normalize_results(_), do: []
 
   @spec results_count(term()) :: non_neg_integer()
   def results_count(results) when is_list(results), do: length(results)
+  @spec results_count(term()) :: term()
   def results_count(results) when is_map(results), do: 1
   def results_count(_), do: 0
 
@@ -231,6 +238,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
 
   attr :results, :any, required: true
 
+  @spec ares_results(term()) :: term()
   def ares_results(assigns) do
     assigns = assign(assigns, :normalized, normalize_results(assigns.results))
 
@@ -274,6 +282,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
 
   attr :results, :any, required: true
 
+  @spec justice_results(term()) :: term()
   def justice_results(assigns) do
     assigns = assign(assigns, :normalized, normalize_results(assigns.results))
 
@@ -305,6 +314,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
 
   attr :results, :any, required: true
 
+  @spec cuzk_results(term()) :: term()
   def cuzk_results(assigns) do
     assigns = assign(assigns, :normalized, normalize_results(assigns.results))
 
@@ -341,6 +351,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
 
   attr :results, :any, required: true
 
+  @spec unified_results(term()) :: term()
   def unified_results(assigns) do
     ~H"""
     <div class="space-y-6">

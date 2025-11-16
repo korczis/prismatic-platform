@@ -16,11 +16,13 @@ defmodule PrismaticAgents.Coordination.AgentBehaviour do
         @behaviour PrismaticAgents.Coordination.AgentBehaviour
 
         @impl true
+        @spec capabilities() :: term()
         def capabilities do
           [:data_processing, :analysis, :reporting]
         end
 
         @impl true
+        @spec execute(term(), term()) :: term()
         def execute(task, context) do
           # Implementation
           {:ok, result}

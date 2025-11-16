@@ -25,6 +25,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   @update_interval 5_000
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to crawl progress updates for all jobs
@@ -47,6 +48,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
@@ -56,6 +58,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("trigger_full_crawl", params, socket) do
     max_pages = String.to_integer(params["max_pages"] || "500")
 
@@ -73,6 +76,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("trigger_incremental_crawl", _params, socket) do
     # PLAT-009: Fully implemented with IdnerCzWorker (resolved)
     case IdnerCzWorker.enqueue_incremental_crawl() do
@@ -88,6 +92,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("trigger_category_crawl", %{"category" => category}, socket) do
     # PLAT-009: Fully implemented with IdnerCzWorker (resolved)
     case IdnerCzWorker.enqueue_category_crawl(category) do
@@ -103,6 +108,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_job", %{"job_id" => job_id}, socket) do
     # PLAT-009: Job cancellation implemented (resolved)
     case Repo.get(CrawlJob, job_id) do
@@ -124,6 +130,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_all_pending", _params, socket) do
     # PLAT-009: Cancel all pending implemented (resolved)
     {count, _} = IdnerCzWorker.cancel_all_pending()
@@ -136,11 +143,13 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_job", %{"job_id" => job_id}, socket) do
     {:noreply, assign(socket, :selected_job_id, job_id)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     {:noreply, load_initial_data(socket)}
   end
@@ -260,6 +269,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 space-y-6">

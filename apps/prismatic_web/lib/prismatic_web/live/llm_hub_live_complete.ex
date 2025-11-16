@@ -27,6 +27,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Initialize with sample data - replace with actual data fetching
     societies = get_sample_societies()
@@ -53,27 +54,32 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("sidebar:select", %{"view" => view}, socket) do
     {:noreply, assign(socket, :sidebar_view, view)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("command_palette:toggle", _params, socket) do
     {:noreply, assign(socket, :command_palette_open, not socket.assigns.command_palette_open)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("prompt_picker:toggle", _params, socket) do
     {:noreply, assign(socket, :prompt_picker_open, not socket.assigns.prompt_picker_open)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("agent:select", %{"id" => agent_id}, socket) do
     agent = Enum.find(socket.assigns.agents, &(&1.id == agent_id))
     {:noreply, assign(socket, :current_agent, agent)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("conversation:select", %{"id" => conversation_id}, socket) do
     conversation = Enum.find(socket.assigns.conversations, &(&1.id == conversation_id))
     messages = get_sample_messages(conversation_id)
@@ -87,6 +93,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("send_message", %{"message" => message}, socket) do
     if String.trim(message) == "" do
       {:noreply, socket}
@@ -115,6 +122,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("input_change", %{"message" => message}, socket) do
     {:noreply, assign(socket, :input_message, message)}
   end
@@ -285,6 +293,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <!-- 🚀 WOW-level UX with Flowbite Mastery -->

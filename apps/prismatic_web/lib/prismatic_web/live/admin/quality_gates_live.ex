@@ -16,6 +16,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
   @blackboard_topic "quality:gates"
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       :timer.send_interval(30_000, self(), :refresh_metrics)
@@ -43,11 +44,13 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     {:noreply, socket |> load_metrics() |> load_gate_status()}
   end
@@ -241,6 +244,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">

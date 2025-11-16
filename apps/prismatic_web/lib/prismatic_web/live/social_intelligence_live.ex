@@ -20,6 +20,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time social intelligence updates
@@ -40,6 +41,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     active_tab = Map.get(params, "tab", "overview")
 
@@ -50,11 +52,13 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_tab", %{"tab" => tab}, socket) do
     {:noreply, push_patch(socket, to: ~p"/osint/social?tab=#{tab}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_time_range", %{"range" => range}, socket) do
     {:noreply,
      socket
@@ -64,6 +68,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     {:noreply,
      socket
@@ -72,6 +77,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     {:noreply,
      socket
@@ -99,6 +105,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

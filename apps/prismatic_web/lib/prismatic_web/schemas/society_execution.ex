@@ -286,6 +286,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Creates a new society execution.
   """
+  @spec create_society_execution(term()) :: {:ok, term()} | {:error, term()}
   def create_society_execution(attrs \\ %{}) do
     %__MODULE__{}
     |> changeset(attrs)
@@ -295,6 +296,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Updates an existing society execution.
   """
+  @spec update_society_execution(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_society_execution(%__MODULE__{} = society_execution, attrs) do
     society_execution
     |> changeset(attrs)
@@ -304,6 +306,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Deletes a society execution.
   """
+  @spec delete_society_execution(term()) :: :ok | {:error, term()}
   def delete_society_execution(%__MODULE__{} = society_execution) do
     Repo.delete(society_execution)
   end
@@ -327,6 +330,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Lists all executions for a society.
   """
+  @spec list_executions_by_society(term()) :: list()
   def list_executions_by_society(society_id) do
     from(e in __MODULE__, where: e.society_id == ^society_id)
     |> order_by([e], desc: e.inserted_at)
@@ -336,6 +340,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Lists executions by status.
   """
+  @spec list_executions_by_status(term(), term()) :: list()
   def list_executions_by_status(society_id, status) do
     from(e in __MODULE__, where: e.society_id == ^society_id and e.status == ^status)
     |> order_by([e], desc: e.inserted_at)
@@ -345,6 +350,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Lists active executions (running, paused, or initializing).
   """
+  @spec list_active_executions(term()) :: list()
   def list_active_executions(society_id) do
     from(e in __MODULE__,
       where:
@@ -358,6 +364,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Lists executions by workflow.
   """
+  @spec list_executions_by_workflow(term()) :: list()
   def list_executions_by_workflow(workflow_id) do
     from(e in __MODULE__, where: e.workflow_id == ^workflow_id)
     |> order_by([e], desc: e.inserted_at)
@@ -367,6 +374,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Lists child executions of a parent execution.
   """
+  @spec list_child_executions(term()) :: list()
   def list_child_executions(parent_execution_id) do
     from(e in __MODULE__, where: e.parent_execution_id == ^parent_execution_id)
     |> order_by([e], asc: e.inserted_at)
@@ -376,6 +384,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Starts an execution.
   """
+  @spec start_execution(term()) :: {:ok, pid()} | {:error, term()}
   def start_execution(%__MODULE__{} = execution) do
     execution
     |> changeset(%{
@@ -389,6 +398,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Pauses an execution.
   """
+  @spec pause_execution(term()) :: term()
   def pause_execution(%__MODULE__{} = execution) do
     execution
     |> changeset(%{status: "paused"})
@@ -398,6 +408,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Resumes a paused execution.
   """
+  @spec resume_execution(term()) :: term()
   def resume_execution(%__MODULE__{} = execution) do
     execution
     |> changeset(%{status: "running"})
@@ -407,6 +418,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Completes an execution.
   """
+  @spec complete_execution(term(), term()) :: term()
   def complete_execution(%__MODULE__{} = execution, result \\ %{}) do
     now = DateTime.utc_now()
 
@@ -429,6 +441,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Fails an execution.
   """
+  @spec fail_execution(term(), term()) :: term()
   def fail_execution(%__MODULE__{} = execution, error_details \\ %{}) do
     now = DateTime.utc_now()
 
@@ -450,6 +463,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Cancels an execution.
   """
+  @spec cancel_execution(term()) :: term()
   def cancel_execution(%__MODULE__{} = execution) do
     now = DateTime.utc_now()
 
@@ -470,6 +484,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Updates execution progress.
   """
+  @spec update_progress(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_progress(%__MODULE__{} = execution, progress_percentage, steps_completed \\ nil) do
     attrs = %{progress_percentage: progress_percentage}
     attrs = if steps_completed, do: Map.put(attrs, :steps_completed, steps_completed), else: attrs
@@ -482,6 +497,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Updates execution state.
   """
+  @spec update_state(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_state(%__MODULE__{} = execution, state_updates) do
     updated_state = Map.merge(execution.state, state_updates)
 
@@ -493,6 +509,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Updates execution context.
   """
+  @spec update_context(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_context(%__MODULE__{} = execution, context_updates) do
     updated_context = Map.merge(execution.context, context_updates)
 
@@ -504,6 +521,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Adds participating agents to an execution.
   """
+  @spec add_participating_agents(term(), term()) :: term()
   def add_participating_agents(%__MODULE__{} = execution, agent_ids) when is_list(agent_ids) do
     updated_agents = Enum.uniq(execution.participating_agents ++ agent_ids)
 
@@ -515,6 +533,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Gets execution statistics.
   """
+  @spec get_execution_stats(term()) :: {:ok, term()} | {:error, term()}
   def get_execution_stats(%__MODULE__{} = execution) do
     duration =
       if execution.started_at and execution.completed_at do
@@ -564,6 +583,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Gets execution duration in milliseconds.
   """
+  @spec get_duration_ms(term()) :: {:ok, term()} | {:error, term()}
   def get_duration_ms(%__MODULE__{} = execution) do
     cond do
       execution.actual_duration_ms ->
@@ -583,6 +603,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   @doc """
   Gets recent executions for a society.
   """
+  @spec get_recent_executions(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_recent_executions(society_id, limit \\ 10) do
     Repo.all(from(e in __MODULE__, where: e.society_id == ^society_id, order_by: [desc: e.inserted_at], limit: ^limit))
   end

@@ -24,6 +24,7 @@ defmodule PrismaticWeb.Mcp.HealthLive do
                    )
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:system")
@@ -49,6 +50,7 @@ defmodule PrismaticWeb.Mcp.HealthLive do
   def handle_info(_msg, socket), do: {:noreply, socket}
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

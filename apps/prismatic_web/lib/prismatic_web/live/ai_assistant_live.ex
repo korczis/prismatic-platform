@@ -22,6 +22,7 @@ defmodule PrismaticWeb.AiAssistantLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Generate or restore session ID
     session_id = generate_session_id()
@@ -62,6 +63,7 @@ defmodule PrismaticWeb.AiAssistantLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("send_message", %{"message" => content}, socket) do
     trimmed = String.trim(content)
 
@@ -85,10 +87,12 @@ defmodule PrismaticWeb.AiAssistantLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_input", %{"message" => value}, socket) do
     {:noreply, assign(socket, :input_value, value)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_provider", %{"provider" => provider}, socket) do
     # ARCHER SUPREME SECURITY: Validate AI provider before atom conversion
     case AIProviderValidator.validate_provider(provider) do
@@ -100,6 +104,7 @@ defmodule PrismaticWeb.AiAssistantLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_agent_type", %{"type" => type}, socket) do
     # ARCHER SUPREME SECURITY: Validate agent type before atom conversion
     case AIProviderValidator.validate_agent_type(type) do
@@ -111,6 +116,7 @@ defmodule PrismaticWeb.AiAssistantLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_session", _params, socket) do
     :ok = AgentCoordinator.clear_session(socket.assigns.session_id)
 
@@ -121,6 +127,7 @@ defmodule PrismaticWeb.AiAssistantLive do
      |> put_flash(:info, "Session cleared successfully")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("retry_last", _params, socket) do
     case List.last(socket.assigns.messages) do
       %{role: :user, content: content} ->
@@ -141,18 +148,22 @@ defmodule PrismaticWeb.AiAssistantLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_session_controls", _params, socket) do
     {:noreply, assign(socket, :show_session_controls, !socket.assigns.show_session_controls)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_mycelial_mode", _params, socket) do
     {:noreply, assign(socket, :mycelial_mode, !socket.assigns.mycelial_mode)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_network_vitality", _params, socket) do
     {:noreply, assign(socket, :show_network_vitality, !socket.assigns.show_network_vitality)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_session", _params, socket) do
     case AgentCoordinator.get_session(socket.assigns.session_id) do
       {:ok, session} ->
@@ -273,6 +284,7 @@ defmodule PrismaticWeb.AiAssistantLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="flex flex-col h-screen bg-gray-50 dark:bg-gray-900">

@@ -41,6 +41,7 @@ defmodule Prismatic.MA.Reports.PDFGenerator do
 
       PDFGenerator.convert("report.md", "report.pdf")
   """
+  @spec convert(term(), term(), term()) :: term()
   def convert(md_path, pdf_path, opts \\ []) do
     Logger.info("Converting #{md_path} → #{pdf_path}")
 
@@ -79,6 +80,7 @@ defmodule Prismatic.MA.Reports.PDFGenerator do
 
   Generates MD first, then converts to PDF.
   """
+  @spec generate(term(), term()) :: term()
   def generate(report_data, output_dir \\ "reports") do
     # Save MD first
     {:ok, %{markdown_path: md_path, report_dir: report_dir}} =
@@ -103,6 +105,7 @@ defmodule Prismatic.MA.Reports.PDFGenerator do
   @doc """
   Check if Pandoc is installed.
   """
+  @spec check_pandoc() :: term()
   def check_pandoc do
     case System.cmd("which", ["pandoc"], stderr_to_stdout: true) do
       {_, 0} ->

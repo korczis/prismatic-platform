@@ -164,6 +164,7 @@ defmodule Prismatic.Mycelium.KuzuStore do
   end
 
   @impl true
+  @spec insert_node(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def insert_node(type, content, opts \\ []) do
     adapter = get_adapter()
 
@@ -217,6 +218,7 @@ defmodule Prismatic.Mycelium.KuzuStore do
   end
 
   @impl true
+  @spec link_nodes(term(), term(), term(), term()) :: term()
   def link_nodes(from_id, to_id, relation, weight \\ 1.0, meta \\ %{}) do
     adapter = get_adapter()
 
@@ -264,6 +266,7 @@ defmodule Prismatic.Mycelium.KuzuStore do
   end
 
   @impl true
+  @spec get_node(term()) :: {:ok, term()} | {:error, term()}
   def get_node(id) do
     adapter = get_adapter()
 
@@ -298,6 +301,7 @@ defmodule Prismatic.Mycelium.KuzuStore do
   end
 
   @impl true
+  @spec get_edges(term()) :: {:ok, term()} | {:error, term()}
   def get_edges(node_id) do
     adapter = get_adapter()
 
@@ -336,6 +340,7 @@ defmodule Prismatic.Mycelium.KuzuStore do
   end
 
   @impl true
+  @spec list_nodes(term()) :: list()
   def list_nodes(filters \\ %{}) do
     adapter = get_adapter()
 
@@ -378,6 +383,7 @@ defmodule Prismatic.Mycelium.KuzuStore do
   end
 
   @impl true
+  @spec delete_node(term()) :: :ok | {:error, term()}
   def delete_node(id) do
     adapter = get_adapter()
 
@@ -401,6 +407,7 @@ defmodule Prismatic.Mycelium.KuzuStore do
   end
 
   @impl true
+  @spec update_confidence(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_confidence(id, new_confidence) do
     adapter = get_adapter()
 
@@ -466,6 +473,7 @@ defmodule Prismatic.Mycelium.KuzuStore do
   """
   @spec find_shortest_path(node_id(), node_id(), keyword()) ::
           {:ok, [Edge.t()]} | {:error, term()}
+  @spec find_shortest_path(term(), term(), term()) :: term() | nil
   def find_shortest_path(from_id, to_id, opts \\ []) do
     adapter = get_adapter()
     max_hops = Keyword.get(opts, :max_hops, 10)
@@ -515,6 +523,7 @@ defmodule Prismatic.Mycelium.KuzuStore do
   """
   @spec extract_subgraph(map(), keyword()) ::
           {:ok, %{nodes: [Node.t()], edges: [Edge.t()]}} | {:error, term()}
+  @spec extract_subgraph(term(), term()) :: term()
   def extract_subgraph(filters, opts \\ []) do
     adapter = get_adapter()
     max_nodes = Keyword.get(opts, :max_nodes, 100)

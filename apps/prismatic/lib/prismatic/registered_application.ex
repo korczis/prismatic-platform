@@ -20,6 +20,7 @@ defmodule Prismatic.RegisteredApplication do
         @behaviour Prismatic.RegisteredApplication
 
         @impl true
+        @spec registration_metadata() :: term()
         def registration_metadata do
           %{
             name: :my_app,
@@ -34,6 +35,7 @@ defmodule Prismatic.RegisteredApplication do
         end
 
         @impl true
+        @spec health_check() :: term()
         def health_check do
           case check_database_connection() do
             :ok -> {:ok, %{status: :healthy, latency_ms: 5}}
@@ -42,6 +44,7 @@ defmodule Prismatic.RegisteredApplication do
         end
 
         @impl true
+        @spec application_metadata() :: term()
         def application_metadata do
           %{
             processes: Process.list() |> length(),
@@ -52,6 +55,7 @@ defmodule Prismatic.RegisteredApplication do
         end
 
         @impl true
+        @spec telemetry_events() :: term()
         def telemetry_events do
           [
             [:my_app, :request, :start],
@@ -204,6 +208,7 @@ defmodule Prismatic.RegisteredApplication do
 
   Health checks and metadata collection should handle errors gracefully:
 
+      @spec health_check() :: term()
       def health_check do
         try do
           # Check critical dependencies
@@ -355,6 +360,7 @@ defmodule Prismatic.RegisteredApplication do
 
   def validate_health_result({:error, _reason}), do: :ok
 
+  @spec validate_health_result(term()) :: :ok | {:error, term()}
   def validate_health_result(invalid) do
     {:error, "Invalid health result format: #{inspect(invalid)}"}
   end

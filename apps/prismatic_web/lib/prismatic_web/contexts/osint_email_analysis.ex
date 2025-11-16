@@ -11,6 +11,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
   @doc """
   Performs comprehensive email analysis using multiple intelligence sources.
   """
+  @spec analyze_email(term(), term()) :: term()
   def analyze_email(email, options \\ []) do
     analysis_id = generate_analysis_id()
 
@@ -40,6 +41,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
   @doc """
   Retrieves current analysis status and results.
   """
+  @spec get_analysis_status(term()) :: {:ok, term()} | {:error, term()}
   def get_analysis_status(analysis_id) do
     case get_analysis_state(analysis_id) do
       {:ok, analysis_data} ->
@@ -53,6 +55,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
   @doc """
   Stops a running analysis.
   """
+  @spec stop_analysis(term()) :: :ok
   def stop_analysis(analysis_id) do
     case get_analysis_state(analysis_id) do
       {:ok, analysis_data} ->

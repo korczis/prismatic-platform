@@ -53,6 +53,7 @@ defmodule Mix.Tasks.GeoNames.Load do
   @shortdoc "Load NGA GeoNames data from file"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     # Start applications
     Mix.Task.run("app.start")

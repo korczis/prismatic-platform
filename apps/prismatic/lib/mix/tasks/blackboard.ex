@@ -69,6 +69,7 @@ defmodule Mix.Tasks.Blackboard do
   @shortdoc "Manage the Prismatic Blackboard system"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     case args do
       [] ->
@@ -169,6 +170,7 @@ defmodule Mix.Tasks.Blackboard.Status do
   @shortdoc "Show Blackboard system status"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
@@ -331,6 +333,7 @@ defmodule Mix.Tasks.Blackboard.Interactive do
   @shortdoc "Start interactive Blackboard shell"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(_args) do
     Application.ensure_all_started(:prismatic)
 
@@ -448,6 +451,7 @@ defmodule Mix.Tasks.Blackboard.Metrics do
   @shortdoc "Show Blackboard performance metrics"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 

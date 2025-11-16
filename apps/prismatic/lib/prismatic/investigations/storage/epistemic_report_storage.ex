@@ -93,6 +93,7 @@ defmodule Prismatic.Investigations.Storage.EpistemicReportStorage do
   """
   @spec update(EpistemicReport.t(), map()) ::
           {:ok, EpistemicReport.t()} | {:error, Ecto.Changeset.t()}
+  @spec update(term(), term()) :: term()
   def update(report, attrs) do
     result =
       report
@@ -128,6 +129,7 @@ defmodule Prismatic.Investigations.Storage.EpistemicReportStorage do
   """
   @spec export(report_id(), export_format()) ::
           {:ok, String.t() | binary() | map()} | {:error, term()}
+  @spec export(term(), term()) :: term()
   def export(report_id, format) do
     # Check cache first
     cache_key = "report_export:#{report_id}:#{format}"

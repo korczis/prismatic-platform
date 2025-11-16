@@ -70,6 +70,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Pipeline do
   """
   @spec process_isir_data(raw_data(), String.t(), String.t(), pipeline_options()) ::
           pipeline_result()
+  @spec process_isir_data(term(), term(), term(), term()) :: term()
   def process_isir_data(raw_data, case_id, source, opts \\ []) do
     with {:ok, validated_data} <- validate_input(raw_data, case_id, source),
          {:ok, raw_source} <- maybe_store_raw_data(validated_data, case_id, source, opts),
@@ -115,6 +116,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Pipeline do
   """
   @spec process_batch(list({raw_data(), String.t(), String.t()}), pipeline_options()) ::
           {:ok, list(pipeline_result())} | {:error, {list(), list()}}
+  @spec process_batch(term(), term()) :: term()
   def process_batch(data_list, opts \\ []) do
     batch_size = Keyword.get(opts, :batch_size, 50)
     parallel = Keyword.get(opts, :parallel, false)

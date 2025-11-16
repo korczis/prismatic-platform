@@ -175,10 +175,12 @@ defmodule PrismaticWeb.Contexts.Prompts do
           {:ok, Prompt.t()} | {:error, String.t() | Ecto.Changeset.t()}
   def publish_prompt(prompt, published_by \\ nil, change_summary \\ nil)
 
+  @spec publish_prompt(term(), term(), term()) :: term()
   def publish_prompt(%Prompt{draft: false}, _published_by, _change_summary) do
     {:error, "Prompt is already published"}
   end
 
+  @spec publish_prompt(term(), term(), term()) :: term()
   def publish_prompt(%Prompt{} = prompt, published_by, change_summary) do
     Repo.transaction(fn ->
       # Update prompt to published status
@@ -333,6 +335,7 @@ defmodule PrismaticWeb.Contexts.Prompts do
   """
   @spec execute_prompt(Prompt.t(), map(), String.t(), String.t() | nil, map()) ::
           {:ok, PromptRun.t()} | {:error, Ecto.Changeset.t()}
+  @spec execute_prompt(term(), term(), term(), term()) :: term()
   def execute_prompt(%Prompt{} = prompt, variables, executor_type, executor_ref \\ nil, metadata \\ %{}) do
     # INTEGRATION_SEAM: This will be implemented by the PromptRuns context
     # For now, create a basic run record

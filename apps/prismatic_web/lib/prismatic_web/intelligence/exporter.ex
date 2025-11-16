@@ -47,6 +47,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   @doc """
   Starts the export process asynchronously and returns an export ID for tracking.
   """
+  @spec export_intelligence(term(), term(), term()) :: term()
   def export_intelligence(scope, format, opts \\ []) do
     export_id = generate_export_id()
 
@@ -68,6 +69,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   @doc """
   Gets the status of an export operation.
   """
+  @spec get_export_status(term()) :: {:ok, term()} | {:error, term()}
   def get_export_status(export_id) do
     GenServer.call(__MODULE__, {:get_status, export_id})
   end
@@ -75,6 +77,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   @doc """
   Lists all available exports with metadata.
   """
+  @spec list_exports(term()) :: list()
   def list_exports(opts \\ []) do
     limit = Keyword.get(opts, :limit, 50)
     offset = Keyword.get(opts, :offset, 0)
@@ -85,6 +88,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   @doc """
   Retrieves export content by ID.
   """
+  @spec get_export_content(term()) :: {:ok, term()} | {:error, term()}
   def get_export_content(export_id) do
     GenServer.call(__MODULE__, {:get_content, export_id})
   end
@@ -92,6 +96,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   @doc """
   Deletes an export by ID.
   """
+  @spec delete_export(term()) :: :ok | {:error, term()}
   def delete_export(export_id) do
     GenServer.call(__MODULE__, {:delete_export, export_id})
   end

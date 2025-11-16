@@ -32,6 +32,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
   @valid_sub_routes ~w(monitoring threats marketplace credentials forums reports)a
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(params, _session, socket) do
     # Extract sub-route from params
     sub_route = params["sub_route"] || "monitoring"
@@ -89,6 +90,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     sub_route = params["sub_route"] || "monitoring"
     entity_id = params["entity_id"] || socket.assigns.entity_id
@@ -141,6 +143,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_data", _params, socket) do
     sub_route = socket.assigns.sub_route
 
@@ -159,6 +162,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_threat_report", %{"format" => format}, socket) do
     case format do
       "pdf" -> generate_threat_pdf_report(socket.assigns)
@@ -169,16 +173,19 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     {:noreply, put_flash(socket, :info, "#{String.upcase(format)} threat report generated successfully")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_entity", %{"entity_id" => new_entity_id}, socket) do
     sub_route = socket.assigns.sub_route
     {:noreply, push_navigate(socket, to: ~p"/osint/darkweb/#{sub_route}/#{new_entity_id}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("navigate_to", %{"route" => route}, socket) do
     entity_id = socket.assigns.entity_id
     {:noreply, push_navigate(socket, to: ~p"/osint/darkweb/#{route}/#{entity_id}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_investigation", %{"threat_id" => threat_id}, socket) do
     # Start automated threat investigation
     Task.start(fn ->
@@ -188,6 +195,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     {:noreply, put_flash(socket, :info, "Automated threat investigation started for #{threat_id}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("mark_threat_resolved", %{"threat_id" => threat_id}, socket) do
     socket =
       update(socket, :threat_overview, fn overview ->
@@ -738,6 +746,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

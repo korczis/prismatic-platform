@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
   attr :user_context, :map, default: %{}
   attr :show_suggestions, :boolean, default: true
 
+  @spec cross_domain_sidebar(term()) :: term()
   def cross_domain_sidebar(assigns) do
     ~H"""
     <div
@@ -195,6 +196,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
   attr :current_page, :atom, required: true
   attr :items, :list, required: true
 
+  @spec navigation_section(term()) :: term()
   def navigation_section(assigns) do
     ~H"""
     <div class="p-4 border-b border-gray-100 dark:border-gray-800">
@@ -235,6 +237,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
   attr :current_page, :atom, required: true
   attr :user_context, :map, default: %{}
 
+  @spec contextual_suggestions(term()) :: term()
   def contextual_suggestions(assigns) do
     suggestions = get_contextual_suggestions(assigns.current_page, assigns.user_context)
     assigns = assign(assigns, :suggestions, suggestions)
@@ -281,6 +284,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
   """
   attr :current_page, :atom, required: true
 
+  @spec cross_domain_fab(term()) :: term()
   def cross_domain_fab(assigns) do
     ~H"""
     <div class="fixed bottom-6 right-6 z-50">
@@ -325,6 +329,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
   attr :label, :string, required: true
   attr :color, :string, default: "blue"
 
+  @spec quick_action_button(term()) :: term()
   def quick_action_button(assigns) do
     ~H"""
     <.link
@@ -347,6 +352,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
   attr :current_page, :atom, required: true
   attr :metrics, :map, default: %{}
 
+  @spec cross_system_metrics(term()) :: term()
   def cross_system_metrics(assigns) do
     ~H"""
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
@@ -405,6 +411,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
   attr :path, :string, required: true
   attr :label, :string, required: true
 
+  @spec mini_link(term()) :: term()
   def mini_link(assigns) do
     ~H"""
     <.link
@@ -424,6 +431,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
   attr :page_title, :string, required: true
   attr :show_cross_links, :boolean, default: true
 
+  @spec enhanced_breadcrumb(term()) :: term()
   def enhanced_breadcrumb(assigns) do
     breadcrumb_items = build_breadcrumb_items(assigns.current_path, assigns.page_title)
     assigns = assign(assigns, :breadcrumb_items, breadcrumb_items)
@@ -462,6 +470,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
 
   attr :current_page, :atom, required: true
 
+  @spec cross_system_quick_links(term()) :: term()
   def cross_system_quick_links(assigns) do
     related_links = get_related_links(assigns.current_page)
     assigns = assign(assigns, :related_links, related_links)

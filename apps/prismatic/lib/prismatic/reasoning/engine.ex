@@ -238,6 +238,7 @@ defmodule Prismatic.Reasoning.Engine do
   """
   @spec propagate_confidence(graph_store(), node_id(), keyword()) ::
           {:ok, map()} | {:error, term()}
+  @spec propagate_confidence(term()) :: term()
   def propagate_confidence(store \\ MemoryStore, node_id, opts \\ []) do
     ConfidencePropagator.propagate(store, node_id, opts)
   end

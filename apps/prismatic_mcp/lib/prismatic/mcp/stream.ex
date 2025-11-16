@@ -11,6 +11,7 @@ defmodule Prismatic.MCP.Stream do
   ## Usage
 
       # In a Phoenix controller:
+      @spec events(term(), term()) :: term()
       def events(conn, %{"topic" => topic}) do
         conn
         |> put_resp_content_type("text/event-stream")
@@ -44,6 +45,7 @@ defmodule Prismatic.MCP.Stream do
       |> send_chunked(200)
       |> Stream.start_streaming("mcp:system")
   """
+  @spec start_streaming(term(), term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_streaming(conn, topic, opts \\ []) do
     # Subscribe to PubSub topic
     filter_fn = Keyword.get(opts, :filter)

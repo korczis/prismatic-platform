@@ -45,6 +45,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
       iex> request_authorization("PSYOP_001", user, "Counter-disinformation campaign", duration_minutes: 60)
       {:ok, %AuthorizationRequest{status: :pending, required_approvers: [...]}}
   """
+  @spec request_authorization(term(), term(), term(), term()) :: term()
   def request_authorization(operation_id, user, purpose, opts \\ []) do
     operation = get_operation_metadata(operation_id)
     level = operation.authorization_level
@@ -90,6 +91,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
   - `:iris_scan` - Iris biometric scan
   - `:hardware_key` - YubiKey or similar hardware token
   """
+  @spec verify_biometric(term(), term(), term(), term()) :: term()
   def verify_biometric(request_id, user_id, biometric_type, biometric_data) do
     # In production, this would integrate with actual biometric hardware
     # For now, we simulate verification
@@ -130,6 +132,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
   - **Level 4**: All Level 3 + Owner/CEO
   - **Emergency**: Owner/CEO only
   """
+  @spec submit_approval(term(), term(), term(), term(), term()) :: term()
   def submit_approval(request_id, approver_id, approver_role, decision, justification) do
     # Validate approver has authority for this request
     with {:ok, request} <- get_authorization_request(request_id),
@@ -162,6 +165,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
   @doc """
   Check if authorization request is approved and ready for execution.
   """
+  @spec check_authorization_ready(term()) :: term()
   def check_authorization_ready(request_id) do
     with {:ok, request} <- get_authorization_request(request_id),
          :ok <- check_request_not_expired(request),
@@ -180,6 +184,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
   - Supreme Coordinator (with legal justification)
   - Automated security systems (on threat detection)
   """
+  @spec emergency_abort(term(), term(), term()) :: term()
   def emergency_abort(request_id, abort_authority, reason) do
     case validate_abort_authority(abort_authority) do
       :ok ->

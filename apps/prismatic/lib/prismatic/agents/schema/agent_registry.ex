@@ -172,6 +172,7 @@ defmodule Prismatic.Agents.Schema.AgentRegistry do
   Query to get all active agents.
   """
   @spec active_agents :: Ecto.Query.t()
+  @spec active_agents() :: term()
   def active_agents do
     from a in __MODULE__,
       where: a.status == :active

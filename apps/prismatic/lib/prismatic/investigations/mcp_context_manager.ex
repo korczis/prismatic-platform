@@ -154,6 +154,7 @@ defmodule Prismatic.Investigations.MCPContextManager do
   """
   @spec broadcast_phase(run_id(), phase(), phase(), mcp_context() | nil) ::
           :ok | {:error, term()}
+  @spec broadcast_phase(term(), term(), term(), term()) :: term()
   def broadcast_phase(run_id, from_phase, to_phase, context \\ nil) do
     Logger.info("Broadcasting phase change: #{from_phase} → #{to_phase} for run: #{run_id}")
 

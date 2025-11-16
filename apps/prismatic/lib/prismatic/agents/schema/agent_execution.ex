@@ -193,6 +193,7 @@ defmodule Prismatic.Agents.Schema.AgentExecution do
   Query running executions (for monitoring).
   """
   @spec running_executions :: Ecto.Query.t()
+  @spec running_executions() :: term()
   def running_executions do
     from e in __MODULE__,
       where: e.status == "running",

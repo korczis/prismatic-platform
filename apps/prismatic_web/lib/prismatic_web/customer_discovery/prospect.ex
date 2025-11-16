@@ -109,6 +109,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Prospect do
   - Segment must be one of valid_segments/0
   - Status defaults to "new"
   """
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     %__MODULE__{}
     |> cast(attrs, [
@@ -131,6 +132,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Prospect do
 
   Allows updating most fields, enforces validation rules.
   """
+  @spec update_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_changeset(prospect, attrs) do
     prospect
     |> cast(attrs, [
@@ -164,6 +166,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Prospect do
 
   Sets status to "contacted", records template and timestamp.
   """
+  @spec outreach_sent_changeset(term(), term()) :: term()
   def outreach_sent_changeset(prospect, template_id) do
     now = DateTime.utc_now()
 
@@ -181,6 +184,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Prospect do
 
   Sets status to "scheduled", records interview details.
   """
+  @spec schedule_interview_changeset(term(), term()) :: term()
   def schedule_interview_changeset(prospect, params) do
     prospect
     |> cast(params, [:interview_scheduled_at, :interview_duration, :interview_notes])
@@ -195,6 +199,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Prospect do
 
   Sets status to "responded", records response type and timestamp.
   """
+  @spec response_received_changeset(term(), term()) :: term()
   def response_received_changeset(prospect, response_type) do
     prospect
     |> cast(%{}, [])
@@ -210,6 +215,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Prospect do
 
   Sets deleted_at timestamp without removing from database.
   """
+  @spec soft_delete_changeset(term()) :: term()
   def soft_delete_changeset(prospect) do
     prospect
     |> cast(%{}, [])

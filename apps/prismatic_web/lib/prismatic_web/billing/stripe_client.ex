@@ -83,6 +83,7 @@ defmodule PrismaticWeb.Billing.StripeClient do
   @max_backoff_ms 5_000
 
   @impl true
+  @spec create_checkout_session(term()) :: {:ok, term()} | {:error, term()}
   def create_checkout_session(params) do
     api_key = get_api_key()
 
@@ -129,6 +130,7 @@ defmodule PrismaticWeb.Billing.StripeClient do
   end
 
   @impl true
+  @spec verify_webhook(term(), term(), term()) :: term()
   def verify_webhook(payload, signature, secret) do
     Logger.debug("[StripeClient] Verifying webhook signature via Stripe.Webhook",
       payload_size: byte_size(payload),
@@ -169,6 +171,7 @@ defmodule PrismaticWeb.Billing.StripeClient do
   end
 
   @impl true
+  @spec get_customer(term()) :: {:ok, term()} | {:error, term()}
   def get_customer(customer_id) do
     api_key = get_api_key()
 
@@ -195,6 +198,7 @@ defmodule PrismaticWeb.Billing.StripeClient do
   end
 
   @impl true
+  @spec get_session(term()) :: {:ok, term()} | {:error, term()}
   def get_session(session_id) do
     api_key = get_api_key()
 

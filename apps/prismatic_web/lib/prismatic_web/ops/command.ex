@@ -38,6 +38,7 @@ defmodule PrismaticWeb.Ops.Command do
   @doc """
   Schema for command validation using JSON Schema.
   """
+  @spec json_schema() :: term()
   def json_schema do
     schema_path = Path.join([Application.app_dir(:prismatic_web), "priv", "schemas", "command.json"])
 
@@ -55,6 +56,7 @@ defmodule PrismaticWeb.Ops.Command do
   @doc """
   Validates command JSON against the schema.
   """
+  @spec validate_json(term()) :: :ok | {:error, term()}
   def validate_json(command_json) when is_map(command_json) do
     schema = json_schema()
 
@@ -69,6 +71,7 @@ defmodule PrismaticWeb.Ops.Command do
   @doc """
   Creates a changeset for command creation.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(command, attrs) do
     command
     |> cast(attrs, [
@@ -103,6 +106,7 @@ defmodule PrismaticWeb.Ops.Command do
   @doc """
   Creates a changeset for updating command status and results.
   """
+  @spec update_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_changeset(command, attrs) do
     command
     |> cast(attrs, [:status, :dry_run_report, :execution_result, :bundle_signature])
@@ -112,6 +116,7 @@ defmodule PrismaticWeb.Ops.Command do
   @doc """
   Generates a new command with default values.
   """
+  @spec new_command(term()) :: term()
   def new_command(attrs) do
     default_attrs = %{
       "id" => Ecto.UUID.generate(),

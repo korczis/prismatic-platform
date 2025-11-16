@@ -4,6 +4,7 @@ defmodule PrismaticClaude.Exporter do
   """
   alias PrismaticClaude.Canon.{AgentSpec, FlowSpec, Prompt}
 
+  @spec write_all(term(), term(), term()) :: term()
   def write_all(%{agents: agents, flows: flows} = _canon, out_dir) do
     File.mkdir_p!(Path.join(out_dir, "agents"))
     File.mkdir_p!(Path.join(out_dir, "flows"))

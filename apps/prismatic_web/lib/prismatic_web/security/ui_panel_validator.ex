@@ -183,6 +183,7 @@ defmodule PrismaticWeb.Security.UIPanelValidator do
     end
   end
 
+  @spec validate_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_with_fallback(_, default_panel) when is_atom(default_panel), do: default_panel
 
   # DRY telemetry helpers - eliminate code duplication

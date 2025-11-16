@@ -24,6 +24,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.OperationsRegistry do
   @doc """
   Get all Cognitive Operations across all categories.
   """
+  @spec list_all_operations() :: list()
   def list_all_operations do
     %{
       multi_model_orchestration: MultiModelOrchestration.list_operations(),
@@ -44,6 +45,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.OperationsRegistry do
   @doc """
   Get operation by ID (searches across all categories).
   """
+  @spec get_operation(term()) :: {:ok, term()} | {:error, term()}
   def get_operation(operation_id) do
     categories = [:multi_model_orchestration, :ml_pipelines, :neural_networks, :cognitive_analysis]
 
@@ -57,6 +59,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.OperationsRegistry do
   @doc """
   Execute operation by ID.
   """
+  @spec execute_operation(term(), term(), term()) :: term()
   def execute_operation(operation_id, executor_id, parameters) do
     cond do
       String.starts_with?(operation_id, "MMO_") ->
@@ -79,6 +82,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.OperationsRegistry do
   @doc """
   Get operation statistics.
   """
+  @spec get_statistics() :: {:ok, term()} | {:error, term()}
   def get_statistics do
     all_ops = list_all_operations()
 
@@ -99,6 +103,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.OperationsRegistry do
   @doc """
   Search operations by criteria.
   """
+  @spec search_operations(term(), term()) :: term()
   def search_operations(query, filters \\ %{}) do
     all_ops = flatten_operations(list_all_operations())
 
@@ -111,6 +116,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.OperationsRegistry do
   @doc """
   Get operations requiring specific compute resources.
   """
+  @spec get_operations_by_compute_requirements(term()) :: {:ok, term()} | {:error, term()}
   def get_operations_by_compute_requirements(requirements) do
     list_all_operations()
     |> flatten_operations()

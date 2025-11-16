@@ -18,6 +18,7 @@ defmodule Prismatic.Audio.STT.Behaviour do
         @behaviour Prismatic.Audio.STT.Behaviour
 
         @impl true
+        @spec transcribe(term(), term()) :: term()
         def transcribe(audio, opts) do
           # Process audio and return transcript
           {:ok, %{

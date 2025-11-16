@@ -275,10 +275,12 @@ defmodule PrismaticMcp.Cooperation.Validator do
   """
   @spec validate_handoff_sequence([{String.t(), String.t()}]) ::
           :ok | {:error, :circular_delegation}
+  @spec validate_handoff_sequence(term()) :: :ok | {:error, term()}
   def validate_handoff_sequence(history) when length(history) < 3 do
     :ok
   end
 
+  @spec validate_handoff_sequence(term()) :: :ok | {:error, term()}
   def validate_handoff_sequence(history) do
     # Check if we have A -> B -> C -> A pattern
     agents = Enum.map(history, fn {from, _to} -> from end)
@@ -297,6 +299,7 @@ defmodule PrismaticMcp.Cooperation.Validator do
   """
   @spec validate_session_timeout(DateTime.t(), DateTime.t()) ::
           :ok | {:error, :session_expired}
+  @spec validate_session_timeout(term(), term()) :: :ok | {:error, term()}
   def validate_session_timeout(created_at, expires_at) do
     now = DateTime.utc_now()
 

@@ -36,6 +36,7 @@ defmodule Prismatic.OSINT.PersonPropertyOwnership do
     timestamps(type: :utc_datetime)
   end
 
+  @spec changeset(term(), term()) :: term()
   def changeset(property, attrs) do
     property
     |> cast(attrs, [

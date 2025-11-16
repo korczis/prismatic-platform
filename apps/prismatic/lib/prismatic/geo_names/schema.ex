@@ -137,6 +137,7 @@ defmodule Prismatic.GeoNames.Schema do
   Validates required fields and constructs PostGIS geography point from
   latitude/longitude coordinates.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(schema, attrs) do
     schema
     |> cast(attrs, @required_fields ++ @optional_fields)
@@ -156,6 +157,7 @@ defmodule Prismatic.GeoNames.Schema do
 
   Specialized changeset for bulk import operations with optimized validations.
   """
+  @spec import_changeset(term(), term()) :: term()
   def import_changeset(schema, attrs) do
     schema
     |> cast(attrs, @required_fields ++ @optional_fields)
@@ -195,6 +197,7 @@ defmodule Prismatic.GeoNames.Schema do
   @doc """
   Extract latitude and longitude from PostGIS location field.
   """
+  @spec extract_coordinates(term(), term()) :: term()
   def extract_coordinates(%__MODULE__{location: %Geo.Point{coordinates: {lon, lat}}}) do
     {lat, lon}
   end
@@ -204,6 +207,7 @@ defmodule Prismatic.GeoNames.Schema do
   @doc """
   Get distance in kilometers between this feature and given coordinates.
   """
+  @spec distance_to(term(), term(), term()) :: term()
   def distance_to(%__MODULE__{location: location}, {target_lat, target_lon}) do
     case location do
       %Geo.Point{coordinates: {lon, lat}} ->
@@ -260,6 +264,7 @@ defmodule Prismatic.GeoNames.Schema do
   @doc """
   Format feature for display.
   """
+  @spec format_display(term()) :: term()
   def format_display(%__MODULE__{} = feature) do
     parts = [
       feature.name,

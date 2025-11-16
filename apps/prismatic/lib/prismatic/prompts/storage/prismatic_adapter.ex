@@ -91,6 +91,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   """
   @spec get(prompt_id(), opts()) :: {:ok, prompt()} | {:error, term()}
   @impl Adapter
+  @spec get(term(), term()) :: term()
   def get(id, opts \\ []) do
     version = Keyword.get(opts, :version, :latest)
     include_metadata = Keyword.get(opts, :include_metadata, true)
@@ -122,6 +123,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   """
   @spec put(prompt(), opts()) :: {:ok, prompt()} | {:error, term()}
   @impl Adapter
+  @spec put(term(), term()) :: term()
   def put(prompt, opts \\ []) do
     validate_prompt = Keyword.get(opts, :validate, true)
 
@@ -146,6 +148,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   """
   @spec list(opts()) :: {:ok, [prompt()]} | {:error, term()}
   @impl Adapter
+  @spec list(term()) :: term()
   def list(opts \\ []) do
     filter = Keyword.get(opts, :filter, %{})
     limit = Keyword.get(opts, :limit, 100)
@@ -164,6 +167,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   """
   @spec versions(prompt_id(), opts()) :: {:ok, [version_record()]} | {:error, term()}
   @impl Adapter
+  @spec versions(term(), term()) :: term()
   def versions(id, _opts \\ []) do
     pattern = build_version_pattern(id)
 
@@ -188,6 +192,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   @spec publish(prompt_id(), version_string(), opts()) ::
           {:ok, version_record()} | {:error, term()}
   @impl Adapter
+  @spec publish(term(), term(), term()) :: term()
   def publish(id, version, opts \\ []) do
     author = Keyword.get(opts, :author, "system")
     message = Keyword.get(opts, :message, "Published version #{version}")
@@ -213,6 +218,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   """
   @spec rollback(prompt_id(), version_string(), opts()) :: {:ok, prompt()} | {:error, term()}
   @impl Adapter
+  @spec rollback(term(), term(), term()) :: term()
   def rollback(id, version, _opts \\ []) do
     with {:ok, version_record} <- get_version_record(id, version),
          rollback_prompt <- deserialize_prompt_from_version(version_record),
@@ -232,6 +238,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   @spec diff(prompt_id(), version_string(), version_string(), opts()) ::
           {:ok, diff_result()} | {:error, term()}
   @impl Adapter
+  @spec diff(term(), term(), term(), term()) :: term()
   def diff(id, from_version, to_version, _opts \\ []) do
     with {:ok, from_record} <- get_version_record(id, from_version),
          {:ok, to_record} <- get_version_record(id, to_version) do
@@ -249,6 +256,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   """
   @spec delete(prompt_id(), opts()) :: :ok | {:error, term()}
   @impl Adapter
+  @spec delete(term(), term()) :: term()
   def delete(id, opts \\ []) do
     soft_delete = Keyword.get(opts, :soft_delete, false)
 
@@ -286,6 +294,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   """
   @spec get_fragment(fragment_id(), opts()) :: {:ok, fragment()} | {:error, term()}
   @impl Adapter
+  @spec get_fragment(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_fragment(id, _opts \\ []) do
     key = build_fragment_key(id)
 
@@ -305,6 +314,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   """
   @spec put_fragment(fragment(), opts()) :: {:ok, fragment()} | {:error, term()}
   @impl Adapter
+  @spec put_fragment(term(), term()) :: term()
   def put_fragment(fragment, _opts \\ []) do
     fragment_data = serialize_fragment(fragment)
     key = build_fragment_key(fragment.id)
@@ -325,6 +335,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   """
   @spec list_fragments(opts()) :: {:ok, [fragment()]} | {:error, term()}
   @impl Adapter
+  @spec list_fragments(term()) :: list()
   def list_fragments(_opts \\ []) do
     pattern = build_fragment_pattern()
 
@@ -344,6 +355,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   """
   @spec delete_fragment(fragment_id(), opts()) :: :ok | {:error, term()}
   @impl Adapter
+  @spec delete_fragment(term(), term()) :: :ok | {:error, term()}
   def delete_fragment(id, _opts \\ []) do
     key = build_fragment_key(id)
 
@@ -363,6 +375,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   """
   @spec health_check(opts()) :: :ok | {:error, term()}
   @impl Adapter
+  @spec health_check(term()) :: term()
   def health_check(_opts \\ []) do
     # Check all configured storage adapters
     adapters = all_adapters()
@@ -389,6 +402,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   """
   @spec stats(opts()) :: {:ok, stats_result()} | {:error, term()}
   @impl Adapter
+  @spec stats(term()) :: term()
   def stats(_opts \\ []) do
     with {:ok, prompts} <- list(),
          {:ok, fragments} <- list_fragments(),

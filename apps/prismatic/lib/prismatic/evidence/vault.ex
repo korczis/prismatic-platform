@@ -163,6 +163,7 @@ defmodule Prismatic.Evidence.Vault do
   """
   @spec store_evidence(GenServer.server(), map(), keyword()) ::
           {:ok, chain_entry()} | {:error, term()}
+  @spec store_evidence(term(), term(), term()) :: term()
   def store_evidence(vault, evidence_data, opts \\ []) do
     GenServer.call(vault, {:store_evidence, evidence_data, opts})
   end
@@ -183,6 +184,7 @@ defmodule Prismatic.Evidence.Vault do
   """
   @spec get_evidence(GenServer.server(), evidence_id()) ::
           {:ok, chain_entry()} | {:error, :not_found}
+  @spec get_evidence(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_evidence(vault, evidence_id) do
     GenServer.call(vault, {:get_evidence, evidence_id})
   end
@@ -196,6 +198,7 @@ defmodule Prismatic.Evidence.Vault do
   """
   @spec get_evidence_batch(GenServer.server(), [evidence_id()]) ::
           {:ok, [chain_entry()]} | {:error, term()}
+  @spec get_evidence_batch(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_evidence_batch(vault, evidence_ids) do
     GenServer.call(vault, {:get_evidence_batch, evidence_ids})
   end
@@ -245,6 +248,7 @@ defmodule Prismatic.Evidence.Vault do
   """
   @spec create_snapshot(GenServer.server(), keyword()) ::
           {:ok, Snapshot.t()} | {:error, term()}
+  @spec create_snapshot(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_snapshot(vault, opts \\ []) do
     GenServer.call(vault, {:create_snapshot, opts}, :timer.seconds(60))
   end
@@ -386,6 +390,7 @@ defmodule Prismatic.Evidence.Vault do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(_reason, state) do
     :ets.delete(state.ets_cache)
     :ok

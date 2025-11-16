@@ -46,6 +46,7 @@ defmodule Prismatic.DataSources.Connectors.CzechAres do
   @timeout 30_000
 
   @impl true
+  @spec fetch(term(), term()) :: term()
   def fetch(target, config) do
     with {:ok, search_params} <- build_search_params(target, config),
          {:ok, company_data} <- fetch_company_data(search_params),
@@ -62,6 +63,7 @@ defmodule Prismatic.DataSources.Connectors.CzechAres do
   end
 
   @impl true
+  @spec validate_config(term()) :: :ok | {:error, term()}
   def validate_config(config) do
     optional = ["include_economic_activities", "max_results"]
 
@@ -77,6 +79,7 @@ defmodule Prismatic.DataSources.Connectors.CzechAres do
   end
 
   @impl true
+  @spec metadata() :: term()
   def metadata do
     %{
       name: "Czech ARES Business Registry",

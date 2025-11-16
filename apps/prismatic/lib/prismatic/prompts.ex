@@ -43,6 +43,7 @@ defmodule Prismatic.Prompts do
   @doc """
   Get the configured storage adapter.
   """
+  @spec adapter() :: term()
   def adapter do
     Application.get_env(:prismatic, :prompt_storage_adapter, PrismaticAdapter)
   end

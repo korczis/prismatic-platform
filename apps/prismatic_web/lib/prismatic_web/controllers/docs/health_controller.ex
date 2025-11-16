@@ -3,6 +3,7 @@ defmodule PrismaticWeb.Docs.HealthController do
 
   alias PrismaticWeb.Docs.HealthChecker
 
+  @spec get_health_report(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_health_report(conn, _params) do
     case HealthChecker.get_latest_report() do
       nil ->
@@ -17,6 +18,7 @@ defmodule PrismaticWeb.Docs.HealthController do
     end
   end
 
+  @spec run_validation(term(), term()) :: term()
   def run_validation(conn, params) do
     opts = [
       check_external: Map.get(params, "check_external", true),
@@ -39,6 +41,7 @@ defmodule PrismaticWeb.Docs.HealthController do
     end
   end
 
+  @spec export_health_report(term(), term()) :: term()
   def export_health_report(conn, %{"format" => format}) do
     case HealthChecker.get_latest_report() do
       nil ->

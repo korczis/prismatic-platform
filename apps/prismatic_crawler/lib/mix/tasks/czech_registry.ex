@@ -38,6 +38,7 @@ defmodule Mix.Tasks.CzechRegistry do
 
   @shortdoc "Czech Registry Investigation System"
 
+  @spec run(term()) :: term()
   def run(args) do
     CzechRegistryCli.main(args)
   end
@@ -68,10 +69,12 @@ defmodule Mix.Tasks.CzechRegistry.Investigate do
 
   @shortdoc "Start Czech registry investigation"
 
+  @spec run(term()) :: term()
   def run([target_name | opts]) do
     CzechRegistryCli.main(["investigate", target_name] ++ opts)
   end
 
+  @spec run(term()) :: term()
   def run([]) do
     Mix.shell().error("Target name is required. Usage: mix czech_registry.investigate \"Target Name\"")
   end
@@ -95,10 +98,12 @@ defmodule Mix.Tasks.CzechRegistry.Status do
 
   @shortdoc "Check investigation status"
 
+  @spec run(term()) :: term()
   def run([investigation_id]) do
     CzechRegistryCli.main(["status", investigation_id])
   end
 
+  @spec run(term()) :: term()
   def run([]) do
     Mix.shell().error("Investigation ID is required. Usage: mix czech_registry.status <investigation_id>")
   end
@@ -122,10 +127,12 @@ defmodule Mix.Tasks.CzechRegistry.Report do
 
   @shortdoc "View investigation report"
 
+  @spec run(term()) :: term()
   def run([investigation_id]) do
     CzechRegistryCli.main(["report", investigation_id])
   end
 
+  @spec run(term()) :: term()
   def run([]) do
     Mix.shell().error("Investigation ID is required. Usage: mix czech_registry.report <investigation_id>")
   end
@@ -149,6 +156,7 @@ defmodule Mix.Tasks.CzechRegistry.List do
 
   @shortdoc "List all investigations"
 
+  @spec run(term()) :: term()
   def run([]) do
     CzechRegistryCli.main(["list"])
   end

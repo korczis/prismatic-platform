@@ -131,6 +131,7 @@ defmodule Prismatic.Search.Service do
   """
   @spec search(String.t(), String.t(), user_context(), search_options()) ::
           {:ok, [search_result()]} | {:error, term()}
+  @spec search(term(), term(), term(), term()) :: term()
   def search(index_name, query_text, user_context, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -186,6 +187,7 @@ defmodule Prismatic.Search.Service do
   """
   @spec vector_search(String.t(), String.t(), user_context(), search_options()) ::
           {:ok, [search_result()]} | {:error, term()}
+  @spec vector_search(term(), term(), term(), term()) :: term()
   def vector_search(index_name, query_text, user_context, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -245,6 +247,7 @@ defmodule Prismatic.Search.Service do
   """
   @spec hybrid_search(String.t(), String.t(), user_context(), search_options()) ::
           {:ok, [search_result()]} | {:error, term()}
+  @spec hybrid_search(term(), term(), term(), term()) :: term()
   def hybrid_search(index_name, query_text, user_context, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -301,6 +304,7 @@ defmodule Prismatic.Search.Service do
   """
   @spec search_all(String.t(), user_context(), search_options()) ::
           {:ok, [search_result()]} | {:error, term()}
+  @spec search_all(term(), term(), term()) :: term()
   def search_all(query_text, user_context, opts \\ []) do
     indexes = Keyword.get(opts, :indexes, Map.keys(@index_modules))
     search_type = Keyword.get(opts, :search_type, :hybrid)
@@ -359,6 +363,7 @@ defmodule Prismatic.Search.Service do
   """
   @spec find_similar(String.t(), String.t(), user_context(), search_options()) ::
           {:ok, [search_result()]} | {:error, term()}
+  @spec find_similar(term(), term(), term(), term()) :: term() | nil
   def find_similar(index_name, document_id, user_context, opts \\ []) do
     with {:ok, index_module} <- get_index_module(index_name),
          :ok <- check_permission(index_module, :read, user_context),

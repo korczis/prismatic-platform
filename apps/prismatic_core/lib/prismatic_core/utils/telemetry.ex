@@ -338,6 +338,7 @@ defmodule PrismaticCore.Utils.Telemetry do
       )
 
       # Use in a pipeline
+      @spec get(term(), term()) :: term()
       def get(adapter, key) do
         middleware.([adapter, :get, key], fn ->
           do_get(adapter, key)

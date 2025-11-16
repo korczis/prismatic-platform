@@ -13,6 +13,7 @@ defmodule PrismaticWeb.OsintApiController do
   GET /api/osint/reports
   List all OSINT reports with optional filtering and pagination
   """
+  @spec list_reports(term(), term()) :: list()
   def list_reports(conn, params) do
     filters = %{
       search: Map.get(params, "search"),
@@ -49,6 +50,7 @@ defmodule PrismaticWeb.OsintApiController do
   GET /api/osint/reports/:id
   Get a specific OSINT report by ID
   """
+  @spec get_report(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_report(conn, %{"id" => id}) do
     # PLAT-202: Actual database lookup using PrismaticStorage via OsintPersistent context
     case OsintPersistent.get_report(id) do
@@ -66,6 +68,7 @@ defmodule PrismaticWeb.OsintApiController do
   GET /api/osint/reports/:id/status
   Get the current status of an analysis
   """
+  @spec get_status(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_status(conn, %{"id" => id}) do
     # PLAT-203: Actual status lookup from investigation orchestrator
     case InvestigationOrchestrator.get_status(id) do
@@ -105,6 +108,7 @@ defmodule PrismaticWeb.OsintApiController do
   PUT /api/osint/reports/:id
   Update a report's metadata
   """
+  @spec update_report(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_report(conn, %{"id" => id} = params) do
     update_params = %{
       description: Map.get(params, "description"),
@@ -142,6 +146,7 @@ defmodule PrismaticWeb.OsintApiController do
   DELETE /api/osint/reports/:id
   Delete a report
   """
+  @spec delete_report(term(), term()) :: :ok | {:error, term()}
   def delete_report(conn, %{"id" => id}) do
     # PLAT-205: Actual database deletion using PrismaticStorage via OsintPersistent context
     case OsintPersistent.get_report(id) do
@@ -167,6 +172,7 @@ defmodule PrismaticWeb.OsintApiController do
   GET /api/osint/reports/:id/export/:format
   Export a report in the specified format
   """
+  @spec export_report(term(), term(), term()) :: term()
   def export_report(conn, %{"id" => id, "format" => format}) do
     case OsintPersistent.get_report(id) do
       nil ->
@@ -194,6 +200,7 @@ defmodule PrismaticWeb.OsintApiController do
   POST /api/osint/analyze/:type
   Start a new OSINT analysis
   """
+  @spec start_analysis(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_analysis(conn, %{"type" => type} = params) do
     analysis_params = %{
       type: type,

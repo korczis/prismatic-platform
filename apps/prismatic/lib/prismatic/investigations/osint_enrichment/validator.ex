@@ -65,6 +65,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
   @spec validate_isir_data(map(), atom()) :: validation_result()
   def validate_isir_data(data, validation_level \\ :basic)
 
+  @spec validate_isir_data(term(), term()) :: :ok | {:error, term()}
   def validate_isir_data(data, validation_level) when is_map(data) do
     validations =
       case validation_level do
@@ -96,6 +97,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
     run_validation_chain(data, validations)
   end
 
+  @spec validate_isir_data(term(), term()) :: :ok | {:error, term()}
   def validate_isir_data(_data, _level) do
     {:error, {:error, :invalid_input_type, %{expected: "map", received: "other"}}}
   end
@@ -258,6 +260,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
   """
   @spec validate_cross_source_consistency(list(map()), float()) ::
           :ok | {:warning, list(map())} | {:error, list(map())}
+  @spec validate_cross_source_consistency(term(), term()) :: :ok | {:error, term()}
   def validate_cross_source_consistency(entities, tolerance \\ 0.8) when is_list(entities) do
     if length(entities) < 2 do
       :ok

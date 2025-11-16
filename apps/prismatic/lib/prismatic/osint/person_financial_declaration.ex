@@ -40,6 +40,7 @@ defmodule Prismatic.OSINT.PersonFinancialDeclaration do
     timestamps(type: :utc_datetime)
   end
 
+  @spec changeset(term(), term()) :: term()
   def changeset(declaration, attrs) do
     declaration
     |> cast(attrs, [

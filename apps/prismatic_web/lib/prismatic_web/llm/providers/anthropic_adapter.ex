@@ -54,6 +54,7 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
   ]
 
   @impl true
+  @spec chat(term(), term()) :: term()
   def chat(messages, opts) do
     with {:ok, validated_messages} <- validate_messages(messages),
          {:ok, validated_opts} <- Behaviour.validate_chat_opts(opts),
@@ -67,6 +68,7 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
   end
 
   @impl true
+  @spec token_estimate(term(), term()) :: term()
   def token_estimate(messages, _opts) do
     # Anthropic approximation: roughly 3.5 characters per token
     # For production, consider using Anthropic's tokenizer library
@@ -85,6 +87,7 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
   end
 
   @impl true
+  @spec cancel_request(term()) :: term()
   def cancel_request(_request_id) do
     # Anthropic doesn't support request cancellation via API
     # Client-side cancellation would require tracking request PIDs
@@ -93,6 +96,7 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
   end
 
   @impl true
+  @spec provider_info() :: term()
   def provider_info do
     %{
       name: "anthropic",
@@ -474,6 +478,7 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
   end
 
   @impl true
+  @spec chat_stream(term(), term()) :: term()
   def chat_stream(messages, options) do
     # Convenience wrapper for streaming chat - delegates to chat with stream?: true
     stream_options = Keyword.put(options, :stream?, true)

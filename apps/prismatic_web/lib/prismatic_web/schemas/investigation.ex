@@ -122,6 +122,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(investigation, attrs) do
     investigation
     |> cast(attrs, [
@@ -196,6 +197,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   @doc """
   Creates a changeset for a new investigation.
   """
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     attrs_with_defaults =
       attrs
@@ -209,6 +211,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   @doc """
   Updates investigation progress and status.
   """
+  @spec update_progress_changeset(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_progress_changeset(investigation, progress, data \\ %{}) do
     # Ensure all keys are strings for consistency
     string_data =
@@ -235,6 +238,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   @doc """
   Starts an investigation by updating status and timestamps.
   """
+  @spec start_investigation_changeset(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_investigation_changeset(investigation, started_by \\ "system") do
     changeset(investigation, %{
       status: "running",
@@ -246,6 +250,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   @doc """
   Completes an investigation with final results.
   """
+  @spec complete_investigation_changeset(term(), term(), term()) :: term()
   def complete_investigation_changeset(investigation, final_data, completed_by \\ "system") do
     duration =
       if investigation.started_at do
@@ -276,6 +281,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   @doc """
   Marks an investigation as failed with error information.
   """
+  @spec fail_investigation_changeset(term(), term(), term()) :: term()
   def fail_investigation_changeset(investigation, error_reason, failed_by \\ "system") do
     metadata = Map.put(investigation.investigation_metadata || %{}, :error, error_reason)
 
@@ -289,6 +295,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   @doc """
   Archives an investigation (soft delete).
   """
+  @spec archive_changeset(term(), term()) :: term()
   def archive_changeset(investigation, archived_by \\ "system") do
     changeset(investigation, %{
       status: "archived",
@@ -300,6 +307,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   @doc """
   Soft deletes an investigation.
   """
+  @spec soft_delete_changeset(term(), term()) :: term()
   def soft_delete_changeset(investigation, deleted_by \\ "system") do
     changeset(investigation, %{
       status: "deleted",
@@ -311,6 +319,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   @doc """
   Updates investigation version for audit trail.
   """
+  @spec version_changeset(term(), term(), term()) :: term()
   def version_changeset(investigation, change_summary, changed_by \\ "system") do
     new_version = (investigation.version || 1) + 1
 

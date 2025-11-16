@@ -28,6 +28,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
   # Dependency: CaseIR system implementation (pending)
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Subscribe to case events for live updates
     if connected?(socket) do
@@ -50,6 +51,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"case_id" => case_id}, _uri, socket) do
     socket =
       socket
@@ -59,6 +61,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
     {:noreply, socket}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, assign(socket, :error, "Case ID required")}
   end
@@ -75,6 +78,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("retry_agent", %{"agent" => agent_str}, socket) do
     # Implement agent retry functionality
     case_id = socket.assigns.case_id
@@ -308,6 +312,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-white dark:bg-gray-900">

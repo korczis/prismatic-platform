@@ -184,6 +184,7 @@ defmodule Prismatic.Investigations.IR.EntityExtractor do
   """
   @spec extract_entities(String.t(), extraction_options()) ::
           {:ok, extraction_result()} | {:error, term()}
+  @spec extract_entities(term(), term()) :: term()
   def extract_entities(text, opts \\ []) when is_binary(text) do
     opts = Keyword.merge(@default_options, opts)
     start_time = System.monotonic_time(:millisecond)

@@ -30,6 +30,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   @valid_view_modes ~w(cards table compact)a
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:registry")
@@ -80,6 +81,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     socket =
       socket
@@ -90,6 +92,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     socket =
       socket
@@ -110,6 +113,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_capability", %{"capability" => capability}, socket) do
     capability_atom = safe_string_to_atom(capability, @valid_capabilities, :all)
 
@@ -133,6 +137,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_status", %{"status" => status}, socket) do
     status_atom = safe_string_to_atom(status, @valid_statuses, :all)
 
@@ -153,6 +158,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_classification", %{"classification" => classification}, socket) do
     classification_atom = safe_string_to_atom(classification, @valid_classifications, :all)
 
@@ -173,6 +179,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_health", %{"health" => health}, socket) do
     health_atom = safe_string_to_atom(health, @valid_health, :all)
 
@@ -193,6 +200,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("sort", %{"field" => field, "order" => order}, socket) do
     field_atom = safe_string_to_atom(field, @valid_sort_fields, :name)
     order_atom = safe_string_to_atom(order, @valid_sort_orders, :asc)
@@ -214,6 +222,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_view", %{"mode" => mode}, socket) do
     mode_atom = safe_string_to_atom(mode, @valid_view_modes, :cards)
 
@@ -229,6 +238,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("launch_app", %{"app_id" => app_id}, socket) do
     user = socket.assigns[:current_user]
 
@@ -285,6 +295,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     socket =
       socket
@@ -487,6 +498,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

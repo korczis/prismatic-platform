@@ -19,6 +19,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   @agent_registry Application.compile_env(:prismatic_web, :agent_registry, AgentRegistry)
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     agents = @agent_registry.list_agents()
     stats = @agent_registry.get_agent_stats()
@@ -75,6 +76,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     case params do
       %{"id" => agent_id} ->
@@ -93,6 +95,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"search" => %{"query" => query}}, socket) do
     filtered_agents =
       filter_agents(socket.assigns.agents, %{
@@ -145,6 +148,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_classification", %{"classification" => classification}, socket) do
     filtered_agents =
       filter_agents(socket.assigns.agents, %{
@@ -186,6 +190,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_tier", %{"tier" => tier}, socket) do
     filtered_agents =
       filter_agents(socket.assigns.agents, %{
@@ -213,6 +218,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_status", %{"status" => status}, socket) do
     filtered_agents =
       filter_agents(socket.assigns.agents, %{
@@ -240,6 +246,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_agent", %{"agent_id" => agent_id}, socket) do
     # Find agent in already-loaded agents list (avoids cross-process mock issues in tests)
     agent = Enum.find(socket.assigns.agents, &(&1.id == agent_id))
@@ -267,6 +274,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("close_details", _params, socket) do
     {:noreply,
      socket
@@ -276,6 +284,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_filters", _params, socket) do
     filtered_agents = socket.assigns.agents
 
@@ -301,6 +310,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("sort", %{"field" => field}, socket) do
     {sort_by, sort_order} =
       if socket.assigns.sort_by == field do
@@ -326,6 +336,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("paginate", %{"page" => page_str}, socket) do
     page = String.to_integer(page_str)
 
@@ -345,6 +356,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_per_page", %{"per_page" => per_page_str}, socket) do
     per_page = String.to_integer(per_page_str)
     # Reset to first page when changing per_page
@@ -367,27 +379,32 @@ defmodule PrismaticWeb.AgentRegistryLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_view", %{"mode" => mode}, socket) do
     {:noreply, assign(socket, :view_mode, mode)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("dismiss_toast", %{"id" => toast_id}, socket) do
     toasts = Enum.reject(socket.assigns.toasts, &(&1.id == toast_id))
     {:noreply, assign(socket, :toasts, toasts)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_filters", _params, socket) do
     {:noreply, assign(socket, :filters_expanded, !Map.get(socket.assigns, :filters_expanded, true))}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_performance_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :performance_tab, tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_performance", _params, socket) do
     performance_data = load_performance_data(socket.assigns.agents)
     health_data = load_health_data()
@@ -429,6 +446,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

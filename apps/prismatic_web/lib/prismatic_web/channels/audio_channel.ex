@@ -29,6 +29,7 @@ if Code.ensure_loaded?(PrismaticAudio.Session) do
     # ============================================================================
 
     @impl true
+    @spec join(term(), term(), term()) :: term()
     def join("audio:" <> user_id, _params, socket) do
       # Verify user authorization
       if authorized?(socket, user_id) do
@@ -57,6 +58,7 @@ if Code.ensure_loaded?(PrismaticAudio.Session) do
     # ============================================================================
 
     @impl true
+    @spec handle_in(term(), term(), term()) :: term()
     def handle_in("audio_chunk", %{"data" => audio_data}, socket) do
       session_id = socket.assigns.session_id
 
@@ -71,6 +73,7 @@ if Code.ensure_loaded?(PrismaticAudio.Session) do
       end
     end
 
+    @spec handle_in(term(), term(), term()) :: term()
     def handle_in("config_update", config, socket) do
       session_id = socket.assigns.session_id
 
@@ -83,10 +86,12 @@ if Code.ensure_loaded?(PrismaticAudio.Session) do
       end
     end
 
+    @spec handle_in(term(), term(), term()) :: term()
     def handle_in("ping", _payload, socket) do
       {:reply, {:ok, %{pong: true}}, socket}
     end
 
+    @spec handle_in(term(), term(), term()) :: term()
     def handle_in("get_stats", _payload, socket) do
       session_id = socket.assigns.session_id
 
@@ -131,6 +136,7 @@ if Code.ensure_loaded?(PrismaticAudio.Session) do
     # ============================================================================
 
     @impl true
+    @spec terminate(term(), term()) :: term()
     def terminate(_reason, socket) do
       session_id = socket.assigns[:session_id]
 
@@ -181,12 +187,14 @@ else
     require Logger
 
     @impl true
+    @spec join(term(), term(), term()) :: term()
     def join("audio:" <> _user_id, _params, _socket) do
       Logger.warning("Audio channel is disabled - prismatic_audio not available")
       {:error, %{reason: "Audio transcription is not available in this deployment"}}
     end
 
     @impl true
+    @spec handle_in(term(), term(), term()) :: term()
     def handle_in(_event, _payload, socket) do
       {:noreply, socket}
     end

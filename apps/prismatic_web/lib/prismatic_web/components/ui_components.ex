@@ -65,6 +65,7 @@ defmodule PrismaticWeb.Components.UIComponents do
 
   slot :inner_block, required: true
 
+  @spec ui_button(term()) :: term()
   def ui_button(assigns) do
     base_classes =
       [
@@ -150,6 +151,7 @@ defmodule PrismaticWeb.Components.UIComponents do
   slot :inner_block, required: true
   slot :footer, required: false
 
+  @spec card(term()) :: term()
   def card(assigns) do
     padding_classes =
       case assigns.padding do
@@ -259,6 +261,7 @@ defmodule PrismaticWeb.Components.UIComponents do
   attr :class, :string, default: ""
   attr :rest, :global
 
+  @spec form_input(term()) :: term()
   def form_input(assigns) do
     has_errors = assigns.errors != []
 
@@ -350,6 +353,7 @@ defmodule PrismaticWeb.Components.UIComponents do
 
   slot :inner_block, required: true
 
+  @spec alert(term()) :: term()
   def alert(assigns) do
     type_classes =
       case assigns.type do

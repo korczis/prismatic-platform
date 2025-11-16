@@ -64,6 +64,7 @@ defmodule Prismatic.MCP.Router do
       iex> Router.route_request(capability: "tools", version: "~> 1.0")
       {:ok, "instance-1"}
   """
+  @spec route_request(term()) :: term()
   def route_request(opts \\ []) do
     GenServer.call(__MODULE__, {:route_request, opts})
   end
@@ -73,6 +74,7 @@ defmodule Prismatic.MCP.Router do
 
   Increments active connection count.
   """
+  @spec record_request_start(term()) :: term()
   def record_request_start(instance_id) do
     GenServer.cast(__MODULE__, {:request_start, instance_id})
   end
@@ -82,6 +84,7 @@ defmodule Prismatic.MCP.Router do
 
   Decrements active connection count and updates metrics.
   """
+  @spec record_request_complete(term(), term(), term()) :: term()
   def record_request_complete(instance_id, duration_ms, result) do
     GenServer.cast(__MODULE__, {:request_complete, instance_id, duration_ms, result})
   end
@@ -101,6 +104,7 @@ defmodule Prismatic.MCP.Router do
         }
       }
   """
+  @spec get_metrics() :: {:ok, term()} | {:error, term()}
   def get_metrics do
     GenServer.call(__MODULE__, :get_metrics)
   end
@@ -108,6 +112,7 @@ defmodule Prismatic.MCP.Router do
   @doc """
   Get metrics for a specific instance.
   """
+  @spec get_instance_metrics(term()) :: {:ok, term()} | {:error, term()}
   def get_instance_metrics(instance_id) do
     case :ets.lookup(@table_name, instance_id) do
       [{^instance_id, metrics}] -> {:ok, metrics}
@@ -120,6 +125,7 @@ defmodule Prismatic.MCP.Router do
 
   Weight must be a positive integer (default: 1).
   """
+  @spec set_instance_weight(term(), term()) :: term()
   def set_instance_weight(instance_id, weight) when is_integer(weight) and weight > 0 do
     GenServer.call(__MODULE__, {:set_weight, instance_id, weight})
   end

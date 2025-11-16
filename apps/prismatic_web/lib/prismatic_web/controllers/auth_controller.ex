@@ -14,6 +14,7 @@ defmodule PrismaticWeb.AuthController do
   @doc """
   Renders the user registration page.
   """
+  @spec register(term(), term()) :: term()
   def register(conn, _params) do
     render(conn, "register.html")
   end
@@ -24,6 +25,7 @@ defmodule PrismaticWeb.AuthController do
   Initiates OAuth flow for the specified provider.
   GET /auth/:provider
   """
+  @spec request(term(), term()) :: term()
   def request(conn, _params) do
     # Ueberauth handles redirecting to OAuth provider
     conn
@@ -33,6 +35,7 @@ defmodule PrismaticWeb.AuthController do
   Handles OAuth callback from provider.
   GET /auth/:provider/callback
   """
+  @spec callback(term(), term()) :: term()
   def callback(%{assigns: %{ueberauth_failure: fails}} = conn, _params) do
     Logger.warning("OAuth authentication failed: #{inspect(fails)}")
 
@@ -41,6 +44,7 @@ defmodule PrismaticWeb.AuthController do
     |> redirect(to: ~p"/login")
   end
 
+  @spec callback(term(), term()) :: term()
   def callback(%{assigns: %{ueberauth_auth: auth}} = conn, _params) do
     case find_or_create_user(auth) do
       {:ok, user} ->
@@ -71,6 +75,7 @@ defmodule PrismaticWeb.AuthController do
   Completes MFA verification by marking session as verified and redirecting to dashboard.
   This is called after successful MFA code verification in the LiveView.
   """
+  @spec mfa_complete(term(), term()) :: term()
   def mfa_complete(conn, _params) do
     pending_user_id = get_session(conn, :mfa_pending_user_id)
     login_time = get_session(conn, :mfa_login_time)
@@ -100,6 +105,7 @@ defmodule PrismaticWeb.AuthController do
   Handles traditional email/password login.
   Called from the login LiveView form submission.
   """
+  @spec login(term(), term(), term()) :: term()
   def login(conn, %{"email" => email, "password" => password}) do
     case Accounts.authenticate_user(email, password) do
       {:ok, user} ->
@@ -124,6 +130,7 @@ defmodule PrismaticWeb.AuthController do
   @doc """
   Logs out the user by deleting the session token.
   """
+  @spec logout(term(), term()) :: term()
   def logout(conn, _params) do
     token = get_session(conn, :user_token)
 

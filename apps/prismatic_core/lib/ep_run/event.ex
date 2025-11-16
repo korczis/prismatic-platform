@@ -54,6 +54,7 @@ defmodule EpEvent.V1 do
     end
   end
 
+  @spec new(term()) :: t()
   def new(_attrs) do
     {:error, Error.invalid(:attrs, :not_map)}
   end
@@ -76,10 +77,12 @@ defmodule EpEvent.V1 do
     new(%{ts_mono: ts, stage: stage})
   end
 
+  @spec now(term()) :: term()
   def now(stage) when is_atom(stage) do
     {:error, Error.invalid(:stage, :unsupported)}
   end
 
+  @spec now(term()) :: term()
   def now(_stage) do
     {:error, Error.invalid(:stage, :not_atom)}
   end

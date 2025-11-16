@@ -23,6 +23,7 @@ defmodule Prismatic.OSINT.Provider do
         end
 
         @impl true
+        @spec run(term(), term()) :: term()
         def run(subject, state) do
           # Fetch data from source
           case fetch_profile(subject, state) do
@@ -207,6 +208,7 @@ defmodule Prismatic.OSINT.Provider do
 
   ## Examples
 
+      @spec run(term(), term()) :: term()
       def run(subject, state) do
         findings = [
           Finding.new(title: "...", category: :legal, risk_level: :low, confidence: 0.9)
@@ -231,6 +233,7 @@ defmodule Prismatic.OSINT.Provider do
 
   ## Examples
 
+      @spec run(term(), term()) :: term()
       def run(subject, state) do
         start_time = System.monotonic_time()
 

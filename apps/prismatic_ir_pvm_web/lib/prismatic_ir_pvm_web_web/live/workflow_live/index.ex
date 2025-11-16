@@ -15,6 +15,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Index do
   alias PrismaticIrPvmWebWeb.Presence
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     tenant_id = get_tenant_id(socket)
     user_id = get_user_id(socket)
@@ -40,6 +41,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Index do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
@@ -72,6 +74,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Index do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div>

@@ -65,6 +65,7 @@ defmodule Prismatic.Upgrades.TestModule do
   @doc """
   Increment the counter.
   """
+  @spec increment() :: term()
   def increment do
     GenServer.call(__MODULE__, :increment)
   end
@@ -72,6 +73,7 @@ defmodule Prismatic.Upgrades.TestModule do
   @doc """
   Decrement the counter.
   """
+  @spec decrement() :: term()
   def decrement do
     GenServer.call(__MODULE__, :decrement)
   end
@@ -79,6 +81,7 @@ defmodule Prismatic.Upgrades.TestModule do
   @doc """
   Reset the counter to zero.
   """
+  @spec reset() :: term()
   def reset do
     GenServer.call(__MODULE__, :reset)
   end
@@ -86,6 +89,7 @@ defmodule Prismatic.Upgrades.TestModule do
   @doc """
   Get current state.
   """
+  @spec get_state() :: {:ok, term()} | {:error, term()}
   def get_state do
     GenServer.call(__MODULE__, :get_state)
   end
@@ -93,6 +97,7 @@ defmodule Prismatic.Upgrades.TestModule do
   @doc """
   Get current version.
   """
+  @spec get_version() :: {:ok, term()} | {:error, term()}
   def get_version do
     case __MODULE__.module_info(:attributes) |> Keyword.get(:vsn, []) |> List.first() do
       nil -> :no_version
@@ -156,6 +161,7 @@ defmodule Prismatic.Upgrades.TestModule do
     {:ok, state}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.1.0", old_state, _extra) do
     # Migration v1.0.0 → v1.1.0: Add history tracking
     Logger.info("code_change called: v1.0.0 → v1.1.0 (adding history)")
@@ -169,6 +175,7 @@ defmodule Prismatic.Upgrades.TestModule do
     {:ok, new_state}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.2.0", old_state, _extra) do
     # Migration v1.1.0 → v1.2.0: Restructure with metadata
     Logger.info("code_change called: v1.1.0 → v1.2.0 (restructuring)")
@@ -195,6 +202,7 @@ defmodule Prismatic.Upgrades.TestModule do
     {:ok, new_state}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change(old_vsn, state, _extra) do
     # Unknown version: log warning and keep state
     Logger.warning("code_change called with unknown version: #{inspect(old_vsn)}")

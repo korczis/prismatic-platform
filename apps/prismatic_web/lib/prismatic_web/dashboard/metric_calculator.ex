@@ -26,6 +26,7 @@ defmodule PrismaticWeb.Dashboard.MetricCalculator do
   @spec extract_latency_ms(nil | binary() | number()) :: non_neg_integer()
   def extract_latency_ms(nil), do: 0
 
+  @spec extract_latency_ms(term()) :: term()
   def extract_latency_ms(latency_string) when is_binary(latency_string) do
     case Regex.run(~r/(\d+)/, latency_string) do
       [_, number] -> String.to_integer(number)
@@ -33,6 +34,7 @@ defmodule PrismaticWeb.Dashboard.MetricCalculator do
     end
   end
 
+  @spec extract_latency_ms(term()) :: term()
   def extract_latency_ms(latency_number) when is_number(latency_number) do
     round(latency_number)
   end
@@ -84,6 +86,7 @@ defmodule PrismaticWeb.Dashboard.MetricCalculator do
   @spec format_number(nil | number()) :: String.t()
   def format_number(nil), do: "0"
 
+  @spec format_number(term()) :: term()
   def format_number(num) when is_integer(num) do
     num
     |> Integer.to_string()
@@ -95,6 +98,7 @@ defmodule PrismaticWeb.Dashboard.MetricCalculator do
     |> Enum.map_join(",", &Enum.join/1)
   end
 
+  @spec format_number(term()) :: term()
   def format_number(num) when is_float(num) do
     num |> round() |> format_number()
   end
@@ -168,10 +172,12 @@ defmodule PrismaticWeb.Dashboard.MetricCalculator do
     "#{Float.round(number / 1_000_000_000, 1)}B"
   end
 
+  @spec format_count(term()) :: term()
   def format_count(number) when number >= 1_000_000 do
     "#{Float.round(number / 1_000_000, 1)}M"
   end
 
+  @spec format_count(term()) :: term()
   def format_count(number) when number >= 1_000 do
     "#{Float.round(number / 1_000, 1)}K"
   end
@@ -200,6 +206,7 @@ defmodule PrismaticWeb.Dashboard.MetricCalculator do
     if new_value > 0, do: 100.0, else: 0.0
   end
 
+  @spec percentage_change(term(), term()) :: term()
   def percentage_change(old_value, new_value) do
     Float.round((new_value - old_value) / old_value * 100, 1)
   end

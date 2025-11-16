@@ -122,6 +122,7 @@ defmodule Prismatic.Trust.ContradictionEngine do
   """
   @spec quick_trust_score(case_id :: String.t(), opts :: keyword()) ::
           {:ok, %{consistency_score: float(), trust_shift_delta: float()}} | {:error, term()}
+  @spec quick_trust_score(term(), term()) :: term()
   def quick_trust_score(case_id, opts \\ []) do
     with {:ok, result} <- analyze_evidence(case_id, "Rychlé vyhodnocení důvěry.", opts) do
       {:ok,
@@ -245,6 +246,7 @@ defmodule Prismatic.Trust.ContradictionEngine do
     {:ok, []}
   end
 
+  @spec detect_temporal_contradictions(term()) :: term()
   def detect_temporal_contradictions(timeline) do
     Logger.info("Temporal contradiction detection: #{length(timeline)} timeline entries")
 
@@ -316,6 +318,7 @@ defmodule Prismatic.Trust.ContradictionEngine do
     {:ok, []}
   end
 
+  @spec detect_logical_contradictions(term()) :: term()
   def detect_logical_contradictions(timeline) do
     Logger.info("Logical contradiction detection: #{length(timeline)} timeline entries")
 
@@ -386,6 +389,7 @@ defmodule Prismatic.Trust.ContradictionEngine do
     {:ok, []}
   end
 
+  @spec detect_semantic_contradictions(term()) :: term()
   def detect_semantic_contradictions(timeline) do
     Logger.info("Semantic contradiction detection: #{length(timeline)} timeline entries")
 
@@ -457,6 +461,7 @@ defmodule Prismatic.Trust.ContradictionEngine do
     {:ok, []}
   end
 
+  @spec detect_behavioral_contradictions(term()) :: term()
   def detect_behavioral_contradictions(timeline) do
     Logger.info("Behavioral contradiction detection: #{length(timeline)} timeline entries")
 

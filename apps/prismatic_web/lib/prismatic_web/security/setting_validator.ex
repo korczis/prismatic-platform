@@ -238,6 +238,7 @@ defmodule PrismaticWeb.Security.SettingValidator do
   """
   @spec validate_setting(String.t(), String.t()) ::
           {:ok, section(), atom()} | {:error, :invalid_section | :invalid_key}
+  @spec validate_setting(term(), term()) :: :ok | {:error, term()}
   def validate_setting(section_string, key_string) do
     with {:ok, section_atom} <- validate_section(section_string),
          {:ok, key_atom} <- validate_key(section_string, key_string) do
@@ -260,6 +261,7 @@ defmodule PrismaticWeb.Security.SettingValidator do
     end
   end
 
+  @spec validate_section_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_section_with_fallback(_, default_section) when is_atom(default_section), do: default_section
 
   @doc """
@@ -274,6 +276,7 @@ defmodule PrismaticWeb.Security.SettingValidator do
     end
   end
 
+  @spec validate_key_with_fallback(term(), term(), term()) :: :ok | {:error, term()}
   def validate_key_with_fallback(_, _, default_key) when is_atom(default_key), do: default_key
 
   @doc """
@@ -303,6 +306,7 @@ defmodule PrismaticWeb.Security.SettingValidator do
     end
   end
 
+  @spec validate_tab_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_tab_with_fallback(_, default_tab) when is_atom(default_tab), do: default_tab
 
   @doc "Returns the list of valid sections."

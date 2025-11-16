@@ -53,6 +53,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
       iex> PrismaticWeb.Ops.AuditStore.log_event(%{action: "user_login", user_id: "123"})
       :ok
   """
+  @spec log_event(term()) :: term()
   def log_event(event) when is_map(event) do
     timestamp = DateTime.utc_now()
     event_id = generate_event_id(timestamp)
@@ -89,6 +90,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
       iex> PrismaticWeb.Ops.AuditStore.log_event("command.executed", %{command_id: "cmd_123", result: "success"}, :high)
       :ok
   """
+  @spec log_event(term(), term()) :: term()
   def log_event(event_type, event_data) when is_binary(event_type) and is_map(event_data) do
     event =
       event_data
@@ -98,6 +100,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
     log_event(event)
   end
 
+  @spec log_event(term(), term(), term()) :: term()
   def log_event(event_type, event_data, severity) when is_binary(event_type) and is_map(event_data) do
     event =
       event_data
@@ -115,6 +118,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
       iex> PrismaticWeb.Ops.AuditStore.get_events_for_command("cmd_123")
       [%{event_type: "command.created", ...}, ...]
   """
+  @spec get_events_for_command(term()) :: {:ok, term()} | {:error, term()}
   def get_events_for_command(command_id) do
     @ets_table
     |> :ets.tab2list()
@@ -138,6 +142,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
       iex> PrismaticWeb.Ops.AuditStore.get_audit_stats(:last_24h)
       %{total_events: 42, events_by_type: %{"command.created" => 10}, events_by_severity: %{"info" => 30}}
   """
+  @spec get_audit_stats(term()) :: {:ok, term()} | {:error, term()}
   def get_audit_stats(time_range \\ :last_24h) do
     cutoff_time = calculate_cutoff_time(time_range)
 
@@ -172,6 +177,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
       iex> PrismaticWeb.Ops.AuditStore.create_audit_bundle("cmd_123")
       {:ok, %{command_id: "cmd_123", events: [...], summary: %{}, bundle_id: "..."}}
   """
+  @spec create_audit_bundle(term()) :: {:ok, term()} | {:error, term()}
   def create_audit_bundle(command_id) do
     events = get_events_for_command(command_id)
 
@@ -217,6 +223,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
       iex> PrismaticWeb.Ops.AuditStore.export_audit_events(%{severity: "high"}, :csv)
       {:ok, "event_type,timestamp,severity\\n...", "text/csv"}
   """
+  @spec export_audit_events(term(), term()) :: term()
   def export_audit_events(filters, format) do
     events =
       try do

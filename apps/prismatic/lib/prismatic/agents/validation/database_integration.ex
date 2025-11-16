@@ -72,6 +72,7 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   """
   @spec update_session(ValidationSession.t(), map()) ::
           {:ok, ValidationSession.t()} | {:error, Ecto.Changeset.t()}
+  @spec update_session(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_session(session, updates) do
     session
     |> ValidationSession.changeset(updates)
@@ -92,6 +93,7 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   """
   @spec complete_session(ValidationSession.t(), map()) ::
           {:ok, ValidationSession.t()} | {:error, Ecto.Changeset.t()}
+  @spec complete_session(term(), term()) :: term()
   def complete_session(session, final_metadata \\ %{}) do
     session
     |> ValidationSession.complete_session_changeset(final_metadata)
@@ -133,6 +135,7 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   """
   @spec start_request(ValidationRequest.t()) ::
           {:ok, ValidationRequest.t()} | {:error, Ecto.Changeset.t()}
+  @spec start_request(term()) :: {:ok, pid()} | {:error, term()}
   def start_request(request) do
     request
     |> ValidationRequest.start_request_changeset()
@@ -153,6 +156,7 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   """
   @spec complete_request(ValidationRequest.t(), map()) ::
           {:ok, ValidationRequest.t()} | {:error, Ecto.Changeset.t()}
+  @spec complete_request(term(), term()) :: term()
   def complete_request(request, final_metadata \\ %{}) do
     request
     |> ValidationRequest.complete_request_changeset(final_metadata)
@@ -175,6 +179,7 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   """
   @spec store_result(String.t(), atom(), String.t(), map(), keyword()) ::
           {:ok, ValidationResult.t()} | {:error, Ecto.Changeset.t()}
+  @spec store_result(term(), term(), term(), term(), term()) :: term()
   def store_result(request_id, validator_type, agent_id, result_data, opts \\ []) do
     confidence_score = Keyword.get(opts, :confidence_score, 0.5)
     execution_time_ms = Keyword.get(opts, :execution_time_ms, 0)
@@ -258,6 +263,7 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   """
   @spec get_sessions_by_investigation(String.t()) ::
           {:ok, list(ValidationSession.t())} | {:error, term()}
+  @spec get_sessions_by_investigation(term()) :: {:ok, term()} | {:error, term()}
   def get_sessions_by_investigation(investigation_id) do
     import Ecto.Query
 
@@ -355,6 +361,7 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   """
   @spec log_audit_event(atom(), String.t() | nil, String.t() | nil, map()) ::
           {:ok, map()} | {:error, term()}
+  @spec log_audit_event(term(), term()) :: term()
   def log_audit_event(event_type, request_id \\ nil, session_id \\ nil, event_data) do
     # For now, just log the audit event - full audit integration would be in prismatic_web
     audit_info = %{
@@ -551,6 +558,7 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   """
   @spec create_batch_requests(String.t(), list(map())) ::
           {:ok, list(ValidationRequest.t())} | {:error, term()}
+  @spec create_batch_requests(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_batch_requests(session_id, request_specs) do
     multi =
       Enum.with_index(request_specs)

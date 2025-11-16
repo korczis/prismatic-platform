@@ -33,6 +33,7 @@ defmodule PrismaticWeb.Billing.WebhookController do
 
   Verifies the webhook signature and delegates to the appropriate handler.
   """
+  @spec handle_event(term(), term()) :: term()
   def handle_event(conn, _params) do
     with {:ok, payload} <- get_raw_body(conn),
          {:ok, signature} <- get_stripe_signature(conn),
