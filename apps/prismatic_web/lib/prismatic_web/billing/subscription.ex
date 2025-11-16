@@ -16,6 +16,7 @@ defmodule PrismaticWeb.Billing.Subscription do
   schema "subscriptions" do
     belongs_to(:tenant, PrismaticWeb.Tenants.Tenant)
     belongs_to(:user, PrismaticWeb.Accounts.User)
+    belongs_to(:customer, PrismaticWeb.Billing.Customer)
 
     # Stripe references
     field(:stripe_customer_id, :string)
@@ -109,6 +110,7 @@ defmodule PrismaticWeb.Billing.Subscription do
     |> cast(attrs, [
       :tenant_id,
       :user_id,
+      :customer_id,
       :stripe_customer_id,
       :stripe_subscription_id,
       :stripe_price_id,
@@ -179,6 +181,7 @@ defmodule PrismaticWeb.Billing.Subscription do
     |> unique_constraint(:stripe_subscription_id, name: :subscriptions_stripe_subscription_id_unique)
     |> foreign_key_constraint(:tenant_id)
     |> foreign_key_constraint(:user_id)
+    |> foreign_key_constraint(:customer_id)
     |> check_constraint(:max_users, name: :positive_quotas)
     |> apply_tier_limits()
   end
