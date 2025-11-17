@@ -8,13 +8,14 @@ defmodule LIR.Edge do
   See `IR.Edge` for detailed documentation.
   """
 
-  defstruct [:from, :to, :artifact, :required]
+  defstruct [:from, :to, :artifacts, :kind, :conditions]
 
   @type t :: %__MODULE__{
           from: String.t(),
           to: String.t(),
-          artifact: String.t(),
-          required: boolean()
+          artifacts: [String.t()],
+          kind: :data | :control,
+          conditions: [String.t()] | nil
         }
 
   @doc """
@@ -22,7 +23,7 @@ defmodule LIR.Edge do
   """
   @spec new(keyword()) :: t()
   def new(attrs \\ []) do
-    defaults = [required: true]
+    defaults = [kind: :data, conditions: nil]
     struct!(__MODULE__, defaults ++ attrs)
   end
 
@@ -34,8 +35,9 @@ defmodule LIR.Edge do
     %IR.Edge{
       from: edge.from,
       to: edge.to,
-      artifact: edge.artifact,
-      required: edge.required
+      artifacts: edge.artifacts,
+      kind: edge.kind,
+      conditions: edge.conditions
     }
   end
 
@@ -47,8 +49,9 @@ defmodule LIR.Edge do
     %__MODULE__{
       from: edge.from,
       to: edge.to,
-      artifact: edge.artifact,
-      required: edge.required
+      artifacts: edge.artifacts,
+      kind: edge.kind,
+      conditions: edge.conditions
     }
   end
 end

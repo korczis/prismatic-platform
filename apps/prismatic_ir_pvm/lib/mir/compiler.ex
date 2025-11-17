@@ -153,8 +153,8 @@ defmodule MIR.Compiler do
           %Edge{
             from: producer_op.id,
             to: op.id,
-            artifact: input,
-            required: true
+            artifacts: [input],
+            kind: :data
           }
         end)
       end)
