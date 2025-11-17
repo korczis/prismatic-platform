@@ -437,6 +437,9 @@ defmodule PrismaticWeb.Router do
     live "/cognition/modalities", CognitionModalitiesLive, :index
     live "/cognition/entities/:entity_type/:entity_id", CognitionEntityLive, :show
 
+    # Prolog Reasoning Engine - Interactive logical query interface with SLD resolution
+    live "/prolog", PrologLive, :index
+
     # Validation Orchestrator Dashboard - Tri-modal validation system
     live "/validation", ValidationOrchestratorLive, :index
     live "/validation/sessions", ValidationSessionsLive, :index
