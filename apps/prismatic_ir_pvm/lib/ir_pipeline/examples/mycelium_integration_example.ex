@@ -98,14 +98,14 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
           id: "fetch_page_2",
           op: :http_fetch,
           args: [url: "https://example.com/products?page=2", method: "GET"],
-          registers: %{output: :r1},
+          outputs: [:r1],
           metadata: %{timeout: 30_000, cache_ttl: 3600}
         },
         %Instruction{
           id: "fetch_page_3",
           op: :http_fetch,
           args: [url: "https://example.com/products?page=3", method: "GET"],
-          registers: %{output: :r2},
+          outputs: [:r2],
           metadata: %{timeout: 30_000, cache_ttl: 3600}
         },
 
@@ -114,21 +114,24 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
           id: "parse_page_1",
           op: :parse_html,
           args: [html: :r0, selector: ".product-card"],
-          registers: %{input: :r0, output: :r3},
+          inputs: [:r0],
+          outputs: [:r3],
           metadata: %{extract: :html}
         },
         %Instruction{
           id: "parse_page_2",
           op: :parse_html,
           args: [html: :r1, selector: ".product-card"],
-          registers: %{input: :r1, output: :r4},
+          inputs: [:r1],
+          outputs: [:r4],
           metadata: %{extract: :html}
         },
         %Instruction{
           id: "parse_page_3",
           op: :parse_html,
           args: [html: :r2, selector: ".product-card"],
-          registers: %{input: :r2, output: :r5},
+          inputs: [:r2],
+          outputs: [:r5],
           metadata: %{extract: :html}
         },
 
@@ -137,7 +140,8 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
           id: "aggregate_products",
           op: :aggregate,
           args: [inputs: [:r3, :r4, :r5], operation: "concat"],
-          registers: %{inputs: [:r3, :r4, :r5], output: :r6},
+          inputs: [:r3, :r4, :r5],
+          outputs: [:r6],
           metadata: %{deduplicate: true}
         },
 
@@ -146,7 +150,7 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
           id: "write_output",
           op: :write_output,
           args: [data: :r6, format: "json"],
-          registers: %{input: :r6},
+          inputs: [:r6],
           metadata: %{output_key: "all_products"}
         }
       ],
@@ -457,14 +461,14 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
         id: "clearbit_lookup",
         op: :http_fetch,
         args: [url: "https://api.clearbit.com/v2/people/find?email=#{email}", method: "GET"],
-        registers: %{output: :r0},
+        outputs: [:r0],
         metadata: %{timeout: 30_000, cache_ttl: 3600}
       },
       %Instruction{
         id: "hunter_verify",
         op: :http_fetch,
         args: [url: "https://api.hunter.io/v2/email-verifier?email=#{email}", method: "GET"],
-        registers: %{output: :r1},
+        outputs: [:r1],
         metadata: %{timeout: 30_000, cache_ttl: 3600}
       },
       %Instruction{
@@ -552,7 +556,7 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
           id: "fetch_data",
           op: :http_fetch,
           args: [url: "https://api.example.com/data", method: "GET"],
-          registers: %{output: :r0},
+          outputs: [:r0],
           metadata: %{timeout: 30_000, cache_ttl: 3600}
         },
         %Instruction{
