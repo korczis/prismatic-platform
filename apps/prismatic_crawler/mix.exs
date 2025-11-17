@@ -56,7 +56,8 @@ defmodule PrismaticCrawler.MixProject do
       {:prismatic_storage, in_umbrella: true},
 
       # LLM integration for intelligent extraction
-      {:prismatic_web, in_umbrella: true},
+      # TEMP DISABLED: Circular dependency with prismatic_web
+      # {:prismatic_web, in_umbrella: true},
 
       # Testing
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},
