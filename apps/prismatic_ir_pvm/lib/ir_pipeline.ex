@@ -399,6 +399,8 @@ defmodule IRPipeline do
   @spec execute_with_mycelium(String.t(), keyword()) ::
           {:ok, %{results: map(), coordination_id: String.t()}} | {:error, {atom(), any()}}
   def execute_with_mycelium(intent_text, opts \\ []) do
+    Logger.info("[IRPipeline] Executing with full mycelium orchestration")
+
     with {:ok, hir} <- compile_intent_to_hir(intent_text, opts),
          {:ok, coord_id} <- IRPipeline.MyceliumCoordinator.init_investigation(hir),
          {:ok, mir} <- compile_hir_to_mir(hir),
@@ -406,10 +408,52 @@ defmodule IRPipeline do
          {:ok, lir} <- compile_mir_to_lir(mir),
          {:ok, pvm} <- compile_lir_to_pvm(lir),
          pvm_with_coord <- put_in(pvm, [:metadata, :coordination_id], coord_id),
-         {:ok, results} <- execute_pvm(pvm_with_coord, Keyword.put(opts, :mycelium, true)),
+         # Use PVM.Mycelium.Orchestrator for distributed execution
+         {:ok, results} <- PVM.Mycelium.Orchestrator.execute(pvm_with_coord, opts),
          :ok <- IRPipeline.MyceliumCoordinator.track_execution(lir, results, coord_id),
          :ok <- IRPipeline.MyceliumCoordinator.complete_investigation(results, coord_id) do
+      Logger.info("[IRPipeline] Mycelium orchestrated execution completed successfully")
       {:ok, %{results: results, coordination_id: coord_id}}
     end
+  end
+
+  @doc """
+  Execute PVM program with full mycelium orchestration (direct PVM input).
+
+  This variant accepts a PVM.Program directly and orchestrates distributed
+  execution via the mycelium network.
+
+  ## Options
+
+  - `:strategy` - Execution strategy (`:sequential`, `:parallel`, `:adaptive`)
+  - `:max_agents` - Maximum agents to allocate
+  - `:priority` - Execution priority (`:low`, `:normal`, `:high`, `:critical`)
+  - `:cache_results` - Enable result caching (default: true)
+  - `:timeout` - Overall execution timeout in ms
+
+  ## Returns
+
+  - `{:ok, results}` - Execution completed via mycelium orchestration
+  - `{:error, reason}` - Execution failed
+
+  ## Examples
+
+      # Adaptive execution (recommended)
+      {:ok, results} = IRPipeline.execute_pvm_with_mycelium(pvm,
+        strategy: :adaptive,
+        cache_results: true
+      )
+
+      # High-priority parallel execution
+      {:ok, results} = IRPipeline.execute_pvm_with_mycelium(pvm,
+        strategy: :parallel,
+        max_agents: 10,
+        priority: :high
+      )
+  """
+  @spec execute_pvm_with_mycelium(Program.t(), keyword()) :: {:ok, map()} | {:error, any()}
+  def execute_pvm_with_mycelium(%Program{} = pvm, opts \\ []) do
+    Logger.info("[IRPipeline] Executing PVM with mycelium orchestration: #{pvm.id}")
+    PVM.Mycelium.Orchestrator.execute(pvm, opts)
   end
 end

@@ -183,6 +183,43 @@ else
     print_success "TODO count: $TODO_COUNT/$TODO_LIMIT (within limits)"
 fi
 
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# LEAN4 ADAPTER QUALITY CHECKS (if Lean4 files modified)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+LEAN4_FILES_MODIFIED=$(git diff --cached --name-only | grep "reference_lean_adapter" || echo "")
+if [ -n "$LEAN4_FILES_MODIFIED" ]; then
+    print_status "LEAN4 CHECK: Lean4 adapter files modified, running quality checks..."
+
+    # Check typespec coverage
+    LEAN4_SPEC_COUNT=$(grep -r "@spec" apps/prismatic/lib/prismatic/validation/adapters/reference_lean_adapter/ 2>/dev/null | wc -l | tr -d ' ')
+    MIN_LEAN4_SPECS=30
+
+    if [ "$LEAN4_SPEC_COUNT" -lt "$MIN_LEAN4_SPECS" ]; then
+        print_error "LEAN4 TYPESPEC VIOLATION: Insufficient @spec coverage"
+        echo ""
+        print_warning "Current: $LEAN4_SPEC_COUNT @spec annotations"
+        print_warning "Required: $MIN_LEAN4_SPECS @spec annotations"
+        echo ""
+        print_warning "Add @spec annotations to public functions and significant private functions"
+        exit 1
+    fi
+    print_success "Lean4 typespec coverage: $LEAN4_SPEC_COUNT/@spec annotations (>= $MIN_LEAN4_SPECS)"
+
+    # Run Lean4-specific tests
+    print_status "LEAN4 CHECK: Running Lean4 adapter tests..."
+    if ! mix test apps/prismatic/test/prismatic/validation/adapters/reference_lean_adapter* --quiet; then
+        print_error "LEAN4 TEST FAILURE: Lean4 adapter tests failed"
+        echo ""
+        print_warning "To see failures, run:"
+        print_warning "  mix test apps/prismatic/test/prismatic/validation/adapters/reference_lean_adapter*"
+        exit 1
+    fi
+    print_success "Lean4 adapter tests passed"
+else
+    print_success "No Lean4 files modified - skipping Lean4-specific checks"
+fi
+
 print_status "Running test suite..."
 if ! mix test --quiet; then
     print_error "TEST SUITE FAILED"
@@ -256,7 +293,7 @@ print_success "Context validation completed"
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "🏆 ARCHER SUPREME + STATIC ANALYSIS + CONTEXT QUALITY GATES: ALL PASSED"
+echo "🏆 ARCHER SUPREME + STATIC ANALYSIS + LEAN4 + CONTEXT QUALITY GATES: ALL PASSED"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 print_success "Zero warnings compilation ✅"
 print_success "Credo strict mode compliance ✅"
@@ -264,12 +301,16 @@ print_success "Memory safety (String.to_atom) ✅"
 print_success "Timing patterns (Process.sleep) ✅"
 print_success "Guard functions (Decimal.*) ✅"
 print_success "TODO format & limits ✅"
+if [ -n "$LEAN4_FILES_MODIFIED" ]; then
+    print_success "Lean4 typespec coverage (${LEAN4_SPEC_COUNT}+ @spec) ✅"
+    print_success "Lean4 adapter tests ✅"
+fi
 print_success "All tests passing ✅"
 print_success "Code formatting correct ✅"
 print_success "Context validation ✅"
 print_success "TODO elimination tracking ✅"
 echo ""
-echo -e "${GREEN}🎯 COMMIT APPROVED - Legendary code quality + production safety + context management${NC}"
+echo -e "${GREEN}🎯 COMMIT APPROVED - Legendary code quality + production safety + Lean4 integration + context management${NC}"
 echo ""
 
 exit 0
