@@ -677,6 +677,12 @@ defmodule PrismaticWeb.Router do
     live "/osint/relationships/:id", OsintRelationshipsLive, :show
     live "/osint/timeline/:id", OsintTimelineLive, :show
 
+    # Modern Epistemic Investigation System (Phase 1+2 Implementation)
+    live "/osint/cases", OsintCasesLive, :index
+    live "/osint/cases/:id", OsintCaseDetailLive, :show
+    live "/osint/runs/:id/progress", OsintRunProgressLive, :show
+    live "/osint/runs/:id/results", OsintReportsLiveEnhanced, :show
+
     # Czech Registry Direct Access - Tab-based registry search interface
     live "/czech-registries", CzechRegistriesLive, :index
     live "/czech-registries/:registry", CzechRegistriesLive, :show
