@@ -91,7 +91,7 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
           id: "fetch_page_1",
           op: :http_fetch,
           args: [url: "https://example.com/products?page=1", method: "GET"],
-          registers: %{output: :r0},
+          outputs: [:r0],
           metadata: %{timeout: 30_000, cache_ttl: 3600}
         },
         %Instruction{
