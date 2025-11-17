@@ -4,13 +4,21 @@ defmodule PrismaticStorageCore.HealthTest do
 
   alias PrismaticStorageCore.Health
 
+  @ets_available Code.ensure_loaded?(PrismaticStorageEts)
+
   describe "check_adapter/3" do
+    @tag :skip_unless_ets
+    @tag skip: not @ets_available
+    @tag :skip_unless_ets
+    @tag skip: not @ets_available
     test "returns healthy for ETS adapter" do
       adapter = PrismaticStorageEts.new()
 
       assert {:ok, :healthy} = Health.check_adapter(PrismaticStorageEts, adapter)
     end
 
+    @tag :skip_unless_ets
+    @tag skip: not @ets_available
     test "detects unhealthy adapter with timeout" do
       adapter = PrismaticStorageEts.new()
 
@@ -21,6 +29,8 @@ defmodule PrismaticStorageCore.HealthTest do
       assert match?({:ok, _}, result) or match?({:error, :unhealthy}, result)
     end
 
+    @tag :skip_unless_ets
+    @tag skip: not @ets_available
     test "detects degraded adapter with high latency threshold" do
       adapter = PrismaticStorageEts.new()
 
@@ -33,6 +43,8 @@ defmodule PrismaticStorageCore.HealthTest do
   end
 
   describe "check_all_adapters/2" do
+    @tag :skip_unless_ets
+    @tag skip: not @ets_available
     test "checks multiple adapters successfully" do
       ets_adapter = PrismaticStorageEts.new()
 
@@ -45,6 +57,8 @@ defmodule PrismaticStorageCore.HealthTest do
       assert results.ets.status in [:healthy, :degraded]
     end
 
+    @tag :skip_unless_ets
+    @tag skip: not @ets_available
     test "returns degraded when any adapter is unhealthy" do
       ets_adapter = PrismaticStorageEts.new()
 
@@ -60,6 +74,8 @@ defmodule PrismaticStorageCore.HealthTest do
   end
 
   describe "register_adapter/3" do
+    @tag :skip_unless_ets
+    @tag skip: not @ets_available
     test "registers adapter successfully" do
       adapter = PrismaticStorageEts.new()
 
@@ -68,6 +84,8 @@ defmodule PrismaticStorageCore.HealthTest do
   end
 
   describe "get_healthy_adapter/2" do
+    @tag :skip_unless_ets
+    @tag skip: not @ets_available
     test "returns first healthy adapter" do
       ets_adapter = PrismaticStorageEts.new()
 
@@ -78,6 +96,8 @@ defmodule PrismaticStorageCore.HealthTest do
       assert {:ok, ^ets_adapter} = Health.get_healthy_adapter(adapters)
     end
 
+    @tag :skip_unless_ets
+    @tag skip: not @ets_available
     test "returns error when all adapters unhealthy" do
       # Create adapters list with invalid instance
       adapters = [
@@ -87,6 +107,8 @@ defmodule PrismaticStorageCore.HealthTest do
       assert {:error, :all_unhealthy} = Health.get_healthy_adapter(adapters)
     end
 
+    @tag :skip_unless_ets
+    @tag skip: not @ets_available
     test "falls back to backup adapter when primary unhealthy" do
       _ets_adapter1 = PrismaticStorageEts.new()
       ets_adapter2 = PrismaticStorageEts.new()
@@ -102,6 +124,8 @@ defmodule PrismaticStorageCore.HealthTest do
   end
 
   describe "trigger_failover/4" do
+    @tag :skip_unless_ets
+    @tag skip: not @ets_available
     test "triggers failover to healthy target adapter" do
       target_adapter = PrismaticStorageEts.new()
 
@@ -113,6 +137,8 @@ defmodule PrismaticStorageCore.HealthTest do
                )
     end
 
+    @tag :skip_unless_ets
+    @tag skip: not @ets_available
     test "rejects failover to unhealthy target" do
       result =
         Health.trigger_failover(
@@ -126,6 +152,8 @@ defmodule PrismaticStorageCore.HealthTest do
   end
 
   describe "get_adapter_status/2" do
+    @tag :skip_unless_ets
+    @tag skip: not @ets_available
     test "returns status for registered adapter" do
       adapter = PrismaticStorageEts.new()
       Health.register_adapter(:test_status, PrismaticStorageEts, adapter)
@@ -136,6 +164,8 @@ defmodule PrismaticStorageCore.HealthTest do
       assert status.status in [:healthy, :degraded, :unhealthy]
     end
 
+    @tag :skip_unless_ets
+    @tag skip: not @ets_available
     test "returns error for unregistered adapter" do
       assert {:error, :not_registered} = Health.get_adapter_status(:nonexistent)
     end

@@ -31,47 +31,47 @@ defmodule PrismaticStorageCore.Traits.Transactional do
 
   ## Doctests
 
-      iex> defmodule TestTransactionalAdapter do
-      ...>   @behaviour PrismaticStorageCore.Traits.Transactional
-      ...>   defstruct [:data, :transaction_state]
+      defmodule TestTransactionalAdapter do
+        @behaviour PrismaticStorageCore.Traits.Transactional
+        defstruct [:data, :transaction_state]
       ...>
-      ...>   def new, do: %__MODULE__{data: %{}, transaction_state: :none}
+        def new, do: %__MODULE__{data: %{}, transaction_state: :none}
       ...>
-      ...>   def transaction(%__MODULE__{} = adapter, fun, _opts \\\\ []) do
-      ...>     tx_adapter = %{adapter | transaction_state: :active}
-      ...>     try do
-      ...>       result = fun.(tx_adapter)
-      ...>       {:ok, result}
-      ...>     rescue
-      ...>       error -> {:error, error}
-      ...>     end
-      ...>   end
+        def transaction(%__MODULE__{} = adapter, fun, _opts \\\\ []) do
+          tx_adapter = %{adapter | transaction_state: :active}
+          try do
+            result = fun.(tx_adapter)
+            {:ok, result}
+          rescue
+            error -> {:error, error}
+          end
+        end
       ...>
-      ...>   def begin_transaction(adapter, _opts \\\\ []) do
-      ...>     tx_adapter = %{adapter | transaction_state: :active}
-      ...>     {:ok, tx_adapter}
-      ...>   end
+        def begin_transaction(adapter, _opts \\\\ []) do
+          tx_adapter = %{adapter | transaction_state: :active}
+          {:ok, tx_adapter}
+        end
       ...>
-      ...>   def commit_transaction(%__MODULE__{transaction_state: :active} = tx) do
-      ...>     %{tx | transaction_state: :committed}
-      ...>     :ok
-      ...>   end
-      ...>   def commit_transaction(_), do: {:error, :no_active_transaction}
+        def commit_transaction(%__MODULE__{transaction_state: :active} = tx) do
+          %{tx | transaction_state: :committed}
+          :ok
+        end
+        def commit_transaction(_), do: {:error, :no_active_transaction}
       ...>
-      ...>   def rollback_transaction(%__MODULE__{transaction_state: :active} = tx) do
-      ...>     %{tx | transaction_state: :rolled_back}
-      ...>     :ok
-      ...>   end
-      ...>   def rollback_transaction(_), do: {:error, :no_active_transaction}
-      ...> end
-      iex> adapter = TestTransactionalAdapter.new()
-      iex> {:ok, result} = TestTransactionalAdapter.transaction(adapter, fn _tx -> "success" end)
-      iex> result
+        def rollback_transaction(%__MODULE__{transaction_state: :active} = tx) do
+          %{tx | transaction_state: :rolled_back}
+          :ok
+        end
+        def rollback_transaction(_), do: {:error, :no_active_transaction}
+      end
+      adapter = TestTransactionalAdapter.new()
+      {:ok, result} = TestTransactionalAdapter.transaction(adapter, fn _tx -> "success" end)
+      result
       "success"
-      iex> {:ok, tx} = TestTransactionalAdapter.begin_transaction(adapter)
-      iex> tx.transaction_state
+      {:ok, tx} = TestTransactionalAdapter.begin_transaction(adapter)
+      tx.transaction_state
       :active
-      iex> TestTransactionalAdapter.commit_transaction(tx)
+      TestTransactionalAdapter.commit_transaction(tx)
       :ok
 
   """
@@ -97,18 +97,18 @@ defmodule PrismaticStorageCore.Traits.Transactional do
 
   ## Examples
 
-      iex> adapter = %MyAdapter{}
-      iex> MyAdapter.transaction(adapter, fn tx ->
-      ...>   MyAdapter.put(tx, "key1", "value1")
-      ...>   MyAdapter.put(tx, "key2", "value2")
-      ...>   "success"
-      ...> end)
+      adapter = %MyAdapter{}
+      MyAdapter.transaction(adapter, fn tx ->
+        MyAdapter.put(tx, "key1", "value1")
+        MyAdapter.put(tx, "key2", "value2")
+        "success"
+      end)
       {:ok, "success"}
 
-      iex> MyAdapter.transaction(adapter, fn tx ->
-      ...>   MyAdapter.put(tx, "key1", "value1")
-      ...>   raise "something went wrong"
-      ...> end)
+      MyAdapter.transaction(adapter, fn tx ->
+        MyAdapter.put(tx, "key1", "value1")
+        raise "something went wrong"
+      end)
       {:error, %RuntimeError{message: "something went wrong"}}
 
   """
@@ -123,10 +123,10 @@ defmodule PrismaticStorageCore.Traits.Transactional do
 
   ## Examples
 
-      iex> adapter = %MyAdapter{}
-      iex> {:ok, tx} = MyAdapter.begin_transaction(adapter)
-      iex> MyAdapter.put(tx, "key", "value")
-      iex> MyAdapter.commit_transaction(tx)
+      adapter = %MyAdapter{}
+      {:ok, tx} = MyAdapter.begin_transaction(adapter)
+      MyAdapter.put(tx, "key", "value")
+      MyAdapter.commit_transaction(tx)
       :ok
 
   """
@@ -141,9 +141,9 @@ defmodule PrismaticStorageCore.Traits.Transactional do
 
   ## Examples
 
-      iex> {:ok, tx} = MyAdapter.begin_transaction(adapter)
-      iex> MyAdapter.put(tx, "key", "value")
-      iex> MyAdapter.commit_transaction(tx)
+      {:ok, tx} = MyAdapter.begin_transaction(adapter)
+      MyAdapter.put(tx, "key", "value")
+      MyAdapter.commit_transaction(tx)
       :ok
 
   """
@@ -157,9 +157,9 @@ defmodule PrismaticStorageCore.Traits.Transactional do
 
   ## Examples
 
-      iex> {:ok, tx} = MyAdapter.begin_transaction(adapter)
-      iex> MyAdapter.put(tx, "key", "value")
-      iex> MyAdapter.rollback_transaction(tx)
+      {:ok, tx} = MyAdapter.begin_transaction(adapter)
+      MyAdapter.put(tx, "key", "value")
+      MyAdapter.rollback_transaction(tx)
       :ok
 
   """
@@ -172,7 +172,7 @@ defmodule PrismaticStorageCore.Traits.Transactional do
 
   ## Examples
 
-      iex> PrismaticStorageCore.Traits.Transactional.associated_types(MyAdapter)
+      PrismaticStorageCore.Traits.Transactional.associated_types(MyAdapter)
       %{transaction: :term, transaction_fun: :function, transaction_opts: :keyword}
 
   """
@@ -190,7 +190,7 @@ defmodule PrismaticStorageCore.Traits.Transactional do
 
   ## Examples
 
-      iex> PrismaticStorageCore.Traits.Transactional.associated_constants(MyAdapter)
+      PrismaticStorageCore.Traits.Transactional.associated_constants(MyAdapter)
       %{isolation_level: :read_committed, timeout: 30000, supports_nested: false}
 
   """

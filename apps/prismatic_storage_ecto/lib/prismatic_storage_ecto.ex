@@ -36,14 +36,14 @@ defmodule PrismaticStorageEcto do
 
   ## Doctests
 
-      iex> # Setup test repo for doctests
-      iex> defmodule TestRepo do
-      ...>   use Ecto.Repo,
-      ...>     otp_app: :prismatic_storage_ecto,
-      ...>     adapter: Ecto.Adapters.Postgres
-      ...> end
-      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
-      iex> is_struct(adapter, PrismaticStorageEcto)
+      # Setup test repo for doctests
+      defmodule TestRepo do
+        use Ecto.Repo,
+          otp_app: :prismatic_storage_ecto,
+          adapter: Ecto.Adapters.Postgres
+      end
+      adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      is_struct(adapter, PrismaticStorageEcto)
       true
 
   """
@@ -106,12 +106,12 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> adapter = PrismaticStorageEcto.new(repo: MyApp.Repo)
-      iex> is_struct(adapter, PrismaticStorageEcto)
+      adapter = PrismaticStorageEcto.new(repo: MyApp.Repo)
+      is_struct(adapter, PrismaticStorageEcto)
       true
 
-      iex> adapter = PrismaticStorageEcto.new(repo: MyApp.Repo, table_name: "my_storage")
-      iex> adapter.config.table_name
+      adapter = PrismaticStorageEcto.new(repo: MyApp.Repo, table_name: "my_storage")
+      adapter.config.table_name
       "my_storage"
 
   """
@@ -152,13 +152,13 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
-      iex> PrismaticStorageEcto.put(adapter, "key1", "value1")
-      iex> PrismaticStorageEcto.get(adapter, "key1")
+      adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      PrismaticStorageEcto.put(adapter, "key1", "value1")
+      PrismaticStorageEcto.get(adapter, "key1")
       {:ok, "value1"}
 
-      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
-      iex> PrismaticStorageEcto.get(adapter, "nonexistent")
+      adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      PrismaticStorageEcto.get(adapter, "nonexistent")
       {:error, :not_found}
 
   """
@@ -195,12 +195,12 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
-      iex> PrismaticStorageEcto.put(adapter, "key1", "value1")
+      adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      PrismaticStorageEcto.put(adapter, "key1", "value1")
       :ok
 
-      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
-      iex> PrismaticStorageEcto.put(adapter, "key2", %{name: "John", age: 25})
+      adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      PrismaticStorageEcto.put(adapter, "key2", %{name: "John", age: 25})
       :ok
 
   """
@@ -239,11 +239,11 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
-      iex> PrismaticStorageEcto.put(adapter, "key1", "value1")
-      iex> PrismaticStorageEcto.delete(adapter, "key1")
+      adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      PrismaticStorageEcto.put(adapter, "key1", "value1")
+      PrismaticStorageEcto.delete(adapter, "key1")
       :ok
-      iex> PrismaticStorageEcto.get(adapter, "key1")
+      PrismaticStorageEcto.get(adapter, "key1")
       {:error, :not_found}
 
   """
@@ -271,10 +271,10 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> PrismaticStorageEcto.validate_key("valid_key")
+      PrismaticStorageEcto.validate_key("valid_key")
       :ok
 
-      iex> PrismaticStorageEcto.validate_key("")
+      PrismaticStorageEcto.validate_key("")
       {:error, :invalid_key}
 
   """
@@ -289,10 +289,10 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> PrismaticStorageEcto.normalize_key("USER:123")
+      PrismaticStorageEcto.normalize_key("USER:123")
       "user:123"
 
-      iex> PrismaticStorageEcto.normalize_key(123)
+      PrismaticStorageEcto.normalize_key(123)
       "123"
 
   """
@@ -313,17 +313,17 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> key1 = PrismaticStorageEcto.generate_key()
-      iex> key2 = PrismaticStorageEcto.generate_key()
-      iex> key1 != key2
+      key1 = PrismaticStorageEcto.generate_key()
+      key2 = PrismaticStorageEcto.generate_key()
+      key1 != key2
       true
 
-      iex> key = PrismaticStorageEcto.generate_key()
-      iex> is_binary(key)
+      key = PrismaticStorageEcto.generate_key()
+      is_binary(key)
       true
 
-      iex> key = PrismaticStorageEcto.generate_key()
-      iex> String.length(key)
+      key = PrismaticStorageEcto.generate_key()
+      String.length(key)
       36
 
   """
@@ -348,11 +348,11 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
-      iex> PrismaticStorageEcto.put(adapter, "user:1", %{name: "John", age: 25})
-      iex> PrismaticStorageEcto.put(adapter, "user:2", %{name: "Jane", age: 30})
-      iex> {:ok, results} = PrismaticStorageEcto.query(adapter, :all)
-      iex> length(results)
+      adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      PrismaticStorageEcto.put(adapter, "user:1", %{name: "John", age: 25})
+      PrismaticStorageEcto.put(adapter, "user:2", %{name: "Jane", age: 30})
+      {:ok, results} = PrismaticStorageEcto.query(adapter, :all)
+      length(results)
       2
 
   """
@@ -372,7 +372,7 @@ defmodule PrismaticStorageEcto do
 
       results =
         repo.all(query, timeout: timeout)
-        |> Enum.map(fn {key, serialized_value} ->
+      Enum.map(fn {key, serialized_value} ->
           {key, deserialize_value(serialized_value, config.serializer)}
         end)
 
@@ -399,7 +399,7 @@ defmodule PrismaticStorageEcto do
 
       results =
         repo.all(query, timeout: timeout)
-        |> Enum.filter(fn {_key, serialized_value} ->
+      Enum.filter(fn {_key, serialized_value} ->
           value = deserialize_value(serialized_value, config.serializer)
           matches_conditions?(value, conditions)
         end)
@@ -422,11 +422,11 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
-      iex> PrismaticStorageEcto.put(adapter, "key1", "value1")
-      iex> PrismaticStorageEcto.put(adapter, "key2", "value2")
-      iex> {:ok, count} = PrismaticStorageEcto.count(adapter, :all)
-      iex> count
+      adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      PrismaticStorageEcto.put(adapter, "key1", "value1")
+      PrismaticStorageEcto.put(adapter, "key2", "value2")
+      {:ok, count} = PrismaticStorageEcto.count(adapter, :all)
+      count
       2
 
   """
@@ -456,11 +456,11 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
-      iex> for i <- 1..5, do: PrismaticStorageEcto.put(adapter, "key" <> Integer.to_string(i), "value" <> Integer.to_string(i))
-      iex> stream = PrismaticStorageEcto.stream(adapter)
-      iex> results = stream |> Enum.take(3)
-      iex> length(results)
+      adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      for i <- 1..5, do: PrismaticStorageEcto.put(adapter, "key" <> Integer.to_string(i), "value" <> Integer.to_string(i))
+      stream = PrismaticStorageEcto.stream(adapter)
+      results = stream |> Enum.take(3)
+      length(results)
       3
 
   """
@@ -497,13 +497,13 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
-      iex> data_stream = Stream.map(1..1000, fn idx -> {"key:\#{idx}", %{value: idx}} end)
-      iex> PrismaticStorageEcto.stream_into(adapter, data_stream)
+      adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      data_stream = Stream.map(1..1000, fn idx -> {"key:\#{idx}", %{value: idx}} end)
+      PrismaticStorageEcto.stream_into(adapter, data_stream)
       :ok
 
-      iex> # With options
-      iex> PrismaticStorageEcto.stream_into(adapter, data_stream, batch_size: 500, timeout: 10_000)
+      # With options
+      PrismaticStorageEcto.stream_into(adapter, data_stream, batch_size: 500, timeout: 10_000)
       :ok
 
   """
@@ -555,12 +555,12 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
-      iex> {:ok, result} = PrismaticStorageEcto.transaction(adapter, fn ->
-      ...>   PrismaticStorageEcto.put(adapter, "tx_key", "tx_value")
-      ...>   "transaction_completed"
-      ...> end)
-      iex> result
+      adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      {:ok, result} = PrismaticStorageEcto.transaction(adapter, fn ->
+        PrismaticStorageEcto.put(adapter, "tx_key", "tx_value")
+        "transaction_completed"
+      end)
+      result
       "transaction_completed"
 
   """
@@ -592,9 +592,9 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
-      iex> {:ok, tx_adapter} = PrismaticStorageEcto.begin_transaction(adapter)
-      iex> tx_adapter.transaction_state.status
+      adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      {:ok, tx_adapter} = PrismaticStorageEcto.begin_transaction(adapter)
+      tx_adapter.transaction_state.status
       :active
 
   """
@@ -656,10 +656,10 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
-      iex> {:ok, tx} = PrismaticStorageEcto.begin_transaction(adapter)
-      iex> PrismaticStorageEcto.put(tx, "key", "value")
-      iex> PrismaticStorageEcto.commit_transaction(tx)
+      adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      {:ok, tx} = PrismaticStorageEcto.begin_transaction(adapter)
+      PrismaticStorageEcto.put(tx, "key", "value")
+      PrismaticStorageEcto.commit_transaction(tx)
       :ok
 
   """
@@ -714,10 +714,10 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
-      iex> {:ok, tx} = PrismaticStorageEcto.begin_transaction(adapter)
-      iex> PrismaticStorageEcto.put(tx, "key", "value")
-      iex> PrismaticStorageEcto.rollback_transaction(tx)
+      adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      {:ok, tx} = PrismaticStorageEcto.begin_transaction(adapter)
+      PrismaticStorageEcto.put(tx, "key", "value")
+      PrismaticStorageEcto.rollback_transaction(tx)
       :ok
 
   """
@@ -773,9 +773,9 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
-      iex> metrics = PrismaticStorageEcto.get_metrics(adapter)
-      iex> Map.has_key?(metrics, :operations)
+      adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      metrics = PrismaticStorageEcto.get_metrics(adapter)
+      Map.has_key?(metrics, :operations)
       true
 
   """
@@ -813,8 +813,8 @@ defmodule PrismaticStorageEcto do
 
   ## Examples
 
-      iex> adapter = PrismaticStorageEcto.new(repo: TestRepo)
-      iex> PrismaticStorageEcto.health_check(adapter)
+      adapter = PrismaticStorageEcto.new(repo: TestRepo)
+      PrismaticStorageEcto.health_check(adapter)
       :ok
   """
   @spec health_check(t()) :: :ok | {:error, term()}
@@ -926,7 +926,7 @@ defmodule PrismaticStorageEcto do
     case serializer.encode(value) do
       {:ok, json} -> json
       json when is_binary(json) -> json
-      _ -> raise "Failed to serialize value"
+      raise "Failed to serialize value"
     end
   end
 

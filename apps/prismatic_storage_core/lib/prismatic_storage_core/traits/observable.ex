@@ -32,44 +32,44 @@ defmodule PrismaticStorageCore.Traits.Observable do
 
   ## Doctests
 
-      iex> defmodule TestObservableAdapter do
-      ...>   @behaviour PrismaticStorageCore.Traits.Observable
-      ...>   defstruct [:subscribers]
+      defmodule TestObservableAdapter do
+        @behaviour PrismaticStorageCore.Traits.Observable
+        defstruct [:subscribers]
       ...>
-      ...>   def new, do: %__MODULE__{subscribers: %{}}
+        def new, do: %__MODULE__{subscribers: %{}}
       ...>
-      ...>   def subscribe(%__MODULE__{subscribers: subs} = adapter, events, callback) do
-      ...>     subscription_id = "sub_#{System.unique_integer([:positive])}"
-      ...>     subscription = %{events: events, callback: callback}
-      ...>     updated_subs = Map.put(subs, subscription_id, subscription)
-      ...>     adapter = %{adapter | subscribers: updated_subs}
-      ...>     {:ok, {subscription_id, adapter}}
-      ...>   end
+        def subscribe(%__MODULE__{subscribers: subs} = adapter, events, callback) do
+          subscription_id = "sub_#{System.unique_integer([:positive])}"
+          subscription = %{events: events, callback: callback}
+          updated_subs = Map.put(subs, subscription_id, subscription)
+          adapter = %{adapter | subscribers: updated_subs}
+          {:ok, {subscription_id, adapter}}
+        end
       ...>
-      ...>   def unsubscribe(%__MODULE__{subscribers: subs} = adapter, subscription_id) do
-      ...>     updated_subs = Map.delete(subs, subscription_id)
-      ...>     adapter = %{adapter | subscribers: updated_subs}
-      ...>     {:ok, adapter}
-      ...>   end
+        def unsubscribe(%__MODULE__{subscribers: subs} = adapter, subscription_id) do
+          updated_subs = Map.delete(subs, subscription_id)
+          adapter = %{adapter | subscribers: updated_subs}
+          {:ok, adapter}
+        end
       ...>
-      ...>   def emit_event(%__MODULE__{subscribers: subs}, event_type, metadata) do
-      ...>     for {_id, %{events: events, callback: callback}} <- subs do
-      ...>       if event_type in events do
-      ...>         callback.(event_type, metadata)
-      ...>       end
-      ...>     end
-      ...>     :ok
-      ...>   end
-      ...> end
-      iex> adapter = TestObservableAdapter.new()
-      iex> callback = fn event, meta -> send(self(), {event, meta}) end
-      iex> {:ok, {sub_id, adapter}} = TestObservableAdapter.subscribe(adapter, [:put, :delete], callback)
-      iex> TestObservableAdapter.emit_event(adapter, :put, %{key: "test", value: "data"})
+        def emit_event(%__MODULE__{subscribers: subs}, event_type, metadata) do
+          for {_id, %{events: events, callback: callback}} <- subs do
+            if event_type in events do
+              callback.(event_type, metadata)
+            end
+          end
+          :ok
+        end
+      end
+      adapter = TestObservableAdapter.new()
+      callback = fn event, meta -> send(self(), {event, meta}) end
+      {:ok, {sub_id, adapter}} = TestObservableAdapter.subscribe(adapter, [:put, :delete], callback)
+      TestObservableAdapter.emit_event(adapter, :put, %{key: "test", value: "data"})
       :ok
-      iex> receive do
-      ...>   {:put, %{key: "test", value: "data"}} -> :received
-      ...> after 100 -> :timeout
-      ...> end
+      receive do
+        {:put, %{key: "test", value: "data"}} -> :received
+      after 100 -> :timeout
+      end
       :received
 
   """
@@ -98,13 +98,13 @@ defmodule PrismaticStorageCore.Traits.Observable do
 
   ## Examples
 
-      iex> adapter = %MyAdapter{}
-      iex> callback = fn _event_type, _metadata -> :ok end
-      iex> MyAdapter.subscribe(adapter, [:put, :delete], callback)
+      adapter = %MyAdapter{}
+      callback = fn _event_type, _metadata -> :ok end
+      MyAdapter.subscribe(adapter, [:put, :delete], callback)
       {:ok, subscription_id}
 
-      iex> error_callback = fn _event_type, _metadata -> :ok end
-      iex> MyAdapter.subscribe(adapter, [:error], error_callback)
+      error_callback = fn _event_type, _metadata -> :ok end
+      MyAdapter.subscribe(adapter, [:error], error_callback)
       {:ok, error_subscription_id}
 
   """
@@ -118,11 +118,11 @@ defmodule PrismaticStorageCore.Traits.Observable do
 
   ## Examples
 
-      iex> {:ok, subscription} = MyAdapter.subscribe(adapter, [:put], callback)
-      iex> MyAdapter.unsubscribe(adapter, subscription)
+      {:ok, subscription} = MyAdapter.subscribe(adapter, [:put], callback)
+      MyAdapter.unsubscribe(adapter, subscription)
       :ok
 
-      iex> MyAdapter.unsubscribe(adapter, "invalid_subscription")
+      MyAdapter.unsubscribe(adapter, "invalid_subscription")
       {:error, :not_found}
 
   """
@@ -147,19 +147,19 @@ defmodule PrismaticStorageCore.Traits.Observable do
 
   ## Examples
 
-      iex> adapter = %MyAdapter{}
-      iex> MyAdapter.emit_event(adapter, :put, %{
-      ...>   key: "user:123",
-      ...>   value: %{name: "John"},
-      ...>   timestamp: System.system_time(:millisecond),
-      ...>   adapter_id: adapter.id
-      ...> })
+      adapter = %MyAdapter{}
+      MyAdapter.emit_event(adapter, :put, %{
+        key: "user:123",
+        value: %{name: "John"},
+        timestamp: System.system_time(:millisecond),
+        adapter_id: adapter.id
+      })
       :ok
 
-      iex> MyAdapter.emit_event(adapter, :delete, %{
-      ...>   key: "user:123",
-      ...>   timestamp: System.system_time(:millisecond)
-      ...> })
+      MyAdapter.emit_event(adapter, :delete, %{
+        key: "user:123",
+        timestamp: System.system_time(:millisecond)
+      })
       :ok
 
   """
@@ -172,7 +172,7 @@ defmodule PrismaticStorageCore.Traits.Observable do
 
   ## Examples
 
-      iex> PrismaticStorageCore.Traits.Observable.associated_types(MyAdapter)
+      PrismaticStorageCore.Traits.Observable.associated_types(MyAdapter)
       %{event_type: :atom, event_metadata: :map, callback: :function, subscription: :term}
 
   """
@@ -191,7 +191,7 @@ defmodule PrismaticStorageCore.Traits.Observable do
 
   ## Examples
 
-      iex> PrismaticStorageCore.Traits.Observable.associated_constants(MyAdapter)
+      PrismaticStorageCore.Traits.Observable.associated_constants(MyAdapter)
       %{supported_events: [:put, :get, :delete, :query, :transaction], async_events: true, event_buffer_size: 1000}
 
   """

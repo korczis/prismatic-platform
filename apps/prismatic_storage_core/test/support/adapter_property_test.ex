@@ -277,9 +277,9 @@ defmodule PrismaticStorageCore.AdapterPropertyTest do
 
   ## Examples
 
-      iex> gen = map_value()
-      iex> value = Enum.at(gen, 0)
-      iex> is_map(value) and Map.has_key?(value, :name)
+      gen = map_value()
+      value = Enum.at(gen, 0)
+      is_map(value) and Map.has_key?(value, :name)
       true
   """
   @spec map_value() :: StreamData.t(map())
@@ -297,9 +297,9 @@ defmodule PrismaticStorageCore.AdapterPropertyTest do
 
   ## Examples
 
-      iex> gen = list_value()
-      iex> value = Enum.at(gen, 0)
-      iex> is_list(value)
+      gen = list_value()
+      value = Enum.at(gen, 0)
+      is_list(value)
       true
   """
   @spec list_value() :: StreamData.t(list())

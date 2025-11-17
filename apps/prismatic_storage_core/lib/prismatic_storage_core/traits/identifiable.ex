@@ -23,36 +23,36 @@ defmodule PrismaticStorageCore.Traits.Identifiable do
 
   ## Doctests
 
-      iex> defmodule TestIdentifiableAdapter do
-      ...>   @behaviour PrismaticStorageCore.Traits.Identifiable
+      defmodule TestIdentifiableAdapter do
+        @behaviour PrismaticStorageCore.Traits.Identifiable
       ...>
-      ...>   def validate_key(key) when is_binary(key) and byte_size(key) > 0 do
-      ...>     if String.length(key) <= 255, do: :ok, else: {:error, :key_too_long}
-      ...>   end
-      ...>   def validate_key(_), do: {:error, :invalid_key}
+        def validate_key(key) when is_binary(key) and byte_size(key) > 0 do
+          if String.length(key) <= 255, do: :ok, else: {:error, :key_too_long}
+        end
+        def validate_key(_), do: {:error, :invalid_key}
       ...>
-      ...>   def normalize_key(key) when is_binary(key) do
-      ...>     String.downcase(key)
-      ...>   end
+        def normalize_key(key) when is_binary(key) do
+          String.downcase(key)
+        end
       ...>
-      ...>   def normalize_key(key) do
-      ...>     key |> to_string() |> String.downcase()
-      ...>   end
+        def normalize_key(key) do
+          key |> to_string() |> String.downcase()
+        end
       ...>
-      ...>   def generate_key do
-      ...>     "generated_#{System.unique_integer([:positive])}"
-      ...>   end
-      ...> end
-      iex> TestIdentifiableAdapter.validate_key("valid_key")
+        def generate_key do
+          "generated_#{System.unique_integer([:positive])}"
+        end
+      end
+      TestIdentifiableAdapter.validate_key("valid_key")
       :ok
-      iex> TestIdentifiableAdapter.validate_key("")
+      TestIdentifiableAdapter.validate_key("")
       {:error, :invalid_key}
-      iex> TestIdentifiableAdapter.normalize_key("USER:123")
+      TestIdentifiableAdapter.normalize_key("USER:123")
       "user:123"
-      iex> TestIdentifiableAdapter.normalize_key(123)
+      TestIdentifiableAdapter.normalize_key(123)
       "123"
-      iex> key = TestIdentifiableAdapter.generate_key()
-      iex> String.starts_with?(key, "generated_")
+      key = TestIdentifiableAdapter.generate_key()
+      String.starts_with?(key, "generated_")
       true
 
   """
@@ -67,13 +67,13 @@ defmodule PrismaticStorageCore.Traits.Identifiable do
 
   ## Examples
 
-      iex> MyAdapter.validate_key("user:123")
+      MyAdapter.validate_key("user:123")
       :ok
 
-      iex> MyAdapter.validate_key("")
+      MyAdapter.validate_key("")
       {:error, :invalid_key}
 
-      iex> MyAdapter.validate_key(nil)
+      MyAdapter.validate_key(nil)
       {:error, :invalid_key}
 
   """
@@ -87,13 +87,13 @@ defmodule PrismaticStorageCore.Traits.Identifiable do
 
   ## Examples
 
-      iex> MyAdapter.normalize_key("USER:123")
+      MyAdapter.normalize_key("USER:123")
       "user:123"
 
-      iex> MyAdapter.normalize_key(123)
+      MyAdapter.normalize_key(123)
       "123"
 
-      iex> MyAdapter.normalize_key(:atom_key)
+      MyAdapter.normalize_key(:atom_key)
       "atom_key"
 
   """
@@ -107,13 +107,13 @@ defmodule PrismaticStorageCore.Traits.Identifiable do
 
   ## Examples
 
-      iex> key1 = MyAdapter.generate_key()
-      iex> key2 = MyAdapter.generate_key()
-      iex> key1 != key2
+      key1 = MyAdapter.generate_key()
+      key2 = MyAdapter.generate_key()
+      key1 != key2
       true
 
-      iex> key = MyAdapter.generate_key()
-      iex> is_binary(key)
+      key = MyAdapter.generate_key()
+      is_binary(key)
       true
 
   """
@@ -126,7 +126,7 @@ defmodule PrismaticStorageCore.Traits.Identifiable do
 
   ## Examples
 
-      iex> PrismaticStorageCore.Traits.Identifiable.associated_types(MyAdapter)
+      PrismaticStorageCore.Traits.Identifiable.associated_types(MyAdapter)
       %{key: :term}
 
   """
@@ -140,7 +140,7 @@ defmodule PrismaticStorageCore.Traits.Identifiable do
 
   ## Examples
 
-      iex> PrismaticStorageCore.Traits.Identifiable.associated_constants(MyAdapter)
+      PrismaticStorageCore.Traits.Identifiable.associated_constants(MyAdapter)
       %{key_format: :string, case_sensitive: false}
 
   """

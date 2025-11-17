@@ -129,11 +129,7 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
         {:ok, empty} when empty == [] or empty == %{} ->
           {:ok, %{type: :single, result: 0}}
 
-        {:error, reason} ->
-          Logger.warning("[RedisAdapter] Query failed during aggregation: #{inspect(reason)}")
-          {:error, reason}
-
-        _ ->
+        _other ->
           {:error, :invalid_query_result}
       end
     rescue
@@ -147,16 +143,16 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
   defp perform_client_side_aggregation(results, aggregation) do
     try do
       case aggregation do
-        %{function: :count} ->
-          count = Enum.count(results)
-          {:ok, %{type: :single, result: count}}
-
         %{function: :count, field: field} ->
           count =
             Enum.count(results, fn item ->
               get_field_value(item, field) != nil
             end)
 
+          {:ok, %{type: :single, result: count}}
+
+        %{function: :count} ->
+          count = Enum.count(results)
           {:ok, %{type: :single, result: count}}
 
         %{function: :sum, field: field} ->

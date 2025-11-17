@@ -103,7 +103,7 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
   """
   @spec enable_degraded_mode(atom(), atom()) :: :ok
   def enable_degraded_mode(subsystem, reason) do
-    Logger.warn("Degraded mode enabled",
+    Logger.warning("Degraded mode enabled",
       subsystem: subsystem,
       reason: reason
     )

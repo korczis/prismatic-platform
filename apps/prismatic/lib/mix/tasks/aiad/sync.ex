@@ -341,14 +341,14 @@ defmodule Mix.Tasks.Aiad.Sync do
                       # No conflicts - proceed with write-back
                       handle_no_conflicts(changes, config, dry_run)
 
-                    {:error, reason} ->
-                      Mix.shell().error("\n❌ Conflict detection failed: #{inspect(reason)}\n")
+                    _other ->
+                      Mix.shell().error("\n❌ Conflict detection failed\n")
                       System.halt(10)
                   end
                 end
 
-              {:error, reason} ->
-                Mix.shell().error("\n❌ Change detection failed: #{inspect(reason)}\n")
+              _other ->
+                Mix.shell().error("\n❌ Change detection failed\n")
                 System.halt(5)
             end
 

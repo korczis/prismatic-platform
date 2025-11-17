@@ -256,7 +256,7 @@ defmodule PrismaticBlackboard.Query.Executor do
 
   # Memory Tier Scanning
 
-  defp scan_memory_tier(blackboard_pid, tier) do
+  defp scan_memory_tier(_blackboard_pid, tier) do
     # In real implementation, would call into Memory module
     # For now, simulate ETS scan
     try do
@@ -416,7 +416,7 @@ defmodule PrismaticBlackboard.Query.Executor do
 
   # Aggregation
 
-  defp compute_aggregations(frames, []), do: %{}
+  defp compute_aggregations(_frames, []), do: %{}
 
   defp compute_aggregations(frames, aggregations) do
     Enum.reduce(aggregations, %{}, fn {type, field, alias_name}, acc ->

@@ -23,10 +23,13 @@ defmodule PrismaticStorageCore.Traits.StorablePropertyTest do
 
   import PrismaticStorageCore.PropertyGenerators
 
-  # Test with ETS adapter as reference implementation
-  alias PrismaticStorageEts
+  # Test with ETS adapter as reference implementation (if available)
+  @ets_available Code.ensure_loaded?(PrismaticStorageEts)
 
   setup do
+    if not @ets_available do
+      {:ok, skip: true}
+    else
     # Each test gets its own unique table
     table_name = :"test_storable_#{System.unique_integer([:positive])}"
     adapter = PrismaticStorageEts.new(table_name: table_name)
@@ -38,7 +41,12 @@ defmodule PrismaticStorageCore.Traits.StorablePropertyTest do
       end
     end)
 
-    {:ok, adapter: adapter, adapter_module: PrismaticStorageEts}
+      {:ok, adapter: adapter, adapter_module: PrismaticStorageEts}
+    end
+  end
+
+  setup %{skip: skip} = context do
+    if skip, do: :skip, else: context
   end
 
   # =============================================================================

@@ -78,26 +78,18 @@ defmodule IRPipeline.MyceliumCoordinator do
     }
 
     # Emit investigation_init signal
-    signal = %Signals.Signal{
-      id: "sig_init_#{coordination_id}",
-      type: :investigation_init,
-      source: :ir_pipeline,
-      target: :mycelium_network,
-      payload: %{
-        hir_id: hir.id,
-        goal: hir.goal,
-        strategy: hir.strategy,
-        input_count: length(hir.inputs),
-        output_count: length(hir.outputs),
-        constraints: hir.constraints
-      },
-      metadata: %{
-        coordination_id: coordination_id,
-        timestamp: DateTime.utc_now()
-      }
+    metadata = %{
+      hir_id: hir.id,
+      goal: hir.goal,
+      strategy: hir.strategy,
+      input_count: length(hir.inputs),
+      output_count: length(hir.outputs),
+      constraints: hir.constraints,
+      coordination_id: coordination_id,
+      timestamp: DateTime.utc_now()
     }
 
-    case Signals.emit(signal) do
+    case Signals.emit(:investigation_init, :normal, metadata) do
       :ok ->
         # Store context in ETS for later retrieval
         store_investigation_context(coordination_id, investigation_context)
@@ -153,7 +145,7 @@ defmodule IRPipeline.MyceliumCoordinator do
             Map.put(acc, req.operation_id, agent_id)
 
           {:error, :no_available_agent} ->
-            Logger.warn("No agent available for operation #{req.operation_id}, will retry")
+            Logger.warning("No agent available for operation #{req.operation_id}, will retry")
             acc
 
           {:error, reason} ->
@@ -203,23 +195,14 @@ defmodule IRPipeline.MyceliumCoordinator do
     Logger.info("Completing investigation: #{coordination_id}")
 
     # Emit investigation_complete signal
-    signal = %Signals.Signal{
-      id: "sig_complete_#{coordination_id}",
-      type: :investigation_complete,
-      source: :ir_pipeline,
-      target: :mycelium_network,
-      payload: %{
-        coordination_id: coordination_id,
-        result_count: map_size(results),
-        completed_at: DateTime.utc_now()
-      },
-      metadata: %{
-        coordination_id: coordination_id,
-        timestamp: DateTime.utc_now()
-      }
+    metadata = %{
+      coordination_id: coordination_id,
+      result_count: map_size(results),
+      completed_at: DateTime.utc_now(),
+      timestamp: DateTime.utc_now()
     }
 
-    Signals.emit(signal)
+    Signals.emit(:investigation_complete, :normal, metadata)
 
     # Release all agents claimed by this investigation
     release_investigation_agents(coordination_id)
@@ -283,45 +266,29 @@ defmodule IRPipeline.MyceliumCoordinator do
   defp infer_priority(_), do: :medium
 
   defp emit_agent_required_signal(coordination_id, requirement, agent_id) do
-    signal = %Signals.Signal{
-      id: "sig_agent_#{requirement.operation_id}",
-      type: :agent_required,
-      source: :ir_pipeline,
-      target: :agent_society,
-      payload: %{
-        operation_id: requirement.operation_id,
-        agent_id: agent_id,
-        capabilities: requirement.capabilities,
-        estimated_duration_ms: requirement.estimated_duration_ms
-      },
-      metadata: %{
-        coordination_id: coordination_id,
-        timestamp: DateTime.utc_now()
-      }
+    metadata = %{
+      operation_id: requirement.operation_id,
+      agent_id: agent_id,
+      capabilities: requirement.capabilities,
+      estimated_duration_ms: requirement.estimated_duration_ms,
+      coordination_id: coordination_id,
+      timestamp: DateTime.utc_now()
     }
 
-    Signals.emit(signal)
+    Signals.emit(:agent_required, :normal, metadata)
   end
 
   defp emit_data_discovered_signal(coordination_id, lir, node_id, data) do
-    signal = %Signals.Signal{
-      id: "sig_data_#{node_id}",
-      type: :data_discovered,
-      source: :ir_pipeline,
-      target: :mycelium_network,
-      payload: %{
-        lir_id: lir.id,
-        node_id: node_id,
-        data_type: infer_data_type(data),
-        data_size: estimate_data_size(data)
-      },
-      metadata: %{
-        coordination_id: coordination_id,
-        timestamp: DateTime.utc_now()
-      }
+    metadata = %{
+      lir_id: lir.id,
+      node_id: node_id,
+      data_type: infer_data_type(data),
+      data_size: estimate_data_size(data),
+      coordination_id: coordination_id,
+      timestamp: DateTime.utc_now()
     }
 
-    Signals.emit(signal)
+    Signals.emit(:data_discovered, :normal, metadata)
   end
 
   defp check_emergent_patterns(coordination_id, _lir, results) do

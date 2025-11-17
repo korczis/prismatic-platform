@@ -36,8 +36,8 @@ defmodule PrismaticStorageCore.PropertyGenerators do
 
   ## Examples
 
-      iex> key_gen = storage_key()
-      iex> Enum.take(key_gen, 3)
+      key_gen = storage_key()
+      Enum.take(key_gen, 3)
       ["user:123", "product_abc", "uuid-550e8400-e29b-41d4-a716-446655440000"]
   """
   @spec storage_key() :: StreamData.t(String.t())
@@ -64,8 +64,8 @@ defmodule PrismaticStorageCore.PropertyGenerators do
 
   ## Examples
 
-      iex> value_gen = storage_value()
-      iex> Enum.take(value_gen, 2)
+      value_gen = storage_value()
+      Enum.take(value_gen, 2)
       ["test_value", %{name: "Alice", age: 30}]
   """
   @spec storage_value() :: StreamData.t(term())
@@ -91,9 +91,9 @@ defmodule PrismaticStorageCore.PropertyGenerators do
 
   ## Examples
 
-      iex> batch_gen = storage_batch(min_size: 5, max_size: 10)
-      iex> batch = Enum.at(batch_gen, 0)
-      iex> length(batch) >= 5 and length(batch) <= 10
+      batch_gen = storage_batch(min_size: 5, max_size: 10)
+      batch = Enum.at(batch_gen, 0)
+      length(batch) >= 5 and length(batch) <= 10
       true
   """
   @spec storage_batch(keyword()) :: StreamData.t([{String.t(), term()}])

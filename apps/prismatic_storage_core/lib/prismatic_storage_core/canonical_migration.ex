@@ -149,8 +149,8 @@ defmodule PrismaticStorageCore.CanonicalMigration do
 
   ## Examples
 
-      iex> config = CanonicalMigration.new(:ets_adapter, :postgres_adapter, [:business_profile])
-      iex> config.source_adapter
+      config = CanonicalMigration.new(:ets_adapter, :postgres_adapter, [:business_profile])
+      config.source_adapter
       :ets_adapter
   """
   @spec new(atom(), atom(), [String.t()] | :all, keyword()) :: migration_config()

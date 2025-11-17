@@ -264,7 +264,7 @@ defmodule IRPipeline.Examples.EndToEndExample do
         if estimate.within_budget and estimate.within_time do
           Logger.info("✅ Investigation is feasible within constraints")
         else
-          Logger.warn("⚠️  Investigation exceeds constraints")
+          Logger.warning("⚠️  Investigation exceeds constraints")
         end
 
         {:ok, estimate}
@@ -317,7 +317,7 @@ defmodule IRPipeline.Examples.EndToEndExample do
             Logger.info("  #{inspect(resources, limit: 5)}")
 
           {:error, :not_found} ->
-            Logger.warn("Resource allocation not available")
+            Logger.warning("Resource allocation not available")
         end
 
         {:ok, %{results: results, coordination_id: coord_id}}

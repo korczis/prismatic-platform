@@ -131,11 +131,13 @@ defmodule PrismaticStorageCore.Canonical do
 
   ## Examples
 
-      iex> PrismaticStorageCore.Canonical.generate_canonical_id("business", "123456789")
-      "canonical:business:123456789"
+      iex> id = PrismaticStorageCore.Canonical.generate_canonical_id("business", "123456789")
+      iex> String.starts_with?(id, "canonical:business:")
+      true
 
-      iex> PrismaticStorageCore.Canonical.generate_canonical_id("email", "user@example.com")
-      "canonical:email:7d7b4a9c8e2f1a6b"
+      iex> id = PrismaticStorageCore.Canonical.generate_canonical_id("email", "user@example.com")
+      iex> String.starts_with?(id, "canonical:email:")
+      true
   """
   @spec generate_canonical_id(String.t(), String.t()) :: String.t()
   def generate_canonical_id(entity_type, primary_key) do

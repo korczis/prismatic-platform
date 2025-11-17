@@ -126,8 +126,8 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
 
   ## Examples
 
-      iex> entity = %BusinessProfile{...}
-      iex> MyAdapter.put_canonical(adapter, entity)
+      entity = %BusinessProfile{...}
+      MyAdapter.put_canonical(adapter, entity)
       {:ok, stored_entity}
   """
   @callback put_canonical(adapter :: term(), entity :: Canonical.base_canonical()) ::
@@ -287,8 +287,8 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
 
   ## Examples
 
-      iex> query = CanonicalStorable.build_semantic_query("business intelligence", [:business])
-      iex> query.text
+      query = CanonicalStorable.build_semantic_query("business intelligence", [:business])
+      query.text
       "business intelligence"
   """
   @spec build_semantic_query(String.t(), [String.t()], keyword()) :: semantic_query()

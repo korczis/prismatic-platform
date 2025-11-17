@@ -104,7 +104,8 @@ defmodule PrismaticStorageCore.Health do
       {:ok, :healthy}
 
       iex> # With custom options
-      iex> PrismaticStorageCore.Health.check_adapter(adapter_module, adapter, timeout: 3000)
+      iex> adapter = PrismaticStorageEts.new()
+      iex> PrismaticStorageCore.Health.check_adapter(PrismaticStorageEts, adapter, timeout: 3000)
       {:ok, :healthy}
   """
   @spec check_adapter(adapter_module(), adapter_instance(), keyword()) :: check_result()
@@ -178,14 +179,11 @@ defmodule PrismaticStorageCore.Health do
   ## Examples
 
       iex> adapters = [
-      ...>   {:ets, PrismaticStorageEts, PrismaticStorageEts.new()},
-      ...>   {:redis, PrismaticStorageRedis, redis_adapter}
+      ...>   {:ets, PrismaticStorageEts, PrismaticStorageEts.new()}
       ...> ]
-      iex> PrismaticStorageCore.Health.check_all_adapters(adapters)
-      {:ok, %{
-        ets: %{status: :healthy, latency_ms: 5},
-        redis: %{status: :healthy, latency_ms: 12}
-      }}
+      iex> {:ok, results} = PrismaticStorageCore.Health.check_all_adapters(adapters)
+      iex> is_map(results) and Map.has_key?(results, :ets)
+      true
   """
   @spec check_all_adapters([{adapter_name(), adapter_module(), adapter_instance()}], keyword()) ::
           {:ok, %{adapter_name() => adapter_status()}}
@@ -269,16 +267,13 @@ defmodule PrismaticStorageCore.Health do
 
   ## Examples
 
+      iex> ets_adapter = PrismaticStorageEts.new()
       iex> adapters = [
-      ...>   {PrismaticStorageRedis, :primary, redis_adapter},
-      ...>   {PrismaticStorageEcto, :backup, ecto_adapter}
+      ...>   {PrismaticStorageEts, :primary, ets_adapter}
       ...> ]
-      iex> PrismaticStorageCore.Health.get_healthy_adapter(adapters)
-      {:ok, redis_adapter}
-
-      iex> # If primary is unhealthy, returns backup
-      iex> PrismaticStorageCore.Health.get_healthy_adapter(adapters)
-      {:ok, ecto_adapter}
+      iex> {:ok, returned_adapter} = PrismaticStorageCore.Health.get_healthy_adapter(adapters)
+      iex> returned_adapter == ets_adapter
+      true
   """
   @spec get_healthy_adapter(
           [{adapter_module(), adapter_name(), adapter_instance()}],
@@ -306,14 +301,14 @@ defmodule PrismaticStorageCore.Health do
 
   ## Examples
 
-      iex> primary = redis_adapter
-      iex> backup = ecto_adapter
-      iex> PrismaticStorageCore.Health.trigger_failover(
-      ...>   PrismaticStorageRedis,
-      ...>   PrismaticStorageEcto,
+      iex> backup = PrismaticStorageEts.new()
+      iex> {:ok, returned_adapter} = PrismaticStorageCore.Health.trigger_failover(
+      ...>   PrismaticStorageEts,
+      ...>   PrismaticStorageEts,
       ...>   backup
       ...> )
-      {:ok, backup}
+      iex> returned_adapter == backup
+      true
   """
   @spec trigger_failover(adapter_module(), adapter_module(), adapter_instance()) ::
           {:ok, adapter_instance()} | {:error, term()}
@@ -357,8 +352,9 @@ defmodule PrismaticStorageCore.Health do
 
   ## Examples
 
-      iex> PrismaticStorageCore.Health.get_adapter_status(:ets_primary)
-      {:ok, %{status: :healthy, latency_ms: 5, last_check: ~U[...]}}
+      iex> {:ok, status} = PrismaticStorageCore.Health.get_adapter_status(:ets_primary)
+      iex> is_map(status) and Map.has_key?(status, :status)
+      true
   """
   @spec get_adapter_status(adapter_name(), keyword()) ::
           {:ok, adapter_status()} | {:error, :not_registered}

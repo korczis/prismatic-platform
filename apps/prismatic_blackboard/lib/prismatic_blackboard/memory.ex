@@ -375,7 +375,7 @@ defmodule PrismaticBlackboard.Memory do
     :ets.delete_all_objects(:blackboard_pattern)
     :ets.delete_all_objects(:blackboard_stats)
 
-    Logger.warn("Blackboard Memory: All tiers cleared")
+    Logger.warning("Blackboard Memory: All tiers cleared")
 
     {:reply, :ok, state}
   end

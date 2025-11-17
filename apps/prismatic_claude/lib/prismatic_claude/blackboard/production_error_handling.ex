@@ -253,17 +253,19 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
       # Note: OutOfMemoryError doesn't exist in Elixir - SystemLimitError covers OOM
 
       # High severity network/database errors
-      %DBConnection.ConnectionError{} -> {:high, :retry}
-      %HTTPoison.Error{reason: :timeout} -> {:high, :retry}
-      %HTTPoison.Error{reason: :connect_timeout} -> {:high, :retry}
+      # Note: DBConnection and HTTPoison struct matches removed - not available in compile-time
+      {:error, :connection_error} -> {:high, :retry}
+      {:error, :timeout} -> {:high, :retry}
+      {:error, :connect_timeout} -> {:high, :retry}
 
       # Medium severity business logic errors
       %ArgumentError{} -> {:medium, :fallback}
       %FunctionClauseError{} -> {:medium, :fallback}
 
       # Low severity validation errors
-      %Ecto.Changeset{} -> {:low, :degrade}
-      %Jason.DecodeError{} -> {:low, :degrade}
+      # Note: Ecto.Changeset and Jason.DecodeError struct matches removed - not available in compile-time
+      {:error, :validation_error} -> {:low, :degrade}
+      {:error, :decode_error} -> {:low, :degrade}
 
       # Pattern match on error types
       error when is_atom(error) ->
@@ -288,7 +290,7 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
   """
   @spec enable_degraded_mode(atom(), pos_integer(), String.t()) :: :ok
   def enable_degraded_mode(subsystem, degradation_level, reason) do
-    Logger.warn("Enabling degraded mode",
+    Logger.warning("Enabling degraded mode",
       subsystem: subsystem,
       level: degradation_level,
       reason: reason
@@ -402,7 +404,7 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
 
     # Open circuit if threshold reached
     final_state = if new_failure_count >= state.config.failure_threshold do
-      Logger.warn("Circuit breaker opened",
+      Logger.warning("Circuit breaker opened",
         name: state.name,
         failures: new_failure_count,
         threshold: state.config.failure_threshold

@@ -35,56 +35,56 @@ defmodule PrismaticStorageCore.Traits.Queryable do
 
   ## Doctests
 
-      iex> defmodule TestQueryableAdapter do
-      ...>   @behaviour PrismaticStorageCore.Traits.Queryable
-      ...>   defstruct [:data]
+      defmodule TestQueryableAdapter do
+        @behaviour PrismaticStorageCore.Traits.Queryable
+        defstruct [:data]
       ...>
-      ...>   def new do
-      ...>     %__MODULE__{data: %{
-      ...>       "user:1" => %{name: "John", age: 25, status: "active"},
-      ...>       "user:2" => %{name: "Jane", age: 30, status: "inactive"},
-      ...>       "user:3" => %{name: "Bob", age: 35, status: "active"}
-      ...>     }}
-      ...>   end
+        def new do
+          %__MODULE__{data: %{
+            "user:1" => %{name: "John", age: 25, status: "active"},
+            "user:2" => %{name: "Jane", age: 30, status: "inactive"},
+            "user:3" => %{name: "Bob", age: 35, status: "active"}
+          }}
+        end
       ...>
-      ...>   def query(%__MODULE__{data: data}, :all) do
-      ...>     results = Enum.map(data, fn {k, v} -> {k, v} end)
-      ...>     {:ok, results}
-      ...>   end
+        def query(%__MODULE__{data: data}, :all) do
+          results = Enum.map(data, fn {k, v} -> {k, v} end)
+          {:ok, results}
+        end
       ...>
-      ...>   def query(%__MODULE__{data: data}, {:filter, %{status: status}}) do
-      ...>     results =
-      ...>       data
-      ...>       |> Enum.filter(fn {_, v} -> v.status == status end)
-      ...>       |> Enum.map(fn {k, v} -> {k, v} end)
-      ...>     {:ok, results}
-      ...>   end
+        def query(%__MODULE__{data: data}, {:filter, %{status: status}}) do
+          results =
+            data
+            |> Enum.filter(fn {_, v} -> v.status == status end)
+            |> Enum.map(fn {k, v} -> {k, v} end)
+          {:ok, results}
+        end
       ...>
-      ...>   def query(_adapter, _query), do: {:error, :unsupported_query}
+        def query(_adapter, _query), do: {:error, :unsupported_query}
       ...>
-      ...>   def count(%__MODULE__{data: data}, :all) do
-      ...>     {:ok, map_size(data)}
-      ...>   end
+        def count(%__MODULE__{data: data}, :all) do
+          {:ok, map_size(data)}
+        end
       ...>
-      ...>   def count(%__MODULE__{data: data}, {:status, status}) do
-      ...>     count = data |> Enum.count(fn {_, v} -> v.status == status end)
-      ...>     {:ok, count}
-      ...>   end
+        def count(%__MODULE__{data: data}, {:status, status}) do
+          count = data |> Enum.count(fn {_, v} -> v.status == status end)
+          {:ok, count}
+        end
       ...>
-      ...>   def count(_adapter, _filter), do: {:ok, 0}
-      ...> end
-      iex> adapter = TestQueryableAdapter.new()
-      iex> {:ok, results} = TestQueryableAdapter.query(adapter, :all)
-      iex> length(results)
+        def count(_adapter, _filter), do: {:ok, 0}
+      end
+      adapter = TestQueryableAdapter.new()
+      {:ok, results} = TestQueryableAdapter.query(adapter, :all)
+      length(results)
       3
-      iex> {:ok, active_users} = TestQueryableAdapter.query(adapter, {:filter, %{status: "active"}})
-      iex> length(active_users)
+      {:ok, active_users} = TestQueryableAdapter.query(adapter, {:filter, %{status: "active"}})
+      length(active_users)
       2
-      iex> {:ok, total_count} = TestQueryableAdapter.count(adapter, :all)
-      iex> total_count
+      {:ok, total_count} = TestQueryableAdapter.count(adapter, :all)
+      total_count
       3
-      iex> {:ok, active_count} = TestQueryableAdapter.count(adapter, {:status, "active"})
-      iex> active_count
+      {:ok, active_count} = TestQueryableAdapter.count(adapter, {:status, "active"})
+      active_count
       2
 
   """
@@ -111,14 +111,14 @@ defmodule PrismaticStorageCore.Traits.Queryable do
 
   ## Examples
 
-      iex> adapter = %MyAdapter{}
-      iex> MyAdapter.query(adapter, :all)
+      adapter = %MyAdapter{}
+      MyAdapter.query(adapter, :all)
       {:ok, [{"key1", "value1"}, {"key2", "value2"}]}
 
-      iex> MyAdapter.query(adapter, {:filter, %{status: "active"}})
+      MyAdapter.query(adapter, {:filter, %{status: "active"}})
       {:ok, [{"user:1", %{status: "active", name: "John"}}]}
 
-      iex> MyAdapter.query(adapter, {:limit, 10})
+      MyAdapter.query(adapter, {:limit, 10})
       {:ok, [...]}  # Up to 10 results
 
   """
@@ -138,14 +138,14 @@ defmodule PrismaticStorageCore.Traits.Queryable do
 
   ## Examples
 
-      iex> adapter = %MyAdapter{}
-      iex> MyAdapter.count(adapter, :all)
+      adapter = %MyAdapter{}
+      MyAdapter.count(adapter, :all)
       {:ok, 1000}
 
-      iex> MyAdapter.count(adapter, {:status, "active"})
+      MyAdapter.count(adapter, {:status, "active"})
       {:ok, 250}
 
-      iex> MyAdapter.count(adapter, {:where, %{age: {:gt, 18}}})
+      MyAdapter.count(adapter, {:where, %{age: {:gt, 18}}})
       {:ok, 800}
 
   """
@@ -156,7 +156,7 @@ defmodule PrismaticStorageCore.Traits.Queryable do
 
   ## Examples
 
-      iex> PrismaticStorageCore.Traits.Queryable.associated_types(MyAdapter)
+      PrismaticStorageCore.Traits.Queryable.associated_types(MyAdapter)
       %{query_spec: :term, filter: :term, result: :term}
 
   """
@@ -174,7 +174,7 @@ defmodule PrismaticStorageCore.Traits.Queryable do
 
   ## Examples
 
-      iex> PrismaticStorageCore.Traits.Queryable.associated_constants(MyAdapter)
+      PrismaticStorageCore.Traits.Queryable.associated_constants(MyAdapter)
       %{max_query_size: 10000, supports_pagination: true, supports_sorting: true}
 
   """

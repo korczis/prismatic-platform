@@ -546,7 +546,7 @@ defmodule PrismaticBlackboard.Telemetry do
   end
 
   defp handle_error_event(event, measurements, metadata, _config) do
-    Logger.warn("Error event",
+    Logger.warning("Error event",
       event: event,
       measurements: measurements,
       metadata: metadata

@@ -364,7 +364,6 @@ defmodule PrismaticBlackboard.Query.Builder do
   @spec within_hours(t(), non_neg_integer()) :: t()
   def within_hours(%Builder{} = builder, hours) when is_integer(hours) and hours > 0 do
     cutoff = DateTime.utc_now() |> DateTime.add(-hours * 3600, :second)
-    temporal_filter = {:since, cutoff}
     %{builder | temporal_filters: Map.put(builder.temporal_filters, :since, cutoff)}
   end
 
@@ -580,8 +579,12 @@ defmodule PrismaticBlackboard.Query.Builder do
     # Validate temporal filters
     errors =
       case {builder.temporal_filters[:since], builder.temporal_filters[:until]} do
-        {%DateTime{} = since, %DateTime{} = until} when since > until ->
-          ["SINCE date must be before UNTIL date" | errors]
+        {%DateTime{} = since, %DateTime{} = until} ->
+          if DateTime.compare(since, until) == :gt do
+            ["SINCE date must be before UNTIL date" | errors]
+          else
+            errors
+          end
 
         _ ->
           errors

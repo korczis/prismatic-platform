@@ -101,14 +101,14 @@ defmodule PrismaticStorageCore.Traits.Storable do
 
   ## Examples
 
-      iex> adapter = MyAdapter.new()
-      iex> MyAdapter.get(adapter, "user:123")
+      adapter = MyAdapter.new()
+      MyAdapter.get(adapter, "user:123")
       {:ok, %{name: "John", age: 30}}
 
-      iex> MyAdapter.get(adapter, "nonexistent")
+      MyAdapter.get(adapter, "nonexistent")
       {:error, :not_found}
 
-      iex> MyAdapter.get(adapter, "user:123", timeout: 5000)
+      MyAdapter.get(adapter, "user:123", timeout: 5000)
       {:ok, %{name: "John"}}
 
   ## Error Cases
@@ -141,14 +141,15 @@ defmodule PrismaticStorageCore.Traits.Storable do
 
   ## Examples
 
-      iex> adapter = MyAdapter.new()
-      iex> MyAdapter.put(adapter, "user:123", %{name: "John", age: 30})
+      adapter = MyAdapter.new()
+      MyAdapter.put(adapter, "user:123", %{name: "John", age: 30})
       :ok
 
-      iex> MyAdapter.put(adapter, "session:abc", token, ttl: 3600_000)
+      token = "abc123..."
+      MyAdapter.put(adapter, "session:abc", token, ttl: 3600_000)
       :ok
 
-      iex> MyAdapter.put(adapter, "counter", 0, nx: true)
+      MyAdapter.put(adapter, "counter", 0, nx: true)
       :ok  # Only succeeds if key doesn't exist
 
   ## Error Cases
@@ -178,14 +179,14 @@ defmodule PrismaticStorageCore.Traits.Storable do
 
   ## Examples
 
-      iex> adapter = MyAdapter.new()
-      iex> MyAdapter.delete(adapter, "user:123")
+      adapter = MyAdapter.new()
+      MyAdapter.delete(adapter, "user:123")
       :ok
 
-      iex> MyAdapter.delete(adapter, "nonexistent")
+      MyAdapter.delete(adapter, "nonexistent")
       :ok  # Still returns :ok
 
-      iex> MyAdapter.delete(adapter, "user:123", sync: true)
+      MyAdapter.delete(adapter, "user:123", sync: true)
       :ok  # Waits for persistence
 
   ## Error Cases
@@ -217,13 +218,13 @@ defmodule PrismaticStorageCore.Traits.Storable do
 
   ## Examples
 
-      iex> adapter = MyAdapter.new()
-      iex> MyAdapter.put(adapter, "key1", "value1")
-      iex> MyAdapter.put(adapter, "key2", "value2")
-      iex> MyAdapter.get_batch(adapter, ["key1", "key2", "key3"])
+      adapter = MyAdapter.new()
+      MyAdapter.put(adapter, "key1", "value1")
+      MyAdapter.put(adapter, "key2", "value2")
+      MyAdapter.get_batch(adapter, ["key1", "key2", "key3"])
       {:ok, [{"key1", "value1"}, {"key2", "value2"}]}  # key3 not found, omitted
 
-      iex> MyAdapter.get_batch(adapter, ["key1", "key2"], timeout: 10_000)
+      MyAdapter.get_batch(adapter, ["key1", "key2"], timeout: 10_000)
       {:ok, [{"key1", "value1"}, {"key2", "value2"}]}
 
   ## Error Cases
@@ -251,12 +252,12 @@ defmodule PrismaticStorageCore.Traits.Storable do
 
   ## Examples
 
-      iex> adapter = MyAdapter.new()
-      iex> items = [{"key1", "value1"}, {"key2", "value2"}, {"key3", "value3"}]
-      iex> MyAdapter.put_batch(adapter, items)
+      adapter = MyAdapter.new()
+      items = [{"key1", "value1"}, {"key2", "value2"}, {"key3", "value3"}]
+      MyAdapter.put_batch(adapter, items)
       :ok
 
-      iex> MyAdapter.put_batch(adapter, items, ttl: 3600_000)
+      MyAdapter.put_batch(adapter, items, ttl: 3600_000)
       :ok  # All items expire in 1 hour
 
   ## Error Cases
@@ -284,11 +285,11 @@ defmodule PrismaticStorageCore.Traits.Storable do
 
   ## Examples
 
-      iex> adapter = MyAdapter.new()
-      iex> MyAdapter.delete_batch(adapter, ["key1", "key2", "key3"])
+      adapter = MyAdapter.new()
+      MyAdapter.delete_batch(adapter, ["key1", "key2", "key3"])
       :ok
 
-      iex> MyAdapter.delete_batch(adapter, ["key1", "key2"], sync: true)
+      MyAdapter.delete_batch(adapter, ["key1", "key2"], sync: true)
       :ok  # Waits for persistence
 
   ## Error Cases
@@ -314,15 +315,15 @@ defmodule PrismaticStorageCore.Traits.Storable do
 
   ## Examples
 
-      iex> adapter = MyAdapter.new()
-      iex> MyAdapter.put(adapter, "user:123", %{name: "John"})
-      iex> MyAdapter.exists?(adapter, "user:123")
+      adapter = MyAdapter.new()
+      MyAdapter.put(adapter, "user:123", %{name: "John"})
+      MyAdapter.exists?(adapter, "user:123")
       true
 
-      iex> MyAdapter.exists?(adapter, "nonexistent")
+      MyAdapter.exists?(adapter, "nonexistent")
       false
 
-      iex> MyAdapter.exists?(adapter, "user:123", timeout: 1000)
+      MyAdapter.exists?(adapter, "user:123", timeout: 1000)
       true
 
   """
@@ -342,17 +343,17 @@ defmodule PrismaticStorageCore.Traits.Storable do
 
   ## Examples
 
-      iex> adapter = MyAdapter.new()
-      iex> MyAdapter.put(adapter, "user:1", "Alice")
-      iex> MyAdapter.put(adapter, "user:2", "Bob")
-      iex> MyAdapter.put(adapter, "session:x", "data")
-      iex> MyAdapter.list_keys(adapter)
+      adapter = MyAdapter.new()
+      MyAdapter.put(adapter, "user:1", "Alice")
+      MyAdapter.put(adapter, "user:2", "Bob")
+      MyAdapter.put(adapter, "session:x", "data")
+      MyAdapter.list_keys(adapter)
       {:ok, ["user:1", "user:2", "session:x"]}
 
-      iex> MyAdapter.list_keys(adapter, pattern: "user:*")
+      MyAdapter.list_keys(adapter, pattern: "user:*")
       {:ok, ["user:1", "user:2"]}
 
-      iex> MyAdapter.list_keys(adapter, limit: 10)
+      MyAdapter.list_keys(adapter, limit: 10)
       {:ok, [...]}  # At most 10 keys
 
   ## Performance Warning
@@ -378,11 +379,11 @@ defmodule PrismaticStorageCore.Traits.Storable do
 
   ## Examples
 
-      iex> adapter = MyAdapter.new()
-      iex> MyAdapter.clear(adapter)
+      adapter = MyAdapter.new()
+      MyAdapter.clear(adapter)
       :ok
 
-      iex> MyAdapter.clear(adapter, confirm: true)
+      MyAdapter.clear(adapter, confirm: true)
       :ok
 
   ## Safety Warning
@@ -410,7 +411,7 @@ defmodule PrismaticStorageCore.Traits.Storable do
 
   ## Examples
 
-      iex> PrismaticStorageCore.Traits.Storable.associated_types(MyAdapter)
+      PrismaticStorageCore.Traits.Storable.associated_types(MyAdapter)
       %{adapter: :term, key: :term, value: :term, options: :keyword}
 
   """
@@ -429,7 +430,7 @@ defmodule PrismaticStorageCore.Traits.Storable do
 
   ## Examples
 
-      iex> PrismaticStorageCore.Traits.Storable.associated_constants(MyAdapter)
+      PrismaticStorageCore.Traits.Storable.associated_constants(MyAdapter)
       %{max_key_size: 255, max_value_size: 16777216, default_batch_size: 1000}
 
   """

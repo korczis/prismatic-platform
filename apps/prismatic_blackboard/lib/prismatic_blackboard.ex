@@ -281,7 +281,7 @@ defmodule PrismaticBlackboard do
   """
   @spec enable_degraded_mode(blackboard_pid(), String.t()) :: :ok
   def enable_degraded_mode(blackboard, reason) do
-    ProductionErrorHandling.enable_degraded_mode(blackboard, 2, reason)
+    ProductionErrorHandling.enable_degraded_mode(blackboard, reason)
   end
 
   @doc """
