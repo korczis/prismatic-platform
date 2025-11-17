@@ -111,6 +111,32 @@ defmodule Prismatic.Mycelium.Emergence do
       min_participants: 1,
       detection_window: 300_000,  # 5 minutes
       stability_requirement: 150_000
+    },
+
+    # Investigation patterns (NEW)
+    swarm_intelligence: %{
+      threshold: 0.75,
+      min_participants: 3,
+      detection_window: 60_000,  # 1 minute
+      stability_requirement: 30_000
+    },
+    knowledge_cascade: %{
+      threshold: 0.7,
+      min_participants: 2,
+      detection_window: 45_000,
+      stability_requirement: 20_000
+    },
+    entity_clustering: %{
+      threshold: 0.65,
+      min_participants: 2,
+      detection_window: 90_000,  # 1.5 minutes
+      stability_requirement: 45_000
+    },
+    network_mapping: %{
+      threshold: 0.8,
+      min_participants: 3,
+      detection_window: 120_000,  # 2 minutes
+      stability_requirement: 60_000
     }
   }
 
@@ -123,7 +149,12 @@ defmodule Prismatic.Mycelium.Emergence do
     automatic_load_balancing: :enhance_balancing,
     network_plasticity: :support_adaptation,
     failure_recovery: :accelerate_recovery,
-    learning_adaptation: :capture_learning
+    learning_adaptation: :capture_learning,
+    # Investigation response strategies (NEW)
+    swarm_intelligence: :amplify_investigation_swarm,
+    knowledge_cascade: :accelerate_information_flow,
+    entity_clustering: :strengthen_entity_connections,
+    network_mapping: :enhance_graph_inference
   }
 
   ## Client API
@@ -304,6 +335,15 @@ defmodule Prismatic.Mycelium.Emergence do
         detect_failure_recovery(state.network_observations, config)
       :learning_adaptation ->
         detect_learning_adaptation(state.network_observations, config)
+      # Investigation pattern detection (NEW)
+      :swarm_intelligence ->
+        detect_swarm_intelligence(state.network_observations, config)
+      :knowledge_cascade ->
+        detect_knowledge_cascade(state.network_observations, config)
+      :entity_clustering ->
+        detect_entity_clustering(state.network_observations, config)
+      :network_mapping ->
+        detect_network_mapping(state.network_observations, config)
       _ ->
         :not_detected
     end
@@ -661,6 +701,186 @@ defmodule Prismatic.Mycelium.Emergence do
 
   defp identify_clusters(interactions) do
     Map.get(interactions, :identified_clusters, [])
+  end
+
+  ## Investigation Pattern Detection Algorithms (NEW)
+
+  defp detect_swarm_intelligence(observations, config) do
+    # Detect multiple agents collaborating on investigation
+    agent_interactions = observations.agent_interactions || %{}
+
+    multi_agent_coordination = measure_multi_agent_coordination(agent_interactions)
+    investigation_progress = measure_investigation_progress(agent_interactions)
+    data_sharing_rate = measure_data_sharing_rate(agent_interactions)
+
+    overall_score = (multi_agent_coordination * 0.4) +
+                   (investigation_progress * 0.3) +
+                   (data_sharing_rate * 0.3)
+
+    if overall_score >= config.threshold do
+      {:detected, %{
+        type: :swarm_intelligence,
+        score: overall_score,
+        coordination_level: multi_agent_coordination,
+        progress_rate: investigation_progress,
+        data_sharing: data_sharing_rate,
+        participants: extract_investigation_agents(agent_interactions),
+        detected_at: DateTime.utc_now(),
+        confidence: calculate_confidence(overall_score, config.threshold)
+      }}
+    else
+      :not_detected
+    end
+  end
+
+  defp detect_knowledge_cascade(observations, config) do
+    # Detect rapid information flow through agent network
+    agent_interactions = observations.agent_interactions || %{}
+
+    information_velocity = measure_information_velocity(agent_interactions)
+    cascade_breadth = measure_cascade_breadth(agent_interactions)
+    knowledge_accumulation = measure_knowledge_accumulation(agent_interactions)
+
+    overall_score = (information_velocity * 0.5) +
+                   (cascade_breadth * 0.3) +
+                   (knowledge_accumulation * 0.2)
+
+    if overall_score >= config.threshold do
+      {:detected, %{
+        type: :knowledge_cascade,
+        score: overall_score,
+        velocity: information_velocity,
+        breadth: cascade_breadth,
+        accumulation: knowledge_accumulation,
+        cascade_path: extract_cascade_path(agent_interactions),
+        detected_at: DateTime.utc_now(),
+        confidence: calculate_confidence(overall_score, config.threshold)
+      }}
+    else
+      :not_detected
+    end
+  end
+
+  defp detect_entity_clustering(observations, config) do
+    # Detect related entities being discovered
+    agent_interactions = observations.agent_interactions || %{}
+
+    entity_correlation = measure_entity_correlation(agent_interactions)
+    cluster_density = measure_cluster_density(agent_interactions)
+    relationship_strength = measure_relationship_strength(agent_interactions)
+
+    overall_score = (entity_correlation * 0.4) +
+                   (cluster_density * 0.3) +
+                   (relationship_strength * 0.3)
+
+    if overall_score >= config.threshold do
+      {:detected, %{
+        type: :entity_clustering,
+        score: overall_score,
+        correlation: entity_correlation,
+        density: cluster_density,
+        relationship_strength: relationship_strength,
+        discovered_entities: extract_discovered_entities(agent_interactions),
+        detected_at: DateTime.utc_now(),
+        confidence: calculate_confidence(overall_score, config.threshold)
+      }}
+    else
+      :not_detected
+    end
+  end
+
+  defp detect_network_mapping(observations, config) do
+    # Detect relationship graph forming
+    agent_interactions = observations.agent_interactions || %{}
+
+    graph_completeness = measure_graph_completeness(agent_interactions)
+    connection_strength = measure_connection_strength(agent_interactions)
+    network_coherence = measure_network_coherence(agent_interactions)
+
+    overall_score = (graph_completeness * 0.4) +
+                   (connection_strength * 0.3) +
+                   (network_coherence * 0.3)
+
+    if overall_score >= config.threshold do
+      {:detected, %{
+        type: :network_mapping,
+        score: overall_score,
+        completeness: graph_completeness,
+        connection_strength: connection_strength,
+        coherence: network_coherence,
+        network_nodes: extract_network_nodes(agent_interactions),
+        detected_at: DateTime.utc_now(),
+        confidence: calculate_confidence(overall_score, config.threshold)
+      }}
+    else
+      :not_detected
+    end
+  end
+
+  ## Investigation Pattern Helper Functions
+
+  defp measure_multi_agent_coordination(interactions) do
+    Map.get(interactions, :multi_agent_coordination, 0.5)
+  end
+
+  defp measure_investigation_progress(interactions) do
+    Map.get(interactions, :investigation_progress, 0.5)
+  end
+
+  defp measure_data_sharing_rate(interactions) do
+    Map.get(interactions, :data_sharing_rate, 0.5)
+  end
+
+  defp extract_investigation_agents(interactions) do
+    Map.get(interactions, :investigation_agents, [])
+  end
+
+  defp measure_information_velocity(interactions) do
+    Map.get(interactions, :information_velocity, 0.5)
+  end
+
+  defp measure_cascade_breadth(interactions) do
+    Map.get(interactions, :cascade_breadth, 0.5)
+  end
+
+  defp measure_knowledge_accumulation(interactions) do
+    Map.get(interactions, :knowledge_accumulation, 0.5)
+  end
+
+  defp extract_cascade_path(interactions) do
+    Map.get(interactions, :cascade_path, [])
+  end
+
+  defp measure_entity_correlation(interactions) do
+    Map.get(interactions, :entity_correlation, 0.5)
+  end
+
+  defp measure_cluster_density(interactions) do
+    Map.get(interactions, :cluster_density, 0.5)
+  end
+
+  defp measure_relationship_strength(interactions) do
+    Map.get(interactions, :relationship_strength, 0.5)
+  end
+
+  defp extract_discovered_entities(interactions) do
+    Map.get(interactions, :discovered_entities, [])
+  end
+
+  defp measure_graph_completeness(interactions) do
+    Map.get(interactions, :graph_completeness, 0.5)
+  end
+
+  defp measure_connection_strength(interactions) do
+    Map.get(interactions, :connection_strength, 0.5)
+  end
+
+  defp measure_network_coherence(interactions) do
+    Map.get(interactions, :network_coherence, 0.5)
+  end
+
+  defp extract_network_nodes(interactions) do
+    Map.get(interactions, :network_nodes, [])
   end
 
   ## Data Collection Functions
