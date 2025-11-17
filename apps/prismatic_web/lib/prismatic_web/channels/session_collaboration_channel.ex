@@ -1,0 +1,555 @@
+defmodule PrismaticWeb.SessionCollaborationChannel do
+  @moduledoc """
+  Phoenix Channel for real-time collaborative session editing.
+
+  Handles WebSocket communication for multi-user session context development with
+  sub-100ms latency, live cursor tracking, collaborative decision making, and
+  intelligent conflict resolution.
+
+  ## Channel Events
+
+  ### Inbound (Client → Server)
+
+  - `"session:join"` - Join collaboration session
+  - `"session:edit"` - Session content changes from user
+  - `"cursor:move"` - Cursor position updates
+  - `"decision:propose"` - Propose new decision
+  - `"decision:vote"` - Vote on existing decision
+  - `"annotation:add"` - Add comment/annotation
+  - `"lock:request"` - Request exclusive edit lock on section
+  - `"lock:release"` - Release edit lock
+
+  ### Outbound (Server → Client)
+
+  - `"session:updated"` - Session content updated by other user
+  - `"cursor:moved"` - Other user cursor position changed
+  - `"decision:proposed"` - New decision proposed
+  - `"decision:voted"` - Vote cast on decision
+  - `"decision:finalized"` - Decision reached consensus
+  - `"annotation:added"` - New annotation added
+  - `"lock:granted"` - Edit lock granted
+  - `"lock:denied"` - Edit lock denied
+  - `"conflict:detected"` - Merge conflict detected
+  - `"user:joined"` - User joined collaboration
+  - `"user:left"` - User left collaboration
+
+  ## Usage
+
+      # Client-side JavaScript
+      channel = socket.channel("session_collaboration:session-123", {})
+
+      channel.join()
+        .receive("ok", resp => { console.log("Joined successfully", resp) })
+        .receive("error", resp => { console.log("Unable to join", resp) })
+
+      // Send edit
+      channel.push("session:edit", {
+        content: "updated content",
+        cursor_position: 150,
+        edit_type: "insert"
+      })
+
+      // Listen for updates
+      channel.on("session:updated", payload => {
+        updateSessionContent(payload.content)
+      })
+
+  ## Performance
+
+  - Sub-100ms event broadcasting
+  - Efficient diffing for large content
+  - Smart throttling for cursor events
+  - Conflict detection and resolution
+  """
+
+  use PrismaticWeb, :channel
+
+  alias Phoenix.PubSub
+  alias Phoenix.Presence
+  alias PrismaticIrPvm.Schemas.SessionCollaboration
+  alias PrismaticClaude.SessionContext.{SyncEngine, CollaborativeDecisions}
+
+  require Logger
+
+  @doc """
+  Join a session collaboration channel.
+
+  Adds user to collaboration, initializes presence tracking, and sends
+  current session state.
+  """
+  def join("session_collaboration:" <> session_id, payload, socket) do
+    user_id = payload["user_id"] || generate_user_id()
+    user_name = payload["user_name"] || "User #{String.slice(user_id, 0, 8)}"
+
+    case SessionCollaboration.get_by_session_id(session_id) do
+      {:ok, collaboration} ->
+        # Add user to collaboration
+        {:ok, updated_collaboration} = SessionCollaboration.add_participant(session_id, %{
+          user_id: user_id,
+          name: user_name,
+          joined_at: DateTime.utc_now()
+        })
+
+        # Track presence
+        presence_data = %{
+          user_id: user_id,
+          name: user_name,
+          joined_at: DateTime.utc_now(),
+          cursor_position: nil,
+          active_section: nil
+        }
+
+        send(self(), :after_join)
+
+        socket =
+          socket
+          |> assign(:session_id, session_id)
+          |> assign(:user_id, user_id)
+          |> assign(:user_name, user_name)
+
+        # Subscribe to session events
+        PubSub.subscribe(PrismaticWeb.PubSub, "session_collab:#{session_id}")
+
+        # Track presence
+        Presence.track(socket, user_id, presence_data)
+
+        # Send current state
+        collaboration_state = %{
+          session_id: session_id,
+          content: updated_collaboration.content,
+          participants: updated_collaboration.participants,
+          decisions: updated_collaboration.decisions,
+          annotations: updated_collaboration.annotations,
+          locks: updated_collaboration.locks,
+          version: updated_collaboration.version
+        }
+
+        {:ok, collaboration_state, socket}
+
+      {:error, :not_found} ->
+        # Create new collaboration
+        {:ok, collaboration} = SessionCollaboration.create_collaboration(%{
+          session_id: session_id,
+          status: :active,
+          participants: [%{
+            user_id: user_id,
+            name: user_name,
+            joined_at: DateTime.utc_now()
+          }],
+          content: load_session_content(session_id),
+          decisions: [],
+          annotations: [],
+          locks: [],
+          events: []
+        })
+
+        # Track presence
+        presence_data = %{
+          user_id: user_id,
+          name: user_name,
+          joined_at: DateTime.utc_now()
+        }
+
+        send(self(), :after_join)
+
+        socket =
+          socket
+          |> assign(:session_id, session_id)
+          |> assign(:user_id, user_id)
+          |> assign(:user_name, user_name)
+
+        Presence.track(socket, user_id, presence_data)
+
+        collaboration_state = %{
+          session_id: session_id,
+          content: collaboration.content,
+          participants: collaboration.participants,
+          decisions: collaboration.decisions,
+          annotations: collaboration.annotations,
+          locks: collaboration.locks,
+          version: collaboration.version
+        }
+
+        {:ok, collaboration_state, socket}
+
+      {:error, reason} ->
+        Logger.error("[SessionCollaboration] Failed to join session #{session_id}: #{inspect(reason)}")
+        {:error, %{reason: "Unable to join session"}}
+    end
+  end
+
+  def join(_topic, _payload, _socket) do
+    {:error, %{reason: "Invalid channel topic"}}
+  end
+
+  @doc """
+  Handle session content edits from users.
+
+  Processes edit, detects conflicts, applies merge strategies, and broadcasts
+  updates to other participants.
+  """
+  def handle_in("session:edit", %{"content" => content} = payload, socket) do
+    session_id = socket.assigns.session_id
+    user_id = socket.assigns.user_id
+
+    edit_data = %{
+      user_id: user_id,
+      content: content,
+      cursor_position: payload["cursor_position"],
+      edit_type: payload["edit_type"] || "update",
+      timestamp: DateTime.utc_now()
+    }
+
+    case SyncEngine.sync_session_changes(session_id, edit_data) do
+      {:ok, :synced} ->
+        # No conflicts, broadcast update to other users
+        broadcast_from!(socket, "session:updated", %{
+          content: content,
+          user_id: user_id,
+          user_name: socket.assigns.user_name,
+          edit_type: edit_data.edit_type,
+          timestamp: edit_data.timestamp
+        })
+
+        # Record event
+        SessionCollaboration.record_event(session_id, %{
+          type: "session_edit",
+          user_id: user_id,
+          data: edit_data,
+          timestamp: DateTime.utc_now()
+        })
+
+        {:reply, :ok, socket}
+
+      {:conflict, conflict_data} ->
+        # Conflict detected, attempt auto-resolution
+        case SyncEngine.resolve_conflicts(session_id, conflict_data, :auto) do
+          {:ok, resolution} ->
+            # Auto-merge successful
+            broadcast_from!(socket, "session:updated", %{
+              content: resolution.merged_content,
+              user_id: user_id,
+              user_name: socket.assigns.user_name,
+              edit_type: "auto_merged",
+              resolution: resolution
+            })
+
+            {:reply, {:ok, %{merged: true, content: resolution.merged_content}}, socket}
+
+          {:error, :manual_resolution_required} ->
+            # Send conflict to user for manual resolution
+            push(socket, "conflict:detected", %{
+              conflict_id: conflict_data.id,
+              ours: conflict_data.ours,
+              theirs: conflict_data.theirs,
+              base: conflict_data.base,
+              merge_strategies: ["ours", "theirs", "three_way", "manual"]
+            })
+
+            {:reply, {:error, %{conflict: true, conflict_id: conflict_data.id}}, socket}
+        end
+
+      {:error, reason} ->
+        Logger.error("[SessionCollaboration] Sync failed for session #{session_id}: #{inspect(reason)}")
+        {:reply, {:error, %{reason: "Sync failed"}}, socket}
+    end
+  end
+
+  @doc """
+  Handle cursor position updates.
+
+  Broadcasts cursor movements to other users with throttling to maintain performance.
+  """
+  def handle_in("cursor:move", %{"position" => position}, socket) do
+    user_id = socket.assigns.user_id
+    user_name = socket.assigns.user_name
+
+    # Update presence with cursor position
+    Presence.update(socket, user_id, fn presence ->
+      %{presence | cursor_position: position}
+    end)
+
+    # Throttled broadcast (only send every 100ms)
+    if should_broadcast_cursor?(socket) do
+      broadcast_from!(socket, "cursor:moved", %{
+        user_id: user_id,
+        user_name: user_name,
+        position: position
+      })
+
+      # Update throttle timestamp
+      Process.put(:last_cursor_broadcast, System.monotonic_time(:millisecond))
+    end
+
+    {:noreply, socket}
+  end
+
+  @doc """
+  Handle decision proposals.
+
+  Creates new collaborative decisions for team voting.
+  """
+  def handle_in("decision:propose", %{"decision" => decision_data}, socket) do
+    session_id = socket.assigns.session_id
+    user_id = socket.assigns.user_id
+
+    proposal = Map.merge(decision_data, %{
+      "proposed_by" => user_id,
+      "proposed_at" => DateTime.utc_now(),
+      "session_id" => session_id
+    })
+
+    case CollaborativeDecisions.create_decision(session_id, proposal) do
+      {:ok, decision} ->
+        # Broadcast new decision to all participants
+        broadcast!(socket, "decision:proposed", %{
+          decision_id: decision.id,
+          title: decision.title,
+          description: decision.description,
+          type: decision.type,
+          proposed_by: user_id,
+          proposed_by_name: socket.assigns.user_name,
+          voting_type: decision.voting_type
+        })
+
+        {:reply, {:ok, %{decision_id: decision.id}}, socket}
+
+      {:error, reason} ->
+        {:reply, {:error, %{reason: reason}}, socket}
+    end
+  end
+
+  @doc """
+  Handle votes on decisions.
+
+  Processes vote, checks for consensus, and auto-finalizes if criteria met.
+  """
+  def handle_in("decision:vote", %{"decision_id" => decision_id, "vote" => vote}, socket) do
+    session_id = socket.assigns.session_id
+    user_id = socket.assigns.user_id
+
+    case CollaborativeDecisions.cast_vote(session_id, decision_id, user_id, vote) do
+      {:ok, decision} ->
+        # Broadcast vote to all participants
+        broadcast!(socket, "decision:voted", %{
+          decision_id: decision_id,
+          user_id: user_id,
+          user_name: socket.assigns.user_name,
+          vote: vote,
+          votes: decision.votes,
+          consensus_score: decision.consensus_score
+        })
+
+        # Check if decision should be finalized
+        if decision.status == :finalized do
+          broadcast!(socket, "decision:finalized", %{
+            decision_id: decision_id,
+            final_status: decision.final_decision,
+            consensus_score: decision.consensus_score,
+            finalized_at: decision.finalized_at
+          })
+        end
+
+        {:reply, :ok, socket}
+
+      {:error, reason} ->
+        {:reply, {:error, %{reason: reason}}, socket}
+    end
+  end
+
+  @doc """
+  Handle annotation/comment additions.
+
+  Adds comments to specific lines or sections of the session content.
+  """
+  def handle_in("annotation:add", %{"annotation" => annotation_data}, socket) do
+    session_id = socket.assigns.session_id
+    user_id = socket.assigns.user_id
+
+    annotation = Map.merge(annotation_data, %{
+      "user_id" => user_id,
+      "user_name" => socket.assigns.user_name,
+      "created_at" => DateTime.utc_now()
+    })
+
+    case SessionCollaboration.add_annotation(session_id, annotation) do
+      {:ok, _collaboration} ->
+        # Broadcast annotation to all participants
+        broadcast!(socket, "annotation:added", annotation)
+
+        {:reply, :ok, socket}
+
+      {:error, reason} ->
+        {:reply, {:error, %{reason: reason}}, socket}
+    end
+  end
+
+  @doc """
+  Handle section lock requests.
+
+  Grants exclusive edit rights for specific sections to prevent conflicts.
+  """
+  def handle_in("lock:request", %{"section" => section_data}, socket) do
+    session_id = socket.assigns.session_id
+    user_id = socket.assigns.user_id
+
+    lock_request = Map.merge(section_data, %{
+      "user_id" => user_id,
+      "user_name" => socket.assigns.user_name,
+      "requested_at" => DateTime.utc_now(),
+      "expires_at" => DateTime.add(DateTime.utc_now(), 300, :second)  # 5 minute lock
+    })
+
+    case SyncEngine.lock_session_section(session_id, lock_request) do
+      {:ok, lock} ->
+        # Broadcast lock granted
+        broadcast!(socket, "lock:granted", %{
+          lock_id: lock["id"],
+          user_id: user_id,
+          user_name: socket.assigns.user_name,
+          section: lock["section"],
+          expires_at: lock["expires_at"]
+        })
+
+        {:reply, {:ok, %{lock_id: lock["id"], expires_at: lock["expires_at"]}}, socket}
+
+      {:error, :section_locked} ->
+        {:reply, {:error, %{reason: "Section already locked"}}, socket}
+
+      {:error, reason} ->
+        {:reply, {:error, %{reason: reason}}, socket}
+    end
+  end
+
+  @doc """
+  Handle section lock releases.
+
+  Releases exclusive edit locks when user is done editing section.
+  """
+  def handle_in("lock:release", %{"lock_id" => lock_id}, socket) do
+    session_id = socket.assigns.session_id
+    user_id = socket.assigns.user_id
+
+    case SyncEngine.release_lock(session_id, lock_id, user_id) do
+      {:ok, _} ->
+        # Broadcast lock released
+        broadcast!(socket, "lock:released", %{
+          lock_id: lock_id,
+          user_id: user_id,
+          released_at: DateTime.utc_now()
+        })
+
+        {:reply, :ok, socket}
+
+      {:error, reason} ->
+        {:reply, {:error, %{reason: reason}}, socket}
+    end
+  end
+
+  @doc """
+  Handle conflict resolution choices from users.
+
+  Applies chosen resolution strategy and updates session content.
+  """
+  def handle_in("conflict:resolve", %{"conflict_id" => conflict_id, "strategy" => strategy}, socket) do
+    session_id = socket.assigns.session_id
+
+    case SyncEngine.resolve_conflicts(session_id, %{id: conflict_id}, strategy) do
+      {:ok, resolution} ->
+        # Broadcast resolution to all participants
+        broadcast!(socket, "conflict:resolved", %{
+          conflict_id: conflict_id,
+          strategy: strategy,
+          merged_content: resolution.merged_content,
+          resolved_by: socket.assigns.user_id,
+          resolved_at: DateTime.utc_now()
+        })
+
+        {:reply, {:ok, %{merged_content: resolution.merged_content}}, socket}
+
+      {:error, reason} ->
+        {:reply, {:error, %{reason: reason}}, socket}
+    end
+  end
+
+  @doc """
+  Handle after join actions.
+
+  Announces new user to existing participants.
+  """
+  def handle_info(:after_join, socket) do
+    # Get current presence list
+    presences = Presence.list(socket)
+
+    # Broadcast user joined to other participants
+    broadcast_from!(socket, "user:joined", %{
+      user_id: socket.assigns.user_id,
+      user_name: socket.assigns.user_name,
+      joined_at: DateTime.utc_now(),
+      total_participants: map_size(presences)
+    })
+
+    # Send presence list to new user
+    push(socket, "presence:state", presences)
+
+    {:noreply, socket}
+  end
+
+  @doc """
+  Handle presence state changes.
+
+  Forwards presence updates to clients.
+  """
+  def handle_info(%{event: "presence_diff", payload: diff}, socket) do
+    push(socket, "presence:diff", diff)
+    {:noreply, socket}
+  end
+
+  @doc """
+  Handle user disconnections.
+
+  Removes user from collaboration and announces departure.
+  """
+  def terminate(reason, socket) do
+    session_id = socket.assigns[:session_id]
+    user_id = socket.assigns[:user_id]
+
+    if session_id && user_id do
+      # Remove user from collaboration
+      SessionCollaboration.remove_participant(session_id, user_id)
+
+      # Broadcast user left
+      broadcast_from!(socket, "user:left", %{
+        user_id: user_id,
+        left_at: DateTime.utc_now(),
+        reason: reason
+      })
+
+      # Release any locks held by user
+      SyncEngine.release_user_locks(session_id, user_id)
+    end
+
+    :ok
+  end
+
+  # Private helper functions
+
+  defp load_session_content(session_id) do
+    case File.read(".claude/session-context/#{session_id}-session.md") do
+      {:ok, content} -> content
+      {:error, _} -> "# New Session #{session_id}\n\n## Objective\n\n## Actions\n\n"
+    end
+  end
+
+  defp generate_user_id do
+    :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
+  end
+
+  defp should_broadcast_cursor?(socket) do
+    last_broadcast = Process.get(:last_cursor_broadcast, 0)
+    current_time = System.monotonic_time(:millisecond)
+
+    # Throttle to max 10 cursor broadcasts per second (100ms minimum interval)
+    current_time - last_broadcast >= 100
+  end
+end
