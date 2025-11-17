@@ -190,6 +190,7 @@ defmodule Prismatic.Investigations.PhaseExecutor do
     Logger.info("Starting IR analysis phase for run: #{run_id}")
 
     identifier = Map.get(opts, :identifier)
+    identifier_type = Map.get(opts, :identifier_type, :unknown)
 
     reasoning_agents =
       Map.get(opts, :reasoning_agents, [
@@ -204,12 +205,35 @@ defmodule Prismatic.Investigations.PhaseExecutor do
         osint_artifacts: length(osint_results)
       })
 
+      # NEW: Analyze OSINT findings with Detection Engine
+      detection_result =
+        case analyze_with_detection_engine(osint_results, identifier, identifier_type) do
+          {:ok, analysis} ->
+            Logger.info(
+              "Detection Engine analysis complete: #{length(analysis.patterns)} patterns, confidence=#{analysis.overall_confidence}"
+            )
+
+            analysis
+
+          {:error, reason} ->
+            Logger.warning("Detection Engine analysis failed: #{inspect(reason)}, continuing without it")
+            nil
+        end
+
       # Generate reasoning agent responses
       analysis_responses = MockAgents.generate_batch(reasoning_agents, identifier, delay_ms: 150)
 
-      # Create analysis IRResult records
+      # Enhance analysis responses with detection insights if available
+      enhanced_responses =
+        if detection_result do
+          enhance_responses_with_detection(analysis_responses, detection_result)
+        else
+          analysis_responses
+        end
+
+      # Create analysis IRResult records with enhanced data
       analysis_results =
-        Enum.map(analysis_responses, fn response ->
+        Enum.map(enhanced_responses, fn response ->
           case Investigations.create_ir_result(Map.put(response, :run_id, run_id)) do
             {:ok, ir_result} ->
               Logger.info(
@@ -471,5 +495,58 @@ defmodule Prismatic.Investigations.PhaseExecutor do
         Logger.error("Pipeline failed at phase: #{inspect(reason)}")
         error
     end
+  end
+
+  # Private helper functions for Detection Engine integration
+
+  @spec analyze_with_detection_engine(ir_results(), String.t(), atom()) ::
+          {:ok, map()} | {:error, term()}
+  defp analyze_with_detection_engine(osint_results, identifier, identifier_type) do
+    Logger.info("Analyzing #{length(osint_results)} OSINT results with Detection Engine")
+
+    # Convert IRResults to findings format expected by Detection Engine
+    findings =
+      Enum.map(osint_results, fn result ->
+        %{
+          source: result.agent_id,
+          data: result.data,
+          confidence: result.confidence,
+          artifact_type: result.artifact_type
+        }
+      end)
+
+    # Call Detection Engine
+    PrismaticDetectionEngine.analyze_findings(findings,
+      identifier: identifier,
+      identifier_type: identifier_type
+    )
+  end
+
+  @spec enhance_responses_with_detection(list(map()), map()) :: list(map())
+  defp enhance_responses_with_detection(responses, detection_result) do
+    Logger.info("Enhancing #{length(responses)} responses with detection insights")
+
+    Enum.map(responses, fn response ->
+      # Merge detection metadata into response data
+      enhanced_data =
+        Map.merge(response.data || %{}, %{
+          detection_analysis: %{
+            patterns: detection_result.patterns,
+            threat_level: detection_result.threats.level,
+            threat_score: detection_result.threats.overall_risk,
+            quality_score: detection_result.quality.overall_score,
+            overall_confidence: detection_result.overall_confidence
+          }
+        })
+
+      # Update confidence score based on detection analysis
+      adjusted_confidence =
+        (response.confidence * 0.6 + detection_result.overall_confidence * 0.4)
+        |> Float.round(2)
+
+      response
+      |> Map.put(:data, enhanced_data)
+      |> Map.put(:confidence, adjusted_confidence)
+    end)
   end
 end
