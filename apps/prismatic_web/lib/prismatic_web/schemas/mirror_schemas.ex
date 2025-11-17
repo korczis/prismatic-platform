@@ -9,6 +9,7 @@ defmodule PrismaticWeb.Schemas.MirrorSchemas do
     @moduledoc "Mirror echo response schema"
     require OpenApiSpex
 
+    @spec schema() :: OpenApiSpex.Schema.t()
     OpenApiSpex.schema(%{
       title: "MirrorResponse",
       description: "Complete mirror of HTTP request with chaos engineering metadata",
@@ -152,6 +153,7 @@ defmodule PrismaticWeb.Schemas.MirrorSchemas do
     @moduledoc "Mirror error response schema (e.g., chaos drop)"
     require OpenApiSpex
 
+    @spec schema() :: OpenApiSpex.Schema.t()
     OpenApiSpex.schema(%{
       title: "MirrorError",
       description: "Error response from mirror endpoint (e.g., chaos engineering drop)",

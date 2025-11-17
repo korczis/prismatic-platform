@@ -10,8 +10,9 @@ defmodule Prismatic.Mycelium.Supervisor do
   1. **Mycelium Coordinator** - Central coordination engine
   2. **Chemical Signals** - Signal propagation system
   3. **Emergence Detection** - Pattern detection and response
-  4. **Network Health Monitor** - Health monitoring and healing
-  5. **Resource Optimizer** - Dynamic resource allocation
+  4. **Agent Society** - 192-agent coordination and management (NEW)
+  5. **MCP Bridge** - Bidirectional MCP integration (NEW)
+  6. **Resource Optimizer** - Dynamic resource allocation (NEW)
 
   ## Supervision Strategy
 
@@ -50,7 +51,10 @@ defmodule Prismatic.Mycelium.Supervisor do
   @mycelium_processes [
     {Prismatic.Mycelium.Coordinator, []},
     {Prismatic.Mycelium.Signals, []},
-    {Prismatic.Mycelium.Emergence, []}
+    {Prismatic.Mycelium.Emergence, []},
+    {Prismatic.Mycelium.AgentSociety, []},
+    {Prismatic.Mycelium.MCPBridge, []},
+    {Prismatic.Mycelium.ResourceOptimizer, []}
   ]
 
   ## Supervisor API

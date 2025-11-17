@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.AddCustomerIdToSubscriptions do
 
   def change do
     alter table(:subscriptions) do
-      add :customer_id, references(:billing_customers, on_delete: :nilify_all, type: :binary_id)
+      add :customer_id, :binary_id
     end
 
     create index(:subscriptions, [:customer_id])

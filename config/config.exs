@@ -13,6 +13,15 @@ import Config
 # Using simplified mycelial config + modular registries
 alias Prismatic.CzechCrawler.DiscoveryJob
 
+# Helper function for timeout conversion (must be at module level in config files)
+to_timeout = fn
+  [{:second, value}] -> value * 1_000
+  [{:minute, value}] -> value * 60_000
+  [{:hour, value}] -> value * 3_600_000
+  [{:day, value}] -> value * 24 * 3_600_000
+  [{:week, value}] -> value * 7 * 24 * 3_600_000
+end
+
 import_config "hardcoded_extraction/mycelial_config_simple.exs"
 
 # Import Oban background job configuration (PLAT-1222, PLAT-009, PLAT-008, PLAT-006)
@@ -112,10 +121,10 @@ config :prismatic, Oban,
      ]},
 
     # Error handling and retries
-    {Oban.Plugins.Lifeline, rescue_after: to_timeout(minute: 30)},
+    {Oban.Plugins.Lifeline, rescue_after: to_timeout.(minute: 30)},
 
     # Rate limiting and job management
-    {Oban.Plugins.Gossip, interval: to_timeout(second: 10)}
+    {Oban.Plugins.Gossip, interval: to_timeout.(second: 10)}
   ],
   queues: [
     # 2 concurrent discovery workers
@@ -238,7 +247,7 @@ config :prismatic, :chaos,
 
   # ChaosLedger persistence
   ledger_wal_path: "priv/chaos/ledger.wal",
-  ledger_snapshot_interval_ms: to_timeout(minute: 30),
+  ledger_snapshot_interval_ms: to_timeout.(minute: 30),
 
   # Safety thresholds for health gates
   safety_thresholds: [
@@ -368,7 +377,7 @@ config :prismatic,
 
     # Cache configuration
     # Cache entries for 24 hours
-    cache_ttl: to_timeout(day: 1),
+    cache_ttl: to_timeout.(day: 1),
     # Maximum cached prompts
     cache_max_size: 10_000,
 
@@ -376,7 +385,7 @@ config :prismatic,
     # Batch size for search indexing
     search_index_batch_size: 100,
     # Search index refresh frequency
-    search_refresh_interval: to_timeout(second: 30),
+    search_refresh_interval: to_timeout.(second: 30),
 
     # Performance tuning
     # Index prompts asynchronously
@@ -488,11 +497,11 @@ config :prismatic_storage,
 # Configure Prismatic Storage Health Monitoring
 config :prismatic_storage_core, PrismaticStorageCore.Health,
   # Health check interval in milliseconds (30 seconds)
-  health_check_interval: to_timeout(second: 30),
+  health_check_interval: to_timeout.(second: 30),
   # Health check timeout in milliseconds (5 seconds)
-  health_check_timeout: to_timeout(second: 5),
+  health_check_timeout: to_timeout.(second: 5),
   # Maximum acceptable latency in milliseconds (1 second)
-  latency_threshold: to_timeout(second: 1),
+  latency_threshold: to_timeout.(second: 1),
   # Enable automatic failover to backup adapters
   failover_enabled: true,
   # Adapter priority for failover (primary -> backup)
@@ -507,7 +516,7 @@ config :prismatic_storage_core, PrismaticStorageCore.Health,
   # Number of consecutive failures before marking adapter unhealthy
   failure_threshold: 3,
   # Recovery check interval after marking unhealthy (1 minute)
-  recovery_check_interval: to_timeout(minute: 1)
+  recovery_check_interval: to_timeout.(minute: 1)
 
 # Configure token cleanup background job
 config :prismatic_web, PrismaticWeb.Accounts.TokenCleanup,
@@ -615,7 +624,7 @@ config :prismatic_web, :llm,
   streaming_enabled: true,
 
   # Streaming timeout in milliseconds (60 seconds)
-  streaming_timeout: to_timeout(minute: 1),
+  streaming_timeout: to_timeout.(minute: 1),
 
   # ============================================================================
   # AUTHENTICATION RATE LIMITING CONFIGURATION
@@ -628,7 +637,7 @@ config :prismatic_web, :llm,
   chunk_buffer_size: 100,
 
   # SSE heartbeat interval to keep connection alive (15 seconds)
-  sse_heartbeat_interval: to_timeout(second: 15),
+  sse_heartbeat_interval: to_timeout.(second: 15),
 
   # Maximum concurrent streaming sessions per LiveView
   max_concurrent_streams: 5,

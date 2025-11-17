@@ -149,16 +149,16 @@ jobs:
       - name: Analyze PR changes
         id: analyze
         run: |
-          # Count changed files by type
-          ELIXIR_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -c '\.ex$\|\.exs$' || echo 0)
-          TEST_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -c '_test\.exs$' || echo 0)
-          DOC_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -c '\.md$' || echo 0)
-          CONFIG_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -c '^config/' || echo 0)
+          # Count changed files by type (using grep with || true to avoid failures)
+          ELIXIR_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep '\.ex$\|\.exs$' | wc -l || echo "0")
+          TEST_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep '_test\.exs$' | wc -l || echo "0")
+          DOC_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep '\.md$' | wc -l || echo "0")
+          CONFIG_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep '^config/' | wc -l || echo "0")
 
-          echo "elixir_files=$ELIXIR_FILES" >> $GITHUB_OUTPUT
-          echo "test_files=$TEST_FILES" >> $GITHUB_OUTPUT
-          echo "doc_files=$DOC_FILES" >> $GITHUB_OUTPUT
-          echo "config_files=$CONFIG_FILES" >> $GITHUB_OUTPUT
+          echo "elixir_files=${ELIXIR_FILES}" >> $GITHUB_OUTPUT
+          echo "test_files=${TEST_FILES}" >> $GITHUB_OUTPUT
+          echo "doc_files=${DOC_FILES}" >> $GITHUB_OUTPUT
+          echo "config_files=${CONFIG_FILES}" >> $GITHUB_OUTPUT
 
       - name: Post status comment
         uses: actions/github-script@v7
@@ -243,11 +243,11 @@ jobs:
       - name: Check for test coverage
         run: |
           # Check if Elixir files changed
-          ELIXIR_CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -c '\.ex$' || echo 0)
+          ELIXIR_CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep '\.ex$' | wc -l || echo "0")
 
           if [ "$ELIXIR_CHANGED" -gt 0 ]; then
             # Check if tests were added/modified
-            TESTS_CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -c '_test\.exs$' || echo 0)
+            TESTS_CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep '_test\.exs$' | wc -l || echo "0")
 
             if [ "$TESTS_CHANGED" -eq 0 ]; then
               echo "⚠️  Warning: Elixir code changed but no tests were modified"
@@ -264,7 +264,7 @@ jobs:
           TOTAL_CHANGES=$(git diff --shortstat origin/${{ github.base_ref }}...HEAD | grep -oP '\d+(?= insertion)' || echo 0)
 
           if [ "$TOTAL_CHANGES" -gt 100 ]; then
-            SESSION_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -c '.claude/session-context/' || echo 0)
+            SESSION_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep '.claude/session-context/' | wc -l || echo "0")
 
             if [ "$SESSION_FILES" -eq 0 ]; then
               echo "💡 Tip: For large changes, consider adding session context in .claude/session-context/"
