@@ -725,6 +725,14 @@ defmodule PVM.Mycelium.Orchestrator do
     round((base_time + per_instruction * analysis.instruction_count) * complexity_multiplier)
   end
 
+  defp estimate_agent_count(analysis) do
+    # Estimate number of agents needed based on parallel groups and complexity
+    base_agents = 1
+    parallel_multiplier = max(1, length(analysis.parallel_groups || []))
+    complexity_factor = max(1, analysis.estimated_complexity / 200)
+    min(10, max(base_agents, round(parallel_multiplier * complexity_factor)))
+  end
+
   defp determine_required_capabilities(plan) do
     # Analyze instruction groups to determine required agent capabilities
     all_instructions = List.flatten(plan.instruction_groups)

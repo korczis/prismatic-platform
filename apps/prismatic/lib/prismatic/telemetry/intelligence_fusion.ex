@@ -282,6 +282,9 @@ defmodule Prismatic.Telemetry.IntelligenceFusion do
 
   # Monitoring GenServer
   defmodule Monitor do
+    @moduledoc """
+    Intelligence fusion monitoring GenServer that tracks SLA compliance and performance metrics.
+    """
     use GenServer
     require Logger
 

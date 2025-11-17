@@ -80,7 +80,7 @@ defmodule PVM.Instruction do
   - `metadata` - Additional metadata (tags, constraints, etc.)
   """
 
-  @enforce_keys [:op, :id, :node_id, :args, :inputs, :outputs]
+  @enforce_keys [:op]
   defstruct [:op, :id, :node_id, :args, :inputs, :outputs, :metadata]
 
   @type op ::

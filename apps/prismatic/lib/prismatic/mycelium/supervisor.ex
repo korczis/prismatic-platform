@@ -134,10 +134,11 @@ defmodule Prismatic.Mycelium.Supervisor do
     Logger.info("🧬 Starting Prismatic Mycelial Network Infrastructure...")
 
     # Verify integration prerequisites
-    with :ok <- verify_integration_prerequisites() do
-      Logger.info("🧬 Integration prerequisites verified")
-      init_supervisor()
-    else
+    case verify_integration_prerequisites() do
+      :ok ->
+        Logger.info("🧬 Integration prerequisites verified")
+        init_supervisor()
+
       {:warning, warnings} ->
         Logger.warning("🧬 Integration warnings: #{inspect(warnings)}")
         init_supervisor()

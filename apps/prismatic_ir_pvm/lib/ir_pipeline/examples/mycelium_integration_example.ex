@@ -89,8 +89,10 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
         # Parallel HTTP fetches (will execute on different agents)
         %Instruction{
           id: "fetch_page_1",
+          node_id: "agent_1",
           op: :http_fetch,
           args: [url: "https://example.com/products?page=1", method: "GET"],
+          inputs: [],
           outputs: [:r0],
           metadata: %{timeout: 30_000, cache_ttl: 3600}
         },
@@ -475,7 +477,7 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
         id: "fullcontact_enrich",
         op: :http_fetch,
         args: [url: "https://api.fullcontact.com/v3/person.enrich", method: "POST", body: %{email: email}],
-        registers: %{output: :r2},
+        outputs: [:r2],
         metadata: %{timeout: 30_000, cache_ttl: 3600}
       },
 
@@ -484,14 +486,14 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
         id: "linkedin_scrape",
         op: :browser_script,
         args: [script: "/* LinkedIn scraping script */"],
-        registers: %{output: :r3},
+        outputs: [:r3],
         metadata: %{timeout: 60_000}
       },
       %Instruction{
         id: "twitter_scrape",
         op: :browser_script,
         args: [script: "/* Twitter scraping script */"],
-        registers: %{output: :r4},
+        outputs: [:r4],
         metadata: %{timeout: 60_000}
       },
 
@@ -500,13 +502,15 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
         id: "parse_clearbit",
         op: :json_transform,
         args: [data: :r0, transform: %{"person" => "$.data"}],
-        registers: %{input: :r0, output: :r5}
+        inputs: [:r0],
+        outputs: [:r5]
       },
       %Instruction{
         id: "parse_hunter",
         op: :json_transform,
         args: [data: :r1, transform: %{"verification" => "$.data"}],
-        registers: %{input: :r1, output: :r6}
+        inputs: [:r1],
+        outputs: [:r6]
       },
 
       # Phase 4: Aggregation (sequential)
@@ -514,7 +518,8 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
         id: "aggregate_all",
         op: :aggregate,
         args: [inputs: [:r3, :r4, :r5, :r6], operation: "merge"],
-        registers: %{inputs: [:r3, :r4, :r5, :r6], output: :r7}
+        inputs: [:r3, :r4, :r5, :r6],
+        outputs: [:r7]
       },
 
       # Phase 5: Output
@@ -522,7 +527,7 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
         id: "write_results",
         op: :write_output,
         args: [data: :r7, format: "json"],
-        registers: %{input: :r7},
+        inputs: [:r7],
         metadata: %{output_key: "osint_investigation_results"}
       }
     ]
@@ -536,7 +541,7 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
           id: "task_#{i}",
           op: :http_fetch,
           args: [url: "https://httpbin.org/delay/1", method: "GET"],
-          registers: %{output: :"r#{i}"},
+          outputs: [:"r#{i}"],
           metadata: %{timeout: 5_000}
         }
       end)
@@ -563,14 +568,15 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
           id: "transform_data",
           op: :json_transform,
           args: [data: :r0, transform: %{"items" => "$.data.items"}],
-          registers: %{input: :r0, output: :r1},
+          inputs: [:r0],
+          outputs: [:r1],
           metadata: %{cache_ttl: 3600}
         },
         %Instruction{
           id: "write_output",
           op: :write_output,
           args: [data: :r1, format: "json"],
-          registers: %{input: :r1}
+          inputs: [:r1]
         }
       ]
     }
@@ -581,20 +587,21 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
       id: "resource-intensive-program",
       instructions: [
         # Multiple browser automation tasks (CPU + memory intensive)
-        %Instruction{op: :browser_script, args: [script: "/* task 1 */"], registers: %{output: :r0}},
-        %Instruction{op: :browser_script, args: [script: "/* task 2 */"], registers: %{output: :r1}},
-        %Instruction{op: :browser_script, args: [script: "/* task 3 */"], registers: %{output: :r2}},
+        %Instruction{op: :browser_script, args: [script: "/* task 1 */"], outputs: [:r0]},
+        %Instruction{op: :browser_script, args: [script: "/* task 2 */"], outputs: [:r1]},
+        %Instruction{op: :browser_script, args: [script: "/* task 3 */"], outputs: [:r2]},
 
         # Data processing (CPU intensive)
-        %Instruction{op: :json_transform, args: [data: :r0], registers: %{input: :r0, output: :r3}},
-        %Instruction{op: :json_transform, args: [data: :r1], registers: %{input: :r1, output: :r4}},
-        %Instruction{op: :json_transform, args: [data: :r2], registers: %{input: :r2, output: :r5}},
+        %Instruction{op: :json_transform, args: [data: :r0], inputs: [:r0], outputs: [:r3]},
+        %Instruction{op: :json_transform, args: [data: :r1], inputs: [:r1], outputs: [:r4]},
+        %Instruction{op: :json_transform, args: [data: :r2], inputs: [:r2], outputs: [:r5]},
 
         # Aggregation
         %Instruction{
           op: :aggregate,
           args: [inputs: [:r3, :r4, :r5]],
-          registers: %{inputs: [:r3, :r4, :r5], output: :r6}
+          inputs: [:r3, :r4, :r5],
+          outputs: [:r6]
         }
       ],
       metadata: %{description: "Resource-intensive workload"}

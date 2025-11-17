@@ -37,8 +37,9 @@ defmodule PVM.Program do
   3. Return final register values
   """
 
-  @enforce_keys [:version, :source_ir_id, :instructions, :registers]
+  @enforce_keys [:instructions]
   defstruct [
+    :id,
     :version,
     :source_ir_id,
     :compiled_at,

@@ -309,14 +309,18 @@ defmodule PVM.TypeSystem do
     end)
   end
 
-  defp extract_input_registers(%Instruction{registers: registers}) do
+  defp extract_input_registers(%Instruction{inputs: inputs}) do
     # Get all input registers (those that are read, not written)
-    Map.get(registers, :input) || Map.get(registers, :inputs, [])
-    |> List.wrap()
+    inputs || []
   end
 
-  defp get_output_register(%Instruction{registers: registers}) do
-    Map.get(registers, :output)
+  defp get_output_register(%Instruction{outputs: outputs}) do
+    # Get the first output register (most instructions have single output)
+    case outputs do
+      [output | _] -> output
+      [] -> nil
+      nil -> nil
+    end
   end
 
   defp build_initial_env(program) do
