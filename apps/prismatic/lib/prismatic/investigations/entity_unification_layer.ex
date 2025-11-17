@@ -420,12 +420,170 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
     }
   end
 
-  # TODO(PLAT-XXXX): Implement proper entity data merging logic
-  # This is a stub implementation to unblock Phase 1 NanoPubSub verification
-  # Priority: HIGH - Implement confidence-weighted attribute merging
-  defp merge_entity_data(unified_entity, _new_entity, _confidence_strategy) do
-    Logger.warning("[EntityUnificationLayer] merge_entity_data/3 is a stub - returning unified_entity unchanged")
-    unified_entity
+  # Implement proper entity data merging logic with confidence-weighted attribute merging
+  # Merges attributes from a new entity into a unified entity using confidence scores
+  defp merge_entity_data(unified_entity, new_entity, confidence_strategy \\ :highest_confidence) do
+    new_source = new_entity.source || "unknown"
+    new_confidence = new_entity.confidence || 0.5
+
+    Logger.debug("[EntityUnificationLayer] Merging entity #{new_entity.id} from source #{new_source} (confidence: #{new_confidence})")
+
+    # Update source attributes and confidence scores
+    updated_source_attributes = Map.put(unified_entity.source_attributes, new_source, new_entity.attributes)
+    updated_confidence_scores = Map.put(unified_entity.confidence_scores, new_source, new_confidence)
+
+    # Merge canonical attributes using confidence strategy
+    merged_canonical = merge_canonical_attributes(
+      unified_entity.canonical_attributes,
+      new_entity.attributes,
+      unified_entity.confidence_scores,
+      new_confidence,
+      confidence_strategy
+    )
+
+    # Detect conflicts between sources
+    conflict_flags = detect_attribute_conflicts(updated_source_attributes, updated_confidence_scores)
+
+    # Add provenance entry
+    new_provenance_entry = %{
+      source: new_source,
+      original_id: new_entity.id,
+      confidence: new_confidence,
+      merged_at: DateTime.utc_now()
+    }
+    updated_provenance = unified_entity.provenance ++ [new_provenance_entry]
+
+    # Update unified entity
+    %{unified_entity |
+      canonical_attributes: merged_canonical,
+      source_attributes: updated_source_attributes,
+      confidence_scores: updated_confidence_scores,
+      provenance: updated_provenance,
+      conflict_flags: conflict_flags,
+      unified_at: DateTime.utc_now()
+    }
+  rescue
+    e ->
+      Logger.error("[EntityUnificationLayer] Error merging entity data: #{inspect(e)}")
+      # Return unified entity unchanged on error
+      unified_entity
+  end
+
+  # Merge canonical attributes using confidence-weighted strategy
+  defp merge_canonical_attributes(canonical, new_attrs, existing_scores, new_confidence, strategy) do
+    # Get all unique attribute keys
+    all_keys = MapSet.union(MapSet.new(Map.keys(canonical)), MapSet.new(Map.keys(new_attrs)))
+
+    Map.new(all_keys, fn key ->
+      canonical_value = Map.get(canonical, key)
+      new_value = Map.get(new_attrs, key)
+
+      merged_value = case {canonical_value, new_value} do
+        {nil, new_val} when new_val != nil ->
+          # New attribute not in canonical
+          new_val
+
+        {canonical_val, nil} ->
+          # Attribute exists in canonical but not in new source
+          canonical_val
+
+        {canonical_val, new_val} when canonical_val == new_val ->
+          # Values are identical
+          canonical_val
+
+        {canonical_val, new_val} ->
+          # Values differ - apply confidence strategy
+          apply_confidence_strategy(canonical_val, new_val, existing_scores, new_confidence, strategy)
+      end
+
+      {key, merged_value}
+    end)
+  end
+
+  # Apply confidence strategy for conflicting attribute values
+  defp apply_confidence_strategy(canonical_value, new_value, existing_scores, new_confidence, strategy) do
+    case strategy do
+      :highest_confidence ->
+        # Use value from source with highest confidence
+        max_existing_confidence = existing_scores |> Map.values() |> Enum.max(fn -> 0.0 end)
+        if new_confidence > max_existing_confidence do
+          new_value
+        else
+          canonical_value
+        end
+
+      :most_recent ->
+        # Always use the most recent value (new value)
+        new_value
+
+      :preserve_canonical ->
+        # Always preserve the canonical value
+        canonical_value
+
+      :merge_lists when is_list(canonical_value) and is_list(new_value) ->
+        # Merge lists and deduplicate
+        (canonical_value ++ new_value) |> Enum.uniq()
+
+      :merge_maps when is_map(canonical_value) and is_map(new_value) ->
+        # Deep merge maps
+        Map.merge(canonical_value, new_value)
+
+      _ ->
+        # Default: highest confidence
+        max_existing_confidence = existing_scores |> Map.values() |> Enum.max(fn -> 0.0 end)
+        if new_confidence > max_existing_confidence do
+          new_value
+        else
+          canonical_value
+        end
+    end
+  end
+
+  # Detect conflicts between different source attributes
+  defp detect_attribute_conflicts(source_attributes, confidence_scores) do
+    # Get all unique attribute keys across all sources
+    all_keys =
+      source_attributes
+      |> Map.values()
+      |> Enum.flat_map(&Map.keys/1)
+      |> Enum.uniq()
+
+    # Check each attribute for conflicts
+    conflicts = Enum.reduce(all_keys, [], fn key, acc ->
+      # Get all values for this attribute across sources
+      values_by_source =
+        source_attributes
+        |> Enum.map(fn {source, attrs} ->
+          {source, Map.get(attrs, key)}
+        end)
+        |> Enum.reject(fn {_source, value} -> value == nil end)
+
+      # Check if there are conflicting values
+      unique_values = values_by_source |> Enum.map(&elem(&1, 1)) |> Enum.uniq()
+
+      if length(unique_values) > 1 do
+        # Conflict detected - check confidence threshold
+        confidence_spread = confidence_scores |> Map.values() |> Enum.max() - (confidence_scores |> Map.values() |> Enum.min())
+
+        conflict_type = if confidence_spread > 0.3 do
+          :high_confidence_conflict
+        else
+          :low_confidence_conflict
+        end
+
+        [%{
+          type: conflict_type,
+          attribute: key,
+          conflicting_values: values_by_source,
+          confidence_spread: confidence_spread
+        } | acc]
+      else
+        acc
+      end
+    end)
+
+    # Return conflict flags
+    conflicts |> Enum.map(& &1.type) |> Enum.uniq()
   end
 
   defp select_base_entity(entities, strategy) do

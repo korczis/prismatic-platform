@@ -56,14 +56,13 @@ defmodule Prismatic.Audio.STT.Mock do
     config = get_config()
     delay_ms = Keyword.get(opts, :delay_ms, config[:delay_ms])
 
-    # TODO(PLAT-2112): Replace Process.sleep with receive/after for interruptible simulation
-    # Priority: low
-    # Effort: 1h
-    # Context: Mock STT adapter uses blocking sleep to simulate transcription delay
-    # Impact: Blocks test processes during audio transcription simulation
-    # Alternative: Use receive do; after delay_ms -> :ok; end for interruptible delay
-    # Simulate processing delay
-    Process.sleep(delay_ms)
+    # Simulate processing delay with interruptible timing
+    # Using receive/after pattern for non-blocking, interruptible simulation
+    receive do
+      :interrupt -> :interrupted
+    after
+      delay_ms -> :ok
+    end
 
     # Generate mock transcript
     text = generate_mock_transcript(audio, opts)

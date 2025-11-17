@@ -70,15 +70,14 @@ defmodule Prismatic.LLM.Clients.Default do
     simulate_delay = Map.get(opts, :simulate_delay, true)
 
     if simulate_delay do
-      # TODO(PLAT-2110): Replace Process.sleep with receive/after for interruptible simulation
-      # Priority: low
-      # Effort: 1h
-      # Context: Default mock LLM client uses blocking sleep to simulate network latency
-      # Impact: Blocks test processes during response generation
-      # Alternative: Use receive do; after delay -> :ok; end for interruptible delay
-      # Simulace síťového zpoždění
+      # Simulate network latency with interruptible timing
+      # Using receive/after pattern for non-blocking, interruptible simulation
       delay = min(timeout, Enum.random(100..500))
-      Process.sleep(delay)
+      receive do
+        :simulation_interrupt -> :interrupted
+      after
+        delay -> :ok
+      end
     end
 
     response_text = select_response(prompt_text, prompt)

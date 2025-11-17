@@ -422,29 +422,171 @@ defmodule Prismatic.Mycelium.Emergence do
     end
   end
 
-  defp detect_pathway_optimization(_observations, _config) do
-    # TODO: Implement pathway optimization detection
-    :not_detected
+  defp detect_pathway_optimization(observations, config) do
+    # Detect pathway optimization through improved efficiency patterns
+    threshold = Map.get(config || %{}, :pathway_optimization_threshold, 0.15)
+
+    try do
+      routing_events = Enum.filter(observations, &(&1.type == :routing or &1.type == :pathway))
+
+      if length(routing_events) > 0 do
+        optimization_count = Enum.count(routing_events, fn event ->
+          Map.get(event.data || %{}, :optimization, false)
+        end)
+
+        optimization_rate = optimization_count / length(routing_events)
+
+        if optimization_rate > threshold do
+          %{
+            type: :pathway_optimization,
+            confidence: min(1.0, optimization_rate * 2),
+            metrics: %{optimization_rate: optimization_rate, total_events: length(routing_events)},
+            description: "Network pathways showing optimization patterns (#{Float.round(optimization_rate * 100, 1)}% optimization rate)"
+          }
+        else
+          :not_detected
+        end
+      else
+        :not_detected
+      end
+    rescue
+      _e -> :not_detected
+    end
   end
 
-  defp detect_automatic_load_balancing(_observations, _config) do
-    # TODO: Implement load balancing detection
-    :not_detected
+  defp detect_automatic_load_balancing(observations, config) do
+    # Detect automatic load balancing through traffic distribution patterns
+    threshold = Map.get(config || %{}, :load_balancing_threshold, 0.2)
+
+    try do
+      load_events = Enum.filter(observations, &(&1.type == :load or &1.type == :traffic))
+
+      if length(load_events) > 2 do
+        loads = Enum.map(load_events, &Map.get(&1.data || %{}, :node_load, 0.5))
+        mean_load = Enum.sum(loads) / length(loads)
+        variance = Enum.sum(Enum.map(loads, &(:math.pow(&1 - mean_load, 2)))) / length(loads)
+        evenness = 1.0 / (1.0 + :math.sqrt(variance))
+
+        if evenness > threshold do
+          %{
+            type: :automatic_load_balancing,
+            confidence: min(1.0, evenness),
+            metrics: %{evenness: evenness, variance: variance, mean_load: mean_load},
+            description: "Network showing automatic load balancing (#{Float.round(evenness * 100, 1)}% evenness)"
+          }
+        else
+          :not_detected
+        end
+      else
+        :not_detected
+      end
+    rescue
+      _e -> :not_detected
+    end
   end
 
-  defp detect_network_plasticity(_observations, _config) do
-    # TODO: Implement network plasticity detection
-    :not_detected
+  defp detect_network_plasticity(observations, config) do
+    # Detect network plasticity through topology adaptation patterns
+    threshold = Map.get(config || %{}, :plasticity_threshold, 0.1)
+
+    try do
+      topology_events = Enum.filter(observations, &(&1.type == :topology or &1.type == :connection))
+
+      if length(topology_events) > 0 do
+        adaptations = Enum.count(topology_events, fn event ->
+          Map.get(event.data || %{}, :adaptation, false)
+        end)
+
+        adaptation_rate = adaptations / length(topology_events)
+
+        if adaptation_rate > threshold do
+          %{
+            type: :network_plasticity,
+            confidence: min(1.0, adaptation_rate * 3),
+            metrics: %{adaptation_rate: adaptation_rate, total_changes: length(topology_events)},
+            description: "Network showing adaptive topology changes (#{Float.round(adaptation_rate * 100, 1)}% adaptation rate)"
+          }
+        else
+          :not_detected
+        end
+      else
+        :not_detected
+      end
+    rescue
+      _e -> :not_detected
+    end
   end
 
-  defp detect_failure_recovery(_observations, _config) do
-    # TODO: Implement failure recovery detection
-    :not_detected
+  defp detect_failure_recovery(observations, config) do
+    # Detect failure recovery through resilience patterns
+    threshold = Map.get(config || %{}, :recovery_threshold, 0.8)
+
+    try do
+      failure_events = Enum.filter(observations, &(&1.type == :failure or &1.type == :recovery))
+      recoveries = Enum.filter(failure_events, &Map.get(&1.data || %{}, :recovery, false))
+
+      if length(recoveries) > 0 do
+        successful_recoveries = Enum.count(recoveries, fn event ->
+          Map.get(event.data || %{}, :success, false)
+        end)
+
+        success_rate = successful_recoveries / length(recoveries)
+
+        if success_rate > threshold do
+          %{
+            type: :failure_recovery,
+            confidence: success_rate,
+            metrics: %{success_rate: success_rate, recovery_events: length(recoveries)},
+            description: "Network showing autonomous failure recovery (#{Float.round(success_rate * 100, 1)}% success rate)"
+          }
+        else
+          :not_detected
+        end
+      else
+        :not_detected
+      end
+    rescue
+      _e -> :not_detected
+    end
   end
 
-  defp detect_learning_adaptation(_observations, _config) do
-    # TODO: Implement learning adaptation detection
-    :not_detected
+  defp detect_learning_adaptation(observations, config) do
+    # Detect learning adaptation through behavior improvement patterns
+    threshold = Map.get(config || %{}, :learning_threshold, 0.1)
+
+    try do
+      performance_events = Enum.filter(observations, &(&1.type == :performance or &1.type == :behavior))
+
+      if length(performance_events) > 3 do
+        improvements = Enum.count(performance_events, fn event ->
+          Map.get(event.data || %{}, :improvement, false)
+        end)
+
+        # Calculate performance trend
+        performances = Enum.map(performance_events, &Map.get(&1.data || %{}, :performance, 0.5))
+        recent_avg = Enum.take(performances, -3) |> Enum.sum() |> (&(&1 / 3)).()
+        earlier_avg = Enum.take(performances, 3) |> Enum.sum() |> (&(&1 / 3)).()
+        trend = recent_avg - earlier_avg
+
+        improvement_rate = improvements / length(performance_events)
+        learning_score = (improvement_rate + max(0, trend)) / 2
+
+        if learning_score > threshold do
+          %{
+            type: :learning_adaptation,
+            confidence: min(1.0, learning_score * 2),
+            metrics: %{learning_score: learning_score, improvement_rate: improvement_rate, trend: trend},
+            description: "Network showing learning and adaptation (#{Float.round(learning_score * 100, 1)}% learning score)"
+          }
+        else
+          :not_detected
+        end
+      else
+        :not_detected
+      end
+    rescue
+      _e -> :not_detected
+    end
   end
 
   ## Pattern Analysis Helpers

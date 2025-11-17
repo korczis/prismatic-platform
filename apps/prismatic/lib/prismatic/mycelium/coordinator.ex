@@ -550,13 +550,158 @@ defmodule Prismatic.Mycelium.Coordinator do
   # Emergent behavior detection
   defp detect_emergent_patterns(state) do
     # Analyze network activity for emergent patterns
-    current_patterns = []
-    # TODO: Implement pattern detection algorithms
-    # - Collective decision making patterns
-    # - Swarm coordination behaviors
-    # - Self-organization phenomena
+    current_patterns = detect_collective_patterns(state)
 
     %{state | emergent_patterns: current_patterns}
+  end
+
+  # Implement pattern detection algorithms for collective behaviors
+  defp detect_collective_patterns(state) do
+    patterns = []
+
+    # Detect collective decision making patterns
+    patterns = patterns ++ detect_collective_decision_making(state)
+
+    # Detect swarm coordination behaviors
+    patterns = patterns ++ detect_swarm_coordination(state)
+
+    # Detect self-organization phenomena
+    patterns = patterns ++ detect_self_organization(state)
+
+    patterns
+  end
+
+  # Detect collective decision making patterns
+  defp detect_collective_decision_making(state) do
+    try do
+      node_activities = Map.get(state, :node_activities, %{})
+
+      if map_size(node_activities) > 2 do
+        # Look for synchronized decision patterns
+        decision_events = Enum.filter(Map.values(node_activities), fn activity ->
+          Map.get(activity, :type) == :decision
+        end)
+
+        if length(decision_events) > 1 do
+          # Calculate decision synchronization
+          decision_times = Enum.map(decision_events, &Map.get(&1, :timestamp, 0))
+          time_variance = calculate_time_variance(decision_times)
+
+          # If decisions are happening in close temporal proximity, it might be collective
+          if time_variance < 1000 do  # Within 1 second
+            [%{
+              type: :collective_decision_making,
+              confidence: min(1.0, length(decision_events) / 5.0),
+              participants: length(decision_events),
+              synchronization: 1.0 / (1.0 + time_variance / 100),
+              description: "Collective decision making detected (#{length(decision_events)} participants)"
+            }]
+          else
+            []
+          end
+        else
+          []
+        end
+      else
+        []
+      end
+    rescue
+      _e -> []
+    end
+  end
+
+  # Detect swarm coordination behaviors
+  defp detect_swarm_coordination(state) do
+    try do
+      network_topology = Map.get(state, :network_topology, %{})
+      coordination_events = Map.get(state, :coordination_events, [])
+
+      if length(coordination_events) > 3 do
+        # Look for distributed coordination patterns
+        coordination_density = length(coordination_events) / max(1, map_size(network_topology))
+
+        # Calculate coordination effectiveness
+        successful_coords = Enum.count(coordination_events, fn event ->
+          Map.get(event, :success, false)
+        end)
+
+        success_rate = successful_coords / length(coordination_events)
+
+        if coordination_density > 0.3 and success_rate > 0.7 do
+          [%{
+            type: :swarm_coordination,
+            confidence: min(1.0, coordination_density * success_rate),
+            density: coordination_density,
+            success_rate: success_rate,
+            total_events: length(coordination_events),
+            description: "Swarm coordination behavior detected (#{Float.round(success_rate * 100, 1)}% success rate)"
+          }]
+        else
+          []
+        end
+      else
+        []
+      end
+    rescue
+      _e -> []
+    end
+  end
+
+  # Detect self-organization phenomena
+  defp detect_self_organization(state) do
+    try do
+      structural_changes = Map.get(state, :structural_changes, [])
+      emergent_properties = Map.get(state, :emergent_properties, [])
+
+      if length(structural_changes) > 2 do
+        # Look for spontaneous organization patterns
+        organization_events = Enum.filter(structural_changes, fn change ->
+          Map.get(change, :spontaneous, false)
+        end)
+
+        if length(organization_events) > 0 do
+          # Calculate organization coherence
+          coherence_scores = Enum.map(organization_events, fn event ->
+            Map.get(event, :coherence_score, 0.5)
+          end)
+
+          avg_coherence = Enum.sum(coherence_scores) / length(coherence_scores)
+
+          # Check for emergent properties
+          properties_count = length(emergent_properties)
+
+          if avg_coherence > 0.6 and properties_count > 0 do
+            [%{
+              type: :self_organization,
+              confidence: min(1.0, avg_coherence + (properties_count / 10.0)),
+              coherence: avg_coherence,
+              emergent_properties: properties_count,
+              organization_events: length(organization_events),
+              description: "Self-organization phenomena detected (#{Float.round(avg_coherence * 100, 1)}% coherence)"
+            }]
+          else
+            []
+          end
+        else
+          []
+        end
+      else
+        []
+      end
+    rescue
+      _e -> []
+    end
+  end
+
+  # Helper function to calculate time variance
+  defp calculate_time_variance(times) do
+    if length(times) > 1 do
+      mean = Enum.sum(times) / length(times)
+      variance = Enum.sum(Enum.map(times, &(:math.pow(&1 - mean, 2)))) / length(times)
+      :math.sqrt(variance)
+    else
+      0.0
+    end
   end
 
   defp respond_to_emergent_behaviors(state) do

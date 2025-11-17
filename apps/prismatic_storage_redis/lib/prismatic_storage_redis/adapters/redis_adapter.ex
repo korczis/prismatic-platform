@@ -117,17 +117,144 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
     {:ok, length(results)}
   end
 
-  # TODO(PLAT-2102): Implement aggregation for Redis (SUM, AVG, COUNT, etc.)
-  # Priority: low
-  # Effort: 4h
-  # Context: Redis is key-value store, aggregation requires client-side processing
-  # Impact: Returns :not_implemented - aggregate results client-side after query/2
-  # Alternative: Use SCAN + client-side reduction for simple aggregations
-  # Example:
-  #   {:ok, results} = query(adapter, %{pattern: "user:*"})
-  #   count = Enum.count(results)
-  #   sum_ages = Enum.reduce(results, 0, fn user, acc -> acc + user["age"] end)
-  def aggregate(_adapter, _query_spec, _aggregation), do: {:error, :not_implemented}
+  # Implement aggregation for Redis using client-side processing
+  # Since Redis is a key-value store, aggregation is performed on the client side
+  def aggregate(adapter, query_spec, aggregation) do
+    try do
+      # First, query the data using the existing query function
+      case query(adapter, query_spec) do
+        {:ok, results} when is_list(results) ->
+          perform_client_side_aggregation(results, aggregation)
+
+        {:ok, empty} when empty == [] or empty == %{} ->
+          {:ok, %{type: :single, result: 0}}
+
+        {:error, reason} ->
+          Logger.warning("[RedisAdapter] Query failed during aggregation: #{inspect(reason)}")
+          {:error, reason}
+
+        _ ->
+          {:error, :invalid_query_result}
+      end
+    rescue
+      e ->
+        Logger.error("[RedisAdapter] Error in aggregate/3: #{inspect(e)}")
+        {:error, :aggregation_failed}
+    end
+  end
+
+  # Helper function to perform client-side aggregation on query results
+  defp perform_client_side_aggregation(results, aggregation) do
+    try do
+      case aggregation do
+        %{function: :count} ->
+          count = Enum.count(results)
+          {:ok, %{type: :single, result: count}}
+
+        %{function: :count, field: field} ->
+          count = Enum.count(results, fn item ->
+            get_field_value(item, field) != nil
+          end)
+          {:ok, %{type: :single, result: count}}
+
+        %{function: :sum, field: field} ->
+          sum = Enum.reduce(results, 0, fn item, acc ->
+            value = get_field_value(item, field)
+            if is_number(value) do
+              acc + value
+            else
+              acc
+            end
+          end)
+          {:ok, %{type: :single, result: sum}}
+
+        %{function: :avg, field: field} ->
+          values = Enum.map(results, &get_field_value(&1, field))
+                  |> Enum.filter(&is_number/1)
+
+          if length(values) > 0 do
+            avg = Enum.sum(values) / length(values)
+            {:ok, %{type: :single, result: avg}}
+          else
+            {:ok, %{type: :single, result: 0}}
+          end
+
+        %{function: :min, field: field} ->
+          values = Enum.map(results, &get_field_value(&1, field))
+                  |> Enum.filter(&is_number/1)
+
+          if length(values) > 0 do
+            min_value = Enum.min(values)
+            {:ok, %{type: :single, result: min_value}}
+          else
+            {:ok, %{type: :single, result: nil}}
+          end
+
+        %{function: :max, field: field} ->
+          values = Enum.map(results, &get_field_value(&1, field))
+                  |> Enum.filter(&is_number/1)
+
+          if length(values) > 0 do
+            max_value = Enum.max(values)
+            {:ok, %{type: :single, result: max_value}}
+          else
+            {:ok, %{type: :single, result: nil}}
+          end
+
+        %{function: :group_by, field: field, aggregate: inner_agg} ->
+          grouped = Enum.group_by(results, fn item ->
+            get_field_value(item, field)
+          end)
+
+          group_results = Map.new(grouped, fn {group_key, group_items} ->
+            result = case inner_agg do
+              %{function: :count} -> length(group_items)
+              %{function: :sum, field: agg_field} ->
+                Enum.reduce(group_items, 0, fn item, acc ->
+                  value = get_field_value(item, agg_field)
+                  if is_number(value), do: acc + value, else: acc
+                end)
+              %{function: :avg, field: agg_field} ->
+                values = Enum.map(group_items, &get_field_value(&1, agg_field))
+                        |> Enum.filter(&is_number/1)
+                if length(values) > 0, do: Enum.sum(values) / length(values), else: 0
+              _ -> length(group_items)
+            end
+            {group_key, result}
+          end)
+
+          {:ok, %{type: :grouped, results: group_results}}
+
+        _ ->
+          # Default to count
+          count = Enum.count(results)
+          {:ok, %{type: :single, result: count}}
+      end
+    rescue
+      e ->
+        Logger.warning("[RedisAdapter] Error performing aggregation: #{inspect(e)}")
+        {:error, :aggregation_error}
+    end
+  end
+
+  # Helper function to extract field values from different data structures
+  defp get_field_value(item, field) when is_map(item) do
+    Map.get(item, field) || Map.get(item, to_string(field))
+  end
+
+  defp get_field_value(item, field) when is_binary(item) do
+    # Try to decode JSON if it's a string
+    try do
+      case Jason.decode(item) do
+        {:ok, decoded} when is_map(decoded) -> get_field_value(decoded, field)
+        _ -> nil
+      end
+    rescue
+      _ -> nil
+    end
+  end
+
+  defp get_field_value(_item, _field), do: nil
 
   # Streamable trait
   @impl true

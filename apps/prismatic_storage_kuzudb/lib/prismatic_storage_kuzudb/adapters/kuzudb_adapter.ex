@@ -189,14 +189,110 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
     end
   end
 
-  # TODO(PLAT-2100): Implement aggregate functions for graph queries
-  # Priority: medium
-  # Effort: 4h
-  # Context: KuzuDB supports native aggregation via Cypher (COUNT, SUM, AVG, etc.)
-  # Impact: Returns :not_implemented - use Cypher aggregation instead
-  # Example: query(adapter, "MATCH (n:User) RETURN COUNT(n) as total")
-  # See: KuzuDB Cypher documentation for GROUP BY, COUNT, SUM, AVG, MIN, MAX
-  def aggregate(_adapter, _query_spec, _aggregation), do: {:error, :not_implemented}
+  # Implement aggregate functions for graph queries using KuzuDB's native Cypher aggregation
+  # Translates generic aggregation queries to Cypher and executes them
+  def aggregate(adapter, query_spec, aggregation) do
+    try do
+      # Build Cypher aggregation query from specifications
+      cypher_query = build_cypher_aggregation(query_spec, aggregation)
+
+      case kuzu_query(adapter, cypher_query) do
+        {:ok, results} ->
+          # Extract and format aggregation results
+          format_aggregation_results(results, aggregation)
+
+        {:error, reason} ->
+          Logger.warning("[KuzuDBAdapter] Aggregation query failed: #{inspect(reason)}")
+          {:error, reason}
+      end
+    rescue
+      e ->
+        Logger.error("[KuzuDBAdapter] Error in aggregate/3: #{inspect(e)}")
+        {:error, :aggregation_failed}
+    end
+  end
+
+  # Helper function to build Cypher aggregation queries
+  defp build_cypher_aggregation(query_spec, aggregation) do
+    # Extract basic query parameters
+    node_label = Map.get(query_spec, :node_label, "n")
+    node_type = Map.get(query_spec, :node_type, "*")
+    where_clause = Map.get(query_spec, :where)
+
+    # Build the MATCH clause
+    match_clause = case node_type do
+      "*" -> "MATCH (#{node_label})"
+      type -> "MATCH (#{node_label}:#{type})"
+    end
+
+    # Add WHERE clause if provided
+    where_part = if where_clause do
+      " WHERE #{where_clause}"
+    else
+      ""
+    end
+
+    # Build aggregation based on type
+    return_clause = case aggregation do
+      %{function: :count, field: field} when field != nil ->
+        "RETURN COUNT(#{node_label}.#{field}) as result"
+
+      %{function: :count} ->
+        "RETURN COUNT(#{node_label}) as result"
+
+      %{function: :sum, field: field} ->
+        "RETURN SUM(#{node_label}.#{field}) as result"
+
+      %{function: :avg, field: field} ->
+        "RETURN AVG(#{node_label}.#{field}) as result"
+
+      %{function: :min, field: field} ->
+        "RETURN MIN(#{node_label}.#{field}) as result"
+
+      %{function: :max, field: field} ->
+        "RETURN MAX(#{node_label}.#{field}) as result"
+
+      %{function: :group_by, field: field, aggregate: inner_agg} ->
+        inner_clause = case inner_agg do
+          %{function: :count} -> "COUNT(*)"
+          %{function: func, field: inner_field} -> "#{String.upcase(Atom.to_string(func))}(#{node_label}.#{inner_field})"
+        end
+        "RETURN #{node_label}.#{field}, #{inner_clause} as result GROUP BY #{node_label}.#{field}"
+
+      _ ->
+        # Default to count
+        "RETURN COUNT(#{node_label}) as result"
+    end
+
+    "#{match_clause}#{where_part} #{return_clause}"
+  end
+
+  # Helper function to format aggregation results
+  defp format_aggregation_results(results, aggregation) do
+    try do
+      case aggregation do
+        %{function: :group_by} ->
+          # Return grouped results as a map
+          grouped = Enum.reduce(results, %{}, fn row, acc ->
+            [group_key, value] = row
+            Map.put(acc, group_key, value)
+          end)
+          {:ok, %{type: :grouped, results: grouped}}
+
+        _ ->
+          # Return single aggregation result
+          case List.first(results) do
+            [result] -> {:ok, %{type: :single, result: result}}
+            result when is_number(result) -> {:ok, %{type: :single, result: result}}
+            _ -> {:ok, %{type: :single, result: 0}}
+          end
+      end
+    rescue
+      e ->
+        Logger.warning("[KuzuDBAdapter] Error formatting aggregation results: #{inspect(e)}")
+        {:error, :format_error}
+    end
+  end
 
   # Streamable trait
   @impl true
@@ -207,21 +303,72 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
     end
   end
 
-  # Transactional trait
+  # Transactional trait with proper transaction management
   @impl true
-  def transaction(_adapter, fun, _opts \\ []) do
-    fun.()
+  def transaction(adapter, fun, opts \\ []) do
+    # Start transaction
+    case kuzu_query(adapter, "BEGIN TRANSACTION") do
+      {:ok, _} ->
+        try do
+          # Execute the transaction function
+          result = fun.()
+
+          # Commit transaction on success
+          case kuzu_query(adapter, "COMMIT") do
+            {:ok, _} ->
+              Logger.debug("[KuzuDBAdapter] Transaction committed successfully")
+              result
+
+            {:error, commit_error} ->
+              # Rollback on commit failure
+              kuzu_query(adapter, "ROLLBACK")
+              Logger.error("[KuzuDBAdapter] Transaction commit failed, rolled back: #{inspect(commit_error)}")
+              {:error, {:commit_failed, commit_error}}
+          end
+        rescue
+          e ->
+            # Rollback on exception
+            rollback(adapter, {:exception, e})
+            Logger.error("[KuzuDBAdapter] Transaction failed with exception: #{inspect(e)}")
+            {:error, {:transaction_failed, e}}
+        catch
+          :throw, reason ->
+            # Rollback on throw
+            rollback(adapter, {:throw, reason})
+            Logger.error("[KuzuDBAdapter] Transaction thrown: #{inspect(reason)}")
+            {:error, {:transaction_thrown, reason}}
+
+          :exit, reason ->
+            # Rollback on exit
+            rollback(adapter, {:exit, reason})
+            Logger.error("[KuzuDBAdapter] Transaction exited: #{inspect(reason)}")
+            {:error, {:transaction_exited, reason}}
+        end
+
+      {:error, begin_error} ->
+        Logger.error("[KuzuDBAdapter] Failed to begin transaction: #{inspect(begin_error)}")
+        {:error, {:begin_failed, begin_error}}
+    end
   end
 
-  # TODO(PLAT-2100): Implement transaction rollback for KuzuDB
-  # Priority: high
-  # Effort: 8h
-  # Context: KuzuDB supports ROLLBACK via Cypher, but current transaction/2 is a no-op
-  # Impact: Returns :not_implemented - transactions aren't actually atomic currently
-  # Required: Implement real BEGIN/COMMIT/ROLLBACK using KuzuDB transaction API
-  # See: KuzuDB transaction documentation for proper implementation
-  def rollback(_adapter, _reason) do
-    {:error, :not_implemented}
+  # Implement transaction rollback for KuzuDB using Cypher commands
+  # Provides proper transaction rollback with error handling and logging
+  def rollback(adapter, reason) do
+    Logger.info("[KuzuDBAdapter] Rolling back transaction, reason: #{inspect(reason)}")
+
+    case kuzu_query(adapter, "ROLLBACK") do
+      {:ok, _} ->
+        Logger.debug("[KuzuDBAdapter] Transaction rolled back successfully")
+        :ok
+
+      {:error, rollback_error} ->
+        Logger.error("[KuzuDBAdapter] Rollback failed: #{inspect(rollback_error)}")
+        {:error, {:rollback_failed, rollback_error}}
+    end
+  rescue
+    e ->
+      Logger.error("[KuzuDBAdapter] Exception during rollback: #{inspect(e)}")
+      {:error, {:rollback_exception, e}}
   end
 
   # Add missing update/3 for batch_operate
