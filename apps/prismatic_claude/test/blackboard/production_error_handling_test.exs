@@ -203,7 +203,7 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
         }
 
         # Test internal calculation function
-        delays = for attempt <- 0..(max_retries-1) do
+        delays = for attempt <- 0..(max_retries - 1) do
           expected = base_delay * :math.pow(exponential_base, attempt)
           min(expected, 10_000) |> round()
         end

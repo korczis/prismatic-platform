@@ -370,12 +370,13 @@ defmodule PrismaticStorageEcto do
           limit: ^limit
         )
 
-      results =
+      raw_results =
         repo.all(query, timeout: timeout)
 
-      Enum.map(results, fn {key, serialized_value} ->
-        {key, deserialize_value(serialized_value, config.serializer)}
-      end)
+      results =
+        Enum.map(raw_results, fn {key, serialized_value} ->
+          {key, deserialize_value(serialized_value, config.serializer)}
+        end)
 
       update_metrics(adapter, :query)
       {:ok, results}
@@ -398,13 +399,14 @@ defmodule PrismaticStorageEcto do
           select: {s.key, s.value}
         )
 
-      results =
+      all_results =
         repo.all(query, timeout: timeout)
 
-      Enum.filter(results, fn {_key, serialized_value} ->
-        value = deserialize_value(serialized_value, config.serializer)
-        matches_conditions?(value, conditions)
-      end)
+      results =
+        Enum.filter(all_results, fn {_key, serialized_value} ->
+          value = deserialize_value(serialized_value, config.serializer)
+          matches_conditions?(value, conditions)
+        end)
 
       update_metrics(adapter, :query)
       {:ok, results}
