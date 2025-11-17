@@ -49,6 +49,7 @@ defmodule PrismaticWeb.UserSocket do
   ## Channels
   channel "audio:*", PrismaticWeb.AudioChannel
   channel "mirror:*", PrismaticWeb.MirrorChannel
+  channel "session_collaboration:*", PrismaticWeb.SessionCollaborationChannel
 
   # Note: Chat and notification channels will be added in Phase 2+
   # when the corresponding LiveView components are finalized.

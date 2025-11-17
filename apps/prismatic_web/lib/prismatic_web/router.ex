@@ -256,6 +256,9 @@ defmodule PrismaticWeb.Router do
     # Real-time Intelligence Dashboard - Live intelligence from RealtimeIntelligenceGenerator
     live "/intelligence", IntelligenceDashboardLive, :index
 
+    # Analytics Dashboard - STEROID 5: ML-powered platform intelligence
+    live "/analytics/dashboard", AnalyticsDashboardLive, :index
+
     # Customer Discovery Dashboard - Beta Launch Initiative Week 2
     live "/customer-discovery", CustomerDiscoveryLive, :index
 
@@ -337,6 +340,9 @@ defmodule PrismaticWeb.Router do
     live "/adapters/:id", AdapterLive, :show
     live "/adapters/:id/edit", AdapterLive, :edit
     live "/migrations", MigrationLive, :index
+
+    # Session Context Collaboration - Real-time multi-user session editing
+    live "/sessions/:session_id/collaborate", SessionCollaborationLive, :show
     live "/migrations/:id", MigrationLive, :show
     live "/flowbite-ai", FlowbiteLive, :index
 
