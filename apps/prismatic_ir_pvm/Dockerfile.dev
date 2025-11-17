@@ -1,7 +1,7 @@
 # Development Dockerfile for Prismatic IR/PVM
 # Optimized for fast iteration and debugging
 
-FROM hexpm/elixir:1.19.0-erlang-27.0-alpine-3.21.0
+FROM hexpm/elixir:1.19.0-erlang-28.0-alpine-3.21.0
 
 # Install development dependencies
 RUN apk add --no-cache \

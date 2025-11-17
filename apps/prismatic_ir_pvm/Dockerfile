@@ -9,7 +9,7 @@
 # =============================================================================
 
 ARG ELIXIR_VERSION=1.19.0
-ARG OTP_VERSION=27.0
+ARG OTP_VERSION=28.0
 ARG ALPINE_VERSION=3.21.0
 
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-alpine-${ALPINE_VERSION}"
