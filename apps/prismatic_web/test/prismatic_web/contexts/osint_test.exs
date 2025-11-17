@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Contexts.OsintTest do
   """
 
   use ExUnit.Case, async: false
+  doctest PrismaticWeb.Contexts.Osint
 
   alias PrismaticWeb.Contexts.Osint
 

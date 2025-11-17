@@ -16,6 +16,7 @@ defmodule Stripe.SessionTest do
   """
 
   use ExUnit.Case, async: true
+  doctest Stripe.Session
   use PropCheck
 
   alias Stripe.Session

@@ -1,5 +1,6 @@
 defmodule Prismatic.Commands.InvestigateCommandTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.Commands.InvestigateCommand
 
   alias Prismatic.Commands.InvestigateCommand
 

@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.Plugs.AuthRateLimiterTest do
   use ExUnit.Case, async: false
+  doctest PrismaticWeb.Plugs.AuthRateLimiter
 
   alias PrismaticWeb.Plugs.AuthRateLimiter
 

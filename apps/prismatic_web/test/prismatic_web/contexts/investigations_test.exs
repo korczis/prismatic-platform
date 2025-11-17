@@ -1,4 +1,6 @@
 defmodule PrismaticWeb.Contexts.InvestigationsTest do
+  doctest PrismaticWeb.Contexts.Investigations
+
   use PrismaticWeb.DataCase
 
   alias PrismaticWeb.Contexts.Investigations

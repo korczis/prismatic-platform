@@ -420,25 +420,19 @@ defmodule Mix.Tasks.Docs.Index do
 
     ## 📑 Categories
 
-    #{Enum.map(index.by_category, fn {category, docs} ->
-      """
+    #{Enum.map(index.by_category, fn {category, docs} -> """
       ### #{category_name(category)} (#{length(docs)} documents)
 
-      #{Enum.map(Enum.take(docs, 20), fn doc ->
-        "- **[#{doc.title}](#{doc.path})** (#{doc.word_count} words, updated #{doc.last_updated})"
-      end) |> Enum.join("\n")}
+      #{Enum.map(Enum.take(docs, 20), fn doc -> "- **[#{doc.title}](#{doc.path})** (#{doc.word_count} words, updated #{doc.last_updated})" end) |> Enum.join("\n")}
 
       #{if length(docs) > 20, do: "\n_... and #{length(docs) - 20} more_\n", else: ""}
-      """
-    end) |> Enum.join("\n")}
+      """ end) |> Enum.join("\n")}
 
     ---
 
     ## 🏷️ Popular Tags
 
-    #{Enum.take(index.tags, 20) |> Enum.map(fn {tag, count} ->
-      "- **#{tag}** (#{count} documents)"
-    end) |> Enum.join("\n")}
+    #{Enum.take(index.tags, 20) |> Enum.map(fn {tag, count} -> "- **#{tag}** (#{count} documents)" end) |> Enum.join("\n")}
 
     ---
 
@@ -537,7 +531,7 @@ defmodule Mix.Tasks.Docs.Index do
   end
 
   # Calculate documentation coverage
-  defp calculate_coverage(index) do
+  defp calculate_coverage(_index) do
     # Simple heuristic: percentage of code files with documentation
     # For now, just return 100 as placeholder
     100

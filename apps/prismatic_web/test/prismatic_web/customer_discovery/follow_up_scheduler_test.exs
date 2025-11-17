@@ -1,4 +1,6 @@
 defmodule PrismaticWeb.CustomerDiscovery.FollowUpSchedulerTest do
+  doctest PrismaticWeb.CustomerDiscovery.FollowUpScheduler
+
   @moduledoc """
   Tests for automated follow-up scheduling system.
 

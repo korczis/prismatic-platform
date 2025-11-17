@@ -1,5 +1,6 @@
 defmodule PrismaticStorageCore.HealthTest do
   use ExUnit.Case, async: true
+  doctest PrismaticStorageCore.Health
 
   alias PrismaticStorageCore.Health
 

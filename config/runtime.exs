@@ -1,5 +1,14 @@
 import Config
 
+# Safely get config environment (works in both mix and release contexts)
+is_prod =
+  try do
+    Config.config_env() == :prod
+  rescue
+    # Default to prod for releases
+    _ -> true
+  end
+
 # High-level cache configuration with automatic JSON serialization
 config :prismatic, Prismatic.Cache,
   default_ttl: to_timeout(hour: 1),
@@ -41,18 +50,10 @@ config :prismatic_web, :redis,
   timeout: String.to_integer(System.get_env("REDIS_TIMEOUT") || "5000"),
   socket_opts: [],
   sync_connect: false,
+  # Database configuration - Optional for staging, required for production
   exit_on_disconnection: false
 
-# Safely get config environment (works in both mix and release contexts)
-is_prod =
-  try do
-    Config.config_env() == :prod
-  rescue
-    _ -> true  # Default to prod for releases
-  end
-
 if is_prod do
-  # Database configuration - Optional for staging, required for production
   database_url = System.get_env("DATABASE_URL") || "ecto://postgres:postgres@localhost/prismatic_staging"
 
   # ============================================================================
@@ -153,6 +154,13 @@ if is_prod do
   end
 
   # ============================================================================
+  # M3 OSINT INFRASTRUCTURE CONFIGURATION
+  # ============================================================================
+  # Import M3 production configuration if available
+  # Includes: WebFetch, MicroCrawler, HtmlExtract, Meilisearch, WebDocument, SearchQuery
+  m3_config_path = Path.join(__DIR__, "m3_production.exs")
+
+  # ============================================================================
   # SECURITY CONFIGURATION
   # ============================================================================
   config :prismatic_web, :security,
@@ -185,13 +193,6 @@ if is_prod do
   # Stripe integration for subscription billing and payment processing
   config :stripity_stripe,
     api_key: System.get_env("STRIPE_SECRET_KEY")
-
-  # ============================================================================
-  # M3 OSINT INFRASTRUCTURE CONFIGURATION
-  # ============================================================================
-  # Import M3 production configuration if available
-  # Includes: WebFetch, MicroCrawler, HtmlExtract, Meilisearch, WebDocument, SearchQuery
-  m3_config_path = Path.join(__DIR__, "m3_production.exs")
 
   if File.exists?(m3_config_path) do
     import_config "m3_production.exs"

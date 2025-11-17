@@ -6,6 +6,7 @@ defmodule Prismatic.Reports.BuilderTest do
   """
 
   use ExUnit.Case, async: true
+  doctest Prismatic.Reports.Builder
 
   alias Prismatic.Reports.Builder
   alias Prismatic.Investigations.{Investigation, Template}

@@ -116,7 +116,7 @@ defmodule Prismatic.Umbrella.MixProject do
       {:excoveralls, "~> 0.18", only: :test},
 
       # Property-based testing
-      {:stream_data, "~> 1.1", only: [:test, :dev]},
+      {:stream_data, "~> 1.1", only: [:test, :dev], override: true},
       {:propcheck, "~> 1.4", only: :test},
 
       # Mocking for tests
@@ -127,9 +127,9 @@ defmodule Prismatic.Umbrella.MixProject do
       {:sobelow, "~> 0.13", only: [:dev, :test], runtime: false},
 
       # ✨ NEW: Performance monitoring and profiling
-      {:benchee, "~> 1.3", only: :dev, runtime: false},
-      {:benchee_html, "~> 1.0", only: :dev, runtime: false},
-      {:benchee_json, "~> 1.0", only: :dev, runtime: false},
+      {:benchee, "~> 1.3", only: [:dev, :test], runtime: false},
+      {:benchee_html, "~> 1.0", only: [:dev, :test], runtime: false},
+      {:benchee_json, "~> 1.0", only: [:dev, :test], runtime: false},
 
       # ✨ NEW: Profiling tools
       {:eflame, "~> 1.0", only: [:dev, :test]},

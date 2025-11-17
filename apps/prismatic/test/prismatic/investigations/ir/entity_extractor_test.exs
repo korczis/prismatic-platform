@@ -1,5 +1,6 @@
 defmodule Prismatic.Investigations.IR.EntityExtractorTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.Investigations.IR.EntityExtractor
 
   alias Prismatic.Investigations.IR.EntityExtractor
 

@@ -1,5 +1,6 @@
 defmodule PrismaticClaude.Diff.StrategiesTest do
   use ExUnit.Case, async: false
+  doctest PrismaticClaude.Diff.Strategies
   alias PrismaticClaude.Diff.Strategies
   alias PrismaticClaude.Storage
 

@@ -1,5 +1,6 @@
 defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiterTest do
   use ExUnit.Case, async: false
+  doctest Prismatic.OSINT.CzechLegal.Clients.RateLimiter
   alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter
 
   setup do

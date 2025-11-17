@@ -1,5 +1,6 @@
 defmodule PrismaticCore.Utils.TelemetryTest do
   use ExUnit.Case, async: true
+  doctest PrismaticCore.Utils.Telemetry
   use ExUnitProperties
 
   alias PrismaticCore.Utils.Telemetry

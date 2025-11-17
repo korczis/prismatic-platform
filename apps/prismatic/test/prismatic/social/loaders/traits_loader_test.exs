@@ -1,4 +1,6 @@
 defmodule Prismatic.Social.Loaders.TraitsLoaderTest do
+  doctest Prismatic.Social.Loaders.TraitsLoader
+
   use Prismatic.DataCase, async: false
 
   alias Prismatic.Social.Loaders.TraitsLoader

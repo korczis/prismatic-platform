@@ -1,4 +1,6 @@
 defmodule Prismatic.AccountsTest do
+  doctest Prismatic.Accounts
+
   @moduledoc """
   Unit tests for the Accounts context.
 

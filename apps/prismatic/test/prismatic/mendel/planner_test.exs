@@ -31,6 +31,7 @@ defmodule Prismatic.Mendel.PlannerTest do
   """
 
   use ExUnit.Case, async: true
+  doctest Prismatic.Mendel.Planner
 
   alias Prismatic.Mendel.Planner
 

@@ -1,5 +1,6 @@
 defmodule Prismatic.Coherence.DetectorTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.Coherence.Detector
 
   alias Prismatic.Blackboard.Frame
   alias Prismatic.Coherence.Detector

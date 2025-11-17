@@ -1,4 +1,6 @@
 defmodule Prismatic.Investigations.OsintEnrichmentTest do
+  doctest Prismatic.Investigations.OsintEnrichment
+
   use Prismatic.DataCase
 
   alias Prismatic.Investigations

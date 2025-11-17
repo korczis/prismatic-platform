@@ -47,6 +47,7 @@ defmodule Mix.Tasks.Adr.Create do
   @impacts [:critical, :high, :medium, :low]
 
   @impl Mix.Task
+  @spec run(OptionParser.argv()) :: :ok | no_return()
   def run(args) do
     Mix.Task.run("app.start")
 
@@ -71,6 +72,7 @@ defmodule Mix.Tasks.Adr.Create do
     end
   end
 
+  @spec create_interactive(keyword()) :: :ok
   defp create_interactive(opts) do
     Mix.shell().info(
       "\n" <> IO.ANSI.cyan() <> "🏗️  ADR Creation Wizard" <> IO.ANSI.reset() <> "\n"
@@ -102,6 +104,7 @@ defmodule Mix.Tasks.Adr.Create do
     end
   end
 
+  @spec create_non_interactive(keyword()) :: :ok | no_return()
   defp create_non_interactive(opts) do
     unless opts[:title] && opts[:category] && opts[:impact] do
       Mix.raise("Non-interactive mode requires --title, --category, and --impact")
@@ -125,10 +128,12 @@ defmodule Mix.Tasks.Adr.Create do
     create_adr_record_and_file(attrs)
   end
 
+  @spec get_title(keyword()) :: String.t()
   defp get_title(opts) do
     opts[:title] || Mix.shell().prompt("Title: ") |> String.trim()
   end
 
+  @spec get_category(keyword()) :: atom()
   defp get_category(opts) do
     if opts[:category] do
       parse_category(opts[:category])
@@ -149,6 +154,7 @@ defmodule Mix.Tasks.Adr.Create do
     end
   end
 
+  @spec get_impact(keyword()) :: atom()
   defp get_impact(opts) do
     if opts[:impact] do
       parse_impact(opts[:impact])
@@ -177,10 +183,12 @@ defmodule Mix.Tasks.Adr.Create do
     end
   end
 
+  @spec get_summary(keyword()) :: String.t()
   defp get_summary(opts) do
     opts[:summary] || Mix.shell().prompt("Summary (optional): ") |> String.trim()
   end
 
+  @spec get_authors(keyword()) :: [String.t()]
   defp get_authors(opts) do
     if opts[:authors] do
       parse_list(opts[:authors])
@@ -190,6 +198,7 @@ defmodule Mix.Tasks.Adr.Create do
     end
   end
 
+  @spec get_reviewers(keyword()) :: [String.t()]
   defp get_reviewers(opts) do
     if opts[:reviewers] do
       parse_list(opts[:reviewers])
@@ -199,6 +208,7 @@ defmodule Mix.Tasks.Adr.Create do
     end
   end
 
+  @spec get_tags(keyword()) :: [String.t()]
   defp get_tags(opts) do
     if opts[:tags] do
       parse_list(opts[:tags])
@@ -208,6 +218,7 @@ defmodule Mix.Tasks.Adr.Create do
     end
   end
 
+  @spec parse_category(String.t()) :: atom() | no_return()
   defp parse_category(cat_str) do
     cat = String.to_existing_atom(cat_str)
 
@@ -218,6 +229,7 @@ defmodule Mix.Tasks.Adr.Create do
     cat
   end
 
+  @spec parse_impact(String.t()) :: atom() | no_return()
   defp parse_impact(impact_str) do
     impact = String.to_existing_atom(impact_str)
 
@@ -228,12 +240,14 @@ defmodule Mix.Tasks.Adr.Create do
     impact
   end
 
+  @spec parse_list(String.t() | nil) :: [String.t()]
   defp parse_list(nil), do: []
 
   defp parse_list(str) when is_binary(str) do
     String.split(str, ",") |> Enum.map(&String.trim/1)
   end
 
+  @spec generate_file_path(integer(), String.t()) :: String.t()
   defp generate_file_path(number, title) do
     slug =
       title
@@ -246,6 +260,7 @@ defmodule Mix.Tasks.Adr.Create do
     "docs/adr/ADR-#{padded_number}-#{slug}.md"
   end
 
+  @spec show_preview(map()) :: :ok
   defp show_preview(attrs) do
     Mix.shell().info("\n" <> IO.ANSI.yellow() <> "Preview:" <> IO.ANSI.reset())
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
@@ -267,11 +282,13 @@ defmodule Mix.Tasks.Adr.Create do
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
   end
 
+  @spec confirm_creation() :: boolean()
   defp confirm_creation do
     answer = Mix.shell().prompt("Create this ADR? [Y/n]: ") |> String.trim() |> String.downcase()
     answer in ["", "y", "yes"]
   end
 
+  @spec create_adr_record_and_file(map()) :: :ok
   defp create_adr_record_and_file(attrs) do
     # Create database record
     case ADR.create_adr(attrs) do
@@ -302,6 +319,7 @@ defmodule Mix.Tasks.Adr.Create do
     end
   end
 
+  @spec generate_markdown_file(map()) :: :ok | {:error, term()}
   defp generate_markdown_file(adr) do
     template = read_template()
     content = fill_template(template, adr)
@@ -312,6 +330,7 @@ defmodule Mix.Tasks.Adr.Create do
     File.write(adr.file_path, content)
   end
 
+  @spec read_template() :: String.t()
   defp read_template do
     template_path = "docs/shared/templates/adr-template.md"
 
@@ -401,6 +420,7 @@ defmodule Mix.Tasks.Adr.Create do
     end
   end
 
+  @spec fill_template(String.t(), map()) :: String.t()
   defp fill_template(template, adr) do
     padded_number = String.pad_leading("#{adr.number}", 3, "0")
     date = Date.utc_today() |> Date.to_string()

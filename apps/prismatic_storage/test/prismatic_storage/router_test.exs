@@ -1,5 +1,6 @@
 defmodule PrismaticStorage.RouterTest do
   use ExUnit.Case, async: false
+  doctest PrismaticStorage.Router
 
   alias PrismaticStorage.Router
   alias PrismaticStorage.Registry

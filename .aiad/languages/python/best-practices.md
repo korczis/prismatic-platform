@@ -131,11 +131,9 @@ class User:
 ## ⚠️ Common Antipatterns
 
 See [antipatterns/](./antipatterns/) for detailed examples:
-- [Mutable Default Arguments](./antipatterns/mutable-defaults.md)
-- [Bare Except Clauses](./antipatterns/bare-except.md)
-- [Global State](./antipatterns/global-state.md)
-- [String Concatenation in Loops](./antipatterns/string-concat.md)
-- [Not Using Generators](./antipatterns/generators.md)
+- [Mutable Default Arguments](./antipatterns/mutable-defaults.md) ✅ Available
+
+*Additional antipattern documentation (global state, bare except clauses, string concatenation, generators) will be added as the Python language guide expands.*
 
 ---
 

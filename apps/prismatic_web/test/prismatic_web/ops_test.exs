@@ -1,4 +1,6 @@
 defmodule PrismaticWeb.OpsTest do
+  doctest PrismaticWeb.Ops
+
   use PrismaticWeb.DataCase, async: true
 
   alias PrismaticWeb.Accounts.User

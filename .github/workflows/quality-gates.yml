@@ -2,9 +2,11 @@ name: Quality Gates - Zero Warning Enforcement
 
 on:
   push:
-    branches: [ main, develop ]
+    # Run on ALL branches for comprehensive quality enforcement
+    branches:
+      - '**'
   pull_request:
-    branches: [ main, develop ]
+    # Run on ALL pull requests regardless of target branch
 
 env:
   MIX_ENV: test
@@ -39,7 +41,7 @@ jobs:
         otp-version: '28.0'
 
     - name: Cache dependencies
-      uses: actions/cache@v3
+      uses: actions/cache@v4
       with:
         path: |
           deps
@@ -201,14 +203,14 @@ jobs:
 
     - name: Upload Static Analysis Report
       if: always()
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: static-analysis-report
         path: static-analysis-report.md
 
     - name: Upload Hygiene Baseline Report
       if: always()
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: hygiene-baseline-report
         path: apps/prismatic/HygieneBaseline.json

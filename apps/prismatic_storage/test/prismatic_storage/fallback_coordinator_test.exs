@@ -1,5 +1,6 @@
 defmodule PrismaticStorage.FallbackCoordinatorTest do
   use ExUnit.Case, async: false
+  doctest PrismaticStorage.FallbackCoordinator
 
   alias PrismaticStorage.FallbackCoordinator
 

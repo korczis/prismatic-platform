@@ -14,6 +14,7 @@ defmodule Prismatic.HtmlExtract.ExtractorTest do
   """
 
   use ExUnit.Case, async: true
+  doctest Prismatic.HtmlExtract.Extractor
 
   alias Prismatic.HtmlExtract.Extractor
 

@@ -130,7 +130,6 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
         end
       end
     )
-  end
 
   # ===== VECTOR B: SECURITY THREAT DETECTION & ANALYSIS =====
 
@@ -201,7 +200,6 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
         end
       end
     )
-  end
 
   # ===== VECTOR C: DATA QUALITY & CONSISTENCY VALIDATION =====
 
@@ -279,7 +277,6 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
         end
       end
     )
-  end
 
   # ===== VECTOR D: PATTERN & ANOMALY DETECTION =====
 
@@ -353,7 +350,6 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
         end
       end
     )
-  end
 
   # ===== VECTOR E: COMPETITIVE INTELLIGENCE & MARKET ANALYSIS =====
 
@@ -423,7 +419,6 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
         end
       end
     )
-  end
 
   # ===== UNIFIED DETECTION API =====
 
@@ -450,15 +445,6 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
         results = %{}
 
         results = if :entity in vectors do
-      case detect_entities(target) do
-        {:ok, entity_results} -> Map.put(results, :entity_detection, entity_results)
-        {:error, reason} ->
-          Logger.warning("Entity detection failed: #{inspect(reason)}")
-          Map.put(results, :entity_detection, %{error: reason})
-      end
-    else
-      results
-    end
 
     results = if :threat in vectors do
       case detect_threats(target) do
@@ -512,10 +498,15 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
       execution_timestamp: DateTime.utc_now()
     })
 
+<<<<<<< HEAD
         Logger.info("Comprehensive detection complete, #{map_size(results)} vectors executed")
         {:ok, final_results}
       end
     )
+=======
+    Logger.info("Comprehensive detection complete, #{map_size(results)} vectors executed")
+    {:ok, final_results}
+>>>>>>> gh/main
   end
 
   # ===== PRIVATE HELPER FUNCTIONS =====

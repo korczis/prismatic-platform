@@ -10,6 +10,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
   - End-to-end workflows with multi-step reasoning chains
   """
   use ExUnit.Case, async: true
+  doctest Prismatic.MCP.Tools.Epistemic
   use PropCheck
 
   alias Prismatic.MCP.Tools.Epistemic

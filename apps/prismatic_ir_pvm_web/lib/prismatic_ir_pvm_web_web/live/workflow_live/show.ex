@@ -515,7 +515,12 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
       # Simulate execution (PVM integration will be completed later)
       # For now, we'll simulate a successful execution
       # Non-blocking event-driven simulation with PubSub progress events
-      Process.send_after(self(), {:simulate_completion, execution.execution_id, workflow.id, workflow.outputs, execution.id}, 1000)
+      Process.send_after(
+        self(),
+        {:simulate_completion, execution.execution_id, workflow.id, workflow.outputs,
+         execution.id},
+        1000
+      )
     rescue
       error ->
         Logger.error("Execution failed: #{inspect(error)}")

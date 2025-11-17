@@ -1,5 +1,6 @@
 defmodule Prismatic.MCP.CapabilityTest do
   use ExUnit.Case, async: false
+  doctest Prismatic.MCP.Capability
   alias Prismatic.MCP.Capability
 
   setup do

@@ -1,5 +1,6 @@
 defmodule Prismatic.LLM.ProviderRegistryTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.LLM.ProviderRegistry
 
   alias Prismatic.LLM.ProviderRegistry
 

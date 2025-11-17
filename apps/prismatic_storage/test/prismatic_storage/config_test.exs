@@ -1,5 +1,6 @@
 defmodule PrismaticStorage.ConfigTest do
   use ExUnit.Case, async: true
+  doctest PrismaticStorage.Config
 
   alias PrismaticStorage.Config
 

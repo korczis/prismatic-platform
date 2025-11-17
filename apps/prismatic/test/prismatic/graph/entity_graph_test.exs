@@ -1,5 +1,6 @@
 defmodule Prismatic.Graph.EntityGraphTest do
   use ExUnit.Case, async: false
+  doctest Prismatic.Graph.EntityGraph
 
   alias Prismatic.Graph.EntityGraph
   alias PrismaticStorageKuzudb, as: KuzuAdapter

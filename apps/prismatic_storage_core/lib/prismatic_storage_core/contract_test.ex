@@ -65,6 +65,7 @@ defmodule PrismaticStorageCore.ContractTest do
   end
 
   # Generate tests for each trait
+  @spec generate_trait_tests([module()]) :: [Macro.t()]
   defp generate_trait_tests(traits) do
     for trait <- traits do
       case trait do
@@ -93,6 +94,7 @@ defmodule PrismaticStorageCore.ContractTest do
     end
   end
 
+  @spec generate_storable_tests() :: Macro.t()
   defp generate_storable_tests do
     quote do
       describe "Storable trait contract" do
@@ -190,6 +192,7 @@ defmodule PrismaticStorageCore.ContractTest do
     end
   end
 
+  @spec generate_identifiable_tests() :: Macro.t()
   defp generate_identifiable_tests do
     quote do
       describe "Identifiable trait contract" do
@@ -232,6 +235,7 @@ defmodule PrismaticStorageCore.ContractTest do
     end
   end
 
+  @spec generate_queryable_tests() :: Macro.t()
   defp generate_queryable_tests do
     quote do
       describe "Queryable trait contract" do
@@ -292,6 +296,7 @@ defmodule PrismaticStorageCore.ContractTest do
     end
   end
 
+  @spec generate_streamable_tests() :: Macro.t()
   defp generate_streamable_tests do
     quote do
       describe "Streamable trait contract" do
@@ -337,6 +342,7 @@ defmodule PrismaticStorageCore.ContractTest do
     end
   end
 
+  @spec generate_transactional_tests() :: Macro.t()
   defp generate_transactional_tests do
     quote do
       describe "Transactional trait contract" do
@@ -382,6 +388,7 @@ defmodule PrismaticStorageCore.ContractTest do
     end
   end
 
+  @spec generate_observable_tests() :: Macro.t()
   defp generate_observable_tests do
     quote do
       describe "Observable trait contract" do
@@ -406,6 +413,7 @@ defmodule PrismaticStorageCore.ContractTest do
     end
   end
 
+  @spec generate_compliance_tests() :: Macro.t()
   defp generate_compliance_tests do
     quote do
       describe "General adapter compliance" do

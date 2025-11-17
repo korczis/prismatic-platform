@@ -11,6 +11,7 @@ defmodule PrismaticWeb.LLM.RetryPolicyTest do
   """
 
   use ExUnit.Case, async: true
+  doctest PrismaticWeb.LLM.RetryPolicy
 
   import PrismaticWeb.LLMTestHelpers
 

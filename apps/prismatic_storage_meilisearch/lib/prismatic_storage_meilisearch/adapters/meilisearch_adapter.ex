@@ -52,27 +52,82 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
   def performance_metrics(_adapter), do: %{latency: 0, throughput: 0, error_rate: 0}
 
   # Stub for CanonicalStorable required callbacks (to silence warnings)
+  #
+  # NOTE: Meilisearch is a full-text search engine, not a canonical document store.
+  # These canonical storage features are not implemented because:
+  # 1. Meilisearch lacks versioning, relationships, and semantic search built-in
+  # 2. Search engines optimize for retrieval, not canonical storage semantics
+  # 3. Use EctoAdapter for canonical storage, MeilisearchAdapter for search indexing
+  #
+  # Alternative: Index documents in both EctoAdapter (canonical) and MeilisearchAdapter (search)
 
+  # TODO(PLAT-2101): Implement or remove canonical storage for Meilisearch search adapter
+  # Priority: medium
+  # Effort: 16h (8h evaluation + 8h implementation)
+  # Context: Meilisearch is search-optimized, not document-store optimized
+  # Impact: Returns :not_implemented - use EctoAdapter for canonical storage
+  # Alternative: Dual-write pattern - Ecto for canonical, Meilisearch for search index
   @impl true
   def get_canonical(_adapter, _key, _opts), do: {:error, :not_implemented}
+
+  # TODO(PLAT-2101): Version management not supported by Meilisearch
+  # Impact: Returns :not_implemented - Meilisearch has no built-in versioning
+  # Alternative: Store version metadata in document fields, query by version
   @impl true
   def get_versions(_adapter, _key), do: {:error, :not_implemented}
+
+  # TODO(PLAT-2101): Schema migration not applicable to search indexes
+  # Impact: Returns :not_implemented - Meilisearch indexes are schema-less
+  # Alternative: Use index settings updates (update_settings/2) for schema changes
   @impl true
   def migrate_to(_adapter, _target_version), do: {:error, :not_implemented}
+
+  # TODO(PLAT-2101): Cache optimization delegated to Meilisearch internal caching
+  # Impact: Returns :not_implemented - Meilisearch handles caching internally
+  # Context: Meilisearch has built-in LRU cache, no external optimization needed
   @impl true
   def optimize_cache(_adapter, _opts), do: {:error, :not_implemented}
+
+  # TODO(PLAT-2101): Canonical document storage not primary use case
+  # Impact: Returns :not_implemented - use put/4 for standard document indexing
+  # Alternative: put(adapter, namespace, key, value) works for search indexing
   @impl true
   def put_canonical(_adapter, _canonical), do: {:error, :not_implemented}
+
+  # TODO(PLAT-2101): Relationship queries not supported (Meilisearch is not a graph DB)
+  # Impact: Returns :not_implemented - use KuzuDBAdapter for graph queries
+  # Alternative: Denormalize relationships into document fields, filter with facets
   @impl true
   def query_relationships(_adapter, _spec), do: {:error, :not_implemented}
+
+  # TODO(PLAT-2101): Semantic search requires external embedding model
+  # Impact: Returns :not_implemented - Meilisearch has no built-in embeddings
+  # Alternative: Pre-compute embeddings with OpenAI/Ollama, store in vector DB
+  # Context: Use pgvector (PostgreSQL) or Qdrant for semantic/vector search
   @impl true
   def refresh_semantics(_adapter, _opts), do: {:error, :not_implemented}
+
+  # TODO(PLAT-2101): Semantic/vector search not built-in
+  # Impact: Returns :not_implemented - Meilisearch is keyword-based, not vector-based
+  # Alternative: Use pgvector extension in PostgreSQL or dedicated vector DB
   @impl true
   def search_semantic(_adapter, _spec), do: {:error, :not_implemented}
+
+  # TODO(PLAT-2101): Canonical streaming delegated to standard stream/2
+  # Impact: Returns :not_implemented - use stream/2 for standard streaming
+  # Alternative: stream(adapter, query_spec) streams search results
   @impl true
   def stream_canonical(_adapter, _opts), do: {:error, :not_implemented}
+
+  # TODO(PLAT-2101): Relationship updates not supported (document-oriented storage)
+  # Impact: Returns :not_implemented - Meilisearch stores flat documents, not graphs
+  # Alternative: Update entire document with new relationship fields
   @impl true
   def update_relationships(_adapter, _id, _relationships, _opts), do: {:error, :not_implemented}
+
+  # TODO(PLAT-2101): Integrity validation delegated to Meilisearch internal checks
+  # Impact: Returns :not_implemented - Meilisearch validates internally
+  # Alternative: Use Meilisearch health endpoint (/health) for system validation
   @impl true
   def validate_integrity(_adapter, _opts), do: {:error, :not_implemented}
 

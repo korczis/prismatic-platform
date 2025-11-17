@@ -11,6 +11,7 @@ defmodule PrismaticStorage.CircuitBreakerTest do
   """
 
   use ExUnit.Case, async: false
+  doctest PrismaticStorage.CircuitBreaker
 
   alias PrismaticStorage.CircuitBreaker
 

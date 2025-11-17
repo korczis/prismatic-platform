@@ -8,6 +8,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
   """
 
   use ExUnit.Case, async: true
+  doctest Prismatic.AgentCoordination.Protocol
 
   alias Prismatic.AgentCoordination.Protocol
   alias Prismatic.AgentCoordination.Protocol.{Message, Envelope, Routing}

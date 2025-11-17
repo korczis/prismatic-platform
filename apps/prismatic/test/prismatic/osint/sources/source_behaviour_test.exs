@@ -1,5 +1,6 @@
 defmodule Prismatic.OSINT.Sources.SourceBehaviourTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.OSINT.Sources.SourceBehaviour
 
   alias Prismatic.OSINT.Sources.SourceBehaviour
 

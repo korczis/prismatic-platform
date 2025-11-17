@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.Security.EntityTypeValidatorTest do
   use ExUnit.Case, async: true
+  doctest PrismaticWeb.Security.EntityTypeValidator
 
   alias PrismaticWeb.Security.EntityTypeValidator
 

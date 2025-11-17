@@ -1,4 +1,6 @@
 defmodule Prismatic.Investigations.ReportBuilderTest do
+  doctest Prismatic.Investigations.ReportBuilder
+
   use Prismatic.DataCase, async: true
 
   alias Prismatic.Investigations

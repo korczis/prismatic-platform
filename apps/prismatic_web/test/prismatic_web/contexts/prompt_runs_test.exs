@@ -1,4 +1,6 @@
 defmodule PrismaticWeb.Contexts.PromptRunsTest do
+  doctest PrismaticWeb.Contexts.PromptRuns
+
   use PrismaticWeb.DataCase
 
   alias PrismaticWeb.Contexts.PromptRuns

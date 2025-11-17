@@ -1,5 +1,6 @@
 defmodule PrismaticMcp.Cooperation.ToolContractTest do
   use ExUnit.Case, async: true
+  doctest PrismaticMcp.Cooperation.ToolContract
 
   alias PrismaticMcp.Cooperation.ToolContract
 

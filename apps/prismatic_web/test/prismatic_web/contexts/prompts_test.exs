@@ -1,4 +1,6 @@
 defmodule PrismaticWeb.Contexts.PromptsTest do
+  doctest PrismaticWeb.Contexts.Prompts
+
   use PrismaticWeb.DataCase
 
   alias Ecto.Association.NotLoaded

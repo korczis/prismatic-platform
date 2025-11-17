@@ -1,5 +1,6 @@
 defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
   use ExUnit.Case, async: false
+  doctest PrismaticStorage.Telemetry.OperationCollector
   use PropCheck
 
   @moduletag :slow

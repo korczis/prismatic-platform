@@ -1,5 +1,6 @@
 defmodule PrismaticCore.Auth.RBACTest do
   use ExUnit.Case, async: false
+  doctest PrismaticCore.Auth.RBAC
 
   alias PrismaticCore.Auth.RBAC
   alias PrismaticCore.FeatureFlags

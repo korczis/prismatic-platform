@@ -1,0 +1,30 @@
+# CODEOWNERS
+# Define code ownership for automatic review requests
+
+# Default owners for everything
+* @korczis
+
+# GitHub Actions and CI/CD
+/.github/ @korczis
+
+# Core platform code
+/apps/prismatic/ @korczis
+/apps/prismatic_storage_core/ @korczis
+
+# Web interface
+/apps/prismatic_web/ @korczis
+
+# Documentation
+/.claude/ @korczis
+/docs/ @korczis
+*.md @korczis
+
+# Configuration
+/config/ @korczis
+/.env* @korczis
+/docker-compose*.yml @korczis
+
+# Quality gates and tooling
+/scripts/ @korczis
+/.githooks/ @korczis
+/.gitlab-ci.yml @korczis

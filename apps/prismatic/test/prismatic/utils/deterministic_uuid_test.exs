@@ -1,5 +1,6 @@
 defmodule Prismatic.Utils.DeterministicUUIDTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.Utils.DeterministicUUID
 
   alias Prismatic.Utils.DeterministicUUID
 

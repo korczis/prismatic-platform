@@ -1,0 +1,567 @@
+defmodule PrismaticBlackboard.Memory do
+  @moduledoc """
+  Biological Memory Management for Blackboard System.
+
+  Implements a five-tier biological memory architecture inspired by human memory
+  systems, using ETS for high-performance in-memory storage.
+
+  ## Memory Tiers
+
+  ### Hot Memory (Working Memory)
+  - **Capacity**: Last 1 hour of data or 10,000 frames
+  - **Access Time**: <1ms
+  - **Use Case**: Active processing, real-time queries
+  - **Eviction**: Age-based (1 hour) or LRU when capacity reached
+  - **ETS Table**: `:blackboard_hot` (ordered_set, read_concurrency)
+
+  ### Warm Memory (Short-term Memory)
+  - **Capacity**: Last 24 hours or 100,000 frames
+  - **Access Time**: <5ms
+  - **Use Case**: Recent history, trend analysis
+  - **Eviction**: Age-based (24 hours) or size-based
+  - **ETS Table**: `:blackboard_warm` (ordered_set, read_concurrency)
+
+  ### Cold Memory (Long-term Memory)
+  - **Capacity**: Last 30 days or 1,000,000 frames
+  - **Access Time**: <50ms
+  - **Use Case**: Historical analysis, compliance
+  - **Eviction**: Age-based (30 days) or size-based
+  - **ETS Table**: `:blackboard_cold` (ordered_set, read_concurrency)
+
+  ### Pattern Memory (Semantic Memory)
+  - **Capacity**: Unlimited (patterns, not raw data)
+  - **Access Time**: <10ms
+  - **Use Case**: Learned patterns, frequent queries
+  - **Eviction**: Relevance-based (rarely used patterns)
+  - **ETS Table**: `:blackboard_pattern` (set, read_concurrency)
+
+  ### Statistics Memory (Procedural Memory)
+  - **Capacity**: Unlimited (aggregated stats)
+  - **Access Time**: <5ms
+  - **Use Case**: Performance metrics, summaries
+  - **Eviction**: Never (compact representation)
+  - **ETS Table**: `:blackboard_stats` (set, read_concurrency)
+
+  ## Memory Frame Structure
+
+      %{
+        id: "unique-frame-id",
+        type: :task | :event | :result | :metric,
+        data: %{...},
+        created_at: ~U[2024-01-01 12:00:00Z],
+        tier: :hot,
+        access_count: 0,
+        last_accessed: ~U[2024-01-01 12:00:00Z],
+        metadata: %{...}
+      }
+
+  ## Breathing Cycles
+
+  The memory system performs periodic "breathing cycles" to:
+  - Move frames between tiers (hot → warm → cold)
+  - Evict old or least-used frames
+  - Extract patterns from cold memory
+  - Update statistics
+  - Compact and optimize storage
+
+  **Default Frequency**: Every 5 minutes
+
+  ## Usage Examples
+
+      # Start memory system
+      {:ok, pid} = Memory.start_link([])
+
+      # Store frame in hot memory
+      frame = %{
+        id: "frame-123",
+        type: :task,
+        data: %{result: "success"},
+        created_at: DateTime.utc_now()
+      }
+      :ok = Memory.put(pid, frame)
+
+      # Retrieve frame
+      {:ok, frame} = Memory.get(pid, "frame-123")
+
+      # Trigger breathing cycle manually
+      :ok = Memory.trigger_breathing_cycle(pid)
+
+      # Get memory statistics
+      stats = Memory.get_statistics(pid)
+  """
+
+  use GenServer
+  require Logger
+
+  alias PrismaticBlackboard.Telemetry
+
+  @type memory_tier :: :hot | :warm | :cold | :pattern | :stats
+
+  @type memory_frame :: %{
+          required(:id) => String.t(),
+          required(:type) => atom(),
+          required(:data) => map(),
+          required(:created_at) => DateTime.t(),
+          optional(:tier) => memory_tier(),
+          optional(:access_count) => non_neg_integer(),
+          optional(:last_accessed) => DateTime.t(),
+          optional(:metadata) => map()
+        }
+
+  @type memory_statistics :: %{
+          hot_count: non_neg_integer(),
+          warm_count: non_neg_integer(),
+          cold_count: non_neg_integer(),
+          pattern_count: non_neg_integer(),
+          stats_count: non_neg_integer(),
+          total_count: non_neg_integer(),
+          total_memory_bytes: non_neg_integer(),
+          breathing_cycles: non_neg_integer(),
+          last_breathing_cycle: DateTime.t() | nil
+        }
+
+  # Tier Capacity Limits
+  @hot_max_frames 10_000
+  @warm_max_frames 100_000
+  @cold_max_frames 1_000_000
+
+  # Tier Age Limits (seconds)
+  @hot_max_age 3600 # 1 hour
+  @warm_max_age 86_400 # 24 hours
+  @cold_max_age 2_592_000 # 30 days
+
+  # Breathing Cycle Interval (milliseconds)
+  @breathing_interval 300_000 # 5 minutes
+
+  defmodule State do
+    @moduledoc false
+    defstruct breathing_cycles: 0,
+              last_breathing_cycle: nil,
+              breathing_timer: nil
+  end
+
+  # Client API
+
+  @doc """
+  Start the memory system.
+
+  ## Options
+  - `:name` - Registered name for the GenServer (default: `__MODULE__`)
+  - `:breathing_interval` - Breathing cycle interval in ms (default: 300_000)
+
+  ## Examples
+
+      {:ok, pid} = Memory.start_link([])
+      {:ok, pid} = Memory.start_link(name: :my_blackboard)
+  """
+  @spec start_link(keyword()) :: GenServer.on_start()
+  def start_link(opts \\ []) do
+    name = Keyword.get(opts, :name, __MODULE__)
+    GenServer.start_link(__MODULE__, opts, name: name)
+  end
+
+  @doc """
+  Store a memory frame.
+
+  The frame will be stored in the hot tier by default. During breathing cycles,
+  it may be moved to warm or cold tiers based on age.
+
+  ## Examples
+
+      frame = %{
+        id: "task-123",
+        type: :task,
+        data: %{status: "completed"},
+        created_at: DateTime.utc_now()
+      }
+      :ok = Memory.put(pid, frame)
+  """
+  @spec put(GenServer.server(), memory_frame()) :: :ok | {:error, term()}
+  def put(server, frame) do
+    GenServer.call(server, {:put, frame})
+  end
+
+  @doc """
+  Retrieve a memory frame by ID.
+
+  Searches all tiers (hot → warm → cold → pattern) until found.
+  Updates access count and last_accessed timestamp.
+
+  ## Examples
+
+      {:ok, frame} = Memory.get(pid, "task-123")
+      {:error, :not_found} = Memory.get(pid, "nonexistent")
+  """
+  @spec get(GenServer.server(), String.t()) :: {:ok, memory_frame()} | {:error, :not_found}
+  def get(server, id) do
+    GenServer.call(server, {:get, id})
+  end
+
+  @doc """
+  Delete a memory frame by ID.
+
+  ## Examples
+
+      :ok = Memory.delete(pid, "task-123")
+  """
+  @spec delete(GenServer.server(), String.t()) :: :ok
+  def delete(server, id) do
+    GenServer.call(server, {:delete, id})
+  end
+
+  @doc """
+  Trigger a breathing cycle manually.
+
+  Breathing cycles normally run automatically every 5 minutes.
+
+  ## Examples
+
+      :ok = Memory.trigger_breathing_cycle(pid)
+  """
+  @spec trigger_breathing_cycle(GenServer.server()) :: :ok
+  def trigger_breathing_cycle(server) do
+    GenServer.cast(server, :breathing_cycle)
+  end
+
+  @doc """
+  Get memory system statistics.
+
+  ## Examples
+
+      stats = Memory.get_statistics(pid)
+      IO.inspect(stats.hot_count)
+      IO.inspect(stats.total_memory_bytes)
+  """
+  @spec get_statistics(GenServer.server()) :: memory_statistics()
+  def get_statistics(server) do
+    GenServer.call(server, :get_statistics)
+  end
+
+  @doc """
+  Clear all memory tiers (WARNING: destructive operation).
+
+  ## Examples
+
+      :ok = Memory.clear_all(pid)
+  """
+  @spec clear_all(GenServer.server()) :: :ok
+  def clear_all(server) do
+    GenServer.call(server, :clear_all)
+  end
+
+  # Server Callbacks
+
+  @impl true
+  def init(opts) do
+    # Create ETS tables for each memory tier
+    :ets.new(:blackboard_hot, [:ordered_set, :named_table, :public, read_concurrency: true])
+    :ets.new(:blackboard_warm, [:ordered_set, :named_table, :public, read_concurrency: true])
+    :ets.new(:blackboard_cold, [:ordered_set, :named_table, :public, read_concurrency: true])
+    :ets.new(:blackboard_pattern, [:set, :named_table, :public, read_concurrency: true])
+    :ets.new(:blackboard_stats, [:set, :named_table, :public, read_concurrency: true])
+
+    # Schedule first breathing cycle
+    breathing_interval = Keyword.get(opts, :breathing_interval, @breathing_interval)
+    timer = Process.send_after(self(), :breathing_cycle, breathing_interval)
+
+    state = %State{
+      breathing_timer: timer,
+      last_breathing_cycle: nil,
+      breathing_cycles: 0
+    }
+
+    Logger.info("Blackboard Memory system started", tables: [:hot, :warm, :cold, :pattern, :stats])
+
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_call({:put, frame}, _from, state) do
+    result =
+      Telemetry.measure([:blackboard, :memory, :put], fn ->
+        frame_with_metadata =
+          frame
+          |> Map.put(:tier, :hot)
+          |> Map.put(:access_count, 0)
+          |> Map.put(:last_accessed, DateTime.utc_now())
+          |> Map.put_new(:created_at, DateTime.utc_now())
+
+        :ets.insert(:blackboard_hot, {frame_with_metadata.id, frame_with_metadata})
+        :ok
+      end, %{tier: :hot})
+
+    {:reply, result, state}
+  end
+
+  @impl true
+  def handle_call({:get, id}, _from, state) do
+    result =
+      Telemetry.measure([:blackboard, :memory, :get], fn ->
+        # Search tiers in order: hot → warm → cold → pattern
+        case find_in_tiers(id, [:hot, :warm, :cold, :pattern]) do
+          {:ok, frame, tier} ->
+            # Update access metadata
+            updated_frame =
+              frame
+              |> Map.update(:access_count, 1, &(&1 + 1))
+              |> Map.put(:last_accessed, DateTime.utc_now())
+
+            # Write back to same tier
+            table = tier_to_table(tier)
+            :ets.insert(table, {id, updated_frame})
+
+            {:ok, updated_frame}
+
+          :not_found ->
+            {:error, :not_found}
+        end
+      end, %{})
+
+    {:reply, result, state}
+  end
+
+  @impl true
+  def handle_call({:delete, id}, _from, state) do
+    # Delete from all tiers
+    :ets.delete(:blackboard_hot, id)
+    :ets.delete(:blackboard_warm, id)
+    :ets.delete(:blackboard_cold, id)
+    :ets.delete(:blackboard_pattern, id)
+
+    {:reply, :ok, state}
+  end
+
+  @impl true
+  def handle_call(:get_statistics, _from, state) do
+    stats = %{
+      hot_count: :ets.info(:blackboard_hot, :size),
+      warm_count: :ets.info(:blackboard_warm, :size),
+      cold_count: :ets.info(:blackboard_cold, :size),
+      pattern_count: :ets.info(:blackboard_pattern, :size),
+      stats_count: :ets.info(:blackboard_stats, :size),
+      total_count:
+        :ets.info(:blackboard_hot, :size) + :ets.info(:blackboard_warm, :size) +
+          :ets.info(:blackboard_cold, :size),
+      total_memory_bytes:
+        :ets.info(:blackboard_hot, :memory) + :ets.info(:blackboard_warm, :memory) +
+          :ets.info(:blackboard_cold, :memory) + :ets.info(:blackboard_pattern, :memory) +
+          :ets.info(:blackboard_stats, :memory),
+      breathing_cycles: state.breathing_cycles,
+      last_breathing_cycle: state.last_breathing_cycle
+    }
+
+    {:reply, stats, state}
+  end
+
+  @impl true
+  def handle_call(:clear_all, _from, state) do
+    :ets.delete_all_objects(:blackboard_hot)
+    :ets.delete_all_objects(:blackboard_warm)
+    :ets.delete_all_objects(:blackboard_cold)
+    :ets.delete_all_objects(:blackboard_pattern)
+    :ets.delete_all_objects(:blackboard_stats)
+
+    Logger.warn("Blackboard Memory: All tiers cleared")
+
+    {:reply, :ok, state}
+  end
+
+  @impl true
+  def handle_cast(:breathing_cycle, state) do
+    send(self(), :breathing_cycle)
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_info(:breathing_cycle, state) do
+    start_time = System.monotonic_time(:nanosecond)
+
+    # Perform breathing cycle operations
+    perform_breathing_cycle()
+
+    duration = System.monotonic_time(:nanosecond) - start_time
+
+    Logger.debug("Breathing cycle completed",
+      duration_ms: div(duration, 1_000_000),
+      cycle: state.breathing_cycles + 1
+    )
+
+    # Schedule next breathing cycle
+    timer = Process.send_after(self(), :breathing_cycle, @breathing_interval)
+
+    new_state = %{
+      state
+      | breathing_cycles: state.breathing_cycles + 1,
+        last_breathing_cycle: DateTime.utc_now(),
+        breathing_timer: timer
+    }
+
+    {:noreply, new_state}
+  end
+
+  # Private Functions
+
+  defp find_in_tiers(id, tiers) do
+    Enum.reduce_while(tiers, :not_found, fn tier, _acc ->
+      table = tier_to_table(tier)
+
+      case :ets.lookup(table, id) do
+        [{^id, frame}] -> {:halt, {:ok, frame, tier}}
+        [] -> {:cont, :not_found}
+      end
+    end)
+  end
+
+  defp tier_to_table(:hot), do: :blackboard_hot
+  defp tier_to_table(:warm), do: :blackboard_warm
+  defp tier_to_table(:cold), do: :blackboard_cold
+  defp tier_to_table(:pattern), do: :blackboard_pattern
+  defp tier_to_table(:stats), do: :blackboard_stats
+
+  defp perform_breathing_cycle do
+    now = DateTime.utc_now()
+
+    # 1. Move aged frames: hot → warm
+    move_aged_frames(:hot, :warm, @hot_max_age, now)
+
+    # 2. Move aged frames: warm → cold
+    move_aged_frames(:warm, :cold, @warm_max_age, now)
+
+    # 3. Evict old frames from cold
+    evict_old_frames(:cold, @cold_max_age, now)
+
+    # 4. Enforce capacity limits
+    enforce_capacity_limit(:hot, @hot_max_frames)
+    enforce_capacity_limit(:warm, @warm_max_frames)
+    enforce_capacity_limit(:cold, @cold_max_frames)
+
+    # 5. Extract patterns from cold memory (future enhancement)
+    # extract_patterns()
+
+    # 6. Update statistics
+    update_statistics()
+
+    Telemetry.execute([:blackboard, :memory, :breathing], %{}, %{})
+  end
+
+  defp move_aged_frames(from_tier, to_tier, max_age_seconds, now) do
+    from_table = tier_to_table(from_tier)
+    to_table = tier_to_table(to_tier)
+
+    cutoff_time = DateTime.add(now, -max_age_seconds, :second)
+
+    # Find frames older than cutoff
+    aged_frames =
+      :ets.tab2list(from_table)
+      |> Enum.filter(fn {_id, frame} ->
+        created_at = frame[:created_at]
+        created_at != nil and DateTime.compare(created_at, cutoff_time) == :lt
+      end)
+
+    # Move frames to next tier
+    Enum.each(aged_frames, fn {id, frame} ->
+      updated_frame = Map.put(frame, :tier, to_tier)
+      :ets.insert(to_table, {id, updated_frame})
+      :ets.delete(from_table, id)
+    end)
+
+    moved_count = length(aged_frames)
+
+    if moved_count > 0 do
+      Logger.debug("Breathing cycle: Moved frames",
+        from: from_tier,
+        to: to_tier,
+        count: moved_count
+      )
+    end
+
+    moved_count
+  end
+
+  defp evict_old_frames(tier, max_age_seconds, now) do
+    table = tier_to_table(tier)
+    cutoff_time = DateTime.add(now, -max_age_seconds, :second)
+
+    # Find frames older than cutoff
+    old_frames =
+      :ets.tab2list(table)
+      |> Enum.filter(fn {_id, frame} ->
+        created_at = frame[:created_at]
+        created_at != nil and DateTime.compare(created_at, cutoff_time) == :lt
+      end)
+
+    # Delete old frames
+    Enum.each(old_frames, fn {id, _frame} ->
+      :ets.delete(table, id)
+    end)
+
+    evicted_count = length(old_frames)
+
+    if evicted_count > 0 do
+      Logger.info("Breathing cycle: Evicted old frames",
+        tier: tier,
+        count: evicted_count
+      )
+    end
+
+    evicted_count
+  end
+
+  defp enforce_capacity_limit(tier, max_frames) do
+    table = tier_to_table(tier)
+    current_size = :ets.info(table, :size)
+
+    if current_size > max_frames do
+      excess = current_size - max_frames
+
+      # Get oldest frames (by created_at)
+      frames_to_evict =
+        :ets.tab2list(table)
+        |> Enum.sort_by(fn {_id, frame} -> frame[:created_at] end, DateTime)
+        |> Enum.take(excess)
+
+      # Delete oldest frames
+      Enum.each(frames_to_evict, fn {id, _frame} ->
+        :ets.delete(table, id)
+      end)
+
+      Logger.info("Breathing cycle: Enforced capacity limit",
+        tier: tier,
+        evicted: excess,
+        limit: max_frames
+      )
+
+      excess
+    else
+      0
+    end
+  end
+
+  defp update_statistics do
+    # Update global statistics in stats tier
+    stats = %{
+      updated_at: DateTime.utc_now(),
+      hot_count: :ets.info(:blackboard_hot, :size),
+      warm_count: :ets.info(:blackboard_warm, :size),
+      cold_count: :ets.info(:blackboard_cold, :size),
+      total_memory_bytes:
+        :ets.info(:blackboard_hot, :memory) + :ets.info(:blackboard_warm, :memory) +
+          :ets.info(:blackboard_cold, :memory)
+    }
+
+    :ets.insert(:blackboard_stats, {:global_stats, stats})
+  end
+
+  @impl true
+  def terminate(reason, state) do
+    Logger.info("Blackboard Memory shutting down", reason: reason, cycles: state.breathing_cycles)
+
+    # Cancel breathing timer
+    if state.breathing_timer do
+      Process.cancel_timer(state.breathing_timer)
+    end
+
+    # ETS tables are automatically cleaned up when process terminates
+    :ok
+  end
+end

@@ -1,4 +1,6 @@
 defmodule PrismaticWeb.AccountsTest do
+  doctest PrismaticWeb.Accounts
+
   use PrismaticWeb.DataCase
 
   alias PrismaticWeb.Accounts

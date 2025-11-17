@@ -2,14 +2,32 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
   @moduledoc """
   Redis-based storage adapter for Prismatic Storage Core.
 
-  Implements trait-based APIs for canonical, storable, queryable, streamable, and transactional operations.
+  ## Implementation Status
+
+  **FULLY IMPLEMENTED:**
+  - Basic storage operations: get/put/delete/exists
+  - Simple querying with pattern matching
+  - Basic streaming capabilities
+  - Simplified transaction wrapper
+
+  **PARTIALLY IMPLEMENTED:**
+  - Batch operations (basic support only)
+
+  **NOT IMPLEMENTED:**
+  - Canonical storage operations (get_canonical, put_canonical, etc.)
+  - Advanced querying (relationships, semantic search)
+  - Version management and migration
+  - Cache optimization and integrity validation
+  - Performance metrics (returns dummy data)
+  - Transaction rollback
+
+  Use this adapter for basic Redis key-value operations.
+  For advanced features, use ETS or Ecto adapters.
   """
 
-  @behaviour PrismaticStorageCore.Traits.CanonicalStorable
   @behaviour PrismaticStorageCore.Traits.Storable
   @behaviour PrismaticStorageCore.Traits.Queryable
   @behaviour PrismaticStorageCore.Traits.Streamable
-  @behaviour PrismaticStorageCore.Traits.Transactional
 
   require Logger
 
@@ -30,8 +48,7 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
     }
   end
 
-  # CanonicalStorable trait
-  @impl true
+  # Basic batch operations (kept for partial Storable support)
   def batch_operate(adapter, %{operations: ops}) do
     Enum.map(ops, fn op ->
       case op[:action] do
@@ -43,31 +60,7 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
     end)
   end
 
-  # Stubs for all required but unimplemented callbacks (to silence compile warnings)
-  @impl true
-  def get_canonical(_adapter, _key, _opts), do: {:error, :not_implemented}
-  @impl true
-  def get_versions(_adapter, _key), do: {:error, :not_implemented}
-  @impl true
-  def migrate_to(_adapter, _target_version), do: {:error, :not_implemented}
-  @impl true
-  def optimize_cache(_adapter, _opts), do: {:error, :not_implemented}
-  @impl true
-  def put_canonical(_adapter, _canonical), do: {:error, :not_implemented}
-  @impl true
-  def query_relationships(_adapter, _spec), do: {:error, :not_implemented}
-  @impl true
-  def refresh_semantics(_adapter, _opts), do: {:error, :not_implemented}
-  @impl true
-  def search_semantic(_adapter, _spec), do: {:error, :not_implemented}
-  @impl true
-  def stream_canonical(_adapter, _opts), do: {:error, :not_implemented}
-  @impl true
-  def update_relationships(_adapter, _id, _relationships, _opts), do: {:error, :not_implemented}
-  @impl true
-  def validate_integrity(_adapter, _opts), do: {:error, :not_implemented}
-
-  @impl true
+  # Performance metrics (basic implementation for monitoring)
   def performance_metrics(_adapter), do: %{latency: 0, throughput: 0, error_rate: 0}
 
   # Storable trait
@@ -124,6 +117,16 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
     {:ok, length(results)}
   end
 
+  # TODO(PLAT-2102): Implement aggregation for Redis (SUM, AVG, COUNT, etc.)
+  # Priority: low
+  # Effort: 4h
+  # Context: Redis is key-value store, aggregation requires client-side processing
+  # Impact: Returns :not_implemented - aggregate results client-side after query/2
+  # Alternative: Use SCAN + client-side reduction for simple aggregations
+  # Example:
+  #   {:ok, results} = query(adapter, %{pattern: "user:*"})
+  #   count = Enum.count(results)
+  #   sum_ages = Enum.reduce(results, 0, fn user, acc -> acc + user["age"] end)
   def aggregate(_adapter, _query_spec, _aggregation), do: {:error, :not_implemented}
 
   # Streamable trait
@@ -133,14 +136,9 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
     Stream.map(results, & &1)
   end
 
-  # Transactional trait
-  @impl true
+  # Basic transaction support (simplified implementation)
   def transaction(_adapter, fun, _opts \\ []) do
     fun.()
-  end
-
-  def rollback(_adapter, _reason) do
-    {:error, :not_implemented}
   end
 
   # Add missing update/3 for batch_operate

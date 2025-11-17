@@ -11,6 +11,7 @@ defmodule Prismatic.InvestigationsTest do
   """
 
   use ExUnit.Case, async: true
+  doctest Prismatic.Investigations
   use Prismatic.DataCase
 
   import Ecto.Query

@@ -16,6 +16,7 @@ defmodule PrismaticClaude.Societies.AuditTest do
   """
 
   use ExUnit.Case, async: true
+  doctest PrismaticClaude.Societies.Audit
 
   alias PrismaticClaude.Societies.Audit
 

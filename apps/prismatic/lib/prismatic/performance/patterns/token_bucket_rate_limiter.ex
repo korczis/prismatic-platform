@@ -291,7 +291,11 @@ defmodule Prismatic.Performance.Patterns.TokenBucketRateLimiter do
         | stats: %{updated_state.stats | denied: updated_state.stats.denied + 1}
       }
 
-      emit_telemetry(new_state, :denied, %{tokens_needed: tokens_needed, wait_time_ms: wait_time_ms})
+      emit_telemetry(new_state, :denied, %{
+        tokens_needed: tokens_needed,
+        wait_time_ms: wait_time_ms
+      })
+
       {:reply, {:denied, wait_time_ms}, new_state}
     end
   end

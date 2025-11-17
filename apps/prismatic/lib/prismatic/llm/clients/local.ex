@@ -108,6 +108,12 @@ defmodule Prismatic.LLM.Clients.Local do
     Task.start(fn ->
       Enum.each(chunks, fn chunk ->
         if simulate_delay do
+          # TODO(PLAT-2110): Replace Process.sleep with receive/after for interruptible simulation
+          # Priority: low
+          # Effort: 1h
+          # Context: Mock LLM client uses blocking sleep to simulate network latency
+          # Impact: Blocks test processes, prevents graceful shutdown in test mode
+          # Alternative: Use receive do; after delay -> :ok; end for interruptible delay
           # Simulate network delay
           Process.sleep(Enum.random(50..200))
         end
@@ -155,6 +161,12 @@ defmodule Prismatic.LLM.Clients.Local do
     simulate_delay = Map.get(opts, :simulate_delay, true)
 
     if simulate_delay do
+      # TODO(PLAT-2110): Replace Process.sleep with receive/after for interruptible simulation
+      # Priority: low
+      # Effort: 1h
+      # Context: Mock LLM client uses blocking sleep to simulate network latency
+      # Impact: Blocks test processes during response generation
+      # Alternative: Use receive do; after delay -> :ok; end for interruptible delay
       # Simulate network delay
       delay = min(timeout, Enum.random(100..500))
       Process.sleep(delay)

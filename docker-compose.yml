@@ -1,9 +1,9 @@
 version: '3.8'
 
 services:
-  # PostgreSQL for Ecto adapter
+  # TimescaleDB (PostgreSQL-based time-series database) for Ecto adapter
   postgres:
-    image: postgres:16-alpine
+    image: timescale/timescaledb:latest-pg17
     environment:
       POSTGRES_DB: prismatic_dev
       POSTGRES_USER: prismatic

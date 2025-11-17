@@ -1,5 +1,6 @@
 defmodule Prismatic.RetryHelperTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.RetryHelper
   alias Prismatic.RetryHelper
 
   describe "Retry Logic" do

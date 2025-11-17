@@ -10,6 +10,7 @@ defmodule PrismaticWeb.LLM.GatewayTest do
   """
 
   use ExUnit.Case, async: false
+  doctest PrismaticWeb.LLM.Gateway
 
   alias PrismaticWeb.LLM.Gateway
 

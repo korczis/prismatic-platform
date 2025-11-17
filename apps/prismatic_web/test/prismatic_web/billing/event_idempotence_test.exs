@@ -1,4 +1,6 @@
 defmodule PrismaticWeb.Billing.EventIdempotenceTest do
+  doctest PrismaticWeb.Billing.EventIdempotence
+
   @moduledoc """
   Integration tests for event idempotence system.
 

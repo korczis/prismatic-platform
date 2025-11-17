@@ -274,8 +274,7 @@ defmodule Mix.Tasks.Docs.Validate do
 
     %{
       errors: 0,
-      warnings:
-        if(coverage_percent < 80, do: 1, else: 0),
+      warnings: if(coverage_percent < 80, do: 1, else: 0),
       info: 0,
       coverage_percent: coverage_percent,
       details: coverage_checks
@@ -441,7 +440,7 @@ defmodule Mix.Tasks.Docs.Validate do
     content = File.read!(link.source_absolute)
 
     headings =
-      Regex.scan(~r/^#{1,6}\s+(.+)$/m, content)
+      Regex.scan(~r/^#{"{1,6}"}\s+(.+)$/m, content)
       |> Enum.map(fn [_, heading] -> headingize(heading) end)
 
     if anchor in headings do
@@ -457,31 +456,34 @@ defmodule Mix.Tasks.Docs.Validate do
 
   # Check file format issues
   defp check_file_format(file, verbose) do
-    content = File.read!(file)
     relative_path = Path.relative_to(file, @base_path)
-    issues = []
 
-    # Check heading hierarchy
-    issues = issues ++ check_heading_hierarchy(content, relative_path)
+    try do
+      content = File.read!(file)
+      issues = []
 
-    # Check trailing whitespace
-    issues = issues ++ check_trailing_whitespace(content, relative_path)
+      # Check heading hierarchy
+      issues = issues ++ check_heading_hierarchy(content, relative_path)
 
-    # Check code block language tags
-    issues = issues ++ check_code_blocks(content, relative_path)
+      # Check trailing whitespace
+      issues = issues ++ check_trailing_whitespace(content, relative_path)
 
-    log_verbose(verbose, "    #{relative_path}: #{length(issues)} issue(s)")
+      # Check code block language tags
+      issues = issues ++ check_code_blocks(content, relative_path)
 
-    issues
-  rescue
-    e ->
-      [{:error, %{file: relative_path, message: "Error reading file: #{inspect(e)}"}}]
+      log_verbose(verbose, "    #{relative_path}: #{length(issues)} issue(s)")
+
+      issues
+    rescue
+      e ->
+        [{:error, %{file: relative_path, message: "Error reading file: #{inspect(e)}"}}]
+    end
   end
 
   # Check heading hierarchy
   defp check_heading_hierarchy(content, file_path) do
     headings =
-      Regex.scan(~r/^(#{1,6})\s+(.+)$/m, content)
+      Regex.scan(~r/^(#{"{1,6}"})\s+(.+)$/m, content)
       |> Enum.map(fn [_, level, _text] -> String.length(level) end)
 
     # Check for skipped levels
@@ -504,7 +506,9 @@ defmodule Mix.Tasks.Docs.Validate do
     content
     |> String.split("\n")
     |> Enum.with_index(1)
-    |> Enum.filter(fn {line, _num} -> String.ends_with?(line, " ") or String.ends_with?(line, "\t") end)
+    |> Enum.filter(fn {line, _num} ->
+      String.ends_with?(line, " ") or String.ends_with?(line, "\t")
+    end)
     |> Enum.map(fn {_line, num} ->
       {:warning, %{file: file_path, line: num, message: "Trailing whitespace"}}
     end)
@@ -542,7 +546,8 @@ defmodule Mix.Tasks.Docs.Validate do
       category: "Apps",
       total: length(app_dirs),
       documented: documented,
-      coverage: if(length(app_dirs) > 0, do: round(documented / length(app_dirs) * 100), else: 100)
+      coverage:
+        if(length(app_dirs) > 0, do: round(documented / length(app_dirs) * 100), else: 100)
     }
   end
 
@@ -568,7 +573,8 @@ defmodule Mix.Tasks.Docs.Validate do
       category: "Agents",
       total: length(agent_files),
       documented: documented,
-      coverage: if(length(agent_files) > 0, do: round(documented / length(agent_files) * 100), else: 100)
+      coverage:
+        if(length(agent_files) > 0, do: round(documented / length(agent_files) * 100), else: 100)
     }
   end
 
@@ -593,7 +599,11 @@ defmodule Mix.Tasks.Docs.Validate do
       category: "Commands",
       total: length(command_files),
       documented: documented,
-      coverage: if(length(command_files) > 0, do: round(documented / length(command_files) * 100), else: 100)
+      coverage:
+        if(length(command_files) > 0,
+          do: round(documented / length(command_files) * 100),
+          else: 100
+        )
     }
   end
 
@@ -730,11 +740,12 @@ defmodule Mix.Tasks.Docs.Validate do
 
     if results.errors == 0 and results.warnings == 0 do
       Mix.shell().info("✅ All validation checks passed")
-    else if results.errors == 0 do
-      Mix.shell().info("⚠️  Validation passed with warnings")
     else
-      Mix.shell().error("❌ Validation failed")
-    end
+      if results.errors == 0 do
+        Mix.shell().info("⚠️  Validation passed with warnings")
+      else
+        Mix.shell().error("❌ Validation failed")
+      end
     end
   end
 
@@ -763,7 +774,7 @@ defmodule Mix.Tasks.Docs.Validate do
     </head>
     <body>
       <h1>Documentation Validation Report</h1>
-      <p>Generated: #{DateTime.utc_today()}</p>
+      <p>Generated: #{Date.utc_today()}</p>
 
       <div class="summary">
         <h2>Summary</h2>
@@ -776,35 +787,33 @@ defmodule Mix.Tasks.Docs.Validate do
       </div>
 
       <h2>Detailed Results</h2>
-      #{Enum.map(results.details, fn {check, result} ->
+      #{Enum.map(results.details, fn {check, result} -> """
+      <h3>#{check}</h3>
+      <table>
+        <tr>
+          <th>Metric</th>
+          <th>Value</th>
+        </tr>
+        <tr>
+          <td>Errors</td>
+          <td class="error">#{result.errors}</td>
+        </tr>
+        <tr>
+          <td>Warnings</td>
+          <td class="warning">#{result.warnings}</td>
+        </tr>
+        #{if Map.has_key?(result, :coverage_percent) do
         """
-        <h3>#{check}</h3>
-        <table>
-          <tr>
-            <th>Metric</th>
-            <th>Value</th>
-          </tr>
-          <tr>
-            <td>Errors</td>
-            <td class="error">#{result.errors}</td>
-          </tr>
-          <tr>
-            <td>Warnings</td>
-            <td class="warning">#{result.warnings}</td>
-          </tr>
-          #{if Map.has_key?(result, :coverage_percent) do
-          """
-          <tr>
-            <td>Coverage</td>
-            <td>#{result.coverage_percent}%</td>
-          </tr>
-          """
-        else
-          ""
-        end}
-        </table>
+        <tr>
+          <td>Coverage</td>
+          <td>#{result.coverage_percent}%</td>
+        </tr>
         """
-      end) |> Enum.join("\n")}
+      else
+        ""
+      end}
+      </table>
+      """ end) |> Enum.join("\n")}
     </body>
     </html>
     """

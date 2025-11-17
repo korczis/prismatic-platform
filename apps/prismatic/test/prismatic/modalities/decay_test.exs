@@ -1,5 +1,6 @@
 defmodule Prismatic.Modalities.DecayTest do
   use ExUnit.Case, async: true
+  doctest Prismatic.Modalities.Decay
   alias Prismatic.Modalities.Decay
 
   doctest Decay

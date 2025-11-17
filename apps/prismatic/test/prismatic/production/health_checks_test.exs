@@ -1,4 +1,6 @@
 defmodule Prismatic.Production.HealthChecksTest do
+  doctest Prismatic.Production.HealthChecks
+
   use Prismatic.DataCase, async: true
 
   alias Prismatic.Production.HealthChecks

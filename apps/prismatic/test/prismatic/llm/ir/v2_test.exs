@@ -1,5 +1,6 @@
 defmodule Prismatic.LLM.IR.V2Test do
   use ExUnit.Case, async: true
+  doctest Prismatic.LLM.IR.V2
 
   alias Prismatic.LLM.IR.V2
 

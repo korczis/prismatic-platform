@@ -85,18 +85,21 @@ defmodule Mix.Tasks.Aiad.Import do
 
   @requirements ["app.config"]
 
+  # Detect AIAD lib path (from umbrella root)
+  @aiad_lib_path Path.expand("../../../../../../.aiad/lib", __DIR__)
+
   # Add AIAD lib to code path
-  Code.prepend_path(Path.join([File.cwd!(), ".aiad", "lib"]))
+  Code.prepend_path(@aiad_lib_path)
 
   # Require AIAD modules
-  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "json.ex"]))
-  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "parser.ex"]))
-  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "extractor.ex"]))
-  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "builder.ex"]))
+  Code.require_file(Path.join([@aiad_lib_path, "json.ex"]))
+  Code.require_file(Path.join([@aiad_lib_path, "parser.ex"]))
+  Code.require_file(Path.join([@aiad_lib_path, "extractor.ex"]))
+  Code.require_file(Path.join([@aiad_lib_path, "builder.ex"]))
 
   # Bridge modules
-  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "bridge", "parser.ex"]))
-  Code.require_file(Path.join([File.cwd!(), ".aiad", "lib", "bridge", "merger.ex"]))
+  Code.require_file(Path.join([@aiad_lib_path, "bridge", "parser.ex"]))
+  Code.require_file(Path.join([@aiad_lib_path, "bridge", "merger.ex"]))
 
   alias AIAD.Bridge.Parser
 
@@ -190,7 +193,11 @@ defmodule Mix.Tasks.Aiad.Import do
         if conflicts != [] and strategy == :manual do
           Mix.shell().info("")
           Mix.shell().error("⚠️  Conflicts detected (#{length(conflicts)} agents)")
-          Mix.shell().info("\nUse --strategy registry-wins or --strategy aiad-wins to auto-resolve")
+
+          Mix.shell().info(
+            "\nUse --strategy registry-wins or --strategy aiad-wins to auto-resolve"
+          )
+
           Mix.shell().info("Or manually resolve conflicts in .aiad/agents/")
           Mix.shell().info("")
 
@@ -211,6 +218,7 @@ defmodule Mix.Tasks.Aiad.Import do
 
             Enum.each(validation_errors, fn {id, errors} ->
               Mix.shell().info("  #{id}:")
+
               Enum.each(errors, fn error ->
                 Mix.shell().info("    - #{error}")
               end)
