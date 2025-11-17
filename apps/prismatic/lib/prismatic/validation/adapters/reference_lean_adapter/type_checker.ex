@@ -36,6 +36,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.TypeChecker do
 
   ## Private Helpers
 
+  @spec check_type_expr(type_expr(), map()) :: [String.t()]
   defp check_type_expr({:eq, left, right}, env) do
     # Check both sides of equality
     left_errors = check_expr(left, env)
@@ -61,6 +62,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.TypeChecker do
     ["Unknown type expression: #{inspect(unknown)}"]
   end
 
+  @spec check_expr(term(), map()) :: [String.t()]
   defp check_expr({op, left, right}, env) when op in [:add, :mul] do
     # Check binary operations
     left_errors = check_expr(left, env)

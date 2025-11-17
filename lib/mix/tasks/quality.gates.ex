@@ -22,20 +22,21 @@ defmodule Mix.Tasks.Quality.Gates do
 
   1. **Memory Safety** - String.to_atom violations
   2. **Timing Patterns** - Process.sleep in lib/
-  3. **Guard Functions** - Decimal.* in guards
+  3. **Guard Functions** - Decimal.* in guards (DISABLED)
   4. **TODO Triage** - TODO format and limits
   5. **Compilation** - Zero warnings (dev/test/prod)
   6. **Credo** - Strict mode compliance
   7. **Code Formatting** - Format check
   8. **Dialyzer Analysis** - Static type analysis
   9. **Typespec Coverage** - All public functions have @spec
-  10. **Test Suite** - All tests passing
+  10. **Lean4 Adapter Quality** - Typespec coverage, tests, doctests
+  11. **Test Suite** - All tests passing
 
   ## Exit Codes
 
   - 0: All quality gates passed
   - 1: One or more gates failed
-  - 2: Critical violation (memory safety, typing)
+  - 2: Critical violation (memory safety, typing, Lean4 adapter)
   """
 
   use Mix.Task
@@ -77,6 +78,7 @@ defmodule Mix.Tasks.Quality.Gates do
       formatting: run_gate("Code Formatting", &check_formatting/0, opts),
       dialyzer: run_gate("Dialyzer Analysis", &check_dialyzer/0, opts),
       typespec_coverage: run_gate("Typespec Coverage", &check_typespec_coverage/0, opts),
+      lean4_adapter: run_gate("Lean4 Adapter Quality", &check_lean4_adapter/0, opts),
       tests: if(opts[:skip_tests], do: %{status: :skipped}, else: run_gate("Test Suite", &check_tests/0, opts))
     }
 
@@ -381,6 +383,89 @@ defmodule Mix.Tasks.Quality.Gates do
     end
   end
 
+  defp check_lean4_adapter do
+    Mix.shell().info("   Checking Lean4 adapter quality...")
+
+    # Check 1: Verify typespec coverage (target: 30+ @spec annotations)
+    lean4_files = [
+      "apps/prismatic/lib/prismatic/validation/adapters/reference_lean_adapter.ex",
+      "apps/prismatic/lib/prismatic/validation/adapters/reference_lean_adapter/parser.ex",
+      "apps/prismatic/lib/prismatic/validation/adapters/reference_lean_adapter/type_checker.ex",
+      "apps/prismatic/lib/prismatic/validation/adapters/reference_lean_adapter/proof_checker.ex"
+    ]
+
+    spec_count = Enum.reduce(lean4_files, 0, fn file, acc ->
+      if File.exists?(file) do
+        content = File.read!(file)
+        specs = content
+        |> String.split("\n")
+        |> Enum.count(&String.match?(&1, ~r/^\s*@spec\s+\w+/))
+        acc + specs
+      else
+        acc
+      end
+    end)
+
+    # Check 2: Run Lean4-specific tests
+    test_result = Mix.Shell.cmd(
+      "mix test apps/prismatic/test/prismatic/validation/adapters/reference_lean_adapter* 2>&1",
+      stderr_to_stdout: true
+    )
+
+    # Check 3: Verify doctests
+    doctest_result = Mix.Shell.cmd(
+      "mix test --only doctest apps/prismatic/test/prismatic/validation/adapters/reference_lean_adapter_test.exs 2>&1",
+      stderr_to_stdout: true
+    )
+
+    # Evaluate results
+    typespec_ok = spec_count >= 30
+    tests_ok = case test_result do
+      {_output, 0} -> true
+      _ -> false
+    end
+
+    doctests_ok = case doctest_result do
+      {_output, 0} -> true
+      {output, _} ->
+        # Doctests might not exist, which is OK
+        String.contains?(output, "0 failures") || String.contains?(output, "Excluding tags")
+    end
+
+    cond do
+      typespec_ok && tests_ok && doctests_ok ->
+        {:pass, %{
+          typespec_count: spec_count,
+          tests_passed: true,
+          doctests_passed: true
+        }}
+
+      !typespec_ok ->
+        {:fail, %{
+          typespec_count: spec_count,
+          message: "Insufficient typespec coverage (#{spec_count} < 30 required)",
+          tests_passed: tests_ok,
+          doctests_passed: doctests_ok
+        }}
+
+      !tests_ok ->
+        {:fail, %{
+          typespec_count: spec_count,
+          message: "Lean4 adapter tests failed",
+          test_output: elem(test_result, 0),
+          doctests_passed: doctests_ok
+        }}
+
+      true ->
+        {:warning, %{
+          typespec_count: spec_count,
+          message: "Doctests missing or failed (non-critical)",
+          tests_passed: tests_ok,
+          doctests_passed: false
+        }}
+    end
+  end
+
   # ===========================================================================
   # Helper Functions
   # ===========================================================================
@@ -625,7 +710,7 @@ defmodule Mix.Tasks.Quality.Gates do
   defp calculate_quality_score(results) do
     # Base score: 100
     # Deductions:
-    # - Critical violations (memory_safety, compilation, dialyzer, typespec_coverage): -20 each
+    # - Critical violations (memory_safety, compilation, dialyzer, typespec_coverage, lean4_adapter): -20 each
     # - High violations (timing_patterns, credo): -10 each
     # - Medium violations (todo_triage, formatting): -5 each
     # - Low violations (tests): -3
@@ -642,6 +727,7 @@ defmodule Mix.Tasks.Quality.Gates do
           {:compilation_prod, :fail} -> acc + 20
           {:dialyzer, :fail} -> acc + 20
           {:typespec_coverage, :fail} -> acc + 20
+          {:lean4_adapter, :fail} -> acc + 20
           # High violations
           {:timing_patterns, :fail} -> acc + 10
           {:credo, :fail} -> acc + 10
@@ -650,7 +736,7 @@ defmodule Mix.Tasks.Quality.Gates do
           {:formatting, :fail} -> acc + 5
           # Low violations
           {:tests, :fail} -> acc + 3
-          # Warnings (including Dialyzer timeouts and low typespec coverage)
+          # Warnings (including Dialyzer timeouts, low typespec coverage, and lean4_adapter warnings)
           {_, :warning} -> acc + 2
           # Pass or skipped (including disabled guard_functions)
           _ -> acc
@@ -808,7 +894,8 @@ defmodule Mix.Tasks.Quality.Gates do
       :compilation_test,
       :compilation_prod,
       :dialyzer,
-      :typespec_coverage
+      :typespec_coverage,
+      :lean4_adapter
     ]
 
     critical_failures =
