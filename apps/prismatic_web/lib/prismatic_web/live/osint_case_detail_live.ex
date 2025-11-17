@@ -175,14 +175,17 @@ defmodule PrismaticWeb.OsintCaseDetailLive do
       <div class="mb-6">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <.link navigate={~p"/osint/cases"} class="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-500 mb-2 inline-block">
+            <.link
+              navigate={~p"/osint/cases"}
+              class="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-500 mb-2 inline-block"
+            >
               ← Back to Cases
             </.link>
             <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-              <%= @case.identifier %>
+              {@case.identifier}
             </h1>
             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Case ID: <%= @case.id %>
+              Case ID: {@case.id}
             </p>
           </div>
           <button
@@ -194,7 +197,12 @@ defmodule PrismaticWeb.OsintCaseDetailLive do
               <span class="flex items-center">
                 <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  >
+                  </path>
                 </svg>
                 Starting...
               </span>
@@ -203,37 +211,37 @@ defmodule PrismaticWeb.OsintCaseDetailLive do
             <% end %>
           </button>
         </div>
-
-        <!-- Case Details Grid -->
+        
+    <!-- Case Details Grid -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
             <p class="text-sm text-gray-500 dark:text-gray-400">Type</p>
             <p class="mt-1 text-lg font-semibold text-gray-900 dark:text-white capitalize">
-              <%= @case.identifier_type %>
+              {@case.identifier_type}
             </p>
           </div>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
             <p class="text-sm text-gray-500 dark:text-gray-400">Status</p>
             <p class="mt-1">
-              <%= render_status_badge(@case.status) %>
+              {render_status_badge(@case.status)}
             </p>
           </div>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
             <p class="text-sm text-gray-500 dark:text-gray-400">Priority</p>
             <p class="mt-1">
-              <%= render_priority_badge(@case.priority) %>
+              {render_priority_badge(@case.priority)}
             </p>
           </div>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
             <p class="text-sm text-gray-500 dark:text-gray-400">Total Runs</p>
             <p class="mt-1 text-lg font-semibold text-gray-900 dark:text-white">
-              <%= length(@runs) %>
+              {length(@runs)}
             </p>
           </div>
         </div>
       </div>
-
-      <!-- Runs Section -->
+      
+    <!-- Runs Section -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Investigation Runs</h2>
@@ -262,24 +270,24 @@ defmodule PrismaticWeb.OsintCaseDetailLive do
                 <%= for run <- @runs do %>
                   <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
                     <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
-                      <%= String.slice(run.id, 0..7) %>...
+                      {String.slice(run.id, 0..7)}...
                     </td>
                     <td class="px-6 py-4">
-                      <%= render_run_status_badge(run.status) %>
+                      {render_run_status_badge(run.status)}
                     </td>
                     <td class="px-6 py-4 capitalize text-gray-900 dark:text-white">
-                      <%= run.current_phase || "pending" %>
+                      {run.current_phase || "pending"}
                     </td>
                     <td class="px-6 py-4">
                       <div class="flex items-center">
                         <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700 mr-2">
                           <div class="bg-blue-600 h-2 rounded-full" style={"width: #{run.completion_pct || 0}%"}></div>
                         </div>
-                        <span class="text-xs text-gray-900 dark:text-white"><%= run.completion_pct || 0 %>%</span>
+                        <span class="text-xs text-gray-900 dark:text-white">{run.completion_pct || 0}%</span>
                       </div>
                     </td>
                     <td class="px-6 py-4 text-gray-900 dark:text-white">
-                      <%= if run.started_at, do: Calendar.strftime(run.started_at, "%Y-%m-%d %H:%M"), else: "-" %>
+                      {if run.started_at, do: Calendar.strftime(run.started_at, "%Y-%m-%d %H:%M"), else: "-"}
                     </td>
                     <td class="px-6 py-4 text-right">
                       <%= if run.status in [:running, :pending, :initializing] do %>
@@ -352,7 +360,7 @@ defmodule PrismaticWeb.OsintCaseDetailLive do
 
     ~H"""
     <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{@classes}"}>
-      <%= @text %>
+      {@text}
     </span>
     """
   end

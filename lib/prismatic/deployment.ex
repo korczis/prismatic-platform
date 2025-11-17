@@ -181,7 +181,6 @@ defmodule Prismatic.Deployment do
     # This allows them to reconnect gracefully
     Logger.info("Broadcasting shutdown notification")
 
-
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "system", {:shutdown, :graceful})
   end
 
@@ -216,3 +215,4 @@ defmodule Prismatic.Deployment do
     end
   end
 end
+

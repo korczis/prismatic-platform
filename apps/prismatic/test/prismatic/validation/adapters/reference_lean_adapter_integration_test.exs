@@ -447,12 +447,13 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapterIntegrationTest do
       single_duration = end_single - start_single
 
       # Multiple concurrent requests
-      inputs = for i <- 1..10 do
-        %{
-          "theorem" => "theorem concurrent#{i} (x : Nat) : x = x",
-          "proof" => "by refl"
-        }
-      end
+      inputs =
+        for i <- 1..10 do
+          %{
+            "theorem" => "theorem concurrent#{i} (x : Nat) : x = x",
+            "proof" => "by refl"
+          }
+        end
 
       start_concurrent = System.monotonic_time(:millisecond)
 

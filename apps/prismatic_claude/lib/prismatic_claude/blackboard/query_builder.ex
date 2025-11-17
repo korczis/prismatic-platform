@@ -81,7 +81,11 @@ defmodule PrismaticClaude.Blackboard.QueryBuilder do
   @type condition :: {atom(), operator(), term()}
   @type operator :: :eq | :ne | :gt | :gte | :lt | :lte | :in | :nin | :regex | :exists | :size | :contains
   @type logical_op :: {:and, [condition()]} | {:or, [condition()]} | {:not, condition()}
-  @type temporal_filter :: {:within_hours, pos_integer()} | {:within_days, pos_integer()} | {:since, DateTime.t()} | {:until, DateTime.t()}
+  @type temporal_filter ::
+          {:within_hours, pos_integer()}
+          | {:within_days, pos_integer()}
+          | {:since, DateTime.t()}
+          | {:until, DateTime.t()}
   @type search_term :: {String.t(), keyword()}
   @type order_spec :: {atom(), :asc | :desc}
   @type join_spec :: {atom(), atom(), atom()}

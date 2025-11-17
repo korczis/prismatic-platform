@@ -43,8 +43,7 @@ defmodule PrismaticWeb.OsintCasesLive do
   end
 
   defp apply_action(socket, :index, _params) do
-    socket
-    |> assign(:page_title, "Investigation Cases")
+    assign(socket, :page_title, "Investigation Cases")
   end
 
   @impl true
@@ -250,8 +249,8 @@ defmodule PrismaticWeb.OsintCasesLive do
           </span>
         </button>
       </div>
-
-      <!-- Filters -->
+      
+    <!-- Filters -->
       <div class="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
           <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
@@ -303,19 +302,29 @@ defmodule PrismaticWeb.OsintCasesLive do
           </select>
         </div>
       </div>
-
-      <!-- Cases Table -->
+      
+    <!-- Cases Table -->
       <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
         <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
             <tr>
-              <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600" phx-click="sort" phx-value-field="identifier">
+              <th
+                scope="col"
+                class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                phx-click="sort"
+                phx-value-field="identifier"
+              >
                 Identifier
               </th>
               <th scope="col" class="px-6 py-3">Type</th>
               <th scope="col" class="px-6 py-3">Status</th>
               <th scope="col" class="px-6 py-3">Priority</th>
-              <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600" phx-click="sort" phx-value-field="inserted_at">
+              <th
+                scope="col"
+                class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                phx-click="sort"
+                phx-value-field="inserted_at"
+              >
                 Created
               </th>
               <th scope="col" class="px-6 py-3 text-right">Actions</th>
@@ -333,22 +342,22 @@ defmodule PrismaticWeb.OsintCasesLive do
                 <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
                   <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
                     <.link navigate={~p"/osint/cases/#{case.id}"} class="hover:underline">
-                      <%= case.identifier %>
+                      {case.identifier}
                     </.link>
                   </td>
                   <td class="px-6 py-4">
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
-                      <%= case.identifier_type %>
+                      {case.identifier_type}
                     </span>
                   </td>
                   <td class="px-6 py-4">
-                    <%= render_status_badge(case.status) %>
+                    {render_status_badge(case.status)}
                   </td>
                   <td class="px-6 py-4">
-                    <%= render_priority_badge(case.priority) %>
+                    {render_priority_badge(case.priority)}
                   </td>
                   <td class="px-6 py-4 text-gray-900 dark:text-white">
-                    <%= Calendar.strftime(case.inserted_at, "%Y-%m-%d %H:%M") %>
+                    {Calendar.strftime(case.inserted_at, "%Y-%m-%d %H:%M")}
                   </td>
                   <td class="px-6 py-4 text-right">
                     <.link
@@ -372,8 +381,8 @@ defmodule PrismaticWeb.OsintCasesLive do
           </tbody>
         </table>
       </div>
-
-      <!-- Modal for Creating New Case -->
+      
+    <!-- Modal for Creating New Case -->
       <%= if @show_modal do %>
         <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
           <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">

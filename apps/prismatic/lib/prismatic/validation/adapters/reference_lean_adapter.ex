@@ -100,7 +100,8 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
     {:ok, state}
   end
 
-  @spec validate(map(), state()) :: {:ok, map(), state()} | {:error, {:validation_error, String.t()}}
+  @spec validate(map(), state()) ::
+          {:ok, map(), state()} | {:error, {:validation_error, String.t()}}
   @impl true
   def validate(input, state) do
     start_time = System.monotonic_time(:millisecond)

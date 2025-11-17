@@ -216,7 +216,10 @@ defmodule Prismatic.Investigations.PhaseExecutor do
             analysis
 
           {:error, reason} ->
-            Logger.warning("Detection Engine analysis failed: #{inspect(reason)}, continuing without it")
+            Logger.warning(
+              "Detection Engine analysis failed: #{inspect(reason)}, continuing without it"
+            )
+
             nil
         end
 

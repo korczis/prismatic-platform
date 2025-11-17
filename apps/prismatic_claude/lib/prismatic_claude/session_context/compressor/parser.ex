@@ -101,7 +101,9 @@ defmodule PrismaticClaude.SessionContext.Compressor.Parser do
         case :binary.match(markdown, full_match) do
           {start_pos, _len} ->
             # Get everything after this header
-            rest = binary_part(markdown, start_pos + byte_size(full_match), byte_size(markdown) - start_pos - byte_size(full_match))
+            rest_start = start_pos + byte_size(full_match)
+            rest_length = byte_size(markdown) - start_pos - byte_size(full_match)
+            rest = binary_part(markdown, rest_start, rest_length)
 
             # Extract until next ## header
             case Regex.run(~r/^##\s+/m, rest) do
@@ -275,3 +277,4 @@ defmodule PrismaticClaude.SessionContext.Compressor.Parser do
     end
   end
 end
+

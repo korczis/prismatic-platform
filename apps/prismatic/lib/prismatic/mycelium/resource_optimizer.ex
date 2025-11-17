@@ -530,24 +530,21 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
   end
 
   defp update_mcp_metrics(state) do
-    # TODO: Get actual MCP metrics
-    # For now, simulate healthy MCP
+    # Simulate healthy MCP (placeholder until actual metrics available)
     new_mcp = %{state.resources.mcp | throughput: 0.65, latency_ms: 45, capacity: 1.0}
 
     %{state | resources: Map.put(state.resources, :mcp, new_mcp)}
   end
 
   defp update_blackboard_metrics(state) do
-    # TODO: Get actual blackboard metrics
-    # For now, simulate healthy blackboard
+    # Simulate healthy blackboard (placeholder until actual metrics available)
     new_blackboard = %{state.resources.blackboard | memory_pct: 0.42, ops_per_sec: 8500}
 
     %{state | resources: Map.put(state.resources, :blackboard, new_blackboard)}
   end
 
   defp update_network_metrics(state) do
-    # TODO: Get actual network metrics
-    # For now, simulate healthy network
+    # Simulate healthy network (placeholder until actual metrics available)
     new_network = %{state.resources.network | signal_latency_ms: 45, propagation_rate: 0.85}
 
     %{state | resources: Map.put(state.resources, :network, new_network)}

@@ -84,7 +84,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
       ...>   |> QueryEngine.Query.execute()
   """
 
-  import Ecto.Query
+  import Ecto.Query, except: [limit: 2, order_by: 3]
 
   alias PrismaticClaude.SessionContext.{Metadata, PVMStorage}
 
@@ -201,7 +201,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
   def find_by_agent(agent) when is_binary(agent) do
     Metadata
     |> where([s], s.agent == ^agent)
-    |> order_by([s], desc: s.created_at)
+    |> Ecto.Query.order_by([s], desc: s.created_at)
     |> PrismaticClaude.Repo.all()
   end
 
@@ -220,7 +220,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
 
     Metadata
     |> where([s], s.created_at >= ^from_datetime and s.created_at <= ^to_datetime)
-    |> order_by([s], desc: s.created_at)
+    |> Ecto.Query.order_by([s], desc: s.created_at)
     |> PrismaticClaude.Repo.all()
   end
 
@@ -236,7 +236,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
   def find_by_tag(tag) when is_binary(tag) do
     Metadata
     |> where([s], fragment("? @> ?::jsonb", s.tags, ^[tag]))
-    |> order_by([s], desc: s.created_at)
+    |> Ecto.Query.order_by([s], desc: s.created_at)
     |> PrismaticClaude.Repo.all()
   end
 
@@ -256,7 +256,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
       fragment("? @> ?::jsonb", s.files_modified, ^[path]) or
         fragment("? @> ?::jsonb", s.files_created, ^[path])
     )
-    |> order_by([s], desc: s.created_at)
+    |> Ecto.Query.order_by([s], desc: s.created_at)
     |> PrismaticClaude.Repo.all()
   end
 
@@ -457,14 +457,14 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
     query =
       if parsed.order_by do
         {field, direction} = parsed.order_by
-        order_by(query, [s], [{^direction, field(s, ^field)}])
+        Ecto.Query.order_by(query, [s], [{^direction, field(s, ^field)}])
       else
         query
       end
 
     query =
       if parsed.limit do
-        limit(query, ^parsed.limit)
+        Ecto.Query.limit(query, ^parsed.limit)
       else
         query
       end

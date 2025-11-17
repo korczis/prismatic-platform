@@ -69,7 +69,9 @@ defmodule PrismaticDetectionEngine do
       # 1. Pattern Detection - identify patterns across findings
       patterns =
         case detect_patterns(findings) do
-          {:ok, detected} -> detected
+          {:ok, detected} ->
+            detected
+
           {:error, reason} ->
             Logger.warning("Pattern detection failed: #{inspect(reason)}")
             []
@@ -78,7 +80,9 @@ defmodule PrismaticDetectionEngine do
       # 2. Threat Analysis - assess security risks
       threat_assessment =
         case analyze_threats(findings, patterns) do
-          {:ok, threats} -> threats
+          {:ok, threats} ->
+            threats
+
           {:error, reason} ->
             Logger.warning("Threat analysis failed: #{inspect(reason)}")
             %{overall_risk: :unknown, factors: []}
@@ -87,7 +91,9 @@ defmodule PrismaticDetectionEngine do
       # 3. Entity Correlation - link related entities
       correlations =
         case correlate_entities(findings) do
-          {:ok, correlated} -> correlated
+          {:ok, correlated} ->
+            correlated
+
           {:error, reason} ->
             Logger.warning("Entity correlation failed: #{inspect(reason)}")
             []
@@ -96,7 +102,9 @@ defmodule PrismaticDetectionEngine do
       # 4. Quality Validation - assess data quality
       quality_metrics =
         case validate_quality(findings) do
-          {:ok, quality} -> quality
+          {:ok, quality} ->
+            quality
+
           {:error, reason} ->
             Logger.warning("Quality validation failed: #{inspect(reason)}")
             %{overall_score: 0.5, issues: []}
@@ -179,7 +187,9 @@ defmodule PrismaticDetectionEngine do
     # Call QualityValidator
     # Calculate completeness and consistency
     total_fields = length(findings) * 5
-    filled_fields = Enum.reduce(findings, 0, fn f, acc -> acc + map_size(Map.get(f, :data, %{})) end)
+
+    filled_fields =
+      Enum.reduce(findings, 0, fn f, acc -> acc + map_size(Map.get(f, :data, %{})) end)
 
     completeness = if total_fields > 0, do: filled_fields / total_fields, else: 0.0
 

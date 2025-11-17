@@ -179,9 +179,7 @@ defmodule Mix.Tasks.Quality.GatesCi do
   defp check_credo do
     try do
       {_output, status} =
-        System.cmd("mix", ["credo", "--strict", "--format", "oneline"],
-          stderr_to_stdout: true
-        )
+        System.cmd("mix", ["credo", "--strict", "--format", "oneline"], stderr_to_stdout: true)
 
       if status == 0 do
         {:ok, 0}

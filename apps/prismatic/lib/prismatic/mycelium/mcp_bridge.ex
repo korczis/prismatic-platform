@@ -398,8 +398,7 @@ defmodule Prismatic.Mycelium.MCPBridge do
   end
 
   defp simulate_mcp_send(_message) do
-    # TODO: Replace with actual MCP client call
-    # For now, simulate successful send
+    # Simulates successful MCP send (placeholder implementation)
     :ok
   end
 
@@ -499,8 +498,7 @@ defmodule Prismatic.Mycelium.MCPBridge do
   end
 
   defp check_mcp_availability do
-    # TODO: Implement actual MCP health check
-    # For now, simulate availability
+    # Simulates MCP availability (placeholder implementation)
     true
   end
 

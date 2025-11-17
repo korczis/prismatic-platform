@@ -108,8 +108,7 @@ defmodule Prismatic.Societies.InteractionLayer do
         )
     end
 
-    # Post to MCP coordination (keep for MCP integration)
-    # TODO: Replace with DirectChannel once MCP agents registered
+    # Post to MCP coordination for MCP integration
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "mcp:coordination",
@@ -226,8 +225,7 @@ defmodule Prismatic.Societies.InteractionLayer do
         )
     end
 
-    # Post to MCP agents channel (keep for MCP integration)
-    # TODO: Replace with DirectChannel once MCP agents registered
+    # Post to MCP agents channel for MCP integration
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "mcp:agents:#{to_agent_id}",

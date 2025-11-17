@@ -295,10 +295,10 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapterPropertyTest do
 
   property "proof checker: missing axioms always detected" do
     check all(
-          theorem_str <- well_typed_theorem(),
-          proof_axioms <- list_of(string(:alphanumeric), min_length: 1, max_length: 3),
-          max_runs: 100
-        ) do
+            theorem_str <- well_typed_theorem(),
+            proof_axioms <- list_of(string(:alphanumeric), min_length: 1, max_length: 3),
+            max_runs: 100
+          ) do
       # Create proof requiring axioms
       proof_str = "by simp [#{Enum.join(proof_axioms, ", ")}]"
       parsed_theorem = Parser.parse_theorem(theorem_str)
@@ -314,10 +314,10 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapterPropertyTest do
 
   property "proof checker: provided axioms enable proof validation" do
     check all(
-          theorem_str <- well_typed_theorem(),
-          axiom_count <- integer(1..3),
-          max_runs: 100
-        ) do
+            theorem_str <- well_typed_theorem(),
+            axiom_count <- integer(1..3),
+            max_runs: 100
+          ) do
       # Create axioms
       axioms = Enum.map(1..axiom_count, fn i -> "Nat.axiom_#{i}" end)
       proof_str = "by simp [#{Enum.join(axioms, ", ")}]"
@@ -340,9 +340,9 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapterPropertyTest do
 
   property "adapter: valid input always produces result" do
     check all(
-          theorem_str <- well_typed_theorem(),
-          max_runs: 100
-        ) do
+            theorem_str <- well_typed_theorem(),
+            max_runs: 100
+          ) do
       {:ok, state} = ReferenceLeanAdapter.init([])
 
       input = %{
@@ -384,10 +384,10 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapterPropertyTest do
 
   property "adapter: confidence reduces with errors" do
     check all(
-          well_typed <- well_typed_theorem(),
-          ill_typed <- theorem_with_unbound_var(),
-          max_runs: 100
-        ) do
+            well_typed <- well_typed_theorem(),
+            ill_typed <- theorem_with_unbound_var(),
+            max_runs: 100
+          ) do
       {:ok, state} = ReferenceLeanAdapter.init([])
 
       well_typed_input = %{

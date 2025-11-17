@@ -605,17 +605,17 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   defp calculate_credential_confidence(_indicators), do: 0.9
 
   # Recommendation generators (simplified)
-  defp generate_apt_recommendations(),
+  defp generate_apt_recommendations,
     do: ["Implement advanced monitoring", "Review access controls"]
 
-  defp generate_ransomware_recommendations(), do: ["Isolate affected systems", "Check backups"]
+  defp generate_ransomware_recommendations, do: ["Isolate affected systems", "Check backups"]
 
-  defp generate_exfiltration_recommendations(),
+  defp generate_exfiltration_recommendations,
     do: ["Monitor data transfers", "Review access logs"]
 
-  defp generate_lateral_recommendations(), do: ["Segment networks", "Monitor privileged accounts"]
-  defp generate_credential_recommendations(), do: ["Reset credentials", "Enable 2FA"]
-  defp generate_c2_recommendations(), do: ["Block C2 domains", "Monitor for beaconing"]
+  defp generate_lateral_recommendations, do: ["Segment networks", "Monitor privileged accounts"]
+  defp generate_credential_recommendations, do: ["Reset credentials", "Enable 2FA"]
+  defp generate_c2_recommendations, do: ["Block C2 domains", "Monitor for beaconing"]
 
   # Malware analysis helpers (simplified)
   defp classify_malware_family(_hash, _results), do: "unknown"

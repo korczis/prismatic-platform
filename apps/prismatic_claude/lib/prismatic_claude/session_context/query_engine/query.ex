@@ -30,7 +30,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.Query do
   - `execute/1` - Execute query and return results
   """
 
-  import Ecto.Query
+  import Ecto.Query, except: [limit: 2, offset: 2, order_by: 3]
 
   alias PrismaticClaude.SessionContext.Metadata
 
@@ -291,15 +291,15 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.Query do
     where(ecto_query, [s], field(s, ^field) == ^value)
   end
 
-  defp apply_ordering(ecto_query, nil), do: order_by(ecto_query, [s], desc: s.created_at)
+  defp apply_ordering(ecto_query, nil), do: Ecto.Query.order_by(ecto_query, [s], desc: s.created_at)
 
   defp apply_ordering(ecto_query, {field, direction}) do
-    order_by(ecto_query, [s], [{^direction, field(s, ^field)}])
+    Ecto.Query.order_by(ecto_query, [s], [{^direction, field(s, ^field)}])
   end
 
   defp apply_limit(ecto_query, nil), do: ecto_query
-  defp apply_limit(ecto_query, limit_value), do: limit(ecto_query, ^limit_value)
+  defp apply_limit(ecto_query, limit_value), do: Ecto.Query.limit(ecto_query, ^limit_value)
 
   defp apply_offset(ecto_query, nil), do: ecto_query
-  defp apply_offset(ecto_query, offset_value), do: offset(ecto_query, ^offset_value)
+  defp apply_offset(ecto_query, offset_value), do: Ecto.Query.offset(ecto_query, ^offset_value)
 end

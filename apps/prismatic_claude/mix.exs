@@ -43,7 +43,10 @@ defmodule PrismaticClaude.MixProject do
       {:elixir_uuid, "~> 1.1"},
       {:telemetry, "~> 1.0"},
       {:finch, "~> 0.16"},
-      {:plug, "~> 1.15"}
+      {:plug, "~> 1.15"},
+      {:ecto, "~> 3.11"},
+      {:oban, "~> 2.17"},
+      {:prismatic_ir_pvm, in_umbrella: true}
     ]
   end
 

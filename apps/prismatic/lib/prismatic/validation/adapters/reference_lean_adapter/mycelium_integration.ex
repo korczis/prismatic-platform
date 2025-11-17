@@ -310,11 +310,12 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.MyceliumIntegration
   """
   @spec report_health(map()) :: :ok | {:error, term()}
   def report_health(health_status) do
-    health_record = Map.merge(health_status, %{
-      service: @service_name,
-      reported_at: DateTime.utc_now(),
-      adapter: :lean4
-    })
+    health_record =
+      Map.merge(health_status, %{
+        service: @service_name,
+        reported_at: DateTime.utc_now(),
+        adapter: :lean4
+      })
 
     case Blackboard.put(@blackboard_frame, "health_#{@service_name}", health_record) do
       :ok ->

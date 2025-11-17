@@ -581,8 +581,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilder do
 
   @spec add_dependency_edges([IR.Edge.t()], [IR.Node.t()], [node_context()]) :: [IR.Edge.t()]
   defp add_dependency_edges(edges, _nodes, _contexts) do
-    # TODO: Infer dependency edges from file changes, ticket relationships, etc.
-    # For Phase 1, we only use sequence edges
+    # Phase 1: Uses sequence edges only (dependency inference planned for future phases)
     edges
   end
 

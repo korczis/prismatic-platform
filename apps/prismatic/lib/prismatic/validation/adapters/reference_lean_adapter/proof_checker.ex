@@ -49,7 +49,8 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.ProofChecker do
 
   ## Private Helpers
 
-  @spec validate_tactic(theorem(), proof(), [String.t()]) :: {:ok, [String.t()]} | {:error, String.t()}
+  @spec validate_tactic(theorem(), proof(), [String.t()]) ::
+          {:ok, [String.t()]} | {:error, String.t()}
   defp validate_tactic({_name, _args, type_expr}, {:refl, []}, _axioms) do
     # refl tactic: proves x = x
     case type_expr do

@@ -188,8 +188,8 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
           </p>
         </div>
       </div>
-
-      <!-- Tabs -->
+      
+    <!-- Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
         <div class="border-b border-gray-200 dark:border-gray-700">
           <nav class="-mb-px flex space-x-8">
@@ -217,20 +217,20 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
           </nav>
         </div>
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 pb-12">
         <%= case @active_tab do %>
           <% :explorer -> %>
-            <%= render_explorer(assigns) %>
+            {render_explorer(assigns)}
           <% :graph -> %>
-            <%= render_graph_visualizer(assigns) %>
+            {render_graph_visualizer(assigns)}
           <% :patterns -> %>
-            <%= render_pattern_analyzer(assigns) %>
+            {render_pattern_analyzer(assigns)}
         <% end %>
       </div>
-
-      <!-- Loading Overlay -->
+      
+    <!-- Loading Overlay -->
       <%= if @loading do %>
         <div class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
           <div class="bg-white dark:bg-gray-800 rounded-lg p-8">
@@ -278,8 +278,8 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
                 />
               </div>
             </div>
-
-            <!-- Tags -->
+            
+    <!-- Tags -->
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Tags
@@ -292,8 +292,8 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
                 class="w-full px-3 py-2 border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white"
               />
             </div>
-
-            <!-- Agent -->
+            
+    <!-- Agent -->
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Agent
@@ -303,14 +303,22 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
                 class="w-full px-3 py-2 border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white"
               >
                 <option value="">All Agents</option>
-                <option value="archer-supreme" selected={@filters.agent == "archer-supreme"}>Archer Supreme</option>
-                <option value="code-specialist" selected={@filters.agent == "code-specialist"}>Code Specialist</option>
-                <option value="test-engineer" selected={@filters.agent == "test-engineer"}>Test Engineer</option>
-                <option value="orchestrator" selected={@filters.agent == "orchestrator"}>Orchestrator</option>
+                <option value="archer-supreme" selected={@filters.agent == "archer-supreme"}>
+                  Archer Supreme
+                </option>
+                <option value="code-specialist" selected={@filters.agent == "code-specialist"}>
+                  Code Specialist
+                </option>
+                <option value="test-engineer" selected={@filters.agent == "test-engineer"}>
+                  Test Engineer
+                </option>
+                <option value="orchestrator" selected={@filters.agent == "orchestrator"}>
+                  Orchestrator
+                </option>
               </select>
             </div>
-
-            <!-- Status -->
+            
+    <!-- Status -->
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Status
@@ -321,13 +329,15 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
               >
                 <option value="">All Statuses</option>
                 <option value="complete" selected={@filters.status == "complete"}>Complete</option>
-                <option value="in_progress" selected={@filters.status == "in_progress"}>In Progress</option>
+                <option value="in_progress" selected={@filters.status == "in_progress"}>
+                  In Progress
+                </option>
                 <option value="failed" selected={@filters.status == "failed"}>Failed</option>
               </select>
             </div>
           </div>
-
-          <!-- Search -->
+          
+    <!-- Search -->
           <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Search
@@ -340,8 +350,8 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
               class="w-full px-3 py-2 border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white"
             />
           </div>
-
-          <!-- Actions -->
+          
+    <!-- Actions -->
           <div class="flex gap-2">
             <button
               type="submit"
@@ -367,12 +377,12 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
           </div>
         </form>
       </div>
-
-      <!-- Sessions List -->
+      
+    <!-- Sessions List -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
-            Sessions (<%= @total_sessions %>)
+            Sessions ({@total_sessions})
           </h2>
         </div>
 
@@ -385,7 +395,7 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
                   phx-value-sort_by="date"
                   class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
                 >
-                  Date <%= sort_indicator(@sort_by, :date, @sort_order) %>
+                  Date {sort_indicator(@sort_by, :date, @sort_order)}
                 </th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Session ID
@@ -401,7 +411,7 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
                   phx-value-sort_by="status"
                   class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
                 >
-                  Status <%= sort_indicator(@sort_by, :status, @sort_order) %>
+                  Status {sort_indicator(@sort_by, :status, @sort_order)}
                 </th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Actions
@@ -412,7 +422,7 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
               <%= for session <- @sessions do %>
                 <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                    <%= format_date(session.date) %>
+                    {format_date(session.date)}
                   </td>
                   <td class="px-6 py-4 text-sm text-gray-900 dark:text-white">
                     <button
@@ -420,19 +430,19 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
                       phx-value-session_id={session.id}
                       class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
                     >
-                      <%= truncate(session.id, 30) %>
+                      {truncate(session.id, 30)}
                     </button>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
                     <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs dark:bg-blue-900 dark:text-blue-200">
-                      <%= session.agent %>
+                      {session.agent}
                     </span>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                    <%= session.file_count %>
+                    {session.file_count}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <%= status_badge(session.status) %>
+                    {status_badge(session.status)}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
                     <button
@@ -448,11 +458,11 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
             </tbody>
           </table>
         </div>
-
-        <!-- Pagination -->
+        
+    <!-- Pagination -->
         <%= if @total_sessions > @per_page do %>
           <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
-            <%= render_pagination(assigns) %>
+            {render_pagination(assigns)}
           </div>
         <% end %>
       </div>
@@ -489,8 +499,8 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
             Build Graph (Filtered)
           </button>
         </div>
-
-        <!-- Graph Canvas -->
+        
+    <!-- Graph Canvas -->
         <div
           id="knowledge-graph"
           phx-hook="KnowledgeGraph"
@@ -503,8 +513,8 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
             </div>
           <% end %>
         </div>
-
-        <!-- Graph Legend -->
+        
+    <!-- Graph Legend -->
         <div class="mt-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           <div class="flex items-center gap-2">
             <div class="w-4 h-4 rounded-full bg-blue-500"></div>
@@ -532,8 +542,8 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
           </div>
         </div>
       </div>
-
-      <!-- Graph Statistics -->
+      
+    <!-- Graph Statistics -->
       <%= if @graph_data do %>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -543,25 +553,25 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
             <div>
               <p class="text-sm text-gray-600 dark:text-gray-400">Total Nodes</p>
               <p class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= get_in(@graph_data, ["stats", "total_nodes"]) || 0 %>
+                {get_in(@graph_data, ["stats", "total_nodes"]) || 0}
               </p>
             </div>
             <div>
               <p class="text-sm text-gray-600 dark:text-gray-400">Total Edges</p>
               <p class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= get_in(@graph_data, ["stats", "total_edges"]) || 0 %>
+                {get_in(@graph_data, ["stats", "total_edges"]) || 0}
               </p>
             </div>
             <div>
               <p class="text-sm text-gray-600 dark:text-gray-400">Sessions</p>
               <p class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= get_in(@graph_data, ["stats", "session_count"]) || 0 %>
+                {get_in(@graph_data, ["stats", "session_count"]) || 0}
               </p>
             </div>
             <div>
               <p class="text-sm text-gray-600 dark:text-gray-400">Files</p>
               <p class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= get_in(@graph_data, ["stats", "file_count"]) || 0 %>
+                {get_in(@graph_data, ["stats", "file_count"]) || 0}
               </p>
             </div>
           </div>
@@ -638,12 +648,12 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
           </button>
         </form>
       </div>
-
-      <!-- Detected Patterns -->
+      
+    <!-- Detected Patterns -->
       <%= if length(@patterns) > 0 do %>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            Detected Patterns (<%= length(@patterns) %>)
+            Detected Patterns ({length(@patterns)})
           </h3>
 
           <div class="space-y-4">
@@ -652,31 +662,31 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
                 <div class="flex items-start justify-between">
                   <div class="flex-1">
                     <h4 class="text-md font-semibold text-gray-900 dark:text-white">
-                      <%= pattern.name %>
+                      {pattern.name}
                     </h4>
                     <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                      <%= pattern.description %>
+                      {pattern.description}
                     </p>
                   </div>
                   <div class="ml-4 flex flex-col items-end gap-2">
                     <span class={pattern_type_badge(pattern.type)}>
-                      <%= format_pattern_type(pattern.type) %>
+                      {format_pattern_type(pattern.type)}
                     </span>
                     <span class="text-sm text-gray-600 dark:text-gray-400">
-                      Confidence: <%= Float.round(pattern.confidence * 100, 1) %>%
+                      Confidence: {Float.round(pattern.confidence * 100, 1)}%
                     </span>
                     <span class="text-sm text-gray-600 dark:text-gray-400">
-                      Frequency: <%= pattern.frequency %>
+                      Frequency: {pattern.frequency}
                     </span>
                   </div>
                 </div>
-
-                <!-- Pattern Sequence -->
+                
+    <!-- Pattern Sequence -->
                 <%= if pattern.sequence do %>
                   <div class="mt-3 flex flex-wrap gap-2">
                     <%= for step <- pattern.sequence do %>
                       <span class="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded text-xs">
-                        <%= step %>
+                        {step}
                       </span>
                     <% end %>
                   </div>
@@ -704,7 +714,7 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
     ~H"""
     <div class="flex items-center justify-between">
       <div class="text-sm text-gray-700 dark:text-gray-300">
-        Showing <%= (@page - 1) * @per_page + 1 %> to <%= min(@page * @per_page, @total_sessions) %> of <%= @total_sessions %>
+        Showing {(@page - 1) * @per_page + 1} to {min(@page * @per_page, @total_sessions)} of {@total_sessions}
       </div>
       <div class="flex gap-2">
         <%= if @page > 1 do %>
@@ -723,7 +733,7 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
             phx-value-page={page_num}
             class={pagination_button_class(page_num == @page)}
           >
-            <%= page_num %>
+            {page_num}
           </button>
         <% end %>
 
@@ -756,12 +766,20 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
   end
 
   defp status_badge(status) do
-    {class, text} = case status do
-      :complete -> {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200", "Complete"}
-      :in_progress -> {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200", "In Progress"}
-      :failed -> {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200", "Failed"}
-      _ -> {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200", "Unknown"}
-    end
+    {class, text} =
+      case status do
+        :complete ->
+          {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200", "Complete"}
+
+        :in_progress ->
+          {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200", "In Progress"}
+
+        :failed ->
+          {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200", "Failed"}
+
+        _ ->
+          {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200", "Unknown"}
+      end
 
     Phoenix.HTML.Tag.content_tag(:span, text, class: "px-2 py-1 rounded-full text-xs #{class}")
   end
@@ -770,10 +788,17 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
     base = "px-2 py-1 rounded-full text-xs font-medium"
 
     case type do
-      :workflow -> "#{base} bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-      :anti_pattern -> "#{base} bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-      :success -> "#{base} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-      :agent_effectiveness -> "#{base} bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+      :workflow ->
+        "#{base} bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+
+      :anti_pattern ->
+        "#{base} bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+
+      :success ->
+        "#{base} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
+      :agent_effectiveness ->
+        "#{base} bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
     end
   end
 
@@ -943,10 +968,10 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
     min_confidence = String.to_float(options["min_confidence"] || "0.7")
 
     case PatternDetector.detect_patterns(
-      pattern_type: pattern_type,
-      min_frequency: min_frequency,
-      min_confidence: min_confidence
-    ) do
+           pattern_type: pattern_type,
+           min_frequency: min_frequency,
+           min_confidence: min_confidence
+         ) do
       {:ok, patterns} ->
         socket
         |> assign(:patterns, patterns)
@@ -1012,10 +1037,11 @@ defmodule PrismaticIrPvmWebWeb.SessionQueryLive do
     # Get all session IDs from storage
     case File.ls(".claude/session-context") do
       {:ok, files} ->
-        session_ids = files
-        |> Enum.filter(&String.ends_with?(&1, "-session.md"))
-        |> Enum.map(&extract_session_id_from_filename/1)
-        |> Enum.reject(&is_nil/1)
+        session_ids =
+          files
+          |> Enum.filter(&String.ends_with?(&1, "-session.md"))
+          |> Enum.map(&extract_session_id_from_filename/1)
+          |> Enum.reject(&is_nil/1)
 
         {:ok, session_ids}
 
