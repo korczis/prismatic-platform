@@ -100,6 +100,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
   ## Private Helpers
 
   # Split string at the last ":" that's not inside parentheses
+  @spec split_at_last_colon_outside_parens(String.t()) :: {String.t(), String.t()}
   defp split_at_last_colon_outside_parens(str) do
     # Find all colons and their positions, track parenthesis depth
     str
@@ -125,18 +126,21 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
   end
 
   # Parse theorem arguments: (a b : Nat) or (x : Bool) (y : Nat)
+  @spec parse_args(String.t()) :: [{atom(), type_expr()}]
   defp parse_args(args_str) do
     args_str
     |> extract_arg_groups()
     |> Enum.flat_map(&parse_arg_group/1)
   end
 
+  @spec extract_arg_groups(String.t()) :: [String.t()]
   defp extract_arg_groups(args_str) do
     # Extract groups like "(a b : Nat)" or "(x : Bool)"
     Regex.scan(~r/\(([^)]+)\)/, args_str)
     |> Enum.map(fn [_, group] -> group end)
   end
 
+  @spec parse_arg_group(String.t()) :: [{atom(), type_expr()}]
   defp parse_arg_group(group) do
     # Parse "a b : Nat" into [{:a, :Nat}, {:b, :Nat}]
     case String.split(group, ":") do
@@ -166,6 +170,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
   end
 
   # Parse type expressions
+  @spec parse_type_expr(String.t()) :: type_expr()
   defp parse_type_expr(type_str) do
     type_str = String.trim(type_str)
 
@@ -184,6 +189,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
     end
   end
 
+  @spec parse_equality(String.t()) :: type_expr()
   defp parse_equality(type_str) do
     case String.split(type_str, "=", parts: 2) do
       [left, right] ->
@@ -194,6 +200,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
     end
   end
 
+  @spec parse_arrow_type(String.t()) :: type_expr()
   defp parse_arrow_type(type_str) do
     separator = if String.contains?(type_str, "→"), do: "→", else: "->"
 
@@ -206,6 +213,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
     end
   end
 
+  @spec parse_simple_type(String.t()) :: type_expr()
   defp parse_simple_type(type_str) do
     # Validate type name (try whitelist first, then validate as identifier)
     case Support.AtomValidator.validate_atom(type_str, @valid_lean_types) do
@@ -215,6 +223,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
   end
 
   # Parse expressions (for equality)
+  @spec parse_expr(String.t()) :: atom() | {atom(), term(), term()}
   defp parse_expr(expr_str) do
     expr_str = String.trim(expr_str)
 
@@ -232,6 +241,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
     end
   end
 
+  @spec parse_binary_op(String.t(), String.t(), atom()) :: atom() | {atom(), term(), term()}
   defp parse_binary_op(expr_str, op, op_atom) do
     case String.split(expr_str, op, parts: 2) do
       [left, right] ->
@@ -245,6 +255,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
 
   # Security: Validate and convert user-defined identifiers to atoms
   # Ensures identifiers are reasonable and won't exhaust atom table
+  @spec validate_identifier!(String.t()) :: atom()
   defp validate_identifier!(identifier) when is_binary(identifier) do
     identifier = String.trim(identifier)
 

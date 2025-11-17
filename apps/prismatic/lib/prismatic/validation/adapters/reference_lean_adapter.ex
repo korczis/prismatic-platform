@@ -59,7 +59,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
 
   require Logger
 
-  alias __MODULE__.{Parser, TypeChecker, ProofChecker}
+  alias __MODULE__.{Parser, TypeChecker, ProofChecker, MyceliumIntegration}
 
   @type theorem :: {name :: atom(), args :: [term()], type :: term()}
   @type proof :: {tactic :: atom(), args :: [term()]}
@@ -71,18 +71,36 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
 
   ## Adapter Callbacks
 
+  @spec init(keyword()) :: {:ok, state()}
   @impl true
   def init(opts \\ []) do
+    config = Enum.into(opts, %{})
+
     state = %{
       theorems: [],
       axioms: [],
-      config: Enum.into(opts, %{})
+      config: config
     }
 
-    Logger.debug("ReferenceLeanAdapter initialized")
+    # Optional: Register with Mycelium network if enabled
+    if Map.get(config, :mycelium_enabled, false) do
+      case MyceliumIntegration.register_service(config) do
+        {:ok, _service_info} ->
+          Logger.debug("ReferenceLeanAdapter initialized with Mycelium integration")
+
+        {:error, reason} ->
+          Logger.warning(
+            "ReferenceLeanAdapter initialized but Mycelium registration failed: #{inspect(reason)}"
+          )
+      end
+    else
+      Logger.debug("ReferenceLeanAdapter initialized (Mycelium integration disabled)")
+    end
+
     {:ok, state}
   end
 
+  @spec validate(map(), state()) :: {:ok, map(), state()} | {:error, {:validation_error, String.t()}}
   @impl true
   def validate(input, state) do
     start_time = System.monotonic_time(:millisecond)
@@ -134,6 +152,11 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
         }
       }
 
+      # Optional: Publish result to Mycelium Blackboard if enabled
+      if Map.get(state.config, :mycelium_enabled, false) do
+        publish_to_mycelium(input, result)
+      end
+
       {:ok, result, state}
     rescue
       error ->
@@ -142,6 +165,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
     end
   end
 
+  @spec health() :: {:ok, map()}
   @impl true
   def health do
     # Simple health check - verify parser works
@@ -149,18 +173,27 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
       _parsed = Parser.parse_theorem("theorem test (x : Nat) : x = x")
       latency_ms = :rand.uniform(5) + 3
 
-      {:ok,
-       %{
-         status: :healthy,
-         latency_ms: latency_ms,
-         last_check: DateTime.utc_now()
-       }}
+      health_status = %{
+        status: :healthy,
+        latency_ms: latency_ms,
+        last_check: DateTime.utc_now()
+      }
+
+      # Optional: Report health to Mycelium network
+      config = MyceliumIntegration.get_config()
+
+      if config.enabled do
+        MyceliumIntegration.report_health(health_status)
+      end
+
+      {:ok, health_status}
     rescue
       _ ->
         {:ok, %{status: :unhealthy, last_check: DateTime.utc_now()}}
     end
   end
 
+  @spec capabilities() :: {:ok, map()}
   @impl true
   def capabilities do
     {:ok,
@@ -174,24 +207,28 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
 
   ## Private Functions
 
+  @spec parse_theorem(String.t() | nil) :: theorem()
   defp parse_theorem(nil), do: raise(ArgumentError, "theorem is required")
 
   defp parse_theorem(theorem_string) when is_binary(theorem_string) do
     Parser.parse_theorem(theorem_string)
   end
 
+  @spec parse_proof(String.t() | nil) :: proof()
   defp parse_proof(nil), do: raise(ArgumentError, "proof is required")
 
   defp parse_proof(proof_string) when is_binary(proof_string) do
     Parser.parse_proof(proof_string)
   end
 
+  @spec parse_axioms(list(String.t()) | any()) :: [String.t()]
   defp parse_axioms(axioms_list) when is_list(axioms_list) do
     axioms_list
   end
 
   defp parse_axioms(_), do: []
 
+  @spec calculate_confidence(map(), map()) :: float()
   defp calculate_confidence(type_check, proof_check) do
     base_confidence = 1.0
 
@@ -204,15 +241,18 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
     max(0.0, base_confidence - type_penalty - proof_penalty)
   end
 
+  @spec format_theorem(theorem()) :: String.t()
   defp format_theorem({name, args, type_expr}) do
     args_str = Enum.map(args, &format_arg/1) |> Enum.join(" ")
     "theorem #{name} #{args_str} : #{format_type(type_expr)}"
   end
 
+  @spec format_arg({atom(), term()}) :: String.t()
   defp format_arg({var, type}) do
     "(#{var} : #{format_type(type)})"
   end
 
+  @spec format_type(term()) :: String.t()
   defp format_type(type) when is_atom(type), do: Atom.to_string(type)
   defp format_type(type) when is_binary(type), do: type
 
@@ -226,6 +266,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
 
   defp format_type(type), do: inspect(type)
 
+  @spec format_proof(proof()) :: String.t()
   defp format_proof({tactic, args}) do
     args_str = Enum.map(args, &inspect/1) |> Enum.join(", ")
 
@@ -233,6 +274,22 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
       "by #{tactic}"
     else
       "by #{tactic} [#{args_str}]"
+    end
+  end
+
+  @spec publish_to_mycelium(map(), map()) :: :ok | {:error, term()}
+  defp publish_to_mycelium(input, result) do
+    theorem = input["theorem"] || input[:theorem]
+    proof = input["proof"] || input[:proof]
+
+    # Only publish successful validations or important failures
+    case result.status do
+      :validated ->
+        MyceliumIntegration.publish_proof_result(theorem, proof, result)
+
+      _ ->
+        Logger.debug("Skipping Mycelium publish for non-validated proof")
+        :ok
     end
   end
 end
