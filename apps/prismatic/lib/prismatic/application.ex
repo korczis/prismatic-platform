@@ -97,6 +97,10 @@ defmodule Prismatic.Application do
           PrismaticAgents.Orchestrator,
           Prismatic.Agents.Mendel,
 
+          # UNIFIED ORCHESTRATOR: Strategic-Tactical Command Interface
+          # Multi-domain mission orchestration with hierarchical agent coordination
+          Prismatic.Orchestration.UnifiedOrchestrator,
+
           # INVESTIGATIONS: OSINT-only E2E MVP - Epistemic Investigation Pipeline
           Prismatic.Investigations.Supervisor,
 

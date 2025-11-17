@@ -25,12 +25,17 @@ defmodule Mix.Tasks.Quality.Gates do
   3. **Guard Functions** - Decimal.* in guards (DISABLED)
   4. **TODO Triage** - TODO format and limits
   5. **Compilation** - Zero warnings (dev/test/prod)
-  6. **Credo** - Strict mode compliance
-  7. **Code Formatting** - Format check
-  8. **Dialyzer Analysis** - Static type analysis
-  9. **Typespec Coverage** - All public functions have @spec
-  10. **Lean4 Adapter Quality** - Typespec coverage, tests, doctests
-  11. **Test Suite** - All tests passing
+  6. **Credo: Readability** - Code readability violations
+  7. **Credo: Refactoring** - Refactoring opportunities
+  8. **Credo: Warnings** - Warning-level violations
+  9. **Credo: Consistency** - Code consistency violations
+  10. **Credo: Design** - Design-level violations
+  11. **Credo: Custom P0** - Custom platform checks
+  12. **Code Formatting** - Format check
+  13. **Dialyzer Analysis** - Static type analysis
+  14. **Typespec Coverage** - All public functions have @spec
+  15. **Lean4 Adapter Quality** - Typespec coverage, tests, doctests
+  16. **Test Suite** - All tests passing
 
   ## Exit Codes
 
@@ -74,7 +79,12 @@ defmodule Mix.Tasks.Quality.Gates do
       compilation_dev: run_gate("Compilation (dev)", fn -> check_compilation(:dev) end, opts),
       compilation_test: run_gate("Compilation (test)", fn -> check_compilation(:test) end, opts),
       compilation_prod: run_gate("Compilation (prod)", fn -> check_compilation(:prod) end, opts),
-      credo: run_gate("Credo Strict", &check_credo/0, opts),
+      credo_readability: run_gate("Credo: Readability", &check_credo_readability/0, opts),
+      credo_refactoring: run_gate("Credo: Refactoring", &check_credo_refactoring/0, opts),
+      credo_warnings: run_gate("Credo: Warnings", &check_credo_warnings/0, opts),
+      credo_consistency: run_gate("Credo: Consistency", &check_credo_consistency/0, opts),
+      credo_design: run_gate("Credo: Design", &check_credo_design/0, opts),
+      credo_custom: run_gate("Credo: Custom P0", &check_credo_custom/0, opts),
       formatting: run_gate("Code Formatting", &check_formatting/0, opts),
       dialyzer: run_gate("Dialyzer Analysis", &check_dialyzer/0, opts),
       typespec_coverage: run_gate("Typespec Coverage", &check_typespec_coverage/0, opts),
@@ -256,15 +266,58 @@ defmodule Mix.Tasks.Quality.Gates do
     end
   end
 
-  defp check_credo do
-    result = Mix.Shell.cmd("mix credo --strict 2>&1", stderr_to_stdout: true)
+  defp check_credo_readability do
+    result = Mix.Shell.cmd("mix quality.credo.readability 2>&1", stderr_to_stdout: true)
 
     case result do
-      {_output, 0} ->
-        {:pass, %{}}
+      {output, 0} -> {:pass, %{output: output}}
+      {output, _} -> {:fail, %{output: output, message: "Credo readability check failed"}}
+    end
+  end
 
-      {output, _exit_code} ->
-        {:fail, %{output: output, message: "Credo strict mode failed"}}
+  defp check_credo_refactoring do
+    result = Mix.Shell.cmd("mix quality.credo.refactoring 2>&1", stderr_to_stdout: true)
+
+    case result do
+      {output, 0} -> {:pass, %{output: output}}
+      {output, _} -> {:fail, %{output: output, message: "Credo refactoring check failed"}}
+    end
+  end
+
+  defp check_credo_warnings do
+    result = Mix.Shell.cmd("mix quality.credo.warnings 2>&1", stderr_to_stdout: true)
+
+    case result do
+      {output, 0} -> {:pass, %{output: output}}
+      {output, _} -> {:fail, %{output: output, message: "Credo warnings check failed"}}
+    end
+  end
+
+  defp check_credo_consistency do
+    result = Mix.Shell.cmd("mix quality.credo.consistency 2>&1", stderr_to_stdout: true)
+
+    case result do
+      {output, 0} -> {:pass, %{output: output}}
+      {output, _} -> {:fail, %{output: output, message: "Credo consistency check failed"}}
+    end
+  end
+
+  defp check_credo_design do
+    result = Mix.Shell.cmd("mix quality.credo.design 2>&1", stderr_to_stdout: true)
+
+    case result do
+      {output, 0} -> {:pass, %{output: output}}
+      {output, _} -> {:fail, %{output: output, message: "Credo design check failed"}}
+    end
+  end
+
+  defp check_credo_custom do
+    result = Mix.Shell.cmd("mix quality.credo.custom 2>&1", stderr_to_stdout: true)
+
+    case result do
+      {output, 0} -> {:pass, %{output: output}}
+      {output, 2} -> {:fail, %{output: output, message: "Credo custom P0 check failed (CRITICAL)"}}
+      {output, _} -> {:fail, %{output: output, message: "Credo custom P0 check failed"}}
     end
   end
 
@@ -728,9 +781,18 @@ defmodule Mix.Tasks.Quality.Gates do
           {:dialyzer, :fail} -> acc + 20
           {:typespec_coverage, :fail} -> acc + 20
           {:lean4_adapter, :fail} -> acc + 20
+          # Credo: Critical violations (Custom P0, Warnings)
+          {:credo_custom, :fail} -> acc + 15
+          {:credo_warnings, :fail} -> acc + 15
+          # Credo: High violations (Refactoring, Design)
+          {:credo_refactoring, :fail} -> acc + 10
+          {:credo_design, :fail} -> acc + 10
+          # Credo: Medium violations (Readability)
+          {:credo_readability, :fail} -> acc + 5
+          # Credo: Low violations (Consistency)
+          {:credo_consistency, :fail} -> acc + 3
           # High violations
           {:timing_patterns, :fail} -> acc + 10
-          {:credo, :fail} -> acc + 10
           # Medium violations
           {:todo_triage, :fail} -> acc + 5
           {:formatting, :fail} -> acc + 5
@@ -738,7 +800,7 @@ defmodule Mix.Tasks.Quality.Gates do
           {:tests, :fail} -> acc + 3
           # Warnings (including Dialyzer timeouts, low typespec coverage, and lean4_adapter warnings)
           {_, :warning} -> acc + 2
-          # Pass or skipped (including disabled guard_functions)
+          # Pass, track, or skipped (including disabled guard_functions)
           _ -> acc
         end
       end)
@@ -895,7 +957,9 @@ defmodule Mix.Tasks.Quality.Gates do
       :compilation_prod,
       :dialyzer,
       :typespec_coverage,
-      :lean4_adapter
+      :lean4_adapter,
+      :credo_custom,      # Custom P0 checks (zero tolerance)
+      :credo_warnings     # Warning-level Credo violations
     ]
 
     critical_failures =

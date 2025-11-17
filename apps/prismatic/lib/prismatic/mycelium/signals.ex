@@ -27,6 +27,13 @@ defmodule Prismatic.Mycelium.Signals do
   - `growth_opportunity`: New problem domain detected
   - `network_stress`: System approaching limits
 
+  ### Investigation Coordination Signals (NEW)
+  - `investigation_init`: New investigation started (run_id, case_id, priority)
+  - `agent_required`: Specific agent capability needed (capability, case_id, priority)
+  - `data_discovered`: New intelligence found (artifact_type, run_id, agent_id)
+  - `correlation_found`: Cross-entity relationship discovered (entities, confidence, run_id)
+  - `investigation_complete`: Investigation finished (run_id, case_id, report_id)
+
   ## Usage
 
       # Emit high-priority assembly signal
@@ -60,7 +67,14 @@ defmodule Prismatic.Mycelium.Signals do
     # Network health (Brown/Cyan/Magenta)
     pathway_blocked: %{color: :brown, decay_rate: 0.05, propagation_speed: 0.7},
     growth_opportunity: %{color: :cyan, decay_rate: 0.25, propagation_speed: 1.1},
-    network_stress: %{color: :magenta, decay_rate: 0.1, propagation_speed: 1.3}
+    network_stress: %{color: :magenta, decay_rate: 0.1, propagation_speed: 1.3},
+
+    # Investigation coordination signals (NEW - Violet/Teal/Gold spectrum)
+    investigation_init: %{color: :violet, decay_rate: 0.2, propagation_speed: 1.4},
+    agent_required: %{color: :teal, decay_rate: 0.35, propagation_speed: 1.6},
+    data_discovered: %{color: :gold, decay_rate: 0.25, propagation_speed: 1.3},
+    correlation_found: %{color: :amber, decay_rate: 0.3, propagation_speed: 1.5},
+    investigation_complete: %{color: :silver, decay_rate: 0.15, propagation_speed: 1.0}
   }
 
   @strength_levels %{
@@ -77,10 +91,12 @@ defmodule Prismatic.Mycelium.Signals do
       "context7", "filesystem", "github", "postgres", "memory", "prismatic-mcp"
     ],
     blackboard_frames: [
-      "agents", "tasks", "workflows", "coordination", "mycelium_signals"
+      "agents", "tasks", "workflows", "coordination", "mycelium_signals",
+      "investigations", "epistemic_runs", "ir_results"
     ],
     agent_clusters: [
-      "intelligence_agents", "development_agents", "coordination_agents"
+      "intelligence_agents", "development_agents", "coordination_agents",
+      "osint_agents", "analysis_agents", "report_agents"
     ]
   }
 
@@ -395,10 +411,20 @@ defmodule Prismatic.Mycelium.Signals do
       "coordination" => ["agents", "tasks", "workflows", "mycelium_signals"],
       "mycelium_signals" => ["agents", "workflows", "coordination"],
 
+      # Investigation blackboard frames (NEW)
+      "investigations" => ["epistemic_runs", "agents", "coordination"],
+      "epistemic_runs" => ["investigations", "ir_results", "agents"],
+      "ir_results" => ["epistemic_runs", "agents", "mycelium_signals"],
+
       # Agent cluster connections
       "intelligence_agents" => ["development_agents", "coordination_agents"],
       "development_agents" => ["intelligence_agents", "coordination_agents"],
-      "coordination_agents" => ["intelligence_agents", "development_agents"]
+      "coordination_agents" => ["intelligence_agents", "development_agents"],
+
+      # Investigation agent clusters (NEW)
+      "osint_agents" => ["analysis_agents", "coordination_agents", "intelligence_agents"],
+      "analysis_agents" => ["osint_agents", "report_agents", "intelligence_agents"],
+      "report_agents" => ["analysis_agents", "coordination_agents"]
     }
   end
 

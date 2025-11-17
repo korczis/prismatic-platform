@@ -35,7 +35,8 @@ defmodule PrismaticCrawlerCore.MixProject do
   defp deps do
     [
       # Umbrella dependencies
-      {:prismatic, in_umbrella: true},
+      # REMOVED: Circular dependency - prismatic is top-level orchestrator
+      # {:prismatic, in_umbrella: true},
       {:prismatic_osint_core, in_umbrella: true},
 
       # External dependencies

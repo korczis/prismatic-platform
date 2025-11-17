@@ -11,6 +11,7 @@ defmodule PVM.Instruction do
 
   ## Instruction Types
 
+  ### Core Instructions (11)
   - `:read_data` - Fetch data from external source (maps to IR :input nodes)
   - `:transform` - Process data through function/agent (maps to IR :transform nodes)
   - `:aggregate` - Combine multiple inputs (maps to IR :aggregate nodes)
@@ -22,6 +23,32 @@ defmodule PVM.Instruction do
   - `:parallel_end` - End parallel execution group
   - `:log` - Log message for audit trail
   - `:assert` - Runtime assertion
+
+  ### Category A - IO/Crawling Instructions (12)
+  - `:http_fetch` - HTTP request with headers, auth, and advanced options
+  - `:browser_script` - Browser automation via Chrome DevTools Protocol
+  - `:pagination` - Smart pagination handling with auto-detection
+  - `:rate_limit` - Request throttling and queuing with backoff
+  - `:proxy_rotate` - Proxy rotation for stealth and rate limit avoidance
+  - `:session_manage` - Cookie and session state management
+  - `:download_file` - File download with validation and progress tracking
+  - `:upload_data` - Data upload operations with multipart support
+  - `:websocket_connect` - WebSocket connections for real-time data
+  - `:api_auth` - API authentication flow (OAuth, JWT, API keys)
+  - `:retry_logic` - Exponential backoff retry with jitter
+  - `:timeout_handle` - Timeout management with graceful degradation
+
+  ### Category B - Extraction/Parsing Instructions (10)
+  - `:parse_html` - DOM parsing with CSS/XPath selectors
+  - `:extract_pattern` - Regex and pattern-based extraction
+  - `:normalize_entity` - Entity normalization (emails, phones, addresses)
+  - `:json_transform` - JSON manipulation and transformation
+  - `:csv_parse` - CSV parsing with schema validation
+  - `:xml_extract` - XML/RSS/Atom parsing and extraction
+  - `:pdf_extract` - PDF text extraction with layout analysis
+  - `:image_ocr` - OCR text extraction from images
+  - `:validate_format` - Data format validation (email, URL, phone, etc.)
+  - `:schema_validate` - Schema compliance validation (JSON Schema, XSD)
 
   ## Instruction Structure
 
@@ -39,6 +66,7 @@ defmodule PVM.Instruction do
   defstruct [:op, :id, :node_id, :args, :inputs, :outputs, :metadata]
 
   @type op ::
+          # Core Instructions (11)
           :read_data
           | :transform
           | :aggregate
@@ -50,6 +78,30 @@ defmodule PVM.Instruction do
           | :parallel_end
           | :log
           | :assert
+          # Category A - IO/Crawling (12)
+          | :http_fetch
+          | :browser_script
+          | :pagination
+          | :rate_limit
+          | :proxy_rotate
+          | :session_manage
+          | :download_file
+          | :upload_data
+          | :websocket_connect
+          | :api_auth
+          | :retry_logic
+          | :timeout_handle
+          # Category B - Extraction/Parsing (10)
+          | :parse_html
+          | :extract_pattern
+          | :normalize_entity
+          | :json_transform
+          | :csv_parse
+          | :xml_extract
+          | :pdf_extract
+          | :image_ocr
+          | :validate_format
+          | :schema_validate
 
   @type t :: %__MODULE__{
           op: op(),
@@ -116,6 +168,30 @@ defmodule PVM.Instruction do
   end
 
   @doc """
+  Returns the category of an instruction.
+  """
+  @spec category(t()) :: :core | :io_crawling | :extraction_parsing
+  def category(%__MODULE__{op: op}) do
+    cond do
+      op in [:read_data, :transform, :aggregate, :write_data, :write_output, :branch, :call_tool,
+             :parallel_begin, :parallel_end, :log, :assert] ->
+        :core
+
+      op in [:http_fetch, :browser_script, :pagination, :rate_limit, :proxy_rotate,
+             :session_manage, :download_file, :upload_data, :websocket_connect, :api_auth,
+             :retry_logic, :timeout_handle] ->
+        :io_crawling
+
+      op in [:parse_html, :extract_pattern, :normalize_entity, :json_transform, :csv_parse,
+             :xml_extract, :pdf_extract, :image_ocr, :validate_format, :schema_validate] ->
+        :extraction_parsing
+
+      true ->
+        :core
+    end
+  end
+
+  @doc """
   Returns true if instruction is a control flow instruction.
   """
   @spec control_flow?(t()) :: boolean()
@@ -128,8 +204,10 @@ defmodule PVM.Instruction do
   Returns true if instruction has side effects.
   """
   @spec side_effect?(t()) :: boolean()
-  def side_effect?(%__MODULE__{op: op}) when op in [:write_data, :write_output, :call_tool],
-    do: true
+  def side_effect?(%__MODULE__{op: op})
+      when op in [:write_data, :write_output, :call_tool, :download_file, :upload_data,
+                   :websocket_connect, :session_manage],
+      do: true
 
   def side_effect?(%__MODULE__{}), do: false
 
@@ -137,10 +215,35 @@ defmodule PVM.Instruction do
   Returns true if instruction is parallelizable.
   """
   @spec parallelizable?(t()) :: boolean()
-  def parallelizable?(%__MODULE__{op: op}) when op in [:read_data, :transform, :aggregate],
-    do: true
+  def parallelizable?(%__MODULE__{op: op})
+      when op in [:read_data, :transform, :aggregate, :http_fetch, :parse_html, :extract_pattern,
+                   :normalize_entity, :json_transform, :csv_parse, :xml_extract, :pdf_extract,
+                   :image_ocr, :validate_format, :schema_validate],
+      do: true
 
   def parallelizable?(%__MODULE__{}), do: false
+
+  @doc """
+  Returns true if instruction requires network access.
+  """
+  @spec network_access?(t()) :: boolean()
+  def network_access?(%__MODULE__{op: op})
+      when op in [:http_fetch, :browser_script, :websocket_connect, :api_auth, :download_file,
+                   :upload_data],
+      do: true
+
+  def network_access?(%__MODULE__{}), do: false
+
+  @doc """
+  Returns true if instruction performs data transformation.
+  """
+  @spec data_transformation?(t()) :: boolean()
+  def data_transformation?(%__MODULE__{op: op})
+      when op in [:transform, :parse_html, :extract_pattern, :normalize_entity, :json_transform,
+                   :csv_parse, :xml_extract, :pdf_extract, :image_ocr],
+      do: true
+
+  def data_transformation?(%__MODULE__{}), do: false
 
   @doc """
   Validates instruction structure.
@@ -256,12 +359,156 @@ defmodule PVM.Instruction do
   defp validate_op_specific(%__MODULE__{op: :log}), do: :ok
   defp validate_op_specific(%__MODULE__{op: :assert}), do: :ok
 
+  # Category A - IO/Crawling validations
+
+  defp validate_op_specific(%__MODULE__{op: :http_fetch} = instruction) do
+    if Map.has_key?(instruction.args, :url) do
+      :ok
+    else
+      {:error, "http_fetch instruction requires :url in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :browser_script} = instruction) do
+    if Map.has_key?(instruction.args, :script) do
+      :ok
+    else
+      {:error, "browser_script instruction requires :script in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :pagination} = instruction) do
+    if Map.has_key?(instruction.args, :strategy) do
+      :ok
+    else
+      {:error, "pagination instruction requires :strategy in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :rate_limit} = instruction) do
+    if Map.has_key?(instruction.args, :requests_per_second) do
+      :ok
+    else
+      {:error, "rate_limit instruction requires :requests_per_second in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :proxy_rotate}), do: :ok
+
+  defp validate_op_specific(%__MODULE__{op: :session_manage}), do: :ok
+
+  defp validate_op_specific(%__MODULE__{op: :download_file} = instruction) do
+    if Map.has_key?(instruction.args, :url) do
+      :ok
+    else
+      {:error, "download_file instruction requires :url in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :upload_data} = instruction) do
+    cond do
+      !Map.has_key?(instruction.args, :url) ->
+        {:error, "upload_data instruction requires :url in args"}
+
+      !Map.has_key?(instruction.args, :data) ->
+        {:error, "upload_data instruction requires :data in args"}
+
+      true ->
+        :ok
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :websocket_connect} = instruction) do
+    if Map.has_key?(instruction.args, :url) do
+      :ok
+    else
+      {:error, "websocket_connect instruction requires :url in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :api_auth} = instruction) do
+    if Map.has_key?(instruction.args, :auth_type) do
+      :ok
+    else
+      {:error, "api_auth instruction requires :auth_type in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :retry_logic}), do: :ok
+
+  defp validate_op_specific(%__MODULE__{op: :timeout_handle}), do: :ok
+
+  # Category B - Extraction/Parsing validations
+
+  defp validate_op_specific(%__MODULE__{op: :parse_html} = instruction) do
+    if Map.has_key?(instruction.args, :selector) do
+      :ok
+    else
+      {:error, "parse_html instruction requires :selector in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :extract_pattern} = instruction) do
+    if Map.has_key?(instruction.args, :pattern) do
+      :ok
+    else
+      {:error, "extract_pattern instruction requires :pattern in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :normalize_entity} = instruction) do
+    if Map.has_key?(instruction.args, :entity_type) do
+      :ok
+    else
+      {:error, "normalize_entity instruction requires :entity_type in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :json_transform} = instruction) do
+    if Map.has_key?(instruction.args, :transformation) do
+      :ok
+    else
+      {:error, "json_transform instruction requires :transformation in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :csv_parse}), do: :ok
+
+  defp validate_op_specific(%__MODULE__{op: :xml_extract} = instruction) do
+    if Map.has_key?(instruction.args, :xpath) do
+      :ok
+    else
+      {:error, "xml_extract instruction requires :xpath in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :pdf_extract}), do: :ok
+
+  defp validate_op_specific(%__MODULE__{op: :image_ocr}), do: :ok
+
+  defp validate_op_specific(%__MODULE__{op: :validate_format} = instruction) do
+    if Map.has_key?(instruction.args, :format) do
+      :ok
+    else
+      {:error, "validate_format instruction requires :format in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :schema_validate} = instruction) do
+    if Map.has_key?(instruction.args, :schema) do
+      :ok
+    else
+      {:error, "schema_validate instruction requires :schema in args"}
+    end
+  end
+
   @doc """
   Returns human-readable description of instruction.
   """
   @spec describe(t()) :: String.t()
   def describe(%__MODULE__{} = instruction) do
     case instruction.op do
+      # Core instructions
       :read_data ->
         "Read data from #{instruction.args.source}"
 
@@ -294,6 +541,74 @@ defmodule PVM.Instruction do
 
       :assert ->
         "Assert: #{Map.get(instruction.args, :condition, "")}"
+
+      # Category A - IO/Crawling
+      :http_fetch ->
+        "HTTP fetch from #{instruction.args.url}"
+
+      :browser_script ->
+        "Execute browser script"
+
+      :pagination ->
+        "Handle pagination (strategy: #{Map.get(instruction.args, :strategy, "auto")})"
+
+      :rate_limit ->
+        "Rate limit to #{instruction.args.requests_per_second} req/s"
+
+      :proxy_rotate ->
+        "Rotate proxy for request"
+
+      :session_manage ->
+        "Manage session state"
+
+      :download_file ->
+        "Download file from #{instruction.args.url}"
+
+      :upload_data ->
+        "Upload data to #{instruction.args.url}"
+
+      :websocket_connect ->
+        "WebSocket connect to #{instruction.args.url}"
+
+      :api_auth ->
+        "API authentication (type: #{instruction.args.auth_type})"
+
+      :retry_logic ->
+        "Retry with exponential backoff"
+
+      :timeout_handle ->
+        "Handle timeout with graceful degradation"
+
+      # Category B - Extraction/Parsing
+      :parse_html ->
+        "Parse HTML with selector: #{instruction.args.selector}"
+
+      :extract_pattern ->
+        "Extract pattern: #{instruction.args.pattern}"
+
+      :normalize_entity ->
+        "Normalize #{instruction.args.entity_type} entity"
+
+      :json_transform ->
+        "Transform JSON"
+
+      :csv_parse ->
+        "Parse CSV data"
+
+      :xml_extract ->
+        "Extract XML with xpath: #{instruction.args.xpath}"
+
+      :pdf_extract ->
+        "Extract text from PDF"
+
+      :image_ocr ->
+        "OCR text extraction from image"
+
+      :validate_format ->
+        "Validate format: #{instruction.args.format}"
+
+      :schema_validate ->
+        "Validate against schema"
     end
   end
 end

@@ -34,7 +34,8 @@ defmodule PrismaticClaude.MixProject do
 
   defp deps do
     [
-      {:prismatic, in_umbrella: true},
+      # REMOVED: Circular dependency - prismatic is top-level orchestrator
+      # {:prismatic, in_umbrella: true},
       {:jason, "~> 1.4"},
       {:yaml_elixir, "~> 2.9"},
       {:ymlr, "~> 5.0"},
