@@ -9,6 +9,23 @@ defmodule IRPipeline.Examples.EndToEndExample do
   3. **Company Due Diligence** - Multi-hop entity expansion
   4. **Direct HIR Execution** - Building HIR manually
   5. **Pipeline Introspection** - Cost estimation without execution
+  6. **Mycelium Coordination** - Multi-agent coordination example
+  7. **Stage-by-Stage Execution** - Educational pipeline walkthrough
+
+  ## Extended Instruction Examples
+
+  For detailed examples of the 22 new PVM instructions (IO/Crawling and Extraction/Parsing),
+  see `IRPipeline.Examples.ExtendedInstructionsExample`:
+
+  ```elixir
+  # Run all extended instruction examples
+  IRPipeline.Examples.ExtendedInstructionsExample.run_all()
+
+  # Run specific examples
+  IRPipeline.Examples.ExtendedInstructionsExample.web_scraping_pipeline()
+  IRPipeline.Examples.ExtendedInstructionsExample.browser_automation_example()
+  IRPipeline.Examples.ExtendedInstructionsExample.api_integration_example()
+  ```
 
   ## Usage
 
