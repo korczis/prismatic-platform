@@ -1,4 +1,4 @@
-defmodule Prismatic_claude.GuardrailsTest do
+defmodule PrismaticClaude.GuardrailsTest do
   use ExUnit.Case, async: true
   doctest PrismaticClaude.Guardrails
 

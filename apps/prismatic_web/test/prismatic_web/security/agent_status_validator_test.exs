@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Security.Agent_status_validatorTest do
+defmodule PrismaticWeb.Security.AgentStatusValidatortest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Security.AgentStatusValidator

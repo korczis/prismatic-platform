@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Auth.JwtTest do
+defmodule PrismaticWeb.Auth.JwtTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Auth.JWT

@@ -1,4 +1,4 @@
-defmodule Prismatic_property_intelligence.Cuzk_clientTest do
+defmodule PrismaticPropertyIntelligence.CuzkClienttest do
   use ExUnit.Case, async: true
   doctest PrismaticPropertyIntelligence.CUZKClient
 

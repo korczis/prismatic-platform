@@ -1,4 +1,4 @@
-defmodule Prismatic.Nga_geonames_import_batchTest do
+defmodule Prismatic.NgaGeonamesImportBatchtest do
   use ExUnit.Case, async: true
   doctest Prismatic.NGAGeonamesImportBatch
 

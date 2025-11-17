@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Controllers.Mcp.TelemetryTest do
+defmodule PrismaticWeb.Controllers.Mcp.TelemetryTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.MCP.Telemetry

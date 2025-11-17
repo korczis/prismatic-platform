@@ -1,4 +1,4 @@
-defmodule Prismatic.Registries.Cuzk_clientTest do
+defmodule Prismatic.Registries.CuzkClienttest do
   use ExUnit.Case, async: true
   doctest Prismatic.Registries.CuzkClient
 

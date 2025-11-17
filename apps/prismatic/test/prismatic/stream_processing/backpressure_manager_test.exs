@@ -1,4 +1,4 @@
-defmodule Prismatic.Stream_processing.Backpressure_managerTest do
+defmodule Prismatic.StreamProcessing.BackpressureManagertest do
   use ExUnit.Case, async: true
   doctest Prismatic.StreamProcessing.BackpressureManager
 

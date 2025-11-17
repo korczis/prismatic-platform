@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Customer_discovery.Follow_up_rulesTest do
+defmodule PrismaticWeb.CustomerDiscovery.FollowUpRulestest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.CustomerDiscovery.FollowUpRules

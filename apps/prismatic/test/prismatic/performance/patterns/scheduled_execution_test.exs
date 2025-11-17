@@ -1,4 +1,4 @@
-defmodule Prismatic.Performance.Patterns.Scheduled_executionTest do
+defmodule Prismatic.Performance.Patterns.ScheduledExecutiontest do
   use ExUnit.Case, async: true
   doctest Prismatic.Performance.Patterns.ScheduledExecution
 

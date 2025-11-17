@@ -1,4 +1,4 @@
-defmodule Prismatic.Investigations.Entity_unification_layerTest do
+defmodule Prismatic.Investigations.EntityUnificationLayertest do
   use ExUnit.Case, async: true
   doctest Prismatic.Investigations.EntityUnificationLayer
 

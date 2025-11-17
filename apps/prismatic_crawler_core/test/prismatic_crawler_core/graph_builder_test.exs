@@ -199,11 +199,11 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
 
       # Person entity has 0.8 confidence, should be filtered out
       person_entities = Enum.filter(Map.values(graph.entities), &(&1.type == :person))
-      assert length(person_entities) == 0
+      assert Enum.empty?(person_entities)
 
       # Company entity has 0.9 confidence, should be filtered out too
       company_entities = Enum.filter(Map.values(graph.entities), &(&1.type == :company))
-      assert length(company_entities) == 0
+      assert Enum.empty?(company_entities)
     end
 
     test "merges duplicate entities" do
@@ -500,7 +500,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
             (rel.from_id == "person_2" and rel.to_id in ["person_1", "email_1"])
         end)
 
-      assert length(cross_page_relationships) == 0
+      assert Enum.empty?(cross_page_relationships)
     end
   end
 

@@ -1,4 +1,4 @@
-defmodule Prismatic.Societies.White_ops_societyTest do
+defmodule Prismatic.Societies.WhiteOpsSocietytest do
   use ExUnit.Case, async: true
   doctest Prismatic.Societies.WhiteOpsSociety
 

@@ -1,4 +1,4 @@
-defmodule Prismatic.Reasoning.Contradiction_detectorTest do
+defmodule Prismatic.Reasoning.ContradictionDetectortest do
   use ExUnit.Case, async: true
   doctest Prismatic.Reasoning.ContradictionDetector
 

@@ -1,4 +1,4 @@
-defmodule Prismatic.Stream_processing.Event_processorTest do
+defmodule Prismatic.StreamProcessing.EventProcessortest do
   use ExUnit.Case, async: true
   doctest Prismatic.StreamProcessing.EventProcessor
 

@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Llm.Gateway_errorsTest do
+defmodule PrismaticWeb.Llm.GatewayErrorstest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.LLM.Gateway.Errors

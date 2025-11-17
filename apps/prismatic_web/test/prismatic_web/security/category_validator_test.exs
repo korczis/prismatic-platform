@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Security.Category_validatorTest do
+defmodule PrismaticWeb.Security.CategoryValidatortest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Security.CategoryValidator

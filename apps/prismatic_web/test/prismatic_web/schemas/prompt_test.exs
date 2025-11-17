@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Schemas.PromptTest do
+defmodule PrismaticWeb.Schemas.PromptTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Schemas.Prompt

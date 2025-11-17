@@ -1,4 +1,4 @@
-defmodule Prismatic_storage_core.Canonical.Czech_enterprise_intelligenceTest do
+defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligencetest do
   use ExUnit.Case, async: true
   doctest PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence
 

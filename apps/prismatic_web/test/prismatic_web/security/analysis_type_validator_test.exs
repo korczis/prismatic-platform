@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Security.Analysis_type_validatorTest do
+defmodule PrismaticWeb.Security.AnalysisTypeValidatortest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Security.AnalysisTypeValidator

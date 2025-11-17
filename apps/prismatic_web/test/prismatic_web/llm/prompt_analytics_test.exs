@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Llm.Prompt_analyticsTest do
+defmodule PrismaticWeb.Llm.PromptAnalyticstest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.PromptAnalytics

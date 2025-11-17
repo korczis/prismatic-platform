@@ -1,4 +1,4 @@
-defmodule Prismatic_storage_core.Canonical.Osint_reportTest do
+defmodule PrismaticStorageCore.Canonical.OsintReporttest do
   use ExUnit.Case, async: true
   doctest PrismaticStorageCore.Canonical.OsintReport
 

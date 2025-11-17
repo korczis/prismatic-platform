@@ -1,4 +1,4 @@
-defmodule Prismatic_agents.Coordination.Agent_behaviourTest do
+defmodule PrismaticAgents.Coordination.AgentBehaviourtest do
   use ExUnit.Case, async: true
   doctest PrismaticAgents.Coordination.AgentBehaviour
 

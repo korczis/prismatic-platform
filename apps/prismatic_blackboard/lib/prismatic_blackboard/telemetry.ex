@@ -69,9 +69,6 @@ defmodule PrismaticBlackboard.Telemetry do
   @type handler_id :: atom() | binary()
   @type handler_function :: (event(), measurements(), metadata(), term() -> :ok)
 
-  # Telemetry event prefixes
-  @event_prefix [:blackboard]
-
   # Statistics table
   @stats_table :blackboard_telemetry_stats
 

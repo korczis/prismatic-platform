@@ -42,8 +42,6 @@ defmodule IRPipeline.Examples.EndToEndExample do
 
   alias IRPipeline
   alias HIR.Workflow
-  alias MIR.Plan
-  alias LIR.Case
 
   @doc """
   Runs all examples in sequence.

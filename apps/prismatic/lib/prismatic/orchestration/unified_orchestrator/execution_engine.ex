@@ -113,7 +113,8 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
     |> Task.async_stream(
       &execute_task/1,
       max_concurrency: 4,
-      timeout: 300_000  # 5 minutes per task
+      # 5 minutes per task
+      timeout: 300_000
     )
     |> Enum.map(fn
       {:ok, result} -> result
@@ -161,7 +162,8 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
     # In production, this would be replaced with actual agent execution
 
     # Simulate processing time (faster simulation for testing)
-    simulated_ms = trunc(task.estimated_hours * 10)  # 10ms per estimated hour
+    # 10ms per estimated hour
+    simulated_ms = trunc(task.estimated_hours * 10)
     :timer.sleep(simulated_ms)
 
     # Simulate success (95% success rate)
@@ -265,9 +267,10 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
 
   defp verify_check("All tests pass", _phase_result, phase_results) do
     # Check QA phase results
-    qa_phases = Enum.filter(phase_results, fn phase ->
-      Enum.any?(phase.task_results, &(&1.domain == :qa))
-    end)
+    qa_phases =
+      Enum.filter(phase_results, fn phase ->
+        Enum.any?(phase.task_results, &(&1.domain == :qa))
+      end)
 
     if Enum.empty?(qa_phases) do
       true

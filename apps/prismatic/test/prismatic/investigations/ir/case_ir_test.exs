@@ -1,4 +1,4 @@
-defmodule Prismatic.Investigations.Ir.Case_irTest do
+defmodule Prismatic.Investigations.Ir.CaseIrtest do
   use ExUnit.Case, async: true
   doctest Prismatic.Investigations.IR.CaseIR
 

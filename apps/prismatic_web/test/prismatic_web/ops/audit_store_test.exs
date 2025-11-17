@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Ops.Audit_storeTest do
+defmodule PrismaticWeb.Ops.AuditStoretest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Ops.AuditStore

@@ -1,4 +1,4 @@
-defmodule Prismatic.Mcp.Iex_helpersTest do
+defmodule Prismatic.Mcp.IexHelperstest do
   use ExUnit.Case, async: true
   doctest Prismatic.MCP.IExHelpers
 

@@ -81,17 +81,25 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
   alias Prismatic.Mycelium.{Signals, AgentSociety}
 
   @resource_thresholds %{
-    agent_load: 0.8,  # 80% average agent load
-    mcp_throughput: 0.9,  # 90% MCP capacity
-    blackboard_memory: 0.85,  # 85% blackboard memory
-    signal_latency_ms: 150,  # 150ms signal propagation
-    investigation_concurrency: 10  # Max concurrent investigations
+    # 80% average agent load
+    agent_load: 0.8,
+    # 90% MCP capacity
+    mcp_throughput: 0.9,
+    # 85% blackboard memory
+    blackboard_memory: 0.85,
+    # 150ms signal propagation
+    signal_latency_ms: 150,
+    # Max concurrent investigations
+    investigation_concurrency: 10
   }
 
   @optimization_intervals %{
-    fast: 5_000,  # 5 seconds - agent load balancing
-    medium: 30_000,  # 30 seconds - resource rebalancing
-    slow: 300_000  # 5 minutes - pattern-based optimization
+    # 5 seconds - agent load balancing
+    fast: 5_000,
+    # 30 seconds - resource rebalancing
+    medium: 30_000,
+    # 5 minutes - pattern-based optimization
+    slow: 300_000
   }
 
   ## Client API
@@ -217,7 +225,8 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
         network: %{signal_latency_ms: 0, propagation_rate: 0.0},
         investigations: %{active: 0, queued: 0, completed: 0}
       },
-      allocations: %{},  # run_id => allocation_spec
+      # run_id => allocation_spec
+      allocations: %{},
       usage_history: [],
       optimization_cycles: 0,
       last_optimization: DateTime.utc_now(),
@@ -230,21 +239,26 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
     }
 
     # Start optimization timers
-    {:ok, _fast_timer} = :timer.send_interval(
-      @optimization_intervals.fast,
-      self(),
-      :optimize_fast
-    )
-    {:ok, _medium_timer} = :timer.send_interval(
-      @optimization_intervals.medium,
-      self(),
-      :optimize_medium
-    )
-    {:ok, _slow_timer} = :timer.send_interval(
-      @optimization_intervals.slow,
-      self(),
-      :optimize_slow
-    )
+    {:ok, _fast_timer} =
+      :timer.send_interval(
+        @optimization_intervals.fast,
+        self(),
+        :optimize_fast
+      )
+
+    {:ok, _medium_timer} =
+      :timer.send_interval(
+        @optimization_intervals.medium,
+        self(),
+        :optimize_medium
+      )
+
+    {:ok, _slow_timer} =
+      :timer.send_interval(
+        @optimization_intervals.slow,
+        self(),
+        :optimize_slow
+      )
 
     Logger.info("⚡ Resource Optimizer initialized: #{optimizer_id}")
 
@@ -260,6 +274,7 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
       health: assess_resource_health(state),
       last_optimization: state.last_optimization
     }
+
     {:reply, {:ok, status}, state}
   end
 
@@ -272,10 +287,11 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
         new_resources = update_resources_for_allocation(state.resources, allocation)
         new_metrics = Map.update!(state.metrics, :allocations, &(&1 + 1))
 
-        new_state = %{state |
-          allocations: new_allocations,
-          resources: new_resources,
-          metrics: new_metrics
+        new_state = %{
+          state
+          | allocations: new_allocations,
+            resources: new_resources,
+            metrics: new_metrics
         }
 
         Logger.info("⚡ Allocated resources for investigation: #{spec.run_id}")
@@ -312,10 +328,11 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
         new_resources = update_resources_for_release(state.resources, allocation)
         new_metrics = Map.update!(state.metrics, :releases, &(&1 + 1))
 
-        new_state = %{state |
-          allocations: new_allocations,
-          resources: new_resources,
-          metrics: new_metrics
+        new_state = %{
+          state
+          | allocations: new_allocations,
+            resources: new_resources,
+            metrics: new_metrics
         }
 
         Logger.info("⚡ Released resources for investigation: #{run_id}")
@@ -326,10 +343,11 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
   @impl true
   def handle_cast({:report_usage, run_id, usage}, state) do
     # Add to usage history for learning
-    usage_entry = Map.merge(usage, %{
-      run_id: run_id,
-      reported_at: DateTime.utc_now()
-    })
+    usage_entry =
+      Map.merge(usage, %{
+        run_id: run_id,
+        reported_at: DateTime.utc_now()
+      })
 
     new_history = [usage_entry | state.usage_history] |> Enum.take(1000)
 
@@ -370,7 +388,7 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
     available_agents = state.resources.agents.available
 
     available_agents >= required_agents and
-    state.resources.investigations.active < @resource_thresholds.investigation_concurrency
+      state.resources.investigations.active < @resource_thresholds.investigation_concurrency
   end
 
   defp create_allocation(spec) do
@@ -381,7 +399,8 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
       priority: Map.get(spec, :priority, :normal),
       estimated_duration_seconds: Map.get(spec, :estimated_duration_seconds, 300),
       allocated_at: DateTime.utc_now(),
-      estimated_completion: DateTime.add(DateTime.utc_now(), Map.get(spec, :estimated_duration_seconds, 300), :second)
+      estimated_completion:
+        DateTime.add(DateTime.utc_now(), Map.get(spec, :estimated_duration_seconds, 300), :second)
     }
   end
 
@@ -389,46 +408,42 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
     agents = resources.agents
     investigations = resources.investigations
 
-    new_agents = %{agents |
-      available: agents.available - allocation.allocated_agents,
-      busy: agents.busy + allocation.allocated_agents,
-      load: calculate_agent_load(agents.busy + allocation.allocated_agents, agents.total)
+    new_agents = %{
+      agents
+      | available: agents.available - allocation.allocated_agents,
+        busy: agents.busy + allocation.allocated_agents,
+        load: calculate_agent_load(agents.busy + allocation.allocated_agents, agents.total)
     }
 
-    new_investigations = %{investigations |
-      active: investigations.active + 1
-    }
+    new_investigations = %{investigations | active: investigations.active + 1}
 
-    %{resources |
-      agents: new_agents,
-      investigations: new_investigations
-    }
+    %{resources | agents: new_agents, investigations: new_investigations}
   end
 
   defp update_resources_for_release(resources, allocation) do
     agents = resources.agents
     investigations = resources.investigations
 
-    new_agents = %{agents |
-      available: agents.available + allocation.allocated_agents,
-      busy: agents.busy - allocation.allocated_agents,
-      load: calculate_agent_load(agents.busy - allocation.allocated_agents, agents.total)
+    new_agents = %{
+      agents
+      | available: agents.available + allocation.allocated_agents,
+        busy: agents.busy - allocation.allocated_agents,
+        load: calculate_agent_load(agents.busy - allocation.allocated_agents, agents.total)
     }
 
-    new_investigations = %{investigations |
-      active: investigations.active - 1,
-      completed: investigations.completed + 1
+    new_investigations = %{
+      investigations
+      | active: investigations.active - 1,
+        completed: investigations.completed + 1
     }
 
-    %{resources |
-      agents: new_agents,
-      investigations: new_investigations
-    }
+    %{resources | agents: new_agents, investigations: new_investigations}
   end
 
   defp calculate_agent_load(busy, total) when total > 0 do
     Float.round(busy / total, 2)
   end
+
   defp calculate_agent_load(_busy, _total), do: 0.0
 
   defp calculate_utilization(state) do
@@ -436,20 +451,30 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
       agent_utilization: state.resources.agents.load,
       mcp_utilization: state.resources.mcp.throughput,
       blackboard_utilization: state.resources.blackboard.memory_pct,
-      investigation_capacity: if(@resource_thresholds.investigation_concurrency > 0,
-        do: state.resources.investigations.active / @resource_thresholds.investigation_concurrency,
-        else: 0.0
-      )
+      investigation_capacity:
+        if(@resource_thresholds.investigation_concurrency > 0,
+          do:
+            state.resources.investigations.active / @resource_thresholds.investigation_concurrency,
+          else: 0.0
+        )
     }
   end
 
   defp assess_resource_health(state) do
-    agent_health = if state.resources.agents.load < @resource_thresholds.agent_load,
-      do: :healthy, else: :stressed
-    mcp_health = if state.resources.mcp.throughput < @resource_thresholds.mcp_throughput,
-      do: :healthy, else: :stressed
-    blackboard_health = if state.resources.blackboard.memory_pct < @resource_thresholds.blackboard_memory,
-      do: :healthy, else: :stressed
+    agent_health =
+      if state.resources.agents.load < @resource_thresholds.agent_load,
+        do: :healthy,
+        else: :stressed
+
+    mcp_health =
+      if state.resources.mcp.throughput < @resource_thresholds.mcp_throughput,
+        do: :healthy,
+        else: :stressed
+
+    blackboard_health =
+      if state.resources.blackboard.memory_pct < @resource_thresholds.blackboard_memory,
+        do: :healthy,
+        else: :stressed
 
     case {agent_health, mcp_health, blackboard_health} do
       {:healthy, :healthy, :healthy} -> :healthy
@@ -464,11 +489,12 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
     # Get agent load from AgentSociety
     case AgentSociety.society_metrics() do
       {:ok, metrics} ->
-        new_agents = %{state.resources.agents |
-          available: metrics.available,
-          busy: metrics.busy,
-          total: metrics.total_agents,
-          load: metrics.average_load
+        new_agents = %{
+          state.resources.agents
+          | available: metrics.available,
+            busy: metrics.busy,
+            total: metrics.total_agents,
+            load: metrics.average_load
         }
 
         %{state | resources: Map.put(state.resources, :agents, new_agents)}
@@ -480,34 +506,33 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
 
   defp perform_optimization(state, level) do
     # Update resources from various sources
-    new_state = state
-    |> optimize_agent_load()
-    |> update_mcp_metrics()
-    |> update_blackboard_metrics()
-    |> update_network_metrics()
+    new_state =
+      state
+      |> optimize_agent_load()
+      |> update_mcp_metrics()
+      |> update_blackboard_metrics()
+      |> update_network_metrics()
 
     # Emit signals based on resource status
     emit_resource_signals(new_state, level)
 
     # Update metrics
-    new_metrics = new_state.metrics
-    |> Map.update!(:optimizations, &(&1 + 1))
+    new_metrics =
+      new_state.metrics
+      |> Map.update!(:optimizations, &(&1 + 1))
 
-    %{new_state |
-      optimization_cycles: new_state.optimization_cycles + 1,
-      last_optimization: DateTime.utc_now(),
-      metrics: new_metrics
+    %{
+      new_state
+      | optimization_cycles: new_state.optimization_cycles + 1,
+        last_optimization: DateTime.utc_now(),
+        metrics: new_metrics
     }
   end
 
   defp update_mcp_metrics(state) do
     # TODO: Get actual MCP metrics
     # For now, simulate healthy MCP
-    new_mcp = %{state.resources.mcp |
-      throughput: 0.65,
-      latency_ms: 45,
-      capacity: 1.0
-    }
+    new_mcp = %{state.resources.mcp | throughput: 0.65, latency_ms: 45, capacity: 1.0}
 
     %{state | resources: Map.put(state.resources, :mcp, new_mcp)}
   end
@@ -515,10 +540,7 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
   defp update_blackboard_metrics(state) do
     # TODO: Get actual blackboard metrics
     # For now, simulate healthy blackboard
-    new_blackboard = %{state.resources.blackboard |
-      memory_pct: 0.42,
-      ops_per_sec: 8500
-    }
+    new_blackboard = %{state.resources.blackboard | memory_pct: 0.42, ops_per_sec: 8500}
 
     %{state | resources: Map.put(state.resources, :blackboard, new_blackboard)}
   end
@@ -526,10 +548,7 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
   defp update_network_metrics(state) do
     # TODO: Get actual network metrics
     # For now, simulate healthy network
-    new_network = %{state.resources.network |
-      signal_latency_ms: 45,
-      propagation_rate: 0.85
-    }
+    new_network = %{state.resources.network | signal_latency_ms: 45, propagation_rate: 0.85}
 
     %{state | resources: Map.put(state.resources, :network, new_network)}
   end
@@ -570,52 +589,71 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
     recommendations = []
 
     # Agent load recommendations
-    recommendations = if state.resources.agents.load > @resource_thresholds.agent_load do
-      [%{
-        type: :scale_agents,
-        reason: "High agent load (#{Float.round(state.resources.agents.load * 100, 1)}%)",
-        priority: :high,
-        action: "Consider scaling up agent capacity"
-      } | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if state.resources.agents.load > @resource_thresholds.agent_load do
+        [
+          %{
+            type: :scale_agents,
+            reason: "High agent load (#{Float.round(state.resources.agents.load * 100, 1)}%)",
+            priority: :high,
+            action: "Consider scaling up agent capacity"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # MCP throughput recommendations
-    recommendations = if state.resources.mcp.throughput > @resource_thresholds.mcp_throughput do
-      [%{
-        type: :throttle_requests,
-        reason: "MCP approaching capacity (#{Float.round(state.resources.mcp.throughput * 100, 1)}%)",
-        priority: :high,
-        action: "Implement request throttling or increase MCP capacity"
-      } | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if state.resources.mcp.throughput > @resource_thresholds.mcp_throughput do
+        [
+          %{
+            type: :throttle_requests,
+            reason:
+              "MCP approaching capacity (#{Float.round(state.resources.mcp.throughput * 100, 1)}%)",
+            priority: :high,
+            action: "Implement request throttling or increase MCP capacity"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Blackboard memory recommendations
-    recommendations = if state.resources.blackboard.memory_pct > @resource_thresholds.blackboard_memory do
-      [%{
-        type: :cleanup_blackboard,
-        reason: "Blackboard memory high (#{Float.round(state.resources.blackboard.memory_pct * 100, 1)}%)",
-        priority: :medium,
-        action: "Clean up old blackboard frames"
-      } | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if state.resources.blackboard.memory_pct > @resource_thresholds.blackboard_memory do
+        [
+          %{
+            type: :cleanup_blackboard,
+            reason:
+              "Blackboard memory high (#{Float.round(state.resources.blackboard.memory_pct * 100, 1)}%)",
+            priority: :medium,
+            action: "Clean up old blackboard frames"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Investigation concurrency recommendations
-    recommendations = if state.resources.investigations.active >= @resource_thresholds.investigation_concurrency do
-      [%{
-        type: :queue_investigations,
-        reason: "Maximum concurrent investigations reached (#{state.resources.investigations.active})",
-        priority: :medium,
-        action: "Queue new investigations or increase concurrency limit"
-      } | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if state.resources.investigations.active >= @resource_thresholds.investigation_concurrency do
+        [
+          %{
+            type: :queue_investigations,
+            reason:
+              "Maximum concurrent investigations reached (#{state.resources.investigations.active})",
+            priority: :medium,
+            action: "Queue new investigations or increase concurrency limit"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     recommendations
   end

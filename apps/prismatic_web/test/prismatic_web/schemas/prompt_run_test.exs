@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Schemas.Prompt_runTest do
+defmodule PrismaticWeb.Schemas.PromptRuntest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Schemas.PromptRun

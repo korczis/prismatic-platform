@@ -1,4 +1,4 @@
-defmodule Prismatic.Investigations.Epistemic_runTest do
+defmodule Prismatic.Investigations.EpistemicRuntest do
   use ExUnit.Case, async: true
   doctest Prismatic.Investigations.EpistemicRun
 

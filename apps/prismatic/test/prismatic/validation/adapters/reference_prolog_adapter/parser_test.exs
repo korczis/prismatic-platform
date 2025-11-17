@@ -1,4 +1,4 @@
-defmodule Prismatic.Validation.Adapters.Reference_prolog_adapter.ParserTest do
+defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.ParserTest do
   use ExUnit.Case, async: true
   doctest Prismatic.Validation.Adapters.ReferencePrologAdapter.Parser
 

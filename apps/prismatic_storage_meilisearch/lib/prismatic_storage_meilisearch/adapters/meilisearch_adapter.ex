@@ -248,7 +248,7 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
           # Check index stats if available
           issues =
             if Map.has_key?(index_info, :stats) do
-              stats = Map.get(index_info, :stats)
+              _stats = Map.get(index_info, :stats)
               # Add any stat-based validations here
               issues
             else

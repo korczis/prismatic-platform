@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Security.Form_field_validatorTest do
+defmodule PrismaticWeb.Security.FormFieldValidatortest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Security.FormFieldValidator

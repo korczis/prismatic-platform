@@ -391,7 +391,7 @@ defmodule Prismatic.OsintMvp.ProductionHardening do
 
     missing_fields = required_fields -- Map.keys(input)
 
-    if length(missing_fields) == 0 do
+    if Enum.empty?(missing_fields) do
       :ok
     else
       {:error, {:missing_required_fields, missing_fields}}

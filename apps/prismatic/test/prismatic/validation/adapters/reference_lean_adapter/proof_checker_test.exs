@@ -1,4 +1,4 @@
-defmodule Prismatic.Validation.Adapters.Reference_lean_adapter.Proof_checkerTest do
+defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.ProofCheckertest do
   use ExUnit.Case, async: true
   doctest Prismatic.Validation.Adapters.ReferenceLeanAdapter.ProofChecker
 

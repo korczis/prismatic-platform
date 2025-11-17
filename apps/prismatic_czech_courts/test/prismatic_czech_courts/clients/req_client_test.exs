@@ -1,4 +1,4 @@
-defmodule Prismatic_czech_courts.Clients.Req_clientTest do
+defmodule PrismaticCzechCourts.Clients.ReqClienttest do
   use ExUnit.Case, async: true
   doctest PrismaticCzechCourts.Clients.ReqClient
 

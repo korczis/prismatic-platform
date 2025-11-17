@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Telemetry.Prometheus_exporterTest do
+defmodule PrismaticWeb.Telemetry.PrometheusExporterTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Telemetry.PrometheusExporter

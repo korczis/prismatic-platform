@@ -1,4 +1,4 @@
-defmodule Prismatic_storage_core.Traits.ObservableTest do
+defmodule PrismaticStorageCore.Traits.ObservableTest do
   use ExUnit.Case, async: true
   doctest PrismaticStorageCore.Traits.Observable
 

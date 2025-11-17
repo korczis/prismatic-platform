@@ -52,8 +52,6 @@ defmodule PrismaticBlackboard.Query.Optimizer do
 
   require Logger
 
-  alias PrismaticBlackboard.Query.Builder
-
   @type optimization_options :: [
           prefer_hot_tier: boolean(),
           max_memory_tiers: pos_integer(),

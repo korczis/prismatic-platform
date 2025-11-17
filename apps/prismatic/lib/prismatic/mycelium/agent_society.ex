@@ -238,7 +238,8 @@ defmodule Prismatic.Mycelium.AgentSociety do
       :ok
   """
   @spec report_success(agent_id(), integer()) :: :ok
-  def report_success(agent_id, duration_ms) when is_binary(agent_id) and is_integer(duration_ms) do
+  def report_success(agent_id, duration_ms)
+      when is_binary(agent_id) and is_integer(duration_ms) do
     GenServer.cast(__MODULE__, {:report_success, agent_id, duration_ms})
   end
 
@@ -292,10 +293,14 @@ defmodule Prismatic.Mycelium.AgentSociety do
 
     state = %{
       society_id: society_id,
-      agents: %{},  # agent_id => agent_registration
-      capability_index: %{},  # capability => [agent_id]
-      domain_index: %{},  # domain => [agent_id]
-      claimed_agents: %{},  # agent_id => run_id
+      # agent_id => agent_registration
+      agents: %{},
+      # capability => [agent_id]
+      capability_index: %{},
+      # domain => [agent_id]
+      domain_index: %{},
+      # agent_id => run_id
+      claimed_agents: %{},
       health_monitor: nil,
       metrics: %{
         registrations: 0,
@@ -373,6 +378,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
           capabilities: agent.capabilities,
           last_seen_at: agent.last_seen_at
         }
+
         {:reply, {:ok, status}, state}
     end
   end
@@ -408,20 +414,22 @@ defmodule Prismatic.Mycelium.AgentSociety do
       agent ->
         if agent.status == :available do
           # Update agent status to busy
-          updated_agent = %{agent |
-            status: :busy,
-            load: min(1.0, agent.load + 0.3),
-            last_seen_at: DateTime.utc_now()
+          updated_agent = %{
+            agent
+            | status: :busy,
+              load: min(1.0, agent.load + 0.3),
+              last_seen_at: DateTime.utc_now()
           }
 
           new_agents = Map.put(state.agents, agent_id, updated_agent)
           new_claimed = Map.put(state.claimed_agents, agent_id, run_id)
           new_metrics = Map.update!(state.metrics, :claims, &(&1 + 1))
 
-          new_state = %{state |
-            agents: new_agents,
-            claimed_agents: new_claimed,
-            metrics: new_metrics
+          new_state = %{
+            state
+            | agents: new_agents,
+              claimed_agents: new_claimed,
+              metrics: new_metrics
           }
 
           result = %{agent_id: agent_id, claimed_by: run_id, status: :busy}
@@ -438,20 +446,23 @@ defmodule Prismatic.Mycelium.AgentSociety do
       ^run_id ->
         # Update agent status to available
         agent = Map.get(state.agents, agent_id)
-        updated_agent = %{agent |
-          status: :available,
-          load: max(0.0, agent.load - 0.3),
-          last_seen_at: DateTime.utc_now()
+
+        updated_agent = %{
+          agent
+          | status: :available,
+            load: max(0.0, agent.load - 0.3),
+            last_seen_at: DateTime.utc_now()
         }
 
         new_agents = Map.put(state.agents, agent_id, updated_agent)
         new_claimed = Map.delete(state.claimed_agents, agent_id)
         new_metrics = Map.update!(state.metrics, :releases, &(&1 + 1))
 
-        new_state = %{state |
-          agents: new_agents,
-          claimed_agents: new_claimed,
-          metrics: new_metrics
+        new_state = %{
+          state
+          | agents: new_agents,
+            claimed_agents: new_claimed,
+            metrics: new_metrics
         }
 
         {:reply, :ok, new_state}
@@ -481,11 +492,12 @@ defmodule Prismatic.Mycelium.AgentSociety do
 
       agent ->
         # Degrade health score
-        updated_agent = %{agent |
-          health: max(0.0, agent.health - 0.1),
-          status: if(agent.health < 0.3, do: :error, else: agent.status),
-          metadata: Map.put(agent.metadata, :last_error, reason),
-          last_seen_at: DateTime.utc_now()
+        updated_agent = %{
+          agent
+          | health: max(0.0, agent.health - 0.1),
+            status: if(agent.health < 0.3, do: :error, else: agent.status),
+            metadata: Map.put(agent.metadata, :last_error, reason),
+            last_seen_at: DateTime.utc_now()
         }
 
         new_agents = Map.put(state.agents, agent_id, updated_agent)
@@ -500,7 +512,9 @@ defmodule Prismatic.Mycelium.AgentSociety do
           })
         end
 
-        Logger.warning("👥 Agent failure: #{agent_id} - #{reason} (health: #{updated_agent.health})")
+        Logger.warning(
+          "👥 Agent failure: #{agent_id} - #{reason} (health: #{updated_agent.health})"
+        )
 
         {:noreply, %{state | agents: new_agents, metrics: new_metrics}}
     end
@@ -514,11 +528,12 @@ defmodule Prismatic.Mycelium.AgentSociety do
 
       agent ->
         # Improve health score
-        updated_agent = %{agent |
-          health: min(1.0, agent.health + 0.05),
-          status: :available,
-          metadata: Map.put(agent.metadata, :last_success_duration, duration_ms),
-          last_seen_at: DateTime.utc_now()
+        updated_agent = %{
+          agent
+          | health: min(1.0, agent.health + 0.05),
+            status: :available,
+            metadata: Map.put(agent.metadata, :last_success_duration, duration_ms),
+            last_seen_at: DateTime.utc_now()
         }
 
         new_agents = Map.put(state.agents, agent_id, updated_agent)
@@ -539,6 +554,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
     if state.health_monitor do
       :timer.cancel(state.health_monitor)
     end
+
     :ok
   end
 
@@ -547,9 +563,10 @@ defmodule Prismatic.Mycelium.AgentSociety do
   defp validate_registration(opts) do
     required_fields = [:name, :capabilities, :domain]
 
-    missing = Enum.filter(required_fields, fn field ->
-      not Map.has_key?(opts, field)
-    end)
+    missing =
+      Enum.filter(required_fields, fn field ->
+        not Map.has_key?(opts, field)
+      end)
 
     if length(missing) > 0 do
       {:error, {:missing_fields, missing}}
@@ -594,11 +611,12 @@ defmodule Prismatic.Mycelium.AgentSociety do
     # Update metrics
     new_metrics = Map.update!(state.metrics, :registrations, &(&1 + 1))
 
-    %{state |
-      agents: new_agents,
-      capability_index: new_capability_index,
-      domain_index: new_domain_index,
-      metrics: new_metrics
+    %{
+      state
+      | agents: new_agents,
+        capability_index: new_capability_index,
+        domain_index: new_domain_index,
+        metrics: new_metrics
     }
   end
 
@@ -625,11 +643,12 @@ defmodule Prismatic.Mycelium.AgentSociety do
     # Remove from claimed agents
     new_claimed = Map.delete(state.claimed_agents, agent_id)
 
-    %{state |
-      agents: new_agents,
-      capability_index: new_capability_index,
-      domain_index: new_domain_index,
-      claimed_agents: new_claimed
+    %{
+      state
+      | agents: new_agents,
+        capability_index: new_capability_index,
+        domain_index: new_domain_index,
+        claimed_agents: new_claimed
     }
   end
 
@@ -640,16 +659,17 @@ defmodule Prismatic.Mycelium.AgentSociety do
       |> Map.values()
       |> Enum.filter(fn agent ->
         agent.status == :available and
-        has_all_capabilities?(agent, required_capabilities) and
-        agent.agent_id not in exclude_agents
+          has_all_capabilities?(agent, required_capabilities) and
+          agent.agent_id not in exclude_agents
       end)
 
     # Prioritize preferred agents
     candidate_agents =
       if length(preferred_agents) > 0 do
-        preferred = Enum.filter(candidate_agents, fn agent ->
-          agent.agent_id in preferred_agents
-        end)
+        preferred =
+          Enum.filter(candidate_agents, fn agent ->
+            agent.agent_id in preferred_agents
+          end)
 
         if length(preferred) > 0, do: preferred, else: candidate_agents
       else
@@ -697,8 +717,8 @@ defmodule Prismatic.Mycelium.AgentSociety do
     agents
     |> Enum.filter(fn {_id, agent} ->
       matches_domain?(agent, opts[:domain]) and
-      matches_status?(agent, opts[:status]) and
-      matches_capability?(agent, opts[:capability])
+        matches_status?(agent, opts[:status]) and
+        matches_capability?(agent, opts[:capability])
     end)
     |> Map.new()
   end
@@ -777,9 +797,10 @@ defmodule Prismatic.Mycelium.AgentSociety do
       |> Map.new()
 
     # Emit network stress if too many offline/error agents
-    offline_count = Enum.count(updated_agents, fn {_id, agent} ->
-      agent.status in [:offline, :error]
-    end)
+    offline_count =
+      Enum.count(updated_agents, fn {_id, agent} ->
+        agent.status in [:offline, :error]
+      end)
 
     total_count = map_size(updated_agents)
 

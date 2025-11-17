@@ -1,4 +1,4 @@
-defmodule Prismatic_storage_core.TraitsTest do
+defmodule PrismaticStorageCore.TraitsTest do
   use ExUnit.Case, async: true
   doctest PrismaticStorageCore.Traits
 

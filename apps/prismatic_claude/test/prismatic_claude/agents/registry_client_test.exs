@@ -1,4 +1,4 @@
-defmodule Prismatic_claude.Agents.Registry_clientTest do
+defmodule PrismaticClaude.Agents.RegistryClienttest do
   use ExUnit.Case, async: true
   doctest PrismaticClaude.Agents.RegistryClient
 

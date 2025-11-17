@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Kernel.System_providerTest do
+defmodule PrismaticWeb.Kernel.SystemProvidertest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Kernel.SystemProvider

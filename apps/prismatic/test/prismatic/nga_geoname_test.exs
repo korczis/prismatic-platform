@@ -1,4 +1,4 @@
-defmodule Prismatic.Nga_geonameTest do
+defmodule Prismatic.NgaGeonametest do
   use ExUnit.Case, async: true
   doctest Prismatic.NGAGeoname
 

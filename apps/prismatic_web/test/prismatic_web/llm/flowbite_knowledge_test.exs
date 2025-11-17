@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Llm.Flowbite_knowledgeTest do
+defmodule PrismaticWeb.Llm.FlowbiteKnowledgetest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.LLM.FlowbiteKnowledge

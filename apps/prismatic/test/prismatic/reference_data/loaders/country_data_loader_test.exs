@@ -1,4 +1,4 @@
-defmodule Prismatic.Reference_data.Loaders.Country_data_loaderTest do
+defmodule Prismatic.ReferenceData.Loaders.CountryDataLoadertest do
   use ExUnit.Case, async: true
   doctest Prismatic.ReferenceData.Loaders.CountryDataLoader
 

@@ -1,4 +1,4 @@
-defmodule Prismatic.Investigations.Events.Case_eventTest do
+defmodule Prismatic.Investigations.Events.CaseEventtest do
   use ExUnit.Case, async: true
   doctest Prismatic.Investigations.Events.CaseEvent
 

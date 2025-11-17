@@ -1,4 +1,4 @@
-defmodule Support.Kuzudb_helpersTest do
+defmodule Support.KuzudbHelperstest do
   use ExUnit.Case, async: true
   doctest PrismaticTest.KuzudbHelpers
 

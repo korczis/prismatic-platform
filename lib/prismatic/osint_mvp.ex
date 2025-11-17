@@ -469,7 +469,7 @@ defmodule Prismatic.OsintMvp do
 
   defp validate_required_fields(map, required_fields) do
     missing = required_fields -- Map.keys(map)
-    if length(missing) == 0 do
+    if Enum.empty?(missing) do
       :ok
     else
       {:error, {:missing_fields, missing}}

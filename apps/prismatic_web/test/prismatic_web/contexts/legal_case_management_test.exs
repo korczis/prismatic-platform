@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Contexts.Legal_case_managementTest do
+defmodule PrismaticWeb.Contexts.LegalCaseManagementtest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Contexts.LegalCaseManagement

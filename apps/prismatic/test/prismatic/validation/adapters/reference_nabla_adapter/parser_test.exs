@@ -1,4 +1,4 @@
-defmodule Prismatic.Validation.Adapters.Reference_nabla_adapter.ParserTest do
+defmodule Prismatic.Validation.Adapters.ReferenceNablaAdapter.ParserTest do
   use ExUnit.Case, async: true
   doctest Prismatic.Validation.Adapters.ReferenceNablaAdapter.Parser
 

@@ -327,7 +327,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
 
     common_keys = Map.keys(attrs1) |> Enum.filter(&Map.has_key?(attrs2, &1))
 
-    if length(common_keys) == 0 do
+    if Enum.empty?(common_keys) do
       0.0
     else
       similarities =
@@ -398,7 +398,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
         similarity_scores: similarity_scores
       }
 
-      if length(conflicts) == 0 do
+      if Enum.empty?(conflicts) do
         {:ok, unified_entity}
       else
         {:error,

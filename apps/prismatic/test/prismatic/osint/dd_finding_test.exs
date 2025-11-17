@@ -1,4 +1,4 @@
-defmodule Prismatic.Osint.Dd_findingTest do
+defmodule Prismatic.Osint.DdFindingtest do
   use ExUnit.Case, async: true
   doctest Prismatic.OSINT.DDFinding
 

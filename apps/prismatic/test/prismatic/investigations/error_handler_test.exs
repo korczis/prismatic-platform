@@ -1,4 +1,4 @@
-defmodule Prismatic.Investigations.Error_handlerTest do
+defmodule Prismatic.Investigations.ErrorHandlertest do
   use ExUnit.Case, async: true
   doctest Prismatic.Investigations.ErrorHandler
 

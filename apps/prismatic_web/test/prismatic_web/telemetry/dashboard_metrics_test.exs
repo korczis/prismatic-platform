@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Telemetry.Dashboard_metricsTest do
+defmodule PrismaticWeb.Telemetry.DashboardMetricsTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Telemetry.DashboardMetrics

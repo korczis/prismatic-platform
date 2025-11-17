@@ -1,4 +1,4 @@
-defmodule Prismatic.Nga_geonames_loaderTest do
+defmodule Prismatic.NgaGeonamesLoadertest do
   use ExUnit.Case, async: true
   doctest Prismatic.NGAGeonamesLoader
 

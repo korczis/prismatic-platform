@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Kernel.Llm_providerTest do
+defmodule PrismaticWeb.Kernel.LlmProvidertest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Kernel.LLMProvider

@@ -1,4 +1,4 @@
-defmodule Social_fb.ClientTest do
+defmodule SocialFb.ClientTest do
   use ExUnit.Case, async: true
   doctest SocialFb.Client
 

@@ -1,4 +1,4 @@
-defmodule Prismatic_crawler.Pipeline_orchestratorTest do
+defmodule PrismaticCrawler.PipelineOrchestratortest do
   use ExUnit.Case, async: true
   doctest PrismaticCrawler.PipelineOrchestrator
 

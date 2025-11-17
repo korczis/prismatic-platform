@@ -1,4 +1,4 @@
-defmodule Prismatic_osint_core.Infrastructure.Rate_limiterTest do
+defmodule PrismaticOsintCore.Infrastructure.RateLimitertest do
   use ExUnit.Case, async: true
   doctest PrismaticOsintCore.Infrastructure.RateLimiter
 

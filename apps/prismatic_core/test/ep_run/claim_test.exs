@@ -1,4 +1,4 @@
-defmodule Ep_run.ClaimTest do
+defmodule EpRun.ClaimTest do
   use ExUnit.Case, async: true
   doctest Claim.V1
 

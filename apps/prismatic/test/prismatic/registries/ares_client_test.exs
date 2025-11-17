@@ -1,4 +1,4 @@
-defmodule Prismatic.Registries.Ares_clientTest do
+defmodule Prismatic.Registries.AresClienttest do
   use ExUnit.Case, async: true
   doctest Prismatic.Registries.AresClient
 

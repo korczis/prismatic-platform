@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Llm.Pricing_tiersTest do
+defmodule PrismaticWeb.Llm.PricingTierstest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.LLM.PricingTiers

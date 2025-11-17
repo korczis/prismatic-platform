@@ -1,4 +1,4 @@
-defmodule Prismatic.Social.Traits_registryTest do
+defmodule Prismatic.Social.TraitsRegistrytest do
   use ExUnit.Case, async: true
   doctest Prismatic.Social.TraitsRegistry
 

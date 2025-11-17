@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Contexts.Criminal_complaint_templateTest do
+defmodule PrismaticWeb.Contexts.CriminalComplaintTemplatetest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Contexts.CriminalComplaintTemplate

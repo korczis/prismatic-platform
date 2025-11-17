@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Llm.Prompt_libraryTest do
+defmodule PrismaticWeb.Llm.PromptLibrarytest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.PromptLibrary

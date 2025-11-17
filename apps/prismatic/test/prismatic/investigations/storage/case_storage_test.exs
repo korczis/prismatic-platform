@@ -1,4 +1,4 @@
-defmodule Prismatic.Investigations.Storage.Case_storageTest do
+defmodule Prismatic.Investigations.Storage.CaseStoragetest do
   use ExUnit.Case, async: true
   doctest Prismatic.Investigations.Storage.CaseStorage
 

@@ -1,4 +1,4 @@
-defmodule Ep_run.IrTest do
+defmodule EpRun.IrTest do
   use ExUnit.Case, async: true
   doctest IRNode.V1
 

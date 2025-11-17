@@ -1,4 +1,4 @@
-defmodule Prismatic.Social.Persona_channelTest do
+defmodule Prismatic.Social.PersonaChanneltest do
   use ExUnit.Case, async: true
   doctest Prismatic.Social.PersonaChannel
 

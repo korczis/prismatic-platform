@@ -1,4 +1,4 @@
-defmodule Support.Atom_validatorTest do
+defmodule Support.AtomValidatortest do
   use ExUnit.Case, async: true
   doctest Support.AtomValidator
 

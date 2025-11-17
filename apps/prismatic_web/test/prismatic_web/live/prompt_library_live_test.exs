@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Live.Prompt_library_liveTest do
+defmodule PrismaticWeb.Live.PromptLibraryLivetest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.PromptLibraryLive

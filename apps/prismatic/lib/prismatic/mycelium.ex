@@ -624,7 +624,7 @@ defmodule Prismatic.Mycelium do
       end
 
     # Default recommendation if all is well
-    if length(recommendations) == 0 do
+    if Enum.empty?(recommendations) do
       ["Network operating optimally - monitor for changes"]
     else
       recommendations

@@ -1,4 +1,4 @@
-defmodule Ep_run.ArtifactTest do
+defmodule EpRun.ArtifactTest do
   use ExUnit.Case, async: true
   doctest Artifact.V1
 

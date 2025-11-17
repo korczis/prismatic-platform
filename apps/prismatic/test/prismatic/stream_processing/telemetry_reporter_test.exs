@@ -1,4 +1,4 @@
-defmodule Prismatic.Stream_processing.Telemetry_reporterTest do
+defmodule Prismatic.StreamProcessing.TelemetryReportertest do
   use ExUnit.Case, async: true
   doctest Prismatic.StreamProcessing.TelemetryReporter
 

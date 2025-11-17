@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Controllers.Mcp.ValidationTest do
+defmodule PrismaticWeb.Controllers.Mcp.ValidationTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.MCP.Validation

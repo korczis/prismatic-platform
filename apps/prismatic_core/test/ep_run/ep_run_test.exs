@@ -1,4 +1,4 @@
-defmodule Ep_run.Ep_runTest do
+defmodule EpRun.EpRuntest do
   use ExUnit.Case, async: true
   doctest EpRun.V1
 

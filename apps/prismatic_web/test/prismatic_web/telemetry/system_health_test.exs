@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Telemetry.System_healthTest do
+defmodule PrismaticWeb.Telemetry.SystemHealthTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Telemetry.SystemHealth

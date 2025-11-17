@@ -1,4 +1,4 @@
-defmodule Prismatic.Osint.Providers.Stub_basic_profileTest do
+defmodule Prismatic.Osint.Providers.StubBasicProfiletest do
   use ExUnit.Case, async: true
   doctest Prismatic.OSINT.Providers.StubBasicProfile
 

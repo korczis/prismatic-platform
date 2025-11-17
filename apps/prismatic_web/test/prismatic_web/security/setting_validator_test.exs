@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Security.Setting_validatorTest do
+defmodule PrismaticWeb.Security.SettingValidatorTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Security.SettingValidator

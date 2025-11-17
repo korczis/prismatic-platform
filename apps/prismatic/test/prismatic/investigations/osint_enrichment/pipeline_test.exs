@@ -1,4 +1,4 @@
-defmodule Prismatic.Investigations.Osint_enrichment.PipelineTest do
+defmodule Prismatic.Investigations.OsintEnrichment.PipelineTest do
   use ExUnit.Case, async: true
   doctest Prismatic.Investigations.OsintEnrichment.Pipeline
 

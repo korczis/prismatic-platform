@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Security.Mycelial_validatorTest do
+defmodule PrismaticWeb.Security.MycelialValidatortest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Security.MycelialValidator

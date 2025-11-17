@@ -674,7 +674,7 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
   end
 
   defp calculate_path_strength(edges) do
-    if length(edges) == 0 do
+    if Enum.empty?(edges) do
       0.0
     else
       confidences = Enum.map(edges, &(&1.confidence || 0.5))
@@ -683,7 +683,7 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
   end
 
   defp calculate_path_confidence(edges) do
-    if length(edges) == 0 do
+    if Enum.empty?(edges) do
       0.0
     else
       # Use geometric mean for path confidence
@@ -1004,7 +1004,7 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
   end
 
   defp analyze_temporal_patterns(relationships) do
-    if length(relationships) == 0 do
+    if Enum.empty?(relationships) do
       %{pattern: :no_data}
     else
       timestamps = Enum.map(relationships, &(&1.timestamp || DateTime.utc_now()))

@@ -190,7 +190,10 @@ defmodule Prismatic.Mycelium.DirectChannel do
       |> Task.async_stream(
         fn target_id ->
           send(source_id, target_id, message, mode, opts)
-        end, ordered: false, max_concurrency: 100)
+        end,
+        ordered: false,
+        max_concurrency: 100
+      )
       |> Enum.to_list()
 
     delivered =

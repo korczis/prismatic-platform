@@ -1,4 +1,4 @@
-defmodule Prismatic.Reference_data.Country_infoTest do
+defmodule Prismatic.ReferenceData.CountryInfotest do
   use ExUnit.Case, async: true
   doctest Prismatic.ReferenceData.CountryInfo
 

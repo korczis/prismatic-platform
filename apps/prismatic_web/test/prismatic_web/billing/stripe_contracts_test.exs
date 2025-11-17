@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Billing.Stripe_contractsTest do
+defmodule PrismaticWeb.Billing.StripeContractstest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Billing.StripeContracts

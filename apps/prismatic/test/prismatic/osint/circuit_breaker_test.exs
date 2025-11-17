@@ -1,4 +1,4 @@
-defmodule Prismatic.Osint.Circuit_breakerTest do
+defmodule Prismatic.Osint.CircuitBreakertest do
   use ExUnit.Case, async: true
   doctest Prismatic.OSINT.CircuitBreaker
 

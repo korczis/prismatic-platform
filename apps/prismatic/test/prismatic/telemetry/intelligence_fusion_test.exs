@@ -1,4 +1,4 @@
-defmodule Prismatic.Telemetry.Intelligence_fusionTest do
+defmodule Prismatic.Telemetry.IntelligenceFusiontest do
   use ExUnit.Case, async: true
   doctest Prismatic.Telemetry.IntelligenceFusion
 

@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Controllers.Mcp.AuthTest do
+defmodule PrismaticWeb.Controllers.Mcp.AuthTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.MCP.Auth

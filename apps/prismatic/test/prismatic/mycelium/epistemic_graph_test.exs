@@ -1,4 +1,4 @@
-defmodule Prismatic.Mycelium.Epistemic_graphTest do
+defmodule Prismatic.Mycelium.EpistemicGraphtest do
   use ExUnit.Case, async: true
   doctest Prismatic.Mycelium.EpistemicGraph
 

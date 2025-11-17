@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Kernel.Agents_providerTest do
+defmodule PrismaticWeb.Kernel.AgentsProvidertest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Kernel.AgentsProvider

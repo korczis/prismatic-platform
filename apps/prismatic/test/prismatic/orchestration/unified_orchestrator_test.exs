@@ -2,6 +2,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestratorTest do
   use ExUnit.Case, async: false
 
   alias Prismatic.Orchestration.UnifiedOrchestrator
+
   alias Prismatic.Orchestration.UnifiedOrchestrator.{
     MissionAnalyzer,
     CommandSelector,
@@ -26,7 +27,9 @@ defmodule Prismatic.Orchestration.UnifiedOrchestratorTest do
     test "orchestrates a simple single-domain mission" do
       description = "Implement basic storage interface"
 
-      assert {:ok, mission_id} = UnifiedOrchestrator.orchestrate(description, user_id: "test-user")
+      assert {:ok, mission_id} =
+               UnifiedOrchestrator.orchestrate(description, user_id: "test-user")
+
       assert is_binary(mission_id)
       assert String.starts_with?(mission_id, "mission-")
 

@@ -1,4 +1,4 @@
-defmodule Ep_run.Nabla_scoreTest do
+defmodule EpRun.NablaScoretest do
   use ExUnit.Case, async: true
   doctest NablaScore.V1
 

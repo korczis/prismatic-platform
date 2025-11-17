@@ -1,4 +1,4 @@
-defmodule Prismatic.Modalities.State_engineTest do
+defmodule Prismatic.Modalities.StateEnginetest do
   use ExUnit.Case, async: true
   doctest Prismatic.Modalities.StateEngine
 

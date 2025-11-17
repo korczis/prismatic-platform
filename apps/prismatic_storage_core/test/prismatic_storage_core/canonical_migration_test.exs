@@ -1,4 +1,4 @@
-defmodule Prismatic_storage_core.Canonical_migrationTest do
+defmodule PrismaticStorageCore.CanonicalMigrationtest do
   use ExUnit.Case, async: true
   doctest PrismaticStorageCore.CanonicalMigration
 

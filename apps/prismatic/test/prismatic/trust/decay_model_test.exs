@@ -1,4 +1,4 @@
-defmodule Prismatic.Trust.Decay_modelTest do
+defmodule Prismatic.Trust.DecayModeltest do
   use ExUnit.Case, async: true
   doctest Prismatic.Trust.DecayModel
 

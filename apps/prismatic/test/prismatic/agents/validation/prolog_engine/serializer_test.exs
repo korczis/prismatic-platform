@@ -1,4 +1,4 @@
-defmodule Prismatic.Agents.Validation.Prolog_engine.SerializerTest do
+defmodule Prismatic.Agents.Validation.PrologEngine.SerializerTest do
   use ExUnit.Case, async: true
   doctest Prismatic.Agents.Validation.PrologEngine.Serializer
 

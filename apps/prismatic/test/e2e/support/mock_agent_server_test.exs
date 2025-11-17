@@ -1,4 +1,4 @@
-defmodule E2e.Support.Mock_agent_serverTest do
+defmodule E2e.Support.MockAgentServertest do
   use ExUnit.Case, async: true
   doctest Prismatic.E2ECase.MockAgentServer
 

@@ -1,4 +1,4 @@
-defmodule Prismatic_czech_courts.Clients.Infodeska_clientTest do
+defmodule PrismaticCzechCourts.Clients.InfodeskaClienttest do
   use ExUnit.Case, async: true
   doctest PrismaticCzechCourts.Clients.InfoDeskaClient
 

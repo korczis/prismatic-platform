@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Security.Ai_provider_validatorTest do
+defmodule PrismaticWeb.Security.AiProviderValidatortest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Security.AIProviderValidator

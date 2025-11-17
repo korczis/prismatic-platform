@@ -1,4 +1,4 @@
-defmodule Prismatic.Events.Enveloped_eventTest do
+defmodule Prismatic.Events.EnvelopedEventtest do
   use ExUnit.Case, async: true
   doctest Prismatic.Events.EnvelopedEvent
 

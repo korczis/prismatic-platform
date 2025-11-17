@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Accounts.PolicyTest do
+defmodule PrismaticWeb.Accounts.PolicyTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Accounts.Policy

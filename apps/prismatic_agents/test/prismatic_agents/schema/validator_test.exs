@@ -1,4 +1,4 @@
-defmodule Prismatic_agents.Schema.ValidatorTest do
+defmodule PrismaticAgents.Schema.ValidatorTest do
   use ExUnit.Case, async: true
   doctest PrismaticAgents.Schema.Validator
 

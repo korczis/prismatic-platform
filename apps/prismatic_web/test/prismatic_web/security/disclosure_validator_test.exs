@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Security.Disclosure_validatorTest do
+defmodule PrismaticWeb.Security.DisclosureValidatortest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Security.DisclosureValidator

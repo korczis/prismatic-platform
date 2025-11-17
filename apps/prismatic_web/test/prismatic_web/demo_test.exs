@@ -1,4 +1,4 @@
-defmodule Prismatic_web.DemoTest do
+defmodule PrismaticWeb.DemoTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Demo

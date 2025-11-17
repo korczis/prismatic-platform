@@ -1,4 +1,4 @@
-defmodule Social_vault.Schema.CredentialTest do
+defmodule SocialVault.Schema.CredentialTest do
   use ExUnit.Case, async: true
   doctest SocialVault.Schema.Credential
 

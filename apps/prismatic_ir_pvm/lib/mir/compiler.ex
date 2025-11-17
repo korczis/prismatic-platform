@@ -137,7 +137,7 @@ defmodule MIR.Compiler do
 
   # Edge Generation
 
-  defp generate_edges(%Plan{operations: operations}, nodes) do
+  defp generate_edges(%Plan{operations: operations}, _nodes) do
     # Build dependency map: input → producing operation
     output_map = build_output_map(operations)
 

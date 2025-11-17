@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Security.Graph_entity_type_validatorTest do
+defmodule PrismaticWeb.Security.GraphEntityTypeValidatortest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Security.GraphEntityTypeValidator

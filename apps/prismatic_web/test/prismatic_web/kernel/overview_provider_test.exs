@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Kernel.Overview_providerTest do
+defmodule PrismaticWeb.Kernel.OverviewProvidertest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Kernel.OverviewProvider

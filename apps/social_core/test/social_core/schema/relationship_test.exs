@@ -1,4 +1,4 @@
-defmodule Social_core.Schema.RelationshipTest do
+defmodule SocialCore.Schema.RelationshipTest do
   use ExUnit.Case, async: true
   doctest SocialCore.Schema.Relationship
 

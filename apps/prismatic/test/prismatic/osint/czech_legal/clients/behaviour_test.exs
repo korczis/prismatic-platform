@@ -1,4 +1,4 @@
-defmodule Prismatic.Osint.Czech_legal.Clients.BehaviourTest do
+defmodule Prismatic.Osint.CzechLegal.Clients.BehaviourTest do
   use ExUnit.Case, async: true
   doctest Prismatic.OSINT.CzechLegal.Clients.Behaviour
 

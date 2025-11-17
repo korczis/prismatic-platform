@@ -1,4 +1,4 @@
-defmodule Prismatic_storage_core.Traits.TransactionalTest do
+defmodule PrismaticStorageCore.Traits.TransactionalTest do
   use ExUnit.Case, async: true
   doctest PrismaticStorageCore.Traits.Transactional
 

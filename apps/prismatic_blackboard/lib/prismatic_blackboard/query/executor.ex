@@ -215,7 +215,10 @@ defmodule PrismaticBlackboard.Query.Executor do
     |> Task.async_stream(
       fn tier ->
         scan_memory_tier(blackboard_pid, tier)
-      end, timeout: 30_000, max_concurrency: 4)
+      end,
+      timeout: 30_000,
+      max_concurrency: 4
+    )
     |> Enum.reduce([], fn {:ok, tier_results}, acc ->
       acc ++ tier_results
     end)

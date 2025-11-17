@@ -1,4 +1,4 @@
-defmodule Prismatic.Reference_data.CacheTest do
+defmodule Prismatic.ReferenceData.CacheTest do
   use ExUnit.Case, async: true
   doctest Prismatic.ReferenceData.Cache
 

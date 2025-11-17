@@ -1,4 +1,4 @@
-defmodule Prismatic.Production.Structured_loggingTest do
+defmodule Prismatic.Production.StructuredLoggingtest do
   use ExUnit.Case, async: true
   doctest Prismatic.Production.StructuredLogging
 

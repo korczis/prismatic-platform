@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Customer_discovery.Template_managerTest do
+defmodule PrismaticWeb.CustomerDiscovery.TemplateManagertest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.CustomerDiscovery.TemplateManager

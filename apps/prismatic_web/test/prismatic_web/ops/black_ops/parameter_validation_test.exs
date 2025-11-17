@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Ops.Black_ops.Parameter_validationTest do
+defmodule PrismaticWeb.Ops.BlackOps.ParameterValidationtest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Ops.BlackOps.ParameterValidation

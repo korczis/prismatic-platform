@@ -1,4 +1,4 @@
-defmodule Prismatic_agents.Coordination.OrchestratorTest do
+defmodule PrismaticAgents.Coordination.OrchestratorTest do
   use ExUnit.Case, async: true
   doctest PrismaticAgents.Coordination.Orchestrator
 

@@ -1,4 +1,4 @@
-defmodule Prismatic.Social.Run_logTest do
+defmodule Prismatic.Social.RunLogtest do
   use ExUnit.Case, async: true
   doctest Prismatic.Social.RunLog
 

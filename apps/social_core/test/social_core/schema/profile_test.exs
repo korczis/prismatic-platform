@@ -1,4 +1,4 @@
-defmodule Social_core.Schema.ProfileTest do
+defmodule SocialCore.Schema.ProfileTest do
   use ExUnit.Case, async: true
   doctest SocialCore.Schema.Profile
 

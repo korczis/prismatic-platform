@@ -1,4 +1,4 @@
-defmodule Prismatic.Osint.Enrichment.Prompt_builderTest do
+defmodule Prismatic.Osint.Enrichment.PromptBuildertest do
   use ExUnit.Case, async: true
   doctest Prismatic.OSINT.Enrichment.PromptBuilder
 

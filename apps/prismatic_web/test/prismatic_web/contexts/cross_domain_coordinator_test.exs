@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Contexts.Cross_domain_coordinatorTest do
+defmodule PrismaticWeb.Contexts.CrossDomainCoordinatortest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.CrossDomainCoordinator

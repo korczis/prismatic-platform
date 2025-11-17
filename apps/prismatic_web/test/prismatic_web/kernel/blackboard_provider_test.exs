@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Kernel.Blackboard_providerTest do
+defmodule PrismaticWeb.Kernel.BlackboardProvidertest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Kernel.BlackboardProvider

@@ -1,4 +1,4 @@
-defmodule Prismatic_ir_pvm.WorkflowsTest do
+defmodule PrismaticIrPvm.WorkflowsTest do
   use ExUnit.Case, async: true
   doctest PrismaticIrPvm.Workflows
 

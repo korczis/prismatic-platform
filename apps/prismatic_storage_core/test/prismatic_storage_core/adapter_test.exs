@@ -1,4 +1,4 @@
-defmodule Prismatic_storage_core.AdapterTest do
+defmodule PrismaticStorageCore.AdapterTest do
   use ExUnit.Case, async: true
   doctest PrismaticStorageCore.Adapter
 

@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Customer_discovery.Calendar.Calendly_clientTest do
+defmodule PrismaticWeb.CustomerDiscovery.Calendar.CalendlyClienttest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.CustomerDiscovery.Calendar.CalendlyClient

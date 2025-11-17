@@ -1,4 +1,4 @@
-defmodule Prismatic.Osint.Czech_legal.Agents.Court_cases_agentTest do
+defmodule Prismatic.Osint.CzechLegal.Agents.CourtCasesAgenttest do
   use ExUnit.Case, async: true
   doctest Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent
 

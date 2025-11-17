@@ -1,4 +1,4 @@
-defmodule Prismatic.Reasoning.Coherence_calculatorTest do
+defmodule Prismatic.Reasoning.CoherenceCalculatortest do
   use ExUnit.Case, async: true
   doctest Prismatic.Reasoning.CoherenceCalculator
 

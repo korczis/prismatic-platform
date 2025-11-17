@@ -1,4 +1,4 @@
-defmodule Prismatic_storage_core.Canonical.Business_profileTest do
+defmodule PrismaticStorageCore.Canonical.BusinessProfiletest do
   use ExUnit.Case, async: true
   doctest PrismaticStorageCore.Canonical.BusinessProfile
 

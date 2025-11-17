@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Schemas.Prompt_versionTest do
+defmodule PrismaticWeb.Schemas.PromptVersiontest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Schemas.PromptVersion

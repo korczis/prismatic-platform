@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Social_metaTest do
+defmodule PrismaticWeb.SocialMetaTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.SocialMeta

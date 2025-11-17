@@ -307,10 +307,11 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
   end
 
   def handle_call({:list_missions, opts}, _from, state) do
-    missions = state.missions
-    |> Map.values()
-    |> filter_missions(opts)
-    |> Enum.map(&format_mission_summary/1)
+    missions =
+      state.missions
+      |> Map.values()
+      |> filter_missions(opts)
+      |> Enum.map(&format_mission_summary/1)
 
     {:reply, {:ok, missions}, state}
   end
@@ -322,10 +323,11 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
 
       mission ->
         # Mark mission as cancelled
-        updated_mission = %{mission |
-          phase: :failed,
-          completed_at: DateTime.utc_now(),
-          result: %{status: :cancelled}
+        updated_mission = %{
+          mission
+          | phase: :failed,
+            completed_at: DateTime.utc_now(),
+            result: %{status: :cancelled}
         }
 
         updated_missions = Map.put(state.missions, mission_id, updated_mission)
@@ -372,10 +374,11 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
         {:noreply, state}
 
       mission ->
-        updated_mission = %{mission |
-          phase: :complete,
-          completed_at: DateTime.utc_now(),
-          result: result
+        updated_mission = %{
+          mission
+          | phase: :complete,
+            completed_at: DateTime.utc_now(),
+            result: result
         }
 
         updated_missions = Map.put(state.missions, mission_id, updated_mission)
@@ -384,10 +387,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
         duration = DateTime.diff(updated_mission.completed_at, mission.started_at, :millisecond)
         updated_metrics = update_success_metrics(state.metrics, duration)
 
-        new_state = %{state |
-          missions: updated_missions,
-          metrics: updated_metrics
-        }
+        new_state = %{state | missions: updated_missions, metrics: updated_metrics}
 
         Logger.info("✅ Mission complete: #{mission_id} (#{duration}ms)")
 
@@ -401,19 +401,17 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
         {:noreply, state}
 
       mission ->
-        updated_mission = %{mission |
-          phase: :failed,
-          completed_at: DateTime.utc_now(),
-          result: %{status: :failed, error: error}
+        updated_mission = %{
+          mission
+          | phase: :failed,
+            completed_at: DateTime.utc_now(),
+            result: %{status: :failed, error: error}
         }
 
         updated_missions = Map.put(state.missions, mission_id, updated_mission)
         updated_metrics = update_failure_metrics(state.metrics)
 
-        new_state = %{state |
-          missions: updated_missions,
-          metrics: updated_metrics
-        }
+        new_state = %{state | missions: updated_missions, metrics: updated_metrics}
 
         Logger.error("❌ Mission failed: #{mission_id} - #{inspect(error)}")
 
@@ -426,7 +424,8 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
   defp load_config do
     %{
       max_concurrent_missions: 5,
-      default_timeout: 3_600_000,  # 1 hour
+      # 1 hour
+      default_timeout: 3_600_000,
       enable_dashboard: true,
       enable_telemetry: true
     }
@@ -464,7 +463,6 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
 
       # Reply to original caller
       GenServer.reply(from, {:ok, mission.mission_id})
-
     rescue
       error ->
         Logger.error("Orchestration workflow failed: #{inspect(error)}")
@@ -502,10 +500,14 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
   end
 
   defp notify_phase_update(mission_id, phase, data) do
-    send(__MODULE__, {:mission_update, mission_id, %{
-      phase: phase,
-      "#{phase}_data": data
-    }})
+    send(
+      __MODULE__,
+      {:mission_update, mission_id,
+       %{
+         phase: phase,
+         "#{phase}_data": data
+       }}
+    )
   end
 
   defp format_mission_status(mission) do
@@ -558,17 +560,14 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
     successful = metrics.successful_missions + 1
     new_avg = (metrics.average_duration * metrics.total_missions + duration) / total
 
-    %{metrics |
-      total_missions: total,
-      successful_missions: successful,
-      average_duration: new_avg
-    }
+    %{metrics | total_missions: total, successful_missions: successful, average_duration: new_avg}
   end
 
   defp update_failure_metrics(metrics) do
-    %{metrics |
-      total_missions: metrics.total_missions + 1,
-      failed_missions: metrics.failed_missions + 1
+    %{
+      metrics
+      | total_missions: metrics.total_missions + 1,
+        failed_missions: metrics.failed_missions + 1
     }
   end
 end

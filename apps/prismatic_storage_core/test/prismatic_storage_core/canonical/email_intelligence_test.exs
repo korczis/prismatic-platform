@@ -1,4 +1,4 @@
-defmodule Prismatic_storage_core.Canonical.Email_intelligenceTest do
+defmodule PrismaticStorageCore.Canonical.EmailIntelligencetest do
   use ExUnit.Case, async: true
   doctest PrismaticStorageCore.Canonical.EmailIntelligence
 

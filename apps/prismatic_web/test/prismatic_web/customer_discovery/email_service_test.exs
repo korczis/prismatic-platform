@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Customer_discovery.Email_serviceTest do
+defmodule PrismaticWeb.CustomerDiscovery.EmailServicetest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.CustomerDiscovery.EmailService

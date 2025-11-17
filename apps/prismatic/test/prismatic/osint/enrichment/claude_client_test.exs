@@ -1,4 +1,4 @@
-defmodule Prismatic.Osint.Enrichment.Claude_clientTest do
+defmodule Prismatic.Osint.Enrichment.ClaudeClienttest do
   use ExUnit.Case, async: true
   doctest Prismatic.OSINT.Enrichment.ClaudeClient
 

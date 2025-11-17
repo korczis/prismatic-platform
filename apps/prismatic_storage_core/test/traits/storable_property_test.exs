@@ -30,16 +30,16 @@ defmodule PrismaticStorageCore.Traits.StorablePropertyTest do
     if not @ets_available do
       {:ok, skip: true}
     else
-    # Each test gets its own unique table
-    table_name = :"test_storable_#{System.unique_integer([:positive])}"
-    adapter = PrismaticStorageEts.new(table_name: table_name)
+      # Each test gets its own unique table
+      table_name = :"test_storable_#{System.unique_integer([:positive])}"
+      adapter = PrismaticStorageEts.new(table_name: table_name)
 
-    on_exit(fn ->
-      # Cleanup table
-      if :ets.info(table_name) != :undefined do
-        :ets.delete(table_name)
-      end
-    end)
+      on_exit(fn ->
+        # Cleanup table
+        if :ets.info(table_name) != :undefined do
+          :ets.delete(table_name)
+        end
+      end)
 
       {:ok, adapter: adapter, adapter_module: PrismaticStorageEts}
     end

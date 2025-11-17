@@ -1,4 +1,4 @@
-defmodule Prismatic.Investigations.Data_collectorTest do
+defmodule Prismatic.Investigations.DataCollectortest do
   use ExUnit.Case, async: true
   doctest Prismatic.Investigations.DataCollector
 

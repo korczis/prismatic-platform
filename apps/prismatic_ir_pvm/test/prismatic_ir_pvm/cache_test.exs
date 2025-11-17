@@ -1,4 +1,4 @@
-defmodule Prismatic_ir_pvm.CacheTest do
+defmodule PrismaticIrPvm.CacheTest do
   use ExUnit.Case, async: true
   doctest PrismaticIrPvm.Cache
 

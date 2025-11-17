@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Security.Kernel_llm_validatorTest do
+defmodule PrismaticWeb.Security.KernelLlmValidatortest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Security.KernelLlmValidator

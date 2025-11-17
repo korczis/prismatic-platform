@@ -1,4 +1,4 @@
-defmodule Prismatic_storage_core.Traits.IdentifiableTest do
+defmodule PrismaticStorageCore.Traits.IdentifiableTest do
   use ExUnit.Case, async: true
   doctest PrismaticStorageCore.Traits.Identifiable
 

@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Adapters.Backend_integrationTest do
+defmodule PrismaticWeb.Adapters.BackendIntegrationtest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Adapters.BackendIntegration

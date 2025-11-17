@@ -1,4 +1,4 @@
-defmodule Prismatic_property_intelligence.Ml.Valuation_modelTest do
+defmodule PrismaticPropertyIntelligence.Ml.ValuationModeltest do
   use ExUnit.Case, async: true
   doctest PrismaticPropertyIntelligence.ML.ValuationModel
 

@@ -1,4 +1,4 @@
-defmodule Prismatic.Osint.Person_profileTest do
+defmodule Prismatic.Osint.PersonProfiletest do
   use ExUnit.Case, async: true
   doctest Prismatic.OSINT.PersonProfile
 

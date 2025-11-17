@@ -1,4 +1,4 @@
-defmodule Prismatic.Reasoning.Deductive_reasonerTest do
+defmodule Prismatic.Reasoning.DeductiveReasonertest do
   use ExUnit.Case, async: true
   doctest Prismatic.Reasoning.DeductiveReasoner
 

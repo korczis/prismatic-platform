@@ -1,4 +1,4 @@
-defmodule Prismatic.Osint.Enrichment.Metadata_parserTest do
+defmodule Prismatic.Osint.Enrichment.MetadataParsertest do
   use ExUnit.Case, async: true
   doctest Prismatic.OSINT.Enrichment.MetadataParser
 

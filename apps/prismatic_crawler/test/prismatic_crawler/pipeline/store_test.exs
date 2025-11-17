@@ -1,4 +1,4 @@
-defmodule Prismatic_crawler.Pipeline.StoreTest do
+defmodule PrismaticCrawler.Pipeline.StoreTest do
   use ExUnit.Case, async: true
   doctest PrismaticCrawler.Pipeline.Store
 

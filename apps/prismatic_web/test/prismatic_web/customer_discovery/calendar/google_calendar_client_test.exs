@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Customer_discovery.Calendar.Google_calendar_clientTest do
+defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClienttest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClient

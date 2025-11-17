@@ -372,9 +372,10 @@ defmodule PrismaticStorageEcto do
 
       results =
         repo.all(query, timeout: timeout)
-      Enum.map(fn {key, serialized_value} ->
-          {key, deserialize_value(serialized_value, config.serializer)}
-        end)
+
+      Enum.map(results, fn {key, serialized_value} ->
+        {key, deserialize_value(serialized_value, config.serializer)}
+      end)
 
       update_metrics(adapter, :query)
       {:ok, results}
@@ -399,10 +400,11 @@ defmodule PrismaticStorageEcto do
 
       results =
         repo.all(query, timeout: timeout)
-      Enum.filter(fn {_key, serialized_value} ->
-          value = deserialize_value(serialized_value, config.serializer)
-          matches_conditions?(value, conditions)
-        end)
+
+      Enum.filter(results, fn {_key, serialized_value} ->
+        value = deserialize_value(serialized_value, config.serializer)
+        matches_conditions?(value, conditions)
+      end)
 
       update_metrics(adapter, :query)
       {:ok, results}
@@ -924,9 +926,14 @@ defmodule PrismaticStorageEcto do
 
   defp serialize_value(value, serializer) do
     case serializer.encode(value) do
-      {:ok, json} -> json
-      json when is_binary(json) -> json
-      raise "Failed to serialize value"
+      {:ok, json} ->
+        json
+
+      json when is_binary(json) ->
+        json
+
+      _error ->
+        raise "Failed to serialize value"
     end
   end
 

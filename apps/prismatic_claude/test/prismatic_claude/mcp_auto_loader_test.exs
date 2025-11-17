@@ -1,4 +1,4 @@
-defmodule Prismatic_claude.Mcp_auto_loaderTest do
+defmodule PrismaticClaude.McpAutoLoadertest do
   use ExUnit.Case, async: true
   doctest PrismaticClaude.McpAutoLoader
 

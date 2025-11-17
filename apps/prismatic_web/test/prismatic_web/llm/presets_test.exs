@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Llm.PresetsTest do
+defmodule PrismaticWeb.Llm.PresetsTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.LLM.Presets

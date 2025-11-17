@@ -275,6 +275,7 @@ defmodule Prismatic.Mycelium.MCPBridge do
       retries: state.metrics.retries,
       last_mcp_check: state.last_mcp_check
     }
+
     {:reply, {:ok, health}, state}
   end
 
@@ -309,17 +310,15 @@ defmodule Prismatic.Mycelium.MCPBridge do
   def handle_info(:check_mcp_health, state) do
     mcp_available = check_mcp_availability()
 
-    new_state = %{state |
-      mcp_available: mcp_available,
-      last_mcp_check: DateTime.utc_now()
-    }
+    new_state = %{state | mcp_available: mcp_available, last_mcp_check: DateTime.utc_now()}
 
     # Flush buffer if MCP is available
-    new_state = if mcp_available and state.buffer_size > 0 do
-      flush_message_buffer(new_state)
-    else
-      new_state
-    end
+    new_state =
+      if mcp_available and state.buffer_size > 0 do
+        flush_message_buffer(new_state)
+      else
+        new_state
+      end
 
     {:noreply, new_state}
   end
@@ -359,6 +358,7 @@ defmodule Prismatic.Mycelium.MCPBridge do
       timestamp: DateTime.utc_now(),
       message_id: generate_message_id()
     }
+
     {:ok, message}
   end
 
@@ -422,11 +422,14 @@ defmodule Prismatic.Mycelium.MCPBridge do
         case simulate_mcp_send(message) do
           :ok ->
             new_metrics = Map.update!(state.metrics, :messages_sent, &(&1 + 1))
-            new_state = %{state |
-              message_buffer: new_buffer,
-              buffer_size: state.buffer_size - 1,
-              metrics: new_metrics
+
+            new_state = %{
+              state
+              | message_buffer: new_buffer,
+                buffer_size: state.buffer_size - 1,
+                metrics: new_metrics
             }
+
             # Recursively flush remaining messages
             flush_message_buffer(new_state)
 
@@ -451,9 +454,10 @@ defmodule Prismatic.Mycelium.MCPBridge do
         Signals.emit(signal_type, strength, metadata)
 
         # Update metrics
-        new_metrics = state.metrics
-        |> Map.update!(:messages_received, &(&1 + 1))
-        |> Map.update!(:signals_emitted, &(&1 + 1))
+        new_metrics =
+          state.metrics
+          |> Map.update!(:messages_received, &(&1 + 1))
+          |> Map.update!(:signals_emitted, &(&1 + 1))
 
         # Add to dedup cache
         new_dedup = Map.put(state.dedup_cache, message_id, DateTime.utc_now())

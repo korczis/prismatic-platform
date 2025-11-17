@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Self_healing.Diagnostic_engineTest do
+defmodule PrismaticWeb.SelfHealing.DiagnosticEngineTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.SelfHealing.DiagnosticEngine

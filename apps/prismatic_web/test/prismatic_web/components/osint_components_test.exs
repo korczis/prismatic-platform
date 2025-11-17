@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Components.Osint_componentsTest do
+defmodule PrismaticWeb.Components.OsintComponentstest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.OSINTComponents

@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Security.Society_validatorTest do
+defmodule PrismaticWeb.Security.SocietyValidatorTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Security.SocietyValidator

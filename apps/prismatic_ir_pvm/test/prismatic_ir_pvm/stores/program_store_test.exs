@@ -1,4 +1,4 @@
-defmodule Prismatic_ir_pvm.Stores.Program_storeTest do
+defmodule PrismaticIrPvm.Stores.ProgramStoretest do
   use ExUnit.Case, async: true
   doctest PrismaticIrPvm.Stores.ProgramStore
 

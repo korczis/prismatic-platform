@@ -1,4 +1,4 @@
-defmodule Prismatic_storage.Adapter_healthTest do
+defmodule PrismaticStorage.AdapterHealthtest do
   use ExUnit.Case, async: true
   doctest PrismaticStorage.AdapterHealth
 

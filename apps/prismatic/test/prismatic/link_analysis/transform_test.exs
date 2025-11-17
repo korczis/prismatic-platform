@@ -1,4 +1,4 @@
-defmodule Prismatic.Link_analysis.TransformTest do
+defmodule Prismatic.LinkAnalysis.TransformTest do
   use ExUnit.Case, async: true
   doctest Prismatic.LinkAnalysis.Transform
 

@@ -31,7 +31,7 @@ defmodule PrismaticIrPvm.Migrations.AddCustomerIdRegressionTest do
 
   alias Ecto.Adapters.SQL
 
-  @migration_version 20251107180139
+  @migration_version 20_251_107_180_139
   @subscriptions_table "subscriptions"
 
   describe "migration 20251107180139 (add_customer_id_to_subscriptions)" do

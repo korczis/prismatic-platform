@@ -1,4 +1,4 @@
-defmodule Support.Investigations_fixturesTest do
+defmodule Support.InvestigationsFixturestest do
   use ExUnit.Case, async: true
   doctest Prismatic.InvestigationsFixtures
 

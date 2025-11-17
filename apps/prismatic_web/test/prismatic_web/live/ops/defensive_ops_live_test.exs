@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Live.Ops.Defensive_ops_liveTest do
+defmodule PrismaticWeb.Live.Ops.DefensiveOpsLivetest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Ops.DefensiveOpsLive

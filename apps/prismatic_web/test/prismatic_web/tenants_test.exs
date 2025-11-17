@@ -1,4 +1,4 @@
-defmodule Prismatic_web.TenantsTest do
+defmodule PrismaticWeb.TenantsTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Tenants

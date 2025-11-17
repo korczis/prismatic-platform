@@ -69,7 +69,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.DashboardManager do
     total_phases = length(execution_state[:phases] || [])
 
     if total_phases > 0 do
-      (completed_phases / total_phases) * 100
+      completed_phases / total_phases * 100
     else
       0
     end
@@ -183,11 +183,16 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.DashboardManager do
 
   defp estimate_remaining_time(mission) do
     case mission.phase do
-      phase when phase in [:complete, :failed] -> 0
+      phase when phase in [:complete, :failed] ->
+        0
+
       _ ->
         # Rough estimation based on phase
         case mission.tactical_plan do
-          nil -> 3_600_000  # 1 hour default
+          # 1 hour default
+          nil ->
+            3_600_000
+
           plan ->
             total_hours = Enum.sum(Enum.map(plan.sequence, & &1.estimated_duration_hours))
             trunc(total_hours * 3_600_000 * (1 - calculate_overall_progress(mission) / 100))

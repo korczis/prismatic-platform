@@ -1,4 +1,4 @@
-defmodule Prismatic.Investigations.Graph_inference_engineTest do
+defmodule Prismatic.Investigations.GraphInferenceEnginetest do
   use ExUnit.Case, async: true
   doctest Prismatic.Investigations.GraphInferenceEngine
 

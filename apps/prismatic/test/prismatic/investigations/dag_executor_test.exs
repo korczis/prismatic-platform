@@ -1,4 +1,4 @@
-defmodule Prismatic.Investigations.Dag_executorTest do
+defmodule Prismatic.Investigations.DagExecutortest do
   use ExUnit.Case, async: true
   doctest Prismatic.Investigations.DAGExecutor
 

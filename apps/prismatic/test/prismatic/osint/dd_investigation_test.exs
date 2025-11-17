@@ -1,4 +1,4 @@
-defmodule Prismatic.Osint.Dd_investigationTest do
+defmodule Prismatic.Osint.DdInvestigationtest do
   use ExUnit.Case, async: true
   doctest Prismatic.OSINT.DDInvestigation
 

@@ -1,4 +1,4 @@
-defmodule Prismatic.Osint.Enrichment.File_scannerTest do
+defmodule Prismatic.Osint.Enrichment.FileScannertest do
   use ExUnit.Case, async: true
   doctest Prismatic.OSINT.Enrichment.FileScanner
 

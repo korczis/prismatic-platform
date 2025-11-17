@@ -1,4 +1,4 @@
-defmodule Prismatic.Registries.Czech_registry_clientTest do
+defmodule Prismatic.Registries.CzechRegistryClienttest do
   use ExUnit.Case, async: true
   doctest Prismatic.Registries.CzechRegistryClient
 

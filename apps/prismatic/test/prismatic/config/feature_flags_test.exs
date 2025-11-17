@@ -1,4 +1,4 @@
-defmodule Prismatic.Config.Feature_flagsTest do
+defmodule Prismatic.Config.FeatureFlagstest do
   use ExUnit.Case, async: true
   doctest Prismatic.Config.FeatureFlags
 

@@ -1,4 +1,4 @@
-defmodule Prismatic.Osint.Czech_legal.Crawl_jobTest do
+defmodule Prismatic.Osint.CzechLegal.CrawlJobtest do
   use ExUnit.Case, async: true
   doctest Prismatic.OSINT.CzechLegal.CrawlJob
 

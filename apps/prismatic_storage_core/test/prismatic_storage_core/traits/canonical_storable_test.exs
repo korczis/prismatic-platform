@@ -1,4 +1,4 @@
-defmodule Prismatic_storage_core.Traits.Canonical_storableTest do
+defmodule PrismaticStorageCore.Traits.CanonicalStorabletest do
   use ExUnit.Case, async: true
   doctest PrismaticStorageCore.Traits.CanonicalStorable
 

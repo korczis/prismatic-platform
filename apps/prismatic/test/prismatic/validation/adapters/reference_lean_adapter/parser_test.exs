@@ -1,4 +1,4 @@
-defmodule Prismatic.Validation.Adapters.Reference_lean_adapter.ParserTest do
+defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.ParserTest do
   use ExUnit.Case, async: true
   doctest Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser
 

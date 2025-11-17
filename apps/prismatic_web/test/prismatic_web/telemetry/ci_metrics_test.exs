@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Telemetry.Ci_metricsTest do
+defmodule PrismaticWeb.Telemetry.CiMetricsTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Telemetry.CIMetrics

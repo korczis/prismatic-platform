@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Security.Namespace_validatorTest do
+defmodule PrismaticWeb.Security.NamespaceValidatortest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Security.NamespaceValidator

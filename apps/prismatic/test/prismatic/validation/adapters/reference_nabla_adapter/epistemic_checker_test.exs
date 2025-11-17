@@ -1,4 +1,4 @@
-defmodule Prismatic.Validation.Adapters.Reference_nabla_adapter.Epistemic_checkerTest do
+defmodule Prismatic.Validation.Adapters.ReferenceNablaAdapter.EpistemicCheckertest do
   use ExUnit.Case, async: true
   doctest Prismatic.Validation.Adapters.ReferenceNablaAdapter.EpistemicChecker
 

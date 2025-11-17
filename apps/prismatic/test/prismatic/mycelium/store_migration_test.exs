@@ -1,4 +1,4 @@
-defmodule Prismatic.Mycelium.Store_migrationTest do
+defmodule Prismatic.Mycelium.StoreMigrationtest do
   use ExUnit.Case, async: true
   doctest Prismatic.Mycelium.StoreMigration
 

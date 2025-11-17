@@ -1,4 +1,4 @@
-defmodule Support.Accounts_fixturesTest do
+defmodule Support.AccountsFixturesTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.AccountsFixtures

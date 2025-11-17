@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Ops.Black_ops.Authorization_frameworkTest do
+defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFrameworktest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Ops.BlackOps.AuthorizationFramework

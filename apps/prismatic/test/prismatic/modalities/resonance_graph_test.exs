@@ -1,4 +1,4 @@
-defmodule Prismatic.Modalities.Resonance_graphTest do
+defmodule Prismatic.Modalities.ResonanceGraphtest do
   use ExUnit.Case, async: true
   doctest Prismatic.Modalities.ResonanceGraph
 

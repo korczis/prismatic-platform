@@ -1,4 +1,4 @@
-defmodule Prismatic.Agents.Validation.Prolog_engine.ParserTest do
+defmodule Prismatic.Agents.Validation.PrologEngine.ParserTest do
   use ExUnit.Case, async: true
   doctest Prismatic.Agents.Validation.PrologEngine.Parser
 

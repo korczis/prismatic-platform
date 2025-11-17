@@ -254,7 +254,9 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
             # Sleep longer than timeout
             :timer.sleep(300)
             "should timeout"
-          end, timeout: 100)
+          end,
+          timeout: 100
+        )
 
       assert result == {:error, :timeout}
       GenServer.stop(pid)
@@ -305,7 +307,9 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
           fn ->
             :timer.sleep(300)
             "completed"
-          end, timeout: 600)
+          end,
+          timeout: 600
+        )
 
       assert result == {:ok, "completed"}
       GenServer.stop(pid)
@@ -338,7 +342,10 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
             else
               "success on attempt #{count + 1}"
             end
-          end, max_retries: 5, base_delay: 10)
+          end,
+          max_retries: 5,
+          base_delay: 10
+        )
 
       assert result == {:ok, "success on attempt 3"}
 
@@ -350,7 +357,10 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
         ErrorHandling.retry_with_backoff(
           fn ->
             raise RuntimeError, "persistent failure"
-          end, max_retries: 2, base_delay: 10)
+          end,
+          max_retries: 2,
+          base_delay: 10
+        )
 
       assert {:error, {:max_retries_exceeded, %RuntimeError{message: "persistent failure"}}} =
                result
@@ -363,7 +373,11 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       ErrorHandling.retry_with_backoff(
         fn ->
           raise "fail every time"
-        end, max_retries: 3, base_delay: 50, jitter: false)
+        end,
+        max_retries: 3,
+        base_delay: 50,
+        jitter: false
+      )
 
       end_time = System.monotonic_time(:millisecond)
       duration = end_time - start_time
@@ -380,7 +394,11 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       ErrorHandling.retry_with_backoff(
         fn ->
           raise "fail"
-        end, max_retries: 2, base_delay: 100, jitter: true)
+        end,
+        max_retries: 2,
+        base_delay: 100,
+        jitter: true
+      )
 
       end_time = System.monotonic_time(:millisecond)
       duration_with_jitter = end_time - start_time
@@ -391,7 +409,11 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       ErrorHandling.retry_with_backoff(
         fn ->
           raise "fail"
-        end, max_retries: 2, base_delay: 100, jitter: false)
+        end,
+        max_retries: 2,
+        base_delay: 100,
+        jitter: false
+      )
 
       end_time = System.monotonic_time(:millisecond)
       duration_without_jitter = end_time - start_time
@@ -409,7 +431,12 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       ErrorHandling.retry_with_backoff(
         fn ->
           raise "fail"
-        end, max_retries: 2, base_delay: 1000, max_delay: 50, jitter: false)
+        end,
+        max_retries: 2,
+        base_delay: 1000,
+        max_delay: 50,
+        jitter: false
+      )
 
       end_time = System.monotonic_time(:millisecond)
       duration = end_time - start_time
@@ -425,7 +452,10 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
         ErrorHandling.retry_with_backoff(
           fn ->
             raise RuntimeError, "runtime error"
-          end, max_retries: 1, base_delay: 1)
+          end,
+          max_retries: 1,
+          base_delay: 1
+        )
 
       assert {:error, {:max_retries_exceeded, %RuntimeError{}}} = result1
 
@@ -434,7 +464,10 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
         ErrorHandling.retry_with_backoff(
           fn ->
             raise ArgumentError, "invalid argument"
-          end, max_retries: 1, base_delay: 1)
+          end,
+          max_retries: 1,
+          base_delay: 1
+        )
 
       assert {:error, {:max_retries_exceeded, %ArgumentError{}}} = result2
     end
@@ -575,7 +608,10 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
                 "operation success"
               end
             end)
-          end, max_retries: 2, base_delay: 10)
+          end,
+          max_retries: 2,
+          base_delay: 10
+        )
       end
 
       result = robust_operation.()
@@ -659,7 +695,10 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
                 else
                   "success #{i}"
                 end
-              end, max_retries: 1, base_delay: 5)
+              end,
+              max_retries: 1,
+              base_delay: 5
+            )
           end)
         end)
 
@@ -707,7 +746,10 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
         ErrorHandling.retry_with_backoff(
           fn ->
             raise "always fails"
-          end, max_retries: 0, base_delay: 1)
+          end,
+          max_retries: 0,
+          base_delay: 1
+        )
 
       # Should fail immediately without any retries
       assert {:error, {:max_retries_exceeded, %RuntimeError{}}} = result
@@ -718,7 +760,11 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
         ErrorHandling.retry_with_backoff(
           fn ->
             raise "fail"
-          end, max_retries: 2, base_delay: 0, jitter: false)
+          end,
+          max_retries: 2,
+          base_delay: 0,
+          jitter: false
+        )
 
       # Should complete quickly but still retry
       assert {:error, {:max_retries_exceeded, %RuntimeError{}}} = result
@@ -730,7 +776,12 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
         ErrorHandling.retry_with_backoff(
           fn ->
             raise "fail"
-          end, max_retries: 1, base_delay: 10, max_delay: 1_000_000, jitter: false)
+          end,
+          max_retries: 1,
+          base_delay: 10,
+          max_delay: 1_000_000,
+          jitter: false
+        )
 
       assert {:error, {:max_retries_exceeded, %RuntimeError{}}} = result
     end
@@ -752,7 +803,10 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
           fn ->
             # Function returns error tuple instead of raising
             {:error, :database_unavailable}
-          end, max_retries: 1, base_delay: 1)
+          end,
+          max_retries: 1,
+          base_delay: 1
+        )
 
       # Should succeed since no exception was raised
       assert result == {:ok, {:error, :database_unavailable}}
@@ -763,7 +817,10 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
         ErrorHandling.retry_with_backoff(
           fn ->
             throw(:custom_error)
-          end, max_retries: 1, base_delay: 1)
+          end,
+          max_retries: 1,
+          base_delay: 1
+        )
 
       # Throw is not caught by rescue, so function should "succeed"
       # but throw will be caught by calling process
@@ -833,7 +890,10 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       ErrorHandling.retry_with_backoff(
         fn ->
           raise "test error"
-        end, max_retries: 2, base_delay: 5)
+        end,
+        max_retries: 2,
+        base_delay: 5
+      )
 
       # If we reach here without errors, telemetry integration is working
       assert true

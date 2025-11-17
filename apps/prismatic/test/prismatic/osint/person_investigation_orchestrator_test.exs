@@ -1,4 +1,4 @@
-defmodule Prismatic.Osint.Person_investigation_orchestratorTest do
+defmodule Prismatic.Osint.PersonInvestigationOrchestratortest do
   use ExUnit.Case, async: true
   doctest Prismatic.OSINT.PersonInvestigationOrchestrator
 

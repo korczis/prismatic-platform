@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Customer_discovery.Prospect_managerTest do
+defmodule PrismaticWeb.CustomerDiscovery.ProspectManagertest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.CustomerDiscovery.ProspectManager

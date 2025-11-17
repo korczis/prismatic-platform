@@ -1,4 +1,4 @@
-defmodule Prismatic.Ma.Entity_resolverTest do
+defmodule Prismatic.Ma.EntityResolvertest do
   use ExUnit.Case, async: true
   doctest Prismatic.MA.EntityResolver
 

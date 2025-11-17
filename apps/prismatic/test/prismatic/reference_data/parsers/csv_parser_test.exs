@@ -1,4 +1,4 @@
-defmodule Prismatic.Reference_data.Parsers.Csv_parserTest do
+defmodule Prismatic.ReferenceData.Parsers.CsvParsertest do
   use ExUnit.Case, async: true
   doctest Prismatic.ReferenceData.Parsers.CSVParser
 

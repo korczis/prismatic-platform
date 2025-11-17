@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Security.Ui_panel_validatorTest do
+defmodule PrismaticWeb.Security.UiPanelValidatorTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Security.UIPanelValidator

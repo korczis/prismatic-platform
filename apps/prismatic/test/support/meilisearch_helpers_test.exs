@@ -1,4 +1,4 @@
-defmodule Support.Meilisearch_helpersTest do
+defmodule Support.MeilisearchHelperstest do
   use ExUnit.Case, async: true
   doctest PrismaticTest.MeilisearchHelpers
 

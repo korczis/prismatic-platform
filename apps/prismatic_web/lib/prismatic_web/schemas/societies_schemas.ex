@@ -13,7 +13,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
   defmodule Society do
     @moduledoc "Society schema"
 
-    @spec schema() :: OpenApiSpex.Schema.t()
+    @spec schema() :: Schema.t()
     OpenApiSpex.schema(%{
       title: "Society",
       description: "An agent society for coordinated multi-agent operations",
@@ -74,7 +74,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
   defmodule SocietyMember do
     @moduledoc "Society member schema"
 
-    @spec schema() :: OpenApiSpex.Schema.t()
+    @spec schema() :: Schema.t()
     OpenApiSpex.schema(%{
       title: "SocietyMember",
       description: "An agent member of a society",
@@ -131,7 +131,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
   defmodule SocietyTask do
     @moduledoc "Society task schema"
 
-    @spec schema() :: OpenApiSpex.Schema.t()
+    @spec schema() :: Schema.t()
     OpenApiSpex.schema(%{
       title: "SocietyTask",
       description: "A task assigned to a society",
@@ -202,7 +202,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
   defmodule CreateSocietyRequest do
     @moduledoc "Create society request schema"
 
-    @spec schema() :: OpenApiSpex.Schema.t()
+    @spec schema() :: Schema.t()
     OpenApiSpex.schema(%{
       title: "CreateSocietyRequest",
       description: "Request body for creating a new society",
@@ -236,7 +236,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
   defmodule UpdateSocietyRequest do
     @moduledoc "Update society request schema"
 
-    @spec schema() :: OpenApiSpex.Schema.t()
+    @spec schema() :: Schema.t()
     OpenApiSpex.schema(%{
       title: "UpdateSocietyRequest",
       description: "Request body for updating a society",
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
   defmodule AddMemberRequest do
     @moduledoc "Add member request schema"
 
-    @spec schema() :: OpenApiSpex.Schema.t()
+    @spec schema() :: Schema.t()
     OpenApiSpex.schema(%{
       title: "AddMemberRequest",
       description: "Request body for adding a member to a society",
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
   defmodule StartInvestigationRequest do
     @moduledoc "Start investigation request schema"
 
-    @spec schema() :: OpenApiSpex.Schema.t()
+    @spec schema() :: Schema.t()
     OpenApiSpex.schema(%{
       title: "StartInvestigationRequest",
       description: "Request body for starting an investigation",
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
   defmodule SocietiesResponse do
     @moduledoc "Societies list response schema"
 
-    @spec schema() :: OpenApiSpex.Schema.t()
+    @spec schema() :: Schema.t()
     OpenApiSpex.schema(%{
       title: "SocietiesResponse",
       description: "Response containing a list of societies",
@@ -337,7 +337,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
   defmodule SocietyResponse do
     @moduledoc "Single society response schema"
 
-    @spec schema() :: OpenApiSpex.Schema.t()
+    @spec schema() :: Schema.t()
     OpenApiSpex.schema(%{
       title: "SocietyResponse",
       description: "Response containing a single society",
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
   defmodule MembersResponse do
     @moduledoc "Society members response schema"
 
-    @spec schema() :: OpenApiSpex.Schema.t()
+    @spec schema() :: Schema.t()
     OpenApiSpex.schema(%{
       title: "MembersResponse",
       description: "Response containing society members",
@@ -369,7 +369,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
   defmodule MemberResponse do
     @moduledoc "Single member response schema"
 
-    @spec schema() :: OpenApiSpex.Schema.t()
+    @spec schema() :: Schema.t()
     OpenApiSpex.schema(%{
       title: "MemberResponse",
       description: "Response containing a single society member",
@@ -384,7 +384,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
   defmodule TasksResponse do
     @moduledoc "Society tasks response schema"
 
-    @spec schema() :: OpenApiSpex.Schema.t()
+    @spec schema() :: Schema.t()
     OpenApiSpex.schema(%{
       title: "TasksResponse",
       description: "Response containing society tasks",
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
   defmodule InvestigationResponse do
     @moduledoc "Investigation response schema"
 
-    @spec schema() :: OpenApiSpex.Schema.t()
+    @spec schema() :: Schema.t()
     OpenApiSpex.schema(%{
       title: "InvestigationResponse",
       description: "Response containing investigation details",
@@ -415,7 +415,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
   defmodule RuntimeResponse do
     @moduledoc "Runtime status response schema"
 
-    @spec schema() :: OpenApiSpex.Schema.t()
+    @spec schema() :: Schema.t()
     OpenApiSpex.schema(%{
       title: "RuntimeResponse",
       description: "Response containing society runtime status",
@@ -440,7 +440,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
   defmodule ErrorResponse do
     @moduledoc "Error response schema"
 
-    @spec schema() :: OpenApiSpex.Schema.t()
+    @spec schema() :: Schema.t()
     OpenApiSpex.schema(%{
       title: "ErrorResponse",
       description: "Error response",

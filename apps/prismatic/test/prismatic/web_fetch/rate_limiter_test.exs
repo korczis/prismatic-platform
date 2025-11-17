@@ -1,4 +1,4 @@
-defmodule Prismatic.Web_fetch.Rate_limiterTest do
+defmodule Prismatic.WebFetch.RateLimitertest do
   use ExUnit.Case, async: true
   doctest Prismatic.WebFetch.RateLimiter
 

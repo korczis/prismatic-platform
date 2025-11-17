@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Auth.Token_blacklistTest do
+defmodule PrismaticWeb.Auth.TokenBlacklisttest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Auth.TokenBlacklist

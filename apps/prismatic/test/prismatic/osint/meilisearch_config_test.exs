@@ -1,4 +1,4 @@
-defmodule Prismatic.Osint.Meilisearch_configTest do
+defmodule Prismatic.Osint.MeilisearchConfigtest do
   use ExUnit.Case, async: true
   doctest Prismatic.OSINT.MeilisearchConfig
 

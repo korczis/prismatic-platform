@@ -200,7 +200,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.MissionAnalyzer do
       end
 
     # Adjust for number of domains
-    domain_multiplier = 1.0 + (length(domains) * 0.2)
+    domain_multiplier = 1.0 + length(domains) * 0.2
 
     # Adjust for risk
     risk_multiplier =

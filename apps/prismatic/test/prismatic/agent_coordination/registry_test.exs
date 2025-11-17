@@ -1,4 +1,4 @@
-defmodule Prismatic.Agent_coordination.RegistryTest do
+defmodule Prismatic.AgentCoordination.RegistryTest do
   use ExUnit.Case, async: true
   doctest Prismatic.AgentCoordination.Registry
 

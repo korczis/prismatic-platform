@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Security.Psychological_ops_validatorTest do
+defmodule PrismaticWeb.Security.PsychologicalOpsValidatortest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Security.PsychologicalOpsValidator

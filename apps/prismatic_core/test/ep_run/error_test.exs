@@ -1,4 +1,4 @@
-defmodule Ep_run.ErrorTest do
+defmodule EpRun.ErrorTest do
   use ExUnit.Case, async: true
   doctest EpRun.Error
 

@@ -1,4 +1,4 @@
-defmodule Prismatic_agentsTest do
+defmodule PrismaticAgentstestTest
   use ExUnit.Case, async: true
   doctest PrismaticAgents
 

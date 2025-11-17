@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Customer_discovery.Calendar_serviceTest do
+defmodule PrismaticWeb.CustomerDiscovery.CalendarServicetest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.CustomerDiscovery.CalendarService

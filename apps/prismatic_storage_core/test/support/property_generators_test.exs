@@ -1,4 +1,4 @@
-defmodule Support.Property_generatorsTest do
+defmodule Support.PropertyGeneratorsTest do
   use ExUnit.Case, async: true
   doctest PrismaticStorageCore.PropertyGenerators
 

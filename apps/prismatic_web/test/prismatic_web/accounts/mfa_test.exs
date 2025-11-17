@@ -1,4 +1,4 @@
-defmodule Prismatic_web.Accounts.MfaTest do
+defmodule PrismaticWeb.Accounts.MfaTest do
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Accounts.MFA

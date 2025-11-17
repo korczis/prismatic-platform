@@ -1,4 +1,4 @@
-defmodule Prismatic_meilisearch.IndexerTest do
+defmodule PrismaticMeilisearch.IndexerTest do
   use ExUnit.Case, async: true
   doctest PrismaticMeilisearch.Indexer
 

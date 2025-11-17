@@ -1,4 +1,4 @@
-defmodule Prismatic.Investigations.Mock_agentsTest do
+defmodule Prismatic.Investigations.MockAgentstest do
   use ExUnit.Case, async: true
   doctest Prismatic.Investigations.MockAgents
 

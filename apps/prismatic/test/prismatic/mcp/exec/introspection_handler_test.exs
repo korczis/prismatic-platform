@@ -1,4 +1,4 @@
-defmodule Prismatic.Mcp.Exec.Introspection_handlerTest do
+defmodule Prismatic.Mcp.Exec.IntrospectionHandlertest do
   use ExUnit.Case, async: true
   doctest Prismatic.MCP.Exec.IntrospectionHandler
 

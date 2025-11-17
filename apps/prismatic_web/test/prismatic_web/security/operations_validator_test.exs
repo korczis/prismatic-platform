@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Security.Operations_validatorTest do
+defmodule PrismaticWeb.Security.OperationsValidatortest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.Security.OperationsValidator

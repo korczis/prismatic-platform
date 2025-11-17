@@ -1,4 +1,4 @@
-defmodule Ep_run.EventTest do
+defmodule EpRun.EventTest do
   use ExUnit.Case, async: true
   doctest EpEvent.V1
 

@@ -1,4 +1,5 @@
-defmodule Prismatic_web.Customer_discovery.Linkedin_serviceTest do
+defmodule PrismaticWeb.CustomerDiscovery.LinkedinServicetest do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   doctest PrismaticWeb.CustomerDiscovery.LinkedInService

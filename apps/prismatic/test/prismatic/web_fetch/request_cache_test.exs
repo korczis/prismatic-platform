@@ -1,4 +1,4 @@
-defmodule Prismatic.Web_fetch.Request_cacheTest do
+defmodule Prismatic.WebFetch.RequestCachetest do
   use ExUnit.Case, async: true
   doctest Prismatic.WebFetch.RequestCache
 

@@ -1,4 +1,4 @@
-defmodule Support.Event_capture_helperTest do
+defmodule Support.EventCaptureHelpertest do
   use ExUnit.Case, async: true
   doctest Prismatic.Test.EventCaptureHelper
 

@@ -352,7 +352,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     present_count / length(fields)
   end
 
-  defp calculate_field_completeness(_data, fields) when is_list(fields) and length(fields) == 0 do
+  defp calculate_field_completeness(_data, fields) when is_list(fields) and fields == [] do
     # No fields required means 100% complete
     1.0
   end
