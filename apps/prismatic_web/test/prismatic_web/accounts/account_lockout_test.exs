@@ -1,6 +1,4 @@
 defmodule PrismaticWeb.Accounts.AccountLockoutTest do
-  doctest PrismaticWeb.Accounts.AccountLockout
-
   use PrismaticWeb.DataCase, async: true
 
   import PrismaticWeb.AccountsFixtures
@@ -10,6 +8,8 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
   alias PrismaticWeb.Accounts.AuditEvent
   alias PrismaticWeb.Accounts.User
   alias PrismaticWeb.Repo
+
+  doctest AccountLockout
 
   describe "record_failed_login/1" do
     test "increments failed login counter" do

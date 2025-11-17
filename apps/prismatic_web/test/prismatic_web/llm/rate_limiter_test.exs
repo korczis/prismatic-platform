@@ -1,8 +1,9 @@
 defmodule PrismaticWeb.LLM.RateLimiterTest do
   use ExUnit.Case, async: false
-  doctest PrismaticWeb.LLM.RateLimiter
 
   alias PrismaticWeb.LLM.RateLimiter
+
+  doctest RateLimiter
 
   setup do
     # Start rate limiter with test configuration

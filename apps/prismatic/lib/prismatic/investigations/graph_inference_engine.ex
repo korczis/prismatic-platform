@@ -96,7 +96,8 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
       {:ok, %{graph: %{...}, insights: [...], patterns_detected: [...]}}
   """
   @spec analyze_graph(map(), [map()], keyword()) :: {:ok, inference_result()} | {:error, term()}
-  def analyze_graph(unified_entities, relationships, opts \\ []) when is_map(unified_entities) and is_list(relationships) do
+  def analyze_graph(unified_entities, relationships, opts \\ [])
+      when is_map(unified_entities) and is_list(relationships) do
     community_detection = Keyword.get(opts, :community_detection, true)
     influence_analysis = Keyword.get(opts, :influence_analysis, true)
     anomaly_detection = Keyword.get(opts, :anomaly_detection, true)
@@ -113,11 +114,12 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
       inference_graph = build_inference_graph(unified_entities, relationships)
 
       # Perform various analyses
-      analyzed_graph = inference_graph
-      |> maybe_detect_communities(community_detection)
-      |> maybe_calculate_influence_scores(influence_analysis)
-      |> maybe_detect_anomalies(anomaly_detection)
-      |> maybe_perform_temporal_analysis(temporal_analysis, relationships)
+      analyzed_graph =
+        inference_graph
+        |> maybe_detect_communities(community_detection)
+        |> maybe_calculate_influence_scores(influence_analysis)
+        |> maybe_detect_anomalies(anomaly_detection)
+        |> maybe_perform_temporal_analysis(temporal_analysis, relationships)
 
       # Generate insights and recommendations
       insights = generate_insights(analyzed_graph)
@@ -128,11 +130,12 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
       investigation_score = calculate_investigation_score(analyzed_graph, insights, patterns)
 
       # Perform deep path analysis if requested
-      path_insights = if path_analysis do
-        perform_path_analysis(analyzed_graph)
-      else
-        []
-      end
+      path_insights =
+        if path_analysis do
+          perform_path_analysis(analyzed_graph)
+        else
+          []
+        end
 
       all_insights = insights ++ path_insights
 
@@ -168,7 +171,8 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
   - `{:ok, path_result}` with path details
   - `{:error, reason}` if no path exists
   """
-  @spec find_entity_path(inference_graph(), entity_id(), entity_id(), keyword()) :: {:ok, path_result()} | {:error, term()}
+  @spec find_entity_path(inference_graph(), entity_id(), entity_id(), keyword()) ::
+          {:ok, path_result()} | {:error, term()}
   def find_entity_path(graph, start_entity, end_entity, opts \\ []) do
     max_depth = Keyword.get(opts, :max_depth, 6)
     min_confidence = Keyword.get(opts, :min_confidence, 0.3)
@@ -178,12 +182,14 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
     else
       case a_star_pathfind(graph, start_entity, end_entity, max_depth, min_confidence) do
         {:ok, path, relationships, strength} ->
-          {:ok, %{
-            path: path,
-            relationships: relationships,
-            path_strength: strength,
-            confidence: calculate_path_confidence(relationships)
-          }}
+          {:ok,
+           %{
+             path: path,
+             relationships: relationships,
+             path_strength: strength,
+             confidence: calculate_path_confidence(relationships)
+           }}
+
         {:error, reason} ->
           {:error, reason}
       end
@@ -212,10 +218,11 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
     filtered_communities = filter_communities_by_size(communities, min_community_size)
 
     # Update nodes with community assignments
-    updated_nodes = Enum.into(graph.nodes, %{}, fn {node_id, node} ->
-      community_id = find_entity_community(node_id, filtered_communities)
-      {node_id, Map.put(node, :community_id, community_id)}
-    end)
+    updated_nodes =
+      Enum.into(graph.nodes, %{}, fn {node_id, node} ->
+        community_id = find_entity_community(node_id, filtered_communities)
+        {node_id, Map.put(node, :community_id, community_id)}
+      end)
 
     %{graph | nodes: updated_nodes, communities: filtered_communities}
   end
@@ -242,10 +249,11 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
     pagerank_scores = compute_pagerank(graph, damping_factor, max_iterations, tolerance)
 
     # Update nodes with PageRank scores
-    updated_nodes = Enum.into(graph.nodes, %{}, fn {node_id, node} ->
-      score = Map.get(pagerank_scores, node_id, 0.0)
-      {node_id, Map.put(node, :pagerank_score, score)}
-    end)
+    updated_nodes =
+      Enum.into(graph.nodes, %{}, fn {node_id, node} ->
+        score = Map.get(pagerank_scores, node_id, 0.0)
+        {node_id, Map.put(node, :pagerank_score, score)}
+      end)
 
     influence_scores = Map.merge(graph.influence_scores, pagerank_scores)
 
@@ -283,43 +291,48 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
     relationship_anomalies = detect_relationship_anomalies(graph)
 
     # Temporal anomalies (if temporal analysis enabled)
-    temporal_anomalies = if temporal_anomaly_detection do
-      detect_temporal_anomalies(graph)
-    else
-      []
-    end
+    temporal_anomalies =
+      if temporal_anomaly_detection do
+        detect_temporal_anomalies(graph)
+      else
+        []
+      end
 
-    anomalies ++ high_degree_anomalies ++ isolation_anomalies ++ relationship_anomalies ++ temporal_anomalies
+    anomalies ++
+      high_degree_anomalies ++ isolation_anomalies ++ relationship_anomalies ++ temporal_anomalies
   end
 
   # Private functions
 
   defp build_inference_graph(unified_entities, relationships) do
     # Convert unified entities to graph nodes
-    nodes = Enum.into(unified_entities, %{}, fn {entity_id, entity} ->
-      node = %{
-        id: entity_id,
-        type: entity.type,
-        attributes: entity.canonical_attributes,
-        in_degree: 0,
-        out_degree: 0,
-        pagerank_score: 0.0,
-        community_id: nil
-      }
-      {entity_id, node}
-    end)
+    nodes =
+      Enum.into(unified_entities, %{}, fn {entity_id, entity} ->
+        node = %{
+          id: entity_id,
+          type: entity.type,
+          attributes: entity.canonical_attributes,
+          in_degree: 0,
+          out_degree: 0,
+          pagerank_score: 0.0,
+          community_id: nil
+        }
+
+        {entity_id, node}
+      end)
 
     # Convert relationships to graph edges and calculate degrees
-    edges = Enum.map(relationships, fn rel ->
-      %{
-        from: rel.from_id || rel.from,
-        to: rel.to_id || rel.to,
-        type: rel.type,
-        weight: rel.confidence || 0.5,
-        confidence: rel.confidence || 0.5,
-        timestamp: rel.timestamp || DateTime.utc_now()
-      }
-    end)
+    edges =
+      Enum.map(relationships, fn rel ->
+        %{
+          from: rel.from_id || rel.from,
+          to: rel.to_id || rel.to,
+          type: rel.type,
+          weight: rel.confidence || 0.5,
+          confidence: rel.confidence || 0.5,
+          timestamp: rel.timestamp || DateTime.utc_now()
+        }
+      end)
 
     # Calculate node degrees
     updated_nodes = calculate_node_degrees(nodes, edges)
@@ -340,16 +353,18 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
   end
 
   defp calculate_node_degrees(nodes, edges) do
-    {in_degrees, out_degrees} = Enum.reduce(edges, {%{}, %{}}, fn edge, {in_acc, out_acc} ->
-      in_count = Map.get(in_acc, edge.to, 0) + 1
-      out_count = Map.get(out_acc, edge.from, 0) + 1
-      {Map.put(in_acc, edge.to, in_count), Map.put(out_acc, edge.from, out_count)}
-    end)
+    {in_degrees, out_degrees} =
+      Enum.reduce(edges, {%{}, %{}}, fn edge, {in_acc, out_acc} ->
+        in_count = Map.get(in_acc, edge.to, 0) + 1
+        out_count = Map.get(out_acc, edge.from, 0) + 1
+        {Map.put(in_acc, edge.to, in_count), Map.put(out_acc, edge.from, out_count)}
+      end)
 
     Enum.into(nodes, %{}, fn {node_id, node} ->
-      updated_node = node
-      |> Map.put(:in_degree, Map.get(in_degrees, node_id, 0))
-      |> Map.put(:out_degree, Map.get(out_degrees, node_id, 0))
+      updated_node =
+        node
+        |> Map.put(:in_degree, Map.get(in_degrees, node_id, 0))
+        |> Map.put(:out_degree, Map.get(out_degrees, node_id, 0))
 
       {node_id, updated_node}
     end)
@@ -363,7 +378,7 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
       0.0
     else
       # For directed graphs: density = m / (n * (n - 1))
-      (2 * m) / (n * (n - 1))
+      2 * m / (n * (n - 1))
     end
   end
 
@@ -377,9 +392,11 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
     anomalies = detect_anomalies(graph)
     %{graph | anomalies: anomalies}
   end
+
   defp maybe_detect_anomalies(graph, false), do: graph
 
   defp maybe_perform_temporal_analysis(graph, false, _relationships), do: graph
+
   defp maybe_perform_temporal_analysis(graph, true, relationships) do
     # Add temporal analysis results to metadata
     temporal_stats = analyze_temporal_patterns(relationships)
@@ -392,9 +409,10 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
     # In production, would use a more sophisticated graph library
 
     # Initialize each node as its own community
-    communities = Enum.into(graph.nodes, %{}, fn {node_id, _node} ->
-      {node_id, node_id}
-    end)
+    communities =
+      Enum.into(graph.nodes, %{}, fn {node_id, _node} ->
+        {node_id, node_id}
+      end)
 
     # Iteratively optimize modularity
     optimized_communities = optimize_modularity(graph, communities, resolution, 0, 10)
@@ -410,16 +428,23 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
       communities
     else
       # Try to improve each node's community assignment
-      improved_communities = Enum.reduce(graph.nodes, communities, fn {node_id, _node}, acc_communities ->
-        best_community = find_best_community(graph, node_id, acc_communities, resolution)
-        Map.put(acc_communities, node_id, best_community)
-      end)
+      improved_communities =
+        Enum.reduce(graph.nodes, communities, fn {node_id, _node}, acc_communities ->
+          best_community = find_best_community(graph, node_id, acc_communities, resolution)
+          Map.put(acc_communities, node_id, best_community)
+        end)
 
       if improved_communities == communities do
         # No improvement, stop
         communities
       else
-        optimize_modularity(graph, improved_communities, resolution, iteration + 1, max_iterations)
+        optimize_modularity(
+          graph,
+          improved_communities,
+          resolution,
+          iteration + 1,
+          max_iterations
+        )
       end
     end
   end
@@ -429,16 +454,18 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
     neighbors = get_node_neighbors(graph, node_id)
 
     # Consider moving to each neighbor's community
-    candidate_communities = neighbors
-    |> Enum.map(&Map.get(communities, &1))
-    |> Enum.uniq()
-    |> Enum.concat([current_community])
-    |> Enum.uniq()
+    candidate_communities =
+      neighbors
+      |> Enum.map(&Map.get(communities, &1))
+      |> Enum.uniq()
+      |> Enum.concat([current_community])
+      |> Enum.uniq()
 
     # Calculate modularity gain for each candidate
-    best_community = Enum.max_by(candidate_communities, fn candidate_community ->
-      calculate_modularity_gain(graph, node_id, candidate_community, communities, resolution)
-    end)
+    best_community =
+      Enum.max_by(candidate_communities, fn candidate_community ->
+        calculate_modularity_gain(graph, node_id, candidate_community, communities, resolution)
+      end)
 
     best_community || current_community
   end
@@ -452,7 +479,8 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
   defp calculate_modularity_gain(_graph, _node_id, community_id, _communities, _resolution) do
     # Simplified modularity calculation
     # In production, would implement proper modularity computation
-    :rand.uniform()  # Placeholder
+    # Placeholder
+    :rand.uniform()
   end
 
   defp filter_communities_by_size(communities, min_size) do
@@ -464,8 +492,8 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
 
   defp find_entity_community(entity_id, communities) do
     case Enum.find(communities, fn {_community_id, members} ->
-      entity_id in members
-    end) do
+           entity_id in members
+         end) do
       {community_id, _members} -> community_id
       nil -> "singleton_#{entity_id}"
     end
@@ -483,34 +511,60 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
       pagerank = Enum.into(nodes, %{}, &{&1, initial_value})
 
       # Iterative PageRank computation
-      compute_pagerank_iterations(graph, pagerank, damping_factor, tolerance, 0, max_iterations, n)
+      compute_pagerank_iterations(
+        graph,
+        pagerank,
+        damping_factor,
+        tolerance,
+        0,
+        max_iterations,
+        n
+      )
     end
   end
 
-  defp compute_pagerank_iterations(graph, pagerank, damping_factor, tolerance, iteration, max_iterations, n) do
+  defp compute_pagerank_iterations(
+         graph,
+         pagerank,
+         damping_factor,
+         tolerance,
+         iteration,
+         max_iterations,
+         n
+       ) do
     if iteration >= max_iterations do
       pagerank
     else
-      new_pagerank = Enum.into(pagerank, %{}, fn {node_id, _current_score} ->
-        # Calculate new PageRank value
-        incoming_score = calculate_incoming_pagerank(graph, node_id, pagerank, damping_factor)
-        base_score = (1.0 - damping_factor) / n
-        new_score = base_score + incoming_score
+      new_pagerank =
+        Enum.into(pagerank, %{}, fn {node_id, _current_score} ->
+          # Calculate new PageRank value
+          incoming_score = calculate_incoming_pagerank(graph, node_id, pagerank, damping_factor)
+          base_score = (1.0 - damping_factor) / n
+          new_score = base_score + incoming_score
 
-        {node_id, new_score}
-      end)
+          {node_id, new_score}
+        end)
 
       # Check for convergence
-      max_diff = Enum.map(pagerank, fn {node_id, old_score} ->
-        new_score = Map.get(new_pagerank, node_id, 0.0)
-        abs(new_score - old_score)
-      end)
-      |> Enum.max()
+      max_diff =
+        Enum.map(pagerank, fn {node_id, old_score} ->
+          new_score = Map.get(new_pagerank, node_id, 0.0)
+          abs(new_score - old_score)
+        end)
+        |> Enum.max()
 
       if max_diff < tolerance do
         new_pagerank
       else
-        compute_pagerank_iterations(graph, new_pagerank, damping_factor, tolerance, iteration + 1, max_iterations, n)
+        compute_pagerank_iterations(
+          graph,
+          new_pagerank,
+          damping_factor,
+          tolerance,
+          iteration + 1,
+          max_iterations,
+          n
+        )
       end
     end
   end
@@ -526,13 +580,14 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
       # Weight by edge confidence
       edge_weight = edge.confidence || 0.5
 
-      acc + (damping_factor * source_pagerank * edge_weight / max(source_out_degree, 1))
+      acc + damping_factor * source_pagerank * edge_weight / max(source_out_degree, 1)
     end)
   end
 
   defp a_star_pathfind(graph, start, goal, max_depth, min_confidence) do
     # A* pathfinding implementation
-    open_set = [{0, start, [start], []}]  # {f_score, node, path, edges}
+    # {f_score, node, path, edges}
+    open_set = [{0, start, [start], []}]
     closed_set = MapSet.new()
     g_scores = %{start => 0}
 
@@ -543,7 +598,15 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
     {:error, :no_path_found}
   end
 
-  defp a_star_search(graph, goal, [{_f_score, current, path, edges} | rest], closed_set, g_scores, max_depth, min_confidence) do
+  defp a_star_search(
+         graph,
+         goal,
+         [{_f_score, current, path, edges} | rest],
+         closed_set,
+         g_scores,
+         max_depth,
+         min_confidence
+       ) do
     if current == goal do
       strength = calculate_path_strength(edges)
       {:ok, path, edges, strength}
@@ -554,23 +617,32 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
         new_closed_set = MapSet.put(closed_set, current)
         neighbors = get_valid_neighbors(graph, current, min_confidence)
 
-        {new_open_set, new_g_scores} = Enum.reduce(neighbors, {rest, g_scores}, fn {neighbor, edge}, {open_acc, g_acc} ->
-          tentative_g = Map.get(g_acc, current, 0) + edge_cost(edge)
+        {new_open_set, new_g_scores} =
+          Enum.reduce(neighbors, {rest, g_scores}, fn {neighbor, edge}, {open_acc, g_acc} ->
+            tentative_g = Map.get(g_acc, current, 0) + edge_cost(edge)
 
-          if tentative_g < Map.get(g_acc, neighbor, :infinity) do
-            new_path = path ++ [neighbor]
-            new_edges = edges ++ [edge]
-            h_score = heuristic_distance(graph, neighbor, goal)
-            f_score = tentative_g + h_score
+            if tentative_g < Map.get(g_acc, neighbor, :infinity) do
+              new_path = path ++ [neighbor]
+              new_edges = edges ++ [edge]
+              h_score = heuristic_distance(graph, neighbor, goal)
+              f_score = tentative_g + h_score
 
-            new_item = {f_score, neighbor, new_path, new_edges}
-            {insert_sorted(open_acc, new_item), Map.put(g_acc, neighbor, tentative_g)}
-          else
-            {open_acc, g_acc}
-          end
-        end)
+              new_item = {f_score, neighbor, new_path, new_edges}
+              {insert_sorted(open_acc, new_item), Map.put(g_acc, neighbor, tentative_g)}
+            else
+              {open_acc, g_acc}
+            end
+          end)
 
-        a_star_search(graph, goal, new_open_set, new_closed_set, new_g_scores, max_depth, min_confidence)
+        a_star_search(
+          graph,
+          goal,
+          new_open_set,
+          new_closed_set,
+          new_g_scores,
+          max_depth,
+          min_confidence
+        )
       end
     end
   end
@@ -595,6 +667,7 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
 
   defp insert_sorted(list, item) do
     {f_score, _, _, _} = item
+
     case Enum.split_while(list, fn {existing_f, _, _, _} -> existing_f <= f_score end) do
       {before_items, after_items} -> before_items ++ [item] ++ after_items
     end
@@ -638,12 +711,14 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
   end
 
   defp generate_influence_insights(graph) do
-    top_entities = graph.influence_scores
-    |> Enum.sort_by(&elem(&1, 1), :desc)
-    |> Enum.take(5)
+    top_entities =
+      graph.influence_scores
+      |> Enum.sort_by(&elem(&1, 1), :desc)
+      |> Enum.take(5)
 
     Enum.map(top_entities, fn {entity_id, score} ->
       entity = Map.get(graph.nodes, entity_id)
+
       %{
         type: :high_influence_entity,
         entity_id: entity_id,
@@ -657,9 +732,10 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
   end
 
   defp generate_community_insights(graph) do
-    community_sizes = graph.communities
-    |> Enum.map(fn {community_id, members} -> {community_id, length(members)} end)
-    |> Enum.sort_by(&elem(&1, 1), :desc)
+    community_sizes =
+      graph.communities
+      |> Enum.map(fn {community_id, members} -> {community_id, length(members)} end)
+      |> Enum.sort_by(&elem(&1, 1), :desc)
 
     largest_communities = Enum.take(community_sizes, 3)
 
@@ -684,18 +760,20 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
     density_insight = %{
       type: :graph_density,
       density: metadata.density,
-      description: case metadata.density do
-        d when d > 0.5 -> "Very dense network with many interconnections"
-        d when d > 0.2 -> "Moderately connected network"
-        d when d > 0.05 -> "Sparse network with few connections"
-        _ -> "Very sparse network with isolated entities"
-      end,
+      description:
+        case metadata.density do
+          d when d > 0.5 -> "Very dense network with many interconnections"
+          d when d > 0.2 -> "Moderately connected network"
+          d when d > 0.05 -> "Sparse network with few connections"
+          _ -> "Very sparse network with isolated entities"
+        end,
       priority: if(metadata.density > 0.3, do: :high, else: :medium),
-      recommendation: case metadata.density do
-        d when d > 0.5 -> "Focus on key hubs to understand network structure"
-        d when d > 0.2 -> "Look for bridge entities connecting different clusters"
-        _ -> "Investigate why entities appear isolated"
-      end
+      recommendation:
+        case metadata.density do
+          d when d > 0.5 -> "Focus on key hubs to understand network structure"
+          d when d > 0.2 -> "Look for bridge entities connecting different clusters"
+          _ -> "Investigate why entities appear isolated"
+        end
     }
 
     [density_insight | insights]
@@ -720,21 +798,25 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
     recommendations = []
 
     # High-degree node recommendations
-    high_degree_nodes = graph.nodes
-    |> Enum.filter(fn {_id, node} -> (node.in_degree + node.out_degree) > 5 end)
-    |> Enum.map(&elem(&1, 0))
+    high_degree_nodes =
+      graph.nodes
+      |> Enum.filter(fn {_id, node} -> node.in_degree + node.out_degree > 5 end)
+      |> Enum.map(&elem(&1, 0))
 
-    high_degree_rec = if length(high_degree_nodes) > 0 do
-      [%{
-        type: :investigate_hubs,
-        entities: high_degree_nodes,
-        priority: :high,
-        description: "Investigate high-degree entities that may be central to the network",
-        action: "Deep dive into connections and activities of hub entities"
-      }]
-    else
-      []
-    end
+    high_degree_rec =
+      if length(high_degree_nodes) > 0 do
+        [
+          %{
+            type: :investigate_hubs,
+            entities: high_degree_nodes,
+            priority: :high,
+            description: "Investigate high-degree entities that may be central to the network",
+            action: "Deep dive into connections and activities of hub entities"
+          }
+        ]
+      else
+        []
+      end
 
     recommendations ++ high_degree_rec
   end
@@ -783,7 +865,7 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
   defp detect_star_patterns(graph) do
     # Find nodes with high degree centrality
     graph.nodes
-    |> Enum.filter(fn {_id, node} -> (node.in_degree + node.out_degree) >= 6 end)
+    |> Enum.filter(fn {_id, node} -> node.in_degree + node.out_degree >= 6 end)
     |> Enum.map(fn {entity_id, node} ->
       %{
         type: :star_pattern,
@@ -811,21 +893,22 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
     base_score = 0.0
 
     # Score based on graph metrics
-    structure_score = case graph.inference_metadata.density do
-      d when d > 0.5 -> 0.3
-      d when d > 0.2 -> 0.2
-      d when d > 0.05 -> 0.15
-      _ -> 0.1
-    end
+    structure_score =
+      case graph.inference_metadata.density do
+        d when d > 0.5 -> 0.3
+        d when d > 0.2 -> 0.2
+        d when d > 0.05 -> 0.15
+        _ -> 0.1
+      end
 
     # Score based on insights
-    insight_score = length(insights) * 0.05 |> min(0.3)
+    insight_score = (length(insights) * 0.05) |> min(0.3)
 
     # Score based on patterns
-    pattern_score = length(patterns) * 0.1 |> min(0.2)
+    pattern_score = (length(patterns) * 0.1) |> min(0.2)
 
     # Score based on anomalies
-    anomaly_score = length(graph.anomalies) * 0.15 |> min(0.2)
+    anomaly_score = (length(graph.anomalies) * 0.15) |> min(0.2)
 
     (base_score + structure_score + insight_score + pattern_score + anomaly_score)
     |> min(1.0)
@@ -834,39 +917,42 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
 
   defp perform_path_analysis(graph) do
     # Analyze important paths between high-influence entities
-    top_entities = graph.influence_scores
-    |> Enum.sort_by(&elem(&1, 1), :desc)
-    |> Enum.take(5)
-    |> Enum.map(&elem(&1, 0))
+    top_entities =
+      graph.influence_scores
+      |> Enum.sort_by(&elem(&1, 1), :desc)
+      |> Enum.take(5)
+      |> Enum.map(&elem(&1, 0))
 
     # Find paths between top entities
-    path_insights = for entity1 <- top_entities,
-                        entity2 <- top_entities,
-                        entity1 != entity2 do
-      case find_entity_path(graph, entity1, entity2, max_depth: 4) do
-        {:ok, path_result} ->
-          %{
-            type: :important_path,
-            from_entity: entity1,
-            to_entity: entity2,
-            path_length: length(path_result.path),
-            path_strength: path_result.path_strength,
-            description: "Important connection path between high-influence entities",
-            priority: :high
-          }
-        {:error, _reason} ->
-          nil
-      end
-    end
+    path_insights =
+      for entity1 <- top_entities,
+          entity2 <- top_entities,
+          entity1 != entity2 do
+        case find_entity_path(graph, entity1, entity2, max_depth: 4) do
+          {:ok, path_result} ->
+            %{
+              type: :important_path,
+              from_entity: entity1,
+              to_entity: entity2,
+              path_length: length(path_result.path),
+              path_strength: path_result.path_strength,
+              description: "Important connection path between high-influence entities",
+              priority: :high
+            }
 
-    Enum.filter(path_insights, & &1 != nil)
+          {:error, _reason} ->
+            nil
+        end
+      end
+
+    Enum.filter(path_insights, &(&1 != nil))
   end
 
   # Anomaly detection functions
 
   defp detect_high_degree_anomalies(graph, threshold) do
     graph.nodes
-    |> Enum.filter(fn {_id, node} -> (node.in_degree + node.out_degree) > threshold end)
+    |> Enum.filter(fn {_id, node} -> node.in_degree + node.out_degree > threshold end)
     |> Enum.map(fn {entity_id, node} ->
       %{
         type: :high_degree_anomaly,
@@ -887,15 +973,17 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
 
   defp detect_relationship_anomalies(graph) do
     # Detect unusual relationship patterns
-    relationship_counts = Enum.reduce(graph.edges, %{}, fn edge, acc ->
-      Map.update(acc, edge.type, 1, &(&1 + 1))
-    end)
+    relationship_counts =
+      Enum.reduce(graph.edges, %{}, fn edge, acc ->
+        Map.update(acc, edge.type, 1, &(&1 + 1))
+      end)
 
     total_edges = length(graph.edges)
 
     Enum.filter(relationship_counts, fn {rel_type, count} ->
       ratio = count / total_edges
-      ratio > 0.8  # More than 80% of relationships are the same type
+      # More than 80% of relationships are the same type
+      ratio > 0.8
     end)
     |> Enum.map(fn {rel_type, count} ->
       %{
@@ -939,15 +1027,17 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
       :insufficient_data
     else
       # Calculate intervals between relationships
-      intervals = timestamps
-      |> Enum.chunk_every(2, 1, :discard)
-      |> Enum.map(fn [t1, t2] -> DateTime.diff(t2, t1, :hour) end)
+      intervals =
+        timestamps
+        |> Enum.chunk_every(2, 1, :discard)
+        |> Enum.map(fn [t1, t2] -> DateTime.diff(t2, t1, :hour) end)
 
       avg_interval = Enum.sum(intervals) / length(intervals)
 
       cond do
         avg_interval < 24 -> :rapid_formation
-        avg_interval < 168 -> :moderate_formation  # Within a week
+        # Within a week
+        avg_interval < 168 -> :moderate_formation
         true -> :gradual_formation
       end
     end

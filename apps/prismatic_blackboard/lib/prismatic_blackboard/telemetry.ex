@@ -133,7 +133,7 @@ defmodule PrismaticBlackboard.Telemetry do
         Query.execute(query)
       end)
   """
-  @spec measure(event(), (() -> term()), metadata()) :: term()
+  @spec measure(event(), (-> term()), metadata()) :: term()
   def measure(event, fun, metadata \\ %{}) do
     start_time = System.monotonic_time(:nanosecond)
 
@@ -169,7 +169,8 @@ defmodule PrismaticBlackboard.Telemetry do
         Logger.info("Query executed", event: event, duration: measurements.duration)
       end)
   """
-  @spec attach_handler(handler_id(), [event()], handler_function(), term()) :: :ok | {:error, term()}
+  @spec attach_handler(handler_id(), [event()], handler_function(), term()) ::
+          :ok | {:error, term()}
   def attach_handler(handler_id, events, handler, config \\ nil) do
     :telemetry.attach_many(handler_id, events, handler, config)
   end
@@ -408,7 +409,13 @@ defmodule PrismaticBlackboard.Telemetry do
     sampling_rate = Keyword.get(opts, :sampling_rate, @default_sampling_rate)
 
     # Create ETS table for statistics
-    :ets.new(@stats_table, [:set, :named_table, :public, read_concurrency: true, write_concurrency: true])
+    :ets.new(@stats_table, [
+      :set,
+      :named_table,
+      :public,
+      read_concurrency: true,
+      write_concurrency: true
+    ])
 
     # Initialize counters
     :ets.insert(@stats_table, {:query_count, 0})

@@ -96,8 +96,15 @@ defmodule Prismatic.NanoPubSubBenchmarkTest do
       p99_latency_ms = p99_latency_us / 1000
 
       IO.puts("\n🚀 NanoPubSub Critical Priority:")
-      IO.puts("  Average latency: #{Float.round(avg_latency_us, 2)}μs (#{Float.round(avg_latency_ms, 3)}ms)")
-      IO.puts("  P99 latency: #{Float.round(p99_latency_us, 2)}μs (#{Float.round(p99_latency_ms, 3)}ms)")
+
+      IO.puts(
+        "  Average latency: #{Float.round(avg_latency_us, 2)}μs (#{Float.round(avg_latency_ms, 3)}ms)"
+      )
+
+      IO.puts(
+        "  P99 latency: #{Float.round(p99_latency_us, 2)}μs (#{Float.round(p99_latency_ms, 3)}ms)"
+      )
+
       IO.puts("  Min latency: #{Enum.min(measurements)}μs")
       IO.puts("  Max latency: #{Enum.max(measurements)}μs")
 
@@ -125,8 +132,15 @@ defmodule Prismatic.NanoPubSubBenchmarkTest do
       p95_latency_ms = p95_latency_us / 1000
 
       IO.puts("\n⚡ NanoPubSub Normal Priority:")
-      IO.puts("  Average latency: #{Float.round(avg_latency_us, 2)}μs (#{Float.round(avg_latency_ms, 3)}ms)")
-      IO.puts("  P95 latency: #{Float.round(p95_latency_us, 2)}μs (#{Float.round(p95_latency_ms, 3)}ms)")
+
+      IO.puts(
+        "  Average latency: #{Float.round(avg_latency_us, 2)}μs (#{Float.round(avg_latency_ms, 3)}ms)"
+      )
+
+      IO.puts(
+        "  P95 latency: #{Float.round(p95_latency_us, 2)}μs (#{Float.round(p95_latency_ms, 3)}ms)"
+      )
+
       IO.puts("  Min latency: #{Enum.min(measurements)}μs")
       IO.puts("  Max latency: #{Enum.max(measurements)}μs")
 
@@ -163,7 +177,11 @@ defmodule Prismatic.NanoPubSubBenchmarkTest do
 
       IO.puts("\n🎯 PERFORMANCE IMPROVEMENT ANALYSIS:")
       IO.puts("  Phoenix.PubSub average: #{Float.round(phoenix_avg_us / 1000, 2)}ms")
-      IO.puts("  NanoPubSub average: #{Float.round(nano_avg_us, 2)}μs (#{Float.round(nano_avg_us / 1000, 3)}ms)")
+
+      IO.puts(
+        "  NanoPubSub average: #{Float.round(nano_avg_us, 2)}μs (#{Float.round(nano_avg_us / 1000, 3)}ms)"
+      )
+
       IO.puts("  Improvement factor: #{Float.round(improvement_factor, 0)}× faster")
       IO.puts("")
 
@@ -204,7 +222,11 @@ defmodule Prismatic.NanoPubSubBenchmarkTest do
 
       IO.puts("\n📦 Large Payload Performance (zero-copy ETS):")
       IO.puts("  Payload size: ~#{byte_size(:erlang.term_to_binary(large_payload))} bytes")
-      IO.puts("  Average latency: #{Float.round(avg_latency_us, 2)}μs (#{Float.round(avg_latency_ms, 3)}ms)")
+
+      IO.puts(
+        "  Average latency: #{Float.round(avg_latency_us, 2)}μs (#{Float.round(avg_latency_ms, 3)}ms)"
+      )
+
       IO.puts("  Min latency: #{Enum.min(measurements)}μs")
       IO.puts("  Max latency: #{Enum.max(measurements)}μs")
 

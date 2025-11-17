@@ -711,7 +711,8 @@ defmodule Prismatic.Investigations.RunCoordinator do
           :run_coordinator,
           :investigation_ui,
           message,
-          :high  # Priority routing
+          # Priority routing
+          :high
         )
 
         # DirectChannel for agent coordination: <50μs
@@ -744,14 +745,15 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
   @spec broadcast_progress_update(state(), integer()) :: :ok
   defp broadcast_progress_update(state, completion_pct) do
-    message = {:progress_update,
-     %{
-       run_id: state.run_id,
-       phase: state.current_phase,
-       completion_pct: completion_pct,
-       agents_active: state.agents_active,
-       artifacts_collected: state.artifacts_collected
-     }}
+    message =
+      {:progress_update,
+       %{
+         run_id: state.run_id,
+         phase: state.current_phase,
+         completion_pct: completion_pct,
+         agents_active: state.agents_active,
+         artifacts_collected: state.artifacts_collected
+       }}
 
     # Intelligence Fusion Network: Dual-mode coordination
     if Prismatic.Config.FeatureFlags.intelligence_fusion_enabled?(state.run_id) do
@@ -762,7 +764,8 @@ defmodule Prismatic.Investigations.RunCoordinator do
           :run_coordinator,
           :investigation_ui,
           message,
-          :normal  # Progress updates are normal priority
+          # Progress updates are normal priority
+          :normal
         )
       end)
 
@@ -783,12 +786,13 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
   @spec broadcast_artifact_received(state(), String.t()) :: :ok
   defp broadcast_artifact_received(state, agent_id) do
-    message = {:artifact_received,
-     %{
-       run_id: state.run_id,
-       agent_id: agent_id,
-       artifacts_collected: state.artifacts_collected
-     }}
+    message =
+      {:artifact_received,
+       %{
+         run_id: state.run_id,
+         agent_id: agent_id,
+         artifacts_collected: state.artifacts_collected
+       }}
 
     # Intelligence Fusion Network: Dual-mode coordination
     if Prismatic.Config.FeatureFlags.intelligence_fusion_enabled?(state.run_id) do
@@ -799,7 +803,8 @@ defmodule Prismatic.Investigations.RunCoordinator do
           :run_coordinator,
           :investigation_ui,
           message,
-          :normal  # Artifact notifications are normal priority
+          # Artifact notifications are normal priority
+          :normal
         )
 
         # DirectChannel for agent-to-agent coordination: <50μs
@@ -826,12 +831,13 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
   @spec broadcast_run_completed(state()) :: :ok
   defp broadcast_run_completed(state) do
-    run_message = {:run_completed,
-     %{
-       run_id: state.run_id,
-       agents_completed: state.agents_completed,
-       artifacts_collected: state.artifacts_collected
-     }}
+    run_message =
+      {:run_completed,
+       %{
+         run_id: state.run_id,
+         agents_completed: state.agents_completed,
+         artifacts_collected: state.artifacts_collected
+       }}
 
     global_message = {:run_completed, state.run_id}
 
@@ -844,7 +850,8 @@ defmodule Prismatic.Investigations.RunCoordinator do
           :run_coordinator,
           :investigation_ui,
           run_message,
-          :high  # Run completion is high priority
+          # Run completion is high priority
+          :high
         )
 
         # DirectChannel for agent coordination: <50μs
@@ -858,7 +865,8 @@ defmodule Prismatic.Investigations.RunCoordinator do
           :run_coordinator,
           :dashboard_ui,
           global_message,
-          :high  # Global updates are high priority
+          # Global updates are high priority
+          :high
         )
       end)
 
@@ -897,7 +905,8 @@ defmodule Prismatic.Investigations.RunCoordinator do
           :run_coordinator,
           :investigation_ui,
           run_message,
-          :critical  # Run failure is critical priority
+          # Run failure is critical priority
+          :critical
         )
 
         # DirectChannel for agent coordination: <50μs
@@ -911,11 +920,14 @@ defmodule Prismatic.Investigations.RunCoordinator do
           :run_coordinator,
           :dashboard_ui,
           global_message,
-          :critical  # Error notifications are critical priority
+          # Error notifications are critical priority
+          :critical
         )
       end)
 
-      Logger.error("Intelligence Fusion: Run failed via NanoPubSub - #{state.run_id}: #{error_message}")
+      Logger.error(
+        "Intelligence Fusion: Run failed via NanoPubSub - #{state.run_id}: #{error_message}"
+      )
     else
       # Legacy PubSub fallback (dual-mode safety)
       Phoenix.PubSub.broadcast(
@@ -1043,7 +1055,10 @@ defmodule Prismatic.Investigations.RunCoordinator do
             })
 
             # Broadcast phase failure to LiveView
-            broadcast_phase_event(run_id, phase, :phase_failed, %{case_id: case_record.id, error: reason})
+            broadcast_phase_event(run_id, phase, :phase_failed, %{
+              case_id: case_record.id,
+              error: reason
+            })
 
             # Fail the run
             via = via_tuple(run_id)
@@ -1061,7 +1076,10 @@ defmodule Prismatic.Investigations.RunCoordinator do
           Logger.error("Phase #{phase} execution crashed for run: #{run_id}: #{inspect(error)}")
 
           # Broadcast crash to LiveView
-          broadcast_phase_event(run_id, phase, :phase_crashed, %{case_id: case_record.id, error: error})
+          broadcast_phase_event(run_id, phase, :phase_crashed, %{
+            case_id: case_record.id,
+            error: error
+          })
 
           via = via_tuple(run_id)
 
@@ -1212,15 +1230,18 @@ defmodule Prismatic.Investigations.RunCoordinator do
   @spec broadcast_phase_event(run_id(), phase(), atom(), map()) :: :ok
   defp broadcast_phase_event(run_id, phase, event_type, extra_data \\ %{}) do
     case_message = {event_type, Map.merge(%{run_id: run_id, phase: phase}, extra_data)}
-    run_message = {event_type, %{run_id: run_id, phase: phase} |> Map.merge(Map.drop(extra_data, [:case_id]))}
+
+    run_message =
+      {event_type, %{run_id: run_id, phase: phase} |> Map.merge(Map.drop(extra_data, [:case_id]))}
 
     # Determine priority based on event type
-    priority = case event_type do
-      :phase_started -> :normal
-      :phase_completed -> :high
-      :phase_failed -> :critical
-      :phase_crashed -> :critical
-    end
+    priority =
+      case event_type do
+        :phase_started -> :normal
+        :phase_completed -> :high
+        :phase_failed -> :critical
+        :phase_crashed -> :critical
+      end
 
     # Intelligence Fusion Network: Dual-mode coordination
     if Prismatic.Config.FeatureFlags.intelligence_fusion_enabled?(run_id) do

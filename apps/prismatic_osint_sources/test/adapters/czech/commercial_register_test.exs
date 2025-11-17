@@ -128,7 +128,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
       }
 
       assert CommercialRegister.calculate_confidence(company_with_ico) >
-             CommercialRegister.calculate_confidence(company_basic)
+               CommercialRegister.calculate_confidence(company_basic)
+
       assert CommercialRegister.calculate_confidence(company_with_ico) <= 1.0
       assert CommercialRegister.calculate_confidence(company_basic) >= 0.0
     end
@@ -138,7 +139,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
       invalid_ico = %{ico: "123", legal_form: "s.r.o."}
 
       assert CommercialRegister.calculate_confidence(valid_ico) >
-             CommercialRegister.calculate_confidence(invalid_ico)
+               CommercialRegister.calculate_confidence(invalid_ico)
     end
   end
 
@@ -181,22 +182,31 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
   describe "date parsing edge cases" do
     test "handles various date formats" do
       # European format
-      assert ~D[2024-03-15] == CommercialRegister.try_parse_date_parts(
-        ~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/,
-        "15", "3", "2024"
-      )
+      assert ~D[2024-03-15] ==
+               CommercialRegister.try_parse_date_parts(
+                 ~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/,
+                 "15",
+                 "3",
+                 "2024"
+               )
 
       # ISO format
-      assert ~D[2024-03-15] == CommercialRegister.try_parse_date_parts(
-        ~r/(\d{4})-(\d{1,2})-(\d{1,2})/,
-        "2024", "3", "15"
-      )
+      assert ~D[2024-03-15] ==
+               CommercialRegister.try_parse_date_parts(
+                 ~r/(\d{4})-(\d{1,2})-(\d{1,2})/,
+                 "2024",
+                 "3",
+                 "15"
+               )
 
       # Invalid date
-      assert nil == CommercialRegister.try_parse_date_parts(
-        ~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/,
-        "32", "13", "2024"
-      )
+      assert nil ==
+               CommercialRegister.try_parse_date_parts(
+                 ~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/,
+                 "32",
+                 "13",
+                 "2024"
+               )
     end
   end
 

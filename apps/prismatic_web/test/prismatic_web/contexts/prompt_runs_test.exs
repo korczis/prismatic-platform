@@ -1,12 +1,12 @@
 defmodule PrismaticWeb.Contexts.PromptRunsTest do
-  doctest PrismaticWeb.Contexts.PromptRuns
-
   use PrismaticWeb.DataCase
 
   alias PrismaticWeb.Contexts.PromptRuns
   alias PrismaticWeb.Contexts.Prompts
   alias PrismaticWeb.Schemas.Prompt
   alias PrismaticWeb.Schemas.PromptRun
+
+  doctest PromptRuns
 
   setup do
     {:ok, prompt} =

@@ -490,7 +490,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   end
 
   defp format_representatives(entity) do
-    reps = get_in(entity, ["statutarniOrgany"]) || get_in(entity, ["statutarniOrgan", "clenove"]) || []
+    reps =
+      get_in(entity, ["statutarniOrgany"]) || get_in(entity, ["statutarniOrgan", "clenove"]) || []
 
     Enum.map(reps, fn rep ->
       %{

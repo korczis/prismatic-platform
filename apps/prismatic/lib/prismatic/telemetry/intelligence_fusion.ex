@@ -29,9 +29,12 @@ defmodule Prismatic.Telemetry.IntelligenceFusion do
 
   require Logger
 
-  @sla_latency_threshold 1000  # 1ms in microseconds
-  @sla_error_rate_threshold 0.05  # 5%
-  @sla_violation_window 60_000  # 60 seconds
+  # 1ms in microseconds
+  @sla_latency_threshold 1000
+  # 5%
+  @sla_error_rate_threshold 0.05
+  # 60 seconds
+  @sla_violation_window 60_000
 
   @doc """
   Track coordination latency and validate SLA compliance.
@@ -64,7 +67,9 @@ defmodule Prismatic.Telemetry.IntelligenceFusion do
 
       # SLA violation detection
       if latency > @sla_latency_threshold do
-        Logger.warning("Intelligence Fusion SLA violation: #{latency}μs > #{@sla_latency_threshold}μs")
+        Logger.warning(
+          "Intelligence Fusion SLA violation: #{latency}μs > #{@sla_latency_threshold}μs"
+        )
 
         :telemetry.execute(
           [:intelligence_fusion, :sla_violation],
@@ -113,17 +118,23 @@ defmodule Prismatic.Telemetry.IntelligenceFusion do
     # Get metrics from last 60 seconds
     window_start = System.system_time(:millisecond) - @sla_violation_window
 
-    success_metrics = get_telemetry_metrics([:intelligence_fusion, :coordination, :success], window_start)
-    error_metrics = get_telemetry_metrics([:intelligence_fusion, :coordination, :error], window_start)
+    success_metrics =
+      get_telemetry_metrics([:intelligence_fusion, :coordination, :success], window_start)
+
+    error_metrics =
+      get_telemetry_metrics([:intelligence_fusion, :coordination, :error], window_start)
+
     sla_violations = get_telemetry_metrics([:intelligence_fusion, :sla_violation], window_start)
 
     total_operations = success_metrics.count + error_metrics.count
     avg_latency = if total_operations > 0, do: success_metrics.avg_latency, else: 0
     error_rate = if total_operations > 0, do: error_metrics.count / total_operations, else: 0.0
-    throughput = total_operations / 60  # operations per second
+    # operations per second
+    throughput = total_operations / 60
 
     # Calculate improvement factor (assuming baseline 50-100ms)
-    baseline_latency = 75_000  # 75ms in microseconds
+    # 75ms in microseconds
+    baseline_latency = 75_000
     improvement_factor = if avg_latency > 0, do: round(baseline_latency / avg_latency), else: 0
 
     # Resource utilization (placeholder - would integrate with system metrics)
@@ -218,7 +229,8 @@ defmodule Prismatic.Telemetry.IntelligenceFusion do
     # For now, return mock data based on ETS or other storage
     %{
       count: :rand.uniform(100),
-      avg_latency: :rand.uniform(2000),  # microseconds
+      # microseconds
+      avg_latency: :rand.uniform(2000),
       total_latency: :rand.uniform(200_000)
     }
   end
@@ -226,7 +238,8 @@ defmodule Prismatic.Telemetry.IntelligenceFusion do
   defp get_resource_utilization do
     # Placeholder for actual resource monitoring integration
     # Would integrate with :observer or external monitoring
-    :rand.uniform(40) + 50  # 50-90% range
+    # 50-90% range
+    :rand.uniform(40) + 50
   end
 
   defp check_sla_violation_threshold do
@@ -234,10 +247,14 @@ defmodule Prismatic.Telemetry.IntelligenceFusion do
 
     cond do
       current_metrics.sla_violations > 10 ->
-        trigger_emergency_rollback("SLA violations exceeded threshold: #{current_metrics.sla_violations}")
+        trigger_emergency_rollback(
+          "SLA violations exceeded threshold: #{current_metrics.sla_violations}"
+        )
 
       current_metrics.error_rate > @sla_error_rate_threshold ->
-        trigger_emergency_rollback("Error rate exceeded threshold: #{current_metrics.error_rate * 100}%")
+        trigger_emergency_rollback(
+          "Error rate exceeded threshold: #{current_metrics.error_rate * 100}%"
+        )
 
       current_metrics.avg_latency > @sla_latency_threshold * 2 ->
         trigger_emergency_rollback("Latency critically high: #{current_metrics.avg_latency}μs")
@@ -286,13 +303,16 @@ defmodule Prismatic.Telemetry.IntelligenceFusion do
       end
 
       # Log performance summary every check
-      Logger.info("Intelligence Fusion Performance: " <>
-        "#{metrics.avg_latency}μs avg, " <>
-        "#{metrics.throughput} ops/s, " <>
-        "#{metrics.error_rate * 100}% error rate, " <>
-        "#{metrics.improvement_factor}× improvement")
+      Logger.info(
+        "Intelligence Fusion Performance: " <>
+          "#{metrics.avg_latency}μs avg, " <>
+          "#{metrics.throughput} ops/s, " <>
+          "#{metrics.error_rate * 100}% error rate, " <>
+          "#{metrics.improvement_factor}× improvement"
+      )
 
-      {:noreply, %{state | violations: metrics.sla_violations, last_check: System.system_time(:second)}}
+      {:noreply,
+       %{state | violations: metrics.sla_violations, last_check: System.system_time(:second)}}
     end
   end
 end

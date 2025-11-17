@@ -92,37 +92,41 @@ defmodule PrismaticBlackboard.Query.Language do
   def execute(blackboard_pid, query, opts \\ []) do
     start_time = System.monotonic_time(:nanosecond)
 
-    Telemetry.measure([:blackboard, :query, :execute], fn ->
-      with {:ok, compiled_query} <- compile_query(query),
-           {:ok, optimized_query} <- optimize_query(compiled_query, opts),
-           {:ok, execution_plan} <- create_execution_plan(optimized_query),
-           {:ok, raw_results} <- execute_plan(blackboard_pid, execution_plan, opts) do
+    Telemetry.measure(
+      [:blackboard, :query, :execute],
+      fn ->
+        with {:ok, compiled_query} <- compile_query(query),
+             {:ok, optimized_query} <- optimize_query(compiled_query, opts),
+             {:ok, execution_plan} <- create_execution_plan(optimized_query),
+             {:ok, raw_results} <- execute_plan(blackboard_pid, execution_plan, opts) do
+          end_time = System.monotonic_time(:nanosecond)
+          # Convert to milliseconds
+          execution_time = div(end_time - start_time, 1_000_000)
 
-        end_time = System.monotonic_time(:nanosecond)
-        execution_time = div(end_time - start_time, 1_000_000)  # Convert to milliseconds
+          result = %{
+            frames: raw_results.frames,
+            total_count: raw_results.total_count,
+            execution_time_ms: execution_time,
+            memory_tiers_queried: raw_results.memory_tiers,
+            query_stats: raw_results.stats,
+            aggregations: raw_results.aggregations || %{}
+          }
 
-        result = %{
-          frames: raw_results.frames,
-          total_count: raw_results.total_count,
-          execution_time_ms: execution_time,
-          memory_tiers_queried: raw_results.memory_tiers,
-          query_stats: raw_results.stats,
-          aggregations: raw_results.aggregations || %{}
-        }
+          Logger.debug("Query executed successfully",
+            execution_time_ms: execution_time,
+            result_count: length(raw_results.frames),
+            memory_tiers: raw_results.memory_tiers
+          )
 
-        Logger.debug("Query executed successfully",
-          execution_time_ms: execution_time,
-          result_count: length(raw_results.frames),
-          memory_tiers: raw_results.memory_tiers
-        )
-
-        {:ok, result}
-      else
-        {:error, reason} ->
-          Logger.error("Query execution failed", reason: inspect(reason))
-          {:error, reason}
-      end
-    end, %{query_type: get_query_type(query)})
+          {:ok, result}
+        else
+          {:error, reason} ->
+            Logger.error("Query execution failed", reason: inspect(reason))
+            {:error, reason}
+        end
+      end,
+      %{query_type: get_query_type(query)}
+    )
   end
 
   @doc """
@@ -177,7 +181,6 @@ defmodule PrismaticBlackboard.Query.Language do
     with {:ok, compiled_query} <- compile_query(query),
          {:ok, optimized_query} <- optimize_query(compiled_query, opts),
          {:ok, execution_plan} <- create_execution_plan(optimized_query) do
-
       explanation = %{
         original_query: compiled_query,
         optimized_query: optimized_query,
@@ -204,7 +207,7 @@ defmodule PrismaticBlackboard.Query.Language do
   """
   @spec get_query_stats(pid(), keyword()) :: {:ok, map()}
   def get_query_stats(blackboard_pid, opts \\ []) do
-    timeframe = Keyword.get(opts, :timeframe, [hours: 24])
+    timeframe = Keyword.get(opts, :timeframe, hours: 24)
 
     stats = %{
       total_queries: get_query_count(timeframe),
@@ -250,10 +253,17 @@ defmodule PrismaticBlackboard.Query.Language do
   defp compile_mongodb_syntax(query) when is_map(query) do
     Enum.reduce(query, %{conditions: [], logical_ops: []}, fn {key, value}, acc ->
       case key do
-        "$and" -> Map.update!(acc, :logical_ops, &[{:and, compile_conditions(value)} | &1])
-        "$or" -> Map.update!(acc, :logical_ops, &[{:or, compile_conditions(value)} | &1])
-        "$not" -> Map.update!(acc, :logical_ops, &[{:not, compile_conditions(value)} | &1])
-        field when is_binary(field) -> Map.update!(acc, :conditions, &[compile_field_condition(field, value) | &1])
+        "$and" ->
+          Map.update!(acc, :logical_ops, &[{:and, compile_conditions(value)} | &1])
+
+        "$or" ->
+          Map.update!(acc, :logical_ops, &[{:or, compile_conditions(value)} | &1])
+
+        "$not" ->
+          Map.update!(acc, :logical_ops, &[{:not, compile_conditions(value)} | &1])
+
+        field when is_binary(field) ->
+          Map.update!(acc, :conditions, &[compile_field_condition(field, value) | &1])
       end
     end)
   end
@@ -264,20 +274,21 @@ defmodule PrismaticBlackboard.Query.Language do
 
   defp compile_field_condition(field, value) when is_map(value) do
     Enum.map(value, fn {operator, operand} ->
-      compiled_op = case operator do
-        "$eq" -> :eq
-        "$ne" -> :ne
-        "$gt" -> :gt
-        "$gte" -> :gte
-        "$lt" -> :lt
-        "$lte" -> :lte
-        "$in" -> :in
-        "$nin" -> :nin
-        "$regex" -> :regex
-        "$exists" -> :exists
-        "$size" -> :size
-        _ -> operator
-      end
+      compiled_op =
+        case operator do
+          "$eq" -> :eq
+          "$ne" -> :ne
+          "$gt" -> :gt
+          "$gte" -> :gte
+          "$lt" -> :lt
+          "$lte" -> :lte
+          "$in" -> :in
+          "$nin" -> :nin
+          "$regex" -> :regex
+          "$exists" -> :exists
+          "$size" -> :size
+          _ -> operator
+        end
 
       {field, compiled_op, operand}
     end)
@@ -304,14 +315,16 @@ defmodule PrismaticBlackboard.Query.Language do
 
   defp estimate_condition_complexity(conditions) do
     Enum.reduce(conditions, 0, fn condition, acc ->
-      complexity = case condition do
-        {_field, :eq, _value} -> 0.1
-        {_field, op, _value} when op in [:gt, :lt, :gte, :lte] -> 0.2
-        {_field, :in, values} when is_list(values) -> length(values) * 0.05
-        {_field, :regex, _pattern} -> 0.8
-        {_field, :exists, _} -> 0.1
-        _ -> 0.3
-      end
+      complexity =
+        case condition do
+          {_field, :eq, _value} -> 0.1
+          {_field, op, _value} when op in [:gt, :lt, :gte, :lte] -> 0.2
+          {_field, :in, values} when is_list(values) -> length(values) * 0.05
+          {_field, :regex, _pattern} -> 0.8
+          {_field, :exists, _} -> 0.1
+          _ -> 0.3
+        end
+
       acc + complexity
     end)
   end
@@ -319,6 +332,7 @@ defmodule PrismaticBlackboard.Query.Language do
   defp estimate_aggregation_complexity(aggregations) when is_map(aggregations) do
     map_size(aggregations) * 0.5
   end
+
   defp estimate_aggregation_complexity(_), do: 0
 
   defp extract_memory_tiers(execution_plan) do
@@ -333,23 +347,26 @@ defmodule PrismaticBlackboard.Query.Language do
   defp generate_performance_hints(execution_plan) do
     hints = []
 
-    hints = if length(execution_plan.memory_tiers || []) > 2 do
-      ["Consider adding memory tier filters to reduce scan scope" | hints]
-    else
-      hints
-    end
+    hints =
+      if length(execution_plan.memory_tiers || []) > 2 do
+        ["Consider adding memory tier filters to reduce scan scope" | hints]
+      else
+        hints
+      end
 
-    hints = if has_regex_conditions?(execution_plan.conditions || []) do
-      ["Regex conditions can be slow, consider using exact matches or indexes" | hints]
-    else
-      hints
-    end
+    hints =
+      if has_regex_conditions?(execution_plan.conditions || []) do
+        ["Regex conditions can be slow, consider using exact matches or indexes" | hints]
+      else
+        hints
+      end
 
-    hints = if has_large_in_conditions?(execution_plan.conditions || []) do
-      ["Large IN conditions can be slow, consider breaking into smaller queries" | hints]
-    else
-      hints
-    end
+    hints =
+      if has_large_in_conditions?(execution_plan.conditions || []) do
+        ["Large IN conditions can be slow, consider breaking into smaller queries" | hints]
+      else
+        hints
+      end
 
     hints
   end
@@ -376,6 +393,7 @@ defmodule PrismaticBlackboard.Query.Language do
       true -> :simple_filter
     end
   end
+
   defp get_query_type(_), do: :unknown
 
   # Placeholder stats functions - would integrate with telemetry

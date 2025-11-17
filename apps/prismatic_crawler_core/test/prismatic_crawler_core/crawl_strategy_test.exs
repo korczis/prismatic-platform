@@ -41,8 +41,10 @@ defmodule PrismaticCrawlerCore.CrawlStrategyTest do
     test "uses default options when none provided" do
       urls = ["https://example.com"]
       assert {:ok, state} = CrawlStrategy.breadth_first_crawl(urls)
-      assert state.depth_limit == 3  # default
-      assert state.max_urls == 100   # default
+      # default
+      assert state.depth_limit == 3
+      # default
+      assert state.max_urls == 100
     end
 
     test "handles multiple start URLs" do
@@ -58,11 +60,12 @@ defmodule PrismaticCrawlerCore.CrawlStrategyTest do
       custom_extractor = fn _content -> ["https://custom-link.com"] end
       urls = ["https://example.com"]
 
-      assert {:ok, state} = CrawlStrategy.breadth_first_crawl(
-        urls,
-        depth_limit: 1,
-        extract_links: custom_extractor
-      )
+      assert {:ok, state} =
+               CrawlStrategy.breadth_first_crawl(
+                 urls,
+                 depth_limit: 1,
+                 extract_links: custom_extractor
+               )
 
       assert state.extract_links == custom_extractor
     end
@@ -123,18 +126,21 @@ defmodule PrismaticCrawlerCore.CrawlStrategyTest do
     test "uses default configuration" do
       urls = ["https://example.com"]
       assert {:ok, state} = CrawlStrategy.depth_first_crawl(urls)
-      assert state.depth_limit == 3  # default
-      assert state.max_urls == 100   # default
+      # default
+      assert state.depth_limit == 3
+      # default
+      assert state.max_urls == 100
     end
 
     test "custom extract_links function integration" do
       custom_extractor = fn _content -> ["https://deep-link.com"] end
       urls = ["https://example.com"]
 
-      assert {:ok, state} = CrawlStrategy.depth_first_crawl(
-        urls,
-        extract_links: custom_extractor
-      )
+      assert {:ok, state} =
+               CrawlStrategy.depth_first_crawl(
+                 urls,
+                 extract_links: custom_extractor
+               )
 
       assert state.extract_links == custom_extractor
     end
@@ -145,17 +151,20 @@ defmodule PrismaticCrawlerCore.CrawlStrategyTest do
 
       # DFS should process from the stack (LIFO behavior)
       assert MapSet.size(state.visited) >= 1
-      assert state.stack != nil or state.visited != nil  # Either stack exists or processing completed
+      # Either stack exists or processing completed
+      assert state.stack != nil or state.visited != nil
     end
   end
 
   describe "adaptive_crawl/2" do
     test "selects breadth-first for person network investigation" do
       urls = ["https://linkedin.com/in/person"]
-      assert {:ok, state} = CrawlStrategy.adaptive_crawl(
-        urls,
-        investigation_type: :person_network
-      )
+
+      assert {:ok, state} =
+               CrawlStrategy.adaptive_crawl(
+                 urls,
+                 investigation_type: :person_network
+               )
 
       assert state.strategy_used == :breadth_first
       assert MapSet.member?(state.visited, "https://linkedin.com/in/person")
@@ -163,50 +172,60 @@ defmodule PrismaticCrawlerCore.CrawlStrategyTest do
 
     test "selects breadth-first for company relationships" do
       urls = ["https://example.com/company"]
-      assert {:ok, state} = CrawlStrategy.adaptive_crawl(
-        urls,
-        investigation_type: :company_relationships
-      )
+
+      assert {:ok, state} =
+               CrawlStrategy.adaptive_crawl(
+                 urls,
+                 investigation_type: :company_relationships
+               )
 
       assert state.strategy_used == :breadth_first
     end
 
     test "selects breadth-first for social mapping" do
       urls = ["https://facebook.com/profile"]
-      assert {:ok, state} = CrawlStrategy.adaptive_crawl(
-        urls,
-        investigation_type: :social_mapping
-      )
+
+      assert {:ok, state} =
+               CrawlStrategy.adaptive_crawl(
+                 urls,
+                 investigation_type: :social_mapping
+               )
 
       assert state.strategy_used == :breadth_first
     end
 
     test "selects depth-first for person tracking" do
       urls = ["https://example.com/person/123"]
-      assert {:ok, state} = CrawlStrategy.adaptive_crawl(
-        urls,
-        investigation_type: :person_tracking
-      )
+
+      assert {:ok, state} =
+               CrawlStrategy.adaptive_crawl(
+                 urls,
+                 investigation_type: :person_tracking
+               )
 
       assert state.strategy_used == :depth_first
     end
 
     test "selects depth-first for document trail" do
       urls = ["https://documents.com/trail"]
-      assert {:ok, state} = CrawlStrategy.adaptive_crawl(
-        urls,
-        investigation_type: :document_trail
-      )
+
+      assert {:ok, state} =
+               CrawlStrategy.adaptive_crawl(
+                 urls,
+                 investigation_type: :document_trail
+               )
 
       assert state.strategy_used == :depth_first
     end
 
     test "selects depth-first for evidence chain" do
       urls = ["https://evidence.com/chain"]
-      assert {:ok, state} = CrawlStrategy.adaptive_crawl(
-        urls,
-        investigation_type: :evidence_chain
-      )
+
+      assert {:ok, state} =
+               CrawlStrategy.adaptive_crawl(
+                 urls,
+                 investigation_type: :evidence_chain
+               )
 
       assert state.strategy_used == :depth_first
     end
@@ -248,10 +267,12 @@ defmodule PrismaticCrawlerCore.CrawlStrategyTest do
 
     test "defaults to breadth-first for unrecognized investigation type" do
       urls = ["https://example.com"]
-      assert {:ok, state} = CrawlStrategy.adaptive_crawl(
-        urls,
-        investigation_type: :unknown_type
-      )
+
+      assert {:ok, state} =
+               CrawlStrategy.adaptive_crawl(
+                 urls,
+                 investigation_type: :unknown_type
+               )
 
       assert state.strategy_used == :breadth_first
     end
@@ -261,12 +282,13 @@ defmodule PrismaticCrawlerCore.CrawlStrategyTest do
       depth_limit = 5
       max_urls = 200
 
-      assert {:ok, state} = CrawlStrategy.adaptive_crawl(
-        urls,
-        depth_limit: depth_limit,
-        max_urls: max_urls,
-        investigation_type: :general
-      )
+      assert {:ok, state} =
+               CrawlStrategy.adaptive_crawl(
+                 urls,
+                 depth_limit: depth_limit,
+                 max_urls: max_urls,
+                 investigation_type: :general
+               )
 
       assert state.depth_limit == depth_limit
       assert state.max_urls == max_urls
@@ -275,8 +297,10 @@ defmodule PrismaticCrawlerCore.CrawlStrategyTest do
 
     test "handles multiple URLs with mixed domain patterns" do
       mixed_urls = [
-        "https://linkedin.com/in/person",  # social -> BFS
-        "https://justice.cz/document"      # legal -> ? (first URL dominates)
+        # social -> BFS
+        "https://linkedin.com/in/person",
+        # legal -> ? (first URL dominates)
+        "https://justice.cz/document"
       ]
 
       assert {:ok, state} = CrawlStrategy.adaptive_crawl(mixed_urls)
@@ -343,7 +367,8 @@ defmodule PrismaticCrawlerCore.CrawlStrategyTest do
       end_time = System.monotonic_time(:millisecond)
 
       duration = end_time - start_time
-      assert duration < 1000  # Should complete within 1 second
+      # Should complete within 1 second
+      assert duration < 1000
       assert MapSet.size(state.visited) >= 1
     end
 

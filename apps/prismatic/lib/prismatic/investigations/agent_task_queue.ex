@@ -265,7 +265,8 @@ defmodule Prismatic.Investigations.AgentTaskQueue do
       :ok = AgentTaskQueue.set_max_concurrent("email-intelligence-specialist", 5)
   """
   @spec set_max_concurrent(agent_type(), pos_integer()) :: :ok | {:error, term()}
-  def set_max_concurrent(agent_type, max_concurrent) when is_integer(max_concurrent) and max_concurrent > 0 do
+  def set_max_concurrent(agent_type, max_concurrent)
+      when is_integer(max_concurrent) and max_concurrent > 0 do
     case Registry.lookup(Prismatic.Investigations.QueueRegistry, agent_type) do
       [{pid, _}] ->
         GenServer.call(pid, {:set_max_concurrent, max_concurrent})
@@ -297,14 +298,18 @@ defmodule Prismatic.Investigations.AgentTaskQueue do
       }
     }
 
-    Logger.info("AgentTaskQueue started for agent: #{agent_type}, max_concurrent: #{max_concurrent}")
+    Logger.info(
+      "AgentTaskQueue started for agent: #{agent_type}, max_concurrent: #{max_concurrent}"
+    )
 
     {:ok, state}
   end
 
   @impl GenServer
   def handle_call({:enqueue, task, task_id, priority}, _from, state) do
-    Logger.debug("Enqueuing task #{task_id} with priority #{priority} for agent #{state.agent_type}")
+    Logger.debug(
+      "Enqueuing task #{task_id} with priority #{priority} for agent #{state.agent_type}"
+    )
 
     queue_key =
       case priority do

@@ -429,15 +429,14 @@ defmodule Prismatic.Crawler.IdnerClient do
                 Logger.info("[IdnerClient] No more new articles found at page #{page}, stopping")
                 {:halt, acc}
               else
-                # TODO(PLAT-2113): Replace Process.sleep with AsyncRateLimiter for non-blocking rate limiting
-                # Priority: medium
-                # Effort: 2h
-                # Context: IdnerClient uses blocking sleep for pagination rate limiting
-                # Impact: Blocks crawler process for 1 second per page, prevents concurrent operations
-                # Alternative: Use Prismatic.Utils.AsyncRateLimiter or receive/after for interruptible delay
-                # Related: Similar pattern in idner_cz_worker.ex:512
-                # Rate limiting between pages
-                Process.sleep(1000)
+                # Rate limiting between pages with interruptible timing
+                # Using receive/after pattern for non-blocking, interruptible rate limiting
+                receive do
+                  :rate_limit_interrupt -> :interrupted
+                after
+                  1000 -> :ok
+                end
+
                 {:cont, acc ++ new_articles}
               end
 

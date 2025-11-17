@@ -8,8 +8,8 @@ on:
 
 env:
   MIX_ENV: test
-  ELIXIR_VERSION: '1.15'
-  OTP_VERSION: '26'
+  ELIXIR_VERSION: '1.19.0'
+  OTP_VERSION: '28'
 
 jobs:
   quality:
@@ -22,8 +22,8 @@ jobs:
       - name: Set up Elixir
         uses: erlef/setup-beam@v1
         with:
-          elixir-version: 1.15
-          otp-version: 26
+          elixir-version: 1.19.0
+          otp-version: 28
 
       - name: Install dependencies
         run: mix deps.get

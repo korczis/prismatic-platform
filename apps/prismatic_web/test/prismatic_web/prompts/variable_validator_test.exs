@@ -1,8 +1,9 @@
 defmodule PrismaticWeb.Prompts.VariableValidatorTest do
   use ExUnit.Case, async: true
-  doctest PrismaticWeb.Prompts.VariableValidator
 
   alias PrismaticWeb.Prompts.VariableValidator
+
+  doctest VariableValidator
 
   describe "validate_variables/2" do
     test "validates all variables successfully" do

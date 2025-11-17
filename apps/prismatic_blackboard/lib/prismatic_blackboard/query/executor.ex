@@ -135,7 +135,8 @@ defmodule PrismaticBlackboard.Query.Executor do
       filtered_results = apply_conditions(raw_results, execution_plan.conditions)
 
       # Apply logical operators
-      filtered_results = apply_logical_operators(filtered_results, execution_plan.logical_operators)
+      filtered_results =
+        apply_logical_operators(filtered_results, execution_plan.logical_operators)
 
       # Apply temporal filters
       filtered_results = apply_temporal_filters(filtered_results, execution_plan.temporal_filters)
@@ -144,7 +145,8 @@ defmodule PrismaticBlackboard.Query.Executor do
       ordered_results = apply_ordering(filtered_results, execution_plan.ordering)
 
       # Apply pagination
-      paginated_results = apply_pagination(ordered_results, execution_plan.skip, execution_plan.limit)
+      paginated_results =
+        apply_pagination(ordered_results, execution_plan.skip, execution_plan.limit)
 
       # Compute aggregations
       aggregations = compute_aggregations(paginated_results, execution_plan.aggregations)
@@ -210,9 +212,10 @@ defmodule PrismaticBlackboard.Query.Executor do
 
   defp execute_parallel(blackboard_pid, execution_plan, _opts) do
     execution_plan.tier_scan_order
-    |> Task.async_stream(fn tier ->
-      scan_memory_tier(blackboard_pid, tier)
-    end, timeout: 30_000, max_concurrency: 4)
+    |> Task.async_stream(
+      fn tier ->
+        scan_memory_tier(blackboard_pid, tier)
+      end, timeout: 30_000, max_concurrency: 4)
     |> Enum.reduce([], fn {:ok, tier_results}, acc ->
       acc ++ tier_results
     end)
@@ -228,13 +231,23 @@ defmodule PrismaticBlackboard.Query.Executor do
       # Switch to parallel for remaining tiers
       Logger.debug("Adaptive execution: Switching to parallel scan")
 
-      parallel_plan = %{execution_plan | tier_scan_order: remaining_tiers, scan_strategy: :parallel}
+      parallel_plan = %{
+        execution_plan
+        | tier_scan_order: remaining_tiers,
+          scan_strategy: :parallel
+      }
+
       remaining_results = execute_parallel(blackboard_pid, parallel_plan, opts)
 
       first_results ++ remaining_results
     else
       # Continue sequential
-      remaining_plan = %{execution_plan | tier_scan_order: remaining_tiers, scan_strategy: :sequential}
+      remaining_plan = %{
+        execution_plan
+        | tier_scan_order: remaining_tiers,
+          scan_strategy: :sequential
+      }
+
       remaining_results = execute_sequential(blackboard_pid, remaining_plan, opts)
 
       first_results ++ remaining_results
@@ -318,8 +331,13 @@ defmodule PrismaticBlackboard.Query.Executor do
   defp match_regex?(_, _), do: false
 
   defp size_matches?(value, expected_size) when is_list(value), do: length(value) == expected_size
-  defp size_matches?(value, expected_size) when is_binary(value), do: byte_size(value) == expected_size
-  defp size_matches?(value, expected_size) when is_map(value), do: map_size(value) == expected_size
+
+  defp size_matches?(value, expected_size) when is_binary(value),
+    do: byte_size(value) == expected_size
+
+  defp size_matches?(value, expected_size) when is_map(value),
+    do: map_size(value) == expected_size
+
   defp size_matches?(_, _), do: false
 
   defp contains?(value, search_value) when is_list(value), do: search_value in value
@@ -373,6 +391,7 @@ defmodule PrismaticBlackboard.Query.Executor do
 
   defp evaluate_temporal_filter(frame, %{since: since_time, until: until_time}) do
     created_at = get_timestamp(frame)
+
     created_at != nil and DateTime.compare(created_at, since_time) in [:gt, :eq] and
       DateTime.compare(created_at, until_time) in [:lt, :eq]
   end
@@ -454,13 +473,17 @@ defmodule PrismaticBlackboard.Query.Executor do
   defp apply_ordering(frames, []), do: frames
 
   defp apply_ordering(frames, ordering_specs) do
-    Enum.sort_by(frames, fn frame ->
-      Enum.map(ordering_specs, fn {field, _direction} ->
-        get_field_value(frame, field)
-      end)
-    end, fn values1, values2 ->
-      compare_ordered_values(values1, values2, ordering_specs)
-    end)
+    Enum.sort_by(
+      frames,
+      fn frame ->
+        Enum.map(ordering_specs, fn {field, _direction} ->
+          get_field_value(frame, field)
+        end)
+      end,
+      fn values1, values2 ->
+        compare_ordered_values(values1, values2, ordering_specs)
+      end
+    )
   end
 
   defp compare_ordered_values([v1 | rest1], [v2 | rest2], [{_field, direction} | rest_specs]) do

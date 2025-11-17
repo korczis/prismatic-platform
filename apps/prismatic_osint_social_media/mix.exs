@@ -34,7 +34,8 @@ defmodule PrismaticOsintSocialMedia.MixProject do
       {:decimal, "~> 2.1"},
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.2"},
-      {:oauth2, "~> 2.1"},  # OAuth authentication for social platforms
+      # OAuth authentication for social platforms
+      {:oauth2, "~> 2.1"},
 
       # Test dependencies
       {:ex_machina, "~> 2.7", only: :test}

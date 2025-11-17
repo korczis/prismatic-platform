@@ -67,7 +67,8 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
   @doc """
   Execute function with circuit breaker protection.
   """
-  @spec call_with_circuit_breaker(pid(), function(), keyword()) :: {:ok, term()} | {:error, term()}
+  @spec call_with_circuit_breaker(pid(), function(), keyword()) ::
+          {:ok, term()} | {:error, term()}
   def call_with_circuit_breaker(pid, fun, opts \\ []) do
     timeout = Keyword.get(opts, :timeout, 10_000)
 
@@ -182,7 +183,12 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
   @impl true
   def handle_call({:record_failure}, _from, state) do
     new_count = state.failure_count + 1
-    new_state = %{state | failure_count: new_count, last_failure: System.monotonic_time(:millisecond)}
+
+    new_state = %{
+      state
+      | failure_count: new_count,
+        last_failure: System.monotonic_time(:millisecond)
+    }
 
     new_state =
       if new_count >= state.failure_threshold and state.state == :closed do
@@ -286,7 +292,7 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
 
   defp calculate_delay(attempt, base_delay, max_delay, jitter) do
     # Exponential backoff: base_delay * (2 ^ attempt)
-    delay = base_delay * :math.pow(2, attempt) |> round()
+    delay = (base_delay * :math.pow(2, attempt)) |> round()
     delay = min(delay, max_delay)
 
     if jitter do

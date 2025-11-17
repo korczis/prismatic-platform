@@ -142,9 +142,7 @@ defmodule PrismaticCrawlerCore.CrawlCoordinator do
       stats: %{total_tasks: 0, success: 0, error: 0, rate_limited: 0, timeout: 0}
     }
 
-    Logger.info(
-      "CrawlCoordinator started with max_workers=#{max_workers}"
-    )
+    Logger.info("CrawlCoordinator started with max_workers=#{max_workers}")
 
     {:ok, state}
   end

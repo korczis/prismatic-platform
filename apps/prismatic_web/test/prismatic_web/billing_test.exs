@@ -1,6 +1,4 @@
 defmodule PrismaticWeb.BillingTest do
-  doctest PrismaticWeb.Billing
-
   @moduledoc """
   Tests for Billing context module.
 
@@ -16,6 +14,8 @@ defmodule PrismaticWeb.BillingTest do
   alias PrismaticWeb.Billing.Subscription
   alias PrismaticWeb.Repo
   alias PrismaticWeb.Tenants.Tenant
+
+  doctest Billing
 
   describe "create_subscription/1" do
     test "creates subscription with valid attributes" do

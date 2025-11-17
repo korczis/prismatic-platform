@@ -1,8 +1,9 @@
 defmodule PrismaticWeb.LLM.ConfigTest do
   use ExUnit.Case, async: false
-  doctest PrismaticWeb.LLM.Config
 
   alias PrismaticWeb.LLM.Config
+
+  doctest Config
 
   setup do
     # Store original config

@@ -10,9 +10,10 @@ defmodule PrismaticWeb.LLM.GatewayTest do
   """
 
   use ExUnit.Case, async: false
-  doctest PrismaticWeb.LLM.Gateway
 
   alias PrismaticWeb.LLM.Gateway
+
+  doctest Gateway
 
   # Gateway is started by Application supervision tree
   # We test against the running instance

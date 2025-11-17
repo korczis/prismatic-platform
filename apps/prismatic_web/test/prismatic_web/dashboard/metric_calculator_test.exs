@@ -5,11 +5,11 @@ defmodule PrismaticWeb.Dashboard.MetricCalculatorTest do
   """
 
   use ExUnit.Case, async: true
-  doctest PrismaticWeb.Dashboard.MetricCalculator
   use ExUnitProperties
 
   alias PrismaticWeb.Dashboard.MetricCalculator
 
+  doctest MetricCalculator
   doctest MetricCalculator
 
   describe "extract_latency_ms/1" do

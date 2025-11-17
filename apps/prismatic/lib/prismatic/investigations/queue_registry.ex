@@ -234,7 +234,11 @@ defmodule Prismatic.Investigations.QueueRegistry do
         acc
         |> Map.update(:total_queued, status.queued, &(&1 + status.queued))
         |> Map.update(:total_running, status.running, &(&1 + status.running))
-        |> Map.update(:total_completed, status.metrics.completed, &(&1 + status.metrics.completed))
+        |> Map.update(
+          :total_completed,
+          status.metrics.completed,
+          &(&1 + status.metrics.completed)
+        )
         |> Map.update(:total_failed, status.metrics.failed, &(&1 + status.metrics.failed))
       end)
 

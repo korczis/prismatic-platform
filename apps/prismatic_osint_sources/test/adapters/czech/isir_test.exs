@@ -125,7 +125,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
         administrator_name: ""
       }
 
-      assert ISIR.calculate_confidence(proceeding_with_ico) > ISIR.calculate_confidence(proceeding_basic)
+      assert ISIR.calculate_confidence(proceeding_with_ico) >
+               ISIR.calculate_confidence(proceeding_basic)
+
       assert ISIR.calculate_confidence(proceeding_with_ico) <= 1.0
       assert ISIR.calculate_confidence(proceeding_basic) >= 0.0
     end

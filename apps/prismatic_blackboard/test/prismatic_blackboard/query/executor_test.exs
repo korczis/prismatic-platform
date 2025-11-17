@@ -16,11 +16,41 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
     # Insert sample data
     test_frames = [
-      %{id: "frame1", type: "task", status: "active", priority: "high", created_at: DateTime.utc_now()},
-      %{id: "frame2", type: "investigation", status: "pending", priority: "medium", created_at: DateTime.utc_now()},
-      %{id: "frame3", type: "task", status: "completed", priority: "low", created_at: DateTime.utc_now()},
-      %{id: "frame4", type: "document", status: "active", priority: "high", created_at: DateTime.utc_now()},
-      %{id: "frame5", type: "investigation", status: "active", priority: "critical", created_at: DateTime.utc_now()}
+      %{
+        id: "frame1",
+        type: "task",
+        status: "active",
+        priority: "high",
+        created_at: DateTime.utc_now()
+      },
+      %{
+        id: "frame2",
+        type: "investigation",
+        status: "pending",
+        priority: "medium",
+        created_at: DateTime.utc_now()
+      },
+      %{
+        id: "frame3",
+        type: "task",
+        status: "completed",
+        priority: "low",
+        created_at: DateTime.utc_now()
+      },
+      %{
+        id: "frame4",
+        type: "document",
+        status: "active",
+        priority: "high",
+        created_at: DateTime.utc_now()
+      },
+      %{
+        id: "frame5",
+        type: "investigation",
+        status: "active",
+        priority: "critical",
+        created_at: DateTime.utc_now()
+      }
     ]
 
     Enum.each(test_frames, fn frame ->
@@ -29,8 +59,20 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
     # Insert some data in warm tier
     warm_frames = [
-      %{id: "warm1", type: "task", status: "archived", priority: "low", created_at: DateTime.add(DateTime.utc_now(), -7200, :second)},
-      %{id: "warm2", type: "document", status: "archived", priority: "medium", created_at: DateTime.add(DateTime.utc_now(), -3600, :second)}
+      %{
+        id: "warm1",
+        type: "task",
+        status: "archived",
+        priority: "low",
+        created_at: DateTime.add(DateTime.utc_now(), -7200, :second)
+      },
+      %{
+        id: "warm2",
+        type: "document",
+        status: "archived",
+        priority: "medium",
+        created_at: DateTime.add(DateTime.utc_now(), -3600, :second)
+      }
     ]
 
     Enum.each(warm_frames, fn frame ->
@@ -207,7 +249,8 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
       # All results should be tasks
       assert Enum.all?(results.frames, fn frame -> frame.type == "task" end)
-      assert results.total_count == 2  # frame1 and frame3 are tasks
+      # frame1 and frame3 are tasks
+      assert results.total_count == 2
     end
 
     test "applies multiple conditions" do
@@ -223,9 +266,11 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
       # Should only return active tasks
       assert Enum.all?(results.frames, fn frame ->
-        frame.type == "task" and frame.status == "active"
-      end)
-      assert results.total_count == 1  # Only frame1 matches
+               frame.type == "task" and frame.status == "active"
+             end)
+
+      # Only frame1 matches
+      assert results.total_count == 1
     end
 
     test "applies logical operators" do
@@ -243,9 +288,11 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
       # Should return frames with high or critical priority
       assert Enum.all?(results.frames, fn frame ->
-        frame.priority in ["high", "critical"]
-      end)
-      assert results.total_count == 3  # frame1, frame4, frame5
+               frame.priority in ["high", "critical"]
+             end)
+
+      # frame1, frame4, frame5
+      assert results.total_count == 3
     end
 
     test "applies ordering" do
@@ -261,7 +308,8 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
       # Should be ordered by priority descending
       priorities = Enum.map(results.frames, & &1.priority)
-      assert priorities == ["critical", "high", "high"]  # critical > high > high
+      # critical > high > high
+      assert priorities == ["critical", "high", "high"]
     end
 
     test "applies pagination with limit" do
@@ -311,7 +359,8 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
       assert Map.has_key?(results, :aggregations)
       assert is_map(results.aggregations)
       assert Map.has_key?(results.aggregations, :total_active)
-      assert results.aggregations.total_active == 3  # frame1, frame4, frame5
+      # frame1, frame4, frame5
+      assert results.aggregations.total_active == 3
     end
 
     test "includes execution statistics" do
@@ -345,7 +394,8 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
         Builder.new()
         |> Builder.where(:type, "task")
         |> Builder.memory_tiers([:hot, :warm])
-        |> Builder.limit(10)  # Force sequential
+        # Force sequential
+        |> Builder.limit(10)
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
@@ -354,7 +404,8 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
       assert plan.scan_strategy == :sequential
       assert results.stats.scan_strategy == :sequential
       # Should find tasks in both hot and warm tiers
-      assert results.total_count >= 2  # At least frame1, frame3 from hot + warm1 from warm
+      # At least frame1, frame3 from hot + warm1 from warm
+      assert results.total_count >= 2
     end
 
     test "parallel execution scans multiple tiers concurrently" do
@@ -454,7 +505,7 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
       {:ok, plan} = Executor.plan(query)
       {:ok, results} = Executor.execute(nil, plan)
 
-      assert Enum.all?(results.frames, &(Map.has_key?(&1, :created_at)))
+      assert Enum.all?(results.frames, &Map.has_key?(&1, :created_at))
     end
 
     test "evaluates regex operator" do
@@ -486,8 +537,8 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
       # All frames should be created after past_time
       assert Enum.all?(results.frames, fn frame ->
-        DateTime.compare(frame.created_at, past_time) in [:gt, :eq]
-      end)
+               DateTime.compare(frame.created_at, past_time) in [:gt, :eq]
+             end)
     end
 
     test "filters by until time" do
@@ -504,8 +555,8 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
       # All frames should be created before future_time
       assert Enum.all?(results.frames, fn frame ->
-        DateTime.compare(frame.created_at, future_time) in [:lt, :eq]
-      end)
+               DateTime.compare(frame.created_at, future_time) in [:lt, :eq]
+             end)
     end
 
     test "filters by time range" do
@@ -525,9 +576,9 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
       # All frames should be within the time range
       assert Enum.all?(results.frames, fn frame ->
-        DateTime.compare(frame.created_at, past_time) in [:gt, :eq] and
-          DateTime.compare(frame.created_at, future_time) in [:lt, :eq]
-      end)
+               DateTime.compare(frame.created_at, past_time) in [:gt, :eq] and
+                 DateTime.compare(frame.created_at, future_time) in [:lt, :eq]
+             end)
     end
   end
 
@@ -654,7 +705,8 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
       query =
         Builder.new()
         |> Builder.memory_tiers([:hot, :warm])
-        |> Builder.limit(10)  # Force sequential
+        # Force sequential
+        |> Builder.limit(10)
         |> Builder.compile!()
 
       {:ok, plan} = Executor.plan(query)
@@ -826,7 +878,8 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
 
       # Execution time should be recorded and reasonable
       assert results.stats.execution_time_ns > 0
-      assert results.stats.execution_time_ns < (end_time - start_time + 1_000_000)  # Allow 1ms tolerance
+      # Allow 1ms tolerance
+      assert results.stats.execution_time_ns < end_time - start_time + 1_000_000
     end
 
     test "parallel execution is faster for large multi-tier queries" do

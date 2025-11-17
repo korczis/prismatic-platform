@@ -39,10 +39,14 @@ defmodule PrismaticDetectionEngine.MixProject do
       {:decimal, "~> 2.1"},
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.2"},
-      {:nx, "~> 0.6"},  # Machine learning for pattern detection
-      {:scholar, "~> 0.3"},  # ML algorithms
-      {:explorer, "~> 0.8"},  # Data analysis
-      {:flow, "~> 1.2"},  # Parallel processing
+      # Machine learning for pattern detection
+      {:nx, "~> 0.6"},
+      # ML algorithms
+      {:scholar, "~> 0.3"},
+      # Data analysis
+      {:explorer, "~> 0.8"},
+      # Parallel processing
+      {:flow, "~> 1.2"},
 
       # Test and benchmark dependencies
       {:ex_machina, "~> 2.7", only: :test},

@@ -1,8 +1,9 @@
 defmodule PrismaticWeb.Prompts.ExecutorTest do
   use ExUnit.Case, async: true
-  doctest PrismaticWeb.Prompts.Executor
 
   alias PrismaticWeb.Prompts.Executor
+
+  doctest Executor
 
   describe "generate_run_id/0" do
     test "generates unique run IDs" do

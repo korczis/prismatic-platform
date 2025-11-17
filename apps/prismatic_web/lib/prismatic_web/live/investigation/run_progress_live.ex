@@ -45,7 +45,7 @@ defmodule PrismaticWeb.RunProgressLive do
     socket = assign(socket, :cancelling, true)
 
     Task.start(fn ->
-      # Gracefully cancel the run, marking it as cancelled (not failed)
+      # Cancel the run gracefully (marks as :cancelled, not :failed)
       case Investigations.cancel_run(run) do
         {:ok, _result} ->
           Phoenix.PubSub.broadcast(

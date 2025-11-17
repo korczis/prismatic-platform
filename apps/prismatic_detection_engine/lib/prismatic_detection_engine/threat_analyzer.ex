@@ -89,16 +89,17 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   def detect_attack_patterns(threat_intel, behavioral_data) do
     Logger.info("Detecting attack patterns")
 
-    patterns = [
-      detect_apt_patterns(threat_intel, behavioral_data),
-      detect_ransomware_patterns(threat_intel, behavioral_data),
-      detect_data_exfiltration_patterns(threat_intel, behavioral_data),
-      detect_lateral_movement_patterns(threat_intel, behavioral_data),
-      detect_credential_theft_patterns(threat_intel, behavioral_data),
-      detect_c2_communication_patterns(threat_intel, behavioral_data)
-    ]
-    |> Enum.reject(&is_nil/1)
-    |> Enum.sort_by(& &1.confidence, :desc)
+    patterns =
+      [
+        detect_apt_patterns(threat_intel, behavioral_data),
+        detect_ransomware_patterns(threat_intel, behavioral_data),
+        detect_data_exfiltration_patterns(threat_intel, behavioral_data),
+        detect_lateral_movement_patterns(threat_intel, behavioral_data),
+        detect_credential_theft_patterns(threat_intel, behavioral_data),
+        detect_c2_communication_patterns(threat_intel, behavioral_data)
+      ]
+      |> Enum.reject(&is_nil/1)
+      |> Enum.sort_by(& &1.confidence, :desc)
 
     Logger.info("Pattern detection complete: #{length(patterns)} patterns found")
     {:ok, patterns}
@@ -173,11 +174,12 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   def correlate_threats(threat_data, correlation_rules \\ []) do
     Logger.info("Correlating threats across #{length(threat_data)} sources")
 
-    correlated = threat_data
-    |> group_related_threats()
-    |> apply_correlation_rules(correlation_rules)
-    |> calculate_correlation_confidence()
-    |> prioritize_threats()
+    correlated =
+      threat_data
+      |> group_related_threats()
+      |> apply_correlation_rules(correlation_rules)
+      |> calculate_correlation_confidence()
+      |> prioritize_threats()
 
     Logger.info("Threat correlation complete")
     {:ok, correlated}
@@ -188,11 +190,21 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   # Intelligence Gathering
   defp analyze_single_indicator(indicator) do
     case classify_indicator_type(indicator) do
-      :ip_address -> analyze_ip_indicator(indicator)
-      :domain -> analyze_domain_indicator(indicator)
-      :url -> analyze_url_indicator(indicator)
-      :file_hash -> analyze_hash_indicator(indicator)
-      :email -> analyze_email_indicator(indicator)
+      :ip_address ->
+        analyze_ip_indicator(indicator)
+
+      :domain ->
+        analyze_domain_indicator(indicator)
+
+      :url ->
+        analyze_url_indicator(indicator)
+
+      :file_hash ->
+        analyze_hash_indicator(indicator)
+
+      :email ->
+        analyze_email_indicator(indicator)
+
       :unknown ->
         Logger.warning("Unknown indicator type: #{indicator}")
         nil
@@ -296,26 +308,28 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     filesystem_anomaly = calculate_filesystem_anomaly(behavior_data[:filesystem] || %{})
 
     # Weighted average
-    (network_anomaly * 0.3 + process_anomaly * 0.3 +
-     user_anomaly * 0.2 + filesystem_anomaly * 0.2)
+    network_anomaly * 0.3 + process_anomaly * 0.3 +
+      user_anomaly * 0.2 + filesystem_anomaly * 0.2
   end
 
   defp extract_behavioral_indicators(behavior_data) do
     indicators = []
 
     # Extract network indicators
-    indicators = if behavior_data[:network] do
-      [extract_network_indicators(behavior_data.network) | indicators]
-    else
-      indicators
-    end
+    indicators =
+      if behavior_data[:network] do
+        [extract_network_indicators(behavior_data.network) | indicators]
+      else
+        indicators
+      end
 
     # Extract process indicators
-    indicators = if behavior_data[:processes] do
-      [extract_process_indicators(behavior_data.processes) | indicators]
-    else
-      indicators
-    end
+    indicators =
+      if behavior_data[:processes] do
+        [extract_process_indicators(behavior_data.processes) | indicators]
+      else
+        indicators
+      end
 
     List.flatten(indicators)
   end
@@ -336,23 +350,26 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     risk_factors = []
 
     # Check for high-risk behaviors
-    risk_factors = if has_credential_access?(behavior_data) do
-      [:credential_access | risk_factors]
-    else
-      risk_factors
-    end
+    risk_factors =
+      if has_credential_access?(behavior_data) do
+        [:credential_access | risk_factors]
+      else
+        risk_factors
+      end
 
-    risk_factors = if has_data_access?(behavior_data) do
-      [:sensitive_data_access | risk_factors]
-    else
-      risk_factors
-    end
+    risk_factors =
+      if has_data_access?(behavior_data) do
+        [:sensitive_data_access | risk_factors]
+      else
+        risk_factors
+      end
 
-    risk_factors = if has_persistence?(behavior_data) do
-      [:persistence_mechanisms | risk_factors]
-    else
-      risk_factors
-    end
+    risk_factors =
+      if has_persistence?(behavior_data) do
+        [:persistence_mechanisms | risk_factors]
+      else
+        risk_factors
+      end
 
     risk_factors
   end
@@ -470,13 +487,14 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
   defp detect_c2_communication_patterns(threat_intel, _behavioral_data) do
     # Detect command and control communication patterns
-    c2_indicators = threat_intel
-    |> Enum.filter(fn intel ->
-      intel.type in [:malicious_ip, :malicious_domain, :malicious_url]
-    end)
-    |> Enum.any?(fn intel ->
-      :command_control in (intel[:threat_types] || [])
-    end)
+    c2_indicators =
+      threat_intel
+      |> Enum.filter(fn intel ->
+        intel.type in [:malicious_ip, :malicious_domain, :malicious_url]
+      end)
+      |> Enum.any?(fn intel ->
+        :command_control in (intel[:threat_types] || [])
+      end)
 
     if c2_indicators do
       %{
@@ -492,7 +510,9 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   end
 
   # Validation functions (simplified implementations)
-  defp is_valid_ip?(indicator), do: String.match?(indicator, ~r/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/)
+  defp is_valid_ip?(indicator),
+    do: String.match?(indicator, ~r/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/)
+
   defp is_valid_domain?(indicator), do: String.contains?(indicator, ".")
   defp is_valid_url?(indicator), do: String.starts_with?(indicator, ["http://", "https://"])
   defp is_valid_hash?(indicator), do: String.match?(indicator, ~r/^[a-fA-F0-9]{32,64}$/)
@@ -585,9 +605,14 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   defp calculate_credential_confidence(_indicators), do: 0.9
 
   # Recommendation generators (simplified)
-  defp generate_apt_recommendations(), do: ["Implement advanced monitoring", "Review access controls"]
+  defp generate_apt_recommendations(),
+    do: ["Implement advanced monitoring", "Review access controls"]
+
   defp generate_ransomware_recommendations(), do: ["Isolate affected systems", "Check backups"]
-  defp generate_exfiltration_recommendations(), do: ["Monitor data transfers", "Review access logs"]
+
+  defp generate_exfiltration_recommendations(),
+    do: ["Monitor data transfers", "Review access logs"]
+
   defp generate_lateral_recommendations(), do: ["Segment networks", "Monitor privileged accounts"]
   defp generate_credential_recommendations(), do: ["Reset credentials", "Enable 2FA"]
   defp generate_c2_recommendations(), do: ["Block C2 domains", "Monitor for beaconing"]

@@ -137,12 +137,13 @@ defmodule PrismaticOsintCzechLegal.Domain do
          {:ok, isir_results} <- ISIR.search(ico),
          {:ok, court_results} <- CourtCases.search(ico),
          {:ok, executor_results} <- Executors.search(ico),
-         {:ok, profile} <- ProfileBuilder.build_comprehensive_profile(%{
-           commercial_register: commercial,
-           isir: isir_results,
-           court_cases: court_results,
-           executors: executor_results
-         }) do
+         {:ok, profile} <-
+           ProfileBuilder.build_comprehensive_profile(%{
+             commercial_register: commercial,
+             isir: isir_results,
+             court_cases: court_results,
+             executors: executor_results
+           }) do
       {:ok, profile}
     else
       {:error, reason} = error ->

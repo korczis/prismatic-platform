@@ -1,8 +1,9 @@
 defmodule PrismaticWeb.CzechLegal.Clients.JusticeCzTest do
   use ExUnit.Case, async: true
-  doctest PrismaticWeb.CzechLegal.Clients.JusticeCz
 
   alias PrismaticWeb.CzechLegal.Clients.JusticeCz
+
+  doctest JusticeCz
 
   @moduletag :czech_legal
 

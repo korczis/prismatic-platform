@@ -12,9 +12,10 @@ defmodule PrismaticWeb.Contexts.OsintTest do
   """
 
   use ExUnit.Case, async: false
-  doctest PrismaticWeb.Contexts.Osint
 
   alias PrismaticWeb.Contexts.Osint
+
+  doctest Osint
 
   setup do
     # Ensure table exists and clean storage before each test

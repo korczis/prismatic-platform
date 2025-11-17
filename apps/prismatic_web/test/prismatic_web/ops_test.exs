@@ -1,6 +1,4 @@
 defmodule PrismaticWeb.OpsTest do
-  doctest PrismaticWeb.Ops
-
   use PrismaticWeb.DataCase, async: true
 
   alias PrismaticWeb.Accounts.User
@@ -9,6 +7,8 @@ defmodule PrismaticWeb.OpsTest do
   alias PrismaticWeb.Ops.Metric
   alias PrismaticWeb.Ops.Operation
   alias PrismaticWeb.Ops.Playbook
+
+  doctest Ops
 
   describe "operations" do
     setup do

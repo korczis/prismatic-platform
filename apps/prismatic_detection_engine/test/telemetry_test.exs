@@ -10,39 +10,44 @@ defmodule PrismaticDetectionEngine.TelemetryTest do
     end
 
     test "handle_event/4 processes stop events correctly" do
-      measurements = %{duration: 1_000_000}  # 1ms in native units
+      # 1ms in native units
+      measurements = %{duration: 1_000_000}
       metadata = %{vector: :entity, result_count: 5}
 
       # Should not raise errors
-      assert :ok = Telemetry.handle_event(
-        [:prismatic_detection_engine, :entity, :stop],
-        measurements,
-        metadata,
-        %{}
-      )
+      assert :ok =
+               Telemetry.handle_event(
+                 [:prismatic_detection_engine, :entity, :stop],
+                 measurements,
+                 metadata,
+                 %{}
+               )
     end
 
     test "handle_event/4 processes exception events correctly" do
-      measurements = %{duration: 500_000}  # 0.5ms
+      # 0.5ms
+      measurements = %{duration: 500_000}
       metadata = %{vector: :threat, reason: "test error", kind: :error}
 
       # Should not raise errors
-      assert :ok = Telemetry.handle_event(
-        [:prismatic_detection_engine, :threat, :exception],
-        measurements,
-        metadata,
-        %{}
-      )
+      assert :ok =
+               Telemetry.handle_event(
+                 [:prismatic_detection_engine, :threat, :exception],
+                 measurements,
+                 metadata,
+                 %{}
+               )
     end
 
     test "handle_event/4 ignores unknown events" do
       # Should handle unknown events gracefully
-      assert :ok = Telemetry.handle_event(
-        [:unknown, :event],
-        %{},
-        %{},
-        %{}
-      )
+      assert :ok =
+               Telemetry.handle_event(
+                 [:unknown, :event],
+                 %{},
+                 %{},
+                 %{}
+               )
     end
   end
 
@@ -50,17 +55,20 @@ defmodule PrismaticDetectionEngine.TelemetryTest do
     test "wraps function execution with telemetry events" do
       # Capture telemetry events
       events = []
-      ref = :telemetry_test.attach_event_handlers(self(), [
-        [:prismatic_detection_engine, :test, :start],
-        [:prismatic_detection_engine, :test, :stop]
-      ])
+
+      ref =
+        :telemetry_test.attach_event_handlers(self(), [
+          [:prismatic_detection_engine, :test, :start],
+          [:prismatic_detection_engine, :test, :stop]
+        ])
 
       try do
-        result = Telemetry.with_telemetry(
-          [:prismatic_detection_engine, :test],
-          %{vector: :test, operation: "test"},
-          fn -> {:ok, "test_result"} end
-        )
+        result =
+          Telemetry.with_telemetry(
+            [:prismatic_detection_engine, :test],
+            %{vector: :test, operation: "test"},
+            fn -> {:ok, "test_result"} end
+          )
 
         assert result == {:ok, "test_result"}
 
@@ -90,11 +98,12 @@ defmodule PrismaticDetectionEngine.TelemetryTest do
       metadata = %{data: large_binary, vector: :test}
 
       # The with_telemetry should handle large data without issues
-      result = Telemetry.with_telemetry(
-        [:prismatic_detection_engine, :sanitization_test],
-        metadata,
-        fn -> :ok end
-      )
+      result =
+        Telemetry.with_telemetry(
+          [:prismatic_detection_engine, :sanitization_test],
+          metadata,
+          fn -> :ok end
+        )
 
       assert result == :ok
     end
@@ -108,11 +117,12 @@ defmodule PrismaticDetectionEngine.TelemetryTest do
       }
 
       # Should not raise errors and should sanitize sensitive data
-      result = Telemetry.with_telemetry(
-        [:prismatic_detection_engine, :sensitive_test],
-        sensitive_metadata,
-        fn -> :ok end
-      )
+      result =
+        Telemetry.with_telemetry(
+          [:prismatic_detection_engine, :sensitive_test],
+          sensitive_metadata,
+          fn -> :ok end
+        )
 
       assert result == :ok
     end

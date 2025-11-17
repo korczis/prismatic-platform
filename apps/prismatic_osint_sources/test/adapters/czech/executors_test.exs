@@ -69,7 +69,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.ExecutorsTest do
       assert "12345678" == Executors.extract_ico_from_text("ACME s.r.o. (IČO: 12345678)")
       assert "87654321" == Executors.extract_ico_from_text("Company Name IČO 87654321")
       assert nil == Executors.extract_ico_from_text("No IČO here")
-      assert nil == Executors.extract_ico_from_text("IČO: 123")  # Too short
+      # Too short
+      assert nil == Executors.extract_ico_from_text("IČO: 123")
     end
 
     test "parses Czech amounts correctly" do
@@ -161,7 +162,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.ExecutorsTest do
       }
 
       assert Executors.calculate_confidence(proceeding_with_details) >
-             Executors.calculate_confidence(proceeding_basic)
+               Executors.calculate_confidence(proceeding_basic)
+
       assert Executors.calculate_confidence(proceeding_with_details) <= 1.0
       assert Executors.calculate_confidence(proceeding_basic) >= 0.0
     end

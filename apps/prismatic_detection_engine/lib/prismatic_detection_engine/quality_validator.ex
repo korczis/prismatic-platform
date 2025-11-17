@@ -49,11 +49,12 @@ defmodule PrismaticDetectionEngine.QualityValidator do
 
     Logger.info("Checking data completeness for #{map_size(dataset)} sources")
 
-    source_completeness = dataset
-    |> Enum.map(fn {source, data} ->
-      {source, calculate_source_completeness(data, required_fields, optional_fields)}
-    end)
-    |> Map.new()
+    source_completeness =
+      dataset
+      |> Enum.map(fn {source, data} ->
+        {source, calculate_source_completeness(data, required_fields, optional_fields)}
+      end)
+      |> Map.new()
 
     overall_completeness = calculate_overall_completeness(source_completeness)
 
@@ -61,13 +62,15 @@ defmodule PrismaticDetectionEngine.QualityValidator do
       overall_score: overall_completeness,
       source_scores: source_completeness,
       missing_fields_analysis: analyze_missing_fields(dataset, required_fields),
-      field_population_rates: calculate_field_population_rates(dataset, required_fields ++ optional_fields),
+      field_population_rates:
+        calculate_field_population_rates(dataset, required_fields ++ optional_fields),
       completeness_trends: analyze_completeness_trends(dataset),
       recommendations: generate_completeness_recommendations(source_completeness)
     }
 
     Logger.info("Completeness check complete: #{overall_completeness}")
-    {:ok, result.overall_score}  # Return simplified for now
+    # Return simplified for now
+    {:ok, result.overall_score}
   end
 
   @doc """
@@ -87,19 +90,21 @@ defmodule PrismaticDetectionEngine.QualityValidator do
 
     Logger.info("Checking data accuracy with #{length(validation_rules)} validation rules")
 
-    accuracy_results = dataset
-    |> Enum.map(fn {source, data} ->
-      {source, validate_source_accuracy(data, validation_rules, reference_data)}
-    end)
-    |> Map.new()
+    accuracy_results =
+      dataset
+      |> Enum.map(fn {source, data} ->
+        {source, validate_source_accuracy(data, validation_rules, reference_data)}
+      end)
+      |> Map.new()
 
     overall_accuracy = calculate_overall_accuracy(accuracy_results)
 
     result = %{
       overall_score: overall_accuracy,
-      source_scores: Map.new(accuracy_results, fn {source, results} ->
-        {source, results.accuracy_score}
-      end),
+      source_scores:
+        Map.new(accuracy_results, fn {source, results} ->
+          {source, results.accuracy_score}
+        end),
       validation_violations: extract_validation_violations(accuracy_results),
       accuracy_by_field: calculate_accuracy_by_field(accuracy_results),
       cross_validation_results: perform_cross_validation(dataset, reference_data),
@@ -107,7 +112,8 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     }
 
     Logger.info("Accuracy check complete: #{overall_accuracy}")
-    {:ok, result.overall_score}  # Return simplified for now
+    # Return simplified for now
+    {:ok, result.overall_score}
   end
 
   @doc """
@@ -142,7 +148,8 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     }
 
     Logger.info("Consistency check complete: #{overall_consistency}")
-    {:ok, result.overall_score}  # Return simplified for now
+    # Return simplified for now
+    {:ok, result.overall_score}
   end
 
   @doc """
@@ -161,27 +168,31 @@ defmodule PrismaticDetectionEngine.QualityValidator do
 
     Logger.info("Checking data timeliness against freshness requirements")
 
-    timeliness_results = dataset
-    |> Enum.map(fn {source, data} ->
-      {source, analyze_source_timeliness(data, freshness_requirements, current_time)}
-    end)
-    |> Map.new()
+    timeliness_results =
+      dataset
+      |> Enum.map(fn {source, data} ->
+        {source, analyze_source_timeliness(data, freshness_requirements, current_time)}
+      end)
+      |> Map.new()
 
     overall_timeliness = calculate_overall_timeliness(timeliness_results)
 
     result = %{
       overall_score: overall_timeliness,
-      source_scores: Map.new(timeliness_results, fn {source, results} ->
-        {source, results.timeliness_score}
-      end),
+      source_scores:
+        Map.new(timeliness_results, fn {source, results} ->
+          {source, results.timeliness_score}
+        end),
       staleness_analysis: analyze_data_staleness(timeliness_results),
       update_frequency_analysis: analyze_update_frequencies(dataset),
-      freshness_violations: identify_freshness_violations(timeliness_results, freshness_requirements),
+      freshness_violations:
+        identify_freshness_violations(timeliness_results, freshness_requirements),
       recommendations: generate_timeliness_recommendations(timeliness_results)
     }
 
     Logger.info("Timeliness check complete: #{overall_timeliness}")
-    {:ok, result.overall_score}  # Return simplified for now
+    # Return simplified for now
+    {:ok, result.overall_score}
   end
 
   @doc """
@@ -201,13 +212,16 @@ defmodule PrismaticDetectionEngine.QualityValidator do
          {:ok, accuracy} <- check_accuracy(dataset, quality_config),
          {:ok, consistency} <- check_consistency(dataset, quality_config),
          {:ok, timeliness} <- check_timeliness(dataset, quality_config) do
-
-      overall_quality = calculate_weighted_quality_score(%{
-        completeness: completeness,
-        accuracy: accuracy,
-        consistency: consistency,
-        timeliness: timeliness
-      }, quality_config[:weights] || %{})
+      overall_quality =
+        calculate_weighted_quality_score(
+          %{
+            completeness: completeness,
+            accuracy: accuracy,
+            consistency: consistency,
+            timeliness: timeliness
+          },
+          quality_config[:weights] || %{}
+        )
 
       quality_report = %{
         overall_quality_score: overall_quality,
@@ -253,7 +267,8 @@ defmodule PrismaticDetectionEngine.QualityValidator do
         trend_analysis = %{
           quality_trajectory: calculate_quality_trajectory(historical_scores, current_report),
           degradation_alerts: detect_quality_degradation(historical_scores, current_report),
-          improvement_areas: identify_improvement_opportunities(historical_scores, current_report),
+          improvement_areas:
+            identify_improvement_opportunities(historical_scores, current_report),
           forecast: forecast_quality_trends(historical_scores, current_report),
           anomaly_detection: detect_quality_anomalies(historical_scores, current_report)
         }
@@ -296,7 +311,6 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     ]
   end
 
-
   defp default_freshness_requirements do
     %{
       real_time_data: {:minutes, 5},
@@ -313,11 +327,13 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     if Enum.empty?(data) do
       0.0
     else
-      completeness_scores = Enum.map(data, fn record ->
-        required_score = calculate_field_completeness(record, required_fields)
-        optional_score = calculate_field_completeness(record, optional_fields)
-        (required_score * 0.8) + (optional_score * 0.2)
-      end)
+      completeness_scores =
+        Enum.map(data, fn record ->
+          required_score = calculate_field_completeness(record, required_fields)
+          optional_score = calculate_field_completeness(record, optional_fields)
+          required_score * 0.8 + optional_score * 0.2
+        end)
+
       Enum.sum(completeness_scores) / length(completeness_scores)
     end
   end
@@ -328,7 +344,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     optional_score = calculate_field_completeness(data, optional_fields)
 
     # Weight required fields more heavily
-    (required_score * 0.8) + (optional_score * 0.2)
+    required_score * 0.8 + optional_score * 0.2
   end
 
   defp calculate_field_completeness(data, fields) when is_map(data) do
@@ -337,7 +353,8 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   end
 
   defp calculate_field_completeness(_data, fields) when is_list(fields) and length(fields) == 0 do
-    1.0  # No fields required means 100% complete
+    # No fields required means 100% complete
+    1.0
   end
 
   defp field_present?(data, field) do
@@ -361,10 +378,11 @@ defmodule PrismaticDetectionEngine.QualityValidator do
       # Handle both list of records and single record
       records_to_check = if is_list(data), do: data, else: [data]
 
-      missing = Enum.flat_map(records_to_check, fn record ->
-        Enum.filter(required_fields, &(!field_present?(record, &1)))
-      end)
-      |> Enum.uniq()
+      missing =
+        Enum.flat_map(records_to_check, fn record ->
+          Enum.filter(required_fields, &(!field_present?(record, &1)))
+        end)
+        |> Enum.uniq()
 
       Enum.map(missing, fn field -> {source, field} end)
     end)
@@ -380,12 +398,13 @@ defmodule PrismaticDetectionEngine.QualityValidator do
 
     fields
     |> Map.new(fn field ->
-      populated_count = dataset
-      |> Enum.count(fn {_source, data} ->
-        # Handle both list of records and single record
-        records_to_check = if is_list(data), do: data, else: [data]
-        Enum.any?(records_to_check, &field_present?(&1, field))
-      end)
+      populated_count =
+        dataset
+        |> Enum.count(fn {_source, data} ->
+          # Handle both list of records and single record
+          records_to_check = if is_list(data), do: data, else: [data]
+          Enum.any?(records_to_check, &field_present?(&1, field))
+        end)
 
       {field, if(total_sources > 0, do: populated_count / total_sources, else: 0.0)}
     end)
@@ -397,9 +416,10 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   end
 
   defp generate_completeness_recommendations(source_completeness) do
-    low_scoring_sources = source_completeness
-    |> Enum.filter(fn {_source, score} -> score < 0.7 end)
-    |> Enum.map(fn {source, _score} -> source end)
+    low_scoring_sources =
+      source_completeness
+      |> Enum.filter(fn {_source, score} -> score < 0.7 end)
+      |> Enum.map(fn {source, _score} -> source end)
 
     if length(low_scoring_sources) > 0 do
       ["Improve data collection for sources: #{Enum.join(low_scoring_sources, ", ")}"]
@@ -418,17 +438,20 @@ defmodule PrismaticDetectionEngine.QualityValidator do
         violations: []
       }
     else
-      results = Enum.map(data, fn record ->
-        validate_single_record_accuracy(record, validation_rules)
-      end)
+      results =
+        Enum.map(data, fn record ->
+          validate_single_record_accuracy(record, validation_rules)
+        end)
 
-      avg_score = results
-      |> Enum.map(& &1.accuracy_score)
-      |> then(fn scores -> Enum.sum(scores) / length(scores) end)
+      avg_score =
+        results
+        |> Enum.map(& &1.accuracy_score)
+        |> then(fn scores -> Enum.sum(scores) / length(scores) end)
 
-      all_violations = results
-      |> Enum.flat_map(& &1.violations)
-      |> Enum.uniq()
+      all_violations =
+        results
+        |> Enum.flat_map(& &1.violations)
+        |> Enum.uniq()
 
       %{
         accuracy_score: avg_score,
@@ -443,25 +466,28 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   end
 
   defp validate_single_record_accuracy(record, validation_rules) do
-    validation_results = validation_rules
-    |> Enum.map(fn {field, validator} ->
-      field_value = Map.get(record, field)
-      {field, validator.(field_value)}
-    end)
+    validation_results =
+      validation_rules
+      |> Enum.map(fn {field, validator} ->
+        field_value = Map.get(record, field)
+        {field, validator.(field_value)}
+      end)
 
     passed_validations = Enum.count(validation_results, fn {_field, result} -> result end)
     total_validations = length(validation_rules)
 
     %{
-      accuracy_score: if(total_validations > 0, do: passed_validations / total_validations, else: 1.0),
+      accuracy_score:
+        if(total_validations > 0, do: passed_validations / total_validations, else: 1.0),
       validation_results: validation_results,
       violations: Enum.filter(validation_results, fn {_field, result} -> !result end)
     }
   end
 
   defp calculate_overall_accuracy(accuracy_results) do
-    scores = Map.values(accuracy_results)
-    |> Enum.map(& &1.accuracy_score)
+    scores =
+      Map.values(accuracy_results)
+      |> Enum.map(& &1.accuracy_score)
 
     Enum.sum(scores) / length(scores)
   end
@@ -477,12 +503,14 @@ defmodule PrismaticDetectionEngine.QualityValidator do
 
   defp calculate_accuracy_by_field(_accuracy_results) do
     # Calculate accuracy for each field across all sources
-    %{}  # Placeholder
+    # Placeholder
+    %{}
   end
 
   defp perform_cross_validation(_dataset, _reference_data) do
     # Cross-validate data against reference sources
-    %{matches: 0, mismatches: 0, confidence: 0.9}  # Placeholder
+    # Placeholder
+    %{matches: 0, mismatches: 0, confidence: 0.9}
   end
 
   defp generate_accuracy_recommendations(_accuracy_results) do
@@ -492,27 +520,32 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   # Consistency calculation functions
   defp analyze_field_consistency(_dataset) do
     # Analyze consistency of field values across sources
-    %{}  # Placeholder
+    # Placeholder
+    %{}
   end
 
   defp detect_cross_source_conflicts(_dataset) do
     # Detect conflicting information between sources
-    []  # Placeholder
+    # Placeholder
+    []
   end
 
   defp analyze_entity_consistency(_dataset) do
     # Analyze consistency of entity representations
-    %{consistency_score: 0.85}  # Placeholder
+    # Placeholder
+    %{consistency_score: 0.85}
   end
 
   defp analyze_temporal_consistency(_dataset) do
     # Analyze consistency of temporal data
-    %{consistency_score: 0.90}  # Placeholder
+    # Placeholder
+    %{consistency_score: 0.90}
   end
 
   defp analyze_value_distribution_consistency(_dataset) do
     # Analyze consistency of value distributions
-    %{consistency_score: 0.88}  # Placeholder
+    # Placeholder
+    %{consistency_score: 0.88}
   end
 
   defp calculate_overall_consistency(consistency_analysis) do
@@ -526,11 +559,13 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   end
 
   defp suggest_conflict_resolutions(_consistency_analysis) do
-    []  # Placeholder
+    # Placeholder
+    []
   end
 
   defp track_consistency_trends(_dataset) do
-    %{trend: :stable}  # Placeholder
+    # Placeholder
+    %{trend: :stable}
   end
 
   defp generate_consistency_recommendations(_consistency_analysis) do
@@ -548,27 +583,31 @@ defmodule PrismaticDetectionEngine.QualityValidator do
         error: :no_data
       }
     else
-      results = Enum.map(data, fn record ->
-        analyze_single_record_timeliness(record, freshness_requirements, current_time)
-      end)
+      results =
+        Enum.map(data, fn record ->
+          analyze_single_record_timeliness(record, freshness_requirements, current_time)
+        end)
 
       # Calculate average score from all records
-      avg_score = results
-      |> Enum.map(& &1.timeliness_score)
-      |> Enum.reject(&is_nil/1)
-      |> then(fn scores ->
-        if Enum.empty?(scores), do: 0.0, else: Enum.sum(scores) / length(scores)
-      end)
+      avg_score =
+        results
+        |> Enum.map(& &1.timeliness_score)
+        |> Enum.reject(&is_nil/1)
+        |> then(fn scores ->
+          if Enum.empty?(scores), do: 0.0, else: Enum.sum(scores) / length(scores)
+        end)
 
       # Get most recent timestamp
-      most_recent = results
-      |> Enum.map(& &1.last_updated)
-      |> Enum.reject(&is_nil/1)
-      |> Enum.max(DateTime, fn -> nil end)
+      most_recent =
+        results
+        |> Enum.map(& &1.last_updated)
+        |> Enum.reject(&is_nil/1)
+        |> Enum.max(DateTime, fn -> nil end)
 
       %{
         timeliness_score: avg_score,
-        age_seconds: if(most_recent, do: DateTime.diff(current_time, most_recent, :second), else: nil),
+        age_seconds:
+          if(most_recent, do: DateTime.diff(current_time, most_recent, :second), else: nil),
         last_updated: most_recent
       }
     end
@@ -603,18 +642,24 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   defp calculate_timeliness_score(age_seconds, _freshness_requirements) do
     # Simplified timeliness scoring
     cond do
-      age_seconds < 3600 -> 1.0      # Less than 1 hour: perfect
-      age_seconds < 86400 -> 0.8     # Less than 1 day: good
-      age_seconds < 604800 -> 0.6    # Less than 1 week: acceptable
-      age_seconds < 2592000 -> 0.4   # Less than 1 month: poor
-      true -> 0.2                     # Older: very poor
+      # Less than 1 hour: perfect
+      age_seconds < 3600 -> 1.0
+      # Less than 1 day: good
+      age_seconds < 86400 -> 0.8
+      # Less than 1 week: acceptable
+      age_seconds < 604_800 -> 0.6
+      # Less than 1 month: poor
+      age_seconds < 2_592_000 -> 0.4
+      # Older: very poor
+      true -> 0.2
     end
   end
 
   defp calculate_overall_timeliness(timeliness_results) do
-    scores = Map.values(timeliness_results)
-    |> Enum.map(& &1.timeliness_score)
-    |> Enum.reject(&is_nil/1)
+    scores =
+      Map.values(timeliness_results)
+      |> Enum.map(& &1.timeliness_score)
+      |> Enum.reject(&is_nil/1)
 
     if length(scores) > 0 do
       Enum.sum(scores) / length(scores)
@@ -624,15 +669,18 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   end
 
   defp analyze_data_staleness(_timeliness_results) do
-    %{stale_sources: [], average_age: 0}  # Placeholder
+    # Placeholder
+    %{stale_sources: [], average_age: 0}
   end
 
   defp analyze_update_frequencies(_dataset) do
-    %{update_patterns: []}  # Placeholder
+    # Placeholder
+    %{update_patterns: []}
   end
 
   defp identify_freshness_violations(_timeliness_results, _freshness_requirements) do
-    []  # Placeholder
+    # Placeholder
+    []
   end
 
   defp generate_timeliness_recommendations(_timeliness_results) do
@@ -651,9 +699,9 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     effective_weights = Map.merge(default_weights, weights)
 
     dimension_scores.completeness * effective_weights.completeness +
-    dimension_scores.accuracy * effective_weights.accuracy +
-    dimension_scores.consistency * effective_weights.consistency +
-    dimension_scores.timeliness * effective_weights.timeliness
+      dimension_scores.accuracy * effective_weights.accuracy +
+      dimension_scores.consistency * effective_weights.consistency +
+      dimension_scores.timeliness * effective_weights.timeliness
   end
 
   defp determine_quality_grade(score) do
@@ -667,7 +715,8 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   end
 
   defp identify_critical_quality_issues(_dataset) do
-    []  # Placeholder
+    # Placeholder
+    []
   end
 
   defp generate_improvement_plan(_overall_quality, _dataset) do
@@ -683,7 +732,8 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   end
 
   defp rank_sources_by_quality(_dataset) do
-    []  # Placeholder
+    # Placeholder
+    []
   end
 
   # Quality monitoring functions
@@ -692,7 +742,8 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   end
 
   defp detect_quality_degradation(_historical_scores, _current_report) do
-    []  # No degradation detected
+    # No degradation detected
+    []
   end
 
   defp identify_improvement_opportunities(_historical_scores, _current_report) do
@@ -704,11 +755,13 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   end
 
   defp detect_quality_anomalies(_historical_scores, _current_report) do
-    []  # No anomalies detected
+    # No anomalies detected
+    []
   end
 
   defp generate_quality_alerts(_trend_analysis) do
-    []  # No alerts
+    # No alerts
+    []
   end
 
   defp generate_monitoring_recommendations(_trend_analysis) do
@@ -719,7 +772,9 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   defp validate_name(name) when is_binary(name), do: String.length(name) > 0
   defp validate_name(_), do: false
 
-  defp validate_identifier(identifier) when is_binary(identifier), do: String.length(identifier) > 0
+  defp validate_identifier(identifier) when is_binary(identifier),
+    do: String.length(identifier) > 0
+
   defp validate_identifier(_), do: false
 
   defp validate_timestamp(%DateTime{}), do: true
@@ -728,7 +783,9 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   defp validate_email(email) when is_binary(email), do: String.contains?(email, "@")
   defp validate_email(_), do: false
 
-  defp validate_phone(phone) when is_binary(phone), do: String.match?(phone, ~r/^\+?[\d\s\-\(\)]+$/)
+  defp validate_phone(phone) when is_binary(phone),
+    do: String.match?(phone, ~r/^\+?[\d\s\-\(\)]+$/)
+
   defp validate_phone(_), do: false
 
   defp validate_address(address) when is_binary(address), do: String.length(address) > 5

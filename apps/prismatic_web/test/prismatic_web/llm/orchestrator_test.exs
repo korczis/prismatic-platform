@@ -1,8 +1,9 @@
 defmodule PrismaticWeb.LLM.OrchestratorTest do
   use ExUnit.Case, async: true
-  doctest PrismaticWeb.LLM.Orchestrator
 
   alias PrismaticWeb.LLM.Orchestrator
+
+  doctest Orchestrator
 
   setup do
     # Start the orchestrator for each test

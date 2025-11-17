@@ -301,10 +301,11 @@ defmodule PrismaticCrawlerCore.RecursionLimiter do
   """
   @spec normalize_url(url()) :: url()
   def normalize_url(url) when is_binary(url) do
-    normalized = url
-    |> String.downcase()
-    |> remove_tracking_params()
-    |> sort_query_params()
+    normalized =
+      url
+      |> String.downcase()
+      |> remove_tracking_params()
+      |> sort_query_params()
 
     # Remove trailing slash but preserve query parameters
     case String.split(normalized, "?", parts: 2) do

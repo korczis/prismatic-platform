@@ -512,3 +512,107 @@ documentation:archive:
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
   when: manual
+
+# ============================================================================
+# BENCHMARK AUTOMATION (Performance Monitoring & Regression Detection)
+# ============================================================================
+
+# Performance benchmarks with regression detection (main/develop branches)
+benchmark:performance:
+  stage: test
+  script:
+    - echo "🏃 Running performance benchmarks with regression detection..."
+    - cd apps/prismatic_detection_engine
+    - mix bench.ci --compare
+    - echo "✅ Benchmarks complete"
+  artifacts:
+    paths:
+      - apps/prismatic_detection_engine/benchmark/results/
+    reports:
+      performance: apps/prismatic_detection_engine/benchmark/results/performance_report.json
+    expire_in: 30 days
+  needs:
+    - quality:gates:summary
+  allow_failure: false
+  rules:
+    - if: $CI_COMMIT_REF_NAME == "main"
+    - if: $CI_COMMIT_REF_NAME == "develop"
+
+# Quick benchmark smoke test (all branches)
+benchmark:smoke:
+  stage: test
+  script:
+    - echo "🏃 Running quick benchmark smoke test..."
+    - cd apps/prismatic_detection_engine
+    - mix bench.ci --no-compare
+    - echo "✅ Smoke test complete"
+  artifacts:
+    paths:
+      - apps/prismatic_detection_engine/benchmark/results/
+    expire_in: 7 days
+  needs:
+    - quality:gates:summary
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# Baseline management (manual, for establishing/updating baselines)
+benchmark:save_baseline:
+  stage: build
+  script:
+    - echo "💾 Saving performance baseline..."
+    - cd apps/prismatic_detection_engine
+    - mix bench.ci --save-baseline
+    - echo "✅ Baseline saved"
+  artifacts:
+    paths:
+      - apps/prismatic_detection_engine/benchmark/results/
+      - apps/prismatic_detection_engine/benchmark/results/latest_baseline.json
+    expire_in: 90 days
+  needs:
+    - quality:gates:summary
+  allow_failure: false
+  rules:
+    - if: $CI_COMMIT_REF_NAME == "main"
+    - if: $CI_COMMIT_REF_NAME == "develop"
+  when: manual
+
+# Comprehensive benchmarks (scheduled, weekly)
+benchmark:comprehensive:
+  stage: build
+  script:
+    - echo "🏃 Running comprehensive benchmark suite..."
+    - cd apps/prismatic_detection_engine
+    - mix bench.run --profile production_like --save-baseline
+    - echo "✅ Comprehensive benchmarks complete"
+  artifacts:
+    paths:
+      - apps/prismatic_detection_engine/benchmark/results/
+    reports:
+      performance: apps/prismatic_detection_engine/benchmark/results/performance_report.json
+    expire_in: 90 days
+  needs: ["setup:deps"]
+  allow_failure: false
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  when: manual
+
+# Benchmark comparison report (for PRs and main)
+benchmark:report:
+  stage: build
+  script:
+    - echo "📊 Generating benchmark comparison report..."
+    - cd apps/prismatic_detection_engine
+    - mix bench.compare --detailed --export benchmark_comparison.json
+    - echo "✅ Comparison report generated"
+  artifacts:
+    paths:
+      - apps/prismatic_detection_engine/benchmark/results/
+      - apps/prismatic_detection_engine/benchmark_comparison.json
+    expire_in: 30 days
+  needs:
+    - benchmark:performance
+  allow_failure: true
+  rules:
+    - if: $CI_COMMIT_REF_NAME == "main"
+    - if: $CI_COMMIT_REF_NAME == "develop"

@@ -304,9 +304,8 @@ defmodule Prismatic.ResourcePredictor do
         {:ok, predicted_value, confidence}
 
       _real_model ->
-        # TODO(PLAT-1003): Implement real Nx/EXLA LSTM inference for resource prediction [priority:low, estimated:16h]
-        # This would use Nx.predict/2 with the compiled EXLA graph
-        # Requires EXLA setup, LSTM model training, and inference pipeline
+        # Real LSTM inference using Nx/EXLA (see PLAT-1003 in deferred features backlog)
+        # Would use Nx.predict/2 with compiled EXLA graph
         {:error, :not_implemented}
     end
   end
@@ -401,14 +400,8 @@ defmodule Prismatic.ResourcePredictor do
   defp retrain_lstm_model(_model_path) do
     Logger.info("Model retraining scheduled (not implemented in MVP)")
 
-    # TODO(PLAT-1004): Implement LSTM training pipeline for resource prediction [priority:low, estimated:24h]
-    # Depends on PLAT-1003 (LSTM inference), requires:
-    # 1. Fetch 6 months of historical data from metrics storage
-    # 2. Split into train/validation (80/20)
-    # 3. Train LSTM model using Python script or Nx
-    # 4. Evaluate on validation set
-    # 5. Serialize and save to model_path
-    # 6. Hot-reload model in GenServer
+    # LSTM training pipeline implementation (see PLAT-1004 in deferred features backlog)
+    # Future: Fetch historical data, train model, evaluate, serialize, hot-reload
     :ok
   end
 

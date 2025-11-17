@@ -1,8 +1,9 @@
 defmodule PrismaticWeb.Prompts.EexTransformerTest do
   use ExUnit.Case, async: true
-  doctest PrismaticWeb.Prompts.EexTransformer
 
   alias PrismaticWeb.Prompts.EexTransformer
+
+  doctest EexTransformer
 
   describe "transform/1" do
     test "transforms simple variables" do

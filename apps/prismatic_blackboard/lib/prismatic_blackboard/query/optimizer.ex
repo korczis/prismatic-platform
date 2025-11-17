@@ -277,19 +277,26 @@ defmodule PrismaticBlackboard.Query.Optimizer do
 
   defp estimate_selectivity({_field, operator, _value}) do
     case operator do
-      :eq -> 0.1 # Most selective - exact match
-      :in -> 0.2 # High selectivity for small lists
-      :regex -> 0.8 # Low selectivity - pattern match
-      :exists -> 0.9 # Very low selectivity
-      :ne -> 0.9 # Low selectivity - excludes one value
-      :gt -> 0.5 # Medium selectivity
+      # Most selective - exact match
+      :eq -> 0.1
+      # High selectivity for small lists
+      :in -> 0.2
+      # Low selectivity - pattern match
+      :regex -> 0.8
+      # Very low selectivity
+      :exists -> 0.9
+      # Low selectivity - excludes one value
+      :ne -> 0.9
+      # Medium selectivity
+      :gt -> 0.5
       :gte -> 0.5
       :lt -> 0.5
       :lte -> 0.5
       :nin -> 0.7
       :size -> 0.6
       :contains -> 0.7
-      _ -> 0.5 # Default medium selectivity
+      # Default medium selectivity
+      _ -> 0.5
     end
   end
 
@@ -420,6 +427,7 @@ defmodule PrismaticBlackboard.Query.Optimizer do
 
     base_cost
   end
+
   defp condition_cost(_), do: 2.0
 
   defp estimate_aggregations_cost(aggregations) do
@@ -531,13 +539,16 @@ defmodule PrismaticBlackboard.Query.Optimizer do
     %{
       original_tiers: original[:memory_tiers] || [],
       optimized_tiers: optimized[:memory_tiers] || [],
-      pruning_applied: length(optimized[:memory_tiers] || []) < length(original[:memory_tiers] || [])
+      pruning_applied:
+        length(optimized[:memory_tiers] || []) < length(original[:memory_tiers] || [])
     }
   end
 
   defp calculate_cost_reduction(original, optimized) do
     original_cost = estimate_query_cost(original, original[:memory_tiers] || [:hot, :warm, :cold])
-    optimized_cost = estimate_query_cost(optimized, optimized[:memory_tiers] || [:hot, :warm, :cold])
+
+    optimized_cost =
+      estimate_query_cost(optimized, optimized[:memory_tiers] || [:hot, :warm, :cold])
 
     %{
       original_cost: original_cost,
@@ -549,7 +560,9 @@ defmodule PrismaticBlackboard.Query.Optimizer do
 
   defp calculate_cost_reduction_pct(original, optimized) do
     original_cost = estimate_query_cost(original, original[:memory_tiers] || [:hot, :warm, :cold])
-    optimized_cost = estimate_query_cost(optimized, optimized[:memory_tiers] || [:hot, :warm, :cold])
+
+    optimized_cost =
+      estimate_query_cost(optimized, optimized[:memory_tiers] || [:hot, :warm, :cold])
 
     if original_cost > 0 do
       Float.round((original_cost - optimized_cost) / original_cost * 100, 1)

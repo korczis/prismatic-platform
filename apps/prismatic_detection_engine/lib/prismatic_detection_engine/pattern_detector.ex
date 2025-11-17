@@ -55,21 +55,34 @@ defmodule PrismaticDetectionEngine.PatternDetector do
 
     Logger.info("Starting pattern detection for #{inspect(pattern_types)}")
 
-    patterns = pattern_types
-    |> Enum.flat_map(fn type ->
-      case type do
-        :behavioral -> detect_behavioral_patterns(data, ml_config)
-        :financial -> detect_financial_patterns(data, ml_config)
-        :network -> detect_network_patterns(data, ml_config)
-        :temporal -> detect_temporal_patterns(data, ml_config)
-        :communication -> detect_communication_patterns(data, ml_config)
-        :geographical -> detect_geographical_patterns(data, ml_config)
-        _ ->
-          Logger.warning("Unknown pattern type: #{type}")
-          []
-      end
-    end)
-    |> Enum.sort_by(& &1.confidence, :desc)
+    patterns =
+      pattern_types
+      |> Enum.flat_map(fn type ->
+        case type do
+          :behavioral ->
+            detect_behavioral_patterns(data, ml_config)
+
+          :financial ->
+            detect_financial_patterns(data, ml_config)
+
+          :network ->
+            detect_network_patterns(data, ml_config)
+
+          :temporal ->
+            detect_temporal_patterns(data, ml_config)
+
+          :communication ->
+            detect_communication_patterns(data, ml_config)
+
+          :geographical ->
+            detect_geographical_patterns(data, ml_config)
+
+          _ ->
+            Logger.warning("Unknown pattern type: #{type}")
+            []
+        end
+      end)
+      |> Enum.sort_by(& &1.confidence, :desc)
 
     Logger.info("Pattern detection complete: #{length(patterns)} patterns found")
     {:ok, patterns}
@@ -92,20 +105,29 @@ defmodule PrismaticDetectionEngine.PatternDetector do
 
     Logger.info("Starting anomaly detection with threshold #{threshold}")
 
-    anomalies = algorithms
-    |> Enum.flat_map(fn algorithm ->
-      case algorithm do
-        :statistical -> detect_statistical_anomalies(data, threshold)
-        :isolation_forest -> detect_isolation_forest_anomalies(data, threshold)
-        :clustering -> detect_clustering_anomalies(data, threshold)
-        :neural_network -> detect_neural_network_anomalies(data, threshold)
-        _ ->
-          Logger.warning("Unknown anomaly detection algorithm: #{algorithm}")
-          []
-      end
-    end)
-    |> remove_duplicate_anomalies()
-    |> Enum.sort_by(& &1.severity, :desc)
+    anomalies =
+      algorithms
+      |> Enum.flat_map(fn algorithm ->
+        case algorithm do
+          :statistical ->
+            detect_statistical_anomalies(data, threshold)
+
+          :isolation_forest ->
+            detect_isolation_forest_anomalies(data, threshold)
+
+          :clustering ->
+            detect_clustering_anomalies(data, threshold)
+
+          :neural_network ->
+            detect_neural_network_anomalies(data, threshold)
+
+          _ ->
+            Logger.warning("Unknown anomaly detection algorithm: #{algorithm}")
+            []
+        end
+      end)
+      |> remove_duplicate_anomalies()
+      |> Enum.sort_by(& &1.severity, :desc)
 
     Logger.info("Anomaly detection complete: #{length(anomalies)} anomalies found")
     {:ok, anomalies}
@@ -129,22 +151,36 @@ defmodule PrismaticDetectionEngine.PatternDetector do
     # Extract network structure from data
     network = build_network_graph(data)
 
-    analysis_results = analysis_types
-    |> Map.new(fn type ->
-      result = case type do
-        :communities -> detect_network_communities(network)
-        :centrality -> calculate_network_centrality(network)
-        :clustering -> calculate_clustering_coefficients(network)
-        :influence -> identify_influential_nodes(network)
-        :shortest_paths -> calculate_shortest_paths(network)
-        :structural_holes -> identify_structural_holes(network)
-        _ ->
-          Logger.warning("Unknown network analysis type: #{type}")
-          %{}
-      end
+    analysis_results =
+      analysis_types
+      |> Map.new(fn type ->
+        result =
+          case type do
+            :communities ->
+              detect_network_communities(network)
 
-      {type, result}
-    end)
+            :centrality ->
+              calculate_network_centrality(network)
+
+            :clustering ->
+              calculate_clustering_coefficients(network)
+
+            :influence ->
+              identify_influential_nodes(network)
+
+            :shortest_paths ->
+              calculate_shortest_paths(network)
+
+            :structural_holes ->
+              identify_structural_holes(network)
+
+            _ ->
+              Logger.warning("Unknown network analysis type: #{type}")
+              %{}
+          end
+
+        {type, result}
+      end)
 
     network_summary = %{
       node_count: count_network_nodes(network),
@@ -199,25 +235,37 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   Fraud detection results with risk scores.
   """
   def detect_fraud_patterns(financial_data, opts \\ []) do
-    fraud_models = opts[:fraud_models] || [:transaction_anomalies, :behavioral_patterns, :network_analysis]
+    fraud_models =
+      opts[:fraud_models] || [:transaction_anomalies, :behavioral_patterns, :network_analysis]
 
     Logger.info("Starting fraud pattern detection")
 
-    fraud_indicators = fraud_models
-    |> Enum.flat_map(fn model ->
-      case model do
-        :transaction_anomalies -> detect_transaction_anomalies(financial_data)
-        :behavioral_patterns -> detect_fraud_behavioral_patterns(financial_data)
-        :network_analysis -> detect_fraud_network_patterns(financial_data)
-        :velocity_checks -> detect_velocity_anomalies(financial_data)
-        :geographic_anomalies -> detect_geographic_fraud_patterns(financial_data)
-        _ ->
-          Logger.warning("Unknown fraud model: #{model}")
-          []
-      end
-    end)
-    |> calculate_fraud_risk_scores()
-    |> Enum.sort_by(& &1.risk_score, :desc)
+    fraud_indicators =
+      fraud_models
+      |> Enum.flat_map(fn model ->
+        case model do
+          :transaction_anomalies ->
+            detect_transaction_anomalies(financial_data)
+
+          :behavioral_patterns ->
+            detect_fraud_behavioral_patterns(financial_data)
+
+          :network_analysis ->
+            detect_fraud_network_patterns(financial_data)
+
+          :velocity_checks ->
+            detect_velocity_anomalies(financial_data)
+
+          :geographic_anomalies ->
+            detect_geographic_fraud_patterns(financial_data)
+
+          _ ->
+            Logger.warning("Unknown fraud model: #{model}")
+            []
+        end
+      end)
+      |> calculate_fraud_risk_scores()
+      |> Enum.sort_by(& &1.risk_score, :desc)
 
     Logger.info("Fraud detection complete: #{length(fraud_indicators)} indicators found")
     {:ok, fraud_indicators}
@@ -239,7 +287,8 @@ defmodule PrismaticDetectionEngine.PatternDetector do
     %{
       forecast_horizon: 30,
       confidence_interval: 0.95,
-      seasonal_periods: [7, 30, 365]  # Daily, monthly, yearly seasonality
+      # Daily, monthly, yearly seasonality
+      seasonal_periods: [7, 30, 365]
     }
   end
 
@@ -248,28 +297,31 @@ defmodule PrismaticDetectionEngine.PatternDetector do
     patterns = []
 
     # Detect login pattern anomalies
-    patterns = if has_login_data?(data) do
-      login_patterns = analyze_login_patterns(data)
-      [create_pattern(:login_anomaly, login_patterns, 0.8) | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if has_login_data?(data) do
+        login_patterns = analyze_login_patterns(data)
+        [create_pattern(:login_anomaly, login_patterns, 0.8) | patterns]
+      else
+        patterns
+      end
 
     # Detect activity pattern changes
-    patterns = if has_activity_data?(data) do
-      activity_patterns = analyze_activity_patterns(data)
-      [create_pattern(:activity_change, activity_patterns, 0.7) | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if has_activity_data?(data) do
+        activity_patterns = analyze_activity_patterns(data)
+        [create_pattern(:activity_change, activity_patterns, 0.7) | patterns]
+      else
+        patterns
+      end
 
     # Detect communication pattern anomalies
-    patterns = if has_communication_data?(data) do
-      comm_patterns = analyze_communication_patterns(data)
-      [create_pattern(:communication_anomaly, comm_patterns, 0.75) | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if has_communication_data?(data) do
+        comm_patterns = analyze_communication_patterns(data)
+        [create_pattern(:communication_anomaly, comm_patterns, 0.75) | patterns]
+      else
+        patterns
+      end
 
     Enum.reject(patterns, &is_nil/1)
   end
@@ -279,28 +331,31 @@ defmodule PrismaticDetectionEngine.PatternDetector do
     patterns = []
 
     # Detect unusual transaction patterns
-    patterns = if has_transaction_data?(data) do
-      transaction_patterns = analyze_transaction_patterns(data)
-      [create_pattern(:transaction_anomaly, transaction_patterns, 0.85) | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if has_transaction_data?(data) do
+        transaction_patterns = analyze_transaction_patterns(data)
+        [create_pattern(:transaction_anomaly, transaction_patterns, 0.85) | patterns]
+      else
+        patterns
+      end
 
     # Detect money laundering patterns
-    patterns = if has_financial_flow_data?(data) do
-      ml_patterns = analyze_money_laundering_patterns(data)
-      [create_pattern(:money_laundering, ml_patterns, 0.9) | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if has_financial_flow_data?(data) do
+        ml_patterns = analyze_money_laundering_patterns(data)
+        [create_pattern(:money_laundering, ml_patterns, 0.9) | patterns]
+      else
+        patterns
+      end
 
     # Detect credit risk patterns
-    patterns = if has_credit_data?(data) do
-      credit_patterns = analyze_credit_risk_patterns(data)
-      [create_pattern(:credit_risk, credit_patterns, 0.8) | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if has_credit_data?(data) do
+        credit_patterns = analyze_credit_risk_patterns(data)
+        [create_pattern(:credit_risk, credit_patterns, 0.8) | patterns]
+      else
+        patterns
+      end
 
     Enum.reject(patterns, &is_nil/1)
   end
@@ -376,7 +431,7 @@ defmodule PrismaticDetectionEngine.PatternDetector do
     numeric_data
     |> Enum.flat_map(fn {feature, values} ->
       detect_zscore_anomalies(feature, values, threshold) ++
-      detect_iqr_anomalies(feature, values, threshold)
+        detect_iqr_anomalies(feature, values, threshold)
     end)
   end
 
@@ -389,15 +444,23 @@ defmodule PrismaticDetectionEngine.PatternDetector do
     |> Enum.with_index()
     |> Enum.filter(fn {value, _index} ->
       z_score = abs(value - mean) / std_dev
-      z_score > (threshold * 3)  # 3-sigma rule adjusted by threshold
+      # 3-sigma rule adjusted by threshold
+      z_score > threshold * 3
     end)
     |> Enum.map(fn {value, index} ->
       z_score = abs(value - mean) / std_dev
-      create_anomaly(:statistical, feature, %{
-        value: value,
-        z_score: z_score,
-        index: index
-      }, z_score / 5.0)  # Normalize severity
+
+      create_anomaly(
+        :statistical,
+        feature,
+        %{
+          value: value,
+          z_score: z_score,
+          index: index
+        },
+        # Normalize severity
+        z_score / 5.0
+      )
     end)
   end
 
@@ -408,8 +471,8 @@ defmodule PrismaticDetectionEngine.PatternDetector do
     q1 = Enum.at(sorted, q1_index)
     q3 = Enum.at(sorted, q3_index)
     iqr = q3 - q1
-    lower_bound = q1 - (1.5 * iqr * threshold)
-    upper_bound = q3 + (1.5 * iqr * threshold)
+    lower_bound = q1 - 1.5 * iqr * threshold
+    upper_bound = q3 + 1.5 * iqr * threshold
 
     values
     |> Enum.with_index()
@@ -417,17 +480,23 @@ defmodule PrismaticDetectionEngine.PatternDetector do
       value < lower_bound or value > upper_bound
     end)
     |> Enum.map(fn {value, index} ->
-      severity = if value < lower_bound do
-        (lower_bound - value) / iqr
-      else
-        (value - upper_bound) / iqr
-      end
+      severity =
+        if value < lower_bound do
+          (lower_bound - value) / iqr
+        else
+          (value - upper_bound) / iqr
+        end
 
-      create_anomaly(:iqr, feature, %{
-        value: value,
-        bounds: {lower_bound, upper_bound},
-        index: index
-      }, min(severity, 1.0))
+      create_anomaly(
+        :iqr,
+        feature,
+        %{
+          value: value,
+          bounds: {lower_bound, upper_bound},
+          index: index
+        },
+        min(severity, 1.0)
+      )
     end)
   end
 
@@ -457,8 +526,10 @@ defmodule PrismaticDetectionEngine.PatternDetector do
 
     if map_size(numeric_data) > 0 do
       # Use distance from mean as proxy for clustering distance
-      features = Map.keys(numeric_data)
-      |> List.first()  # Use first feature for simplification
+      features =
+        Map.keys(numeric_data)
+        # Use first feature for simplification
+        |> List.first()
 
       if features do
         values = Map.get(numeric_data, features, [])
@@ -468,15 +539,22 @@ defmodule PrismaticDetectionEngine.PatternDetector do
         |> Enum.with_index()
         |> Enum.filter(fn {value, _index} ->
           distance = abs(value - mean)
-          distance > threshold * 2  # Arbitrary threshold for clustering distance
+          # Arbitrary threshold for clustering distance
+          distance > threshold * 2
         end)
         |> Enum.map(fn {value, index} ->
           distance = abs(value - mean)
-          create_anomaly(:clustering, features, %{
-            value: value,
-            distance_from_cluster: distance,
-            index: index
-          }, min(distance / (threshold * 5), 1.0))
+
+          create_anomaly(
+            :clustering,
+            features,
+            %{
+              value: value,
+              distance_from_cluster: distance,
+              index: index
+            },
+            min(distance / (threshold * 5), 1.0)
+          )
         end)
       else
         []
@@ -516,7 +594,8 @@ defmodule PrismaticDetectionEngine.PatternDetector do
     # Simplified community detection
     %{
       communities: cluster_nodes_by_similarity(network.nodes),
-      modularity: 0.7,  # Placeholder
+      # Placeholder
+      modularity: 0.7,
       community_count: 3
     }
   end
@@ -534,8 +613,10 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   defp calculate_clustering_coefficients(_network) do
     # Calculate clustering coefficients for nodes
     %{
-      global_clustering: 0.6,  # Placeholder
-      local_clustering: %{}    # Placeholder
+      # Placeholder
+      global_clustering: 0.6,
+      # Placeholder
+      local_clustering: %{}
     }
   end
 
@@ -551,6 +632,7 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   defp analyze_trend(time_series_data) do
     # Simplified trend analysis
     values = extract_time_series_values(time_series_data)
+
     if length(values) > 1 do
       first_half = Enum.take(values, div(length(values), 2))
       second_half = Enum.drop(values, div(length(values), 2))
@@ -558,11 +640,12 @@ defmodule PrismaticDetectionEngine.PatternDetector do
       first_avg = Enum.sum(first_half) / length(first_half)
       second_avg = Enum.sum(second_half) / length(second_half)
 
-      trend = cond do
-        second_avg > first_avg * 1.1 -> :increasing
-        second_avg < first_avg * 0.9 -> :decreasing
-        true -> :stable
-      end
+      trend =
+        cond do
+          second_avg > first_avg * 1.1 -> :increasing
+          second_avg < first_avg * 0.9 -> :decreasing
+          true -> :stable
+        end
 
       %{trend: trend, change_rate: (second_avg - first_avg) / first_avg}
     else
@@ -573,7 +656,8 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   defp detect_seasonality(_time_series_data) do
     # Simplified seasonality detection
     %{
-      has_seasonality: false,  # Placeholder
+      # Placeholder
+      has_seasonality: false,
       period: nil,
       strength: 0.0
     }

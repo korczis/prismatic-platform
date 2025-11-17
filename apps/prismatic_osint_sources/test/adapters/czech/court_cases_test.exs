@@ -146,16 +146,22 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCasesTest do
 
     test "handles date parsing with different formats" do
       # European format
-      assert ~D[2024-03-15] == CourtCases.try_parse_date_parts(
-        ~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/,
-        "15", "3", "2024"
-      )
+      assert ~D[2024-03-15] ==
+               CourtCases.try_parse_date_parts(
+                 ~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/,
+                 "15",
+                 "3",
+                 "2024"
+               )
 
       # ISO format
-      assert ~D[2024-03-15] == CourtCases.try_parse_date_parts(
-        ~r/(\d{4})-(\d{1,2})-(\d{1,2})/,
-        "2024", "3", "15"
-      )
+      assert ~D[2024-03-15] ==
+               CourtCases.try_parse_date_parts(
+                 ~r/(\d{4})-(\d{1,2})-(\d{1,2})/,
+                 "2024",
+                 "3",
+                 "15"
+               )
     end
   end
 
@@ -174,7 +180,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCasesTest do
       }
 
       assert CourtCases.calculate_confidence(case_with_details) >
-             CourtCases.calculate_confidence(case_basic)
+               CourtCases.calculate_confidence(case_basic)
+
       assert CourtCases.calculate_confidence(case_with_details) <= 1.0
       assert CourtCases.calculate_confidence(case_basic) >= 0.0
     end

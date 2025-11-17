@@ -7,13 +7,14 @@ defmodule PrismaticDetectionEngine.Application do
 
   @impl true
   def start(_type, _args) do
-<<<<<<< HEAD
-    # Setup telemetry handlers for Detection Engine monitoring
-    PrismaticDetectionEngine.Telemetry.setup_handlers()
-
-=======
->>>>>>> gh/main
     # Setup telemetry handlers for Detection Engine monitoring
     PrismaticDetectionEngine.Telemetry.setup_handlers()
 
     children = [
+      # Add any children here when needed
+    ]
+
+    opts = [strategy: :one_for_one, name: PrismaticDetectionEngine.Supervisor]
+    Supervisor.start_link(children, opts)
+  end
+end

@@ -4,9 +4,10 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
   """
 
   use ExUnit.Case, async: true
-  doctest PrismaticWeb.Flowbite.LLM
 
   alias PrismaticWeb.Flowbite.LLM
+
+  doctest LLM
 
   describe "get_component_data/0" do
     test "returns error when network is unavailable" do

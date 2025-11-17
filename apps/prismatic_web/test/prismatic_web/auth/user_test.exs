@@ -1,10 +1,10 @@
 defmodule PrismaticWeb.Auth.UserTest do
-  doctest PrismaticWeb.Auth.User
-
   use PrismaticWeb.DataCase, async: true
 
   alias PrismaticWeb.Accounts
   alias PrismaticWeb.Auth.User, as: AuthUser
+
+  doctest AuthUser
 
   describe "get_by_username/1" do
     test "returns {:ok, user} when user exists by email" do

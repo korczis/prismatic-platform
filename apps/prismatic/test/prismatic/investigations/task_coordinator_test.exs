@@ -130,6 +130,7 @@ defmodule Prismatic.Investigations.TaskCoordinatorTest do
 
       # Check execution state updated
       assert MapSet.size(updated_coordinator.execution_state.running) == 1
+
       assert MapSet.size(updated_coordinator.execution_state.pending) ==
                length(plan.execution_order) - 1
     end
@@ -501,50 +502,111 @@ defmodule Prismatic.Investigations.TaskCoordinatorTest do
 
   defp create_simple_plan do
     nodes = [
-      %{"id" => "node1", "name" => "Simple Node", "kind" => "agent", "op" => "osint_collection", "params" => %{}, "outputs" => []}
+      %{
+        "id" => "node1",
+        "name" => "Simple Node",
+        "kind" => "agent",
+        "op" => "osint_collection",
+        "params" => %{},
+        "outputs" => []
+      }
     ]
 
     edges = []
 
-    {:ok, plan} = DAGExecutor.create_execution_plan(%{case_id: "test-case", nodes: nodes, edges: edges})
+    {:ok, plan} =
+      DAGExecutor.create_execution_plan(%{case_id: "test-case", nodes: nodes, edges: edges})
+
     plan
   end
 
   defp create_linear_plan do
     nodes = [
-      %{"id" => "node1", "name" => "First", "kind" => "agent", "op" => "osint_collection", "params" => %{}, "outputs" => []},
-      %{"id" => "node2", "name" => "Second", "kind" => "agent", "op" => "email_intelligence", "params" => %{}, "outputs" => []}
+      %{
+        "id" => "node1",
+        "name" => "First",
+        "kind" => "agent",
+        "op" => "osint_collection",
+        "params" => %{},
+        "outputs" => []
+      },
+      %{
+        "id" => "node2",
+        "name" => "Second",
+        "kind" => "agent",
+        "op" => "email_intelligence",
+        "params" => %{},
+        "outputs" => []
+      }
     ]
 
     edges = [
       %{"from" => "node1", "to" => "node2"}
     ]
 
-    {:ok, plan} = DAGExecutor.create_execution_plan(%{case_id: "linear-case", nodes: nodes, edges: edges})
+    {:ok, plan} =
+      DAGExecutor.create_execution_plan(%{case_id: "linear-case", nodes: nodes, edges: edges})
+
     plan
   end
 
   defp create_parallel_plan do
     nodes = [
-      %{"id" => "parallel1", "name" => "Parallel 1", "kind" => "agent", "op" => "osint_collection", "params" => %{}, "outputs" => []},
-      %{"id" => "parallel2", "name" => "Parallel 2", "kind" => "agent", "op" => "email_intelligence", "params" => %{}, "outputs" => []}
+      %{
+        "id" => "parallel1",
+        "name" => "Parallel 1",
+        "kind" => "agent",
+        "op" => "osint_collection",
+        "params" => %{},
+        "outputs" => []
+      },
+      %{
+        "id" => "parallel2",
+        "name" => "Parallel 2",
+        "kind" => "agent",
+        "op" => "email_intelligence",
+        "params" => %{},
+        "outputs" => []
+      }
     ]
 
     edges = []
 
-    {:ok, plan} = DAGExecutor.create_execution_plan(%{case_id: "parallel-case", nodes: nodes, edges: edges})
+    {:ok, plan} =
+      DAGExecutor.create_execution_plan(%{case_id: "parallel-case", nodes: nodes, edges: edges})
+
     plan
   end
 
   defp create_multi_agent_plan do
     nodes = [
-      %{"id" => "osint1", "name" => "OSINT", "kind" => "agent", "op" => "osint_collection", "params" => %{}, "outputs" => []},
-      %{"id" => "email1", "name" => "Email", "kind" => "agent", "op" => "email_intelligence", "params" => %{}, "outputs" => []}
+      %{
+        "id" => "osint1",
+        "name" => "OSINT",
+        "kind" => "agent",
+        "op" => "osint_collection",
+        "params" => %{},
+        "outputs" => []
+      },
+      %{
+        "id" => "email1",
+        "name" => "Email",
+        "kind" => "agent",
+        "op" => "email_intelligence",
+        "params" => %{},
+        "outputs" => []
+      }
     ]
 
     edges = []
 
-    {:ok, plan} = DAGExecutor.create_execution_plan(%{case_id: "multi-agent-case", nodes: nodes, edges: edges})
+    {:ok, plan} =
+      DAGExecutor.create_execution_plan(%{
+        case_id: "multi-agent-case",
+        nodes: nodes,
+        edges: edges
+      })
+
     plan
   end
 end

@@ -1,10 +1,10 @@
 defmodule PrismaticWeb.Contexts.InvestigationsTest do
-  doctest PrismaticWeb.Contexts.Investigations
-
   use PrismaticWeb.DataCase
 
   alias PrismaticWeb.Contexts.Investigations
   alias PrismaticWeb.Schemas.Investigation
+
+  doctest Investigations
 
   describe "investigations" do
     @valid_attrs %{

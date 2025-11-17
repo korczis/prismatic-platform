@@ -326,9 +326,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     base_confidence = 0.7
 
     confidence_adjustments = [
-      (if proceeding.debtor_ico, do: 0.15, else: 0.0),
-      (if proceeding.filing_date, do: 0.1, else: 0.0),
-      (if proceeding.administrator_name && proceeding.administrator_name != "", do: 0.05, else: 0.0)
+      if(proceeding.debtor_ico, do: 0.15, else: 0.0),
+      if(proceeding.filing_date, do: 0.1, else: 0.0),
+      if(proceeding.administrator_name && proceeding.administrator_name != "",
+        do: 0.05,
+        else: 0.0
+      )
     ]
 
     (base_confidence + Enum.sum(confidence_adjustments))

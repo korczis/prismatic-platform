@@ -16,10 +16,11 @@ defmodule Stripe.SessionTest do
   """
 
   use ExUnit.Case, async: true
-  doctest Stripe.Session
   use PropCheck
 
   alias Stripe.Session
+
+  doctest Session
 
   # Mock Stripe API responses
   @valid_session_params %{

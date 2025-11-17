@@ -1,12 +1,12 @@
 defmodule PrismaticWeb.Contexts.PromptVersionsTest do
-  doctest PrismaticWeb.Contexts.PromptVersions
-
   use PrismaticWeb.DataCase
 
   alias PrismaticWeb.Contexts.Prompts
   alias PrismaticWeb.Contexts.PromptVersions
   alias PrismaticWeb.Schemas.Prompt
   alias PrismaticWeb.Schemas.PromptVersion
+
+  doctest PromptVersions
 
   setup do
     {:ok, prompt} =

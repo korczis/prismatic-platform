@@ -1,6 +1,4 @@
 defmodule PrismaticWeb.Contexts.PromptsTest do
-  doctest PrismaticWeb.Contexts.Prompts
-
   use PrismaticWeb.DataCase
 
   alias Ecto.Association.NotLoaded
@@ -8,6 +6,8 @@ defmodule PrismaticWeb.Contexts.PromptsTest do
   alias PrismaticWeb.Schemas.Prompt
   alias PrismaticWeb.Schemas.PromptRun
   alias PrismaticWeb.Schemas.PromptVersion
+
+  doctest Prompts
 
   describe "create_prompt/2" do
     test "creates a prompt with valid attributes" do

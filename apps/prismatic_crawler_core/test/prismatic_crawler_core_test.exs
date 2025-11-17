@@ -24,7 +24,9 @@ defmodule PrismaticCrawlerCoreTest do
       result = PrismaticCrawlerCore.health_check()
 
       case result do
-        :ok -> assert true
+        :ok ->
+          assert true
+
         {:error, reasons} ->
           # Components might not be started in test mode
           assert is_list(reasons)

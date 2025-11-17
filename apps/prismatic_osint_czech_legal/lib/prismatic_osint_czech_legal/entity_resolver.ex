@@ -28,7 +28,9 @@ defmodule PrismaticOsintCzechLegal.EntityResolver do
   # ===== PRIVATE FUNCTIONS =====
 
   defp extract_person_key({_source, record}) when is_map(record) do
-    name = Map.get(record, :name) || Map.get(record, :debtor_name) || Map.get(record.data || %{}, :debtor_name)
+    name =
+      Map.get(record, :name) || Map.get(record, :debtor_name) ||
+        Map.get(record.data || %{}, :debtor_name)
 
     if name do
       normalize_name(name)

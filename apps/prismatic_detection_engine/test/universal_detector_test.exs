@@ -1,8 +1,8 @@
 defmodule PrismaticDetectionEngine.UniversalDetectorTest do
   use ExUnit.Case, async: true
-  
+
   alias PrismaticDetectionEngine.UniversalDetector
-  
+
   describe "detect_all/2" do
     test "returns structured results for entity detection" do
       search_params = %{
@@ -31,7 +31,7 @@ defmodule PrismaticDetectionEngine.UniversalDetectorTest do
       assert is_map(results)
     end
   end
-  
+
   describe "detect_entities/1" do
     test "returns entity correlation results with proper params" do
       search_params = %{
@@ -64,7 +64,7 @@ defmodule PrismaticDetectionEngine.UniversalDetectorTest do
       assert is_list(entity_response.correlations)
     end
   end
-  
+
   describe "detect_threats/1" do
     test "returns threat analysis results with IP indicator" do
       threat_params = %{
@@ -83,7 +83,7 @@ defmodule PrismaticDetectionEngine.UniversalDetectorTest do
       assert is_map(threats)
     end
   end
-  
+
   describe "validate_data_quality/1" do
     test "returns quality validation results" do
       quality_params = %{
@@ -101,7 +101,7 @@ defmodule PrismaticDetectionEngine.UniversalDetectorTest do
       assert is_map(quality)
     end
   end
-  
+
   describe "detect_anomalies/1" do
     test "returns pattern detection results" do
       pattern_params = %{
@@ -118,7 +118,7 @@ defmodule PrismaticDetectionEngine.UniversalDetectorTest do
       assert is_list(anomaly_response.anomalies)
     end
   end
-  
+
   describe "analyze_competitive_landscape/1" do
     test "returns competitive analysis results" do
       competitive_params = %{
@@ -130,14 +130,14 @@ defmodule PrismaticDetectionEngine.UniversalDetectorTest do
         },
         analysis_types: [:market_landscape]
       }
-      
+
       result = UniversalDetector.analyze_competitive_landscape(competitive_params)
-      
+
       assert {:ok, analysis} = result
       assert is_map(analysis)
     end
   end
-  
+
   describe "integration test with multiple vectors" do
     test "runs all detection vectors successfully" do
       # Entity detection params

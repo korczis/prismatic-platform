@@ -49,7 +49,6 @@ defmodule PrismaticBlackboard.MixProject do
       {:dialyxir, "~> 1.0", only: [:dev], runtime: false},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:excoveralls, "~> 0.10", only: :test},
-      {:stream_data, "~> 0.6", only: :test},
 
       # In-umbrella dependencies
       {:prismatic_storage_core, in_umbrella: true}
@@ -90,8 +89,8 @@ defmodule PrismaticBlackboard.MixProject do
   defp groups_for_extras do
     [
       "Getting Started": ~r/guides\/(overview|biological_memory)/,
-      "Features": ~r/guides\/(query_language)/,
-      "Deployment": ~r/guides\/(production_deployment)/
+      Features: ~r/guides\/(query_language)/,
+      Deployment: ~r/guides\/(production_deployment)/
     ]
   end
 

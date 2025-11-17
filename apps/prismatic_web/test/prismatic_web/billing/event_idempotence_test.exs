@@ -1,6 +1,4 @@
 defmodule PrismaticWeb.Billing.EventIdempotenceTest do
-  doctest PrismaticWeb.Billing.EventIdempotence
-
   @moduledoc """
   Integration tests for event idempotence system.
 
@@ -12,6 +10,8 @@ defmodule PrismaticWeb.Billing.EventIdempotenceTest do
   alias PrismaticWeb.Billing.EventIdempotence
   alias PrismaticWeb.Billing.WebhookEvent
   alias PrismaticWeb.Repo
+
+  doctest EventIdempotence
 
   setup do
     # Initialize idempotence system before each test

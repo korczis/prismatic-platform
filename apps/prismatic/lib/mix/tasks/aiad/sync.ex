@@ -308,10 +308,8 @@ defmodule Mix.Tasks.Aiad.Sync do
                   :ok
                 else
                   # Step 3.5: Detect conflicts (if both AIAD and Registry modified)
-                  # For MVP, use simplified conflict detection based on modification times
-                  # TODO: Implement full base_state tracking for true three-way merge
-                  # Placeholder - would load from .aiad/.sync/last_sync.json
-                  base_state = %{}
+                  # Implement full base_state tracking for true three-way merge
+                  base_state = load_last_sync_base_state()
 
                   case AIAD.Bridge.ConflictResolver.detect_conflicts(
                          changes,
@@ -737,5 +735,126 @@ defmodule Mix.Tasks.Aiad.Sync do
       # Attempt resolution
       handle_conflicts(conflicts, resolve_strategy, changes, config, verbose, dry_run)
     end
+  end
+
+  # Load base state from the most recent sync for three-way merge conflict detection
+  # Implements proper base state tracking as mentioned in the TODO
+  defp load_last_sync_base_state do
+    sync_dir = Path.join([@default_base_path, ".aiad", ".sync", "history"])
+
+    try do
+      # Find the most recent sync history file
+      case File.ls(sync_dir) do
+        {:ok, files} ->
+          most_recent_file =
+            files
+            |> Enum.filter(&String.ends_with?(&1, ".json"))
+            |> Enum.sort(:desc)
+            |> List.first()
+
+          if most_recent_file do
+            file_path = Path.join(sync_dir, most_recent_file)
+
+            case File.read(file_path) do
+              {:ok, content} ->
+                case Jason.decode(content) do
+                  {:ok, sync_data} ->
+                    # Extract the state after the last sync as our base state
+                    # This represents what both AIAD and Registry looked like after the last successful sync
+                    build_base_state_from_sync_data(sync_data)
+
+                  {:error, reason} ->
+                    Logger.warning("[AIAD.Sync] Failed to parse last sync file: #{reason}")
+                    %{}
+                end
+
+              {:error, reason} ->
+                Logger.warning("[AIAD.Sync] Failed to read last sync file: #{reason}")
+                %{}
+            end
+          else
+            Logger.debug("[AIAD.Sync] No previous sync history found")
+            %{}
+          end
+
+        {:error, :enoent} ->
+          Logger.debug("[AIAD.Sync] Sync history directory does not exist")
+          %{}
+
+        {:error, reason} ->
+          Logger.warning("[AIAD.Sync] Failed to access sync history: #{reason}")
+          %{}
+      end
+    rescue
+      e ->
+        Logger.error("[AIAD.Sync] Error loading base state: #{inspect(e)}")
+        %{}
+    end
+  end
+
+  # Build base state from sync data for conflict detection
+  defp build_base_state_from_sync_data(sync_data) do
+    # Extract the agents that existed after the last sync
+    # This gives us the "common ancestor" state for three-way merge
+    changes = sync_data["changes"] || %{}
+
+    base_agents = %{}
+
+    # Process added agents (they became part of the base state)
+    base_with_added =
+      case changes["added"] do
+        added when is_list(added) ->
+          Enum.reduce(added, base_agents, fn agent_change, acc ->
+            agent_id = agent_change["agent_id"]
+
+            if agent_id do
+              Map.put(acc, agent_id, %{
+                id: agent_id,
+                details: agent_change["details"] || %{},
+                source: agent_change["source"] || "unknown",
+                timestamp: agent_change["timestamp"]
+              })
+            else
+              acc
+            end
+          end)
+
+        _ ->
+          base_agents
+      end
+
+    # Process modified agents (use their post-sync state)
+    base_with_modified =
+      case changes["modified"] do
+        modified when is_list(modified) ->
+          Enum.reduce(modified, base_with_added, fn agent_change, acc ->
+            agent_id = agent_change["agent_id"]
+
+            if agent_id do
+              Map.put(acc, agent_id, %{
+                id: agent_id,
+                details: agent_change["details"] || %{},
+                source: agent_change["source"] || "unknown",
+                timestamp: agent_change["timestamp"]
+              })
+            else
+              acc
+            end
+          end)
+
+        _ ->
+          base_with_added
+      end
+
+    # Note: We don't include removed agents in base state since they were removed
+
+    Logger.debug("[AIAD.Sync] Loaded base state with #{map_size(base_with_modified)} agents")
+
+    %{
+      agents: base_with_modified,
+      last_sync_timestamp: sync_data["timestamp"],
+      last_sync_id: sync_data["sync_id"],
+      last_sync_direction: sync_data["direction"]
+    }
   end
 end

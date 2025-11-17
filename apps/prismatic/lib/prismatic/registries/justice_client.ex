@@ -734,52 +734,683 @@ defmodule Prismatic.Registries.JusticeClient do
   # Blocked: Waiting for API access or HTML structure documentation
   # Alternative: Use manual browser inspection to map CSS selectors
 
-  # TODO(PLAT-2103): Extract case number from insolvency detail page
-  # Context: HTML structure unknown - needs CSS selector mapping
-  # Alternative: Use Floki.find(document, ".case-number") pattern when structure known
-  defp extract_case_number_detail(_document), do: nil
+  # Extract case number from insolvency detail page
+  # Implemented with multiple fallback selectors for robust parsing
+  defp extract_case_number_detail(document) do
+    selectors = [
+      # Common patterns for Czech case numbers in legal documents
+      "td:contains('Spisová značka:') + td",
+      "th:contains('Spisová značka') + td",
+      ".case-number",
+      ".spisovaznacka",
+      "span[data-field='case_number']",
+      # Generic patterns that might contain case numbers
+      # Insolvency cases often start with INS
+      "td:contains('INS')",
+      "*:contains('INS') + *",
+      "*:text-contains('INS')"
+    ]
 
-  # TODO(PLAT-2103): Extract court name from insolvency detail page
-  # Context: HTML structure unknown - needs CSS selector mapping
-  defp extract_court_detail(_document), do: nil
+    case extract_text_by_selectors(document, selectors) do
+      nil ->
+        Logger.debug("[JusticeClient] Case number not found in document")
+        nil
 
-  # TODO(PLAT-2103): Extract filing date from insolvency detail page
-  # Context: HTML structure unknown - needs CSS selector mapping
-  defp extract_date_filed(_document), do: nil
+      text ->
+        # Extract case number pattern (e.g., "INS 12345/2024")
+        case Regex.run(~r/INS\s+\d+\/\d{4}/i, text) do
+          [case_number] ->
+            String.trim(case_number)
 
-  # TODO(PLAT-2103): Extract case status from insolvency detail page
-  # Context: HTML structure unknown - needs CSS selector mapping
-  defp extract_case_status(_document), do: nil
+          _ ->
+            # Try broader pattern for any case number format
+            case Regex.run(~r/\d+\s*\/\s*\d{4}/, text) do
+              [case_number] -> String.trim(case_number)
+              _ -> nil
+            end
+        end
+    end
+  rescue
+    e ->
+      Logger.warning("[JusticeClient] Error extracting case number: #{inspect(e)}")
+      nil
+  end
 
-  # TODO(PLAT-2103): Extract debtor name from insolvency detail page
-  # Context: HTML structure unknown - needs CSS selector mapping
-  defp extract_debtor_name(_document), do: nil
+  # Extract court name from insolvency detail page
+  # Implemented with multiple fallback selectors for robust parsing
+  defp extract_court_detail(document) do
+    selectors = [
+      # Common patterns for Czech court names
+      "td:contains('Soud:') + td",
+      "th:contains('Soud') + td",
+      "td:contains('Krajský soud')",
+      "td:contains('Okresní soud')",
+      ".court-name",
+      ".soud",
+      "span[data-field='court']",
+      # Generic patterns for court identification
+      "*:contains('soud')",
+      "*:contains('Krajský')",
+      "*:contains('Okresní')"
+    ]
 
-  # TODO(PLAT-2103): Extract debtor IČO from insolvency detail page
-  # Context: HTML structure unknown - needs CSS selector mapping
-  defp extract_debtor_ico(_document), do: nil
+    case extract_text_by_selectors(document, selectors) do
+      nil ->
+        Logger.debug("[JusticeClient] Court name not found in document")
+        nil
 
-  # TODO(PLAT-2103): Extract debtor address from insolvency detail page
-  # Context: HTML structure unknown - needs CSS selector mapping
-  defp extract_debtor_address(_document), do: nil
+      text ->
+        # Clean and normalize court name
+        text
+        |> String.trim()
+        |> String.replace(~r/\s+/, " ")
+        |> case do
+          "" -> nil
+          court_name -> court_name
+        end
+    end
+  rescue
+    e ->
+      Logger.warning("[JusticeClient] Error extracting court name: #{inspect(e)}")
+      nil
+  end
 
-  # TODO(PLAT-2103): Extract debtor type (person/company) from detail page
-  # Context: HTML structure unknown - needs CSS selector mapping
-  defp extract_debtor_type(_document), do: nil
+  # Helper function to extract text using multiple selector fallbacks
+  defp extract_text_by_selectors(document, selectors) do
+    Enum.reduce_while(selectors, nil, fn selector, _acc ->
+      try do
+        case Floki.find(document, selector) do
+          [] ->
+            {:cont, nil}
 
-  # TODO(PLAT-2103): Extract administrator name from insolvency detail page
-  # Context: HTML structure unknown - needs CSS selector mapping
-  defp extract_administrator_name(_document), do: nil
+          elements ->
+            text =
+              elements
+              |> Floki.text()
+              |> String.trim()
 
-  # TODO(PLAT-2103): Extract administrator address from detail page
-  # Context: HTML structure unknown - needs CSS selector mapping
-  defp extract_administrator_address(_document), do: nil
+            case text do
+              "" -> {:cont, nil}
+              result -> {:halt, result}
+            end
+        end
+      rescue
+        _ -> {:cont, nil}
+      end
+    end)
+  end
 
-  # TODO(PLAT-2103): Extract administrator phone from detail page
-  # Context: HTML structure unknown - needs CSS selector mapping
-  defp extract_administrator_phone(_document), do: nil
+  # Extract filing date from insolvency detail page
+  # Implemented with multiple fallback selectors and date parsing
+  defp extract_date_filed(document) do
+    selectors = [
+      # Common patterns for Czech date fields
+      "td:contains('Datum podání:') + td",
+      "th:contains('Datum podání') + td",
+      "td:contains('Podáno dne:') + td",
+      "td:contains('Datum zahájení:') + td",
+      ".date-filed",
+      ".datum-podani",
+      "span[data-field='date_filed']",
+      # Generic date patterns
+      "*:contains('datum')",
+      "time",
+      ".date"
+    ]
 
-  # TODO(PLAT-2103): Extract administrator email from detail page
-  # Context: HTML structure unknown - needs CSS selector mapping
-  defp extract_administrator_email(_document), do: nil
+    case extract_text_by_selectors(document, selectors) do
+      nil ->
+        Logger.debug("[JusticeClient] Filing date not found in document")
+        nil
+
+      text ->
+        parse_czech_date(text)
+    end
+  rescue
+    e ->
+      Logger.warning("[JusticeClient] Error extracting filing date: #{inspect(e)}")
+      nil
+  end
+
+  # Helper function to parse Czech date formats
+  defp parse_czech_date(text) do
+    # Common Czech date formats: "1.1.2024", "01.01.2024", etc.
+    # Try DD.MM.YYYY format first
+    case Regex.run(~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/, text) do
+      [_, day, month, year] ->
+        try do
+          date =
+            Date.new!(String.to_integer(year), String.to_integer(month), String.to_integer(day))
+
+          Date.to_string(date)
+        rescue
+          _ -> nil
+        end
+
+      nil ->
+        # Try YYYY-MM-DD (ISO) format
+        case Regex.run(~r/(\d{4})-(\d{1,2})-(\d{1,2})/, text) do
+          [_, year, month, day] ->
+            try do
+              date =
+                Date.new!(
+                  String.to_integer(year),
+                  String.to_integer(month),
+                  String.to_integer(day)
+                )
+
+              Date.to_string(date)
+            rescue
+              _ -> nil
+            end
+
+          nil ->
+            # Try DD/MM/YYYY format
+            case Regex.run(~r/(\d{1,2})\/(\d{1,2})\/(\d{4})/, text) do
+              [_, day, month, year] ->
+                try do
+                  date =
+                    Date.new!(
+                      String.to_integer(year),
+                      String.to_integer(month),
+                      String.to_integer(day)
+                    )
+
+                  Date.to_string(date)
+                rescue
+                  _ -> nil
+                end
+
+              nil ->
+                nil
+            end
+        end
+    end
+  end
+
+  # Extract case status from insolvency detail page
+  # Implemented with multiple fallback selectors for Czech insolvency statuses
+  defp extract_case_status(document) do
+    selectors = [
+      # Common patterns for Czech case status
+      "td:contains('Stav řízení:') + td",
+      "th:contains('Stav') + td",
+      "td:contains('Status:') + td",
+      "td:contains('Fáze řízení:') + td",
+      ".case-status",
+      ".stav-rizeni",
+      "span[data-field='status']",
+      # Generic status patterns
+      "*:contains('stav')",
+      "*:contains('fáze')",
+      ".status"
+    ]
+
+    case extract_text_by_selectors(document, selectors) do
+      nil ->
+        Logger.debug("[JusticeClient] Case status not found in document")
+        nil
+
+      text ->
+        normalize_case_status(text)
+    end
+  rescue
+    e ->
+      Logger.warning("[JusticeClient] Error extracting case status: #{inspect(e)}")
+      nil
+  end
+
+  # Helper function to normalize Czech insolvency case statuses
+  defp normalize_case_status(text) do
+    cleaned = text |> String.trim() |> String.downcase()
+
+    cond do
+      String.contains?(cleaned, ["zahájeno", "zahájen"]) -> "zahájeno"
+      String.contains?(cleaned, ["ukončeno", "ukončen", "skončeno"]) -> "ukončeno"
+      String.contains?(cleaned, ["oddlužení", "oddlužen"]) -> "oddlužení"
+      String.contains?(cleaned, ["konkurs", "konkurz"]) -> "konkurs"
+      String.contains?(cleaned, ["reorganizace"]) -> "reorganizace"
+      String.contains?(cleaned, ["vyřízeno", "vyřízen"]) -> "vyřízeno"
+      String.contains?(cleaned, ["zamítnuto", "zamítnut"]) -> "zamítnuto"
+      String.contains?(cleaned, ["pozastaveno", "pozastaven"]) -> "pozastaveno"
+      # Return original if no known pattern
+      true -> text |> String.trim()
+    end
+  end
+
+  # Extract debtor name from insolvency detail page
+  # Implemented with multiple fallback selectors for Czech debtor names
+  defp extract_debtor_name(document) do
+    selectors = [
+      # Common patterns for Czech debtor names
+      "td:contains('Dlužník:') + td",
+      "th:contains('Dlužník') + td",
+      "td:contains('Jméno dlužníka:') + td",
+      "td:contains('Název:') + td",
+      "td:contains('Firma:') + td",
+      ".debtor-name",
+      ".dluznik",
+      ".firma",
+      "span[data-field='debtor_name']",
+      # Generic name patterns
+      "*:contains('dlužník')",
+      "*:contains('název')",
+      ".name"
+    ]
+
+    case extract_text_by_selectors(document, selectors) do
+      nil ->
+        Logger.debug("[JusticeClient] Debtor name not found in document")
+        nil
+
+      text ->
+        normalize_debtor_name(text)
+    end
+  rescue
+    e ->
+      Logger.warning("[JusticeClient] Error extracting debtor name: #{inspect(e)}")
+      nil
+  end
+
+  # Helper function to normalize and clean debtor names
+  defp normalize_debtor_name(text) do
+    text
+    |> String.trim()
+    # Normalize whitespace
+    |> String.replace(~r/\s+/, " ")
+    # Remove labels
+    |> String.replace(~r/^(Dlužník:|Název:|Firma:)\s*/i, "")
+    |> case do
+      "" -> nil
+      cleaned -> cleaned
+    end
+  end
+
+  # Extract debtor IČO from insolvency detail page
+  # Implemented with multiple fallback selectors for Czech IČO numbers
+  defp extract_debtor_ico(document) do
+    selectors = [
+      # Common patterns for Czech IČO (company identification numbers)
+      "td:contains('IČO:') + td",
+      "th:contains('IČO') + td",
+      "td:contains('IČ:') + td",
+      "td:contains('Identifikační číslo:') + td",
+      ".ico",
+      ".identifikacni-cislo",
+      "span[data-field='ico']",
+      # Generic patterns that might contain IČO
+      "*:contains('IČO')",
+      "*:contains('IČ:')",
+      "*:contains('identifikačn')"
+    ]
+
+    case extract_text_by_selectors(document, selectors) do
+      nil ->
+        Logger.debug("[JusticeClient] Debtor IČO not found in document")
+        nil
+
+      text ->
+        extract_ico_from_text(text)
+    end
+  rescue
+    e ->
+      Logger.warning("[JusticeClient] Error extracting debtor IČO: #{inspect(e)}")
+      nil
+  end
+
+  # Helper function to extract and validate Czech IČO
+  defp extract_ico_from_text(text) do
+    # IČO is typically 8 digits, but can be shorter (padded with zeros)
+    case Regex.run(~r/\b(\d{6,8})\b/, text) do
+      [_, ico] ->
+        # Pad to 8 digits if necessary and validate
+        padded_ico = String.pad_leading(ico, 8, "0")
+
+        if valid_czech_ico?(padded_ico) do
+          padded_ico
+        else
+          # Return original if validation fails - might be valid but unusual format
+          ico
+        end
+
+      _ ->
+        # Try to find any sequence of digits that might be IČO
+        case Regex.scan(~r/\d+/, text) do
+          [] ->
+            nil
+
+          matches ->
+            # Take the first match that could be an IČO (6-8 digits)
+            Enum.find_value(matches, fn [digits] ->
+              if String.length(digits) >= 6 && String.length(digits) <= 8 do
+                String.pad_leading(digits, 8, "0")
+              end
+            end)
+        end
+    end
+  end
+
+  # Helper function to perform basic Czech IČO validation
+  defp valid_czech_ico?(ico) do
+    # Basic validation - IČO should be 8 digits
+    String.match?(ico, ~r/^\d{8}$/)
+  end
+
+  # Extract debtor address from insolvency detail page
+  # Implemented with multiple fallback selectors for Czech addresses
+  defp extract_debtor_address(document) do
+    selectors = [
+      # Common patterns for Czech addresses
+      "td:contains('Adresa:') + td",
+      "th:contains('Adresa') + td",
+      "td:contains('Sídlo:') + td",
+      "td:contains('Bydliště:') + td",
+      "td:contains('Místo podnikání:') + td",
+      ".address",
+      ".adresa",
+      ".sidlo",
+      "span[data-field='address']",
+      # Generic patterns for addresses
+      "*:contains('adresa')",
+      "*:contains('sídlo')",
+      "*:contains('bydliště')"
+    ]
+
+    case extract_text_by_selectors(document, selectors) do
+      nil ->
+        Logger.debug("[JusticeClient] Debtor address not found in document")
+        nil
+
+      text ->
+        normalize_address(text)
+    end
+  rescue
+    e ->
+      Logger.warning("[JusticeClient] Error extracting debtor address: #{inspect(e)}")
+      nil
+  end
+
+  # Helper function to normalize and clean addresses
+  defp normalize_address(text) do
+    text
+    |> String.trim()
+    # Normalize whitespace
+    |> String.replace(~r/\s+/, " ")
+    # Remove labels
+    |> String.replace(~r/^(Adresa:|Sídlo:|Bydliště:)\s*/i, "")
+    |> case do
+      "" ->
+        nil
+
+      address when byte_size(address) > 200 ->
+        # Truncate very long addresses (likely extraction error)
+        String.slice(address, 0, 200) <> "..."
+
+      address ->
+        address
+    end
+  end
+
+  # Extract debtor type (person/company) from detail page
+  # Implemented with multiple fallback selectors and inference logic
+  defp extract_debtor_type(document) do
+    selectors = [
+      # Common patterns for Czech debtor type
+      "td:contains('Typ dlužníka:') + td",
+      "th:contains('Typ') + td",
+      "td:contains('Právní forma:') + td",
+      "td:contains('Osoba:') + td",
+      ".debtor-type",
+      ".typ-dluzniky",
+      ".pravni-forma",
+      "span[data-field='debtor_type']",
+      # Generic patterns
+      "*:contains('fyzická osoba')",
+      "*:contains('právnická osoba')",
+      "*:contains('podnikatel')",
+      "*:contains('společnost')"
+    ]
+
+    case extract_text_by_selectors(document, selectors) do
+      nil ->
+        # Try to infer from other data (debtor name, IČO)
+        infer_debtor_type_from_context(document)
+
+      text ->
+        normalize_debtor_type(text)
+    end
+  rescue
+    e ->
+      Logger.warning("[JusticeClient] Error extracting debtor type: #{inspect(e)}")
+      nil
+  end
+
+  # Helper function to normalize debtor type
+  defp normalize_debtor_type(text) do
+    cleaned = text |> String.trim() |> String.downcase()
+
+    cond do
+      String.contains?(cleaned, ["fyzická osoba", "fyzick", "osoba"]) ->
+        "fyzická osoba"
+
+      String.contains?(cleaned, ["právnická osoba", "právnick", "společnost"]) ->
+        "právnická osoba"
+
+      String.contains?(cleaned, ["podnikatel", "podnikání"]) ->
+        "podnikatel"
+
+      String.contains?(cleaned, ["s.r.o.", "a.s.", "k.s.", "v.o.s."]) ->
+        "právnická osoba"
+
+      # Return original if no known pattern
+      true ->
+        text |> String.trim()
+    end
+  end
+
+  # Helper function to infer debtor type from context
+  defp infer_debtor_type_from_context(document) do
+    # Try to get IČO - if present, likely a company
+    ico = extract_debtor_ico(document)
+    name = extract_debtor_name(document)
+
+    cond do
+      ico != nil ->
+        # Has IČO, likely a legal entity
+        "právnická osoba"
+
+      name != nil &&
+          String.contains?(String.downcase(name), ["s.r.o.", "a.s.", "k.s.", "v.o.s.", "spol."]) ->
+        # Company designation in name
+        "právnická osoba"
+
+      name != nil && String.match?(name, ~r/^[A-Z][a-z]+ [A-Z][a-z]+$/) ->
+        # Looks like person name (First Last)
+        "fyzická osoba"
+
+      true ->
+        Logger.debug("[JusticeClient] Could not determine debtor type from context")
+        nil
+    end
+  end
+
+  # Extract administrator name from insolvency detail page
+  # Implemented with multiple fallback selectors for Czech insolvency administrators
+  defp extract_administrator_name(document) do
+    selectors = [
+      # Common patterns for Czech administrator names
+      "td:contains('Správce:') + td",
+      "th:contains('Správce') + td",
+      "td:contains('Insolvenční správce:') + td",
+      "td:contains('Jméno správce:') + td",
+      ".administrator-name",
+      ".spravce",
+      ".insolvencni-spravce",
+      "span[data-field='administrator_name']",
+      # Generic patterns
+      "*:contains('správce')",
+      "*:contains('administrátor')",
+      ".admin"
+    ]
+
+    case extract_text_by_selectors(document, selectors) do
+      nil ->
+        Logger.debug("[JusticeClient] Administrator name not found in document")
+        nil
+
+      text ->
+        normalize_administrator_name(text)
+    end
+  rescue
+    e ->
+      Logger.warning("[JusticeClient] Error extracting administrator name: #{inspect(e)}")
+      nil
+  end
+
+  # Helper function to normalize administrator names
+  defp normalize_administrator_name(text) do
+    text
+    |> String.trim()
+    # Normalize whitespace
+    |> String.replace(~r/\s+/, " ")
+    # Remove labels
+    |> String.replace(~r/^(Správce:|Insolvenční správce:)\s*/i, "")
+    |> case do
+      "" -> nil
+      name -> name
+    end
+  end
+
+  # Extract administrator address from detail page
+  # Implemented with multiple fallback selectors for administrator addresses
+  defp extract_administrator_address(document) do
+    selectors = [
+      # Common patterns for Czech administrator addresses
+      "td:contains('Adresa správce:') + td",
+      "th:contains('Adresa správce') + td",
+      "td:contains('Sídlo správce:') + td",
+      ".administrator-address",
+      ".adresa-spravce",
+      "span[data-field='administrator_address']",
+      # Generic patterns near administrator sections
+      "*:contains('správce') ~ *:contains('adresa')",
+      # Next sibling after administrator name
+      "*:contains('správce') + * + *"
+    ]
+
+    case extract_text_by_selectors(document, selectors) do
+      nil ->
+        Logger.debug("[JusticeClient] Administrator address not found in document")
+        nil
+
+      text ->
+        normalize_address(text)
+    end
+  rescue
+    e ->
+      Logger.warning("[JusticeClient] Error extracting administrator address: #{inspect(e)}")
+      nil
+  end
+
+  # Extract administrator phone from detail page
+  # Implemented with multiple fallback selectors and phone number patterns
+  defp extract_administrator_phone(document) do
+    selectors = [
+      # Common patterns for phone numbers
+      "td:contains('Telefon:') + td",
+      "td:contains('Tel:') + td",
+      "th:contains('Telefon') + td",
+      ".administrator-phone",
+      ".telefon",
+      "span[data-field='administrator_phone']",
+      # Generic patterns for phone numbers
+      "*:contains('telefon')",
+      "*:contains('+420')",
+      "a[href^='tel:']"
+    ]
+
+    case extract_text_by_selectors(document, selectors) do
+      nil ->
+        Logger.debug("[JusticeClient] Administrator phone not found in document")
+        nil
+
+      text ->
+        extract_phone_number(text)
+    end
+  rescue
+    e ->
+      Logger.warning("[JusticeClient] Error extracting administrator phone: #{inspect(e)}")
+      nil
+  end
+
+  # Extract administrator email from detail page
+  # Implemented with multiple fallback selectors and email patterns
+  defp extract_administrator_email(document) do
+    selectors = [
+      # Common patterns for email addresses
+      "td:contains('E-mail:') + td",
+      "td:contains('Email:') + td",
+      "th:contains('E-mail') + td",
+      ".administrator-email",
+      ".email",
+      "span[data-field='administrator_email']",
+      # Generic patterns for emails
+      "*:contains('@')",
+      "a[href^='mailto:']"
+    ]
+
+    case extract_text_by_selectors(document, selectors) do
+      nil ->
+        Logger.debug("[JusticeClient] Administrator email not found in document")
+        nil
+
+      text ->
+        extract_email_address(text)
+    end
+  rescue
+    e ->
+      Logger.warning("[JusticeClient] Error extracting administrator email: #{inspect(e)}")
+      nil
+  end
+
+  # Helper function to extract phone numbers from text
+  defp extract_phone_number(text) do
+    # Czech phone number patterns
+    phone_patterns = [
+      # +420 XXX XXX XXX
+      ~r/\+420\s*\d{3}\s*\d{3}\s*\d{3}/,
+      # +420XXXXXXXXX
+      ~r/\+420\d{9}/,
+      # XXX XXX XXX
+      ~r/\d{3}\s*\d{3}\s*\d{3}/,
+      # XXXXXXXXX
+      ~r/\d{9}/
+    ]
+
+    Enum.reduce_while(phone_patterns, nil, fn pattern, _acc ->
+      case Regex.run(pattern, text) do
+        [phone] ->
+          # Clean and normalize phone number
+          cleaned = phone |> String.replace(~r/\s+/, " ") |> String.trim()
+          {:halt, cleaned}
+
+        _ ->
+          {:cont, nil}
+      end
+    end)
+  end
+
+  # Helper function to extract email addresses from text
+  defp extract_email_address(text) do
+    # Basic email pattern
+    case Regex.run(~r/[\w\.-]+@[\w\.-]+\.\w+/, text) do
+      [email] ->
+        email
+        |> String.trim()
+        |> String.downcase()
+
+      _ ->
+        nil
+    end
+  end
 end

@@ -85,12 +85,15 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
   """
   def analyze_competitors(params) do
     competitors = params[:competitors] || []
-    analysis_scope = params[:analysis_scope] || [:financial, :strategic, :innovation, :market_position]
+
+    analysis_scope =
+      params[:analysis_scope] || [:financial, :strategic, :innovation, :market_position]
 
     Logger.info("Analyzing #{length(competitors)} competitors")
 
-    competitor_analysis = competitors
-    |> Enum.map(&analyze_single_competitor(&1, analysis_scope))
+    competitor_analysis =
+      competitors
+      |> Enum.map(&analyze_single_competitor(&1, analysis_scope))
 
     competitive_landscape = %{
       competitor_profiles: competitor_analysis,
@@ -206,12 +209,13 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
 
   defp analyze_market_growth(sector, timeframe) do
     # Simplified growth analysis
-    base_growth = case sector do
-      "technology" -> 0.08
-      "fintech" -> 0.15
-      "healthcare" -> 0.06
-      _ -> 0.05
-    end
+    base_growth =
+      case sector do
+        "technology" -> 0.08
+        "fintech" -> 0.15
+        "healthcare" -> 0.06
+        _ -> 0.05
+      end
 
     %{
       cagr: base_growth,
@@ -230,12 +234,14 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
           %{name: "Apple", market_cap: "$3.0T", position: "Leader"},
           %{name: "Google", market_cap: "$2.1T", position: "Leader"}
         ]
+
       "fintech" ->
         [
           %{name: "PayPal", market_cap: "$70B", position: "Leader"},
           %{name: "Square", market_cap: "$45B", position: "Strong"},
           %{name: "Stripe", valuation: "$95B", position: "Leader"}
         ]
+
       _ ->
         []
     end
@@ -245,10 +251,13 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
     case sector do
       "technology" ->
         ["AI/ML adoption", "Cloud migration", "Edge computing", "Cybersecurity", "Sustainability"]
+
       "fintech" ->
         ["Digital payments", "DeFi", "BNPL", "Embedded finance", "RegTech"]
+
       "healthcare" ->
         ["Telemedicine", "Personalized medicine", "Digital therapeutics", "AI diagnostics"]
+
       _ ->
         ["Digital transformation", "Sustainability", "Remote work"]
     end
@@ -263,12 +272,14 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
           "AI/ML" => %{size: "$150B", growth: "25%"},
           "Cybersecurity" => %{size: "$200B", growth: "15%"}
         }
+
       "fintech" ->
         %{
           "Digital Payments" => %{size: "$90B", growth: "20%"},
           "Lending" => %{size: "$60B", growth: "18%"},
           "Wealth Management" => %{size: "$40B", growth: "22%"}
         }
+
       _ ->
         %{}
     end
@@ -296,8 +307,10 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
     case sector do
       "technology" ->
         ["Generative AI", "Quantum Computing", "Web3", "IoT", "5G/6G"]
+
       "fintech" ->
         ["Blockchain", "Open Banking APIs", "AI/ML Risk Models", "Biometric Auth"]
+
       _ ->
         ["Digital Transformation", "Automation", "Data Analytics"]
     end
@@ -337,12 +350,23 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
     analysis_scope
     |> Enum.reduce(base_profile, fn scope, profile ->
       case scope do
-        :financial -> Map.put(profile, :financial_analysis, analyze_competitor_financials(competitor))
-        :strategic -> Map.put(profile, :strategic_analysis, analyze_competitor_strategy(competitor))
-        :innovation -> Map.put(profile, :innovation_analysis, analyze_competitor_innovation(competitor))
-        :market_position -> Map.put(profile, :market_position, analyze_competitor_position(competitor))
-        :operational -> Map.put(profile, :operational_analysis, analyze_competitor_operations(competitor))
-        _ -> profile
+        :financial ->
+          Map.put(profile, :financial_analysis, analyze_competitor_financials(competitor))
+
+        :strategic ->
+          Map.put(profile, :strategic_analysis, analyze_competitor_strategy(competitor))
+
+        :innovation ->
+          Map.put(profile, :innovation_analysis, analyze_competitor_innovation(competitor))
+
+        :market_position ->
+          Map.put(profile, :market_position, analyze_competitor_position(competitor))
+
+        :operational ->
+          Map.put(profile, :operational_analysis, analyze_competitor_operations(competitor))
+
+        _ ->
+          profile
       end
     end)
   end
@@ -353,7 +377,8 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
       profit_margin: competitor[:profit_margin] || "Unknown",
       growth_rate: competitor[:growth_rate] || "Unknown",
       valuation: competitor[:valuation] || "Unknown",
-      financial_health: :stable,  # Simplified assessment
+      # Simplified assessment
+      financial_health: :stable,
       funding_history: [],
       key_metrics: %{}
     }
@@ -403,15 +428,22 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
     # Calculate relative market shares
     competitor_analysis
     |> Enum.map(fn competitor ->
-      share = case competitor[:market_position][:market_share] do
-        "Unknown" -> 0.0
-        share when is_binary(share) ->
-          share
-          |> String.replace("%", "")
-          |> String.to_float()
-        share when is_number(share) -> share
-        _ -> 0.0
-      end
+      share =
+        case competitor[:market_position][:market_share] do
+          "Unknown" ->
+            0.0
+
+          share when is_binary(share) ->
+            share
+            |> String.replace("%", "")
+            |> String.to_float()
+
+          share when is_number(share) ->
+            share
+
+          _ ->
+            0.0
+        end
 
       %{name: competitor.name, market_share: share}
     end)
@@ -433,21 +465,24 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
 
   defp identify_competitive_gaps(competitor_analysis) do
     # Identify gaps in competitive landscape
-    all_focuses = competitor_analysis
-    |> Enum.flat_map(fn competitor ->
-      get_in(competitor, [:strategic_analysis, :strategic_focus]) || []
-    end)
-    |> Enum.uniq()
-
-    coverage_analysis = all_focuses
-    |> Enum.map(fn focus ->
-      coverage_count = competitor_analysis
-      |> Enum.count(fn competitor ->
-        focus in (get_in(competitor, [:strategic_analysis, :strategic_focus]) || [])
+    all_focuses =
+      competitor_analysis
+      |> Enum.flat_map(fn competitor ->
+        get_in(competitor, [:strategic_analysis, :strategic_focus]) || []
       end)
+      |> Enum.uniq()
 
-      %{focus: focus, coverage: coverage_count, gap_opportunity: coverage_count < 2}
-    end)
+    coverage_analysis =
+      all_focuses
+      |> Enum.map(fn focus ->
+        coverage_count =
+          competitor_analysis
+          |> Enum.count(fn competitor ->
+            focus in (get_in(competitor, [:strategic_analysis, :strategic_focus]) || [])
+          end)
+
+        %{focus: focus, coverage: coverage_count, gap_opportunity: coverage_count < 2}
+      end)
 
     %{
       market_gaps: Enum.filter(coverage_analysis, & &1.gap_opportunity),
@@ -459,10 +494,12 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
     competitor_analysis
     |> Enum.map(fn competitor ->
       threat_level = calculate_threat_level(competitor)
-      monitoring_priority = case threat_level do
-        :high -> :critical
-        _ -> :standard
-      end
+
+      monitoring_priority =
+        case threat_level do
+          :high -> :critical
+          _ -> :standard
+        end
 
       %{
         competitor: competitor.name,
@@ -476,22 +513,24 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
 
   defp identify_competitive_opportunities(competitor_analysis) do
     # Identify opportunities based on competitor weaknesses
-    all_weaknesses = competitor_analysis
-    |> Enum.flat_map(fn competitor ->
-      get_in(competitor, [:strategic_analysis, :strategic_weaknesses]) || []
-    end)
-    |> Enum.frequencies()
+    all_weaknesses =
+      competitor_analysis
+      |> Enum.flat_map(fn competitor ->
+        get_in(competitor, [:strategic_analysis, :strategic_weaknesses]) || []
+      end)
+      |> Enum.frequencies()
 
-    common_weaknesses = all_weaknesses
-    |> Enum.filter(fn {_weakness, count} -> count >= 2 end)
-    |> Enum.map(fn {weakness, count} ->
-      %{
-        opportunity: "Address #{weakness}",
-        market_gap_size: count,
-        difficulty: :medium,
-        priority: if(count >= 3, do: :high, else: :medium)
-      }
-    end)
+    common_weaknesses =
+      all_weaknesses
+      |> Enum.filter(fn {_weakness, count} -> count >= 2 end)
+      |> Enum.map(fn {weakness, count} ->
+        %{
+          opportunity: "Address #{weakness}",
+          market_gap_size: count,
+          difficulty: :medium,
+          priority: if(count >= 3, do: :high, else: :medium)
+        }
+      end)
 
     %{
       market_opportunities: common_weaknesses,
@@ -523,10 +562,17 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
     focus_areas
     |> Enum.flat_map(fn area ->
       case area do
-        "artificial_intelligence" -> ["Large Language Models", "Computer Vision", "Reinforcement Learning"]
-        "blockchain" -> ["DeFi", "NFTs", "Layer 2 Solutions", "Interoperability"]
-        "quantum_computing" -> ["Quantum Algorithms", "Quantum Hardware", "Quantum Cryptography"]
-        _ -> ["General Innovation"]
+        "artificial_intelligence" ->
+          ["Large Language Models", "Computer Vision", "Reinforcement Learning"]
+
+        "blockchain" ->
+          ["DeFi", "NFTs", "Layer 2 Solutions", "Interoperability"]
+
+        "quantum_computing" ->
+          ["Quantum Algorithms", "Quantum Hardware", "Quantum Cryptography"]
+
+        _ ->
+          ["General Innovation"]
       end
     end)
     |> Enum.uniq()
@@ -642,7 +688,8 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
       generate_risk_mitigation_recommendations(company, market_context)
     ]
     |> List.flatten()
-    |> Enum.take(10)  # Top 10 recommendations
+    # Top 10 recommendations
+    |> Enum.take(10)
   end
 
   # Monitoring Functions
@@ -684,6 +731,7 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
   defp determine_competitive_position(_competitor), do: :leader
   defp extract_key_strengths(_competitor), do: ["Strong technology", "Market leadership"]
   defp extract_key_weaknesses(_competitor), do: ["High costs", "Limited innovation"]
+
   defp calculate_threat_level(competitor) do
     # Simplified threat level calculation based on available data
     # In production, this would analyze market share, growth rate, innovation, etc.
@@ -693,7 +741,9 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
       _ -> :low
     end
   end
+
   defp identify_threat_factors(_competitor), do: ["Strong financials", "Innovation capability"]
+
   defp threat_level_score(threat) do
     case threat.threat_level do
       :high -> 3
@@ -702,6 +752,7 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
       _ -> 0
     end
   end
+
   defp generate_opportunity_recommendations(_weaknesses), do: ["Enter underserved segments"]
 
   # Innovation helper functions
@@ -720,7 +771,7 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
   defp analyze_unicorn_companies(_areas), do: %{count: 50, sectors: ["AI", "Fintech"]}
   defp identify_startup_trends(_areas), do: ["Remote work", "Sustainability"]
   defp analyze_exit_activity(_areas), do: %{ipos: 20, acquisitions: 150}
-  defp measure_research_output(_areas), do: %{papers: 10000, citations: 500000}
+  defp measure_research_output(_areas), do: %{papers: 10000, citations: 500_000}
   defp identify_top_research_institutions(_areas), do: ["MIT", "Stanford", "CMU"]
   defp analyze_research_trends(_areas), do: ["Interdisciplinary research", "Open science"]
   defp assess_collaboration_levels(_areas), do: %{collaboration_index: 0.7}
@@ -744,17 +795,31 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
   defp analyze_support_activities(_company), do: %{hr: :strong, technology: :strong}
   defp identify_value_creation_points(_company), do: ["Innovation", "Customer service"]
   defp analyze_cost_structure(_company), do: %{fixed_costs: "60%", variable_costs: "40%"}
-  defp analyze_growth_options(_company, _context), do: [%{option: "Market expansion", feasibility: :high}]
-  defp analyze_competitive_options(_company, _context), do: [%{option: "Differentiation", feasibility: :high}]
-  defp analyze_innovation_options(_company, _context), do: [%{option: "R&D investment", feasibility: :medium}]
-  defp analyze_partnership_options(_company, _context), do: [%{option: "Strategic alliance", feasibility: :high}]
+
+  defp analyze_growth_options(_company, _context),
+    do: [%{option: "Market expansion", feasibility: :high}]
+
+  defp analyze_competitive_options(_company, _context),
+    do: [%{option: "Differentiation", feasibility: :high}]
+
+  defp analyze_innovation_options(_company, _context),
+    do: [%{option: "R&D investment", feasibility: :medium}]
+
+  defp analyze_partnership_options(_company, _context),
+    do: [%{option: "Strategic alliance", feasibility: :high}]
+
   defp identify_market_risks(_context), do: ["Economic downturn", "Market saturation"]
   defp identify_competitive_risks(_company, _context), do: ["New entrants", "Price wars"]
   defp identify_operational_risks(_company), do: ["Supply chain", "Talent shortage"]
   defp identify_financial_risks(_company), do: ["Currency risk", "Interest rate risk"]
   defp identify_regulatory_risks(_context), do: ["New regulations", "Compliance costs"]
   defp generate_growth_recommendations(_company, _context), do: ["Expand internationally"]
-  defp generate_competitive_recommendations(_company, _context), do: ["Strengthen differentiation"]
+
+  defp generate_competitive_recommendations(_company, _context),
+    do: ["Strengthen differentiation"]
+
   defp generate_innovation_recommendations(_company, _context), do: ["Invest in emerging tech"]
-  defp generate_risk_mitigation_recommendations(_company, _context), do: ["Diversify supply chain"]
+
+  defp generate_risk_mitigation_recommendations(_company, _context),
+    do: ["Diversify supply chain"]
 end

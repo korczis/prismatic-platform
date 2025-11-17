@@ -61,9 +61,7 @@ defmodule PrismaticCrawlerCore.RevolutionaryPatterns do
       )
 
       if latency_us > 50 do
-        Logger.warning(
-          "Nano-latency target missed: #{latency_us}μs (target: <50μs)"
-        )
+        Logger.warning("Nano-latency target missed: #{latency_us}μs (target: <50μs)")
       end
 
       :ok
@@ -242,7 +240,7 @@ defmodule PrismaticCrawlerCore.RevolutionaryPatterns do
   defp calculate_page_estimate(depth) do
     # Exponential growth heuristic: avg 10 links per page
     Enum.reduce(0..depth, 0, fn level, acc ->
-      acc + :math.pow(10, level) |> round()
+      (acc + :math.pow(10, level)) |> round()
     end)
   end
 

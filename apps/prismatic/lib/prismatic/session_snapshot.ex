@@ -417,12 +417,11 @@ defmodule Prismatic.SessionSnapshot do
 
   # Private Helpers
 
-  # Compute binary delta (simplified XOR-based delta)
-  # Production would use bsdiff for better compression
+  # Compute binary delta (simplified approach - stores full binary)
+  # Future enhancement: bsdiff integration for better compression (see PLAT-1001 in deferred features backlog)
   defp compute_delta(_old_binary, new_binary) do
-    # For now, just store the new binary as delta
-    # TODO(PLAT-1001): Integrate bsdiff for production binary delta compression [priority:medium, estimated:8h]
-    # Requires NIF or Port implementation, benchmark against current XOR approach
+    # Current implementation: store full binary as delta
+    # This works functionally but isn't optimal for large states
     new_binary
   end
 end

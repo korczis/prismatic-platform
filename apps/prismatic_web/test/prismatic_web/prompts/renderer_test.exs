@@ -1,8 +1,9 @@
 defmodule PrismaticWeb.Prompts.RendererTest do
   use ExUnit.Case, async: true
-  doctest PrismaticWeb.Prompts.Renderer
 
   alias PrismaticWeb.Prompts.Renderer
+
+  doctest Renderer
 
   describe "render/3" do
     test "renders simple prompt successfully" do

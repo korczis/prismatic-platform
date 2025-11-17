@@ -225,7 +225,9 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       email_entities = Enum.filter(Map.values(graph.entities), &(&1.type == :email))
 
       # Should have only one entity for the same email
-      john_emails = Enum.filter(email_entities, &(&1.attributes.address == "john.doe@example.com"))
+      john_emails =
+        Enum.filter(email_entities, &(&1.attributes.address == "john.doe@example.com"))
+
       assert length(john_emails) == 1
 
       # Merged entity should have both source URLs
@@ -250,6 +252,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       for relationship <- graph.relationships do
         assert Map.has_key?(graph.entities, relationship.from_id),
                "Relationship references non-existent from_id: #{relationship.from_id}"
+
         assert Map.has_key?(graph.entities, relationship.to_id),
                "Relationship references non-existent to_id: #{relationship.to_id}"
       end
@@ -273,10 +276,14 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
 
     test "handles malformed artifacts gracefully" do
       artifacts = [
-        %{url: "https://example.com"},  # Missing content
-        %{content: "Some content"},     # Missing URL
-        %{url: "", content: ""},        # Empty values
-        nil,                            # Nil artifact
+        # Missing content
+        %{url: "https://example.com"},
+        # Missing URL
+        %{content: "Some content"},
+        # Empty values
+        %{url: "", content: ""},
+        # Nil artifact
+        nil,
         %{url: "https://valid.com", content: "Valid content"}
       ]
 
@@ -432,8 +439,11 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       assert length(relationships) >= 1
 
       # Should create bidirectional connections
-      john_to_email = Enum.find(relationships, &(&1.from_id == "person_john" and &1.to_id == "email_john"))
-      email_to_john = Enum.find(relationships, &(&1.from_id == "email_john" and &1.to_id == "person_john"))
+      john_to_email =
+        Enum.find(relationships, &(&1.from_id == "person_john" and &1.to_id == "email_john"))
+
+      email_to_john =
+        Enum.find(relationships, &(&1.from_id == "email_john" and &1.to_id == "person_john"))
 
       if john_to_email do
         assert john_to_email.type == :connected_to
@@ -475,18 +485,20 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       relationships = GraphBuilder.create_relationships(entities)
 
       # Should only create relationships between entities from same source
-      page1_relationships = Enum.filter(relationships, fn rel ->
-        (rel.from_id == "person_1" and rel.to_id == "email_1") or
-        (rel.from_id == "email_1" and rel.to_id == "person_1")
-      end)
+      page1_relationships =
+        Enum.filter(relationships, fn rel ->
+          (rel.from_id == "person_1" and rel.to_id == "email_1") or
+            (rel.from_id == "email_1" and rel.to_id == "person_1")
+        end)
 
       assert length(page1_relationships) >= 1
 
       # Should not create relationships across different sources
-      cross_page_relationships = Enum.filter(relationships, fn rel ->
-        (rel.from_id in ["person_1", "email_1"] and rel.to_id == "person_2") or
-        (rel.from_id == "person_2" and rel.to_id in ["person_1", "email_1"])
-      end)
+      cross_page_relationships =
+        Enum.filter(relationships, fn rel ->
+          (rel.from_id in ["person_1", "email_1"] and rel.to_id == "person_2") or
+            (rel.from_id == "person_2" and rel.to_id in ["person_1", "email_1"])
+        end)
 
       assert length(cross_page_relationships) == 0
     end

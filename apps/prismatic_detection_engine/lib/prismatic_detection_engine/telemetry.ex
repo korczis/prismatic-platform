@@ -128,11 +128,18 @@ defmodule PrismaticDetectionEngine.Telemetry do
           %{count: count},
           %{vector: vector}
         )
-      _ -> :ok
+
+      _ ->
+        :ok
     end
   end
 
-  def handle_event([:prismatic_detection_engine, vector, :exception], measurements, metadata, _config) do
+  def handle_event(
+        [:prismatic_detection_engine, vector, :exception],
+        measurements,
+        metadata,
+        _config
+      ) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
     reason = sanitize_error_reason(metadata.reason)
 
@@ -151,7 +158,12 @@ defmodule PrismaticDetectionEngine.Telemetry do
     )
   end
 
-  def handle_event([:prismatic_detection_engine, vector, :start], _measurements, _metadata, _config) do
+  def handle_event(
+        [:prismatic_detection_engine, vector, :start],
+        _measurements,
+        _metadata,
+        _config
+      ) do
     Logger.debug("Detection started: vector=#{vector}")
   end
 
@@ -223,23 +235,18 @@ defmodule PrismaticDetectionEngine.Telemetry do
       [:prismatic_detection_engine, :entity, :start],
       [:prismatic_detection_engine, :entity, :stop],
       [:prismatic_detection_engine, :entity, :exception],
-
       [:prismatic_detection_engine, :threat, :start],
       [:prismatic_detection_engine, :threat, :stop],
       [:prismatic_detection_engine, :threat, :exception],
-
       [:prismatic_detection_engine, :quality, :start],
       [:prismatic_detection_engine, :quality, :stop],
       [:prismatic_detection_engine, :quality, :exception],
-
       [:prismatic_detection_engine, :pattern, :start],
       [:prismatic_detection_engine, :pattern, :stop],
       [:prismatic_detection_engine, :pattern, :exception],
-
       [:prismatic_detection_engine, :competitive, :start],
       [:prismatic_detection_engine, :competitive, :stop],
       [:prismatic_detection_engine, :competitive, :exception],
-
       [:prismatic_detection_engine, :unified, :start],
       [:prismatic_detection_engine, :unified, :stop],
       [:prismatic_detection_engine, :unified, :exception]
@@ -263,8 +270,10 @@ defmodule PrismaticDetectionEngine.Telemetry do
     |> Enum.reduce(%{}, fn
       {key, value}, acc when is_binary(value) and byte_size(value) > 1000 ->
         Map.put(acc, key, "<<large_binary_#{byte_size(value)}_bytes>>")
+
       {key, value}, acc when is_list(value) and length(value) > 100 ->
         Map.put(acc, key, "<<large_list_#{length(value)}_items>>")
+
       {key, value}, acc ->
         Map.put(acc, key, value)
     end)
@@ -285,14 +294,15 @@ defmodule PrismaticDetectionEngine.Telemetry do
   defp sanitize_error_reason(_reason), do: "unknown_error"
 
   defp add_result_metadata({:ok, results}, metadata) when is_map(results) do
-    result_count = case results do
-      %{correlations: correlations} when is_list(correlations) -> length(correlations)
-      %{anomalies: anomalies} when is_list(anomalies) -> length(anomalies)
-      %{threats: threats} when is_list(threats) -> length(threats)
-      %{quality_score: _} -> 1
-      %{analysis: _} -> 1
-      _ -> map_size(results)
-    end
+    result_count =
+      case results do
+        %{correlations: correlations} when is_list(correlations) -> length(correlations)
+        %{anomalies: anomalies} when is_list(anomalies) -> length(anomalies)
+        %{threats: threats} when is_list(threats) -> length(threats)
+        %{quality_score: _} -> 1
+        %{analysis: _} -> 1
+        _ -> map_size(results)
+      end
 
     Map.put(metadata, :result_count, result_count)
   end

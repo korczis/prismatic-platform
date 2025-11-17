@@ -1,6 +1,4 @@
 defmodule PrismaticWeb.Billing.NotifierTest do
-  doctest PrismaticWeb.Billing.Notifier
-
   use PrismaticWeb.DataCase, async: true
 
   import Swoosh.TestAssertions
@@ -10,6 +8,8 @@ defmodule PrismaticWeb.Billing.NotifierTest do
   alias PrismaticWeb.Billing.Subscription
   alias PrismaticWeb.Tenants
   alias PrismaticWeb.Tenants.Tenant
+
+  doctest Notifier
 
   describe "trial_ending_email/1" do
     setup do

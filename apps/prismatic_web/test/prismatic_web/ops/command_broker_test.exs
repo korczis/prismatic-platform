@@ -1,12 +1,12 @@
 defmodule PrismaticWeb.Ops.CommandBrokerTest do
-  doctest PrismaticWeb.Ops.CommandBroker
-
   use PrismaticWeb.DataCase
 
   alias PrismaticWeb.Mock.RVEServer
   alias PrismaticWeb.Ops.AuditStore
   alias PrismaticWeb.Ops.Command
   alias PrismaticWeb.Ops.CommandBroker
+
+  doctest CommandBroker
 
   setup do
     # Start mock RVE server for integration tests

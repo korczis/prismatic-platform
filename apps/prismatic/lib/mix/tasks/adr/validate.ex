@@ -146,7 +146,8 @@ defmodule Mix.Tasks.Adr.Validate do
     {errors, warnings}
   end
 
-  @spec check_file_sync(map(), [String.t()], [String.t()], [String.t()], boolean()) :: {[String.t()], [String.t()], [String.t()]}
+  @spec check_file_sync(map(), [String.t()], [String.t()], [String.t()], boolean()) ::
+          {[String.t()], [String.t()], [String.t()]}
   defp check_file_sync(adr, errors, warnings, fixes_applied, fix_mode) do
     if File.exists?(adr.file_path) do
       # File exists, check if content matches
@@ -197,7 +198,8 @@ defmodule Mix.Tasks.Adr.Validate do
     {errors, warnings}
   end
 
-  @spec check_completeness(map(), [String.t()], [String.t()], boolean()) :: {[String.t()], [String.t()]}
+  @spec check_completeness(map(), [String.t()], [String.t()], boolean()) ::
+          {[String.t()], [String.t()]}
   defp check_completeness(adr, warnings, fixes_applied, _fix_mode) do
     score = Prismatic.ADR.ADR.completeness_score(adr)
 

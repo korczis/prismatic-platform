@@ -1,10 +1,10 @@
 defmodule PrismaticWeb.AppsTest do
-  doctest PrismaticWeb.Apps
-
   use PrismaticWeb.DataCase, async: true
 
   alias PrismaticWeb.Apps
   alias PrismaticWeb.Schemas.AppRegistry
+
+  doctest Apps
 
   describe "list_apps/2" do
     setup do

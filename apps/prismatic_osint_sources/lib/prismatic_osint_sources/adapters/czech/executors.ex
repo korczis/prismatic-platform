@@ -368,9 +368,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.Executors do
     base_confidence = 0.8
 
     confidence_adjustments = [
-      (if proceeding.case_number && proceeding.case_number != "", do: 0.1, else: 0.0),
-      (if proceeding.debtor_ico, do: 0.05, else: 0.0),
-      (if proceeding.amount_owed && Decimal.gt?(proceeding.amount_owed, Decimal.new(0)), do: 0.05, else: 0.0)
+      if(proceeding.case_number && proceeding.case_number != "", do: 0.1, else: 0.0),
+      if(proceeding.debtor_ico, do: 0.05, else: 0.0),
+      if(proceeding.amount_owed && Decimal.gt?(proceeding.amount_owed, Decimal.new(0)),
+        do: 0.05,
+        else: 0.0
+      )
     ]
 
     (base_confidence + Enum.sum(confidence_adjustments))

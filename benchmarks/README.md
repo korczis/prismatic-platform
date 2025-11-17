@@ -6,18 +6,20 @@ Comprehensive performance benchmarking suite for the Prismatic Platform using [B
 
 This benchmark suite provides systematic performance testing across all critical platform components with automated regression detection and CI/CD integration.
 
-**Coverage**: 15+ benchmark suites across 5 major categories
+**Coverage**: Multi-tier benchmark strategy (TIER 1: Foundation, TIER 2: Platform, TIER 3: Business)
+**Current Implementation**: TIER 1 (Storage) + TIER 2 (Web, Detection, Intelligence) = 4 comprehensive suites
 **Framework**: Benchee (industry-standard Elixir benchmarking)
 **Integration**: GitLab CI/CD with automated regression detection
 **Reporting**: HTML reports with extended statistics
+**Coverage Progress**: ~15% → Target 80%
 
 ## 🎯 Benchmark Categories
 
-### 1. Storage Benchmarks (`benchmarks/storage/`)
+### TIER 1: Foundation Components (High Frequency, Low Latency)
+
+#### 1. Storage Adapters (`benchmarks/suites/storage_adapters.exs`)
 
 Tests all storage adapters across CRUD operations and batch processing.
-
-**File**: `storage_adapters_benchmark.exs`
 
 **Components**:
 - ETS Adapter (in-memory cache)
@@ -35,120 +37,96 @@ Tests all storage adapters across CRUD operations and batch processing.
 
 **Run**:
 ```bash
-mix bench storage
-# or
-mix run benchmarks/storage/storage_adapters_benchmark.exs
+mix run benchmarks/suites/storage_adapters.exs
 ```
 
-### 2. Web Benchmarks (`benchmarks/web/`)
+### TIER 2: Platform Components (Medium Frequency, Medium Impact)
 
-Tests Phoenix LiveView rendering, real-time updates, and web performance.
+#### 2. Web Performance (`benchmarks/suites/web_performance.exs`)
 
-**File**: `liveview_performance_benchmark.exs`
+Tests Phoenix LiveView rendering, routing, and web layer performance.
 
 **Components**:
-- LiveView mount/render cycles
-- Component rendering
-- PubSub broadcasts
-- Form validation
-- Real-time dashboard updates
+- Phoenix routing (static, dynamic, nested routes)
+- LiveView mount/update cycles
+- Template rendering (simple components, complex dashboards)
+- PubSub broadcasting and subscriptions
+- Concurrent connection handling
 
 **Performance Targets**:
-- Initial mount: <50ms
-- Render cycle: <10ms
-- Update patch: <5ms
-- PubSub broadcast: <2ms
-- Component render: <3ms
+- Phoenix Routing: <1ms (static), <2ms (dynamic)
+- LiveView Mount: <10ms (simple), <50ms (complex)
+- LiveView Update: <1ms (single), <5ms (batch)
+- Template Rendering: <1ms (component), <10ms (dashboard)
+- PubSub: <0.5ms (broadcast), <5ms (10 messages)
+- Concurrent Connections: >1,000 simultaneous
 
 **Run**:
 ```bash
-mix bench web
-# or
-mix run benchmarks/web/liveview_performance_benchmark.exs
+mix run benchmarks/suites/web_performance.exs
 ```
 
-### 3. Agent Benchmarks (`benchmarks/agents/`)
+#### 3. Detection Engine (`benchmarks/suites/detection_engine.exs`)
 
-Tests agent coordination, orchestration, and multi-agent systems.
-
-**File**: `agent_coordination_benchmark.exs`
+Tests all 5 detection vectors across realistic workloads.
 
 **Components**:
-- Agent registry operations
-- Task queue management
-- Load balancing
-- Workflow orchestration
-- Agent-to-agent communication
+- Vector A: OSINT Entity Detection & Correlation
+- Vector B: Security Threat Detection & Analysis
+- Vector C: Data Quality & Consistency Validation
+- Vector D: Pattern & Anomaly Detection (ML-powered)
+- Vector E: Competitive Intelligence & Market Analysis
+- Unified Detection: Cross-vector correlation
 
 **Performance Targets**:
-- Agent registration: <1ms
-- Task enqueue: <2ms
-- Agent selection: <5ms
-- Workflow submission: <10ms
-- Task execution overhead: <20ms
+- Entity Detection: <50ms (single domain), <200ms (all domains)
+- Threat Detection: <20ms (10 indicators), <100ms (100 indicators)
+- Quality Validation: <10ms (small), <50ms (multi-source)
+- Pattern Detection: <50ms (statistical), <300ms (all algorithms)
+- Competitive Analysis: <100ms (basic), <500ms (comprehensive)
+- Unified Detection: <1000ms (all 5 vectors)
 
 **Run**:
 ```bash
-mix bench agents
-# or
-mix run benchmarks/agents/agent_coordination_benchmark.exs
+mix run benchmarks/suites/detection_engine.exs
 ```
 
-### 4. Intelligence Benchmarks (`benchmarks/intelligence/`)
+#### 4. Intelligence Processing (`benchmarks/suites/intelligence_processing.exs`)
 
-Tests OSINT collection, correlation, and intelligence processing.
-
-**File**: `intelligence_processing_benchmark.exs`
+Tests OSINT enrichment, investigation pipeline, and data processing workflows.
 
 **Components**:
-- OSINT data collection (multiple sources)
-- Entity correlation and matching
-- Threat detection and analysis
-- Data quality validation
-- Report generation
+- OSINT enrichment (single/multi-source fetching)
+- Investigation pipeline (4 phases: collect, process, correlate, report)
+- Data processing (normalization, deduplication, filtering, aggregation)
+- Entity unification (duplicate merging, cross-source matching)
+- Multi-source correlation (matrix building, confidence scoring)
+- Graph processing (network analysis, community detection)
+- Streaming workflows (batch processing, Flow parallelization)
+- Concurrent workflows (parallel investigations, data fetches)
 
 **Performance Targets**:
-- Single source collection: <500ms
-- Multi-source correlation: <2000ms
-- Entity matching: <100ms
-- Threat analysis: <200ms
-- Report generation: <1000ms
+- OSINT Enrichment: <100ms (single source), <200ms (multi-source)
+- Investigation Pipeline: <500ms (full pipeline)
+- Data Processing: <50ms (normalization), <30ms (deduplication)
+- Entity Unification: <100ms (merge), <200ms (cross-source match)
+- Graph Processing: <150ms (network analysis), <200ms (community detection)
+- Streaming: <100ms (batch), <80ms (Flow parallel)
+- Concurrent: <300ms (10 parallel), <400ms (20 parallel)
 
 **Run**:
 ```bash
-mix bench intelligence
-# or
-mix run benchmarks/intelligence/intelligence_processing_benchmark.exs
+mix run benchmarks/suites/intelligence_processing.exs
 ```
 
-### 5. Infrastructure Benchmarks (`benchmarks/infrastructure/`)
+### TIER 3: Business Logic (Coming Soon)
 
-Tests core infrastructure: Blackboard, NanoPubSub, and mycelial event spine.
-
-**Files**:
-- `blackboard_benchmark.exs` - In-memory coordination
-- `mycelial_event_spine_benchmark.exs` - Event infrastructure
-
-**Components**:
-- Blackboard ETS operations (PUT, GET, QUERY, DELETE)
-- NanoPubSub (publish, subscribe, broadcast)
-- Mycelial event emission and propagation
-- Multi-orchestrator coordination
-
-**Performance Targets**:
-- Blackboard PUT: <0.05ms (>20,000 ops/sec)
-- Blackboard GET: <0.01ms (>100,000 ops/sec)
-- NanoPubSub publish: <0.1ms (>10,000 msgs/sec)
-- Event emission: <0.5ms
-- Event propagation: <1ms
-
-**Run**:
-```bash
-mix bench infrastructure
-# or
-mix run benchmarks/infrastructure/blackboard_benchmark.exs
-mix run benchmarks/infrastructure/mycelial_event_spine_benchmark.exs
-```
+Future benchmarks will cover:
+- Agent coordination and orchestration
+- Multi-agent workflows
+- Business intelligence dashboards
+- Advanced analytics pipelines
+- End-to-end user scenarios
 
 ## 🚀 Quick Start
 
@@ -162,14 +140,20 @@ mix bench
 mix run benchmarks/run_all_benchmarks.exs
 ```
 
-### Run Specific Category
+### Run Specific Suite
 
 ```bash
-mix bench storage
-mix bench web
-mix bench agents
-mix bench intelligence
-mix bench infrastructure
+# TIER 1
+mix run benchmarks/suites/storage_adapters.exs
+
+# TIER 2
+mix run benchmarks/suites/web_performance.exs
+mix run benchmarks/suites/detection_engine.exs
+mix run benchmarks/suites/intelligence_processing.exs
+
+# With specific profile
+BENCHMARK_PROFILE=ci mix run benchmarks/suites/storage_adapters.exs
+BENCHMARK_PROFILE=production_like mix run benchmarks/suites/web_performance.exs
 ```
 
 ### CI Mode (Faster, Less Detailed)
@@ -324,42 +308,65 @@ benchmark:my_category:
 
 ```
 benchmarks/
-├── README.md                          # This file
-├── run_all_benchmarks.exs             # Master runner
-├── helpers/
-│   └── data_generator.ex              # Test data generators
-├── storage/
-│   └── storage_adapters_benchmark.exs # Storage benchmarks
-├── web/
-│   └── liveview_performance_benchmark.exs # Web benchmarks
-├── agents/
-│   └── agent_coordination_benchmark.exs # Agent benchmarks
-├── intelligence/
-│   └── intelligence_processing_benchmark.exs # OSINT benchmarks
-├── infrastructure/
-│   ├── blackboard_benchmark.exs       # Blackboard benchmarks
-│   └── mycelial_event_spine_benchmark.exs # Event spine benchmarks
-├── results/                           # HTML reports (generated)
-│   ├── storage_adapters.html
-│   ├── liveview_performance.html
-│   └── ...
-└── baselines/                         # Baseline snapshots (generated)
-    ├── baseline_2025-11-16.json
+├── README.md                              # This file
+├── run_all_benchmarks.exs                 # Master runner
+├── helpers/                               # Reusable utilities
+│   ├── data_generators.ex                 # Test data generation
+│   ├── measurement_utils.ex               # Statistical analysis
+│   ├── setup_helpers.ex                   # Environment setup/cleanup
+│   └── memory_profiler.ex                 # Memory profiling
+├── profiles/                              # Benchmark profiles
+│   ├── local.exs                          # Local development (fast)
+│   ├── ci.exs                             # CI pipeline (balanced)
+│   └── production_like.exs                # Production simulation (comprehensive)
+├── suites/                                # Benchmark suites
+│   ├── storage_adapters.exs               # TIER 1: Storage layer
+│   ├── web_performance.exs                # TIER 2: Web/LiveView
+│   ├── detection_engine.exs               # TIER 2: Detection vectors
+│   └── intelligence_processing.exs        # TIER 2: Intelligence pipeline
+├── results/                               # HTML reports (generated)
+│   └── latest/                            # Latest benchmark results
+│       ├── results.html
+│       └── comparison.html
+└── baselines/                             # Baseline snapshots (generated)
+    ├── tier1_baseline.json
+    ├── tier2_baseline.json
     └── ...
 ```
 
 ## 🎯 Performance Budgets
 
-### Current Targets
+### TIER 1: Foundation Components
 
 | Component                | Target       | Critical Threshold |
 |-------------------------|--------------|--------------------|
 | ETS Operations          | <0.1ms       | <0.5ms             |
-| Database Queries        | <5ms         | <20ms              |
-| LiveView Render         | <10ms        | <50ms              |
-| Agent Operations        | <5ms         | <20ms               |
-| OSINT Collection        | <500ms       | <2000ms            |
-| Event Emission          | <0.5ms       | <2ms               |
+| Ecto Queries            | <5ms         | <20ms              |
+| Streaming (1000 items)  | <50ms        | <200ms             |
+| Concurrent Ops (4x)     | <1ms         | <5ms               |
+
+### TIER 2: Platform Components
+
+| Component                | Target       | Critical Threshold |
+|-------------------------|--------------|--------------------|
+| **Web Performance**      |              |                    |
+| Phoenix Routing         | <1ms         | <5ms               |
+| LiveView Mount          | <10ms        | <50ms              |
+| LiveView Update         | <1ms         | <5ms               |
+| PubSub Broadcast        | <0.5ms       | <2ms               |
+| Concurrent Connections  | >1000        | >500               |
+| **Detection Engine**     |              |                    |
+| Entity Detection        | <50ms        | <200ms             |
+| Threat Analysis         | <20ms        | <100ms             |
+| Quality Validation      | <10ms        | <50ms              |
+| Pattern Detection       | <50ms        | <300ms             |
+| Unified (5 vectors)     | <1000ms      | <4000ms            |
+| **Intelligence Pipeline**|              |                    |
+| OSINT Enrichment        | <100ms       | <500ms             |
+| Investigation Pipeline  | <500ms       | <2000ms            |
+| Data Processing         | <50ms        | <200ms             |
+| Entity Unification      | <100ms       | <500ms             |
+| Graph Analysis          | <150ms       | <750ms             |
 
 ### Budget Enforcement
 

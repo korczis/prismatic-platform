@@ -62,7 +62,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
       |> Enum.sort_by(& &1.confidence, :desc)
       |> Enum.take(max_results)
 
-    Logger.info("Entity correlation complete: #{length(correlated_entities)} entities above threshold #{threshold}")
+    Logger.info(
+      "Entity correlation complete: #{length(correlated_entities)} entities above threshold #{threshold}"
+    )
 
     {:ok, correlated_entities}
   end
@@ -87,7 +89,8 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
       %{
         identifier: identifier,
         matches: matches,
-        confidence: 1.0,  # Exact identifier match = 100% confidence
+        # Exact identifier match = 100% confidence
+        confidence: 1.0,
         correlation_type: :exact_identifier
       }
     end)
@@ -104,10 +107,11 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
   """
   def fuzzy_name_matching(entities, threshold \\ 0.8) do
     # Generate all pairs of entities
-    entity_pairs = for i <- 0..(length(entities) - 2),
-                       j <- (i + 1)..(length(entities) - 1) do
-      [Enum.at(entities, i), Enum.at(entities, j)]
-    end
+    entity_pairs =
+      for i <- 0..(length(entities) - 2),
+          j <- (i + 1)..(length(entities) - 1) do
+        [Enum.at(entities, i), Enum.at(entities, j)]
+      end
 
     entity_pairs
     |> Enum.map(&calculate_name_similarity/1)
@@ -151,18 +155,19 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
     }
 
     # Calculate each factor
-    factors = entity_group
-    |> Enum.reduce(base_factors, &accumulate_correlation_factors/2)
-    |> normalize_factors()
+    factors =
+      entity_group
+      |> Enum.reduce(base_factors, &accumulate_correlation_factors/2)
+      |> normalize_factors()
 
     # Calculate weighted confidence score
     confidence =
       factors.identifier_match * 0.4 +
-      factors.name_similarity * 0.3 +
-      factors.address_match * 0.2 +
-      factors.date_correlation * 0.1 +
-      factors.source_reliability * 0.1 +
-      factors.cross_validation * 0.1
+        factors.name_similarity * 0.3 +
+        factors.address_match * 0.2 +
+        factors.date_correlation * 0.1 +
+        factors.source_reliability * 0.1 +
+        factors.cross_validation * 0.1
 
     # Cap at 1.0
     min(confidence, 1.0)
@@ -180,9 +185,10 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
   """
   def resolve_entity_conflicts(conflicting_entities) do
     # Sort by resolution priority
-    resolved = conflicting_entities
-    |> Enum.sort_by(&resolution_priority/1, :desc)
-    |> List.first()
+    resolved =
+      conflicting_entities
+      |> Enum.sort_by(&resolution_priority/1, :desc)
+      |> List.first()
 
     # Create merged entity with conflict notation
     merged_entity = %{
@@ -233,7 +239,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
     # This prevents the same entity from being in multiple groups
     Enum.reduce(groups, [], fn group, acc ->
       case find_overlapping_group(group, acc) do
-        nil -> [group | acc]
+        nil ->
+          [group | acc]
+
         {index, existing_group} ->
           merged = Enum.uniq(group ++ existing_group)
           List.replace_at(acc, index, merged)
@@ -273,13 +281,18 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
 
   defp entity_authority_score(entity) do
     # Score entities by authority (official sources rank higher)
-    base_score = case entity.source_domain do
-      :czech_legal -> 1.0    # Official Czech sources
-      :eu_institutions -> 0.9  # Official EU sources
-      :business_financial -> 0.8  # Mix of official/commercial
-      :social_media -> 0.4    # User-generated content
-      _ -> 0.5
-    end
+    base_score =
+      case entity.source_domain do
+        # Official Czech sources
+        :czech_legal -> 1.0
+        # Official EU sources
+        :eu_institutions -> 0.9
+        # Mix of official/commercial
+        :business_financial -> 0.8
+        # User-generated content
+        :social_media -> 0.4
+        _ -> 0.5
+      end
 
     # Adjust for data completeness
     completeness_bonus = calculate_data_completeness(entity) * 0.2
@@ -303,8 +316,10 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
     entity[:name]
     |> to_string()
     |> String.downcase()
-    |> String.replace(~r/[^\w\s]/, "")  # Remove special chars
-    |> String.replace(~r/\b(ltd|s\.?r\.?o\.?|gmbh|inc|corp|corporation)\b/, "")  # Remove entity types
+    # Remove special chars
+    |> String.replace(~r/[^\w\s]/, "")
+    # Remove entity types
+    |> String.replace(~r/\b(ltd|s\.?r\.?o\.?|gmbh|inc|corp|corporation)\b/, "")
     |> String.trim()
   end
 
@@ -338,17 +353,19 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
     # Detect what kind of name variations we're dealing with
     variants = []
 
-    variants = if String.contains?(name1, ".") and !String.contains?(name2, ".") do
-      [:abbreviation | variants]
-    else
-      variants
-    end
+    variants =
+      if String.contains?(name1, ".") and !String.contains?(name2, ".") do
+        [:abbreviation | variants]
+      else
+        variants
+      end
 
-    variants = if different_entity_suffixes?(name1, name2) do
-      [:entity_type_variation | variants]
-    else
-      variants
-    end
+    variants =
+      if different_entity_suffixes?(name1, name2) do
+        [:entity_type_variation | variants]
+      else
+        variants
+      end
 
     variants
   end
@@ -398,14 +415,17 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
   end
 
   defp determine_resolution_strategy(_entities) do
-    :source_priority  # Default strategy
+    # Default strategy
+    :source_priority
   end
 
   defp calculate_resolution_confidence(_entities) do
-    0.8  # Default confidence
+    # Default confidence
+    0.8
   end
 
   defp requires_manual_review?(_entities) do
-    false  # Default to no manual review needed
+    # Default to no manual review needed
+    false
   end
 end

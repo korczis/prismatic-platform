@@ -1,10 +1,10 @@
 defmodule PrismaticWeb.AccountsTest do
-  doctest PrismaticWeb.Accounts
-
   use PrismaticWeb.DataCase
 
   alias PrismaticWeb.Accounts
   alias PrismaticWeb.Accounts.User
+
+  doctest Accounts
 
   describe "get_user_by_email_and_password/2" do
     test "does not return the user if the email does not exist" do

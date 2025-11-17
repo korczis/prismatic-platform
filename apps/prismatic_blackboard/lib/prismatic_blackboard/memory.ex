@@ -126,12 +126,16 @@ defmodule PrismaticBlackboard.Memory do
   @cold_max_frames 1_000_000
 
   # Tier Age Limits (seconds)
-  @hot_max_age 3600 # 1 hour
-  @warm_max_age 86_400 # 24 hours
-  @cold_max_age 2_592_000 # 30 days
+  # 1 hour
+  @hot_max_age 3600
+  # 24 hours
+  @warm_max_age 86_400
+  # 30 days
+  @cold_max_age 2_592_000
 
   # Breathing Cycle Interval (milliseconds)
-  @breathing_interval 300_000 # 5 minutes
+  # 5 minutes
+  @breathing_interval 300_000
 
   defmodule State do
     @moduledoc false
@@ -270,7 +274,9 @@ defmodule PrismaticBlackboard.Memory do
       breathing_cycles: 0
     }
 
-    Logger.info("Blackboard Memory system started", tables: [:hot, :warm, :cold, :pattern, :stats])
+    Logger.info("Blackboard Memory system started",
+      tables: [:hot, :warm, :cold, :pattern, :stats]
+    )
 
     {:ok, state}
   end
@@ -278,17 +284,21 @@ defmodule PrismaticBlackboard.Memory do
   @impl true
   def handle_call({:put, frame}, _from, state) do
     result =
-      Telemetry.measure([:blackboard, :memory, :put], fn ->
-        frame_with_metadata =
-          frame
-          |> Map.put(:tier, :hot)
-          |> Map.put(:access_count, 0)
-          |> Map.put(:last_accessed, DateTime.utc_now())
-          |> Map.put_new(:created_at, DateTime.utc_now())
+      Telemetry.measure(
+        [:blackboard, :memory, :put],
+        fn ->
+          frame_with_metadata =
+            frame
+            |> Map.put(:tier, :hot)
+            |> Map.put(:access_count, 0)
+            |> Map.put(:last_accessed, DateTime.utc_now())
+            |> Map.put_new(:created_at, DateTime.utc_now())
 
-        :ets.insert(:blackboard_hot, {frame_with_metadata.id, frame_with_metadata})
-        :ok
-      end, %{tier: :hot})
+          :ets.insert(:blackboard_hot, {frame_with_metadata.id, frame_with_metadata})
+          :ok
+        end,
+        %{tier: :hot}
+      )
 
     {:reply, result, state}
   end
@@ -296,26 +306,30 @@ defmodule PrismaticBlackboard.Memory do
   @impl true
   def handle_call({:get, id}, _from, state) do
     result =
-      Telemetry.measure([:blackboard, :memory, :get], fn ->
-        # Search tiers in order: hot → warm → cold → pattern
-        case find_in_tiers(id, [:hot, :warm, :cold, :pattern]) do
-          {:ok, frame, tier} ->
-            # Update access metadata
-            updated_frame =
-              frame
-              |> Map.update(:access_count, 1, &(&1 + 1))
-              |> Map.put(:last_accessed, DateTime.utc_now())
+      Telemetry.measure(
+        [:blackboard, :memory, :get],
+        fn ->
+          # Search tiers in order: hot → warm → cold → pattern
+          case find_in_tiers(id, [:hot, :warm, :cold, :pattern]) do
+            {:ok, frame, tier} ->
+              # Update access metadata
+              updated_frame =
+                frame
+                |> Map.update(:access_count, 1, &(&1 + 1))
+                |> Map.put(:last_accessed, DateTime.utc_now())
 
-            # Write back to same tier
-            table = tier_to_table(tier)
-            :ets.insert(table, {id, updated_frame})
+              # Write back to same tier
+              table = tier_to_table(tier)
+              :ets.insert(table, {id, updated_frame})
 
-            {:ok, updated_frame}
+              {:ok, updated_frame}
 
-          :not_found ->
-            {:error, :not_found}
-        end
-      end, %{})
+            :not_found ->
+              {:error, :not_found}
+          end
+        end,
+        %{}
+      )
 
     {:reply, result, state}
   end

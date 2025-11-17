@@ -8,8 +8,8 @@
 # - Fly.io clustering with long names (RELEASE_DISTRIBUTION=name)
 # =============================================================================
 
-ARG ELIXIR_VERSION=1.17.3
-ARG OTP_VERSION=27.1.2
+ARG ELIXIR_VERSION=1.19.0
+ARG OTP_VERSION=28.0
 ARG DEBIAN_VERSION=bookworm-20241016-slim
 
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"

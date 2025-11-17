@@ -140,10 +140,11 @@ defmodule PrismaticBlackboard.Query.BuilderTest do
     end
 
     test "nested logical operators" do
-      inner_or = Builder.or_([
-        Builder.condition(:urgent, true),
-        Builder.condition(:priority, :eq, "high")
-      ])
+      inner_or =
+        Builder.or_([
+          Builder.condition(:urgent, true),
+          Builder.condition(:priority, :eq, "high")
+        ])
 
       builder =
         Builder.new()
@@ -183,7 +184,8 @@ defmodule PrismaticBlackboard.Query.BuilderTest do
       now = DateTime.utc_now()
 
       diff_hours = DateTime.diff(now, since, :hour)
-      assert diff_hours >= 23 and diff_hours <= 25  # Allow 1 hour tolerance
+      # Allow 1 hour tolerance
+      assert diff_hours >= 23 and diff_hours <= 25
     end
 
     test "within_days/2" do
@@ -194,7 +196,8 @@ defmodule PrismaticBlackboard.Query.BuilderTest do
       now = DateTime.utc_now()
 
       diff_days = DateTime.diff(now, since, :day)
-      assert diff_days >= 6 and diff_days <= 8  # Allow 1 day tolerance
+      # Allow 1 day tolerance
+      assert diff_days >= 6 and diff_days <= 8
     end
 
     test "since/2" do
@@ -521,7 +524,7 @@ defmodule PrismaticBlackboard.Query.BuilderTest do
 
       for op <- operators do
         condition = Builder.condition(:field, op, "value")
-        assert {: field, ^op, "value"} = condition
+        assert {:field, ^op, "value"} = condition
       end
     end
   end

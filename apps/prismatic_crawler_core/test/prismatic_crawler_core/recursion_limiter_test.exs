@@ -29,7 +29,8 @@ defmodule PrismaticCrawlerCore.RecursionLimiterTest do
       state = RecursionLimiter.init(max_depth: 10)
 
       assert state.max_depth == 10
-      assert state.max_urls == 1000  # default
+      # default
+      assert state.max_urls == 1000
     end
 
     test "empty options use all defaults" do
@@ -48,7 +49,8 @@ defmodule PrismaticCrawlerCore.RecursionLimiterTest do
 
       assert {:ok, new_state} = RecursionLimiter.check_cycle(state, url, depth)
       assert new_state.cycle_checks == state.cycle_checks + 1
-      assert MapSet.size(new_state.visited_urls) == 0  # check_cycle doesn't add to visited
+      # check_cycle doesn't add to visited
+      assert MapSet.size(new_state.visited_urls) == 0
     end
 
     test "rejects already visited URL" do
@@ -68,7 +70,9 @@ defmodule PrismaticCrawlerCore.RecursionLimiterTest do
       url = "https://example.com"
       depth = 5
 
-      assert {:error, :depth_limit_exceeded, new_state} = RecursionLimiter.check_cycle(state, url, depth)
+      assert {:error, :depth_limit_exceeded, new_state} =
+               RecursionLimiter.check_cycle(state, url, depth)
+
       assert new_state.cycle_checks == state.cycle_checks + 1
     end
 
@@ -81,7 +85,8 @@ defmodule PrismaticCrawlerCore.RecursionLimiterTest do
 
       # Try to add third URL
       assert {:error, :url_limit_reached, new_state} =
-        RecursionLimiter.check_cycle(state, "https://third.com", 0)
+               RecursionLimiter.check_cycle(state, "https://third.com", 0)
+
       assert new_state.cycle_checks == state.cycle_checks + 1
     end
 
@@ -134,7 +139,7 @@ defmodule PrismaticCrawlerCore.RecursionLimiterTest do
 
       # Depth over limit
       assert {:error, :depth_limit_exceeded, _} =
-        RecursionLimiter.check_cycle(state, "https://too-deep.com", 11)
+               RecursionLimiter.check_cycle(state, "https://too-deep.com", 11)
     end
   end
 
@@ -179,7 +184,8 @@ defmodule PrismaticCrawlerCore.RecursionLimiterTest do
       # Track same URL at depth 3 (should update)
       state = RecursionLimiter.track_visited_url(state, url, 3)
       assert Map.get(state.url_depths, url) == 3
-      assert MapSet.size(state.visited_urls) == 1  # Still only one URL
+      # Still only one URL
+      assert MapSet.size(state.visited_urls) == 1
     end
 
     test "preserves other state fields" do
@@ -325,7 +331,8 @@ defmodule PrismaticCrawlerCore.RecursionLimiterTest do
       assert stats.visited_count == 2
       assert stats.max_urls == 50
       assert stats.cycle_checks == 10
-      assert stats.utilization == 4.0  # 2/50 * 100
+      # 2/50 * 100
+      assert stats.utilization == 4.0
     end
 
     test "calculates utilization percentage correctly" do
@@ -425,12 +432,17 @@ defmodule PrismaticCrawlerCore.RecursionLimiterTest do
   describe "normalize_url/1" do
     test "converts to lowercase" do
       assert RecursionLimiter.normalize_url("HTTPS://EXAMPLE.COM") == "https://example.com"
-      assert RecursionLimiter.normalize_url("Https://Example.Com/Path") == "https://example.com/path"
+
+      assert RecursionLimiter.normalize_url("Https://Example.Com/Path") ==
+               "https://example.com/path"
     end
 
     test "removes trailing slashes" do
       assert RecursionLimiter.normalize_url("https://example.com/") == "https://example.com"
-      assert RecursionLimiter.normalize_url("https://example.com/path/") == "https://example.com/path"
+
+      assert RecursionLimiter.normalize_url("https://example.com/path/") ==
+               "https://example.com/path"
+
       assert RecursionLimiter.normalize_url("https://example.com") == "https://example.com"
     end
 
@@ -457,20 +469,20 @@ defmodule PrismaticCrawlerCore.RecursionLimiterTest do
 
     test "sorts query parameters" do
       assert RecursionLimiter.normalize_url("https://example.com?b=2&a=1") ==
-             "https://example.com?a=1&b=2"
+               "https://example.com?a=1&b=2"
 
       assert RecursionLimiter.normalize_url("https://example.com?z=26&a=1&m=13") ==
-             "https://example.com?a=1&m=13&z=26"
+               "https://example.com?a=1&m=13&z=26"
     end
 
     test "handles URLs without query parameters" do
       assert RecursionLimiter.normalize_url("https://example.com/path") ==
-             "https://example.com/path"
+               "https://example.com/path"
     end
 
     test "handles empty query parameters" do
       assert RecursionLimiter.normalize_url("https://example.com?") ==
-             "https://example.com"
+               "https://example.com"
     end
 
     test "comprehensive normalization" do
@@ -520,7 +532,8 @@ defmodule PrismaticCrawlerCore.RecursionLimiterTest do
       # 5. Check statistics
       stats = RecursionLimiter.get_stats(state)
       assert stats.visited_count == 1
-      assert stats.cycle_checks == 2  # Two check_cycle calls
+      # Two check_cycle calls
+      assert stats.cycle_checks == 2
     end
 
     test "depth limit enforcement workflow" do
@@ -533,7 +546,7 @@ defmodule PrismaticCrawlerCore.RecursionLimiterTest do
 
       # URL exceeding depth limit
       assert {:error, :depth_limit_exceeded, state} =
-        RecursionLimiter.check_cycle(state, "https://depth3.com", 3)
+               RecursionLimiter.check_cycle(state, "https://depth3.com", 3)
 
       # Verify depth enforcement function
       assert :ok = RecursionLimiter.enforce_depth_limit(state, 2)
@@ -552,7 +565,7 @@ defmodule PrismaticCrawlerCore.RecursionLimiterTest do
 
       # Should reject additional URLs
       assert {:error, :url_limit_reached, state} =
-        RecursionLimiter.check_cycle(state, "https://third.com", 0)
+               RecursionLimiter.check_cycle(state, "https://third.com", 0)
 
       # Verify statistics
       stats = RecursionLimiter.get_stats(state)

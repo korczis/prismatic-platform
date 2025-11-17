@@ -12,9 +12,10 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
 
   # Note: async: false required because tests share :eu_osint_providers ETS table
   use ExUnit.Case, async: false
-  doctest PrismaticWeb.Contexts.EuOsintProviders
 
   alias PrismaticWeb.Contexts.EuOsintProviders
+
+  doctest EuOsintProviders
 
   setup do
     # Clean slate for each test - only delete if table exists

@@ -336,16 +336,23 @@ defmodule PrismaticBlackboard do
     circuit_name = circuit_breaker_name(blackboard, operation)
 
     case ProductionErrorHandling.call_with_circuit_breaker(circuit_name, fun) do
-      {:ok, result} -> result
+      {:ok, result} ->
+        result
+
       {:error, :circuit_open} ->
         Telemetry.execute([:blackboard, :circuit_breaker, :blocked], %{operation: operation})
         {:error, :circuit_breaker_open}
+
       {:error, reason} ->
         {:error, reason}
     end
   rescue
     e ->
-      Telemetry.execute([:blackboard, :error, :unexpected], %{operation: operation, error: inspect(e)})
+      Telemetry.execute([:blackboard, :error, :unexpected], %{
+        operation: operation,
+        error: inspect(e)
+      })
+
       {:error, {:unexpected_error, e}}
   end
 

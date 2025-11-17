@@ -9,6 +9,62 @@ defmodule PrismaticWeb.Schemas.Investigation do
 
   import Ecto.Changeset
 
+  @type status :: String.t()
+  @type verification_status :: String.t()
+  @type investigation_type :: String.t()
+  @type priority :: String.t()
+
+  @type t :: %__MODULE__{
+          id: Ecto.UUID.t() | nil,
+          investigation_id: String.t() | nil,
+          target: String.t() | nil,
+          type: investigation_type() | nil,
+          subject: map() | nil,
+          description: String.t() | nil,
+          status: status(),
+          verification_status: verification_status(),
+          progress: integer(),
+          priority: priority(),
+          operation_profile: String.t() | nil,
+          selected_modules: list(String.t()) | nil,
+          providers_used: list(String.t()) | nil,
+          results: map() | nil,
+          findings: map() | nil,
+          summary: map() | nil,
+          recommendations: map() | nil,
+          risk_assessment: map() | nil,
+          confidence_score: float() | nil,
+          quality_score: integer() | nil,
+          company_data: map() | nil,
+          financial_analysis: map() | nil,
+          market_analysis: map() | nil,
+          strategic_recommendation: map() | nil,
+          social_profiles: map() | nil,
+          breach_records: map() | nil,
+          domain_info: map() | nil,
+          corporate_links: map() | nil,
+          geolocation: map() | nil,
+          reputation_score: map() | nil,
+          metadata: map() | nil,
+          investigation_metadata: map() | nil,
+          sources: map() | nil,
+          raw_data: map() | nil,
+          notes: String.t() | nil,
+          tags: list(String.t()) | nil,
+          started_at: DateTime.t() | nil,
+          completed_at: DateTime.t() | nil,
+          duration_seconds: integer() | nil,
+          deadline: DateTime.t() | nil,
+          version: integer(),
+          created_by: String.t() | nil,
+          modified_by: String.t() | nil,
+          deleted_at: DateTime.t() | nil,
+          archived_at: DateTime.t() | nil,
+          analysis_id: String.t() | nil,
+          inserted_at: DateTime.t() | nil,
+          updated_at: DateTime.t() | nil
+        }
+
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
@@ -122,6 +178,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   end
 
   @doc false
+  @spec changeset(t(), map()) :: Ecto.Changeset.t()
   def changeset(investigation, attrs) do
     investigation
     |> cast(attrs, [
@@ -196,6 +253,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   @doc """
   Creates a changeset for a new investigation.
   """
+  @spec create_changeset(map()) :: Ecto.Changeset.t()
   def create_changeset(attrs) do
     attrs_with_defaults =
       attrs
@@ -209,6 +267,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   @doc """
   Updates investigation progress and status.
   """
+  @spec update_progress_changeset(t(), integer(), map()) :: Ecto.Changeset.t()
   def update_progress_changeset(investigation, progress, data \\ %{}) do
     # Ensure all keys are strings for consistency
     string_data =
@@ -235,6 +294,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   @doc """
   Starts an investigation by updating status and timestamps.
   """
+  @spec start_investigation_changeset(t(), String.t()) :: Ecto.Changeset.t()
   def start_investigation_changeset(investigation, started_by \\ "system") do
     changeset(investigation, %{
       status: "running",
@@ -246,6 +306,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   @doc """
   Completes an investigation with final results.
   """
+  @spec complete_investigation_changeset(t(), map(), String.t()) :: Ecto.Changeset.t()
   def complete_investigation_changeset(investigation, final_data, completed_by \\ "system") do
     duration =
       if investigation.started_at do
@@ -276,6 +337,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   @doc """
   Marks an investigation as failed with error information.
   """
+  @spec fail_investigation_changeset(t(), String.t(), String.t()) :: Ecto.Changeset.t()
   def fail_investigation_changeset(investigation, error_reason, failed_by \\ "system") do
     metadata = Map.put(investigation.investigation_metadata || %{}, :error, error_reason)
 
@@ -289,6 +351,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   @doc """
   Archives an investigation (soft delete).
   """
+  @spec archive_changeset(t(), String.t()) :: Ecto.Changeset.t()
   def archive_changeset(investigation, archived_by \\ "system") do
     changeset(investigation, %{
       status: "archived",
@@ -300,6 +363,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   @doc """
   Soft deletes an investigation.
   """
+  @spec soft_delete_changeset(t(), String.t()) :: Ecto.Changeset.t()
   def soft_delete_changeset(investigation, deleted_by \\ "system") do
     changeset(investigation, %{
       status: "deleted",
@@ -311,6 +375,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   @doc """
   Updates investigation version for audit trail.
   """
+  @spec version_changeset(t(), String.t(), String.t()) :: Ecto.Changeset.t()
   def version_changeset(investigation, change_summary, changed_by \\ "system") do
     new_version = (investigation.version || 1) + 1
 
@@ -337,12 +402,14 @@ defmodule PrismaticWeb.Schemas.Investigation do
 
   # Private helper functions
 
+  @spec maybe_set_completion_time(map(), integer()) :: map()
   defp maybe_set_completion_time(attrs, progress) when progress >= 100 do
     Map.put(attrs, "completed_at", DateTime.utc_now())
   end
 
   defp maybe_set_completion_time(attrs, _progress), do: attrs
 
+  @spec generate_investigation_id() :: String.t()
   defp generate_investigation_id do
     16
     |> :crypto.strong_rand_bytes()

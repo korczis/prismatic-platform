@@ -1,8 +1,9 @@
 defmodule PrismaticWeb.Prompts.VariableParserTest do
   use ExUnit.Case, async: true
-  doctest PrismaticWeb.Prompts.VariableParser
 
   alias PrismaticWeb.Prompts.VariableParser
+
+  doctest VariableParser
 
   describe "parse/1" do
     test "parses simple variables" do

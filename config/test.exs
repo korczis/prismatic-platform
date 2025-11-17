@@ -122,6 +122,23 @@ config :prismatic, :mcp,
   default_room: "test_room",
   heartbeat_interval_ms: 1_000
 
+# ============================================================================
+# MEILISEARCH TEST CONFIGURATION
+# ============================================================================
+# Configure Meilisearch for testing (matches GitHub Actions service config)
+config :prismatic, :meilisearch,
+  # Use localhost for local testing and GitHub Actions services
+  host: System.get_env("MEILISEARCH_HOST") || "http://localhost:7700",
+  # Test master key (matches GitHub Actions and docker-compose)
+  api_key: System.get_env("MEILISEARCH_API_KEY") || "test-master-key",
+  # Test index name
+  index: "test_documents",
+  # Fast settings for testing
+  batch_size: 100,
+  timeout: 5_000,
+  max_retries: 2,
+  retry_delay: 500
+
 # Configure PrismaticCore JWT authentication for testing
 config :prismatic_core, :jwt,
   # Use HS256 for fast testing (no key pairs needed)
@@ -214,23 +231,6 @@ config :stripity_stripe,
 
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
-
-# ============================================================================
-# MEILISEARCH TEST CONFIGURATION
-# ============================================================================
-# Configure Meilisearch for testing (matches GitHub Actions service config)
-config :prismatic, :meilisearch,
-  # Use localhost for local testing and GitHub Actions services
-  host: System.get_env("MEILISEARCH_HOST") || "http://localhost:7700",
-  # Test master key (matches GitHub Actions and docker-compose)
-  api_key: System.get_env("MEILISEARCH_API_KEY") || "test-master-key",
-  # Test index name
-  index: "test_documents",
-  # Fast settings for testing
-  batch_size: 100,
-  timeout: 5_000,
-  max_retries: 2,
-  retry_delay: 500
 
 # Wallaby browser automation configuration for E2E tests
 config :wallaby,

@@ -407,7 +407,12 @@ defmodule PrismaticCrawlerCore.GraphBuilder do
       |> Enum.map(& &1.confidence)
       |> Enum.max()
 
-    %{base | attributes: merged_attributes, source_urls: merged_sources, confidence: max_confidence}
+    %{
+      base
+      | attributes: merged_attributes,
+        source_urls: merged_sources,
+        confidence: max_confidence
+    }
   end
 
   defp filter_by_confidence(items, threshold) do

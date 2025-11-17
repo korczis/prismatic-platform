@@ -47,14 +47,15 @@ defmodule PrismaticOsintCzechLegal.ProfileBuilder do
   Similar to comprehensive profile but for already correlated data.
   """
   def build_company_profile(correlated_data) when is_map(correlated_data) do
-    {:ok, %{
-      ico: correlated_data.ico,
-      entity_type: correlated_data.entity_type,
-      sources: correlated_data.sources,
-      correlation_strength: correlated_data.correlation_strength,
-      risk_score: calculate_quick_risk(correlated_data),
-      flags: extract_flags(correlated_data)
-    }}
+    {:ok,
+     %{
+       ico: correlated_data.ico,
+       entity_type: correlated_data.entity_type,
+       sources: correlated_data.sources,
+       correlation_strength: correlated_data.correlation_strength,
+       risk_score: calculate_quick_risk(correlated_data),
+       flags: extract_flags(correlated_data)
+     }}
   end
 
   # ===== PRIVATE FUNCTIONS =====
@@ -81,7 +82,8 @@ defmodule PrismaticOsintCzechLegal.ProfileBuilder do
   defp extract_ico(_), do: nil
 
   defp extract_name(commercial) when is_map(commercial) do
-    Map.get(commercial, :company_name) || Map.get(commercial.data || %{}, :company_name) || Map.get(commercial, :name)
+    Map.get(commercial, :company_name) || Map.get(commercial.data || %{}, :company_name) ||
+      Map.get(commercial, :name)
   end
 
   defp extract_name(_), do: nil
@@ -104,13 +106,15 @@ defmodule PrismaticOsintCzechLegal.ProfileBuilder do
     # Sort by date descending
     events
     |> Enum.sort_by(& &1.date, {:desc, Date})
-    |> Enum.take(50)  # Limit to 50 most recent events
+    # Limit to 50 most recent events
+    |> Enum.take(50)
   end
 
   defp add_commercial_events(events, nil), do: events
 
   defp add_commercial_events(events, commercial) when is_map(commercial) do
-    reg_date = get_in(commercial, [:registration_date]) || get_in(commercial, [:data, :registration_date])
+    reg_date =
+      get_in(commercial, [:registration_date]) || get_in(commercial, [:data, :registration_date])
 
     if reg_date do
       event = %{
@@ -204,8 +208,16 @@ defmodule PrismaticOsintCzechLegal.ProfileBuilder do
     risk = 0.0
 
     risk = if Map.has_key?(sources, :isir) && length(sources.isir) > 0, do: risk + 0.3, else: risk
-    risk = if Map.has_key?(sources, :executors) && length(sources.executors) > 0, do: risk + 0.2, else: risk
-    risk = if Map.has_key?(sources, :court_cases) && length(sources.court_cases) > 0, do: risk + 0.1, else: risk
+
+    risk =
+      if Map.has_key?(sources, :executors) && length(sources.executors) > 0,
+        do: risk + 0.2,
+        else: risk
+
+    risk =
+      if Map.has_key?(sources, :court_cases) && length(sources.court_cases) > 0,
+        do: risk + 0.1,
+        else: risk
 
     min(risk, 1.0) |> Float.round(2)
   end
@@ -214,10 +226,25 @@ defmodule PrismaticOsintCzechLegal.ProfileBuilder do
     sources = correlated_data.sources || %{}
     flags = []
 
-    flags = if Map.has_key?(sources, :isir) && has_active?(sources.isir), do: [:active_insolvency | flags], else: flags
-    flags = if Map.has_key?(sources, :executors) && has_active?(sources.executors), do: [:active_execution | flags], else: flags
-    flags = if Map.has_key?(sources, :court_cases) && length(sources.court_cases) > 0, do: [:court_cases | flags], else: flags
-    flags = if Map.has_key?(sources, :isir) && !has_active?(sources.isir) && length(sources.isir) > 0, do: [:past_insolvency | flags], else: flags
+    flags =
+      if Map.has_key?(sources, :isir) && has_active?(sources.isir),
+        do: [:active_insolvency | flags],
+        else: flags
+
+    flags =
+      if Map.has_key?(sources, :executors) && has_active?(sources.executors),
+        do: [:active_execution | flags],
+        else: flags
+
+    flags =
+      if Map.has_key?(sources, :court_cases) && length(sources.court_cases) > 0,
+        do: [:court_cases | flags],
+        else: flags
+
+    flags =
+      if Map.has_key?(sources, :isir) && !has_active?(sources.isir) && length(sources.isir) > 0,
+        do: [:past_insolvency | flags],
+        else: flags
 
     flags
   end

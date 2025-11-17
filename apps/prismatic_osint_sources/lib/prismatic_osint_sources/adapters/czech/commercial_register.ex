@@ -569,7 +569,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
         Process.put(@circuit_breaker_key, {new_failures, System.monotonic_time(:millisecond)})
 
         if new_failures >= @circuit_breaker_threshold do
-          Logger.error("Commercial Register circuit breaker opened after #{new_failures} failures")
+          Logger.error(
+            "Commercial Register circuit breaker opened after #{new_failures} failures"
+          )
         end
 
       nil ->

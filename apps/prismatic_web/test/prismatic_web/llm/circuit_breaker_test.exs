@@ -10,11 +10,12 @@ defmodule PrismaticWeb.LLM.CircuitBreakerTest do
   """
 
   use ExUnit.Case, async: true
-  doctest PrismaticWeb.LLM.CircuitBreaker
 
   import PrismaticWeb.LLMTestHelpers
 
   alias PrismaticWeb.LLM.CircuitBreaker
+
+  doctest CircuitBreaker
 
   describe "new/1" do
     test "creates circuit breaker in closed state" do

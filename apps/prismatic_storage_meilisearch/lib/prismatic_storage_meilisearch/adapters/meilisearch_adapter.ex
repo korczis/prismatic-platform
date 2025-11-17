@@ -125,11 +125,201 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
   @impl true
   def update_relationships(_adapter, _id, _relationships, _opts), do: {:error, :not_implemented}
 
-  # TODO(PLAT-2101): Integrity validation delegated to Meilisearch internal checks
-  # Impact: Returns :not_implemented - Meilisearch validates internally
-  # Alternative: Use Meilisearch health endpoint (/health) for system validation
+  # Implement integrity validation using Meilisearch health endpoint
+  # Checks system health and optionally validates index integrity
   @impl true
-  def validate_integrity(_adapter, _opts), do: {:error, :not_implemented}
+  def validate_integrity(adapter, opts \\ []) do
+    try do
+      # Check Meilisearch system health
+      case check_meilisearch_health(adapter) do
+        {:ok, health_status} ->
+          # If deep validation requested, also check index status
+          if Keyword.get(opts, :deep_check, false) do
+            case validate_index_integrity(adapter, opts) do
+              {:ok, index_status} ->
+                {:ok,
+                 %{
+                   system_health: health_status,
+                   index_integrity: index_status,
+                   status: :healthy
+                 }}
+
+              {:error, index_error} ->
+                {:ok,
+                 %{
+                   system_health: health_status,
+                   index_integrity: index_error,
+                   status: :degraded
+                 }}
+            end
+          else
+            {:ok,
+             %{
+               system_health: health_status,
+               status: :healthy
+             }}
+          end
+
+        {:error, health_error} ->
+          Logger.warning("[MeilisearchAdapter] Health check failed: #{inspect(health_error)}")
+
+          {:error,
+           %{
+             type: :system_unhealthy,
+             details: health_error
+           }}
+      end
+    rescue
+      e ->
+        Logger.error("[MeilisearchAdapter] Error during integrity validation: #{inspect(e)}")
+        {:error, %{type: :validation_failed, details: e}}
+    end
+  end
+
+  # Helper function to check Meilisearch health endpoint
+  defp check_meilisearch_health(adapter) do
+    # Extract Meilisearch URL from adapter configuration
+    config = adapter.config || %{}
+    base_url = Map.get(config, :url, "http://localhost:7700")
+    health_url = "#{base_url}/health"
+
+    case HTTPoison.get(health_url, [], timeout: 5000, recv_timeout: 5000) do
+      {:ok, %{status_code: 200, body: body}} ->
+        case Jason.decode(body) do
+          {:ok, health_data} ->
+            {:ok,
+             %{
+               status: :healthy,
+               details: health_data,
+               timestamp: DateTime.utc_now()
+             }}
+
+          {:error, _} ->
+            {:ok,
+             %{
+               status: :healthy,
+               details: %{raw_response: body},
+               timestamp: DateTime.utc_now()
+             }}
+        end
+
+      {:ok, %{status_code: status_code}} ->
+        {:error,
+         %{
+           type: :unhealthy_status,
+           status_code: status_code
+         }}
+
+      {:error, reason} ->
+        {:error,
+         %{
+           type: :connection_failed,
+           reason: reason
+         }}
+    end
+  rescue
+    e ->
+      {:error,
+       %{
+         type: :health_check_exception,
+         details: e
+       }}
+  end
+
+  # Helper function to validate index integrity
+  defp validate_index_integrity(adapter, opts) do
+    try do
+      index_name = Keyword.get(opts, :index, "default")
+
+      # Get index information
+      case get_index_info(adapter, index_name) do
+        {:ok, index_info} ->
+          # Check for basic index health indicators
+          issues = []
+
+          # Check if index exists and is accessible
+          issues =
+            if Map.get(index_info, :exists, false) do
+              issues
+            else
+              [:index_not_found | issues]
+            end
+
+          # Check index stats if available
+          issues =
+            if Map.has_key?(index_info, :stats) do
+              stats = Map.get(index_info, :stats)
+              # Add any stat-based validations here
+              issues
+            else
+              issues
+            end
+
+          if Enum.empty?(issues) do
+            {:ok,
+             %{
+               status: :valid,
+               index: index_name,
+               info: index_info,
+               timestamp: DateTime.utc_now()
+             }}
+          else
+            {:error,
+             %{
+               status: :invalid,
+               index: index_name,
+               issues: issues,
+               timestamp: DateTime.utc_now()
+             }}
+          end
+
+        {:error, reason} ->
+          {:error,
+           %{
+             type: :index_check_failed,
+             index: index_name,
+             reason: reason
+           }}
+      end
+    rescue
+      e ->
+        {:error,
+         %{
+           type: :index_validation_exception,
+           details: e
+         }}
+    end
+  end
+
+  # Helper function to get index information
+  defp get_index_info(adapter, index_name) do
+    config = adapter.config || %{}
+    base_url = Map.get(config, :url, "http://localhost:7700")
+    index_url = "#{base_url}/indexes/#{index_name}"
+
+    case HTTPoison.get(index_url, [], timeout: 5000, recv_timeout: 5000) do
+      {:ok, %{status_code: 200, body: body}} ->
+        case Jason.decode(body) do
+          {:ok, index_data} ->
+            {:ok, Map.put(index_data, :exists, true)}
+
+          {:error, _} ->
+            {:ok, %{exists: true, raw_data: body}}
+        end
+
+      {:ok, %{status_code: 404}} ->
+        {:ok, %{exists: false}}
+
+      {:ok, %{status_code: status_code}} ->
+        {:error, %{type: :unexpected_status, status_code: status_code}}
+
+      {:error, reason} ->
+        {:error, %{type: :request_failed, reason: reason}}
+    end
+  rescue
+    e ->
+      {:error, %{type: :exception, details: e}}
+  end
 
   # Storable trait
   @impl true

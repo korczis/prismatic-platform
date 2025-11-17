@@ -164,7 +164,21 @@ defmodule PrismaticBlackboard.Query.Builder do
   """
   @spec condition(t(), atom(), operator(), term()) :: t()
   def condition(%Builder{} = builder, field, operator, value)
-      when is_atom(field) and operator in [:eq, :ne, :gt, :gte, :lt, :lte, :in, :nin, :regex, :exists, :size, :contains] do
+      when is_atom(field) and
+             operator in [
+               :eq,
+               :ne,
+               :gt,
+               :gte,
+               :lt,
+               :lte,
+               :in,
+               :nin,
+               :regex,
+               :exists,
+               :size,
+               :contains
+             ] do
     condition = {field, operator, value}
     %{builder | conditions: [condition | builder.conditions]}
   end
@@ -179,7 +193,21 @@ defmodule PrismaticBlackboard.Query.Builder do
   """
   @spec condition(atom(), operator(), term()) :: condition()
   def condition(field, operator, value)
-      when is_atom(field) and operator in [:eq, :ne, :gt, :gte, :lt, :lte, :in, :nin, :regex, :exists, :size, :contains] do
+      when is_atom(field) and
+             operator in [
+               :eq,
+               :ne,
+               :gt,
+               :gte,
+               :lt,
+               :lte,
+               :in,
+               :nin,
+               :regex,
+               :exists,
+               :size,
+               :contains
+             ] do
     {field, operator, value}
   end
 
@@ -500,7 +528,8 @@ defmodule PrismaticBlackboard.Query.Builder do
       |> Builder.min_score(0.7)
   """
   @spec min_score(t(), float()) :: t()
-  def min_score(%Builder{} = builder, score) when is_float(score) and score >= 0.0 and score <= 1.0 do
+  def min_score(%Builder{} = builder, score)
+      when is_float(score) and score >= 0.0 and score <= 1.0 do
     put_in(builder.search_options[:min_score], score)
   end
 
@@ -525,7 +554,8 @@ defmodule PrismaticBlackboard.Query.Builder do
 
     # Validate conditions
     errors =
-      if builder.conditions == [] and builder.logical_operators == [] and builder.search_query == nil do
+      if builder.conditions == [] and builder.logical_operators == [] and
+           builder.search_query == nil do
         ["Query must have at least one condition or search query" | errors]
       else
         errors
@@ -766,13 +796,18 @@ defmodule PrismaticBlackboard.Query.Builder do
 
   defp format_value(value) when is_binary(value), do: "\"#{value}\""
   defp format_value(value) when is_atom(value), do: ":#{value}"
-  defp format_value(value) when is_list(value), do: "[#{Enum.map(value, &format_value/1) |> Enum.join(", ")}]"
+
+  defp format_value(value) when is_list(value),
+    do: "[#{Enum.map(value, &format_value/1) |> Enum.join(", ")}]"
+
   defp format_value(value), do: inspect(value)
 
   defp format_datetime(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
 
   defp format_aggregation({type, nil, nil}), do: "#{String.upcase(Atom.to_string(type))}(*)"
-  defp format_aggregation({type, field, nil}), do: "#{String.upcase(Atom.to_string(type))}(#{field})"
+
+  defp format_aggregation({type, field, nil}),
+    do: "#{String.upcase(Atom.to_string(type))}(#{field})"
 
   defp format_aggregation({type, field, alias_name}),
     do: "#{String.upcase(Atom.to_string(type))}(#{field}) AS #{alias_name}"

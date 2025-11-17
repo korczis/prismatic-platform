@@ -1,8 +1,9 @@
 defmodule PrismaticWeb.LLM.StreamParserTest do
   use ExUnit.Case, async: true
-  doctest PrismaticWeb.LLM.StreamParser
 
   alias PrismaticWeb.LLM.StreamParser
+
+  doctest StreamParser
 
   doctest StreamParser
 

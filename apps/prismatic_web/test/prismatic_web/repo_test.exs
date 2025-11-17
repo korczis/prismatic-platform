@@ -13,13 +13,13 @@ defmodule PrismaticWeb.RepoTest do
   """
 
   use ExUnit.Case, async: true
-  doctest PrismaticWeb.Repo
   use PrismaticWeb.ConnCase
 
   import Ecto.Query
 
   alias PrismaticWeb.Repo
 
+  doctest Repo
   @moduletag :repo
   @moduletag timeout: 10_000
 

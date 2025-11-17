@@ -1,6 +1,4 @@
 defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
-  doctest PrismaticWeb.Contexts.PromptCollections
-
   use PrismaticWeb.DataCase
 
   alias Ecto.Association.NotLoaded
@@ -8,6 +6,8 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
   alias PrismaticWeb.Contexts.Prompts
   alias PrismaticWeb.Schemas.Prompt
   alias PrismaticWeb.Schemas.PromptCollection
+
+  doctest PromptCollections
 
   describe "create_collection/2" do
     test "creates a collection with valid attributes" do

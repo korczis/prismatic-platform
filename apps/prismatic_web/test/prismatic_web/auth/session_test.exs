@@ -1,10 +1,10 @@
 defmodule PrismaticWeb.Auth.SessionTest do
-  doctest PrismaticWeb.Auth.Session
-
   use PrismaticWeb.DataCase, async: true
 
   alias PrismaticWeb.Accounts
   alias PrismaticWeb.Auth.Session, as: AuthSession
+
+  doctest AuthSession
 
   setup do
     {:ok, user} =

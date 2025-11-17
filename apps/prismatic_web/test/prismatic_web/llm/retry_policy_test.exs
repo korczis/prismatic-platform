@@ -11,11 +11,12 @@ defmodule PrismaticWeb.LLM.RetryPolicyTest do
   """
 
   use ExUnit.Case, async: true
-  doctest PrismaticWeb.LLM.RetryPolicy
 
   import PrismaticWeb.LLMTestHelpers
 
   alias PrismaticWeb.LLM.RetryPolicy
+
+  doctest RetryPolicy
 
   describe "with_retry/2" do
     test "returns success immediately on first try" do

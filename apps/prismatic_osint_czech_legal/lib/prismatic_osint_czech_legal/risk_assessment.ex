@@ -29,11 +29,12 @@ defmodule PrismaticOsintCzechLegal.RiskAssessment do
       |> min(1.0)
       |> Float.round(2)
 
-    {:ok, %{
-      score: total_score,
-      level: risk_level(total_score),
-      factors: risk_factors
-    }}
+    {:ok,
+     %{
+       score: total_score,
+       level: risk_level(total_score),
+       factors: risk_factors
+     }}
   end
 
   # ===== PRIVATE FUNCTIONS =====

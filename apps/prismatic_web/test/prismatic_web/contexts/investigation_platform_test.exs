@@ -1,6 +1,4 @@
 defmodule PrismaticWeb.Contexts.InvestigationPlatformTest do
-  doctest PrismaticWeb.Contexts.InvestigationPlatform
-
   @moduledoc """
   Comprehensive tests for InvestigationPlatform context.
 
@@ -15,6 +13,8 @@ defmodule PrismaticWeb.Contexts.InvestigationPlatformTest do
   alias PrismaticWeb.Schemas.Investigation
 
   require Logger
+
+  doctest InvestigationPlatform
 
   describe "create_investigation_society/2" do
     test "creates investigation with valid data" do

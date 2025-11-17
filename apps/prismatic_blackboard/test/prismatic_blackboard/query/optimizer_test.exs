@@ -21,9 +21,12 @@ defmodule PrismaticBlackboard.Query.OptimizerTest do
     test "applies selectivity-based reordering" do
       query =
         Builder.new()
-        |> Builder.exists(:metadata)  # Low selectivity (0.9)
-        |> Builder.eq(:id, "123")     # High selectivity (0.1)
-        |> Builder.regex(:name, ".*")  # Low selectivity (0.8)
+        # Low selectivity (0.9)
+        |> Builder.exists(:metadata)
+        # High selectivity (0.1)
+        |> Builder.eq(:id, "123")
+        # Low selectivity (0.8)
+        |> Builder.regex(:name, ".*")
         |> Builder.compile!()
 
       {:ok, optimized} = Optimizer.optimize(query)
@@ -208,7 +211,8 @@ defmodule PrismaticBlackboard.Query.OptimizerTest do
       query =
         Builder.new()
         |> Builder.within_hours(1)
-        |> Builder.memory_tier(:cold)  # Explicitly cold tier only
+        # Explicitly cold tier only
+        |> Builder.memory_tier(:cold)
         |> Builder.compile!()
 
       {:ok, optimized} = Optimizer.optimize(query, enable_tier_pruning: false)
@@ -234,10 +238,14 @@ defmodule PrismaticBlackboard.Query.OptimizerTest do
 
     test "orders conditions by selectivity" do
       conditions = [
-        {:field1, :exists, true},   # 0.9 - least selective
-        {:field2, :eq, "value"},    # 0.1 - most selective
-        {:field3, :regex, ".*"},    # 0.8 - low selectivity
-        {:field4, :in, ["a", "b"]}  # 0.2 - high selectivity
+        # 0.9 - least selective
+        {:field1, :exists, true},
+        # 0.1 - most selective
+        {:field2, :eq, "value"},
+        # 0.8 - low selectivity
+        {:field3, :regex, ".*"},
+        # 0.2 - high selectivity
+        {:field4, :in, ["a", "b"]}
       ]
 
       ordered = Optimizer.reorder_by_selectivity(conditions)
@@ -262,6 +270,7 @@ defmodule PrismaticBlackboard.Query.OptimizerTest do
 
     test "estimates higher cost for more conditions" do
       few_conditions = [{:field1, :eq, "value"}]
+
       many_conditions = [
         {:field1, :eq, "value"},
         {:field2, :gt, 10},
@@ -295,7 +304,9 @@ defmodule PrismaticBlackboard.Query.OptimizerTest do
       {:ok, plan} = Optimizer.create_execution_plan(query)
 
       assert is_list(plan.suggested_indexes)
-      assert :id in plan.suggested_indexes or Enum.any?(plan.suggested_indexes, fn idx -> idx == :id end)
+
+      assert :id in plan.suggested_indexes or
+               Enum.any?(plan.suggested_indexes, fn idx -> idx == :id end)
     end
 
     test "suggests indexes for fields in conditions" do
@@ -307,10 +318,13 @@ defmodule PrismaticBlackboard.Query.OptimizerTest do
 
       {:ok, plan} = Optimizer.create_execution_plan(query)
 
-      suggested_fields = plan.suggested_indexes |> Enum.map(fn
-        field when is_atom(field) -> field
-        _ -> nil
-      end) |> Enum.filter(&(&1))
+      suggested_fields =
+        plan.suggested_indexes
+        |> Enum.map(fn
+          field when is_atom(field) -> field
+          _ -> nil
+        end)
+        |> Enum.filter(& &1)
 
       assert :user_id in suggested_fields or :status in suggested_fields
     end
@@ -387,8 +401,8 @@ defmodule PrismaticBlackboard.Query.OptimizerTest do
 
       # Should suggest temporal filters
       assert Enum.any?(hints, fn hint ->
-        hint =~ "temporal" or hint =~ "time" or hint =~ "recent"
-      end)
+               hint =~ "temporal" or hint =~ "time" or hint =~ "recent"
+             end)
     end
 
     test "suggests more selective conditions for exists operator" do
@@ -403,8 +417,8 @@ defmodule PrismaticBlackboard.Query.OptimizerTest do
 
       # Should suggest more selective conditions
       assert Enum.any?(hints, fn hint ->
-        hint =~ "selective" or hint =~ "specific" or hint =~ "filter"
-      end)
+               hint =~ "selective" or hint =~ "specific" or hint =~ "filter"
+             end)
     end
   end
 
@@ -423,8 +437,8 @@ defmodule PrismaticBlackboard.Query.OptimizerTest do
 
       # Should note tier pruning
       assert Enum.any?(notes, fn note ->
-        note =~ "tier" or note =~ "prun" or note =~ "reduced"
-      end)
+               note =~ "tier" or note =~ "prun" or note =~ "reduced"
+             end)
     end
 
     test "notes condition reordering" do
@@ -441,8 +455,8 @@ defmodule PrismaticBlackboard.Query.OptimizerTest do
 
       # Should note reordering
       assert Enum.any?(notes, fn note ->
-        note =~ "reorder" or note =~ "selectivity" or note =~ "optimized"
-      end)
+               note =~ "reorder" or note =~ "selectivity" or note =~ "optimized"
+             end)
     end
   end
 
@@ -572,10 +586,11 @@ defmodule PrismaticBlackboard.Query.OptimizerTest do
         |> Builder.limit(100)
         |> Builder.compile!()
 
-      {:ok, optimized} = Optimizer.optimize(query,
-        enable_tier_pruning: true,
-        prefer_hot_tier: true
-      )
+      {:ok, optimized} =
+        Optimizer.optimize(query,
+          enable_tier_pruning: true,
+          prefer_hot_tier: true
+        )
 
       {:ok, plan} = Optimizer.create_execution_plan(optimized)
 

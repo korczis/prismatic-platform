@@ -1,8 +1,9 @@
 defmodule PrismaticWeb.Plugs.AuthRateLimiterTest do
   use ExUnit.Case, async: false
-  doctest PrismaticWeb.Plugs.AuthRateLimiter
 
   alias PrismaticWeb.Plugs.AuthRateLimiter
+
+  doctest AuthRateLimiter
 
   @test_ip "192.168.1.100"
   @test_email "test@example.com"

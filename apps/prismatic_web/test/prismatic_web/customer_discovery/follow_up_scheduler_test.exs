@@ -1,6 +1,4 @@
 defmodule PrismaticWeb.CustomerDiscovery.FollowUpSchedulerTest do
-  doctest PrismaticWeb.CustomerDiscovery.FollowUpScheduler
-
   @moduledoc """
   Tests for automated follow-up scheduling system.
 
@@ -15,6 +13,8 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpSchedulerTest do
   alias PrismaticWeb.CustomerDiscovery.Prospect
   alias PrismaticWeb.CustomerDiscovery.ScheduledFollowUp
   alias PrismaticWeb.Repo
+
+  doctest FollowUpScheduler
 
   setup do
     # Start the scheduler if not already running

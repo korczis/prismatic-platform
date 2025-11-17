@@ -167,7 +167,7 @@ defmodule Prismatic.Investigations.TaskCoordinator do
 
     {dispatched, failed, updated_state} =
       Enum.reduce(ready_nodes, {[], [], coordinator.execution_state}, fn node_id,
-                                                                          {disp, fail, state} ->
+                                                                         {disp, fail, state} ->
         case dispatch_node(state, node_id) do
           {:ok, new_state} ->
             {[node_id | disp], fail, new_state}
@@ -215,7 +215,11 @@ defmodule Prismatic.Investigations.TaskCoordinator do
         {:error, :timeout}
       )
   """
-  @spec handle_task_completion(coordinator(), DAGExecutor.node_id(), {:ok, term()} | {:error, term()}) ::
+  @spec handle_task_completion(
+          coordinator(),
+          DAGExecutor.node_id(),
+          {:ok, term()} | {:error, term()}
+        ) ::
           {:ok, coordinator()}
   def handle_task_completion(coordinator, node_id, result) do
     updated_state =

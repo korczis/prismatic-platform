@@ -112,7 +112,6 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
         with {:ok, search_results} <- search_all_domains(params),
              {:ok, correlations} <- EntityCorrelator.correlate_entities(search_results),
              {:ok, risk_assessment} <- assess_entity_risk(correlations) do
-
           result = %{
             primary_entity: extract_primary_entity(correlations),
             correlations: correlations,
@@ -121,7 +120,10 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
             search_timestamp: DateTime.utc_now()
           }
 
-          Logger.info("Vector A: Entity detection complete, found #{length(correlations)} correlations")
+          Logger.info(
+            "Vector A: Entity detection complete, found #{length(correlations)} correlations"
+          )
+
           {:ok, result}
         else
           {:error, reason} = error ->
@@ -130,6 +132,7 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
         end
       end
     )
+  end
 
   # ===== VECTOR B: SECURITY THREAT DETECTION & ANALYSIS =====
 
@@ -175,14 +178,19 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
   def detect_threats(params) do
     PrismaticDetectionEngine.Telemetry.with_telemetry(
       [:prismatic_detection_engine, :threat],
-      %{vector: :threat, indicator_count: length(params[:indicators] || []), severity_threshold: params[:severity_threshold]},
+      %{
+        vector: :threat,
+        indicator_count: length(params[:indicators] || []),
+        severity_threshold: params[:severity_threshold]
+      },
       fn ->
-        Logger.info("Vector B: Starting threat detection with #{length(params[:indicators] || [])} indicators")
+        Logger.info(
+          "Vector B: Starting threat detection with #{length(params[:indicators] || [])} indicators"
+        )
 
         with {:ok, threat_intel} <- ThreatAnalyzer.gather_intelligence(params[:indicators]),
              {:ok, behavioral} <- ThreatAnalyzer.analyze_behavior(params[:behavior_data]),
              {:ok, patterns} <- ThreatAnalyzer.detect_attack_patterns(threat_intel, behavioral) do
-
           result = %{
             threats_detected: filter_by_severity(threat_intel, params[:severity_threshold]),
             behavioral_assessment: behavioral,
@@ -191,7 +199,10 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
             analysis_timestamp: DateTime.utc_now()
           }
 
-          Logger.info("Vector B: Threat detection complete, found #{length(result.threats_detected)} threats")
+          Logger.info(
+            "Vector B: Threat detection complete, found #{length(result.threats_detected)} threats"
+          )
+
           {:ok, result}
         else
           {:error, reason} = error ->
@@ -200,6 +211,7 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
         end
       end
     )
+  end
 
   # ===== VECTOR C: DATA QUALITY & CONSISTENCY VALIDATION =====
 
@@ -254,9 +266,9 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
              {:ok, accuracy} <- QualityValidator.check_accuracy(dataset, opts),
              {:ok, consistency} <- QualityValidator.check_consistency(dataset),
              {:ok, timeliness} <- QualityValidator.check_timeliness(dataset) do
-
           result = %{
-            overall_quality_score: calculate_overall_quality([completeness, accuracy, consistency, timeliness]),
+            overall_quality_score:
+              calculate_overall_quality([completeness, accuracy, consistency, timeliness]),
             validation_results: %{
               completeness: completeness,
               accuracy: accuracy,
@@ -268,7 +280,10 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
             validation_timestamp: DateTime.utc_now()
           }
 
-          Logger.info("Vector C: Data quality validation complete, score: #{result.overall_quality_score}")
+          Logger.info(
+            "Vector C: Data quality validation complete, score: #{result.overall_quality_score}"
+          )
+
           {:ok, result}
         else
           {:error, reason} = error ->
@@ -277,6 +292,7 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
         end
       end
     )
+  end
 
   # ===== VECTOR D: PATTERN & ANOMALY DETECTION =====
 
@@ -331,7 +347,6 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
         with {:ok, patterns} <- PatternDetector.detect_patterns(data, opts),
              {:ok, anomalies} <- PatternDetector.detect_anomalies(data, opts),
              {:ok, network_analysis} <- PatternDetector.analyze_networks(data) do
-
           result = %{
             patterns_detected: patterns,
             anomalies: anomalies,
@@ -341,7 +356,10 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
             analysis_timestamp: DateTime.utc_now()
           }
 
-          Logger.info("Vector D: Pattern detection complete, found #{length(patterns)} patterns, #{length(anomalies)} anomalies")
+          Logger.info(
+            "Vector D: Pattern detection complete, found #{length(patterns)} patterns, #{length(anomalies)} anomalies"
+          )
+
           {:ok, result}
         else
           {:error, reason} = error ->
@@ -350,6 +368,7 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
         end
       end
     )
+  end
 
   # ===== VECTOR E: COMPETITIVE INTELLIGENCE & MARKET ANALYSIS =====
 
@@ -393,19 +412,23 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
   def analyze_competitive_landscape(params) do
     PrismaticDetectionEngine.Telemetry.with_telemetry(
       [:prismatic_detection_engine, :competitive],
-      %{vector: :competitive, focus_company: params[:focus_company], market_sector: params[:market_sector]},
+      %{
+        vector: :competitive,
+        focus_company: params[:focus_company],
+        market_sector: params[:market_sector]
+      },
       fn ->
         Logger.info("Vector E: Starting competitive intelligence analysis")
 
         with {:ok, market_data} <- CompetitiveAnalyzer.gather_market_data(params),
              {:ok, competitor_analysis} <- CompetitiveAnalyzer.analyze_competitors(params),
              {:ok, innovation_data} <- CompetitiveAnalyzer.analyze_innovation(params) do
-
           result = %{
             market_analysis: market_data,
             competitive_landscape: competitor_analysis,
             innovation_analysis: innovation_data,
-            strategic_recommendations: generate_strategic_recommendations(market_data, competitor_analysis),
+            strategic_recommendations:
+              generate_strategic_recommendations(market_data, competitor_analysis),
             swot_analysis: generate_swot_analysis(competitor_analysis),
             analysis_timestamp: DateTime.utc_now()
           }
@@ -419,6 +442,7 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
         end
       end
     )
+  end
 
   # ===== UNIFIED DETECTION API =====
 
@@ -444,69 +468,89 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
 
         results = %{}
 
-        results = if :entity in vectors do
+        results =
+          if :entity in vectors do
+            case detect_entities(target) do
+              {:ok, entity_results} ->
+                Map.put(results, :entity_detection, entity_results)
 
-    results = if :threat in vectors do
-      case detect_threats(target) do
-        {:ok, threat_results} -> Map.put(results, :threat_detection, threat_results)
-        {:error, reason} ->
-          Logger.warning("Threat detection failed: #{inspect(reason)}")
-          Map.put(results, :threat_detection, %{error: reason})
-      end
-    else
-      results
-    end
+              {:error, reason} ->
+                Logger.warning("Entity detection failed: #{inspect(reason)}")
+                Map.put(results, :entity_detection, %{error: reason})
+            end
+          else
+            results
+          end
 
-    results = if :quality in vectors do
-      case validate_data_quality(target) do
-        {:ok, quality_results} -> Map.put(results, :quality_validation, quality_results)
-        {:error, reason} ->
-          Logger.warning("Quality validation failed: #{inspect(reason)}")
-          Map.put(results, :quality_validation, %{error: reason})
-      end
-    else
-      results
-    end
+        results =
+          if :threat in vectors do
+            case detect_threats(target) do
+              {:ok, threat_results} ->
+                Map.put(results, :threat_detection, threat_results)
 
-    results = if :pattern in vectors do
-      case detect_anomalies(target) do
-        {:ok, pattern_results} -> Map.put(results, :pattern_detection, pattern_results)
-        {:error, reason} ->
-          Logger.warning("Pattern detection failed: #{inspect(reason)}")
-          Map.put(results, :pattern_detection, %{error: reason})
-      end
-    else
-      results
-    end
+              {:error, reason} ->
+                Logger.warning("Threat detection failed: #{inspect(reason)}")
+                Map.put(results, :threat_detection, %{error: reason})
+            end
+          else
+            results
+          end
 
-    results = if :competitive in vectors do
-      case analyze_competitive_landscape(target) do
-        {:ok, competitive_results} -> Map.put(results, :competitive_analysis, competitive_results)
-        {:error, reason} ->
-          Logger.warning("Competitive analysis failed: #{inspect(reason)}")
-          Map.put(results, :competitive_analysis, %{error: reason})
-      end
-    else
-      results
-    end
+        results =
+          if :quality in vectors do
+            case validate_data_quality(target) do
+              {:ok, quality_results} ->
+                Map.put(results, :quality_validation, quality_results)
 
-    final_results = Map.put(results, :unified_analysis, %{
-      overall_risk_score: calculate_unified_risk_score(results),
-      cross_vector_correlations: find_cross_vector_correlations(results),
-      comprehensive_recommendations: generate_unified_recommendations(results),
-      analysis_completeness: calculate_completeness(results, vectors),
-      execution_timestamp: DateTime.utc_now()
-    })
+              {:error, reason} ->
+                Logger.warning("Quality validation failed: #{inspect(reason)}")
+                Map.put(results, :quality_validation, %{error: reason})
+            end
+          else
+            results
+          end
 
-<<<<<<< HEAD
+        results =
+          if :pattern in vectors do
+            case detect_anomalies(target) do
+              {:ok, pattern_results} ->
+                Map.put(results, :pattern_detection, pattern_results)
+
+              {:error, reason} ->
+                Logger.warning("Pattern detection failed: #{inspect(reason)}")
+                Map.put(results, :pattern_detection, %{error: reason})
+            end
+          else
+            results
+          end
+
+        results =
+          if :competitive in vectors do
+            case analyze_competitive_landscape(target) do
+              {:ok, competitive_results} ->
+                Map.put(results, :competitive_analysis, competitive_results)
+
+              {:error, reason} ->
+                Logger.warning("Competitive analysis failed: #{inspect(reason)}")
+                Map.put(results, :competitive_analysis, %{error: reason})
+            end
+          else
+            results
+          end
+
+        final_results =
+          Map.put(results, :unified_analysis, %{
+            overall_risk_score: calculate_unified_risk_score(results),
+            cross_vector_correlations: find_cross_vector_correlations(results),
+            comprehensive_recommendations: generate_unified_recommendations(results),
+            analysis_completeness: calculate_completeness(results, vectors),
+            execution_timestamp: DateTime.utc_now()
+          })
+
         Logger.info("Comprehensive detection complete, #{map_size(results)} vectors executed")
         {:ok, final_results}
       end
     )
-=======
-    Logger.info("Comprehensive detection complete, #{map_size(results)} vectors executed")
-    {:ok, final_results}
->>>>>>> gh/main
   end
 
   # ===== PRIVATE HELPER FUNCTIONS =====
@@ -515,12 +559,13 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
   defp search_all_domains(_params) do
     # Implementation would search across all configured OSINT domains
     # For now, return mock structure
-    {:ok, [
-      %{domain: :czech_legal, results: []},
-      %{domain: :eu_institutions, results: []},
-      %{domain: :business_financial, results: []},
-      %{domain: :social_media, results: []}
-    ]}
+    {:ok,
+     [
+       %{domain: :czech_legal, results: []},
+       %{domain: :eu_institutions, results: []},
+       %{domain: :business_financial, results: []},
+       %{domain: :social_media, results: []}
+     ]}
   end
 
   defp extract_primary_entity(correlations) do
@@ -603,9 +648,11 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
   end
 
   defp calculate_completeness(results, requested_vectors) do
-    successful_vectors = Enum.count(results, fn {_vector, result} ->
-      !Map.has_key?(result, :error)
-    end)
+    successful_vectors =
+      Enum.count(results, fn {_vector, result} ->
+        !Map.has_key?(result, :error)
+      end)
+
     successful_vectors / length(requested_vectors)
   end
 
