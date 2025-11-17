@@ -13,6 +13,8 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
 
   defmodule MCPManifest do
     @moduledoc "System manifest containing capabilities and metadata"
+
+    @spec schema() :: OpenApiSpex.Schema.t()
     OpenApiSpex.schema(%{
       title: "MCP System Manifest",
       description: """
@@ -127,6 +129,8 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
 
   defmodule MCPState do
     @moduledoc "Runtime state snapshot with metrics and status"
+
+    @spec schema() :: OpenApiSpex.Schema.t()
     OpenApiSpex.schema(%{
       title: "MCP Runtime State",
       description: """
@@ -197,6 +201,8 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
 
   defmodule MCPTool do
     @moduledoc "Tool definition with input/output schemas"
+
+    @spec schema() :: OpenApiSpex.Schema.t()
     OpenApiSpex.schema(%{
       title: "MCP Tool Definition",
       description: "Complete tool specification including schemas and metadata",
@@ -257,6 +263,8 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
 
   defmodule MCPToolsRegistry do
     @moduledoc "Complete tools registry response"
+
+    @spec schema() :: OpenApiSpex.Schema.t()
     OpenApiSpex.schema(%{
       title: "MCP Tools Registry",
       description: "Registry of all available tools with their specifications",
@@ -279,6 +287,8 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
 
   defmodule MCPExecRequest do
     @moduledoc "Tool execution request"
+
+    @spec schema() :: OpenApiSpex.Schema.t()
     OpenApiSpex.schema(%{
       title: "MCP Execution Request",
       description: """
@@ -325,6 +335,8 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
 
   defmodule MCPExecResponse do
     @moduledoc "Tool execution response"
+
+    @spec schema() :: OpenApiSpex.Schema.t()
     OpenApiSpex.schema(%{
       title: "MCP Execution Response",
       description: "Result of tool execution or execution plan if dry_run=true",
@@ -382,6 +394,8 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
 
   defmodule MCPResponse do
     @moduledoc "Standard MCP API response wrapper"
+
+    @spec schema() :: OpenApiSpex.Schema.t()
     OpenApiSpex.schema(%{
       title: "MCP API Response",
       description: "Standard response wrapper for all MCP endpoints",
@@ -421,6 +435,8 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
 
   defmodule MCPError do
     @moduledoc "MCP-specific error response"
+
+    @spec schema() :: OpenApiSpex.Schema.t()
     OpenApiSpex.schema(%{
       title: "MCP Error Response",
       description: "Error response with MCP-specific error codes and context",
@@ -473,6 +489,8 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
 
   defmodule MCPStateParams do
     @moduledoc "Query parameters for state endpoint"
+
+    @spec schema() :: OpenApiSpex.Schema.t()
     OpenApiSpex.schema(%{
       title: "MCP State Query Parameters",
       description: "Optional parameters for filtering state snapshot scope and detail level",
