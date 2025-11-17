@@ -50,6 +50,24 @@ defmodule PVM.Instruction do
   - `:validate_format` - Data format validation (email, URL, phone, etc.)
   - `:schema_validate` - Schema compliance validation (JSON Schema, XSD)
 
+  ### Category C - Session Context Instructions (13)
+  - `:session_start` - Initialize session context
+  - `:session_end` - Finalize session with deliverables
+  - `:file_create` - Create new file with content
+  - `:file_modify` - Modify existing file (with diff tracking)
+  - `:file_delete` - Delete file
+  - `:ticket_create` - Create TODO/PLAT ticket
+  - `:ticket_complete` - Mark ticket as complete
+  - `:ticket_update` - Update ticket status/metadata
+  - `:quality_check` - Run quality validation (mix compile, credo, etc.)
+  - `:test_run` - Execute test suite
+  - `:benchmark` - Run performance benchmark
+  - `:git_commit` - Create git commit
+  - `:git_push` - Push to remote
+  - `:record_decision` - Record strategic/technical decision
+  - `:squad_deploy` - Deploy multi-agent squad
+  - `:squad_aggregate` - Aggregate squad results
+
   ## Instruction Structure
 
   Each instruction has:
@@ -102,6 +120,23 @@ defmodule PVM.Instruction do
           | :image_ocr
           | :validate_format
           | :schema_validate
+          # Category C - Session Context (16)
+          | :session_start
+          | :session_end
+          | :file_create
+          | :file_modify
+          | :file_delete
+          | :ticket_create
+          | :ticket_complete
+          | :ticket_update
+          | :quality_check
+          | :test_run
+          | :benchmark
+          | :git_commit
+          | :git_push
+          | :record_decision
+          | :squad_deploy
+          | :squad_aggregate
 
   @type t :: %__MODULE__{
           op: op(),
@@ -170,7 +205,7 @@ defmodule PVM.Instruction do
   @doc """
   Returns the category of an instruction.
   """
-  @spec category(t()) :: :core | :io_crawling | :extraction_parsing
+  @spec category(t()) :: :core | :io_crawling | :extraction_parsing | :session_context
   def category(%__MODULE__{op: op}) do
     cond do
       op in [:read_data, :transform, :aggregate, :write_data, :write_output, :branch, :call_tool,
@@ -185,6 +220,11 @@ defmodule PVM.Instruction do
       op in [:parse_html, :extract_pattern, :normalize_entity, :json_transform, :csv_parse,
              :xml_extract, :pdf_extract, :image_ocr, :validate_format, :schema_validate] ->
         :extraction_parsing
+
+      op in [:session_start, :session_end, :file_create, :file_modify, :file_delete,
+             :ticket_create, :ticket_complete, :ticket_update, :quality_check, :test_run,
+             :benchmark, :git_commit, :git_push, :record_decision, :squad_deploy, :squad_aggregate] ->
+        :session_context
 
       true ->
         :core
@@ -206,7 +246,8 @@ defmodule PVM.Instruction do
   @spec side_effect?(t()) :: boolean()
   def side_effect?(%__MODULE__{op: op})
       when op in [:write_data, :write_output, :call_tool, :download_file, :upload_data,
-                   :websocket_connect, :session_manage],
+                   :websocket_connect, :session_manage, :file_create, :file_modify, :file_delete,
+                   :ticket_create, :ticket_complete, :ticket_update, :git_commit, :git_push],
       do: true
 
   def side_effect?(%__MODULE__{}), do: false
@@ -502,6 +543,38 @@ defmodule PVM.Instruction do
     end
   end
 
+  # Category C - Session Context validations
+
+  defp validate_op_specific(%__MODULE__{op: :session_start}), do: :ok
+  defp validate_op_specific(%__MODULE__{op: :session_end}), do: :ok
+  defp validate_op_specific(%__MODULE__{op: :record_decision}), do: :ok
+  defp validate_op_specific(%__MODULE__{op: :squad_deploy}), do: :ok
+  defp validate_op_specific(%__MODULE__{op: :squad_aggregate}), do: :ok
+  defp validate_op_specific(%__MODULE__{op: :quality_check}), do: :ok
+  defp validate_op_specific(%__MODULE__{op: :test_run}), do: :ok
+  defp validate_op_specific(%__MODULE__{op: :benchmark}), do: :ok
+
+  defp validate_op_specific(%__MODULE__{op: op} = instruction)
+       when op in [:file_create, :file_modify, :file_delete] do
+    if Map.has_key?(instruction.args, :path) do
+      :ok
+    else
+      {:error, "#{op} instruction requires :path in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: op} = instruction)
+       when op in [:ticket_create, :ticket_complete, :ticket_update] do
+    if Map.has_key?(instruction.args, :ticket_id) do
+      :ok
+    else
+      {:error, "#{op} instruction requires :ticket_id in args"}
+    end
+  end
+
+  defp validate_op_specific(%__MODULE__{op: :git_commit}), do: :ok
+  defp validate_op_specific(%__MODULE__{op: :git_push}), do: :ok
+
   @doc """
   Returns human-readable description of instruction.
   """
@@ -609,6 +682,55 @@ defmodule PVM.Instruction do
 
       :schema_validate ->
         "Validate against schema"
+
+      # Category C - Session Context
+      :session_start ->
+        "Start session: #{Map.get(instruction.args, :agent, "unknown")}"
+
+      :session_end ->
+        "End session: #{Map.get(instruction.args, :status, "unknown")}"
+
+      :file_create ->
+        "Create file: #{Map.get(instruction.args, :path, "unknown")}"
+
+      :file_modify ->
+        "Modify file: #{Map.get(instruction.args, :path, "unknown")}"
+
+      :file_delete ->
+        "Delete file: #{Map.get(instruction.args, :path, "unknown")}"
+
+      :ticket_create ->
+        "Create ticket: #{Map.get(instruction.args, :ticket_id, "unknown")}"
+
+      :ticket_complete ->
+        "Complete ticket: #{Map.get(instruction.args, :ticket_id, "unknown")}"
+
+      :ticket_update ->
+        "Update ticket: #{Map.get(instruction.args, :ticket_id, "unknown")}"
+
+      :quality_check ->
+        "Quality check: #{Map.get(instruction.args, :check_type, "all")}"
+
+      :test_run ->
+        "Run tests"
+
+      :benchmark ->
+        "Run benchmark: #{Map.get(instruction.args, :benchmark_name, "unknown")}"
+
+      :git_commit ->
+        "Git commit: #{Map.get(instruction.args, :message, "no message")}"
+
+      :git_push ->
+        "Git push to #{Map.get(instruction.args, :remote, "origin")}"
+
+      :record_decision ->
+        "Record decision: #{Map.get(instruction.args, :decision, "unknown")}"
+
+      :squad_deploy ->
+        "Deploy squad: #{Map.get(instruction.args, :squad_id, "unknown")}"
+
+      :squad_aggregate ->
+        "Aggregate squad: #{Map.get(instruction.args, :squad_id, "unknown")}"
     end
   end
 end
