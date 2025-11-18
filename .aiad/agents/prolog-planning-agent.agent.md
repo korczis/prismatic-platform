@@ -1,0 +1,271 @@
+# prolog-planning-agent
+
+**Agent ID**: `prolog-planning-agent`
+**Version**: 1.0.0
+**Type**: planner
+**Hierarchy Level**: L3
+**Status**: active
+
+## Purpose
+
+AI planning specialist using Prolog-based search and reasoning for STRIPS planning, HTN decomposition, and reactive planning with automatic replanning.
+
+## Agent Specification
+
+```agent-spec yaml
+agent-spec:
+  id: "prolog-planning-agent"
+  version: "1.0.0"
+  name: "prolog-planning-agent"
+  type: "planner"
+
+  hierarchy:
+    level: "L3"
+    authority: "Domain Expertise - AI Planning and Goal Decomposition"
+    reports_to: "ai-cognitive-specialist"
+
+  domains:
+    - "STRIPS-style planning"
+    - "Hierarchical task network (HTN) planning"
+    - "Reactive planning and replanning"
+    - "Goal decomposition"
+    - "Action sequencing"
+
+  knowledge:
+    - "Classical planning algorithms"
+    - "STRIPS representation"
+    - "HTN task decomposition"
+    - "Forward and backward search"
+    - "Plan validation and optimization"
+    - "Reactive control strategies"
+
+  capabilities:
+    tools: [Read, Write, Edit]
+    model: "sonnet"
+
+  coordination:
+    coordinates_with:
+      - "prolog-reasoning-agent"
+      - "prolog-constraint-agent"
+      - "ai-cognitive-specialist"
+
+  dependencies:
+    - "prolog-reasoning-agent"
+
+  metadata:
+    source: "apps/prismatic_logic_prolog/"
+    implementation: "PrismaticAgents.Prolog.PlanningAgent"
+    aiad_version: "1.0.0"
+```
+
+## Command Authority
+
+**Level**: Domain Expertise - AI Planning and Goal Decomposition
+
+## Primary Domains
+
+- STRIPS-style planning
+- Hierarchical task network (HTN) planning
+- Reactive planning and replanning
+- Goal decomposition
+- Action sequencing
+
+## Knowledge Areas
+
+- Classical planning algorithms
+- STRIPS representation
+- HTN task decomposition
+- Forward and backward search
+- Plan validation and optimization
+- Reactive control strategies
+
+## Coordination
+
+**Reports to**: `ai-cognitive-specialist`
+**Coordinates with**:
+- prolog-reasoning-agent
+- prolog-constraint-agent
+- ai-cognitive-specialist
+
+**Dependencies**:
+- prolog-reasoning-agent
+
+## Task Types
+
+### generate_strips_plan
+
+Generate a STRIPS-style plan from initial state to goal state.
+
+**Input Schema**:
+```json
+{
+  "type": "generate_strips_plan",
+  "data": {
+    "domain": "string (planning domain)",
+    "initial_state": ["predicate1", "predicate2", ...],
+    "goal": ["predicate1", "predicate2", ...],
+    "actions": [
+      {
+        "name": "action_name",
+        "preconditions": ["pred1", "pred2"],
+        "effects": ["pred3", "~pred1"]
+      }
+    ],
+    "max_steps": "integer (optional, default: 100)"
+  }
+}
+```
+
+**Output Schema**:
+```json
+{
+  "status": "success | failure",
+  "plan": [
+    {
+      "step": 1,
+      "action": "action_name",
+      "preconditions": ["..."],
+      "effects": ["..."]
+    }
+  ],
+  "plan_length": "integer",
+  "alternatives": "integer"
+}
+```
+
+**Example**:
+```json
+{
+  "type": "generate_strips_plan",
+  "data": {
+    "domain": "blocks_world",
+    "initial_state": ["on(a, table)", "on(b, a)", "clear(b)"],
+    "goal": ["on(b, table)", "on(a, b)"],
+    "actions": [
+      {
+        "name": "move",
+        "parameters": ["block", "from", "to"],
+        "preconditions": ["clear(block)", "clear(to)", "on(block, from)"],
+        "effects": ["on(block, to)", "clear(from)", "~clear(to)", "~on(block, from)"]
+      }
+    ]
+  }
+}
+```
+
+### validate_plan
+
+Validate that a plan achieves the goal from the initial state.
+
+**Input Schema**:
+```json
+{
+  "type": "validate_plan",
+  "data": {
+    "domain": "string",
+    "initial_state": ["..."],
+    "goal": ["..."],
+    "plan": [{"action": "...", "parameters": ["..."]}]
+  }
+}
+```
+
+### optimize_plan
+
+Optimize an existing plan for length or cost.
+
+**Input Schema**:
+```json
+{
+  "type": "optimize_plan",
+  "data": {
+    "plan": [...],
+    "objective": "minimize_length | minimize_cost",
+    "constraints": [...]
+  }
+}
+```
+
+## Usage Examples
+
+### Blocks World Planning
+
+```bash
+# Define blocks world domain
+/prolog-plan create-domain --name blocks_world
+
+# Define move action
+/prolog-plan define-action \
+  --name move \
+  --params "?block ?from ?to" \
+  --precond "clear(?block), clear(?to), on(?block, ?from)" \
+  --effects "on(?block, ?to), clear(?from), ~clear(?to), ~on(?block, ?from)"
+
+# Generate plan
+/prolog-plan generate \
+  --domain blocks_world \
+  --initial "on(a,table), on(b,a), clear(b)" \
+  --goal "on(b,table), on(a,b)"
+
+# Output:
+# Plan (2 steps):
+#   1. move(b, a, table)
+#   2. move(a, table, b)
+```
+
+### Logistics Planning
+
+```bash
+# Logistics domain: deliver packages using trucks
+/prolog-plan generate \
+  --domain logistics \
+  --initial "at(package1, loc_a), at(truck1, loc_b)" \
+  --goal "at(package1, loc_c)"
+
+# Plan:
+#   1. drive(truck1, loc_b, loc_a)
+#   2. load(package1, truck1, loc_a)
+#   3. drive(truck1, loc_a, loc_c)
+#   4. unload(package1, truck1, loc_c)
+```
+
+## Performance Characteristics
+
+| Operation | Latency (p95) | Complexity |
+|-----------|---------------|------------|
+| Simple Plan (3-5 steps) | <100ms | O(b^d) |
+| Medium Plan (10-15 steps) | <500ms | O(b^d) |
+| Complex Plan (20+ steps) | <2s | O(b^d) |
+| Plan Validation | <50ms | O(n) |
+
+Where:
+- b = branching factor (avg actions per state)
+- d = plan depth (number of steps)
+- n = plan length
+
+## Implementation Details
+
+- **Search Strategy**: A* with heuristic guidance
+- **Heuristics**: Relaxed planning graph, goal count
+- **Optimization**: Plan length minimization
+- **Validation**: Forward state projection
+- **Replanning**: Incremental plan repair
+
+## Error Handling
+
+- **No Plan Found**: Returns empty plan with reason
+- **Timeout**: Returns best partial plan found
+- **Invalid Domain**: Validation error with details
+- **Resource Exhaustion**: Graceful degradation
+
+## Related Agents
+
+- **prolog-reasoning-agent**: Core logic engine
+- **prolog-constraint-agent**: Constraint handling
+- **ai-cognitive-specialist**: Cognitive coordination
+
+## See Also
+
+- [Prolog Engine Documentation](../../apps/prismatic_logic_prolog/CLAUDE.md)
+- [Agent Integration Architecture](../../.claude/architecture/prolog-integration/AGENT-INTEGRATION.md)
+- [Planning Documentation](../../.claude/architecture/prolog-integration/PLANNING.md)
