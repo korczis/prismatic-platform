@@ -17,15 +17,59 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
   - Evidence upload and packaging
   - Graph analysis algorithms
   - Legal workflow integration
+
+  ## API Endpoints
+
+  ### Case Management
+  - `GET /api/investigation/cases` - List all investigation cases
+  - `POST /api/investigation/cases` - Create new investigation case
+  - `GET /api/investigation/cases/:case_id` - Get case details
+  - `PUT /api/investigation/cases/:case_id` - Update case
+  - `POST /api/investigation/cases/:case_id/archive` - Archive case
+  - `GET /api/investigation/cases/:case_id/state` - Get case state
+  - `POST /api/investigation/cases/:case_id/advance` - Advance phase
+
+  ### Source Templates
+  - `GET /api/investigation/templates` - List source templates
+  - `GET /api/investigation/templates/:template_id` - Get template details
+  - `POST /api/investigation/templates/:template_id/probe` - Probe template
+
+  ### Case Sources
+  - `GET /api/investigation/cases/:case_id/sources` - List case sources
+  - `POST /api/investigation/cases/:case_id/sources` - Attach source
+  - `DELETE /api/investigation/cases/:case_id/sources/:template_id` - Detach source
+  - `POST /api/investigation/cases/:case_id/sources/:template_id/dry-run` - Dry run
+  - `POST /api/investigation/cases/:case_id/sources/validate` - Validate config
+
+  ### Evidence Vault
+  - `GET /api/investigation/cases/:case_id/evidence` - List evidence
+  - `POST /api/investigation/cases/:case_id/evidence` - Upload evidence
+  - `GET /api/investigation/cases/:case_id/evidence/:evidence_id` - Get evidence
+  - `DELETE /api/investigation/cases/:case_id/evidence/:evidence_id` - Delete evidence
+  - `POST /api/investigation/cases/:case_id/evidence/package` - Create package
+
+  ### Graph Data
+  - `GET /api/investigation/cases/:case_id/graph` - Get graph data
+  - `GET /api/investigation/cases/:case_id/graph/nodes` - List nodes
+  - `GET /api/investigation/cases/:case_id/graph/edges` - List edges
+  - `POST /api/investigation/cases/:case_id/graph/analyze` - Analyze graph
+
+  ### Legal Workflow
+  - `GET /api/investigation/cases/:case_id/legal` - Get legal status
+  - `POST /api/investigation/cases/:case_id/legal/signoff` - Request signoff
   """
 
   use PrismaticWeb, :controller
+  use OpenApiSpex.ControllerSpecs
 
+  alias OpenApiSpex.Reference
   alias PrismaticWeb.Contexts.Investigations
 
   require Logger
 
   action_fallback PrismaticWeb.FallbackController
+
+  tags(["Investigations"])
 
   # Case Management Endpoints
 
@@ -37,7 +81,97 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
   - `limit`: Maximum number of cases to return (default: 50)
   - `offset`: Pagination offset (default: 0)
   """
+<<<<<<< HEAD
   @spec list_cases(term(), term()) :: list()
+=======
+  operation(:list_cases,
+    summary: "List Investigation Cases",
+    description: """
+    Returns paginated list of investigation cases with optional filtering.
+
+    **Features**:
+    - Pagination support (limit, offset)
+    - Status filtering (active, archived, closed)
+    - Type filtering (general, due_diligence, compliance, etc.)
+    - Automatic metadata enrichment
+
+    **Use Cases**:
+    - Dashboard case listing
+    - Case search and filtering
+    - Bulk case management
+
+    **Performance**: < 100ms for typical queries (< 1,000 cases)
+    **Rate Limiting**: 100 requests/minute
+    """,
+    parameters: [
+      status: [
+        in: :query,
+        description: "Filter by case status",
+        schema: %OpenApiSpex.Schema{
+          type: :string,
+          enum: ["active", "archived", "closed", "failed", "completed"]
+        }
+      ],
+      type: [
+        in: :query,
+        description: "Filter by investigation type",
+        schema: %OpenApiSpex.Schema{
+          type: :string,
+          enum: ["general", "due_diligence", "compliance", "fraud", "background_check"]
+        }
+      ],
+      limit: [
+        in: :query,
+        description: "Maximum number of cases to return",
+        schema: %OpenApiSpex.Schema{type: :integer, default: 50, minimum: 1, maximum: 100}
+      ],
+      offset: [
+        in: :query,
+        description: "Pagination offset",
+        schema: %OpenApiSpex.Schema{type: :integer, default: 0, minimum: 0}
+      ]
+    ],
+    responses: [
+      ok: {"Investigation cases retrieved successfully", "application/json",
+           %OpenApiSpex.Schema{
+             type: :object,
+             properties: %{
+               success: %OpenApiSpex.Schema{type: :boolean, example: true},
+               data: %OpenApiSpex.Schema{
+                 type: :array,
+                 items: %OpenApiSpex.Schema{
+                   type: :object,
+                   properties: %{
+                     id: %OpenApiSpex.Schema{type: :string, format: :uuid},
+                     title: %OpenApiSpex.Schema{type: :string},
+                     status: %OpenApiSpex.Schema{type: :string},
+                     created_at: %OpenApiSpex.Schema{type: :string, format: :"date-time"},
+                     target: %OpenApiSpex.Schema{type: :string},
+                     type: %OpenApiSpex.Schema{type: :string},
+                     progress: %OpenApiSpex.Schema{type: :integer, minimum: 0, maximum: 100},
+                     source_count: %OpenApiSpex.Schema{type: :integer},
+                     evidence_count: %OpenApiSpex.Schema{type: :integer}
+                   }
+                 }
+               },
+               meta: %OpenApiSpex.Schema{
+                 type: :object,
+                 properties: %{
+                   total: %OpenApiSpex.Schema{type: :integer},
+                   limit: %OpenApiSpex.Schema{type: :integer},
+                   offset: %OpenApiSpex.Schema{type: :integer},
+                   count: %OpenApiSpex.Schema{type: :integer}
+                 }
+               }
+             }
+           }},
+      bad_request: {"Invalid parameters", "application/json", %Reference{"$ref": "#/components/schemas/Error"}},
+      unauthorized: {"Authentication required", "application/json", %Reference{"$ref": "#/components/schemas/Error"}},
+      internal_server_error: {"Server error", "application/json", %Reference{"$ref": "#/components/schemas/Error"}}
+    ]
+  )
+
+>>>>>>> gh/claude/improve-openapi-01Vm5qPtGEqkkb6JMeC1w7ds
   def list_cases(conn, params) do
     Logger.info("Listing investigation cases with params: #{inspect(params)}")
 
