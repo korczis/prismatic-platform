@@ -183,27 +183,34 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
     base_url = Map.get(config, :url, "http://localhost:7700")
     health_url = "#{base_url}/health"
 
-    case HTTPoison.get(health_url, [], timeout: 5000, recv_timeout: 5000) do
-      {:ok, %{status_code: 200, body: body}} ->
-        case Jason.decode(body) do
-          {:ok, health_data} ->
-            {:ok,
-             %{
-               status: :healthy,
-               details: health_data,
-               timestamp: DateTime.utc_now()
-             }}
-
-          {:error, _} ->
-            {:ok,
-             %{
-               status: :healthy,
-               details: %{raw_response: body},
-               timestamp: DateTime.utc_now()
-             }}
+    case Req.get(health_url, receive_timeout: 5000) do
+      {:ok, %{status: 200, body: body}} ->
+        # body is already decoded with Req
+        health_data = if is_binary(body) do
+          case Jason.decode(body) do
+            {:ok, data} -> data
+            _ -> %{}
+          end
+        else
+          body
         end
 
-      {:ok, %{status_code: status_code}} ->
+        {:ok,
+         %{
+           status: :healthy,
+           details: health_data,
+           timestamp: DateTime.utc_now()
+         }}
+
+      {:error, _} ->
+        {:ok,
+         %{
+           status: :healthy,
+           details: %{raw_response: "failed"},
+           timestamp: DateTime.utc_now()
+         }}
+
+      {:ok, %{status: status_code}} ->
         {:error,
          %{
            type: :unhealthy_status,
@@ -297,20 +304,22 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
     base_url = Map.get(config, :url, "http://localhost:7700")
     index_url = "#{base_url}/indexes/#{index_name}"
 
-    case HTTPoison.get(index_url, [], timeout: 5000, recv_timeout: 5000) do
-      {:ok, %{status_code: 200, body: body}} ->
-        case Jason.decode(body) do
-          {:ok, index_data} ->
-            {:ok, Map.put(index_data, :exists, true)}
-
-          {:error, _} ->
-            {:ok, %{exists: true, raw_data: body}}
+    case Req.get(index_url, receive_timeout: 5000) do
+      {:ok, %{status: 200, body: body}} ->
+        index_data = if is_binary(body) do
+          case Jason.decode(body) do
+            {:ok, data} -> data
+            _ -> %{raw_data: body}
+          end
+        else
+          body
         end
+        {:ok, Map.put(index_data, :exists, true)}
 
-      {:ok, %{status_code: 404}} ->
+      {:ok, %{status: 404}} ->
         {:ok, %{exists: false}}
 
-      {:ok, %{status_code: status_code}} ->
+      {:ok, %{status: status_code}} ->
         {:error, %{type: :unexpected_status, status_code: status_code}}
 
       {:error, reason} ->

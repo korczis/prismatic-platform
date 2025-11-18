@@ -378,7 +378,7 @@ defmodule PVM.Blackboard do
   Get resource usage summary for an execution.
   """
   def get_resource_usage(exec_id) do
-    pattern = "#{@blackboard_namespace}:#{exec_id}:resources:*"
+    _pattern = "#{@blackboard_namespace}:#{exec_id}:resources:*"
 
     # This would use blackboard query to get all matching keys
     # For now, return simulated data

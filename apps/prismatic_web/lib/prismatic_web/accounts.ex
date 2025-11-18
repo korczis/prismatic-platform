@@ -55,12 +55,12 @@ defmodule PrismaticWeb.Accounts do
       # Check lockout first
       is_nil(user) ->
         # User doesn't exist - still do password check for timing
-        User.valid_password?(nil, password)
+        _ = User.valid_password?(nil, password)
         {:error, :invalid_credentials}
 
       account_locked?(user) ->
         # Account is locked - still do password check for timing
-        User.valid_password?(user, password)
+        _ = User.valid_password?(user, password)
         {:error, :account_locked}
 
       User.valid_password?(user, password) ->

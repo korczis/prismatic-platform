@@ -34,6 +34,8 @@ defmodule PrismaticIrPvm.MixProject do
       {:req, "~> 0.5"},
       {:ecto_sql, "~> 3.12"},
       {:postgrex, "~> 0.19"},
+      {:httpoison, "~> 2.0"},
+      {:floki, "~> 0.35"},
       {:ex_machina, "~> 2.7", only: :test}
     ]
   end

@@ -600,7 +600,11 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
     # Check if section is already locked
     existing_lock =
       Enum.find(collaboration.section_locks, fn lock ->
-        lock["section"] == section and DateTime.after?(DateTime.from_iso8601!(lock["expires_at"]), now)
+        lock["section"] == section and
+        case DateTime.from_iso8601(lock["expires_at"]) do
+          {:ok, expires_at, _} -> DateTime.after?(expires_at, now)
+          _ -> false
+        end
       end)
 
     if existing_lock do
@@ -617,7 +621,10 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
       updated_locks =
         collaboration.section_locks
         |> Enum.reject(fn lock ->
-          DateTime.before?(DateTime.from_iso8601!(lock["expires_at"]), now)
+          case DateTime.from_iso8601(lock["expires_at"]) do
+            {:ok, expires_at, _} -> DateTime.before?(expires_at, now)
+            _ -> true
+          end
         end)
         |> Kernel.++([lock])
 

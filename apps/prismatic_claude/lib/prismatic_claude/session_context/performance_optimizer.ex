@@ -464,41 +464,44 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
 
   @spec should_scale?(state()) :: {:yes, scaling_action(), String.t()} | :no
   defp should_scale?(state) do
-    # Check if scaling is enabled
-    unless state.scaling_state.enabled, do: return(:no)
-
-    # Check cooldown
-    case check_cooldown(state) do
-      {:error, :cooldown} -> return(:no)
-      :ok -> :ok
-    end
-
-    # Get current metrics
-    current_metrics = List.first(state.metrics_buffer) || collect_current_metrics()
-
-    # Get thresholds from config
-    config = Application.get_env(:prismatic_claude, __MODULE__, [])
-    scale_out_threshold = Keyword.get(config, :scale_out_threshold, %{cpu: 0.7, latency_ms: 200})
-    scale_in_threshold = Keyword.get(config, :scale_in_threshold, %{cpu: 0.3, min_duration: :timer.minutes(10)})
-
-    # Check scale-out conditions
     cond do
-      current_metrics.cpu_usage > scale_out_threshold.cpu ->
-        {:yes, :scale_out, "CPU usage #{Float.round(current_metrics.cpu_usage * 100, 1)}% exceeds threshold #{scale_out_threshold.cpu * 100}%"}
-
-      current_metrics.latency_p95 > scale_out_threshold.latency_ms ->
-        {:yes, :scale_out, "P95 latency #{current_metrics.latency_p95}ms exceeds threshold #{scale_out_threshold.latency_ms}ms"}
-
-      current_metrics.cpu_usage < scale_in_threshold.cpu and state.scaling_state.current_nodes > 1 ->
-        # Check if sustained for min_duration
-        if sustained_low_usage?(state, scale_in_threshold.cpu, scale_in_threshold.min_duration) do
-          {:yes, :scale_in, "CPU usage sustained below #{scale_in_threshold.cpu * 100}% for #{scale_in_threshold.min_duration / 60_000} minutes"}
-        else
-          :no
-        end
-
-      true ->
+      # Check if scaling is enabled
+      not state.scaling_state.enabled ->
         :no
+
+      # Check cooldown
+      match?({:error, :cooldown}, check_cooldown(state)) ->
+        :no
+
+      # Proceed with scaling decision
+      true ->
+        # Get current metrics
+        current_metrics = List.first(state.metrics_buffer) || collect_current_metrics()
+
+        # Get thresholds from config
+        config = Application.get_env(:prismatic_claude, __MODULE__, [])
+        scale_out_threshold = Keyword.get(config, :scale_out_threshold, %{cpu: 0.7, latency_ms: 200})
+        scale_in_threshold = Keyword.get(config, :scale_in_threshold, %{cpu: 0.3, min_duration: :timer.minutes(10)})
+
+        # Check scale-out conditions
+        cond do
+          current_metrics.cpu_usage > scale_out_threshold.cpu ->
+            {:yes, :scale_out, "CPU usage #{Float.round(current_metrics.cpu_usage * 100, 1)}% exceeds threshold #{scale_out_threshold.cpu * 100}%"}
+
+          current_metrics.latency_p95 > scale_out_threshold.latency_ms ->
+            {:yes, :scale_out, "P95 latency #{current_metrics.latency_p95}ms exceeds threshold #{scale_out_threshold.latency_ms}ms"}
+
+          current_metrics.cpu_usage < scale_in_threshold.cpu and state.scaling_state.current_nodes > 1 ->
+            # Check if sustained for min_duration
+            if sustained_low_usage?(state, scale_in_threshold.cpu, scale_in_threshold.min_duration) do
+              {:yes, :scale_in, "CPU usage sustained below #{scale_in_threshold.cpu * 100}% for #{scale_in_threshold.min_duration / 60_000} minutes"}
+            else
+              :no
+            end
+
+          true ->
+            :no
+        end
     end
   end
 

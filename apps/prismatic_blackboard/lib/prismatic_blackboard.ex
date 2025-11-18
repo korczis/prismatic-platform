@@ -323,7 +323,7 @@ defmodule PrismaticBlackboard do
   def metrics(blackboard) do
     %{
       memory: memory_stats(blackboard),
-      query: Query.get_performance_metrics(blackboard),
+      query: PrismaticBlackboard.Query.Supervisor.get_performance_metrics(blackboard),
       errors: ProductionErrorHandling.get_error_stats(),
       performance: get_performance_summary(blackboard),
       telemetry: Telemetry.get_stats()

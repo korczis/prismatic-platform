@@ -10,6 +10,10 @@ defmodule PrismaticCzechCourts.Application do
     # Initialize rate limiter ETS table
     PrismaticCzechCourts.Clients.ReqClient.init_rate_limiter()
 
+    # ARCHER SUPREME FIX: Wait for Prismatic.Repo to be ready before starting Oban
+    # This prevents "could not lookup Ecto repo Prismatic.Repo" errors
+    wait_for_repo_ready()
+
     children = [
       # HTTP connection pool
       {Finch, name: PrismaticCzechCourts.Finch},
@@ -18,6 +22,7 @@ defmodule PrismaticCzechCourts.Application do
       PrismaticCzechCourts.Telemetry,
 
       # Oban background job supervisor for crawlers (PLAT-1222 resolved)
+      # Now safe to start since repo is confirmed ready
       {Oban, Application.fetch_env!(:prismatic_czech_courts, Oban)}
     ]
 
@@ -28,6 +33,48 @@ defmodule PrismaticCzechCourts.Application do
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: PrismaticCzechCourts.Supervisor]
     Supervisor.start_link(children, opts)
+  end
+
+  # ARCHER SUPREME FIX: Ensure Prismatic.Repo is ready before Oban starts
+  # Prevents "could not lookup Ecto repo Prismatic.Repo" errors during startup
+  defp wait_for_repo_ready do
+    max_attempts = 100  # 10 seconds max wait
+    attempt = 1
+
+    wait_for_repo_ready(attempt, max_attempts)
+  end
+
+  defp wait_for_repo_ready(attempt, max_attempts) when attempt <= max_attempts do
+    # Check if Prismatic.Repo process is alive and registered
+    case Process.whereis(Prismatic.Repo) do
+      nil ->
+        # Repo process not started yet, wait
+        Process.sleep(100)
+        wait_for_repo_ready(attempt + 1, max_attempts)
+
+      _repo_pid ->
+        # Repo process exists, double-check it's actually available for queries
+        try do
+          # Try a simple repo query to verify it's ready
+          Prismatic.Repo.__adapter__()
+          # Repo is ready!
+          :ok
+        rescue
+          _error ->
+            # Repo exists but not ready for queries, wait
+            Process.sleep(100)
+            wait_for_repo_ready(attempt + 1, max_attempts)
+        end
+    end
+  end
+
+  defp wait_for_repo_ready(attempt, max_attempts) when attempt > max_attempts do
+    # Timeout - log warning and proceed (graceful degradation)
+    require Logger
+    Logger.warning(
+      "[PrismaticCzechCourts] Repo readiness timeout after #{max_attempts * 100}ms, proceeding anyway"
+    )
+    :ok
   end
 
   defp attach_telemetry_handlers do

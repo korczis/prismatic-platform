@@ -315,7 +315,7 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
 
   # Transactional trait with proper transaction management
   @impl true
-  def transaction(adapter, fun, opts \\ []) do
+  def transaction(adapter, fun, _opts \\ []) do
     # Start transaction
     case kuzu_query(adapter, "BEGIN TRANSACTION") do
       {:ok, _} ->

@@ -139,7 +139,7 @@ defmodule PVM.MCPBridge do
         {:ok, result}
 
       {:error, :tool_not_found} ->
-        Logger.warn("[PVM.MCPBridge] Puppeteer MCP not available, using fallback")
+        Logger.warning("[PVM.MCPBridge] Puppeteer MCP not available, using fallback")
         {:error, :puppeteer_unavailable}
 
       {:error, reason} ->

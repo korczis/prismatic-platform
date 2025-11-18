@@ -96,6 +96,7 @@ defmodule PrismaticBlackboard.Query.Builder do
           grouping: [atom()],
           search_query: String.t() | nil,
           search_options: map(),
+          search_terms: [String.t()],
           validated: boolean()
         }
 
@@ -110,6 +111,7 @@ defmodule PrismaticBlackboard.Query.Builder do
             grouping: [],
             search_query: nil,
             search_options: %{},
+            search_terms: [],
             validated: false
 
   # Builder Creation
