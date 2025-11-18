@@ -20,6 +20,7 @@ defmodule PrismaticWeb.ChaosDashboardLive do
   """
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.Blackboard
   alias Prismatic.Chaos.ResilienceScore
   alias Prismatic.Chaos.Safety
@@ -75,7 +76,7 @@ defmodule PrismaticWeb.ChaosDashboardLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("inject_chaos", %{"layer" => layer, "severity" => severity, "strategy" => strategy}, socket) do
     layer_atom = String.to_existing_atom(layer)
     severity_atom = String.to_existing_atom(severity)

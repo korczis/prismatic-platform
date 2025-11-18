@@ -27,10 +27,11 @@ defmodule PrismaticLogicProlog.Bench.QueryBenchmark do
     end
 
     test "simple query performance (1000 facts)", %{kb: kb} do
-      {time_us, results} = :timer.tc(fn ->
-        PrismaticLogicProlog.query(kb, {:compound, :number, [{:var, "X"}]})
-        |> Enum.to_list()
-      end)
+      {time_us, results} =
+        :timer.tc(fn ->
+          PrismaticLogicProlog.query(kb, {:compound, :number, [{:var, "X"}]})
+          |> Enum.to_list()
+        end)
 
       # Verify correctness
       assert length(results) == 1_000
@@ -44,10 +45,11 @@ defmodule PrismaticLogicProlog.Bench.QueryBenchmark do
     end
 
     test "simple query with filter performance", %{kb: kb} do
-      {time_us, results} = :timer.tc(fn ->
-        PrismaticLogicProlog.query(kb, {:compound, :number, [{:atom, :n500}]})
-        |> Enum.to_list()
-      end)
+      {time_us, results} =
+        :timer.tc(fn ->
+          PrismaticLogicProlog.query(kb, {:compound, :number, [{:atom, :n500}]})
+          |> Enum.to_list()
+        end)
 
       # Verify correctness
       assert length(results) == 1
@@ -61,9 +63,10 @@ defmodule PrismaticLogicProlog.Bench.QueryBenchmark do
     end
 
     test "count query performance", %{kb: kb} do
-      {time_us, count} = :timer.tc(fn ->
-        PrismaticLogicProlog.count(kb, {:compound, :number, [{:var, "X"}]})
-      end)
+      {time_us, count} =
+        :timer.tc(fn ->
+          PrismaticLogicProlog.count(kb, {:compound, :number, [{:var, "X"}]})
+        end)
 
       # Verify correctness
       assert count == 1_000
@@ -77,9 +80,10 @@ defmodule PrismaticLogicProlog.Bench.QueryBenchmark do
     end
 
     test "exists? query performance", %{kb: kb} do
-      {time_us, exists} = :timer.tc(fn ->
-        PrismaticLogicProlog.exists?(kb, {:compound, :number, [{:atom, :n500}]})
-      end)
+      {time_us, exists} =
+        :timer.tc(fn ->
+          PrismaticLogicProlog.exists?(kb, {:compound, :number, [{:atom, :n500}]})
+        end)
 
       # Verify correctness
       assert exists == true
@@ -137,10 +141,11 @@ defmodule PrismaticLogicProlog.Bench.QueryBenchmark do
     end
 
     test "grandparent query performance", %{kb: kb} do
-      {time_us, results} = :timer.tc(fn ->
-        PrismaticLogicProlog.query(kb, {:compound, :grandparent, [{:var, "X"}, {:var, "Y"}]})
-        |> Enum.to_list()
-      end)
+      {time_us, results} =
+        :timer.tc(fn ->
+          PrismaticLogicProlog.query(kb, {:compound, :grandparent, [{:var, "X"}, {:var, "Y"}]})
+          |> Enum.to_list()
+        end)
 
       # Verify correctness (should find 98 grandparent relationships)
       assert length(results) == 98
@@ -154,15 +159,16 @@ defmodule PrismaticLogicProlog.Bench.QueryBenchmark do
     end
 
     test "ancestor query performance (recursive)", %{kb: kb} do
-      {time_us, results} = :timer.tc(fn ->
-        # Find all ancestors of p50 (should be 1..49)
-        PrismaticLogicProlog.query(
-          kb,
-          {:compound, :ancestor, [{:var, "X"}, {:atom, :p50}]},
-          max_depth: 100
-        )
-        |> Enum.to_list()
-      end)
+      {time_us, results} =
+        :timer.tc(fn ->
+          # Find all ancestors of p50 (should be 1..49)
+          PrismaticLogicProlog.query(
+            kb,
+            {:compound, :ancestor, [{:var, "X"}, {:atom, :p50}]},
+            max_depth: 100
+          )
+          |> Enum.to_list()
+        end)
 
       # Verify correctness
       assert length(results) == 49
@@ -176,15 +182,16 @@ defmodule PrismaticLogicProlog.Bench.QueryBenchmark do
     end
 
     test "deep recursion query performance", %{kb: kb} do
-      {time_us, results} = :timer.tc(fn ->
-        # Find if p1 is ancestor of p100 (requires 99-deep recursion)
-        PrismaticLogicProlog.query(
-          kb,
-          {:compound, :ancestor, [{:atom, :p1}, {:atom, :p100}]},
-          max_depth: 150
-        )
-        |> Enum.to_list()
-      end)
+      {time_us, results} =
+        :timer.tc(fn ->
+          # Find if p1 is ancestor of p100 (requires 99-deep recursion)
+          PrismaticLogicProlog.query(
+            kb,
+            {:compound, :ancestor, [{:atom, :p1}, {:atom, :p100}]},
+            max_depth: 150
+          )
+          |> Enum.to_list()
+        end)
 
       # Verify correctness
       assert length(results) >= 1
@@ -206,9 +213,10 @@ defmodule PrismaticLogicProlog.Bench.QueryBenchmark do
         for i <- 1..100 do
           fact = {:compound, :test, [{:atom, :"fact#{i}"}]}
 
-          {time_us, :ok} = :timer.tc(fn ->
-            PrismaticLogicProlog.assert(kb, fact)
-          end)
+          {time_us, :ok} =
+            :timer.tc(fn ->
+              PrismaticLogicProlog.assert(kb, fact)
+            end)
 
           time_us
         end
@@ -239,9 +247,10 @@ defmodule PrismaticLogicProlog.Bench.QueryBenchmark do
           head = {:compound, :test, [{:var, "X"}]}
           body = [{:compound, :fact, [{:var, "X"}]}]
 
-          {time_us, :ok} = :timer.tc(fn ->
-            PrismaticLogicProlog.assert_rule(kb, head, body)
-          end)
+          {time_us, :ok} =
+            :timer.tc(fn ->
+              PrismaticLogicProlog.assert_rule(kb, head, body)
+            end)
 
           time_us
         end
@@ -274,9 +283,10 @@ defmodule PrismaticLogicProlog.Bench.QueryBenchmark do
           t1 = {:compound, :parent, [{:var, "X"}, {:var, "Y"}]}
           t2 = {:compound, :parent, [{:atom, :tom}, {:atom, :bob}]}
 
-          {time_us, {:ok, _}} = :timer.tc(fn ->
-            Unification.unify(t1, t2)
-          end)
+          {time_us, {:ok, _}} =
+            :timer.tc(fn ->
+              Unification.unify(t1, t2)
+            end)
 
           time_us
         end

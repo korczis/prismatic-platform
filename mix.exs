@@ -117,7 +117,7 @@ defmodule Prismatic.Umbrella.MixProject do
 
       # Property-based testing
       {:stream_data, "~> 1.1", only: [:test, :dev], override: true},
-      {:propcheck, "~> 1.4", only: :test},
+      {:propcheck, "~> 1.4", only: [:test, :dev]},
 
       # Mocking for tests
       {:mock, "~> 0.3.8", only: :test},

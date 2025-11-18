@@ -133,7 +133,7 @@ defmodule PrismaticWeb.Accounts.UserCache do
       iex> UserCache.put_user(user)
       :ok
   """
-  @spec put_user(term(), term(), term()) :: term()
+  @spec put_user(map(), String.t() | nil) :: :ok
   def put_user(%{id: id, email: email} = user, session_token \\ nil) do
     expires_at = System.monotonic_time(:second) + @ttl_seconds
 

@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
 
   Handles MCP tool execution and broadcasts via PubSub.
   """
-  @spec exec(term(), term(), term()) :: term()
+  @spec exec(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def exec(conn, %{"tool" => tool_name, "args" => args}) do
     Logger.info("MCP exec: #{tool_name} with args: #{inspect(args)}")
 
@@ -198,7 +198,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
 
   Supports batch requests and full JSON-RPC 2.0 specification.
   """
-  @spec jsonrpc(term(), term(), term(), term(), term()) :: term()
+  @spec jsonrpc(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def jsonrpc(conn, %{"jsonrpc" => "2.0", "method" => method, "params" => params, "id" => id}) do
     Logger.info("MCP JSON-RPC: #{method} with params: #{inspect(params)}")
 

@@ -12,6 +12,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.PromptEngine
 
   require Logger
@@ -86,7 +87,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("update_param", %{"param" => param, "value" => value}, socket) do
     params_form = Map.put(socket.assigns.params_form, param, value)
     {:noreply, assign(socket, :params_form, params_form)}

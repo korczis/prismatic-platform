@@ -21,6 +21,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
 
   import Ecto.Query
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.LLM.MemoryManager
   alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.LlmConversations
@@ -30,7 +31,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   require Logger
 
   @impl true
-  @spec mount(term()) :: term()
+  @spec mount(Socket.t()) :: {:ok, Socket.t()}
   def mount(socket) do
     {:ok,
      assign(socket,
@@ -72,7 +73,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   end
 
   @impl true
-  @spec update(term(), term(), term()) :: term()
+  @spec update(map(), Socket.t()) :: {:ok, Socket.t()}
   def update(%{action: :update_response, data: response}, socket) do
     # Update from streaming response
     socket = assign(socket, latest_response: response)
@@ -80,13 +81,11 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   end
 
   @impl true
-  @spec update(term(), term()) :: term()
   def update(assigns, socket) do
     {:ok, assign(socket, assigns)}
   end
 
   @impl true
-  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("tab:select", %{"tab" => tab}, socket) do
     socket = assign(socket, active_tab: tab)
 
@@ -105,14 +104,12 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("edit:toggle", _params, socket) do
     {:noreply, assign(socket, edit_mode: not socket.assigns.edit_mode)}
   end
 
   # PLAT-1246: Implement property update logic ✅
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("property:update", %{"field" => field, "value" => value}, socket) do
     entity_type = socket.assigns.selected_type
     entity_id = socket.assigns.selected_entity
@@ -151,7 +148,6 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("prompt:save", %{"content" => content, "front_matter" => fm}, socket) do
     # Save new prompt version (⌘⇧S)
     case save_prompt_version(socket.assigns.selected_entity, content, fm) do
@@ -192,7 +188,6 @@ defmodule PrismaticWeb.IdeLive.Inspector do
 
   # PLAT-1247: Implement prompt insertion into agent ✅
   @impl true
-  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("prompt:insert_into_agent", %{"agent_id" => agent_id}, socket) do
     prompt_content = socket.assigns.prompt_content
     prompt_id = socket.assigns.selected_entity
@@ -226,7 +221,6 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("memory:pin", %{"memory_id" => memory_id}, socket) do
     case MemoryManager.update_memory_score(memory_id, 1.0) do
       :ok ->
@@ -240,7 +234,6 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("memory:unpin", %{"memory_id" => memory_id}, socket) do
     case MemoryManager.update_memory_score(memory_id, 0.5) do
       :ok ->
@@ -254,7 +247,6 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("where_used:show", _params, socket) do
     # Show where used graph
     send(
@@ -270,7 +262,6 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("history:replay", %{"snapshot_id" => snapshot_id}, socket) do
     # Replay from history snapshot
     send(self(), {:replay_start, %{snapshot_id: snapshot_id}})
@@ -278,7 +269,6 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("do:run", _params, socket) do
     # Run current entity (⌘Y)
     send(self(), {:do_run, %{}})
@@ -972,7 +962,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   defp fetch_entity_history(_, _), do: {:error, :invalid_parameters}
 
   @impl true
-  @spec render(term()) :: term()
+  @spec render(map()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
     <div class="h-full border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">

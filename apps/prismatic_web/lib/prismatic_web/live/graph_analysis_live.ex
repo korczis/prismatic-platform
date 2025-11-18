@@ -17,6 +17,7 @@ defmodule PrismaticWeb.GraphAnalysisLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.Graph.EntityGraph
   alias Prismatic.Investigations
 
@@ -103,7 +104,7 @@ defmodule PrismaticWeb.GraphAnalysisLive do
     {:noreply, put_flash(socket, :info, "Graph entity selection coming soon")}
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("find_path", %{"from" => from_id, "to" => to_id}, socket) do
     max_depth = socket.assigns.max_depth
 

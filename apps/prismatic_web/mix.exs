@@ -65,7 +65,7 @@ defmodule PrismaticWeb.MixProject do
       {:prismatic_crawler, in_umbrella: true},
       {:prismatic_agents, in_umbrella: true},
       {:prismatic_kernel, in_umbrella: true},
-      {:prismatic_storage_ecto, in_umbrella: true},
+      # {:prismatic_storage_ecto, in_umbrella: true},  # Temporarily disabled
       {:jason, "~> 1.2"},
       {:bandit, "~> 1.5"},
       {:error_tracker, "~> 0.4.0"},

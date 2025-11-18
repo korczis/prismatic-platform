@@ -83,43 +83,37 @@ defmodule PrismaticClaude.Application do
     )
   end
 
-  @spec handle_mcp_event(term(), term(), term(), term(), term(), term()) :: term()
+  @spec handle_mcp_event(list(atom()), term(), term(), term()) :: :ok
   def handle_mcp_event([:prismatic_claude, :mcp_auto_loader, :servers_loaded], measurements, metadata, _config) do
     require Logger
     Logger.info("[MCP] Loaded #{metadata.count} MCP servers in #{measurements[:timestamp]}ms")
   end
 
-  @spec handle_mcp_event(term(), term(), term(), term(), term(), term()) :: term()
   def handle_mcp_event([:prismatic_claude, :mcp_auto_loader, :server_loaded], _measurements, metadata, _config) do
     require Logger
     Logger.info("[MCP] ✓ Server loaded: #{metadata.server}")
   end
 
-  @spec handle_mcp_event(term(), term(), term(), term(), term(), term()) :: term()
   def handle_mcp_event([:prismatic_claude, :mcp_auto_loader, :server_failed], _measurements, metadata, _config) do
     require Logger
     Logger.warning("[MCP] ✗ Server failed: #{metadata.server} - #{inspect(metadata.reason)}")
   end
 
-  @spec handle_mcp_event(term(), term(), term(), term(), term(), term()) :: term()
   def handle_mcp_event([:prismatic_claude, :mcp_connector, :connected], _measurements, _metadata, _config) do
     require Logger
     Logger.info("[MCP] Connected to Prismatic MCP server")
   end
 
-  @spec handle_mcp_event(term(), term(), term(), term(), term(), term()) :: term()
   def handle_mcp_event([:prismatic_claude, :mcp_connector, :tool_executed], _measurements, metadata, _config) do
     require Logger
     Logger.debug("[MCP] Executed tool: #{metadata.tool}")
   end
 
-  @spec handle_mcp_event(term(), term(), term(), term(), term(), term()) :: term()
   def handle_mcp_event([:prismatic_claude, :mcp_connector, :tool_failed], _measurements, metadata, _config) do
     require Logger
     Logger.warning("[MCP] Tool execution failed: #{metadata.tool} - #{inspect(metadata.reason)}")
   end
 
-  @spec handle_mcp_event(term(), term(), term(), term()) :: term()
   def handle_mcp_event(_event, _measurements, _metadata, _config) do
     :ok
   end
@@ -140,32 +134,28 @@ defmodule PrismaticClaude.Application do
     )
   end
 
-  @spec handle_launcher_event(term(), term(), term(), term(), term(), term()) :: term()
+  @spec handle_launcher_event(list(atom()), term(), term(), term()) :: :ok
   def handle_launcher_event([:prismatic_claude, :launcher, :run_started], _measurements, metadata, _config) do
     require Logger
     Logger.info("[Launcher] ▶ Run started: #{metadata.run_id} (agent: #{metadata[:agent_id]})")
   end
 
-  @spec handle_launcher_event(term(), term(), term(), term(), term(), term()) :: term()
   def handle_launcher_event([:prismatic_claude, :launcher, :run_completed], measurements, metadata, _config) do
     require Logger
     duration_ms = Map.get(measurements, :duration_ms, 0)
     Logger.info("[Launcher] ✓ Run completed: #{metadata.run_id} (#{duration_ms}ms)")
   end
 
-  @spec handle_launcher_event(term(), term(), term(), term(), term(), term()) :: term()
   def handle_launcher_event([:prismatic_claude, :launcher, :run_failed], _measurements, metadata, _config) do
     require Logger
     Logger.warning("[Launcher] ✗ Run failed: #{metadata.run_id} - #{inspect(metadata[:error])}")
   end
 
-  @spec handle_launcher_event(term(), term(), term(), term(), term(), term()) :: term()
   def handle_launcher_event([:prismatic_claude, :launcher, :run_cancelled], _measurements, metadata, _config) do
     require Logger
     Logger.info("[Launcher] ⊗ Run cancelled: #{metadata.run_id}")
   end
 
-  @spec handle_launcher_event(term(), term(), term(), term()) :: term()
   def handle_launcher_event(_event, _measurements, _metadata, _config) do
     :ok
   end

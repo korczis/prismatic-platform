@@ -211,7 +211,7 @@ defmodule PrismaticWeb.SelfDevelopment.Strategies.DynamicConfigTuning do
 
   def propose_improvement(_), do: []
 
-  @spec enact_improvement(term(), term()) :: term()
+  @spec enact_improvement(tuple()) :: :ok | {:error, atom()}
   def enact_improvement({:tune_config, mod}) do
     # Example: Call into config system to tune
     Logger.info("[SelfDevelopment] Tuning config for #{inspect(mod)}")
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.SelfDevelopment.Strategies.ModuleReloading do
 
   def propose_improvement(_), do: []
 
-  @spec enact_improvement(term(), term()) :: term()
+  @spec enact_improvement(tuple()) :: :ok | {:error, atom()}
   def enact_improvement({:reload_module, mod}) do
     # Example: Reload module (stub)
     Logger.info("[SelfDevelopment] Reloading module #{inspect(mod)}")
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.SelfDevelopment.Strategies.ADRSImprovement do
 
   def propose_improvement(_), do: []
 
-  @spec enact_improvement(term(), term()) :: term()
+  @spec enact_improvement(tuple()) :: :ok | {:error, atom()}
   def enact_improvement({:adrs_suggestion, pattern}) do
     # Example: Call ADRS engine to suggest improvement
     Logger.info("[SelfDevelopment] Proposing ADRS improvement for pattern #{inspect(pattern)}")

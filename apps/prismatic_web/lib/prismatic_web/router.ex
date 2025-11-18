@@ -1085,53 +1085,47 @@ defmodule PrismaticWeb.Router do
   scope "/api", PrismaticWeb do
     pipe_through :secure_sse_protected_api
 
-    # Investigation Platform API - OSINT Case Management with Multi-Tenant Architecture
-    scope "/investigations" do
-      # Case Management
-      get "/cases", Api.InvestigationApiController, :list_cases
-      post "/cases", Api.InvestigationApiController, :create_case
-      get "/cases/:case_id", Api.InvestigationApiController, :get_case
-      put "/cases/:case_id", Api.InvestigationApiController, :update_case
-      delete "/cases/:case_id", Api.InvestigationApiController, :archive_case
-      get "/cases/:case_id/state", Api.InvestigationApiController, :get_case_state
-      post "/cases/:case_id/advance", Api.InvestigationApiController, :advance_phase
-
-      # Source Template Registry
-      get "/sources/templates", Api.InvestigationApiController, :list_templates
-      get "/sources/templates/:template_id", Api.InvestigationApiController, :get_template
-      post "/sources/templates/:template_id/probe", Api.InvestigationApiController, :probe_template
-
-      # Case Source Management
-      get "/cases/:case_id/sources", Api.InvestigationApiController, :list_case_sources
-      post "/cases/:case_id/sources/attach", Api.InvestigationApiController, :attach_source
-      delete "/cases/:case_id/sources/:template_id", Api.InvestigationApiController, :detach_source
-      post "/cases/:case_id/sources/:template_id/dry-run", Api.InvestigationApiController, :dry_run_source
-      post "/cases/:case_id/sources/validate", Api.InvestigationApiController, :validate_source_config
-
-      # Evidence Vault
-      get "/cases/:case_id/evidence", Api.InvestigationApiController, :list_evidence
-      post "/cases/:case_id/evidence", Api.InvestigationApiController, :upload_evidence
-      get "/cases/:case_id/evidence/:evidence_id", Api.InvestigationApiController, :get_evidence
-      delete "/cases/:case_id/evidence/:evidence_id", Api.InvestigationApiController, :delete_evidence
-      post "/cases/:case_id/evidence/package", Api.InvestigationApiController, :create_evidence_package
-
-      # Graph Data
-      get "/cases/:case_id/graph", Api.InvestigationApiController, :get_graph_data
-      get "/cases/:case_id/graph/nodes", Api.InvestigationApiController, :list_graph_nodes
-      get "/cases/:case_id/graph/edges", Api.InvestigationApiController, :list_graph_edges
-      post "/cases/:case_id/graph/analyze", Api.InvestigationApiController, :analyze_graph
-
-      # Legal Workflow
-      get "/cases/:case_id/legal", Api.InvestigationApiController, :get_legal_status
-      post "/cases/:case_id/legal/signoff", Api.InvestigationApiController, :request_legal_signoff
-
-      # Future API Endpoints (documented in PLAT backlog):
-      # - INVEST-127: Legal workflow (approve, audit)
-      # - INVEST-128: Disclosure pipeline
-      # - INVEST-129: Metrics and monitoring
-      # - INVEST-130: Audit and compliance
-      # - INVEST-131: Namespace isolation
-    end
+    # DISABLED: Controller deleted - awaiting reimplementation (PLAT-9001)
+    # scope "/investigations" do
+    # # Case Management
+    # get "/cases", Api.InvestigationApiController, :list_cases
+    # post "/cases", Api.InvestigationApiController, :create_case
+    # get "/cases/:case_id", Api.InvestigationApiController, :get_case
+    # put "/cases/:case_id", Api.InvestigationApiController, :update_case
+    # delete "/cases/:case_id", Api.InvestigationApiController, :archive_case
+    # get "/cases/:case_id/state", Api.InvestigationApiController, :get_case_state
+    # post "/cases/:case_id/advance", Api.InvestigationApiController, :advance_phase
+    #     # # Source Template Registry
+    # get "/sources/templates", Api.InvestigationApiController, :list_templates
+    # get "/sources/templates/:template_id", Api.InvestigationApiController, :get_template
+    # post "/sources/templates/:template_id/probe", Api.InvestigationApiController, :probe_template
+    #     # # Case Source Management
+    # get "/cases/:case_id/sources", Api.InvestigationApiController, :list_case_sources
+    # post "/cases/:case_id/sources/attach", Api.InvestigationApiController, :attach_source
+    # delete "/cases/:case_id/sources/:template_id", Api.InvestigationApiController, :detach_source
+    # post "/cases/:case_id/sources/:template_id/dry-run", Api.InvestigationApiController, :dry_run_source
+    # post "/cases/:case_id/sources/validate", Api.InvestigationApiController, :validate_source_config
+    #     # # Evidence Vault
+    # get "/cases/:case_id/evidence", Api.InvestigationApiController, :list_evidence
+    # post "/cases/:case_id/evidence", Api.InvestigationApiController, :upload_evidence
+    # get "/cases/:case_id/evidence/:evidence_id", Api.InvestigationApiController, :get_evidence
+    # delete "/cases/:case_id/evidence/:evidence_id", Api.InvestigationApiController, :delete_evidence
+    # post "/cases/:case_id/evidence/package", Api.InvestigationApiController, :create_evidence_package
+    #     # # Graph Data
+    # get "/cases/:case_id/graph", Api.InvestigationApiController, :get_graph_data
+    # get "/cases/:case_id/graph/nodes", Api.InvestigationApiController, :list_graph_nodes
+    # get "/cases/:case_id/graph/edges", Api.InvestigationApiController, :list_graph_edges
+    # post "/cases/:case_id/graph/analyze", Api.InvestigationApiController, :analyze_graph
+    #     # # Legal Workflow
+    # get "/cases/:case_id/legal", Api.InvestigationApiController, :get_legal_status
+    # post "/cases/:case_id/legal/signoff", Api.InvestigationApiController, :request_legal_signoff
+    #     # # Future API Endpoints (documented in PLAT backlog):
+    # # - INVEST-127: Legal workflow (approve, audit)
+    # # - INVEST-128: Disclosure pipeline
+    # # - INVEST-129: Metrics and monitoring
+    # # - INVEST-130: Audit and compliance
+    # # - INVEST-131: Namespace isolation
+    # end
 
     # Due Diligence Investigations API
     post "/investigations", Api.InvestigationsController, :create

@@ -9,6 +9,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
   use PrismaticWeb, :live_view
 
   alias Phoenix.LiveView.AsyncResult
+  alias Phoenix.LiveView.Socket
   alias Prismatic.ADR.Orchestrator
 
   require Logger
@@ -96,8 +97,8 @@ defmodule PrismaticWeb.Adrs.RunLive do
   end
 
   @impl true
+  @spec handle_async(atom(), {:ok, term()} | {:exit, term()}, Socket.t()) :: {:noreply, Socket.t()}
   # Note: Orchestrator.plan/2 always returns {:ok, plan}, never {:error, _}
-  @spec handle_async(term(), term(), term(), term(), term()) :: term()
   def handle_async(:plan_adr, {:ok, {:ok, plan}}, socket) do
     socket =
       socket
@@ -112,7 +113,6 @@ defmodule PrismaticWeb.Adrs.RunLive do
   end
 
   # Handle async task crashes (process exit)
-  @spec handle_async(term(), term(), term(), term()) :: term()
   def handle_async(:plan_adr, {:exit, reason}, socket) do
     socket =
       socket
@@ -123,7 +123,6 @@ defmodule PrismaticWeb.Adrs.RunLive do
     {:noreply, socket}
   end
 
-  @spec handle_async(term(), term(), term(), term(), term()) :: term()
   def handle_async(:execute_plan, {:ok, {:ok, run_id}}, socket) do
     socket =
       socket
@@ -145,7 +144,6 @@ defmodule PrismaticWeb.Adrs.RunLive do
   end
 
   # Handle async task crashes (process exit)
-  @spec handle_async(term(), term(), term(), term()) :: term()
   def handle_async(:execute_plan, {:exit, reason}, socket) do
     socket =
       socket
@@ -156,7 +154,6 @@ defmodule PrismaticWeb.Adrs.RunLive do
     {:noreply, socket}
   end
 
-  @spec handle_async(term(), term(), term(), term(), term()) :: term()
   def handle_async(:verify_run, {:ok, {:ok, artifacts}}, socket) do
     socket =
       socket
@@ -169,7 +166,6 @@ defmodule PrismaticWeb.Adrs.RunLive do
   end
 
   # Handle async task crashes (process exit)
-  @spec handle_async(term(), term(), term(), term()) :: term()
   def handle_async(:verify_run, {:exit, reason}, socket) do
     socket =
       socket

@@ -46,6 +46,25 @@ defmodule Prismatic.Crawler.Idner.Place do
     timestamps(type: :utc_datetime)
   end
 
+  @type t :: %__MODULE__{
+          id: binary() | nil,
+          name: String.t() | nil,
+          address: String.t() | nil,
+          city: String.t() | nil,
+          region: String.t() | nil,
+          postal_code: String.t() | nil,
+          country: String.t(),
+          latitude: float() | nil,
+          longitude: float() | nil,
+          place_type: String.t() | nil,
+          description: String.t() | nil,
+          source_url: String.t() | nil,
+          metadata: map(),
+          articles: term(),
+          inserted_at: DateTime.t() | nil,
+          updated_at: DateTime.t() | nil
+        }
+
   @doc """
   Returns the underlying Ecto schema module.
 

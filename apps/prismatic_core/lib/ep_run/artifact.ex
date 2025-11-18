@@ -156,12 +156,10 @@ defmodule Artifact.V1 do
     byte_size(content)
   end
 
-  @spec size(term(), term()) :: term()
   def size(%__MODULE__{kind: :binary, content: content}) when is_binary(content) do
     byte_size(content)
   end
 
-  @spec size(term(), term()) :: term()
   def size(%__MODULE__{kind: :json, content: content}) do
     content
     |> Jason.encode!()

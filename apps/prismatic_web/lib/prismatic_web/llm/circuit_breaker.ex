@@ -118,7 +118,6 @@ defmodule PrismaticWeb.LLM.CircuitBreaker do
   @spec record_success(t()) :: t()
   def record_success(%__MODULE__{state: :closed} = cb), do: cb
 
-  @spec record_success(term(), term()) :: term()
   def record_success(%__MODULE__{state: :half_open, success_count: count} = cb) do
     new_count = count + 1
 

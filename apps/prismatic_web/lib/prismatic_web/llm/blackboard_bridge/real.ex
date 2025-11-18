@@ -42,7 +42,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
   require Logger
 
   @impl true
-  @spec put_fact(term(), term(), term()) :: term()
+  @spec put_fact({atom(), String.t()}, map()) :: :ok | {:error, term()}
   def put_fact({scope_type, scope_id}, fact) when is_atom(scope_type) and is_binary(scope_id) do
     fact_key = generate_fact_key(fact)
     composite_key = {scope_type, scope_id, fact_key}
@@ -66,7 +66,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
   end
 
   @impl true
-  @spec list_facts(term(), term(), term()) :: list()
+  @spec list_facts({atom(), String.t()}, map()) :: list(map())
   def list_facts({scope_type, scope_id}, opts \\ %{}) do
     limit = Map.get(opts, :limit, 100)
     type_filter = Map.get(opts, :type)
@@ -137,7 +137,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
   end
 
   @impl true
-  @spec clear_facts(term(), term(), term()) :: term()
+  @spec clear_facts({atom(), String.t()}, map()) :: {:ok, non_neg_integer()} | {:error, term()}
   def clear_facts({scope_type, scope_id}, _opts \\ %{}) do
     # Delete all facts for scope
     # Note: ETS doesn't support batch delete by prefix, so we iterate

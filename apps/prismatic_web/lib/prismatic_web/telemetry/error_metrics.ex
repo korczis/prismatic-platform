@@ -19,7 +19,7 @@ defmodule PrismaticWeb.Telemetry.ErrorMetrics do
     )
   end
 
-  @spec handle_event(term(), term(), term(), term(), term(), term()) :: term()
+  @spec handle_event(list(atom()), map(), map(), term()) :: :ok
   def handle_event([:prismatic_web, :router, :not_found], _measurements, metadata, _config) do
     Logger.info("[Telemetry] 404 error tracked", metadata)
 
@@ -30,7 +30,6 @@ defmodule PrismaticWeb.Telemetry.ErrorMetrics do
     )
   end
 
-  @spec handle_event(term(), term(), term(), term(), term(), term()) :: term()
   def handle_event([:phoenix, :endpoint, :error_rendered], %{status: 500}, metadata, _config) do
     Logger.info("[Telemetry] 500 error tracked", metadata)
 

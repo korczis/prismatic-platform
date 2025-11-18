@@ -177,12 +177,18 @@ defmodule PrismaticLogicPrologTest do
       PrismaticLogicProlog.assert(kb, {:compound, :append, [[], {:var, "L"}, {:var, "L"}]})
 
       # append([H|T], L, [H|R]) :- append(T, L, R).
-      head = {:compound, :append, [[{:var, "H"} | {:var, "T"}], {:var, "L"}, [{:var, "H"} | {:var, "R"}]]}
+      head =
+        {:compound, :append,
+         [[{:var, "H"} | {:var, "T"}], {:var, "L"}, [{:var, "H"} | {:var, "R"}]]}
+
       body = [{:compound, :append, [{:var, "T"}, {:var, "L"}, {:var, "R"}]}]
       PrismaticLogicProlog.assert_rule(kb, head, body)
 
       # Query: append([1, 2], [3, 4], ?X)
-      goal = {:compound, :append, [[{:number, 1}, {:number, 2}], [{:number, 3}, {:number, 4}], {:var, "X"}]}
+      goal =
+        {:compound, :append,
+         [[{:number, 1}, {:number, 2}], [{:number, 3}, {:number, 4}], {:var, "X"}]}
+
       solutions = PrismaticLogicProlog.find_all(kb, goal, max_depth: 100)
 
       assert length(solutions) == 1

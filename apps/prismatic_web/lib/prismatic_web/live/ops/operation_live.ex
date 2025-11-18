@@ -13,6 +13,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
   """
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Accounts.Permissions
   alias PrismaticWeb.Ops
 
@@ -123,7 +124,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("execute_playbook", %{"playbook_id" => playbook_id, "variables" => variables}, socket) do
     case get_playbook(socket.assigns.current_operation, playbook_id) do
       {:ok, playbook} ->

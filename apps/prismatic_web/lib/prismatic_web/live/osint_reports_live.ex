@@ -2,6 +2,7 @@ defmodule PrismaticWeb.OsintReportsLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Contexts.Osint
 
   @impl true
@@ -99,7 +100,7 @@ defmodule PrismaticWeb.OsintReportsLive do
     end
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("export_report", %{"id" => id, "format" => format}, socket) do
     # PLAT-340: Implement export functionality ✅
     # Note: This is a placeholder implementation showing the export flow structure

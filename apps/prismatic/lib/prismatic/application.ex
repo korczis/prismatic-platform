@@ -105,6 +105,10 @@ defmodule Prismatic.Application do
           # INVESTIGATIONS: OSINT-only E2E MVP - Epistemic Investigation Pipeline
           Prismatic.Investigations.Supervisor,
 
+          # SESSION CONTEXT STORE: High-performance dual-storage (ETS + PostgreSQL)
+          # <1ms ETS cache, persistent PostgreSQL storage for OSINT investigations
+          Prismatic.SessionContext.Store,
+
           # MYCELIUM: Epistemic Graph & Coherence System - The Memory Substrate
           Prismatic.Societies.RepairQueue,
           Prismatic.Societies.RepairSociety,

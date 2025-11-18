@@ -12,6 +12,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.Validation.Orchestrator
 
   # ARCHER SUPREME SECURITY: Import form field validator for secure validation orchestration
@@ -71,7 +72,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("update_form", %{"field" => field, "value" => value}, socket) do
     # ARCHER SUPREME SECURITY: Validate form field before atom conversion
     case FormFieldValidator.validate_field(field) do

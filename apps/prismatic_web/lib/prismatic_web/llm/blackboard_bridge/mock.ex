@@ -48,7 +48,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
   end
 
   @impl true
-  @spec put_fact(term(), term(), term()) :: term()
+  @spec put_fact({atom(), String.t()} | term(), map()) :: :ok | {:error, term()}
   def put_fact({scope_type, scope_id}, fact) when is_atom(scope_type) and is_binary(scope_id) do
     ensure_tables_exist()
 
@@ -73,7 +73,6 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
       {:error, :storage_failed}
   end
 
-  @spec put_fact(term(), term()) :: term()
   def put_fact(invalid_scope, _fact) do
     {:error, "Invalid scope format: #{inspect(invalid_scope)}"}
   end
@@ -81,7 +80,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
   @impl true
   def list_facts(scope, opts \\ %{})
 
-  @spec list_facts(term(), term(), term()) :: list()
+  @spec list_facts({atom(), String.t()} | term(), map()) :: {:ok, list(map())} | {:error, term()}
   def list_facts({scope_type, scope_id}, opts) when is_atom(scope_type) and is_binary(scope_id) do
     ensure_tables_exist()
 
@@ -104,7 +103,6 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
       {:error, :retrieval_failed}
   end
 
-  @spec list_facts(term(), term()) :: list()
   def list_facts(invalid_scope, _opts) do
     {:error, "Invalid scope format: #{inspect(invalid_scope)}"}
   end
@@ -167,7 +165,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
   @impl true
   def clear_facts(scope, opts \\ %{})
 
-  @spec clear_facts(term(), term(), term()) :: term()
+  @spec clear_facts({atom(), String.t()} | term(), map()) :: :ok | {:error, term()}
   def clear_facts({scope_type, scope_id}, opts) when is_atom(scope_type) and is_binary(scope_id) do
     ensure_tables_exist()
 
@@ -196,7 +194,6 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
       {:error, :clear_failed}
   end
 
-  @spec clear_facts(term(), term()) :: term()
   def clear_facts(invalid_scope, _opts) do
     {:error, "Invalid scope format: #{inspect(invalid_scope)}"}
   end

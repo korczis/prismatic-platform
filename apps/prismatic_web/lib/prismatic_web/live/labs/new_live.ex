@@ -13,6 +13,8 @@ defmodule PrismaticWeb.Labs.NewLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
@@ -52,7 +54,7 @@ defmodule PrismaticWeb.Labs.NewLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("update_form", %{"field" => field, "value" => value}, socket) do
     form_data = Map.put(socket.assigns.form_data, field, value)
     {:noreply, assign(socket, :form_data, form_data)}

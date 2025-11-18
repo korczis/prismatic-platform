@@ -190,7 +190,7 @@ defmodule PrismaticWeb.Cache.CacheService do
         page: 1
       )
   """
-  @spec fetch_investigation_list(term(), term()) :: {:ok, term()} | {:error, term()}
+  @spec fetch_investigation_list(keyword()) :: {:ok, term()} | {:error, term()}
   def fetch_investigation_list(user_id: user_id, page: page) do
     key = KeyDesign.investigation_list_key(user_id: user_id, page: page)
     ttl = KeyDesign.investigation_list_ttl()

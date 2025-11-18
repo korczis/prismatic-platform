@@ -14,7 +14,7 @@ defmodule Mix.Tasks.Prismatic.Tokens.Issue do
   alias PrismaticWeb.Repo
 
   @impl Mix.Task
-  @spec run(term(), term(), term()) :: term()
+  @spec run([String.t()]) :: :ok | {:error, term()}
   def run([email, name, type | scopes]) do
     Mix.Task.run("app.start")
 

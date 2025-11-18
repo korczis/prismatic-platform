@@ -2,6 +2,7 @@ defmodule PrismaticWeb.DashboardLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.Adapters
   alias Prismatic.Blackboard
   alias PrismaticWeb.Telemetry.DashboardMetrics
@@ -294,7 +295,7 @@ defmodule PrismaticWeb.DashboardLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("create_adapter", %{"name" => name, "type" => type, "config" => config}, socket) do
     case create_new_adapter(name, type, config) do
       {:ok, adapter} ->
@@ -385,7 +386,7 @@ defmodule PrismaticWeb.DashboardLive do
 
   # NEW: Widget interaction events (collapse, expand, reorder)
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("widget_interaction", %{"widget_id" => widget_id, "action" => action} = _params, socket) do
     user_id = get_user_id(socket)
     session_id = get_session_id(socket)
@@ -440,7 +441,7 @@ defmodule PrismaticWeb.DashboardLive do
 
   # NEW: Filter applied events
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("filter_applied", %{"filter_type" => filter_type, "value" => value} = _params, socket) do
     user_id = get_user_id(socket)
     session_id = get_session_id(socket)
@@ -521,7 +522,7 @@ defmodule PrismaticWeb.DashboardLive do
 
   # NEW: Adapter action events (add, remove, configure)
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("adapter_action", %{"action" => action, "adapter_id" => adapter_id} = _params, socket) do
     user_id = get_user_id(socket)
     session_id = get_session_id(socket)
@@ -566,7 +567,7 @@ defmodule PrismaticWeb.DashboardLive do
 
   # NEW: Export data events
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("export_data", %{"format" => format, "scope" => scope} = _params, socket) do
     user_id = get_user_id(socket)
     session_id = get_session_id(socket)

@@ -20,6 +20,7 @@ defmodule PrismaticWeb.PromptManagerLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.Prompts.DSL
   alias PrismaticWeb.PromptAnalytics
   alias PrismaticWeb.PromptLibrary
@@ -227,7 +228,7 @@ defmodule PrismaticWeb.PromptManagerLive do
   # Event Handlers - Testing
   # ============================================================================
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("update_test_param", %{"name" => name, "value" => value}, socket) do
     test_params = Map.put(socket.assigns.test_params, name, value)
 

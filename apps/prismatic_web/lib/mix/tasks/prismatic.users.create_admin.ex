@@ -15,7 +15,7 @@ defmodule Mix.Tasks.Prismatic.Users.CreateAdmin do
   alias PrismaticWeb.Repo
 
   @impl Mix.Task
-  @spec run(term(), term()) :: term()
+  @spec run([String.t()]) :: :ok | {:error, term()}
   def run([email, password]) do
     Mix.Task.run("app.start")
 

@@ -90,15 +90,17 @@ defmodule Mix.Tasks.Ir.Lint do
 
     # Parse rules option
     rules =
-      case opts[:rules] do
-        nil ->
-          IR.Linter.default_rules()
+      try do
+        case opts[:rules] do
+          nil ->
+            IR.Linter.default_rules()
 
-        rules_str ->
-          rules_str
-          |> String.split(",")
-          |> Enum.map(&String.trim/1)
-          |> Enum.map(&String.to_existing_atom/1)
+          rules_str ->
+            rules_str
+            |> String.split(",")
+            |> Enum.map(&String.trim/1)
+            |> Enum.map(&String.to_existing_atom/1)
+        end
       rescue
         ArgumentError ->
           Mix.shell().error("Invalid rule name. Available rules: #{inspect(IR.Linter.available_rules())}")

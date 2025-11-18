@@ -14,6 +14,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticStorageCore.Canonical.OsintReport
   alias PrismaticWeb.Contexts.OsintPersistent
 
@@ -120,7 +121,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     {:noreply, socket}
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("select_report", %{"report_id" => report_id, "selected" => selected}, socket) do
     selected_reports =
       if selected == "true" do
@@ -265,7 +266,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     end
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("export_report", %{"report_id" => report_id, "format" => format}, socket) do
     case OsintPersistent.export_report(report_id, format) do
       {:ok, data} ->

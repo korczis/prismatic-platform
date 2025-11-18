@@ -105,7 +105,7 @@ defmodule PrismaticWeb.AuthController do
   Handles traditional email/password login.
   Called from the login LiveView form submission.
   """
-  @spec login(term(), term(), term()) :: term()
+  @spec login(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def login(conn, %{"email" => email, "password" => password}) do
     case Accounts.authenticate_user(email, password) do
       {:ok, user} ->

@@ -68,6 +68,40 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethod do
     timestamps()
   end
 
+  @type t :: %__MODULE__{
+          id: binary() | nil,
+          tenant_id: binary() | nil,
+          subscription_id: binary() | nil,
+          stripe_payment_method_id: String.t() | nil,
+          stripe_customer_id: String.t() | nil,
+          type: String.t() | nil,
+          is_default: boolean(),
+          brand: String.t() | nil,
+          last4: String.t() | nil,
+          exp_month: integer() | nil,
+          exp_year: integer() | nil,
+          bank_name: String.t() | nil,
+          account_holder_type: String.t() | nil,
+          routing_number: String.t() | nil,
+          is_verified: boolean(),
+          billing_name: String.t() | nil,
+          billing_email: String.t() | nil,
+          billing_address_line1: String.t() | nil,
+          billing_address_line2: String.t() | nil,
+          billing_city: String.t() | nil,
+          billing_state: String.t() | nil,
+          billing_postal_code: String.t() | nil,
+          billing_country: String.t() | nil,
+          status: String.t(),
+          last_used_at: NaiveDateTime.t() | nil,
+          expires_at: NaiveDateTime.t() | nil,
+          metadata: map(),
+          tenant: term(),
+          subscription: term(),
+          inserted_at: NaiveDateTime.t() | nil,
+          updated_at: NaiveDateTime.t() | nil
+        }
+
   @doc """
   Changeset for creating a payment method.
   """
@@ -177,12 +211,11 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethod do
     "#{brand} •••• #{last4}"
   end
 
-  @spec display_name(term(), term()) :: term()
   def display_name(%__MODULE__{type: "bank_account", bank_name: bank}) when not is_nil(bank) do
     bank
   end
 
-  @spec display_name(term()) :: term()
+  @spec display_name(t()) :: String.t()
   def display_name(%__MODULE__{type: type}) do
     type
     |> String.replace("_", " ")

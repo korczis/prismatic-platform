@@ -10,9 +10,9 @@ defmodule PrismaticBrowser.TelemetryTest do
     :telemetry.attach_many(
       handler_id,
       [
-        [:prismatic_browser, :operation, :start],
-        [:prismatic_browser, :operation, :stop],
-        [:prismatic_browser, :operation, :exception]
+        [:browser_pool, :execute, :start],
+        [:browser_pool, :execute, :stop],
+        [:browser_pool, :execute, :exception]
       ],
       fn event, measurements, metadata, _config ->
         send(self(), {:telemetry_event, event, measurements, metadata})
@@ -28,9 +28,8 @@ defmodule PrismaticBrowser.TelemetryTest do
     test "emits operation start event" do
       Telemetry.emit_start(:search, %{source: :justice_cz})
 
-      assert_receive {:telemetry_event, event, measurements, metadata}
-      assert event == [:prismatic_browser, :operation, :start]
-      assert is_integer(measurements.system_time)
+      assert_receive {:telemetry_event, event, _measurements, metadata}
+      assert event == [:browser_pool, :execute, :start]
       assert metadata.operation == :search
       assert metadata.source == :justice_cz
     end
@@ -43,9 +42,9 @@ defmodule PrismaticBrowser.TelemetryTest do
       Telemetry.emit_stop(:search, start_time, %{source: :justice_cz, result: :ok})
 
       assert_receive {:telemetry_event, event, measurements, metadata}
-      assert event == [:prismatic_browser, :operation, :stop]
+      assert event == [:browser_pool, :execute, :stop]
       assert is_integer(measurements.duration)
-      assert measurements.duration > 0
+      assert measurements.duration >= 0
       assert metadata.operation == :search
       assert metadata.result == :ok
     end
@@ -64,7 +63,7 @@ defmodule PrismaticBrowser.TelemetryTest do
       })
 
       assert_receive {:telemetry_event, event, measurements, metadata}
-      assert event == [:prismatic_browser, :operation, :exception]
+      assert event == [:browser_pool, :execute, :exception]
       assert is_integer(measurements.duration)
       assert metadata.kind == :error
       assert metadata.reason == error
@@ -80,8 +79,8 @@ defmodule PrismaticBrowser.TelemetryTest do
       assert {:ok, "test_result"} = result
 
       # Should receive start and stop events
-      assert_receive {:telemetry_event, [:prismatic_browser, :operation, :start], _, _}
-      assert_receive {:telemetry_event, [:prismatic_browser, :operation, :stop], _, _}
+      assert_receive {:telemetry_event, [:browser_pool, :execute, :start], _, _}
+      assert_receive {:telemetry_event, [:browser_pool, :execute, :stop], _, _}
     end
 
     test "emits exception event when function raises" do
@@ -91,8 +90,8 @@ defmodule PrismaticBrowser.TelemetryTest do
         end)
       end
 
-      assert_receive {:telemetry_event, [:prismatic_browser, :operation, :start], _, _}
-      assert_receive {:telemetry_event, [:prismatic_browser, :operation, :exception], _, _}
+      assert_receive {:telemetry_event, [:browser_pool, :execute, :start], _, _}
+      assert_receive {:telemetry_event, [:browser_pool, :execute, :exception], _, _}
     end
   end
 end

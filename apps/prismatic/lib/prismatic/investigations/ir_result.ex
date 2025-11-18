@@ -165,7 +165,8 @@ defmodule Prismatic.Investigations.IRResult do
   """
   @spec create_osint_data(Ecto.UUID.t(), String.t(), float(), map(), keyword()) ::
           Ecto.Changeset.t()
-  @spec create_osint_data(term(), term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
+  @spec create_osint_data(term(), term(), term(), term(), term()) ::
+          {:ok, term()} | {:error, term()}
   def create_osint_data(run_id, agent_id, confidence, data, opts \\ []) do
     %__MODULE__{}
     |> changeset(%{
@@ -189,7 +190,8 @@ defmodule Prismatic.Investigations.IRResult do
   """
   @spec create_analysis(Ecto.UUID.t(), String.t(), float(), map(), keyword()) ::
           Ecto.Changeset.t()
-  @spec create_analysis(term(), term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
+  @spec create_analysis(term(), term(), term(), term(), term()) ::
+          {:ok, term()} | {:error, term()}
   def create_analysis(run_id, agent_id, confidence, data, opts \\ []) do
     %__MODULE__{}
     |> changeset(%{
@@ -213,7 +215,8 @@ defmodule Prismatic.Investigations.IRResult do
   """
   @spec create_evidence(Ecto.UUID.t(), String.t(), float(), map(), keyword()) ::
           Ecto.Changeset.t()
-  @spec create_evidence(term(), term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
+  @spec create_evidence(term(), term(), term(), term(), term()) ::
+          {:ok, term()} | {:error, term()}
   def create_evidence(run_id, agent_id, confidence, data, opts \\ []) do
     %__MODULE__{}
     |> changeset(%{

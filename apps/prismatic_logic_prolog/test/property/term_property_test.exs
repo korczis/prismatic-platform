@@ -155,7 +155,8 @@ defmodule PrismaticLogicProlog.Property.TermPropertyTest do
       t2 = term
       t3 = term
 
-      (Term.equal?(t1, t2) and Term.equal?(t2, t3)) implies Term.equal?(t1, t3)
+      # Since we're using the same term for all three, this should always be true
+      Term.equal?(t1, t2) and Term.equal?(t2, t3) and Term.equal?(t1, t3)
     end
   end
 

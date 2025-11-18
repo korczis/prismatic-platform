@@ -17,7 +17,7 @@ defmodule Prismatic.CzechCrawler.DiscoveryJob do
   alias Prismatic.CzechCrawler.{Sources, ExtractionJob}
 
   @impl Oban.Worker
-  @spec perform(term(), term()) :: term()
+  @spec perform(Oban.Job.t()) :: {:ok, term()} | {:error, term()} | {:snooze, integer()}
   def perform(%Oban.Job{args: %{"source" => source, "endpoint" => endpoint}}) do
     Logger.info("Starting discovery job for #{source}/#{endpoint}")
 

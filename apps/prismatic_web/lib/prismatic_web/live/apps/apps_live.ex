@@ -200,7 +200,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+
   def handle_event("sort", %{"field" => field, "order" => order}, socket) do
     field_atom = safe_string_to_atom(field, @valid_sort_fields, :name)
     order_atom = safe_string_to_atom(order, @valid_sort_orders, :asc)

@@ -56,7 +56,8 @@ defmodule PrismaticLogicProlog.Term do
   @type number_term :: {:number, number()}
   @type compound :: {:compound, atom(), [t()]}
   @type list_term :: [t()]
-  @type t :: atom_term() | variable() | number_term() | compound() | list_term() | atom() | number()
+  @type t ::
+          atom_term() | variable() | number_term() | compound() | list_term() | atom() | number()
 
   @doc """
   Creates an atom term.
@@ -227,7 +228,10 @@ defmodule PrismaticLogicProlog.Term do
   def normalize({:atom, _} = term), do: term
   def normalize({:var, _} = term), do: term
   def normalize({:number, _} = term), do: term
-  def normalize({:compound, functor, args}), do: {:compound, functor, Enum.map(args, &normalize/1)}
+
+  def normalize({:compound, functor, args}),
+    do: {:compound, functor, Enum.map(args, &normalize/1)}
+
   def normalize(list) when is_list(list), do: Enum.map(list, &normalize/1)
   def normalize(atom) when is_atom(atom), do: {:atom, atom}
   def normalize(num) when is_number(num), do: {:number, num}

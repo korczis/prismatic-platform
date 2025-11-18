@@ -49,7 +49,7 @@ defmodule PrismaticWeb.Intelligence.CommandHandler do
   @doc """
   Parses command arguments into structured format with validation.
   """
-  @spec parse_command_args(term()) :: term()
+  @spec parse_command_args(String.t() | list()) :: {:ok, map()} | {:error, String.t()}
   def parse_command_args(args) when is_binary(args) do
     args
     |> String.trim()
@@ -57,17 +57,14 @@ defmodule PrismaticWeb.Intelligence.CommandHandler do
     |> parse_command_args()
   end
 
-  @spec parse_command_args(term()) :: term()
   def parse_command_args([]) do
     {:error, "Missing required arguments. Usage: /intel-export [scope] [format] [options]"}
   end
 
-  @spec parse_command_args(term()) :: term()
   def parse_command_args([_scope]) do
     {:error, "Missing format argument. Usage: /intel-export [scope] [format] [options]"}
   end
 
-  @spec parse_command_args(term(), term()) :: term()
   def parse_command_args([scope_str, format_str | options]) do
     with {:ok, scope} <- parse_scope(scope_str),
          {:ok, format} <- parse_format(format_str),

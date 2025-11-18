@@ -13,6 +13,7 @@ defmodule PrismaticWeb.InvestigationLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.Societies.Events
   alias PrismaticWeb.Contexts.InvestigationPlatform
 
@@ -73,7 +74,7 @@ defmodule PrismaticWeb.InvestigationLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("create_investigation", %{"name" => name, "subject" => subject}, socket) do
     # Set loading state
     socket = assign(socket, :creating_loading, true)

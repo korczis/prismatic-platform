@@ -45,7 +45,6 @@ Responsible for logging actions, generating, and updating markdown reports.
      """}
   end
 
-  @spec to_markdown(term(), term(), term(), term()) :: term()
   def to_markdown(:operational, %{title: title, incidents: incidents, status: status}) do
     {:ok,
      """
@@ -61,7 +60,6 @@ Responsible for logging actions, generating, and updating markdown reports.
      """}
   end
 
-  @spec to_markdown(term(), term(), term(), term()) :: term()
   def to_markdown(:health_compliance, %{title: title, compliance: compliance, notes: notes}) do
     {:ok,
      """
@@ -77,7 +75,6 @@ Responsible for logging actions, generating, and updating markdown reports.
      """}
   end
 
-  @spec to_mark() :: term()
   def to_markdown(_, _), do: {:error, :invalid_report_data}
 
   defp ensure_report_dir do

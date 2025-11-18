@@ -132,7 +132,7 @@ defmodule PrismaticWeb.LLM.Presence.Stub do
   end
 
   @impl true
-  @spec handle_metas(term(), term(), term(), term(), term()) :: term()
+  @spec handle_metas(String.t(), map(), term(), map()) :: {:noreply, map()}
   def handle_metas(topic, %{joins: joins, leaves: leaves}, _presences, state) do
     # Log presence changes
     for {user_id, _meta} <- joins do

@@ -24,8 +24,9 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
   Starts the reasoning agent with optional knowledge base.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  def start_link(opts \\ []) do
-    super(Keyword.put_new(opts, :agent_id, "prolog-reasoning-agent"))
+  def start_link(opts) do
+    opts_with_id = Keyword.put_new(opts, :agent_id, "prolog-reasoning-agent")
+    GenServer.start_link(__MODULE__, opts_with_id, name: PrismaticAgents.Registry.via_tuple(opts_with_id[:agent_id]))
   end
 
   ## Agent Callbacks

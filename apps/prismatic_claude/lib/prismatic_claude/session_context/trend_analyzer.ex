@@ -626,7 +626,7 @@ defmodule PrismaticClaude.SessionContext.TrendAnalyzer do
     %{direction: direction, change_percent: change_pct}
   end
 
-  defp predict_next_value(values, _days) when is_list(values) and length(values) == 0 do
+  defp predict_next_value(values, _days) when values == [] do
     0
   end
 

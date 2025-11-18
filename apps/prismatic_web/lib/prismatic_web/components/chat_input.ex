@@ -10,6 +10,8 @@ defmodule PrismaticWeb.Components.ChatInput do
 
   use PrismaticWeb, :live_component
 
+  alias Phoenix.LiveView.Socket
+
   @impl true
   @spec mount(term()) :: term()
   def mount(socket) do
@@ -97,7 +99,7 @@ defmodule PrismaticWeb.Components.ChatInput do
     {:noreply, assign(socket, :files, files)}
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("key_down", %{"key" => "Enter", "shiftKey" => false}, socket) do
     if socket.assigns.message && String.trim(socket.assigns.message) != "" do
       handle_event("send_message", %{}, socket)

@@ -407,7 +407,7 @@ defmodule PrismaticStorageEts do
     {:ok, results}
   end
 
-  @spec query(term(), term(), term(), term()) :: term()
+  @spec query(term(), term(), term()) :: term()
   def query(%__MODULE__{table: table}, {:filter, match_spec}, _opts) do
     results = :ets.select(table, match_spec)
     {:ok, results}
@@ -443,7 +443,7 @@ defmodule PrismaticStorageEts do
     {:ok, count}
   end
 
-  @spec count(term(), term(), term()) :: term()
+  @spec count(term(), term()) :: term()
   def count(%__MODULE__{table: table}, {:filter, match_spec}) do
     count = :ets.select_count(table, match_spec)
     {:ok, count}

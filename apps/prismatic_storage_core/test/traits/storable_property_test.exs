@@ -45,8 +45,8 @@ defmodule PrismaticStorageCore.Traits.StorablePropertyTest do
     end
   end
 
-  setup %{skip: skip} = context do
-    if skip, do: :skip, else: context
+  setup context do
+    if Map.get(context, :skip, false), do: :skip, else: context
   end
 
   # =============================================================================

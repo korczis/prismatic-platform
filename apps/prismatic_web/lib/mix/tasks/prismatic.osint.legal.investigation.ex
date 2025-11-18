@@ -66,7 +66,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     display_usage()
   end
 
-  @spec run(term(), term()) :: term()
+  @spec run([String.t()]) :: :ok | {:error, term()}
   def run([subject1, subject2 | args]) do
     # Start the application to access runtime services
     Mix.Task.run("app.start")

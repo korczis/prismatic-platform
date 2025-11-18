@@ -15,6 +15,8 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
   # Dependency injection for testability
   # In tests, this will be Prismatic.MCP.Tools.BlackboardMock
   # In production, this will be Prismatic.MCP.Tools.Blackboard
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   @blackboard_tools Application.compile_env(
@@ -90,7 +92,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("delete_entry", %{"frame" => frame, "key" => key}, socket) do
     case @blackboard_tools.execute_tool("blackboard.delete", %{
            "frame" => frame,

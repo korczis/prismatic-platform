@@ -321,17 +321,15 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
   end
 
   @doc false
-  @spec handle_event(term(), term(), term(), term(), term(), term(), term()) :: term()
+  @spec handle_event(list(atom()), map(), map(), term()) :: :ok
   def handle_event([:prismatic_web, :accounts, :user_cache, :hit], _measurements, _metadata, _config) do
     :ets.update_counter(@table, :cache_hits, 1, {:cache_hits, 0})
   end
 
-  @spec handle_event(term(), term(), term(), term(), term(), term(), term()) :: term()
   def handle_event([:prismatic_web, :accounts, :user_cache, :miss], _measurements, _metadata, _config) do
     :ets.update_counter(@table, :cache_misses, 1, {:cache_misses, 0})
   end
 
-  @spec handle_event(term(), term(), term(), term(), term(), term(), term()) :: term()
   def handle_event([:prismatic_web, :accounts, :token_cleanup, :stop], _measurements, metadata, _config) do
     :ets.update_counter(@table, :cleanup_runs, 1, {:cleanup_runs, 0})
 
@@ -352,7 +350,6 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
     :ets.insert(@table, {:tokens_deleted, updated})
   end
 
-  @spec handle_event(term(), term(), term(), term(), term(), term(), term()) :: term()
   def handle_event([:prismatic_web, :auth, :rate_limit, :blocked], _measurements, metadata, _config) do
     :ets.update_counter(@table, :rate_limit_blocks, 1, {:rate_limit_blocks, 0})
 
@@ -364,23 +361,19 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
     :ets.update_counter(@table, key, 1, {key, 0})
   end
 
-  @spec handle_event(term(), term(), term(), term(), term(), term(), term()) :: term()
   def handle_event([:prismatic_web, :accounts, :lockout, :triggered], _measurements, _metadata, _config) do
     :ets.update_counter(@table, :account_lockouts, 1, {:account_lockouts, 0})
     :ets.update_counter(@table, :active_lockouts, 1, {:active_lockouts, 0})
   end
 
-  @spec handle_event(term(), term(), term(), term(), term(), term(), term()) :: term()
   def handle_event([:prismatic_web, :accounts, :lockout, :auto_unlocked], _measurements, _metadata, _config) do
     :ets.update_counter(@table, :active_lockouts, -1, {:active_lockouts, 0})
   end
 
-  @spec handle_event(term(), term(), term(), term(), term(), term(), term()) :: term()
   def handle_event([:prismatic_web, :accounts, :lockout, :admin_unlocked], _measurements, _metadata, _config) do
     :ets.update_counter(@table, :active_lockouts, -1, {:active_lockouts, 0})
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event(_event, _measurements, _metadata, _config) do
     # Ignore other events
     :ok

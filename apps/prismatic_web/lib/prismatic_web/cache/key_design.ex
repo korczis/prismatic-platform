@@ -168,7 +168,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
       KeyDesign.investigation_list_key(user_id: "user_123", page: 1)
       # => "investigation:list:user_123:page:1"
   """
-  @spec investigation_list_key(term(), term()) :: term()
+  @spec investigation_list_key(keyword()) :: String.t()
   def investigation_list_key(user_id: user_id, page: page) do
     "investigation:list:#{user_id}:page:#{page}"
   end

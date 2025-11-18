@@ -255,7 +255,7 @@ defmodule PrismaticWeb.SocietiesApiController do
     ]
   )
 
-  @spec add_member(term(), term(), term(), term()) :: term()
+  @spec add_member(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def add_member(conn, %{"id" => id, "agent_id" => agent_id, "role" => role}) do
     society = Societies.get_society!(id)
     # Security: Validate role against whitelist
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.SocietiesApiController do
     ]
   )
 
-  @spec remove_member(term(), term(), term()) :: term()
+  @spec remove_member(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def remove_member(conn, %{"id" => id, "agent_id" => agent_id}) do
     society = Societies.get_society!(id)
 
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.SocietiesApiController do
     ]
   )
 
-  @spec get_investigation(term(), term(), term()) :: {:ok, term()} | {:error, term()}
+  @spec get_investigation(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def get_investigation(conn, %{"id" => _society_id, "investigation_id" => investigation_id}) do
     # Get investigation task
     case Prismatic.Repo.get(SocietyTask, investigation_id) do
@@ -497,7 +497,7 @@ defmodule PrismaticWeb.SocietiesApiController do
 
   ## JSON Views
 
-  @spec render(term(), term(), term()) :: term()
+  @spec render(String.t(), map()) :: map()
   def render("index.json", %{societies: societies, stats: stats}) do
     %{
       data: Enum.map(societies, &society_json/1),
@@ -506,7 +506,6 @@ defmodule PrismaticWeb.SocietiesApiController do
     }
   end
 
-  @spec render(term(), term(), term()) :: term()
   def render("show.json", %{society: society, stats: stats}) do
     %{
       data: society_json(society),
@@ -514,12 +513,10 @@ defmodule PrismaticWeb.SocietiesApiController do
     }
   end
 
-  @spec render(term(), term()) :: term()
   def render("show.json", %{society: society}) do
     %{data: society_json(society)}
   end
 
-  @spec render(term(), term()) :: term()
   def render("members.json", %{members: members}) do
     %{
       data: Enum.map(members, &member_json/1),
@@ -527,12 +524,10 @@ defmodule PrismaticWeb.SocietiesApiController do
     }
   end
 
-  @spec render(term(), term()) :: term()
   def render("member.json", %{member: member}) do
     %{data: member_json(member)}
   end
 
-  @spec render(term(), term()) :: term()
   def render("tasks.json", %{tasks: tasks}) do
     %{
       data: Enum.map(tasks, &task_json/1),
@@ -540,12 +535,10 @@ defmodule PrismaticWeb.SocietiesApiController do
     }
   end
 
-  @spec render(term(), term()) :: term()
   def render("investigation.json", %{investigation: investigation}) do
     %{data: task_json(investigation)}
   end
 
-  @spec render(term(), term(), term()) :: term()
   def render("runtime.json", %{society_id: society_id, status: status} = params) do
     base = %{
       society_id: society_id,
@@ -555,7 +548,6 @@ defmodule PrismaticWeb.SocietiesApiController do
     Map.merge(base, Map.drop(params, [:society_id, :status]))
   end
 
-  @spec render(term(), term()) :: term()
   def render("error.json", %{changeset: changeset}) do
     %{
       error: "Validation failed",
@@ -568,7 +560,6 @@ defmodule PrismaticWeb.SocietiesApiController do
     }
   end
 
-  @spec render(term(), term()) :: term()
   def render("error.json", %{error: error}) do
     %{error: error}
   end

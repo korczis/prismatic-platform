@@ -104,7 +104,7 @@ defmodule Prismatic.Repo.Migrations.CreateDistributedProcessingTables do
     # Performance Metrics - Real-time performance monitoring
     create table(:performance_metrics, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :node_id, references(:cluster_nodes, type: :uuid, on_delete: :cascade)
+      add :node_id, references(:cluster_nodes, type: :uuid, on_delete: :delete_all)
 
       add :metric_type, :string,
         null: false,

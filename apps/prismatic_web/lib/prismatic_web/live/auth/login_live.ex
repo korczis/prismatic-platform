@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.Accounts
 
   @blackboard_topic "prismatic:auth:login"
@@ -47,7 +48,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("validate", %{"email" => email, "password" => password}, socket) do
     socket =
       socket
@@ -58,7 +59,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("login", %{"email" => email, "password" => password}, socket) do
     start_time = System.monotonic_time(:millisecond)
 

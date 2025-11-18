@@ -105,7 +105,7 @@ defmodule Prismatic.OSINT.GoogleDorks do
       ** (Ecto.NoResultsError)
 
   """
-  @spec get_google_() :: {:ok, term()} | {:error, term()}
+  @spec get_google_dork!(term()) :: GoogleDork.t()
   def get_google_dork!(id), do: Repo.get!(GoogleDork, id)
 
   @doc """

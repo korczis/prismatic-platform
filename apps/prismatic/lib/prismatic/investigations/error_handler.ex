@@ -185,27 +185,22 @@ defmodule Prismatic.Investigations.ErrorHandler do
   @spec format_error(term()) :: String.t()
   def format_error(error) when is_binary(error), do: error
 
-  @spec format_error(term(), term()) :: term()
   def format_error({:timeout, component}) do
     "Timeout: #{component}"
   end
 
-  @spec format_error(term(), term()) :: term()
   def format_error({:error, reason}) when is_binary(reason) do
     "Error: #{reason}"
   end
 
-  @spec format_error(term(), term()) :: term()
   def format_error({:error, reason}) do
     "Error: #{inspect(reason)}"
   end
 
-  @spec format_error(term(), term()) :: term()
   def format_error({type, details}) when is_atom(type) do
     "#{type |> to_string() |> String.capitalize()}: #{inspect(details)}"
   end
 
-  @spec format_error(term()) :: term()
   def format_error(error) do
     inspect(error)
   end

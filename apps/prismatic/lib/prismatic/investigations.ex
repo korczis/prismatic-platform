@@ -736,7 +736,8 @@ defmodule Prismatic.Investigations do
   """
   @spec get_company_entity_by_unique_key(binary(), String.t(), String.t()) ::
           CompanyEntity.t() | nil
-  @spec get_company_entity_by_unique_key(term(), term(), term()) :: {:ok, term()} | {:error, term()}
+  @spec get_company_entity_by_unique_key(term(), term(), term()) ::
+          {:ok, term()} | {:error, term()}
   def get_company_entity_by_unique_key(case_id, identifier, source) do
     Repo.get_by(CompanyEntity, case_id: case_id, identifier: identifier, source: source)
   end

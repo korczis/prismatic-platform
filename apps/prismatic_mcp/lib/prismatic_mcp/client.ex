@@ -197,7 +197,7 @@ defmodule PrismaticMcp.Client do
         payload: %{message: "Hello from MCP client"}
       })
   """
-  @spec execute_tool(term()) :: term()
+  @spec execute_tool(atom(), String.t(), map()) :: {:ok, term()} | {:error, term()}
   def execute_tool(client \\ __MODULE__, tool_name, args) do
     GenServer.call(client, {:execute_tool, tool_name, args}, :timer.seconds(60))
   end

@@ -22,6 +22,7 @@ defmodule PrismaticWeb.PromptEditorLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Components.CrossDomainNavigation
   alias PrismaticWeb.Contexts.Prompts
   alias PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent
@@ -146,7 +147,7 @@ defmodule PrismaticWeb.PromptEditorLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("update_variable", %{"variable" => var_name, "value" => value}, socket) do
     variable_values = Map.put(socket.assigns.variable_values, var_name, value)
 

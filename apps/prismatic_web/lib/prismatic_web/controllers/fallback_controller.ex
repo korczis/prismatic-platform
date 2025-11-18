@@ -7,7 +7,7 @@ defmodule PrismaticWeb.FallbackController do
   use PrismaticWeb, :controller
 
   # This clause handles errors returned by Ecto's insert/update/delete.
-  @spec call(term(), term(), term()) :: term()
+  @spec call(Plug.Conn.t(), term()) :: Plug.Conn.t()
   def call(conn, {:error, %Ecto.Changeset{} = changeset}) do
     conn
     |> put_status(:unprocessable_entity)
@@ -16,7 +16,6 @@ defmodule PrismaticWeb.FallbackController do
   end
 
   # This clause is an example of how to handle resources that cannot be found.
-  @spec call(term(), term(), term()) :: term()
   def call(conn, {:error, :not_found}) do
     conn
     |> put_status(:not_found)
@@ -25,7 +24,6 @@ defmodule PrismaticWeb.FallbackController do
   end
 
   # Handle unauthorized access
-  @spec call(term(), term(), term()) :: term()
   def call(conn, {:error, :unauthorized}) do
     conn
     |> put_status(:unauthorized)
@@ -34,7 +32,6 @@ defmodule PrismaticWeb.FallbackController do
   end
 
   # Handle forbidden access
-  @spec call(term(), term(), term()) :: term()
   def call(conn, {:error, :forbidden}) do
     conn
     |> put_status(:forbidden)
@@ -43,7 +40,6 @@ defmodule PrismaticWeb.FallbackController do
   end
 
   # Handle bad request
-  @spec call(term(), term(), term()) :: term()
   def call(conn, {:error, :bad_request}) do
     conn
     |> put_status(:bad_request)
@@ -52,7 +48,6 @@ defmodule PrismaticWeb.FallbackController do
   end
 
   # Handle internal server errors
-  @spec call(term(), term(), term()) :: term()
   def call(conn, {:error, reason}) when is_atom(reason) do
     conn
     |> put_status(:internal_server_error)
@@ -61,7 +56,6 @@ defmodule PrismaticWeb.FallbackController do
   end
 
   # Handle any other error format
-  @spec call(term(), term(), term()) :: term()
   def call(conn, {:error, _reason}) do
     conn
     |> put_status(:internal_server_error)

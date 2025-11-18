@@ -43,6 +43,7 @@ defmodule PrismaticWeb.DisclosureLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Contexts.Disclosure
 
   # ARCHER SUPREME SECURITY: Secure disclosure validation
@@ -367,7 +368,7 @@ defmodule PrismaticWeb.DisclosureLive do
     end
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("publish_disclosure", %{"disclosure_id" => disc_id, "channels" => channels_str}, socket) do
     # PLAT-2024 ✅: Disclosure publication to stakeholders
     published_by = get_current_user_email(socket)

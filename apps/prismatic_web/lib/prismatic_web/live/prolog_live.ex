@@ -109,8 +109,8 @@ defmodule PrismaticWeb.PrologLive do
           Interactive logical query interface with SLD resolution and backtracking
         </p>
       </div>
-
-      <!-- Example Query Buttons -->
+      
+    <!-- Example Query Buttons -->
       <div class="mb-6 flex flex-wrap gap-2">
         <span class="text-sm font-medium text-gray-700 dark:text-gray-300 self-center mr-2">
           Examples:
@@ -148,8 +148,8 @@ defmodule PrismaticWeb.PrologLive do
           All Parents
         </button>
       </div>
-
-      <!-- Query Input -->
+      
+    <!-- Query Input -->
       <div class="mb-8">
         <form phx-submit="execute_query" class="space-y-4">
           <div>
@@ -183,8 +183,8 @@ defmodule PrismaticWeb.PrologLive do
           </div>
         </form>
       </div>
-
-      <!-- Error Display -->
+      
+    <!-- Error Display -->
       <div :if={@error} class="mb-6">
         <div class="p-4 bg-red-50 border border-red-200 rounded-lg dark:bg-red-900/20 dark:border-red-800">
           <div class="flex items-center">
@@ -200,13 +200,13 @@ defmodule PrismaticWeb.PrologLive do
               />
             </svg>
             <span class="text-sm font-medium text-red-800 dark:text-red-300">
-              <%= @error %>
+              {@error}
             </span>
           </div>
         </div>
       </div>
-
-      <!-- Results Display -->
+      
+    <!-- Results Display -->
       <div :if={@results != []} class="mb-8">
         <div class="bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
           <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
@@ -216,12 +216,10 @@ defmodule PrismaticWeb.PrologLive do
               </h3>
               <div class="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
                 <span>
-                  <span class="font-medium"><%= @solution_count %></span>
-                  solution(s)
+                  <span class="font-medium">{@solution_count}</span> solution(s)
                 </span>
                 <span :if={@execution_time}>
-                  <span class="font-medium"><%= @execution_time %></span>
-                  ms
+                  <span class="font-medium">{@execution_time}</span> ms
                 </span>
               </div>
             </div>
@@ -238,10 +236,10 @@ defmodule PrismaticWeb.PrologLive do
                 <%= for {result, idx} <- Enum.with_index(@results, 1) do %>
                   <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
                     <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
-                      <%= idx %>
+                      {idx}
                     </td>
                     <td class="px-6 py-4 font-mono text-sm">
-                      <%= format_bindings(result) %>
+                      {format_bindings(result)}
                     </td>
                   </tr>
                 <% end %>
@@ -250,8 +248,8 @@ defmodule PrismaticWeb.PrologLive do
           </div>
         </div>
       </div>
-
-      <!-- Tabs for Knowledge Base and History -->
+      
+    <!-- Tabs for Knowledge Base and History -->
       <div class="mb-8">
         <div class="border-b border-gray-200 dark:border-gray-700">
           <ul class="flex flex-wrap -mb-px text-sm font-medium text-center text-gray-500 dark:text-gray-400">
@@ -342,8 +340,8 @@ defmodule PrismaticWeb.PrologLive do
             </li>
           </ul>
         </div>
-
-        <!-- Tab Content -->
+        
+    <!-- Tab Content -->
         <div class="mt-4">
           <!-- Facts Tab -->
           <div :if={@active_tab == "facts"} class="space-y-2">
@@ -354,7 +352,7 @@ defmodule PrismaticWeb.PrologLive do
               <ul class="space-y-1">
                 <%= for fact <- @facts do %>
                   <li class="font-mono text-sm text-gray-700 dark:text-gray-300">
-                    <%= fact %>
+                    {fact}
                   </li>
                 <% end %>
               </ul>
@@ -369,9 +367,9 @@ defmodule PrismaticWeb.PrologLive do
               <ul class="space-y-2">
                 <%= for {head, body} <- @rules do %>
                   <li class="font-mono text-sm text-gray-700 dark:text-gray-300">
-                    <span class="font-semibold"><%= head %></span>
+                    <span class="font-semibold">{head}</span>
                     <span class="text-gray-500 dark:text-gray-500">:-</span>
-                    <span><%= body %></span>
+                    <span>{body}</span>
                   </li>
                 <% end %>
               </ul>
@@ -403,10 +401,10 @@ defmodule PrismaticWeb.PrologLive do
                     <li class="flex items-center justify-between p-2 bg-gray-50 rounded-lg dark:bg-gray-700">
                       <div class="flex-1">
                         <div class="font-mono text-sm text-gray-900 dark:text-white">
-                          <%= query %>
+                          {query}
                         </div>
                         <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                          <%= solutions %> solution(s) • <%= time %>ms
+                          {solutions} solution(s) • {time}ms
                         </div>
                       </div>
                       <button
@@ -436,12 +434,12 @@ defmodule PrismaticWeb.PrologLive do
 
     try do
       goal = parse_simple_query(query)
-      results = Prolog.query(socket.assigns.kb, goal, limit: 100) |> Enum.to_list()
+      results = socket.assigns.kb |> Prolog.query(goal, limit: 100) |> Enum.to_list()
       duration = System.monotonic_time(:millisecond) - start_time
 
       # Add to history
       history_entry = {query, length(results), duration}
-      new_history = [history_entry | socket.assigns.history] |> Enum.take(50)
+      new_history = Enum.take([history_entry | socket.assigns.history], 50)
 
       socket
       |> assign(:results, results)
@@ -482,12 +480,10 @@ defmodule PrismaticWeb.PrologLive do
   defp parse_arg("?" <> var_name), do: {:var, var_name}
 
   defp parse_arg(arg_str) do
-    cond do
-      Regex.match?(~r/^\d+$/, arg_str) ->
-        {:number, String.to_integer(arg_str)}
-
-      true ->
-        {:atom, String.to_atom(arg_str)}
+    if Regex.match?(~r/^\d+$/, arg_str) do
+      {:number, String.to_integer(arg_str)}
+    else
+      {:atom, String.to_atom(arg_str)}
     end
   end
 
@@ -495,9 +491,7 @@ defmodule PrismaticWeb.PrologLive do
     if map_size(substitution) == 0 do
       "true"
     else
-      substitution
-      |> Enum.map(fn {var, term} -> "#{var} = #{format_term(term)}" end)
-      |> Enum.join(", ")
+      Enum.map_join(substitution, ", ", fn {var, term} -> "#{var} = #{format_term(term)}" end)
     end
   end
 

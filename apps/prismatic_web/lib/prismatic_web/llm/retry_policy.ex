@@ -161,7 +161,6 @@ defmodule PrismaticWeb.LLM.RetryPolicy do
   def is_retryable(:closed), do: true
 
   # HTTP errors
-  @spec is_retryable(term(), term()) :: boolean()
   def is_retryable({:http_error, status}) when status in [429, 500, 502, 503, 504], do: true
 
   # Finch-specific errors

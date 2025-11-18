@@ -13,6 +13,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
   """
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Accounts.Permissions
   alias PrismaticWeb.Components.OpsComponents
   alias PrismaticWeb.Ops
@@ -166,7 +167,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("sort", %{"field" => field, "order" => order}, socket) do
     # ARCHER SUPREME SECURITY: Validate sort parameters before atom conversion
     # Note: field validation uses a limited whitelist (inserted_at, name, priority, status)

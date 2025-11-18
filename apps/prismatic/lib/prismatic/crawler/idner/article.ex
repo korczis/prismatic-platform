@@ -44,6 +44,23 @@ defmodule Prismatic.Crawler.Idner.Article do
     timestamps(type: :utc_datetime)
   end
 
+  @type t :: %__MODULE__{
+          id: binary() | nil,
+          title: String.t() | nil,
+          content: String.t() | nil,
+          summary: String.t() | nil,
+          author: String.t() | nil,
+          published_at: DateTime.t() | nil,
+          source_url: String.t() | nil,
+          image_url: String.t() | nil,
+          category: String.t() | nil,
+          tags: [String.t()],
+          metadata: map(),
+          places: term(),
+          inserted_at: DateTime.t() | nil,
+          updated_at: DateTime.t() | nil
+        }
+
   @doc """
   Returns the underlying Ecto schema module.
 

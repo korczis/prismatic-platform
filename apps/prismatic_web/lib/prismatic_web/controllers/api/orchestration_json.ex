@@ -459,7 +459,7 @@ defmodule PrismaticWeb.API.OrchestrationView do
     }
   end
 
-  @spec render(term(), term(), term()) :: term()
+  @spec render(String.t(), map()) :: map()
   def render("error.json", %{error: error, message: message}) do
     %{
       error: error,

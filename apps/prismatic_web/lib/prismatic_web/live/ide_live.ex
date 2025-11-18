@@ -21,6 +21,8 @@ defmodule PrismaticWeb.IdeLive do
   # alias PrismaticWeb.IdeLive.{Browser, Inspector, Transcript}  # Unused
   # alias Prismatic.LLM.{Router, MemoryManager}  # Unused
 
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   @impl true
@@ -74,7 +76,7 @@ defmodule PrismaticWeb.IdeLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("pane:new", %{"type" => type, "data" => data}, socket) do
     new_pane = %{
       id: "pane-#{System.unique_integer([:positive])}",
@@ -120,7 +122,7 @@ defmodule PrismaticWeb.IdeLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("browser:select", %{"type" => type, "id" => id} = data, socket) do
     # Update active pane selection
     panes =
@@ -251,7 +253,7 @@ defmodule PrismaticWeb.IdeLive do
 
   # PLAT-1259: Implement where used graph ✅
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("where_used:show", %{"entity_type" => entity_type, "entity_id" => entity_id}, socket) do
     # Load where-used relationships
     case load_where_used_graph(entity_type, entity_id) do

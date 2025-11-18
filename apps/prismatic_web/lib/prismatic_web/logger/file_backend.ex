@@ -73,7 +73,7 @@ defmodule PrismaticWeb.Logger.FileBackend do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term(), term(), term(), term()) :: term()
+  @spec handle_event(tuple(), map()) :: {:ok, map()}
   def handle_event({level, _gl, {Logger, msg, ts, metadata}}, state) do
     if meet_level?(level, state.level) do
       state = check_date_rollover(state)

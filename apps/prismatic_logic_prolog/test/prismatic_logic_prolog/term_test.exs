@@ -154,8 +154,7 @@ defmodule PrismaticLogicProlog.TermTest do
 
     test "returns variables from nested compound" do
       term =
-        {:compound, :outer,
-         [{:compound, :inner, [{:var, "X"}, {:var, "Y"}]}, {:var, "Z"}]}
+        {:compound, :outer, [{:compound, :inner, [{:var, "X"}, {:var, "Y"}]}, {:var, "Z"}]}
 
       assert Term.variables(term) == ["X", "Y", "Z"]
     end

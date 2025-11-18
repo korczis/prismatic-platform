@@ -26,7 +26,7 @@ defmodule PrismaticWeb.InvestigationExportController do
   - id: Case ID
   - format: Export format (pdf, json, csv)
   """
-  @spec export_case(term(), term(), term()) :: term()
+  @spec export_case(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def export_case(conn, %{"id" => case_id, "format" => format}) do
     case Investigations.get_case_with_runs(case_id) do
       {:ok, case_record} ->
@@ -51,7 +51,7 @@ defmodule PrismaticWeb.InvestigationExportController do
   - id: Report ID
   - format: Export format (pdf, json, csv)
   """
-  @spec export_report(term(), term(), term()) :: term()
+  @spec export_report(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def export_report(conn, %{"id" => report_id, "format" => format}) do
     case Investigations.get_report!(report_id) do
       nil ->

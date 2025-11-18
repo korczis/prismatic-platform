@@ -46,6 +46,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.Cognition
   alias Prismatic.Modalities
   alias Prismatic.Societies
@@ -127,7 +128,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("select_entity", %{"type" => type, "id" => id}, socket) do
     entity = {safe_entity_type(type), id}
 

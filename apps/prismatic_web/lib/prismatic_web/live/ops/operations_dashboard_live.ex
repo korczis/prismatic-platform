@@ -16,6 +16,8 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
@@ -195,7 +197,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("reorder_queue", %{"old_index" => old_idx, "new_index" => new_idx}, socket) do
     case reorder_queue_item(socket.assigns.current_user, old_idx, new_idx) do
       {:ok, updated_queue} ->

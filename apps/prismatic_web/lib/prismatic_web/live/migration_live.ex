@@ -2,6 +2,8 @@ defmodule PrismaticWeb.MigrationLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   @impl true
@@ -90,7 +92,7 @@ defmodule PrismaticWeb.MigrationLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("update_migration_field", %{"field" => field, "value" => value}, socket) do
     new_migration = Map.put(socket.assigns.new_migration, String.to_atom(field), value)
     {:noreply, assign(socket, :new_migration, new_migration)}

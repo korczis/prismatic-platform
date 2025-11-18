@@ -8,6 +8,7 @@ defmodule PrismaticWeb.PromptIdeLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.LLM.Gateway
   alias PrismaticWeb.LLM.Orchestrator
   alias PrismaticWeb.SSEConsumer
@@ -63,7 +64,7 @@ defmodule PrismaticWeb.PromptIdeLive do
      |> maybe_auto_save()}
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("attach_context", %{"type" => type, "id" => id}, socket) do
     attachment = fetch_context_attachment(type, id)
 

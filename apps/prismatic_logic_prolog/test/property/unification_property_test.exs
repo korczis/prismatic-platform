@@ -166,22 +166,24 @@ defmodule PrismaticLogicProlog.Property.UnificationPropertyTest do
       vars = Term.variables(term)
 
       # occurs? should match presence in variable list
-      result == (var_name in vars)
+      result == var_name in vars
     end
   end
 
   property "substitution composition is associative" do
     forall {s1, s2, s3} <- {substitution_gen(), substitution_gen(), substitution_gen()} do
       # (s1 ∘ s2) ∘ s3 == s1 ∘ (s2 ∘ s3)
-      left = Unification.compose_substitutions(
-        Unification.compose_substitutions(s1, s2),
-        s3
-      )
+      left =
+        Unification.compose_substitutions(
+          Unification.compose_substitutions(s1, s2),
+          s3
+        )
 
-      right = Unification.compose_substitutions(
-        s1,
-        Unification.compose_substitutions(s2, s3)
-      )
+      right =
+        Unification.compose_substitutions(
+          s1,
+          Unification.compose_substitutions(s2, s3)
+        )
 
       # Should produce equivalent substitutions
       substitutions_equivalent?(left, right)

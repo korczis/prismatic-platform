@@ -14,6 +14,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Ops
 
   @impl true
@@ -176,7 +177,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("reorder_favorites", %{"old_index" => old_idx, "new_index" => new_idx}, socket) do
     favorites = socket.assigns.favorite_operations
     {item, remaining} = List.pop_at(favorites, old_idx)

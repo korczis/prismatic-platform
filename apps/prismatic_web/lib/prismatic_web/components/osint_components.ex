@@ -74,15 +74,11 @@ defmodule PrismaticWeb.OSINTComponents do
   @doc """
   Get CSS classes for health status dot colors.
   """
-  @spec health_() :: term()
+  @spec health_dot_color(atom()) :: String.t()
   def health_dot_color(:healthy), do: "bg-green-400"
-  @spec health_() :: term()
   def health_dot_color(:degraded), do: "bg-yellow-400"
-  @spec health_() :: term()
   def health_dot_color(:unhealthy), do: "bg-red-400"
-  @spec health_() :: term()
   def health_dot_color(:critical), do: "bg-red-500"
-  @spec health_() :: term()
   def health_dot_color(_), do: "bg-gray-400"
 
   @doc """

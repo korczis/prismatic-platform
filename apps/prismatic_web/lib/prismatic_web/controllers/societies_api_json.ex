@@ -8,7 +8,7 @@ defmodule PrismaticWeb.SocietiesApiJSON do
   @doc """
   Renders a list of societies with statistics.
   """
-  @spec index(term(), term()) :: term()
+  @spec index(map()) :: map()
   def index(%{societies: societies, stats: stats}) do
     %{
       societies: Enum.map(societies, &society_json/1),
@@ -20,7 +20,7 @@ defmodule PrismaticWeb.SocietiesApiJSON do
   @doc """
   Renders a single society.
   """
-  @spec show(term()) :: term()
+  @spec show(map()) :: map()
   def show(%{society: society}) do
     %{
       society: society_json(society)
@@ -30,7 +30,7 @@ defmodule PrismaticWeb.SocietiesApiJSON do
   @doc """
   Renders created society.
   """
-  @spec create(term()) :: term()
+  @spec create(map()) :: map()
   def create(%{society: society}) do
     %{
       society: society_json(society),
@@ -41,7 +41,7 @@ defmodule PrismaticWeb.SocietiesApiJSON do
   @doc """
   Renders updated society.
   """
-  @spec update(term()) :: term()
+  @spec update(map()) :: map()
   def update(%{society: society}) do
     %{
       society: society_json(society),
@@ -52,7 +52,7 @@ defmodule PrismaticWeb.SocietiesApiJSON do
   @doc """
   Renders delete confirmation.
   """
-  @spec delete(term()) :: term()
+  @spec delete(map()) :: map()
   def delete(%{society: society}) do
     %{
       id: society.id,
@@ -63,7 +63,7 @@ defmodule PrismaticWeb.SocietiesApiJSON do
   @doc """
   Renders list of society members.
   """
-  @spec members(term()) :: term()
+  @spec members(map()) :: map()
   def members(%{members: members}) do
     %{
       members: Enum.map(members, &member_json/1),
@@ -74,7 +74,7 @@ defmodule PrismaticWeb.SocietiesApiJSON do
   @doc """
   Renders list of society tasks.
   """
-  @spec tasks(term()) :: term()
+  @spec tasks(map()) :: map()
   def tasks(%{tasks: tasks}) do
     %{
       tasks: Enum.map(tasks, &task_json/1),

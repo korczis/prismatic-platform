@@ -11,6 +11,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
   """
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Security.SettingValidator
 
   require Logger
@@ -45,7 +46,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("update_setting", %{"section" => section, "key" => key, "value" => value}, socket) do
     # ARCHER SUPREME SECURITY: Validate section and key before atom conversion
     case SettingValidator.validate_setting(section, key) do

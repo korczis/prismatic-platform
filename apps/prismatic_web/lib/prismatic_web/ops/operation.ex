@@ -217,12 +217,10 @@ defmodule PrismaticWeb.Ops.Operation do
   @spec duration_minutes(t()) :: integer() | nil
   def duration_minutes(%__MODULE__{started_at: nil}), do: nil
 
-  @spec duration_minutes(term(), term()) :: term()
   def duration_minutes(%__MODULE__{started_at: started_at, completed_at: nil}) do
     DateTime.utc_now() |> DateTime.diff(started_at, :second) |> div(60)
   end
 
-  @spec duration_minutes(term(), term()) :: term()
   def duration_minutes(%__MODULE__{started_at: started_at, completed_at: completed_at}) do
     completed_at |> DateTime.diff(started_at, :second) |> div(60)
   end

@@ -286,7 +286,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   Body parameters:
   - priority: New priority level (hot, warm, cold)
   """
-  @spec promote(term(), term(), term()) :: term()
+  @spec promote(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def promote(conn, %{"id" => id, "priority" => new_priority}) do
     case CzechLegalCache.get_cached_entity(id) do
       nil ->

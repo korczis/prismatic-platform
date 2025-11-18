@@ -22,6 +22,9 @@ defmodule Prismatic.Investigations.Investigation do
     field :started_at, :utc_datetime
     field :completed_at, :utc_datetime
 
+    # SessionContext relationship (M1.4 - mycelial hub integration)
+    belongs_to :session_context, Prismatic.SessionContext
+
     timestamps()
   end
 
@@ -39,12 +42,14 @@ defmodule Prismatic.Investigations.Investigation do
       :template,
       :metadata,
       :started_at,
-      :completed_at
+      :completed_at,
+      :session_context_id
     ])
     |> validate_required([:title, :target_type, :target_value])
     |> validate_length(:title, min: 1, max: 255)
     |> validate_length(:description, max: 1000)
     |> validate_length(:target_value, min: 1, max: 255)
+    |> foreign_key_constraint(:session_context_id)
   end
 
   @doc """

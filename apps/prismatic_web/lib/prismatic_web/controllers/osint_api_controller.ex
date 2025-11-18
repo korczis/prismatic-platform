@@ -172,7 +172,7 @@ defmodule PrismaticWeb.OsintApiController do
   GET /api/osint/reports/:id/export/:format
   Export a report in the specified format
   """
-  @spec export_report(term(), term(), term()) :: term()
+  @spec export_report(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def export_report(conn, %{"id" => id, "format" => format}) do
     case OsintPersistent.get_report(id) do
       nil ->

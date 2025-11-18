@@ -74,11 +74,7 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
       assert run.status in [:initializing, :collecting]
 
       # Step 3: Execute OSINT collection phase with mocked agents
-<<<<<<< HEAD
-      :ok = RunCoordinator.execute_phase(coordinator_pid, :osint_collection)
-=======
       :ok = RunCoordinator.execute_phase(coordinator_pid, :collecting)
->>>>>>> origin/feat/rc1-siege-G1toG3
 
       # Update progress (simulating agent responses)
       RunCoordinator.update_progress(coordinator_pid, 20, %{
@@ -105,11 +101,7 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
       end
 
       # Step 4: Execute IR analysis phase
-<<<<<<< HEAD
-      :ok = RunCoordinator.execute_phase(coordinator_pid, :ir_analysis)
-=======
       :ok = RunCoordinator.execute_phase(coordinator_pid, :analyzing)
->>>>>>> origin/feat/rc1-siege-G1toG3
 
       RunCoordinator.update_progress(coordinator_pid, 75, %{agents_active: [@ir_agents |> hd()]})
       RunCoordinator.update_progress(coordinator_pid, 90, %{agents_active: @ir_agents})
@@ -287,19 +279,11 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
       Process.sleep(100)
 
       # Verify transitions via RunCoordinator
-<<<<<<< HEAD
-      :ok = RunCoordinator.execute_phase(coordinator_pid, :osint_collection)
-      run = Investigations.get_run!(run.id)
-      assert run.status in [:initializing, :collecting]
-
-      :ok = RunCoordinator.execute_phase(coordinator_pid, :ir_analysis)
-=======
       :ok = RunCoordinator.execute_phase(coordinator_pid, :collecting)
       run = Investigations.get_run!(run.id)
       assert run.status in [:initializing, :collecting]
 
       :ok = RunCoordinator.execute_phase(coordinator_pid, :analyzing)
->>>>>>> origin/feat/rc1-siege-G1toG3
       run = Investigations.get_run!(run.id)
       assert run.status in [:collecting, :analyzing]
 
@@ -436,16 +420,9 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
         Investigations.create_ir_result(%{
           run_id: run_id,
           agent_id: agent_id,
-<<<<<<< HEAD
-          artifact_type: :osint_data,
-          data: osint_data,
-          confidence: Enum.random([0.85, 0.87, 0.89, 0.92]),
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-=======
           result_type: :osint_data,
           osint_data: osint_data,
           confidence_score: Enum.random([0.85, 0.87, 0.89, 0.92]),
->>>>>>> origin/feat/rc1-siege-G1toG3
           metadata: %{
             blackboard_appended: true,
             collection_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
@@ -514,16 +491,9 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
         Investigations.create_ir_result(%{
           run_id: run_id,
           agent_id: agent_id,
-<<<<<<< HEAD
-          artifact_type: :analysis,
-          data: analysis_data,
-          confidence: Enum.random([0.88, 0.90, 0.92, 0.94]),
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-=======
           result_type: :analysis,
           analysis: analysis_data,
           confidence_score: Enum.random([0.88, 0.90, 0.92, 0.94]),
->>>>>>> origin/feat/rc1-siege-G1toG3
           metadata: %{
             blackboard_appended: true,
             analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
@@ -564,18 +534,10 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
         Investigations.create_ir_result(%{
           run_id: run_id,
           agent_id: agent_id,
-<<<<<<< HEAD
-          artifact_type: :osint_data,
-          data: osint_data,
-          # Lower confidence for partial data
-          confidence: 0.60,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-=======
           result_type: :osint_data,
           osint_data: osint_data,
           # Lower confidence for partial data
           confidence_score: 0.60,
->>>>>>> origin/feat/rc1-siege-G1toG3
           metadata: %{
             blackboard_appended: true,
             partial_response: true

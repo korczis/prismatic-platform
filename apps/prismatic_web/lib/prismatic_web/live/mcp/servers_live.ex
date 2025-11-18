@@ -15,6 +15,8 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   # Dependency injection for testability
   # In tests, this will be PrismaticClaude.McpAutoLoaderMock
   # In production, this will be PrismaticClaude.McpAutoLoader
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   @mcp_auto_loader Application.compile_env(
@@ -61,7 +63,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("toggle_server", %{"server" => server_name, "enabled" => enabled_str}, socket) do
     enabled = enabled_str == "true"
 

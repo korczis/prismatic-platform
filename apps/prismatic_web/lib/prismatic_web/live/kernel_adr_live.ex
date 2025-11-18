@@ -11,6 +11,7 @@ defmodule PrismaticWeb.KernelAdrLive do
   """
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Security.CategoryValidator
 
   require Logger
@@ -193,7 +194,7 @@ defmodule PrismaticWeb.KernelAdrLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("create_adr", %{"title" => title, "context" => context}, socket) do
     # create_adr always returns :ok
     :ok = PrismaticKernel.ADR.Manager.create_adr(nil, context, %{title: title})

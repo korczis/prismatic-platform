@@ -262,7 +262,9 @@ defmodule PrismaticLogicProlog.Concurrent.ConcurrentQueriesTest do
 
               2 ->
                 # Exists
-                if PrismaticLogicProlog.exists?(kb, {:compound, :fact, [{:atom, :f1}]}), do: 1, else: 0
+                if PrismaticLogicProlog.exists?(kb, {:compound, :fact, [{:atom, :f1}]}),
+                  do: 1,
+                  else: 0
 
               3 ->
                 # Assert

@@ -44,7 +44,7 @@ defmodule PrismaticWeb.API.AuthController do
   }
   ```
   """
-  @spec login(term(), term(), term()) :: term()
+  @spec login(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def login(conn, %{"email" => email, "password" => password}) do
     Logger.info("API login attempt for email: #{email}")
 

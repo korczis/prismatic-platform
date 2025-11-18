@@ -316,7 +316,7 @@ defmodule PrismaticWeb.PromptApiController do
       }
 
   """
-  @spec test(term(), term(), term()) :: term()
+  @spec test(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def test(conn, %{"id" => id, "params" => params}) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -482,7 +482,7 @@ defmodule PrismaticWeb.PromptApiController do
       }
 
   """
-  @spec show_version(term(), term(), term()) :: term()
+  @spec show_version(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show_version(conn, %{"id" => id, "version" => version}) do
     with {:ok, prompt} <- PromptLibrary.get_prompt(id),
          {:ok, version_data} <- PromptLibrary.get_version(prompt.id, version) do
@@ -520,7 +520,7 @@ defmodule PrismaticWeb.PromptApiController do
       }
 
   """
-  @spec create_version(term(), term(), term()) :: {:ok, term()} | {:error, term()}
+  @spec create_version(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def create_version(conn, %{"id" => id, "version" => version_params}) do
     with {:ok, prompt} <- PromptLibrary.get_prompt(id),
          # Add current user to version params for create_version/2

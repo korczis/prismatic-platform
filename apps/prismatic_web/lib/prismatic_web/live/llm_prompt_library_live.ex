@@ -13,6 +13,8 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   @impl true
@@ -111,7 +113,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
     {:noreply, socket}
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("update_variable", %{"name" => name, "value" => value}, socket) do
     variables = Map.put(socket.assigns.prompt_variables, name, value)
 

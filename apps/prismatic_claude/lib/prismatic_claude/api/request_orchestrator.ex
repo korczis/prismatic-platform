@@ -325,7 +325,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
     end
   end
 
-  @spec route_via_mcp(term(), term(), term(), term()) :: term()
+  @spec route_via_mcp(list()) :: {:ok, term()} | {:error, term()}
   def route_via_mcp([tenant, model_id, messages, opts]) do
     # Route through MCP system
     try do

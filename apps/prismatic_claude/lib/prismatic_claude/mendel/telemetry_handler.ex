@@ -32,19 +32,17 @@ defmodule PrismaticClaude.Mendel.TelemetryHandler do
   end
 
   @doc false
-  @spec handle(term(), term(), term(), term(), term(), term()) :: term()
+  @spec handle(list(atom()), term(), term(), term()) :: :ok
   def handle([:mendel, :plan, :created], _measurements, meta, _config) do
     Logger.info("Mendel plan created run_id=#{meta.run_id}")
   end
 
-  @spec handle(term(), term(), term(), term(), term(), term()) :: term()
   def handle([:mendel, :run, :finished], measurements, meta, _config) do
     Logger.info(
       "Mendel run finished run_id=#{meta.run_id} cohort=#{meta.cohort} ok=#{measurements.ok}"
     )
   end
 
-  @spec handle(term(), term(), term(), term(), term(), term()) :: term()
   def handle([:mendel, :eval, :completed], _measurements, meta, _config) do
     Logger.info("Mendel eval completed run_id=#{meta.run_id} eval=#{inspect(meta.eval)}")
   end

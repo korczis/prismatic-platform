@@ -58,6 +58,8 @@ defmodule PrismaticWeb.LLM.RoomLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   # Behaviour modules (configured via Application env)
@@ -87,7 +89,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
   # ----------------------------------------------------------------------------
 
   @impl true
-  @spec mount(term(), term(), term(), term(), term()) :: term()
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(%{"provider" => provider_str, "society" => society_id, "channel" => channel_id}, session, socket) do
     provider = String.to_existing_atom(provider_str)
 

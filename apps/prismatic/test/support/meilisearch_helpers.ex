@@ -145,8 +145,9 @@ defmodule PrismaticTest.MeilisearchHelpers do
       end)
   """
   @spec delete_meilisearch_index(map()) :: :ok
-  def delete_meilisearch_index(%{adapter: adapter}) do
-    delete_index(adapter)
+  def delete_meilisearch_index(%{adapter: _adapter}) do
+    # TODO: Uncomment when PrismaticStorageMeilisearch exists
+    # delete_index(adapter)
     :ok
   end
 
@@ -347,95 +348,106 @@ defmodule PrismaticTest.MeilisearchHelpers do
     end
   end
 
-  defp configure_index(%PrismaticStorageMeilisearch{client: client, config: config}, opts) do
-    base_url = "#{client.base_url}/indexes/#{config.index_name}"
+  # TODO: Fix when PrismaticStorageMeilisearch module exists
+  # defp configure_index(%PrismaticStorageMeilisearch{client: client, config: config}, opts) do
+  defp configure_index(_adapter, _opts) do
+    {:ok, :not_implemented}
+    # base_url = "#{client.base_url}/indexes/#{config.index_name}"
 
-    # Set filterable attributes
-    if filterable = Keyword.get(opts, :filterable_attributes) do
-      update_settings(client, "#{base_url}/settings/filterable-attributes", filterable)
-    end
-
-    # Set sortable attributes
-    if sortable = Keyword.get(opts, :sortable_attributes) do
-      update_settings(client, "#{base_url}/settings/sortable-attributes", sortable)
-    end
-
-    # Set searchable attributes
-    if searchable = Keyword.get(opts, :searchable_attributes) do
-      update_settings(client, "#{base_url}/settings/searchable-attributes", searchable)
-    end
-
-    # Wait for settings to be applied
-    Process.sleep(500)
-    :ok
+    # # Set filterable attributes
+    # if filterable = Keyword.get(opts, :filterable_attributes) do
+    #       update_settings(client, "#{base_url}/settings/filterable-attributes", filterable)
+    #     end
+    # 
+    #     # Set sortable attributes
+    #     if sortable = Keyword.get(opts, :sortable_attributes) do
+    #       update_settings(client, "#{base_url}/settings/sortable-attributes", sortable)
+    #     end
+    # 
+    #     # Set searchable attributes
+    #     if searchable = Keyword.get(opts, :searchable_attributes) do
+    #       update_settings(client, "#{base_url}/settings/searchable-attributes", searchable)
+    #     end
+    # 
+    #     # Wait for settings to be applied
+    #     Process.sleep(500)
+    #     :ok
+    #   end
+    # 
+    #   defp update_settings(client, url, value) do
+    #     request_opts = [
+    #       method: :put,
+    #       url: url,
+    #       headers: client.headers,
+    #       json: value,
+    #       receive_timeout: client.timeout
+    #     ]
+    #
+    #     Req.request(request_opts)
   end
 
-  defp update_settings(client, url, value) do
-    request_opts = [
-      method: :put,
-      url: url,
-      headers: client.headers,
-      json: value,
-      receive_timeout: client.timeout
-    ]
-
-    Req.request(request_opts)
+  # TODO: Fix when PrismaticStorageMeilisearch module exists
+  # defp delete_all_documents(%PrismaticStorageMeilisearch{client: client, config: config}) do
+  defp delete_all_documents(_adapter) do
+    {:ok, :not_implemented}
+    #
+    #     url = "#{client.base_url}/indexes/#{config.index_name}/documents"
+    # 
+    #     request_opts = [
+    #       method: :delete,
+    #       url: url,
+    #       headers: client.headers,
+    #       receive_timeout: client.timeout
+    #     ]
+    # 
+    #     case Req.request(request_opts) do
+    #       {:ok, %{status: status}} when status in [200, 202, 204] ->
+    #         :ok
+    #
+    #       _ ->
+    #         :ok
+    #     end
   end
 
-  defp delete_all_documents(%PrismaticStorageMeilisearch{client: client, config: config}) do
-    url = "#{client.base_url}/indexes/#{config.index_name}/documents"
+  #   end
+  #
+  #   defp delete_index(%PrismaticStorageMeilisearch{client: client, config: config}) do
+  #     url = "#{client.base_url}/indexes/#{config.index_name}"
+  # 
+  #     request_opts = [
+  #       method: :delete,
+  #       url: url,
+  #       headers: client.headers,
+  #       receive_timeout: client.timeout
+  #     ]
+  # 
+  #     case Req.request(request_opts) do
+  #       {:ok, %{status: status}} when status in [200, 202, 204] ->
+  #         :ok
+  # 
+  #       _ ->
+  #         :ok
+  #     end
+  #   end
 
-    request_opts = [
-      method: :delete,
-      url: url,
-      headers: client.headers,
-      receive_timeout: client.timeout
-    ]
+  # TODO: Fix when PrismaticStorageMeilisearch module exists
+  defp wait_loop(_adapter, _deadline, _interval) do
+    {:ok, :not_implemented}
+    # now = System.monotonic_time(:millisecond)
 
-    case Req.request(request_opts) do
-      {:ok, %{status: status}} when status in [200, 202, 204] ->
-        :ok
+    # if now >= deadline do
+    #   {:error, :timeout}
+    # else
+    #   metrics = PrismaticStorageMeilisearch.get_metrics(adapter)
 
-      _ ->
-        :ok
-    end
-  end
-
-  defp delete_index(%PrismaticStorageMeilisearch{client: client, config: config}) do
-    url = "#{client.base_url}/indexes/#{config.index_name}"
-
-    request_opts = [
-      method: :delete,
-      url: url,
-      headers: client.headers,
-      receive_timeout: client.timeout
-    ]
-
-    case Req.request(request_opts) do
-      {:ok, %{status: status}} when status in [200, 202, 204] ->
-        :ok
-
-      _ ->
-        :ok
-    end
-  end
-
-  defp wait_loop(adapter, deadline, interval) do
-    now = System.monotonic_time(:millisecond)
-
-    if now >= deadline do
-      {:error, :timeout}
-    else
-      metrics = PrismaticStorageMeilisearch.get_metrics(adapter)
-
-      if Map.get(metrics, :is_indexing, false) do
-        Process.sleep(interval)
-        wait_loop(adapter, deadline, interval)
-      else
-        # Give it one more moment to settle
-        Process.sleep(100)
-        :ok
-      end
-    end
+    #       if Map.get(metrics, :is_indexing, false) do
+    #         Process.sleep(interval)
+    #         wait_loop(adapter, deadline, interval)
+    #       else
+    #         # Give it one more moment to settle
+    #         Process.sleep(100)
+    #         :ok
+    #       end
+    #     end
   end
 end

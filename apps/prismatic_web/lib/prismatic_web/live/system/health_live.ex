@@ -9,6 +9,7 @@ defmodule PrismaticWeb.System.HealthLive do
   use PrismaticWeb, :live_view
 
   alias Phoenix.LiveView.AsyncResult
+  alias Phoenix.LiveView.Socket
   alias Prismatic.System.SelfAwareness
   alias Prismatic.System.SelfTest
 
@@ -60,7 +61,7 @@ defmodule PrismaticWeb.System.HealthLive do
   end
 
   @impl true
-  @spec handle_async(term(), term(), term(), term()) :: term()
+  @spec handle_async(atom(), {:ok, term()} | {:exit, term()}, Socket.t()) :: {:noreply, Socket.t()}
   def handle_async(:run_self_test, {:ok, result}, socket) do
     socket =
       socket
@@ -71,7 +72,7 @@ defmodule PrismaticWeb.System.HealthLive do
     {:noreply, socket}
   end
 
-  @spec handle_async(term(), term(), term(), term()) :: term()
+  @spec handle_async(atom(), {:ok, term()} | {:exit, term()}, Socket.t()) :: {:noreply, Socket.t()}
   def handle_async(:run_self_test, {:exit, reason}, socket) do
     Logger.error("Self-test failed: #{inspect(reason)}")
 

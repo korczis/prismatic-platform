@@ -93,7 +93,7 @@ defmodule PrismaticWeb.Audio.Buffer do
   @doc """
   Convert buffer to audio binary (WAV format).
   """
-  @spec to_audio(term(), term()) :: term()
+  @spec to_audio(t()) :: binary()
   def to_audio(%__MODULE__{chunks: chunks, sample_rate: sample_rate}) do
     pcm_data = IO.iodata_to_binary(chunks)
     create_wav(pcm_data, sample_rate)

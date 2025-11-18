@@ -9,7 +9,7 @@ defmodule Prismatic.Repo.Migrations.CreateAutoHealingTables do
   - failure_events - Store detected failures
   - optimization_results - Track optimization executions
   - maintenance_tasks - Store maintenance task executions
-  - scaling_events - Track resource scaling events
+  - resource_scaling_events - Track auto-healing resource scaling events
   - health_check_results - Store health check results
   """
 
@@ -120,8 +120,8 @@ defmodule Prismatic.Repo.Migrations.CreateAutoHealingTables do
     create index(:maintenance_tasks, [:scheduled_at])
     create index(:maintenance_tasks, [:task_type, :scheduled_at])
 
-    # 6. Scaling Events Table
-    create table(:scaling_events, primary_key: false) do
+    # 6. Resource Scaling Events Table (Auto-Healing)
+    create table(:resource_scaling_events, primary_key: false) do
       add :id, :uuid, primary_key: true
       add :resource, :string, null: false
       add :direction, :string, null: false
@@ -137,11 +137,11 @@ defmodule Prismatic.Repo.Migrations.CreateAutoHealingTables do
       timestamps(type: :utc_datetime_usec)
     end
 
-    create index(:scaling_events, [:resource])
-    create index(:scaling_events, [:direction])
-    create index(:scaling_events, [:triggered_by])
-    create index(:scaling_events, [:executed_at])
-    create index(:scaling_events, [:resource, :executed_at])
+    create index(:resource_scaling_events, [:resource])
+    create index(:resource_scaling_events, [:direction])
+    create index(:resource_scaling_events, [:triggered_by])
+    create index(:resource_scaling_events, [:executed_at])
+    create index(:resource_scaling_events, [:resource, :executed_at])
 
     # 7. Health Check Results Table
     create table(:health_check_results, primary_key: false) do
@@ -273,7 +273,7 @@ defmodule Prismatic.Repo.Migrations.CreateAutoHealingTables do
       (SELECT COUNT(*) FROM failure_events WHERE resolved_at IS NOT NULL AND detected_at > NOW() - INTERVAL '24 hours') as resolved_failures_24h,
       (SELECT COUNT(*) FROM anomaly_detections WHERE detected_at > NOW() - INTERVAL '24 hours') as anomalies_last_24h,
       (SELECT AVG(overall_score) FROM system_health_snapshots WHERE snapshot_at > NOW() - INTERVAL '24 hours') as avg_health_score_24h,
-      (SELECT COUNT(*) FROM scaling_events WHERE executed_at > NOW() - INTERVAL '24 hours') as scaling_events_24h,
+      (SELECT COUNT(*) FROM resource_scaling_events WHERE executed_at > NOW() - INTERVAL '24 hours') as scaling_events_24h,
       (SELECT COUNT(*) FROM maintenance_tasks WHERE status = 'completed' AND completed_at > NOW() - INTERVAL '24 hours') as maintenance_tasks_24h,
       NOW() as computed_at
     """
@@ -292,7 +292,7 @@ defmodule Prismatic.Repo.Migrations.CreateAutoHealingTables do
     drop table(:performance_baselines)
     drop table(:circuit_breaker_states)
     drop table(:health_check_results)
-    drop table(:scaling_events)
+    drop table(:resource_scaling_events)
     drop table(:maintenance_tasks)
     drop table(:optimization_results)
     drop table(:anomaly_detections)

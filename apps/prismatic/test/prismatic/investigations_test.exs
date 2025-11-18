@@ -11,11 +11,8 @@ defmodule Prismatic.InvestigationsTest do
   """
 
   use ExUnit.Case, async: true
-<<<<<<< HEAD
-  doctest Prismatic.Investigations
-=======
->>>>>>> origin/feat/rc1-siege-G1toG3
   use Prismatic.DataCase
+  doctest Prismatic.Investigations
 
   import Ecto.Query
 
@@ -212,15 +209,7 @@ defmodule Prismatic.InvestigationsTest do
           metadata: %{source: "manual", tags: ["test"]}
         })
 
-<<<<<<< HEAD
-      # Handle both atom and string keys (JSON serialization converts atoms to strings)
-      assert case_record.metadata["source"] == "manual" or
-               case_record.metadata[:source] == "manual"
-
-      assert case_record.metadata["tags"] == ["test"] or case_record.metadata[:tags] == ["test"]
-=======
       assert case_record.metadata == %{"source" => "manual", "tags" => ["test"]}
->>>>>>> origin/feat/rc1-siege-G1toG3
     end
   end
 
@@ -390,27 +379,15 @@ defmodule Prismatic.InvestigationsTest do
       {:ok, case_record} = create_test_case("listruns@example.com", :email)
 
       {:ok, run1} = Investigations.start_epistemic_run(case_record)
-<<<<<<< HEAD
-      # Increased sleep for more reliable ordering
-      :timer.sleep(50)
-      {:ok, run2} = Investigations.start_epistemic_run(case_record)
-      # Increased sleep for more reliable ordering
-      :timer.sleep(50)
-=======
       :timer.sleep(10)
       {:ok, run2} = Investigations.start_epistemic_run(case_record)
       :timer.sleep(10)
->>>>>>> origin/feat/rc1-siege-G1toG3
       {:ok, run3} = Investigations.start_epistemic_run(case_record)
 
       runs = Investigations.list_runs_for_case(case_record.id)
 
       assert length(runs) == 3
-<<<<<<< HEAD
-      # Most recent first (run3 should be first due to DESC order by inserted_at)
-=======
       # Most recent first
->>>>>>> origin/feat/rc1-siege-G1toG3
       assert hd(runs).id == run3.id
     end
 
@@ -620,14 +597,7 @@ defmodule Prismatic.InvestigationsTest do
       assert "can't be blank" in errors_on(changeset).case_id
       assert "can't be blank" in errors_on(changeset).run_id
       assert "can't be blank" in errors_on(changeset).summary
-<<<<<<< HEAD
-      # Check for correct error type instead of exact message substring
-      errors = errors_on(changeset)
-      assert Map.has_key?(errors, :sections), "sections field should have validation errors"
-      assert is_list(errors.sections), "sections errors should be a list"
-=======
       assert "can't be blank" in errors_on(changeset).sections
->>>>>>> origin/feat/rc1-siege-G1toG3
     end
 
     test "validates section structure" do

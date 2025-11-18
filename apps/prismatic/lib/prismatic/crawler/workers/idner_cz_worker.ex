@@ -251,7 +251,7 @@ defmodule Prismatic.Crawler.Workers.IdnerCzWorker do
   # Oban.Worker Callbacks
 
   @impl Oban.Worker
-  @spec perform(term(), term()) :: term()
+  @spec perform(Oban.Job.t()) :: {:ok, term()} | {:error, term()}
   def perform(%Oban.Job{args: %{"job_type" => job_type, "crawl_job_id" => crawl_job_id} = args}) do
     Logger.info("Starting crawl job: #{job_type}, CrawlJob ID: #{crawl_job_id}")
 

@@ -15,6 +15,7 @@ defmodule PrismaticWeb.CzechCrawlerLive do
 
   import Ecto.Query
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.Catch.Evidence
   alias Prismatic.CzechCrawler.Dashboard
   alias Prismatic.CzechCrawler.Pipeline
@@ -102,7 +103,7 @@ defmodule PrismaticWeb.CzechCrawlerLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("chart_point_clicked", %{"time" => time, "type" => type, "count" => count}, socket) do
     # Handle chart point click - show detailed drill-down
     Logger.info("Chart point clicked: time=#{time}, type=#{type}, count=#{count}")

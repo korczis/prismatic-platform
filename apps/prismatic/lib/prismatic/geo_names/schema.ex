@@ -197,7 +197,7 @@ defmodule Prismatic.GeoNames.Schema do
   @doc """
   Extract latitude and longitude from PostGIS location field.
   """
-  @spec extract_coordinates(term(), term()) :: term()
+  @spec extract_coordinates(t()) :: {float(), float()}
   def extract_coordinates(%__MODULE__{location: %Geo.Point{coordinates: {lon, lat}}}) do
     {lat, lon}
   end
@@ -207,7 +207,7 @@ defmodule Prismatic.GeoNames.Schema do
   @doc """
   Get distance in kilometers between this feature and given coordinates.
   """
-  @spec distance_to(term(), term(), term()) :: term()
+  @spec distance_to(t(), {float(), float()}) :: float() | nil
   def distance_to(%__MODULE__{location: location}, {target_lat, target_lon}) do
     case location do
       %Geo.Point{coordinates: {lon, lat}} ->

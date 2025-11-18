@@ -16,6 +16,7 @@ defmodule PrismaticWeb.IdeLive.Browser do
 
   use PrismaticWeb, :live_component
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.LlmSocieties
 
@@ -33,7 +34,7 @@ defmodule PrismaticWeb.IdeLive.Browser do
   end
 
   @impl true
-  @spec update(term(), term(), term(), term()) :: term()
+  @spec update(map(), Socket.t()) :: {:ok, Socket.t()}
   def update(%{pane_id: pane_id, selected: selected, active: active}, socket) do
     socket =
       assign(socket,
@@ -73,7 +74,7 @@ defmodule PrismaticWeb.IdeLive.Browser do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("node:select", %{"node_id" => node_id, "node_type" => node_type, "alt_key" => alt_key}, socket) do
     if alt_key == "true" do
       # Alt+Click: Open new browser pane

@@ -13,6 +13,7 @@ defmodule PrismaticWeb.GoogleDorkLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.OSINT.GoogleDork
   alias Prismatic.OSINT.GoogleDorks
 
@@ -48,7 +49,7 @@ defmodule PrismaticWeb.GoogleDorkLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("update_variable", %{"name" => name, "value" => value}, socket) do
     variable_values = Map.put(socket.assigns.variable_values, name, value)
 

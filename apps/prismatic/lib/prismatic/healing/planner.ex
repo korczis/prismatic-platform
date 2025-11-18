@@ -3,7 +3,7 @@ defmodule Prismatic.Healing.Planner do
 
   @store_dir Path.join(["tmp", "healing"])
 
-  @spec ingest_compile(term(), term(), term(), term(), term()) :: term()
+  @spec ingest_compile({:ok, map()}) :: {:ok, map()}
   def ingest_compile({:ok, %{out: out, warnings: warnings, errors: errors, exit_status: status}}) do
     ts = :os.system_time(:second)
     File.mkdir_p!(@store_dir)
@@ -24,7 +24,7 @@ defmodule Prismatic.Healing.Planner do
     incident
   end
 
-  @spec ingest_cre() :: term()
+  @spec ingest_credo({:ok, term()}) :: {:ok, map()}
   def ingest_credo({:ok, parsed}), do: do_ingest(:credo, parsed)
   def ingest_tests({:ok, parsed}), do: do_ingest(:tests, parsed)
 

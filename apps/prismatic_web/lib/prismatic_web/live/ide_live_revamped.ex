@@ -50,6 +50,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.Societies
   alias PrismaticClaude.Bridges.McpConnector
   alias PrismaticWeb.Components.DashboardCards
@@ -167,7 +168,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("select_node", %{"node_id" => node_id, "alt_click" => alt_click}, socket) do
     socket =
       if alt_click == "true" do

@@ -122,7 +122,8 @@ defmodule PrismaticWeb.CognitiveChannel do
   ## Message Handlers
 
   @impl true
-  @spec handle_in(term(), term(), term(), term()) :: term()
+  @spec handle_in(String.t(), map(), Phoenix.Socket.t()) ::
+          {:reply, map(), Phoenix.Socket.t()} | {:noreply, Phoenix.Socket.t()}
   def handle_in("observe_entity", %{"type" => type, "id" => id}, socket) do
     case validate_entity_type(type) do
       {:ok, entity_type} ->
@@ -152,7 +153,8 @@ defmodule PrismaticWeb.CognitiveChannel do
   end
 
   @impl true
-  @spec handle_in(term(), term(), term(), term(), term()) :: term()
+  @spec handle_in(String.t(), map(), Phoenix.Socket.t()) ::
+          {:reply, map(), Phoenix.Socket.t()} | {:noreply, Phoenix.Socket.t()}
   def handle_in("mutate_entity", %{"type" => type, "id" => id, "changes" => changes}, socket) do
     case validate_entity_type(type) do
       {:ok, entity_type} ->
@@ -182,7 +184,8 @@ defmodule PrismaticWeb.CognitiveChannel do
   end
 
   @impl true
-  @spec handle_in(term(), term(), term(), term(), term()) :: term()
+  @spec handle_in(String.t(), map(), Phoenix.Socket.t()) ::
+          {:reply, map(), Phoenix.Socket.t()} | {:noreply, Phoenix.Socket.t()}
   def handle_in("get_history", %{"type" => type, "id" => id, "opts" => opts}, socket) do
     case validate_entity_type(type) do
       {:ok, entity_type} ->

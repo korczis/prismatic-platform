@@ -45,14 +45,17 @@ defmodule Prismatic.MixProject do
 
       # Storage system
       {:prismatic_storage, in_umbrella: true},
-      {:prismatic_storage_meilisearch, in_umbrella: true},
-      {:prismatic_storage_kuzudb, in_umbrella: true},
+      # {:prismatic_storage_meilisearch, in_umbrella: true},  # Temporarily disabled
+      # {:prismatic_storage_kuzudb, in_umbrella: true},  # Temporarily disabled
 
       # Agent system
       {:prismatic_agents, in_umbrella: true},
 
       # MCP system
       {:prismatic_mcp, in_umbrella: true},
+
+      # IR/PVM system for reasoning
+      {:prismatic_ir_pvm, in_umbrella: true},
 
       # Database and messaging
       {:dns_cluster, "~> 0.2.0"},

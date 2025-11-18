@@ -47,6 +47,8 @@ defmodule PrismaticWeb.LLM.HubLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   # Behaviour modules (configured via Application env)
@@ -135,7 +137,7 @@ defmodule PrismaticWeb.LLM.HubLive do
     {:noreply, push_navigate(socket, to: ~p"/llm/#{provider}")}
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("join_channel", %{"society" => society_id, "channel" => channel_id}, socket) do
     provider = socket.assigns.current_provider
 
@@ -146,7 +148,7 @@ defmodule PrismaticWeb.LLM.HubLive do
      )}
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("create_society", %{"name" => name, "description" => desc}, socket) do
     provider = socket.assigns.current_provider
 
@@ -164,7 +166,7 @@ defmodule PrismaticWeb.LLM.HubLive do
     end
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("create_channel", %{"society" => society_id, "name" => name}, socket) do
     provider = socket.assigns.current_provider
 

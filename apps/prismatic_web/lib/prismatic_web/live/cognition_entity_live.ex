@@ -13,11 +13,12 @@ defmodule PrismaticWeb.CognitionEntityLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.Modalities
   alias Prismatic.Traits
 
   @impl true
-  @spec mount(term(), term(), term(), term()) :: term()
+  @spec mount(term(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(%{"entity_type" => entity_type, "entity_id" => entity_id}, _session, socket) do
     if connected?(socket) do
       # Subscribe to entity-specific events
@@ -77,7 +78,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("update_modality", %{"modality" => modality, "value" => value}, socket) do
     case Modalities.set_state(socket.assigns.entity_type, socket.assigns.entity_id, modality, String.to_float(value), %{
            actor: "dashboard_user",
@@ -98,7 +99,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("assign_trait", %{"trait_id" => trait_id, "strength" => strength}, socket) do
     case Traits.attach_trait(
            socket.assigns.entity_type,

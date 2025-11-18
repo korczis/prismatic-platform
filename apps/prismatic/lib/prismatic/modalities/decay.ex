@@ -132,12 +132,11 @@ defmodule Prismatic.Modalities.Decay do
     linear(initial_value, elapsed_seconds, rate)
   end
 
-  @spec apply(term(), term(), term(), term(), term()) :: term()
+  @spec apply(atom(), number(), number(), map()) :: number()
   def apply(:step, initial_value, elapsed_seconds, %{interval: interval, step_factor: step_factor}) do
     step(initial_value, elapsed_seconds, interval, step_factor)
   end
 
-  @spec apply(term(), term(), term(), term(), term()) :: term()
   def apply(:logistic, initial_value, elapsed_seconds, %{midpoint: midpoint, steepness: steepness}) do
     logistic(initial_value, elapsed_seconds, midpoint, steepness)
   end

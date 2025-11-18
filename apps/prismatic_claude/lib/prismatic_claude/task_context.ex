@@ -121,12 +121,11 @@ defmodule PrismaticClaude.TaskContext do
   @doc """
   Calculates the total processing time for this context.
   """
-  @spec processing_time(term(), term()) :: term()
+  @spec processing_time(t()) :: integer()
   def processing_time(%__MODULE__{created_at: created, completed_at: nil}) do
     DateTime.diff(DateTime.utc_now(), created, :millisecond)
   end
 
-  @spec processing_time(term(), term()) :: term()
   def processing_time(%__MODULE__{created_at: created, completed_at: completed}) do
     DateTime.diff(completed, created, :millisecond)
   end
@@ -135,7 +134,7 @@ defmodule PrismaticClaude.TaskContext do
   Determines the entropy level of this context.
   Higher entropy indicates more complex processing needed.
   """
-  @spec entropy(term(), term()) :: term()
+  @spec entropy(t()) :: float()
   def entropy(%__MODULE__{content: content, purpose: purpose}) do
     base_entropy = purpose_entropy(purpose)
     content_entropy = calculate_content_entropy(content)

@@ -310,7 +310,7 @@ defmodule Prismatic.Societies.Runtime.Router do
   @doc """
   Handles society slash commands.
   """
-  @spec handle_society_command(term(), term(), term()) :: term()
+  @spec handle_society_command(map()) :: {:ok, term()} | {:error, term()}
   def handle_society_command(%{content: content, author: author, channel: channel} = event) do
     Logger.info("Handling society command from #{author} in #{channel}: #{content}")
 
@@ -327,7 +327,7 @@ defmodule Prismatic.Societies.Runtime.Router do
   @doc """
   Handles agent slash commands.
   """
-  @spec handle_agent_command(term(), term(), term()) :: term()
+  @spec handle_agent_command(map()) :: {:ok, term()} | {:error, term()}
   def handle_agent_command(%{content: content, author: author, channel: channel} = event) do
     Logger.info("Handling agent command from #{author} in #{channel}: #{content}")
 

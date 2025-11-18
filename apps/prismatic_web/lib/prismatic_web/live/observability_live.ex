@@ -47,6 +47,7 @@ defmodule PrismaticWeb.ObservabilityLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.Blackboard
   alias PrismaticWeb.Alerts.Engine
   alias PrismaticWeb.Metrics.Collector
@@ -468,7 +469,7 @@ defmodule PrismaticWeb.ObservabilityLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("resolve_alert", %{"id" => alert_id, "note" => note}, socket) do
     session_id = socket.assigns.session_id
     user_id = get_user_id(socket)

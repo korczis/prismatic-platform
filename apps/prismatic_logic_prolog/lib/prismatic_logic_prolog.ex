@@ -54,8 +54,8 @@ defmodule PrismaticLogicProlog do
   alias PrismaticLogicProlog.{KnowledgeBase, QueryEngine, Term}
 
   @type knowledge_base :: pid()
-  @type term :: Term.t()
-  @type substitution :: %{String.t() => term()}
+  @type prolog_term :: Term.t()
+  @type substitution :: %{String.t() => prolog_term()}
   @type query_opts :: QueryEngine.query_opts()
 
   # Knowledge Base Management
@@ -85,7 +85,7 @@ defmodule PrismaticLogicProlog do
       iex> PrismaticLogicProlog.assert(kb, {:compound, :parent, [{:atom, :tom}, {:atom, :bob}]})
       :ok
   """
-  @spec assert(knowledge_base(), term()) :: :ok
+  @spec assert(knowledge_base(), prolog_term()) :: :ok
   def assert(kb, fact) do
     KnowledgeBase.assert_fact(kb, fact)
   end
@@ -104,7 +104,7 @@ defmodule PrismaticLogicProlog do
       iex> PrismaticLogicProlog.assert_rule(kb, head, body)
       :ok
   """
-  @spec assert_rule(knowledge_base(), term(), [term()]) :: :ok
+  @spec assert_rule(knowledge_base(), prolog_term(), [prolog_term()]) :: :ok
   defdelegate assert_rule(kb, head, body), to: KnowledgeBase
 
   @doc """
@@ -118,7 +118,7 @@ defmodule PrismaticLogicProlog do
       iex> PrismaticLogicProlog.retract(kb, fact)
       :ok
   """
-  @spec retract(knowledge_base(), term()) :: :ok
+  @spec retract(knowledge_base(), prolog_term()) :: :ok
   defdelegate retract(kb, term), to: KnowledgeBase
 
   @doc """
@@ -156,7 +156,7 @@ defmodule PrismaticLogicProlog do
       iex> is_function(stream)
       true
   """
-  @spec query(knowledge_base(), term(), query_opts()) :: Stream.t()
+  @spec query(knowledge_base(), prolog_term(), query_opts()) :: Stream.t()
   defdelegate query(kb, goal, opts \\ []), to: QueryEngine
 
   @doc """
@@ -176,7 +176,7 @@ defmodule PrismaticLogicProlog do
       iex> length(solutions)
       1
   """
-  @spec query_all(knowledge_base(), [term()], query_opts()) :: Stream.t()
+  @spec query_all(knowledge_base(), [prolog_term()], query_opts()) :: Stream.t()
   defdelegate query_all(kb, goals, opts \\ []), to: QueryEngine
 
   @doc """
@@ -191,7 +191,7 @@ defmodule PrismaticLogicProlog do
       iex> PrismaticLogicProlog.count(kb, goal)
       2
   """
-  @spec count(knowledge_base(), term(), query_opts()) :: non_neg_integer()
+  @spec count(knowledge_base(), prolog_term(), query_opts()) :: non_neg_integer()
   defdelegate count(kb, goal, opts \\ []), to: QueryEngine
 
   @doc """
@@ -210,7 +210,7 @@ defmodule PrismaticLogicProlog do
       iex> PrismaticLogicProlog.exists?(kb, goal)
       false
   """
-  @spec exists?(knowledge_base(), term(), query_opts()) :: boolean()
+  @spec exists?(knowledge_base(), prolog_term(), query_opts()) :: boolean()
   defdelegate exists?(kb, goal, opts \\ []), to: QueryEngine
 
   @doc """
@@ -227,7 +227,8 @@ defmodule PrismaticLogicProlog do
       iex> solution["X"]
       {:atom, :bob}
   """
-  @spec find_first(knowledge_base(), term(), query_opts()) :: {:ok, substitution()} | :error
+  @spec find_first(knowledge_base(), prolog_term(), query_opts()) ::
+          {:ok, substitution()} | :error
   defdelegate find_first(kb, goal, opts \\ []), to: QueryEngine
 
   @doc """
@@ -245,7 +246,7 @@ defmodule PrismaticLogicProlog do
       iex> length(solutions)
       2
   """
-  @spec find_all(knowledge_base(), term(), query_opts()) :: [substitution()]
+  @spec find_all(knowledge_base(), prolog_term(), query_opts()) :: [substitution()]
   defdelegate find_all(kb, goal, opts \\ []), to: QueryEngine
 
   # Statistics

@@ -155,7 +155,8 @@ defmodule PrismaticLogicProlog.EdgeCases.InfiniteLoopTest do
       # If Y -> X, then trying to unify X with f(X) should fail
       case Unification.unify(y_term, cyclic) do
         {:error, :occurs_check} -> assert true
-        {:ok, _} -> assert true  # May succeed with X -> f(Y), Y -> X (implementation dependent)
+        # May succeed with X -> f(Y), Y -> X (implementation dependent)
+        {:ok, _} -> assert true
         _ -> assert false, "Unexpected unification result"
       end
     end

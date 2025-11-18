@@ -84,6 +84,59 @@ defmodule PrismaticWeb.Billing.Subscription do
     timestamps()
   end
 
+  @type t :: %__MODULE__{
+          id: binary() | nil,
+          tenant_id: binary() | nil,
+          user_id: binary() | nil,
+          customer_id: binary() | nil,
+          stripe_customer_id: String.t() | nil,
+          stripe_subscription_id: String.t() | nil,
+          stripe_price_id: String.t() | nil,
+          stripe_invoice_id: String.t() | nil,
+          tier: String.t() | nil,
+          status: String.t() | nil,
+          billing_interval: String.t() | nil,
+          trial_start: DateTime.t() | nil,
+          trial_end: DateTime.t() | nil,
+          trial_extended_days: integer() | nil,
+          current_period_start: DateTime.t() | nil,
+          current_period_end: DateTime.t() | nil,
+          billing_cycle_anchor: DateTime.t() | nil,
+          cancel_at_period_end: boolean() | nil,
+          canceled_at: DateTime.t() | nil,
+          cancellation_reason: String.t() | nil,
+          cancellation_feedback: map() | nil,
+          default_payment_method_id: String.t() | nil,
+          payment_method_type: String.t() | nil,
+          max_users: integer() | nil,
+          max_investigations: integer() | nil,
+          max_storage_bytes: integer() | nil,
+          api_rate_limit_per_hour: integer() | nil,
+          current_users: integer() | nil,
+          current_investigations: integer() | nil,
+          current_storage_bytes: integer() | nil,
+          current_api_calls_today: integer() | nil,
+          metered_users_total: integer() | nil,
+          metered_storage_gb_months: Decimal.t() | nil,
+          metered_api_calls_total: integer() | nil,
+          last_metered_at: DateTime.t() | nil,
+          amount_cents: integer() | nil,
+          currency: String.t() | nil,
+          discount_percent: Decimal.t() | nil,
+          discount_code: String.t() | nil,
+          tax_percent: Decimal.t() | nil,
+          total_amount_cents: integer() | nil,
+          metadata: map() | nil,
+          settings: map() | nil,
+          created_by_id: binary() | nil,
+          updated_by_id: binary() | nil,
+          tenant: term(),
+          user: term(),
+          customer: term(),
+          inserted_at: NaiveDateTime.t() | nil,
+          updated_at: NaiveDateTime.t() | nil
+        }
+
   @tiers ["starter", "professional", "enterprise"]
   @statuses ["trialing", "active", "past_due", "canceled", "unpaid", "incomplete", "incomplete_expired"]
   @intervals ["monthly", "annual"]
@@ -322,7 +375,7 @@ defmodule PrismaticWeb.Billing.Subscription do
   Returns the number of days remaining in trial.
   Returns 0 if not in trial or trial has expired.
   """
-  @spec trial_days_remaining(term(), term()) :: term()
+  @spec trial_days_remaining(t()) :: integer()
   def trial_days_remaining(%__MODULE__{status: "trialing", trial_end: trial_end}) when not is_nil(trial_end) do
     now = DateTime.utc_now()
 

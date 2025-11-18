@@ -12,6 +12,8 @@ defmodule PrismaticWeb.OsintGraphLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   # Import OSINT context for entity management
@@ -192,7 +194,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     {:noreply, socket}
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("node_selected", %{"node_id" => node_id, "position" => position}, socket) do
     Logger.info("OSINT Graph: Node selected - #{node_id}")
 
@@ -224,7 +226,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     {:noreply, socket}
   end
 
-  @spec handle_event(term(), term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("donut_action", %{"ring" => ring, "action" => action, "node_id" => node_id}, socket) do
     Logger.info("OSINT Graph: Donut action - #{ring}/#{action} on #{node_id}")
 
@@ -267,7 +269,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     {:noreply, socket}
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("zoom_change", %{"zoom" => zoom, "center" => center}, socket) do
     socket =
       socket
@@ -310,7 +312,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     {:noreply, socket}
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("keyboard_shortcut", %{"key" => key, "modifiers" => modifiers}, socket) do
     Logger.info("OSINT Graph: Keyboard shortcut - #{key} with #{inspect(modifiers)}")
 

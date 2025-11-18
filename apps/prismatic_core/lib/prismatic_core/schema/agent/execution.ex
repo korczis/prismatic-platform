@@ -288,7 +288,6 @@ defmodule PrismaticCore.Schema.Agent.Execution do
   def duration_ms(%__MODULE__{started_at: nil}), do: nil
   def duration_ms(%__MODULE__{completed_at: nil}), do: nil
 
-  @spec duration_ms(term(), term()) :: term()
   def duration_ms(%__MODULE__{started_at: started_at, completed_at: completed_at}) do
     DateTime.diff(completed_at, started_at, :millisecond)
   end

@@ -8,6 +8,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
   alias Prismatic.LinkAnalysis.Transform
   alias Prismatic.LinkAnalysis.Types
   alias PrismaticWeb.Security.Authorization
@@ -123,7 +124,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     end
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("expand_slice", %{"id" => id, "type" => type}, socket) do
     socket = assign(socket, :loading, true)
 
@@ -170,7 +171,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     end
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("find_paths", %{"from_id" => from_id, "to_id" => to_id} = params, socket) do
     socket = assign(socket, :loading, true)
 
@@ -205,7 +206,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     end
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("enrich", %{"id" => id, "kind" => kind}, socket) do
     :ok = Authorization.authorize!(socket, :intelligence_write)
     socket = assign(socket, :loading, true)
@@ -292,7 +293,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     {:noreply, assign(socket, :timeline_enabled, timeline_enabled)}
   end
 
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("timeline_update", %{"start" => start_str, "end" => end_str}, socket) do
     with {:ok, start_time} <- parse_datetime(start_str),
          {:ok, end_time} <- parse_datetime(end_str) do
@@ -339,13 +340,12 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     end
   end
 
-  @spec handle_event(term(), term(), term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("telemetry", %{"layout_ms" => ms, "nodes" => n, "edges" => e, "selection" => s}, socket) do
     emit_telemetry(:layout_complete, %{duration: ms}, %{nodes: n, edges: e})
     {:noreply, assign(socket, layout_ms: ms, node_count: n, edge_count: e, selection_count: s)}
   end
 
-  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_error", _params, socket) do
     {:noreply, assign(socket, :error_message, nil)}
   end

@@ -12,6 +12,8 @@ defmodule PrismaticWeb.Billing.PricingLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
@@ -102,7 +104,7 @@ defmodule PrismaticWeb.Billing.PricingLive do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term()) :: term()
+  @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("select_plan", %{"tier" => tier, "interval" => interval}, socket) do
     user = socket.assigns[:current_user]
 
