@@ -13,6 +13,7 @@ case Application.ensure_all_started(:prismatic) do
   {:ok, _apps} ->
     IO.puts("✅ Prismatic application started successfully")
 
+<<<<<<< HEAD
     # Wait for Repo to be fully registered (max 5 seconds)
     # This prevents "Repo not started" errors during test setup
     repo_ready =
@@ -44,6 +45,14 @@ case Application.ensure_all_started(:prismatic) do
       IO.puts("   Tests requiring database access may fail")
     end
 
+=======
+    # Configure Ecto Sandbox for concurrent test isolation
+    if Code.ensure_loaded?(Prismatic.Repo) do
+      Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, :manual)
+      IO.puts("✅ Database sandbox configured for Prismatic.Repo")
+    end
+
+>>>>>>> origin/feat/rc1-siege-G1toG3
   {:error, {app, reason}} ->
     IO.puts("⚠️  Failed to start #{app}: #{inspect(reason)}")
     IO.puts("   Some tests may fail without full application")
@@ -54,6 +63,7 @@ case Registry.start_link(keys: :unique, name: Prismatic.Investigations.Registry)
   {:ok, _} -> IO.puts("✅ Investigations Registry started")
   {:error, {:already_started, _}} -> IO.puts("ℹ️  Investigations Registry already running")
   {:error, reason} -> IO.puts("⚠️  Investigations Registry start failed: #{inspect(reason)}")
+<<<<<<< HEAD
 end
 
 # Start AgentRegistry for NanoPubSub benchmark tests (agent discovery)
@@ -61,6 +71,8 @@ case Registry.start_link(keys: :unique, name: Prismatic.AgentRegistry) do
   {:ok, _} -> IO.puts("✅ AgentRegistry started for NanoPubSub tests")
   {:error, {:already_started, _}} -> IO.puts("ℹ️  AgentRegistry already running")
   {:error, reason} -> IO.puts("⚠️  AgentRegistry start failed: #{inspect(reason)}")
+=======
+>>>>>>> origin/feat/rc1-siege-G1toG3
 end
 
 # Load test support modules

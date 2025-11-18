@@ -209,6 +209,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
   def init(run_id) do
     Logger.info("Starting RunCoordinator for run: #{run_id}")
 
+<<<<<<< HEAD
     started_at = DateTime.utc_now() |> DateTime.truncate(:second)
 
     # Fetch run from database (get_run! will raise if not found)
@@ -268,6 +269,15 @@ defmodule Prismatic.Investigations.RunCoordinator do
         run_id: state.run_id,
         started_at: state.started_at
       }
+=======
+    state = %{
+      run_id: run_id,
+      current_phase: :init,
+      completion_pct: 0,
+      agents_active: [],
+      started_at: DateTime.utc_now(),
+      errors: []
+>>>>>>> origin/feat/rc1-siege-G1toG3
     }
 
     # Initialize MCP blackboard only if health check passed
@@ -374,6 +384,20 @@ defmodule Prismatic.Investigations.RunCoordinator do
     # Convert phases to statuses for state machine validation
     current_status = StateMachine.phase_to_status(state.current_phase)
     target_status = StateMachine.phase_to_status(phase)
+<<<<<<< HEAD
+=======
+
+    case StateMachine.validate_transition(current_status, target_status) do
+      :ok ->
+        # Update storage with new phase (Storage expects phase, not status)
+        {:ok, _run} =
+          Storage.update_run_progress(
+            state.run_id,
+            phase,
+            state.completion_pct,
+            %{agents_active: state.agents_active}
+          )
+>>>>>>> origin/feat/rc1-siege-G1toG3
 
     case StateMachine.validate_transition(current_status, target_status) do
       :ok ->
@@ -497,6 +521,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
   def handle_call(:complete, _from, state) do
     Logger.info("Completing run: #{state.run_id}")
 
+<<<<<<< HEAD
     run = Investigations.get_run!(state.run_id)
 
     {:ok, _run} =
@@ -623,6 +648,8 @@ defmodule Prismatic.Investigations.RunCoordinator do
   def handle_info(:auto_advance_phase, state) do
     Logger.info("Auto-advancing to first phase for run: #{state.run_id}")
 
+=======
+>>>>>>> origin/feat/rc1-siege-G1toG3
     # Transition to OSINT collection phase
     send(self(), {:execute_phase, :osint_collection})
 
@@ -631,6 +658,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
   @impl true
   def handle_info({:execute_phase, phase}, state) do
+<<<<<<< HEAD
     Logger.info("Executing phase #{phase} (async) for run: #{state.run_id}")
 
     # Use synchronous handle_call internally
@@ -648,6 +676,34 @@ defmodule Prismatic.Investigations.RunCoordinator do
         }
 
         {:noreply, %{new_state | errors: [error | new_state.errors]}}
+=======
+    Logger.info("Executing phase #{phase} for run: #{state.run_id}")
+
+    # Convert phases to statuses for state machine validation
+    current_status = StateMachine.phase_to_status(state.current_phase)
+    target_status = StateMachine.phase_to_status(phase)
+
+    case StateMachine.validate_transition(current_status, target_status) do
+      :ok ->
+        # Update storage with new phase (Storage expects phase, not status)
+        {:ok, _run} =
+          Storage.update_run_progress(
+            state.run_id,
+            phase,
+            state.completion_pct,
+            %{agents_active: state.agents_active}
+          )
+
+        new_state = %{state | current_phase: phase}
+        {:noreply, new_state}
+
+      {:error, reason} ->
+        Logger.error(
+          "Invalid phase transition #{current_status} -> #{target_status}: #{inspect(reason)}"
+        )
+
+        {:noreply, %{state | errors: [%{phase: phase, reason: reason} | state.errors]}}
+>>>>>>> origin/feat/rc1-siege-G1toG3
     end
   end
 
