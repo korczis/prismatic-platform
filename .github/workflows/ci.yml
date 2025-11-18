@@ -13,6 +13,13 @@ on:
     # Run on ALL pull requests regardless of target branch
   workflow_dispatch:
 
+# Explicit permissions for security best practices
+permissions:
+  contents: read       # Read repository contents
+  pull-requests: write # Comment on pull requests
+  checks: write        # Create check runs
+  packages: write      # Push to GitHub Container Registry
+
 env:
   MIX_ENV: test
   ELIXIR_VERSION: '1.19'
