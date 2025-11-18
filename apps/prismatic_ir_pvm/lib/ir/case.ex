@@ -39,27 +39,125 @@ defmodule IR.Case do
     :outputs
   ]
 
-  @type t :: %__MODULE__{
-          case_id: String.t(),
-          version: String.t(),
-          created_at: DateTime.t(),
-          pilot_scenario: String.t(),
-          metadata: metadata(),
-          nodes: [IR.Node.t()],
-          edges: [IR.Edge.t()],
-          outputs: [output_ref()]
-        }
+  # === Type Specifications ===
 
+  @typedoc """
+  Unique case identifier.
+
+  Format: `"ir-case-YYYY-MM-DD-<sequence>"`
+
+  Examples:
+  - `"ir-case-2025-11-14-0001"`
+  - `"ir-case-2025-11-15-0042"`
+
+  Constraints:
+  - Must be unique across all cases
+  - Recommended to include date for traceability
+  - Used for case correlation and audit trails
+  """
+  @type case_id :: String.t()
+
+  @typedoc """
+  Semantic version for case schema.
+
+  Format: `"<major>.<minor>.<patch>"`
+
+  Examples:
+  - `"1.0.0"` - Initial version
+  - `"1.1.0"` - Added new nodes
+  - `"2.0.0"` - Breaking changes to DAG structure
+
+  Constraints:
+  - Must follow semantic versioning (semver)
+  - Major version bump for breaking changes
+  - Minor version bump for backward-compatible additions
+  - Patch version bump for bug fixes
+  """
+  @type version :: String.t()
+
+  @typedoc """
+  Pilot scenario identifier.
+
+  Examples:
+  - `"e2e_osint_investigation_v1"`
+  - `"email_breach_analysis"`
+  - `"risk_assessment_pipeline"`
+
+  Constraints:
+  - Must be non-empty string
+  - Identifies the use case or pilot scenario
+  - Used for scenario grouping and analytics
+  """
+  @type pilot_scenario :: String.t()
+
+  @typedoc """
+  Case metadata for provenance and categorization.
+
+  Fields:
+  - `author` - Origin: `:llm` (AI-generated) or `:human` (manually crafted)
+  - `source` - Source identifier (agent name, user ID, etc.)
+  - `tags` - Categorization tags for discovery and filtering
+
+  Constraints:
+  - `author` must be :llm or :human
+  - `source` must be non-empty string
+  - `tags` should be non-empty for discoverability
+  """
   @type metadata :: %{
           author: :llm | :human,
           source: String.t(),
           tags: [String.t()]
         }
 
+  @typedoc """
+  Output reference for case-level outputs.
+
+  Fields:
+  - `from` - Source node ID producing the artifact
+  - `artifact` - Artifact name from source node
+  - `as` - Exported name for case output (alias)
+
+  Examples:
+  - `%{from: "n10_final_report", artifact: "report_json", as: "investigation_result"}`
+  - `%{from: "n8_risk_score", artifact: "risk_score", as: "final_risk_score"}`
+
+  Constraints:
+  - `from` must reference existing node
+  - `artifact` must exist in source node's outputs
+  - `as` must be unique across case outputs
+  - Case outputs expose internal artifacts to external consumers
+  """
   @type output_ref :: %{
           from: String.t(),
           artifact: String.t(),
           as: String.t()
+        }
+
+  @typedoc """
+  Complete IR Case specification.
+
+  An IR Case defines a complete execution plan as a declarative DAG.
+  It is a pure data structure describing WHAT should happen, not HOW.
+
+  Validation requirements:
+  - All node IDs unique
+  - All edges reference existing nodes
+  - No self-loops in edges
+  - Graph is acyclic (DAG property)
+  - All artifacts flow correctly (outputs -> inputs)
+  - All outputs reference existing node artifacts
+  - All constraints are reasonable
+  - See IR.Validator for comprehensive validation
+  """
+  @type t :: %__MODULE__{
+          case_id: case_id(),
+          version: version(),
+          created_at: DateTime.t(),
+          pilot_scenario: pilot_scenario(),
+          metadata: metadata(),
+          nodes: [IR.Node.t()],
+          edges: [IR.Edge.t()],
+          outputs: [output_ref()]
         }
 
   @doc """

@@ -35,14 +35,85 @@ defmodule IR.Edge do
   @enforce_keys [:from, :to, :artifacts, :kind]
   defstruct [:from, :to, :artifacts, :kind, :conditions]
 
+  # === Type Specifications ===
+
+  @typedoc """
+  Edge kind determines data flow semantics.
+
+  - `:data` - Dataflow edge (artifacts flow from source to destination)
+  - `:control` - Control-flow edge (sequencing only, no artifacts)
+
+  Constraints:
+  - Data edges must have non-empty artifacts list
+  - Control edges may have empty artifacts (pure sequencing)
+  """
   @type kind :: :data | :control
 
+  @typedoc """
+  Source node ID (producer).
+
+  Constraints:
+  - Must reference existing node in case
+  - Must not equal `to` (no self-loops)
+  - Must be valid node_id format
+  """
+  @type from_node_id :: String.t()
+
+  @typedoc """
+  Destination node ID (consumer).
+
+  Constraints:
+  - Must reference existing node in case
+  - Must not equal `from` (no self-loops)
+  - Must be valid node_id format
+  """
+  @type to_node_id :: String.t()
+
+  @typedoc """
+  List of artifact names flowing through edge.
+
+  Constraints:
+  - For :data edges, must be non-empty
+  - For :control edges, may be empty
+  - All artifacts must exist in source node's outputs
+  - All artifacts must be declared in destination node's inputs
+  """
+  @type artifact_list :: [String.t()]
+
+  @typedoc """
+  Optional conditions for conditional edges.
+
+  Examples:
+  - `["report_saved_successfully"]`
+  - `["risk_score > 0.7", "email_verified"]`
+
+  Constraints:
+  - Each condition is a boolean expression string
+  - Evaluated at runtime before edge traversal
+  - If nil or empty, edge is unconditional
+  - All conditions must evaluate to true for edge activation
+  """
+  @type condition_list :: [String.t()] | nil
+
+  @typedoc """
+  Complete IR Edge specification.
+
+  An Edge represents a dependency and data flow between two nodes.
+  See module documentation for detailed semantics.
+
+  Invariants (enforced by validator):
+  1. No self-loops: `from != to`
+  2. Valid endpoints: Both `from` and `to` exist in case
+  3. Artifact existence: All artifacts exist in source node outputs
+  4. Input declaration: All artifacts declared in destination node inputs
+  5. Acyclicity: No cycles in transitive closure
+  """
   @type t :: %__MODULE__{
-          from: String.t(),
-          to: String.t(),
-          artifacts: [String.t()],
+          from: from_node_id(),
+          to: to_node_id(),
+          artifacts: artifact_list(),
           kind: kind(),
-          conditions: [String.t()] | nil
+          conditions: condition_list()
         }
 
   @doc """

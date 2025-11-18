@@ -35,7 +35,8 @@ defmodule Mix.Tasks.Quality.Gates do
   13. **Dialyzer Analysis** - Static type analysis
   14. **Typespec Coverage** - All public functions have @spec
   15. **Lean4 Adapter Quality** - Typespec coverage, tests, doctests
-  16. **Test Suite** - All tests passing
+  16. **IR Linting** - IR style and correctness checks
+  17. **Test Suite** - All tests passing
 
   ## Exit Codes
 
@@ -89,6 +90,7 @@ defmodule Mix.Tasks.Quality.Gates do
       dialyzer: run_gate("Dialyzer Analysis", &check_dialyzer/0, opts),
       typespec_coverage: run_gate("Typespec Coverage", &check_typespec_coverage/0, opts),
       lean4_adapter: run_gate("Lean4 Adapter Quality", &check_lean4_adapter/0, opts),
+      ir_linting: run_gate("IR Linting", &check_ir_linting/0, opts),
       tests: if(opts[:skip_tests], do: %{status: :skipped}, else: run_gate("Test Suite", &check_tests/0, opts))
     }
 
@@ -519,6 +521,80 @@ defmodule Mix.Tasks.Quality.Gates do
     end
   end
 
+  defp check_ir_linting do
+    Mix.shell().info("   Running IR linter...")
+
+    # Check if IR files exist
+    ir_files = Path.wildcard("apps/prismatic_ir_pvm/priv/cases/**/*.json")
+
+    if ir_files == [] do
+      # No IR files to lint - skip check
+      {:pass, %{ir_files: 0, issues: 0, message: "No IR files found to lint"}}
+    else
+      # Run IR linter via Mix task
+      result = Mix.Shell.cmd("mix ir.lint --format json --quiet 2>&1", stderr_to_stdout: true)
+
+      case result do
+        {output, 0} ->
+          # No issues found
+          {:pass, %{ir_files: length(ir_files), issues: 0}}
+
+        {output, 1} ->
+          # Warnings found
+          case parse_ir_lint_json(output) do
+            {:ok, summary} ->
+              {:warning, %{
+                ir_files: length(ir_files),
+                issues: summary["total"],
+                errors: summary["errors"],
+                warnings: summary["warnings"],
+                message: "IR linting found #{summary["warnings"]} warnings"
+              }}
+
+            {:error, _} ->
+              {:warning, %{ir_files: length(ir_files), message: "IR linting found warnings"}}
+          end
+
+        {output, 2} ->
+          # Errors found
+          case parse_ir_lint_json(output) do
+            {:ok, summary} ->
+              {:fail, %{
+                ir_files: length(ir_files),
+                issues: summary["total"],
+                errors: summary["errors"],
+                warnings: summary["warnings"],
+                message: "IR linting found #{summary["errors"]} errors"
+              }}
+
+            {:error, _} ->
+              {:fail, %{ir_files: length(ir_files), message: "IR linting found errors"}}
+          end
+
+        {output, _} ->
+          # Linter execution failed
+          {:fail, %{ir_files: length(ir_files), message: "IR linter execution failed", output: output}}
+      end
+    end
+  end
+
+  defp parse_ir_lint_json(output) do
+    try do
+      # Find JSON in output (skip any leading text)
+      json_start = String.index(output, "{")
+
+      if json_start do
+        json_str = String.slice(output, json_start..-1//1)
+        result = Jason.decode!(json_str)
+        {:ok, result["summary"]}
+      else
+        {:error, :no_json}
+      end
+    rescue
+      _ -> {:error, :invalid_json}
+    end
+  end
+
   # ===========================================================================
   # Helper Functions
   # ===========================================================================
@@ -763,7 +839,7 @@ defmodule Mix.Tasks.Quality.Gates do
   defp calculate_quality_score(results) do
     # Base score: 100
     # Deductions:
-    # - Critical violations (memory_safety, compilation, dialyzer, typespec_coverage, lean4_adapter): -20 each
+    # - Critical violations (memory_safety, compilation, dialyzer, typespec_coverage, lean4_adapter, ir_linting): -20 each
     # - High violations (timing_patterns, credo): -10 each
     # - Medium violations (todo_triage, formatting): -5 each
     # - Low violations (tests): -3
@@ -781,6 +857,7 @@ defmodule Mix.Tasks.Quality.Gates do
           {:dialyzer, :fail} -> acc + 20
           {:typespec_coverage, :fail} -> acc + 20
           {:lean4_adapter, :fail} -> acc + 20
+          {:ir_linting, :fail} -> acc + 10  # High severity for IR violations
           # Credo: Critical violations (Custom P0, Warnings)
           {:credo_custom, :fail} -> acc + 15
           {:credo_warnings, :fail} -> acc + 15
@@ -798,7 +875,7 @@ defmodule Mix.Tasks.Quality.Gates do
           {:formatting, :fail} -> acc + 5
           # Low violations
           {:tests, :fail} -> acc + 3
-          # Warnings (including Dialyzer timeouts, low typespec coverage, and lean4_adapter warnings)
+          # Warnings (including Dialyzer timeouts, low typespec coverage, lean4_adapter warnings, and ir_linting warnings)
           {_, :warning} -> acc + 2
           # Pass, track, or skipped (including disabled guard_functions)
           _ -> acc
@@ -958,6 +1035,7 @@ defmodule Mix.Tasks.Quality.Gates do
       :dialyzer,
       :typespec_coverage,
       :lean4_adapter,
+      :ir_linting,        # IR linting violations (high severity)
       :credo_custom,      # Custom P0 checks (zero tolerance)
       :credo_warnings     # Warning-level Credo violations
     ]
