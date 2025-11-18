@@ -64,6 +64,7 @@ defmodule PrismaticWeb.Components.DataTables do
   attr :actions, :list, default: []
   attr :class, :string, default: ""
 
+  @spec data_table(term()) :: term()
   def data_table(assigns) do
     ~H"""
     <div class={[
@@ -238,6 +239,7 @@ defmodule PrismaticWeb.Components.DataTables do
   attr :title, :string, default: nil
   attr :class, :string, default: ""
 
+  @spec simple_table(term()) :: term()
   def simple_table(assigns) do
     ~H"""
     <div class={[
@@ -285,6 +287,7 @@ defmodule PrismaticWeb.Components.DataTables do
   attr :stats, :list, required: true
   attr :title, :string, default: "Statistics"
 
+  @spec stats_table(term()) :: term()
   def stats_table(assigns) do
     ~H"""
     <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">

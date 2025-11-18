@@ -9,6 +9,7 @@ defmodule Prismatic.Performance.Patterns.ScheduledExecution do
 
   **Blocking Polling Pattern**:
   ```elixir
+  @spec poll_until_ready() :: term()
   def poll_until_ready do
     if ready?() do
       :ok
@@ -24,6 +25,7 @@ defmodule Prismatic.Performance.Patterns.ScheduledExecution do
 
   **Scheduled Execution Pattern**:
   ```elixir
+  @spec schedule_check() :: term()
   def schedule_check do
     Process.send_after(self(), :check_ready, 1000)
   end
@@ -49,10 +51,12 @@ defmodule Prismatic.Performance.Patterns.ScheduledExecution do
         use GenServer
         alias Prismatic.Performance.Patterns.ScheduledExecution
 
+        @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
         def start_link(opts) do
           GenServer.start_link(__MODULE__, opts, name: __MODULE__)
         end
 
+        @spec schedule_work(term(), term()) :: term()
         def schedule_work(work_fn, delay_ms) do
           GenServer.cast(__MODULE__, {:schedule, work_fn, delay_ms})
         end
@@ -138,10 +142,12 @@ defmodule Prismatic.Performance.Patterns.ScheduledExecution do
         use GenServer
         alias Prismatic.Performance.Patterns.ScheduledExecution
 
+        @spec schedule_task(term(), term(), term()) :: term()
         def schedule_task(task_id, work_fn, delay) do
           GenServer.cast(__MODULE__, {:schedule, task_id, work_fn, delay})
         end
 
+        @spec cancel_task(term()) :: term()
         def cancel_task(task_id) do
           GenServer.cast(__MODULE__, {:cancel, task_id})
         end
@@ -176,10 +182,12 @@ defmodule Prismatic.Performance.Patterns.ScheduledExecution do
         use GenServer
         alias Prismatic.Performance.Patterns.ScheduledExecution
 
+        @spec start_periodic(term()) :: {:ok, pid()} | {:error, term()}
         def start_periodic(interval_ms) do
           GenServer.cast(__MODULE__, {:start_periodic, interval_ms})
         end
 
+        @spec stop_periodic() :: :ok
         def stop_periodic do
           GenServer.cast(__MODULE__, :stop_periodic)
         end
@@ -397,6 +405,7 @@ defmodule Prismatic.Performance.Patterns.ScheduledExecution do
   """
   @spec retry_with_receive((-> term()), delay(), keyword()) ::
           {:ok, term()} | {:error, term()}
+  @spec retry_with_receive(term(), term(), term()) :: term()
   def retry_with_receive(operation, delay_ms, opts \\ []) do
     cancel_message = Keyword.get(opts, :cancel_message, :cancel_retry)
     max_retries = Keyword.get(opts, :max_retries, 3)

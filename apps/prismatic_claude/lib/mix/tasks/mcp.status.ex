@@ -31,6 +31,7 @@ defmodule Mix.Tasks.Mcp.Status do
   @shortdoc "Show MCP server status"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Mix.Task.run("app.start")
 

@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLive do
   # 5 seconds
   @update_interval 5_000
 
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Process.send_after(self(), :update_metrics, @update_interval)
@@ -176,6 +177,7 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLive do
   end
 
   # Helper functions for template
+  @spec avg_response_time(term()) :: term()
   def avg_response_time(route_metrics) do
     if length(route_metrics) > 0 do
       total = Enum.sum(Enum.map(route_metrics, & &1.avg_response_time))
@@ -185,6 +187,7 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLive do
     end
   end
 
+  @spec calculate_overall_error_rate(term()) :: term()
   def calculate_overall_error_rate(route_metrics) do
     total_requests = Enum.sum(Enum.map(route_metrics, & &1.total_requests))
     total_errors = Enum.sum(Enum.map(route_metrics, & &1.error_count))
@@ -196,6 +199,7 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLive do
     end
   end
 
+  @spec format_uptime(term()) :: term()
   def format_uptime(uptime_seconds) do
     hours = div(uptime_seconds, 3600)
     minutes = div(rem(uptime_seconds, 3600), 60)

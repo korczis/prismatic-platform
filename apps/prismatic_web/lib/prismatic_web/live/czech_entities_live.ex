@@ -28,6 +28,7 @@ defmodule PrismaticWeb.CzechEntitiesLive do
   @per_page 20
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -44,6 +45,7 @@ defmodule PrismaticWeb.CzechEntitiesLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     query = params["q"] || ""
     type = String.to_atom(params["type"] || "all")
@@ -58,16 +60,19 @@ defmodule PrismaticWeb.CzechEntitiesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     {:noreply, push_patch(socket, to: ~p"/czech-entities?q=#{query}&type=#{socket.assigns.selected_type}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_type", %{"type" => type}, socket) do
     {:noreply, push_patch(socket, to: ~p"/czech-entities?q=#{socket.assigns.search_query}&type=#{type}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("view_entity", %{"id" => id}, socket) do
     case Repo.get(Evidence, id) do
       nil ->
@@ -79,11 +84,13 @@ defmodule PrismaticWeb.CzechEntitiesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("close_detail", _params, socket) do
     {:noreply, assign(socket, :selected_entity, nil)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("next_page", _params, socket) do
     next_page = socket.assigns.page + 1
 
@@ -94,6 +101,7 @@ defmodule PrismaticWeb.CzechEntitiesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("prev_page", _params, socket) do
     prev_page = max(1, socket.assigns.page - 1)
 

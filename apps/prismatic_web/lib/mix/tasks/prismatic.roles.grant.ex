@@ -15,6 +15,7 @@ defmodule Mix.Tasks.Prismatic.Roles.Grant do
   alias PrismaticWeb.Repo
 
   @impl Mix.Task
+  @spec run(term(), term()) :: term()
   def run([email, role_name]) do
     Mix.Task.run("app.start")
 
@@ -28,6 +29,7 @@ defmodule Mix.Tasks.Prismatic.Roles.Grant do
     Mix.shell().info("Role #{role_name} granted to #{email}")
   end
 
+  @spec run(term()) :: term()
   def run(_) do
     Mix.shell().error("Usage: mix prismatic.roles.grant <email> <role_name>")
   end

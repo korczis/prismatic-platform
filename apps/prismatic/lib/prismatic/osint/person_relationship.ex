@@ -29,6 +29,7 @@ defmodule Prismatic.OSINT.PersonRelationship do
     timestamps(type: :utc_datetime)
   end
 
+  @spec changeset(term(), term()) :: term()
   def changeset(relationship, attrs) do
     relationship
     |> cast(attrs, [

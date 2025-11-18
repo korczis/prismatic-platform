@@ -261,6 +261,7 @@ defmodule Prismatic.Societies.InteractionLayer do
   """
   @spec get_direct_message_history(String.t(), String.t(), keyword()) ::
           {:ok, [message()]} | {:error, term()}
+  @spec get_direct_message_history(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_direct_message_history(agent1_id, agent2_id, opts \\ []) do
     limit = Keyword.get(opts, :limit, 100)
 
@@ -364,6 +365,7 @@ defmodule Prismatic.Societies.InteractionLayer do
   @spec parse_irc_command(String.t()) ::
           {:ok, :society | :direct | :system, String.t(), String.t()}
           | {:error, :invalid_format}
+  @spec parse_irc_command(term()) :: term()
   def parse_irc_command(text) do
     cond do
       String.starts_with?(text, "#") ->

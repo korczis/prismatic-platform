@@ -59,6 +59,7 @@ defmodule PrismaticWeb.MirrorChannel do
   @doc """
   Join mirror channel with optional chaos parameters.
   """
+  @spec join(term(), term(), term()) :: term()
   def join("mirror:" <> session_id, params, socket) do
     Logger.info("Mirror: Channel join (session=#{session_id})")
 
@@ -107,6 +108,7 @@ defmodule PrismaticWeb.MirrorChannel do
 
   Mirrors the message back with metadata and applies chaos engineering.
   """
+  @spec handle_in(term(), term(), term()) :: term()
   def handle_in("echo", payload, socket) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -169,6 +171,7 @@ defmodule PrismaticWeb.MirrorChannel do
     end
   end
 
+  @spec handle_in(term(), term(), term()) :: term()
   def handle_in("stats", _payload, socket) do
     current_time = System.monotonic_time(:millisecond)
 

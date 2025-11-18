@@ -67,6 +67,7 @@ defmodule PrismaticCrawler.TokenBucketRateLimiter do
   """
   @spec start_limiter(registry_name(), limiter_config()) ::
     {:ok, pid()} | {:error, term()}
+  @spec start_limiter(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_limiter(registry, config) do
     GenServer.start_link(__MODULE__, {registry, config},
       name: via_tuple(registry))
@@ -97,6 +98,7 @@ defmodule PrismaticCrawler.TokenBucketRateLimiter do
   """
   @spec acquire_token_with_timeout(registry_name(), non_neg_integer()) ::
     :ok | {:error, :timeout}
+  @spec acquire_token_with_timeout(term(), term()) :: term()
   def acquire_token_with_timeout(registry, timeout_ms) do
     case GenServer.whereis(via_tuple(registry)) do
       nil ->

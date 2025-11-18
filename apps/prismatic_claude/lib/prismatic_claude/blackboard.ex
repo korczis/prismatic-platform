@@ -153,6 +153,7 @@ defmodule PrismaticClaude.Blackboard do
   @doc """
   Records a nutrient entry when TaskContext is absorbed by the organism.
   """
+  @spec record_nutrient_entry(term()) :: term()
   def record_nutrient_entry(%TaskContext{} = context) do
     entry = %{
       uuid: context.uuid,
@@ -181,6 +182,7 @@ defmodule PrismaticClaude.Blackboard do
   @doc """
   Records an MCP routing decision for learning and pattern analysis.
   """
+  @spec record_routing_decision(term(), term()) :: term()
   def record_routing_decision(%TaskContext{} = context, routing_plan) do
     entry = %{
       uuid: context.uuid,
@@ -215,6 +217,7 @@ defmodule PrismaticClaude.Blackboard do
   @doc """
   Records agent processing trace for behavior analysis.
   """
+  @spec record_agent_trace(term(), term(), term(), term(), term()) :: term()
   def record_agent_trace(task_uuid, agent_id, stage, duration_ms, metadata \\ %{}) do
     entry = %{
       uuid: "trace_#{task_uuid}_#{agent_id}_#{stage}",
@@ -250,6 +253,7 @@ defmodule PrismaticClaude.Blackboard do
   @doc """
   Records response archive for quality and pattern analysis.
   """
+  @spec record_response_archive(term(), term(), term()) :: term()
   def record_response_archive(task_uuid, response, quality_score \\ nil) do
     entry = %{
       uuid: "response_#{task_uuid}",
@@ -288,6 +292,7 @@ defmodule PrismaticClaude.Blackboard do
   @doc """
   Records Mendel evolution log for genetic memory.
   """
+  @spec record_evolution_log(term(), term(), term(), term()) :: term()
   def record_evolution_log(cycle_number, mutations, selections, fitness_scores) do
     entry = %{
       uuid: "evolution_#{cycle_number}",
@@ -324,6 +329,7 @@ defmodule PrismaticClaude.Blackboard do
   @doc """
   Records pattern emergence - when the organism discovers new behaviors.
   """
+  @spec record_pattern_emergence(term(), term(), term()) :: term()
   def record_pattern_emergence(pattern_type, pattern_data, confidence \\ 0.5) do
     uuid = "pattern_#{:crypto.hash(:sha256, inspect(pattern_data)) |> Base.encode16(case: :lower) |> String.slice(0, 8)}"
 
@@ -350,6 +356,7 @@ defmodule PrismaticClaude.Blackboard do
   @doc """
   Records system vitals for organism health monitoring.
   """
+  @spec record_system_vitals(term()) :: term()
   def record_system_vitals(vitals) do
     entry = %{
       uuid: "vitals_#{DateTime.utc_now() |> DateTime.to_unix()}",
@@ -377,6 +384,7 @@ defmodule PrismaticClaude.Blackboard do
   @doc """
   Retrieves memories by type and time range.
   """
+  @spec get_memories(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_memories(type, time_range \\ :all) do
     # Search across all memory temperatures
     hot_memories = search_table(@hot_memory, type, time_range)
@@ -395,6 +403,7 @@ defmodule PrismaticClaude.Blackboard do
   @doc """
   Searches for patterns in organism memory.
   """
+  @spec search_patterns(term(), term()) :: term()
   def search_patterns(pattern_type, filters \\ %{}) do
     :ets.lookup(@patterns, pattern_type)
     |> Enum.map(&elem(&1, 1))
@@ -404,6 +413,7 @@ defmodule PrismaticClaude.Blackboard do
   @doc """
   Gets current memory status and health metrics.
   """
+  @spec get_memory_status() :: {:ok, term()} | {:error, term()}
   def get_memory_status do
     GenServer.call(__MODULE__, {:get_memory_status})
   end
@@ -423,6 +433,7 @@ defmodule PrismaticClaude.Blackboard do
         utilization: %{...}
       }
   """
+  @spec health_check() :: term()
   def health_check do
     get_memory_status()
   end
@@ -430,6 +441,7 @@ defmodule PrismaticClaude.Blackboard do
   @doc """
   Analyzes patterns and provides insights.
   """
+  @spec get_pattern_analysis() :: {:ok, term()} | {:error, term()}
   def get_pattern_analysis do
     GenServer.call(__MODULE__, {:get_pattern_analysis})
   end
@@ -437,6 +449,7 @@ defmodule PrismaticClaude.Blackboard do
   @doc """
   Triggers memory replay - reconstructs patterns from memory traces.
   """
+  @spec replay_memory_pattern(term(), term()) :: term()
   def replay_memory_pattern(pattern_type, time_range \\ :last_24h) do
     patterns = search_patterns(pattern_type)
     memories = get_memories(pattern_type, time_range)

@@ -150,6 +150,7 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
   @doc """
   Coordinate a task using optimal provider selection
   """
+  @spec coordinate_task(term()) :: term()
   def coordinate_task(task_spec) do
     GenServer.call(__MODULE__, {:coordinate_task, task_spec})
   end
@@ -157,6 +158,7 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
   @doc """
   Get current coordination state across all providers
   """
+  @spec get_coordination_state() :: {:ok, term()} | {:error, term()}
   def get_coordination_state do
     GenServer.call(__MODULE__, {:query_coordination_state})
   end
@@ -164,6 +166,7 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
   @doc """
   Register a generic coordination tool that works with any provider
   """
+  @spec register_coordination_tool(term()) :: term()
   def register_coordination_tool(tool_spec) do
     # Log tool registration (actual MCP tool registration happens via HTTP API)
     Logger.info("Registered generic coordination tool: #{tool_spec.name}")

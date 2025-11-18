@@ -14,6 +14,7 @@ defmodule Mix.Tasks.Prismatic.Audit.Export do
   alias PrismaticWeb.Repo
 
   @impl Mix.Task
+  @spec run(term(), term()) :: term()
   def run([format, file_path]) do
     Mix.Task.run("app.start")
 
@@ -29,6 +30,7 @@ defmodule Mix.Tasks.Prismatic.Audit.Export do
     Mix.shell().info("Exported #{length(events)} events to #{file_path}")
   end
 
+  @spec run(term()) :: term()
   def run(_) do
     Mix.shell().error("Usage: mix prismatic.audit.export <format> <file_path>")
   end

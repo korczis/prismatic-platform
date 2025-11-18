@@ -57,6 +57,7 @@ defmodule Prismatic.Accounts.UserToken do
   to store additional data, such as the device used for logging in.
   For simplicity, we will simply store the user ID in the token.
   """
+  @spec build_session_token(term()) :: term()
   def build_session_token(user) do
     token = :crypto.strong_rand_bytes(@rand_size)
     {token, %UserToken{token: token, context: "session", user_id: user.id}}
@@ -70,6 +71,7 @@ defmodule Prismatic.Accounts.UserToken do
   The token is valid if it matches the value in the database and it has
   not expired (based on the @session_validity_in_days).
   """
+  @spec verify_session_token_query(term()) :: term()
   def verify_session_token_query(token) do
     query =
       from token in token_and_context_query(token, "session"),
@@ -93,6 +95,7 @@ defmodule Prismatic.Accounts.UserToken do
   Users can easily adapt the existing code to provide other types of delivery
   methods, for example, by phone numbers.
   """
+  @spec build_email_token(term(), term()) :: term()
   def build_email_token(user, context) do
     build_hashed_token(user, context, user.email)
   end
@@ -123,6 +126,7 @@ defmodule Prismatic.Accounts.UserToken do
   for resetting the password. For verifying requests to change the email,
   see `verify_change_email_token_query/2`.
   """
+  @spec verify_email_token_query(term(), term()) :: term()
   def verify_email_token_query(token, context) do
     case Base.url_decode64(token, padding: false) do
       {:ok, decoded_token} ->
@@ -158,6 +162,7 @@ defmodule Prismatic.Accounts.UserToken do
   The given token is valid if it matches its hashed counterpart in the
   database and if it has not expired (based on the @change_email_validity_in_days).
   """
+  @spec verify_change_email_token_query(term(), term()) :: term()
   def verify_change_email_token_query(token, context) do
     case Base.url_decode64(token, padding: false) do
       {:ok, decoded_token} ->
@@ -177,6 +182,7 @@ defmodule Prismatic.Accounts.UserToken do
   @doc """
   Returns the token struct for the given token value and context.
   """
+  @spec token_and_context_query(term(), term()) :: term()
   def token_and_context_query(token, context) do
     from UserToken, where: [token: ^token, context: ^context]
   end
@@ -184,10 +190,12 @@ defmodule Prismatic.Accounts.UserToken do
   @doc """
   Gets all tokens for the given user for the given contexts.
   """
+  @spec user_and_contexts_query(term(), term()) :: term()
   def user_and_contexts_query(user, :all) do
     from t in UserToken, where: t.user_id == ^user.id
   end
 
+  @spec user_and_contexts_query(term(), term()) :: term()
   def user_and_contexts_query(user, [_ | _] = contexts) do
     from t in UserToken, where: t.user_id == ^user.id and t.context in ^contexts
   end

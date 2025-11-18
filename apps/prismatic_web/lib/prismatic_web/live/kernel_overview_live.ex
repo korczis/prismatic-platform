@@ -22,6 +22,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
   @update_interval 5_000
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to periodic updates
@@ -44,6 +45,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <.kernel_layout current_tab="overview" page_title="Kernel Overview">
@@ -254,6 +256,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reload_metrics", _params, socket) do
     {:noreply, load_metrics(socket)}
   end

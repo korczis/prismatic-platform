@@ -9,6 +9,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Load initial graph data
     graph_data = load_graph_data()
@@ -28,12 +29,14 @@ defmodule PrismaticWeb.OSINT.GraphLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("node_clicked", %{"id" => node_id}, socket) do
     node = find_node(socket.assigns.graph_data, node_id)
     {:noreply, assign(socket, :selected_node, node)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_changed", %{"type" => filter_type}, socket) do
     filtered_data = filter_graph_data(socket.assigns.graph_data, filter_type)
 
@@ -47,23 +50,27 @@ defmodule PrismaticWeb.OSINT.GraphLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("layout_changed", %{"layout" => layout_type}, socket) do
     {:noreply, assign(socket, :layout_type, layout_type)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("zoom_in", _params, socket) do
     new_zoom = min(socket.assigns.zoom_level + 0.2, 3.0)
     {:noreply, assign(socket, :zoom_level, new_zoom)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("zoom_out", _params, socket) do
     new_zoom = max(socket.assigns.zoom_level - 0.2, 0.5)
     {:noreply, assign(socket, :zoom_level, new_zoom)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reset_graph", _params, socket) do
     socket =
       socket
@@ -76,6 +83,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="space-y-6">

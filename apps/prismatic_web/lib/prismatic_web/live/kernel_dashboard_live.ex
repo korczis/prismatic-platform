@@ -16,6 +16,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
   alias PrismaticKernel.Operations.Manager
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to kernel health and operations updates (with fallback)
@@ -46,6 +47,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
@@ -80,6 +82,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("heal_system", _params, socket) do
     case Manager.start_operation(%{
            operation_type: "heal",
@@ -105,6 +108,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_mode", %{"mode" => mode}, socket) do
     mode_atom = String.to_existing_atom(mode)
 
@@ -129,11 +133,13 @@ defmodule PrismaticWeb.KernelDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("emergency_stop", _params, socket) do
     {:noreply, put_flash(socket, :info, "Emergency stop triggered - all kernel operations halted")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_diagnostics", _params, socket) do
     case Monitor.run_health_check() do
       {:ok, _result} ->
@@ -154,6 +160,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("dismiss_alert", %{"alert_id" => alert_id}, socket) do
     updated_alerts = Enum.reject(socket.assigns.alerts, &(&1.id == alert_id))
 
@@ -333,6 +340,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

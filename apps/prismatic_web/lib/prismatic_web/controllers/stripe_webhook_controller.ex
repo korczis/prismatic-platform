@@ -26,6 +26,7 @@ defmodule PrismaticWeb.StripeWebhookController do
 
   Verifies signature, processes event, and returns appropriate response.
   """
+  @spec handle_webhook(term(), term()) :: term()
   def handle_webhook(conn, _params) do
     # Get raw body (needed for signature verification)
     {:ok, raw_body, _conn} = Plug.Conn.read_body(conn)

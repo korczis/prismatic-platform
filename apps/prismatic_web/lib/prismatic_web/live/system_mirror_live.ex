@@ -8,6 +8,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "system:*")
@@ -30,14 +31,17 @@ defmodule PrismaticWeb.SystemMirrorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_auto_refresh", _params, socket) do
     {:noreply, assign(socket, :auto_refresh, !socket.assigns.auto_refresh)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_now", _params, socket) do
     socket = load_system_data(socket)
     {:noreply, put_flash(socket, :info, "System data refreshed")}
@@ -58,6 +62,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

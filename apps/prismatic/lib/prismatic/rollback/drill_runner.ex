@@ -39,6 +39,7 @@ defmodule Prismatic.Rollback.DrillRunner do
       setup_duration_ms: integer()
     }
   """
+  @spec setup_scenario(term()) :: term()
   def setup_scenario(scenario) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -94,6 +95,7 @@ defmodule Prismatic.Rollback.DrillRunner do
       failure_duration_ms: integer()
     }
   """
+  @spec trigger_failure(term()) :: term()
   def trigger_failure(scenario) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -151,6 +153,7 @@ defmodule Prismatic.Rollback.DrillRunner do
       rollback_duration_ms: integer()
     }
   """
+  @spec execute_rollback(term()) :: term()
   def execute_rollback(scenario) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -209,6 +212,7 @@ defmodule Prismatic.Rollback.DrillRunner do
       verification_duration_ms: integer()
     }
   """
+  @spec verify_state(term(), term()) :: term()
   def verify_state(scenario, state_snapshot) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -280,6 +284,7 @@ defmodule Prismatic.Rollback.DrillRunner do
       validation_duration_ms: integer()
     }
   """
+  @spec health_check_validation() :: term()
   def health_check_validation do
     start_time = System.monotonic_time(:millisecond)
 
@@ -327,6 +332,7 @@ defmodule Prismatic.Rollback.DrillRunner do
   @doc """
   Cleans up scenario environment after drill.
   """
+  @spec cleanup_scenario(term()) :: term()
   def cleanup_scenario(scenario) do
     try do
       if scenario.cleanup_fn do

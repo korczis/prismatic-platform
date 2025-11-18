@@ -38,6 +38,7 @@ defmodule Mix.Tasks.Feature.Report do
     format: :string
   ]
 
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, switches: @switches)
 

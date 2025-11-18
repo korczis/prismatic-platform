@@ -47,6 +47,7 @@ defmodule PrismaticPropertyIntelligence.ML.ValuationModel do
   @doc """
   Build the valuation model architecture.
   """
+  @spec build_model() :: term()
   def build_model do
     Axon.input("features", shape: {nil, @input_features})
     |> Axon.dense(@hidden_layer_1, activation: :relu, name: "dense_1")
@@ -60,6 +61,7 @@ defmodule PrismaticPropertyIntelligence.ML.ValuationModel do
   @doc """
   Initialize model with random weights.
   """
+  @spec init_model() :: term()
   def init_model do
     model = build_model()
     template = Nx.template({1, @input_features}, :f32)
@@ -81,6 +83,7 @@ defmodule PrismaticPropertyIntelligence.ML.ValuationModel do
     - {:ok, predicted_price} on success
     - {:error, reason} on failure
   """
+  @spec predict(term(), term()) :: term()
   def predict(features, params) when is_map(features) do
     with {:ok, feature_tensor} <- prepare_features(features),
          {:ok, prediction} <- predict_with_model(feature_tensor, params) do
@@ -88,6 +91,7 @@ defmodule PrismaticPropertyIntelligence.ML.ValuationModel do
     end
   end
 
+  @spec predict(term(), term()) :: term()
   def predict(feature_tensor, params) when is_struct(feature_tensor, Nx.Tensor) do
     predict_with_model(feature_tensor, params)
   end
@@ -95,6 +99,7 @@ defmodule PrismaticPropertyIntelligence.ML.ValuationModel do
   @doc """
   Batch prediction for multiple properties.
   """
+  @spec predict_batch(term(), term()) :: term()
   def predict_batch(feature_list, params) when is_list(feature_list) do
     feature_tensors =
       feature_list
@@ -136,6 +141,7 @@ defmodule PrismaticPropertyIntelligence.ML.ValuationModel do
   ## Returns
     - {:ok, trained_params} on success
   """
+  @spec train(term(), term()) :: term()
   def train(training_data, options \\ []) do
     epochs = Keyword.get(options, :epochs, 100)
     batch_size = Keyword.get(options, :batch_size, 32)
@@ -171,6 +177,7 @@ defmodule PrismaticPropertyIntelligence.ML.ValuationModel do
   @doc """
   Save model parameters to disk.
   """
+  @spec save_model(term(), term()) :: term()
   def save_model(params, path) do
     binary = :erlang.term_to_binary(params)
     File.write(path, binary)
@@ -179,6 +186,7 @@ defmodule PrismaticPropertyIntelligence.ML.ValuationModel do
   @doc """
   Load model parameters from disk.
   """
+  @spec load_model(term()) :: term()
   def load_model(path) do
     with {:ok, binary} <- File.read(path) do
       params = :erlang.binary_to_term(binary)

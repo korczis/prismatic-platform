@@ -40,6 +40,7 @@ defmodule Mix.Tasks.Blackboard.Debug do
   @shortdoc "Debug Blackboard system state"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
@@ -688,6 +689,7 @@ defmodule Mix.Tasks.Blackboard.Validate do
   @shortdoc "Validate system integrity"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
@@ -1306,6 +1308,7 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
   @shortdoc "Run performance benchmarks"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 

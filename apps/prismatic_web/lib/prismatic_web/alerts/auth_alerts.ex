@@ -76,6 +76,7 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
   @doc """
   Returns list of currently active alerts.
   """
+  @spec active_alerts() :: term()
   def active_alerts do
     GenServer.call(__MODULE__, :active_alerts)
   end
@@ -83,6 +84,7 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
   @doc """
   Returns alert history (last 100 alerts).
   """
+  @spec alert_history(term()) :: term()
   def alert_history(limit \\ 100) do
     GenServer.call(__MODULE__, {:alert_history, limit})
   end
@@ -90,6 +92,7 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
   @doc """
   Subscribes to alert notifications via PubSub.
   """
+  @spec subscribe() :: term()
   def subscribe do
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "auth:alerts")
   end
@@ -97,6 +100,7 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
   @doc """
   Manually triggers alert evaluation (for testing).
   """
+  @spec evaluate_now() :: term()
   def evaluate_now do
     GenServer.cast(__MODULE__, :evaluate)
   end
@@ -380,6 +384,7 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
   @doc """
   Returns alert definitions for documentation/testing.
   """
+  @spec alert_definitions() :: term()
   def alert_definitions do
     [
       %{

@@ -24,6 +24,7 @@ defmodule PrismaticAgents.Agent do
         end
 
         @impl PrismaticAgents.Agent
+        @spec handle_task(term(), term(), term()) :: term()
         def handle_task({:analyze, data}, state) do
           result = perform_analysis(data)
           {:ok, result, state}
@@ -65,6 +66,7 @@ defmodule PrismaticAgents.Agent do
       @doc """
       Starts the agent.
       """
+      @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
       def start_link(opts \\ []) do
         agent_id = Keyword.get(opts, :agent_id, default_agent_id())
         GenServer.start_link(__MODULE__, opts, name: via_tuple(agent_id))
@@ -73,6 +75,7 @@ defmodule PrismaticAgents.Agent do
       @doc """
       Executes a task on the agent.
       """
+      @spec execute_task(term(), term(), term()) :: term()
       def execute_task(agent_id, task, timeout \\ 30_000) do
         GenServer.call(via_tuple(agent_id), {:execute_task, task}, timeout)
       end
@@ -80,6 +83,7 @@ defmodule PrismaticAgents.Agent do
       @doc """
       Requests coordination with another agent.
       """
+      @spec coordinate(term(), term()) :: term()
       def coordinate(agent_id, request) do
         GenServer.call(via_tuple(agent_id), {:coordinate, request})
       end
@@ -87,6 +91,7 @@ defmodule PrismaticAgents.Agent do
       @doc """
       Gets the current state of the agent (for monitoring/debugging).
       """
+      @spec get_state(term()) :: {:ok, term()} | {:error, term()}
       def get_state(agent_id) do
         GenServer.call(via_tuple(agent_id), :get_state)
       end
@@ -94,6 +99,7 @@ defmodule PrismaticAgents.Agent do
       @doc """
       Gets performance metrics for the agent.
       """
+      @spec get_metrics(term()) :: {:ok, term()} | {:error, term()}
       def get_metrics(agent_id) do
         GenServer.call(via_tuple(agent_id), :get_metrics)
       end
@@ -187,6 +193,7 @@ defmodule PrismaticAgents.Agent do
       end
 
       @impl GenServer
+      @spec terminate(term(), term()) :: term()
       def terminate(reason, state) do
         agent_id = state._agent_id
 

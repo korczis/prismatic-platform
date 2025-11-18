@@ -30,6 +30,7 @@ defmodule PrismaticWeb.Demo do
       ...> })
       {:ok, %DemoRun{}}
   """
+  @spec create_demo_run(term()) :: {:ok, term()} | {:error, term()}
   def create_demo_run(attrs) do
     attrs_with_defaults =
       attrs
@@ -64,6 +65,7 @@ defmodule PrismaticWeb.Demo do
       ...> })
       {:ok, %DemoRun{}}
   """
+  @spec update_demo_run(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_demo_run(%DemoRun{} = demo_run, attrs) do
     demo_run
     |> DemoRun.update_changeset(attrs)
@@ -82,6 +84,7 @@ defmodule PrismaticWeb.Demo do
       ...> })
       {:ok, %DemoRun{}}
   """
+  @spec complete_demo_run(term(), term()) :: term()
   def complete_demo_run(%DemoRun{} = demo_run, attrs) do
     demo_run
     |> DemoRun.complete_changeset(attrs)
@@ -112,6 +115,7 @@ defmodule PrismaticWeb.Demo do
       iex> get_demo_run_by_run_id("nonexistent")
       {:error, :not_found}
   """
+  @spec get_demo_run_by_run_id(term()) :: {:ok, term()} | {:error, term()}
   def get_demo_run_by_run_id(run_id) do
     case Repo.get_by(DemoRun, run_id: run_id) do
       nil -> {:error, :not_found}
@@ -127,6 +131,7 @@ defmodule PrismaticWeb.Demo do
       iex> list_completed_runs("quick_analysis", limit: 10)
       [%DemoRun{}, ...]
   """
+  @spec list_completed_runs(term(), term()) :: list()
   def list_completed_runs(scenario_key, opts \\ []) do
     limit = Keyword.get(opts, :limit, 50)
 
@@ -154,6 +159,7 @@ defmodule PrismaticWeb.Demo do
         trend_direction: :improving
       }
   """
+  @spec get_scenario_trends(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_scenario_trends(scenario_key, opts \\ []) do
     days_back = Keyword.get(opts, :days, 30)
     cutoff_date = DateTime.add(DateTime.utc_now(), -days_back * 24 * 60 * 60, :second)
@@ -206,6 +212,7 @@ defmodule PrismaticWeb.Demo do
         %{scenario: "detailed_analysis", avg_task_success: 90.2, ...}
       ]
   """
+  @spec compare_scenarios(term()) :: term()
   def compare_scenarios(scenario_keys) when is_list(scenario_keys) do
     scenario_keys
     |> Enum.map(fn key ->
@@ -235,6 +242,7 @@ defmodule PrismaticWeb.Demo do
         ...
       ]
   """
+  @spec get_daily_metrics(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_daily_metrics(scenario_key, opts \\ []) do
     days_back = Keyword.get(opts, :days, 7)
     cutoff_date = DateTime.add(DateTime.utc_now(), -days_back * 24 * 60 * 60, :second)
@@ -271,6 +279,7 @@ defmodule PrismaticWeb.Demo do
   @doc """
   Gets the best performing run for a scenario based on avg_task_success.
   """
+  @spec get_best_run(term()) :: {:ok, term()} | {:error, term()}
   def get_best_run(scenario_key) do
     DemoRun
     |> where([d], d.scenario_key == ^scenario_key)
@@ -294,6 +303,7 @@ defmodule PrismaticWeb.Demo do
       iex> cleanup_old_runs(keep_days: 90)
       {125, nil}  # Deleted 125 old runs
   """
+  @spec cleanup_old_runs(term()) :: term()
   def cleanup_old_runs(opts \\ []) do
     keep_days = Keyword.get(opts, :keep_days, 90)
     cutoff_date = DateTime.add(DateTime.utc_now(), -keep_days * 24 * 60 * 60, :second)

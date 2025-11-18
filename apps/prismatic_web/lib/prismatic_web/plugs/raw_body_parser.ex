@@ -16,6 +16,7 @@ defmodule PrismaticWeb.Plugs.RawBodyParser do
 
   def init(opts), do: opts
 
+  @spec call(term(), term()) :: term()
   def call(conn, _opts) do
     {:ok, body, conn} = Plug.Conn.read_body(conn)
     Plug.Conn.assign(conn, :raw_body, body)

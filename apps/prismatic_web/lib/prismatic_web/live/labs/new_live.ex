@@ -14,6 +14,7 @@ defmodule PrismaticWeb.Labs.NewLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -31,6 +32,7 @@ defmodule PrismaticWeb.Labs.NewLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("next_step", _params, socket) do
     if socket.assigns.step < socket.assigns.total_steps do
       {:noreply, assign(socket, :step, socket.assigns.step + 1)}
@@ -40,6 +42,7 @@ defmodule PrismaticWeb.Labs.NewLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("prev_step", _params, socket) do
     if socket.assigns.step > 1 do
       {:noreply, assign(socket, :step, socket.assigns.step - 1)}
@@ -49,12 +52,14 @@ defmodule PrismaticWeb.Labs.NewLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("update_form", %{"field" => field, "value" => value}, socket) do
     form_data = Map.put(socket.assigns.form_data, field, value)
     {:noreply, assign(socket, :form_data, form_data)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_lab", %{"lab" => _lab_params}, socket) do
     # Mock lab creation
     lab_id = "lab_#{System.unique_integer()}"
@@ -68,11 +73,13 @@ defmodule PrismaticWeb.Labs.NewLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_creation", _params, socket) do
     {:noreply, push_navigate(socket, to: "/labs")}
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

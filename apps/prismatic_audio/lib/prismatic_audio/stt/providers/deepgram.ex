@@ -21,6 +21,7 @@ defmodule PrismaticAudio.STT.Providers.Deepgram do
   @api_url "https://api.deepgram.com/v1/listen"
 
   @impl true
+  @spec transcribe(term(), term(), term()) :: term()
   def transcribe(audio_data, config, _opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
     api_key = get_api_key()
@@ -56,6 +57,7 @@ defmodule PrismaticAudio.STT.Providers.Deepgram do
   end
 
   @impl true
+  @spec health_check() :: term()
   def health_check do
     api_key = get_api_key()
 

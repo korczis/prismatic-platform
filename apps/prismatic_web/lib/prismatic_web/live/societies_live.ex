@@ -19,6 +19,7 @@ defmodule PrismaticWeb.SocietiesLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Subscribe to real-time updates
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies")
@@ -52,6 +53,7 @@ defmodule PrismaticWeb.SocietiesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search_agents", %{"value" => query}, socket) do
     filtered_agents =
       Enum.filter(socket.assigns.available_agents, fn agent ->
@@ -63,6 +65,7 @@ defmodule PrismaticWeb.SocietiesLive do
     {:noreply, assign(socket, :available_agents, filtered_agents)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("add_agent", %{"agent-id" => agent_id}, socket) do
     agent =
       Enum.find(socket.assigns.available_agents, fn a ->
@@ -77,6 +80,7 @@ defmodule PrismaticWeb.SocietiesLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("remove_agent", %{"agent-id" => agent_id}, socket) do
     selected_agents =
       Enum.reject(socket.assigns.selected_agents, fn a ->
@@ -86,14 +90,17 @@ defmodule PrismaticWeb.SocietiesLive do
     {:noreply, assign(socket, :selected_agents, selected_agents)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_irc", _params, socket) do
     {:noreply, assign(socket, :irc_enabled, !socket.assigns.irc_enabled)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_mcp", _params, socket) do
     {:noreply, assign(socket, :mcp_enabled, !socket.assigns.mcp_enabled)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("launch_society", params, socket) do
     if Enum.empty?(socket.assigns.selected_agents) do
       {:noreply, put_flash(socket, :error, "Please select at least one agent")}
@@ -126,6 +133,7 @@ defmodule PrismaticWeb.SocietiesLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_launch", _params, socket) do
     # Cancel active launches
     socket =
@@ -136,10 +144,12 @@ defmodule PrismaticWeb.SocietiesLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("preview_diff", %{"diff-id" => diff_id}, socket) do
     # Open diff preview modal with loaded diff content
     {:ok, diff_content} = load_diff_content(diff_id)
@@ -156,6 +166,7 @@ defmodule PrismaticWeb.SocietiesLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("resolve_diff", %{"diff-id" => diff_id}, socket) do
     # Open conflict resolver modal with loaded diff and conflict detection
     case load_diff_with_conflicts(diff_id) do
@@ -182,6 +193,7 @@ defmodule PrismaticWeb.SocietiesLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_audit", _params, socket) do
     # Generate audit bundle for current society session
     session_id = socket.assigns[:current_session_id] || generate_session_id()
@@ -299,6 +311,7 @@ defmodule PrismaticWeb.SocietiesLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">

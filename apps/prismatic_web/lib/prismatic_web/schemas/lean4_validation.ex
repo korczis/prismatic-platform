@@ -33,6 +33,7 @@ defmodule PrismaticWeb.Schemas.Lean4Validation do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(lean4_validation, attrs) do
     lean4_validation
     |> cast(attrs, [
@@ -63,6 +64,7 @@ defmodule PrismaticWeb.Schemas.Lean4Validation do
   @doc """
   Creates a changeset for a new Lean 4 validation.
   """
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     attrs_with_defaults =
       attrs
@@ -80,6 +82,7 @@ defmodule PrismaticWeb.Schemas.Lean4Validation do
   @doc """
   Creates a changeset for successful Lean 4 validation.
   """
+  @spec success_changeset(term(), term(), term(), term(), term()) :: term()
   def success_changeset(result_id, theorems_attempted, theorems_proven, theorems_failed, opts \\ []) do
     attrs = %{
       result_id: result_id,

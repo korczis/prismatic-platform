@@ -17,6 +17,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to enhanced diagnostic events
@@ -39,6 +40,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"id" => diagnostic_id}, _uri, socket) do
     case find_enhanced_diagnostic_by_id(socket.assigns.diagnostic_results, diagnostic_id) do
       nil ->
@@ -58,6 +60,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _uri, socket) do
     tab = params["tab"] || "overview"
     {:noreply, assign(socket, :active_tab, tab)}
@@ -137,11 +140,13 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_ultimate_diagnostics", _params, socket) do
     operation_id = "ultimate_diag_#{System.unique_integer()}"
 
@@ -167,6 +172,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("enable_auto_healing", _params, socket) do
     {:noreply,
      socket
@@ -175,6 +181,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("generate_health_report", _params, socket) do
     report_id = "health_report_#{System.unique_integer()}"
 
@@ -185,6 +192,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("trigger_predictive_maintenance", _params, socket) do
     maintenance_id = "pred_maint_#{System.unique_integer()}"
 
@@ -192,6 +200,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_diagnostic_data", %{"format" => format}, socket) do
     export_id = "export_#{System.unique_integer()}"
 
@@ -199,6 +208,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("dismiss_alert", %{"alert_id" => alert_id}, socket) do
     updated_alerts = Enum.reject(socket.assigns.alerts, &(&1.id == alert_id))
     {:noreply, assign(socket, :alerts, updated_alerts)}
@@ -845,6 +855,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   defp format_duration(duration_ms), do: "#{Float.round(duration_ms / 60_000, 1)}m"
 
   @impl true
+  @spec render(term()) :: term()
   def render(%{view: :index} = assigns) do
     ~H"""
     <div class="min-h-screen bg-gradient-to-br from-gray-50 to-indigo-50 dark:from-gray-900 dark:to-indigo-900">

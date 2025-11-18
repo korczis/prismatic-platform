@@ -30,6 +30,7 @@ defmodule Prismatic.OSINT.PersonTimelineEvent do
     timestamps(type: :utc_datetime)
   end
 
+  @spec changeset(term(), term()) :: term()
   def changeset(event, attrs) do
     event
     |> cast(attrs, [

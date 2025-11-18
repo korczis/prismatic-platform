@@ -22,6 +22,7 @@ defmodule PrismaticWeb.IdeLive.Browser do
   require Logger
 
   @impl true
+  @spec mount(term()) :: term()
   def mount(socket) do
     {:ok,
      assign(socket,
@@ -32,6 +33,7 @@ defmodule PrismaticWeb.IdeLive.Browser do
   end
 
   @impl true
+  @spec update(term(), term(), term(), term()) :: term()
   def update(%{pane_id: pane_id, selected: selected, active: active}, socket) do
     socket =
       assign(socket,
@@ -52,6 +54,7 @@ defmodule PrismaticWeb.IdeLive.Browser do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("node:expand", %{"node_id" => node_id}, socket) do
     expanded = MapSet.put(socket.assigns.expanded_nodes, node_id)
     socket = assign(socket, expanded_nodes: expanded)
@@ -63,12 +66,14 @@ defmodule PrismaticWeb.IdeLive.Browser do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("node:collapse", %{"node_id" => node_id}, socket) do
     expanded = MapSet.delete(socket.assigns.expanded_nodes, node_id)
     {:noreply, assign(socket, expanded_nodes: expanded)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term(), term()) :: term()
   def handle_event("node:select", %{"node_id" => node_id, "node_type" => node_type, "alt_key" => alt_key}, socket) do
     if alt_key == "true" do
       # Alt+Click: Open new browser pane
@@ -82,6 +87,7 @@ defmodule PrismaticWeb.IdeLive.Browser do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("node:refresh", %{"node_id" => node_id}, socket) do
     socket = refresh_node(socket, node_id)
     {:noreply, socket}
@@ -588,6 +594,7 @@ defmodule PrismaticWeb.IdeLive.Browser do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="h-full border-r border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">

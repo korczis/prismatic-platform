@@ -53,6 +53,7 @@ defmodule PrismaticWeb.Components.PageHeader do
   slot :title_content, doc: "optional slot for title with HEEx markup (overrides title attribute)"
   slot :actions, doc: "optional slot for right-aligned header actions (buttons, links, etc.)"
 
+  @spec page_header(term()) :: term()
   def page_header(assigns) do
     ~H"""
     <div

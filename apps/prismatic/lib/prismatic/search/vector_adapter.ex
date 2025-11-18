@@ -84,6 +84,7 @@ defmodule Prismatic.Search.VectorAdapter do
   """
   @spec vector_search(String.t(), embedding(), keyword()) ::
           {:ok, [search_result()]} | {:error, term()}
+  @spec vector_search(term(), term(), term()) :: term()
   def vector_search(index_name, query_embedding, opts \\ []) do
     limit = Keyword.get(opts, :limit, 20)
     filter = Keyword.get(opts, :filter)
@@ -134,6 +135,7 @@ defmodule Prismatic.Search.VectorAdapter do
   """
   @spec hybrid_search(String.t(), String.t(), embedding(), keyword()) ::
           {:ok, [search_result()]} | {:error, term()}
+  @spec hybrid_search(term(), term(), term(), term()) :: term()
   def hybrid_search(index_name, query_text, query_embedding, opts \\ []) do
     limit = Keyword.get(opts, :limit, 20)
     filter = Keyword.get(opts, :filter)
@@ -180,6 +182,7 @@ defmodule Prismatic.Search.VectorAdapter do
   """
   @spec find_similar(String.t(), embedding(), keyword()) ::
           {:ok, [search_result()]} | {:error, term()}
+  @spec find_similar(term(), term(), term()) :: term() | nil
   def find_similar(index_name, reference_embedding, opts \\ []) do
     exclude_ids = Keyword.get(opts, :exclude_ids, [])
 

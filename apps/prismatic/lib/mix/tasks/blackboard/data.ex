@@ -37,6 +37,7 @@ defmodule Mix.Tasks.Blackboard.Export do
   @shortdoc "Export Blackboard system data"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
@@ -651,6 +652,7 @@ defmodule Mix.Tasks.Blackboard.Import do
   @shortdoc "Import Blackboard system data"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
@@ -1299,6 +1301,7 @@ defmodule Mix.Tasks.Blackboard.Backup do
   @shortdoc "Create system backups"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
@@ -1548,6 +1551,7 @@ defmodule Mix.Tasks.Blackboard.Restore do
   @shortdoc "Restore from system backups"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 

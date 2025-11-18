@@ -64,6 +64,7 @@ defmodule Mix.Tasks.Kernel.Heal do
   ]
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _args} = OptionParser.parse!(args, switches: @switches, aliases: @aliases)
 

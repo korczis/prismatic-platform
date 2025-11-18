@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.Markdown do
   Includes hierarchical structure, cross-references, and metadata.
   """
 
+  @spec format(term(), term()) :: term()
   def format(intelligence, opts \\ []) do
     include_toc = Keyword.get(opts, :include_toc, true)
     include_metadata = Keyword.get(opts, :include_metadata, true)

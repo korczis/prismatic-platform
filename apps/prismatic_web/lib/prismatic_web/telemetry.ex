@@ -10,6 +10,7 @@ defmodule PrismaticWeb.Telemetry do
 
   import Telemetry.Metrics
 
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(arg) do
     Supervisor.start_link(__MODULE__, arg, name: __MODULE__)
   end
@@ -27,6 +28,7 @@ defmodule PrismaticWeb.Telemetry do
     Supervisor.init(children, strategy: :one_for_one)
   end
 
+  @spec metrics() :: term()
   def metrics do
     [
       # Phoenix Metrics
@@ -123,6 +125,7 @@ defmodule PrismaticWeb.Telemetry do
   end
 
   @doc false
+  @spec emit_vm_memory() :: term()
   def emit_vm_memory do
     memory_data = Map.new(:erlang.memory())
 
@@ -134,6 +137,7 @@ defmodule PrismaticWeb.Telemetry do
   end
 
   @doc false
+  @spec emit_vm_system() :: term()
   def emit_vm_system do
     :telemetry.execute(
       [:vm, :system_counts],
@@ -147,6 +151,7 @@ defmodule PrismaticWeb.Telemetry do
   end
 
   @doc false
+  @spec emit_app_metrics() :: term()
   def emit_app_metrics do
     # Emit custom app metrics for observability
     :telemetry.execute(

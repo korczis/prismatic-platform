@@ -201,6 +201,7 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
   """
   @spec crawl_batch(list(String.t()), crawl_options()) ::
           {:ok, list(crawl_result())} | {:error, term()}
+  @spec crawl_batch(term(), term()) :: term()
   def crawl_batch(urls, options \\ []) when is_list(urls) do
     max_concurrent = Keyword.get(options, :max_concurrent, 3)
 
@@ -234,6 +235,7 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
   ## GenServer Implementation
 
   @doc false
+  @spec start_link(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_link(starting_url, options) do
     GenServer.start_link(__MODULE__, {starting_url, options})
   end

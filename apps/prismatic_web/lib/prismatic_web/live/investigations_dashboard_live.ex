@@ -28,6 +28,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
 
   @impl true
   # Show specific investigation detail
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"investigation_id" => investigation_id}, _session, socket) do
     case Investigations.get_investigation(investigation_id) do
       {:ok, investigation} ->
@@ -66,6 +67,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   end
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # List all investigations
     investigations = inv_load_investigations()
@@ -97,24 +99,28 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   # ============================================================================
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_status", %{"status" => status}, socket) do
     socket = socket |> assign(:filter_status, status) |> inv_apply_filters()
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_priority", %{"priority" => priority}, socket) do
     socket = socket |> assign(:filter_priority, priority) |> inv_apply_filters()
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_target_type", %{"target_type" => target_type}, socket) do
     socket = socket |> assign(:filter_target_type, target_type) |> inv_apply_filters()
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("sort", %{"by" => sort_by}, socket) do
     current_sort = socket.assigns.sort_by
     current_direction = socket.assigns.sort_direction
@@ -137,6 +143,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     investigations = inv_load_investigations()
     stats = inv_calculate_stats(investigations)
@@ -152,6 +159,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_view_mode", %{"mode" => mode}, socket) do
     # ARCHER SUPREME SECURITY: Validate view mode before atom conversion
     view_mode =
@@ -283,6 +291,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   # ============================================================================
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     case assigns.view do
       :index -> render_index(assigns)

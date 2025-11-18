@@ -14,6 +14,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
   @default_page_size 25
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to investigation updates
@@ -31,11 +32,13 @@ defmodule PrismaticWeb.OsintInvestigateLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_investigations", %{"filter" => filter}, socket) do
     socket =
       socket
@@ -45,6 +48,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("sort_investigations", %{"sort_by" => sort_by}, socket) do
     socket =
       socket
@@ -54,6 +58,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_investigations", _params, socket) do
     socket =
       socket
@@ -64,6 +69,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("archive_investigation", %{"id" => id}, socket) do
     case archive_investigation(id) do
       {:ok, _investigation} ->
@@ -79,6 +85,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("delete_investigation", %{"id" => id}, socket) do
     case delete_investigation(id) do
       {:ok, _investigation} ->
@@ -94,6 +101,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_investigation", %{"query" => query}, socket) do
     case Prismatic.OSINT.PersonInvestigationOrchestrator.start_investigation(query,
            operation_profile: :comprehensive
@@ -278,6 +286,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
   # Template
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

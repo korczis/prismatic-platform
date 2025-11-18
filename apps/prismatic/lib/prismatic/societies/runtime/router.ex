@@ -310,6 +310,7 @@ defmodule Prismatic.Societies.Runtime.Router do
   @doc """
   Handles society slash commands.
   """
+  @spec handle_society_command(term(), term(), term()) :: term()
   def handle_society_command(%{content: content, author: author, channel: channel} = event) do
     Logger.info("Handling society command from #{author} in #{channel}: #{content}")
 
@@ -326,6 +327,7 @@ defmodule Prismatic.Societies.Runtime.Router do
   @doc """
   Handles agent slash commands.
   """
+  @spec handle_agent_command(term(), term(), term()) :: term()
   def handle_agent_command(%{content: content, author: author, channel: channel} = event) do
     Logger.info("Handling agent command from #{author} in #{channel}: #{content}")
 
@@ -342,6 +344,7 @@ defmodule Prismatic.Societies.Runtime.Router do
   @doc """
   Handles Blackboard task updates.
   """
+  @spec handle_blackboard_task(term()) :: term()
   def handle_blackboard_task(%{frame: frame} = _event) do
     Logger.debug("Handling Blackboard task: #{frame.id}")
 
@@ -370,6 +373,7 @@ defmodule Prismatic.Societies.Runtime.Router do
   @doc """
   Handles investigation events.
   """
+  @spec handle_investigation_event(term()) :: term()
   def handle_investigation_event(%{investigation_id: investigation_id} = event) do
     Logger.info("Handling investigation event: #{investigation_id}")
 

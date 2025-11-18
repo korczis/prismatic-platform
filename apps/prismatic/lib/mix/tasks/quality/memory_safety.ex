@@ -37,6 +37,7 @@ defmodule Mix.Tasks.Quality.MemorySafety do
   ]
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     count_only = "--count-only" in args
     fix_mode = "--fix" in args
@@ -127,6 +128,7 @@ defmodule Mix.Tasks.Quality.MemorySafety do
 
        @valid_events ~w(user_created user_updated user_deleted)a
 
+       @spec process_event(term()) :: term()
        def process_event(event_name) when event_name in @valid_events do
          event_name
        end

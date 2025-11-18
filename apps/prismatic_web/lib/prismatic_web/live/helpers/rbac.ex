@@ -8,6 +8,7 @@ defmodule PrismaticWeb.Live.Helpers.RBAC do
   @doc """
   Requires a role for the socket, redirects if not authorized.
   """
+  @spec require_role(term(), term()) :: term()
   def require_role(socket, role) do
     user = socket.assigns[:current_user]
 

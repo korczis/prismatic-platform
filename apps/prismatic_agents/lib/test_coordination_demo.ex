@@ -8,6 +8,7 @@ defmodule TestCoordinationDemo do
   alias PrismaticAgents.Registry
   alias PrismaticAgents.Runtime.Agent
 
+  @spec run() :: term()
   def run do
     IO.puts("\n🚀 Agent Coordination System - Live Test\n")
     IO.puts(String.duplicate("=", 60))

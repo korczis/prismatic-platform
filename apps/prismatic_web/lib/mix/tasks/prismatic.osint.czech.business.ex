@@ -80,6 +80,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
     exhaustive: %{registries: 8, confidence_threshold: 0.8, modules: 8}
   }
 
+  @spec run(term()) :: term()
   def run(args) do
     # Start the application to access runtime services
     Mix.Task.run("app.start")

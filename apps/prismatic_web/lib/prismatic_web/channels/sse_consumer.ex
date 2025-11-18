@@ -63,6 +63,7 @@ defmodule PrismaticWeb.SSEConsumer do
   @doc """
   Stops the SSE consumer.
   """
+  @spec stop(term()) :: term()
   def stop(pid_or_execution_id) do
     pid =
       case pid_or_execution_id do

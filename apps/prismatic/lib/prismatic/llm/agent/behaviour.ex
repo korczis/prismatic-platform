@@ -72,6 +72,7 @@ defmodule Prismatic.LLM.Agent.Behaviour do
     end
 
     @impl true
+    @spec send_message(term(), term(), term(), term()) :: term()
     def send_message(agent_pid, conversation_id, message, opts) do
       GenServer.call(agent_pid, {:send_message, conversation_id, message, opts})
     end
@@ -557,6 +558,7 @@ defmodule Prismatic.LLM.Agent.Behaviour do
 
   ## Examples
 
+      @spec before_turn(term(), term()) :: term()
       def before_turn(message, state) do
         Logger.info("Processing message")
         {:ok, message, state}
@@ -617,6 +619,7 @@ defmodule Prismatic.LLM.Agent.Behaviour do
 
   ## Examples
 
+      @spec on_error(term(), term()) :: term()
       def on_error(_error, state) do
         Logger.error("Agent encountered an error")
         {:ok, state}
@@ -646,6 +649,7 @@ defmodule Prismatic.LLM.Agent.Behaviour do
 
   ## Examples
 
+      @spec terminate(term(), term()) :: term()
       def terminate(_reason, state) do
         Logger.info("Agent terminating")
         Archive.flush(state)

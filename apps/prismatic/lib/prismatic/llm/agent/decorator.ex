@@ -38,6 +38,7 @@ defmodule Prismatic.LLM.Agent.Decorator do
     end
 
     @impl true
+    @spec before_turn(term(), term(), term()) :: term()
     def before_turn(message, agent_state, decorator_state) do
       # Transform or log message
       Logger.info("Processing: \#{message.content}")
@@ -45,6 +46,7 @@ defmodule Prismatic.LLM.Agent.Decorator do
     end
 
     @impl true
+    @spec after_turn(term(), term(), term()) :: term()
     def after_turn(turn, agent_state, decorator_state) do
       # Process response, save to DB, etc.
       save_to_database(turn)
@@ -52,6 +54,7 @@ defmodule Prismatic.LLM.Agent.Decorator do
     end
 
     @impl true
+    @spec on_error(term(), term(), term()) :: term()
     def on_error(error, agent_state, decorator_state) do
       # Handle errors, send alerts, etc.
       Logger.error("Error: \#{inspect(error)}")
@@ -59,6 +62,7 @@ defmodule Prismatic.LLM.Agent.Decorator do
     end
 
     @impl true
+    @spec terminate(term(), term()) :: term()
     def terminate(reason, decorator_state) do
       # Cleanup, flush buffers, etc.
       Logger.info("Shutting down: \#{inspect(reason)}")
@@ -182,6 +186,7 @@ defmodule Prismatic.LLM.Agent.Decorator do
 
   ## Examples
 
+      @spec before_turn(term(), term(), term()) :: term()
       def before_turn(message, agent_state, decorator_state) do
         # Add context to message
         enriched_message = %{message | content: message.content <> " [context]"}
@@ -214,6 +219,7 @@ defmodule Prismatic.LLM.Agent.Decorator do
 
   ## Examples
 
+      @spec after_turn(term(), term(), term()) :: term()
       def after_turn(turn, agent_state, decorator_state) do
         # Save to database
         save_turn_to_db(turn)
@@ -245,6 +251,7 @@ defmodule Prismatic.LLM.Agent.Decorator do
 
   ## Examples
 
+      @spec on_error(term(), term(), term()) :: term()
       def on_error(error, agent_state, decorator_state) do
         Logger.error("Agent error: \#{inspect(error)}")
         notify_admin(error)
@@ -274,6 +281,7 @@ defmodule Prismatic.LLM.Agent.Decorator do
 
   ## Examples
 
+      @spec terminate(term(), term()) :: term()
       def terminate(reason, decorator_state) do
         Logger.info("Decorator terminating: \#{inspect(reason)}")
         flush_buffers(decorator_state)

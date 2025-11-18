@@ -74,6 +74,7 @@ defmodule Prismatic.Database.TransactionCoordinator do
   """
   @spec create_investigation_with_sources(map(), [map()], transaction_opts()) ::
           transaction_result()
+  @spec create_investigation_with_sources(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_investigation_with_sources(investigation_attrs, sources_attrs, opts \\ []) do
     Multi.new()
     |> Multi.insert(:investigation, build_investigation_changeset(investigation_attrs))

@@ -66,6 +66,7 @@ defmodule Prismatic.Performance.Optimizer do
   @doc """
   Start the performance optimizer supervisor.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -87,6 +88,7 @@ defmodule Prismatic.Performance.Optimizer do
   """
   @spec optimize_investigation(String.t(), map(), optimization_opts()) ::
           {:ok, String.t()} | {:error, term()}
+  @spec optimize_investigation(term(), term(), term()) :: term()
   def optimize_investigation(entity_id, context, opts \\ []) do
     opts = Keyword.merge(default_opts(), opts)
 

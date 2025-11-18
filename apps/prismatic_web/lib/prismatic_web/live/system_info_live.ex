@@ -8,6 +8,7 @@ defmodule PrismaticWeb.SystemInfoLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -19,6 +20,7 @@ defmodule PrismaticWeb.SystemInfoLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
@@ -104,6 +106,7 @@ defmodule PrismaticWeb.SystemInfoLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -283,6 +286,7 @@ defmodule PrismaticWeb.SystemInfoLive do
     """
   end
 
+  @spec version_info_panel(term()) :: term()
   def version_info_panel(assigns) do
     ~H"""
     <div class="space-y-6">
@@ -409,6 +413,7 @@ defmodule PrismaticWeb.SystemInfoLive do
     """
   end
 
+  @spec changelog_panel(term()) :: term()
   def changelog_panel(assigns) do
     ~H"""
     <div class="overflow-hidden rounded-lg bg-white dark:bg-gray-800 shadow">
@@ -429,6 +434,7 @@ defmodule PrismaticWeb.SystemInfoLive do
     """
   end
 
+  @spec tests_panel(term()) :: term()
   def tests_panel(assigns) do
     ~H"""
     <div class="space-y-6">
@@ -502,6 +508,7 @@ defmodule PrismaticWeb.SystemInfoLive do
     """
   end
 
+  @spec coverage_panel(term()) :: term()
   def coverage_panel(assigns) do
     ~H"""
     <div class="space-y-6">
@@ -565,6 +572,7 @@ defmodule PrismaticWeb.SystemInfoLive do
     """
   end
 
+  @spec docs_panel(term()) :: term()
   def docs_panel(assigns) do
     ~H"""
     <div class="space-y-4">

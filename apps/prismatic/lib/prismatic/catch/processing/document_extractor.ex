@@ -89,6 +89,7 @@ defmodule Prismatic.Catch.Processing.DocumentExtractor do
   """
   @spec extract_from_file(Path.t(), [extraction_option()]) ::
           {:ok, extraction_result()} | {:error, atom() | String.t()}
+  @spec extract_from_file(term(), term()) :: term()
   def extract_from_file(file_path, opts \\ []) when is_binary(file_path) do
     max_size = Keyword.get(opts, :max_size, @max_file_size)
 
@@ -113,6 +114,7 @@ defmodule Prismatic.Catch.Processing.DocumentExtractor do
   """
   @spec extract_from_binary(binary(), String.t(), [extraction_option()]) ::
           {:ok, extraction_result()} | {:error, atom() | String.t()}
+  @spec extract_from_binary(term(), term(), term()) :: term()
   def extract_from_binary(binary, mime_type, opts \\ []) when is_binary(binary) do
     max_size = Keyword.get(opts, :max_size, @max_file_size)
 

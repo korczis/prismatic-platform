@@ -28,6 +28,7 @@ defmodule PrismaticWeb.Components.SystemStatusComponent do
   attr :details, :string, default: nil
   attr :class, :string, default: ""
 
+  @spec status_indicator(term()) :: term()
   def status_indicator(assigns) do
     ~H"""
     <div class={[
@@ -70,6 +71,7 @@ defmodule PrismaticWeb.Components.SystemStatusComponent do
   attr :color, :atom, default: :blue
   attr :class, :string, default: ""
 
+  @spec metric_card(term()) :: term()
   def metric_card(assigns) do
     ~H"""
     <div class={["bg-white dark:bg-gray-800 rounded-lg shadow p-6", @class]}>

@@ -19,6 +19,7 @@ defmodule PrismaticCore.MCP.ClaudeClient do
   @doc """
   Child specification for supervision tree.
   """
+  @spec child_spec(term()) :: term()
   def child_spec(opts) do
     %{
       id: __MODULE__,

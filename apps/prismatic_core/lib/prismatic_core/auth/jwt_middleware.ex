@@ -15,6 +15,7 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
       plug PrismaticCore.Auth.JWTMiddleware, required: true
 
       # In controller
+      @spec protected_action(term(), term()) :: term()
       def protected_action(conn, _params) do
         user_id = conn.assigns.current_user_id
         role = conn.assigns.current_user_role
@@ -366,6 +367,7 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
   ## Examples
 
       # In controller action
+      @spec protected_action(term(), term()) :: term()
       def protected_action(conn, _params) do
         conn = JWTMiddleware.require_auth!(conn)
         # ... continue with authenticated logic
@@ -386,6 +388,7 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
   ## Examples
 
       # In controller action
+      @spec admin_action(term(), term()) :: term()
       def admin_action(conn, _params) do
         conn = JWTMiddleware.require_role!(conn, "admin")
         # ... continue with admin logic

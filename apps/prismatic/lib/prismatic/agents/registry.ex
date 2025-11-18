@@ -24,6 +24,7 @@ defmodule Prismatic.Agents.Registry do
   @doc """
   Start the agent registry GenServer.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end

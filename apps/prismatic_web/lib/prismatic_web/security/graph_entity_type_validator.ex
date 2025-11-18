@@ -191,5 +191,6 @@ defmodule PrismaticWeb.Security.GraphEntityTypeValidator do
     end
   end
 
+  @spec validate_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_with_fallback(_, default_type) when is_atom(default_type), do: default_type
 end

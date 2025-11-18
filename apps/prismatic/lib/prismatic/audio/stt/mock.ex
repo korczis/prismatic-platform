@@ -52,6 +52,7 @@ defmodule Prismatic.Audio.STT.Mock do
   ]
 
   @impl true
+  @spec transcribe(term(), term()) :: term()
   def transcribe(audio, opts \\ []) do
     config = get_config()
     delay_ms = Keyword.get(opts, :delay_ms, config[:delay_ms])
@@ -99,18 +100,21 @@ defmodule Prismatic.Audio.STT.Mock do
   end
 
   @impl true
+  @spec health_check() :: term()
   def health_check do
     # Mock adapter is always healthy
     :ok
   end
 
   @impl true
+  @spec supported_formats() :: term()
   def supported_formats do
     # Support all common formats for testing
     [:webm, :opus, :wav, :mp3, :flac]
   end
 
   @impl true
+  @spec supported_languages() :: term()
   def supported_languages do
     # Support common languages for testing
     ["en", "cs", "de", "fr", "es", "pl", "ru", "ja", "zh"]

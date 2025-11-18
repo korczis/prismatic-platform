@@ -33,6 +33,7 @@ defmodule PrismaticBrowser.Evidence do
         metadata: %{ico: "06853919", search_query: "Finsider.cz"}
       )
   """
+  @spec capture_screenshot(term(), term(), term()) :: term()
   def capture_screenshot(session, source, opts \\ []) do
     timestamp = DateTime.utc_now() |> DateTime.to_unix()
     prefix = Keyword.get(opts, :prefix, source)
@@ -87,6 +88,7 @@ defmodule PrismaticBrowser.Evidence do
       #          evidence/cases/ondrej-zaruba/documents/
       #          evidence/cases/ondrej-zaruba/metadata/
   """
+  @spec create_case_directory(term()) :: {:ok, term()} | {:error, term()}
   def create_case_directory(case_id) do
     base_dir = "evidence/cases/#{case_id}"
 
@@ -141,6 +143,7 @@ defmodule PrismaticBrowser.Evidence do
 
   Compiles all captured evidence into a markdown report.
   """
+  @spec generate_evidence_report(term()) :: term()
   def generate_evidence_report(case_id) do
     base_dir = "evidence/cases/#{case_id}"
     metadata_dir = "#{base_dir}/metadata"

@@ -20,12 +20,14 @@ defmodule Prismatic.Agents.Traits.Analytical do
 
         # Implement analytical trait
         defimpl Prismatic.Agents.Traits.Analytical do
+          @spec analyze(term(), term(), term()) :: term()
           def analyze(agent_state, data, options) do
             # Perform analysis
             insights = compute_insights(data)
             {:ok, insights}
           end
 
+          @spec capabilities(term()) :: term()
           def capabilities(agent_state) do
             [:statistical_analysis, :pattern_recognition, :forecasting]
           end

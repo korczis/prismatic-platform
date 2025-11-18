@@ -65,6 +65,7 @@ defmodule Prismatic.Runtime.Event do
   - avg_latency_ms: average step latency
   - agents: map of agent_id => agent_status
   """
+  @spec heartbeat(term()) :: term()
   def heartbeat(data) when is_map(data) do
     payload = build_payload(data)
 
@@ -139,6 +140,7 @@ defmodule Prismatic.Runtime.Event do
   Commands originate from UI via prismatic:commands topic
   and responses are published to same topic with result data.
   """
+  @spec command_result(term(), term(), term()) :: term()
   def command_result(command_id, result, data \\ %{}) when is_binary(command_id) do
     payload =
       build_payload(data)
@@ -158,6 +160,7 @@ defmodule Prismatic.Runtime.Event do
 
   Used for policy updates, rollbacks, and optimization progress.
   """
+  @spec mendel_policy(term(), term()) :: term()
   def mendel_policy(policy_type, data \\ %{}) when is_binary(policy_type) do
     payload =
       build_payload(data)
@@ -176,6 +179,7 @@ defmodule Prismatic.Runtime.Event do
 
   Use this for custom events that don't fit the standard patterns.
   """
+  @spec publish(term(), term()) :: term()
   def publish(topic, data) when is_binary(topic) and is_map(data) do
     if Topics.valid_topic?(topic) do
       payload = build_payload(data)
@@ -196,6 +200,7 @@ defmodule Prismatic.Runtime.Event do
 
   Ensures all events follow the v=1 contract for consistency.
   """
+  @spec build_payload(term()) :: term()
   def build_payload(data) when is_map(data) do
     %{
       "v" => @version,
@@ -222,6 +227,7 @@ defmodule Prismatic.Runtime.Event do
 
   Returns structured metadata for :telemetry.execute/3 calls.
   """
+  @spec extract_metadata(term()) :: term()
   def extract_metadata(payload) when is_map(payload) do
     %{
       version: Map.get(payload, "v"),

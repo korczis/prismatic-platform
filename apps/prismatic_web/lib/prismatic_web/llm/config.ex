@@ -85,6 +85,7 @@ defmodule PrismaticWeb.LLM.Config do
       iex> PrismaticWeb.LLM.Config.streaming_timeout()
       60000
   """
+  @spec streaming_timeout() :: term()
   def streaming_timeout do
     :prismatic_web
     |> Application.get_env(:llm, [])
@@ -99,6 +100,7 @@ defmodule PrismaticWeb.LLM.Config do
       iex> PrismaticWeb.LLM.Config.max_retries()
       3
   """
+  @spec max_retries() :: term()
   def max_retries do
     :prismatic_web
     |> Application.get_env(:llm, [])
@@ -113,6 +115,7 @@ defmodule PrismaticWeb.LLM.Config do
       iex> PrismaticWeb.LLM.Config.default_provider()
       "openai"
   """
+  @spec default_provider() :: term()
   def default_provider do
     :prismatic_web
     |> Application.get_env(:llm, [])

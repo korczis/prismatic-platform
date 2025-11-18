@@ -373,6 +373,7 @@ defmodule PrismaticWeb.Security.PsychologicalOpsValidator do
           auth_levels: [String.t()],
           risk_levels: [String.t()]
         }
+  @spec all_valid_values() :: list()
   def all_valid_values do
     %{
       operation_ids: @valid_operation_ids,

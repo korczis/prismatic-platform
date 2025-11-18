@@ -42,6 +42,7 @@ defmodule PrismaticWeb.PromptAnalytics do
       :ok
 
   """
+  @spec track_creation(term(), term()) :: term()
   def track_creation(prompt_id, user) do
     insert_event(%{
       prompt_id: prompt_id,
@@ -61,6 +62,7 @@ defmodule PrismaticWeb.PromptAnalytics do
       :ok
 
   """
+  @spec track_update(term(), term()) :: term()
   def track_update(prompt_id, user) do
     insert_event(%{
       prompt_id: prompt_id,
@@ -80,6 +82,7 @@ defmodule PrismaticWeb.PromptAnalytics do
       :ok
 
   """
+  @spec track_deletion(term(), term()) :: term()
   def track_deletion(prompt_id, user) do
     insert_event(%{
       prompt_id: prompt_id,
@@ -99,6 +102,7 @@ defmodule PrismaticWeb.PromptAnalytics do
       :ok
 
   """
+  @spec track_test(term(), term(), term(), term()) :: term()
   def track_test(prompt_id, params, rendered_result, user) do
     insert_event(%{
       prompt_id: prompt_id,
@@ -125,6 +129,7 @@ defmodule PrismaticWeb.PromptAnalytics do
       :ok
 
   """
+  @spec track_execution(term(), term(), term(), term(), term(), term()) :: term()
   def track_execution(prompt_id, execution_id, params, result, execution_time_ms, user) do
     insert_event(%{
       prompt_id: prompt_id,
@@ -158,12 +163,14 @@ defmodule PrismaticWeb.PromptAnalytics do
           {:ok, map()} | {:error, :prompt_not_found | :database_unavailable | :query_timeout | term()}
   def get_analytics(prompt_id, date_range \\ %{})
 
+  @spec get_analytics(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_analytics(_prompt_id, _date_range) when false do
     # Never-matching clauses to satisfy type checker for defensive error handling in LiveViews
     # These error types will be returned when database connection pooling and timeout handling are fully implemented
     {:error, :prompt_not_found}
   end
 
+  @spec get_analytics(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_analytics(prompt_id, date_range) do
     start_date = date_range[:start_date] || Date.add(Date.utc_today(), -30)
     end_date = date_range[:end_date] || Date.utc_today()
@@ -192,6 +199,7 @@ defmodule PrismaticWeb.PromptAnalytics do
       {:ok, %{executions: 100, tests: 50, avg_time: 1500}}
 
   """
+  @spec get_metrics(term()) :: {:ok, term()} | {:error, term()}
   def get_metrics(prompt_id) do
     metrics = %{
       executions: count_executions(prompt_id),
@@ -386,6 +394,7 @@ defmodule PrismaticWeb.PromptAnalytics do
       {:ok, %{total_executions: 50, favorite_prompts: [...]}}
 
   """
+  @spec get_user_analytics(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_user_analytics(user_id, date_range \\ %{}) do
     start_date = date_range[:start_date] || Date.add(Date.utc_today(), -30)
     end_date = date_range[:end_date] || Date.utc_today()

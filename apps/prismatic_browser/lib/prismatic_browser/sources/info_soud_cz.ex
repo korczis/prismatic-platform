@@ -45,6 +45,7 @@ defmodule PrismaticBrowser.Sources.InfoSoudCz do
         ico: "06853919"
       )
   """
+  @spec search_proceedings(term(), term()) :: term()
   def search_proceedings(session, opts) do
     start_time = System.monotonic_time(:millisecond)
 

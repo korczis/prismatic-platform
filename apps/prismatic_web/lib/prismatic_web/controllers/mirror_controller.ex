@@ -193,6 +193,7 @@ defmodule PrismaticWeb.MirrorController do
 
   Echoes all request data with optional chaos engineering effects.
   """
+  @spec echo(term(), term()) :: term()
   def echo(conn, params) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -240,6 +241,7 @@ defmodule PrismaticWeb.MirrorController do
 
   Streams mirror events repeatedly with configurable interval and chaos engineering.
   """
+  @spec stream(term(), term()) :: term()
   def stream(conn, params) do
     # Parse stream parameters
     interval_ms = parse_integer(params["interval_ms"], 1000, 100, 10_000)

@@ -16,6 +16,7 @@ defmodule PrismaticWeb.CrawlerLive do
   @topic "crawler:progress"
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to crawler progress events
@@ -30,6 +31,7 @@ defmodule PrismaticWeb.CrawlerLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("trigger_crawl", _params, socket) do
     case Worker.trigger_crawl() do
       {:ok, :crawling} ->
@@ -43,6 +45,7 @@ defmodule PrismaticWeb.CrawlerLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_enabled", _params, socket) do
     current_enabled = socket.assigns.status.enabled
     Worker.set_enabled(!current_enabled)
@@ -150,6 +153,7 @@ defmodule PrismaticWeb.CrawlerLive do
   defp status_icon(_), do: "•"
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6">

@@ -277,6 +277,7 @@ defmodule Prismatic.Societies do
   """
   @spec add_member(Society.t(), String.t(), atom()) ::
           {:ok, SocietyMember.t()} | {:error, Ecto.Changeset.t()}
+  @spec add_member(term(), term(), term()) :: term()
   def add_member(%Society{} = society, agent_id, role) do
     allowed_roles = [:leader, :specialist, :worker, :advisor, :observer]
 
@@ -380,6 +381,7 @@ defmodule Prismatic.Societies do
   """
   @spec change_role(Society.t(), String.t(), atom()) ::
           {:ok, SocietyMember.t()} | {:error, term()}
+  @spec change_role(term(), term(), term()) :: term()
   def change_role(%Society{} = society, agent_id, new_role) do
     case Repo.get_by(SocietyMember, society_id: society.id, agent_id: agent_id) do
       nil ->

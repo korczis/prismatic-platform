@@ -91,6 +91,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
   @doc """
   Changeset for creating a new disclosure.
   """
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     attrs_with_defaults =
       attrs
@@ -105,6 +106,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
   @doc """
   Standard changeset for updates.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(disclosure, attrs) do
     disclosure
     |> cast(attrs, [
@@ -156,6 +158,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
   - `{:ok, changeset}` if stage advancement is valid
   - `{:error, reason}` if advancement blocked by gates
   """
+  @spec advance_stage_changeset(term(), term(), term()) :: term()
   def advance_stage_changeset(disclosure, advanced_by, reason \\ nil) do
     next_stage = determine_next_stage(disclosure.stage, disclosure)
     current_time = DateTime.utc_now()
@@ -193,6 +196,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
 
   Updates approval count and may advance stage automatically.
   """
+  @spec submit_approval_changeset(term(), term(), term(), term()) :: term()
   def submit_approval_changeset(disclosure, decision, approver, comment \\ nil) do
     approval_entry = %{
       decision: to_string(decision),
@@ -248,6 +252,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
   }
   ```
   """
+  @spec add_redaction_changeset(term(), term(), term()) :: term()
   def add_redaction_changeset(disclosure, redaction_attrs, created_by) do
     redaction = %{
       id: generate_redaction_id(),
@@ -278,6 +283,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
   - `:api` - API webhook delivery
   - `:physical` - Physical mail delivery
   """
+  @spec publish_changeset(term(), term(), term()) :: term()
   def publish_changeset(disclosure, channels, published_by) do
     publication_record = %{
       published_by: published_by,
@@ -314,6 +320,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
   }
   ```
   """
+  @spec add_stakeholder_changeset(term(), term(), term()) :: term()
   def add_stakeholder_changeset(disclosure, stakeholder_attrs, added_by) do
     stakeholder = %{
       id: generate_stakeholder_id(),
@@ -337,6 +344,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
   @doc """
   Records a stakeholder notification.
   """
+  @spec record_notification_changeset(term(), term(), term(), term()) :: term()
   def record_notification_changeset(disclosure, stakeholder_id, channel, status) do
     notification = %{
       stakeholder_id: stakeholder_id,
@@ -356,6 +364,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
   @doc """
   Archives a disclosure (soft delete).
   """
+  @spec archive_changeset(term(), term()) :: term()
   def archive_changeset(disclosure, archived_by) do
     changeset(disclosure, %{
       status: :archived,

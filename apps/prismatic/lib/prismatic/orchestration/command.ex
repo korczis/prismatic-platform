@@ -11,6 +11,7 @@ defmodule Prismatic.Orchestration.Command do
         @behaviour Prismatic.Orchestration.Command
 
         @impl true
+        @spec execute(term()) :: term()
         def execute(params) do
           with {:ok, validated} <- validate_params(params),
                {:ok, case_record} <- create_case(validated),
@@ -20,6 +21,7 @@ defmodule Prismatic.Orchestration.Command do
         end
 
         @impl true
+        @spec validate_params(term()) :: :ok | {:error, term()}
         def validate_params(params) do
           # Validate command-specific parameters
           {:ok, validated_params}

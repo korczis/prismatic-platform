@@ -12,6 +12,7 @@ defmodule PrismaticBrowser.Application do
   require Logger
 
   @impl true
+  @spec start(term(), term()) :: term()
   def start(_type, _args) do
     children = [
       # Browser pool for managing Playwright instances

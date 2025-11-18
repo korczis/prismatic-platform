@@ -160,6 +160,7 @@ defmodule Prismatic.ADR do
   """
   @spec transition_status(ADR.t(), ADR.status()) ::
           {:ok, ADR.t()} | {:error, :invalid_transition | Ecto.Changeset.t()}
+  @spec transition_status(term(), term()) :: term()
   def transition_status(adr, new_status) do
     if ADR.can_transition?(adr.status, new_status) do
       update_adr(adr, %{status: new_status})
@@ -188,6 +189,7 @@ defmodule Prismatic.ADR do
   """
   @spec create_impact_snapshot(binary(), map()) ::
           {:ok, DecisionImpact.t()} | {:error, Ecto.Changeset.t()}
+  @spec create_impact_snapshot(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_impact_snapshot(adr_id, attrs) do
     attrs = Map.put(attrs, :adr_id, adr_id)
 

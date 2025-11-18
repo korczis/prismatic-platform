@@ -3,6 +3,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Load initial data using BEAM introspection
     socket =
@@ -18,18 +19,22 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_snapshot", _params, socket) do
     {:noreply, socket |> assign(:loading, true) |> load_snapshot_data() |> assign(:loading, false)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_coverage", _params, socket) do
     {:noreply, socket |> assign(:loading, true) |> load_coverage_data() |> assign(:loading, false)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :selected_tab, String.to_existing_atom(tab))}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("download_snapshot", _params, socket) do
     # Generate JSON download
     snapshot_json = Jason.encode!(socket.assigns.snapshot_data, pretty: true)
@@ -44,6 +49,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
      }, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("download_coverage", _params, socket) do
     # Generate JSON download
     coverage_json = Jason.encode!(socket.assigns.coverage_data, pretty: true)
@@ -171,6 +177,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="container mx-auto px-4 py-8">

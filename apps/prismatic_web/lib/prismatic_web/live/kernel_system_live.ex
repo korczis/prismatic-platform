@@ -22,6 +22,7 @@ defmodule PrismaticWeb.KernelSystemLive do
   @update_interval 10_000
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to periodic updates
@@ -44,6 +45,7 @@ defmodule PrismaticWeb.KernelSystemLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <.kernel_layout current_tab="system" page_title="System Metrics">
@@ -270,6 +272,7 @@ defmodule PrismaticWeb.KernelSystemLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reload_metrics", _params, socket) do
     {:noreply, load_system_data(socket)}
   end

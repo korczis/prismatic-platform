@@ -71,6 +71,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
   @doc """
   Gets the current state of all epistemic layers.
   """
+  @spec get_layer_states() :: {:ok, term()} | {:error, term()}
   def get_layer_states do
     GenServer.call(__MODULE__, :get_layer_states)
   end
@@ -78,6 +79,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
   @doc """
   Gets the activation level for a specific layer.
   """
+  @spec get_layer_activation(term()) :: {:ok, term()} | {:error, term()}
   def get_layer_activation(layer) when layer in @layer_names do
     GenServer.call(__MODULE__, {:get_layer_activation, layer})
   end
@@ -85,6 +87,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
   @doc """
   Updates the state of a specific epistemic layer.
   """
+  @spec update_layer(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_layer(layer, state, metadata \\ %{}) when layer in @layer_names do
     GenServer.cast(__MODULE__, {:update_layer, layer, state, metadata})
   end
@@ -92,6 +95,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
   @doc """
   Gets the resonance matrix showing inter-layer relationships.
   """
+  @spec get_resonance_matrix() :: {:ok, term()} | {:error, term()}
   def get_resonance_matrix do
     GenServer.call(__MODULE__, :get_resonance_matrix)
   end
@@ -99,6 +103,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
   @doc """
   Gets the emergence index indicating novel insights.
   """
+  @spec get_emergence_index() :: {:ok, term()} | {:error, term()}
   def get_emergence_index do
     GenServer.call(__MODULE__, :get_emergence_index)
   end
@@ -106,6 +111,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
   @doc """
   Triggers a full epistemic cycle across all layers.
   """
+  @spec trigger_epistemic_cycle(term()) :: term()
   def trigger_epistemic_cycle(input_data) do
     GenServer.cast(__MODULE__, {:epistemic_cycle, input_data})
   end

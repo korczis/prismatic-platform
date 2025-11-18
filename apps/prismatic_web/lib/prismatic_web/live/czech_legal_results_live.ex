@@ -31,6 +31,7 @@ defmodule PrismaticWeb.CzechLegalResultsLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"investigation_id" => investigation_id}, _session, socket) do
     # Subscribe to real-time updates
     if connected?(socket) do
@@ -113,11 +114,13 @@ defmodule PrismaticWeb.CzechLegalResultsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export", %{"format" => format}, socket) do
     case format do
       "json" ->
@@ -146,6 +149,7 @@ defmodule PrismaticWeb.CzechLegalResultsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     investigation_id = socket.assigns.investigation_id
 

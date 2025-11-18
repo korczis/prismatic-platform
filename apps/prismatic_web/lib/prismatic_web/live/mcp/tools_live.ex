@@ -24,6 +24,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
               )
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to MCP system events for tool updates
@@ -45,6 +46,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     filter_server = Map.get(params, "server", "all")
     search = Map.get(params, "search", "")
@@ -59,11 +61,13 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_server", %{"server" => server}, socket) do
     {:noreply, push_patch(socket, to: ~p"/mcp/tools?server=#{server}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"search" => search}, socket) do
     {:noreply,
      socket
@@ -72,6 +76,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_tool", %{"tool" => tool_name}, socket) do
     # Tool execution would open a modal with parameter form
     Logger.info("Tool execution requested: #{tool_name}")
@@ -104,6 +109,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 space-y-6">

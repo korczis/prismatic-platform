@@ -676,11 +676,13 @@ defmodule PrismaticWeb.LLM.Orchestrator do
   end
 
   @impl true
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.0.0", state, _extra) do
     # Migration from version 1.0.0 (no changes needed for initial version)
     {:ok, state}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.1.0", old_state, _extra) do
     # Example migration from v1.0.0 to v1.1.0
     # Handles: queue migration, circuit breaker enhancement, new metrics
@@ -741,6 +743,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     {:ok, final_state}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.2.0", old_state, _extra) do
     # Example: Breaking change to queue structure (priority queue)
     Logger.info("Migrating Orchestrator from v1.1.0 to v1.2.0 (priority queue)")
@@ -772,6 +775,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     {:ok, new_state}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change(old_vsn, state, _extra) do
     # Default: minimal migration
     # Note: request_queue (:queue type) persists across hot-swaps

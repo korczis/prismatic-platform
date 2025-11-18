@@ -19,6 +19,7 @@ defmodule Prismatic.CzechCrawler.Dashboard do
   @doc """
   Get comprehensive dashboard data.
   """
+  @spec get_dashboard_data() :: {:ok, term()} | {:error, term()}
   def get_dashboard_data do
     with {:ok, pipeline_stats} <- Pipeline.get_pipeline_stats(),
          {:ok, source_stats} <- get_source_statistics(),
@@ -44,6 +45,7 @@ defmodule Prismatic.CzechCrawler.Dashboard do
   @doc """
   Get statistics for each configured source.
   """
+  @spec get_source_statistics() :: {:ok, term()} | {:error, term()}
   def get_source_statistics do
     sources = Sources.list_sources()
 
@@ -59,6 +61,7 @@ defmodule Prismatic.CzechCrawler.Dashboard do
   @doc """
   Get recent crawler activities.
   """
+  @spec get_recent_activities(term()) :: {:ok, term()} | {:error, term()}
   def get_recent_activities(limit \\ 50) do
     try do
       # Get recent Oban jobs for crawler queues
@@ -127,6 +130,7 @@ defmodule Prismatic.CzechCrawler.Dashboard do
   @doc """
   Get job queue metrics for monitoring.
   """
+  @spec get_queue_metrics() :: {:ok, term()} | {:error, term()}
   def get_queue_metrics do
     try do
       metrics_query = """
@@ -171,6 +175,7 @@ defmodule Prismatic.CzechCrawler.Dashboard do
   @doc """
   Trigger manual discovery for dashboard control.
   """
+  @spec trigger_manual_discovery(term()) :: term()
   def trigger_manual_discovery(source_name) do
     case Pipeline.trigger_source_discovery(source_name) do
       {:ok, :scheduled} ->
@@ -186,6 +191,7 @@ defmodule Prismatic.CzechCrawler.Dashboard do
   @doc """
   Get evidence statistics by source.
   """
+  @spec get_evidence_statistics() :: {:ok, term()} | {:error, term()}
   def get_evidence_statistics do
     try do
       stats_query = """

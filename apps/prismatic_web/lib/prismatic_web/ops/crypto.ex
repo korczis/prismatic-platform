@@ -109,6 +109,7 @@ defmodule PrismaticWeb.Ops.Crypto do
     end
   end
 
+  @spec sign_command(term(), term()) :: term()
   def sign_command(_data, _invalid_key) do
     {:error, :invalid_private_key}
   end
@@ -154,6 +155,7 @@ defmodule PrismaticWeb.Ops.Crypto do
     end
   end
 
+  @spec verify_signature(term(), term(), term()) :: term()
   def verify_signature(_data, _sig, _key) do
     {:error, :invalid_parameters}
   end
@@ -224,6 +226,7 @@ defmodule PrismaticWeb.Ops.Crypto do
     end
   end
 
+  @spec verify_event_signature(term(), term()) :: term()
   def verify_event_signature(_data, _sig) do
     {:error, :invalid_parameters}
   end

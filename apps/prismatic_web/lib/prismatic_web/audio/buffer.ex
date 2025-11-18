@@ -29,6 +29,7 @@ defmodule PrismaticWeb.Audio.Buffer do
   @doc """
   Create a new empty buffer.
   """
+  @spec new(term()) :: t()
   def new(opts \\ []) do
     %__MODULE__{
       sample_rate: Keyword.get(opts, :sample_rate, 16_000)
@@ -40,11 +41,13 @@ defmodule PrismaticWeb.Audio.Buffer do
 
   Audio data should be raw PCM samples (list of integers or binary).
   """
+  @spec append(term(), term(), term()) :: term()
   def append(%__MODULE__{} = buffer, audio_data, timestamp) when is_list(audio_data) do
     binary_data = :erlang.list_to_binary(for sample <- audio_data, do: <<sample::16-little>>)
     append(buffer, binary_data, timestamp)
   end
 
+  @spec append(term(), term(), term()) :: term()
   def append(%__MODULE__{} = buffer, audio_data, _timestamp) when is_binary(audio_data) do
     now = DateTime.utc_now()
     chunk_duration_ms = calculate_duration(audio_data, buffer.sample_rate)
@@ -90,6 +93,7 @@ defmodule PrismaticWeb.Audio.Buffer do
   @doc """
   Convert buffer to audio binary (WAV format).
   """
+  @spec to_audio(term(), term()) :: term()
   def to_audio(%__MODULE__{chunks: chunks, sample_rate: sample_rate}) do
     pcm_data = IO.iodata_to_binary(chunks)
     create_wav(pcm_data, sample_rate)
@@ -98,6 +102,7 @@ defmodule PrismaticWeb.Audio.Buffer do
   @doc """
   Get buffer statistics.
   """
+  @spec stats(term()) :: term()
   def stats(%__MODULE__{} = buffer) do
     %{
       chunk_count: length(buffer.chunks),

@@ -53,6 +53,7 @@ defmodule Prismatic.OSINT.PersonBusinessConnection do
 
   @position_types ~w(owner director statutory_representative shareholder board_member employee advisor consultant)
 
+  @spec changeset(term(), term()) :: term()
   def changeset(connection, attrs) do
     connection
     |> cast(attrs, [

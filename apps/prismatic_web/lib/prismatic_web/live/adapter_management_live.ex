@@ -35,6 +35,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
   @realtime_update_interval to_timeout(second: 5)
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(params, _session, socket) do
     # Initialize with proper error handling and performance monitoring
     start_time = System.monotonic_time()
@@ -65,6 +66,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, uri, socket) do
     # Handle routing with consistent parameter validation
     live_action = socket.assigns.live_action || :index
@@ -80,10 +82,12 @@ defmodule PrismaticWeb.AdapterManagementLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("navigate_to_adapter", %{"adapter_id" => adapter_id}, socket) do
     {:noreply, push_navigate(socket, to: ~p"/adapters/#{adapter_id}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_adapter", %{"adapter_id" => adapter_id}, socket) do
     socket =
       socket
@@ -93,6 +97,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("toggle_adapter", %{"adapter_id" => adapter_id, "enabled" => enabled}, socket) do
     case toggle_adapter_state(adapter_id, enabled) do
       {:ok, updated_adapter} ->
@@ -111,6 +116,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("delete_adapter", %{"adapter_id" => adapter_id}, socket) do
     case delete_adapter(adapter_id) do
       {:ok, _} ->
@@ -127,6 +133,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("test_connection", %{"adapter_id" => adapter_id}, socket) do
     socket = assign(socket, :testing_connection, adapter_id)
 
@@ -139,6 +146,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("load_more_adapters", _params, socket) do
     socket =
       socket
@@ -180,6 +188,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="adapter-management-container">

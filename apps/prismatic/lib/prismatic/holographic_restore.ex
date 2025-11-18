@@ -78,6 +78,7 @@ defmodule Prismatic.HolographicRestore do
   """
   @spec restore(session_id(), keyword()) ::
           {:ok, state(), restoration_metadata()} | {:error, term()}
+  @spec restore(term(), term()) :: term()
   def restore(session_id, opts \\ []) do
     parallel_workers = Keyword.get(opts, :parallel_workers, System.schedulers_online())
 
@@ -197,6 +198,7 @@ defmodule Prismatic.HolographicRestore do
   """
   @spec restore_batch([session_id()], keyword()) ::
           {:ok, [{state(), restoration_metadata()}]} | {:error, term()}
+  @spec restore_batch(term(), term()) :: term()
   def restore_batch(session_ids, opts \\ []) do
     max_concurrency = Keyword.get(opts, :max_concurrency, System.schedulers_online())
 

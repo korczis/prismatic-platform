@@ -29,6 +29,7 @@ defmodule PrismaticWeb.Components.Telemetry.AbStatisticsComponent do
 
   attr :ab_statistics, :map, required: true, doc: "A/B test statistics data"
 
+  @spec ab_statistics(term()) :: term()
   def ab_statistics(assigns) do
     ~H"""
     <div class="mb-6">

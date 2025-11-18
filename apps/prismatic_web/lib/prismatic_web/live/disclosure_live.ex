@@ -51,6 +51,7 @@ defmodule PrismaticWeb.DisclosureLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -76,6 +77,7 @@ defmodule PrismaticWeb.DisclosureLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"id" => disclosure_id} = params, _uri, socket) do
     socket =
       socket
@@ -85,6 +87,7 @@ defmodule PrismaticWeb.DisclosureLive do
     {:noreply, socket}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _uri, socket) do
     socket =
       socket
@@ -132,6 +135,7 @@ defmodule PrismaticWeb.DisclosureLive do
   # User Event Handlers
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_disclosure", %{"investigation_id" => inv_id}, socket) do
     # PLAT-2019 ✅: Disclosure creation with redaction workflow
     created_by = get_current_user_email(socket)
@@ -166,6 +170,7 @@ defmodule PrismaticWeb.DisclosureLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("advance_stage", %{"disclosure_id" => disc_id}, socket) do
     # PLAT-2020 ✅: Stage advancement with approval gates
     advanced_by = get_current_user_email(socket)
@@ -266,6 +271,7 @@ defmodule PrismaticWeb.DisclosureLive do
       {:noreply, put_flash(socket, :error, "Invalid decision: #{decision}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("add_redaction", params, socket) do
     # PLAT-2022 ✅: Document redaction functionality
     created_by = get_current_user_email(socket)
@@ -305,6 +311,7 @@ defmodule PrismaticWeb.DisclosureLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("suggest_redactions", %{"document_id" => document_id}, socket) do
     # Auto-suggest redactions based on patterns
     disclosure = socket.assigns.selected_disclosure
@@ -335,6 +342,7 @@ defmodule PrismaticWeb.DisclosureLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("notify_stakeholder", %{"stakeholder_id" => stakeholder_id}, socket) do
     # PLAT-2023 ✅: Stakeholder notification system
     disclosure = socket.assigns.selected_disclosure
@@ -359,6 +367,7 @@ defmodule PrismaticWeb.DisclosureLive do
     end
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("publish_disclosure", %{"disclosure_id" => disc_id, "channels" => channels_str}, socket) do
     # PLAT-2024 ✅: Disclosure publication to stakeholders
     published_by = get_current_user_email(socket)
@@ -410,6 +419,7 @@ defmodule PrismaticWeb.DisclosureLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("add_stakeholder", params, socket) do
     disclosure = socket.assigns.selected_disclosure
     added_by = get_current_user_email(socket)
@@ -436,6 +446,7 @@ defmodule PrismaticWeb.DisclosureLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_status", %{"status" => status}, socket) do
     socket =
       socket
@@ -445,6 +456,7 @@ defmodule PrismaticWeb.DisclosureLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_stage", %{"stage" => stage}, socket) do
     socket =
       socket

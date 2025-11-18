@@ -22,6 +22,7 @@ defmodule PrismaticWeb.InvestigationLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Subscribe to global investigation events
     if connected?(socket) do
@@ -51,6 +52,7 @@ defmodule PrismaticWeb.InvestigationLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"investigation_id" => investigation_id}, _uri, socket) do
     # Load specific investigation
     findings = InvestigationPlatform.get_findings(investigation_id)
@@ -65,11 +67,13 @@ defmodule PrismaticWeb.InvestigationLive do
     {:noreply, socket}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("create_investigation", %{"name" => name, "subject" => subject}, socket) do
     # Set loading state
     socket = assign(socket, :creating_loading, true)
@@ -194,10 +198,12 @@ defmodule PrismaticWeb.InvestigationLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_create_form", _params, socket) do
     {:noreply, assign(socket, :creating, not socket.assigns.creating)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_phase", %{"phase" => phase}, socket) do
     investigation_id = socket.assigns.active_investigation
 
@@ -276,6 +282,7 @@ defmodule PrismaticWeb.InvestigationLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_evidence_package", _params, socket) do
     investigation_id = socket.assigns.active_investigation
 
@@ -459,6 +466,7 @@ defmodule PrismaticWeb.InvestigationLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

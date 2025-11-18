@@ -20,6 +20,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to cognition events
@@ -44,12 +45,14 @@ defmodule PrismaticWeb.CognitionDashboardLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     tab = params["tab"] || "overview"
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     route =
       case tab do
@@ -65,6 +68,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_trait", %{"trait" => trait_params}, socket) do
     # Start telemetry span
     start_time = System.monotonic_time(:millisecond)
@@ -156,6 +160,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_modality", %{"modality" => modality_params}, socket) do
     # Start telemetry span
     start_time = System.monotonic_time(:millisecond)
@@ -294,6 +299,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_snapshot", %{"entities" => entities}, socket) do
     entities_list =
       case entities do
@@ -449,6 +455,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

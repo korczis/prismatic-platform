@@ -60,6 +60,7 @@ defmodule Prismatic.Societies.IntegrationTestSociety do
   Ensures the Integration Test Society exists in the database.
   Creates it if missing, updates if changed.
   """
+  @spec ensure_society() :: term()
   def ensure_society do
     GenServer.call(__MODULE__, :ensure_society, 30_000)
   end
@@ -67,6 +68,7 @@ defmodule Prismatic.Societies.IntegrationTestSociety do
   @doc """
   Gets the Integration Test Society from the database.
   """
+  @spec get_society() :: {:ok, term()} | {:error, term()}
   def get_society do
     GenServer.call(__MODULE__, :get_society)
   end
@@ -74,6 +76,7 @@ defmodule Prismatic.Societies.IntegrationTestSociety do
   @doc """
   Gets all agents in the society with their configurations.
   """
+  @spec get_agents() :: {:ok, term()} | {:error, term()}
   def get_agents do
     GenServer.call(__MODULE__, :get_agents)
   end

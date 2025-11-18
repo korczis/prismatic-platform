@@ -175,6 +175,7 @@ defmodule Prismatic.Societies.RepairQueue do
   """
   @spec update_ticket_status(ticket_id(), repair_status(), binary() | nil) ::
           :ok | {:error, term()}
+  @spec update_ticket_status(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_ticket_status(ticket_id, new_status, notes \\ nil) do
     GenServer.cast(__MODULE__, {:update_status, ticket_id, new_status, notes})
   end

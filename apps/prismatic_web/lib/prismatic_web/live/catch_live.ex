@@ -17,6 +17,7 @@ defmodule PrismaticWeb.CatchLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -58,6 +59,7 @@ defmodule PrismaticWeb.CatchLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("send_message", %{"message" => message}, socket) when byte_size(message) > 0 do
     # Add user message
     user_message = %{
@@ -85,10 +87,12 @@ defmodule PrismaticWeb.CatchLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("send_message", _params, socket) do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_demo", _params, socket) do
     # Track demo started event to Blackboard
     track_blackboard_event("demo_started", %{
@@ -109,18 +113,22 @@ defmodule PrismaticWeb.CatchLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_plan", %{"plan" => plan}, socket) do
     {:noreply, assign(socket, :selected_plan, plan)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("open_settings", _params, socket) do
     {:noreply, assign(socket, :settings_modal_open, true)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("close_settings", _params, socket) do
     {:noreply, assign(socket, :settings_modal_open, false)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_provider", %{"provider" => provider}, socket) do
     # Get the first model for the new provider from real provider data
     provider_info = socket.assigns.available_providers[provider]
@@ -141,10 +149,12 @@ defmodule PrismaticWeb.CatchLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_model", %{"model" => model}, socket) do
     {:noreply, assign(socket, :current_llm_model, model)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save_settings", _params, socket) do
     # Here you would save the settings to the backend/config
     # For now, just close the modal
@@ -517,6 +527,7 @@ defmodule PrismaticWeb.CatchLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">

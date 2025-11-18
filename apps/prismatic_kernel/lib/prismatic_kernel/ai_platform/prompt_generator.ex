@@ -18,6 +18,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   @doc """
   Gets the current status of the prompt generator.
   """
+  @spec get_status() :: {:ok, term()} | {:error, term()}
   def get_status do
     GenServer.call(__MODULE__, :get_status)
   end
@@ -25,6 +26,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   @doc """
   Syncs with the Prompt IDE system.
   """
+  @spec sync_with_prompt_ide() :: term()
   def sync_with_prompt_ide do
     GenServer.call(__MODULE__, :sync_with_prompt_ide)
   end
@@ -32,6 +34,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   @doc """
   Generates prompts for a specific category.
   """
+  @spec generate_category_prompts(term()) :: term()
   def generate_category_prompts(category) do
     GenServer.call(__MODULE__, {:generate_category_prompts, category})
   end
@@ -39,6 +42,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   @doc """
   Optimizes the prompt library.
   """
+  @spec optimize_prompt_library() :: term()
   def optimize_prompt_library do
     GenServer.call(__MODULE__, :optimize_prompt_library)
   end

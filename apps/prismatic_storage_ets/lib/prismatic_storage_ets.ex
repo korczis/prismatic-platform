@@ -310,8 +310,11 @@ defmodule PrismaticStorageEts do
   """
   @spec validate_key(key()) :: :ok | {:error, :invalid_key}
   def validate_key(nil), do: {:error, :invalid_key}
+  @spec validate_key(term()) :: :ok | {:error, term()}
   def validate_key(key) when is_binary(key) and byte_size(key) > 0, do: :ok
+  @spec validate_key(term()) :: :ok | {:error, term()}
   def validate_key(key) when is_atom(key), do: :ok
+  @spec validate_key(term()) :: :ok | {:error, term()}
   def validate_key(key) when is_number(key), do: :ok
   def validate_key(_), do: {:error, :invalid_key}
 
@@ -332,6 +335,7 @@ defmodule PrismaticStorageEts do
     String.downcase(key)
   end
 
+  @spec normalize_key(term()) :: term()
   def normalize_key(key) do
     key |> to_string() |> String.downcase()
   end
@@ -391,6 +395,7 @@ defmodule PrismaticStorageEts do
   @spec query(t(), term(), opts()) :: {:ok, [term()]} | {:error, term()}
   def query(adapter, query_spec, opts \\ [])
 
+  @spec query(term(), term(), term()) :: term()
   def query(%__MODULE__{table: table}, :all, _opts) do
     now = System.system_time(:millisecond)
 
@@ -402,11 +407,13 @@ defmodule PrismaticStorageEts do
     {:ok, results}
   end
 
+  @spec query(term(), term(), term(), term()) :: term()
   def query(%__MODULE__{table: table}, {:filter, match_spec}, _opts) do
     results = :ets.select(table, match_spec)
     {:ok, results}
   end
 
+  @spec query(term(), term(), term()) :: term()
   def query(_adapter, _query_spec, _opts) do
     {:error, :unsupported_query}
   end
@@ -436,6 +443,7 @@ defmodule PrismaticStorageEts do
     {:ok, count}
   end
 
+  @spec count(term(), term(), term()) :: term()
   def count(%__MODULE__{table: table}, {:filter, match_spec}) do
     count = :ets.select_count(table, match_spec)
     {:ok, count}

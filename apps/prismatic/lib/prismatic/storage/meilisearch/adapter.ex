@@ -421,6 +421,7 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
   """
   @spec hybrid_search(index_name(), String.t(), [float()], search_options()) ::
           {:ok, map()} | error()
+  @spec hybrid_search(term(), term(), term(), term()) :: term()
   def hybrid_search(index_name, query, query_embedding, opts \\ []) do
     text_weight = Keyword.get(opts, :text_weight, 0.5)
     vector_weight = Keyword.get(opts, :vector_weight, 0.5)

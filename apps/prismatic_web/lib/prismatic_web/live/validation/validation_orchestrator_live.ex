@@ -20,6 +20,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Real-time updates every 2 seconds
@@ -46,6 +47,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     {:noreply,
      socket
@@ -54,11 +56,13 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_submit_modal", _params, socket) do
     {:noreply, assign(socket, :show_submit_modal, true)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("hide_submit_modal", _params, socket) do
     {:noreply,
      socket
@@ -67,6 +71,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("update_form", %{"field" => field, "value" => value}, socket) do
     # ARCHER SUPREME SECURITY: Validate form field before atom conversion
     case FormFieldValidator.validate_field(field) do
@@ -86,6 +91,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("submit_validation", _params, socket) do
     form = socket.assigns.validation_form
 
@@ -131,6 +137,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 space-y-6">

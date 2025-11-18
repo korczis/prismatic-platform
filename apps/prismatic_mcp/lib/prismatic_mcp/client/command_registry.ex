@@ -104,6 +104,7 @@ defmodule PrismaticMcp.Client.CommandRegistry do
         }
       )
   """
+  @spec register(term(), term(), term(), term()) :: term()
   def register(base_url, endpoints, auth_token, command_spec) do
     Logger.debug("[MCP CommandRegistry] Registering command: #{command_spec.name}")
 
@@ -159,6 +160,7 @@ defmodule PrismaticMcp.Client.CommandRegistry do
         "auth_token"
       )
   """
+  @spec list(term(), term(), term()) :: term()
   def list(base_url, endpoints, auth_token) do
     commands_url = build_url(base_url, endpoints[:commands] || "/mcp/commands")
     headers = build_auth_headers(auth_token)

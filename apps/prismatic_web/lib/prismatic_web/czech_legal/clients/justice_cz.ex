@@ -108,6 +108,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
     {:error, :not_implemented}
   end
 
+  @spec search_company_by_ico(term()) :: term()
   def search_company_by_ico(_ico) do
     {:error, :invalid_params}
   end
@@ -156,6 +157,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
           {:ok, list(search_result())} | {:error, error_reason()}
   def search_person(first_name, last_name, birth_date \\ nil)
 
+  @spec search_person(term(), term(), term()) :: term()
   def search_person(first_name, last_name, birth_date) when is_binary(first_name) and is_binary(last_name) do
     Logger.warning("JusticeCz client not implemented - attempted person search: #{first_name} #{last_name}")
 
@@ -163,6 +165,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
     {:error, :not_implemented}
   end
 
+  @spec search_person(term(), term(), term()) :: term()
   def search_person(_first_name, _last_name, _birth_date) do
     {:error, :invalid_params}
   end

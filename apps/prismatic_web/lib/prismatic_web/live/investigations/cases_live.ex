@@ -20,6 +20,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to case updates
@@ -43,11 +44,13 @@ defmodule PrismaticWeb.Investigations.CasesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_modal", _params, socket) do
     {:noreply, assign(socket, show_modal: true)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("hide_modal", _params, socket) do
     socket =
       socket
@@ -58,6 +61,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_status", %{"status" => status}, socket) do
     socket =
       socket
@@ -68,6 +72,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_priority", %{"priority" => priority}, socket) do
     socket =
       socket
@@ -78,6 +83,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     socket =
       socket
@@ -88,6 +94,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save_case", %{"case" => case_params}, socket) do
     # Convert string keys to atoms for identifier_type
     case_params =
@@ -171,6 +178,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-white dark:bg-gray-900 min-h-screen">

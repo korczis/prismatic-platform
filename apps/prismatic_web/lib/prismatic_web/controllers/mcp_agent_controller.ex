@@ -96,6 +96,7 @@ defmodule PrismaticWeb.MCPAgentController do
         }
       }
   """
+  @spec agent_invoke(term(), term()) :: term()
   def agent_invoke(conn, params) do
     agent_type = params["agent_type"]
     task = params["task"]
@@ -165,6 +166,7 @@ defmodule PrismaticWeb.MCPAgentController do
     ]
   )
 
+  @spec agent_list(term(), term()) :: term()
   def agent_list(conn, _params) do
     with_telemetry(:agent_list, %{caller: get_caller_info(conn)}, fn ->
       {:ok, agents} = AgentInvoker.list_agents()
@@ -231,6 +233,7 @@ defmodule PrismaticWeb.MCPAgentController do
     ]
   )
 
+  @spec agent_get(term(), term()) :: term()
   def agent_get(conn, params) do
     agent_type = params["agent_type"]
 
@@ -275,6 +278,7 @@ defmodule PrismaticWeb.MCPAgentController do
     ]
   )
 
+  @spec health(term(), term()) :: term()
   def health(conn, _params) do
     with_telemetry(:health, %{caller: get_caller_info(conn)}, fn ->
       {:ok, agents} = AgentInvoker.list_agents()

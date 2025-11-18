@@ -371,6 +371,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
   ]
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to defensive ops updates
@@ -393,6 +394,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     operation_id = params["operation"]
 
@@ -407,6 +409,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_operation", %{"operation_id" => operation_id}, socket) do
     {:noreply,
      socket
@@ -415,16 +418,19 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_params", %{"params" => params}, socket) do
     {:noreply, assign(socket, :form_params, params)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_operation", _params, socket) do
     {:noreply, execute_selected_operation(socket)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_results", _params, socket) do
     {:noreply,
      socket
@@ -463,6 +469,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

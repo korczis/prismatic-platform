@@ -33,6 +33,7 @@ defmodule Mix.Tasks.Production.Rollback do
   @shortdoc "Rollback production deployment"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     # Parse arguments
     {opts, _remaining, _invalid} =

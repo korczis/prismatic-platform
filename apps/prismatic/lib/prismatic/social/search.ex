@@ -109,6 +109,7 @@ defmodule Prismatic.Social.Search do
   """
   @spec search_traits_by_use_case(String.t(), Keyword.t()) ::
           {:ok, [Trait.t()]} | {:error, term()}
+  @spec search_traits_by_use_case(term(), term()) :: term()
   def search_traits_by_use_case(use_case, opts \\ []) when is_binary(use_case) do
     limit = Keyword.get(opts, :limit, 50)
     offset = Keyword.get(opts, :offset, 0)
@@ -219,6 +220,7 @@ defmodule Prismatic.Social.Search do
   """
   @spec search_modalities_by_use_case(String.t(), Keyword.t()) ::
           {:ok, [Modality.t()]} | {:error, term()}
+  @spec search_modalities_by_use_case(term(), term()) :: term()
   def search_modalities_by_use_case(use_case, opts \\ []) when is_binary(use_case) do
     limit = Keyword.get(opts, :limit, 50)
     offset = Keyword.get(opts, :offset, 0)
@@ -249,6 +251,7 @@ defmodule Prismatic.Social.Search do
   """
   @spec get_modalities_by_dimension(String.t(), Keyword.t()) ::
           {:ok, [Modality.t()]} | {:error, term()}
+  @spec get_modalities_by_dimension(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_modalities_by_dimension(dimension, opts \\ []) when is_binary(dimension) do
     limit = Keyword.get(opts, :limit, 100)
     offset = Keyword.get(opts, :offset, 0)

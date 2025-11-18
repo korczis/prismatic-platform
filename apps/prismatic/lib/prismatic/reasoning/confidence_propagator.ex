@@ -72,6 +72,7 @@ defmodule Prismatic.Reasoning.ConfidencePropagator do
   """
   @spec propagate(module(), binary(), keyword()) ::
           {:ok, propagation_result()} | {:error, term()}
+  @spec propagate(term(), term(), term()) :: term()
   def propagate(store, start_node_id, opts \\ []) do
     max_iterations = Keyword.get(opts, :max_iterations, @default_max_iterations)
     threshold = Keyword.get(opts, :convergence_threshold, @default_convergence_threshold)
@@ -116,6 +117,7 @@ defmodule Prismatic.Reasoning.ConfidencePropagator do
   """
   @spec calculate_node_confidence(module(), binary(), float()) ::
           {:ok, float()} | {:error, term()}
+  @spec calculate_node_confidence(term(), term(), term()) :: term()
   def calculate_node_confidence(store, node_id, decay_lambda \\ @default_decay_lambda) do
     with {:ok, node} <- store.get_node(node_id),
          {:ok, edges} <- store.get_edges(node_id) do

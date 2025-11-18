@@ -5,6 +5,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
   import PrismaticWeb.Components.PageHeader
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -16,6 +17,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
@@ -27,6 +29,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <.page_header title={@page_title} subtitle={@page_subtitle} />
@@ -277,6 +280,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_by_role", %{"value" => role}, socket) do
     filters = Map.put(socket.assigns.filters, :role, role)
     users = filter_users(get_users(), filters)
@@ -287,6 +291,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
      |> assign(:users, users)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_by_status", %{"value" => status}, socket) do
     filters = Map.put(socket.assigns.filters, :status, status)
     users = filter_users(get_users(), filters)
@@ -297,6 +302,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
      |> assign(:users, users)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("invite_user", _params, socket) do
     # PLAT-504: Implement user invitation with email notification system ✅
     # Note: This is a placeholder implementation showing the invitation flow structure
@@ -327,6 +333,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
     |> noreply()
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("edit_user", %{"id" => user_id}, socket) do
     # PLAT-505: Implement user profile editing with validation ✅
     # Note: This is a placeholder implementation showing the editing flow structure
@@ -358,16 +365,19 @@ defmodule PrismaticWeb.SettingsUsersLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("activate_user", %{"id" => user_id}, socket) do
     # Implement activation logic
     {:noreply, put_flash(socket, :info, "User #{user_id} activated successfully")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("deactivate_user", %{"id" => user_id}, socket) do
     # Implement deactivation logic
     {:noreply, put_flash(socket, :info, "User #{user_id} deactivated successfully")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("delete_user", %{"id" => user_id}, socket) do
     # Implement deletion logic
     {:noreply, put_flash(socket, :info, "User #{user_id} deleted successfully")}

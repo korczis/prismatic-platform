@@ -14,6 +14,7 @@ defmodule PrismaticWeb.AgentDetailLive do
   alias PrismaticWeb.Contexts.AgentRegistry
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => agent_id}, _session, socket) do
     case AgentRegistry.get_agent(agent_id) do
       nil ->
@@ -35,16 +36,19 @@ defmodule PrismaticWeb.AgentDetailLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("send_message", %{"message" => message}, socket) when message != "" do
     # Mock chat functionality - in real implementation, this would interact with the agent
     user_message = %{
@@ -70,16 +74,19 @@ defmodule PrismaticWeb.AgentDetailLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("send_message", _params, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_chat", _params, socket) do
     {:noreply, assign(socket, :chat_messages, [])}
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

@@ -22,10 +22,12 @@ defprotocol Prismatic.LLM.RoutingProtocol do
 
   ```elixir
   defimpl Prismatic.LLM.RoutingProtocol, for: RequestBased do
+    @spec route(term(), term()) :: term()
     def route(request, options) do
       # Request-based routing logic
     end
 
+    @spec decision_trace(term(), term(), term()) :: term()
     def decision_trace(request, result, options) do
       # Generate detailed decision trace
     end

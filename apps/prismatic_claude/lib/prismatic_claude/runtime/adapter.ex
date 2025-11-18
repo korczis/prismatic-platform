@@ -36,6 +36,7 @@ defmodule PrismaticClaude.Runtime.Adapter do
   @type provider_req :: %{provider: String.t(), model: String.t() | nil, payload: map()}
 
   # ========== v1 unchanged ==========
+  @spec plan(term(), term()) :: term()
   def plan(%AgentSpec{} = a, opts) do
     vars = Map.new(opts[:vars] || %{})
     run_id = "run_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
@@ -59,6 +60,7 @@ defmodule PrismaticClaude.Runtime.Adapter do
   def build_request(%{provider: "anthropic"} = p), do: __MODULE__.Anthropic.build(p)
   def build_request(p), do: __MODULE__.Local.build(p)
 
+  @spec dry_run(term(), term()) :: term()
   def dry_run(agent, opts \\ %{}) do
     p = plan(agent, opts)
     :telemetry.execute([:prismatic_claude, :run, :start], %{at: System.monotonic_time()}, p)
@@ -85,6 +87,7 @@ defmodule PrismaticClaude.Runtime.Adapter do
   Performs actual request to provider and returns {plan, req, result_map}.
   No streaming (MVP), with simple latency measurement.
   """
+  @spec run(term(), term()) :: term()
   def run(agent, opts \\ %{}) do
     p = plan(agent, opts)
     :telemetry.execute([:prismatic_claude, :run, :start], %{at: System.monotonic_time()}, p)
@@ -122,6 +125,7 @@ defmodule PrismaticClaude.Runtime.Adapter do
     for local inference engines like Ollama.
     """
 
+    @spec build(term()) :: term()
     def build(p) do
       %{
         provider: "local",
@@ -130,20 +134,24 @@ defmodule PrismaticClaude.Runtime.Adapter do
       }
     end
 
+    @spec base_payload(term()) :: term()
     def base_payload(p) do
       %{"prompt" => prompt(p), "options" => p.policy}
     end
 
+    @spec prompt(term()) :: term()
     def prompt(p) do
       p.input.system <> "\n\n" <> render_user(p.input.user, p.input.vars)
     end
 
+    @spec render_user(term(), term()) :: term()
     def render_user(tpl, vars) do
       Enum.reduce(vars, tpl, fn {k, v}, acc ->
         String.replace(acc, "<#{k}>", to_string(v))
       end)
     end
 
+    @spec call(term()) :: term()
     def call(req) do
       %{"output" => "[LOCAL] " <> String.slice(req.payload["prompt"], 0, 80)}
     end
@@ -154,6 +162,7 @@ defmodule PrismaticClaude.Runtime.Adapter do
     Ollama adapter for local LLM execution.
     """
 
+    @spec build(term()) :: term()
     def build(p) do
       %{
         provider: "ollama",
@@ -169,6 +178,7 @@ defmodule PrismaticClaude.Runtime.Adapter do
       }
     end
 
+    @spec call(term()) :: term()
     def call(%{payload: payload} = _req) do
       base = Application.get_env(:prismatic_claude, :ollama_base_url, "http://localhost:11434")
       url = base <> "/api/generate"
@@ -181,6 +191,7 @@ defmodule PrismaticClaude.Runtime.Adapter do
     LM Studio adapter for local LLM inference via OpenAI-compatible API.
     """
 
+    @spec build(term()) :: term()
     def build(p) do
       %{
         provider: "lmstudio",
@@ -200,6 +211,7 @@ defmodule PrismaticClaude.Runtime.Adapter do
       }
     end
 
+    @spec call(term()) :: term()
     def call(%{payload: payload} = _req) do
       base = Application.get_env(:prismatic_claude, :lmstudio_base_url, "http://localhost:1234")
       url = base <> "/v1/chat/completions"
@@ -212,6 +224,7 @@ defmodule PrismaticClaude.Runtime.Adapter do
     Anthropic Claude API adapter for production LLM inference.
     """
 
+    @spec build(term()) :: term()
     def build(p) do
       %{
         provider: "anthropic",
@@ -231,6 +244,7 @@ defmodule PrismaticClaude.Runtime.Adapter do
       }
     end
 
+    @spec call(term()) :: term()
     def call(%{payload: payload} = _req) do
       url = "https://api.anthropic.com/v1/messages"
       key = Application.fetch_env!(:prismatic_claude, :anthropic_api_key)
@@ -246,6 +260,7 @@ defmodule PrismaticClaude.Runtime.Adapter do
   end
 
   # ========== HTTP helper (Finch) ==========
+  @spec http_post_json(term(), term(), term()) :: term()
   def http_post_json(url, payload, extra_headers \\ []) do
     body = Jason.encode!(payload)
     headers = [{"content-type", "application/json"} | extra_headers]

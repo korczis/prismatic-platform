@@ -10,6 +10,7 @@ defmodule PrismaticClaude.UuidV4 do
   @doc """
   Generates a UUID v4 string.
   """
+  @spec uuid4() :: term()
   def uuid4 do
     <<a::32, b::16, c::16, d::16, e::48>> = :crypto.strong_rand_bytes(16)
 

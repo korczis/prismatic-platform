@@ -14,6 +14,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -26,16 +27,19 @@ defmodule PrismaticWeb.LandingLiveV2 do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("scroll", %{"position" => position}, socket) do
     {:noreply, assign(socket, :scroll_position, position)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("features_in_view", _params, socket) do
     {:noreply, assign(socket, :features_visible, true)}
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="landing-page-wrapper min-h-screen bg-white dark:bg-gray-950 antialiased">

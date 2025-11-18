@@ -90,6 +90,7 @@ defmodule PrismaticMcp.Cooperation.Templates do
      }}
   end
 
+  @spec get_template(term()) :: {:ok, term()} | {:error, term()}
   def get_template(:specialist_init) do
     {:ok,
      %{
@@ -134,6 +135,7 @@ defmodule PrismaticMcp.Cooperation.Templates do
      }}
   end
 
+  @spec get_template(term()) :: {:ok, term()} | {:error, term()}
   def get_template(:auditor_init) do
     {:ok,
      %{
@@ -178,6 +180,7 @@ defmodule PrismaticMcp.Cooperation.Templates do
      }}
   end
 
+  @spec get_template(term()) :: {:ok, term()} | {:error, term()}
   def get_template(:session_start) do
     {:ok,
      %{
@@ -224,6 +227,7 @@ defmodule PrismaticMcp.Cooperation.Templates do
      }}
   end
 
+  @spec get_template(term()) :: {:ok, term()} | {:error, term()}
   def get_template(:handoff) do
     {:ok,
      %{
@@ -270,6 +274,7 @@ defmodule PrismaticMcp.Cooperation.Templates do
      }}
   end
 
+  @spec get_template(term()) :: {:ok, term()} | {:error, term()}
   def get_template(:completion) do
     {:ok,
      %{
@@ -322,6 +327,7 @@ defmodule PrismaticMcp.Cooperation.Templates do
      }}
   end
 
+  @spec get_template(term()) :: {:ok, term()} | {:error, term()}
   def get_template(_type) do
     {:error, :unknown_template}
   end

@@ -20,6 +20,7 @@ defmodule Prismatic.CzechCrawler.ProcessingJob do
   alias PrismaticStorage
 
   @impl Oban.Worker
+  @spec perform(term()) :: term()
   def perform(%Oban.Job{args: %{"evidence_id" => evidence_id}}) do
     Logger.info("Starting processing job for evidence: #{evidence_id}")
 

@@ -59,6 +59,7 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoader do
       {:ok, %{inserted: 10, updated: 5, skipped: 185, orphaned: 0, duration_ms: 180}}
 
   """
+  @spec reload_modalities(term()) :: term()
   def reload_modalities(server \\ __MODULE__) do
     GenServer.call(server, :reload_modalities, :timer.seconds(30))
   end
@@ -79,6 +80,7 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoader do
       }
 
   """
+  @spec stats(term()) :: term()
   def stats(server \\ __MODULE__) do
     GenServer.call(server, :stats)
   end

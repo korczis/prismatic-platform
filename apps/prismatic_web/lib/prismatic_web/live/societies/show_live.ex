@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
   alias PrismaticWeb.Helpers.MCPExecution
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => id}, _session, socket) do
     # Get society with proper error handling
     # Note: Societies.get_society/1 returns {:ok, society} | {:error, :not_found}
@@ -72,15 +73,18 @@ defmodule PrismaticWeb.Societies.ShowLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_investigation", %{"topic" => topic}, socket) do
     case Societies.start_investigation(socket.assigns.society.id, %{topic: topic}) do
       {:ok, run} ->
@@ -99,6 +103,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
   ## Agent Management Event Handlers (MCP Integration)
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("add_agent", %{"agent" => agent_params}, socket) do
     result =
       MCPExecution.execute_society_tool("society.agents.add", %{
@@ -128,6 +133,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("remove_agent", %{"agent_name" => agent_name}, socket) do
     result =
       MCPExecution.execute_society_tool("society.agents.remove", %{
@@ -153,6 +159,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_agents", _params, socket) do
     {:noreply, refresh_agents(socket)}
   end
@@ -183,6 +190,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

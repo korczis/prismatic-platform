@@ -48,6 +48,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
 
   Returns server metadata, available tools, and coordination features.
   """
+  @spec describe(term(), term()) :: term()
   def describe(conn, _params) do
     capabilities = %{
       name: "Prismatic MCP Server",
@@ -80,6 +81,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
 
   Returns active agents, tasks in progress, and system health.
   """
+  @spec state(term(), term()) :: term()
   def state(conn, _params) do
     state = %{
       timestamp: DateTime.to_iso8601(DateTime.utc_now()),
@@ -97,6 +99,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
 
   Returns all tools available for agent coordination.
   """
+  @spec tools(term(), term()) :: term()
   def tools(conn, _params) do
     tools = %{
       tools: [
@@ -152,6 +155,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
 
   Handles MCP tool execution and broadcasts via PubSub.
   """
+  @spec exec(term(), term(), term()) :: term()
   def exec(conn, %{"tool" => tool_name, "args" => args}) do
     Logger.info("MCP exec: #{tool_name} with args: #{inspect(args)}")
 
@@ -179,6 +183,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
 
   Streams agent lifecycle, progress, and coordination events to clients.
   """
+  @spec events(term(), term()) :: term()
   def events(conn, params) do
     filter = Map.get(params, "filter", "all")
 
@@ -193,6 +198,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
 
   Supports batch requests and full JSON-RPC 2.0 specification.
   """
+  @spec jsonrpc(term(), term(), term(), term(), term()) :: term()
   def jsonrpc(conn, %{"jsonrpc" => "2.0", "method" => method, "params" => params, "id" => id}) do
     Logger.info("MCP JSON-RPC: #{method} with params: #{inspect(params)}")
 

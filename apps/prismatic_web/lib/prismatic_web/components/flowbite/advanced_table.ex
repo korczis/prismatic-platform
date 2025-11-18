@@ -68,6 +68,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
     attr :label, :string
   end
 
+  @spec advanced_table(term()) :: term()
   def advanced_table(assigns) do
     ~H"""
     <div class={"#{@class}"} id={"#{@id}-container"}>

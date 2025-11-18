@@ -119,6 +119,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
   """
   @spec verify_theorem(GenServer.server(), String.t(), keyword()) ::
           {:ok, map()} | {:error, term()}
+  @spec verify_theorem(term(), term(), term()) :: term()
   def verify_theorem(engine, theorem, opts \\ []) do
     GenServer.call(engine, {:verify_theorem, theorem, opts})
   end
@@ -151,6 +152,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
   """
   @spec synthesize_proof(GenServer.server(), String.t(), keyword()) ::
           {:ok, map()} | {:error, term()}
+  @spec synthesize_proof(term(), term(), term()) :: term()
   def synthesize_proof(engine, proposition, opts \\ []) do
     GenServer.call(engine, {:synthesize_proof, proposition, opts})
   end
@@ -198,6 +200,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
   """
   @spec check_types(GenServer.server(), String.t(), String.t() | nil) ::
           {:ok, map()} | {:error, term()}
+  @spec check_types(term(), term(), term()) :: term()
   def check_types(engine, expression, expected_type \\ nil) do
     GenServer.call(engine, {:check_types, expression, expected_type})
   end
@@ -222,6 +225,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
   """
   @spec validate_compliance(GenServer.server(), [String.t()], String.t()) ::
           {:ok, map()} | {:error, term()}
+  @spec validate_compliance(term(), term(), term()) :: :ok | {:error, term()}
   def validate_compliance(engine, assertions, domain) do
     GenServer.call(engine, {:validate_compliance, assertions, domain})
   end
@@ -441,6 +445,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(reason, state) do
     Logger.info("Lean 4 engine terminating: #{inspect(reason)}")
 

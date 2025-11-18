@@ -43,6 +43,7 @@ defmodule PrismaticWeb.Contexts.CriminalComplaintTemplate do
       iex> String.contains?(template, "TRESTNÍ OZNÁMENÍ")
       true
   """
+  @spec generate_template(term()) :: term()
   def generate_template(opts \\ []) do
     authority = Keyword.get(opts, :authority, "Policie České republiky")
     location = Keyword.get(opts, :location, "[Místo podání]")
@@ -61,6 +62,7 @@ defmodule PrismaticWeb.Contexts.CriminalComplaintTemplate do
 
   Includes specialized sections for digital evidence and cyber incidents.
   """
+  @spec generate_cybercrime_template(term()) :: term()
   def generate_cybercrime_template(opts \\ []) do
     base_template = generate_template(opts)
     cybercrime_additions = build_cybercrime_additions()
@@ -73,6 +75,7 @@ defmodule PrismaticWeb.Contexts.CriminalComplaintTemplate do
 
   Includes specialized sections for financial evidence and business relationships.
   """
+  @spec generate_economic_crime_template(term()) :: term()
   def generate_economic_crime_template(opts \\ []) do
     base_template = generate_template(opts)
     economic_additions = build_economic_crime_additions()
@@ -85,6 +88,7 @@ defmodule PrismaticWeb.Contexts.CriminalComplaintTemplate do
 
   Returns `{:ok, []}` if valid, `{:error, missing_elements}` if incomplete.
   """
+  @spec validate_complaint(term()) :: :ok | {:error, term()}
   def validate_complaint(complaint_text) do
     required_elements = [
       "TRESTNÍ OZNÁMENÍ",

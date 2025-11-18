@@ -67,6 +67,7 @@ defmodule PrismaticWeb.Demo.DemoRun do
   @doc """
   Changeset for creating a new demo run.
   """
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(demo_run \\ %__MODULE__{}, attrs) do
     demo_run
     |> cast(attrs, [
@@ -86,6 +87,7 @@ defmodule PrismaticWeb.Demo.DemoRun do
   @doc """
   Changeset for updating demo run execution progress.
   """
+  @spec update_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_changeset(demo_run, attrs) do
     demo_run
     |> cast(attrs, [
@@ -117,6 +119,7 @@ defmodule PrismaticWeb.Demo.DemoRun do
   @doc """
   Changeset for completing a demo run.
   """
+  @spec complete_changeset(term(), term()) :: term()
   def complete_changeset(demo_run, attrs) do
     demo_run
     |> update_changeset(attrs)

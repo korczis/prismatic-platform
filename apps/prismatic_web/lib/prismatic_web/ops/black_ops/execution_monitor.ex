@@ -39,6 +39,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   @doc """
   Start monitoring a new Black Ops execution.
   """
+  @spec start_execution(term(), term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_execution(operation_id, executor_id, parameters) do
     execution_id = generate_execution_id()
 
@@ -82,6 +83,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   @doc """
   Update execution progress.
   """
+  @spec update_progress(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_progress(execution_id, stage_name, progress_data) do
     GenServer.call(via_tuple(execution_id), {:update_progress, stage_name, progress_data})
   end
@@ -89,6 +91,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   @doc """
   Mark stage as completed.
   """
+  @spec complete_stage(term(), term(), term()) :: term()
   def complete_stage(execution_id, stage_name, result_data) do
     GenServer.call(via_tuple(execution_id), {:complete_stage, stage_name, result_data})
   end
@@ -96,6 +99,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   @doc """
   Report error during execution.
   """
+  @spec report_error(term(), term(), term(), term()) :: term()
   def report_error(execution_id, error_type, error_message, severity \\ :error) do
     GenServer.call(via_tuple(execution_id), {:report_error, error_type, error_message, severity})
   end
@@ -103,6 +107,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   @doc """
   Get current execution status.
   """
+  @spec get_status(term()) :: {:ok, term()} | {:error, term()}
   def get_status(execution_id) do
     GenServer.call(via_tuple(execution_id), :get_status)
   end
@@ -110,6 +115,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   @doc """
   Emergency abort execution.
   """
+  @spec emergency_abort(term(), term(), term()) :: term()
   def emergency_abort(execution_id, abort_reason, abort_authority) do
     GenServer.call(via_tuple(execution_id), {:emergency_abort, abort_reason, abort_authority})
   end
@@ -117,6 +123,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   @doc """
   Complete execution successfully.
   """
+  @spec complete_execution(term(), term()) :: term()
   def complete_execution(execution_id, final_result) do
     GenServer.call(via_tuple(execution_id), {:complete_execution, final_result})
   end

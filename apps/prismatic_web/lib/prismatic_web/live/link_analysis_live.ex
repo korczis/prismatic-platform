@@ -15,6 +15,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Authorization check
     :ok = Authorization.authorize!(:system_user, :intelligence_read, nil)
@@ -49,6 +50,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     case_id = Map.get(params, "case_id")
 
@@ -61,6 +63,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"q" => query}, socket) do
     if String.trim(query) == "" do
       {:noreply, assign(socket, :search_query, "")}
@@ -83,6 +86,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("expand", %{"id" => id}, socket) do
     socket = assign(socket, :loading, true)
 
@@ -119,6 +123,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     end
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("expand_slice", %{"id" => id, "type" => type}, socket) do
     socket = assign(socket, :loading, true)
 
@@ -165,6 +170,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     end
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("find_paths", %{"from_id" => from_id, "to_id" => to_id} = params, socket) do
     socket = assign(socket, :loading, true)
 
@@ -199,6 +205,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     end
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("enrich", %{"id" => id, "kind" => kind}, socket) do
     :ok = Authorization.authorize!(socket, :intelligence_write)
     socket = assign(socket, :loading, true)
@@ -233,6 +240,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("apply_filters", %{"filters" => filters}, socket) do
     socket = assign(socket, :loading, true)
 
@@ -260,16 +268,19 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("set_mode", %{"mode" => mode}, socket) do
     push_event(socket, "graph:set_mode", %{mode: mode})
     {:noreply, assign(socket, :mode, mode)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("set_layout", %{"layout" => layout}, socket) do
     push_event(socket, "graph:set_layout", %{layout: layout})
     {:noreply, assign(socket, :graph_layout, layout)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("timeline_toggle", %{"enabled" => enabled}, socket) do
     timeline_enabled = enabled == "true"
 
@@ -281,6 +292,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     {:noreply, assign(socket, :timeline_enabled, timeline_enabled)}
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("timeline_update", %{"start" => start_str, "end" => end_str}, socket) do
     with {:ok, start_time} <- parse_datetime(start_str),
          {:ok, end_time} <- parse_datetime(end_str) do
@@ -293,6 +305,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("snapshot", %{"name" => name}, socket) do
     :ok = Authorization.authorize!(socket, :intelligence_write)
     # This would normally capture current graph state and save via CaseStore
@@ -301,6 +314,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     {:noreply, put_flash(socket, :info, "Snapshot '#{name}' saved")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export", %{"format" => format}, socket) do
     metadata = %{
       tool: "Prismatic Visual Link Analysis",
@@ -314,6 +328,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("entity_selected", %{"id" => id}, socket) do
     case safe_call(fn -> source().get_entity(id) end, :get_entity) do
       {:ok, entity} ->
@@ -324,16 +339,19 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     end
   end
 
+  @spec handle_event(term(), term(), term(), term(), term(), term()) :: term()
   def handle_event("telemetry", %{"layout_ms" => ms, "nodes" => n, "edges" => e, "selection" => s}, socket) do
     emit_telemetry(:layout_complete, %{duration: ms}, %{nodes: n, edges: e})
     {:noreply, assign(socket, layout_ms: ms, node_count: n, edge_count: e, selection_count: s)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_error", _params, socket) do
     {:noreply, assign(socket, :error_message, nil)}
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="h-[calc(100vh-4rem)] grid grid-rows-[auto_1fr_auto] bg-slate-50 dark:bg-slate-900">

@@ -938,6 +938,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
   end
 
   # Cache initialization
+  @spec init_cache() :: term()
   def init_cache do
     :ets.new(:adapter_cache, [
       :named_table,

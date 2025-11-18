@@ -34,6 +34,7 @@ defmodule Mix.Tasks.Upgrade.Plan do
   alias Prismatic.Upgrades.Planner
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, argv, _} =
       OptionParser.parse(args,

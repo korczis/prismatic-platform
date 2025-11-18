@@ -104,6 +104,7 @@ defmodule PrismaticClaude.RuntimeAdapter do
   """
   @spec run(runtime(), task()) ::
           {:ok, term()} | {:error, :not_implemented | :runtime_unavailable | term()}
+  @spec run(term(), term()) :: term()
   def run(runtime, task) do
     start_time = System.monotonic_time(:millisecond)
 

@@ -22,6 +22,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
   alias PrismaticWeb.Security.OperationsValidator
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:operations")
@@ -51,6 +52,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     socket =
       socket
@@ -61,6 +63,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     socket =
       socket
@@ -71,6 +74,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_taxonomy", %{"taxonomy" => taxonomy}, socket) do
     # ARCHER SUPREME SECURITY: Validate taxonomy before atom conversion
     taxonomy_atom =
@@ -93,6 +97,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_status", %{"status" => status}, socket) do
     # ARCHER SUPREME SECURITY: Validate status before atom conversion
     status_atom =
@@ -115,6 +120,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_priority", %{"priority" => priority}, socket) do
     # ARCHER SUPREME SECURITY: Validate priority before atom conversion
     priority_atom =
@@ -137,6 +143,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_classification", %{"classification" => classification}, socket) do
     # ARCHER SUPREME SECURITY: Validate classification before atom conversion
     classification_atom =
@@ -159,6 +166,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("sort", %{"field" => field, "order" => order}, socket) do
     # ARCHER SUPREME SECURITY: Validate sort parameters before atom conversion
     # Note: field validation uses a limited whitelist (inserted_at, name, priority, status)
@@ -184,6 +192,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_view", %{"mode" => mode}, socket) do
     # ARCHER SUPREME SECURITY: Validate view mode before atom conversion
     mode_atom = OperationsValidator.validate_view_mode_with_fallback(mode, :cards)
@@ -193,6 +202,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_operation", _params, socket) do
     if can_create_operations?(socket.assigns.current_user) do
       {:noreply, push_navigate(socket, to: ~p"/ops/new")}
@@ -202,6 +212,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     socket =
       socket
@@ -269,6 +280,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

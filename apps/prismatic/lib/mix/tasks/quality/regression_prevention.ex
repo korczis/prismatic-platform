@@ -279,6 +279,7 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
   }
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, [], []} =
       OptionParser.parse(args,

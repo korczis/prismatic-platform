@@ -57,6 +57,7 @@ defmodule Prismatic.OSINT.InvestigationEvent do
   @doc """
   Changeset for creating investigation events.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(event, attrs) do
     event
     |> cast(attrs, [:investigation_id, :event_type, :event_data, :created_by])

@@ -113,6 +113,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.ProofSynthesizer do
   """
   @spec synthesize_proof(GenServer.server(), String.t(), keyword()) ::
           {:ok, map()} | {:error, term()}
+  @spec synthesize_proof(term(), term(), term()) :: term()
   def synthesize_proof(synthesizer, proposition, opts \\ []) do
     GenServer.call(synthesizer, {:synthesize_proof, proposition, opts})
   end

@@ -42,6 +42,7 @@ defmodule Prismatic.OSINT.DDFinding do
       iex> create_finding("inv123", finding)
       {:ok, %DDFinding{}}
   """
+  @spec create_finding(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_finding(investigation_id, %{} = finding) do
     %DDFinding{}
     |> changeset(%{
@@ -61,6 +62,7 @@ defmodule Prismatic.OSINT.DDFinding do
   @doc """
   Batch inserts multiple findings for an investigation.
   """
+  @spec create_findings(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_findings(investigation_id, findings) when is_list(findings) do
     Enum.each(findings, fn finding ->
       create_finding(investigation_id, finding)
@@ -70,6 +72,7 @@ defmodule Prismatic.OSINT.DDFinding do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(finding, attrs) do
     finding
     |> cast(attrs, [

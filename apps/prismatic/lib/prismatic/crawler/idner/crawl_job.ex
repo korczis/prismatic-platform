@@ -60,6 +60,7 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
   - `config` - Job configuration parameters
   - `metadata` - Additional tracking data
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(crawl_job, attrs) do
     crawl_job
     |> cast(attrs, [
@@ -98,6 +99,7 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
 
   Updates progress metrics without requiring full validation.
   """
+  @spec progress_changeset(term(), term()) :: term()
   def progress_changeset(crawl_job, attrs) do
     crawl_job
     |> cast(attrs, [
@@ -115,6 +117,7 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
   @doc """
   Changeset for marking job as started.
   """
+  @spec start_changeset(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_changeset(crawl_job, attrs \\ %{}) do
     crawl_job
     |> cast(attrs, [:started_at])
@@ -126,6 +129,7 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
   @doc """
   Changeset for marking job as completed successfully.
   """
+  @spec complete_changeset(term(), term()) :: term()
   def complete_changeset(crawl_job, attrs \\ %{}) do
     now = DateTime.utc_now()
 
@@ -147,6 +151,7 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
   @doc """
   Changeset for marking job as failed with error message.
   """
+  @spec fail_changeset(term(), term()) :: term()
   def fail_changeset(crawl_job, error_message) when is_binary(error_message) do
     now = DateTime.utc_now()
 
@@ -168,6 +173,7 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
   @doc """
   Changeset for marking job as cancelled.
   """
+  @spec cancel_changeset(term()) :: term()
   def cancel_changeset(crawl_job) do
     now = DateTime.utc_now()
 
@@ -192,6 +198,7 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
 
   Returns an Ecto query that can be composed or executed with Repo.all/1.
   """
+  @spec running_jobs() :: term()
   def running_jobs do
     from(j in __MODULE__,
       where: j.status == "running",
@@ -204,6 +211,7 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
 
   Returns an Ecto query that can be composed or executed with Repo.all/1.
   """
+  @spec pending_jobs() :: term()
   def pending_jobs do
     from(j in __MODULE__,
       where: j.status == "pending",
@@ -219,6 +227,7 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
 
   Returns an Ecto query.
   """
+  @spec completed_jobs(term()) :: term()
   def completed_jobs(since \\ nil) do
     since = since || DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
 
@@ -236,6 +245,7 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
 
   Returns an Ecto query.
   """
+  @spec failed_jobs(term()) :: term()
   def failed_jobs(since \\ nil) do
     since = since || DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
 
@@ -253,6 +263,7 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
 
   Returns an Ecto query.
   """
+  @spec recent_jobs(term()) :: term()
   def recent_jobs(limit \\ 20) do
     from(j in __MODULE__,
       order_by: [desc: j.inserted_at],
@@ -265,6 +276,7 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
 
   Returns a query that aggregates counts by status.
   """
+  @spec status_counts() :: term()
   def status_counts do
     from(j in __MODULE__,
       group_by: j.status,

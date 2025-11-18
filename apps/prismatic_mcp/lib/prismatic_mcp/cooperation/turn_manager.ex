@@ -80,6 +80,7 @@ defmodule PrismaticMcp.Cooperation.TurnManager do
   """
   @spec verify_turn(session_id(), agent_id()) ::
           {:ok, agent_id()} | {:error, :not_your_turn | :session_not_found}
+  @spec verify_turn(term(), term()) :: term()
   def verify_turn(session_id, agent_id) do
     case :ets.lookup(@turn_state_table, session_id) do
       [{^session_id, turn_state}] ->
@@ -236,6 +237,7 @@ defmodule PrismaticMcp.Cooperation.TurnManager do
   """
   @spec detect_deadlock(session_id(), non_neg_integer()) ::
           {:ok, :healthy} | {:error, :deadlock_detected}
+  @spec detect_deadlock(term(), term()) :: term()
   def detect_deadlock(session_id, timeout_seconds \\ 300) do
     case :ets.lookup(@turn_state_table, session_id) do
       [{^session_id, turn_state}] ->
@@ -274,6 +276,7 @@ defmodule PrismaticMcp.Cooperation.TurnManager do
   """
   @spec force_pass_turn(session_id(), agent_id(), String.t()) ::
           :ok | {:error, :session_not_found}
+  @spec force_pass_turn(term(), term(), term()) :: term()
   def force_pass_turn(session_id, next_agent, reason) do
     case :ets.lookup(@turn_state_table, session_id) do
       [{^session_id, turn_state}] ->

@@ -23,11 +23,13 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
   alias PrismaticWeb.Telemetry.AuthMetrics
 
   @impl true
+  @spec menu_link(term(), term()) :: term()
   def menu_link(_, _) do
     {:ok, "Auth Security"}
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="space-y-6">

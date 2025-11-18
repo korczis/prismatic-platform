@@ -37,6 +37,7 @@ defmodule PrismaticWeb.Security.AuthRateLimiter do
   - `{:ok, :allowed}` if the attempt is allowed
   - `{:error, :rate_limited, retry_after_seconds}` if rate limited
   """
+  @spec check_rate_limit(term(), term()) :: term()
   def check_rate_limit(ip, email) do
     key = rate_limit_key(ip, email)
     now = System.system_time(:second)
@@ -73,6 +74,7 @@ defmodule PrismaticWeb.Security.AuthRateLimiter do
   @doc """
   Records a failed login attempt.
   """
+  @spec record_failed_attempt(term(), term()) :: term()
   def record_failed_attempt(ip, email) do
     key = rate_limit_key(ip, email)
     now = System.system_time(:second)
@@ -107,6 +109,7 @@ defmodule PrismaticWeb.Security.AuthRateLimiter do
   @doc """
   Clears rate limit for successful login.
   """
+  @spec clear_rate_limit(term(), term()) :: term()
   def clear_rate_limit(ip, email) do
     key = rate_limit_key(ip, email)
     :ets.delete(@table_name, key)
@@ -116,6 +119,7 @@ defmodule PrismaticWeb.Security.AuthRateLimiter do
   @doc """
   Gets current rate limit status for debugging/admin purposes.
   """
+  @spec get_rate_limit_status(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_rate_limit_status(ip, email) do
     key = rate_limit_key(ip, email)
 

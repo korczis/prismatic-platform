@@ -64,6 +64,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
 
   Returns a map of executor modules to their current information.
   """
+  @spec list_executors() :: list()
   def list_executors do
     GenServer.call(@registry_name, :list_executors)
   end
@@ -80,6 +81,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
       {:ok, executor} = ExecutorRegistry.find_executor(:any, [:sync_execution])
 
   """
+  @spec find_executor(term(), term()) :: term() | nil
   def find_executor(type, required_capabilities \\ []) do
     GenServer.call(@registry_name, {:find_executor, type, required_capabilities})
   end
@@ -90,6 +92,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   This function automatically selects the best available adapter based on
   the execution options and current system load.
   """
+  @spec execute(term(), term()) :: term()
   def execute(rendered_text, opts) do
     with {:ok, executor} <- select_executor(opts),
          {:ok, result} <- executor.execute(rendered_text, opts) do
@@ -102,6 +105,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   @doc """
   Gets health status for all registered executors.
   """
+  @spec get_health_status() :: {:ok, term()} | {:error, term()}
   def get_health_status do
     GenServer.call(@registry_name, :get_health_status)
   end
@@ -109,6 +113,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   @doc """
   Forces a health check for all executors.
   """
+  @spec refresh_health_status() :: term()
   def refresh_health_status do
     GenServer.cast(@registry_name, :refresh_health_status)
   end
@@ -116,6 +121,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   @doc """
   Gets load balancing statistics.
   """
+  @spec get_load_stats() :: {:ok, term()} | {:error, term()}
   def get_load_stats do
     GenServer.call(@registry_name, :get_load_stats)
   end
@@ -123,6 +129,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   @doc """
   Updates the load balancing strategy.
   """
+  @spec set_load_balance_strategy(term()) :: term()
   def set_load_balance_strategy(strategy) when strategy in @load_balance_strategies do
     GenServer.cast(@registry_name, {:set_load_balance_strategy, strategy})
   end
@@ -386,6 +393,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
 
   # INTEGRATION_SEAM: External systems can register additional executors
   # by calling register_executor/2 with custom adapter modules.
+  @spec register_executor(term(), term()) :: term()
   def register_executor(executor_module, opts \\ []) do
     GenServer.cast(@registry_name, {:register_executor, executor_module, opts})
   end

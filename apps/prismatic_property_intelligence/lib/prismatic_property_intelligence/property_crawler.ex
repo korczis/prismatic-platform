@@ -171,6 +171,7 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
 
   # Server callbacks
 
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(args) do
     job_id = Keyword.fetch!(args, :job_id)
     GenServer.start_link(__MODULE__, args, name: via_tuple(job_id))

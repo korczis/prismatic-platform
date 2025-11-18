@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Schemas.ErrorTrackerError do
     timestamps(type: :utc_datetime_usec)
 
     @doc false
+    @spec changeset(term(), term()) :: term()
     def changeset(error_tracker_error, attrs) do
       error_tracker_error
       |> cast(attrs, [:message, :stacktrace, :source, :context, :occurred_at])

@@ -39,6 +39,7 @@ defmodule PrismaticWeb.Schemas.ValidationChain do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(chain, attrs) do
     chain
     |> cast(attrs, [
@@ -73,6 +74,7 @@ defmodule PrismaticWeb.Schemas.ValidationChain do
   @doc """
   Creates a changeset for a new validation chain.
   """
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     attrs_with_defaults =
       attrs
@@ -86,6 +88,7 @@ defmodule PrismaticWeb.Schemas.ValidationChain do
   @doc """
   Starts a validation chain.
   """
+  @spec start_chain_changeset(term()) :: {:ok, pid()} | {:error, term()}
   def start_chain_changeset(chain) do
     changeset(chain, %{
       started_at: DateTime.utc_now()
@@ -95,6 +98,7 @@ defmodule PrismaticWeb.Schemas.ValidationChain do
   @doc """
   Updates chain progress.
   """
+  @spec update_progress_changeset(term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_progress_changeset(chain, completed_steps, failed_steps, confidence_aggregate \\ nil) do
     attrs = %{
       completed_steps: completed_steps,
@@ -126,6 +130,7 @@ defmodule PrismaticWeb.Schemas.ValidationChain do
   @doc """
   Completes a validation chain.
   """
+  @spec complete_chain_changeset(term(), term(), term(), term()) :: term()
   def complete_chain_changeset(chain, final_result, confidence_aggregate, weakest_link_confidence) do
     changeset(chain, %{
       final_result: final_result,

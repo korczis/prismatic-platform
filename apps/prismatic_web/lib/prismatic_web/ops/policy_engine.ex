@@ -20,6 +20,7 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
   Returns {:ok, policy_result} with any warnings or requirements,
   or {:error, violations} if critical policies are violated.
   """
+  @spec check_policies(term()) :: term()
   def check_policies(command) do
     checks = [
       &pii_check/1,
@@ -51,6 +52,7 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
   @doc """
   Validates that PII in payload is properly handled.
   """
+  @spec pii_check(term()) :: term()
   def pii_check(command) do
     payload = command["payload"] || %{}
     policy_tags = command["policy_tags"] || []
@@ -82,6 +84,7 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
   @doc """
   Validates consent requirements for data processing.
   """
+  @spec consent_check(term()) :: term()
   def consent_check(command) do
     policy_tags = command["policy_tags"] || []
     payload = command["payload"] || %{}
@@ -105,6 +108,7 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
   @doc """
   Validates rate limits and quotas.
   """
+  @spec quota_check(term()) :: term()
   def quota_check(command) do
     created_by = command["created_by"]
     intent = command["intent"]
@@ -129,6 +133,7 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
   @doc """
   Validates command TTL hasn't expired.
   """
+  @spec ttl_check(term()) :: term()
   def ttl_check(command) do
     audit_meta = command["audit_meta"] || %{}
     created_at = command["created_at"]
@@ -152,6 +157,7 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
   @doc """
   Validates audit completeness for dry run commands.
   """
+  @spec audit_complete_check(term()) :: term()
   def audit_complete_check(command) do
     dry_run = command["dry_run"]
 
@@ -175,6 +181,7 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
   @doc """
   Validates classification level access.
   """
+  @spec classification_check(term()) :: term()
   def classification_check(command) do
     policy_tags = command["policy_tags"] || []
     created_by = command["created_by"]

@@ -144,6 +144,7 @@ defmodule Prismatic.Embeddings.Client do
   - `:open` - Circuit broken, requests failing fast
   - `:half_open` - Testing if service recovered
   """
+  @spec circuit_breaker_state() :: term()
   def circuit_breaker_state do
     GenServer.call(__MODULE__, :get_circuit_state)
   end
@@ -151,6 +152,7 @@ defmodule Prismatic.Embeddings.Client do
   @doc """
   Manually resets circuit breaker (admin operation).
   """
+  @spec reset_circuit_breaker() :: term()
   def reset_circuit_breaker do
     GenServer.call(__MODULE__, :reset_circuit)
   end

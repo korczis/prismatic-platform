@@ -26,6 +26,7 @@ defmodule PrismaticCore.Telemetry.StorageConsoleLogger do
   Attaches the robust storage telemetry handler.
   Call this at application startup (e.g., in your Application.start/2).
   """
+  @spec attach() :: term()
   def attach do
     PrismaticCore.Utils.Telemetry.attach_many(
       @handler_id,
@@ -38,6 +39,7 @@ defmodule PrismaticCore.Telemetry.StorageConsoleLogger do
   The robust event handler for storage telemetry.
   Logs errors and warnings, but never detaches itself.
   """
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event(_event, measurements, metadata, _config) do
     try do
       cond do

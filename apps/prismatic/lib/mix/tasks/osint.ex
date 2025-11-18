@@ -35,6 +35,7 @@ defmodule Mix.Tasks.Osint do
     @shortdoc "Load OSINT sources from filesystem"
 
     @impl Mix.Task
+    @spec run(term()) :: term()
     def run(args) do
       Mix.Task.run("app.start")
 
@@ -110,6 +111,7 @@ defmodule Mix.Tasks.Osint do
     @shortdoc "Force sync OSINT sources"
 
     @impl Mix.Task
+    @spec run(term()) :: term()
     def run(args) do
       Mix.Tasks.Osint.Load.run(["--force" | args])
     end
@@ -138,6 +140,7 @@ defmodule Mix.Tasks.Osint do
     @shortdoc "Validate OSINT sync status"
 
     @impl Mix.Task
+    @spec run(term()) :: term()
     def run(args) do
       Mix.Task.run("app.start")
 
@@ -262,6 +265,7 @@ defmodule Mix.Tasks.Osint do
     @shortdoc "Display OSINT statistics"
 
     @impl Mix.Task
+    @spec run(term()) :: term()
     def run(args) do
       Mix.Task.run("app.start")
 
@@ -319,6 +323,7 @@ defmodule Mix.Tasks.Osint do
     @shortdoc "Search OSINT sources"
 
     @impl Mix.Task
+    @spec run(term()) :: term()
     def run(args) do
       Mix.Task.run("app.start")
 

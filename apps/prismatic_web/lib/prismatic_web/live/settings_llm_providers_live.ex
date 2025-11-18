@@ -17,6 +17,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to provider health check updates
@@ -42,6 +43,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_provider", %{"provider" => provider_id}, socket) do
     provider_atom = String.to_existing_atom(provider_id)
 
@@ -55,6 +57,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_configure_modal", %{"provider" => provider_id}, socket) do
     provider_atom = String.to_existing_atom(provider_id)
 
@@ -79,6 +82,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("close_modal", _params, socket) do
     socket =
       socket
@@ -90,12 +94,14 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_api_key", %{"api_key" => api_key}, socket) do
     socket = assign(socket, :api_key_input, api_key)
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("test_connection", _params, socket) do
     provider_id = socket.assigns.selected_provider
     api_key = socket.assigns.api_key_input
@@ -123,6 +129,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save_api_key", _params, socket) do
     provider_id = socket.assigns.selected_provider
     api_key = socket.assigns.api_key_input
@@ -153,6 +160,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("check_health", %{"provider" => provider_id}, socket) do
     provider_atom = String.to_existing_atom(provider_id)
 
@@ -165,6 +173,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_all", _params, socket) do
     socket = load_providers(socket)
     {:noreply, socket}
@@ -321,6 +330,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="px-4 sm:px-6 lg:px-8 py-8">

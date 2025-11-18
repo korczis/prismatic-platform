@@ -40,6 +40,7 @@ defmodule PrismaticWeb.Whisper.OpenAIAdapter do
     * `{:ok, result}` - Successful transcription
     * `{:error, reason}` - Transcription failed
   """
+  @spec transcribe(term(), term()) :: term()
   def transcribe(audio_data, opts \\ []) do
     language = Keyword.get(opts, :language)
     response_format = Keyword.get(opts, :response_format, "verbose_json")

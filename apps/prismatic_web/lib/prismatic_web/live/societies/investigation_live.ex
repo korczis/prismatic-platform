@@ -16,6 +16,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
   alias PrismaticWeb.Helpers.MCPExecution
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => society_id}, _session, socket) do
     if connected?(socket) do
       # Subscribe to society investigation events
@@ -41,6 +42,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     tab = params["tab"] || "active"
     investigation_id = params["investigation_id"]
@@ -54,21 +56,25 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_create_modal", _params, socket) do
     {:noreply, assign(socket, :show_create_modal, true)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("hide_create_modal", _params, socket) do
     {:noreply, assign(socket, :show_create_modal, false)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_investigation", %{"investigation" => investigation_params}, socket) do
     # Use real MCP tool for investigation creation
     result =
@@ -116,11 +122,13 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("view_investigation", %{"investigation_id" => investigation_id}, socket) do
     {:noreply, push_patch(socket, to: "/societies/#{socket.assigns.society_id}/investigations/#{investigation_id}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_data", _params, socket) do
     {:noreply, load_initial_data(socket)}
   end
@@ -136,6 +144,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

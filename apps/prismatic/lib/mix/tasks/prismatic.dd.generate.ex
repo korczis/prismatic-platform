@@ -38,6 +38,7 @@ defmodule Mix.Tasks.Prismatic.Dd.Generate do
   @shortdoc "Generate M&A due diligence report"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     # Start applications
     Mix.Task.run("app.start")

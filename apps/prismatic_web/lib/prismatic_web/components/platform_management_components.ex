@@ -116,6 +116,7 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
   attr :show_dot, :boolean, default: true
   attr :class, :string, default: ""
 
+  @spec health_badge(term()) :: term()
   def health_badge(assigns) do
     ~H"""
     <span class={[
@@ -150,6 +151,7 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
   attr :size, :atom, default: :md
   attr :class, :string, default: ""
 
+  @spec health_dot(term()) :: term()
   def health_dot(assigns) do
     ~H"""
     <div class={[
@@ -203,6 +205,7 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
   attr :subtitle, :string, default: nil
   attr :class, :string, default: ""
 
+  @spec stat_card(term()) :: term()
   def stat_card(assigns) do
     ~H"""
     <div class={[
@@ -264,6 +267,7 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
   attr :phx_click, :string, default: "change_filter"
   attr :class, :string, default: ""
 
+  @spec filter_button(term()) :: term()
   def filter_button(assigns) do
     assigns = assign(assigns, :active, assigns.filter == assigns.current_filter)
 
@@ -325,6 +329,7 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
   attr :name, :string, default: "search"
   attr :class, :string, default: ""
 
+  @spec search_input(term()) :: term()
   def search_input(assigns) do
     ~H"""
     <form phx-change={@phx_change} class={@class}>
@@ -377,6 +382,7 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
   attr :disabled, :boolean, default: false
   attr :rest, :global
 
+  @spec toggle_switch(term()) :: term()
   def toggle_switch(assigns) do
     ~H"""
     <label class="relative inline-flex items-center cursor-pointer">

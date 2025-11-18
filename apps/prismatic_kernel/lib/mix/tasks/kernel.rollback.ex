@@ -65,6 +65,7 @@ defmodule Mix.Tasks.Kernel.Rollback do
   ]
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, args} = OptionParser.parse!(args, switches: @switches, aliases: @aliases)
 

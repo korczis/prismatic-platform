@@ -123,6 +123,7 @@ defmodule PrismaticWeb.Billing.AuditLog do
         raw_data: %{...}
       })
   """
+  @spec create_entry(term()) :: {:ok, term()} | {:error, term()}
   def create_entry(attrs) when is_map(attrs) do
     telemetry_start = System.monotonic_time()
 
@@ -208,6 +209,7 @@ defmodule PrismaticWeb.Billing.AuditLog do
         user_id: "user_123"
       })
   """
+  @spec update_entry(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_entry(entry, updates) when is_map(entry) and is_map(updates) do
     telemetry_start = System.monotonic_time()
 
@@ -282,6 +284,7 @@ defmodule PrismaticWeb.Billing.AuditLog do
       {:ok, entries} = AuditLog.get_by_user("user_123")
       {:ok, failed} = AuditLog.get_by_user("user_123", status: :failed)
   """
+  @spec get_by_user(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_by_user(user_id, opts \\ []) do
     telemetry_start = System.monotonic_time()
 
@@ -344,6 +347,7 @@ defmodule PrismaticWeb.Billing.AuditLog do
       {:ok, checkouts} = AuditLog.get_by_event_type("checkout.session.completed")
       {:ok, failures} = AuditLog.get_by_event_type("payment_intent.payment_failed")
   """
+  @spec get_by_event_type(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_by_event_type(event_type, opts \\ []) do
     telemetry_start = System.monotonic_time()
 
@@ -405,6 +409,7 @@ defmodule PrismaticWeb.Billing.AuditLog do
       end_time = DateTime.utc_now()
       {:ok, entries} = AuditLog.get_by_timerange(start_time, end_time)
   """
+  @spec get_by_timerange(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_by_timerange(start_time, end_time, opts \\ []) do
     telemetry_start = System.monotonic_time()
 
@@ -471,6 +476,7 @@ defmodule PrismaticWeb.Billing.AuditLog do
       {:ok, results} = AuditLog.search("payment failed")
       {:ok, refunds} = AuditLog.search("refund")
   """
+  @spec search(term(), term()) :: term()
   def search(search_query, opts \\ []) do
     telemetry_start = System.monotonic_time()
 
@@ -540,6 +546,7 @@ defmodule PrismaticWeb.Billing.AuditLog do
         format: :json
       )
   """
+  @spec export(term(), term()) :: term()
   def export(filters, opts \\ []) do
     format = Keyword.get(opts, :format, :csv)
 

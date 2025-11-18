@@ -21,6 +21,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
   @items_per_page 20
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "traits:updates")
@@ -40,6 +41,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     page = String.to_integer(params["page"] || "1")
     query = params["q"] || ""
@@ -54,6 +56,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     {:noreply,
      socket
@@ -63,6 +66,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_category", %{"category" => category}, socket) do
     category = if category == "", do: nil, else: category
 
@@ -74,6 +78,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("sort", %{"field" => field}, socket) do
     field_atom = String.to_existing_atom(field)
     current_sort = socket.assigns.sort_by
@@ -93,6 +98,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("delete_trait", %{"id" => id}, socket) do
     trait = Repo.get!(Trait, id)
 
@@ -245,6 +251,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
   defp maybe_add_param(params, key, value), do: [{key, value} | params]
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6">

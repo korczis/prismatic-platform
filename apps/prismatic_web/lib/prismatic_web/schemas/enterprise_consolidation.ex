@@ -352,6 +352,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseConsolidation do
   ]
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(consolidation, attrs) do
     consolidation
     |> cast(attrs, @required_fields ++ @optional_fields)
@@ -407,11 +408,13 @@ defmodule PrismaticWeb.Schemas.EnterpriseConsolidation do
     end
   end
 
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     changeset(%__MODULE__{}, attrs)
   end
 
   # Calculate overall integration health score
+  @spec calculate_health_score(term()) :: term()
   def calculate_health_score(consolidation) do
     weights = %{
       integration_progress: 0.3,
@@ -441,6 +444,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseConsolidation do
   end
 
   # Consolidation analytics queries
+  @spec active_consolidations_query(term()) :: term()
   def active_consolidations_query(entity_id) do
     from(c in __MODULE__,
       where:
@@ -451,6 +455,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseConsolidation do
     )
   end
 
+  @spec consolidation_performance_query(term()) :: term()
   def consolidation_performance_query(entity_id) do
     from(c in __MODULE__,
       where:
@@ -467,6 +472,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseConsolidation do
     )
   end
 
+  @spec consolidation_timeline_query(term()) :: term()
   def consolidation_timeline_query(entity_id) do
     from(c in __MODULE__,
       where: c.entity_id == ^entity_id,

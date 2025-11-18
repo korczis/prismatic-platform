@@ -72,6 +72,7 @@ defmodule Mix.Tasks.Prompt.Run do
   ]
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     # Start application
     Mix.Task.run("app.start")

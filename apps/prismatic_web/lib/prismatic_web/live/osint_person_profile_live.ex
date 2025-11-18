@@ -19,6 +19,7 @@ defmodule PrismaticWeb.OsintPersonProfileLive do
   alias Prismatic.Repo
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => profile_id}, _session, socket) do
     case load_investigation_data(profile_id) do
       {:ok, profile} ->
@@ -47,15 +48,18 @@ defmodule PrismaticWeb.OsintPersonProfileLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_data", _params, socket) do
     # Reload profile from database
     case load_investigation_data(socket.assigns.profile.id) do

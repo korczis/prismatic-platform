@@ -160,6 +160,7 @@ defmodule PrismaticWeb.Alerts.Alert do
   @spec resolution_duration_seconds(t()) :: integer() | nil
   def resolution_duration_seconds(%__MODULE__{resolved_at: nil}), do: nil
 
+  @spec resolution_duration_seconds(term(), term()) :: term()
   def resolution_duration_seconds(%__MODULE__{triggered_at: triggered_at, resolved_at: resolved_at}) do
     DateTime.diff(resolved_at, triggered_at, :second)
   end

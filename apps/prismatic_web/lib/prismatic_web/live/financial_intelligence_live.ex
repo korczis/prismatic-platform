@@ -16,6 +16,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"target" => target_name} = _params, _session, socket) do
     Logger.info("🎯 ANALYTICS INTELLIGENCE: Deploying financial intelligence operation for #{target_name}")
 
@@ -57,6 +58,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
     {:ok, socket}
   end
 
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Default mount without target
     redirect_socket = push_navigate(socket, to: ~p"/osint")
@@ -64,6 +66,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_financial_intelligence", %{"financial" => params}, socket) do
     target_name = params["target_name"] || socket.assigns.target_name
     analysis_scope = params["analysis_scope"] || "comprehensive"
@@ -109,6 +112,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_operation", _params, socket) do
     socket =
       socket
@@ -120,6 +124,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_charts", _params, socket) do
     # Trigger chart refresh
     send(self(), {:refresh_financial_charts})
@@ -180,6 +185,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <!-- Financial Intelligence Command Center Header -->

@@ -136,12 +136,14 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
   end
 
   @impl true
+  @spec before_turn(term(), term(), term()) :: term()
   def before_turn(message, agent_state, decorator_state) do
     # No action before turn
     {:ok, message, agent_state, decorator_state}
   end
 
   @impl true
+  @spec after_turn(term(), term(), term()) :: term()
   def after_turn(turn, agent_state, decorator_state) do
     if decorator_state.save_after_turn do
       case save_turn(turn, agent_state, decorator_state) do
@@ -169,12 +171,14 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
   end
 
   @impl true
+  @spec on_error(term(), term(), term()) :: term()
   def on_error(_error, agent_state, decorator_state) do
     # No special error handling
     {:ok, agent_state, decorator_state}
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(_reason, decorator_state) do
     if decorator_state.save_on_terminate and length(decorator_state.pending_turns) > 0 do
       Logger.info(

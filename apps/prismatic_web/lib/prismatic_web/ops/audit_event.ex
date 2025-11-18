@@ -29,6 +29,7 @@ defmodule PrismaticWeb.Ops.AuditEvent do
 
   Note: Audit events are immutable - no update changeset is provided.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(audit_event, attrs) do
     audit_event
     |> cast(attrs, [:event_type, :metadata, :actor_id, :correlation_id, :signature, :node, :process_id])
@@ -41,6 +42,7 @@ defmodule PrismaticWeb.Ops.AuditEvent do
   @doc """
   Returns valid event types for validation.
   """
+  @spec valid_event_types() :: term()
   def valid_event_types do
     [
       # Command lifecycle events
@@ -93,6 +95,7 @@ defmodule PrismaticWeb.Ops.AuditEvent do
   @doc """
   Returns event types that indicate errors or failures.
   """
+  @spec error_event_types() :: term()
   def error_event_types do
     [
       "command.failed",
@@ -111,6 +114,7 @@ defmodule PrismaticWeb.Ops.AuditEvent do
   @doc """
   Returns event types that require immediate attention.
   """
+  @spec critical_event_types() :: term()
   def critical_event_types do
     [
       "security.policy_violation",

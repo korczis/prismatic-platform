@@ -28,6 +28,7 @@ defmodule PrismaticWeb.PromptManagerLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to prompt updates
@@ -73,10 +74,12 @@ defmodule PrismaticWeb.PromptManagerLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"id" => prompt_id}, _uri, socket) do
     {:noreply, load_and_select_prompt(socket, prompt_id)}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
@@ -86,6 +89,7 @@ defmodule PrismaticWeb.PromptManagerLive do
   # ============================================================================
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     {:noreply,
      socket
@@ -94,6 +98,7 @@ defmodule PrismaticWeb.PromptManagerLive do
      |> load_prompts()}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_status", %{"status" => status}, socket) do
     {:noreply,
      socket
@@ -102,6 +107,7 @@ defmodule PrismaticWeb.PromptManagerLive do
      |> load_prompts()}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_tag", %{"tag" => tag}, socket) do
     {:noreply,
      socket
@@ -110,6 +116,7 @@ defmodule PrismaticWeb.PromptManagerLive do
      |> load_prompts()}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("page_change", %{"page" => page}, socket) do
     {page_num, _} = Integer.parse(page)
 
@@ -123,10 +130,12 @@ defmodule PrismaticWeb.PromptManagerLive do
   # Event Handlers - Prompt CRUD
   # ============================================================================
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_prompt", %{"id" => prompt_id}, socket) do
     {:noreply, load_and_select_prompt(socket, prompt_id)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("new_prompt", _params, socket) do
     {:noreply,
      socket
@@ -143,6 +152,7 @@ defmodule PrismaticWeb.PromptManagerLive do
      |> assign(:active_tab, :edit)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("edit_prompt", _params, socket) do
     form_data = %{
       "title" => socket.assigns.selected_prompt.title,
@@ -160,6 +170,7 @@ defmodule PrismaticWeb.PromptManagerLive do
      |> assign(:active_tab, :edit)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save_prompt", %{"prompt" => prompt_params}, socket) do
     result =
       if socket.assigns.selected_prompt do
@@ -189,6 +200,7 @@ defmodule PrismaticWeb.PromptManagerLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("delete_prompt", %{"id" => prompt_id}, socket) do
     case PromptLibrary.delete_prompt(prompt_id) do
       {:ok, _deleted} ->
@@ -203,6 +215,7 @@ defmodule PrismaticWeb.PromptManagerLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_edit", _params, socket) do
     {:noreply,
      socket
@@ -214,6 +227,7 @@ defmodule PrismaticWeb.PromptManagerLive do
   # Event Handlers - Testing
   # ============================================================================
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("update_test_param", %{"name" => name, "value" => value}, socket) do
     test_params = Map.put(socket.assigns.test_params, name, value)
 
@@ -230,6 +244,7 @@ defmodule PrismaticWeb.PromptManagerLive do
      |> assign(:rendered_preview, rendered)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("test_prompt", _params, socket) do
     case test_prompt_rendering(socket.assigns.selected_prompt, socket.assigns.test_params) do
       {:ok, result} ->
@@ -243,6 +258,7 @@ defmodule PrismaticWeb.PromptManagerLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_test", _params, socket) do
     {:noreply,
      socket
@@ -255,14 +271,17 @@ defmodule PrismaticWeb.PromptManagerLive do
   # Event Handlers - Execution
   # ============================================================================
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_provider", %{"provider" => provider}, socket) do
     {:noreply, assign(socket, :selected_provider, provider)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_model", %{"model" => model}, socket) do
     {:noreply, assign(socket, :selected_model, model)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_prompt", _params, socket) do
     if socket.assigns.selected_prompt && socket.assigns.test_params do
       # Start async execution
@@ -283,6 +302,7 @@ defmodule PrismaticWeb.PromptManagerLive do
   # Event Handlers - Versions
   # ============================================================================
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_version", %{"version" => version_params}, socket) do
     case PromptLibrary.create_version(socket.assigns.selected_prompt.id, version_params) do
       {:ok, version} ->
@@ -296,6 +316,7 @@ defmodule PrismaticWeb.PromptManagerLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_version", %{"version" => version_string}, socket) do
     case PromptLibrary.get_version(socket.assigns.selected_prompt.id, version_string) do
       {:ok, version} ->
@@ -306,6 +327,7 @@ defmodule PrismaticWeb.PromptManagerLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("revert_to_version", %{"version" => version_string}, socket) do
     case PromptLibrary.revert_to_version(socket.assigns.selected_prompt.id, version_string) do
       {:ok, prompt} ->
@@ -324,6 +346,7 @@ defmodule PrismaticWeb.PromptManagerLive do
   # Event Handlers - UI State
   # ============================================================================
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     # ARCHER SUPREME SECURITY: Validate tab before atom conversion
     case TabValidator.validate(tab) do
@@ -426,6 +449,7 @@ defmodule PrismaticWeb.PromptManagerLive do
   # ============================================================================
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

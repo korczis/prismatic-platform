@@ -66,6 +66,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
   slot :inner_block, required: true
   slot :footer, doc: "Optional footer content"
 
+  @spec drawer(term()) :: term()
   def drawer(assigns) do
     ~H"""
     <div>
@@ -143,6 +144,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
   slot :inner_block, required: true
   slot :footer, doc: "Optional footer content"
 
+  @spec modal(term()) :: term()
   def modal(assigns) do
     ~H"""
     <div
@@ -212,6 +214,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
   attr :on_cancel, :string, default: nil, doc: "Event to trigger on cancel"
   attr :confirm_value, :any, default: nil, doc: "Value to pass with confirm event"
 
+  @spec confirmation_modal(term()) :: term()
   def confirmation_modal(assigns) do
     ~H"""
     <div
@@ -289,6 +292,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
   attr :message, :string, default: "Loading...", doc: "Loading message"
   attr :class, :string, default: "", doc: "Additional CSS classes"
 
+  @spec loading_overlay(term()) :: term()
   def loading_overlay(assigns) do
     ~H"""
     <div

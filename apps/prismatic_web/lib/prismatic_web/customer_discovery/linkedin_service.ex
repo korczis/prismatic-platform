@@ -79,6 +79,7 @@ defmodule PrismaticWeb.CustomerDiscovery.LinkedInService do
       {:ok, %{connection_id: "abc123", status: :pending, sent_at: ~U[2025-11-07 10:00:00Z]}}
 
   """
+  @spec send_connection_request(term(), term()) :: term()
   def send_connection_request(%Prospect{} = prospect, template_id) when is_binary(template_id) do
     Logger.info("Preparing to send LinkedIn connection request",
       prospect_id: prospect.id,
@@ -149,6 +150,7 @@ defmodule PrismaticWeb.CustomerDiscovery.LinkedInService do
     - `{:error, reason}` - Failed to send message
 
   """
+  @spec send_message(term(), term()) :: term()
   def send_message(%Prospect{} = prospect, template_id) when is_binary(template_id) do
     Logger.info("Preparing to send LinkedIn message",
       prospect_id: prospect.id,
@@ -199,6 +201,7 @@ defmodule PrismaticWeb.CustomerDiscovery.LinkedInService do
     - `{:error, :invalid_credentials}` - Invalid OAuth2 credentials
 
   """
+  @spec validate_config() :: :ok | {:error, term()}
   def validate_config do
     required_vars = ["LINKEDIN_CLIENT_ID", "LINKEDIN_CLIENT_SECRET"]
 
@@ -226,6 +229,7 @@ defmodule PrismaticWeb.CustomerDiscovery.LinkedInService do
     - `connections_available` - Connections remaining today
 
   """
+  @spec rate_limit_status() :: term()
   def rate_limit_status do
     %{
       connections_sent_today: get_connection_count(),
@@ -257,6 +261,7 @@ defmodule PrismaticWeb.CustomerDiscovery.LinkedInService do
       {:ok, "jane-smith"}
 
   """
+  @spec extract_member_id(term()) :: term()
   def extract_member_id(linkedin_url) when is_binary(linkedin_url) do
     # Extract member ID from LinkedIn URL
     # Format: https://www.linkedin.com/in/{member-id}/

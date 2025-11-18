@@ -23,6 +23,7 @@ defmodule Prismatic.Agents.Agent do
         end
 
         @impl true
+        @spec handle_task(term(), term()) :: term()
         def handle_task(task, state) do
           # Process task
           result = do_work(task)
@@ -78,24 +79,28 @@ defmodule Prismatic.Agents.Agent do
   end
 
   @impl Prismatic.Agents.Behaviour
+  @spec handle_task(term(), term()) :: term()
   def handle_task(_task, state) do
     # Default implementation - override in implementing modules
     {:error, :not_implemented, state}
   end
 
   @impl Prismatic.Agents.Behaviour
+  @spec get_capabilities() :: {:ok, term()} | {:error, term()}
   def get_capabilities do
     # Default implementation - override in implementing modules
     []
   end
 
   @impl Prismatic.Agents.Behaviour
+  @spec health_check(term()) :: term()
   def health_check(_state) do
     # Default implementation - override in implementing modules
     {:ok, %{status: :healthy, message: "Default health check"}}
   end
 
   @impl Prismatic.Agents.Behaviour
+  @spec get_status(term()) :: {:ok, term()} | {:error, term()}
   def get_status(state) do
     # Default implementation provided in the using macro
     %{
@@ -132,6 +137,7 @@ defmodule Prismatic.Agents.Agent do
       - `:name` - GenServer name (defaults to agent_id)
       """
       @impl Prismatic.Agents.Behaviour
+      @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
       def start_link(opts) do
         agent_id = Keyword.fetch!(opts, :agent_id)
         name = Keyword.get(opts, :name, {:via, Registry, {Prismatic.AgentRegistry, agent_id}})
@@ -185,6 +191,7 @@ defmodule Prismatic.Agents.Agent do
       Performs cleanup and emits shutdown events.
       """
       @impl true
+      @spec terminate(term(), term()) :: term()
       def terminate(reason, state) do
         Logger.info("Agent #{state.agent_id} terminating: #{inspect(reason)}")
 
@@ -319,6 +326,7 @@ defmodule Prismatic.Agents.Agent do
       ## Default Implementations (can be overridden)
 
       @impl Prismatic.Agents.Behaviour
+      @spec get_status(term()) :: {:ok, term()} | {:error, term()}
       def get_status(state) do
         %{
           agent_id: state.agent_id,

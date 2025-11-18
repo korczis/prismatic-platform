@@ -37,6 +37,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   @doc """
   Gets comprehensive consolidation metrics aggregated from all agents.
   """
+  @spec get_consolidation_metrics() :: {:ok, term()} | {:error, term()}
   def get_consolidation_metrics do
     with_cache(:consolidation_metrics, fn ->
       %{
@@ -57,6 +58,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   @doc """
   Gets financial intelligence data from financial analysis agents.
   """
+  @spec get_financial_intelligence() :: {:ok, term()} | {:error, term()}
   def get_financial_intelligence do
     with_cache(:financial_intelligence, fn ->
       financial_agents = get_agents_by_domain("financial")
@@ -77,6 +79,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   @doc """
   Gets revenue analytics from revenue tracking agents.
   """
+  @spec get_revenue_analytics() :: {:ok, term()} | {:error, term()}
   def get_revenue_analytics do
     with_cache(:revenue_analytics, fn ->
       revenue_agents = get_agents_by_domain("revenue")
@@ -99,6 +102,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   @doc """
   Gets comprehensive risk assessment from risk analysis agents.
   """
+  @spec get_risk_assessment() :: {:ok, term()} | {:error, term()}
   def get_risk_assessment do
     with_cache(:risk_assessment, fn ->
       try do
@@ -133,6 +137,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   @doc """
   Gets detailed risk analysis by category.
   """
+  @spec get_risk_by_category(term()) :: {:ok, term()} | {:error, term()}
   def get_risk_by_category(category) do
     agents = get_agents_by_specialization("risk_#{category}")
 
@@ -152,6 +157,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   @doc """
   Gets comprehensive market intelligence from OSINT and market agents.
   """
+  @spec get_market_intelligence() :: {:ok, term()} | {:error, term()}
   def get_market_intelligence do
     with_cache(:market_intelligence, fn ->
       try do
@@ -187,6 +193,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   @doc """
   Gets competitor intelligence analysis.
   """
+  @spec get_competitor_analysis() :: {:ok, term()} | {:error, term()}
   def get_competitor_analysis do
     competitor_agents = get_agents_by_specialization("competitor_analysis")
 
@@ -204,6 +211,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   @doc """
   Gets comprehensive dependency mapping from system analysis agents.
   """
+  @spec get_dependencies_mapping() :: {:ok, term()} | {:error, term()}
   def get_dependencies_mapping do
     with_cache(:dependencies_mapping, fn ->
       dep_agents = get_agents_by_domain("dependencies")
@@ -225,6 +233,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   @doc """
   Gets impact analysis for a specific component or agent.
   """
+  @spec get_impact_analysis(term()) :: {:ok, term()} | {:error, term()}
   def get_impact_analysis(component_id) do
     dep_agents = get_agents_by_domain("dependencies")
 
@@ -244,6 +253,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   @doc """
   Gets real-time status of all active agents.
   """
+  @spec get_active_agents_status() :: {:ok, term()} | {:error, term()}
   def get_active_agents_status do
     query =
       from(a in AgentRegistry,
@@ -295,6 +305,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   @doc """
   Gets top N active agents sorted by recent activity.
   """
+  @spec get_active_agents(term()) :: {:ok, term()} | {:error, term()}
   def get_active_agents(limit \\ 10) do
     query =
       from(a in AgentRegistry,
@@ -330,6 +341,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   @doc """
   Gets execution history for a specific agent.
   """
+  @spec get_agent_execution_history(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_agent_execution_history(agent_id, limit \\ 50) do
     query =
       from(e in AgentExecution,

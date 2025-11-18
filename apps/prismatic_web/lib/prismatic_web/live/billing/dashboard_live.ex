@@ -17,6 +17,7 @@ defmodule PrismaticWeb.Billing.DashboardLive do
   alias PrismaticWeb.Billing.Subscription
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     _user = socket.assigns[:current_user]
     tenant = socket.assigns[:current_tenant]
@@ -39,6 +40,7 @@ defmodule PrismaticWeb.Billing.DashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("upgrade_plan", %{"tier" => tier}, socket) do
     tenant = socket.assigns.current_tenant
     subscription = socket.assigns.subscription
@@ -56,6 +58,7 @@ defmodule PrismaticWeb.Billing.DashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_subscription", _params, socket) do
     subscription = socket.assigns.subscription
 
@@ -72,6 +75,7 @@ defmodule PrismaticWeb.Billing.DashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("download_invoice", %{"invoice_id" => invoice_id}, socket) do
     # Redirect to Stripe hosted invoice PDF
     case find_invoice(socket.assigns.invoices, invoice_id) do

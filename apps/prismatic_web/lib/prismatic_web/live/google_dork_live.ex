@@ -17,6 +17,7 @@ defmodule PrismaticWeb.GoogleDorkLive do
   alias Prismatic.OSINT.GoogleDorks
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"slug" => slug}, _session, socket) do
     case GoogleDorks.get_google_dork_by_slug(slug) do
       nil ->
@@ -47,6 +48,7 @@ defmodule PrismaticWeb.GoogleDorkLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("update_variable", %{"name" => name, "value" => value}, socket) do
     variable_values = Map.put(socket.assigns.variable_values, name, value)
 
@@ -59,6 +61,7 @@ defmodule PrismaticWeb.GoogleDorkLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_search", _params, socket) do
     # Increment popularity
     GoogleDorks.increment_popularity(socket.assigns.dork)
@@ -88,6 +91,7 @@ defmodule PrismaticWeb.GoogleDorkLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("open_google_search", _params, socket) do
     # Build Google search URL for manual opening
     query = URI.encode_www_form(socket.assigns.built_query)
@@ -97,6 +101,7 @@ defmodule PrismaticWeb.GoogleDorkLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("copy_query", _params, socket) do
     {:noreply,
      socket

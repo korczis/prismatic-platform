@@ -76,6 +76,7 @@ defmodule Mix.Tasks.GoogleDorks.Load do
     h: :help
   ]
 
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _args, _invalid} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 

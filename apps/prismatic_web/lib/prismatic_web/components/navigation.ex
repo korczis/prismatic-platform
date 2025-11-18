@@ -48,6 +48,7 @@ defmodule PrismaticWeb.Components.Navigation do
   attr :class, :string, default: ""
   attr :current_user, :map, default: nil
 
+  @spec main_navbar(term()) :: term()
   def main_navbar(assigns) do
     ~H"""
     <header class={[
@@ -469,6 +470,7 @@ defmodule PrismaticWeb.Components.Navigation do
   attr :badge, :string, default: nil
   attr :badge_color, :string, default: "blue"
 
+  @spec nav_dropdown(term()) :: term()
   def nav_dropdown(assigns) do
     ~H"""
     <div class="relative">
@@ -790,6 +792,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   Clicking navigates to full MCP dashboard.
   """
+  @spec mcp_status_indicator(term()) :: term()
   def mcp_status_indicator(assigns) do
     # Load MCP stats from ETS table
     assigns =
@@ -877,6 +880,7 @@ defmodule PrismaticWeb.Components.Navigation do
     _ -> 0
   end
 
+  @spec notification_button(term()) :: term()
   def notification_button(assigns) do
     assigns = assign(assigns, :dropdown_id, assigns[:id_prefix] || "notification-dropdown")
 
@@ -902,6 +906,7 @@ defmodule PrismaticWeb.Components.Navigation do
   attr :id_prefix, :string, default: ""
   attr :current_user, :map, default: nil
 
+  @spec profile_dropdown(term()) :: term()
   def profile_dropdown(assigns) do
     assigns = assign(assigns, :dropdown_id, assigns[:id_prefix] || "user-dropdown")
 
@@ -1030,6 +1035,7 @@ defmodule PrismaticWeb.Components.Navigation do
   """
   attr :id_prefix, :string, default: ""
 
+  @spec dark_mode_toggle(term()) :: term()
   def dark_mode_toggle(assigns) do
     # Use predictable IDs that match the JavaScript hook expectations
     theme_prefix =
@@ -1302,6 +1308,7 @@ defmodule PrismaticWeb.Components.Navigation do
   attr :current_path, :string, required: true
   attr :page_title, :string, required: true
 
+  @spec auto_breadcrumb(term()) :: term()
   def auto_breadcrumb(assigns) do
     ~H"""
     <nav class="flex mb-4" aria-label="Breadcrumb">
@@ -1354,6 +1361,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
     * `items` (list) - A list of breadcrumb items, each with label, href, and optional current flag
   """
+  @spec nav_breadcrumb(term()) :: term()
   def nav_breadcrumb(assigns) do
     ~H"""
     <nav class="flex mb-4" aria-label="Breadcrumb">
@@ -1442,6 +1450,7 @@ defmodule PrismaticWeb.Components.Navigation do
   attr :current_page, :atom, default: nil
   attr :class, :string, default: ""
 
+  @spec cross_link_navigation(term()) :: term()
   def cross_link_navigation(assigns) do
     ~H"""
     <div class={[
@@ -1575,6 +1584,7 @@ defmodule PrismaticWeb.Components.Navigation do
   attr :label, :string, required: true
   attr :current_page, :atom, default: nil
 
+  @spec quick_nav_link(term()) :: term()
   def quick_nav_link(assigns) do
     is_active = is_current_nav_page?(assigns.current_page, assigns.href)
     assigns = assign(assigns, :is_active, is_active)
@@ -1641,6 +1651,7 @@ defmodule PrismaticWeb.Components.Navigation do
   attr :current_page, :atom, default: nil
   attr :class, :string, default: ""
 
+  @spec contextual_sidebar(term()) :: term()
   def contextual_sidebar(assigns) do
     ~H"""
     <div class={[

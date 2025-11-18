@@ -87,22 +87,26 @@ defmodule Prismatic.Runtime.Alerting do
   end
 
   @doc "Send an alert with given type and context"
+  @spec send_alert(term(), term()) :: term()
   def send_alert(alert_type, context) do
     GenServer.cast(__MODULE__, {:send_alert, alert_type, context})
   end
 
   @doc "Get recent alerts"
+  @spec get_recent_alerts(term()) :: {:ok, term()} | {:error, term()}
   def get_recent_alerts(opts \\ []) do
     limit = Keyword.get(opts, :limit, 20)
     GenServer.call(__MODULE__, {:get_recent_alerts, limit})
   end
 
   @doc "Get alert statistics"
+  @spec get_alert_stats() :: {:ok, term()} | {:error, term()}
   def get_alert_stats do
     GenServer.call(__MODULE__, :get_alert_stats)
   end
 
   @doc "Acknowledge alert (stops suppression)"
+  @spec acknowledge_alert(term()) :: term()
   def acknowledge_alert(alert_id) do
     GenServer.cast(__MODULE__, {:acknowledge_alert, alert_id})
   end

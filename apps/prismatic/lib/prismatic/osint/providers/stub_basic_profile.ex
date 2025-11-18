@@ -79,6 +79,7 @@ defmodule Prismatic.OSINT.Providers.StubBasicProfile do
   end
 
   @impl true
+  @spec run(term(), term()) :: term()
   def run(subject, state) do
     findings = generate_findings(subject, state.mode)
     {:ok, findings}

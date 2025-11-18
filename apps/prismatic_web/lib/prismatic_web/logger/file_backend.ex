@@ -73,6 +73,7 @@ defmodule PrismaticWeb.Logger.FileBackend do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term(), term(), term(), term()) :: term()
   def handle_event({level, _gl, {Logger, msg, ts, metadata}}, state) do
     if meet_level?(level, state.level) do
       state = check_date_rollover(state)
@@ -82,11 +83,13 @@ defmodule PrismaticWeb.Logger.FileBackend do
     {:ok, state}
   end
 
+  @spec handle_event(term(), term()) :: term()
   def handle_event(:flush, state) do
     flush_files(state)
     {:ok, state}
   end
 
+  @spec handle_event(term(), term()) :: term()
   def handle_event(_, state) do
     {:ok, state}
   end
@@ -97,11 +100,13 @@ defmodule PrismaticWeb.Logger.FileBackend do
   end
 
   @impl true
+  @spec code_change(term(), term(), term()) :: term()
   def code_change(_old_vsn, state, _extra) do
     {:ok, state}
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(_reason, state) do
     close_files(state)
     :ok

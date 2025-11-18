@@ -78,6 +78,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
       ]
 
   """
+  @spec child_spec(term()) :: term()
   def child_spec(opts) do
     %{
       id: __MODULE__,
@@ -106,6 +107,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
       {:ok, _pid} = PrismaticStorage.DistributedSupervisor.start_link([])
 
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, @supervisor_name)
     strategy = Keyword.get(opts, :strategy, :one_for_one)
@@ -134,6 +136,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
       {:ok, pid} = PrismaticStorage.DistributedSupervisor.start_child(child_spec)
 
   """
+  @spec start_child(term()) :: {:ok, pid()} | {:error, term()}
   def start_child(child_spec) do
     try do
       Horde.DynamicSupervisor.start_child(@supervisor_name, child_spec)
@@ -152,6 +155,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
       :ok = PrismaticStorage.DistributedSupervisor.terminate_child(pid)
 
   """
+  @spec terminate_child(term()) :: term()
   def terminate_child(pid) when is_pid(pid) do
     case Horde.DynamicSupervisor.terminate_child(@supervisor_name, pid) do
       :ok -> :ok
@@ -160,6 +164,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
     end
   end
 
+  @spec terminate_child(term()) :: term()
   def terminate_child(_invalid) do
     {:error, :invalid_pid}
   end
@@ -173,6 +178,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
       # => [{:undefined, #PID<0.123.0>, :worker, [MyWorker]}, ...]
 
   """
+  @spec which_children() :: term()
   def which_children do
     Horde.DynamicSupervisor.which_children(@supervisor_name)
   end
@@ -186,6 +192,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
       # => %{active: 10, specs: 10, supervisors: 0, workers: 10}
 
   """
+  @spec count_children() :: non_neg_integer()
   def count_children do
     Horde.DynamicSupervisor.count_children(@supervisor_name)
   end
@@ -199,6 +206,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
       # => [{:node1@localhost, #PID<0.123.0>}, {:node2@localhost, #PID<0.456.0>}]
 
   """
+  @spec members() :: term()
   def members do
     Horde.Cluster.members(@supervisor_name)
   end
@@ -218,6 +226,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
       # }
 
   """
+  @spec health_check() :: term()
   def health_check do
     members = members()
     children = count_children()
@@ -247,6 +256,7 @@ defmodule PrismaticStorage.DistributedSupervisor do
       :ok = PrismaticStorage.DistributedSupervisor.wait_for_quorum(timeout: 10_000, min_members: 2)
 
   """
+  @spec wait_for_quorum(term()) :: term()
   def wait_for_quorum(opts \\ []) do
     timeout = Keyword.get(opts, :timeout, 5_000)
     min_members = Keyword.get(opts, :min_members, 1)

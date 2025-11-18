@@ -100,6 +100,7 @@ defmodule Prismatic.GeoNames.Enrichment do
     end
   end
 
+  @spec enrich(term()) :: term()
   def enrich(%{place_name: name} = input) do
     opts =
       input
@@ -117,6 +118,7 @@ defmodule Prismatic.GeoNames.Enrichment do
     end
   end
 
+  @spec enrich(term()) :: term()
   def enrich(%{address: address} = input) do
     # For address enrichment, we would integrate with geocoding service
     # For now, extract place name and search
@@ -129,6 +131,7 @@ defmodule Prismatic.GeoNames.Enrichment do
     )
   end
 
+  @spec enrich(term()) :: term()
   def enrich(_input) do
     {:error, :invalid_input}
   end
@@ -161,6 +164,7 @@ defmodule Prismatic.GeoNames.Enrichment do
     end
   end
 
+  @spec enrich_czech_entity(term()) :: term()
   def enrich_czech_entity(_entity) do
     {:error, :missing_address}
   end

@@ -40,6 +40,7 @@ defmodule PrismaticWeb.Schemas.LabAudit do
   @doc """
   Changeset for creating an audit entry
   """
+  @spec create_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(audit, attrs) do
     audit
     |> cast(attrs, [
@@ -63,6 +64,7 @@ defmodule PrismaticWeb.Schemas.LabAudit do
   @doc """
   Changeset for security-related audit entries
   """
+  @spec security_changeset(term(), term()) :: term()
   def security_changeset(audit, attrs) do
     audit
     |> create_changeset(attrs)
@@ -73,6 +75,7 @@ defmodule PrismaticWeb.Schemas.LabAudit do
   @doc """
   Changeset for session-related audit entries
   """
+  @spec session_changeset(term(), term()) :: term()
   def session_changeset(audit, attrs) do
     audit
     |> create_changeset(attrs)
@@ -83,6 +86,7 @@ defmodule PrismaticWeb.Schemas.LabAudit do
   @doc """
   Changeset for execution-related audit entries
   """
+  @spec execution_changeset(term(), term()) :: term()
   def execution_changeset(audit, attrs) do
     audit
     |> session_changeset(attrs)
@@ -217,6 +221,7 @@ defmodule PrismaticWeb.Schemas.LabAudit do
   @doc """
   Creates a standardized audit entry for session events
   """
+  @spec create_session_audit(term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_session_audit(session, user, action, metadata \\ %{}) do
     session_changeset(%__MODULE__{}, %{
       session_id: session.id,
@@ -232,6 +237,7 @@ defmodule PrismaticWeb.Schemas.LabAudit do
   @doc """
   Creates a standardized audit entry for execution events
   """
+  @spec create_execution_audit(term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_execution_audit(execution, user, action, metadata \\ %{}) do
     execution_changeset(%__MODULE__{}, %{
       session_id: execution.session_id,
@@ -246,6 +252,7 @@ defmodule PrismaticWeb.Schemas.LabAudit do
   @doc """
   Creates a standardized audit entry for security events
   """
+  @spec create_security_audit(term(), term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_security_audit(user, action, metadata, ip_address, user_agent) do
     security_changeset(%__MODULE__{}, %{
       user_id: user.id,

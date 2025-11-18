@@ -18,6 +18,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
   @doc """
   Main CLI entry point for Czech registry investigation.
   """
+  @spec main(term()) :: term()
   def main(args) do
     # Ensure applications are started
     Application.ensure_all_started(:prismatic_crawler)
@@ -50,6 +51,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
   @doc """
   Start comprehensive Czech registry investigation.
   """
+  @spec investigate_target(term(), term()) :: term()
   def investigate_target(target_name, opts \\ %{}) do
     IO.puts("""
     ╔══════════════════════════════════════════════════════════════╗
@@ -78,6 +80,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
   @doc """
   Show current investigation status.
   """
+  @spec show_investigation_status(term()) :: term()
   def show_investigation_status(investigation_id) do
     case StateManager.get_investigation_status(investigation_id) do
       {:ok, status} ->
@@ -94,6 +97,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
   @doc """
   Show comprehensive investigation report.
   """
+  @spec show_investigation_report(term()) :: term()
   def show_investigation_report(investigation_id) do
     case StateManager.get_investigation_report(investigation_id) do
       {:ok, report} ->
@@ -111,6 +115,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
   @doc """
   List all investigations.
   """
+  @spec list_investigations() :: list()
   def list_investigations do
     # Get all investigation statuses from state manager
     case get_all_investigations() do

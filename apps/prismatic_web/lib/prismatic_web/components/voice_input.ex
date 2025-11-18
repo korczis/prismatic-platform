@@ -62,6 +62,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
   attr :disabled, :boolean, default: false
   attr :size, :string, default: "md"
 
+  @spec ptt_button(term()) :: term()
   def ptt_button(assigns) do
     ~H"""
     <div class="relative inline-flex items-center">
@@ -169,6 +170,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
   attr :active, :boolean, default: false
   attr :bars, :integer, default: 5
 
+  @spec audio_level_meter(term()) :: term()
   def audio_level_meter(assigns) do
     ~H"""
     <div class="inline-flex items-center gap-1 h-8">
@@ -210,6 +212,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
   attr :voice, :string, default: "default"
   attr :open, :boolean, default: false
 
+  @spec voice_settings(term()) :: term()
   def voice_settings(assigns) do
     ~H"""
     <div class={[
@@ -369,6 +372,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
   attr :playing, :boolean, default: false
   attr :size, :string, default: "sm"
 
+  @spec audio_playback_indicator(term()) :: term()
   def audio_playback_indicator(assigns) do
     ~H"""
     <button
@@ -419,6 +423,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
   attr :audio_level, :float, default: 0.0
   attr :disabled, :boolean, default: false
 
+  @spec ptt_input_button(term()) :: term()
   def ptt_input_button(assigns) do
     ~H"""
     <div class="flex items-center gap-2">

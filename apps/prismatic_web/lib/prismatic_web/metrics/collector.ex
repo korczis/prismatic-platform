@@ -53,6 +53,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   @doc """
   Gets current latency metrics.
   """
+  @spec get_latency_metrics() :: {:ok, term()} | {:error, term()}
   def get_latency_metrics do
     GenServer.call(__MODULE__, :get_latency_metrics)
   end
@@ -60,6 +61,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   @doc """
   Gets current throughput metrics.
   """
+  @spec get_throughput_metrics() :: {:ok, term()} | {:error, term()}
   def get_throughput_metrics do
     GenServer.call(__MODULE__, :get_throughput_metrics)
   end
@@ -67,6 +69,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   @doc """
   Gets current error metrics.
   """
+  @spec get_error_metrics() :: {:ok, term()} | {:error, term()}
   def get_error_metrics do
     GenServer.call(__MODULE__, :get_error_metrics)
   end
@@ -74,6 +77,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   @doc """
   Gets circuit breaker status.
   """
+  @spec get_circuit_breaker_status() :: {:ok, term()} | {:error, term()}
   def get_circuit_breaker_status do
     GenServer.call(__MODULE__, :get_circuit_breaker_status)
   end
@@ -81,6 +85,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   @doc """
   Gets all metrics for dashboard display.
   """
+  @spec get_all_metrics() :: {:ok, term()} | {:error, term()}
   def get_all_metrics do
     GenServer.call(__MODULE__, :get_all_metrics)
   end
@@ -88,6 +93,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   @doc """
   Records a latency measurement.
   """
+  @spec record_latency(term(), term(), term()) :: term()
   def record_latency(operation, duration_ms, metadata \\ %{}) do
     GenServer.cast(__MODULE__, {:record_latency, operation, duration_ms, metadata})
   end
@@ -95,6 +101,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   @doc """
   Records a throughput measurement.
   """
+  @spec record_throughput(term(), term(), term()) :: term()
   def record_throughput(operation, count, metadata \\ %{}) do
     GenServer.cast(__MODULE__, {:record_throughput, operation, count, metadata})
   end
@@ -102,6 +109,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   @doc """
   Records an error measurement.
   """
+  @spec record_error(term(), term(), term()) :: term()
   def record_error(operation, error_type, metadata \\ %{}) do
     GenServer.cast(__MODULE__, {:record_error, operation, error_type, metadata})
   end
@@ -109,6 +117,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   @doc """
   Updates circuit breaker status.
   """
+  @spec update_circuit_breaker(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_circuit_breaker(name, state, metadata \\ %{}) do
     GenServer.cast(__MODULE__, {:update_circuit_breaker, name, state, metadata})
   end

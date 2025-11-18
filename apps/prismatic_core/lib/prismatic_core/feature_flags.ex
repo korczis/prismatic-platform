@@ -296,6 +296,7 @@ defmodule PrismaticCore.FeatureFlags do
   end
 
   @impl true
+  @spec code_change(term(), term(), term()) :: term()
   def code_change(_old_vsn, state, _extra) do
     # Support hot code swapping
     Logger.info("FeatureFlags code changed, reloading configuration")

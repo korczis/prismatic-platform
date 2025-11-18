@@ -43,6 +43,7 @@ defmodule Prismatic.Orchestration.Commands.OSINTCzechICO do
 
   Returns `{:ok, job_details}` with job_id for status tracking.
   """
+  @spec execute(term()) :: term()
   def execute(params) do
     with {:ok, validated_params} <- validate_params(params),
          {:ok, case_record} <- create_investigation_case(validated_params),
@@ -59,6 +60,7 @@ defmodule Prismatic.Orchestration.Commands.OSINTCzechICO do
     end
   end
 
+  @spec validate_params(term()) :: :ok | {:error, term()}
   def validate_params(params) do
     ico = params[:ico] || params["ico"]
     depth = params[:depth] || params["depth"] || 1

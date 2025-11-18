@@ -59,6 +59,7 @@ defmodule PrismaticWeb.AgentCoordination do
   @doc """
   Get all agent states with current status and metadata
   """
+  @spec get_all_agent_states() :: {:ok, term()} | {:error, term()}
   def get_all_agent_states do
     # In production, this would query actual agent registry
     generate_mock_agent_states(180)
@@ -67,6 +68,7 @@ defmodule PrismaticWeb.AgentCoordination do
   @doc """
   Get network topology including nodes, edges, and clusters
   """
+  @spec get_network_topology() :: {:ok, term()} | {:error, term()}
   def get_network_topology do
     agents = get_all_agent_states()
 
@@ -98,6 +100,7 @@ defmodule PrismaticWeb.AgentCoordination do
   @doc """
   Get recent coordination events for the event log
   """
+  @spec get_recent_coordination_events(term()) :: {:ok, term()} | {:error, term()}
   def get_recent_coordination_events(limit \\ 100) do
     # In production, this would query event store
     generate_mock_coordination_events(limit)
@@ -106,6 +109,7 @@ defmodule PrismaticWeb.AgentCoordination do
   @doc """
   Get currently active tasks across all agents
   """
+  @spec get_active_tasks() :: {:ok, term()} | {:error, term()}
   def get_active_tasks do
     # In production, this would query task management system
     generate_mock_active_tasks(25)
@@ -114,6 +118,7 @@ defmodule PrismaticWeb.AgentCoordination do
   @doc """
   Get detailed information about a specific agent
   """
+  @spec get_agent_details(term()) :: {:ok, term()} | {:error, term()}
   def get_agent_details(agent_id) do
     agent_states = get_all_agent_states()
 
@@ -148,6 +153,7 @@ defmodule PrismaticWeb.AgentCoordination do
   @doc """
   Calculate coordination metrics from current state
   """
+  @spec calculate_coordination_metrics(term(), term(), term()) :: term()
   def calculate_coordination_metrics(agent_states, active_tasks, coordination_events) do
     total_agents = map_size(agent_states)
 
@@ -174,6 +180,7 @@ defmodule PrismaticWeb.AgentCoordination do
   @doc """
   Calculate task statistics for monitoring
   """
+  @spec calculate_task_statistics(term()) :: term()
   def calculate_task_statistics(active_tasks) do
     by_status =
       active_tasks
@@ -201,6 +208,7 @@ defmodule PrismaticWeb.AgentCoordination do
   @doc """
   Pause a running task
   """
+  @spec pause_task(term()) :: term()
   def pause_task(task_id) do
     # In production, this would send pause command to task management system
     Logger.info("Pausing task: #{task_id}")
@@ -217,6 +225,7 @@ defmodule PrismaticWeb.AgentCoordination do
   @doc """
   Resume a paused task
   """
+  @spec resume_task(term()) :: term()
   def resume_task(task_id) do
     # In production, this would send resume command to task management system
     Logger.info("Resuming task: #{task_id}")

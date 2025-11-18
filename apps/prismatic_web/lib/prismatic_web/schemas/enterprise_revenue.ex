@@ -167,6 +167,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseRevenue do
   ]
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(revenue, attrs) do
     revenue
     |> cast(attrs, @required_fields ++ @optional_fields)
@@ -214,11 +215,13 @@ defmodule PrismaticWeb.Schemas.EnterpriseRevenue do
     end
   end
 
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     changeset(%__MODULE__{}, attrs)
   end
 
   # Revenue analytics queries
+  @spec revenue_by_period_query(term(), term(), term()) :: term()
   def revenue_by_period_query(entity_id, start_date, end_date) do
     from(r in __MODULE__,
       where:
@@ -235,6 +238,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseRevenue do
     )
   end
 
+  @spec revenue_by_segment_query(term(), term(), term()) :: term()
   def revenue_by_segment_query(entity_id, start_date, end_date) do
     from(r in __MODULE__,
       where:

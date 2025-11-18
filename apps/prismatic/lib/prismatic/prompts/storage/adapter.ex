@@ -19,6 +19,7 @@ defmodule Prismatic.Prompts.Storage.Adapter do
         @behaviour Prismatic.Prompts.Storage.Adapter
 
         @impl true
+        @spec get(term(), term()) :: term()
         def get(id, opts \\ []) do
           # Implementation
         end

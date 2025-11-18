@@ -97,6 +97,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
       {:ok, pid} = EventProducer.start_link([])
       {:ok, pid} = EventProducer.start_link([pubsub: MyApp.PubSub])
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenStage.start_link(__MODULE__, opts, name: name)
@@ -116,6 +117,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
         uptime_ms: 125_000
       }
   """
+  @spec get_stats() :: {:ok, term()} | {:error, term()}
   def get_stats do
     GenServer.call(__MODULE__, :get_stats)
   end
@@ -128,6 +130,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
       iex> EventProducer.flush_queue()
       :ok
   """
+  @spec flush_queue() :: term()
   def flush_queue do
     GenServer.call(__MODULE__, :flush_queue)
   end
@@ -168,6 +171,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
   end
 
   @impl true
+  @spec handle_demand(term(), term()) :: term()
   def handle_demand(incoming_demand, state) do
     Logger.debug("[EventProducer] Received demand: #{incoming_demand}, current: #{state.demand}")
 

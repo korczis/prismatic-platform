@@ -23,6 +23,7 @@ defmodule Mix.Tasks.Prismatic.Claude.Export do
   alias PrismaticClaude.Exporter
 
   @impl true
+  @spec run(term()) :: term()
   def run([out_dir]) do
     Mix.Task.run("app.start")
     {:ok, bin} = IO.read(:stdio, :all) |> then(&{:ok, &1})

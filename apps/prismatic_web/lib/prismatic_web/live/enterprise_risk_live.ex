@@ -11,6 +11,7 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Process.send_after(self(), :update_risk_metrics, 1000)
@@ -37,16 +38,19 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
     {:noreply, assign(socket, :selected_tab, tab)}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, assign(socket, :selected_tab, "overview")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_tab", %{"tab" => tab}, socket) do
     # Navigate to the tab route to make it bookmarkable
     {:noreply, push_navigate(socket, to: ~p"/enterprise/risk/#{tab}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_assessment", _params, socket) do
     # Reload real agent risk assessment data
     risk_assessment = EnterpriseAgents.get_risk_assessment()
@@ -63,6 +67,7 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_report", _params, socket) do
     socket = put_flash(socket, :info, "Risk assessment report exported successfully")
     {:noreply, socket}
@@ -166,6 +171,7 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
   defp format_date(str) when is_binary(str), do: str
 
   # Helper functions for status styling
+  @spec risk_status_color(term()) :: term()
   def risk_status_color(status) do
     case status do
       "Low" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
@@ -176,6 +182,7 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
     end
   end
 
+  @spec threat_status_color(term()) :: term()
   def threat_status_color(status) do
     case status do
       "Active" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
@@ -188,6 +195,7 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
     end
   end
 
+  @spec compliance_status_color(term()) :: term()
   def compliance_status_color(status) do
     case status do
       "Compliant" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
@@ -197,6 +205,7 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
     end
   end
 
+  @spec timeline_severity_color(term()) :: term()
   def timeline_severity_color(severity) do
     case severity do
       "success" -> "bg-green-500"

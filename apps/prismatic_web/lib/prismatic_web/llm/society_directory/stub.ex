@@ -31,6 +31,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
   @doc """
   Starts the stub directory with ETS table initialization and seeds sample data.
   """
+  @spec start_link() :: {:ok, pid()} | {:error, term()}
   def start_link do
     case :ets.whereis(@table_name) do
       :undefined ->
@@ -45,6 +46,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
   end
 
   @impl true
+  @spec list_societies(term()) :: list()
   def list_societies(provider) do
     societies =
       @table_name
@@ -60,6 +62,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
   end
 
   @impl true
+  @spec list_channels(term(), term()) :: list()
   def list_channels(provider, society_id) do
     channels =
       @table_name
@@ -75,6 +78,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
   end
 
   @impl true
+  @spec create_society(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_society(provider, name, description) do
     society = %{
       id: generate_society_id(name),
@@ -102,6 +106,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
   end
 
   @impl true
+  @spec create_channel(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_channel(provider, society_id, name) do
     channel = %{
       id: generate_channel_id(name),
@@ -130,6 +135,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
   end
 
   @impl true
+  @spec delete_society(term(), term()) :: :ok | {:error, term()}
   def delete_society(provider, society_id) do
     # Delete society
     :ets.delete(@table_name, {provider, :society, society_id})
@@ -149,6 +155,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
   end
 
   @impl true
+  @spec delete_channel(term(), term(), term()) :: :ok | {:error, term()}
   def delete_channel(provider, society_id, channel_id) do
     :ets.delete(@table_name, {provider, :channel, society_id, channel_id})
     :ok
@@ -239,6 +246,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
   @doc """
   Clears all data from the directory (for testing).
   """
+  @spec clear_all() :: term()
   def clear_all do
     :ets.delete_all_objects(@table_name)
     :ok
@@ -247,6 +255,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
   @doc """
   Gets the total number of societies.
   """
+  @spec count_societies() :: non_neg_integer()
   def count_societies do
     @table_name
     |> :ets.match({{:_, :society, :_}, :_})
@@ -256,6 +265,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
   @doc """
   Gets the total number of channels.
   """
+  @spec count_channels() :: non_neg_integer()
   def count_channels do
     @table_name
     |> :ets.match({{:_, :channel, :_, :_}, :_})

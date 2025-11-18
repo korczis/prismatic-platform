@@ -153,6 +153,7 @@ defmodule PrismaticWeb.Security.FormFieldValidator do
     end
   end
 
+  @spec validate_field_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_field_with_fallback(_, default_field) when is_atom(default_field), do: default_field
 
   @doc """
@@ -167,6 +168,7 @@ defmodule PrismaticWeb.Security.FormFieldValidator do
     end
   end
 
+  @spec validate_validation_type_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_validation_type_with_fallback(_, default_type) when is_atom(default_type), do: default_type
 
   @doc """

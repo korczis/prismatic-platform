@@ -9,6 +9,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
   require Logger
 
   # Real financial data functions
+  @spec get_financial_overview(term()) :: {:ok, term()} | {:error, term()}
   def get_financial_overview(entity_id) do
     Logger.info("Loading financial overview for entity: #{entity_id}")
 
@@ -24,6 +25,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
     {:ok, overview}
   end
 
+  @spec get_revenue_metrics(term()) :: {:ok, term()} | {:error, term()}
   def get_revenue_metrics(entity_id) do
     Logger.info("Loading revenue metrics for entity: #{entity_id}")
 
@@ -41,6 +43,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
     {:ok, metrics}
   end
 
+  @spec get_cost_analysis(term()) :: {:ok, term()} | {:error, term()}
   def get_cost_analysis(entity_id) do
     Logger.info("Loading cost analysis for entity: #{entity_id}")
 
@@ -60,6 +63,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
     {:ok, costs}
   end
 
+  @spec get_cash_flow_data(term()) :: {:ok, term()} | {:error, term()}
   def get_cash_flow_data(entity_id) do
     Logger.info("Loading cash flow data for entity: #{entity_id}")
 
@@ -78,6 +82,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
     {:ok, cash_flow}
   end
 
+  @spec get_financial_health(term()) :: {:ok, term()} | {:error, term()}
   def get_financial_health(entity_id) do
     Logger.info("Loading financial health for entity: #{entity_id}")
 
@@ -95,6 +100,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
     {:ok, health}
   end
 
+  @spec get_financial_ratios(term()) :: {:ok, term()} | {:error, term()}
   def get_financial_ratios(entity_id) do
     Logger.info("Loading financial ratios for entity: #{entity_id}")
 
@@ -113,6 +119,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
     {:ok, ratios}
   end
 
+  @spec get_forecasting_data(term()) :: {:ok, term()} | {:error, term()}
   def get_forecasting_data(entity_id) do
     Logger.info("Loading forecasting data for entity: #{entity_id}")
 
@@ -128,27 +135,33 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
   end
 
   # Detailed data functions for specific tabs
+  @spec get_detailed_revenue_metrics(term()) :: {:ok, term()} | {:error, term()}
   def get_detailed_revenue_metrics(entity_id) do
     get_revenue_metrics(entity_id)
   end
 
+  @spec get_detailed_cost_analysis(term()) :: {:ok, term()} | {:error, term()}
   def get_detailed_cost_analysis(entity_id) do
     get_cost_analysis(entity_id)
   end
 
+  @spec get_detailed_cash_flow(term()) :: {:ok, term()} | {:error, term()}
   def get_detailed_cash_flow(entity_id) do
     get_cash_flow_data(entity_id)
   end
 
+  @spec get_detailed_ratios(term()) :: {:ok, term()} | {:error, term()}
   def get_detailed_ratios(entity_id) do
     get_financial_ratios(entity_id)
   end
 
+  @spec get_detailed_forecasting(term()) :: {:ok, term()} | {:error, term()}
   def get_detailed_forecasting(entity_id) do
     get_forecasting_data(entity_id)
   end
 
   # Chart data generation
+  @spec generate_chart_data(term(), term()) :: term()
   def generate_chart_data(entity_id, timeframe) do
     Logger.info("Generating chart data for entity: #{entity_id}, timeframe: #{timeframe}")
 
@@ -528,6 +541,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
   end
 
   # Export functions
+  @spec export_pdf_report(term(), term()) :: term()
   def export_pdf_report(entity_id, assigns) do
     Logger.info("Exporting PDF report for entity: #{entity_id}")
 
@@ -546,6 +560,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
     {:ok, "financial_report_#{entity_id}_#{Date.utc_today()}.pdf"}
   end
 
+  @spec export_excel_workbook(term(), term()) :: term()
   def export_excel_workbook(entity_id, assigns) do
     Logger.info("Exporting Excel workbook for entity: #{entity_id}")
 
@@ -564,6 +579,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
     {:ok, "financial_analysis_#{entity_id}_#{Date.utc_today()}.xlsx"}
   end
 
+  @spec export_csv_data(term(), term()) :: term()
   def export_csv_data(entity_id, assigns) do
     Logger.info("Exporting CSV data for entity: #{entity_id}")
 
@@ -585,6 +601,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
     {:ok, "financial_data_#{entity_id}_#{Date.utc_today()}.csv"}
   end
 
+  @spec get_drill_down_data(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_drill_down_data(entity_id, metric, period) do
     Logger.info("Loading drill-down data for entity: #{entity_id}, metric: #{metric}, period: #{period}")
 

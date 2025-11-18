@@ -16,6 +16,7 @@ defmodule Mix.Tasks.Routes.Coverage do
   @shortdoc "Check which routes have test coverage"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Mix.Task.run("compile")
     Mix.Task.run("app.start")

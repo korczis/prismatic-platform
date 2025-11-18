@@ -16,6 +16,7 @@ defmodule PrismaticWeb.OpsLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Refresh data every 30 seconds
@@ -38,11 +39,13 @@ defmodule PrismaticWeb.OpsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     {:noreply, load_ops_data(socket)}
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

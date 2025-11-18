@@ -16,6 +16,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   Create a new lab session with proper authorization and resource checking
   """
+  @spec create_session(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_session(user, params) do
     with :ok <- validate_session_params(params),
          {:ok, session} <- do_create_session(user, params) do
@@ -35,6 +36,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   Get a lab session by ID with proper authorization
   """
+  @spec get_session(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_session(user, session_id) do
     case Repo.get(LabSession, session_id) do
       nil ->
@@ -52,6 +54,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   Get a lab session with preloaded associations
   """
+  @spec get_session_with_executions(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_session_with_executions(user, session_id) do
     case get_session(user, session_id) do
       {:ok, session} ->
@@ -68,6 +71,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   List user's lab sessions with optional filtering
   """
+  @spec list_user_sessions(term(), term()) :: list()
   def list_user_sessions(user, filters \\ %{}) do
     LabSession
     |> where([s], s.user_id == ^user.id)
@@ -79,6 +83,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   Update session state and activity timestamp
   """
+  @spec update_session_state(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_session_state(session, state_updates) do
     session
     |> LabSession.update_changeset(%{
@@ -91,6 +96,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   Terminate a lab session
   """
+  @spec terminate_session(term(), term(), term()) :: term()
   def terminate_session(user, session_id, reason \\ "user_terminated") do
     with {:ok, session} <- get_session(user, session_id),
          {:ok, updated_session} <- do_terminate_session(session, reason) do
@@ -114,6 +120,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   Create a new execution record
   """
+  @spec create_execution(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_execution(session, params) do
     %LabExecution{}
     |> LabExecution.create_changeset(Map.put(params, "session_id", session.id))
@@ -123,6 +130,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   Update execution status
   """
+  @spec update_execution_status(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_execution_status(execution, status) do
     execution
     |> LabExecution.status_changeset(status)
@@ -132,6 +140,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   Complete an execution with results
   """
+  @spec complete_execution(term(), term(), term()) :: term()
   def complete_execution(execution, output_data, execution_time_ms \\ nil) do
     execution
     |> LabExecution.complete_changeset(output_data, execution_time_ms)
@@ -141,6 +150,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   Fail an execution with error message
   """
+  @spec fail_execution(term(), term(), term()) :: term()
   def fail_execution(execution, error_message, execution_time_ms \\ nil) do
     execution
     |> LabExecution.fail_changeset(error_message, execution_time_ms)
@@ -150,6 +160,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   Timeout an execution
   """
+  @spec timeout_execution(term()) :: term()
   def timeout_execution(execution) do
     execution
     |> LabExecution.timeout_changeset()
@@ -159,6 +170,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   Get user's quota for a specific lab type
   """
+  @spec get_user_quota(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_user_quota(user_id, lab_type) do
     # First try to find user-specific quota
     case Repo.get_by(LabQuota, user_id: user_id, lab_type: lab_type) do
@@ -174,6 +186,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   Create a user-specific quota
   """
+  @spec create_user_quota(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_user_quota(user_id, lab_type, limits) do
     %LabQuota{}
     |> LabQuota.create_user_changeset(
@@ -188,6 +201,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   Create a role-based quota
   """
+  @spec create_role_quota(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_role_quota(role_name, lab_type, limits) do
     %LabQuota{}
     |> LabQuota.create_role_changeset(
@@ -202,6 +216,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   Count user's executions for today
   """
+  @spec count_user_executions_today(term(), term()) :: non_neg_integer()
   def count_user_executions_today(user_id, date \\ nil) do
     date = date || Date.utc_today()
     start_of_day = DateTime.new!(date, ~T[00:00:00], "Etc/UTC")
@@ -221,6 +236,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   Count user's active sessions
   """
+  @spec count_user_active_sessions(term(), term()) :: non_neg_integer()
   def count_user_active_sessions(user_id, lab_type \\ nil) do
     query =
       from(s in LabSession,
@@ -241,6 +257,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   @doc """
   Get session statistics for a user
   """
+  @spec get_user_session_stats(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_user_session_stats(user_id, timeframe \\ :last_30_days) do
     {start_date, end_date} = get_timeframe_dates(timeframe)
 

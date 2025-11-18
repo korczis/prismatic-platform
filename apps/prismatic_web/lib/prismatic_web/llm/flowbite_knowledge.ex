@@ -66,6 +66,7 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledge do
   @doc """
   Start the Flowbite knowledge cache (called during application startup).
   """
+  @spec start_link() :: {:ok, pid()} | {:error, term()}
   def start_link do
     :ets.new(@table_name, [:set, :public, :named_table, read_concurrency: true])
     load_knowledge_cache()
@@ -92,6 +93,7 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledge do
       iex> Map.keys(sections)
       [:getting_started, :components, :forms, :typography, :plugins]
   """
+  @spec get_full_knowledge(term()) :: {:ok, term()} | {:error, term()}
   def get_full_knowledge(opts \\ []) do
     format = Keyword.get(opts, :format, :raw)
     use_cache = Keyword.get(opts, :cache, true)
@@ -129,6 +131,7 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledge do
       iex> String.length(summary)
       8_500  # ~8.5KB
   """
+  @spec get_summary(term()) :: {:ok, term()} | {:error, term()}
   def get_summary(opts \\ []) do
     use_cache = Keyword.get(opts, :cache, true)
 
@@ -175,6 +178,7 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledge do
       iex> String.contains?(modal_docs, "data-modal-toggle")
       true
   """
+  @spec get_component(term()) :: {:ok, term()} | {:error, term()}
   def get_component(component) when is_atom(component) do
     component_str = component |> Atom.to_string() |> String.replace("_", "-")
     search("## #{component_str}")
@@ -195,6 +199,7 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledge do
       iex> String.contains?(results, "data-modal-toggle")
       true
   """
+  @spec search(term()) :: term()
   def search(query) when is_binary(query) do
     full_content = get_full_knowledge()
 
@@ -229,6 +234,7 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledge do
       iex> String.contains?(practices, "utility-first")
       true
   """
+  @spec get_best_practices() :: {:ok, term()} | {:error, term()}
   def get_best_practices do
     """
     # Flowbite & TailwindCSS Best Practices
@@ -300,6 +306,7 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledge do
       iex> String.contains?(context, "navbar")
       true
   """
+  @spec get_context_for(term()) :: {:ok, term()} | {:error, term()}
   def get_context_for(task_description) when is_binary(task_description) do
     # Detect relevant components from task description
     components = detect_components(task_description)

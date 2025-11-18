@@ -44,6 +44,7 @@ defmodule PrismaticWeb.API.AuthController do
   }
   ```
   """
+  @spec login(term(), term(), term()) :: term()
   def login(conn, %{"email" => email, "password" => password}) do
     Logger.info("API login attempt for email: #{email}")
 
@@ -85,6 +86,7 @@ defmodule PrismaticWeb.API.AuthController do
     end
   end
 
+  @spec login(term(), term()) :: term()
   def login(conn, _params) do
     conn
     |> put_status(:bad_request)
@@ -115,6 +117,7 @@ defmodule PrismaticWeb.API.AuthController do
   }
   ```
   """
+  @spec refresh(term(), term()) :: term()
   def refresh(conn, %{"refresh_token" => refresh_token}) do
     Logger.info("API token refresh attempt")
 
@@ -139,6 +142,7 @@ defmodule PrismaticWeb.API.AuthController do
     end
   end
 
+  @spec refresh(term(), term()) :: term()
   def refresh(conn, _params) do
     conn
     |> put_status(:bad_request)
@@ -153,6 +157,7 @@ defmodule PrismaticWeb.API.AuthController do
 
   PLAT-2001: ✅ IMPLEMENTED - Token blacklist integration
   """
+  @spec logout(term(), term()) :: term()
   def logout(conn, _params) do
     Logger.info("API logout with token revocation")
 

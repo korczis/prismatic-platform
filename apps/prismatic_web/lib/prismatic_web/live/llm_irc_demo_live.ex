@@ -30,6 +30,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
   import PrismaticWeb.Components.LlmIrcComponents
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -50,10 +51,12 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_provider", %{"provider" => provider}, socket) do
     {:noreply, assign(socket, :current_provider, String.to_existing_atom(provider))}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_society", %{"society-id" => id}, socket) do
     society = Enum.find(socket.assigns.societies, &(&1.id == id))
     channels = mock_channels(id)
@@ -66,6 +69,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
      |> stream(:messages, [], reset: true)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_channel", %{"channel-id" => id}, socket) do
     channel = Enum.find(socket.assigns.channels, &(&1.id == id))
     messages = mock_messages(id)
@@ -76,14 +80,17 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
      |> stream(:messages, messages, reset: true)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search_societies", %{"search_query" => query}, socket) do
     {:noreply, assign(socket, :search_query, query)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_input", %{"message" => value}, socket) do
     {:noreply, assign(socket, :input_value, value)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("send_message", %{"message" => content}, socket) do
     trimmed = String.trim(content)
 
@@ -111,11 +118,13 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("load_history", _params, socket) do
     # Simulate loading more history
     {:noreply, assign(socket, :loading_history, true)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("new_conversation", _params, socket) do
     {:noreply,
      socket
@@ -145,6 +154,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="flex flex-col h-screen bg-gray-50 dark:bg-gray-900">

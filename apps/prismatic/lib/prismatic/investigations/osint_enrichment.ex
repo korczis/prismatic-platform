@@ -49,6 +49,7 @@ defmodule Prismatic.Investigations.OsintEnrichment do
   """
   @spec enrich_with_ares(String.t(), String.t()) ::
           {:ok, map()} | {:error, term()}
+  @spec enrich_with_ares(term(), term()) :: term()
   def enrich_with_ares(investigation_id, ico) when is_binary(ico) do
     Logger.info("Enriching investigation #{investigation_id} with ARES data for IČO: #{ico}")
 

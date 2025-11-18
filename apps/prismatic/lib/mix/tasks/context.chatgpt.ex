@@ -31,6 +31,7 @@ defmodule Mix.Tasks.Context.Chatgpt do
   @default_max_size_mb 95
   @mb_to_bytes 1_048_576
 
+  @spec run(term()) :: term()
   def run(args) do
     {options, _, _} =
       OptionParser.parse(args,

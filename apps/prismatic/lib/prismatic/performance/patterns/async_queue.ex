@@ -10,6 +10,7 @@ defmodule Prismatic.Performance.Patterns.AsyncQueue do
 
   **Blocking Sequential Processing**:
   ```elixir
+  @spec process_items(term()) :: term()
   def process_items(items) do
     Enum.each(items, fn item ->
       result = expensive_operation(item)
@@ -25,6 +26,7 @@ defmodule Prismatic.Performance.Patterns.AsyncQueue do
 
   **Async Queue Pattern**:
   ```elixir
+  @spec process_items(term()) :: term()
   def process_items(items) do
     Enum.each(items, fn item ->
       AsyncQueue.enqueue(:worker_queue, item)

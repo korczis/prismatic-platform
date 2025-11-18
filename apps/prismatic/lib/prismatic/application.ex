@@ -7,6 +7,7 @@ defmodule Prismatic.Application do
   require Logger
 
   @impl true
+  @spec start(term(), term()) :: term()
   def start(_type, _args) do
     # CRITICAL FIX: Handle broken pipe (EPIPE) errors that crash BEAM runtime
     # See: erl_crash.dump analysis - ArgumentError on standard_error writes

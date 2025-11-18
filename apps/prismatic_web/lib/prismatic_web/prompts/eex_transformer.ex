@@ -101,6 +101,7 @@ defmodule PrismaticWeb.Prompts.EexTransformer do
   @spec render(String.t(), map(), render_context()) :: render_result()
   def render(template, variables \\ %{}, context \\ :text)
 
+  @spec render(term(), term(), term()) :: term()
   def render(template, variables, context) when is_binary(template) and is_map(variables) do
     # Create safe binding with only our controlled variables
     binding = [vars: prepare_variables(variables, context)]

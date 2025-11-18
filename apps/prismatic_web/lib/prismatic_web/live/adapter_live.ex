@@ -3,10 +3,12 @@ defmodule PrismaticWeb.AdapterLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => adapter_id}, _session, socket) do
     mount_adapter_show(adapter_id, socket)
   end
 
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     live_action = socket.assigns.live_action
 
@@ -182,6 +184,7 @@ defmodule PrismaticWeb.AdapterLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("test_connection", _params, socket) do
     adapter_type = socket.assigns[:adapter_type]
 
@@ -209,6 +212,7 @@ defmodule PrismaticWeb.AdapterLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_cache", _params, socket) do
     adapter_type = socket.assigns[:adapter_type]
 
@@ -229,10 +233,12 @@ defmodule PrismaticWeb.AdapterLive do
     {:noreply, put_flash(socket, flash_type, message)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("navigate_to_adapter", %{"adapter_id" => adapter_id}, socket) do
     {:noreply, push_navigate(socket, to: ~p"/adapters/#{adapter_id}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_metrics", _params, socket) do
     # Refresh the current adapter data with real metrics
     case socket.assigns[:adapter_type] do
@@ -262,6 +268,7 @@ defmodule PrismaticWeb.AdapterLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     cond do
       assigns[:show_new_adapter] -> render_adapter_new(assigns)

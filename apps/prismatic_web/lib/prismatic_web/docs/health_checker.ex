@@ -32,6 +32,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
   @doc """
   Get the latest health report.
   """
+  @spec get_latest_report() :: {:ok, term()} | {:error, term()}
   def get_latest_report do
     GenServer.call(__MODULE__, :get_latest_report)
   end
@@ -39,6 +40,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
   @doc """
   Run a health check asynchronously and return check ID.
   """
+  @spec run_health_check_async(term()) :: term()
   def run_health_check_async(opts \\ []) do
     GenServer.call(__MODULE__, {:run_health_check_async, opts})
   end
@@ -46,6 +48,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
   @doc """
   Run a health check synchronously and return the report.
   """
+  @spec run_health_check_sync(term()) :: term()
   def run_health_check_sync(opts \\ []) do
     GenServer.call(__MODULE__, {:run_health_check_sync, opts}, to_timeout(minute: 5))
   end
@@ -53,6 +56,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
   @doc """
   Export health report in specified format.
   """
+  @spec export_report(term(), term()) :: term()
   def export_report(report, format) do
     case format do
       "csv" -> export_csv(report)

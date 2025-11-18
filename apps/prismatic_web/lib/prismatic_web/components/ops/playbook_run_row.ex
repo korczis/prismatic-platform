@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Components.Ops.PlaybookRunRow do
 
   attr :run, :map, required: true
 
+  @spec playbook_run_row(term()) :: term()
   def playbook_run_row(assigns) do
     ~H"""
     <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">

@@ -68,10 +68,12 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @spec enable() :: term()
   def enable do
     GenServer.call(__MODULE__, :enable)
   end
 
+  @spec disable() :: term()
   def disable do
     GenServer.call(__MODULE__, :disable)
   end
@@ -86,6 +88,7 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   - {:error, :emotional_overflow} - Emotion too intense for target modality
   - {:error, :contagion_cooldown} - Source modality in cooldown
   """
+  @spec check_modality_crossing(term(), term(), term(), term()) :: term()
   def check_modality_crossing(emotion, source_modality, target_modality, opts \\ []) do
     GenServer.call(
       __MODULE__,
@@ -96,6 +99,7 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   @doc """
   Track an emotional state within a modality.
   """
+  @spec track_emotion(term(), term(), term()) :: term()
   def track_emotion(modality, emotion, intensity) do
     GenServer.cast(__MODULE__, {:track_emotion, modality, emotion, intensity})
   end
@@ -103,6 +107,7 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   @doc """
   Monitor emotional contamination across modalities.
   """
+  @spec monitor_contamination() :: term()
   def monitor_contamination do
     GenServer.call(__MODULE__, :monitor_contamination)
   end
@@ -110,6 +115,7 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   @doc """
   Get modality sandboxing statistics.
   """
+  @spec stats() :: term()
   def stats do
     GenServer.call(__MODULE__, :stats)
   end
@@ -117,6 +123,7 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   @doc """
   Reset modality state (emotional purge).
   """
+  @spec reset_modality(term()) :: term()
   def reset_modality(modality) do
     GenServer.cast(__MODULE__, {:reset_modality, modality})
   end
@@ -124,6 +131,7 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   @doc """
   Emergency isolation - seal all modality boundaries.
   """
+  @spec emergency_isolate() :: term()
   def emergency_isolate do
     GenServer.call(__MODULE__, :emergency_isolate)
   end

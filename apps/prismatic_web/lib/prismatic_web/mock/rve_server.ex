@@ -18,10 +18,12 @@ defmodule PrismaticWeb.Mock.RVEServer do
     GenServer.start_link(__MODULE__, %{port: port}, name: __MODULE__)
   end
 
+  @spec stop() :: term()
   def stop do
     GenServer.stop(__MODULE__)
   end
 
+  @spec get_port() :: {:ok, term()} | {:error, term()}
   def get_port do
     GenServer.call(__MODULE__, :get_port)
   end

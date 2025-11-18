@@ -20,6 +20,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
   @valid_period_strings ~w(hour day week month year)
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => provider_id}, _session, socket) do
     # Initialize the providers system
     EuOsintProviders.init()
@@ -57,6 +58,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("test_provider", _params, socket) do
     case EuOsintProviders.test_provider(socket.assigns.provider_id) do
       {:ok, :test_started} ->
@@ -74,6 +76,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_metrics_period", %{"period" => period}, socket) do
     period_atom = validate_period(period)
 
@@ -88,6 +91,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_provider", _params, socket) do
     case EuOsintProviders.get_provider(socket.assigns.provider_id) do
       {:ok, provider} ->
@@ -184,6 +188,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

@@ -41,6 +41,7 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
   alias PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Mix.Task.run("app.start")
 

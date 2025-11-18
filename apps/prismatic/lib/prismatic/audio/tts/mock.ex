@@ -79,6 +79,7 @@ defmodule Prismatic.Audio.TTS.Mock do
   ]
 
   @impl true
+  @spec synthesize(term(), term()) :: term()
   def synthesize(text, opts \\ []) do
     config = get_config()
     delay_ms = Keyword.get(opts, :delay_ms, config[:delay_ms])
@@ -102,12 +103,14 @@ defmodule Prismatic.Audio.TTS.Mock do
   end
 
   @impl true
+  @spec health_check() :: term()
   def health_check do
     # Mock adapter is always healthy
     :ok
   end
 
   @impl true
+  @spec list_voices(term()) :: list()
   def list_voices(opts \\ []) do
     # Filter voices by language if provided
     case Keyword.get(opts, :language) do
@@ -125,11 +128,13 @@ defmodule Prismatic.Audio.TTS.Mock do
   end
 
   @impl true
+  @spec supported_formats() :: term()
   def supported_formats do
     [:wav, :opus, :mp3, :flac]
   end
 
   @impl true
+  @spec supported_languages() :: term()
   def supported_languages do
     Enum.map(@mock_voices, fn voice ->
       voice.language |> String.split("-") |> hd()

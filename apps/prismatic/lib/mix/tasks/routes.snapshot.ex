@@ -16,6 +16,7 @@ defmodule Mix.Tasks.Routes.Snapshot do
   @shortdoc "Generate JSON snapshot of all Phoenix routes"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Mix.Task.run("compile")
     Mix.Task.run("app.start")

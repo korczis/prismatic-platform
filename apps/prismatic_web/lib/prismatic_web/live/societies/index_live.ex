@@ -25,6 +25,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
   alias PrismaticWeb.Helpers.MCPExecution
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to society events for real-time updates
@@ -51,11 +52,13 @@ defmodule PrismaticWeb.Societies.IndexLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"search" => %{"query" => query}}, socket) do
     socket =
       socket
@@ -66,6 +69,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_status", %{"status" => status}, socket) do
     socket =
       socket
@@ -76,6 +80,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_type", %{"type" => type}, socket) do
     socket =
       socket
@@ -86,6 +91,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_create_modal", _params, socket) do
     form = to_form(%{}, as: :society)
 
@@ -98,6 +104,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("hide_create_modal", _params, socket) do
     socket =
       socket
@@ -108,6 +115,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("validate_society", %{"society" => society_params}, socket) do
     changeset =
       %Society{}
@@ -120,6 +128,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_society", %{"society" => society_params}, socket) do
     # Generate unique case ID for the society
     case_id = "case-#{System.unique_integer([:positive])}"
@@ -192,6 +201,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_runtime", %{"society-id" => society_id}, socket) do
     case Societies.start_runtime(society_id) do
       {:ok, _pid} ->
@@ -209,6 +219,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("stop_runtime", %{"society-id" => society_id}, socket) do
     Societies.stop_runtime(society_id)
 
@@ -221,6 +232,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     socket =
       socket
@@ -276,6 +288,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
   ## Template
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

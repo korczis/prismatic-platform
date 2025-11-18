@@ -80,6 +80,7 @@ defmodule Prismatic.Catch.Society.Agent do
   3. If `role != :specialist`, `domain` must be nil
   4. `status` must be one of the allowed statuses
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(agent, attrs) do
     agent
     |> cast(attrs, [:agent_id, :role, :domain, :status, :metadata, :society_id])

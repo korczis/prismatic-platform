@@ -195,6 +195,7 @@ defmodule Prismatic.OSINT.Person do
   @doc """
   Changeset for creating or updating a person profile.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(person, attrs) do
     person
     |> cast(attrs, [
@@ -328,6 +329,7 @@ defmodule Prismatic.OSINT.Person do
   @doc """
   Search persons by name with fuzzy matching.
   """
+  @spec search_by_name(term()) :: term()
   def search_by_name(query \\ __MODULE__, search_term) do
     normalized = String.downcase(search_term)
 
@@ -339,6 +341,7 @@ defmodule Prismatic.OSINT.Person do
   @doc """
   Find persons by political party.
   """
+  @spec by_political_party(term()) :: term()
   def by_political_party(query \\ __MODULE__, party) do
     from p in query,
       where: p.political_party == ^party,
@@ -348,6 +351,7 @@ defmodule Prismatic.OSINT.Person do
   @doc """
   Get high-risk person profiles.
   """
+  @spec high_risk_profiles(term()) :: term()
   def high_risk_profiles(query \\ __MODULE__) do
     from p in query,
       where: p.risk_level in [:high, :critical],
@@ -357,6 +361,7 @@ defmodule Prismatic.OSINT.Person do
   @doc """
   Find persons with specific IČO (company ID).
   """
+  @spec by_ico(term()) :: term()
   def by_ico(query \\ __MODULE__, ico) do
     from p in query,
       where: ^ico in p.ico_numbers
@@ -365,6 +370,7 @@ defmodule Prismatic.OSINT.Person do
   @doc """
   Get verified profiles only.
   """
+  @spec verified_only(term()) :: term()
   def verified_only(query \\ __MODULE__) do
     from p in query,
       where: p.verification_status == :verified
@@ -373,6 +379,7 @@ defmodule Prismatic.OSINT.Person do
   @doc """
   Get persons by investigation.
   """
+  @spec by_investigation(term()) :: term()
   def by_investigation(query \\ __MODULE__, investigation_id) do
     from p in query,
       where: p.investigation_id == ^investigation_id
@@ -381,6 +388,7 @@ defmodule Prismatic.OSINT.Person do
   @doc """
   Full-text search across multiple fields.
   """
+  @spec fulltext_search(term()) :: term()
   def fulltext_search(query \\ __MODULE__, search_term) do
     from p in query,
       where:

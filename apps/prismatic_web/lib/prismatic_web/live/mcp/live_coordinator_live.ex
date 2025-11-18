@@ -34,6 +34,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Subscribe to all coordination topics for live updates (provider-agnostic)
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:system")
@@ -145,6 +146,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("trigger_live_reload", _params, socket) do
     # Manual live reload trigger
     socket = perform_live_reload(socket)
@@ -152,6 +154,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("test_claude_connection", _params, socket) do
     # Test bidirectional Claude connection
     case test_claude_bidirectional_connection() do
@@ -174,6 +177,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("validate_api_consistency", _params, socket) do
     # Manually trigger API consistency validation
     consistency_score = calculate_api_consistency()
@@ -434,6 +438,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">

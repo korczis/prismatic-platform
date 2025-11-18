@@ -24,6 +24,7 @@ defmodule PrismaticWeb.Billing.Analytics do
 
   Returns MRR in cents from all active and trialing subscriptions.
   """
+  @spec calculate_mrr() :: term()
   def calculate_mrr do
     query =
       from(s in Subscription,
@@ -50,6 +51,7 @@ defmodule PrismaticWeb.Billing.Analytics do
 
   Returns ARR in cents (MRR * 12).
   """
+  @spec calculate_arr() :: term()
   def calculate_arr do
     case calculate_mrr() do
       {:ok, mrr} -> {:ok, mrr * 12}
@@ -63,6 +65,7 @@ defmodule PrismaticWeb.Billing.Analytics do
   Compares current month MRR to previous month.
   Returns percentage change.
   """
+  @spec calculate_mrr_growth_rate() :: term()
   def calculate_mrr_growth_rate do
     with {:ok, current_mrr} <- calculate_mrr(),
          {:ok, previous_mrr} <- calculate_previous_month_mrr() do
@@ -86,6 +89,7 @@ defmodule PrismaticWeb.Billing.Analytics do
 
   Returns percentage of subscriptions canceled in the last 30 days.
   """
+  @spec calculate_churn_rate() :: term()
   def calculate_churn_rate do
     thirty_days_ago = DateTime.add(DateTime.utc_now(), -30, :day)
 
@@ -124,6 +128,7 @@ defmodule PrismaticWeb.Billing.Analytics do
 
   Returns map of tier => count for all active subscriptions.
   """
+  @spec subscription_distribution_by_tier() :: term()
   def subscription_distribution_by_tier do
     query =
       from(s in Subscription,
@@ -146,6 +151,7 @@ defmodule PrismaticWeb.Billing.Analytics do
 
   Returns list of {date, count} tuples for the last N days.
   """
+  @spec subscription_growth(term()) :: term()
   def subscription_growth(days \\ 30) do
     start_date = DateTime.add(DateTime.utc_now(), -days, :day)
 
@@ -175,6 +181,7 @@ defmodule PrismaticWeb.Billing.Analytics do
 
   Calculates average LTV based on average subscription duration and MRR.
   """
+  @spec calculate_customer_ltv() :: term()
   def calculate_customer_ltv do
     with {:ok, avg_mrr_per_customer} <- calculate_average_mrr_per_customer(),
          {:ok, avg_customer_lifetime_months} <- calculate_average_customer_lifetime() do
@@ -193,6 +200,7 @@ defmodule PrismaticWeb.Billing.Analytics do
 
   Returns all key metrics in a single call for dashboard rendering.
   """
+  @spec get_dashboard_analytics() :: {:ok, term()} | {:error, term()}
   def get_dashboard_analytics do
     %{
       revenue: %{
@@ -219,6 +227,7 @@ defmodule PrismaticWeb.Billing.Analytics do
 
   Returns CSV string with subscription data.
   """
+  @spec export_to_csv(term()) :: term()
   def export_to_csv(opts \\ []) do
     days = Keyword.get(opts, :days, 30)
     start_date = DateTime.add(DateTime.utc_now(), -days, :day)
@@ -274,6 +283,7 @@ defmodule PrismaticWeb.Billing.Analytics do
   @doc """
   Export billing analytics to JSON format.
   """
+  @spec export_to_json() :: term()
   def export_to_json do
     analytics = get_dashboard_analytics()
 

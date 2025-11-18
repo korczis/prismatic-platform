@@ -17,6 +17,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.BehavioralInfluence do
   @doc """
   Analyze nudge architecture and choice design for manipulation detection.
   """
+  @spec analyze_nudge_architecture(term()) :: term()
   def analyze_nudge_architecture(params) do
     Logger.info("[BEHAVIORAL] Nudge Architecture Analysis started")
 
@@ -44,6 +45,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.BehavioralInfluence do
   @doc """
   Map and analyze choice architecture for hidden influence mechanisms.
   """
+  @spec map_choice_architecture(term()) :: term()
   def map_choice_architecture(params) do
     Logger.info("[BEHAVIORAL] Choice Architecture Mapping started")
 
@@ -70,6 +72,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.BehavioralInfluence do
   @doc """
   Detect exploitation of behavioral economics principles.
   """
+  @spec detect_behavioral_economics_exploitation(term()) :: term()
   def detect_behavioral_economics_exploitation(params) do
     Logger.info("[BEHAVIORAL] Behavioral Economics Exploitation Detection started")
 
@@ -96,6 +99,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.BehavioralInfluence do
   @doc """
   Analyze intentional habit formation loops and behavioral conditioning.
   """
+  @spec analyze_habit_formation(term()) :: term()
   def analyze_habit_formation(params) do
     Logger.info("[BEHAVIORAL] Habit Formation Manipulation Analysis started")
 
@@ -129,6 +133,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.BehavioralInfluence do
   @doc """
   Assess exploitation of decision fatigue for influence and compliance.
   """
+  @spec assess_decision_fatigue_exploitation(term()) :: term()
   def assess_decision_fatigue_exploitation(params) do
     Logger.info("[BEHAVIORAL] Decision Fatigue Exploitation Assessment started")
 
@@ -153,6 +158,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.BehavioralInfluence do
   @doc """
   Track behavioral momentum exploitation in sequential interactions.
   """
+  @spec track_behavioral_momentum(term()) :: term()
   def track_behavioral_momentum(params) do
     Logger.info("[BEHAVIORAL] Behavioral Momentum Tracking started")
 
@@ -174,6 +180,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.BehavioralInfluence do
   @doc """
   Detect progressive commitment and escalation manipulation tactics.
   """
+  @spec detect_commitment_escalation(term()) :: term()
   def detect_commitment_escalation(params) do
     Logger.info("[BEHAVIORAL] Commitment Escalation Detection started")
 

@@ -21,6 +21,7 @@ defmodule PrismaticWeb.RunProgressLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => run_id}, _session, socket) do
     # Subscribe to run-specific events
     if connected?(socket) do
@@ -39,6 +40,7 @@ defmodule PrismaticWeb.RunProgressLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_run", _params, socket) do
     run = socket.assigns.run
 
@@ -69,6 +71,7 @@ defmodule PrismaticWeb.RunProgressLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("retry_run", _params, socket) do
     run = socket.assigns.run
 
@@ -79,6 +82,7 @@ defmodule PrismaticWeb.RunProgressLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("view_report", _params, socket) do
     case Investigations.get_report_for_run(socket.assigns.run_id) do
       nil ->
@@ -227,6 +231,7 @@ defmodule PrismaticWeb.RunProgressLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-white dark:bg-gray-900">

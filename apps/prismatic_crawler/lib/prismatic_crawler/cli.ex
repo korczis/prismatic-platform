@@ -17,6 +17,7 @@ defmodule PrismaticCrawler.CLI do
     search_company("ACME s.r.o.")
     search_company("restaurant Prague")
   """
+  @spec search_company(term(), term()) :: term()
   def search_company(query_string, opts \\ []) do
     IO.puts("\n🔍 PRISMATIC BUSINESS INTELLIGENCE CRAWLER")
     IO.puts("=" |> String.duplicate(50))
@@ -45,6 +46,7 @@ defmodule PrismaticCrawler.CLI do
   @doc """
   Get status of ongoing searches.
   """
+  @spec list_active_searches() :: list()
   def list_active_searches do
     sessions = StateManager.list_sessions()
 

@@ -26,6 +26,7 @@ defmodule Prismatic.Blackboard.Supervisor do
   use Supervisor
   require Logger
 
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts) do
     Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
   end

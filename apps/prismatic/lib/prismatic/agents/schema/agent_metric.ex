@@ -176,6 +176,7 @@ defmodule Prismatic.Agents.Schema.AgentMetric do
   """
   @spec time_bucket_aggregation(binary(), String.t(), String.t(), DateTime.t(), DateTime.t()) ::
           Ecto.Query.t()
+  @spec time_bucket_aggregation(term(), term(), term(), term(), term()) :: term()
   def time_bucket_aggregation(agent_id, metric_type, interval, start_time, end_time) do
     from m in __MODULE__,
       where: m.agent_id == ^agent_id,
@@ -243,6 +244,7 @@ defmodule Prismatic.Agents.Schema.AgentMetric do
   """
   @spec by_task_type(binary(), String.t(), String.t(), DateTime.t(), DateTime.t()) ::
           Ecto.Query.t()
+  @spec by_task_type(term(), term(), term(), term(), term()) :: term()
   def by_task_type(agent_id, metric_type, task_type, start_time, end_time) do
     from m in __MODULE__,
       where: m.agent_id == ^agent_id,

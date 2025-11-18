@@ -170,6 +170,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseFinancial do
   ]
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(financial, attrs) do
     financial
     |> cast(attrs, @required_fields ++ @optional_fields)
@@ -195,10 +196,12 @@ defmodule PrismaticWeb.Schemas.EnterpriseFinancial do
     end
   end
 
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     changeset(%__MODULE__{}, attrs)
   end
 
+  @spec calculate_derived_metrics(term()) :: term()
   def calculate_derived_metrics(changeset) do
     # Calculate derived financial metrics based on base values
     total_revenue = get_field(changeset, :total_revenue) || Decimal.new(0)

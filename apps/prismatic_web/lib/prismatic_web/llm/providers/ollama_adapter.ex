@@ -49,6 +49,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
   @default_max_retries 3
 
   @impl true
+  @spec chat(term(), term()) :: term()
   def chat(messages, opts) do
     with {:ok, validated_messages} <- validate_messages(messages),
          {:ok, validated_opts} <- Behaviour.validate_chat_opts(opts),
@@ -62,6 +63,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
   end
 
   @impl true
+  @spec chat_stream(term(), term()) :: term()
   def chat_stream(messages, opts) do
     # Convert keyword list to map and ensure stream? is true
     opts_map =
@@ -83,6 +85,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
   end
 
   @impl true
+  @spec token_estimate(term(), term()) :: term()
   def token_estimate(messages, _opts) do
     # Ollama doesn't provide token estimation API
     # Provide rough estimate based on word count
@@ -99,6 +102,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
   end
 
   @impl true
+  @spec cancel_request(term()) :: term()
   def cancel_request(_request_id) do
     # Ollama doesn't support request cancellation via API
     Logger.debug("Ollama adapter does not support request cancellation")
@@ -106,6 +110,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
   end
 
   @impl true
+  @spec provider_info() :: term()
   def provider_info do
     %{
       name: "ollama",
@@ -184,6 +189,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
       {:ok, models} = list_models()
       # => {:ok, ["llama2", "mistral", "codellama"]}
   """
+  @spec list_models() :: list()
   def list_models do
     with {:ok, config} <- get_config() do
       url = "#{config.base_url}/api/tags"

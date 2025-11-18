@@ -220,6 +220,7 @@ defmodule PrismaticWeb.Security.KernelLlmValidator do
     end
   end
 
+  @spec validate_status_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_status_with_fallback(_, default_status) when is_atom(default_status), do: default_status
 
   @doc """
@@ -234,6 +235,7 @@ defmodule PrismaticWeb.Security.KernelLlmValidator do
     end
   end
 
+  @spec validate_config_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_config_with_fallback(_, default_config) when is_atom(default_config), do: default_config
 
   @doc """
@@ -248,6 +250,7 @@ defmodule PrismaticWeb.Security.KernelLlmValidator do
     end
   end
 
+  @spec validate_backend_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_backend_with_fallback(_, default_backend) when is_atom(default_backend), do: default_backend
 
   @doc "Returns the list of valid statuses."
@@ -268,6 +271,7 @@ defmodule PrismaticWeb.Security.KernelLlmValidator do
           configs: [String.t()],
           backends: [String.t()]
         }
+  @spec all_valid_values() :: list()
   def all_valid_values do
     %{
       statuses: @valid_statuses,

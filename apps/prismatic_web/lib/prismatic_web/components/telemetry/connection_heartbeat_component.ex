@@ -39,6 +39,7 @@ defmodule PrismaticWeb.Components.Telemetry.ConnectionHeartbeatComponent do
   attr :last_heartbeat, DateTime, required: true, doc: "Last heartbeat timestamp"
   attr :class, :string, default: "", doc: "Additional CSS classes"
 
+  @spec connection_heartbeat(term()) :: term()
   def connection_heartbeat(assigns) do
     # Calculate connection health
     assigns = assign(assigns, :connection_status, calculate_connection_status(assigns))

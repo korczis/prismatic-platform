@@ -176,6 +176,7 @@ defmodule PrismaticWeb.Security.AgentStatusValidator do
     end
   end
 
+  @spec validate_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_with_fallback(_, default_status) when is_atom(default_status), do: default_status
 
   @doc """

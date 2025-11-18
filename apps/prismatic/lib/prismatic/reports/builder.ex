@@ -33,6 +33,7 @@ defmodule Prismatic.Reports.Builder do
     - `{:ok, path}` - Success with file path
     - `{:error, reason}` - Generation failed
   """
+  @spec generate(term(), term()) :: term()
   def generate(%Investigation{} = investigation, report_data \\ nil, opts \\ []) do
     with {:ok, investigation} <- load_with_template(investigation),
          {:ok, data} <- compile_report_data(investigation, report_data),
@@ -45,6 +46,7 @@ defmodule Prismatic.Reports.Builder do
   @doc """
   Compile report data from investigation results.
   """
+  @spec compile_report_data(term(), term()) :: term()
   def compile_report_data(%Investigation{template: template} = investigation, custom_data \\ nil) do
     data = custom_data || %{}
 
@@ -80,6 +82,7 @@ defmodule Prismatic.Reports.Builder do
   @doc """
   Render report as HTML.
   """
+  @spec render_html(term(), term(), term()) :: term()
   def render_html(%Investigation{template: template} = investigation, data, opts) do
     template_path = opts[:template] || get_default_template(template)
 
@@ -102,6 +105,7 @@ defmodule Prismatic.Reports.Builder do
   @doc """
   Save report to file system.
   """
+  @spec save_report(term(), term(), term()) :: term()
   def save_report(%Investigation{} = investigation, html, opts) do
     format = opts[:format] || :pdf
     output_dir = opts[:output_dir] || get_output_dir(investigation)

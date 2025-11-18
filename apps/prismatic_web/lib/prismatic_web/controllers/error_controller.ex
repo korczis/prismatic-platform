@@ -8,6 +8,7 @@ defmodule PrismaticWeb.ErrorController do
   Logs request path, method, and user/session info for observability.
   Emits telemetry for 404 errors.
   """
+  @spec not_found(term(), term()) :: term()
   def not_found(conn, _params) do
     # Safely get user_id from session if available
     user_id =

@@ -27,6 +27,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   - `:date_range` - Filter by date range
   - `:include_deleted` - Include soft-deleted investigations (default: false)
   """
+  @spec list_investigations(term()) :: list()
   def list_investigations(opts \\ []) do
     Investigation
     |> apply_filters(opts)
@@ -39,6 +40,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   Gets a single investigation by ID.
   Returns nil if the investigation is not found.
   """
+  @spec get_investigation(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation(id) when is_binary(id) do
     Investigation
     |> where([i], i.id == ^id and is_nil(i.deleted_at))
@@ -49,6 +51,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   Gets a single investigation by investigation_id (external UUID).
   Returns nil if the investigation is not found.
   """
+  @spec get_investigation_by_investigation_id(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation_by_investigation_id(investigation_id) when is_binary(investigation_id) do
     Investigation
     |> where([i], i.investigation_id == ^investigation_id and is_nil(i.deleted_at))
@@ -59,6 +62,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   Gets a single investigation by analysis_id (for email investigations compatibility).
   Returns nil if the investigation is not found.
   """
+  @spec get_investigation_by_analysis_id(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation_by_analysis_id(analysis_id) when is_binary(analysis_id) do
     Investigation
     |> where([i], i.analysis_id == ^analysis_id and is_nil(i.deleted_at))
@@ -88,6 +92,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec create_investigation(term()) :: {:ok, term()} | {:error, term()}
   def create_investigation(attrs \\ %{}) do
     attrs
     |> Investigation.create_changeset()
@@ -115,6 +120,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec update_investigation(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_investigation(%Investigation{} = investigation, attrs, updated_by \\ "system") do
     attrs_with_modifier = Map.put(attrs, "modified_by", updated_by)
 
@@ -137,6 +143,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   """
   def update_investigation_progress(investigation_id, progress, data \\ %{})
 
+  @spec update_investigation_progress(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_investigation_progress(investigation_id, progress, data) when is_binary(investigation_id) do
     case get_investigation_by_investigation_id(investigation_id) do
       nil -> {:error, :not_found}
@@ -144,6 +151,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
     end
   end
 
+  @spec update_investigation_progress(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_investigation_progress(%Investigation{} = investigation, progress, data) do
     investigation
     |> Investigation.update_progress_changeset(progress, data)
@@ -155,6 +163,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   """
   def start_investigation(investigation_id, started_by \\ "system")
 
+  @spec start_investigation(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_investigation(investigation_id, started_by) when is_binary(investigation_id) do
     case get_investigation_by_investigation_id(investigation_id) do
       nil -> {:error, :not_found}
@@ -162,6 +171,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
     end
   end
 
+  @spec start_investigation(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_investigation(%Investigation{} = investigation, started_by) do
     investigation
     |> Investigation.start_investigation_changeset(started_by)
@@ -173,6 +183,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   """
   def complete_investigation(investigation_id, final_data, completed_by \\ "system")
 
+  @spec complete_investigation(term(), term(), term()) :: term()
   def complete_investigation(investigation_id, final_data, completed_by) when is_binary(investigation_id) do
     case get_investigation_by_investigation_id(investigation_id) do
       nil -> {:error, :not_found}
@@ -180,6 +191,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
     end
   end
 
+  @spec complete_investigation(term(), term(), term()) :: term()
   def complete_investigation(%Investigation{} = investigation, final_data, completed_by) do
     investigation
     |> Investigation.complete_investigation_changeset(final_data, completed_by)
@@ -191,6 +203,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   """
   def fail_investigation(investigation_id, error_reason, failed_by \\ "system")
 
+  @spec fail_investigation(term(), term(), term()) :: term()
   def fail_investigation(investigation_id, error_reason, failed_by) when is_binary(investigation_id) do
     case get_investigation_by_investigation_id(investigation_id) do
       nil -> {:error, :not_found}
@@ -198,6 +211,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
     end
   end
 
+  @spec fail_investigation(term(), term(), term()) :: term()
   def fail_investigation(%Investigation{} = investigation, error_reason, failed_by) do
     investigation
     |> Investigation.fail_investigation_changeset(error_reason, failed_by)
@@ -207,6 +221,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   @doc """
   Archives an investigation (soft delete).
   """
+  @spec archive_investigation(term(), term()) :: term()
   def archive_investigation(%Investigation{} = investigation, archived_by \\ "system") do
     investigation
     |> Investigation.archive_changeset(archived_by)
@@ -216,6 +231,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   @doc """
   Soft deletes an investigation.
   """
+  @spec soft_delete_investigation(term(), term()) :: term()
   def soft_delete_investigation(%Investigation{} = investigation, deleted_by \\ "system") do
     investigation
     |> Investigation.soft_delete_changeset(deleted_by)
@@ -226,6 +242,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   Permanently deletes an investigation (hard delete).
   Use with caution - this cannot be undone.
   """
+  @spec delete_investigation(term()) :: :ok | {:error, term()}
   def delete_investigation(%Investigation{} = investigation) do
     Repo.delete(investigation)
   end
@@ -235,6 +252,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   @doc """
   Lists investigations with filtering and pagination.
   """
+  @spec list_investigations_paginated(term()) :: list()
   def list_investigations_paginated(filter_params) do
     page = Map.get(filter_params, :page, 1)
     page_size = Map.get(filter_params, :page_size, 25)
@@ -273,6 +291,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   @doc """
   Gets investigation with comprehensive details.
   """
+  @spec get_investigation_with_details(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation_with_details(id) do
     case get_investigation(id) do
       nil -> {:error, :not_found}
@@ -283,6 +302,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   @doc """
   Gets investigation metrics for dashboard.
   """
+  @spec get_investigation_metrics() :: {:ok, term()} | {:error, term()}
   def get_investigation_metrics do
     total = Repo.aggregate(Investigation, :count, :id, where: [deleted_at: nil])
     active = Repo.aggregate(Investigation, :count, :id, where: [status: "active", deleted_at: nil])
@@ -304,6 +324,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   @doc """
   Searches investigations by target, description, or notes.
   """
+  @spec search_investigations(term(), term()) :: term()
   def search_investigations(query_text, opts \\ []) do
     search_term = "%#{query_text}%"
 
@@ -328,6 +349,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   Saves a completed email investigation with full metadata.
   Compatible with existing OsintEmailStorage interface.
   """
+  @spec save_investigation(term(), term(), term()) :: term()
   def save_investigation(analysis_id, results, metadata \\ %{}) do
     investigation_attrs = %{
       "analysis_id" => analysis_id,

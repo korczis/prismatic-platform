@@ -67,6 +67,7 @@ defmodule PrismaticWeb.LLM.RetryPolicy do
   """
   @spec with_retry(fun :: (-> {:ok, term()} | {:error, term()}), retry_opts) ::
           {:ok, term()} | {:error, term()}
+  @spec with_retry(term(), term()) :: term()
   def with_retry(fun, opts \\ []) when is_function(fun, 0) do
     max_retries = Keyword.get(opts, :max_retries, @max_retries)
     backoff_base = Keyword.get(opts, :backoff_base, @base_backoff)
@@ -160,6 +161,7 @@ defmodule PrismaticWeb.LLM.RetryPolicy do
   def is_retryable(:closed), do: true
 
   # HTTP errors
+  @spec is_retryable(term(), term()) :: boolean()
   def is_retryable({:http_error, status}) when status in [429, 500, 502, 503, 504], do: true
 
   # Finch-specific errors

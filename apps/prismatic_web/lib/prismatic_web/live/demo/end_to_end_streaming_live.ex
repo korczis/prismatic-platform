@@ -32,6 +32,7 @@ defmodule PrismaticWeb.Demo.EndToEndStreamingLive do
   # LiveView Lifecycle
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to all relevant event streams
@@ -58,6 +59,7 @@ defmodule PrismaticWeb.Demo.EndToEndStreamingLive do
   # Event Handlers
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_demo", %{"prompt" => prompt}, socket) do
     if String.trim(prompt) == "" do
       socket = put_flash(socket, :error, "Please enter a prompt to start the demo")
@@ -67,6 +69,7 @@ defmodule PrismaticWeb.Demo.EndToEndStreamingLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_demo", _params, socket) do
     socket =
       socket
@@ -82,12 +85,14 @@ defmodule PrismaticWeb.Demo.EndToEndStreamingLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("load_example", %{"example" => example_key}, socket) do
     example_prompt = get_example_prompt(example_key)
     socket = assign(socket, :current_prompt, example_prompt)
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("get_blackboard_status", _params, socket) do
     case Blackboard.health_check() do
       status when is_map(status) ->
@@ -100,6 +105,7 @@ defmodule PrismaticWeb.Demo.EndToEndStreamingLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("get_society_status", _params, socket) do
     stats = Orchestrator.stats()
     socket = assign(socket, :society_stats, stats)

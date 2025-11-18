@@ -78,6 +78,7 @@ defmodule Prismatic.Social.Modality do
       true
 
   """
+  @spec create_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(modality, attrs) do
     modality
     |> cast(attrs, [
@@ -118,6 +119,7 @@ defmodule Prismatic.Social.Modality do
       2
 
   """
+  @spec update_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_changeset(modality, attrs) do
     modality
     |> cast(attrs, [
@@ -150,6 +152,7 @@ defmodule Prismatic.Social.Modality do
       iex> changeset = Modality.upsert_changeset(%Modality{}, attrs, existing_modality)
 
   """
+  @spec upsert_changeset(term(), term(), term()) :: term()
   def upsert_changeset(modality, attrs, existing_modality \\ nil) do
     changeset = create_changeset(modality, attrs)
 

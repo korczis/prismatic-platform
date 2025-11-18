@@ -73,6 +73,7 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
   """
   @spec investigate(entity_id(), entity_type(), keyword()) ::
           {:ok, map()} | {:error, term()}
+  @spec investigate(term(), term(), term()) :: term()
   def investigate(entity_id, entity_type, opts \\ []) do
     # Define variables before try block for rescue scope
     start_time = System.monotonic_time(:millisecond)

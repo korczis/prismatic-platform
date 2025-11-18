@@ -8,6 +8,7 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"model_id" => model_id}, _session, socket) do
     model_data = get_forecast_model_data(model_id)
 
@@ -26,11 +27,13 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_model_data", _params, socket) do
     %{model_id: model_id} = socket.assigns
 
@@ -43,18 +46,21 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_prediction", %{"scenario" => scenario}, socket) do
     socket = assign(socket, :running_prediction, true)
     Process.send_after(self(), {:prediction_complete, scenario}, 2000)
     {:noreply, put_flash(socket, :info, "Running prediction for #{scenario} scenario")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("retrain_model", _params, socket) do
     socket = assign(socket, :running_prediction, true)
     Process.send_after(self(), :model_retrained, 5000)
     {:noreply, put_flash(socket, :info, "Model retraining initiated")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_model_report", _params, socket) do
     {:noreply, put_flash(socket, :info, "Model analysis report export initiated")}
   end
@@ -351,6 +357,7 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

@@ -29,6 +29,7 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
   @slow_query_threshold 1000
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time performance alerts
@@ -128,11 +129,13 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_alerts", _params, socket) do
     {:noreply, assign(socket, :alerts, [])}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_metrics", _params, socket) do
     metrics = load_all_metrics()
     chart_data = prepare_chart_data(metrics)

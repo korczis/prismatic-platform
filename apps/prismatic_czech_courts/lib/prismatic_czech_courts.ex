@@ -57,6 +57,7 @@ defmodule PrismaticCzechCourts do
       PrismaticCzechCourts.fetch_court_bulletin("201001")
       PrismaticCzechCourts.fetch_court_bulletin("201001", from_date: ~D[2025-01-01])
   """
+  @spec fetch_court_bulletin(term(), term()) :: {:ok, term()} | {:error, term()}
   def fetch_court_bulletin(subjkod, opts \\ []) do
     InfoDeskaClient.get_court_bulletin(subjkod, opts)
   end
@@ -68,6 +69,7 @@ defmodule PrismaticCzechCourts do
 
       PrismaticCzechCourts.list_documents("201001")
   """
+  @spec list_documents(term(), term()) :: list()
   def list_documents(subjkod, opts \\ []) do
     InfoDeskaClient.list_documents(subjkod, opts)
   end
@@ -88,6 +90,7 @@ defmodule PrismaticCzechCourts do
       # Download to file
       :ok = PrismaticCzechCourts.download_document("201001", "doc-123", "/tmp/doc.pdf")
   """
+  @spec download_document(term(), term(), term()) :: term()
   def download_document(subjkod, document_id, local_path \\ nil) do
     InfoDeskaClient.download_document(subjkod, document_id, local_path)
   end
@@ -103,6 +106,7 @@ defmodule PrismaticCzechCourts do
       PrismaticCzechCourts.health_check()
       #=> %{status: :healthy, components: %{http: :ok}}
   """
+  @spec health_check() :: term()
   def health_check do
     %{
       status: :healthy,

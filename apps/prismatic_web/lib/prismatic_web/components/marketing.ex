@@ -54,6 +54,7 @@ defmodule PrismaticWeb.Components.Marketing do
   attr :items, :list, required: true, doc: "List of carousel item maps"
   attr :id, :string, default: "prismatic-carousel", doc: "Carousel container ID"
 
+  @spec carousel(term()) :: term()
   def carousel(assigns) do
     ~H"""
     <section

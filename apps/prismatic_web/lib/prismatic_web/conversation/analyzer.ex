@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Conversation.Analyzer do
     * `topics` - Identified topics
     * `summary` - High-level summary
   """
+  @spec analyze(term(), term()) :: term()
   def analyze(text, conversation_id \\ nil) do
     %{
       sentiment: SentimentAnalyzer.analyze(text),
@@ -34,6 +35,7 @@ defmodule PrismaticWeb.Conversation.Analyzer do
   @doc """
   Analyze a series of conversation segments over time.
   """
+  @spec analyze_conversation(term()) :: term()
   def analyze_conversation(segments) when is_list(segments) do
     texts = Enum.map(segments, & &1.text)
 
@@ -48,6 +50,7 @@ defmodule PrismaticWeb.Conversation.Analyzer do
   @doc """
   Generate conversation insights and recommendations.
   """
+  @spec generate_insights(term()) :: term()
   def generate_insights(analysis) do
     %{
       communication_quality: assess_communication_quality(analysis),

@@ -21,6 +21,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
   @max_events 1000
 
   @impl true
+  @spec update(term(), term()) :: term()
   def update(assigns, socket) do
     {:ok,
      socket
@@ -33,6 +34,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_events", %{"filter" => filter}, socket) do
     {:noreply,
      socket
@@ -40,6 +42,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
      |> stream_events()}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_auto_scroll", _params, socket) do
     {:noreply,
      socket
@@ -47,6 +50,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
      |> push_event("toggle_auto_scroll", %{enabled: !socket.assigns.auto_scroll})}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search_events", %{"query" => query}, socket) do
     {:noreply,
      socket
@@ -54,6 +58,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
      |> stream_events()}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_events", _params, socket) do
     {:noreply,
      socket
@@ -61,6 +66,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
      |> stream(:events_stream, [], reset: true)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_events", %{"format" => format}, socket) do
     # Export events to file
     content = export_events(socket.assigns.events, format)
@@ -70,6 +76,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="events-stream h-full flex flex-col bg-white dark:bg-gray-800">

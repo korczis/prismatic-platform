@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Admin.DeployLive do
   alias PrismaticWeb.Health
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "deployment_events")
@@ -23,6 +24,7 @@ defmodule PrismaticWeb.Admin.DeployLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("trigger_rollback", %{"version" => version}, socket) do
     case Deploy.trigger_rollback(version) do
       {:ok, rollback_id} ->
@@ -36,6 +38,7 @@ defmodule PrismaticWeb.Admin.DeployLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_deployments", _params, socket) do
     {:noreply,
      assign(socket,
@@ -45,6 +48,7 @@ defmodule PrismaticWeb.Admin.DeployLive do
      )}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_health_check", _params, socket) do
     health_result = Health.check_all_components()
 

@@ -14,6 +14,7 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
   ## Example Usage
 
       # In your LiveView
+      @spec handle_event(term(), term(), term()) :: term()
       def handle_event("save", _params, socket) do
         {:noreply,
          socket
@@ -43,6 +44,7 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
   attr :position, :string, default: "top-right", doc: "Position: top-right, top-left, bottom-right, bottom-left"
   attr :class, :string, default: "", doc: "Additional CSS classes"
 
+  @spec toast_container(term()) :: term()
   def toast_container(assigns) do
     ~H"""
     <div
@@ -75,6 +77,7 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
   attr :action, :map, default: nil, doc: "Action button config: %{label: string, event: string, value: any}"
   attr :dismissible, :boolean, default: true, doc: "Show dismiss button"
 
+  @spec toast_item(term()) :: term()
   def toast_item(assigns) do
     ~H"""
     <div
@@ -232,6 +235,7 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
       |> put_toast(:error, "Something went wrong", duration: 10_000)
       |> put_toast(:info, "New message", action: %{label: "View", event: "view_message", value: msg_id})
   """
+  @spec put_toast(term(), term(), term(), term()) :: term()
   def put_toast(socket, type, message, opts \\ []) do
     toast = %{
       id: "toast-#{System.unique_integer([:positive])}",
@@ -249,6 +253,7 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
   @doc """
   Removes a toast notification from the socket assigns.
   """
+  @spec dismiss_toast(term(), term()) :: term()
   def dismiss_toast(socket, toast_id) do
     toasts = Map.get(socket.assigns, :toasts, [])
     assign(socket, :toasts, Enum.reject(toasts, &(&1.id == toast_id)))
@@ -257,6 +262,7 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
   @doc """
   Clears all toast notifications from the socket assigns.
   """
+  @spec clear_toasts(term()) :: term()
   def clear_toasts(socket) do
     assign(socket, :toasts, [])
   end

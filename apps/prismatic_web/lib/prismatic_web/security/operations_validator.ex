@@ -615,6 +615,7 @@ defmodule PrismaticWeb.Security.OperationsValidator do
     end
   end
 
+  @spec validate_status_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_status_with_fallback(_, default_status) when is_atom(default_status), do: default_status
 
   @doc """
@@ -629,6 +630,7 @@ defmodule PrismaticWeb.Security.OperationsValidator do
     end
   end
 
+  @spec validate_view_mode_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_view_mode_with_fallback(_, default_mode) when is_atom(default_mode), do: default_mode
 
   @doc """
@@ -642,6 +644,7 @@ defmodule PrismaticWeb.Security.OperationsValidator do
     end
   end
 
+  @spec validate_tab_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_tab_with_fallback(_, default_tab) when is_atom(default_tab), do: default_tab
 
   @doc """
@@ -655,6 +658,7 @@ defmodule PrismaticWeb.Security.OperationsValidator do
     end
   end
 
+  @spec validate_role_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_role_with_fallback(_, default_role) when is_atom(default_role), do: default_role
 
   @doc """
@@ -669,6 +673,7 @@ defmodule PrismaticWeb.Security.OperationsValidator do
     end
   end
 
+  @spec validate_priority_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_priority_with_fallback(_, default_priority) when is_atom(default_priority), do: default_priority
 
   @doc """
@@ -683,6 +688,7 @@ defmodule PrismaticWeb.Security.OperationsValidator do
     end
   end
 
+  @spec validate_taxonomy_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_taxonomy_with_fallback(_, default_taxonomy) when is_atom(default_taxonomy), do: default_taxonomy
 
   @doc """
@@ -697,6 +703,7 @@ defmodule PrismaticWeb.Security.OperationsValidator do
     end
   end
 
+  @spec validate_sort_order_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_sort_order_with_fallback(_, default_order) when is_atom(default_order), do: default_order
 
   # Getters for valid values

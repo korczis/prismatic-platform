@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
   alias PrismaticWeb.Intelligence.Exporter
 
   # Export scope definitions - used in template
+  @spec export_scopes() :: term()
   def export_scopes do
     [
       {:full, "Complete Intelligence Export", "All intelligence assets across all categories"},
@@ -31,6 +32,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
   end
 
   # Export format definitions - used in template
+  @spec export_formats() :: term()
   def export_formats do
     [
       {:llm_optimized, "LLM-Optimized", "Optimized for Claude/GPT analysis with context awareness"},
@@ -40,6 +42,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
   end
 
   # Target LLM model definitions - used in template
+  @spec target_models() :: term()
   def target_models do
     [
       {:claude, "Claude Sonnet/Opus (200K context)"},
@@ -51,6 +54,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
   # LiveView Callbacks
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       PubSub.subscribe(Prismatic.PubSub, "intelligence_export")
@@ -76,6 +80,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
@@ -103,6 +108,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
   # Event Handlers
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_export", _params, socket) do
     scope = socket.assigns.selected_scope
     format = socket.assigns.selected_format
@@ -135,34 +141,40 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_scope", %{"scope" => scope}, socket) do
     scope_atom = String.to_existing_atom(scope)
     {:noreply, assign(socket, :selected_scope, scope_atom)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_format", %{"format" => format}, socket) do
     format_atom = String.to_existing_atom(format)
     {:noreply, assign(socket, :selected_format, format_atom)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_model", %{"model" => model}, socket) do
     model_atom = String.to_existing_atom(model)
     {:noreply, assign(socket, :selected_model, model_atom)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_sensitive", _params, socket) do
     {:noreply, assign(socket, :include_sensitive, !socket.assigns.include_sensitive)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_advanced", _params, socket) do
     {:noreply, assign(socket, :show_advanced_options, !socket.assigns.show_advanced_options)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("download_export", %{"export_id" => export_id}, socket) do
     case Exporter.get_export_content(export_id) do
       {:ok, _content} ->
@@ -179,6 +191,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("delete_export", %{"export_id" => export_id}, socket) do
     case Exporter.delete_export(export_id) do
       :ok ->
@@ -247,6 +260,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
   # Template
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

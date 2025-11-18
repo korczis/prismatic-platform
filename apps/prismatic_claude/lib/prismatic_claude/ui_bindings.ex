@@ -7,6 +7,7 @@ defmodule PrismaticClaude.UIBindings do
 
   In a LiveView module:
 
+      @spec handle_event(term(), term(), term()) :: term()
       def handle_event("apply_plan", _params, socket) do
         {:noreply,
          socket
@@ -25,6 +26,7 @@ defmodule PrismaticClaude.UIBindings do
   Pushes LiveView events from the Mendel plan's UI_BINDINGS section.
   Expects socket to have `mendel_plan` in assigns.
   """
+  @spec push_events_from_plan(term()) :: term()
   def push_events_from_plan(%{assigns: %{mendel_plan: plan}} = socket) do
     bindings =
       Map.get(plan, "UI_BINDINGS") ||

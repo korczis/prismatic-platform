@@ -151,6 +151,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
   ]
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     Logger.info("[ARCHER SUPREME] Investor Demo Dashboard initialized")
 
@@ -170,10 +171,12 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :selected_tab, String.to_existing_atom(tab))}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_evidence", _params, socket) do
     evidence_package = generate_evidence_package(socket.assigns)
 
@@ -185,6 +188,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
     {:noreply, put_flash(socket, :info, "Evidence package generated successfully - Ready for export")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("verify_contact", %{"index" => index_str}, socket) do
     index = String.to_integer(index_str)
     contact = Enum.at(socket.assigns.contact_library, index)
@@ -292,6 +296,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

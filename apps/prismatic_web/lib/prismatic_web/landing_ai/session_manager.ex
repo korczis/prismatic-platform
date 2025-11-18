@@ -93,6 +93,7 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
   """
   @spec get_or_create_session_id(Socket.t()) ::
           {session_id(), Socket.t()}
+  @spec get_or_create_session_id(term()) :: {:ok, term()} | {:error, term()}
   def get_or_create_session_id(socket) do
     case Phoenix.LiveView.get_connect_params(socket) do
       %{"ai_session_id" => session_id} when is_binary(session_id) ->
@@ -305,6 +306,7 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
   """
   @spec check_message_limit(session_id()) ::
           {:ok, :within_limit} | {:error, :limit_exceeded}
+  @spec check_message_limit(term()) :: term()
   def check_message_limit(session_id) do
     case get_session_context(session_id) do
       {:ok, context} ->

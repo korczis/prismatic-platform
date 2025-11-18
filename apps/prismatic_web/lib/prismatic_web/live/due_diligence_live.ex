@@ -36,6 +36,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   # ============================================================================
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Load recent investigations from database instead of ETS
     recent_investigations = get_recent_investigations()
@@ -56,6 +57,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"id" => investigation_id}, _uri, socket) do
     # Show specific investigation with real-time updates
     socket =
@@ -113,6 +115,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     # Index view
     {:noreply, assign(socket, :view, :index)}
@@ -264,6 +267,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   # ============================================================================
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_investigation", %{"subject" => subject}, socket) do
     # Create a real strategic merger investigation
     investigation_id = Ecto.UUID.generate()
@@ -292,6 +296,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     # ARCHER SUPREME SECURITY: Validate tab before atom conversion
     tab_atom = InvestigationValidator.validate_tab_with_fallback(tab, :overview)
@@ -299,6 +304,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("download_report", %{"format" => format}, socket) do
     # Generate report data from investigation
     report_data = %{
@@ -342,6 +348,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("trigger_analysis", %{"category" => category}, socket) do
     investigation_id = socket.assigns.investigation_id
     Logger.info("Triggering deep analysis for category: #{category} in investigation: #{investigation_id}")
@@ -367,6 +374,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   # ============================================================================
 
   @impl true
+  @spec render(term()) :: term()
   def render(%{view: :index} = assigns) do
     ~H"""
     <div class="p-6">
@@ -510,6 +518,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(%{view: :show} = assigns) do
     assigns = assign(assigns, :findings_by_category, group_findings_by_category(assigns))
 

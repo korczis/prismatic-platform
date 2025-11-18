@@ -12,6 +12,7 @@ defmodule PrismaticStorage.ChartData do
   @doc """
   Gets comprehensive real-time chart data for all analytics dashboards.
   """
+  @spec get_realtime_data() :: {:ok, term()} | {:error, term()}
   def get_realtime_data do
     # Try to collect real system metrics, fallback to mock data if telemetry unavailable
     Telemetry.collect_system_metrics()
@@ -37,6 +38,7 @@ defmodule PrismaticStorage.ChartData do
   @doc """
   Gets chart data for system health monitoring (CPU, Memory, Storage).
   """
+  @spec get_system_health_data(term()) :: {:ok, term()} | {:error, term()}
   def get_system_health_data(metric_type \\ :all) do
     vm_stats = Telemetry.get_vm_stats()
 
@@ -51,6 +53,7 @@ defmodule PrismaticStorage.ChartData do
   @doc """
   Gets adapter-specific performance chart data.
   """
+  @spec get_adapter_performance_data(term()) :: {:ok, term()} | {:error, term()}
   def get_adapter_performance_data(adapter_name \\ :all) do
     adapter_metrics = Telemetry.collect_adapter_metrics()
 
@@ -69,6 +72,7 @@ defmodule PrismaticStorage.ChartData do
   @doc """
   Gets operations analytics data (throughput, success rates, etc.).
   """
+  @spec get_operations_analytics_data() :: {:ok, term()} | {:error, term()}
   def get_operations_analytics_data do
     adapter_metrics = Telemetry.collect_adapter_metrics()
     format_operations_analytics(adapter_metrics)
@@ -77,6 +81,7 @@ defmodule PrismaticStorage.ChartData do
   @doc """
   Gets latency analytics data (response times, percentiles, etc.).
   """
+  @spec get_latency_analytics_data() :: {:ok, term()} | {:error, term()}
   def get_latency_analytics_data do
     adapter_metrics = Telemetry.collect_adapter_metrics()
     format_latency_analytics(adapter_metrics)
@@ -85,6 +90,7 @@ defmodule PrismaticStorage.ChartData do
   @doc """
   Gets historical chart data for trend analysis.
   """
+  @spec get_historical_data(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_historical_data(metric_name, time_range \\ :last_hour) do
     # This would integrate with a time-series database in production
     # For now, generate realistic historical data
@@ -94,6 +100,7 @@ defmodule PrismaticStorage.ChartData do
   @doc """
   Gets real-time migration progress and statistics.
   """
+  @spec get_migration_chart_data() :: {:ok, term()} | {:error, term()}
   def get_migration_chart_data do
     format_migration_data()
   end
@@ -101,6 +108,7 @@ defmodule PrismaticStorage.ChartData do
   @doc """
   Gets capacity planning data for storage and system resources.
   """
+  @spec get_capacity_planning_data() :: {:ok, term()} | {:error, term()}
   def get_capacity_planning_data do
     vm_stats = Telemetry.get_vm_stats()
     adapter_metrics = Telemetry.collect_adapter_metrics()

@@ -103,6 +103,7 @@ defmodule PrismaticWeb.AgentRegistryController do
 
   GET /agents/stats
   """
+  @spec stats(term(), term()) :: term()
   def stats(conn, _params) do
     stats = AgentRegistry.get_agent_stats()
 
@@ -129,6 +130,7 @@ defmodule PrismaticWeb.AgentRegistryController do
 
   GET /agents/classifications
   """
+  @spec classifications(term(), term()) :: term()
   def classifications(conn, _params) do
     classifications =
       AgentRegistry.list_agents()
@@ -153,6 +155,7 @@ defmodule PrismaticWeb.AgentRegistryController do
 
   GET /agents/health
   """
+  @spec health(term(), term()) :: term()
   def health(conn, _params) do
     agents = AgentRegistry.list_agents()
     active_agents = Enum.count(agents, &(&1.status == "ACTIVE"))

@@ -216,6 +216,7 @@ defmodule PrismaticMcp.Cooperation do
   """
   @spec send_envelope(session_id(), envelope_type(), map()) ::
           {:ok, String.t()} | {:error, term()}
+  @spec send_envelope(term(), term(), term()) :: term()
   def send_envelope(session_id, type, envelope_data) do
     GenServer.call(__MODULE__, {:send_envelope, session_id, type, envelope_data})
   end
@@ -241,6 +242,7 @@ defmodule PrismaticMcp.Cooperation do
   """
   @spec receive_envelope(session_id(), agent_id(), envelope_type() | nil) ::
           {:ok, Envelope.t()} | {:error, term()}
+  @spec receive_envelope(term(), term(), term()) :: term()
   def receive_envelope(session_id, agent_id, envelope_type \\ nil) do
     GenServer.call(__MODULE__, {:receive_envelope, session_id, agent_id, envelope_type})
   end

@@ -251,6 +251,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseMarket do
   ]
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(market, attrs) do
     market
     |> cast(attrs, @required_fields ++ @optional_fields)
@@ -284,11 +285,13 @@ defmodule PrismaticWeb.Schemas.EnterpriseMarket do
     end
   end
 
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     changeset(%__MODULE__{}, attrs)
   end
 
   # Market analytics queries
+  @spec competitive_positioning_query(term()) :: term()
   def competitive_positioning_query(entity_id) do
     from(m in __MODULE__,
       where: m.entity_id == ^entity_id,
@@ -304,6 +307,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseMarket do
     )
   end
 
+  @spec market_trends_query(term(), term(), term()) :: term()
   def market_trends_query(entity_id, start_date, end_date) do
     from(m in __MODULE__,
       where:

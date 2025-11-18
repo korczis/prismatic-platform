@@ -42,6 +42,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
   require Logger
 
   @impl true
+  @spec put_fact(term(), term(), term()) :: term()
   def put_fact({scope_type, scope_id}, fact) when is_atom(scope_type) and is_binary(scope_id) do
     fact_key = generate_fact_key(fact)
     composite_key = {scope_type, scope_id, fact_key}
@@ -65,6 +66,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
   end
 
   @impl true
+  @spec list_facts(term(), term(), term()) :: list()
   def list_facts({scope_type, scope_id}, opts \\ %{}) do
     limit = Map.get(opts, :limit, 100)
     type_filter = Map.get(opts, :type)
@@ -101,6 +103,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
   end
 
   @impl true
+  @spec summarize_thread(term(), term()) :: term()
   def summarize_thread(thread_id, opts \\ %{}) do
     max_length = Map.get(opts, :max_length, 500)
     focus = Map.get(opts, :focus)
@@ -134,6 +137,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
   end
 
   @impl true
+  @spec clear_facts(term(), term(), term()) :: term()
   def clear_facts({scope_type, scope_id}, _opts \\ %{}) do
     # Delete all facts for scope
     # Note: ETS doesn't support batch delete by prefix, so we iterate
@@ -165,6 +169,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
   end
 
   @impl true
+  @spec clear_short_term_memory(term()) :: term()
   def clear_short_term_memory(agent_id) do
     # Clear short-term memory facts for agent (list_facts always returns {:ok, facts})
     {:ok, facts} = list_facts({:agent, agent_id}, %{type: "short_term_memory"})
@@ -178,6 +183,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
   end
 
   @impl true
+  @spec consolidate_memory(term()) :: term()
   def consolidate_memory(agent_id) do
     # Move short-term memories to long-term based on access patterns
     with {:ok, short_term} <- list_facts({:agent, agent_id}, %{type: "short_term_memory"}),
@@ -210,6 +216,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
   end
 
   @impl true
+  @spec get_agent_memory_timeline(term()) :: {:ok, term()} | {:error, term()}
   def get_agent_memory_timeline(agent_id) do
     # Get chronological timeline of agent memories
     with {:ok, short_term} <- list_facts({:agent, agent_id}, %{type: "short_term_memory"}),
@@ -232,6 +239,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
   end
 
   @impl true
+  @spec search_facts(term()) :: term()
   def search_facts(query) do
     # Search across all scopes
     # Note: This is a simple implementation. For production, consider:
@@ -277,6 +285,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
   end
 
   @impl true
+  @spec list_scopes() :: list()
   def list_scopes do
     # Get all unique scopes from Blackboard
     scopes =

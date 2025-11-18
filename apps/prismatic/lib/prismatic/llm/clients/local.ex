@@ -19,6 +19,7 @@ defmodule Prismatic.LLM.Clients.Local do
   ]
 
   @impl Prismatic.LLM.Client
+  @spec execute(term(), term()) :: term()
   def execute(prompt, opts \\ %{}) do
     Logger.debug("Local LLM processing via execute/2 interface")
 
@@ -33,6 +34,7 @@ defmodule Prismatic.LLM.Clients.Local do
   end
 
   @impl Prismatic.LLM.Client
+  @spec run(term(), term(), term()) :: term()
   def run(model, prompt, opts \\ []) do
     Logger.debug("Local LLM processing prompt with model #{model}")
 
@@ -73,6 +75,7 @@ defmodule Prismatic.LLM.Clients.Local do
         Here's a sample code response:
 
         ```elixir
+        @spec example_function(term()) :: term()
         def example_function(param) do
           param
           |> String.downcase()

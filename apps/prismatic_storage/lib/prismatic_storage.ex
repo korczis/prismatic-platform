@@ -269,6 +269,7 @@ defmodule PrismaticStorage do
   """
   @spec get_batch(adapter_name(), [key()], opts()) ::
           {:ok, [{key(), value()}]} | {:error, error()}
+  @spec get_batch(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_batch(adapter_name, keys, opts \\ []) do
     with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name) do
       do_get_batch(adapter, adapter_name, keys, opts)
@@ -752,6 +753,7 @@ defmodule PrismaticStorage do
     {:ok, metrics}
   end
 
+  @spec get_metrics(term()) :: {:ok, term()} | {:error, term()}
   def get_metrics(adapter_id) when is_atom(adapter_id) do
     case metrics(adapter_id) do
       {:ok, adapter_metrics} -> {:ok, %{adapter_id => adapter_metrics}}
@@ -829,6 +831,7 @@ defmodule PrismaticStorage do
   """
   @spec query_with_failover(adapter_name(), [adapter_name()], term(), keyword()) ::
           {:ok, term(), map()} | {:error, error()}
+  @spec query_with_failover(term(), term(), term(), term()) :: term()
   def query_with_failover(primary_adapter, fallback_adapters, query_spec, opts \\ []) do
     Router.execute_with_failover(
       primary_adapter,

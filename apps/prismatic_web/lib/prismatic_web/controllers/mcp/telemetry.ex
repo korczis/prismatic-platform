@@ -38,6 +38,7 @@ defmodule PrismaticWeb.MCP.Telemetry do
         use PrismaticWeb, :controller
         import PrismaticWeb.MCP.Telemetry
 
+        @spec some_action(term(), term()) :: term()
         def some_action(conn, params) do
           start_time = emit_start(:some_action, %{param: params["value"]})
 
@@ -81,6 +82,7 @@ defmodule PrismaticWeb.MCP.Telemetry do
       iex> is_integer(start_time)
       true
   """
+  @spec emit_start(term(), term()) :: term()
   def emit_start(action, metadata \\ %{}) do
     start_time = System.monotonic_time()
 
@@ -105,6 +107,7 @@ defmodule PrismaticWeb.MCP.Telemetry do
       iex> emit_stop(:describe, start_time, %{success: true})
       :ok
   """
+  @spec emit_stop(term(), term(), term()) :: term()
   def emit_stop(action, start_time, metadata \\ %{}) do
     duration = System.monotonic_time() - start_time
 
@@ -132,6 +135,7 @@ defmodule PrismaticWeb.MCP.Telemetry do
   """
   def emit_exception(action, start_time, error, metadata \\ %{})
 
+  @spec emit_exception(term(), term(), term(), term()) :: term()
   def emit_exception(action, start_time, error, metadata) when is_integer(start_time) do
     duration = System.monotonic_time() - start_time
 
@@ -142,6 +146,7 @@ defmodule PrismaticWeb.MCP.Telemetry do
     )
   end
 
+  @spec emit_exception(term(), term(), term(), term()) :: term()
   def emit_exception(action, nil, error, metadata) do
     :telemetry.execute(
       [:prismatic, :mcp, action, :exception],
@@ -158,6 +163,7 @@ defmodule PrismaticWeb.MCP.Telemetry do
       iex> emit_client_connected("client_abc123", "event_456", %{filter: "system.*"})
       :ok
   """
+  @spec emit_client_connected(term(), term(), term()) :: term()
   def emit_client_connected(client_id, last_event_id, metadata \\ %{}) do
     :telemetry.execute(
       [:prismatic, :mcp, :events, :client_connected],
@@ -177,6 +183,7 @@ defmodule PrismaticWeb.MCP.Telemetry do
       iex> emit_client_disconnected("client_abc123", %{duration_ms: 30_000})
       :ok
   """
+  @spec emit_client_disconnected(term(), term()) :: term()
   def emit_client_disconnected(client_id, metadata \\ %{}) do
     :telemetry.execute(
       [:prismatic, :mcp, :events, :client_disconnected],
@@ -195,6 +202,7 @@ defmodule PrismaticWeb.MCP.Telemetry do
       iex> emit_custom([:mcp, :migration, :started], %{duration: 0}, %{from: :ets, to: :ecto})
       :ok
   """
+  @spec emit_custom(term(), term(), term()) :: term()
   def emit_custom(event_name, measurements, metadata) when is_list(event_name) do
     :telemetry.execute(
       [:prismatic | event_name],
@@ -216,6 +224,7 @@ defmodule PrismaticWeb.MCP.Telemetry do
       iex> result
       %{version: "1.0.0"}
   """
+  @spec with_telemetry(term(), term(), term()) :: term()
   def with_telemetry(action, metadata, fun) when is_function(fun, 0) do
     start_time = emit_start(action, metadata)
 
@@ -241,6 +250,7 @@ defmodule PrismaticWeb.MCP.Telemetry do
       iex> duration > 10_000
       true
   """
+  @spec calculate_duration(term()) :: term()
   def calculate_duration(start_time) when is_integer(start_time) do
     System.monotonic_time() - start_time
   end
@@ -254,6 +264,7 @@ defmodule PrismaticWeb.MCP.Telemetry do
       iex> duration_to_ms(duration_us)
       5.0
   """
+  @spec duration_to_ms(term()) :: term()
   def duration_to_ms(duration_us) when is_integer(duration_us) do
     System.convert_time_unit(duration_us, :native, :millisecond) * 1.0
   end
@@ -267,6 +278,7 @@ defmodule PrismaticWeb.MCP.Telemetry do
       iex> duration_to_s(duration_us)
       2.0
   """
+  @spec duration_to_s(term()) :: term()
   def duration_to_s(duration_us) when is_integer(duration_us) do
     System.convert_time_unit(duration_us, :native, :second) * 1.0
   end

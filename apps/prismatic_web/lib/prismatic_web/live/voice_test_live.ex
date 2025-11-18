@@ -5,6 +5,7 @@ defmodule PrismaticWeb.VoiceTestLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to session events if needed
@@ -25,6 +26,7 @@ defmodule PrismaticWeb.VoiceTestLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_recording", _params, socket) do
     Logger.info("Starting voice recording for user: #{socket.assigns.user_id}")
 
@@ -37,6 +39,7 @@ defmodule PrismaticWeb.VoiceTestLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("stop_recording", _params, socket) do
     Logger.info("Stopping voice recording for user: #{socket.assigns.user_id}")
 
@@ -48,10 +51,12 @@ defmodule PrismaticWeb.VoiceTestLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_transcriptions", _params, socket) do
     {:noreply, assign(socket, :transcriptions, [])}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("transcription_received", transcription, socket) do
     Logger.info("Transcription received: #{transcription["text"]}")
 
@@ -69,6 +74,7 @@ defmodule PrismaticWeb.VoiceTestLive do
     {:noreply, assign(socket, :transcriptions, transcriptions)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("audio_error", %{"error" => error}, socket) do
     Logger.error("Audio error: #{inspect(error)}")
 
@@ -81,23 +87,28 @@ defmodule PrismaticWeb.VoiceTestLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("session_stats", stats, socket) do
     {:noreply, assign(socket, :session_stats, stats)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("audio_level", %{"level" => level}, socket) do
     {:noreply, assign(socket, :audio_level, level)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("speaking_start", _params, socket) do
     {:noreply, assign(socket, :is_speaking, true)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("speaking_stop", _params, socket) do
     {:noreply, assign(socket, :is_speaking, false)}
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="container mx-auto px-4 py-8 max-w-6xl" phx-hook="VoiceTest" id="voice-test-container">

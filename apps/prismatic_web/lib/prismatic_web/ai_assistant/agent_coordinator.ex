@@ -322,6 +322,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
   """
   @spec chat(agent_type(), session_id(), String.t(), keyword()) ::
           {:ok, map() | Enumerable.t()} | {:error, term()}
+  @spec chat(term(), term(), term(), term()) :: term()
   def chat(agent_type, session_id, message, opts \\ []) do
     GenServer.call(__MODULE__, {:chat, agent_type, session_id, message, opts}, to_timeout(minute: 1))
   end
@@ -349,6 +350,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
   """
   @spec stream_chat(agent_type(), session_id(), String.t(), function(), keyword()) ::
           {:ok, any()} | {:error, term()}
+  @spec stream_chat(term(), term(), term(), term(), term()) :: term()
   def stream_chat(agent_type, session_id, message, callback_fn, opts \\ []) when is_function(callback_fn, 1) do
     GenServer.call(
       __MODULE__,

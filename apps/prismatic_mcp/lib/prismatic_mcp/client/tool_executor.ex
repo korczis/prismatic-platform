@@ -84,6 +84,7 @@ defmodule PrismaticMcp.Client.ToolExecutor do
         30_000
       )
   """
+  @spec execute(term(), term(), term(), term(), term(), term()) :: term()
   def execute(base_url, endpoints, auth_token, tool_name, args, timeout) do
     Logger.debug("[MCP ToolExecutor] Executing tool: #{tool_name}")
 

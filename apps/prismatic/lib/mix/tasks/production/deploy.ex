@@ -39,6 +39,7 @@ defmodule Mix.Tasks.Production.Deploy do
   @shortdoc "Execute production deployment"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     # Parse arguments
     {opts, _remaining, _invalid} =

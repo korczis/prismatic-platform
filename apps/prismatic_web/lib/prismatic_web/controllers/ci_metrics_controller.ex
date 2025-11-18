@@ -76,6 +76,7 @@ defmodule PrismaticWeb.CIMetricsController do
   @doc """
   Returns lead time metrics.
   """
+  @spec lead_time(term(), term()) :: term()
   def lead_time(conn, params) do
     days = params |> Map.get("days", "7") |> String.to_integer()
     {:ok, avg_lead_time} = CIMetrics.average_lead_time(days)
@@ -95,6 +96,7 @@ defmodule PrismaticWeb.CIMetricsController do
   @doc """
   Returns MTTR metrics.
   """
+  @spec mttr(term(), term()) :: term()
   def mttr(conn, params) do
     days = params |> Map.get("days", "7") |> String.to_integer()
     {:ok, avg_mttr} = CIMetrics.average_mttr(days)
@@ -114,6 +116,7 @@ defmodule PrismaticWeb.CIMetricsController do
   @doc """
   Returns cache hit rate metrics.
   """
+  @spec cache(term(), term()) :: term()
   def cache(conn, _params) do
     rates = CIMetrics.get_cache_hit_rates()
     overall = rates |> Map.values() |> Enum.sum() |> Kernel./(map_size(rates))
@@ -136,6 +139,7 @@ defmodule PrismaticWeb.CIMetricsController do
   @doc """
   Returns flaky test metrics.
   """
+  @spec flaky_tests(term(), term()) :: term()
   def flaky_tests(conn, _params) do
     flaky_tests = CIMetrics.get_flaky_tests()
     # This should come from actual test count
@@ -158,6 +162,7 @@ defmodule PrismaticWeb.CIMetricsController do
   @doc """
   Returns deployment success rate.
   """
+  @spec deployment_success(term(), term()) :: term()
   def deployment_success(conn, params) do
     days = params |> Map.get("days", "30") |> String.to_integer()
     {:ok, success_rate} = CIMetrics.get_deployment_success_rate(days)
@@ -177,6 +182,7 @@ defmodule PrismaticWeb.CIMetricsController do
   @doc """
   Returns change failure rate.
   """
+  @spec change_failure(term(), term()) :: term()
   def change_failure(conn, params) do
     days = params |> Map.get("days", "30") |> String.to_integer()
     {:ok, failure_rate} = CIMetrics.get_change_failure_rate(days)
@@ -212,6 +218,7 @@ defmodule PrismaticWeb.CIMetricsController do
         "timestamp": "2025-10-16T12:00:00Z"
       }
   """
+  @spec health(term(), term()) :: term()
   def health(conn, _params) do
     metrics = CIMetrics.get_dashboard_metrics()
 
@@ -293,6 +300,7 @@ defmodule PrismaticWeb.CIMetricsController do
         "environment": "production"
       }
   """
+  @spec record_deployment(term(), term()) :: term()
   def record_deployment(conn, params) do
     with {:ok, commit_ts} <- parse_timestamp(params["commit_timestamp"]),
          {:ok, deploy_ts} <- parse_timestamp(params["deploy_timestamp"]) do

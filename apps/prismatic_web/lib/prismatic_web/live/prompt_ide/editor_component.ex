@@ -51,6 +51,7 @@ defmodule PrismaticWeb.PromptIde.EditorComponent do
   use PrismaticWeb, :live_component
 
   @impl true
+  @spec update(term(), term()) :: term()
   def update(assigns, socket) do
     {:ok,
      socket
@@ -61,6 +62,7 @@ defmodule PrismaticWeb.PromptIde.EditorComponent do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="editor-container h-full">

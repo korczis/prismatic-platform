@@ -299,6 +299,7 @@ defmodule PrismaticStorageMeilisearch do
     String.downcase(key)
   end
 
+  @spec normalize_key(term()) :: term()
   def normalize_key(key) do
     key |> to_string() |> String.downcase()
   end
@@ -355,6 +356,7 @@ defmodule PrismaticStorageMeilisearch do
   @spec query(t(), term(), opts()) :: {:ok, [term()]} | {:error, term()}
   def query(adapter, query_spec, opts \\ [])
 
+  @spec query(term(), term(), term(), term(), term()) :: term()
   def query(%__MODULE__{client: client, config: config} = adapter, {:search, query_text}, opts) do
     limit = Keyword.get(opts, :limit, 20)
     offset = Keyword.get(opts, :offset, 0)
@@ -390,6 +392,7 @@ defmodule PrismaticStorageMeilisearch do
     end
   end
 
+  @spec query(term(), term(), term(), term(), term()) :: term()
   def query(%__MODULE__{client: client, config: config} = adapter, {:filter, conditions}, opts) do
     limit = Keyword.get(opts, :limit, 100)
     offset = Keyword.get(opts, :offset, 0)
@@ -419,6 +422,7 @@ defmodule PrismaticStorageMeilisearch do
     end
   end
 
+  @spec query(term(), term(), term(), term()) :: term()
   def query(%__MODULE__{client: client, config: config} = adapter, :all, opts) do
     limit = Keyword.get(opts, :limit, config.max_results)
     offset = Keyword.get(opts, :offset, 0)
@@ -441,6 +445,7 @@ defmodule PrismaticStorageMeilisearch do
     end
   end
 
+  @spec query(term(), term(), term()) :: term()
   def query(_adapter, _query_spec, _opts) do
     {:error, :unsupported_query}
   end

@@ -15,6 +15,7 @@ defmodule PrismaticAudio do
   @doc """
   Returns the application health status.
   """
+  @spec health() :: term()
   def health do
     started_at =
       Application.get_env(:prismatic_audio, :started_at, System.monotonic_time(:millisecond))

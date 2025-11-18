@@ -60,6 +60,7 @@ defmodule PrismaticWeb.ApiController do
       }
 
   """
+  @spec health(term(), term()) :: term()
   def health(conn, _params) do
     # Mock system health check
     health_status = %{
@@ -116,6 +117,7 @@ defmodule PrismaticWeb.ApiController do
       ]
 
   """
+  @spec adapters(term(), term()) :: term()
   def adapters(conn, _params) do
     # Mock adapter list
     adapters = [
@@ -199,6 +201,7 @@ defmodule PrismaticWeb.ApiController do
   Returns 404 if adapter is not found.
 
   """
+  @spec adapter_health(term(), term()) :: term()
   def adapter_health(conn, %{"id" => adapter_id}) do
     # Mock adapter health check
     case adapter_id do
@@ -302,6 +305,7 @@ defmodule PrismaticWeb.ApiController do
       }
 
   """
+  @spec metrics(term(), term()) :: term()
   def metrics(conn, _params) do
     # Mock system metrics
     metrics = %{

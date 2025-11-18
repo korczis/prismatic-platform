@@ -247,6 +247,7 @@ defmodule Prismatic.OSINT.CzechLegal.CourtCase do
       ...> })
       %Ecto.Changeset{valid?: true}
   """
+  @spec changeset(term()) :: term()
   def changeset(court_case \\ %__MODULE__{}, attrs) do
     court_case
     |> cast(attrs, [

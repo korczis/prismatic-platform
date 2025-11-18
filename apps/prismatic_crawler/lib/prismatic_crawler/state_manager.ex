@@ -42,6 +42,7 @@ defmodule PrismaticCrawler.StateManager do
   @doc """
   Initialize a new crawling session or resume an existing one.
   """
+  @spec init_session(term(), term()) :: term()
   def init_session(site, config \\ %{}) do
     GenServer.call(__MODULE__, {:init_session, site, config})
   end
@@ -49,6 +50,7 @@ defmodule PrismaticCrawler.StateManager do
   @doc """
   Get current session state.
   """
+  @spec get_state(term()) :: {:ok, term()} | {:error, term()}
   def get_state(session_id) do
     GenServer.call(__MODULE__, {:get_state, session_id})
   end
@@ -56,6 +58,7 @@ defmodule PrismaticCrawler.StateManager do
   @doc """
   Update session progress.
   """
+  @spec update_progress(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_progress(session_id, updates) do
     GenServer.cast(__MODULE__, {:update_progress, session_id, updates})
   end
@@ -63,6 +66,7 @@ defmodule PrismaticCrawler.StateManager do
   @doc """
   Mark URL as visited.
   """
+  @spec mark_visited(term(), term()) :: term()
   def mark_visited(session_id, url) do
     GenServer.cast(__MODULE__, {:mark_visited, session_id, url})
   end
@@ -77,6 +81,7 @@ defmodule PrismaticCrawler.StateManager do
   @doc """
   Add URL to retry queue.
   """
+  @spec add_retry(term(), term(), term(), term()) :: term()
   def add_retry(session_id, url, error, attempt) do
     GenServer.cast(__MODULE__, {:add_retry, session_id, url, error, attempt})
   end
@@ -84,6 +89,7 @@ defmodule PrismaticCrawler.StateManager do
   @doc """
   Get URLs that need retry.
   """
+  @spec get_retry_queue(term()) :: {:ok, term()} | {:error, term()}
   def get_retry_queue(session_id) do
     GenServer.call(__MODULE__, {:get_retry_queue, session_id})
   end
@@ -91,6 +97,7 @@ defmodule PrismaticCrawler.StateManager do
   @doc """
   Save state to disk.
   """
+  @spec save_state(term()) :: term()
   def save_state(session_id) do
     GenServer.call(__MODULE__, {:save_state, session_id})
   end
@@ -98,6 +105,7 @@ defmodule PrismaticCrawler.StateManager do
   @doc """
   List all sessions.
   """
+  @spec list_sessions() :: list()
   def list_sessions do
     GenServer.call(__MODULE__, :list_sessions)
   end
@@ -105,6 +113,7 @@ defmodule PrismaticCrawler.StateManager do
   @doc """
   Update investigation status for Czech registry investigations.
   """
+  @spec update_investigation_status(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_investigation_status(investigation_id, status_data) do
     GenServer.cast(__MODULE__, {:update_investigation_status, investigation_id, status_data})
   end
@@ -112,6 +121,7 @@ defmodule PrismaticCrawler.StateManager do
   @doc """
   Get investigation status for Czech registry investigations.
   """
+  @spec get_investigation_status(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation_status(investigation_id) do
     GenServer.call(__MODULE__, {:get_investigation_status, investigation_id})
   end
@@ -119,6 +129,7 @@ defmodule PrismaticCrawler.StateManager do
   @doc """
   Save investigation report for Czech registry investigations.
   """
+  @spec save_investigation_report(term(), term()) :: term()
   def save_investigation_report(investigation_id, report) do
     GenServer.call(__MODULE__, {:save_investigation_report, investigation_id, report})
   end
@@ -126,6 +137,7 @@ defmodule PrismaticCrawler.StateManager do
   @doc """
   Get investigation report for Czech registry investigations.
   """
+  @spec get_investigation_report(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation_report(investigation_id) do
     GenServer.call(__MODULE__, {:get_investigation_report, investigation_id})
   end

@@ -42,6 +42,7 @@ defmodule Prismatic.OSINT.GoogleDork do
       %Ecto.Changeset{valid?: true}
 
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(google_dork, attrs) do
     google_dork
     |> cast(attrs, [
@@ -77,6 +78,7 @@ defmodule Prismatic.OSINT.GoogleDork do
       "find-pdf-files"
 
   """
+  @spec slug_from_name(term()) :: term()
   def slug_from_name(name) do
     name
     |> String.downcase()
@@ -94,6 +96,7 @@ defmodule Prismatic.OSINT.GoogleDork do
       "site:example.com filetype:pdf"
 
   """
+  @spec build_query(term(), term()) :: term()
   def build_query(query_template, variable_values) do
     Enum.reduce(variable_values, query_template, fn {key, value}, acc ->
       String.replace(acc, "{{#{key}}}", to_string(value))
@@ -109,6 +112,7 @@ defmodule Prismatic.OSINT.GoogleDork do
       ["domain", "extension"]
 
   """
+  @spec extract_variables(term()) :: term()
   def extract_variables(query_template) do
     ~r/\{\{([^}]+)\}\}/
     |> Regex.scan(query_template, capture: :all_but_first)

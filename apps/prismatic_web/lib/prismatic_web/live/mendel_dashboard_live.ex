@@ -60,6 +60,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
   @telemetry_refresh_interval_ms 3_000
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     Logger.info("🧬 Mendel Dashboard: Initializing mycelial intelligence observatory")
 
@@ -87,11 +88,13 @@ defmodule PrismaticWeb.MendelDashboardLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_auto_refresh", _params, socket) do
     new_auto_refresh = !socket.assigns.auto_refresh
 
@@ -108,6 +111,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("set_refresh_interval", %{"interval" => interval_str}, socket) do
     interval = String.to_integer(interval_str)
     socket = assign(socket, :refresh_interval, interval)
@@ -118,6 +122,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("force_refresh", _params, socket) do
     Logger.info("🧬 Dashboard: Force refresh triggered")
 
@@ -127,6 +132,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reset_circuit_breaker", %{"component" => component}, socket) do
     Logger.info("🧬 Dashboard: Resetting circuit breaker for #{component}")
 
@@ -139,6 +145,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("trigger_emergency", _params, socket) do
     Logger.warning("🧬 Dashboard: Emergency protocols triggered by user")
 
@@ -217,6 +224,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
   # ===== Render Functions =====
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

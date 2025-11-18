@@ -28,6 +28,7 @@ defmodule Prismatic.Prompts.Core.Types.Overlay do
     metadata: %{}
   ]
 
+  @spec validate(term()) :: term()
   def validate(%__MODULE__{} = overlay) do
     errors = []
 

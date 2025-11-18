@@ -128,6 +128,7 @@ defmodule PrismaticWeb.API.AuditController do
   - `end_date` (required) - ISO 8601 date (YYYY-MM-DD)
   - `format` (required) - One of: json, csv, xml
   """
+  @spec export(term(), term(), term(), term()) :: term()
   def export(conn, %{"start_date" => start_date, "end_date" => end_date, "format" => format}) do
     Logger.info("Audit export requested", %{
       start_date: start_date,
@@ -185,6 +186,7 @@ defmodule PrismaticWeb.API.AuditController do
     end
   end
 
+  @spec export(term(), term()) :: term()
   def export(conn, _params) do
     Logger.warning("Audit export request missing required parameters")
 

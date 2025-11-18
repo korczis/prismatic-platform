@@ -518,6 +518,7 @@ defmodule Prismatic.ReferenceData.Loaders.NgaGeonamesLoader do
       download_data(:all_countries, "/tmp/geonames")
       download_data({:country, "CZ"}, "/tmp/geonames")
   """
+  @spec download_data(term(), term()) :: term()
   def download_data(source, destination_dir \\ "/tmp/geonames") do
     File.mkdir_p!(destination_dir)
 

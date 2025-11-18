@@ -136,6 +136,7 @@ defmodule PrismaticWeb.LLM.Gateway do
 
     * `:name` - Process name (default: `__MODULE__`)
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -310,6 +311,7 @@ defmodule PrismaticWeb.LLM.Gateway do
     end
   end
 
+  @spec execute_request(term(), term()) :: term()
   def execute_request(runtime, arguments) when runtime in [:ollama, :llamacpp, :lmstudio, :auto] do
     GenServer.call(__MODULE__, {:execute_request, runtime, arguments}, 10_000)
   end
@@ -478,6 +480,7 @@ defmodule PrismaticWeb.LLM.Gateway do
   """
   @spec generate_flowbite_component(binary(), runtime(), keyword()) ::
           {:ok, binary()} | {:error, term()}
+  @spec generate_flowbite_component(term(), term()) :: term()
   def generate_flowbite_component(prompt, runtime \\ :auto, opts \\ []) do
     enhanced_prompt = enhance_prompt_with_flowbite(prompt, opts)
 

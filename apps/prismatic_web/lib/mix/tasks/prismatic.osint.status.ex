@@ -32,6 +32,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Status do
 
   use Mix.Task
 
+  @spec run(term()) :: term()
   def run(args) do
     # Start the application to access runtime services
     Mix.Task.run("app.start")

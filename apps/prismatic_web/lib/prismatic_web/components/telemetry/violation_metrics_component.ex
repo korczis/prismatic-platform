@@ -30,6 +30,7 @@ defmodule PrismaticWeb.Components.Telemetry.ViolationMetricsComponent do
 
   attr :violation_summary, :map, required: true, doc: "Violation metrics data structure"
 
+  @spec violation_metrics(term()) :: term()
   def violation_metrics(assigns) do
     ~H"""
     <div class="mb-6">

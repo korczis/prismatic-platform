@@ -19,6 +19,7 @@ defmodule Mix.Tasks.Prismatic.Claude.Launch do
   alias PrismaticClaude.Mendel.Launcher
 
   @impl true
+  @spec run(term()) :: term()
   def run(args) do
     Mix.Task.run("app.start")
 

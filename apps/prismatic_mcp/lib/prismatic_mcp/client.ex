@@ -130,6 +130,7 @@ defmodule PrismaticMcp.Client do
       #   handshake: "/mcp/handshake"
       # }
   """
+  @spec discover(term()) :: term()
   def discover(client \\ __MODULE__) do
     GenServer.call(client, :discover)
   end
@@ -158,6 +159,7 @@ defmodule PrismaticMcp.Client do
       #   auth_required: false
       # }
   """
+  @spec handshake(term()) :: term()
   def handshake(client \\ __MODULE__) do
     GenServer.call(client, :handshake, :timer.seconds(30))
   end
@@ -177,6 +179,7 @@ defmodule PrismaticMcp.Client do
           Logger.info("Received MCP event: \#{event_type}")
       end
   """
+  @spec subscribe_events(term()) :: term()
   def subscribe_events(client \\ __MODULE__, subscriber_pid \\ self()) do
     GenServer.call(client, {:subscribe_events, subscriber_pid})
   end
@@ -194,6 +197,7 @@ defmodule PrismaticMcp.Client do
         payload: %{message: "Hello from MCP client"}
       })
   """
+  @spec execute_tool(term()) :: term()
   def execute_tool(client \\ __MODULE__, tool_name, args) do
     GenServer.call(client, {:execute_tool, tool_name, args}, :timer.seconds(60))
   end
@@ -215,6 +219,7 @@ defmodule PrismaticMcp.Client do
         handler: &ArcherSupremeHandler.handle/1
       })
   """
+  @spec register_command(term()) :: term()
   def register_command(client \\ __MODULE__, command_spec) do
     GenServer.call(client, {:register_command, command_spec})
   end
@@ -228,6 +233,7 @@ defmodule PrismaticMcp.Client do
 
       {:ok, commands} = PrismaticMcp.Client.list_commands()
   """
+  @spec list_commands(term()) :: list()
   def list_commands(client \\ __MODULE__) do
     GenServer.call(client, :list_commands)
   end
@@ -251,6 +257,7 @@ defmodule PrismaticMcp.Client do
       #   commands_registered: 5
       # }
   """
+  @spec status(term()) :: term()
   def status(client \\ __MODULE__) do
     GenServer.call(client, :status)
   end

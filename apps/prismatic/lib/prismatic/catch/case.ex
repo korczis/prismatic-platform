@@ -45,6 +45,7 @@ defmodule Prismatic.Catch.Case do
   - consent_text
   - created_by
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(case, attrs) do
     case
     |> cast(attrs, [:title, :note, :status, :consent, :consent_text, :created_by])

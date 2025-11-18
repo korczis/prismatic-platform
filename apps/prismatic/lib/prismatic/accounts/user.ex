@@ -67,6 +67,7 @@ defmodule Prismatic.Accounts.User do
       submitting the form), this option can be set to `false`.
       Defaults to `true`.
   """
+  @spec registration_changeset(term(), term(), term()) :: term()
   def registration_changeset(user, attrs, opts \\ []) do
     user
     |> cast(attrs, [:email, :password, :name])
@@ -81,6 +82,7 @@ defmodule Prismatic.Accounts.User do
 
   It requires the email to change otherwise an error is added.
   """
+  @spec email_changeset(term(), term(), term()) :: term()
   def email_changeset(user, attrs, opts \\ []) do
     user
     |> cast(attrs, [:email])
@@ -103,6 +105,7 @@ defmodule Prismatic.Accounts.User do
       validations on a LiveView form), this option can be set to `false`.
       Defaults to `true`.
   """
+  @spec password_changeset(term(), term(), term()) :: term()
   def password_changeset(user, attrs, opts \\ []) do
     user
     |> cast(attrs, [:password])
@@ -113,6 +116,7 @@ defmodule Prismatic.Accounts.User do
   @doc """
   Changeset for email confirmation.
   """
+  @spec confirm_changeset(term()) :: term()
   def confirm_changeset(user) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -125,6 +129,7 @@ defmodule Prismatic.Accounts.User do
   @doc """
   Changeset for password reset token.
   """
+  @spec reset_password_changeset(term(), term()) :: term()
   def reset_password_changeset(user, token) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -137,6 +142,7 @@ defmodule Prismatic.Accounts.User do
   @doc """
   Validates the current password otherwise adds an error to the changeset.
   """
+  @spec validate_current_password(term(), term()) :: :ok | {:error, term()}
   def validate_current_password(changeset, password) do
     if valid_password?(changeset.data, password) do
       changeset
@@ -192,6 +198,7 @@ defmodule Prismatic.Accounts.User do
 
   Allows setting the role and bypassing certain validations.
   """
+  @spec admin_changeset(term(), term()) :: term()
   def admin_changeset(user, attrs) do
     user
     |> cast(attrs, [:email, :name, :role, :confirmed_at])
@@ -273,6 +280,7 @@ defmodule Prismatic.Accounts.User do
 
   Allows updating name, email, and other non-sensitive fields.
   """
+  @spec update_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_changeset(user, attrs) do
     user
     |> cast(attrs, [:name, :email, :role])

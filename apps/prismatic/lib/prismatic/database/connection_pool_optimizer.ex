@@ -84,6 +84,7 @@ defmodule Prismatic.Database.ConnectionPoolOptimizer do
   - `:check_interval` - Health check interval in milliseconds (default: 30_000)
   - `:enable_auto_scaling` - Enable automatic pool size adjustment (default: false)
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end

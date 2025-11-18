@@ -1,5 +1,6 @@
 defmodule PrismaticClaude.Util do
   @moduledoc false
+  @spec sha256(term()) :: term()
   def sha256(bin) when is_binary(bin) do
     :crypto.hash(:sha256, bin) |> Base.encode16(case: :lower)
   end

@@ -156,6 +156,7 @@ defmodule Prismatic.Evidence.Snapshot do
   """
   @spec create(String.t(), [Vault.chain_entry()], keyword()) ::
           {:ok, t()} | {:error, term()}
+  @spec create(term(), term(), term()) :: term()
   def create(investigation_id, chain, opts \\ []) do
     with :ok <- validate_chain(chain),
          {:ok, merkle_root} <- build_merkle_tree(chain),
@@ -212,6 +213,7 @@ defmodule Prismatic.Evidence.Snapshot do
   """
   @spec generate_inclusion_proof(t(), String.t()) ::
           {:ok, inclusion_proof()} | {:error, term()}
+  @spec generate_inclusion_proof(term(), term()) :: term()
   def generate_inclusion_proof(%__MODULE__{} = snapshot, entry_id) do
     case find_entry_index(snapshot, entry_id) do
       {:ok, index} ->

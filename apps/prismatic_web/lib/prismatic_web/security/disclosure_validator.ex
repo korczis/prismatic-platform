@@ -255,6 +255,7 @@ defmodule PrismaticWeb.Security.DisclosureValidator do
     end
   end
 
+  @spec validate_decision_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_decision_with_fallback(_, default_decision) when is_atom(default_decision), do: default_decision
 
   @doc """
@@ -269,6 +270,7 @@ defmodule PrismaticWeb.Security.DisclosureValidator do
     end
   end
 
+  @spec validate_status_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_status_with_fallback(_, default_status) when is_atom(default_status), do: default_status
 
   @doc """
@@ -283,6 +285,7 @@ defmodule PrismaticWeb.Security.DisclosureValidator do
     end
   end
 
+  @spec validate_stage_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_stage_with_fallback(_, default_stage) when is_atom(default_stage), do: default_stage
 
   @doc """
@@ -297,6 +300,7 @@ defmodule PrismaticWeb.Security.DisclosureValidator do
     end
   end
 
+  @spec validate_channel_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_channel_with_fallback(_, default_channel) when is_atom(default_channel), do: default_channel
 
   @doc """

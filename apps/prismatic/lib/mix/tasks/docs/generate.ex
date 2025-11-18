@@ -49,6 +49,7 @@ defmodule Mix.Tasks.Docs.Generate do
   @base_path "/Users/korczis/dev/prismatic-platform"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _, _} =
       OptionParser.parse(args,

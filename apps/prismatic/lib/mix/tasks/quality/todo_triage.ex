@@ -52,6 +52,7 @@ defmodule Mix.Tasks.Quality.TodoTriage do
   @valid_todo_pattern ~r/TODO\([A-Z]+-\d+\):/
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     count_only = "--count-only" in args
     report_mode = "--report" in args

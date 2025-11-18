@@ -22,16 +22,19 @@ defmodule Prismatic.Validation.Adapter do
         end
 
         @impl true
+        @spec validate(term(), term()) :: term()
         def validate(input, state) do
           {:ok, %{status: :validated, confidence: 0.95}, state}
         end
 
         @impl true
+        @spec health() :: term()
         def health do
           {:ok, %{status: :healthy, latency_ms: 10}}
         end
 
         @impl true
+        @spec capabilities() :: term()
         def capabilities do
           {:ok, %{
             type: :logical_consistency,

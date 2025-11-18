@@ -52,21 +52,25 @@ defmodule PrismaticClaude.Bridges.McpConnector do
   end
 
   @doc "Get MCP server description and capabilities"
+  @spec describe() :: term()
   def describe do
     GenServer.call(__MODULE__, :describe)
   end
 
   @doc "Get current MCP server state"
+  @spec state(term()) :: term()
   def state(scope \\ :all) do
     GenServer.call(__MODULE__, {:state, scope})
   end
 
   @doc "List available MCP tools"
+  @spec list_tools() :: list()
   def list_tools do
     GenServer.call(__MODULE__, :list_tools)
   end
 
   @doc "Execute an MCP tool"
+  @spec exec_tool(term(), term(), term()) :: term()
   def exec_tool(tool_name, args, opts \\ []) do
     dry_run = Keyword.get(opts, :dry_run, false)
     timeout = Keyword.get(opts, :timeout, @request_timeout)
@@ -75,16 +79,19 @@ defmodule PrismaticClaude.Bridges.McpConnector do
   end
 
   @doc "Subscribe to MCP event streams"
+  @spec subscribe_events(term()) :: term()
   def subscribe_events(filters \\ ["all"]) do
     GenServer.call(__MODULE__, {:subscribe_events, filters})
   end
 
   @doc "Get connection status"
+  @spec status() :: term()
   def status do
     GenServer.call(__MODULE__, :status)
   end
 
   @doc "Reconnect to MCP server"
+  @spec reconnect() :: term()
   def reconnect do
     GenServer.call(__MODULE__, :reconnect)
   end

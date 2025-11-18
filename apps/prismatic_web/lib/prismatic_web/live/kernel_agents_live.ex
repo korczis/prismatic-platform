@@ -26,6 +26,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
   @update_interval 15_000
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       :timer.send_interval(@update_interval, self(), :update_metrics)
@@ -49,6 +50,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_status", %{"status" => status}, socket) do
     # ARCHER SUPREME SECURITY: Validate agent status before atom conversion
     status_atom =
@@ -78,6 +80,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_health", %{"health" => health}, socket) do
     # ARCHER SUPREME SECURITY: Validate health status before atom conversion
     health_atom =
@@ -107,6 +110,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_filters", _params, socket) do
     socket =
       socket
@@ -118,6 +122,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_agent", %{"_agent_id" => _agent_id}, socket) do
     # For now, just refresh all data
     # In a real implementation, this could refresh just one agent
@@ -125,6 +130,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <.kernel_layout current_tab="agents" page_title="Agents">

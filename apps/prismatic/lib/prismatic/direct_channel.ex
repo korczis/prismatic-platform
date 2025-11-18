@@ -65,6 +65,7 @@ defmodule Prismatic.DirectChannel do
   """
   @spec send(agent_id(), agent_id(), term(), delivery_mode()) ::
           :ok | {:ok, :confirmed} | {:error, term()}
+  @spec send(term(), term(), term(), term()) :: term()
   def send(from_agent, to_agent, payload, mode \\ :async) do
     start_time = System.monotonic_time(:microsecond)
 

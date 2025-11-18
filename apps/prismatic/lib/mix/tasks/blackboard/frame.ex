@@ -11,6 +11,7 @@ defmodule Mix.Tasks.Blackboard.Frame do
   @shortdoc "Manage Blackboard frames"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     case args do
       [] ->
@@ -117,6 +118,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Create do
                  database cache realtime batch streaming)a
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
@@ -380,6 +382,7 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
                  database cache realtime batch streaming)a
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
@@ -614,6 +617,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Show do
   @shortdoc "Show frame details"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
@@ -789,6 +793,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Delete do
                         api_response database_query system_event error_frame)a
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
@@ -970,6 +975,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
                  database cache realtime batch streaming)a
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 
@@ -1275,6 +1281,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
                  database cache realtime batch streaming)a
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic)
 

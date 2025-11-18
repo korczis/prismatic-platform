@@ -137,6 +137,7 @@ defmodule Prismatic.Replay do
   """
   @spec from_log(keyword()) ::
           {:ok, timeline()} | {:ok, [timeline()]} | {:error, :not_found | :invalid_query}
+  @spec from_log(term()) :: term()
   def from_log(opts) when is_list(opts) do
     case extract_query_params(opts) do
       {:run_id, run_id} ->

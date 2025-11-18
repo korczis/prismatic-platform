@@ -80,6 +80,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   # LiveView Lifecycle
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to LLM telemetry events
@@ -106,6 +107,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _uri, socket) do
     tab = params |> Map.get("tab", "overview") |> String.to_existing_atom()
     {:noreply, assign(socket, :active_tab, tab)}
@@ -114,16 +116,19 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   # Event Handlers
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, push_patch(socket, to: ~p"/llm/dashboard?tab=#{tab}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_prompt", %{"prompt" => prompt}, socket) do
     {:noreply, assign(socket, :prompt, prompt)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_provider", %{"provider" => provider_str}, socket) do
     provider = String.to_existing_atom(provider_str)
     selected = socket.assigns.selected_providers
@@ -139,6 +144,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("compare", _params, socket) do
     prompt = socket.assigns.prompt
 
@@ -162,6 +168,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_routing_strategy", %{"strategy" => strategy_str}, socket) do
     strategy = String.to_existing_atom(strategy_str)
 
@@ -174,6 +181,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reset_circuit", %{"provider" => provider_str}, socket) do
     provider = String.to_existing_atom(provider_str)
     Orchestrator.reset_circuit(provider)
@@ -187,11 +195,13 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_data", _params, socket) do
     {:noreply, load_dashboard_data(socket)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_metrics", _params, socket) do
     metrics_data = prepare_export_data(socket.assigns)
 
@@ -491,6 +501,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   # Template Rendering
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 space-y-6">

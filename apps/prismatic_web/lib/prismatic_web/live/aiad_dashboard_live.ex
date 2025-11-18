@@ -19,6 +19,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
   @refresh_interval 5_000
   @max_history_items 50
 
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       :timer.send_interval(@refresh_interval, self(), :refresh_data)
@@ -30,14 +31,17 @@ defmodule PrismaticWeb.AiadDashboardLive do
     {:ok, assign_initial_data(socket)}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"tab" => tab}, _url, socket) do
     {:noreply, assign(socket, :active_tab, String.to_atom(tab))}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, assign(socket, :active_tab, :overview)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("sync_agents", %{"direction" => direction}, socket) do
     case direction do
       "aiad_to_registry" ->
@@ -54,14 +58,17 @@ defmodule PrismaticWeb.AiadDashboardLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("validate_agents", _params, socket) do
     spawn_validation_operation(socket)
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_registry", %{"format" => format}, socket) do
     spawn_export_operation(socket, format)
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_watch_mode", _params, socket) do
     current_watch = socket.assigns.watch_mode
     new_watch_mode = !current_watch
@@ -75,15 +82,18 @@ defmodule PrismaticWeb.AiadDashboardLive do
     {:noreply, assign(socket, :watch_mode, new_watch_mode)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_history", _params, socket) do
     clear_sync_history()
     {:noreply, assign(socket, :sync_history, [])}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("rollback_sync", %{"sync_id" => sync_id}, socket) do
     spawn_rollback_operation(socket, sync_id)
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply,
      socket
@@ -91,14 +101,17 @@ defmodule PrismaticWeb.AiadDashboardLive do
      |> push_patch(to: ~p"/aiad/dashboard/#{tab}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_agents", _params, socket) do
     {:noreply, load_agents_data(socket)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_agent", %{"agent" => agent_params}, socket) do
     spawn_agent_creation(socket, agent_params)
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("delete_agent", %{"agent_id" => agent_id}, socket) do
     spawn_agent_deletion(socket, agent_id)
   end
@@ -148,6 +161,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
     {:noreply, socket}
   end
 
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

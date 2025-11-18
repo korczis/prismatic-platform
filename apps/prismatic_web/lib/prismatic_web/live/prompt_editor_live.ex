@@ -33,6 +33,7 @@ defmodule PrismaticWeb.PromptEditorLive do
 
   # Alias our custom components
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(params, _session, socket) do
     prompt_id = Map.get(params, "id")
 
@@ -46,11 +47,13 @@ defmodule PrismaticWeb.PromptEditorLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("validate_prompt", %{"prompt" => prompt_params}, socket) do
     changeset =
       socket.assigns.prompt
@@ -74,6 +77,7 @@ defmodule PrismaticWeb.PromptEditorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save_draft", %{"prompt" => prompt_params}, socket) do
     case save_prompt_draft(socket.assigns.prompt, prompt_params, socket.assigns.current_user) do
       {:ok, prompt} ->
@@ -96,6 +100,7 @@ defmodule PrismaticWeb.PromptEditorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("publish_prompt", %{"prompt" => prompt_params}, socket) do
     with {:ok, prompt} <- save_prompt_draft(socket.assigns.prompt, prompt_params, socket.assigns.current_user),
          {:ok, published_prompt} <- Prompts.publish_prompt(prompt, socket.assigns.current_user, "Published from editor") do
@@ -123,6 +128,7 @@ defmodule PrismaticWeb.PromptEditorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("discard_changes", _params, socket) do
     prompt = socket.assigns.original_prompt || socket.assigns.prompt
 
@@ -140,6 +146,7 @@ defmodule PrismaticWeb.PromptEditorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("update_variable", %{"variable" => var_name, "value" => value}, socket) do
     variable_values = Map.put(socket.assigns.variable_values, var_name, value)
 
@@ -152,6 +159,7 @@ defmodule PrismaticWeb.PromptEditorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_panel", %{"panel" => panel}, socket) do
     collapsed_panels = socket.assigns.collapsed_panels
 
@@ -166,6 +174,7 @@ defmodule PrismaticWeb.PromptEditorLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("auto_generate_slug", %{"title" => title}, socket) do
     slug = generate_slug_from_title(title)
 
@@ -315,6 +324,7 @@ defmodule PrismaticWeb.PromptEditorLive do
   # Template rendering
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_user}>

@@ -63,12 +63,14 @@ defmodule PrismaticWeb.PromptLibrary do
   @spec list_prompts(keyword()) :: {:ok, term()} | {:error, :database_unavailable | :query_timeout | term()}
   def list_prompts(opts \\ [])
 
+  @spec list_prompts(term()) :: list()
   def list_prompts(_opts) when false do
     # Never-matching clauses to satisfy type checker for defensive error handling in LiveViews
     # These error types will be returned when database connection pooling and timeout handling are fully implemented
     {:error, :database_unavailable}
   end
 
+  @spec list_prompts(term()) :: list()
   def list_prompts(opts) do
     query =
       LlmPrompts
@@ -90,6 +92,7 @@ defmodule PrismaticWeb.PromptLibrary do
       {:ok, [%LLMPrompts{}, ...]}
 
   """
+  @spec search(term(), term()) :: term()
   def search(query_text, opts \\ []) when is_binary(query_text) do
     limit = opts[:limit] || 20
 
@@ -113,6 +116,7 @@ defmodule PrismaticWeb.PromptLibrary do
     {:ok, Repo.all(query)}
   end
 
+  @spec search_by_filters(term()) :: term()
   def search_by_filters(%{} = filters) do
     limit = Map.get(filters, :limit, 20)
     status = Map.get(filters, "status", "published")
@@ -146,6 +150,7 @@ defmodule PrismaticWeb.PromptLibrary do
       {:error, :not_found}
 
   """
+  @spec get_prompt(term()) :: {:ok, term()} | {:error, term()}
   def get_prompt(id) do
     case Repo.get(LlmPrompts, id) do
       nil -> {:error, :not_found}
@@ -162,6 +167,7 @@ defmodule PrismaticWeb.PromptLibrary do
       {:ok, %LlmPrompts{}}
 
   """
+  @spec get_by_slug_version(term()) :: {:ok, term()} | {:error, term()}
   def get_by_slug_version(slug_version) do
     # For now, treat slug_version as a regular ID
     # In the future, this could parse slug and version separately
@@ -177,6 +183,7 @@ defmodule PrismaticWeb.PromptLibrary do
       {:ok, %LlmPrompts{}}
 
   """
+  @spec get_latest_by_slug(term()) :: {:ok, term()} | {:error, term()}
   def get_latest_by_slug(slug) do
     query =
       from(p in LlmPrompts,
@@ -204,6 +211,7 @@ defmodule PrismaticWeb.PromptLibrary do
       {:ok, %LLMPrompts{}}
 
   """
+  @spec create_prompt(term()) :: {:ok, term()} | {:error, term()}
   def create_prompt(attrs) do
     %LlmPrompts{}
     |> LlmPrompts.changeset(attrs)
@@ -236,6 +244,7 @@ defmodule PrismaticWeb.PromptLibrary do
       {:ok, %LLMPrompts{}}
 
   """
+  @spec update_prompt(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_prompt(%LlmPrompts{} = prompt, attrs) do
     prompt
     |> LlmPrompts.changeset(attrs)
@@ -251,6 +260,7 @@ defmodule PrismaticWeb.PromptLibrary do
       {:ok, %LLMPrompts{}}
 
   """
+  @spec delete_prompt(term()) :: :ok | {:error, term()}
   def delete_prompt(%LlmPrompts{} = prompt) do
     Repo.delete(prompt)
   end
@@ -272,6 +282,7 @@ defmodule PrismaticWeb.PromptLibrary do
           {:ok, [LlmPromptVersions.t()]} | {:error, :database_unavailable | :prompt_not_found | term()}
   def list_versions(prompt_id)
 
+  @spec list_versions(term()) :: list()
   def list_versions(_prompt_id) when false do
     # Never-matching clauses to satisfy type checker for defensive error
     # handling in LiveViews. These error types will be returned when database
@@ -279,6 +290,7 @@ defmodule PrismaticWeb.PromptLibrary do
     {:error, :database_unavailable}
   end
 
+  @spec list_versions(term()) :: list()
   def list_versions(prompt_id) do
     query =
       from(v in LlmPromptVersions,
@@ -298,6 +310,7 @@ defmodule PrismaticWeb.PromptLibrary do
       {:ok, %LLMPromptVersions{}}
 
   """
+  @spec get_version(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_version(prompt_id, version) do
     case Repo.get_by(LlmPromptVersions, prompt_id: prompt_id, version: version) do
       nil -> {:error, :not_found}
@@ -318,6 +331,7 @@ defmodule PrismaticWeb.PromptLibrary do
       {:ok, %LLMPromptVersions{}}
 
   """
+  @spec create_version(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_version(prompt_id, attrs) do
     with {:ok, prompt} <- get_prompt(prompt_id) do
       checksum = Types.Version.generate_checksum(prompt.content)
@@ -347,6 +361,7 @@ defmodule PrismaticWeb.PromptLibrary do
       {:ok, %LLMPrompts{}}
 
   """
+  @spec revert_to_version(term(), term()) :: term()
   def revert_to_version(%LlmPrompts{} = prompt, version) do
     with {:ok, version_record} <- get_version(prompt.id, version) do
       update_prompt(prompt, %{
@@ -369,6 +384,7 @@ defmodule PrismaticWeb.PromptLibrary do
       {[%LLMPrompts{}, ...], %{total: 100, page: 1, per_page: 20}}
 
   """
+  @spec paginate(term()) :: term()
   def paginate(opts \\ []) do
     page = opts[:page] || 1
     per_page = min(opts[:per_page] || 20, 100)
@@ -470,6 +486,7 @@ defmodule PrismaticWeb.PromptLibrary do
   """
   @spec create_or_update_version(String.t(), map()) ::
           {:ok, LlmPromptVersions.t()} | {:error, term()}
+  @spec create_or_update_version(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_or_update_version(slug, attrs) when is_binary(slug) and is_map(attrs) do
     Logger.debug("PromptLibrary.create_or_update_version/2 called",
       slug: slug,

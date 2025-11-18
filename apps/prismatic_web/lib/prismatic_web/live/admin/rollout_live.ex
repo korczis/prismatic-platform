@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -20,21 +21,25 @@ defmodule PrismaticWeb.Admin.RolloutLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("view_next_plan", _params, socket) do
     {:noreply, put_flash(socket, :info, "Loading next rollout plan...")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("mark_complete", %{"batch" => _batch}, socket) do
     {:noreply, put_flash(socket, :success, "Batch marked as complete!")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("rollback", _params, socket) do
     {:noreply, put_flash(socket, :warning, "Rollback initiated...")}
   end
@@ -152,6 +157,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">

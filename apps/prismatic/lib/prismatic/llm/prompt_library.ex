@@ -32,6 +32,7 @@ defmodule Prismatic.LLM.PromptLibrary do
   @doc """
   Starts the PromptLibrary GenServer.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end

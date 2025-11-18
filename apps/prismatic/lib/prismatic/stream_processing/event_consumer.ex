@@ -82,6 +82,7 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
       {:ok, pid} = EventConsumer.start_link([])
       {:ok, pid} = EventConsumer.start_link([max_demand: 100])
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenStage.start_link(__MODULE__, opts, name: name)
@@ -101,6 +102,7 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
         success_rate: 96.0
       }
   """
+  @spec get_stats() :: {:ok, term()} | {:error, term()}
   def get_stats do
     GenServer.call(__MODULE__, :get_stats)
   end
@@ -139,6 +141,7 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
   end
 
   @impl true
+  @spec handle_events(term(), term(), term()) :: term()
   def handle_events(events, _from, state) do
     Logger.debug("[EventConsumer] Received #{length(events)} events for execution")
 

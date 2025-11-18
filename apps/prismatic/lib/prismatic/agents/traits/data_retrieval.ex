@@ -19,6 +19,7 @@ defmodule Prismatic.Agents.Traits.DataRetrieval do
         use Prismatic.Agents.Agent
 
         defimpl Prismatic.Agents.Traits.DataRetrieval do
+          @spec fetch(term(), term(), term(), term()) :: term()
           def fetch(agent_state, source, query, options) do
             # Fetch data from source
             case source do
@@ -28,6 +29,7 @@ defmodule Prismatic.Agents.Traits.DataRetrieval do
             end
           end
 
+          @spec capabilities(term()) :: term()
           def capabilities(agent_state) do
             [:api_fetching, :database_querying, :file_reading, :caching]
           end

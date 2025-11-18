@@ -36,6 +36,7 @@ defmodule PrismaticWeb.Admin.DeployController do
     ]
   )
 
+  @spec list_deployments(term(), term()) :: list()
   def list_deployments(conn, _params) do
     deployments = Deploy.list_deployments()
     render(conn, :index, deployments: deployments)
@@ -70,6 +71,7 @@ defmodule PrismaticWeb.Admin.DeployController do
     ]
   )
 
+  @spec create_deployment(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_deployment(conn, params) do
     case Deploy.create_deployment(params) do
       {:ok, deployment} ->
@@ -118,6 +120,7 @@ defmodule PrismaticWeb.Admin.DeployController do
     ]
   )
 
+  @spec update_deployment(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_deployment(conn, %{"deployment_id" => deployment_id} = params) do
     case Deploy.get_deployment_by_deployment_id(deployment_id) do
       nil ->
@@ -191,6 +194,7 @@ defmodule PrismaticWeb.Admin.DeployController do
     ]
   )
 
+  @spec trigger_rollback(term(), term()) :: term()
   def trigger_rollback(conn, %{"version" => version}) do
     case Deploy.trigger_rollback(version) do
       {:ok, rollback_id} ->
@@ -254,6 +258,7 @@ defmodule PrismaticWeb.Admin.DeployController do
     ]
   )
 
+  @spec get_health_ready(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_health_ready(conn, _params) do
     health_result = Health.check_all_components()
 
@@ -280,6 +285,7 @@ defmodule PrismaticWeb.Admin.DeployController do
     ]
   )
 
+  @spec get_pipeline_status(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_pipeline_status(conn, _params) do
     status = Deploy.get_pipeline_status()
     render(conn, :pipeline_status, status: status)

@@ -113,6 +113,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
   ]
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to all society updates
@@ -135,6 +136,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     view_mode = params["view"] || "grid"
     filter = params["filter"] || "all"
@@ -147,6 +149,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     {:noreply,
      socket
@@ -155,6 +158,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter", %{"filter" => filter}, socket) do
     {:noreply,
      socket
@@ -163,6 +167,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_view", %{"mode" => mode}, socket) do
     {:noreply,
      socket
@@ -171,6 +176,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("launch_ops", %{"ops_id" => ops_id}, socket) do
     ops = Enum.find(@ops_categories, &(to_string(&1.id) == ops_id))
 
@@ -203,6 +209,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

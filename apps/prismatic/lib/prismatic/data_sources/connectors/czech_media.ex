@@ -42,6 +42,7 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
   @timeout 30_000
 
   @impl true
+  @spec fetch(term(), term()) :: term()
   def fetch(target, config) do
     lookback_days = config["lookback_days"] || 365
     sources = config["sources"] || Map.keys(@sources)
@@ -87,6 +88,7 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
   end
 
   @impl true
+  @spec validate_config(term()) :: :ok | {:error, term()}
   def validate_config(config) do
     optional = ["lookback_days", "sources", "sentiment_analysis", "max_results"]
 
@@ -102,6 +104,7 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
   end
 
   @impl true
+  @spec metadata() :: term()
   def metadata do
     %{
       name: "Czech Media Monitoring",

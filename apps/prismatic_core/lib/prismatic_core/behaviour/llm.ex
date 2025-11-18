@@ -29,11 +29,13 @@ defmodule PrismaticCore.Behaviour.LLM do
         @behaviour PrismaticCore.Behaviour.LLM
 
         @impl true
+        @spec chat(term(), term(), term()) :: term()
         def chat(config, messages, options) do
           # Implementation
         end
 
         @impl true
+        @spec stream(term(), term(), term()) :: term()
         def stream(config, messages, options) do
           # Implementation
         end
@@ -370,6 +372,7 @@ defmodule PrismaticCore.Behaviour.LLM do
   @spec extract_usage(response()) :: map()
   def extract_usage(%{usage: usage}) when is_map(usage), do: usage
 
+  @spec extract_usage(term()) :: term()
   def extract_usage(response) do
     # Fallback: estimate tokens if not provided
     content = Map.get(response, :content, "")

@@ -61,10 +61,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   #   :behavioral_pattern_analysis
   # ]
 
+  @spec run(term()) :: term()
   def run([]) do
     display_usage()
   end
 
+  @spec run(term(), term()) :: term()
   def run([subject1, subject2 | args]) do
     # Start the application to access runtime services
     Mix.Task.run("app.start")

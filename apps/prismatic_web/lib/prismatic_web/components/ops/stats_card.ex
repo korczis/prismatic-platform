@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Components.Ops.StatsCard do
   attr :status, :string, required: true
   attr :unit, :string, default: ""
 
+  @spec stats_card(term()) :: term()
   def stats_card(assigns) do
     ~H"""
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">

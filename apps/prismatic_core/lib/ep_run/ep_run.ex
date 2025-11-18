@@ -94,6 +94,7 @@ defmodule EpRun.V1 do
     end
   end
 
+  @spec new(term()) :: t()
   def new(_attrs) do
     {:error, Error.invalid(:attrs, :not_map)}
   end
@@ -114,6 +115,7 @@ defmodule EpRun.V1 do
   """
   @spec create_minimal(String.t(), IR.t(), [Claim.t()], [EpEvent.t()]) ::
           {:ok, t()} | {:error, Error.ep_error()}
+  @spec create_minimal(term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_minimal(run_id, ir, claims, timeline) do
     with {:ok, sorted_claims} <- sort_and_validate_claims(claims),
          {:ok, derived_metrics} <- derive_metrics_from_timeline(timeline, ir, sorted_claims) do
@@ -143,6 +145,7 @@ defmodule EpRun.V1 do
     {:ok, updated_run}
   end
 
+  @spec add_artifact(term(), term()) :: term()
   def add_artifact(%__MODULE__{}, _artifact) do
     {:error, Error.invalid(:artifact, :invalid_type)}
   end
@@ -164,6 +167,7 @@ defmodule EpRun.V1 do
     end
   end
 
+  @spec update_scores(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_scores(%__MODULE__{}, _scores) do
     {:error, Error.invalid(:scores, :not_map)}
   end
@@ -181,6 +185,7 @@ defmodule EpRun.V1 do
     nil
   end
 
+  @spec current_stage(term()) :: term()
   def current_stage(%__MODULE__{timeline: timeline}) do
     timeline
     |> EpEvent.sort_by_time()
@@ -201,6 +206,7 @@ defmodule EpRun.V1 do
     0
   end
 
+  @spec total_duration_ms(term()) :: term()
   def total_duration_ms(%__MODULE__{timeline: timeline}) do
     sorted = EpEvent.sort_by_time(timeline)
     start_event = List.first(sorted)

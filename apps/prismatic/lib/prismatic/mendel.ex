@@ -78,6 +78,7 @@ defmodule Prismatic.Mendel do
   @doc """
   Start the Mendel engine.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -349,10 +350,12 @@ defmodule Prismatic.Mendel do
   end
 
   @impl true
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.0.0", state, _extra) do
     {:ok, state}
   end
 
+  @spec code_change(term(), term(), term()) :: term()
   def code_change(old_vsn, state, _extra) do
     Logger.info("🧬 Mendel: Code change from #{old_vsn} to 1.0.0")
     {:ok, state}

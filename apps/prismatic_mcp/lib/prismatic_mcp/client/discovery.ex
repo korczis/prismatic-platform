@@ -95,6 +95,7 @@ defmodule PrismaticMcp.Client.Discovery do
         handshake: "/api/mcp/handshake"
       }
   """
+  @spec discover_endpoints(term(), term()) :: term()
   def discover_endpoints(base_url, timeout \\ :timer.seconds(30)) do
     Logger.info("[MCP Discovery] Starting discovery for: #{base_url}")
 

@@ -47,6 +47,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
              duration_hours: 8, gpu_required: 4)
       {:ok, %AuthorizationRequest{status: :pending, required_approvers: [...]}}
   """
+  @spec request_authorization(term(), term(), term(), term()) :: term()
   def request_authorization(operation_id, user, purpose, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -181,6 +182,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
   - Privacy preservation
   - Regulatory compliance
   """
+  @spec verify_ethical_compliance(term(), term(), term()) :: term()
   def verify_ethical_compliance(request_id, operation_id, compliance_data) do
     checks = [
       {:bias_detection, verify_bias_mitigation(compliance_data)},
@@ -208,6 +210,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
   @doc """
   Allocate compute resources for operation execution.
   """
+  @spec allocate_compute_resources(term(), term()) :: term()
   def allocate_compute_resources(operation_id, resource_requirements) do
     # Check current resource utilization
     current_utilization = get_current_resource_utilization()
@@ -249,6 +252,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
   @doc """
   Approve authorization request.
   """
+  @spec approve_authorization(term(), term(), term()) :: term()
   def approve_authorization(request_id, approver_id, approval_notes \\ "") do
     # In production, this would update the actual authorization state
     AuditStore.log_event("cognitive_ops.authorization.approved", %{
@@ -264,6 +268,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
   @doc """
   Deny authorization request.
   """
+  @spec deny_authorization(term(), term(), term()) :: term()
   def deny_authorization(request_id, approver_id, denial_reason) do
     AuditStore.log_event("cognitive_ops.authorization.denied", %{
       request_id: request_id,
@@ -278,6 +283,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
   @doc """
   Release allocated compute resources.
   """
+  @spec release_resources(term()) :: term()
   def release_resources(allocation_id) do
     AuditStore.log_event("cognitive_ops.resources.released", %{
       allocation_id: allocation_id,

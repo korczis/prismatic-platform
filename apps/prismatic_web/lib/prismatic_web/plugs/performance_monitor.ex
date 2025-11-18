@@ -14,6 +14,7 @@ defmodule PrismaticWeb.Plugs.PerformanceMonitor do
 
   def init(opts), do: opts
 
+  @spec call(term(), term()) :: term()
   def call(conn, _opts) do
     start_time = System.monotonic_time(:millisecond)
 

@@ -110,6 +110,7 @@ defmodule Prismatic.OSINT.Enrichment.PromptBuilder do
       # In template:
       <%= PromptBuilder.include("fragments/overview.md.eex", assigns) %>
   """
+  @spec include(term(), term()) :: term()
   def include(fragment_name, assigns) do
     case render(fragment_name, assigns) do
       {:ok, content} ->

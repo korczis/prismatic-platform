@@ -15,6 +15,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
   alias Prismatic.Reports.Builder
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => id}, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "investigation:#{id}")
@@ -36,6 +37,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("generate_report", _params, socket) do
     investigation = socket.assigns.investigation
 
@@ -52,6 +54,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_workflow", _params, socket) do
     investigation = socket.assigns.investigation
 
@@ -87,6 +90,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6">

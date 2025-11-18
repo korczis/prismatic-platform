@@ -51,12 +51,14 @@ defmodule PrismaticWeb.LandingDemoSeed do
     end
   end
 
+  @spec get_agent_demo_list() :: {:ok, term()} | {:error, term()}
   def get_agent_demo_list do
     Agent.get(:prismatic_agent_presence, fn s -> s.agents end)
   rescue
     _ -> demo_agents()
   end
 
+  @spec get_doc_demo_list() :: {:ok, term()} | {:error, term()}
   def get_doc_demo_list do
     Agent.get(:prismatic_doc_stream, fn s -> s.docs end)
   rescue

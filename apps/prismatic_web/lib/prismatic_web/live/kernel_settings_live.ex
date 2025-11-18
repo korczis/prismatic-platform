@@ -17,6 +17,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
 
   # ARCHER SUPREME SECURITY: Import setting validator for secure kernel configuration
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -30,11 +31,13 @@ defmodule PrismaticWeb.KernelSettingsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     # ARCHER SUPREME SECURITY: Validate tab before atom conversion
     tab_atom = SettingValidator.validate_tab_with_fallback(tab, :general)
@@ -42,6 +45,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term(), term()) :: term()
   def handle_event("update_setting", %{"section" => section, "key" => key, "value" => value}, socket) do
     # ARCHER SUPREME SECURITY: Validate section and key before atom conversion
     case SettingValidator.validate_setting(section, key) do
@@ -76,6 +80,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save_settings", _params, socket) do
     # Save settings to kernel configuration
     case save_kernel_settings(socket.assigns.settings) do
@@ -91,6 +96,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reset_settings", _params, socket) do
     {:noreply,
      socket
@@ -100,6 +106,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_config", _params, socket) do
     {:noreply, put_flash(socket, :info, "Configuration exported to clipboard")}
   end
@@ -180,6 +187,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

@@ -19,6 +19,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   @valid_diagnostic_categories ~w(build test performance security general)a
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to kernel diagnostics updates
@@ -45,6 +46,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"id" => diagnostic_id}, _uri, socket) do
     case find_diagnostic_by_id(socket.assigns.diagnostic_results, diagnostic_id) do
       nil ->
@@ -64,6 +66,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply,
      socket
@@ -134,6 +137,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_diagnostics", _params, socket) do
     case Monitor.run_health_check() do
       {:ok, _result} ->
@@ -148,11 +152,13 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, String.to_existing_atom(tab))}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("trigger_deep_analysis", %{"category" => category}, socket) do
     if socket.assigns.selected_diagnostic do
       diagnostic_id = socket.assigns.selected_diagnostic.id
@@ -175,6 +181,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     {:noreply,
      socket
@@ -183,6 +190,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_diagnostic", %{"format" => format}, socket) do
     {:noreply, put_flash(socket, :info, "Exporting diagnostic results as #{format}...")}
   end
@@ -570,6 +578,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   defp format_duration(duration_ms), do: "#{Float.round(duration_ms / 60_000, 1)}m"
 
   @impl true
+  @spec render(term()) :: term()
   def render(%{view: :index} = assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -694,6 +703,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(%{view: :show} = assigns) do
     assigns = assign(assigns, :diagnostic_categories, Map.keys(assigns.selected_diagnostic.categories))
 

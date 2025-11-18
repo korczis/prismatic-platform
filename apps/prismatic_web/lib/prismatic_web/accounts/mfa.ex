@@ -24,6 +24,7 @@ defmodule PrismaticWeb.Accounts.MFA do
       iex> generate_secret()
       "JBSWY3DPEHPK3PXP"
   """
+  @spec generate_secret() :: term()
   def generate_secret do
     NimbleTOTP.secret()
   end
@@ -38,6 +39,7 @@ defmodule PrismaticWeb.Accounts.MFA do
       iex> generate_qr_code(secret, "user@example.com")
       {:ok, "<svg>...</svg>"}
   """
+  @spec generate_qr_code(term(), term()) :: term()
   def generate_qr_code(secret, email) when is_binary(secret) and is_binary(email) do
     issuer = Application.get_env(:prismatic_web, :mfa)[:issuer] || "Prismatic Platform"
 
@@ -65,6 +67,7 @@ defmodule PrismaticWeb.Accounts.MFA do
       iex> verify_code(user, "123456")
       {:ok, :valid}
   """
+  @spec verify_code(term(), term()) :: term()
   def verify_code(%User{mfa_secret: secret} = _user, code) when not is_nil(secret) do
     if NimbleTOTP.valid?(secret, code) do
       {:ok, :valid}
@@ -85,6 +88,7 @@ defmodule PrismaticWeb.Accounts.MFA do
       iex> generate_backup_codes()
       ["A1B2C3D4", "E5F6G7H8", ...]
   """
+  @spec generate_backup_codes(term()) :: term()
   def generate_backup_codes(count \\ 10) do
     for _ <- 1..count do
       # Generate 8-character alphanumeric codes
@@ -106,6 +110,7 @@ defmodule PrismaticWeb.Accounts.MFA do
       iex> verify_backup_code(user, "A1B2C3D4")
       {:ok, :valid}
   """
+  @spec verify_backup_code(term(), term()) :: term()
   def verify_backup_code(%User{} = user, code) when is_binary(code) do
     # Normalize code input (remove spaces, uppercase)
     normalized_code = String.upcase(String.replace(code, ~r/\s+/, ""))
@@ -133,6 +138,7 @@ defmodule PrismaticWeb.Accounts.MFA do
       iex> enable_mfa(user, secret, "123456")
       {:ok, %User{}}
   """
+  @spec enable_mfa(term(), term(), term()) :: term()
   def enable_mfa(%User{} = user, secret, verification_code) do
     # Verify the code works before enabling
     if NimbleTOTP.valid?(secret, verification_code) do
@@ -160,6 +166,7 @@ defmodule PrismaticWeb.Accounts.MFA do
       iex> disable_mfa(user)
       {:ok, %User{}}
   """
+  @spec disable_mfa(term()) :: term()
   def disable_mfa(%User{} = user) do
     user
     |> change(%{
@@ -180,6 +187,7 @@ defmodule PrismaticWeb.Accounts.MFA do
       iex> regenerate_backup_codes(user)
       {:ok, %User{}, backup_codes}
   """
+  @spec regenerate_backup_codes(term()) :: term()
   def regenerate_backup_codes(%User{mfa_enabled: true} = user) do
     backup_codes = generate_backup_codes()
 
@@ -239,6 +247,7 @@ defmodule PrismaticWeb.Accounts.MFA do
       iex> get_grace_period_end(user)
       ~U[2024-01-15 00:00:00Z]
   """
+  @spec get_grace_period_end(term()) :: {:ok, term()} | {:error, term()}
   def get_grace_period_end(%User{} = user) do
     if is_mfa_required?(user) and not user.mfa_enabled do
       grace_period_days = Application.get_env(:prismatic_web, :mfa)[:grace_period_days] || 7
@@ -271,6 +280,7 @@ defmodule PrismaticWeb.Accounts.MFA do
       iex> format_backup_codes(["A1B2C3D4", "E5F6G7H8"])
       ["A1B2-C3D4", "E5F6-G7H8"]
   """
+  @spec format_backup_codes(term()) :: term()
   def format_backup_codes(codes) when is_list(codes) do
     Enum.map(codes, fn code ->
       code
@@ -288,6 +298,7 @@ defmodule PrismaticWeb.Accounts.MFA do
       iex> get_config()
       %{issuer: "Prismatic Platform", enforce_for_roles: [:admin]}
   """
+  @spec get_config() :: {:ok, term()} | {:error, term()}
   def get_config do
     Application.get_env(:prismatic_web, :mfa) || []
   end

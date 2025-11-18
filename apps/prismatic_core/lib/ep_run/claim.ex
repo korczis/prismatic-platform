@@ -68,6 +68,7 @@ defmodule Claim.V1 do
     end
   end
 
+  @spec new(term()) :: t()
   def new(_attrs) do
     {:error, Error.invalid(:attrs, :not_map)}
   end
@@ -100,6 +101,7 @@ defmodule Claim.V1 do
     {:ok, updated}
   end
 
+  @spec with_confidence(term(), term()) :: term()
   def with_confidence(%__MODULE__{}, _new_confidence) do
     {:error, Error.invalid(:confidence, :range)}
   end
@@ -140,10 +142,12 @@ defmodule Claim.V1 do
     {:ok, updated}
   end
 
+  @spec add_source(term(), term()) :: term()
   def add_source(%__MODULE__{}, source) when is_binary(source) do
     {:error, Error.invalid(:source, :empty)}
   end
 
+  @spec add_source(term(), term()) :: term()
   def add_source(%__MODULE__{}, _source) do
     {:error, Error.invalid(:source, :not_binary)}
   end

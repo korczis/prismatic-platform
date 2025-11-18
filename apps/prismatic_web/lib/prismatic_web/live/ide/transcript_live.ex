@@ -23,6 +23,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   require Logger
 
   @impl true
+  @spec mount(term()) :: term()
   def mount(socket) do
     {:ok,
      assign(socket,
@@ -42,6 +43,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   @impl true
+  @spec update(term(), term(), term(), term()) :: term()
   def update(%{action: :stream_chunk, data: %{stream_ref: stream_ref, chunk: chunk}}, socket) do
     event = %{
       id: generate_event_id(),
@@ -60,6 +62,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   @impl true
+  @spec update(term(), term(), term(), term()) :: term()
   def update(%{action: :stream_done, data: %{stream_ref: stream_ref, response: response}}, socket) do
     event = %{
       id: generate_event_id(),
@@ -79,6 +82,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   @impl true
+  @spec update(term(), term(), term()) :: term()
   def update(%{action: :stream_started, data: payload}, socket) do
     event = %{
       id: generate_event_id(),
@@ -93,6 +97,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   @impl true
+  @spec update(term(), term(), term()) :: term()
   def update(%{action: :add_event, data: event_data}, socket) do
     event =
       Map.merge(
@@ -108,11 +113,13 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   @impl true
+  @spec update(term(), term()) :: term()
   def update(assigns, socket) do
     {:ok, assign(socket, assigns)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("filter:update", %{"field" => field, "value" => value}, socket) do
     case parse_filter_field(field) do
       {:ok, field_atom} ->
@@ -128,6 +135,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search:update", %{"query" => query}, socket) do
     socket = assign(socket, search_query: query)
     socket = filter_events(socket)
@@ -136,24 +144,28 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("event:expand", %{"event_id" => event_id}, socket) do
     expanded = MapSet.put(socket.assigns.expanded_events, event_id)
     {:noreply, assign(socket, expanded_events: expanded)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("event:collapse", %{"event_id" => event_id}, socket) do
     expanded = MapSet.delete(socket.assigns.expanded_events, event_id)
     {:noreply, assign(socket, expanded_events: expanded)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("auto_scroll:toggle", _params, socket) do
     {:noreply, assign(socket, auto_scroll: not socket.assigns.auto_scroll)}
   end
 
   # PLAT-341: Trigger download for transcript export ✅
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export", %{"format" => format}, socket) do
     case export_events(socket.assigns.events, format) do
       {:ok, content} ->
@@ -186,6 +198,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear", _params, socket) do
     {:noreply, assign(socket, events: [])}
   end
@@ -334,6 +347,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="h-full bg-black text-green-400 font-mono text-sm">

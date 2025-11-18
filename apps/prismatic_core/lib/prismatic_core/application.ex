@@ -26,6 +26,7 @@ defmodule PrismaticCore.Application do
   require Logger
 
   @impl true
+  @spec start(term(), term()) :: term()
   def start(_type, _args) do
     Logger.info("Starting PrismaticCore Application")
 
@@ -59,6 +60,7 @@ defmodule PrismaticCore.Application do
   end
 
   @impl true
+  @spec stop(term()) :: term()
   def stop(_state) do
     Logger.info("Stopping PrismaticCore Application")
     :ok

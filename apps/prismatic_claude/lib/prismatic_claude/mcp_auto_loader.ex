@@ -56,6 +56,7 @@ defmodule PrismaticClaude.McpAutoLoader do
       iex> PrismaticClaude.McpAutoLoader.load_all(force: true)
       {:ok, [%{server: "context7", status: :reloaded}, ...]}
   """
+  @spec load_all(term()) :: term()
   def load_all(opts \\ []) do
     GenServer.call(__MODULE__, {:load_all, opts}, 60_000)
   end
@@ -71,6 +72,7 @@ defmodule PrismaticClaude.McpAutoLoader do
       iex> PrismaticClaude.McpAutoLoader.load_server("invalid-server")
       {:error, :server_not_found}
   """
+  @spec load_server(term()) :: term()
   def load_server(server_name) do
     GenServer.call(__MODULE__, {:load_server, server_name})
   end
@@ -93,6 +95,7 @@ defmodule PrismaticClaude.McpAutoLoader do
         "github" => :not_loaded
       }
   """
+  @spec health_status() :: term()
   def health_status do
     GenServer.call(__MODULE__, :health_status)
   end
@@ -108,16 +111,19 @@ defmodule PrismaticClaude.McpAutoLoader do
       iex> PrismaticClaude.McpAutoLoader.toggle_server("context7", true)
       {:ok, :enabled}
   """
+  @spec toggle_server(term(), term()) :: term()
   def toggle_server(server_name, enabled) do
     GenServer.call(__MODULE__, {:toggle_server, server_name, enabled})
   end
 
   @doc "Reload configuration from .claude/mcp-servers.json"
+  @spec reload_config() :: term()
   def reload_config do
     GenServer.call(__MODULE__, :reload_config)
   end
 
   @doc "Get current configuration"
+  @spec get_config() :: {:ok, term()} | {:error, term()}
   def get_config do
     GenServer.call(__MODULE__, :get_config)
   end

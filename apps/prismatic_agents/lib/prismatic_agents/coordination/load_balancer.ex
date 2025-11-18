@@ -50,6 +50,7 @@ defmodule PrismaticAgents.Coordination.LoadBalancer do
   @doc """
   Start the LoadBalancer GenServer.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -79,6 +80,7 @@ defmodule PrismaticAgents.Coordination.LoadBalancer do
   def select_agent([], _opts), do: nil
   def select_agent([single_agent], _opts), do: single_agent
 
+  @spec select_agent(term(), term()) :: term()
   def select_agent(agents, opts) do
     strategy = opts[:strategy] || :least_loaded
     GenServer.call(__MODULE__, {:select_agent, agents, strategy})

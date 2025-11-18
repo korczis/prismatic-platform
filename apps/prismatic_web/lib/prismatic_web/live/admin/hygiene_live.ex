@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Admin.HygieneLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -24,11 +25,13 @@ defmodule PrismaticWeb.Admin.HygieneLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_scan", _params, socket) do
     socket = assign(socket, :scanning, true)
 
@@ -41,23 +44,27 @@ defmodule PrismaticWeb.Admin.HygieneLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_type", %{"type" => type}, socket) do
     filter_type = if type == "all", do: :all, else: String.to_existing_atom(type)
     {:noreply, socket |> assign(:filter_type, filter_type) |> apply_filters()}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_severity", %{"severity" => severity}, socket) do
     filter_severity = if severity == "all", do: :all, else: String.to_existing_atom(severity)
     {:noreply, socket |> assign(:filter_severity, filter_severity) |> apply_filters()}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     {:noreply, socket |> assign(:search_query, query) |> apply_filters()}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("download_report", _params, socket) do
     # Generate downloadable report
     {:noreply, put_flash(socket, :info, "Report download started")}
@@ -263,6 +270,7 @@ defmodule PrismaticWeb.Admin.HygieneLive do
   defp format_violation_type(type), do: to_string(type)
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">

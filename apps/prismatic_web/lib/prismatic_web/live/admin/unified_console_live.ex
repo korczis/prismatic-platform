@@ -29,6 +29,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   alias PrismaticWeb.Telemetry.SystemHealth
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to all relevant system events for real-time updates
@@ -55,6 +56,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     view = params |> Map.get("view", "overview") |> String.to_atom()
 
@@ -67,10 +69,12 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("navigate_to", %{"view" => view}, socket) do
     {:noreply, push_patch(socket, to: ~p"/admin/console/#{view}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     results = perform_global_search(query)
 
@@ -83,6 +87,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_category", %{"category" => category}, socket) do
     category_atom = String.to_existing_atom(category)
 
@@ -94,10 +99,12 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_sidebar", _params, socket) do
     {:noreply, update(socket, :sidebar_collapsed, &(!&1))}
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("quick_action", %{"action" => action, "target" => target}, socket) do
     result = execute_quick_action(action, target)
 
@@ -148,6 +155,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

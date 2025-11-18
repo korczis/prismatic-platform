@@ -63,6 +63,7 @@ defmodule PrismaticClaude.TaskContext do
   Creates a new TaskContext from external request data.
   This is the entry point where external API calls become mycelial nutrition.
   """
+  @spec create(term(), term(), term(), term()) :: term()
   def create(content, origin, purpose, opts \\ %{}) do
     %__MODULE__{
       uuid: PrismaticClaude.UuidV4.uuid4(),
@@ -89,6 +90,7 @@ defmodule PrismaticClaude.TaskContext do
   Adds a trace to the TaskContext.
   Traces record the journey of energy through the organism.
   """
+  @spec add_trace(term(), term(), term(), term()) :: term()
   def add_trace(%__MODULE__{} = context, stage, agent_id, data \\ %{}) do
     trace = %{
       stage: stage,
@@ -103,6 +105,7 @@ defmodule PrismaticClaude.TaskContext do
   @doc """
   Marks the TaskContext as being processed.
   """
+  @spec mark_processing(term()) :: term()
   def mark_processing(%__MODULE__{} = context) do
     %{context | processed_at: DateTime.utc_now()}
   end
@@ -110,6 +113,7 @@ defmodule PrismaticClaude.TaskContext do
   @doc """
   Marks the TaskContext as completed.
   """
+  @spec mark_completed(term()) :: term()
   def mark_completed(%__MODULE__{} = context) do
     %{context | completed_at: DateTime.utc_now()}
   end
@@ -117,10 +121,12 @@ defmodule PrismaticClaude.TaskContext do
   @doc """
   Calculates the total processing time for this context.
   """
+  @spec processing_time(term(), term()) :: term()
   def processing_time(%__MODULE__{created_at: created, completed_at: nil}) do
     DateTime.diff(DateTime.utc_now(), created, :millisecond)
   end
 
+  @spec processing_time(term(), term()) :: term()
   def processing_time(%__MODULE__{created_at: created, completed_at: completed}) do
     DateTime.diff(completed, created, :millisecond)
   end
@@ -129,6 +135,7 @@ defmodule PrismaticClaude.TaskContext do
   Determines the entropy level of this context.
   Higher entropy indicates more complex processing needed.
   """
+  @spec entropy(term(), term()) :: term()
   def entropy(%__MODULE__{content: content, purpose: purpose}) do
     base_entropy = purpose_entropy(purpose)
     content_entropy = calculate_content_entropy(content)
@@ -193,6 +200,7 @@ defmodule PrismaticClaude.TaskContext do
   @doc """
   Determines which agents should handle this context based on its characteristics.
   """
+  @spec suggest_agents(term()) :: term()
   def suggest_agents(%__MODULE__{} = context) do
     entropy_level = entropy(context)
     purpose = context.purpose
@@ -239,6 +247,7 @@ defmodule PrismaticClaude.TaskContext do
   @doc """
   Converts TaskContext to a format suitable for Blackboard storage.
   """
+  @spec to_blackboard_entry(term()) :: term()
   def to_blackboard_entry(%__MODULE__{} = context) do
     %{
       uuid: context.uuid,
@@ -261,6 +270,7 @@ defmodule PrismaticClaude.TaskContext do
   @doc """
   Creates a minimal TaskContext for testing or simulation.
   """
+  @spec minimal(term(), term()) :: term()
   def minimal(text, origin \\ "test", purpose \\ "generate") do
     create(
       %{user: text, system: "", messages: []},
@@ -273,6 +283,7 @@ defmodule PrismaticClaude.TaskContext do
   @doc """
   Converts external API parameters to TaskContext content based on protocol.
   """
+  @spec from_api_params(term(), term(), term()) :: term()
   def from_api_params(params, "openai", "chat") do
     messages = params["messages"] || []
     system_msg = Enum.find(messages, &(&1["role"] == "system"))
@@ -286,6 +297,7 @@ defmodule PrismaticClaude.TaskContext do
     }
   end
 
+  @spec from_api_params(term(), term(), term()) :: term()
   def from_api_params(params, "ollama", "generate") do
     %{
       prompt: params["prompt"] || "",
@@ -295,6 +307,7 @@ defmodule PrismaticClaude.TaskContext do
     }
   end
 
+  @spec from_api_params(term(), term(), term()) :: term()
   def from_api_params(params, "ollama", "chat") do
     messages = params["messages"] || []
     system_msg = Enum.find(messages, &(&1["role"] == "system"))
@@ -308,6 +321,7 @@ defmodule PrismaticClaude.TaskContext do
     }
   end
 
+  @spec from_api_params(term(), term(), term()) :: term()
   def from_api_params(params, _protocol, "embeddings") do
     %{
       input: params["input"] || params["prompt"] || "",
@@ -315,6 +329,7 @@ defmodule PrismaticClaude.TaskContext do
     }
   end
 
+  @spec from_api_params(term(), term(), term()) :: term()
   def from_api_params(params, _protocol, _purpose) do
     # Fallback - try to extract any meaningful content
     %{

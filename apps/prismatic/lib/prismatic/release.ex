@@ -4,6 +4,7 @@ defmodule Prismatic.Release do
   """
   @app :prismatic
 
+  @spec migrate() :: term()
   def migrate do
     load_app()
 
@@ -12,6 +13,7 @@ defmodule Prismatic.Release do
     end
   end
 
+  @spec rollback(term(), term()) :: term()
   def rollback(repo, version) do
     load_app()
     {:ok, _, _} = Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :down, to: version))

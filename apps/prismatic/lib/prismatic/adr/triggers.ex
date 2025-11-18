@@ -47,6 +47,7 @@ defmodule Prismatic.ADR.Triggers do
   @doc """
   Starts the ADR trigger system.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -54,6 +55,7 @@ defmodule Prismatic.ADR.Triggers do
   @doc """
   Manually trigger a check cycle (useful for testing).
   """
+  @spec check_now() :: term()
   def check_now do
     GenServer.call(__MODULE__, :check_now)
   end
@@ -61,6 +63,7 @@ defmodule Prismatic.ADR.Triggers do
   @doc """
   Get trigger statistics.
   """
+  @spec get_stats() :: {:ok, term()} | {:error, term()}
   def get_stats do
     GenServer.call(__MODULE__, :get_stats)
   end

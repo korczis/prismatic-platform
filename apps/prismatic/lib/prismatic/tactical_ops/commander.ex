@@ -601,6 +601,7 @@ defmodule Prismatic.TacticalOps.Commander do
   # Helper functions
 
   @doc false
+  @spec supported_operations() :: term()
   def supported_operations do
     [
       :rapid_intel,
@@ -613,6 +614,7 @@ defmodule Prismatic.TacticalOps.Commander do
   end
 
   @doc false
+  @spec operation_config(term()) :: term()
   def operation_config(operation_id) do
     %{
       rapid_intel: %{

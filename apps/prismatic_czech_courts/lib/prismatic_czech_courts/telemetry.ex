@@ -56,6 +56,7 @@ defmodule PrismaticCzechCourts.Telemetry do
   @doc """
   Handles telemetry events from Czech Courts integration.
   """
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event(event_name, measurements, metadata, _config) do
     GenServer.cast(__MODULE__, {:telemetry_event, event_name, measurements, metadata})
   end

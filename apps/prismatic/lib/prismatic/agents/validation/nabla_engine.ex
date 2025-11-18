@@ -124,6 +124,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
   """
   @spec score_confidence(GenServer.server(), [map()], keyword()) ::
           {:ok, map()} | {:error, term()}
+  @spec score_confidence(term(), term(), term()) :: term()
   def score_confidence(engine, findings, opts \\ []) do
     GenServer.call(engine, {:score_confidence, findings, opts})
   end
@@ -157,6 +158,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
   """
   @spec quantify_uncertainty(GenServer.server(), [map()], keyword()) ::
           {:ok, map()} | {:error, term()}
+  @spec quantify_uncertainty(term(), term(), term()) :: term()
   def quantify_uncertainty(engine, findings, opts \\ []) do
     GenServer.call(engine, {:quantify_uncertainty, findings, opts})
   end
@@ -191,6 +193,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
   """
   @spec bayesian_update(GenServer.server(), [map()], map(), keyword()) ::
           {:ok, map()} | {:error, term()}
+  @spec bayesian_update(term(), term(), term(), term()) :: term()
   def bayesian_update(engine, prior_findings, new_evidence, opts \\ []) do
     GenServer.call(engine, {:bayesian_update, prior_findings, new_evidence, opts})
   end
@@ -256,6 +259,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
   """
   @spec aggregate_confidence(GenServer.server(), [map()], keyword()) ::
           {:ok, map()} | {:error, term()}
+  @spec aggregate_confidence(term(), term(), term()) :: term()
   def aggregate_confidence(engine, confidence_sources, opts \\ []) do
     GenServer.call(engine, {:aggregate_confidence, confidence_sources, opts})
   end
@@ -467,6 +471,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(reason, _state) do
     Logger.info("Nabla engine terminating: #{inspect(reason)}")
     :ok

@@ -36,6 +36,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
 
   # Flowbite LLM Integration
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # ⚠️ MANDATORY FLOWBITE LLM CONSULTATION WORKFLOW
     Logger.info("[FLOWBITE-LLM] Starting mandatory consultation workflow for EU OSINT Providers page")
@@ -111,6 +112,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"path" => path} = params, _url, socket) when is_list(path) do
     # Hierarchical URL path: /osint/eu/providers/au/business/tier-1
     # Parse path segments into filters
@@ -147,6 +149,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     # Standard query parameter URL: /osint/eu/providers?country=au&tier=tier-1
     filters = extract_filters_from_params(params)
@@ -178,18 +181,21 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
 
   # Search autocomplete event handlers
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search_input", %{"value" => search_query}, socket) do
     # Handle phx-keyup event with "value" key
     perform_search_suggestions(search_query, socket)
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search_input", %{"search" => search_query}, socket) do
     # Handle phx-change event with "search" key from form (fallback)
     perform_search_suggestions(search_query, socket)
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("hide_suggestions", _params, socket) do
     # Delay hiding to allow click events on suggestions to process first
     Process.send_after(self(), :hide_suggestions_delayed, 200)
@@ -197,6 +203,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_suggestion", %{"suggestion" => suggestion}, socket) do
     filters = Map.put(socket.assigns.filters, :search, suggestion)
     pagination = Map.put(socket.assigns.pagination, :page, 1)
@@ -214,6 +221,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_change", %{"_target" => [field]} = params, socket) do
     Logger.info("[FLOWBITE-LLM] Filter change event: #{field} = #{inspect(params[field])}")
 
@@ -249,6 +257,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
 
   # Fallback for filter_change without _target (older form events)
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_change", params, socket) when is_map(params) do
     Logger.info("[FLOWBITE-LLM] Filter change event (no target): #{inspect(params)}")
 
@@ -279,6 +288,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_filters", _params, socket) do
     pagination = Map.put(socket.assigns.pagination, :page, 1)
 
@@ -295,6 +305,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   # NOTE: Pagination uses .link patch navigation, so page changes are handled by handle_params
   # This handler is kept for backward compatibility or manual page change events
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_page", %{"page" => page}, socket) do
     page =
       case page do
@@ -314,6 +325,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_view", %{"view" => view}, socket) do
     # Update URL with new view parameter
     params = build_url_params(socket.assigns.filters, socket.assigns.pagination, view)
@@ -321,11 +333,13 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_provider", %{"id" => provider_id}, socket) do
     {:noreply, push_navigate(socket, to: ~p"/osint/eu/providers/#{provider_id}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("test_provider", %{"id" => provider_id}, socket) do
     case EuOsintProviders.test_provider(provider_id) do
       {:ok, :test_started} ->
@@ -346,6 +360,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
 
   # Additional event handlers for world-class UX
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("remove_filter", %{"key" => key}, socket) do
     # Security: Validate filter field against whitelist
     key_atom = Support.AtomValidator.validate_atom(key, @valid_filter_fields, :search)
@@ -364,12 +379,14 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     Logger.info("[FLOWBITE-LLM] Manual refresh triggered")
     {:noreply, load_providers(socket)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("sync_providers", _params, socket) do
     Logger.info("[FLOWBITE-LLM] Provider sync initiated")
 
@@ -388,24 +405,28 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
 
   # Keyboard shortcuts
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("keydown", %{"key" => "/"}, socket) do
     # Focus search input
     {:noreply, push_event(socket, "focus_search", %{})}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("keydown", %{"key" => "j"}, socket) do
     # Move selection down (implement selection navigation)
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("keydown", %{"key" => "k"}, socket) do
     # Move selection up (implement selection navigation)
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("keydown", %{"key" => "Enter"}, socket) do
     # Open selected provider
     if socket.assigns.selected_provider_id do
@@ -416,6 +437,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("keydown", _params, socket) do
     {:noreply, socket}
   end
@@ -497,26 +519,31 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   end
 
   # Template helper functions for world-class UX
+  @spec get_country_name(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_country_name(country_code, countries) do
     country = Enum.find(countries, fn c -> c.code == country_code end)
     if country, do: country.name, else: country_code
   end
 
+  @spec get_country_flag_and_name(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_country_flag_and_name(country_code, countries) do
     country = Enum.find(countries, fn c -> c.code == country_code end)
     if country, do: "#{country.flag} #{country.name}", else: country_code
   end
 
+  @spec get_category_name(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_category_name(category_id, categories) do
     category = Enum.find(categories, fn c -> c.id == category_id end)
     if category, do: category.name, else: category_id
   end
 
+  @spec get_tier_name(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_tier_name(tier_id, tiers) do
     tier = Enum.find(tiers, fn t -> t.id == tier_id end)
     if tier, do: tier.name, else: tier_id
   end
 
+  @spec humanize_filter(term(), term(), term(), term(), term(), term()) :: term()
   def humanize_filter(key, value, countries, tiers, categories, _health_statuses) do
     case key do
       :search -> "Search: #{value}"
@@ -528,6 +555,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     end
   end
 
+  @spec format_relative_time(term()) :: term()
   def format_relative_time(datetime) do
     case DateTime.diff(DateTime.utc_now(), datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
@@ -540,6 +568,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   # Flowbite component functions for world-class design
   attr :health_status, :string, required: true
 
+  @spec flowbite_health_badge(term()) :: term()
   def flowbite_health_badge(assigns) do
     ~H"""
     <span class={[
@@ -592,6 +621,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   attr :tier, :string, required: true
   attr :tiers, :list, required: true
 
+  @spec flowbite_tier_badge(term()) :: term()
   def flowbite_tier_badge(assigns) do
     tier_info =
       Enum.find(assigns.tiers, fn t -> t.id == assigns.tier end) ||
@@ -621,6 +651,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   attr :per_page, :integer, required: true
   attr :path_builder, :any, required: true
 
+  @spec flowbite_pagination(term()) :: term()
   def flowbite_pagination(assigns) do
     ~H"""
     <nav

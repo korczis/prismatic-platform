@@ -58,6 +58,7 @@ defmodule PrismaticWeb.LLM.Client.Gateway do
   }
 
   @impl true
+  @spec send(term(), term(), term(), term()) :: term()
   def send(provider, society_id, channel_id, message) do
     Logger.debug("""
     [LLMClient.Gateway] Sending message to LLM provider:
@@ -97,6 +98,7 @@ defmodule PrismaticWeb.LLM.Client.Gateway do
 
   @impl true
   # Query Gateway for available runtimes and their health status
+  @spec list_agents(term(), term(), term()) :: list()
   def list_agents(_provider, _society_id, _channel_id) do
     all_health = Gateway.get_all_health_status()
 
@@ -124,6 +126,7 @@ defmodule PrismaticWeb.LLM.Client.Gateway do
   end
 
   @impl true
+  @spec cancel(term(), term()) :: term()
   def cancel(_provider, _message_id) do
     # Gateway doesn't currently support cancellation
     # This is graceful degradation - return :ok for idempotency

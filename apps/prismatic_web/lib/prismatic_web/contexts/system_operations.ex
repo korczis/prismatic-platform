@@ -37,6 +37,7 @@ defmodule PrismaticWeb.SystemOperations do
   - {:ok, command_id} - Command started successfully
   - {:error, reason} - Command execution failed
   """
+  @spec execute_command(term(), term()) :: term()
   def execute_command(command, opts \\ []) do
     user = Keyword.get(opts, :user)
     command_id = Keyword.get(opts, :command_id, uuid4())
@@ -70,6 +71,7 @@ defmodule PrismaticWeb.SystemOperations do
   @doc """
   Get current system health metrics.
   """
+  @spec get_system_health() :: {:ok, term()} | {:error, term()}
   def get_system_health do
     %{
       status: determine_overall_status(),
@@ -100,6 +102,7 @@ defmodule PrismaticWeb.SystemOperations do
   @doc """
   Get current performance metrics.
   """
+  @spec get_performance_metrics() :: {:ok, term()} | {:error, term()}
   def get_performance_metrics do
     %{
       ops_per_second: calculate_ops_per_second(),
@@ -128,6 +131,7 @@ defmodule PrismaticWeb.SystemOperations do
   @doc """
   Get historical metrics for the given time window.
   """
+  @spec get_historical_metrics(term()) :: {:ok, term()} | {:error, term()}
   def get_historical_metrics(window_seconds \\ 3600) do
     # For now, generate sample data
     # In production, this would query a time-series database

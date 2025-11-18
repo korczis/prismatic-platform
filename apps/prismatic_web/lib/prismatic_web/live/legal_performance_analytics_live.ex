@@ -21,6 +21,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   @valid_tabs ~w(overview benchmarks strategies timeline roi load_testing scalability)
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Use sample case ID - Phase 2.1 will add case selection
     case_id = "SAMPLE_CASE_2024"
@@ -56,6 +57,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     # Extract tab from URL params, default to "overview" if not present or invalid
     tab = Map.get(params, "tab", "overview")
@@ -67,6 +69,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) when tab in @valid_tabs do
     Logger.debug("Tab switched to: #{tab}")
     # Use push_patch to update URL without page reload
@@ -74,11 +77,13 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     {:noreply, push_patch(socket, to: ~p"/legal/performance?tab=#{tab}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => invalid_tab}, socket) do
     Logger.warning("Invalid tab selection attempt: #{inspect(invalid_tab)}")
     {:noreply, put_flash(socket, :error, "Invalid tab selection")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_analysis", _params, socket) do
     # Rate limiting check
     if can_refresh?(socket) do
@@ -103,12 +108,14 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_metrics", _params, socket) do
     # Simulate export functionality
     {:noreply, put_flash(socket, :success, "Performance metrics exported to CSV")}
   end
 
   # Catch-all handler for invalid events
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event(event_name, _params, socket) do
     Logger.warning("Unknown event received: #{inspect(event_name)}")
     {:noreply, socket}

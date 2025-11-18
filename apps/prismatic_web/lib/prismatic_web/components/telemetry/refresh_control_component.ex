@@ -35,6 +35,7 @@ defmodule PrismaticWeb.Components.Telemetry.RefreshControlComponent do
 
   Parent LiveView must handle the "set_refresh_interval" event:
 
+      @spec handle_event(term(), term(), term()) :: term()
       def handle_event("set_refresh_interval", %{"interval" => interval}, socket) do
         # Update interval and reschedule
       end
@@ -53,6 +54,7 @@ defmodule PrismaticWeb.Components.Telemetry.RefreshControlComponent do
   attr :current_interval, :integer, required: true, doc: "Current refresh interval in milliseconds (0 = off)"
   attr :class, :string, default: "", doc: "Additional CSS classes"
 
+  @spec refresh_control(term()) :: term()
   def refresh_control(assigns) do
     # Calculate which interval is active for visual feedback
     assigns = assign(assigns, :intervals, interval_options())

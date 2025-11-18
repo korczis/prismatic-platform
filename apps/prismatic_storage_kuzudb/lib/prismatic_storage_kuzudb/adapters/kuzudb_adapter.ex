@@ -24,6 +24,7 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
   @doc """
   Initializes a new KuzuDBAdapter with the given options.
   """
+  @spec new(term()) :: t()
   def new(opts) do
     %__MODULE__{
       url: Keyword.fetch!(opts, :url),
@@ -111,6 +112,7 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
   def validate_integrity(_adapter, _opts), do: {:error, :not_implemented}
 
   @impl true
+  @spec batch_operate(term(), term()) :: term()
   def batch_operate(adapter, %{operations: ops}) do
     Enum.map(ops, fn op ->
       case op[:action] do
@@ -127,6 +129,7 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
 
   # Storable trait
   @impl true
+  @spec put(term(), term(), term(), term()) :: term()
   def put(adapter, _namespace, key, value) do
     # Handle both maps and structs - extract map data first
     value_map =
@@ -148,6 +151,7 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
   end
 
   @impl true
+  @spec get(term(), term(), term()) :: term()
   def get(adapter, _namespace, key) do
     query = "MATCH (n {id: '#{key}'}) RETURN n"
 
@@ -159,6 +163,7 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
   end
 
   @impl true
+  @spec delete(term(), term(), term()) :: term()
   def delete(adapter, _namespace, key) do
     query = "MATCH (n {id: '#{key}'}) DELETE n"
 
@@ -177,11 +182,13 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
 
   # Queryable trait
   @impl true
+  @spec query(term(), term()) :: term()
   def query(adapter, %{cypher: cypher}) do
     kuzu_query(adapter, cypher)
   end
 
   @impl true
+  @spec count(term(), term()) :: term()
   def count(adapter, %{cypher: cypher}) do
     case kuzu_query(adapter, cypher) do
       {:ok, results} -> {:ok, length(results)}
@@ -306,6 +313,7 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
 
   # Streamable trait
   @impl true
+  @spec stream(term(), term()) :: term()
   def stream(adapter, %{cypher: cypher}) do
     case kuzu_query(adapter, cypher) do
       {:ok, results} -> Stream.map(results, & &1)
@@ -315,6 +323,7 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
 
   # Transactional trait with proper transaction management
   @impl true
+<<<<<<< HEAD
   def transaction(adapter, fun, _opts \\ []) do
     # Start transaction
     case kuzu_query(adapter, "BEGIN TRANSACTION") do
@@ -383,9 +392,20 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
     e ->
       Logger.error("[KuzuDBAdapter] Exception during rollback: #{inspect(e)}")
       {:error, {:rollback_exception, e}}
+=======
+  @spec transaction(term(), term(), term()) :: term()
+  def transaction(_adapter, fun, _opts \\ []) do
+    fun.()
+  end
+
+  @spec rollback(term(), term()) :: term()
+  def rollback(_adapter, _reason) do
+    {:error, :not_implemented}
+>>>>>>> gh/claude/add-typespec-every-017U7fUbbPXA4LRT2pqKEDnP
   end
 
   # Add missing update/3 for batch_operate
+  @spec update(term(), term(), term()) :: term()
   def update(adapter, key, value) do
     put(adapter, nil, key, value)
   end

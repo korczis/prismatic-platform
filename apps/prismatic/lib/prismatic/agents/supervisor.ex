@@ -102,6 +102,7 @@ defmodule Prismatic.Agents.Supervisor do
   """
   @spec start_agent(agent_module(), agent_opts()) ::
           {:ok, pid()} | {:error, term()}
+  @spec start_agent(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_agent(agent_module, opts) do
     agent_id = Keyword.fetch!(opts, :agent_id)
 

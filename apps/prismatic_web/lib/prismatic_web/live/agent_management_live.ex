@@ -21,6 +21,7 @@ defmodule PrismaticWeb.AgentManagementLive do
   ## LiveView Callbacks
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:updates")
@@ -41,6 +42,7 @@ defmodule PrismaticWeb.AgentManagementLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _uri, socket) do
     action = Map.get(params, "action")
     agent_id = Map.get(params, "agent_id")
@@ -55,16 +57,19 @@ defmodule PrismaticWeb.AgentManagementLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_create_form", _params, socket) do
     {:noreply, assign(socket, show_create_form: true, form_errors: %{})}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("hide_create_form", _params, socket) do
     {:noreply, assign(socket, show_create_form: false, form_errors: %{})}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_agent", params, socket) do
     case validate_and_create_agent(params) do
       {:ok, _pid} ->
@@ -82,6 +87,7 @@ defmodule PrismaticWeb.AgentManagementLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_agent", %{"agent_id" => agent_id}, socket) do
     case AgentManagement.update_agent_status(agent_id, "active") do
       {:ok, _agent} ->
@@ -101,6 +107,7 @@ defmodule PrismaticWeb.AgentManagementLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("stop_agent", %{"agent_id" => agent_id}, socket) do
     case AgentManagement.update_agent_status(agent_id, "idle") do
       {:ok, _agent} ->
@@ -120,6 +127,7 @@ defmodule PrismaticWeb.AgentManagementLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("delete_agent", %{"agent_id" => agent_id}, socket) do
     case AgentManagement.delete_agent_by_id(agent_id) do
       {:ok, _deleted_agent} ->
@@ -139,6 +147,7 @@ defmodule PrismaticWeb.AgentManagementLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_agents", _params, socket) do
     socket =
       socket
@@ -149,6 +158,7 @@ defmodule PrismaticWeb.AgentManagementLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("sync_claude_agents", _params, socket) do
     case AgentManagement.sync_claude_agents() do
       %{successful: successful, failed: failed, skipped: skipped} ->

@@ -17,6 +17,7 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
   use PrismaticWeb, :live_component
 
   @impl true
+  @spec update(term(), term()) :: term()
   def update(assigns, socket) do
     {:ok,
      socket
@@ -28,12 +29,14 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_diff_mode", _params, socket) do
     new_mode = if socket.assigns.diff_mode == :side_by_side, do: :unified, else: :side_by_side
 
     {:noreply, assign(socket, :diff_mode, new_mode)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_file", %{"file_path" => path}, socket) do
     expanded_files =
       if MapSet.member?(socket.assigns.expanded_files, path) do
@@ -46,6 +49,7 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="diff-panel h-full flex flex-col bg-white dark:bg-gray-800">

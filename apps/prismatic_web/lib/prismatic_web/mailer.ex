@@ -3,6 +3,7 @@ defmodule PrismaticWeb.Mailer do
   Simple mailer stub for development. In production, integrate with your email service.
   """
 
+  @spec deliver(term()) :: term()
   def deliver(email) do
     {:ok, email}
   end

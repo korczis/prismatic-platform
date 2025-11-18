@@ -8,6 +8,7 @@ defmodule Prismatic.MCP.Server do
   use GenServer
   require Logger
 
+  @spec child_spec(term()) :: term()
   def child_spec(opts) do
     %{
       id: __MODULE__,
@@ -38,6 +39,7 @@ defmodule Prismatic.MCP.Server do
       iex> Prismatic.MCP.Server.handle_request(%{"jsonrpc" => "2.0", "method" => "ping", "id" => 1})
       %{"jsonrpc" => "2.0", "result" => "pong", "id" => 1}
   """
+  @spec handle_request(term()) :: term()
   def handle_request(request) when is_map(request) do
     case validate_request(request) do
       :ok ->
@@ -48,6 +50,7 @@ defmodule Prismatic.MCP.Server do
     end
   end
 
+  @spec handle_request(term()) :: term()
   def handle_request(_invalid) do
     error_response(nil, -32700, "Parse error", "Invalid JSON")
   end

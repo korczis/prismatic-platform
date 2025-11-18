@@ -37,6 +37,7 @@ defmodule Prismatic.Catch.RAG do
         top_k: 3
       )
   """
+  @spec query(term(), term(), term()) :: term()
   def query(case_id, query, opts \\ []) when is_binary(case_id) and is_binary(query) do
     top_k = Keyword.get(opts, :top_k, @default_top_k)
     model = Keyword.get(opts, :model, @default_model)
@@ -61,6 +62,7 @@ defmodule Prismatic.Catch.RAG do
     - :ok
     - {:error, reason}
   """
+  @spec index_evidence(term(), term()) :: term()
   def index_evidence(evidence_id, text) when is_binary(evidence_id) and is_binary(text) do
     with {:ok, evidence} <- get_evidence(evidence_id),
          {:ok, _response} <- meilisearch_index(evidence, text) do
@@ -83,6 +85,7 @@ defmodule Prismatic.Catch.RAG do
     - :ok
     - {:error, reason}
   """
+  @spec delete_evidence(term()) :: :ok | {:error, term()}
   def delete_evidence(evidence_id) when is_binary(evidence_id) do
     case meilisearch_delete(evidence_id) do
       {:ok, _response} ->

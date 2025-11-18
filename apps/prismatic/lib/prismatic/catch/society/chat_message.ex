@@ -94,6 +94,7 @@ defmodule Prismatic.Catch.Society.ChatMessage do
   3. If `command` is set, it must match `/[a-z_]+/` pattern
   4. `reply_to_id` must reference existing message in same society
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(chat_message, attrs) do
     chat_message
     |> cast(attrs, [

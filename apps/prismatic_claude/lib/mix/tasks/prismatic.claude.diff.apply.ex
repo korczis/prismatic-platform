@@ -38,6 +38,7 @@ defmodule Mix.Tasks.Prismatic.Claude.Diff.Apply do
   @shortdoc "Apply semantic diff (3-way merge) to file"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _remaining, _invalid} =
       OptionParser.parse(args,

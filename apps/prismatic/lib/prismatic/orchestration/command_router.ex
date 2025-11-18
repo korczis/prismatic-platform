@@ -13,6 +13,7 @@ defmodule Prismatic.Orchestration.CommandRouter do
   @doc """
   Route command to appropriate handler.
   """
+  @spec route_command(term(), term()) :: term()
   def route_command(command_name, params) do
     case get_command_handler(command_name) do
       nil ->
@@ -26,6 +27,7 @@ defmodule Prismatic.Orchestration.CommandRouter do
   @doc """
   List available commands for identifier type.
   """
+  @spec list_commands(term()) :: list()
   def list_commands(identifier_type) do
     commands = get_commands_for_type(identifier_type)
     {:ok, commands}

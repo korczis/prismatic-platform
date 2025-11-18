@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
 
   ## Usage in LiveView
 
+      @spec mount(term(), term(), term()) :: term()
       def mount(_params, _session, socket) do
         if connected?(socket) do
           Phoenix.PubSub.subscribe(Prismatic.PubSub, "prismatic:heartbeat")
@@ -44,6 +45,7 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
   attr :show_metrics, :boolean, default: true
   attr :class, :string, default: ""
 
+  @spec heartbeat_indicator(term()) :: term()
   def heartbeat_indicator(assigns) do
     ~H"""
     <div class={[
@@ -101,6 +103,7 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
   attr :heartbeat, :map, required: true
   attr :class, :string, default: ""
 
+  @spec heartbeat_badge(term()) :: term()
   def heartbeat_badge(assigns) do
     ~H"""
     <div class={[
@@ -130,6 +133,7 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
   attr :heartbeat, :map, required: true
   attr :class, :string, default: ""
 
+  @spec heartbeat_detailed(term()) :: term()
   def heartbeat_detailed(assigns) do
     ~H"""
     <div class={[
@@ -296,6 +300,7 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
 
   Transforms the raw coordinator payload into the format expected by components.
   """
+  @spec extract_heartbeat_data(term()) :: term()
   def extract_heartbeat_data(payload) do
     data = payload["data"] || %{}
 
@@ -337,6 +342,7 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
 
   Call this in your LiveView's mount/3 callback.
   """
+  @spec subscribe_to_heartbeat() :: term()
   def subscribe_to_heartbeat do
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "prismatic:heartbeat")
   end
@@ -350,6 +356,7 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
         HeartbeatIndicator.handle_heartbeat_event(payload, socket, :heartbeat)
       end
   """
+  @spec handle_heartbeat_event(term(), term(), term()) :: term()
   def handle_heartbeat_event(payload, socket, assign_key) do
     heartbeat = extract_heartbeat_data(payload)
     assign(socket, assign_key, heartbeat)

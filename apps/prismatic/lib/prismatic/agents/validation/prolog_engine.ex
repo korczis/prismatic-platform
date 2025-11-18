@@ -350,6 +350,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(reason, state) do
     Logger.info("Prolog engine terminating: #{inspect(reason)}")
 

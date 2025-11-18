@@ -21,6 +21,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
   @update_interval 5_000
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to enterprise updates
@@ -62,6 +63,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_enterprise_action(socket, socket.assigns.live_action, params)}
   end
@@ -117,11 +119,13 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
 
   # Event Handlers
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     tab_atom = String.to_existing_atom(tab)
     {:noreply, assign(socket, :active_tab, tab_atom)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_enterprise_data", _params, socket) do
     # Reload all data from EnterpriseAgents context
     consolidation_metrics = EnterpriseAgents.get_consolidation_metrics()
@@ -146,6 +150,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     {:noreply, put_flash(socket, :info, "Enterprise data refreshed")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_consolidation_report", %{"format" => format}, socket) do
     case format do
       "pdf" -> generate_enterprise_pdf_report(socket.assigns)
@@ -256,6 +261,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
   # end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

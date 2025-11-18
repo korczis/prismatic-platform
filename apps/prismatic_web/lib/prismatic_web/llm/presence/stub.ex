@@ -31,6 +31,7 @@ defmodule PrismaticWeb.LLM.Presence.Stub do
   # ----------------------------------------------------------------------------
 
   @impl true
+  @spec track(term(), term(), term(), term(), term()) :: term()
   def track(pid, provider, society_id, channel_id, meta) do
     topic = presence_topic(provider, society_id, channel_id)
 
@@ -52,6 +53,7 @@ defmodule PrismaticWeb.LLM.Presence.Stub do
   end
 
   @impl true
+  @spec list(term(), term(), term()) :: term()
   def list(provider, society_id, channel_id) do
     topic = presence_topic(provider, society_id, channel_id)
 
@@ -75,6 +77,7 @@ defmodule PrismaticWeb.LLM.Presence.Stub do
   end
 
   @impl true
+  @spec update(term(), term(), term(), term(), term()) :: term()
   def update(pid, provider, society_id, channel_id, meta) do
     topic = presence_topic(provider, society_id, channel_id)
 
@@ -94,6 +97,7 @@ defmodule PrismaticWeb.LLM.Presence.Stub do
   end
 
   @impl true
+  @spec untrack(term(), term(), term(), term()) :: term()
   def untrack(pid, provider, society_id, channel_id) do
     topic = presence_topic(provider, society_id, channel_id)
 
@@ -120,6 +124,7 @@ defmodule PrismaticWeb.LLM.Presence.Stub do
   end
 
   @impl true
+  @spec fetch(term(), term()) :: term()
   def fetch(_topic, presences) do
     # Optionally fetch additional user data here
     # For stub, we just return the presences as-is
@@ -127,6 +132,7 @@ defmodule PrismaticWeb.LLM.Presence.Stub do
   end
 
   @impl true
+  @spec handle_metas(term(), term(), term(), term(), term()) :: term()
   def handle_metas(topic, %{joins: joins, leaves: leaves}, _presences, state) do
     # Log presence changes
     for {user_id, _meta} <- joins do
@@ -180,6 +186,7 @@ defmodule PrismaticWeb.LLM.Presence.Stub do
   @doc """
   Gets the count of users in a channel.
   """
+  @spec count_users(term(), term(), term()) :: non_neg_integer()
   def count_users(provider, society_id, channel_id) do
     case list(provider, society_id, channel_id) do
       {:ok, users} -> length(users)

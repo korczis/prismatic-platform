@@ -79,6 +79,7 @@ defmodule PrismaticMcp.Client.Handshake do
         30_000
       )
   """
+  @spec perform_handshake(term(), term(), term(), term()) :: term()
   def perform_handshake(base_url, endpoints, auth, timeout) do
     Logger.info("[MCP Handshake] Starting handshake sequence")
 

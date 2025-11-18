@@ -97,6 +97,7 @@ defmodule Prismatic.Performance.Patterns.NonBlockingRetry do
   """
   @spec execute_with_retry(operation(), retry_options()) ::
           {:ok, term()} | {:error, {:max_retries_exceeded, term()}}
+  @spec execute_with_retry(term(), term()) :: term()
   def execute_with_retry(operation, opts \\ []) do
     max_retries = Keyword.get(opts, :max_retries, @default_max_retries)
     base_delay = Keyword.get(opts, :base_delay, @default_base_delay)
@@ -206,6 +207,7 @@ defmodule Prismatic.Performance.Patterns.NonBlockingRetry do
           retry_strategy(),
           boolean()
         ) :: pos_integer()
+  @spec calculate_backoff(term(), term(), term(), term(), term()) :: term()
   def calculate_backoff(attempt, base_delay, max_delay, strategy, jitter \\ true) do
     delay =
       case strategy do
@@ -285,6 +287,7 @@ defmodule Prismatic.Performance.Patterns.NonBlockingRetry do
   """
   @spec execute_with_circuit_breaker(operation(), keyword()) ::
           {:ok, term()} | {:error, term()}
+  @spec execute_with_circuit_breaker(term(), term()) :: term()
   def execute_with_circuit_breaker(operation, opts \\ []) do
     _circuit_name = Keyword.get(opts, :circuit_name, :default)
 

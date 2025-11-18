@@ -7,6 +7,7 @@ defmodule PrismaticWeb.LLM.CostTracker do
   @doc """
   Tracks usage and calculates costs for an LLM interaction.
   """
+  @spec track_usage(term(), term()) :: term()
   def track_usage(turn_id, usage) do
     # Log the usage for now
     require Logger
@@ -26,6 +27,7 @@ defmodule PrismaticWeb.LLM.CostTracker do
   @doc """
   Gets cost summary metrics for the dashboard.
   """
+  @spec get_summary() :: {:ok, term()} | {:error, term()}
   def get_summary do
     %{
       total_cost_today: 0.0,

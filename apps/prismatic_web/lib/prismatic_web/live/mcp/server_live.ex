@@ -25,6 +25,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
                    )
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => server_name}, _session, socket) do
     if connected?(socket) do
       # Subscribe to MCP system events
@@ -45,6 +46,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     tab = Map.get(params, "tab", "overview")
     socket = assign(socket, :tab, tab)
@@ -52,11 +54,13 @@ defmodule PrismaticWeb.Mcp.ServerLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_tab", %{"tab" => tab}, socket) do
     {:noreply, push_patch(socket, to: ~p"/mcp/servers/#{socket.assigns.server_name}?tab=#{tab}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_server", %{"enabled" => enabled_str}, socket) do
     enabled = enabled_str == "true"
     result = @mcp_auto_loader.toggle_server(socket.assigns.server_name, enabled)
@@ -78,6 +82,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reload_server", _params, socket) do
     result = @mcp_auto_loader.load_server(socket.assigns.server_name)
 
@@ -104,6 +109,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("test_connection", _params, socket) do
     # Test connection to the server
     socket =
@@ -130,6 +136,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
   def handle_info(_msg, socket), do: {:noreply, socket}
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

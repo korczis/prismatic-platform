@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
   attr :current_user, :map, required: true
   attr :class, :string, default: ""
 
+  @spec app_card(term()) :: term()
   def app_card(assigns) do
     ~H"""
     <div class={[
@@ -172,6 +173,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
   attr :apps, :list, required: true
   attr :current_user, :map, required: true
 
+  @spec apps_table(term()) :: term()
   def apps_table(assigns) do
     ~H"""
     <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -293,6 +295,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
   attr :apps, :list, required: true
   attr :current_user, :map, required: true
 
+  @spec apps_cards(term()) :: term()
   def apps_cards(assigns) do
     ~H"""
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -309,6 +312,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
   attr :stats, :map, required: true
   attr :class, :string, default: ""
 
+  @spec apps_stats_overview(term()) :: term()
   def apps_stats_overview(assigns) do
     ~H"""
     <div class={[
@@ -351,6 +355,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
   attr :icon, :string, required: true
   attr :color, :string, required: true
 
+  @spec apps_stat_card(term()) :: term()
   def apps_stat_card(assigns) do
     ~H"""
     <div class="text-center">
@@ -384,6 +389,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
   attr :selected_health, :atom, required: true
   attr :user_permissions, :map, required: true
 
+  @spec apps_filters_section(term()) :: term()
   def apps_filters_section(assigns) do
     ~H"""
     <div class="space-y-4">
@@ -495,6 +501,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
   attr :search_query, :string, required: true
   attr :has_filters, :boolean, required: true
 
+  @spec apps_empty_state(term()) :: term()
   def apps_empty_state(assigns) do
     ~H"""
     <div class="text-center py-12">
@@ -524,6 +531,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
   attr :size, :string, default: "md"
   attr :class, :string, default: ""
 
+  @spec capability_badge(term()) :: term()
   def capability_badge(assigns) do
     ~H"""
     <span class={[
@@ -544,6 +552,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
   attr :size, :string, default: "md"
   attr :class, :string, default: ""
 
+  @spec app_status_badge(term()) :: term()
   def app_status_badge(assigns) do
     ~H"""
     <span class={[
@@ -564,6 +573,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
   attr :size, :string, default: "md"
   attr :class, :string, default: ""
 
+  @spec health_status_badge(term()) :: term()
   def health_status_badge(assigns) do
     ~H"""
     <span class={[
@@ -584,6 +594,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
   attr :size, :string, default: "md"
   attr :class, :string, default: ""
 
+  @spec classification_badge(term()) :: term()
   def classification_badge(assigns) do
     ~H"""
     <span class={[
@@ -602,6 +613,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
   """
   attr :app, :map, required: true
 
+  @spec app_metrics_display(term()) :: term()
   def app_metrics_display(assigns) do
     ~H"""
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -648,6 +660,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
   """
   attr :config, :map, required: true
 
+  @spec app_config_display(term()) :: term()
   def app_config_display(assigns) do
     ~H"""
     <div class="space-y-3">

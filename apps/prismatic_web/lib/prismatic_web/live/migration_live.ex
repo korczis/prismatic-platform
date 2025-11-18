@@ -5,6 +5,7 @@ defmodule PrismaticWeb.MigrationLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => migration_id}, _session, socket) when migration_id != nil do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "migrations")
@@ -25,6 +26,7 @@ defmodule PrismaticWeb.MigrationLive do
   end
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "migrations")
@@ -65,6 +67,7 @@ defmodule PrismaticWeb.MigrationLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_new_migration", _params, socket) do
     adapters = [
       %{id: :ets_cache, name: "ETS Cache"},
@@ -81,17 +84,20 @@ defmodule PrismaticWeb.MigrationLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("hide_new_migration", _params, socket) do
     {:noreply, assign(socket, :show_new_migration, false)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("update_migration_field", %{"field" => field, "value" => value}, socket) do
     new_migration = Map.put(socket.assigns.new_migration, String.to_atom(field), value)
     {:noreply, assign(socket, :new_migration, new_migration)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_migration", _params, socket) do
     migration = socket.assigns.new_migration
 
@@ -108,6 +114,7 @@ defmodule PrismaticWeb.MigrationLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_migration", %{"id" => migration_id}, socket) do
     # Mock canceling a migration
     cancel_migration(migration_id)
@@ -119,6 +126,7 @@ defmodule PrismaticWeb.MigrationLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("rollback_migration", %{"id" => migration_id}, socket) do
     # Mock rolling back a migration
     rollback_migration(migration_id)
@@ -130,6 +138,7 @@ defmodule PrismaticWeb.MigrationLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     case assigns.view do
       :show -> render_show(assigns)

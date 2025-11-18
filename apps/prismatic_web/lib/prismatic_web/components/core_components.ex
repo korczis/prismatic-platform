@@ -48,6 +48,7 @@ defmodule PrismaticWeb.CoreComponents do
 
   slot :inner_block, doc: "the optional inner block that renders the flash message"
 
+  @spec flash(term()) :: term()
   def flash(assigns) do
     assigns = assign_new(assigns, :id, fn -> "flash-#{assigns.kind}" end)
 
@@ -94,6 +95,7 @@ defmodule PrismaticWeb.CoreComponents do
   attr :variant, :string, values: ~w(primary)
   slot :inner_block, required: true
 
+  @spec button(term()) :: term()
   def button(%{rest: rest} = assigns) do
     variants = %{"primary" => "btn-primary", nil => "btn-primary btn-soft"}
 
@@ -167,6 +169,7 @@ defmodule PrismaticWeb.CoreComponents do
   attr :rest, :global, include: ~w(accept autocomplete capture cols disabled form list max maxlength min minlength
                 multiple pattern placeholder readonly required rows size step)
 
+  @spec input(term()) :: term()
   def input(%{field: %FormField{} = field} = assigns) do
     errors = if Phoenix.Component.used_input?(field), do: field.errors, else: []
 
@@ -178,6 +181,7 @@ defmodule PrismaticWeb.CoreComponents do
     |> input()
   end
 
+  @spec input(term()) :: term()
   def input(%{type: "checkbox"} = assigns) do
     assigns =
       assign_new(assigns, :checked, fn ->
@@ -206,6 +210,7 @@ defmodule PrismaticWeb.CoreComponents do
     """
   end
 
+  @spec input(term()) :: term()
   def input(%{type: "select"} = assigns) do
     ~H"""
     <div class="fieldset mb-2">
@@ -228,6 +233,7 @@ defmodule PrismaticWeb.CoreComponents do
     """
   end
 
+  @spec input(term()) :: term()
   def input(%{type: "textarea"} = assigns) do
     ~H"""
     <div class="fieldset mb-2">
@@ -250,6 +256,7 @@ defmodule PrismaticWeb.CoreComponents do
   end
 
   # All other inputs text, datetime-local, url, password, etc. are handled here...
+  @spec input(term()) :: term()
   def input(assigns) do
     ~H"""
     <div class="fieldset mb-2">
@@ -290,6 +297,7 @@ defmodule PrismaticWeb.CoreComponents do
   slot :subtitle
   slot :actions
 
+  @spec header(term()) :: term()
   def header(assigns) do
     ~H"""
     <header class={[@actions != [] && "flex items-center justify-between gap-6", "pb-4"]}>
@@ -331,6 +339,7 @@ defmodule PrismaticWeb.CoreComponents do
 
   slot :action, doc: "the slot for showing user actions in the last table column"
 
+  @spec table(term()) :: term()
   def table(assigns) do
     assigns =
       with %{rows: %Phoenix.LiveView.LiveStream{}} <- assigns do
@@ -383,6 +392,7 @@ defmodule PrismaticWeb.CoreComponents do
     attr :title, :string, required: true
   end
 
+  @spec list(term()) :: term()
   def list(assigns) do
     ~H"""
     <ul class="list">
@@ -417,12 +427,14 @@ defmodule PrismaticWeb.CoreComponents do
   attr :name, :string, required: true
   attr :class, :string, default: "size-4"
 
+  @spec icon(term()) :: term()
   def icon(%{name: "hero-" <> _} = assigns) do
     ~H"""
     <span class={[@name, @class]} />
     """
   end
 
+  @spec icon(term()) :: term()
   def icon(assigns) do
     ~H"""
     <span class={["hero-#{@name}", @class]} />
@@ -431,6 +443,7 @@ defmodule PrismaticWeb.CoreComponents do
 
   ## JS Commands
 
+  @spec show(term()) :: term()
   def show(js \\ %JS{}, selector) do
     JS.show(js,
       to: selector,
@@ -441,6 +454,7 @@ defmodule PrismaticWeb.CoreComponents do
     )
   end
 
+  @spec hide(term()) :: term()
   def hide(js \\ %JS{}, selector) do
     JS.hide(js,
       to: selector,
@@ -454,6 +468,7 @@ defmodule PrismaticWeb.CoreComponents do
   @doc """
   Translates an error message using gettext.
   """
+  @spec translate_error(term(), term()) :: term()
   def translate_error({msg, opts}) do
     # When using gettext, we typically pass the strings we want
     # to translate as a static argument:
@@ -475,6 +490,7 @@ defmodule PrismaticWeb.CoreComponents do
   @doc """
   Translates the errors for a field from a keyword list of errors.
   """
+  @spec translate_errors(term(), term()) :: term()
   def translate_errors(errors, field) when is_list(errors) do
     for {^field, {msg, opts}} <- errors, do: translate_error({msg, opts})
   end
@@ -493,6 +509,7 @@ defmodule PrismaticWeb.CoreComponents do
   attr :rest, :global
   slot :inner_block, required: true
 
+  @spec dynamic_tag(term()) :: term()
   def dynamic_tag(assigns) do
     # Note: Phoenix.HTML.Tag.content_tag/3 was removed in newer Phoenix versions
     # Current implementation uses Phoenix.Component semantic approach with data attributes
@@ -522,6 +539,7 @@ defmodule PrismaticWeb.CoreComponents do
   attr :value, :string, required: true, doc: "Main value to display"
   attr :class, :string, default: "", doc: "Additional CSS classes"
 
+  @spec stat_card(term()) :: term()
   def stat_card(assigns) do
     ~H"""
     <div class={[

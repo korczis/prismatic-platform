@@ -35,6 +35,7 @@ defmodule PrismaticWeb.SingularityLive do
     %{id: :analytics, name: "Analytics", icon: "chart-bar", description: "Pattern recognition"}
   ]
 
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time system events
@@ -89,6 +90,7 @@ defmodule PrismaticWeb.SingularityLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("navigate_to_module", %{"module" => module_id}, socket) do
     case module_id do
       "kernel" -> {:noreply, push_navigate(socket, to: ~p"/kernel")}
@@ -103,6 +105,7 @@ defmodule PrismaticWeb.SingularityLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("initiate_singularity", _params, socket) do
     if socket.assigns.singularity_proximity >= 0.95 do
       # Singularity achieved!
@@ -120,6 +123,7 @@ defmodule PrismaticWeb.SingularityLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reset_consciousness", _params, socket) do
     socket =
       socket
@@ -240,6 +244,7 @@ defmodule PrismaticWeb.SingularityLive do
 
   defp format_percentage(_), do: "0.0%"
 
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white overflow-hidden relative">

@@ -138,6 +138,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
   """
   @spec update_collection(PromptCollection.t(), map(), String.t() | nil) ::
           {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
+  @spec update_collection(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_collection(%PromptCollection{} = collection, attrs, updated_by \\ nil) do
     attrs_with_user = Map.put(attrs, :updated_by, updated_by)
 
@@ -160,6 +161,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
   """
   @spec delete_collection(PromptCollection.t(), keyword()) ::
           {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
+  @spec delete_collection(term(), term()) :: :ok | {:error, term()}
   def delete_collection(%PromptCollection{} = collection, opts \\ []) do
     cascade = Keyword.get(opts, :cascade, false)
 
@@ -275,6 +277,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
   """
   @spec move_collection(PromptCollection.t(), String.t() | nil, integer()) ::
           {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
+  @spec move_collection(term(), term(), term()) :: term()
   def move_collection(%PromptCollection{} = collection, new_parent_id, new_sort_order \\ 0) do
     collection
     |> PromptCollection.move_changeset(new_parent_id, new_sort_order)
@@ -295,6 +298,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
   """
   @spec add_prompt_to_collection(PromptCollection.t(), Prompt.t()) ::
           {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
+  @spec add_prompt_to_collection(term(), term()) :: term()
   def add_prompt_to_collection(%PromptCollection{} = collection, %Prompt{} = prompt) do
     collection = Repo.preload(collection, :prompts)
 
@@ -323,6 +327,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
   """
   @spec remove_prompt_from_collection(PromptCollection.t(), Prompt.t()) ::
           {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
+  @spec remove_prompt_from_collection(term(), term()) :: term()
   def remove_prompt_from_collection(%PromptCollection{} = collection, %Prompt{} = prompt) do
     collection = Repo.preload(collection, :prompts)
 
@@ -488,6 +493,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
   """
   @spec bulk_add_prompts(PromptCollection.t(), [Prompt.t()]) ::
           {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
+  @spec bulk_add_prompts(term(), term()) :: term()
   def bulk_add_prompts(%PromptCollection{} = collection, prompts) when is_list(prompts) do
     collection = Repo.preload(collection, :prompts)
 
@@ -514,6 +520,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
   """
   @spec bulk_remove_prompts(PromptCollection.t(), [Prompt.t()]) ::
           {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
+  @spec bulk_remove_prompts(term(), term()) :: term()
   def bulk_remove_prompts(%PromptCollection{} = collection, prompts) when is_list(prompts) do
     collection = Repo.preload(collection, :prompts)
 

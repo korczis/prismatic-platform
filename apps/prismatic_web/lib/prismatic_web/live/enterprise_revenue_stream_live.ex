@@ -8,6 +8,7 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"stream_id" => stream_id}, _session, socket) do
     stream_data = get_revenue_stream_data(stream_id)
 
@@ -25,11 +26,13 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_stream_data", _params, socket) do
     %{stream_id: stream_id} = socket.assigns
 
@@ -42,11 +45,13 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("optimize_stream", %{"optimization_id" => optimization_id}, socket) do
     # Implement optimization action
     {:noreply, put_flash(socket, :info, "Optimization strategy initiated for #{optimization_id}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_stream_analysis", _params, socket) do
     # Implement export functionality
     {:noreply, put_flash(socket, :info, "Stream analysis export initiated")}
@@ -299,6 +304,7 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

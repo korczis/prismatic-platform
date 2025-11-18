@@ -246,6 +246,7 @@ defmodule Prismatic.MCP.Protocol do
   """
   @spec error_response(request_id(), atom() | integer(), error_message(), error_data()) ::
           error_response()
+  @spec error_response(term(), term(), term(), term()) :: term()
   def error_response(id, error_code_or_atom, message, data \\ nil) do
     code = error_code(error_code_or_atom)
 
@@ -287,6 +288,7 @@ defmodule Prismatic.MCP.Protocol do
   def error_code(:rate_limit_exceeded), do: @error_rate_limit_exceeded
   def error_code(:authentication_required), do: @error_authentication_required
   def error_code(:permission_denied), do: @error_permission_denied
+  @spec error_code(term()) :: term()
   def error_code(code) when is_integer(code), do: code
 
   # ============================================================================

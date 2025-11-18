@@ -682,6 +682,7 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
   - **Operational Status**: {{ operational_status }}
   """
 
+  @spec generate_all_european_providers() :: term()
   def generate_all_european_providers do
     IO.puts("🌍 Starting European OSINT Provider Generation...")
     IO.puts("Target: 27,000 providers across 27 EU countries")
@@ -707,6 +708,7 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
     providers
   end
 
+  @spec generate_country_providers(term(), term()) :: term()
   def generate_country_providers(country_key, country_data) do
     @provider_categories
     |> Enum.map(fn {category, category_data} ->
@@ -715,12 +717,14 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
     |> List.flatten()
   end
 
+  @spec generate_category_providers(term(), term(), term(), term()) :: term()
   def generate_category_providers(country_key, country_data, category, category_data) do
     Enum.map(1..category_data.count, fn index ->
       generate_single_provider(country_key, country_data, category, category_data, index)
     end)
   end
 
+  @spec generate_single_provider(term(), term(), term(), term(), term()) :: term()
   def generate_single_provider(country_key, country_data, category, category_data, index) do
     provider_id = "#{country_key}_#{category}_#{String.pad_leading(to_string(index), 3, "0")}"
 
@@ -1141,6 +1145,7 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
     |> String.replace("{{ operational_status }}", data.operational_status)
   end
 
+  @spec save_providers_to_files(term()) :: term()
   def save_providers_to_files(providers) do
     IO.puts("💾 Saving 27,000 providers to file system...")
 
@@ -1180,6 +1185,7 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
     IO.puts("📁 Directory structure: #{base_dir}")
   end
 
+  @spec generate_statistics(term()) :: term()
   def generate_statistics(providers) do
     %{
       total_providers: length(providers),

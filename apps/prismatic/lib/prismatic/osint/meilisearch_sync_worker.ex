@@ -98,6 +98,7 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   }
   ```
   """
+  @spec stats() :: term()
   def stats do
     GenServer.call(__MODULE__, :stats)
   end
@@ -107,6 +108,7 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
 
   Returns `{:ok, count}` where count is number of retried operations.
   """
+  @spec retry_failed_syncs() :: term()
   def retry_failed_syncs do
     GenServer.call(__MODULE__, :retry_failed_syncs, 30_000)
   end
@@ -121,6 +123,7 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
 
   **Warning**: This can take a long time for large datasets.
   """
+  @spec full_reindex() :: term()
   def full_reindex do
     GenServer.call(__MODULE__, :full_reindex, :infinity)
   end
@@ -315,6 +318,7 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   # Future implementation: Retry logic for Meilisearch operations with exponential backoff
   # Uses module attributes @max_retries (#{@max_retries}) and @retry_backoff_ms (#{@retry_backoff_ms}ms)
   @doc false
+  @spec retry_with_backoff(term(), term()) :: term()
   def retry_with_backoff(fun, attempt \\ 1) do
     case fun.() do
       {:ok, result} ->

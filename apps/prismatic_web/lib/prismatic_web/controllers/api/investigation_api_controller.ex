@@ -37,6 +37,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
   - `limit`: Maximum number of cases to return (default: 50)
   - `offset`: Pagination offset (default: 0)
   """
+  @spec list_cases(term(), term()) :: list()
   def list_cases(conn, params) do
     Logger.info("Listing investigation cases with params: #{inspect(params)}")
 
@@ -94,6 +95,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
   - `description`: Case description (optional)
   - `tags`: Array of tags (optional)
   """
+  @spec create_case(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_case(conn, params) do
     Logger.info("Creating investigation case with params: #{inspect(params)}")
 
@@ -149,6 +151,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
   @doc """
   Gets a specific investigation case by ID.
   """
+  @spec get_case(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_case(conn, %{"case_id" => case_id}) do
     Logger.info("Fetching investigation case: #{case_id}")
 
@@ -189,6 +192,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec update_case(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_case(conn, %{"case_id" => case_id} = params) do
     Logger.info("Updating investigation case: #{case_id}")
 
@@ -252,6 +256,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec archive_case(term(), term()) :: term()
   def archive_case(conn, %{"case_id" => case_id} = params) do
     Logger.info("Archiving investigation case: #{case_id}")
 
@@ -295,6 +300,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec get_case_state(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_case_state(conn, %{"case_id" => case_id}) do
     Logger.info("Fetching case state: #{case_id}")
 
@@ -334,6 +340,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec advance_phase(term(), term()) :: term()
   def advance_phase(conn, %{"case_id" => case_id} = params) do
     Logger.info("Advancing case phase: #{case_id}")
 
@@ -413,6 +420,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
 
   # Source Template Registry
 
+  @spec list_templates(term(), term()) :: list()
   def list_templates(conn, params) do
     Logger.info("Listing source templates")
 
@@ -434,6 +442,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     })
   end
 
+  @spec get_template(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_template(conn, %{"template_id" => template_id}) do
     Logger.info("Fetching source template: #{template_id}")
 
@@ -457,6 +466,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec probe_template(term(), term()) :: term()
   def probe_template(conn, %{"template_id" => template_id}) do
     Logger.info("Probing source template: #{template_id}")
 
@@ -484,6 +494,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
 
   # Case Source Management
 
+  @spec list_case_sources(term(), term()) :: list()
   def list_case_sources(conn, %{"case_id" => case_id}) do
     Logger.info("Listing sources for case: #{case_id}")
 
@@ -523,6 +534,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec attach_source(term(), term()) :: term()
   def attach_source(conn, %{"case_id" => case_id} = params) do
     Logger.info("Attaching source to case: #{case_id}")
 
@@ -589,6 +601,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec detach_source(term(), term(), term()) :: term()
   def detach_source(conn, %{"case_id" => case_id, "template_id" => template_id} = params) do
     Logger.info("Detaching source #{template_id} from case: #{case_id}")
 
@@ -645,6 +658,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec dry_run_source(term(), term(), term()) :: term()
   def dry_run_source(conn, %{"case_id" => case_id, "template_id" => template_id}) do
     Logger.info("Dry-run source #{template_id} for case: #{case_id}")
 
@@ -683,6 +697,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec validate_source_config(term(), term()) :: :ok | {:error, term()}
   def validate_source_config(conn, %{"case_id" => case_id} = params) do
     Logger.info("Validating source config for case: #{case_id}")
 
@@ -725,6 +740,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
 
   # Evidence Vault
 
+  @spec list_evidence(term(), term()) :: list()
   def list_evidence(conn, %{"case_id" => case_id}) do
     Logger.info("Listing evidence for case: #{case_id}")
 
@@ -770,6 +786,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec upload_evidence(term(), term()) :: term()
   def upload_evidence(conn, %{"case_id" => case_id} = params) do
     Logger.info("Uploading evidence to case: #{case_id}")
 
@@ -836,6 +853,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec get_evidence(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_evidence(conn, %{"case_id" => case_id, "evidence_id" => evidence_id}) do
     Logger.info("Fetching evidence #{evidence_id} from case: #{case_id}")
 
@@ -884,6 +902,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec delete_evidence(term(), term(), term()) :: :ok | {:error, term()}
   def delete_evidence(conn, %{"case_id" => case_id, "evidence_id" => evidence_id} = params) do
     Logger.info("Deleting evidence #{evidence_id} from case: #{case_id}")
 
@@ -939,6 +958,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec create_evidence_package(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_evidence_package(conn, %{"case_id" => case_id} = params) do
     Logger.info("Creating evidence package for case: #{case_id}")
 
@@ -999,6 +1019,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
 
   # Graph Data
 
+  @spec get_graph_data(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_graph_data(conn, %{"case_id" => case_id}) do
     Logger.info("Fetching graph data for case: #{case_id}")
 
@@ -1038,6 +1059,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec list_graph_nodes(term(), term()) :: list()
   def list_graph_nodes(conn, %{"case_id" => case_id} = params) do
     Logger.info("Listing graph nodes for case: #{case_id}")
 
@@ -1072,6 +1094,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec list_graph_edges(term(), term()) :: list()
   def list_graph_edges(conn, %{"case_id" => case_id} = params) do
     Logger.info("Listing graph edges for case: #{case_id}")
 
@@ -1106,6 +1129,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec analyze_graph(term(), term()) :: term()
   def analyze_graph(conn, %{"case_id" => case_id}) do
     Logger.info("Analyzing graph for case: #{case_id}")
 
@@ -1136,6 +1160,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
 
   # Legal Workflow
 
+  @spec get_legal_status(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_legal_status(conn, %{"case_id" => case_id}) do
     Logger.info("Fetching legal status for case: #{case_id}")
 
@@ -1179,6 +1204,7 @@ defmodule PrismaticWeb.Api.InvestigationApiController do
     end
   end
 
+  @spec request_legal_signoff(term(), term()) :: term()
   def request_legal_signoff(conn, %{"case_id" => case_id} = params) do
     Logger.info("Requesting legal signoff for case: #{case_id}")
 

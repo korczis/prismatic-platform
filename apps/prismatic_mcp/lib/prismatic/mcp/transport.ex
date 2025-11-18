@@ -76,6 +76,7 @@ defmodule Prismatic.MCP.Transport do
   end
 
   @impl true
+  @spec handle_continue(term(), term()) :: term()
   def handle_continue(:connect, state) do
     {:noreply, connect(state)}
   end

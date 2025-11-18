@@ -117,6 +117,7 @@ defmodule Prismatic.Scoring do
     clamp(score, 0.0, 100.0)
   end
 
+  @spec task_success(term()) :: term()
   def task_success(timeline) do
     task_success(Map.put(timeline, :attempt, 1))
   end

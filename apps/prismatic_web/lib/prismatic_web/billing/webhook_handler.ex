@@ -32,6 +32,7 @@ defmodule PrismaticWeb.Billing.WebhookHandler do
     end
   end
 
+  @spec handle_event(term()) :: term()
   def handle_event(_event) do
     {:error, :invalid_event_format}
   end

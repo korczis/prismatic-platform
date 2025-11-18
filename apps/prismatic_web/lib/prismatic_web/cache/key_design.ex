@@ -96,6 +96,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
       KeyDesign.user_profile_key("user_123")
       # => "user:profile:user_123"
   """
+  @spec user_profile_key(term()) :: term()
   def user_profile_key(user_id) when is_binary(user_id) do
     "user:profile:#{user_id}"
   end
@@ -107,6 +108,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
 
   TTL: 30 minutes (warm data)
   """
+  @spec user_settings_key(term()) :: term()
   def user_settings_key(user_id) when is_binary(user_id) do
     "user:settings:#{user_id}"
   end
@@ -118,6 +120,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
 
   TTL: 5 minutes (hot data - real-time presence)
   """
+  @spec user_session_key(term()) :: term()
   def user_session_key(session_id) when is_binary(session_id) do
     "session:active:#{session_id}"
   end
@@ -136,6 +139,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
       KeyDesign.investigation_report_key("inv_456")
       # => "investigation:report:inv_456"
   """
+  @spec investigation_report_key(term()) :: term()
   def investigation_report_key(investigation_id) when is_binary(investigation_id) do
     "investigation:report:#{investigation_id}"
   end
@@ -147,6 +151,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
 
   TTL: 30 minutes (warm data - dashboard displays)
   """
+  @spec investigation_summary_key(term()) :: term()
   def investigation_summary_key(investigation_id) when is_binary(investigation_id) do
     "investigation:summary:#{investigation_id}"
   end
@@ -163,6 +168,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
       KeyDesign.investigation_list_key(user_id: "user_123", page: 1)
       # => "investigation:list:user_123:page:1"
   """
+  @spec investigation_list_key(term(), term()) :: term()
   def investigation_list_key(user_id: user_id, page: page) do
     "investigation:list:#{user_id}:page:#{page}"
   end
@@ -176,6 +182,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
 
   TTL: 24 hours (frozen data - rarely changes)
   """
+  @spec osint_source_key(term()) :: term()
   def osint_source_key(source_id) when is_binary(source_id) do
     "osint:source:#{source_id}:metadata"
   end
@@ -187,6 +194,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
 
   TTL: 30 minutes (warm data)
   """
+  @spec osint_search_key(term()) :: term()
   def osint_search_key(query_hash) when is_binary(query_hash) do
     "osint:search:#{query_hash}"
   end
@@ -200,6 +208,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
 
   TTL: 2 hours (cold data)
   """
+  @spec billing_subscription_key(term()) :: term()
   def billing_subscription_key(user_id) when is_binary(user_id) do
     "billing:subscription:#{user_id}"
   end
@@ -216,6 +225,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
       KeyDesign.generic_key("api_response", "github:123")
       # => "cache:api_response:github:123"
   """
+  @spec generic_key(term(), term()) :: term()
   def generic_key(namespace, identifier) when is_binary(namespace) and is_binary(identifier) do
     "cache:#{namespace}:#{identifier}"
   end
@@ -237,6 +247,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
       # Invalidate all investigations for a user
       KeyDesign.invalidate_namespace("investigation:list:user_123")
   """
+  @spec invalidate_namespace(term()) :: term()
   def invalidate_namespace(namespace_pattern) when is_binary(namespace_pattern) do
     pattern = "#{namespace_pattern}:*"
 
@@ -294,6 +305,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
 
       KeyDesign.invalidate_key("user:profile:123")
   """
+  @spec invalidate_key(term()) :: term()
   def invalidate_key(key) when is_binary(key) do
     Logger.debug("[KeyDesign] Invalidating key", key: key)
 
@@ -332,6 +344,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
         "user:session:abc"
       ])
   """
+  @spec invalidate_keys(term()) :: term()
   def invalidate_keys(keys) when is_list(keys) and keys != [] do
     Logger.info("[KeyDesign] Invalidating multiple keys", count: length(keys))
 
@@ -366,6 +379,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
     end
   end
 
+  @spec invalidate_keys(term()) :: term()
   def invalidate_keys([]) do
     Logger.debug("[KeyDesign] Empty key list - nothing to invalidate")
     {:ok, 0}
@@ -379,6 +393,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
       KeyDesign.composite_key(["investigation", "user:123", "status:active"])
       # => "investigation:user:123:status:active"
   """
+  @spec composite_key(term()) :: term()
   def composite_key(parts) when is_list(parts) do
     Enum.join(parts, ":")
   end
@@ -394,6 +409,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
       KeyDesign.extract_namespace("investigation:report:456")
       # => "investigation"
   """
+  @spec extract_namespace(term()) :: term()
   def extract_namespace(key) when is_binary(key) do
     key
     |> String.split(":", parts: 2)
@@ -427,6 +443,7 @@ defmodule PrismaticWeb.Cache.KeyDesign do
       KeyDesign.versioned_key("user:profile:123", version: 2)
       # => "v2:user:profile:123"
   """
+  @spec versioned_key(term(), term()) :: term()
   def versioned_key(key, version: version) when is_binary(key) and is_integer(version) do
     "v#{version}:#{key}"
   end

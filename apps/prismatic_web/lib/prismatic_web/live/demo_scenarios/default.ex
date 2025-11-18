@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Live.DemoScenarios.Default do
     - {:ok, %{timeline: [...], scores: [...]}} on success
     - {:error, reason} on failure
   """
+  @spec execute() :: term()
   def execute do
     # Clean up any existing demo data
     cleanup_demo_data()
@@ -74,6 +75,7 @@ defmodule PrismaticWeb.Live.DemoScenarios.Default do
   @doc """
   Clean up demo data from previous runs.
   """
+  @spec cleanup_demo_data() :: term()
   def cleanup_demo_data do
     # Note: This is a simplified cleanup
     # In production, would query and remove by client="one_click_demo"

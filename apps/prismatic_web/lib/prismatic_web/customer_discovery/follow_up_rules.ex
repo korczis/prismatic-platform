@@ -234,11 +234,13 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpRules do
   @spec calculate_scheduled_time(DateTime.t(), map(), Prospect.t() | nil) :: DateTime.t()
   def calculate_scheduled_time(base_time, step, prospect \\ nil)
 
+  @spec calculate_scheduled_time(term(), term(), term()) :: term()
   def calculate_scheduled_time(base_time, %{delay_hours: hours}, prospect) do
     scheduled_time = DateTime.add(base_time, hours * 3600, :second)
     adjust_to_business_hours(scheduled_time, prospect)
   end
 
+  @spec calculate_scheduled_time(term(), term(), term()) :: term()
   def calculate_scheduled_time(base_time, %{delay_days: days}, prospect) do
     scheduled_time = DateTime.add(base_time, days * 24 * 3600, :second)
     adjusted_time = adjust_to_business_hours(scheduled_time, prospect)

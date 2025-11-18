@@ -33,6 +33,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
   @doc """
   Start a comprehensive search for a company by name.
   """
+  @spec search_company(term(), term()) :: term()
   def search_company(company_name, opts \\ []) do
     config = %{
       search_query: company_name,
@@ -48,6 +49,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
   @doc """
   Get current search progress.
   """
+  @spec get_progress(term()) :: {:ok, term()} | {:error, term()}
   def get_progress(company_name) do
     GenServer.call(via_tuple(company_name), :get_progress)
   end
@@ -55,6 +57,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
   @doc """
   Get all discovered companies.
   """
+  @spec get_companies(term()) :: {:ok, term()} | {:error, term()}
   def get_companies(company_name) do
     GenServer.call(via_tuple(company_name), :get_companies)
   end
@@ -62,6 +65,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
   @doc """
   Pause the current search.
   """
+  @spec pause_search(term()) :: term()
   def pause_search(company_name) do
     GenServer.call(via_tuple(company_name), :pause)
   end
@@ -69,6 +73,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
   @doc """
   Resume a paused search.
   """
+  @spec resume_search(term()) :: term()
   def resume_search(company_name) do
     GenServer.call(via_tuple(company_name), :resume)
   end

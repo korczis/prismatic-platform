@@ -48,6 +48,7 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporter do
       iex> PrometheusExporter.export(include_help: false)
       "prismatic_storage_memory_total 45678901\\n..."
   """
+  @spec export(term()) :: term()
   def export(opts \\ []) do
     timestamp = Keyword.get(opts, :timestamp, System.system_time(:millisecond))
     include_help = Keyword.get(opts, :include_help, true)
@@ -65,6 +66,7 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporter do
 
   Returns a structured map of metrics categorized by type.
   """
+  @spec collect_all_metrics() :: term()
   def collect_all_metrics do
     %{
       vm: collect_vm_metrics(),
@@ -262,6 +264,7 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporter do
       iex> PrometheusExporter.content_type()
       "text/plain; version=0.0.4; charset=utf-8"
   """
+  @spec content_type() :: term()
   def content_type do
     "text/plain; version=0.0.4; charset=utf-8"
   end
@@ -276,6 +279,7 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporter do
       iex> PrometheusExporter.validate(metrics_text)
       {:ok, metrics_text}
   """
+  @spec validate(term()) :: term()
   def validate(metrics_text) when is_binary(metrics_text) do
     lines = String.split(metrics_text, "\n", trim: true)
 

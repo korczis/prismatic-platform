@@ -51,6 +51,7 @@ defmodule Prismatic.OSINT.CzechLegal.CommercialRegisterResult do
   @doc """
   Changeset for creating commercial register result.
   """
+  @spec changeset(term()) :: term()
   def changeset(result \\ %__MODULE__{}, attrs) do
     result
     |> cast(attrs, [

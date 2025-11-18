@@ -71,6 +71,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseEntity do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(entity, attrs) do
     entity
     |> cast(attrs, [
@@ -113,10 +114,12 @@ defmodule PrismaticWeb.Schemas.EnterpriseEntity do
     |> unique_constraint(:tax_id)
   end
 
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     changeset(%__MODULE__{}, attrs)
   end
 
+  @spec update_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_changeset(entity, attrs) do
     changeset(entity, attrs)
   end

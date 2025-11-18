@@ -28,6 +28,7 @@ defmodule PrismaticWeb.Billing.PaymentEvent do
     timestamps()
   end
 
+  @spec changeset(term(), term()) :: term()
   def changeset(payment_event, attrs) do
     payment_event
     |> cast(attrs, [

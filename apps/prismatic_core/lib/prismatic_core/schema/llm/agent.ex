@@ -208,6 +208,7 @@ defmodule PrismaticCore.Schema.LLM.Agent do
     }
   end
 
+  @spec default_memory_policy(term()) :: term()
   def default_memory_policy(:anthropic) do
     %{
       type: :long,
@@ -216,6 +217,7 @@ defmodule PrismaticCore.Schema.LLM.Agent do
     }
   end
 
+  @spec default_memory_policy(term()) :: term()
   def default_memory_policy(:ollama) do
     %{
       type: :short,
@@ -224,6 +226,7 @@ defmodule PrismaticCore.Schema.LLM.Agent do
     }
   end
 
+  @spec default_memory_policy(term()) :: term()
   def default_memory_policy(:lmstudio) do
     %{
       type: :short,
@@ -255,6 +258,7 @@ defmodule PrismaticCore.Schema.LLM.Agent do
     }
   end
 
+  @spec default_provider_config(term()) :: term()
   def default_provider_config(:anthropic) do
     %{
       temperature: 0.7,
@@ -263,6 +267,7 @@ defmodule PrismaticCore.Schema.LLM.Agent do
     }
   end
 
+  @spec default_provider_config(term()) :: term()
   def default_provider_config(:ollama) do
     %{
       temperature: 0.7,
@@ -272,6 +277,7 @@ defmodule PrismaticCore.Schema.LLM.Agent do
     }
   end
 
+  @spec default_provider_config(term()) :: term()
   def default_provider_config(:lmstudio) do
     %{
       temperature: 0.7,

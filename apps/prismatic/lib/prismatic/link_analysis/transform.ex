@@ -213,6 +213,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
   """
   @spec expand_slice(Types.graph(), list(Types.node_id()), keyword()) ::
           {:ok, Types.graph()} | {:error, term()}
+  @spec expand_slice(term(), term(), term()) :: term()
   def expand_slice(graph, node_ids, options \\ []) do
     edge_strategy = Keyword.get(options, :include_edges, :connecting)
     depth = Keyword.get(options, :depth, 0)
@@ -351,6 +352,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
   """
   @spec find_paths(Types.graph(), Types.node_id(), Types.node_id(), keyword()) ::
           {:ok, list(Types.path())} | {:error, term()}
+  @spec find_paths(term(), term(), term(), term()) :: term() | nil
   def find_paths(graph, source, target, options \\ []) do
     algorithm = Keyword.get(options, :algorithm, :shortest)
     max_depth = Keyword.get(options, :max_depth, 10)
@@ -776,6 +778,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
   """
   @spec calculate_centrality(Types.graph(), atom()) ::
           {:ok, %{Types.node_id() => float()}} | {:error, term()}
+  @spec calculate_centrality(term(), term()) :: term()
   def calculate_centrality(graph, metric \\ :degree) do
     Logger.info("Calculating #{metric} centrality for #{map_size(graph.nodes)} nodes")
 
@@ -977,6 +980,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
   """
   @spec detect_communities(Types.graph(), atom(), keyword()) ::
           {:ok, list(list(Types.node_id()))} | {:error, term()}
+  @spec detect_communities(term(), term()) :: term()
   def detect_communities(graph, algorithm \\ :label_propagation, options \\ []) do
     max_iterations = Keyword.get(options, :max_iterations, 100)
     min_community_size = Keyword.get(options, :min_community_size, 2)

@@ -3,6 +3,7 @@ defmodule PrismaticWeb.AnalyticsLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Process.send_after(self(), :update_analytics, 1000)
@@ -19,6 +20,7 @@ defmodule PrismaticWeb.AnalyticsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     # Get live_action from socket assigns (set by router)
     {analytics_type, page_title} =
@@ -69,6 +71,7 @@ defmodule PrismaticWeb.AnalyticsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_time_range", %{"time_range" => time_range}, socket) do
     {:noreply,
      socket
@@ -78,6 +81,7 @@ defmodule PrismaticWeb.AnalyticsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     {:noreply,
      socket
@@ -293,6 +297,7 @@ defmodule PrismaticWeb.AnalyticsLive do
   defp format_number(num), do: to_string(num)
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

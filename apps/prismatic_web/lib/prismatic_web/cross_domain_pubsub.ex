@@ -143,6 +143,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
       CrossDomainPubSub.subscribe_domains([:osint], event_types: [:threat_detected, :breach_detected])
 
   """
+  @spec subscribe_domains(term(), term()) :: term()
   def subscribe_domains(domains, opts \\ []) do
     GenServer.call(__MODULE__, {:subscribe_domains, self(), domains, opts})
   end
@@ -306,6 +307,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
   """
   @spec analyze_correlations(list() | :all, integer(), keyword()) ::
           {:ok, list()} | {:error, term()}
+  @spec analyze_correlations(term(), term(), term()) :: term()
   def analyze_correlations(domains, time_window_seconds, opts \\ []) do
     GenServer.call(__MODULE__, {:analyze_correlations, domains, time_window_seconds, opts})
   end
@@ -332,6 +334,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
 
   ## GenServer Implementation
 
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end

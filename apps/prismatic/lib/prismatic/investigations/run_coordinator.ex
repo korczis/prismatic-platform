@@ -238,6 +238,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
   end
 
   @impl true
+  @spec handle_continue(term(), term()) :: term()
   def handle_continue(:initialize_run, state) do
     Logger.info("Initializing run: #{state.run_id}")
 
@@ -651,6 +652,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(reason, state) do
     Logger.info("RunCoordinator terminating for run #{state.run_id}: #{inspect(reason)}")
 
@@ -661,12 +663,14 @@ defmodule Prismatic.Investigations.RunCoordinator do
   end
 
   @impl true
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.0.0", state, _extra) do
     # No changes needed for version 1.0.0
     {:ok, state}
   end
 
   @impl true
+  @spec code_change(term(), term(), term()) :: term()
   def code_change(old_vsn, state, _extra) do
     Logger.info("Hot-swapping RunCoordinator from version #{old_vsn}")
 

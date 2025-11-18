@@ -60,6 +60,7 @@ defmodule Mix.Tasks.Quality.GuardFunctions do
   @shortdoc "Detect function calls in guards"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     count_only = "--count-only" in args
 

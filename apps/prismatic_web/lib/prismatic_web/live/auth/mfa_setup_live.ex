@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
   alias PrismaticWeb.Accounts.User
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     user = socket.assigns.current_user
 
@@ -31,6 +32,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_setup", _params, socket) do
     secret = MFA.generate_secret()
 
@@ -49,6 +51,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("verify_code", %{"code" => code}, socket) do
     user = socket.assigns.user
     secret = socket.assigns.secret
@@ -86,6 +89,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("disable_mfa", _params, socket) do
     user = socket.assigns.user
 
@@ -109,6 +113,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("regenerate_backup_codes", _params, socket) do
     user = socket.assigns.user
 
@@ -131,6 +136,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("download_backup_codes", _params, socket) do
     codes = socket.assigns.backup_codes
 
@@ -165,6 +171,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_user={@current_user}>

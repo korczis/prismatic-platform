@@ -35,6 +35,7 @@ defmodule PrismaticWeb.Intelligence.Aggregator do
   @doc """
   Scans all intelligence assets and returns structured metadata.
   """
+  @spec scan_all(term()) :: term()
   def scan_all(opts \\ []) do
     broadcast_progress = Keyword.get(opts, :broadcast, false)
 
@@ -70,6 +71,7 @@ defmodule PrismaticWeb.Intelligence.Aggregator do
   @doc """
   Discovers all files in the .claude directory tree.
   """
+  @spec discover_files() :: term()
   def discover_files do
     files =
       "#{@claude_root}/**/*"
@@ -86,6 +88,7 @@ defmodule PrismaticWeb.Intelligence.Aggregator do
   @doc """
   Categorizes files by type and directory structure.
   """
+  @spec categorize_files(term()) :: term()
   def categorize_files(files) do
     categories = %{
       agents: [],
@@ -113,6 +116,7 @@ defmodule PrismaticWeb.Intelligence.Aggregator do
   @doc """
   Enriches file metadata with content analysis.
   """
+  @spec enrich_metadata(term(), term()) :: term()
   def enrich_metadata(categorized, broadcast_progress \\ false) do
     total_files = categorized |> Map.values() |> List.flatten() |> length()
 

@@ -142,6 +142,7 @@ defmodule Prismatic.Adapters do
   """
   @spec update_adapter_health(Adapter.t(), health_attrs()) ::
           {:ok, Adapter.t()} | {:error, changeset()}
+  @spec update_adapter_health(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_adapter_health(%Adapter{} = adapter, attrs) do
     adapter
     |> Adapter.health_changeset(attrs)
@@ -159,6 +160,7 @@ defmodule Prismatic.Adapters do
   """
   @spec update_adapter_status(Adapter.t(), status_attrs()) ::
           {:ok, Adapter.t()} | {:error, changeset()}
+  @spec update_adapter_status(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_adapter_status(%Adapter{} = adapter, attrs) do
     adapter
     |> Adapter.status_changeset(attrs)

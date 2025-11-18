@@ -63,6 +63,7 @@ defmodule PrismaticWeb.InvestigationsController do
     end
   end
 
+  @spec create(term(), term()) :: term()
   def create(conn, _params) do
     conn
     |> put_status(:bad_request)

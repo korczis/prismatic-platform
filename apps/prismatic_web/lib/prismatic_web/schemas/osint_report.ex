@@ -48,6 +48,7 @@ defmodule PrismaticWeb.Schemas.OsintReport do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(report, attrs) do
     report
     |> cast(attrs, [
@@ -84,10 +85,12 @@ defmodule PrismaticWeb.Schemas.OsintReport do
     |> unique_constraint(:analysis_id)
   end
 
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     changeset(%__MODULE__{}, attrs)
   end
 
+  @spec update_progress_changeset(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_progress_changeset(report, progress, data \\ %{}) do
     attrs = %{
       progress: progress,
@@ -109,6 +112,7 @@ defmodule PrismaticWeb.Schemas.OsintReport do
 
   defp maybe_set_completion_time(attrs, _progress), do: attrs
 
+  @spec start_investigation_changeset(term()) :: {:ok, pid()} | {:error, term()}
   def start_investigation_changeset(report) do
     changeset(report, %{
       status: "running",
@@ -116,6 +120,7 @@ defmodule PrismaticWeb.Schemas.OsintReport do
     })
   end
 
+  @spec complete_investigation_changeset(term(), term()) :: term()
   def complete_investigation_changeset(report, final_data) do
     duration =
       if report.started_at do
@@ -135,6 +140,7 @@ defmodule PrismaticWeb.Schemas.OsintReport do
     changeset(report, attrs)
   end
 
+  @spec fail_investigation_changeset(term(), term()) :: term()
   def fail_investigation_changeset(report, error_reason) do
     changeset(report, %{
       status: "failed",

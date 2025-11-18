@@ -18,6 +18,7 @@ defmodule Prismatic.Crawler.IdnerClient do
 
   Returns {:ok, article_urls} or {:error, reason}
   """
+  @spec fetch_article_links() :: {:ok, term()} | {:error, term()}
   def fetch_article_links do
     Logger.info("[IdnerClient] Fetching article links from homepage")
 
@@ -42,6 +43,7 @@ defmodule Prismatic.Crawler.IdnerClient do
 
   Returns {:ok, %{article: article_data, places: [place_data]}} or {:error, reason}
   """
+  @spec fetch_article(term()) :: {:ok, term()} | {:error, term()}
   def fetch_article(url) do
     Logger.info("[IdnerClient] Fetching article: #{url}")
 
@@ -70,6 +72,7 @@ defmodule Prismatic.Crawler.IdnerClient do
 
   Returns {:ok, stats} with crawl statistics.
   """
+  @spec crawl_articles(term(), term()) :: term()
   def crawl_articles(article_urls, delay_ms \\ 2000) do
     stats = %{
       total: length(article_urls),
@@ -335,6 +338,7 @@ defmodule Prismatic.Crawler.IdnerClient do
       {:ok, articles} = IdnerClient.fetch_articles_page(1)
       {:ok, articles} = IdnerClient.fetch_articles_page(2)
   """
+  @spec fetch_articles_page(term()) :: {:ok, term()} | {:error, term()}
   def fetch_articles_page(page_num) when is_integer(page_num) and page_num > 0 do
     Logger.info("[IdnerClient] Fetching articles page #{page_num}")
 
@@ -388,6 +392,7 @@ defmodule Prismatic.Crawler.IdnerClient do
       {:ok, since, _offset} = DateTime.from_iso8601("2025-11-01T00:00:00Z")
       {:ok, articles} = IdnerClient.fetch_articles_since(since)
   """
+  @spec fetch_articles_since(term()) :: {:ok, term()} | {:error, term()}
   def fetch_articles_since(%DateTime{} = since) do
     Logger.info(
       "[IdnerClient] Fetching articles since #{Calendar.strftime(since, "%Y-%m-%d %H:%M:%S")}"
@@ -481,6 +486,7 @@ defmodule Prismatic.Crawler.IdnerClient do
       {:ok, articles} = IdnerClient.fetch_category_articles("politika")
       {:ok, articles} = IdnerClient.fetch_category_articles("ekonomika")
   """
+  @spec fetch_category_articles(term()) :: {:ok, term()} | {:error, term()}
   def fetch_category_articles(category) when is_binary(category) do
     Logger.info("[IdnerClient] Fetching articles for category: #{category}")
 

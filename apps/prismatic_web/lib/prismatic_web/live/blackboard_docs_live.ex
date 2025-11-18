@@ -18,6 +18,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "test_results")
@@ -40,17 +41,20 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     tab = Map.get(params, "tab", "overview")
     {:noreply, assign(socket, current_tab: tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, push_patch(socket, to: "/blackboard/docs?tab=#{tab}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_tests", %{"suite" => suite}, socket) do
     Task.start(fn -> run_test_suite(suite) end)
 
@@ -63,6 +67,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("generate_docs", _params, socket) do
     Task.start(fn -> generate_documentation() end)
 
@@ -70,6 +75,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_benchmarks", _params, socket) do
     Task.start(fn -> run_performance_benchmarks() end)
 
@@ -110,6 +116,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

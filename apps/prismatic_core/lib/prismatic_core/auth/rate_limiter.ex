@@ -154,6 +154,7 @@ defmodule PrismaticCore.Auth.RateLimiter do
   """
   @spec check_rate_limit(String.t(), String.t(), keyword()) ::
     :ok | {:error, :rate_limited, non_neg_integer()} | {:error, :disabled}
+  @spec check_rate_limit(term(), term(), term()) :: term()
   def check_rate_limit(identifier, category, opts \\ []) do
     # Check if rate limiting is enabled via feature flags
     unless FeatureFlags.enabled?(:rate_limiting) do
@@ -185,6 +186,7 @@ defmodule PrismaticCore.Auth.RateLimiter do
   """
   @spec get_rate_limit_status(String.t(), String.t()) ::
     {:ok, map()} | {:error, :disabled}
+  @spec get_rate_limit_status(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_rate_limit_status(identifier, category, opts \\ []) do
     unless FeatureFlags.enabled?(:rate_limiting) do
       {:error, :disabled}
@@ -433,6 +435,7 @@ defmodule PrismaticCore.Auth.RateLimiter do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(reason, state) do
     Logger.info("RateLimiter terminating: #{inspect(reason)}")
 
@@ -449,6 +452,7 @@ defmodule PrismaticCore.Auth.RateLimiter do
   end
 
   @impl true
+  @spec code_change(term(), term(), term()) :: term()
   def code_change(old_vsn, state, extra) do
     Logger.info("RateLimiter code change from #{old_vsn} to #{@vsn}, extra: #{inspect(extra)}")
 

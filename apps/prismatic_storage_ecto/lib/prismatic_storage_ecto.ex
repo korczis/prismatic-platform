@@ -301,6 +301,7 @@ defmodule PrismaticStorageEcto do
     String.downcase(key)
   end
 
+  @spec normalize_key(term()) :: term()
   def normalize_key(key) do
     key |> to_string() |> String.downcase()
   end
@@ -359,6 +360,7 @@ defmodule PrismaticStorageEcto do
   @spec query(t(), term(), opts()) :: {:ok, [term()]} | {:error, term()}
   def query(adapter, query_spec, opts \\ [])
 
+  @spec query(term(), term(), term(), term()) :: term()
   def query(%__MODULE__{repo: repo, config: config} = adapter, :all, opts) do
     timeout = Keyword.get(opts, :timeout, config.timeout)
     limit = Keyword.get(opts, :limit, 1000)
@@ -417,6 +419,7 @@ defmodule PrismaticStorageEcto do
     end
   end
 
+  @spec query(term(), term(), term()) :: term()
   def query(_adapter, _query_spec, _opts) do
     {:error, :unsupported_query}
   end
@@ -447,6 +450,7 @@ defmodule PrismaticStorageEcto do
       {:error, error}
   end
 
+  @spec count(term(), term(), term()) :: term()
   def count(%__MODULE__{} = adapter, {:filter, _conditions}) do
     # For simplicity, fall back to query and count results
     case query(adapter, {:filter, %{}}, []) do
@@ -672,14 +676,17 @@ defmodule PrismaticStorageEcto do
     {:error, :no_active_transaction}
   end
 
+  @spec commit_transaction(term()) :: term()
   def commit_transaction(%__MODULE__{transaction_state: %{status: :committed}}) do
     {:error, :transaction_already_committed}
   end
 
+  @spec commit_transaction(term()) :: term()
   def commit_transaction(%__MODULE__{transaction_state: %{status: :rolled_back}}) do
     {:error, :transaction_already_rolled_back}
   end
 
+  @spec commit_transaction(term(), term()) :: term()
   def commit_transaction(%__MODULE__{transaction_state: %{status: :active, task: task}} = tx) do
     try do
       # Send commit signal to transaction task
@@ -730,14 +737,17 @@ defmodule PrismaticStorageEcto do
     {:error, :no_active_transaction}
   end
 
+  @spec rollback_transaction(term()) :: term()
   def rollback_transaction(%__MODULE__{transaction_state: %{status: :committed}}) do
     {:error, :transaction_already_committed}
   end
 
+  @spec rollback_transaction(term()) :: term()
   def rollback_transaction(%__MODULE__{transaction_state: %{status: :rolled_back}}) do
     {:error, :transaction_already_rolled_back}
   end
 
+  @spec rollback_transaction(term(), term()) :: term()
   def rollback_transaction(%__MODULE__{transaction_state: %{status: :active, task: task}} = tx) do
     try do
       # Send rollback signal to transaction task

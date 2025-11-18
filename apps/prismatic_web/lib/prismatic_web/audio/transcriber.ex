@@ -31,6 +31,7 @@ defmodule PrismaticWeb.Audio.Transcriber do
         duration: 2.5
       }
   """
+  @spec transcribe(term(), term()) :: term()
   def transcribe(audio_data, opts \\ []) do
     adapter = Keyword.get(opts, :adapter, OpenAIAdapter)
     language = Keyword.get(opts, :language)
@@ -57,6 +58,7 @@ defmodule PrismaticWeb.Audio.Transcriber do
   Returns `{:ok, task}` where task is a `Task.t()`.
   Use `Task.await(task)` to get the result.
   """
+  @spec transcribe_async(term(), term()) :: term()
   def transcribe_async(audio_data, opts \\ []) do
     task =
       Task.async(fn ->

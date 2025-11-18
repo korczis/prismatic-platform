@@ -82,6 +82,7 @@ defmodule Prismatic.DataSources.Connectors.EmailValidator do
   ]
 
   @impl true
+  @spec fetch(term(), term()) :: term()
   def fetch(target, config) do
     email = target["email"] || target["target"]
 
@@ -132,6 +133,7 @@ defmodule Prismatic.DataSources.Connectors.EmailValidator do
   end
 
   @impl true
+  @spec validate_config(term()) :: :ok | {:error, term()}
   def validate_config(config) do
     optional = ["check_smtp", "check_breaches", "timeout_ms", "hibp_api_key"]
 
@@ -147,6 +149,7 @@ defmodule Prismatic.DataSources.Connectors.EmailValidator do
   end
 
   @impl true
+  @spec metadata() :: term()
   def metadata do
     %{
       name: "Email Validator & Intelligence",

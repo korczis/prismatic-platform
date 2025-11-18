@@ -68,6 +68,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       iex> create_prospect(%{name: "John Doe"})
       {:error, %Ecto.Changeset{}}
   """
+  @spec create_prospect(term()) :: {:ok, term()} | {:error, term()}
   def create_prospect(params) do
     params
     |> Prospect.create_changeset()
@@ -119,6 +120,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       iex> send_outreach("invalid_id", "template")
       {:error, :not_found}
   """
+  @spec send_outreach(term(), term()) :: term()
   def send_outreach(prospect_id, template_id) do
     Logger.info("Starting outreach send",
       prospect_id: prospect_id,
@@ -267,6 +269,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       iex> schedule_interview("prospect_id", %{scheduled_at: ~U[2025-11-10 14:00:00Z]})
       {:error, {:conflicts_found, [existing_events]}}
   """
+  @spec schedule_interview(term(), term()) :: term()
   def schedule_interview(prospect_id, params) do
     Logger.info("Scheduling interview with calendar integration",
       prospect_id: prospect_id,
@@ -414,6 +417,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       iex> mark_response("prospect_id", "negative")
       {:ok, %Prospect{}}  # Cancels all pending follow-ups
   """
+  @spec mark_response(term(), term()) :: term()
   def mark_response(prospect_id, response_type) do
     case Repo.get(Prospect, prospect_id) do
       nil ->
@@ -456,6 +460,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       iex> export_prospects([prospect1, prospect2], "csv")
       {:ok, "csv_content", "prospects.csv", "text/csv"}
   """
+  @spec export_prospects(term(), term()) :: term()
   def export_prospects(prospects, "csv") do
     header = "Name,Company,Email,LinkedIn,Segment,Status,Last Contact\n"
 
@@ -471,6 +476,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
     {:ok, content, filename, mime_type}
   end
 
+  @spec export_prospects(term(), term()) :: term()
   def export_prospects(prospects, "json") do
     content = Jason.encode!(prospects, pretty: true)
     filename = "prospects_#{Date.utc_today()}.json"
@@ -479,6 +485,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
     {:ok, content, filename, mime_type}
   end
 
+  @spec export_prospects(term(), term()) :: term()
   def export_prospects(_prospects, format) do
     {:error, "Unsupported format: #{format}"}
   end
@@ -503,6 +510,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       iex> list_prospects(segment: "law_enforcement", status: "new")
       [%Prospect{}, ...]
   """
+  @spec list_prospects(term()) :: list()
   def list_prospects(opts \\ []) do
     query =
       Prospect
@@ -530,6 +538,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       iex> get_prospect("invalid_uuid")
       {:error, :not_found}
   """
+  @spec get_prospect(term()) :: {:ok, term()} | {:error, term()}
   def get_prospect(id) do
     case Repo.get(Prospect, id) do
       nil -> {:error, :not_found}
@@ -554,6 +563,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       iex> update_prospect("prospect_id", %{email: "invalid"})
       {:error, %Ecto.Changeset{}}
   """
+  @spec update_prospect(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_prospect(id, params) do
     case Repo.get(Prospect, id) do
       nil ->
@@ -600,6 +610,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       iex> delete_prospect("invalid_id")
       {:error, :not_found}
   """
+  @spec delete_prospect(term(), term()) :: :ok | {:error, term()}
   def delete_prospect(id, opts \\ []) do
     case Repo.get(Prospect, id) do
       nil ->
@@ -645,6 +656,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
         ...
       }
   """
+  @spec get_statistics() :: {:ok, term()} | {:error, term()}
   def get_statistics do
     total_query = from(p in Prospect, where: is_nil(p.deleted_at), select: count(p.id))
 
@@ -700,6 +712,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       ["email_law_enforcement", "linkedin_law_enforcement"]
 
   """
+  @spec list_templates(term()) :: list()
   def list_templates(opts \\ []) do
     case Keyword.get(opts, :segment) do
       nil ->
@@ -731,6 +744,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       }
 
   """
+  @spec get_outreach_statistics() :: {:ok, term()} | {:error, term()}
   def get_outreach_statistics do
     # Count prospects by outreach template
     by_template_query =

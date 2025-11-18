@@ -263,6 +263,7 @@ defmodule Prismatic.Orchestration do
   """
   @spec export_report(report_id(), :markdown | :json) ::
           {:ok, String.t() | map()} | {:error, term()}
+  @spec export_report(term(), term()) :: term()
   def export_report(report_id, format) do
     SessionManager.export_report(report_id, format)
   end

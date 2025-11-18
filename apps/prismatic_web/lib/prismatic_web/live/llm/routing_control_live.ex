@@ -39,6 +39,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
   # LiveView Lifecycle
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to LLM routing events
@@ -78,11 +79,13 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
   # Event Handlers
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_prompt", %{"prompt" => prompt}, socket) do
     {:noreply, assign(socket, :prompt_text, prompt)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_strategy", %{"strategy" => strategy_str}, socket) do
     strategy = String.to_existing_atom(strategy_str)
 
@@ -95,6 +98,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_provider", %{"provider" => provider_str}, socket) do
     provider = String.to_existing_atom(provider_str)
 
@@ -107,6 +111,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_fallback", _params, socket) do
     current = socket.assigns.fallback_enabled
 
@@ -119,6 +124,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_fallback_providers", %{"providers" => provider_list}, socket) do
     providers = provider_list |> String.split(",") |> Enum.map(&String.to_existing_atom/1)
 
@@ -131,6 +137,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_routing", _params, socket) do
     %{
       prompt_text: prompt,
@@ -159,11 +166,13 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_trace", _params, socket) do
     {:noreply, assign(socket, :decision_trace, [])}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_context", _params, socket) do
     {:noreply, load_context_and_blackboard(socket)}
   end

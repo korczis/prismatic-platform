@@ -106,6 +106,7 @@ defmodule Mix.Tasks.Docs.Validate do
   @all_checks [:links, :format, :coverage, :assets, :freshness]
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _, _} =
       OptionParser.parse(args,

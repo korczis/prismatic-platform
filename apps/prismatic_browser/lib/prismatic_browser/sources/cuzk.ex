@@ -38,6 +38,7 @@ defmodule PrismaticBrowser.Sources.CUZK do
         dob: "1986-04-30"
       )
   """
+  @spec search_properties(term(), term()) :: term()
   def search_properties(session, opts) do
     start_time = System.monotonic_time(:millisecond)
 

@@ -216,6 +216,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseRisk do
   ]
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(risk, attrs) do
     risk
     |> cast(attrs, @required_fields ++ @optional_fields)
@@ -276,11 +277,13 @@ defmodule PrismaticWeb.Schemas.EnterpriseRisk do
     end
   end
 
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     changeset(%__MODULE__{}, attrs)
   end
 
   # Risk analytics queries
+  @spec risk_dashboard_query(term()) :: term()
   def risk_dashboard_query(entity_id) do
     from(r in __MODULE__,
       where: r.entity_id == ^entity_id,
@@ -295,6 +298,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseRisk do
     )
   end
 
+  @spec overdue_reviews_query(term()) :: term()
   def overdue_reviews_query(entity_id) do
     today = Date.utc_today()
 
@@ -307,6 +311,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseRisk do
     )
   end
 
+  @spec top_risks_query(term(), term()) :: term()
   def top_risks_query(entity_id, limit \\ 10) do
     from(r in __MODULE__,
       where:

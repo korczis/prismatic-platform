@@ -54,6 +54,7 @@ defmodule Prismatic.MCP.Capability do
       ...> })
       :ok
   """
+  @spec register(term(), term()) :: term()
   def register(instance_id, capability) do
     GenServer.call(__MODULE__, {:register, instance_id, capability})
   end
@@ -66,6 +67,7 @@ defmodule Prismatic.MCP.Capability do
       iex> Capability.get_instance_capabilities("instance-1")
       {:ok, [%{name: "tools", version: "1.0.0", ...}]}
   """
+  @spec get_instance_capabilities(term()) :: {:ok, term()} | {:error, term()}
   def get_instance_capabilities(instance_id) do
     case :ets.lookup(@table_name, instance_id) do
       [{^instance_id, capabilities}] -> {:ok, capabilities}
@@ -89,6 +91,7 @@ defmodule Prismatic.MCP.Capability do
       iex> Capability.find_instances("tools", features: ["execute", "list"])
       ["instance-1"]
   """
+  @spec find_instances(term(), term()) :: term() | nil
   def find_instances(capability_name, opts \\ []) do
     version_constraint = Keyword.get(opts, :version)
     required_features = Keyword.get(opts, :features, [])
@@ -117,6 +120,7 @@ defmodule Prismatic.MCP.Capability do
       iex> Capability.check_compatibility("instance-1", "instance-3")
       {:error, ["tools:version_mismatch"]}
   """
+  @spec check_compatibility(term(), term()) :: term()
   def check_compatibility(instance_id1, instance_id2) do
     GenServer.call(__MODULE__, {:check_compatibility, instance_id1, instance_id2})
   end
@@ -132,6 +136,7 @@ defmodule Prismatic.MCP.Capability do
         "instance-2" => [%{name: "resources", version: "2.0.0", ...}]
       }
   """
+  @spec list_all() :: list()
   def list_all do
     :ets.tab2list(@table_name)
     |> Enum.into(%{})
@@ -140,6 +145,7 @@ defmodule Prismatic.MCP.Capability do
   @doc """
   Unregister all capabilities for an instance.
   """
+  @spec unregister(term()) :: term()
   def unregister(instance_id) do
     GenServer.call(__MODULE__, {:unregister, instance_id})
   end

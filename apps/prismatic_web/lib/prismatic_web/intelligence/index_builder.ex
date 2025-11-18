@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
   Supports full-text search, categorical filtering, and cross-reference mapping.
   """
 
+  @spec build_index(term(), term()) :: term()
   def build_index(intelligence, format \\ :comprehensive) do
     %{
       metadata: build_metadata_index(intelligence),

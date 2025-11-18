@@ -71,6 +71,7 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethod do
   @doc """
   Changeset for creating a payment method.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(payment_method, attrs) do
     payment_method
     |> cast(attrs, [
@@ -114,6 +115,7 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethod do
   @doc """
   Marks payment method as default.
   """
+  @spec mark_default(term()) :: term()
   def mark_default(payment_method) do
     payment_method
     |> change()
@@ -123,6 +125,7 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethod do
   @doc """
   Marks payment method as inactive.
   """
+  @spec mark_inactive(term()) :: term()
   def mark_inactive(payment_method) do
     payment_method
     |> change()
@@ -132,6 +135,7 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethod do
   @doc """
   Marks payment method as verified.
   """
+  @spec mark_verified(term()) :: term()
   def mark_verified(payment_method) do
     payment_method
     |> change()
@@ -173,10 +177,12 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethod do
     "#{brand} •••• #{last4}"
   end
 
+  @spec display_name(term(), term()) :: term()
   def display_name(%__MODULE__{type: "bank_account", bank_name: bank}) when not is_nil(bank) do
     bank
   end
 
+  @spec display_name(term()) :: term()
   def display_name(%__MODULE__{type: type}) do
     type
     |> String.replace("_", " ")

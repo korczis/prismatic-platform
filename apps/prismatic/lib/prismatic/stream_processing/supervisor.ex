@@ -68,6 +68,7 @@ defmodule Prismatic.StreamProcessing.Supervisor do
         telemetry: false
       ])
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     Supervisor.start_link(__MODULE__, opts, name: name)
@@ -125,6 +126,7 @@ defmodule Prismatic.StreamProcessing.Supervisor do
         overall_status: :healthy
       }
   """
+  @spec health_check() :: term()
   def health_check do
     components = [
       {:event_producer, Prismatic.StreamProcessing.EventProducer},
@@ -174,6 +176,7 @@ defmodule Prismatic.StreamProcessing.Supervisor do
         circuit_breaker_state: :closed
       }
   """
+  @spec get_metrics() :: {:ok, term()} | {:error, term()}
   def get_metrics do
     %{
       events_processed: get_total_events_processed(),

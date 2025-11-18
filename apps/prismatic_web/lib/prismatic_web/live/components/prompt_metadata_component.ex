@@ -38,6 +38,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
   attr :available_tags, :list, default: [], doc: "Available tags for autocomplete"
   attr :target, :any, default: nil, doc: "LiveView target for events"
 
+  @spec prompt_metadata_component(term()) :: term()
   def prompt_metadata_component(assigns) do
     ~H"""
     <div class="space-y-6">

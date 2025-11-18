@@ -4,6 +4,7 @@ defmodule Prismatic.DemoAgent.Fast do
   Responds quickly with success to test basic functionality.
   """
 
+  @spec call(term(), term()) :: term()
   def call(input, opts \\ []) do
     # Simulate quick processing
     Process.sleep(Enum.random(20..100))
@@ -29,6 +30,7 @@ defmodule Prismatic.DemoAgent.Slow do
   Sometimes succeeds after longer processing, sometimes fails.
   """
 
+  @spec call(term(), term()) :: term()
   def call(input, opts \\ []) do
     # Simulate slow processing with variability
     processing_time = Enum.random(200..800)
@@ -66,6 +68,7 @@ defmodule Prismatic.DemoAgent.Timeout do
   Takes longer than typical timeout values.
   """
 
+  @spec call(term(), term()) :: term()
   def call(input, opts \\ []) do
     ttl_ms = Keyword.get(opts, :ttl_ms, 30_000)
     agent_id = Keyword.get(opts, :agent_id, "timeout-default")
@@ -93,6 +96,7 @@ defmodule Prismatic.DemoAgent.Variable do
   Used to test different performance characteristics.
   """
 
+  @spec call(term(), term()) :: term()
   def call(input, opts \\ []) do
     agent_id = Keyword.get(opts, :agent_id, "variable-default")
 

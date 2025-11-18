@@ -18,6 +18,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time updates
@@ -40,6 +41,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     tab = Map.get(params, "tab", "commands")
 
@@ -52,6 +54,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_commands", %{"filters" => filters}, socket) do
     socket =
       socket
@@ -61,6 +64,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("inspect_command", %{"command_id" => command_id}, socket) do
     case CommandBroker.get_command_with_audit(command_id) do
       {:ok, command_data} ->
@@ -73,11 +77,13 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("close_inspector", _params, socket) do
     socket = assign(socket, :selected_command, nil)
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("request_approval", %{"command_id" => command_id}, socket) do
     case CommandBroker.request_approval(command_id) do
       {:ok, _command} ->
@@ -97,6 +103,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   # PLAT-1285: Implement dry run trigger ✅
   # Triggers a dry run execution for the specified command
   # Uses CommandBroker to schedule and execute the dry run
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("dry_run", %{"command_id" => command_id}, socket) do
     Logger.info("Triggering dry run for command #{command_id}")
 
@@ -140,6 +147,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   # PLAT-1286: Implement file download ✅
   # Generates audit bundle and triggers file download to browser
   # Uses Phoenix LiveView push_event to trigger client-side download
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("download_bundle", %{"command_id" => command_id}, socket) do
     Logger.info("Generating audit bundle for command #{command_id}")
 
@@ -184,6 +192,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={assigns[:current_scope]}>

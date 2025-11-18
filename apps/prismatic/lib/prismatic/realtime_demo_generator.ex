@@ -19,10 +19,12 @@ defmodule Prismatic.RealtimeDemoGenerator do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @spec stop() :: term()
   def stop do
     GenServer.stop(__MODULE__)
   end
 
+  @spec generate_event() :: term()
   def generate_event do
     GenServer.cast(__MODULE__, :generate_event)
   end

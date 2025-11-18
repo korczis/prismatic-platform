@@ -284,6 +284,7 @@ defmodule Prismatic.Societies.Events do
   @spec parse_topic(String.t()) :: {:ok, map()} | {:error, :invalid_topic}
   def parse_topic("societies"), do: {:ok, %{global: true}}
 
+  @spec parse_topic(term()) :: term()
   def parse_topic("societies:" <> rest) do
     case String.split(rest, ":", parts: 2) do
       [society_id] ->

@@ -9,6 +9,7 @@ defmodule Prismatic.Performance.Patterns.TokenBucketRateLimiter do
 
   **Sleep-Based Rate Limiting** (Blocking):
   ```elixir
+  @spec rate_limited_request() :: term()
   def rate_limited_request do
     if rate_limit_exceeded?() do
       Process.sleep(rate_limit_delay_ms())  # Block process
@@ -25,6 +26,7 @@ defmodule Prismatic.Performance.Patterns.TokenBucketRateLimiter do
 
   **Token Bucket Pattern** (Non-Blocking):
   ```elixir
+  @spec rate_limited_request() :: term()
   def rate_limited_request do
     case RateLimiter.check_rate_limit(:api_client) do
       :allowed ->
@@ -108,6 +110,7 @@ defmodule Prismatic.Performance.Patterns.TokenBucketRateLimiter do
       defmodule ExternalAPIClient do
         alias Prismatic.Performance.Patterns.TokenBucketRateLimiter
 
+        @spec call_api(term()) :: term()
         def call_api(endpoint) do
           case TokenBucketRateLimiter.check_rate_limit(__MODULE__) do
             :allowed ->

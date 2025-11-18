@@ -10,6 +10,7 @@ defmodule PrismaticWeb.CzechLegalOsintLiveNew do
   alias PrismaticWeb.Contexts.CzechLegalIntelligence
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -24,6 +25,7 @@ defmodule PrismaticWeb.CzechLegalOsintLiveNew do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_investigation", params, socket) do
     investigation_type = socket.assigns.investigation_type
 
@@ -65,11 +67,13 @@ defmodule PrismaticWeb.CzechLegalOsintLiveNew do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_investigation_type", %{"type" => type}, socket) do
     {:noreply, assign(socket, :investigation_type, type)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_example", %{"example_id" => example_id}, socket) do
     example = Enum.find(socket.assigns.examples, fn ex -> ex.id == example_id end)
 
@@ -125,6 +129,7 @@ defmodule PrismaticWeb.CzechLegalOsintLiveNew do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6">

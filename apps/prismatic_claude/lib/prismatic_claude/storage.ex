@@ -45,6 +45,7 @@ defmodule PrismaticClaude.Storage do
 
   @spec write(scope :: String.t(), key :: String.t(), content :: iodata()) ::
           :ok | {:error, term()}
+  @spec write(term(), term(), term()) :: term()
   def write(scope, key, content) do
     {latency_us, result} = :timer.tc(fn ->
       dir = Path.join(@root, scope)

@@ -228,10 +228,12 @@ defmodule PrismaticWeb.Ops.Execution do
   @spec duration_ms(t()) :: integer() | nil
   def duration_ms(%__MODULE__{started_at: nil}), do: nil
 
+  @spec duration_ms(term(), term()) :: term()
   def duration_ms(%__MODULE__{started_at: started_at, completed_at: nil}) do
     DateTime.diff(DateTime.utc_now(), started_at, :millisecond)
   end
 
+  @spec duration_ms(term(), term()) :: term()
   def duration_ms(%__MODULE__{started_at: started_at, completed_at: completed_at}) do
     DateTime.diff(completed_at, started_at, :millisecond)
   end
@@ -242,6 +244,7 @@ defmodule PrismaticWeb.Ops.Execution do
   @spec latest_audit_event(t()) :: map() | nil
   def latest_audit_event(%__MODULE__{audit_trail: []}), do: nil
 
+  @spec latest_audit_event(term()) :: term()
   def latest_audit_event(%__MODULE__{audit_trail: audit_trail}) do
     List.last(audit_trail)
   end

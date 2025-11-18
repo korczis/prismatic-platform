@@ -90,6 +90,7 @@ defmodule Prismatic.Catch.Processing.OCR do
   """
   @spec extract_from_file(Path.t(), [extraction_option()]) ::
           {:ok, ocr_result()} | {:error, atom() | String.t()}
+  @spec extract_from_file(term(), term()) :: term()
   def extract_from_file(file_path, opts \\ []) when is_binary(file_path) do
     cond do
       not available?() ->
@@ -124,6 +125,7 @@ defmodule Prismatic.Catch.Processing.OCR do
   """
   @spec extract_from_binary(binary(), [extraction_option()]) ::
           {:ok, ocr_result()} | {:error, atom() | String.t()}
+  @spec extract_from_binary(term(), term()) :: term()
   def extract_from_binary(binary, opts \\ []) when is_binary(binary) do
     format = Keyword.get(opts, :format, :jpeg)
 

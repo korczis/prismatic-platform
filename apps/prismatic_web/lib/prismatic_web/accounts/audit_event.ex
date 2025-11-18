@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Accounts.AuditEvent do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(audit_event, attrs) do
     audit_event
     |> cast(attrs, [:action, :subject_type, :subject_id, :meta, :actor_id])

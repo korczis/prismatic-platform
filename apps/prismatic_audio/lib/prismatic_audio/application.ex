@@ -4,6 +4,7 @@ defmodule PrismaticAudio.Application do
   use Application
 
   @impl true
+  @spec start(term(), term()) :: term()
   def start(_type, _args) do
     # Store application start time for uptime tracking
     :application.set_env(:prismatic_audio, :started_at, System.monotonic_time(:millisecond))

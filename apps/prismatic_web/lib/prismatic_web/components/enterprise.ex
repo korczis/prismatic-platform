@@ -57,6 +57,7 @@ defmodule PrismaticWeb.Components.Enterprise do
 
   slot :inner_block, required: true
 
+  @spec enterprise_page_layout(term()) :: term()
   def enterprise_page_layout(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -249,6 +250,7 @@ defmodule PrismaticWeb.Components.Enterprise do
   slot :action, required: false
   slot :inner_block, required: false
 
+  @spec enterprise_card(term()) :: term()
   def enterprise_card(assigns) do
     ~H"""
     <div class={[
@@ -353,6 +355,7 @@ defmodule PrismaticWeb.Components.Enterprise do
 
   slot :inner_block, required: true
 
+  @spec enterprise_grid(term()) :: term()
   def enterprise_grid(assigns) do
     ~H"""
     <div class={[
@@ -376,6 +379,7 @@ defmodule PrismaticWeb.Components.Enterprise do
 
   slot :inner_block, required: true
 
+  @spec enterprise_form(term()) :: term()
   def enterprise_form(assigns) do
     ~H"""
     <.form for={@for} class={["space-y-6", @class]} {@rest}>
@@ -395,6 +399,7 @@ defmodule PrismaticWeb.Components.Enterprise do
   attr :help_text, :string, default: nil
   attr :class, :string, default: ""
 
+  @spec enterprise_input(term()) :: term()
   def enterprise_input(assigns) do
     ~H"""
     <div class={@class}>

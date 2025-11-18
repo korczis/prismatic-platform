@@ -108,6 +108,7 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
   """
   @spec validate_investigation_findings(String.t(), list(), keyword()) ::
           {:ok, String.t()} | {:error, term()}
+  @spec validate_investigation_findings(term(), term(), term()) :: :ok | {:error, term()}
   def validate_investigation_findings(investigation_id, findings, opts \\ []) do
     GenServer.call(
       __MODULE__,

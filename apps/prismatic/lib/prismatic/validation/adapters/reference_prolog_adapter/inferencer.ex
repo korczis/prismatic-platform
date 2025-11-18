@@ -31,11 +31,13 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Inferencer do
   @spec forward_chain(state()) :: state()
   def forward_chain(state, iteration \\ 0)
 
+  @spec forward_chain(term(), term()) :: term()
   def forward_chain(state, iteration) when iteration >= @max_iterations do
     # Max iterations reached, return current state
     state
   end
 
+  @spec forward_chain(term(), term()) :: term()
   def forward_chain(state, iteration) do
     initial_fact_count = length(state.facts)
 

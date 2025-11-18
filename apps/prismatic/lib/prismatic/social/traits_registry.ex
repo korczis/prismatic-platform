@@ -3240,6 +3240,7 @@ defmodule Prismatic.Social.TraitsRegistry do
   - Use cases
   - Impact score (0.0-1.0)
   """
+  @spec all_traits() :: list()
   def all_traits do
     %{
       cognitive: cognitive_traits(),
@@ -3262,6 +3263,7 @@ defmodule Prismatic.Social.TraitsRegistry do
   @doc """
   Get trait by ID across all categories.
   """
+  @spec get_trait_by_id(term()) :: {:ok, term()} | {:error, term()}
   def get_trait_by_id(id) do
     all_traits()
     |> Enum.flat_map(fn {_category, traits} -> Map.values(traits) end)
@@ -3271,6 +3273,7 @@ defmodule Prismatic.Social.TraitsRegistry do
   @doc """
   Get trait by name (atom key).
   """
+  @spec get_trait(term()) :: {:ok, term()} | {:error, term()}
   def get_trait(trait_name) do
     all_traits()
     |> Enum.flat_map(fn {_category, traits} -> Map.to_list(traits) end)
@@ -3284,6 +3287,7 @@ defmodule Prismatic.Social.TraitsRegistry do
   @doc """
   Get all trait IDs.
   """
+  @spec trait_ids() :: term()
   def trait_ids do
     all_traits()
     |> Enum.flat_map(fn {_category, traits} ->
@@ -3295,6 +3299,7 @@ defmodule Prismatic.Social.TraitsRegistry do
   @doc """
   Get traits by category.
   """
+  @spec traits_by_category(term()) :: term()
   def traits_by_category(category) do
     Map.get(all_traits(), category, %{})
   end
@@ -3302,10 +3307,12 @@ defmodule Prismatic.Social.TraitsRegistry do
   @doc """
   Validate trait value is within valid range (0.0-1.0).
   """
+  @spec validate_trait_value(term()) :: :ok | {:error, term()}
   def validate_trait_value(value) when is_number(value) and value >= 0.0 and value <= 1.0 do
     {:ok, value}
   end
 
+  @spec validate_trait_value(term()) :: :ok | {:error, term()}
   def validate_trait_value(value) do
     {:error, "Trait value #{value} is out of range [0.0, 1.0]"}
   end
@@ -3313,6 +3320,7 @@ defmodule Prismatic.Social.TraitsRegistry do
   @doc """
   Get trait interaction partners.
   """
+  @spec trait_interactions(term()) :: term()
   def trait_interactions(trait_name) do
     case get_trait(trait_name) do
       nil -> []
@@ -3323,6 +3331,7 @@ defmodule Prismatic.Social.TraitsRegistry do
   @doc """
   Calculate trait categories summary.
   """
+  @spec categories_summary() :: term()
   def categories_summary do
     %{
       cognitive: %{
@@ -3363,6 +3372,7 @@ defmodule Prismatic.Social.TraitsRegistry do
       true
 
   """
+  @spec registry_hash() :: term()
   def registry_hash do
     all_traits()
     |> normalize_for_json()

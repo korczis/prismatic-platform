@@ -32,6 +32,7 @@ defmodule Prismatic.OSINT.PersonMediaMention do
     timestamps(type: :utc_datetime, updated_at: false)
   end
 
+  @spec changeset(term(), term()) :: term()
   def changeset(mention, attrs) do
     mention
     |> cast(attrs, [

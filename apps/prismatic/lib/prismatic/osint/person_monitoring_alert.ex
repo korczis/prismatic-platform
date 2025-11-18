@@ -30,6 +30,7 @@ defmodule Prismatic.OSINT.PersonMonitoringAlert do
     timestamps(type: :utc_datetime)
   end
 
+  @spec changeset(term(), term()) :: term()
   def changeset(alert, attrs) do
     alert
     |> cast(attrs, [

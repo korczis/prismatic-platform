@@ -24,6 +24,7 @@ defmodule PrismaticWeb.KernelLlmLive do
   @update_interval 30_000
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       :timer.send_interval(@update_interval, self(), :update_metrics)
@@ -72,6 +73,7 @@ defmodule PrismaticWeb.KernelLlmLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_status", %{"status" => status}, socket) do
     status_atom =
       if status == "" do
@@ -92,6 +94,7 @@ defmodule PrismaticWeb.KernelLlmLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_config", %{"config" => config}, socket) do
     config_atom =
       if config == "" do
@@ -112,6 +115,7 @@ defmodule PrismaticWeb.KernelLlmLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_filters", _params, socket) do
     socket =
       socket
@@ -123,6 +127,7 @@ defmodule PrismaticWeb.KernelLlmLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("ping_backend", %{"backend" => backend}, socket) do
     case KernelLlmValidator.validate_backend(backend) do
       {:ok, backend_atom} ->
@@ -147,6 +152,7 @@ defmodule PrismaticWeb.KernelLlmLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <.kernel_layout current_tab="llm" page_title="LLM Backends">

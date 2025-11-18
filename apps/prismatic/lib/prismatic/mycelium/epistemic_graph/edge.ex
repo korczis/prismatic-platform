@@ -99,6 +99,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.Edge do
   """
   @spec new(binary(), binary(), atom(), keyword()) ::
           {:ok, t()} | {:error, Ecto.Changeset.t()}
+  @spec new(term(), term(), term(), term()) :: t()
   def new(from, to, relation, opts \\ []) do
     attrs =
       opts

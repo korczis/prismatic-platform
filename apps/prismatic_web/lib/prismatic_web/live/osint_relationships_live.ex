@@ -17,6 +17,7 @@ defmodule PrismaticWeb.OsintRelationshipsLive do
   alias Prismatic.OSINT.Investigations
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"id" => investigation_id}, _session, socket) do
     case Investigations.get_investigation(investigation_id) do
       {:ok, investigation} ->
@@ -45,11 +46,13 @@ defmodule PrismaticWeb.OsintRelationshipsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_relationships", %{"type" => type}, socket) do
     graph_data = build_graph_data(socket.assigns.investigation, type)
 
@@ -60,6 +63,7 @@ defmodule PrismaticWeb.OsintRelationshipsLive do
      |> push_event("update_graph", graph_data)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_temporal", _params, socket) do
     {:noreply,
      socket
@@ -67,6 +71,7 @@ defmodule PrismaticWeb.OsintRelationshipsLive do
      |> push_event("toggle_temporal_view", %{enabled: !socket.assigns.show_temporal})}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_node", %{"id" => node_id}, socket) do
     node = find_node(socket.assigns.graph_data, node_id)
 
@@ -76,6 +81,7 @@ defmodule PrismaticWeb.OsintRelationshipsLive do
      |> assign(:selected_edge, nil)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_edge", %{"id" => edge_id}, socket) do
     edge = find_edge(socket.assigns.graph_data, edge_id)
 
@@ -85,6 +91,7 @@ defmodule PrismaticWeb.OsintRelationshipsLive do
      |> assign(:selected_node, nil)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_graph", %{"format" => format}, socket) do
     export_data = generate_graph_export(socket.assigns.graph_data, format)
 

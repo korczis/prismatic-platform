@@ -48,6 +48,7 @@ defmodule Prismatic.MCP.AgentInvoker do
   """
   @spec invoke(agent_type :: String.t(), task :: String.t(), opts :: keyword()) ::
           {:ok, map()} | {:error, term()}
+  @spec invoke(term(), term(), term()) :: term()
   def invoke(agent_type, task, opts \\ []) do
     priority = Keyword.get(opts, :priority, :normal)
     timeout = Keyword.get(opts, :timeout, 300_000)

@@ -18,6 +18,7 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
   use PrismaticWeb, :live_component
 
   @impl true
+  @spec update(term(), term()) :: term()
   def update(assigns, socket) do
     {:ok,
      socket
@@ -27,6 +28,7 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="result-panel h-full flex flex-col bg-white dark:bg-gray-800">

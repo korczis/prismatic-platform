@@ -60,6 +60,7 @@ defmodule PrismaticWeb.Apps.Registry do
   @doc """
   Starts the registry GenServer.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end

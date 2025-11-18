@@ -34,6 +34,7 @@ defmodule Mix.Tasks.Production.Health do
   @shortdoc "Check production system health"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     # Parse arguments
     {opts, _remaining, _invalid} =

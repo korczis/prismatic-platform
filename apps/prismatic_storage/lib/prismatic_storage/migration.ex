@@ -138,6 +138,7 @@ defmodule PrismaticStorage.Migration do
   """
   @spec stream_migration(adapter(), adapter(), migration_opts(), map()) ::
           {:ok, map()} | {:error, term()}
+  @spec stream_migration(term(), term(), term(), term()) :: term()
   def stream_migration(source_adapter, target_adapter, opts, initial_state) do
     batch_size = Keyword.get(opts, :batch_size, 1000)
     progress_callback = Keyword.get(opts, :progress_callback, &default_progress_callback/1)
@@ -192,6 +193,7 @@ defmodule PrismaticStorage.Migration do
   """
   @spec batch_migration(adapter(), adapter(), migration_opts(), map()) ::
           {:ok, map()} | {:error, term()}
+  @spec batch_migration(term(), term(), term(), term()) :: term()
   def batch_migration(source_adapter, target_adapter, opts, initial_state) do
     batch_size = Keyword.get(opts, :batch_size, 1000)
     filter = Keyword.get(opts, :filter, :all)
@@ -257,6 +259,7 @@ defmodule PrismaticStorage.Migration do
   """
   @spec migrate_batch([{term(), term()}], adapter(), migration_opts()) ::
           {:ok, non_neg_integer()} | {:error, term()}
+  @spec migrate_batch(term(), term(), term()) :: term()
   def migrate_batch(batch, target_adapter, opts) do
     verify = Keyword.get(opts, :verify, false)
 

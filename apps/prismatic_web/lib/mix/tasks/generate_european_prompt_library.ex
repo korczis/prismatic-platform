@@ -306,6 +306,7 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
   """
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Mix.Task.run("app.start")
 

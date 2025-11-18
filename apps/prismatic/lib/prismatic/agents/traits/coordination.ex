@@ -19,12 +19,14 @@ defmodule Prismatic.Agents.Traits.Coordination do
         use Prismatic.Agents.Agent
 
         defimpl Prismatic.Agents.Traits.Coordination do
+          @spec delegate_task(term(), term(), term(), term()) :: term()
           def delegate_task(agent_state, task, target_agents, options) do
             # Distribute task to agents
             results = distribute_and_wait(target_agents, task)
             {:ok, aggregate_results(results)}
           end
 
+          @spec capabilities(term()) :: term()
           def capabilities(agent_state) do
             [:task_delegation, :workflow_orchestration, :result_aggregation]
           end

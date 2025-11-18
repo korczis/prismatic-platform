@@ -69,6 +69,7 @@ defmodule Prismatic.Catch.Society.Society do
   - Must have valid `society_id` matching this Society's ID
   - Must have valid `case_id` matching this Society's case_id
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(society, attrs) do
     society
     |> cast(attrs, [:name, :description, :status, :ir_json, :metadata, :case_id])

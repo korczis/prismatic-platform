@@ -83,6 +83,7 @@ defmodule Prismatic.Runtime.ReplayManager do
 
   Returns capture_id for later replay or analysis.
   """
+  @spec start_capture(term()) :: {:ok, pid()} | {:error, term()}
   def start_capture(opts \\ []) do
     GenServer.call(__MODULE__, {:start_capture, opts})
   end
@@ -90,6 +91,7 @@ defmodule Prismatic.Runtime.ReplayManager do
   @doc """
   Stop capturing events and finalize the capture.
   """
+  @spec stop_capture(term()) :: :ok
   def stop_capture(capture_id) do
     GenServer.call(__MODULE__, {:stop_capture, capture_id})
   end
@@ -104,31 +106,37 @@ defmodule Prismatic.Runtime.ReplayManager do
   - `:from` - Start timestamp (DateTime)
   - `:to` - End timestamp (DateTime)
   """
+  @spec start_replay(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_replay(capture_id, opts \\ []) do
     GenServer.call(__MODULE__, {:start_replay, capture_id, opts})
   end
 
   @doc "Pause active replay"
+  @spec pause_replay(term()) :: term()
   def pause_replay(replay_id) do
     GenServer.call(__MODULE__, {:pause_replay, replay_id})
   end
 
   @doc "Resume paused replay"
+  @spec resume_replay(term()) :: term()
   def resume_replay(replay_id) do
     GenServer.call(__MODULE__, {:resume_replay, replay_id})
   end
 
   @doc "Stop replay and cleanup"
+  @spec stop_replay(term()) :: :ok
   def stop_replay(replay_id) do
     GenServer.call(__MODULE__, {:stop_replay, replay_id})
   end
 
   @doc "Change replay speed (1x to 100x)"
+  @spec set_speed(term(), term()) :: term()
   def set_speed(replay_id, speed) when speed > 0 and speed <= 100 do
     GenServer.call(__MODULE__, {:set_speed, replay_id, speed})
   end
 
   @doc "Fast forward to specific timestamp"
+  @spec fast_forward(term(), term()) :: term()
   def fast_forward(replay_id, target_timestamp) do
     GenServer.call(__MODULE__, {:fast_forward, replay_id, target_timestamp})
   end
@@ -144,26 +152,31 @@ defmodule Prismatic.Runtime.ReplayManager do
   - `:to` - End timestamp
   - `:limit` - Maximum events to return
   """
+  @spec query_events(term()) :: term()
   def query_events(filters \\ []) do
     GenServer.call(__MODULE__, {:query_events, filters}, 30_000)
   end
 
   @doc "Get capture statistics"
+  @spec get_capture_stats(term()) :: {:ok, term()} | {:error, term()}
   def get_capture_stats(capture_id) do
     GenServer.call(__MODULE__, {:get_capture_stats, capture_id})
   end
 
   @doc "Get active replay status"
+  @spec get_replay_status(term()) :: {:ok, term()} | {:error, term()}
   def get_replay_status(replay_id) do
     GenServer.call(__MODULE__, {:get_replay_status, replay_id})
   end
 
   @doc "List all captures"
+  @spec list_captures() :: list()
   def list_captures do
     GenServer.call(__MODULE__, :list_captures)
   end
 
   @doc "List active replays"
+  @spec list_replays() :: list()
   def list_replays do
     GenServer.call(__MODULE__, :list_replays)
   end

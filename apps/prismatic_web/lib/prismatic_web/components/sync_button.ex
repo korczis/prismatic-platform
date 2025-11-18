@@ -38,6 +38,7 @@ defmodule PrismaticWeb.Components.SyncButton do
   attr :class, :string, default: "", doc: "additional CSS classes"
   attr :rest, :global, doc: "additional HTML attributes"
 
+  @spec sync_button(term()) :: term()
   def sync_button(assigns) do
     ~H"""
     <div class={["inline-flex flex-col items-end", @class]} {@rest}>

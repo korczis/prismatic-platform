@@ -56,6 +56,7 @@ defmodule PrismaticWeb.ObservabilityLive do
   @update_interval 5_000
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, session, socket) do
     # Generate session ID for tracking
     session_id = session["session_id"] || generate_session_id()
@@ -336,6 +337,7 @@ defmodule PrismaticWeb.ObservabilityLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_metrics", _params, socket) do
     session_id = socket.assigns.session_id
     user_id = get_user_id(socket)
@@ -385,6 +387,7 @@ defmodule PrismaticWeb.ObservabilityLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("acknowledge_alert", %{"id" => alert_id}, socket) do
     session_id = socket.assigns.session_id
     user_id = get_user_id(socket)
@@ -465,6 +468,7 @@ defmodule PrismaticWeb.ObservabilityLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("resolve_alert", %{"id" => alert_id, "note" => note}, socket) do
     session_id = socket.assigns.session_id
     user_id = get_user_id(socket)
@@ -549,6 +553,7 @@ defmodule PrismaticWeb.ObservabilityLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_time_range", %{"range" => range}, socket) do
     session_id = socket.assigns.session_id
     user_id = get_user_id(socket)
@@ -607,6 +612,7 @@ defmodule PrismaticWeb.ObservabilityLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("drill_down_metric", %{"metric" => metric_type}, socket) do
     session_id = socket.assigns.session_id
     user_id = get_user_id(socket)
@@ -639,6 +645,7 @@ defmodule PrismaticWeb.ObservabilityLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_metrics", %{"format" => format}, socket) do
     session_id = socket.assigns.session_id
     user_id = get_user_id(socket)
@@ -691,6 +698,7 @@ defmodule PrismaticWeb.ObservabilityLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("customize_dashboard", %{"layout" => layout_config}, socket) do
     session_id = socket.assigns.session_id
     user_id = get_user_id(socket)
@@ -834,6 +842,7 @@ defmodule PrismaticWeb.ObservabilityLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 space-y-6">

@@ -187,6 +187,7 @@ defmodule Prismatic.Audio do
   """
   @spec transcribe(binary() | audio_binary(), keyword()) ::
           {:ok, transcript()} | {:error, error_reason()}
+  @spec transcribe(term(), term()) :: term()
   def transcribe(audio, opts \\ []) do
     adapter = Keyword.get(opts, :adapter, :whisper_local)
     adapter_module = get_stt_adapter_module(adapter)
@@ -224,6 +225,7 @@ defmodule Prismatic.Audio do
   """
   @spec synthesize(String.t(), keyword()) ::
           {:ok, audio_binary() | Stream.t()} | {:error, error_reason()}
+  @spec synthesize(term(), term()) :: term()
   def synthesize(text, opts \\ []) do
     adapter = Keyword.get(opts, :adapter, :piper_local)
     adapter_module = get_tts_adapter_module(adapter)

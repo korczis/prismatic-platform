@@ -27,6 +27,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
   ]
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time updates
@@ -47,22 +48,26 @@ defmodule PrismaticWeb.Admin.OpsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _uri, socket) do
     active_tab = params["tab"] || "overview"
     {:noreply, assign(socket, :active_tab, active_tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, push_patch(socket, to: ~p"/admin/ops?tab=#{tab}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     {:noreply, load_ops_data(socket)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("restart_process", %{"name" => process_name}, socket) do
     case restart_supervised_process(process_name) do
       :ok ->
@@ -383,6 +388,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6">

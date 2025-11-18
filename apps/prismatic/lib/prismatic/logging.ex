@@ -63,6 +63,7 @@ defmodule Prismatic.Logging do
   Logging is initialized automatically during application startup via
   `Prismatic.Application.start/2`:
 
+      @spec start(term(), term()) :: term()
       def start(_type, _args) do
         # Initialize logging first
         Prismatic.Logging.setup_file_logging()
@@ -755,6 +756,7 @@ defmodule Prismatic.Logging do
 
   ## Health Check Integration
 
+      @spec check_logging_health() :: term()
       def check_logging_health do
         stats = Prismatic.Logging.log_stats()
 
@@ -823,6 +825,7 @@ defmodule Prismatic.Logging do
           oldest_log: String.t() | nil,
           newest_log: String.t() | nil
         }
+  @spec log_stats() :: term()
   def log_stats do
     files = list_log_files()
 

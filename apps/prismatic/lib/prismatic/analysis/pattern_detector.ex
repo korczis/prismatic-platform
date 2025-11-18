@@ -103,6 +103,7 @@ defmodule Prismatic.Analysis.PatternDetector do
   """
   @spec analyze_entity(KuzuAdapter.t(), entity_id()) ::
           {:ok, map()} | {:error, term()}
+  @spec analyze_entity(term(), term()) :: term()
   def analyze_entity(adapter, entity_id) do
     with {:ok, entity} <- EntityGraph.get_entity(adapter, entity_id) do
       Logger.info("Running pattern analysis on entity: #{entity_id}")
@@ -175,6 +176,7 @@ defmodule Prismatic.Analysis.PatternDetector do
   """
   @spec detect_shell_company(KuzuAdapter.t(), entity_id()) ::
           {:ok, pattern_result()} | {:error, term()}
+  @spec detect_shell_company(term(), term()) :: term()
   def detect_shell_company(adapter, entity_id) do
     indicators = []
 
@@ -315,6 +317,7 @@ defmodule Prismatic.Analysis.PatternDetector do
   """
   @spec analyze_asset_transfer_velocity(KuzuAdapter.t(), entity_id(), keyword()) ::
           {:ok, pattern_result()} | {:error, term()}
+  @spec analyze_asset_transfer_velocity(term(), term(), term()) :: term()
   def analyze_asset_transfer_velocity(adapter, asset_id, opts \\ []) do
     time_window = Keyword.get(opts, :time_window_days, 90)
     min_transfers = Keyword.get(opts, :min_transfers, 3)
@@ -384,6 +387,7 @@ defmodule Prismatic.Analysis.PatternDetector do
   """
   @spec detect_nominee_directors(KuzuAdapter.t(), keyword()) ::
           {:ok, [map()]} | {:error, term()}
+  @spec detect_nominee_directors(term(), term()) :: term()
   def detect_nominee_directors(adapter, opts \\ []) do
     min_companies = Keyword.get(opts, :min_companies, 5)
     include_details = Keyword.get(opts, :include_details, true)
@@ -430,6 +434,7 @@ defmodule Prismatic.Analysis.PatternDetector do
   """
   @spec detect_jurisdiction_hopping(KuzuAdapter.t(), entity_id()) ::
           {:ok, pattern_result()} | {:error, term()}
+  @spec detect_jurisdiction_hopping(term(), term()) :: term()
   def detect_jurisdiction_hopping(adapter, entity_id) do
     # Trace ownership chain across jurisdictions
     cypher = """
@@ -533,6 +538,7 @@ defmodule Prismatic.Analysis.PatternDetector do
   """
   @spec calculate_risk_score(KuzuAdapter.t(), entity_id()) ::
           {:ok, float()} | {:error, term()}
+  @spec calculate_risk_score(term(), term()) :: term()
   def calculate_risk_score(adapter, entity_id) do
     case analyze_entity(adapter, entity_id) do
       {:ok, analysis} -> {:ok, analysis.risk_score}

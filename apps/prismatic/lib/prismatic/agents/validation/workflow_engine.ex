@@ -179,6 +179,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   """
   @spec execute_workflow(map(), String.t(), list(), map(), keyword()) ::
           {:ok, String.t()} | {:error, term()}
+  @spec execute_workflow(term(), term(), term(), term(), term()) :: term()
   def execute_workflow(workflow_definition, session_id, findings, requirements, opts \\ []) do
     GenServer.call(
       __MODULE__,

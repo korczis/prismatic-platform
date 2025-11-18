@@ -136,6 +136,7 @@ defmodule Prismatic.Investigations.Storage do
   """
   @spec update_run_progress(run_id(), EpistemicRun.phase(), integer(), map()) ::
           {:ok, EpistemicRun.t()} | {:error, term()}
+  @spec update_run_progress(term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def update_run_progress(run_id, phase, completion_pct, extra_progress \\ %{}) do
     EpistemicRunStorage.update_progress(run_id, phase, completion_pct, extra_progress)
   end
@@ -271,6 +272,7 @@ defmodule Prismatic.Investigations.Storage do
   """
   @spec find_or_create_case(String.t(), Case.identifier_type(), map()) ::
           {:ok, Case.t(), :found | :created} | {:error, Ecto.Changeset.t()}
+  @spec find_or_create_case(term(), term(), term()) :: term() | nil
   def find_or_create_case(identifier, identifier_type, attrs \\ %{}) do
     case CaseStorage.find_by_identifier(identifier, identifier_type) do
       {:ok, existing_case} ->
@@ -302,6 +304,7 @@ defmodule Prismatic.Investigations.Storage do
   """
   @spec complete_investigation(String.t(), Case.identifier_type(), map()) ::
           {:ok, map()} | {:error, term()}
+  @spec complete_investigation(term(), term(), term()) :: term()
   def complete_investigation(identifier, identifier_type, investigation_data) do
     Repo.transaction(fn ->
       # Find or create case

@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Layouts do
   attr :flash, :map, required: true, doc: "the map of flash messages"
   attr :id, :string, default: "flash-group", doc: "the optional id of flash container"
 
+  @spec flash_group(term()) :: term()
   def flash_group(assigns) do
     ~H"""
     <div id={@id} aria-live="polite">
@@ -57,6 +58,7 @@ defmodule PrismaticWeb.Layouts do
 
   See <head> in root.html.heex which applies the theme before page load.
   """
+  @spec theme_toggle(term()) :: term()
   def theme_toggle(assigns) do
     ~H"""
     <div class="card relative flex flex-row items-center border-2 border-base-300 bg-base-300 rounded-full">

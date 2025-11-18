@@ -136,6 +136,7 @@ defmodule Prismatic.MCP.Blackboard do
         {Prismatic.MCP.Blackboard, []}
       ]
   """
+  @spec child_spec(term()) :: term()
   def child_spec(opts) do
     %{
       id: __MODULE__,
@@ -163,6 +164,7 @@ defmodule Prismatic.MCP.Blackboard do
       {:ok, pid} = Blackboard.start_link([])
       {:ok, pid} = Blackboard.start_link(max_entries_per_frame: 5_000)
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -200,6 +202,7 @@ defmodule Prismatic.MCP.Blackboard do
   """
   @spec put(String.t(), String.t(), term(), keyword()) ::
           {:ok, map()} | {:error, term()}
+  @spec put(term(), term(), term(), term()) :: term()
   def put(frame, key, value, opts \\ []) when is_binary(frame) and is_binary(key) do
     GenServer.call(__MODULE__, {:put, frame, key, value, opts})
   end

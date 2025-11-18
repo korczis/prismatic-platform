@@ -62,6 +62,7 @@ defmodule Prismatic.LLM.Adapters.OpenAIAdapter do
   @default_max_tokens 4096
   @default_temperature 0.7
 
+  @spec chat(term(), term()) :: term()
   def chat(messages, context \\ %{}, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -85,6 +86,7 @@ defmodule Prismatic.LLM.Adapters.OpenAIAdapter do
     end
   end
 
+  @spec stream(term(), term()) :: term()
   def stream(messages, context \\ %{}, opts \\ []) do
     with {:ok, api_key} <- get_api_key(),
          {:ok, request_body} <- build_request(messages, opts, stream: true) do
@@ -92,6 +94,7 @@ defmodule Prismatic.LLM.Adapters.OpenAIAdapter do
     end
   end
 
+  @spec health_check(term()) :: term()
   def health_check(opts \\ []) do
     case get_api_key() do
       {:ok, _api_key} ->

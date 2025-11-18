@@ -69,10 +69,12 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @spec stop() :: term()
   def stop do
     GenServer.stop(__MODULE__)
   end
 
+  @spec generate_intelligence() :: term()
   def generate_intelligence do
     GenServer.cast(__MODULE__, :generate_intelligence)
   end

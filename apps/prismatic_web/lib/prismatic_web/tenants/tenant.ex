@@ -141,6 +141,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
 
   Returns a map of quota limits based on the tier.
   """
+  @spec tier_quotas(term()) :: term()
   def tier_quotas(:starter) do
     %{
       max_users: 5,
@@ -152,6 +153,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
     }
   end
 
+  @spec tier_quotas(term()) :: term()
   def tier_quotas(:professional) do
     %{
       max_users: 25,
@@ -163,6 +165,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
     }
   end
 
+  @spec tier_quotas(term()) :: term()
   def tier_quotas(:enterprise) do
     %{
       # Effectively unlimited
@@ -178,6 +181,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
   @doc """
   Default feature flags for each subscription tier.
   """
+  @spec tier_features(term()) :: term()
   def tier_features(:starter) do
     %{
       "investigations" => true,
@@ -191,6 +195,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
     }
   end
 
+  @spec tier_features(term()) :: term()
   def tier_features(:professional) do
     %{
       "investigations" => true,
@@ -204,6 +209,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
     }
   end
 
+  @spec tier_features(term()) :: term()
   def tier_features(:enterprise) do
     %{
       "investigations" => true,
@@ -226,6 +232,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
   - Trial period dates (14-day trial by default)
   - Initial quotas based on subscription tier
   """
+  @spec create_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(tenant, attrs) do
     tenant
     |> cast(attrs, [
@@ -255,6 +262,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
   @doc """
   Changeset for updating tenant details.
   """
+  @spec update_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_changeset(tenant, attrs) do
     tenant
     |> cast(attrs, [
@@ -277,6 +285,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
   @doc """
   Changeset for upgrading/downgrading subscription tier.
   """
+  @spec tier_changeset(term(), term()) :: term()
   def tier_changeset(tenant, new_tier) when new_tier in @subscription_tiers do
     tenant
     |> change()
@@ -288,6 +297,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
   @doc """
   Changeset for lifecycle state transitions.
   """
+  @spec lifecycle_changeset(term(), term(), term()) :: term()
   def lifecycle_changeset(tenant, new_state, attrs \\ %{}) when new_state in @lifecycle_states do
     tenant
     |> change()
@@ -299,6 +309,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
   @doc """
   Changeset for updating resource usage metrics.
   """
+  @spec usage_changeset(term(), term()) :: term()
   def usage_changeset(tenant, attrs) do
     tenant
     |> cast(attrs, [:current_users, :current_cases, :current_storage_bytes])
@@ -314,6 +325,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
   - `{:ok, :within_limits}` if all quotas are within limits
   - `{:error, :quota_exceeded, resource}` if a quota is exceeded
   """
+  @spec check_quotas(term()) :: term()
   def check_quotas(%__MODULE__{} = tenant) do
     cond do
       tenant.current_users > tenant.max_users ->

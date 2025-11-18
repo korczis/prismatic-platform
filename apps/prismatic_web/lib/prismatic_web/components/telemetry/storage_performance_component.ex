@@ -31,6 +31,7 @@ defmodule PrismaticWeb.Components.Telemetry.StoragePerformanceComponent do
 
   attr :storage_performance, :map, required: true, doc: "Storage performance metrics"
 
+  @spec storage_performance(term()) :: term()
   def storage_performance(assigns) do
     ~H"""
     <div class="mb-6">

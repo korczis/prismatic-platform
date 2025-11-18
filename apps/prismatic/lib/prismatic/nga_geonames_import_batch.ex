@@ -35,6 +35,7 @@ defmodule Prismatic.NGAGeonamesImportBatch do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(import_batch, attrs) do
     import_batch
     |> cast(attrs, [

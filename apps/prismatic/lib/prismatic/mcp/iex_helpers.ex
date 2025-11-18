@@ -49,6 +49,7 @@ if Mix.env() == :dev do
     @doc """
     Show MCP configuration.
     """
+    @spec mcp_info() :: term()
     def mcp_info do
       config = Application.get_env(:prismatic, :mcp, [])
 
@@ -61,6 +62,7 @@ if Mix.env() == :dev do
     @doc """
     Generate and display system manifest.
     """
+    @spec mcp_manifest() :: term()
     def mcp_manifest do
       manifest = Manifest.generate()
 
@@ -75,6 +77,7 @@ if Mix.env() == :dev do
     @doc """
     Get current runtime state (all scopes).
     """
+    @spec mcp_state() :: term()
     def mcp_state do
       case State.snapshot() do
         {:ok, state} ->
@@ -107,6 +110,7 @@ if Mix.env() == :dev do
         iex> mcp_state(:system)
         iex> mcp_state(:blackboard)
     """
+    @spec mcp_state(term()) :: term()
     def mcp_state(scope) when is_atom(scope) do
       case State.snapshot(scope: scope) do
         {:ok, state} ->
@@ -125,6 +129,7 @@ if Mix.env() == :dev do
     @doc """
     List all available MCP tools.
     """
+    @spec mcp_tools() :: term()
     def mcp_tools do
       tools = Tools.registry()
 
@@ -156,6 +161,7 @@ if Mix.env() == :dev do
         iex> mcp_tool("blackboard.list")
         iex> mcp_tool("system.health")
     """
+    @spec mcp_tool(term()) :: term()
     def mcp_tool(tool_name) do
       case Tools.get_tool(tool_name) do
         {:ok, tool} ->
@@ -180,6 +186,7 @@ if Mix.env() == :dev do
         iex> mcp_exec("blackboard.list", %{limit: 10})
         iex> mcp_exec("agent.ping", %{agent_id: "agent_123"})
     """
+    @spec mcp_exec(term(), term()) :: term()
     def mcp_exec(tool_name, args \\ %{}) do
       IO.puts("\n#{IO.ANSI.cyan()}Executing: #{tool_name}#{IO.ANSI.reset()}")
       IO.puts("Args: #{inspect(args)}\n")
@@ -208,6 +215,7 @@ if Mix.env() == :dev do
 
         iex> mcp_exec_dry("blackboard.post", %{topic: "test", content: %{msg: "hello"}})
     """
+    @spec mcp_exec_dry(term(), term()) :: term()
     def mcp_exec_dry(tool_name, args \\ %{}) do
       IO.puts("\n#{IO.ANSI.cyan()}Dry Run: #{tool_name}#{IO.ANSI.reset()}")
       IO.puts("Args: #{inspect(args)}\n")
@@ -234,6 +242,7 @@ if Mix.env() == :dev do
         iex> mcp_reset_rate_limit("user:admin")
         iex> mcp_reset_rate_limit("ip:127.0.0.1")
     """
+    @spec mcp_reset_rate_limit(term()) :: term()
     def mcp_reset_rate_limit(identifier) do
       case Process.whereis(RateLimiter) do
         nil ->
@@ -250,6 +259,7 @@ if Mix.env() == :dev do
     @doc """
     Show rate limiter statistics.
     """
+    @spec mcp_rate_stats() :: term()
     def mcp_rate_stats do
       case Process.whereis(RateLimiter) do
         nil ->
@@ -271,6 +281,7 @@ if Mix.env() == :dev do
     @doc """
     Quick reference for available helpers.
     """
+    @spec mcp_help() :: term()
     def mcp_help do
       IO.puts("""
       #{IO.ANSI.cyan()}MCP IEx Helpers#{IO.ANSI.reset()}

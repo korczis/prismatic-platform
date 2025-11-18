@@ -220,6 +220,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   @doc """
   Creates a new society workflow.
   """
+  @spec create_society_workflow(term()) :: {:ok, term()} | {:error, term()}
   def create_society_workflow(attrs \\ %{}) do
     %__MODULE__{}
     |> changeset(attrs)
@@ -229,6 +230,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   @doc """
   Updates an existing society workflow.
   """
+  @spec update_society_workflow(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_society_workflow(%__MODULE__{} = society_workflow, attrs) do
     society_workflow
     |> changeset(attrs)
@@ -238,6 +240,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   @doc """
   Deletes a society workflow.
   """
+  @spec delete_society_workflow(term()) :: :ok | {:error, term()}
   def delete_society_workflow(%__MODULE__{} = society_workflow) do
     Repo.delete(society_workflow)
   end
@@ -261,6 +264,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   @doc """
   Lists all workflows for a society.
   """
+  @spec list_workflows_by_society(term()) :: list()
   def list_workflows_by_society(society_id) do
     Repo.all(from(w in __MODULE__, where: w.society_id == ^society_id))
   end
@@ -268,6 +272,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   @doc """
   Lists active workflows for a society.
   """
+  @spec list_active_workflows_by_society(term()) :: list()
   def list_active_workflows_by_society(society_id) do
     Repo.all(from(w in __MODULE__, where: w.society_id == ^society_id and w.status == "active"))
   end
@@ -275,6 +280,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   @doc """
   Lists workflows by status.
   """
+  @spec list_workflows_by_status(term()) :: list()
   def list_workflows_by_status(status) do
     Repo.all(from(w in __MODULE__, where: w.status == ^status))
   end
@@ -282,6 +288,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   @doc """
   Finds workflows with required capabilities.
   """
+  @spec find_workflows_with_capabilities(term(), term()) :: term() | nil
   def find_workflows_with_capabilities(society_id, capabilities) when is_list(capabilities) do
     Repo.all(
       from(w in __MODULE__,
@@ -295,6 +302,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   @doc """
   Updates workflow performance metrics.
   """
+  @spec update_performance_metrics(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_performance_metrics(%__MODULE__{} = workflow, metrics) do
     workflow
     |> changeset(metrics)
@@ -304,6 +312,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   @doc """
   Updates last executed timestamp.
   """
+  @spec touch_last_executed(term()) :: term()
   def touch_last_executed(%__MODULE__{} = workflow) do
     workflow
     |> changeset(%{last_executed_at: DateTime.utc_now()})
@@ -313,6 +322,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   @doc """
   Increments execution count.
   """
+  @spec increment_execution_count(term()) :: term()
   def increment_execution_count(%__MODULE__{} = workflow) do
     workflow
     |> changeset(%{
@@ -325,6 +335,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   @doc """
   Increments success count.
   """
+  @spec increment_success_count(term()) :: term()
   def increment_success_count(%__MODULE__{} = workflow) do
     workflow
     |> changeset(%{success_count: workflow.success_count + 1})
@@ -334,6 +345,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   @doc """
   Increments failure count.
   """
+  @spec increment_failure_count(term()) :: term()
   def increment_failure_count(%__MODULE__{} = workflow) do
     workflow
     |> changeset(%{failure_count: workflow.failure_count + 1})
@@ -343,6 +355,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   @doc """
   Gets workflow statistics.
   """
+  @spec get_workflow_stats(term()) :: {:ok, term()} | {:error, term()}
   def get_workflow_stats(%__MODULE__{} = workflow) do
     success_rate =
       if workflow.execution_count > 0 do
@@ -368,6 +381,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   @doc """
   Validates workflow definition structure.
   """
+  @spec validate_workflow_definition(term()) :: :ok | {:error, term()}
   def validate_workflow_definition(definition) when is_map(definition) do
     required_fields = ["name", "steps"]
 
@@ -406,6 +420,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   @doc """
   Gets workflow dependencies (other workflows this one depends on).
   """
+  @spec get_workflow_dependencies(term()) :: {:ok, term()} | {:error, term()}
   def get_workflow_dependencies(%__MODULE__{} = workflow) do
     if Enum.empty?(workflow.dependencies) do
       []

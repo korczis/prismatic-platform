@@ -62,6 +62,7 @@ defmodule PrismaticWeb.Contexts.InvestigationPlatform do
   """
   @spec create_investigation_society(String.t(), map()) ::
           {:ok, String.t(), map()} | {:error, atom()}
+  @spec create_investigation_society(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_investigation_society(name, params) do
     ico = Map.get(params, :ico)
 
@@ -173,6 +174,7 @@ defmodule PrismaticWeb.Contexts.InvestigationPlatform do
     end
   end
 
+  @spec execute_phase(term(), term()) :: term()
   def execute_phase(_investigation_id, _phase) do
     {:error, :invalid_phase}
   end

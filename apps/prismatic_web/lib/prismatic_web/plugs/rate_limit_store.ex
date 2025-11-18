@@ -41,6 +41,7 @@ defmodule PrismaticWeb.Plugs.RateLimitStore do
     {:noreply, state}
   end
 
+  @spec get_table() :: {:ok, term()} | {:error, term()}
   def get_table do
     GenServer.call(__MODULE__, :get_table)
   end

@@ -41,6 +41,7 @@ defmodule PrismaticWeb.Plugs.RequireAuthenticatedUser do
     }
   end
 
+  @spec call(term(), term()) :: term()
   def call(conn, opts) do
     case conn.assigns[:current_user] do
       nil ->

@@ -24,6 +24,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
   @max_concurrent_operations 10
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"target" => target_name} = _params, _session, socket) do
     Logger.info("🎯 ENTERPRISE INTELLIGENCE: Deploying business intelligence operation for #{target_name}")
 
@@ -48,12 +49,14 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     {:ok, socket, temporary_assigns: [chart_updates: []]}
   end
 
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Default mount without target - optimized redirect
     {:ok, push_navigate(socket, to: ~p"/osint", replace: true)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_financial_intelligence", %{"financial" => params}, socket) do
     # Rate limiting for enterprise safety
     if get_concurrent_operations() >= @max_concurrent_operations do
@@ -96,6 +99,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_operation", _params, socket) do
     socket =
       socket
@@ -107,6 +111,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_charts", _params, socket) do
     # Trigger chart refresh
     send(self(), {:refresh_financial_charts})
@@ -186,6 +191,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

@@ -28,6 +28,7 @@ defmodule Prismatic.MA.Reports.ReportGenerator do
 
       {:ok, markdown} = ReportGenerator.generate(data)
   """
+  @spec generate(term()) :: term()
   def generate(report_data) do
     Logger.info("Generating Markdown report for: #{report_data.subject.name}")
 
@@ -56,6 +57,7 @@ defmodule Prismatic.MA.Reports.ReportGenerator do
 
   Creates directory structure: reports/YYYY-MM-DD-company-name/
   """
+  @spec save(term(), term()) :: term()
   def save(report_data, output_dir \\ "reports") do
     date_str = Calendar.strftime(report_data.generated_at, "%Y-%m-%d-%H-%M-%S")
     company_slug = slugify(report_data.subject.name)
@@ -118,7 +120,9 @@ defmodule Prismatic.MA.Reports.ReportGenerator do
 
   # Helper functions for template (must be public for EEx)
 
+  @spec risk_level_text(term()) :: term()
   def risk_level_text(score) when score < 20, do: "LOW"
+  @spec risk_level_text(term()) :: term()
   def risk_level_text(score) when score < 50, do: "MEDIUM"
   def risk_level_text(_score), do: "HIGH"
 

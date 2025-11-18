@@ -25,6 +25,7 @@ defmodule PrismaticWeb.LandingLive do
   alias PrismaticWeb.Components.Marketing
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -42,11 +43,13 @@ defmodule PrismaticWeb.LandingLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("navigate_to", %{"path" => path}, socket) do
     {:noreply, push_navigate(socket, to: path)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("scroll_update", %{"position" => position}, socket) do
     # Trigger stats animation when scrolled past hero section
     stats_animated = position > 300
@@ -58,6 +61,7 @@ defmodule PrismaticWeb.LandingLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-white dark:bg-gray-950">

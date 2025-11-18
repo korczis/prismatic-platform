@@ -43,6 +43,7 @@ defmodule PrismaticWeb.Schemas.ValidationResult do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(result, attrs) do
     result
     |> cast(attrs, [
@@ -74,6 +75,7 @@ defmodule PrismaticWeb.Schemas.ValidationResult do
   @doc """
   Creates a changeset for a new validation result.
   """
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     attrs_with_defaults =
       attrs
@@ -115,6 +117,7 @@ defmodule PrismaticWeb.Schemas.ValidationResult do
   @doc """
   Creates a changeset for a failed validation result.
   """
+  @spec failure_changeset(term(), term(), term(), term(), term(), term()) :: term()
   def failure_changeset(request_id, validator_type, agent_id, error_details, execution_time_ms, opts \\ []) do
     attrs = %{
       request_id: request_id,

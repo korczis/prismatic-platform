@@ -20,6 +20,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
   alias PrismaticWeb.Security.OperationsValidator
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(%{"slug" => slug}, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "ops:operations")
@@ -66,6 +67,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"tab" => tab}, _url, socket) do
     # ARCHER SUPREME SECURITY: Validate tab before atom conversion
     tab_atom = OperationsValidator.validate_tab_with_fallback(tab, :overview)
@@ -74,17 +76,20 @@ defmodule PrismaticWeb.Ops.OperationLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_tab", %{"_tab" => _tab}, socket) do
     _operation = socket.assigns._operation
     {:noreply, push_patch(socket, to: ~p"/dashboard")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_status", %{"status" => status_str}, socket) do
     operation_id = socket.assigns.operation.id
     user = socket.assigns.current_user
@@ -118,6 +123,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("execute_playbook", %{"playbook_id" => playbook_id, "variables" => variables}, socket) do
     case get_playbook(socket.assigns.current_operation, playbook_id) do
       {:ok, playbook} ->
@@ -142,12 +148,14 @@ defmodule PrismaticWeb.Ops.OperationLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_data", _params, socket) do
     socket = load_related_data(socket)
     {:noreply, socket}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("assign_to_me", _params, socket) do
     operation = socket.assigns.operation
     user = socket.assigns.current_user
@@ -225,6 +233,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_user={@current_user} current_page={@current_page}>

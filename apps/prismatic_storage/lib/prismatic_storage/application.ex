@@ -8,6 +8,7 @@ defmodule PrismaticStorage.Application do
   require Logger
 
   @impl true
+  @spec start(term(), term()) :: term()
   def start(_type, _args) do
     # Get libcluster topology configuration
     topologies = Application.get_env(:libcluster, :topologies, [])

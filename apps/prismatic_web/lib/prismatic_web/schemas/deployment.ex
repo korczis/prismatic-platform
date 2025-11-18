@@ -20,6 +20,7 @@ defmodule PrismaticWeb.Schemas.Deployment do
     timestamps(type: :utc_datetime_usec)
   end
 
+  @spec changeset(term(), term()) :: term()
   def changeset(deployment, attrs) do
     deployment
     |> cast(attrs, [
@@ -37,12 +38,14 @@ defmodule PrismaticWeb.Schemas.Deployment do
     |> unique_constraint(:deployment_id)
   end
 
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     %__MODULE__{}
     |> changeset(attrs)
     |> put_change(:started_at, DateTime.utc_now())
   end
 
+  @spec complete_changeset(term(), term()) :: term()
   def complete_changeset(deployment, attrs) do
     deployment
     |> changeset(attrs)

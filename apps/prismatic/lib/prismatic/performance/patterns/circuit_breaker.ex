@@ -9,6 +9,7 @@ defmodule Prismatic.Performance.Patterns.CircuitBreaker do
 
   **Sleep-Based Error Handling** (Blocking):
   ```elixir
+  @spec call_external_service() :: term()
   def call_external_service do
     case HTTPClient.get(url) do
       {:ok, result} -> {:ok, result}
@@ -24,6 +25,7 @@ defmodule Prismatic.Performance.Patterns.CircuitBreaker do
 
   **Circuit Breaker Pattern** (Non-Blocking):
   ```elixir
+  @spec call_external_service() :: term()
   def call_external_service do
     CircuitBreaker.call(:external_api, fn ->
       HTTPClient.get(url)
@@ -87,6 +89,7 @@ defmodule Prismatic.Performance.Patterns.CircuitBreaker do
       defmodule ExternalAPIClient do
         alias Prismatic.Performance.Patterns.CircuitBreaker
 
+        @spec get_user_data(term()) :: {:ok, term()} | {:error, term()}
         def get_user_data(user_id) do
           case CircuitBreaker.call(:user_api, fn ->
             HTTPClient.get("/users/\#{user_id}")

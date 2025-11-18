@@ -21,6 +21,7 @@ defmodule PrismaticWeb.Health do
   - External services
   - Observability systems
   """
+  @spec check_all_components() :: term()
   def check_all_components do
     checks = [
       check_database(),
@@ -47,6 +48,7 @@ defmodule PrismaticWeb.Health do
   @doc """
   Checks database connectivity and basic operations.
   """
+  @spec check_database() :: term()
   def check_database do
     start_time = System.monotonic_time(:millisecond)
 
@@ -87,6 +89,7 @@ defmodule PrismaticWeb.Health do
   @doc """
   Checks ETS cache availability.
   """
+  @spec check_cache() :: term()
   def check_cache do
     start_time = System.monotonic_time(:millisecond)
 
@@ -145,6 +148,7 @@ defmodule PrismaticWeb.Health do
   - Ecto/database adapter health
   - Redis adapter connectivity (if available)
   """
+  @spec check_storage_adapters() :: term()
   def check_storage_adapters do
     start_time = System.monotonic_time(:millisecond)
 
@@ -298,6 +302,7 @@ defmodule PrismaticWeb.Health do
   @doc """
   Checks external service connectivity.
   """
+  @spec check_external_services() :: term()
   def check_external_services do
     start_time = System.monotonic_time(:millisecond)
 
@@ -315,6 +320,7 @@ defmodule PrismaticWeb.Health do
   @doc """
   Checks observability system health.
   """
+  @spec check_observability() :: term()
   def check_observability do
     start_time = System.monotonic_time(:millisecond)
 
@@ -364,6 +370,7 @@ defmodule PrismaticWeb.Health do
   @doc """
   Records a health check result.
   """
+  @spec record_health_check(term()) :: term()
   def record_health_check(check_result) do
     # In a full implementation, this would store to the health_checks table
     Logger.info("Health check recorded: #{inspect(check_result)}")

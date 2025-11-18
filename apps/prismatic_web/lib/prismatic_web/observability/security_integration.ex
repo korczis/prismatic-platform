@@ -22,6 +22,7 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
 
   Sets up alert rules for security events and integrates with audit logging.
   """
+  @spec initialize_security_monitoring() :: term()
   def initialize_security_monitoring do
     # Create security-specific alert rules
     create_security_alert_rules()
@@ -35,6 +36,7 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
   @doc """
   Analyzes audit logs for security metrics.
   """
+  @spec analyze_security_metrics(term()) :: term()
   def analyze_security_metrics(time_range \\ :last_24h) do
     audit_stats = AuditStore.get_audit_stats(time_range)
 
@@ -59,6 +61,7 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
   @doc """
   Creates security-focused dashboard metrics.
   """
+  @spec get_security_dashboard_metrics() :: {:ok, term()} | {:error, term()}
   def get_security_dashboard_metrics do
     %{
       authentication_metrics: get_authentication_metrics(),
@@ -71,6 +74,7 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
   @doc """
   Integrates observability alerts with security incident response.
   """
+  @spec handle_security_alert(term()) :: term()
   def handle_security_alert(alert) do
     case alert.severity do
       :critical ->
@@ -87,6 +91,7 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
   @doc """
   Checks if user has permission to access observability features.
   """
+  @spec check_observability_access(term(), term()) :: term()
   def check_observability_access(user, action) do
     case action do
       :view_dashboard -> has_permission?(user, :view_observability)

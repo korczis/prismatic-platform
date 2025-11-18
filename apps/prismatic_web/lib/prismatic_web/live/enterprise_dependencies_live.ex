@@ -10,6 +10,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
   alias PrismaticWeb.Contexts.EnterpriseAgents
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Load real agent dependencies mapping data
     dependencies_mapping = EnterpriseAgents.get_dependencies_mapping()
@@ -27,10 +28,12 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_dependencies", _params, socket) do
     # Reload real agent dependencies mapping data
     dependencies_mapping = EnterpriseAgents.get_dependencies_mapping()
@@ -44,11 +47,13 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_dependency_report", _params, socket) do
     # Implement export functionality
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("analyze_dependency", %{"id" => dependency_id}, socket) do
     socket = assign(socket, :analysis_running, true)
 
@@ -184,6 +189,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
   defp format_impact(impact) when is_binary(impact), do: impact
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

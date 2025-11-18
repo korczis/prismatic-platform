@@ -16,6 +16,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidation do
 
   Returns `{:ok, validated_params}` or `{:error, validation_errors}`.
   """
+  @spec validate_parameters(term(), term()) :: :ok | {:error, term()}
   def validate_parameters(parameter_schema, provided_params) do
     errors =
       parameter_schema
@@ -34,6 +35,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidation do
   @doc """
   Validate model architecture specification.
   """
+  @spec validate_model_architecture(term()) :: :ok | {:error, term()}
   def validate_model_architecture(architecture_spec) do
     required_fields = [:model_type, :layers, :parameters]
 
@@ -52,6 +54,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidation do
   @doc """
   Validate hyperparameter configuration.
   """
+  @spec validate_hyperparameters(term(), term()) :: :ok | {:error, term()}
   def validate_hyperparameters(hyperparams, allowed_ranges) do
     errors =
       hyperparams
@@ -73,6 +76,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidation do
   @doc """
   Validate dataset specification.
   """
+  @spec validate_dataset_spec(term()) :: :ok | {:error, term()}
   def validate_dataset_spec(dataset_spec) do
     with :ok <- validate_dataset_source(dataset_spec),
          :ok <- validate_dataset_format(dataset_spec),
@@ -85,6 +89,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidation do
   @doc """
   Validate compute resource requirements.
   """
+  @spec validate_compute_resources(term()) :: :ok | {:error, term()}
   def validate_compute_resources(resource_spec) do
     validations = [
       validate_gpu_requirements(resource_spec),

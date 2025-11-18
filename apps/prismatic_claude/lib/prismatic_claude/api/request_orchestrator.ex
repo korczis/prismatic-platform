@@ -38,6 +38,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
   require Logger
 
   @impl true
+  @spec chat_completion(term(), term(), term(), term()) :: term()
   def chat_completion(tenant, model_id, messages, opts) do
     request_id = opts[:request_id] || PrismaticClaude.UuidV4.uuid4()
     route = opts[:route] || "/v1/chat/completions"
@@ -96,6 +97,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
   end
 
   @impl true
+  @spec embeddings(term(), term(), term(), term()) :: term()
   def embeddings(tenant, model_id, inputs, opts) do
     request_id = opts[:request_id] || PrismaticClaude.UuidV4.uuid4()
     route = opts[:route] || "/v1/embeddings"
@@ -151,6 +153,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
   end
 
   @impl true
+  @spec list_models(term(), term()) :: list()
   def list_models(_tenant, _opts) do
     # delegate_list_models always returns {:error, :not_implemented}
     # Use fallback static model list (stub for future dynamic model listing)
@@ -322,6 +325,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
     end
   end
 
+  @spec route_via_mcp(term(), term(), term(), term()) :: term()
   def route_via_mcp([tenant, model_id, messages, opts]) do
     # Route through MCP system
     try do

@@ -49,6 +49,7 @@ defmodule Prismatic.MA.EntityResolver do
     end
   end
 
+  @spec resolve(term()) :: term()
   def resolve(%{name: name}) when is_binary(name) do
     Logger.info("Resolving entity by name: #{name}")
 

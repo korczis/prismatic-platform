@@ -44,6 +44,7 @@ defmodule Prismatic.Investigations.DataSourceResult do
   @doc """
   Changeset for creating/updating data source results.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(result, attrs) do
     result
     |> cast(attrs, [
@@ -66,6 +67,7 @@ defmodule Prismatic.Investigations.DataSourceResult do
   @doc """
   Create a new data source result.
   """
+  @spec create(term()) :: term()
   def create(attrs) do
     %__MODULE__{}
     |> changeset(attrs)
@@ -75,6 +77,7 @@ defmodule Prismatic.Investigations.DataSourceResult do
   @doc """
   Update data source result status and data.
   """
+  @spec update_result(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_result(%__MODULE__{} = result, attrs) do
     result
     |> changeset(attrs)
@@ -84,6 +87,7 @@ defmodule Prismatic.Investigations.DataSourceResult do
   @doc """
   Mark result as completed with processed data.
   """
+  @spec mark_completed(term(), term()) :: term()
   def mark_completed(%__MODULE__{} = result, processed_data) do
     result
     |> changeset(%{
@@ -97,6 +101,7 @@ defmodule Prismatic.Investigations.DataSourceResult do
   @doc """
   Mark result as failed with error message.
   """
+  @spec mark_failed(term(), term()) :: term()
   def mark_failed(%__MODULE__{} = result, error_message) do
     result
     |> changeset(%{
@@ -109,6 +114,7 @@ defmodule Prismatic.Investigations.DataSourceResult do
   @doc """
   Get all results for an investigation.
   """
+  @spec for_investigation(term()) :: term()
   def for_investigation(investigation_id) do
     from(r in __MODULE__, where: r.investigation_id == ^investigation_id)
     |> Repo.all()
@@ -117,6 +123,7 @@ defmodule Prismatic.Investigations.DataSourceResult do
   @doc """
   Get results by connector name.
   """
+  @spec by_connector(term(), term()) :: term()
   def by_connector(investigation_id, connector_name) do
     from(r in __MODULE__,
       where: r.investigation_id == ^investigation_id and r.connector_name == ^connector_name
@@ -127,6 +134,7 @@ defmodule Prismatic.Investigations.DataSourceResult do
   @doc """
   Get completed results for investigation.
   """
+  @spec completed_results(term()) :: term()
   def completed_results(investigation_id) do
     from(r in __MODULE__,
       where: r.investigation_id == ^investigation_id and r.status == "completed"

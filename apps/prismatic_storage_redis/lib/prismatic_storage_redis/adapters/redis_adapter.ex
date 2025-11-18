@@ -41,6 +41,7 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
   @doc """
   Initializes a new RedisAdapter with the given options.
   """
+  @spec new(term()) :: t()
   def new(opts) do
     %__MODULE__{
       conn: Keyword.fetch!(opts, :conn),
@@ -48,7 +49,13 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
     }
   end
 
+<<<<<<< HEAD
   # Basic batch operations (kept for partial Storable support)
+=======
+  # CanonicalStorable trait
+  @impl true
+  @spec batch_operate(term(), term()) :: term()
+>>>>>>> gh/claude/add-typespec-every-017U7fUbbPXA4LRT2pqKEDnP
   def batch_operate(adapter, %{operations: ops}) do
     Enum.map(ops, fn op ->
       case op[:action] do
@@ -65,6 +72,7 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
 
   # Storable trait
   @impl true
+  @spec put(term(), term(), term(), term(), term()) :: term()
   def put(%__MODULE__{conn: conn, namespace: ns}, _ns_param, key, value) do
     k = redis_key(ns, key)
     "OK" = Redix.command!(conn, ["SET", k, Jason.encode!(value)])
@@ -72,6 +80,7 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
   end
 
   @impl true
+  @spec get(term(), term(), term(), term()) :: term()
   def get(%__MODULE__{conn: conn, namespace: ns}, _ns_param, key) do
     k = redis_key(ns, key)
 
@@ -82,6 +91,7 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
   end
 
   @impl true
+  @spec delete(term(), term(), term(), term()) :: term()
   def delete(%__MODULE__{conn: conn, namespace: ns}, _ns_param, key) do
     k = redis_key(ns, key)
 
@@ -99,6 +109,7 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
 
   # Queryable trait
   @impl true
+  @spec query(term(), term(), term()) :: term()
   def query(%__MODULE__{conn: conn, namespace: ns}, %{pattern: pattern}) do
     keys = Redix.command!(conn, ["KEYS", "#{ns}:#{pattern}"])
 
@@ -112,6 +123,7 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
   end
 
   @impl true
+  @spec count(term(), term()) :: term()
   def count(adapter, query_spec) do
     {:ok, results} = query(adapter, query_spec)
     {:ok, length(results)}
@@ -273,17 +285,33 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
 
   # Streamable trait
   @impl true
+  @spec stream(term(), term()) :: term()
   def stream(adapter, query_spec) do
     {:ok, results} = query(adapter, query_spec)
     Stream.map(results, & &1)
   end
 
+<<<<<<< HEAD
   # Basic transaction support (simplified implementation)
+=======
+  # Transactional trait
+  @impl true
+  @spec transaction(term(), term(), term()) :: term()
+>>>>>>> gh/claude/add-typespec-every-017U7fUbbPXA4LRT2pqKEDnP
   def transaction(_adapter, fun, _opts \\ []) do
     fun.()
   end
 
+<<<<<<< HEAD
+=======
+  @spec rollback(term(), term()) :: term()
+  def rollback(_adapter, _reason) do
+    {:error, :not_implemented}
+  end
+
+>>>>>>> gh/claude/add-typespec-every-017U7fUbbPXA4LRT2pqKEDnP
   # Add missing update/3 for batch_operate
+  @spec update(term(), term(), term()) :: term()
   def update(adapter, key, value) do
     put(adapter, nil, key, value)
   end

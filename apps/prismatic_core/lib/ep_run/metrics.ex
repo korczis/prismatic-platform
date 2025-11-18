@@ -66,6 +66,7 @@ defmodule Metrics.V1 do
     end
   end
 
+  @spec new(term()) :: t()
   def new(_attrs) do
     {:error, Error.invalid(:attrs, :not_map)}
   end
@@ -194,6 +195,7 @@ defmodule Metrics.V1 do
     {:error, Error.invalid(:timeline, :insufficient_events)}
   end
 
+  @spec from_run_data(term(), term(), term(), term(), term()) :: term()
   def from_run_data(_timeline, _scored_count, _total_count, _initial_confidence, _final_confidence) do
     {:error, Error.invalid(:timeline, :not_list)}
   end

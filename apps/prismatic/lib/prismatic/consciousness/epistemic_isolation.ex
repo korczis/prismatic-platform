@@ -56,10 +56,12 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @spec enable() :: term()
   def enable do
     GenServer.call(__MODULE__, :enable)
   end
 
+  @spec disable() :: term()
   def disable do
     GenServer.call(__MODULE__, :disable)
   end
@@ -73,6 +75,7 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
   - {:error, :reflection_depth_exceeded} - Too many meta-reasoning levels
   - {:error, :meta_reasoning_cooldown} - Agent in meta-cognition cooldown period
   """
+  @spec check_validation(term(), term(), term()) :: term()
   def check_validation(agent_id, target_id, opts \\ []) do
     GenServer.call(__MODULE__, {:check_validation, agent_id, target_id, opts})
   end
@@ -80,6 +83,7 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
   @doc """
   Track a validation operation to maintain epistemic lineage.
   """
+  @spec track_validation(term(), term(), term()) :: term()
   def track_validation(agent_id, target_id, depth \\ 0) do
     GenServer.cast(__MODULE__, {:track_validation, agent_id, target_id, depth})
   end
@@ -87,6 +91,7 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
   @doc """
   Monitor current reflection depth across all agents.
   """
+  @spec monitor_reflection_depth() :: term()
   def monitor_reflection_depth do
     GenServer.call(__MODULE__, :monitor_reflection_depth)
   end
@@ -94,6 +99,7 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
   @doc """
   Get epistemic isolation statistics.
   """
+  @spec stats() :: term()
   def stats do
     GenServer.call(__MODULE__, :stats)
   end
@@ -101,6 +107,7 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
   @doc """
   Clear epistemic lineage for an agent (use for agent reset/reboot).
   """
+  @spec clear_lineage(term()) :: term()
   def clear_lineage(agent_id) do
     GenServer.cast(__MODULE__, {:clear_lineage, agent_id})
   end

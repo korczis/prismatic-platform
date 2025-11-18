@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Release do
 
   @app :prismatic_web
 
+  @spec create_database() :: {:ok, term()} | {:error, term()}
   def create_database do
     load_app()
 
@@ -94,6 +95,7 @@ defmodule PrismaticWeb.Release do
     end
   end
 
+  @spec migrate() :: term()
   def migrate do
     load_app()
 
@@ -102,6 +104,7 @@ defmodule PrismaticWeb.Release do
     end
   end
 
+  @spec rollback(term(), term()) :: term()
   def rollback(repo, version) do
     load_app()
     {:ok, _, _} = Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :down, to: version))

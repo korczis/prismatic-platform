@@ -16,6 +16,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
   @max_events 100
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, Topics.heartbeat())
@@ -60,11 +61,13 @@ defmodule PrismaticWeb.MycelialDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_pause", _params, socket) do
     {:noreply, assign(socket, paused: !socket.assigns.paused)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("reset_metrics", _params, socket) do
     command_payload = %{
       "v" => 1,
@@ -82,32 +85,38 @@ defmodule PrismaticWeb.MycelialDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("force_pulse", _params, socket) do
     Coordinator.pulse()
     {:noreply, put_flash(socket, :info, "Pulse forced")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_events", _params, socket) do
     {:noreply, assign(socket, events: [], all_events: [])}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("set_filter", %{"filter" => filter}, socket) do
     {:noreply, socket |> assign(filter: filter) |> apply_filters()}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("set_orchestrator_filter", %{"orchestrator" => orchestrator}, socket) do
     {:noreply, socket |> assign(filter_orchestrator: orchestrator) |> apply_filters()}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("set_event_type_filter", %{"event_type" => event_type}, socket) do
     {:noreply, socket |> assign(filter_event_type: event_type) |> apply_filters()}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_csv", _params, socket) do
     csv_content = export_events_to_csv(socket.assigns.events)
 
@@ -122,6 +131,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_json", _params, socket) do
     json_content = export_events_to_json(socket.assigns.events)
 
@@ -257,6 +267,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div

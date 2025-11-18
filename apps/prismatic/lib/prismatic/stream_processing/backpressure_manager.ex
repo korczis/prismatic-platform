@@ -130,10 +130,12 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
       BackpressureManager.report_success()
       BackpressureManager.report_failure(:timeout)
   """
+  @spec report_success() :: term()
   def report_success do
     GenServer.cast(__MODULE__, :report_success)
   end
 
+  @spec report_failure(term()) :: term()
   def report_failure(reason) do
     GenServer.cast(__MODULE__, {:report_failure, reason})
   end
@@ -141,6 +143,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
   @doc """
   Gets current backpressure event count.
   """
+  @spec get_event_count() :: {:ok, term()} | {:error, term()}
   def get_event_count do
     GenServer.call(__MODULE__, :get_event_count)
   end
@@ -148,6 +151,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
   @doc """
   Gets current circuit breaker state.
   """
+  @spec get_circuit_state() :: {:ok, term()} | {:error, term()}
   def get_circuit_state do
     GenServer.call(__MODULE__, :get_circuit_state)
   end
@@ -155,6 +159,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
   @doc """
   Forces circuit breaker state (for testing).
   """
+  @spec set_circuit_state(term()) :: term()
   def set_circuit_state(state) when state in [:open, :closed, :half_open] do
     GenServer.call(__MODULE__, {:set_circuit_state, state})
   end
@@ -174,6 +179,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
         recovery_time_ms: 0
       }
   """
+  @spec get_stats() :: {:ok, term()} | {:error, term()}
   def get_stats do
     GenServer.call(__MODULE__, :get_stats)
   end

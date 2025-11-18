@@ -8,6 +8,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   alias PrismaticWeb.Security.AnalysisTypeValidator
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -21,6 +22,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
@@ -45,6 +47,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_analysis", %{"email_osint" => params}, socket) do
     target_email = params["target_email"]
     operation_profile = params["operation_profile"] || "comprehensive"
@@ -89,6 +92,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_analysis", %{"analysis" => params}, socket) do
     analysis_type = params["type"] || "general"
     target = params["target"] || params["content"] || "Unknown"
@@ -139,6 +143,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_analysis", %{"bulk_analysis" => params}, socket) do
     # Handle bulk analysis
     analysis_id =
@@ -161,6 +166,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_analysis", _params, socket) do
     # Fallback for any other form structure
     analysis_id = "analysis_#{:rand.uniform(10_000)}"
@@ -176,6 +182,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_analysis", _params, socket) do
     # Stop crawler session if exists
     if socket.assigns[:crawler_session_id] do
@@ -194,6 +201,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("pause_analysis", _params, socket) do
     if socket.assigns[:crawler_session_id] do
       pause_crawler_session(socket.assigns.crawler_session_id)
@@ -207,6 +215,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_current", _params, socket) do
     socket =
       if socket.assigns[:analysis_results] do
@@ -235,6 +244,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("load_session", _params, socket) do
     # Session selector modal placeholder (tracked in PLAT-1294)
     # Future enhancement: Add modal UI component for session selection/loading
@@ -246,6 +256,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("quick_validate", params, socket) do
     if_result =
       if params["target_email"] do
@@ -469,6 +480,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(%{live_action: :index} = assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -636,6 +648,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     """
   end
 
+  @spec render(term()) :: term()
   def render(%{analysis_type: :email} = assigns) do
     ~H"""
     <div class="p-6">
@@ -649,6 +662,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     """
   end
 
+  @spec render(term()) :: term()
   def render(%{analysis_type: :domain} = assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -669,6 +683,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     """
   end
 
+  @spec render(term()) :: term()
   def render(%{analysis_type: :ip} = assigns) do
     ~H"""
     <div class="p-6">
@@ -686,6 +701,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     """
   end
 
+  @spec render(term()) :: term()
   def render(%{analysis_type: :text} = assigns) do
     ~H"""
     <div class="p-6">
@@ -698,6 +714,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     """
   end
 
+  @spec render(term()) :: term()
   def render(%{analysis_type: :phone} = assigns) do
     ~H"""
     <div class="p-6">
@@ -715,6 +732,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     """
   end
 
+  @spec render(term()) :: term()
   def render(%{analysis_type: :social} = assigns) do
     ~H"""
     <div class="p-6">
@@ -732,6 +750,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     """
   end
 
+  @spec render(term()) :: term()
   def render(%{analysis_type: :bulk} = assigns) do
     ~H"""
     <div class="p-6">

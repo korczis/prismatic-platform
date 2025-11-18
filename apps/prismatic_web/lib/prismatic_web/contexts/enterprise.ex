@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Returns the list of enterprise entities.
   """
+  @spec list_entities() :: list()
   def list_entities do
     Repo.all(EnterpriseEntity)
   end
@@ -31,6 +32,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets a single enterprise entity by name.
   """
+  @spec get_entity_by_name(term()) :: {:ok, term()} | {:error, term()}
   def get_entity_by_name(name) do
     Repo.get_by(EnterpriseEntity, name: name)
   end
@@ -38,6 +40,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Creates an enterprise entity.
   """
+  @spec create_entity(term()) :: {:ok, term()} | {:error, term()}
   def create_entity(attrs \\ %{}) do
     %EnterpriseEntity{}
     |> EnterpriseEntity.changeset(attrs)
@@ -47,6 +50,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Updates an enterprise entity.
   """
+  @spec update_entity(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_entity(%EnterpriseEntity{} = entity, attrs) do
     entity
     |> EnterpriseEntity.changeset(attrs)
@@ -56,6 +60,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Deletes an enterprise entity.
   """
+  @spec delete_entity(term()) :: :ok | {:error, term()}
   def delete_entity(%EnterpriseEntity{} = entity) do
     Repo.delete(entity)
   end
@@ -63,6 +68,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Returns an `%Ecto.Changeset{}` for tracking entity changes.
   """
+  @spec change_entity(term(), term()) :: term()
   def change_entity(%EnterpriseEntity{} = entity, attrs \\ %{}) do
     EnterpriseEntity.changeset(entity, attrs)
   end
@@ -72,6 +78,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets financial data for an entity and period.
   """
+  @spec get_financial_data(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_financial_data(entity_id, reporting_period) do
     Repo.get_by(EnterpriseFinancial, entity_id: entity_id, reporting_period: reporting_period)
   end
@@ -79,6 +86,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets the latest financial data for an entity.
   """
+  @spec get_latest_financial_data(term()) :: {:ok, term()} | {:error, term()}
   def get_latest_financial_data(entity_id) do
     Repo.one(from(f in EnterpriseFinancial, where: f.entity_id == ^entity_id, order_by: [desc: f.period_end], limit: 1))
   end
@@ -86,6 +94,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets financial trends for an entity over time.
   """
+  @spec get_financial_trends(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_financial_trends(entity_id, months_back \\ 12) do
     cutoff_date = Date.add(Date.utc_today(), -months_back * 30)
 
@@ -109,6 +118,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Creates financial data record.
   """
+  @spec create_financial_data(term()) :: {:ok, term()} | {:error, term()}
   def create_financial_data(attrs \\ %{}) do
     %EnterpriseFinancial{}
     |> EnterpriseFinancial.changeset(attrs)
@@ -121,6 +131,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets revenue analytics for an entity within a date range.
   """
+  @spec get_revenue_analytics(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_revenue_analytics(entity_id, start_date, end_date) do
     total_revenue_query =
       from(r in EnterpriseRevenue,
@@ -142,6 +153,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets revenue by customer segment.
   """
+  @spec get_revenue_by_segment(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_revenue_by_segment(entity_id, start_date, end_date) do
     entity_id
     |> EnterpriseRevenue.revenue_by_segment_query(start_date, end_date)
@@ -151,6 +163,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets monthly revenue trends.
   """
+  @spec get_monthly_revenue_trends(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_monthly_revenue_trends(entity_id, months_back \\ 12) do
     start_date = Date.add(Date.utc_today(), -months_back * 30)
     end_date = Date.utc_today()
@@ -163,6 +176,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Creates revenue record.
   """
+  @spec create_revenue_record(term()) :: {:ok, term()} | {:error, term()}
   def create_revenue_record(attrs \\ %{}) do
     %EnterpriseRevenue{}
     |> EnterpriseRevenue.changeset(attrs)
@@ -174,6 +188,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets detailed revenue stream analysis with drill-down capabilities.
   """
+  @spec get_revenue_stream_details(term()) :: {:ok, term()} | {:error, term()}
   def get_revenue_stream_details(stream_id) do
     Repo.one(
       from(r in EnterpriseRevenue,
@@ -214,6 +229,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets historical data for a specific revenue stream with trend analysis.
   """
+  @spec get_revenue_stream_historical_data(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_revenue_stream_historical_data(stream_id, timeframe \\ :last_12_months) do
     {start_date, end_date} = get_date_range(timeframe)
 
@@ -256,6 +272,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets detailed breakdown of a revenue stream including components and attribution.
   """
+  @spec get_revenue_stream_breakdown(term()) :: {:ok, term()} | {:error, term()}
   def get_revenue_stream_breakdown(stream_id) do
     stream = get_revenue_stream_details(stream_id)
 
@@ -318,6 +335,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets comprehensive revenue performance metrics with detailed analytics.
   """
+  @spec get_revenue_performance_metrics(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_revenue_performance_metrics(entity_id, timeframe \\ :last_12_months) do
     {start_date, end_date} = get_date_range(timeframe)
 
@@ -407,6 +425,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets revenue forecasting data with multiple models and scenarios.
   """
+  @spec get_revenue_forecast_data(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_revenue_forecast_data(entity_id, forecast_horizon \\ 12) do
     # 2 years of history
     historical_data = get_historical_revenue_for_forecasting(entity_id, 24)
@@ -439,6 +458,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets detailed analysis for a specific metric with historical trends.
   """
+  @spec get_metric_details(term()) :: {:ok, term()} | {:error, term()}
   def get_metric_details(metric_id) do
     case metric_id do
       "arr" -> get_annual_recurring_revenue_details()
@@ -456,6 +476,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets historical trends for a specific metric over a time period.
   """
+  @spec get_metric_historical_trends(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_metric_historical_trends(metric_id, period \\ :last_12_months) do
     {start_date, end_date} = get_date_range(period)
 
@@ -475,6 +496,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets benchmark data for a specific metric including industry comparisons.
   """
+  @spec get_metric_benchmark_data(term()) :: {:ok, term()} | {:error, term()}
   def get_metric_benchmark_data(metric_id) do
     case metric_id do
       "arr" -> get_arr_benchmarks()
@@ -492,6 +514,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets correlation analysis for a specific metric with other key metrics.
   """
+  @spec get_metric_correlations(term()) :: {:ok, term()} | {:error, term()}
   def get_metric_correlations(metric_id) do
     case metric_id do
       "arr" -> calculate_arr_correlations()
@@ -511,6 +534,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets detailed information about a forecasting model including methodology and parameters.
   """
+  @spec get_forecast_model_details(term()) :: {:ok, term()} | {:error, term()}
   def get_forecast_model_details(model_id) do
     case model_id do
       "linear_regression" -> get_linear_regression_model_details()
@@ -524,6 +548,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets accuracy metrics and performance data for a forecasting model.
   """
+  @spec get_forecast_model_accuracy(term()) :: {:ok, term()} | {:error, term()}
   def get_forecast_model_accuracy(model_id) do
     case model_id do
       "linear_regression" -> calculate_linear_regression_accuracy()
@@ -537,6 +562,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets scenario analysis results for different forecasting conditions.
   """
+  @spec get_forecast_scenario_analysis(term()) :: {:ok, term()} | {:error, term()}
   def get_forecast_scenario_analysis(model_id) do
     case model_id do
       "linear_regression" -> get_linear_regression_scenarios()
@@ -552,6 +578,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets risk dashboard data for an entity.
   """
+  @spec get_risk_dashboard(term()) :: {:ok, term()} | {:error, term()}
   def get_risk_dashboard(entity_id) do
     entity_id
     |> EnterpriseRisk.risk_dashboard_query()
@@ -561,6 +588,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets top risks for an entity.
   """
+  @spec get_top_risks(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_top_risks(entity_id, limit \\ 10) do
     entity_id
     |> EnterpriseRisk.top_risks_query(limit)
@@ -570,6 +598,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets risks with overdue reviews.
   """
+  @spec get_overdue_risk_reviews(term()) :: {:ok, term()} | {:error, term()}
   def get_overdue_risk_reviews(entity_id) do
     entity_id
     |> EnterpriseRisk.overdue_reviews_query()
@@ -579,6 +608,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Creates risk assessment.
   """
+  @spec create_risk_assessment(term()) :: {:ok, term()} | {:error, term()}
   def create_risk_assessment(attrs \\ %{}) do
     %EnterpriseRisk{}
     |> EnterpriseRisk.changeset(attrs)
@@ -590,6 +620,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets market positioning data for an entity.
   """
+  @spec get_market_positioning(term()) :: {:ok, term()} | {:error, term()}
   def get_market_positioning(entity_id) do
     entity_id
     |> EnterpriseMarket.competitive_positioning_query()
@@ -599,6 +630,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets market trends over time.
   """
+  @spec get_market_trends(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_market_trends(entity_id, months_back \\ 12) do
     start_date = DateTime.add(DateTime.utc_now(), -months_back * 30 * 24 * 60 * 60, :second)
     end_date = DateTime.utc_now()
@@ -611,6 +643,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Creates market analysis record.
   """
+  @spec create_market_analysis(term()) :: {:ok, term()} | {:error, term()}
   def create_market_analysis(attrs \\ %{}) do
     %EnterpriseMarket{}
     |> EnterpriseMarket.changeset(attrs)
@@ -622,6 +655,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets critical dependencies for an entity.
   """
+  @spec get_critical_dependencies(term()) :: {:ok, term()} | {:error, term()}
   def get_critical_dependencies(entity_id) do
     entity_id
     |> EnterpriseDependency.critical_dependencies_query()
@@ -631,6 +665,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets dependency health overview.
   """
+  @spec get_dependency_health_overview(term()) :: {:ok, term()} | {:error, term()}
   def get_dependency_health_overview(entity_id) do
     entity_id
     |> EnterpriseDependency.dependency_health_overview_query()
@@ -640,6 +675,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets vendor risk analysis.
   """
+  @spec get_vendor_risk_analysis(term()) :: {:ok, term()} | {:error, term()}
   def get_vendor_risk_analysis(entity_id) do
     entity_id
     |> EnterpriseDependency.vendor_risk_analysis_query()
@@ -649,6 +685,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Creates dependency record.
   """
+  @spec create_dependency(term()) :: {:ok, term()} | {:error, term()}
   def create_dependency(attrs \\ %{}) do
     %EnterpriseDependency{}
     |> EnterpriseDependency.changeset(attrs)
@@ -660,6 +697,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets active consolidations for an entity.
   """
+  @spec get_active_consolidations(term()) :: {:ok, term()} | {:error, term()}
   def get_active_consolidations(entity_id) do
     entity_id
     |> EnterpriseConsolidation.active_consolidations_query()
@@ -669,6 +707,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets consolidation performance metrics.
   """
+  @spec get_consolidation_performance(term()) :: {:ok, term()} | {:error, term()}
   def get_consolidation_performance(entity_id) do
     entity_id
     |> EnterpriseConsolidation.consolidation_performance_query()
@@ -678,6 +717,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets consolidation timeline.
   """
+  @spec get_consolidation_timeline(term()) :: {:ok, term()} | {:error, term()}
   def get_consolidation_timeline(entity_id) do
     entity_id
     |> EnterpriseConsolidation.consolidation_timeline_query()
@@ -687,6 +727,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Creates consolidation record.
   """
+  @spec create_consolidation(term()) :: {:ok, term()} | {:error, term()}
   def create_consolidation(attrs \\ %{}) do
     %EnterpriseConsolidation{}
     |> EnterpriseConsolidation.changeset(attrs)
@@ -696,6 +737,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Updates consolidation health score.
   """
+  @spec update_consolidation_health_score(term()) :: {:ok, term()} | {:error, term()}
   def update_consolidation_health_score(%EnterpriseConsolidation{} = consolidation) do
     health_score = EnterpriseConsolidation.calculate_health_score(consolidation)
 
@@ -709,6 +751,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Gets comprehensive enterprise dashboard data.
   """
+  @spec get_enterprise_dashboard_data(term()) :: {:ok, term()} | {:error, term()}
   def get_enterprise_dashboard_data(entity_id) do
     %{
       entity: get_entity!(entity_id),
@@ -727,6 +770,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Searches entities by name or industry.
   """
+  @spec search_entities(term()) :: term()
   def search_entities(query) when is_binary(query) do
     search_term = "%#{query}%"
 
@@ -741,6 +785,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   @doc """
   Filters entities by various criteria.
   """
+  @spec filter_entities(term()) :: term()
   def filter_entities(filters) do
     query = from(e in EnterpriseEntity)
 

@@ -37,6 +37,7 @@ defmodule PrismaticWeb.Tenants do
       iex> list_tenants(active_only: true)
       [%Tenant{lifecycle_state: :trial}, %Tenant{lifecycle_state: :active}]
   """
+  @spec list_tenants(term()) :: list()
   def list_tenants(opts \\ []) do
     Tenant
     |> apply_filters(opts)
@@ -85,6 +86,7 @@ defmodule PrismaticWeb.Tenants do
       iex> get_tenant_by_slug("non-existent")
       nil
   """
+  @spec get_tenant_by_slug(term()) :: {:ok, term()} | {:error, term()}
   def get_tenant_by_slug(slug) when is_binary(slug) do
     Tenant
     |> where([t], t.slug == ^slug)
@@ -99,6 +101,7 @@ defmodule PrismaticWeb.Tenants do
       iex> get_tenant_by_schema_name("tenant_acme")
       %Tenant{schema_name: "tenant_acme"}
   """
+  @spec get_tenant_by_schema_name(term()) :: {:ok, term()} | {:error, term()}
   def get_tenant_by_schema_name(schema_name) when is_binary(schema_name) do
     Tenant
     |> where([t], t.schema_name == ^schema_name)
@@ -116,6 +119,7 @@ defmodule PrismaticWeb.Tenants do
       iex> create_tenant(%{name: ""})
       {:error, %Ecto.Changeset{}}
   """
+  @spec create_tenant(term()) :: {:ok, term()} | {:error, term()}
   def create_tenant(attrs \\ %{}) do
     start_time = System.monotonic_time()
 
@@ -155,6 +159,7 @@ defmodule PrismaticWeb.Tenants do
       iex> update_tenant(tenant, %{contact_email: "invalid"})
       {:error, %Ecto.Changeset{}}
   """
+  @spec update_tenant(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_tenant(%Tenant{} = tenant, attrs) do
     start_time = System.monotonic_time()
 
@@ -190,6 +195,7 @@ defmodule PrismaticWeb.Tenants do
       iex> delete_tenant(tenant)
       {:ok, %Tenant{lifecycle_state: :deleted}}
   """
+  @spec delete_tenant(term()) :: :ok | {:error, term()}
   def delete_tenant(%Tenant{} = tenant) do
     change_lifecycle_state(tenant, :deleted)
   end
@@ -204,6 +210,7 @@ defmodule PrismaticWeb.Tenants do
       iex> change_subscription_tier(tenant, :professional)
       {:ok, %Tenant{subscription_tier: :professional}}
   """
+  @spec change_subscription_tier(term(), term()) :: term()
   def change_subscription_tier(%Tenant{} = tenant, new_tier) do
     start_time = System.monotonic_time()
 
@@ -250,6 +257,7 @@ defmodule PrismaticWeb.Tenants do
       iex> change_lifecycle_state(tenant, :deleted)
       {:ok, %Tenant{lifecycle_state: :deleted}}
   """
+  @spec change_lifecycle_state(term(), term(), term()) :: term()
   def change_lifecycle_state(%Tenant{} = tenant, new_state, attrs \\ %{}) do
     start_time = System.monotonic_time()
 
@@ -290,6 +298,7 @@ defmodule PrismaticWeb.Tenants do
       iex> activate_tenant(tenant)
       {:ok, %Tenant{lifecycle_state: :active}}
   """
+  @spec activate_tenant(term()) :: term()
   def activate_tenant(%Tenant{} = tenant) do
     change_lifecycle_state(tenant, :active)
   end
@@ -302,6 +311,7 @@ defmodule PrismaticWeb.Tenants do
       iex> suspend_tenant(tenant)
       {:ok, %Tenant{lifecycle_state: :suspended}}
   """
+  @spec suspend_tenant(term()) :: term()
   def suspend_tenant(%Tenant{} = tenant) do
     change_lifecycle_state(tenant, :suspended)
   end
@@ -314,6 +324,7 @@ defmodule PrismaticWeb.Tenants do
       iex> cancel_tenant(tenant)
       {:ok, %Tenant{lifecycle_state: :cancelled}}
   """
+  @spec cancel_tenant(term()) :: term()
   def cancel_tenant(%Tenant{} = tenant) do
     change_lifecycle_state(tenant, :cancelled)
   end
@@ -328,6 +339,7 @@ defmodule PrismaticWeb.Tenants do
       iex> update_usage(tenant, %{current_users: 5, current_cases: 50})
       {:ok, %Tenant{}}
   """
+  @spec update_usage(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_usage(%Tenant{} = tenant, attrs) do
     tenant
     |> Tenant.usage_changeset(attrs)
@@ -342,6 +354,7 @@ defmodule PrismaticWeb.Tenants do
       iex> increment_user_count(tenant)
       {:ok, %Tenant{current_users: 6}}
   """
+  @spec increment_user_count(term()) :: term()
   def increment_user_count(%Tenant{} = tenant) do
     tenant
     |> Ecto.Changeset.change(current_users: tenant.current_users + 1)
@@ -356,6 +369,7 @@ defmodule PrismaticWeb.Tenants do
       iex> decrement_user_count(tenant)
       {:ok, %Tenant{current_users: 4}}
   """
+  @spec decrement_user_count(term()) :: term()
   def decrement_user_count(%Tenant{} = tenant) do
     tenant
     |> Ecto.Changeset.change(current_users: max(0, tenant.current_users - 1))
@@ -370,6 +384,7 @@ defmodule PrismaticWeb.Tenants do
       iex> increment_case_count(tenant)
       {:ok, %Tenant{current_cases: 51}}
   """
+  @spec increment_case_count(term()) :: term()
   def increment_case_count(%Tenant{} = tenant) do
     tenant
     |> Ecto.Changeset.change(current_cases: tenant.current_cases + 1)
@@ -384,6 +399,7 @@ defmodule PrismaticWeb.Tenants do
       iex> decrement_case_count(tenant)
       {:ok, %Tenant{current_cases: 49}}
   """
+  @spec decrement_case_count(term()) :: term()
   def decrement_case_count(%Tenant{} = tenant) do
     tenant
     |> Ecto.Changeset.change(current_cases: max(0, tenant.current_cases - 1))
@@ -398,6 +414,7 @@ defmodule PrismaticWeb.Tenants do
       iex> update_storage_usage(tenant, 1_000_000_000)
       {:ok, %Tenant{current_storage_bytes: 1_000_000_000}}
   """
+  @spec update_storage_usage(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_storage_usage(%Tenant{} = tenant, bytes) when is_integer(bytes) do
     tenant
     |> Ecto.Changeset.change(current_storage_bytes: max(0, bytes))
@@ -419,6 +436,7 @@ defmodule PrismaticWeb.Tenants do
       iex> check_quotas(tenant_over_quota)
       {:error, :quota_exceeded, :users}
   """
+  @spec check_quotas(term()) :: term()
   def check_quotas(%Tenant{} = tenant) do
     Tenant.check_quotas(tenant)
   end
@@ -493,6 +511,7 @@ defmodule PrismaticWeb.Tenants do
       iex> enable_feature(tenant, "custom_branding")
       {:ok, %Tenant{}}
   """
+  @spec enable_feature(term(), term()) :: term()
   def enable_feature(%Tenant{} = tenant, feature_name) when is_binary(feature_name) do
     features = Map.put(tenant.features, feature_name, true)
 
@@ -509,6 +528,7 @@ defmodule PrismaticWeb.Tenants do
       iex> disable_feature(tenant, "api_access")
       {:ok, %Tenant{}}
   """
+  @spec disable_feature(term(), term()) :: term()
   def disable_feature(%Tenant{} = tenant, feature_name) when is_binary(feature_name) do
     features = Map.put(tenant.features, feature_name, false)
 
@@ -527,6 +547,7 @@ defmodule PrismaticWeb.Tenants do
       iex> list_expired_trials()
       [%Tenant{lifecycle_state: :trial, trial_ends_at: ~U[2023-01-01 00:00:00Z]}, ...]
   """
+  @spec list_expired_trials() :: list()
   def list_expired_trials do
     Tenant
     |> where([t], t.lifecycle_state == :trial)
@@ -547,6 +568,7 @@ defmodule PrismaticWeb.Tenants do
       iex> list_expiring_trials(days: 3)
       [%Tenant{}, ...]
   """
+  @spec list_expiring_trials(term()) :: list()
   def list_expiring_trials(opts \\ []) do
     days = Keyword.get(opts, :days, 7)
     expiry_threshold = DateTime.add(DateTime.utc_now(), days, :day)
@@ -567,6 +589,7 @@ defmodule PrismaticWeb.Tenants do
       iex> extend_trial(tenant, 7)
       {:ok, %Tenant{trial_ends_at: ~U[2024-01-15 00:00:00Z]}}
   """
+  @spec extend_trial(term(), term()) :: term()
   def extend_trial(%Tenant{lifecycle_state: :trial} = tenant, days) when is_integer(days) do
     new_trial_end = DateTime.add(tenant.trial_ends_at, days, :day)
 
@@ -592,6 +615,7 @@ defmodule PrismaticWeb.Tenants do
         by_tier: %{starter: 60, professional: 30, enterprise: 10}
       }
   """
+  @spec get_statistics() :: {:ok, term()} | {:error, term()}
   def get_statistics do
     %{
       total_tenants: count_tenants(),

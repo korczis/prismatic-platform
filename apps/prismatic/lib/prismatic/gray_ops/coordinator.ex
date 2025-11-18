@@ -146,6 +146,7 @@ defmodule Prismatic.GrayOps.Coordinator do
   """
   @spec execute(operation_type(), operation_params()) ::
           {:ok, operation_result()} | {:error, term()}
+  @spec execute(term(), term()) :: term()
   def execute(operation, params) do
     start_time = System.monotonic_time(:millisecond)
     Logger.info("Executing gray ops operation: #{operation}")

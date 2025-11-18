@@ -34,6 +34,7 @@ defmodule PrismaticCore.Schema.NablaConfidenceScore do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(nabla_score, attrs) do
     nabla_score
     |> cast(attrs, [
@@ -66,6 +67,7 @@ defmodule PrismaticCore.Schema.NablaConfidenceScore do
   @doc """
   Creates a changeset for a new Nabla confidence score.
   """
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     attrs_with_defaults =
       attrs
@@ -79,6 +81,7 @@ defmodule PrismaticCore.Schema.NablaConfidenceScore do
   @doc """
   Creates a changeset for successful Nabla analysis.
   """
+  @spec success_changeset(term(), term(), term(), term(), term()) :: term()
   def success_changeset(result_id, evidence, beliefs, overall_confidence, opts \\ []) do
     attrs = %{
       result_id: result_id,

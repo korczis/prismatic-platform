@@ -29,6 +29,7 @@ defmodule PrismaticWeb.Billing.UsageMeteringWorker do
   @doc """
   Record usage event for a tenant.
   """
+  @spec record_usage(term(), term(), term()) :: term()
   def record_usage(tenant_id, usage_type, quantity) do
     GenServer.cast(__MODULE__, {:record_usage, tenant_id, usage_type, quantity})
   end
@@ -36,6 +37,7 @@ defmodule PrismaticWeb.Billing.UsageMeteringWorker do
   @doc """
   Get current usage for a tenant.
   """
+  @spec get_usage(term()) :: {:ok, term()} | {:error, term()}
   def get_usage(tenant_id) do
     GenServer.call(__MODULE__, {:get_usage, tenant_id})
   end

@@ -18,6 +18,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   @doc """
   Gets the current status of the agent deployer.
   """
+  @spec get_status() :: {:ok, term()} | {:error, term()}
   def get_status do
     GenServer.call(__MODULE__, :get_status)
   end
@@ -25,6 +26,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   @doc """
   Syncs with the Agent Registry system.
   """
+  @spec sync_with_agent_registry() :: term()
   def sync_with_agent_registry do
     GenServer.call(__MODULE__, :sync_with_agent_registry)
   end
@@ -32,6 +34,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   @doc """
   Deploys a new agent of the specified type.
   """
+  @spec deploy_agent(term()) :: term()
   def deploy_agent(agent_type) do
     GenServer.call(__MODULE__, {:deploy_agent, agent_type})
   end
@@ -39,6 +42,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   @doc """
   Optimizes agent deployment across the platform.
   """
+  @spec optimize_agent_deployment() :: term()
   def optimize_agent_deployment do
     GenServer.call(__MODULE__, :optimize_agent_deployment)
   end

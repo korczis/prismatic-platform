@@ -43,6 +43,7 @@ defmodule Prismatic.MCP.PubSub do
       iex> PubSub.subscribe("mcp:tools", filter: fn event -> event.type == :tool_executed end)
       :ok
   """
+  @spec subscribe(term(), term()) :: term()
   def subscribe(topic, opts \\ []) when topic in @topics do
     case Phoenix.PubSub.subscribe(@pubsub_name, topic) do
       :ok ->
@@ -63,6 +64,7 @@ defmodule Prismatic.MCP.PubSub do
   @doc """
   Unsubscribe from a specific topic.
   """
+  @spec unsubscribe(term()) :: term()
   def unsubscribe(topic) when topic in @topics do
     Phoenix.PubSub.unsubscribe(@pubsub_name, topic)
     Process.delete({__MODULE__, :filter, topic})
@@ -83,6 +85,7 @@ defmodule Prismatic.MCP.PubSub do
       ...> })
       :ok
   """
+  @spec broadcast(term(), term()) :: term()
   def broadcast(topic, event) when topic in @topics do
     event = ensure_event_structure(event)
 
@@ -111,6 +114,7 @@ defmodule Prismatic.MCP.PubSub do
       iex> PubSub.broadcast_multi(["mcp:system", "mcp:coordination"], event)
       {:ok, 2}
   """
+  @spec broadcast_multi(term(), term()) :: term()
   def broadcast_multi(topics, event) when is_list(topics) do
     results =
       Enum.map(topics, fn topic ->
@@ -156,6 +160,7 @@ defmodule Prismatic.MCP.PubSub do
   @doc """
   Broadcast instance registration event.
   """
+  @spec broadcast_instance_registered(term(), term()) :: term()
   def broadcast_instance_registered(instance_id, url) do
     broadcast("mcp:system", %{
       type: :instance_registered,
@@ -169,6 +174,7 @@ defmodule Prismatic.MCP.PubSub do
   @doc """
   Broadcast health check result to both mcp:system and mcp:health topics.
   """
+  @spec broadcast_health_check(term(), term(), term()) :: term()
   def broadcast_health_check(instance_id, status, metadata \\ %{}) do
     event = %{
       type: :health_check,
@@ -187,6 +193,7 @@ defmodule Prismatic.MCP.PubSub do
   @doc """
   Broadcast tool execution event.
   """
+  @spec broadcast_tool_executed(term(), term(), term()) :: term()
   def broadcast_tool_executed(tool_name, result, metadata \\ %{}) do
     broadcast("mcp:tools", %{
       type: :tool_executed,
@@ -201,6 +208,7 @@ defmodule Prismatic.MCP.PubSub do
   @doc """
   Broadcast cache invalidation event.
   """
+  @spec broadcast_cache_invalidated(term(), term()) :: term()
   def broadcast_cache_invalidated(instance_id, reason \\ :manual) do
     broadcast("mcp:cache", %{
       type: :cache_invalidated,
@@ -214,6 +222,7 @@ defmodule Prismatic.MCP.PubSub do
   @doc """
   Broadcast coordination event for cross-instance work distribution.
   """
+  @spec broadcast_coordination(term(), term()) :: term()
   def broadcast_coordination(event_type, data) do
     broadcast("mcp:coordination", %{
       type: event_type,

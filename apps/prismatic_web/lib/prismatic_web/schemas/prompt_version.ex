@@ -121,6 +121,7 @@ defmodule PrismaticWeb.Schemas.PromptVersion do
   """
   @spec from_prompt(Prompt.t(), String.t(), String.t() | nil, String.t() | nil) ::
           Ecto.Changeset.t()
+  @spec from_prompt(term(), term(), term()) :: term()
   def from_prompt(%Prompt{} = prompt, version_number, published_by \\ nil, change_summary \\ nil) do
     attrs = %{
       prompt_id: prompt.id,

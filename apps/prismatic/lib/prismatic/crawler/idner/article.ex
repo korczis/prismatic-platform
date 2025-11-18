@@ -59,6 +59,7 @@ defmodule Prismatic.Crawler.Idner.Article do
       iex> Prismatic.Crawler.Idner.Article.new(%{title: "Test", source_url: "https://example.com"})
       %Prismatic.Crawler.Schema.Article{title: "Test", source_url: "https://example.com"}
   """
+  @spec new(term()) :: t()
   def new(attrs \\ %{}) do
     struct(Prismatic.Crawler.Schema.Article, attrs)
   end

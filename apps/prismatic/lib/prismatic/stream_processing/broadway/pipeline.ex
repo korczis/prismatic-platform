@@ -62,6 +62,7 @@ defmodule Prismatic.StreamProcessing.Broadway.Pipeline do
         batch_size: 200
       ])
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
 
@@ -111,6 +112,7 @@ defmodule Prismatic.StreamProcessing.Broadway.Pipeline do
         processing_latency_ms: 45.2
       }
   """
+  @spec get_metrics() :: {:ok, term()} | {:error, term()}
   def get_metrics do
     # Get Broadway telemetry metrics
     broadway_name = __MODULE__
@@ -136,6 +138,7 @@ defmodule Prismatic.StreamProcessing.Broadway.Pipeline do
   # Broadway Callbacks
 
   @impl true
+  @spec handle_message(term(), term(), term()) :: term()
   def handle_message(_processor_name, message, _context) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -168,6 +171,7 @@ defmodule Prismatic.StreamProcessing.Broadway.Pipeline do
   end
 
   @impl true
+  @spec handle_batch(term(), term(), term(), term()) :: term()
   def handle_batch(batcher_name, messages, _batch_info, _context) do
     start_time = System.monotonic_time(:millisecond)
     batch_size = length(messages)
@@ -646,6 +650,7 @@ defmodule Prismatic.StreamProcessing.Broadway.Producer do
   @doc """
   Starts the Broadway producer.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts) do
     GenStage.start_link(__MODULE__, opts)
   end
@@ -672,6 +677,7 @@ defmodule Prismatic.StreamProcessing.Broadway.Producer do
   end
 
   @impl true
+  @spec handle_demand(term(), term()) :: term()
   def handle_demand(demand, state) when demand > 0 do
     # Forward demand to the upstream GenStage producer
     Logger.debug("[Broadway.Producer] Handling demand: #{demand}")
@@ -703,6 +709,7 @@ defmodule Prismatic.StreamProcessing.Broadway.Producer do
   end
 
   @impl true
+  @spec handle_events(term(), term(), term()) :: term()
   def handle_events(events, _from, state) do
     Logger.debug("[Broadway.Producer] Received #{length(events)} events from GenStage")
 

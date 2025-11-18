@@ -10,6 +10,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
   @doc """
   Gets comprehensive dashboard data for an enterprise entity.
   """
+  @spec get_dashboard_data(term()) :: {:ok, term()} | {:error, term()}
   def get_dashboard_data(entity_id) when is_binary(entity_id) do
     case Enterprise.get_enterprise_dashboard_data(entity_id) do
       %{entity: entity} = data when not is_nil(entity) ->
@@ -25,6 +26,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
   @doc """
   Gets financial overview data for the financial dashboard.
   """
+  @spec get_financial_overview(term()) :: {:ok, term()} | {:error, term()}
   def get_financial_overview(entity_id) do
     case Enterprise.get_latest_financial_data(entity_id) do
       nil ->
@@ -38,6 +40,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
   @doc """
   Gets revenue analytics data for charts and metrics.
   """
+  @spec get_revenue_analytics(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_revenue_analytics(entity_id, period \\ :last_30_days) do
     {start_date, end_date} = get_date_range(period)
 
@@ -56,6 +59,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
   @doc """
   Gets risk assessment data and metrics.
   """
+  @spec get_risk_assessment(term()) :: {:ok, term()} | {:error, term()}
   def get_risk_assessment(entity_id) do
     dashboard_data = Enterprise.get_risk_dashboard(entity_id)
     top_risks = Enterprise.get_top_risks(entity_id, 10)
@@ -73,6 +77,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
   @doc """
   Gets market intelligence and competitive analysis.
   """
+  @spec get_market_intelligence(term()) :: {:ok, term()} | {:error, term()}
   def get_market_intelligence(entity_id) do
     positioning = Enterprise.get_market_positioning(entity_id)
     trends = Enterprise.get_market_trends(entity_id, 12)
@@ -87,6 +92,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
   @doc """
   Gets dependency mapping and health data.
   """
+  @spec get_dependencies_analysis(term()) :: {:ok, term()} | {:error, term()}
   def get_dependencies_analysis(entity_id) do
     critical_deps = Enterprise.get_critical_dependencies(entity_id)
     health_overview = Enterprise.get_dependency_health_overview(entity_id)
@@ -104,6 +110,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
   @doc """
   Gets consolidation tracking and M&A data.
   """
+  @spec get_consolidation_data(term()) :: {:ok, term()} | {:error, term()}
   def get_consolidation_data(entity_id) do
     active_consolidations = Enterprise.get_active_consolidations(entity_id)
     performance = Enterprise.get_consolidation_performance(entity_id)
@@ -120,6 +127,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
   @doc """
   Gets list of available entities for selection.
   """
+  @spec get_available_entities() :: {:ok, term()} | {:error, term()}
   def get_available_entities do
     Enum.map(Enterprise.list_entities(), &format_entity_option/1)
   end
@@ -127,6 +135,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
   @doc """
   Searches entities by query string.
   """
+  @spec search_entities(term()) :: term()
   def search_entities(query) when byte_size(query) >= 2 do
     query
     |> Enterprise.search_entities()

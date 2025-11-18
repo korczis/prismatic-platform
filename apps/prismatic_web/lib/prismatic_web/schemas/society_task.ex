@@ -265,6 +265,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Creates a new society task.
   """
+  @spec create_society_task(term()) :: {:ok, term()} | {:error, term()}
   def create_society_task(attrs \\ %{}) do
     %__MODULE__{}
     |> changeset(attrs)
@@ -274,6 +275,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Updates an existing society task.
   """
+  @spec update_society_task(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_society_task(%__MODULE__{} = society_task, attrs) do
     society_task
     |> changeset(attrs)
@@ -283,6 +285,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Deletes a society task.
   """
+  @spec delete_society_task(term()) :: :ok | {:error, term()}
   def delete_society_task(%__MODULE__{} = society_task) do
     Repo.delete(society_task)
   end
@@ -306,6 +309,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Lists all tasks for a society.
   """
+  @spec list_tasks_by_society(term()) :: list()
   def list_tasks_by_society(society_id) do
     Repo.all(from(t in __MODULE__, where: t.society_id == ^society_id))
   end
@@ -313,6 +317,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Lists tasks by status.
   """
+  @spec list_tasks_by_status(term(), term()) :: list()
   def list_tasks_by_status(society_id, status) do
     Repo.all(from(t in __MODULE__, where: t.society_id == ^society_id and t.status == ^status))
   end
@@ -320,6 +325,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Lists tasks by priority.
   """
+  @spec list_tasks_by_priority(term(), term()) :: list()
   def list_tasks_by_priority(society_id, priority) do
     Repo.all(from(t in __MODULE__, where: t.society_id == ^society_id and t.priority == ^priority))
   end
@@ -327,6 +333,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Lists tasks assigned to a specific agent.
   """
+  @spec list_tasks_by_agent(term(), term()) :: list()
   def list_tasks_by_agent(society_id, agent_id) do
     Repo.all(from(t in __MODULE__, where: t.society_id == ^society_id and ^agent_id in t.assigned_agents))
   end
@@ -334,6 +341,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Lists active tasks (not completed, failed, or cancelled).
   """
+  @spec list_active_tasks(term()) :: list()
   def list_active_tasks(society_id) do
     Repo.all(
       from(t in __MODULE__,
@@ -345,6 +353,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Lists overdue tasks.
   """
+  @spec list_overdue_tasks(term()) :: list()
   def list_overdue_tasks(society_id) do
     now = DateTime.utc_now()
 
@@ -360,6 +369,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Lists tasks by workflow.
   """
+  @spec list_tasks_by_workflow(term()) :: list()
   def list_tasks_by_workflow(workflow_id) do
     Repo.all(from(t in __MODULE__, where: t.workflow_id == ^workflow_id))
   end
@@ -367,6 +377,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Lists subtasks of a parent task.
   """
+  @spec list_subtasks(term()) :: list()
   def list_subtasks(parent_task_id) do
     Repo.all(from(t in __MODULE__, where: t.parent_task_id == ^parent_task_id))
   end
@@ -374,6 +385,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Updates task progress.
   """
+  @spec update_progress(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_progress(%__MODULE__{} = task, progress_percentage) do
     task
     |> changeset(%{progress_percentage: progress_percentage})
@@ -383,6 +395,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Starts a task.
   """
+  @spec start_task(term()) :: {:ok, pid()} | {:error, term()}
   def start_task(%__MODULE__{} = task) do
     task
     |> changeset(%{
@@ -396,6 +409,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Completes a task.
   """
+  @spec complete_task(term(), term()) :: term()
   def complete_task(%__MODULE__{} = task, result \\ %{}) do
     now = DateTime.utc_now()
 
@@ -418,6 +432,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Fails a task.
   """
+  @spec fail_task(term(), term()) :: term()
   def fail_task(%__MODULE__{} = task, error_details \\ %{}) do
     now = DateTime.utc_now()
 
@@ -445,6 +460,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Assigns agents to a task.
   """
+  @spec assign_agents(term(), term()) :: term()
   def assign_agents(%__MODULE__{} = task, agent_ids) when is_list(agent_ids) do
     task
     |> changeset(%{assigned_agents: agent_ids})
@@ -454,6 +470,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Adds an agent to a task.
   """
+  @spec add_agent(term(), term()) :: term()
   def add_agent(%__MODULE__{} = task, agent_id) do
     updated_agents = Enum.uniq([agent_id | task.assigned_agents])
 
@@ -465,6 +482,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Removes an agent from a task.
   """
+  @spec remove_agent(term(), term()) :: term()
   def remove_agent(%__MODULE__{} = task, agent_id) do
     updated_agents = Enum.reject(task.assigned_agents, &(&1 == agent_id))
 
@@ -476,6 +494,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   @doc """
   Gets task statistics.
   """
+  @spec get_task_stats(term()) :: {:ok, term()} | {:error, term()}
   def get_task_stats(%__MODULE__{} = task) do
     duration =
       if task.started_at and task.completed_at do

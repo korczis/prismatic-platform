@@ -28,6 +28,7 @@ defmodule PrismaticWeb.Billing.TelemetryReporter do
   @doc """
   Report a billing event to telemetry.
   """
+  @spec report_event(term(), term(), term()) :: term()
   def report_event(event_name, measurements, metadata \\ %{}) do
     :telemetry.execute(
       [:prismatic_web, :billing | event_name],

@@ -16,6 +16,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time updates
@@ -62,6 +63,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     socket =
       socket
@@ -72,6 +74,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_country", %{"country" => country}, socket) do
     socket =
       socket
@@ -82,6 +85,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_category", %{"category" => category}, socket) do
     socket =
       socket
@@ -92,6 +96,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_prompt", %{"id" => prompt_id}, socket) do
     prompt = Enum.find(socket.assigns.prompts, &(&1["id"] == prompt_id))
 
@@ -106,6 +111,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("update_variable", %{"name" => name, "value" => value}, socket) do
     variables = Map.put(socket.assigns.prompt_variables, name, value)
 
@@ -117,6 +123,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_provider", %{"provider" => provider}, socket) do
     models = get_models_for_provider(provider)
 
@@ -128,10 +135,12 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_model", %{"model" => model}, socket) do
     {:noreply, assign(socket, :selected_model, model)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_prompt", _params, socket) do
     if socket.assigns.selected_prompt && socket.assigns.selected_provider && socket.assigns.selected_model do
       socket =
@@ -151,6 +160,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_response", _params, socket) do
     socket =
       socket
@@ -162,6 +172,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("page_change", %{"page" => page}, socket) do
     {page_num, _} = Integer.parse(page)
 
@@ -297,6 +308,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

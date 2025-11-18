@@ -50,6 +50,7 @@ if Code.ensure_loaded?(Credo.Check) do
     ```elixir
     # ❌ VIOLATION: Direct provider call
     defmodule MyController do
+      @spec handle_request() :: term()
       def handle_request do
         Prismatic.LLM.Client.Ollama.chat("Hello", %{}, [])
       end
@@ -57,6 +58,7 @@ if Code.ensure_loaded?(Credo.Check) do
 
     # ✅ CORRECT: Use RuntimeAdapter
     defmodule MyController do
+      @spec handle_request() :: term()
       def handle_request do
         RuntimeAdapter.send_request(
           provider: :ollama,
@@ -125,6 +127,7 @@ if Code.ensure_loaded?(Credo.Check) do
 
     @doc false
     @impl Credo.Check
+    @spec run(term(), term()) :: term()
     def run(%SourceFile{} = source_file, params) do
       issue_meta = IssueMeta.for(source_file, params)
 

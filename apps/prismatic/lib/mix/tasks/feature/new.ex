@@ -40,6 +40,7 @@ defmodule Mix.Tasks.Feature.New do
     path: :string
   ]
 
+  @spec run(term()) :: term()
   def run(args) do
     {opts, [slug | _], _} = OptionParser.parse(args, switches: @switches)
 
@@ -112,6 +113,7 @@ defmodule Mix.Tasks.Feature.New do
       use PrismaticWeb, :live_view
 
       @impl true
+      @spec mount(term(), term(), term()) :: term()
       def mount(_params, _session, socket) do
         {:ok,
          socket
@@ -120,11 +122,13 @@ defmodule Mix.Tasks.Feature.New do
       end
 
       @impl true
+      @spec handle_event(term(), term(), term()) :: term()
       def handle_event("refresh", _params, socket) do
         {:noreply, assign(socket, :loading, true)}
       end
 
       @impl true
+      @spec render(term()) :: term()
       def render(assigns) do
         ~H\"\"\"
         <div class="p-6">

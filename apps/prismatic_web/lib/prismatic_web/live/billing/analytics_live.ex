@@ -15,6 +15,7 @@ defmodule PrismaticWeb.Billing.AnalyticsLive do
   alias PrismaticWeb.Billing.Analytics
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to billing updates
@@ -34,11 +35,13 @@ defmodule PrismaticWeb.Billing.AnalyticsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     {:noreply, load_analytics(socket)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_csv", _params, socket) do
     case Analytics.export_to_csv(days: 30) do
       {:ok, csv_content} ->
@@ -56,6 +59,7 @@ defmodule PrismaticWeb.Billing.AnalyticsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_json", _params, socket) do
     case Analytics.export_to_json() do
       {:ok, json_content} ->

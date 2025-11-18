@@ -84,6 +84,7 @@ defmodule PrismaticWeb.UserSocket do
   - Emits telemetry for monitoring
   """
   @impl true
+  @spec connect(term(), term(), term()) :: term()
   def connect(params, socket, _connect_info) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -136,6 +137,7 @@ defmodule PrismaticWeb.UserSocket do
     * `nil` - For unauthenticated connections (should not happen post-auth)
   """
   @impl true
+  @spec id(term()) :: term()
   def id(socket) do
     case socket.assigns[:user_id] do
       nil ->

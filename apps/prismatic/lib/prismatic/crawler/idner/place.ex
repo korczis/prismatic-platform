@@ -61,6 +61,7 @@ defmodule Prismatic.Crawler.Idner.Place do
       iex> Prismatic.Crawler.Idner.Place.new(%{name: "Prague", country: "Czech Republic"})
       %Prismatic.Crawler.Schema.Place{name: "Prague", country: "Czech Republic"}
   """
+  @spec new(term()) :: t()
   def new(attrs \\ %{}) do
     struct(Prismatic.Crawler.Schema.Place, attrs)
   end

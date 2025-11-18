@@ -53,6 +53,7 @@ defmodule PrismaticWeb.Billing.Customer do
 
   Required fields: email, stripe_customer_id
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(customer, attrs) do
     customer
     |> cast(attrs, [:email, :stripe_customer_id, :name, :phone, :metadata])
@@ -67,6 +68,7 @@ defmodule PrismaticWeb.Billing.Customer do
 
   Allows updating all fields except stripe_customer_id and email.
   """
+  @spec update_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_changeset(customer, attrs) do
     cast(customer, attrs, [:name, :phone, :metadata])
   end

@@ -14,6 +14,7 @@ defmodule PrismaticWeb.FlowbiteLive do
   alias PrismaticWeb.Flowbite.LLM
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -31,14 +32,17 @@ defmodule PrismaticWeb.FlowbiteLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("tab_change", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :current_tab, tab)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_description", %{"description" => description}, socket) do
     {:noreply, assign(socket, :description, String.trim(description || ""))}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_provider", %{"provider" => provider}, socket) do
     provider_atom =
       case provider do
@@ -52,6 +56,7 @@ defmodule PrismaticWeb.FlowbiteLive do
     {:noreply, assign(socket, :provider, provider_atom)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("generate_component", _params, socket) do
     %{description: description, provider: provider} = socket.assigns
 
@@ -66,10 +71,12 @@ defmodule PrismaticWeb.FlowbiteLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_existing_html", %{"html" => html}, socket) do
     {:noreply, assign(socket, :existing_html, String.trim(html || ""))}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("analyze_component", _params, socket) do
     html = socket.assigns.existing_html
 
@@ -83,6 +90,7 @@ defmodule PrismaticWeb.FlowbiteLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("copy_component", %{"html" => _html}, socket) do
     # In a real application, this would use a JavaScript hook to copy to clipboard
     {:noreply, put_flash(socket, :info, "Component HTML copied to clipboard!")}
@@ -124,6 +132,7 @@ defmodule PrismaticWeb.FlowbiteLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 py-8">

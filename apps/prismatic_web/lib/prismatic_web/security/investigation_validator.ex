@@ -359,6 +359,7 @@ defmodule PrismaticWeb.Security.InvestigationValidator do
     end
   end
 
+  @spec validate_category_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_category_with_fallback(_, default_category) when is_atom(default_category), do: default_category
 
   @doc """
@@ -373,6 +374,7 @@ defmodule PrismaticWeb.Security.InvestigationValidator do
     end
   end
 
+  @spec validate_risk_level_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_risk_level_with_fallback(_, default_risk) when is_atom(default_risk), do: default_risk
 
   @doc """
@@ -387,6 +389,7 @@ defmodule PrismaticWeb.Security.InvestigationValidator do
     end
   end
 
+  @spec validate_recommendation_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_recommendation_with_fallback(_, default_recommendation) when is_atom(default_recommendation),
     do: default_recommendation
 
@@ -402,6 +405,7 @@ defmodule PrismaticWeb.Security.InvestigationValidator do
     end
   end
 
+  @spec validate_status_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_status_with_fallback(_, default_status) when is_atom(default_status), do: default_status
 
   @doc """
@@ -415,6 +419,7 @@ defmodule PrismaticWeb.Security.InvestigationValidator do
     end
   end
 
+  @spec validate_tab_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_tab_with_fallback(_, default_tab) when is_atom(default_tab), do: default_tab
 
   @doc """
@@ -474,6 +479,7 @@ defmodule PrismaticWeb.Security.InvestigationValidator do
     end
   end
 
+  @spec validate_view_mode_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_view_mode_with_fallback(_, default_mode) when is_atom(default_mode), do: default_mode
 
   @doc """
@@ -494,6 +500,7 @@ defmodule PrismaticWeb.Security.InvestigationValidator do
     end
   end
 
+  @spec validate_sort_field_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_sort_field_with_fallback(_, default_field) when is_atom(default_field), do: default_field
 
   # Getters for valid values

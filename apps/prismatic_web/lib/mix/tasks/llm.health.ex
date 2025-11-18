@@ -47,6 +47,7 @@ defmodule Mix.Tasks.Llm.Health do
   use Mix.Task
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(_args) do
     Mix.Task.run("app.start")
 

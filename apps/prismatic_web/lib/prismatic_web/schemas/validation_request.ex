@@ -44,6 +44,7 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(request, attrs) do
     request
     |> cast(attrs, [
@@ -76,6 +77,7 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
   @doc """
   Creates a changeset for a new validation request.
   """
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     attrs_with_defaults =
       attrs
@@ -91,6 +93,7 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
   @doc """
   Starts a validation request.
   """
+  @spec start_request_changeset(term()) :: {:ok, pid()} | {:error, term()}
   def start_request_changeset(request) do
     changeset(request, %{
       status: :running,
@@ -101,6 +104,7 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
   @doc """
   Completes a validation request.
   """
+  @spec complete_request_changeset(term(), term()) :: term()
   def complete_request_changeset(request, final_metadata \\ %{}) do
     updated_metadata = Map.merge(request.metadata || %{}, final_metadata)
 
@@ -114,6 +118,7 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
   @doc """
   Fails a validation request with error information.
   """
+  @spec fail_request_changeset(term(), term()) :: term()
   def fail_request_changeset(request, error_reason) do
     changeset(request, %{
       status: :failed,
@@ -125,6 +130,7 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
   @doc """
   Cancels a validation request.
   """
+  @spec cancel_request_changeset(term(), term()) :: term()
   def cancel_request_changeset(request, reason \\ nil) do
     metadata =
       if reason do
@@ -143,6 +149,7 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
   @doc """
   Updates request priority.
   """
+  @spec update_priority_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_priority_changeset(request, new_priority) do
     changeset(request, %{priority: new_priority})
   end

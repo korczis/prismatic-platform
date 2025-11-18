@@ -15,6 +15,7 @@ defmodule PrismaticWeb.MCP.Helpers do
         use PrismaticWeb, :controller
         import PrismaticWeb.MCP.Helpers
 
+        @spec some_action(term(), term()) :: term()
         def some_action(conn, _params) do
           execution_id = generate_execution_id()
           # ... use execution_id
@@ -41,6 +42,7 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> String.length(id)
       21  # "exec_" (5) + 16 hex chars
   """
+  @spec generate_execution_id() :: term()
   def generate_execution_id do
     "exec_" <> (8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower))
   end
@@ -56,6 +58,7 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> String.starts_with?(id, "client_")
       true
   """
+  @spec generate_client_id() :: term()
   def generate_client_id do
     "client_" <> (8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower))
   end
@@ -75,6 +78,7 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> String.length(id)
       28  # "msg_" (4) + 24 hex chars
   """
+  @spec generate_message_id() :: term()
   def generate_message_id do
     "msg_" <> Base.encode16(:crypto.strong_rand_bytes(12), case: :lower)
   end
@@ -90,6 +94,7 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> String.starts_with?(id, "mcp_instance_")
       true
   """
+  @spec generate_instance_id() :: term()
   def generate_instance_id do
     "mcp_instance_" <> Base.encode16(:crypto.strong_rand_bytes(16), case: :lower)
   end
@@ -107,6 +112,7 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> get_last_event_id(conn_without_header)
       nil
   """
+  @spec get_last_event_id(term()) :: {:ok, term()} | {:error, term()}
   def get_last_event_id(conn) do
     case get_req_header(conn, "last-event-id") do
       [id] -> id
@@ -130,6 +136,7 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> determine_error_status(:unknown_error)
       :internal_server_error
   """
+  @spec determine_error_status(term()) :: term()
   def determine_error_status(reason) do
     case reason do
       :not_found -> :not_found
@@ -163,6 +170,7 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> classify_error(:unknown)
       "internal_error"
   """
+  @spec classify_error(term()) :: term()
   def classify_error(reason) do
     case reason do
       :not_found -> "not_found"
@@ -196,8 +204,10 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> format_error_message(%{message: "Detailed error"})
       "An unexpected error occurred"
   """
+  @spec format_error_message(term()) :: term()
   def format_error_message(reason) when is_binary(reason), do: reason
 
+  @spec format_error_message(term()) :: term()
   def format_error_message(reason) when is_atom(reason) do
     case reason do
       :not_found -> "Resource not found"
@@ -227,6 +237,7 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> get_blackboard_frames()
       ["agents", "tasks", "coordination", "artifacts"]
   """
+  @spec get_blackboard_frames() :: {:ok, term()} | {:error, term()}
   def get_blackboard_frames do
     Blackboard.list_frames()
   end
@@ -241,6 +252,7 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> get_available_societies()
       ["osint", "legal", "analytics", "development"]
   """
+  @spec get_available_societies() :: {:ok, term()} | {:error, term()}
   def get_available_societies do
     # Will be implemented with Society/Room management
     ["osint", "legal", "analytics", "development"]
@@ -256,6 +268,7 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> get_available_rooms()
       ["agents", "coordination", "chat", "tasks"]
   """
+  @spec get_available_rooms() :: {:ok, term()} | {:error, term()}
   def get_available_rooms do
     # Will be implemented with Society/Room management
     ["agents", "coordination", "chat", "tasks"]
@@ -271,6 +284,7 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> get_available_topics(%{default_society: "osint", default_room: "agents"})
       ["mcp:broadcast", "mcp:system", ...]
   """
+  @spec get_available_topics(term()) :: {:ok, term()} | {:error, term()}
   def get_available_topics(mcp_config) do
     default_society = mcp_config[:default_society] || "osint"
     default_room = mcp_config[:default_room] || "agents"
@@ -305,6 +319,7 @@ defmodule PrismaticWeb.MCP.Helpers do
         osint_sources: [...]
       }
   """
+  @spec get_system_capabilities() :: {:ok, term()} | {:error, term()}
   def get_system_capabilities do
     %{
       tools: [
@@ -333,6 +348,7 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> save_diag("compile", %{warnings: []})
       :ok
   """
+  @spec save_diag(term(), term()) :: term()
   def save_diag(kind, result) do
     dir = Path.join(["tmp", "diag"])
     File.mkdir_p!(dir)
@@ -348,6 +364,7 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> format_datetime(~U[2025-10-24 12:00:00Z])
       "2025-10-24T12:00:00Z"
   """
+  @spec format_datetime(term()) :: term()
   def format_datetime(%DateTime{} = dt) do
     DateTime.to_iso8601(dt)
   end
@@ -364,6 +381,7 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> success_response(%{result: "ok"})
       %{success: true, result: "ok", timestamp: "2025-10-24T12:00:00Z"}
   """
+  @spec success_response(term()) :: term()
   def success_response(data) do
     %{
       success: true,
@@ -382,6 +400,7 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> error_response("validation_error", "Invalid input")
       %{error: %{type: "validation_error", message: "Invalid input"}}
   """
+  @spec error_response(term(), term(), term()) :: term()
   def error_response(type, message, details \\ nil) do
     error_map = %{
       type: type,
@@ -421,6 +440,7 @@ defmodule PrismaticWeb.MCP.Helpers do
       iex> get_json_body(conn)
       {:ok, %{"key" => "value"}}
   """
+  @spec get_json_body(term()) :: {:ok, term()} | {:error, term()}
   def get_json_body(conn) do
     case conn.body_params do
       %Plug.Conn.Unfetched{} -> {:error, :no_body}

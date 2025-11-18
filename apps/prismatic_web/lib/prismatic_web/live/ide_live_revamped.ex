@@ -61,6 +61,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   on_mount PrismaticWeb.SocialMetaHook
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time intelligence feeds
@@ -138,6 +139,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     socket =
       socket
@@ -153,6 +155,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   @allowed_panes ~w(left right top bottom sidebar)
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_pane", %{"pane" => pane}, socket) do
     # Validate pane name is in whitelist before creating atom
     if pane in @allowed_panes do
@@ -164,6 +167,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("select_node", %{"node_id" => node_id, "alt_click" => alt_click}, socket) do
     socket =
       if alt_click == "true" do
@@ -183,6 +187,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("expand_node", %{"node_id" => node_id}, socket) do
     expanded = socket.assigns.expanded_nodes
 
@@ -197,16 +202,19 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, active_tab: tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_command_palette", _params, socket) do
     {:noreply, assign(socket, command_palette_open: !socket.assigns.command_palette_open)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("execute_command", %{"command" => command}, socket) do
     socket =
       socket
@@ -217,6 +225,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("do_it", _params, socket) do
     # Execute selected prompt/agent (⌘Y)
     socket = execute_selected_entity(socket)
@@ -224,11 +233,13 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_tree", %{"query" => query}, socket) do
     {:noreply, assign(socket, tree_filter: query)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_events", %{"filter" => filter_updates}, socket) do
     current_filter = socket.assigns.event_filter
     new_filter = Map.merge(current_filter, filter_updates)
@@ -236,11 +247,13 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_layout", %{"mode" => mode}, socket) do
     {:noreply, assign(socket, layout_mode: mode)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_compare", %{"entities" => entities}, socket) do
     socket =
       socket
@@ -251,6 +264,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_transcript", %{"format" => format}, socket) do
     events = socket.assigns.events
     exported_data = export_events(events, format)
@@ -766,6 +780,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   defp mime_type_for_format(_), do: "text/plain"
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="h-screen flex flex-col bg-gray-50 dark:bg-gray-900">

@@ -62,6 +62,7 @@ defmodule Prismatic.LLM.RoutingProtocol.RequestBased do
 
   defimpl RoutingProtocol, for: __MODULE__ do
     @impl true
+    @spec route(term(), term()) :: term()
     def route(request, options \\ []) do
       Logger.debug("[RequestBased] Starting routing for #{byte_size(request.prompt)} char prompt")
 
@@ -85,6 +86,7 @@ defmodule Prismatic.LLM.RoutingProtocol.RequestBased do
     end
 
     @impl true
+    @spec decision_trace(term(), term(), term()) :: term()
     def decision_trace(request, result, options \\ []) do
       # Functional pipeline approach - no variable shadowing
       []
@@ -170,6 +172,7 @@ defmodule Prismatic.LLM.RoutingProtocol.RequestBased do
     end
 
     @impl true
+    @spec assess_provider_health(term(), term(), term()) :: term()
     def assess_provider_health(request, provider, _options \\ []) do
       assess_provider_health_internal(request, provider)
     end

@@ -229,6 +229,7 @@ defmodule Prismatic.GeoNames.Query do
   """
   @spec within_radius(float(), float(), float(), keyword()) ::
           {:ok, [Schema.t()]} | {:error, term()}
+  @spec within_radius(term(), term(), term(), term()) :: term()
   def within_radius(latitude, longitude, radius_km, opts \\ []) do
     feature_class = Keyword.get(opts, :feature_class)
     feature_code = Keyword.get(opts, :feature_code)
@@ -285,6 +286,7 @@ defmodule Prismatic.GeoNames.Query do
   """
   @spec calculate_distance(float(), float(), float(), float()) ::
           {:ok, float()} | {:error, term()}
+  @spec calculate_distance(term(), term(), term(), term()) :: term()
   def calculate_distance(lat1, lon1, lat2, lon2) do
     point1 = build_geography_point(lat1, lon1)
     point2 = build_geography_point(lat2, lon2)

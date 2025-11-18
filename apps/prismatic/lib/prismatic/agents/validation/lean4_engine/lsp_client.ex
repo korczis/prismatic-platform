@@ -123,6 +123,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
   """
   @spec synthesize_proof(GenServer.server(), String.t(), [String.t()], integer(), integer()) ::
           {:ok, map()} | {:error, term()}
+  @spec synthesize_proof(term(), term(), term(), term(), term()) :: term()
   def synthesize_proof(client, proposition, tactics, max_depth, timeout) do
     GenServer.call(
       client,
@@ -146,6 +147,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
   """
   @spec load_library(GenServer.server(), String.t(), boolean()) ::
           {:ok, integer()} | {:error, term()}
+  @spec load_library(term(), term(), term()) :: term()
   def load_library(client, library_file, validate_theorems) do
     GenServer.call(client, {:load_library, library_file, validate_theorems})
   end
@@ -185,6 +187,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
   """
   @spec validate_compliance(GenServer.server(), [String.t()], String.t(), integer()) ::
           {:ok, map()} | {:error, term()}
+  @spec validate_compliance(term(), term(), term(), term()) :: :ok | {:error, term()}
   def validate_compliance(client, assertions, compliance_library, timeout) do
     GenServer.call(
       client,
@@ -329,6 +332,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
   end
 
   @impl true
+  @spec terminate(term(), term()) :: term()
   def terminate(reason, state) do
     Logger.info("LSP client terminating: #{inspect(reason)}")
 

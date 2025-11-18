@@ -50,6 +50,7 @@ defmodule PrismaticWeb.Components.InvestigationUI do
   attr :agents, :list, default: []
   attr :class, :string, default: ""
 
+  @spec investigation_sidebar(term()) :: term()
   def investigation_sidebar(assigns) do
     ~H"""
     <aside class={[
@@ -204,6 +205,7 @@ defmodule PrismaticWeb.Components.InvestigationUI do
   attr :status, :atom, required: true
   attr :size, :atom, default: :md
 
+  @spec status_badge(term()) :: term()
   def status_badge(assigns) do
     {color_classes, label} =
       case assigns.status do
@@ -261,6 +263,7 @@ defmodule PrismaticWeb.Components.InvestigationUI do
   attr :status, :atom, default: :offline
   attr :size, :atom, default: :md
 
+  @spec agent_avatar(term()) :: term()
   def agent_avatar(assigns) do
     {avatar_size, dot_size, initials_size} =
       case assigns.size do
@@ -355,6 +358,7 @@ defmodule PrismaticWeb.Components.InvestigationUI do
   attr :actions, :list, default: []
   attr :badge, :map, default: nil
 
+  @spec investigation_card(term()) :: term()
   def investigation_card(assigns) do
     ~H"""
     <div class="p-6 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow dark:bg-gray-800 dark:border-gray-700">

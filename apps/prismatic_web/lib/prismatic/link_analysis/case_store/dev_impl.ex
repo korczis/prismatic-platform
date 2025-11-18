@@ -20,6 +20,7 @@ defmodule Prismatic.LinkAnalysis.CaseStore.DevImpl do
   @doc """
   Retrieves a case by ID.
   """
+  @spec get_case(term()) :: {:ok, term()} | {:error, term()}
   def get_case(case_id) do
     GenServer.call(__MODULE__, {:get_case, case_id})
   end
@@ -27,6 +28,7 @@ defmodule Prismatic.LinkAnalysis.CaseStore.DevImpl do
   @doc """
   Stores a case.
   """
+  @spec put_case(term(), term()) :: term()
   def put_case(case_id, case_data) do
     GenServer.call(__MODULE__, {:put_case, case_id, case_data})
   end
@@ -34,6 +36,7 @@ defmodule Prismatic.LinkAnalysis.CaseStore.DevImpl do
   @doc """
   Lists all cases.
   """
+  @spec list_cases() :: list()
   def list_cases do
     GenServer.call(__MODULE__, :list_cases)
   end
@@ -41,6 +44,7 @@ defmodule Prismatic.LinkAnalysis.CaseStore.DevImpl do
   @doc """
   Deletes a case by ID.
   """
+  @spec delete_case(term()) :: :ok | {:error, term()}
   def delete_case(case_id) do
     GenServer.call(__MODULE__, {:delete_case, case_id})
   end

@@ -36,6 +36,7 @@ defmodule PrismaticWeb.Components.Flowbite do
         use MyAppWeb, :live_view
         import PrismaticWeb.Components.Flowbite
 
+        @spec render(term()) :: term()
         def render(assigns) do
           ~H\"\"\"
           <.advanced_table
@@ -140,6 +141,7 @@ defmodule PrismaticWeb.Components.Flowbite do
   Returns CSS classes that should be added to the application layout
   for proper Flowbite component styling.
   """
+  @spec layout_classes() :: term()
   def layout_classes do
     "antialiased bg-gray-50 dark:bg-gray-900"
   end
@@ -147,6 +149,7 @@ defmodule PrismaticWeb.Components.Flowbite do
   @doc """
   Returns a list of required JavaScript dependencies for Flowbite components.
   """
+  @spec javascript_dependencies() :: term()
   def javascript_dependencies do
     [
       "chart.js",
@@ -157,6 +160,7 @@ defmodule PrismaticWeb.Components.Flowbite do
   @doc """
   Returns TailwindCSS configuration suggestions for Flowbite integration.
   """
+  @spec tailwind_config() :: term()
   def tailwind_config do
     """
     // tailwind.config.js
@@ -210,6 +214,7 @@ defmodule PrismaticWeb.Components.Flowbite do
   @doc """
   Returns example JavaScript hook implementations for Chart.js integration.
   """
+  @spec chart_hook_example() :: term()
   def chart_hook_example do
     """
     // assets/js/hooks/chart_hook.js

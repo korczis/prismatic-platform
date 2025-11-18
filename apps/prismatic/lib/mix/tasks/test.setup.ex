@@ -34,6 +34,7 @@ defmodule Mix.Tasks.Test.Setup do
   @shortdoc "Sets up test databases and environment"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, switches: [reset: :boolean, quiet: :boolean])
 

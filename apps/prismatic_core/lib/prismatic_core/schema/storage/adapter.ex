@@ -165,6 +165,7 @@ defmodule PrismaticCore.Schema.Storage.Adapter do
     }
   end
 
+  @spec default_config(term()) :: term()
   def default_config(:ecto) do
     %{
       pool_size: 10,
@@ -174,6 +175,7 @@ defmodule PrismaticCore.Schema.Storage.Adapter do
     }
   end
 
+  @spec default_config(term()) :: term()
   def default_config(:meilisearch) do
     %{
       host: "localhost:7700",
@@ -183,6 +185,7 @@ defmodule PrismaticCore.Schema.Storage.Adapter do
     }
   end
 
+  @spec default_config(term()) :: term()
   def default_config(:kuzudb) do
     %{
       database_path: "./kuzu_db",
@@ -191,6 +194,7 @@ defmodule PrismaticCore.Schema.Storage.Adapter do
     }
   end
 
+  @spec default_config(term()) :: term()
   def default_config(:redis) do
     %{
       host: "localhost",
@@ -201,6 +205,7 @@ defmodule PrismaticCore.Schema.Storage.Adapter do
     }
   end
 
+  @spec default_config(term()) :: term()
   def default_config(:s3) do
     %{
       bucket: "prismatic-storage",

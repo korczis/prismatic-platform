@@ -158,6 +158,7 @@ defmodule Prismatic.WebFetch.Fetcher do
   """
   @spec fetch_batch(list(String.t()), fetch_options()) ::
           {:ok, list(fetch_result())} | {:error, term()}
+  @spec fetch_batch(term(), term()) :: {:ok, term()} | {:error, term()}
   def fetch_batch(urls, opts \\ []) when is_list(urls) do
     batch_size = Keyword.get(opts, :batch_size, 10)
     fail_fast = Keyword.get(opts, :fail_fast, false)

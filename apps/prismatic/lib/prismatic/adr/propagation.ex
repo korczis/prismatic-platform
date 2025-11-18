@@ -45,6 +45,7 @@ defmodule Prismatic.ADR.Propagation do
   Returns `{:ok, adaptations}` where adaptations is a map of
   domain → adaptation details.
   """
+  @spec propagate_decision(term()) :: term()
   def propagate_decision(adr_id) do
     adr = ADR.get_adr!(adr_id)
 
@@ -92,6 +93,7 @@ defmodule Prismatic.ADR.Propagation do
   Returns propagation statistics including success rates,
   average propagation times, and domain coverage.
   """
+  @spec get_stats() :: {:ok, term()} | {:error, term()}
   def get_stats do
     all_adrs = ADR.list_adrs()
     propagated_adrs = Enum.filter(all_adrs, &has_propagations?/1)
@@ -118,6 +120,7 @@ defmodule Prismatic.ADR.Propagation do
   - `:failed` - Propagation failed
   - `:blocked` - Propagation blocked by conflict
   """
+  @spec check_domain_status(term(), term()) :: term()
   def check_domain_status(adr_id, domain) do
     adr = ADR.get_adr!(adr_id)
 

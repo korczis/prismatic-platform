@@ -42,6 +42,7 @@ defmodule Prismatic.MCP.Exec.IntrospectionHandler do
     end
   end
 
+  @spec execute(term(), term()) :: term()
   def execute("introspect.module.analyze", %{"module" => module_str}) do
     module = String.to_existing_atom(module_str)
 
@@ -53,6 +54,7 @@ defmodule Prismatic.MCP.Exec.IntrospectionHandler do
     ArgumentError -> {:error, {:invalid_module, module_str}}
   end
 
+  @spec execute(term(), term()) :: term()
   def execute("introspect.supervision_tree", %{"supervisor" => supervisor_str}) do
     supervisor =
       case supervisor_str do
@@ -72,6 +74,7 @@ defmodule Prismatic.MCP.Exec.IntrospectionHandler do
     ArgumentError -> {:error, {:invalid_supervisor, supervisor_str}}
   end
 
+  @spec execute(term(), term()) :: term()
   def execute("introspect.processes", args) do
     case Introspection.list_genservers() do
       {:ok, processes} ->
@@ -88,6 +91,7 @@ defmodule Prismatic.MCP.Exec.IntrospectionHandler do
     end
   end
 
+  @spec execute(term(), term()) :: term()
   def execute("introspect.dependencies", %{"module" => module_str} = args) do
     module = String.to_existing_atom(module_str)
     direction = Map.get(args, "direction", "both")
@@ -131,10 +135,12 @@ defmodule Prismatic.MCP.Exec.IntrospectionHandler do
     ArgumentError -> {:error, {:invalid_module, module_str}}
   end
 
+  @spec execute(term(), term()) :: term()
   def execute("introspect.code_path", _args) do
     Introspection.code_path_info()
   end
 
+  @spec execute(term(), term()) :: term()
   def execute(tool, _args) do
     {:error, {:unknown_introspection_tool, tool}}
   end

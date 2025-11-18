@@ -14,6 +14,7 @@ defmodule Prismatic.Search.Indexes.MCPTools do
 
   def index_name, do: @index_name
 
+  @spec settings() :: term()
   def settings do
     %{
       primaryKey: "id",
@@ -52,6 +53,7 @@ defmodule Prismatic.Search.Indexes.MCPTools do
     }
   end
 
+  @spec rbac_permissions() :: term()
   def rbac_permissions do
     %{
       read: "mcp:tools:read",
@@ -60,12 +62,14 @@ defmodule Prismatic.Search.Indexes.MCPTools do
     }
   end
 
+  @spec rbac_filter(term()) :: term()
   def rbac_filter(_user_context) do
     # Tools are generally accessible to all MCP users
     # Filter deprecated tools
     "deprecated = false"
   end
 
+  @spec to_document(term(), term()) :: term()
   def to_document(tool, embedding) do
     %{
       id: "tool:#{tool.name}",

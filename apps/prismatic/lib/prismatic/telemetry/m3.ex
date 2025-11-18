@@ -161,6 +161,7 @@ defmodule Prismatic.Telemetry.M3 do
   ## Event Handlers
 
   @doc false
+  @spec handle_web_fetch_request(term(), term(), term(), term()) :: term()
   def handle_web_fetch_request(_event, measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
 
@@ -178,6 +179,7 @@ defmodule Prismatic.Telemetry.M3 do
   end
 
   @doc false
+  @spec handle_web_fetch_exception(term(), term(), term(), term()) :: term()
   def handle_web_fetch_exception(_event, _measurements, metadata, _config) do
     increment_metric(:web_fetch_requests_total)
     increment_metric(:web_fetch_requests_error)
@@ -186,6 +188,7 @@ defmodule Prismatic.Telemetry.M3 do
   end
 
   @doc false
+  @spec handle_rate_limit(term(), term(), term(), term()) :: term()
   def handle_rate_limit(_event, _measurements, metadata, _config) do
     increment_metric(:web_fetch_rate_limits)
 
@@ -193,6 +196,7 @@ defmodule Prismatic.Telemetry.M3 do
   end
 
   @doc false
+  @spec handle_web_crawl_stop(term(), term(), term(), term()) :: term()
   def handle_web_crawl_stop(_event, measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
     pages_crawled = metadata[:pages_crawled] || 0
@@ -211,6 +215,7 @@ defmodule Prismatic.Telemetry.M3 do
   end
 
   @doc false
+  @spec handle_web_crawl_exception(term(), term(), term(), term()) :: term()
   def handle_web_crawl_exception(_event, _measurements, metadata, _config) do
     increment_metric(:web_crawl_total)
     increment_metric(:web_crawl_error)
@@ -219,6 +224,7 @@ defmodule Prismatic.Telemetry.M3 do
   end
 
   @doc false
+  @spec handle_html_extract_stop(term(), term(), term(), term()) :: term()
   def handle_html_extract_stop(_event, measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
     word_count = metadata[:word_count] || 0
@@ -234,6 +240,7 @@ defmodule Prismatic.Telemetry.M3 do
   end
 
   @doc false
+  @spec handle_html_extract_exception(term(), term(), term(), term()) :: term()
   def handle_html_extract_exception(_event, _measurements, metadata, _config) do
     increment_metric(:html_extract_total)
     increment_metric(:html_extract_error)
@@ -242,6 +249,7 @@ defmodule Prismatic.Telemetry.M3 do
   end
 
   @doc false
+  @spec handle_meilisearch_index(term(), term(), term(), term()) :: term()
   def handle_meilisearch_index(_event, measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
     documents = metadata[:document_count] || 0
@@ -258,6 +266,7 @@ defmodule Prismatic.Telemetry.M3 do
   end
 
   @doc false
+  @spec handle_meilisearch_search(term(), term(), term(), term()) :: term()
   def handle_meilisearch_search(_event, measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
 
@@ -270,6 +279,7 @@ defmodule Prismatic.Telemetry.M3 do
   end
 
   @doc false
+  @spec handle_web_document_save(term(), term(), term(), term()) :: term()
   def handle_web_document_save(_event, measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
 

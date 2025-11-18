@@ -39,6 +39,7 @@ defmodule Mix.Tasks.Mcp.Exec do
   @shortdoc "Execute MCP tools from command line"
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Mix.Task.run("app.start")
 

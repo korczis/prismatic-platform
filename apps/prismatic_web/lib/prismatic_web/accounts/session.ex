@@ -17,6 +17,7 @@ defmodule PrismaticWeb.Accounts.Session do
   end
 
   @doc false
+  @spec changeset(term(), term()) :: term()
   def changeset(session, attrs) do
     session
     |> cast(attrs, [:token, :data, :expires_at, :user_id])

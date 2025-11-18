@@ -11,6 +11,7 @@ defmodule PrismaticCore.ArcherSupreme.CliBridge do
   Usage:
     elixir -e 'PrismaticCore.ArcherSupreme.CliBridge.main(["log", "strategic", ...])'
   """
+  @spec main(term()) :: term()
   def main(args) do
     case args do
       ["log", type | rest] ->

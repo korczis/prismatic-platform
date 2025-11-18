@@ -120,6 +120,7 @@ defmodule PrismaticWeb.CustomerDiscovery.TemplateManager do
       {:ok, %{subject: "...", category: :email, segment: "law_enforcement"}}
 
   """
+  @spec get_template(term()) :: {:ok, term()} | {:error, term()}
   def get_template(template_id) when is_binary(template_id) do
     case Map.get(@email_templates, template_id) || Map.get(@linkedin_templates, template_id) do
       nil ->
@@ -154,6 +155,7 @@ defmodule PrismaticWeb.CustomerDiscovery.TemplateManager do
       {:ok, %{subject: "Intelligence Platform for Law Enforcement - ACME PD", html_body: "...", text_body: "..."}}
 
   """
+  @spec render_template(term(), term()) :: term()
   def render_template(template_id, %Prospect{} = prospect) do
     case get_template(template_id) do
       {:ok, template} ->
@@ -200,6 +202,7 @@ defmodule PrismaticWeb.CustomerDiscovery.TemplateManager do
       ["email_law_enforcement", "email_corporate", ..., "linkedin_law_enforcement", ...]
 
   """
+  @spec list_template_ids() :: list()
   def list_template_ids do
     Map.keys(@email_templates) ++ Map.keys(@linkedin_templates)
   end
@@ -221,6 +224,7 @@ defmodule PrismaticWeb.CustomerDiscovery.TemplateManager do
       ["email_law_enforcement", "linkedin_law_enforcement"]
 
   """
+  @spec templates_for_segment(term()) :: term()
   def templates_for_segment(segment) when is_binary(segment) do
     all_templates = Map.merge(@email_templates, @linkedin_templates)
 
@@ -244,6 +248,7 @@ defmodule PrismaticWeb.CustomerDiscovery.TemplateManager do
     - `{:error, :segment_mismatch}` - Template doesn't match prospect segment
 
   """
+  @spec validate_template(term(), term()) :: :ok | {:error, term()}
   def validate_template(template_id, %Prospect{} = prospect) do
     case get_template(template_id) do
       {:error, :template_not_found} = error ->

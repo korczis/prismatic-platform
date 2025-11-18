@@ -103,6 +103,7 @@ defmodule Prismatic.HtmlExtract.Extractor do
           {:ok, extraction_result()} | {:error, term()}
   def extract_content(html, opts \\ [])
 
+  @spec extract_content(term(), term()) :: term()
   def extract_content(html, opts) when is_binary(html) do
     with {:ok, document} <- parse_html(html),
          {:ok, cleaned_document} <- maybe_remove_boilerplate(document, opts),

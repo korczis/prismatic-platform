@@ -60,6 +60,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   ## LiveView Lifecycle
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -93,6 +94,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"session_id" => session_id}, _uri, socket) do
     socket =
       socket
@@ -103,6 +105,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
@@ -110,11 +113,13 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   ## Event Handlers
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_session", %{"session_id" => session_id}, socket) do
     {:noreply, push_patch(socket, to: ~p"/replay/#{session_id}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_replay", %{"mode" => mode}, socket) do
     replay_mode = String.to_existing_atom(mode)
 
@@ -141,6 +146,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("stop_replay", _params, socket) do
     if socket.assigns.replay_id do
       KnowledgeLoader.stop_replay(socket.assigns.replay_id)
@@ -156,6 +162,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("next_event", _params, socket) do
     if socket.assigns.replay_id do
       case KnowledgeLoader.next_event(socket.assigns.replay_id) do
@@ -181,6 +188,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("previous_event", _params, socket) do
     if socket.assigns.replay_id do
       case KnowledgeLoader.previous_event(socket.assigns.replay_id) do
@@ -206,6 +214,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("seek_to_position", %{"position" => position_str}, socket) do
     case Integer.parse(position_str) do
       {position, ""} when position >= 0 ->
@@ -234,6 +243,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_event_filter", %{"event_type" => event_type_str}, socket) do
     event_type = String.to_existing_atom(event_type_str)
     current_filter = socket.assigns.event_filter
@@ -254,6 +264,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_search", %{"search" => query}, socket) do
     socket =
       socket
@@ -264,6 +275,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_event", %{"event_id" => event_id}, socket) do
     selected_event =
       Enum.find(socket.assigns.filtered_events, fn event ->
@@ -279,6 +291,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("close_event_details", _params, socket) do
     socket =
       socket
@@ -289,12 +302,14 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("change_timeline_view", %{"view" => view}, socket) do
     timeline_view = String.to_existing_atom(view)
     {:noreply, assign(socket, :timeline_view, timeline_view)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_session", %{"format" => format}, socket) do
     if socket.assigns.session_data do
       case export_session_data(socket.assigns.session_data, format) do
@@ -313,6 +328,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("load_more", _params, socket) do
     socket =
       socket

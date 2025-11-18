@@ -24,6 +24,7 @@ defmodule Mix.Tasks.OsintEnrich.Validate do
   alias Prismatic.OSINT.Enrichment.Orchestrator
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Mix.Task.run("app.start")
 

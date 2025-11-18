@@ -145,6 +145,7 @@ defmodule Prismatic.OSINT.PersonProfile do
       ...>   political_party: "SPD"
       ...> })
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(profile, attrs) do
     profile
     |> cast(attrs, [
@@ -202,6 +203,7 @@ defmodule Prismatic.OSINT.PersonProfile do
       iex> parse_name("Andrej Babiš (ANO)")
       %{full_name: "Andrej Babiš", political_party: "ANO"}
   """
+  @spec parse_name(term()) :: term()
   def parse_name(name_string) when is_binary(name_string) do
     # Handle format: "Name - PARTY" or "Name (PARTY)"
     cond do
@@ -252,6 +254,7 @@ defmodule Prismatic.OSINT.PersonProfile do
   - Media sentiment
   - Political controversies
   """
+  @spec calculate_risk_score(term()) :: term()
   def calculate_risk_score(profile) do
     # This would be implemented with actual scoring logic
     # For now, return the current score
@@ -261,6 +264,7 @@ defmodule Prismatic.OSINT.PersonProfile do
   @doc """
   Generate a summary string for the person profile.
   """
+  @spec summary(term()) :: term()
   def summary(%__MODULE__{} = profile) do
     parts = [
       profile.full_name,

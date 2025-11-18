@@ -48,6 +48,7 @@ defmodule Prismatic.Agents.Examples.EchoAgent do
   end
 
   @impl true
+  @spec handle_task(term(), term()) :: term()
   def handle_task(task, state) do
     Logger.info("[EchoAgent] Processing task: #{task.id}")
 
@@ -70,11 +71,13 @@ defmodule Prismatic.Agents.Examples.EchoAgent do
   end
 
   @impl true
+  @spec get_capabilities() :: {:ok, term()} | {:error, term()}
   def get_capabilities do
     ["echo", "testing", "demonstration"]
   end
 
   @impl true
+  @spec health_check(term()) :: term()
   def health_check(state) do
     health = %{
       status: :healthy,
@@ -87,6 +90,7 @@ defmodule Prismatic.Agents.Examples.EchoAgent do
   end
 
   @impl true
+  @spec get_status(term()) :: {:ok, term()} | {:error, term()}
   def get_status(state) do
     %{
       agent_id: state.agent_id,

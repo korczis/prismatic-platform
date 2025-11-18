@@ -67,6 +67,7 @@ defmodule PrismaticWeb.Contexts.PromptRuns do
   """
   @spec start_execution(Prompt.t(), map(), String.t(), String.t() | nil, map()) ::
           {:ok, PromptRun.t()} | {:error, Ecto.Changeset.t() | map()}
+  @spec start_execution(term(), term(), term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_execution(%Prompt{} = prompt, variables, executor_type, executor_ref \\ nil, metadata \\ %{}) do
     # First validate and render the prompt
     case Renderer.render(prompt.body, variables) do
@@ -121,6 +122,7 @@ defmodule PrismaticWeb.Contexts.PromptRuns do
   """
   @spec complete_run(PromptRun.t(), String.t(), map(), map()) ::
           {:ok, PromptRun.t()} | {:error, Ecto.Changeset.t()}
+  @spec complete_run(term(), term(), term()) :: term()
   def complete_run(%PromptRun{} = run, output, usage \\ %{}, metadata \\ %{}) do
     completion_attrs = %{
       output: output,
@@ -144,6 +146,7 @@ defmodule PrismaticWeb.Contexts.PromptRuns do
   """
   @spec fail_run(PromptRun.t(), String.t(), map(), map()) ::
           {:ok, PromptRun.t()} | {:error, Ecto.Changeset.t()}
+  @spec fail_run(term(), term(), term()) :: term()
   def fail_run(%PromptRun{} = run, error_message, usage \\ %{}, metadata \\ %{}) do
     failure_attrs = %{
       usage: usage,

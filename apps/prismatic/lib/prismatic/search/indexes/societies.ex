@@ -15,6 +15,7 @@ defmodule Prismatic.Search.Indexes.Societies do
 
   def index_name, do: @index_name
 
+  @spec settings() :: term()
   def settings do
     %{
       primaryKey: "id",
@@ -55,6 +56,7 @@ defmodule Prismatic.Search.Indexes.Societies do
     }
   end
 
+  @spec rbac_permissions() :: term()
   def rbac_permissions do
     %{
       read: "societies:read",
@@ -63,6 +65,7 @@ defmodule Prismatic.Search.Indexes.Societies do
     }
   end
 
+  @spec rbac_filter(term()) :: term()
   def rbac_filter(user_context) do
     case user_context.role do
       role when role in [:super_admin, :system_admin] ->
@@ -73,6 +76,7 @@ defmodule Prismatic.Search.Indexes.Societies do
     end
   end
 
+  @spec to_document(term(), term()) :: term()
   def to_document(society, embedding) do
     %{
       id: "society:#{society.id}",

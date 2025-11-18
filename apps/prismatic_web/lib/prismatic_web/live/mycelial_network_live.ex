@@ -51,6 +51,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
   # ----------------------------------------------------------------------------
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to mycelial organic events
@@ -84,6 +85,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_provider", %{"provider" => provider}, socket) do
     # ARCHER SUPREME SECURITY: Validate provider before atom conversion
     provider_atom = MycelialValidator.validate_provider_with_fallback(provider, :anthropic)
@@ -98,6 +100,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_view_mode", %{"mode" => mode}, socket) do
     # ARCHER SUPREME SECURITY: Validate view mode before atom conversion
     view_mode = MycelialValidator.validate_view_mode_with_fallback(mode, :network)
@@ -105,21 +108,25 @@ defmodule PrismaticWeb.MycelialNetworkLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_animation", _params, socket) do
     {:noreply, assign(socket, :animation_enabled, !socket.assigns.animation_enabled)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_spores", _params, socket) do
     {:noreply, assign(socket, :show_spores, !socket.assigns.show_spores)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_threads", _params, socket) do
     {:noreply, assign(socket, :show_threads, !socket.assigns.show_threads)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_health", %{"health" => health}, socket) do
     # ARCHER SUPREME SECURITY: Validate health filter before atom conversion
     filter = MycelialValidator.validate_health_filter_with_fallback(health, :all)
@@ -127,6 +134,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_selection", _params, socket) do
     {:noreply,
      socket
@@ -174,6 +182,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
   # ----------------------------------------------------------------------------
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">

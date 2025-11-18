@@ -13,6 +13,7 @@ defmodule PrismaticWeb.Billing.PricingLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     pricing_config = Application.get_env(:prismatic_web, :stripe, %{})
     price_ids = pricing_config[:price_ids] || %{}
@@ -95,11 +96,13 @@ defmodule PrismaticWeb.Billing.PricingLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_interval", %{"interval" => interval}, socket) do
     {:noreply, assign(socket, selected_interval: interval)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("select_plan", %{"tier" => tier, "interval" => interval}, socket) do
     user = socket.assigns[:current_user]
 

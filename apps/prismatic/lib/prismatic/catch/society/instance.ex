@@ -182,6 +182,7 @@ defmodule Prismatic.Catch.Society.Instance do
   """
   @spec assign_agent(pid() | society_id(), agent_id(), atom(), keyword()) ::
           :ok | {:error, term()}
+  @spec assign_agent(term(), term(), term(), term()) :: term()
   def assign_agent(society, agent_id, role, opts \\ []) do
     GenServer.call(society, {:assign_agent, agent_id, role, opts})
   end
@@ -237,6 +238,7 @@ defmodule Prismatic.Catch.Society.Instance do
   """
   @spec execute_command(pid() | society_id(), String.t(), map()) ::
           {:ok, term()} | {:error, term()}
+  @spec execute_command(term(), term(), term()) :: term()
   def execute_command(society, command, args \\ %{}) do
     GenServer.call(society, {:execute_command, command, args})
   end
@@ -262,6 +264,7 @@ defmodule Prismatic.Catch.Society.Instance do
   """
   @spec create_snapshot(pid() | society_id(), String.t(), keyword()) ::
           {:ok, String.t()} | {:error, term()}
+  @spec create_snapshot(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_snapshot(society, name, opts \\ []) do
     GenServer.call(society, {:create_snapshot, name, opts})
   end

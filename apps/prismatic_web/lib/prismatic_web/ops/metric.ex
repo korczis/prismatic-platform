@@ -127,6 +127,7 @@ defmodule PrismaticWeb.Ops.Metric do
     change(metric, value: new_value)
   end
 
+  @spec increment_changeset(term(), term()) :: term()
   def increment_changeset(metric, _increment) do
     add_error(change(metric), :metric_type, "can only increment counter metrics")
   end
@@ -139,6 +140,7 @@ defmodule PrismaticWeb.Ops.Metric do
     change(metric, value: new_value)
   end
 
+  @spec gauge_changeset(term(), term()) :: term()
   def gauge_changeset(metric, _new_value) do
     add_error(change(metric), :metric_type, "can only set gauge metrics")
   end

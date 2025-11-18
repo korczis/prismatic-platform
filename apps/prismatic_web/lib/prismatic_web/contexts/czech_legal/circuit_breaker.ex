@@ -49,6 +49,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
 
   In half-open state, this moves the circuit back to closed after enough successes.
   """
+  @spec record_success(term()) :: term()
   def record_success(source) do
     GenServer.cast(__MODULE__, {:record_success, source})
   end
@@ -58,6 +59,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
 
   Increments failure count and may trip the circuit breaker to open state.
   """
+  @spec record_failure(term()) :: term()
   def record_failure(source) do
     GenServer.cast(__MODULE__, {:record_failure, source})
   end
@@ -65,6 +67,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
   @doc """
   Get current state for all sources or a specific source.
   """
+  @spec get_state(term()) :: {:ok, term()} | {:error, term()}
   def get_state(source \\ :all) do
     GenServer.call(__MODULE__, {:get_state, source})
   end
@@ -72,6 +75,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
   @doc """
   Reset circuit breaker for a specific source or all sources.
   """
+  @spec reset(term()) :: term()
   def reset(source \\ :all) do
     GenServer.cast(__MODULE__, {:reset, source})
   end

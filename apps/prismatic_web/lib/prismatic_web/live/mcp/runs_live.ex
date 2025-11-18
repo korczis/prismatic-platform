@@ -15,6 +15,7 @@ defmodule PrismaticWeb.Mcp.RunsLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to MCP execution events
@@ -36,6 +37,7 @@ defmodule PrismaticWeb.Mcp.RunsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     filter_status = Map.get(params, "status", "all")
     filter_tool = Map.get(params, "tool", "all")
@@ -52,11 +54,13 @@ defmodule PrismaticWeb.Mcp.RunsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_status", %{"status" => status}, socket) do
     {:noreply, push_patch(socket, to: ~p"/mcp/runs?status=#{status}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"search" => search}, socket) do
     {:noreply,
      socket
@@ -65,6 +69,7 @@ defmodule PrismaticWeb.Mcp.RunsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("view_details", %{"run_id" => run_id}, socket) do
     Logger.info("View execution details: #{run_id}")
 
@@ -82,6 +87,7 @@ defmodule PrismaticWeb.Mcp.RunsLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-6 space-y-6">

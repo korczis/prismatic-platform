@@ -12,6 +12,7 @@ defmodule PrismaticWeb.ContactNotifier do
   @doc """
   Delivers notification email when a new contact inquiry is received.
   """
+  @spec new_inquiry_notification(term()) :: term()
   def new_inquiry_notification(%Inquiry{} = inquiry) do
     new()
     |> to(@admin_email)
@@ -24,6 +25,7 @@ defmodule PrismaticWeb.ContactNotifier do
   @doc """
   Delivers confirmation email to the person who submitted the inquiry.
   """
+  @spec inquiry_confirmation(term()) :: term()
   def inquiry_confirmation(%Inquiry{} = inquiry) do
     new()
     |> to({inquiry.name, inquiry.email})

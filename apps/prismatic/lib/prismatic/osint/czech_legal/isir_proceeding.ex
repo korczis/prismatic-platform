@@ -61,6 +61,7 @@ defmodule Prismatic.OSINT.CzechLegal.ISIRProceeding do
   @doc """
   Changeset for creating ISIR proceeding.
   """
+  @spec changeset(term()) :: term()
   def changeset(proceeding \\ %__MODULE__{}, attrs) do
     proceeding
     |> cast(attrs, [

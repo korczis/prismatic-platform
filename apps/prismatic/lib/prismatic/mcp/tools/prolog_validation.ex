@@ -20,10 +20,12 @@ defmodule Prismatic.MCP.Tools.PrologValidation do
 
   def name, do: "prolog_validation"
 
+  @spec description() :: term()
   def description do
     "Prolog-based logical inference validation tools for epistemic hygiene"
   end
 
+  @spec tools() :: term()
   def tools do
     [
       %{
@@ -71,6 +73,7 @@ defmodule Prismatic.MCP.Tools.PrologValidation do
     ]
   end
 
+  @spec execute(term(), term()) :: term()
   def execute("prolog.validate_facts", args) do
     with {:ok, agent_pid} <- get_or_start_prolog_agent(),
          {:ok, task} <- build_validation_task(args),
@@ -91,6 +94,7 @@ defmodule Prismatic.MCP.Tools.PrologValidation do
     end
   end
 
+  @spec execute(term(), term()) :: term()
   def execute("prolog.detect_contradictions", args) do
     with {:ok, agent_pid} <- get_or_start_prolog_agent(),
          {:ok, task} <- build_contradiction_detection_task(args),
@@ -110,6 +114,7 @@ defmodule Prismatic.MCP.Tools.PrologValidation do
     end
   end
 
+  @spec execute(term(), term()) :: term()
   def execute(tool_name, _args) do
     {:error, %{error: "unknown_tool", tool: tool_name}}
   end

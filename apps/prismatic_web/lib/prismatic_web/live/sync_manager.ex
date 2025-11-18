@@ -43,6 +43,7 @@ defmodule PrismaticWeb.SyncManager do
   @doc """
   Start the SyncManager GenServer.
   """
+  @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -52,6 +53,7 @@ defmodule PrismaticWeb.SyncManager do
 
   Returns `{:ok, sync_id}` where sync_id can be used to track progress.
   """
+  @spec start_sync(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_sync(sync_type, caller_pid) when is_atom(sync_type) do
     GenServer.call(__MODULE__, {:start_sync, sync_type, caller_pid})
   end
@@ -59,6 +61,7 @@ defmodule PrismaticWeb.SyncManager do
   @doc """
   Subscribe to sync progress updates for a specific sync_id.
   """
+  @spec subscribe(term()) :: term()
   def subscribe(sync_id) do
     PubSub.subscribe(@pubsub, "sync:#{sync_id}")
   end
@@ -66,6 +69,7 @@ defmodule PrismaticWeb.SyncManager do
   @doc """
   Unsubscribe from sync progress updates.
   """
+  @spec unsubscribe(term()) :: term()
   def unsubscribe(sync_id) do
     PubSub.unsubscribe(@pubsub, "sync:#{sync_id}")
   end
@@ -73,6 +77,7 @@ defmodule PrismaticWeb.SyncManager do
   @doc """
   Get the current status of a sync process.
   """
+  @spec get_status(term()) :: {:ok, term()} | {:error, term()}
   def get_status(sync_id) do
     GenServer.call(__MODULE__, {:get_status, sync_id})
   end
@@ -80,6 +85,7 @@ defmodule PrismaticWeb.SyncManager do
   @doc """
   Cancel a running sync process.
   """
+  @spec cancel_sync(term()) :: term()
   def cancel_sync(sync_id) do
     GenServer.cast(__MODULE__, {:cancel_sync, sync_id})
   end

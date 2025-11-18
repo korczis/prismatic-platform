@@ -9,6 +9,7 @@ defmodule PrismaticWeb.Plugs.APIAuth do
 
   def init(opts), do: opts
 
+  @spec call(term(), term()) :: term()
   def call(conn, _opts) do
     # Bypass authentication in test/dev environment when configured
     env = System.get_env("MIX_ENV") || "dev"

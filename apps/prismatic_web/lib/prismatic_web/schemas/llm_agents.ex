@@ -116,6 +116,7 @@ defmodule PrismaticWeb.Schemas.LlmAgents do
   @doc """
   Creates a new agent.
   """
+  @spec create_agent(term()) :: {:ok, term()} | {:error, term()}
   def create_agent(attrs \\ %{}) do
     %__MODULE__{}
     |> changeset(attrs)
@@ -125,6 +126,7 @@ defmodule PrismaticWeb.Schemas.LlmAgents do
   @doc """
   Updates an existing agent.
   """
+  @spec update_agent(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_agent(%__MODULE__{} = agent, attrs) do
     agent
     |> changeset(attrs)
@@ -134,6 +136,7 @@ defmodule PrismaticWeb.Schemas.LlmAgents do
   @doc """
   Soft deletes an agent by marking it as inactive.
   """
+  @spec delete_agent(term()) :: :ok | {:error, term()}
   def delete_agent(%__MODULE__{} = agent) do
     agent
     |> changeset(%{is_active: false})
@@ -150,6 +153,7 @@ defmodule PrismaticWeb.Schemas.LlmAgents do
   @doc """
   Lists all active agents.
   """
+  @spec list_active_agents() :: list()
   def list_active_agents do
     Repo.all(from(a in __MODULE__, where: a.is_active == true))
   end
@@ -157,6 +161,7 @@ defmodule PrismaticWeb.Schemas.LlmAgents do
   @doc """
   Lists agents for a specific society.
   """
+  @spec list_agents_by_society(term()) :: list()
   def list_agents_by_society(society_id) do
     Repo.all(from(a in __MODULE__, where: a.society_id == ^society_id and a.is_active == true))
   end

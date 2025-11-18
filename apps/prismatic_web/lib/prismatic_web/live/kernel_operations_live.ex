@@ -14,6 +14,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
   alias PrismaticKernel.Operations.Manager
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to kernel operations updates (with fallback)
@@ -42,6 +43,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"id" => operation_id}, _uri, socket) do
     case Manager.get_operation_status(operation_id) do
       {:ok, operation} ->
@@ -77,6 +79,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     {:noreply,
      socket
@@ -112,6 +115,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_status", %{"status" => status}, socket) do
     {:noreply,
      socket
@@ -120,6 +124,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_type", %{"type" => type}, socket) do
     {:noreply,
      socket
@@ -128,6 +133,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search", %{"query" => query}, socket) do
     {:noreply,
      socket
@@ -136,6 +142,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_operation", %{"operation_id" => operation_id}, socket) do
     case Manager.cancel_operation(operation_id) do
       :ok ->
@@ -156,6 +163,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("retry_operation", %{"operation_id" => operation_id}, socket) do
     # In a real implementation, this would retry the operation
     {:noreply,
@@ -165,6 +173,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("rollback_operation", %{"operation_id" => operation_id}, socket) do
     # In a real implementation, this would trigger rollback
     {:noreply,
@@ -174,6 +183,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
     {:noreply,
      socket
@@ -324,6 +334,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
   defp get_operation_icon(_), do: "hero-cog-6-tooth"
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

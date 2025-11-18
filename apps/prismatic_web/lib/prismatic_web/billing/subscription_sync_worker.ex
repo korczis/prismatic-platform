@@ -31,6 +31,7 @@ defmodule PrismaticWeb.Billing.SubscriptionSyncWorker do
   @doc """
   Trigger immediate sync (for testing or manual operations).
   """
+  @spec sync_now() :: term()
   def sync_now do
     GenServer.call(__MODULE__, :sync_now)
   end

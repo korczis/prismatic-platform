@@ -70,6 +70,7 @@ defmodule Prismatic.ReferenceData.Loaders.CountryDataLoader do
   # Private Functions
 
   @doc false
+  @spec load_country_info() :: term()
   def load_country_info do
     Logger.debug("Loading country info from #{@country_info_file}")
 

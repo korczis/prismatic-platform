@@ -127,18 +127,22 @@ defmodule Prismatic.Modalities.Registry do
       def all_modalities, do: @modalities |> Enum.reverse()
       def all_resonances, do: @resonances |> Enum.reverse()
 
+      @spec get_modality(term()) :: {:ok, term()} | {:error, term()}
       def get_modality(slug) do
         Enum.find(all_modalities(), fn {s, _opts} -> s == slug end)
       end
 
+      @spec get_resonance(term()) :: {:ok, term()} | {:error, term()}
       def get_resonance(slug) do
         Enum.find(all_resonances(), fn {s, _opts} -> s == slug end)
       end
 
+      @spec count_modalities() :: non_neg_integer()
       def count_modalities do
         length(all_modalities())
       end
 
+      @spec count_resonances() :: non_neg_integer()
       def count_resonances do
         all_resonances()
         |> Enum.map(fn {_slug, opts} ->

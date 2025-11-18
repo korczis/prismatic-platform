@@ -14,6 +14,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -34,14 +35,17 @@ defmodule PrismaticWeb.Adrs.RunLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_adr", %{"adr_id" => adr_id}, socket) do
     {:noreply, assign(socket, :selected_adr, adr_id)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("update_params", %{"params" => params}, socket) do
     {:noreply, assign(socket, :params, params)}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_adr", _params, socket) do
     if socket.assigns.selected_adr do
       # Extract assigns before async to avoid copying entire socket
@@ -65,6 +69,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("view_artifact", %{"path" => path}, socket) do
     # Security check - ensure path is within allowed directory
     if safe_artifact_path?(path) do
@@ -85,12 +90,14 @@ defmodule PrismaticWeb.Adrs.RunLive do
     end
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_runs", _params, socket) do
     {:noreply, load_recent_runs(socket)}
   end
 
   @impl true
   # Note: Orchestrator.plan/2 always returns {:ok, plan}, never {:error, _}
+  @spec handle_async(term(), term(), term(), term(), term()) :: term()
   def handle_async(:plan_adr, {:ok, {:ok, plan}}, socket) do
     socket =
       socket
@@ -105,6 +112,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
   end
 
   # Handle async task crashes (process exit)
+  @spec handle_async(term(), term(), term(), term()) :: term()
   def handle_async(:plan_adr, {:exit, reason}, socket) do
     socket =
       socket
@@ -115,6 +123,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
     {:noreply, socket}
   end
 
+  @spec handle_async(term(), term(), term(), term(), term()) :: term()
   def handle_async(:execute_plan, {:ok, {:ok, run_id}}, socket) do
     socket =
       socket
@@ -136,6 +145,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
   end
 
   # Handle async task crashes (process exit)
+  @spec handle_async(term(), term(), term(), term()) :: term()
   def handle_async(:execute_plan, {:exit, reason}, socket) do
     socket =
       socket
@@ -146,6 +156,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
     {:noreply, socket}
   end
 
+  @spec handle_async(term(), term(), term(), term(), term()) :: term()
   def handle_async(:verify_run, {:ok, {:ok, artifacts}}, socket) do
     socket =
       socket
@@ -158,6 +169,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
   end
 
   # Handle async task crashes (process exit)
+  @spec handle_async(term(), term(), term(), term()) :: term()
   def handle_async(:verify_run, {:exit, reason}, socket) do
     socket =
       socket
@@ -282,6 +294,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
   defp status_icon(_), do: "hero-clock"
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="space-y-6">

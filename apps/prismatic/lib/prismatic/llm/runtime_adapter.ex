@@ -59,6 +59,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
   ### Real-time UI Integration
 
       # In LiveView component
+      @spec mount(term(), term(), term()) :: term()
       def mount(_params, _session, socket) do
         RuntimeAdapter.subscribe_session("session_123")
         {:ok, socket}

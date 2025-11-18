@@ -8,6 +8,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
   use PrismaticWeb, :live_view
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -31,6 +32,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
     {:noreply, socket}
   end
 
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(_params, _uri, socket) do
     # Default to overview tab and redirect
     socket = assign(socket, :active_tab, "overview")
@@ -38,11 +40,13 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     # Use push_patch for URL-based navigation instead of direct assign
     {:noreply, push_patch(socket, to: ~p"/enterprise/revenue/#{tab}")}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_revenue_data", _params, socket) do
     socket =
       socket
@@ -52,11 +56,13 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_revenue_report", _params, socket) do
     # Implement export functionality
     {:noreply, socket}
   end
 
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_forecasting_model", %{"model" => model_type}, socket) do
     # Implement forecasting model execution
     socket = assign(socket, :analysis_running, true)
@@ -154,6 +160,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

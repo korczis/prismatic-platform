@@ -28,6 +28,7 @@ defmodule Prismatic.Search.Indexes.MCPBlackboard do
   @doc """
   Returns Meilisearch index settings configuration.
   """
+  @spec settings() :: term()
   def settings do
     %{
       primaryKey: "id",
@@ -92,6 +93,7 @@ defmodule Prismatic.Search.Indexes.MCPBlackboard do
   @doc """
   Returns RBAC permissions required for this index.
   """
+  @spec rbac_permissions() :: term()
   def rbac_permissions do
     %{
       read: "mcp:read",
@@ -105,6 +107,7 @@ defmodule Prismatic.Search.Indexes.MCPBlackboard do
 
   Enforces multi-tenant isolation and permission-based access.
   """
+  @spec rbac_filter(term()) :: term()
   def rbac_filter(user_context) do
     cond do
       # Super admin and MCP admin see all
@@ -137,6 +140,7 @@ defmodule Prismatic.Search.Indexes.MCPBlackboard do
 
       doc = MCPBlackboard.to_document(message, embedding)
   """
+  @spec to_document(term(), term()) :: term()
   def to_document(message, embedding) do
     %{
       id: generate_id(message),

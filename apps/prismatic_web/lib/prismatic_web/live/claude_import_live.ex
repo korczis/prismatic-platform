@@ -11,6 +11,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok,
      socket
@@ -26,6 +27,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("load_canon", %{"canon" => canon_text}, socket) do
     case parse_yaml_or_json(canon_text) do
       {:ok, parsed} ->
@@ -41,6 +43,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("load_plan", %{"plan" => plan_text}, socket) do
     case parse_yaml_or_json(plan_text) do
       {:ok, parsed} ->
@@ -56,6 +59,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("preview_diff", _params, socket) do
     base = socket.assigns.base
     current = socket.assigns.current
@@ -94,6 +98,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("apply_diff", _params, socket) do
     conflicts = socket.assigns.conflicts
     merged = socket.assigns.merged
@@ -116,6 +121,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("launch_ab_dry", _params, socket) do
     plan_input = socket.assigns.plan_input
 
@@ -138,6 +144,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("launch_ab_real", _params, socket) do
     plan_input = socket.assigns.plan_input
 
@@ -160,6 +167,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="container mx-auto px-4 py-8">

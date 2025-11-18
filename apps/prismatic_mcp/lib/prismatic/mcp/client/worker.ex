@@ -57,6 +57,7 @@ defmodule Prismatic.MCP.Client.Worker do
         })
       end)
   """
+  @spec request(term(), term(), term(), term(), term()) :: term()
   def request(worker, method, url, body, opts \\ []) do
     GenServer.call(worker, {:request, method, url, body, opts}, @default_timeout)
   end

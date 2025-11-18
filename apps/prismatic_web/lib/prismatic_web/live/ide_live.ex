@@ -24,6 +24,7 @@ defmodule PrismaticWeb.IdeLive do
   require Logger
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Subscribe to IDE events
     PrismaticWeb.Endpoint.subscribe("ide:events")
@@ -58,6 +59,7 @@ defmodule PrismaticWeb.IdeLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     pane_param = Map.get(params, "pane")
 
@@ -72,6 +74,7 @@ defmodule PrismaticWeb.IdeLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("pane:new", %{"type" => type, "data" => data}, socket) do
     new_pane = %{
       id: "pane-#{System.unique_integer([:positive])}",
@@ -86,11 +89,13 @@ defmodule PrismaticWeb.IdeLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("pane:focus", %{"pane_id" => pane_id}, socket) do
     {:noreply, assign(socket, active_pane: pane_id)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("pane:close", %{"pane_id" => pane_id}, socket) do
     panes = Enum.reject(socket.assigns.panes, &(&1.id == pane_id))
 
@@ -115,6 +120,7 @@ defmodule PrismaticWeb.IdeLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("browser:select", %{"type" => type, "id" => id} = data, socket) do
     # Update active pane selection
     panes =
@@ -144,16 +150,19 @@ defmodule PrismaticWeb.IdeLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("command:palette", _params, socket) do
     {:noreply, assign(socket, command_palette_open: true)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("command:close", _params, socket) do
     {:noreply, assign(socket, command_palette_open: false)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("command:execute", %{"action" => action} = params, socket) do
     socket = execute_command(socket, action, params)
     socket = assign(socket, command_palette_open: false)
@@ -162,6 +171,7 @@ defmodule PrismaticWeb.IdeLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("do:run", _params, socket) do
     case {socket.assigns.selected_type, socket.assigns.selected_entity} do
       {"agent", agent_id} ->
@@ -180,6 +190,7 @@ defmodule PrismaticWeb.IdeLive do
 
   # PLAT-1258: Implement replay functionality ✅
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("replay:start", %{"snapshot_id" => snapshot_id}, socket) do
     # Load snapshot data
     case load_replay_snapshot(snapshot_id) do
@@ -233,12 +244,14 @@ defmodule PrismaticWeb.IdeLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("compare:toggle", _params, socket) do
     {:noreply, assign(socket, compare_mode: not socket.assigns.compare_mode)}
   end
 
   # PLAT-1259: Implement where used graph ✅
   @impl true
+  @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event("where_used:show", %{"entity_type" => entity_type, "entity_id" => entity_id}, socket) do
     # Load where-used relationships
     case load_where_used_graph(entity_type, entity_id) do
@@ -271,17 +284,20 @@ defmodule PrismaticWeb.IdeLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("where_used:close", _params, socket) do
     {:noreply, assign(socket, where_used_open: false)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("theme:set", %{"theme" => theme}, socket) do
     {:noreply, assign(socket, theme: theme)}
   end
 
   # PLAT-1260: Implement comprehensive search functionality ✅
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search:run", %{"query" => query}, socket) do
     if String.length(query) < 2 do
       # Clear search results for short queries

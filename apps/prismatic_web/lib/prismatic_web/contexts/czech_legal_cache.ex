@@ -29,6 +29,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec create_cached_entity(term()) :: {:ok, term()} | {:error, term()}
   def create_cached_entity(attrs) do
     %CachedEntity{}
     |> CachedEntity.create_changeset(attrs)
@@ -40,6 +41,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
 
   Returns `{:ok, entity}` on success or `{:error, changeset}` on failure.
   """
+  @spec upsert_cached_entity(term()) :: term()
   def upsert_cached_entity(attrs) do
     changeset = CachedEntity.create_changeset(%CachedEntity{}, attrs)
 
@@ -65,6 +67,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
       nil
 
   """
+  @spec get_cached_entity(term()) :: {:ok, term()} | {:error, term()}
   def get_cached_entity(id) do
     Repo.get(CachedEntity, id)
   end
@@ -76,6 +79,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
 
   Returns `nil` if not found.
   """
+  @spec get_by_cache_key(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_by_cache_key(cache_key, track_access \\ true) do
     entity = Repo.get_by(CachedEntity, cache_key: cache_key)
 
@@ -92,6 +96,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
 
   Automatically tracks access.
   """
+  @spec get_by_entity(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_by_entity(entity_id, entity_type, track_access \\ true) do
     entity =
       CachedEntity
@@ -125,6 +130,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
       [%CachedEntity{}, ...]
 
   """
+  @spec list_cached_entities(term()) :: list()
   def list_cached_entities(opts \\ []) do
     CachedEntity
     |> apply_list_filters(opts)
@@ -138,6 +144,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
 
   Accepts same filter options as `list_cached_entities/1`.
   """
+  @spec count_cached_entities(term()) :: non_neg_integer()
   def count_cached_entities(opts \\ []) do
     CachedEntity
     |> apply_list_filters(opts)
@@ -158,6 +165,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec update_cached_entity(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_cached_entity(%CachedEntity{} = entity, attrs) do
     entity
     |> CachedEntity.update_changeset(attrs)
@@ -169,6 +177,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
 
   May automatically promote priority based on access patterns.
   """
+  @spec track_access(term()) :: term()
   def track_access(%CachedEntity{} = entity) do
     entity
     |> CachedEntity.access_changeset(%{
@@ -181,6 +190,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
   @doc """
   Promotes cache priority for an entity.
   """
+  @spec promote_priority(term(), term()) :: term()
   def promote_priority(%CachedEntity{} = entity, new_priority) do
     entity
     |> CachedEntity.promote_priority_changeset(new_priority)
@@ -190,6 +200,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
   @doc """
   Refreshes cached entity data (updates data and quality metrics).
   """
+  @spec refresh_cache(term(), term(), term()) :: term()
   def refresh_cache(%CachedEntity{} = entity, new_data, opts \\ []) do
     attrs =
       %{
@@ -219,6 +230,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
       {:error, %Ecto.Changeset{}}
 
   """
+  @spec delete_cached_entity(term()) :: :ok | {:error, term()}
   def delete_cached_entity(%CachedEntity{} = entity) do
     Repo.delete(entity)
   end
@@ -234,6 +246,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
       {5, nil}
 
   """
+  @spec delete_by_pattern(term()) :: :ok | {:error, term()}
   def delete_by_pattern(cache_key_pattern) do
     Repo.delete_all(from(e in CachedEntity, where: like(e.cache_key, ^cache_key_pattern)))
   end
@@ -254,6 +267,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
       [%CachedEntity{}, ...]
 
   """
+  @spec search(term(), term()) :: term()
   def search(query_text, opts \\ []) do
     limit = Keyword.get(opts, :limit, 100)
     offset = Keyword.get(opts, :offset, 0)
@@ -280,6 +294,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
       [%CachedEntity{}, ...]
 
   """
+  @spec search_by_data_field(term(), term(), term()) :: term()
   def search_by_data_field(json_path, value, opts \\ []) do
     limit = Keyword.get(opts, :limit, 100)
 
@@ -299,6 +314,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
 
   Returns `{count, nil}` where count is the number of deleted entries.
   """
+  @spec evict_expired() :: term()
   def evict_expired do
     now = DateTime.utc_now()
 
@@ -315,6 +331,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
   - `:limit` - Maximum number of entries to evict (default: 1000)
 
   """
+  @spec evict_stale(term()) :: term()
   def evict_stale(opts \\ []) do
     days = Keyword.get(opts, :days, 30)
     priority = Keyword.get(opts, :priority, "cold")
@@ -342,6 +359,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
 
   Returns number of promoted entries.
   """
+  @spec auto_promote_hot_entries() :: term()
   def auto_promote_hot_entries do
     # Promote cold to warm (>= 10 accesses)
     warm_count =
@@ -377,6 +395,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
   - `total_sources`
 
   """
+  @spec get_statistics() :: {:ok, term()} | {:error, term()}
   def get_statistics do
     stats =
       Repo.one(
@@ -409,6 +428,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
 
   Returns list of most frequently accessed cached entities.
   """
+  @spec get_top_accessed(term()) :: {:ok, term()} | {:error, term()}
   def get_top_accessed(limit \\ 10) do
     Repo.all(from(e in CachedEntity, order_by: [desc: :access_count], limit: ^limit))
   end
@@ -416,6 +436,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
   @doc """
   Gets recently accessed entities.
   """
+  @spec get_recently_accessed(term()) :: {:ok, term()} | {:error, term()}
   def get_recently_accessed(limit \\ 10) do
     Repo.all(
       from(e in CachedEntity, where: not is_nil(e.last_accessed), order_by: [desc: :last_accessed], limit: ^limit)

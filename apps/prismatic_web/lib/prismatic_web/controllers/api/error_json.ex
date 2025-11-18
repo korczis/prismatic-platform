@@ -10,12 +10,14 @@ defmodule PrismaticWeb.API.ErrorJSON do
   - Changeset errors with validation details
   - Custom error messages
   """
+  @spec error(term()) :: term()
   def error(%{changeset: changeset}) do
     %{
       errors: translate_errors(changeset)
     }
   end
 
+  @spec error(term()) :: term()
   def error(%{message: message}) do
     %{error: message}
   end
@@ -28,14 +30,17 @@ defmodule PrismaticWeb.API.ErrorJSON do
   - 401 unauthorized
   - 403 forbidden
   """
+  @spec render(term(), term()) :: term()
   def render("404.json", _assigns) do
     %{error: "Resource not found"}
   end
 
+  @spec render(term(), term()) :: term()
   def render("401.json", _assigns) do
     %{error: "Unauthorized"}
   end
 
+  @spec render(term(), term()) :: term()
   def render("403.json", _assigns) do
     %{error: "Forbidden"}
   end

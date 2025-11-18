@@ -49,6 +49,7 @@ defmodule Mix.Tasks.Aiad.Sync do
   @default_history_limit 10
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Mix.Task.run("app.start")
 

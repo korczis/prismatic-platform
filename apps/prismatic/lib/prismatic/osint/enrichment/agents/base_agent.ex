@@ -18,6 +18,7 @@ defmodule Prismatic.OSINT.Enrichment.Agents.BaseAgent do
       Processes the enrichment task with the given context.
       """
       @impl true
+      @spec process(term()) :: term()
       def process(context) do
         agent_name = __MODULE__ |> Module.split() |> List.last()
         Logger.info("#{agent_name} processing: #{context[:file_path] || "unknown"}")
@@ -37,6 +38,7 @@ defmodule Prismatic.OSINT.Enrichment.Agents.BaseAgent do
       Builds the prompt for this agent.
       Override in child modules to customize.
       """
+      @spec build_prompt(term()) :: term()
       def build_prompt(context) do
         template_name = get_template_name()
         PromptBuilder.render(template_name, context)
@@ -46,6 +48,7 @@ defmodule Prismatic.OSINT.Enrichment.Agents.BaseAgent do
       Calls Claude API with appropriate configuration.
       Override to customize model settings.
       """
+      @spec call_claude(term(), term()) :: term()
       def call_claude(prompt, _context) do
         config = get_agent_config()
 
@@ -60,6 +63,7 @@ defmodule Prismatic.OSINT.Enrichment.Agents.BaseAgent do
       Parses the response from Claude.
       Override in child modules for custom parsing.
       """
+      @spec parse_response(term()) :: term()
       def parse_response(%{content: content}) do
         ClaudeClient.parse_json_response(content)
       end
@@ -68,6 +72,7 @@ defmodule Prismatic.OSINT.Enrichment.Agents.BaseAgent do
       Gets the template name for this agent.
       Override in child modules.
       """
+      @spec get_template_name() :: {:ok, term()} | {:error, term()}
       def get_template_name do
         agent_name =
           __MODULE__
@@ -82,6 +87,7 @@ defmodule Prismatic.OSINT.Enrichment.Agents.BaseAgent do
       Gets the configuration for this agent.
       Override to customize.
       """
+      @spec get_agent_config() :: {:ok, term()} | {:error, term()}
       def get_agent_config do
         agent_name =
           __MODULE__

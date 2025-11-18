@@ -224,6 +224,7 @@ defmodule PrismaticWeb.Security.MycelialValidator do
     end
   end
 
+  @spec validate_provider_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_provider_with_fallback(_, default_provider) when is_atom(default_provider), do: default_provider
 
   @doc """
@@ -238,6 +239,7 @@ defmodule PrismaticWeb.Security.MycelialValidator do
     end
   end
 
+  @spec validate_view_mode_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_view_mode_with_fallback(_, default_mode) when is_atom(default_mode), do: default_mode
 
   @doc """
@@ -252,6 +254,7 @@ defmodule PrismaticWeb.Security.MycelialValidator do
     end
   end
 
+  @spec validate_health_filter_with_fallback(term(), term()) :: :ok | {:error, term()}
   def validate_health_filter_with_fallback(_, default_health) when is_atom(default_health), do: default_health
 
   # Getters for valid values

@@ -2,6 +2,7 @@ defmodule PrismaticWeb.NotImplementedLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="mx-auto max-w-3xl p-6">

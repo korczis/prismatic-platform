@@ -77,6 +77,7 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
   ]
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     Application.ensure_all_started(:prismatic_web)
 

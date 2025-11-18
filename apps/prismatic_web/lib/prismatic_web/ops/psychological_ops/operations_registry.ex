@@ -16,6 +16,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.OperationsRegistry do
   @type authorization_level :: :L2 | :L3 | :L4
   @type risk_level :: :medium | :high | :critical
 
+  @spec all_operations() :: list()
   def all_operations do
     behavioral_influence_operations() ++
       mass_psychology_operations() ++

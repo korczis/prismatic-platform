@@ -53,6 +53,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
       iex> start_investigation("Andrej Babiš", operation_profile: :comprehensive)
       {:ok, %PersonProfile{full_name: "Andrej Babiš"}}
   """
+  @spec start_investigation(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_investigation(person_name, opts \\ []) when is_binary(person_name) do
     Logger.info("Starting investigation: #{person_name}")
     start_time = System.monotonic_time(:millisecond)
@@ -80,6 +81,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
 
   Parses name to extract political party affiliation if present.
   """
+  @spec create_or_get_profile(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_or_get_profile(name, opts) do
     case Repo.get_by(PersonProfile, full_name: name) do
       nil ->
@@ -102,6 +104,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
   @doc """
   Create investigation record linked to person profile.
   """
+  @spec create_investigation_record(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_investigation_record(profile, opts) do
     operation_profile = Keyword.get(opts, :operation_profile, :comprehensive)
     priority = Keyword.get(opts, :priority, :normal)
@@ -132,6 +135,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
   - Parliamentary records
   - Financial declarations
   """
+  @spec run_collectors(term(), term(), term()) :: term()
   def run_collectors(profile, investigation, opts) do
     operation_profile = Keyword.get(opts, :operation_profile, :comprehensive)
     collectors = get_collectors_for_profile(operation_profile)
@@ -248,6 +252,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
     - `:risk_assessment` - Risk analysis
     - `:recommendations` - Investigation recommendations
   """
+  @spec generate_report(term()) :: term()
   def generate_report(%PersonProfile{} = profile) do
     Logger.info("Generating report for #{profile.full_name}")
 
@@ -474,6 +479,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
   - Property changes
   - Business connection updates
   """
+  @spec start_monitoring(term()) :: {:ok, pid()} | {:error, term()}
   def start_monitoring(profile_id) when is_binary(profile_id) do
     # This would typically set up a GenServer or periodic job
     # For now, just log the intent
@@ -494,6 +500,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
   @doc """
   Export investigation report to JSON file.
   """
+  @spec export_report(term(), term()) :: term()
   def export_report(profile, output_path) do
     report = generate_report(profile)
 

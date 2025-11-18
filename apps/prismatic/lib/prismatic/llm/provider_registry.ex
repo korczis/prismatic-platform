@@ -264,6 +264,7 @@ defmodule Prismatic.LLM.ProviderRegistry do
     {:ok, providers}
   end
 
+  @spec find_by_capability(term()) :: term() | nil
   def find_by_capability(capability) when is_atom(capability) do
     find_by_capability([capability])
   end

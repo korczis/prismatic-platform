@@ -18,6 +18,7 @@ defmodule PrismaticWeb.CzechEntitiesController do
   - type: Entity type filter (legal, corporate, financial, real_estate, all)
   - limit: Maximum rows to export (default: 10000)
   """
+  @spec export_csv(term(), term()) :: term()
   def export_csv(conn, params) do
     query_string = params["q"] || ""
     type = String.to_existing_atom(params["type"] || "all")
@@ -39,6 +40,7 @@ defmodule PrismaticWeb.CzechEntitiesController do
   @doc """
   Export Czech entities to JSON format.
   """
+  @spec export_json(term(), term()) :: term()
   def export_json(conn, params) do
     query_string = params["q"] || ""
     type = String.to_existing_atom(params["type"] || "all")

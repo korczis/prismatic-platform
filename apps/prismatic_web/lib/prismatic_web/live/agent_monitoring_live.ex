@@ -21,6 +21,7 @@ defmodule PrismaticWeb.AgentMonitoringLive do
   ## LiveView Callbacks
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to real-time updates
@@ -56,6 +57,7 @@ defmodule PrismaticWeb.AgentMonitoringLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _uri, socket) do
     tab = Map.get(params, "tab", "overview")
     agent_id = Map.get(params, "agent_id")
@@ -70,22 +72,26 @@ defmodule PrismaticWeb.AgentMonitoringLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, push_patch(socket, to: ~p"/agents?tab=#{tab}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_agent", %{"agent_id" => agent_id}, socket) do
     {:noreply, push_patch(socket, to: ~p"/agents?tab=details&agent_id=#{agent_id}")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_data", _params, socket) do
     socket = load_dashboard_data(socket)
     {:noreply, put_flash(socket, :info, "Data refreshed")}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("stop_agent", %{"_agent_id" => _agent_id}, socket) do
     # For database agents, we can update status to inactive
     {:noreply, put_flash(socket, :info, "Agent management not implemented yet")}

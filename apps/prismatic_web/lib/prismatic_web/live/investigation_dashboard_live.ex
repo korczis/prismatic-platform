@@ -18,6 +18,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
   alias PrismaticWeb.Components.InvestigationUI
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     # Load cases data
     {:ok, cases} = Prismatic.Investigations.list_cases()
@@ -41,22 +42,26 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :current_tab, tab)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("show_create_modal", _params, socket) do
     changeset = Case.changeset(%Case{}, %{})
     {:noreply, assign(socket, show_modal: true, form: to_form(changeset))}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("hide_modal", _params, socket) do
     {:noreply, assign(socket, show_modal: false)}
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("validate_case", %{"case" => case_params}, socket) do
     changeset =
       %Case{}
@@ -67,6 +72,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_case", %{"case" => case_params}, socket) do
     # Parse tags from comma-separated string
     case_params = parse_tags(case_params)
@@ -90,11 +96,13 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
   end
 
   @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("view_case", %{"case_id" => case_id}, socket) do
     {:noreply, push_navigate(socket, to: ~p"/investigations/cases/#{case_id}")}
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

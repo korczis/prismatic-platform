@@ -257,6 +257,7 @@ defmodule Prismatic.Upgrades.Safety do
   """
   @spec monitor_health((health_metrics() -> :continue | {:stop, term()}), keyword()) ::
           :ok | {:stopped, term()}
+  @spec monitor_health(term(), term()) :: term()
   def monitor_health(callback, opts \\ []) do
     interval_ms = Keyword.get(opts, :interval_ms, 1000)
     max_duration_ms = Keyword.get(opts, :max_duration_ms, 60_000)
@@ -338,6 +339,7 @@ defmodule Prismatic.Upgrades.Safety do
   """
   @spec check_circuit(circuit_breaker_state()) ::
           {:ok, circuit_breaker_state()} | {:error, :circuit_open}
+  @spec check_circuit(term()) :: term()
   def check_circuit(breaker) do
     case breaker.status do
       :closed ->

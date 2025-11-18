@@ -65,6 +65,7 @@ defmodule PrismaticWeb.Plugs.LLMRateLimit do
   def init(opts), do: opts
 
   @impl true
+  @spec call(term(), term()) :: term()
   def call(conn, _opts) do
     user_id = get_user_id(conn)
     ip_address = get_ip_address(conn)

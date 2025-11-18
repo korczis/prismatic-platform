@@ -191,6 +191,7 @@ defmodule Prismatic.Catch do
   """
   @spec update_evidence(Evidence.t(), evidence_attrs()) ::
           {:ok, Evidence.t()} | {:error, changeset()}
+  @spec update_evidence(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_evidence(%Evidence{} = evidence, attrs) do
     evidence
     |> Evidence.changeset(attrs)
@@ -244,6 +245,7 @@ defmodule Prismatic.Catch do
   """
   @spec create_manifest(case_id(), :all | [evidence_id()]) ::
           {:ok, Manifest.t()} | {:error, changeset() | :case_not_found}
+  @spec create_manifest(term(), term()) :: {:ok, term()} | {:error, term()}
   def create_manifest(case_id, evidence_ids \\ :all) do
     case_record = Repo.get(Case, case_id)
 
@@ -309,6 +311,7 @@ defmodule Prismatic.Catch do
   """
   @spec analyze_trust(case_id(), query_string() | nil, opts()) ::
           {:ok, trust_analysis()} | {:error, term()}
+  @spec analyze_trust(term(), term()) :: term()
   def analyze_trust(case_id, question \\ nil, opts \\ []) do
     Prismatic.Trust.ContradictionEngine.analyze_evidence(case_id, question, opts)
   end

@@ -280,6 +280,7 @@ defmodule Prismatic.Coherence.RepairTicketGenerator do
   """
   @spec process_violations([violation()], keyword()) ::
           {:ok, non_neg_integer()} | {:error, term()}
+  @spec process_violations(term(), term()) :: term()
   def process_violations(violations, opts \\ []) when is_list(violations) do
     with {:ok, tickets} <- generate_batch(violations, opts),
          :ok <- enqueue_batch(tickets, opts) do

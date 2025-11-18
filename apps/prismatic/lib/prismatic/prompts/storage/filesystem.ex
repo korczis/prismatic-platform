@@ -116,6 +116,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   """
   @spec get(prompt_id(), opts()) :: {:ok, prompt()} | {:error, term()}
   @impl Adapter
+  @spec get(term(), term()) :: term()
   def get(id, opts \\ []) do
     version = Keyword.get(opts, :version, :latest)
 
@@ -134,6 +135,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   """
   @spec put(prompt(), opts()) :: {:ok, prompt()} | {:error, term()}
   @impl Adapter
+  @spec put(term(), term()) :: term()
   def put(prompt, opts \\ []) do
     filepath = build_prompt_path(prompt.id)
 
@@ -152,6 +154,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   """
   @spec list(opts()) :: {:ok, [prompt()]} | {:error, term()}
   @impl Adapter
+  @spec list(term()) :: term()
   def list(opts \\ []) do
     filter = Keyword.get(opts, :filter, %{})
     limit = Keyword.get(opts, :limit, 100)
@@ -180,6 +183,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   """
   @spec versions(prompt_id(), opts()) :: {:ok, [version_record()]} | {:error, term()}
   @impl Adapter
+  @spec versions(term(), term()) :: term()
   def versions(id, _opts \\ []) do
     # For filesystem adapter, we'll implement simple versioning
     # In a more sophisticated version, this would scan version directories
@@ -206,6 +210,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   @spec publish(prompt_id(), version_string(), opts()) ::
           {:ok, version_record()} | {:error, term()}
   @impl Adapter
+  @spec publish(term(), term(), term()) :: term()
   def publish(id, version, opts \\ []) do
     author = Keyword.get(opts, :author, "system")
     message = Keyword.get(opts, :message, "Published version #{version}")
@@ -245,6 +250,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   """
   @spec rollback(prompt_id(), version_string(), opts()) :: {:ok, prompt()} | {:error, term()}
   @impl Adapter
+  @spec rollback(term(), term(), term()) :: term()
   def rollback(id, version, _opts \\ []) do
     # Simple rollback implementation - in production would restore from version store
     Logger.info("Rolling back prompt #{id} to version #{version}")
@@ -257,6 +263,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   @spec diff(prompt_id(), version_string(), version_string(), opts()) ::
           {:ok, diff_result()} | {:error, term()}
   @impl Adapter
+  @spec diff(term(), term(), term(), term()) :: term()
   def diff(id, _from_version, _to_version, _opts \\ []) do
     # Simplified diff implementation
     with {:ok, _prompt} <- get(id) do
@@ -275,6 +282,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   """
   @spec delete(prompt_id(), opts()) :: :ok | {:error, term()}
   @impl Adapter
+  @spec delete(term(), term()) :: term()
   def delete(id, opts \\ []) do
     soft_delete = Keyword.get(opts, :soft_delete, false)
 
@@ -315,6 +323,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   """
   @spec get_fragment(fragment_id(), opts()) :: {:ok, fragment()} | {:error, term()}
   @impl Adapter
+  @spec get_fragment(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_fragment(id, _opts \\ []) do
     case find_fragment_file(id) do
       {:ok, filepath} -> load_fragment_file(filepath)
@@ -327,6 +336,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   """
   @spec put_fragment(fragment(), opts()) :: {:ok, fragment()} | {:error, term()}
   @impl Adapter
+  @spec put_fragment(term(), term()) :: term()
   def put_fragment(fragment, _opts \\ []) do
     filepath = build_fragment_path(fragment.id)
 
@@ -341,6 +351,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   """
   @spec list_fragments(opts()) :: {:ok, [fragment()]} | {:error, term()}
   @impl Adapter
+  @spec list_fragments(term()) :: list()
   def list_fragments(_opts \\ []) do
     case scan_fragment_files() do
       {:ok, files} ->
@@ -362,6 +373,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   """
   @spec delete_fragment(fragment_id(), opts()) :: :ok | {:error, term()}
   @impl Adapter
+  @spec delete_fragment(term(), term()) :: :ok | {:error, term()}
   def delete_fragment(id, _opts \\ []) do
     with {:ok, filepath} <- find_fragment_file(id) do
       File.rm(filepath)
@@ -373,6 +385,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   """
   @spec health_check(opts()) :: :ok | {:error, term()}
   @impl Adapter
+  @spec health_check(term()) :: term()
   def health_check(_opts \\ []) do
     root_path = config()[:root_path]
 
@@ -393,6 +406,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   """
   @spec stats(opts()) :: {:ok, stats_result()} | {:error, term()}
   @impl Adapter
+  @spec stats(term()) :: term()
   def stats(_opts \\ []) do
     with {:ok, prompts} <- list(),
          {:ok, fragments} <- list_fragments() do

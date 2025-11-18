@@ -15,6 +15,7 @@ defmodule Prismatic.MCP.Application do
   use Application
 
   @impl true
+  @spec start(term(), term()) :: term()
   def start(_type, _args) do
     # Note: :fuse is an Erlang application, not a supervisor child.
     # It's started via application dependencies, not as a supervisor child.

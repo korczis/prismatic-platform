@@ -42,6 +42,7 @@ defmodule PrismaticAudio.STT.Router do
   @doc """
   Routes transcription request to best available provider.
   """
+  @spec transcribe(term(), term(), term()) :: term()
   def transcribe(audio_data, config, opts \\ []) do
     GenServer.call(__MODULE__, {:transcribe, audio_data, config, opts}, 15_000)
   end
@@ -49,6 +50,7 @@ defmodule PrismaticAudio.STT.Router do
   @doc """
   Gets current provider health status.
   """
+  @spec health_status() :: term()
   def health_status do
     GenServer.call(__MODULE__, :health_status)
   end
@@ -56,6 +58,7 @@ defmodule PrismaticAudio.STT.Router do
   @doc """
   Changes routing policy.
   """
+  @spec set_policy(term()) :: term()
   def set_policy(policy) when policy in [:latency, :cost, :privacy, :accuracy] do
     GenServer.call(__MODULE__, {:set_policy, policy})
   end
@@ -84,6 +87,7 @@ defmodule PrismaticAudio.STT.Router do
   end
 
   @impl true
+  @spec handle_continue(term(), term()) :: term()
   def handle_continue(:initial_health_check, state) do
     new_state = perform_health_checks(state)
     {:noreply, new_state}

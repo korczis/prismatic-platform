@@ -287,6 +287,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     end
   end
 
+  @spec list_providers(term()) :: list()
   def list_providers(filters \\ %{}, opts \\ []) do
     start_time = System.monotonic_time()
 
@@ -363,6 +364,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     }
   end
 
+  @spec get_provider(term()) :: {:ok, term()} | {:error, term()}
   def get_provider(provider_id) do
     start_time = System.monotonic_time()
 
@@ -377,6 +379,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     end
   end
 
+  @spec test_provider(term()) :: term()
   def test_provider(provider_id) do
     start_time = System.monotonic_time()
 
@@ -403,6 +406,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     end
   end
 
+  @spec get_provider_metrics(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_provider_metrics(provider_id, period \\ :last_24h) do
     # Generate realistic metrics based on provider tier and category
     case get_provider(provider_id) do
@@ -415,6 +419,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     end
   end
 
+  @spec get_aggregate_metrics(term()) :: {:ok, term()} | {:error, term()}
   def get_aggregate_metrics(filters \\ %{}) do
     {:ok, result} = list_providers(filters, page: 1, per_page: 10_000)
     providers = result.providers

@@ -134,6 +134,7 @@ defmodule PrismaticStorage.FallbackCoordinator do
   """
   @spec route_operation(operation(), adapter()) ::
           {:ok, adapter()} | {:fallback, adapter(), fallback_reason()} | {:error, term()}
+  @spec route_operation(term(), term()) :: term()
   def route_operation(operation, adapter) do
     GenServer.call(__MODULE__, {:route_operation, operation, adapter})
   end

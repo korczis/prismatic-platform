@@ -72,11 +72,13 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
   # alias Prismatic.Operations.Storage
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     {:ok, socket}
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="p-8">

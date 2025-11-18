@@ -37,6 +37,7 @@ defmodule Prismatic.Prompts.Prompt do
   @doc """
   Changeset for creating and updating prompts.
   """
+  @spec changeset(term(), term()) :: term()
   def changeset(prompt, attrs) do
     prompt
     |> cast(attrs, [:name, :slug, :description, :scope, :tags, :created_by])
@@ -48,6 +49,7 @@ defmodule Prismatic.Prompts.Prompt do
   @doc """
   Create a prompt with auto-generated slug if not provided.
   """
+  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
   def create_changeset(attrs) do
     %__MODULE__{}
     |> changeset(attrs)

@@ -25,6 +25,7 @@ defmodule PrismaticWeb.Mcp.ConfigLive do
                    )
 
   @impl true
+  @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     socket =
       socket
@@ -37,6 +38,7 @@ defmodule PrismaticWeb.Mcp.ConfigLive do
   end
 
   @impl true
+  @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     server_name = Map.get(params, "server")
 
@@ -53,6 +55,7 @@ defmodule PrismaticWeb.Mcp.ConfigLive do
   end
 
   @impl true
+  @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

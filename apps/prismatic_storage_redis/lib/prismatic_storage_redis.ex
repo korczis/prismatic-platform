@@ -287,6 +287,7 @@ defmodule PrismaticStorageRedis do
     String.downcase(key)
   end
 
+  @spec normalize_key(term()) :: term()
   def normalize_key(key) do
     key |> to_string() |> String.downcase()
   end
@@ -344,6 +345,7 @@ defmodule PrismaticStorageRedis do
   @spec query(t(), term(), opts()) :: {:ok, [term()]} | {:error, term()}
   def query(adapter, query_spec, opts \\ [])
 
+  @spec query(term(), term(), term(), term(), term()) :: term()
   def query(%__MODULE__{connection: conn, config: config} = adapter, {:scan, pattern}, opts) do
     redis_pattern = build_key(config, pattern)
     cursor = Keyword.get(opts, :cursor, "0")
@@ -372,6 +374,7 @@ defmodule PrismaticStorageRedis do
     end
   end
 
+  @spec query(term(), term(), term(), term(), term()) :: term()
   def query(%__MODULE__{connection: conn, config: config} = adapter, {:keys, pattern}, _opts) do
     redis_pattern = build_key(config, pattern)
 
@@ -397,6 +400,7 @@ defmodule PrismaticStorageRedis do
     end
   end
 
+  @spec query(term(), term(), term(), term()) :: term()
   def query(%__MODULE__{connection: conn} = adapter, {:info, section}, _opts) do
     case Redix.command(conn, ["INFO", section]) do
       {:ok, info_string} ->
@@ -423,6 +427,7 @@ defmodule PrismaticStorageRedis do
     end
   end
 
+  @spec query(term(), term(), term()) :: term()
   def query(_adapter, _query_spec, _opts) do
     {:error, :unsupported_query}
   end

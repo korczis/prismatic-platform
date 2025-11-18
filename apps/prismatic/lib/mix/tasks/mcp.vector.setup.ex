@@ -58,6 +58,7 @@ defmodule Mix.Tasks.Mcp.Vector.Setup do
   }
 
   @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     # Start required applications
     Mix.Task.run("app.start")
