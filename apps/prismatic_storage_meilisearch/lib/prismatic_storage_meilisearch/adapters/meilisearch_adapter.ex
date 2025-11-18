@@ -186,14 +186,15 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
     case Req.get(health_url, receive_timeout: 5000) do
       {:ok, %{status: 200, body: body}} ->
         # body is already decoded with Req
-        health_data = if is_binary(body) do
-          case Jason.decode(body) do
-            {:ok, data} -> data
-            _ -> %{}
+        health_data =
+          if is_binary(body) do
+            case Jason.decode(body) do
+              {:ok, data} -> data
+              _ -> %{}
+            end
+          else
+            body
           end
-        else
-          body
-        end
 
         {:ok,
          %{
@@ -306,14 +307,16 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
 
     case Req.get(index_url, receive_timeout: 5000) do
       {:ok, %{status: 200, body: body}} ->
-        index_data = if is_binary(body) do
-          case Jason.decode(body) do
-            {:ok, data} -> data
-            _ -> %{raw_data: body}
+        index_data =
+          if is_binary(body) do
+            case Jason.decode(body) do
+              {:ok, data} -> data
+              _ -> %{raw_data: body}
+            end
+          else
+            body
           end
-        else
-          body
-        end
+
         {:ok, Map.put(index_data, :exists, true)}
 
       {:ok, %{status: 404}} ->

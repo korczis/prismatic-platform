@@ -26,9 +26,22 @@ defmodule Prismatic.Repo.Migrations.CreateDistributedProcessingTables do
       add :node_type, :string, null: false, comment: "primary, worker, edge"
       add :region, :string, null: false
       add :zone, :string
-      add :status, :string, null: false, default: "initializing", comment: "initializing, healthy, degraded, unhealthy, offline"
-      add :capacity, :jsonb, null: false, default: "{}", comment: "{cpu_cores, memory_mb, storage_gb, max_sessions}"
-      add :current_load, :jsonb, null: false, default: "{}", comment: "{cpu_usage, memory_usage, active_sessions, queue_depth}"
+
+      add :status, :string,
+        null: false,
+        default: "initializing",
+        comment: "initializing, healthy, degraded, unhealthy, offline"
+
+      add :capacity, :jsonb,
+        null: false,
+        default: "{}",
+        comment: "{cpu_cores, memory_mb, storage_gb, max_sessions}"
+
+      add :current_load, :jsonb,
+        null: false,
+        default: "{}",
+        comment: "{cpu_usage, memory_usage, active_sessions, queue_depth}"
+
       add :capabilities, {:array, :string}, default: [], comment: "Supported features"
       add :metadata, :jsonb, default: "{}"
       add :last_heartbeat_at, :utc_datetime
@@ -53,11 +66,20 @@ defmodule Prismatic.Repo.Migrations.CreateDistributedProcessingTables do
       add :node_id, references(:cluster_nodes, type: :uuid, on_delete: :nilify_all)
       add :primary_node, :string, null: false
       add :replica_nodes, {:array, :string}, default: []
-      add :status, :string, null: false, default: "pending", comment: "pending, processing, completed, failed, migrating"
+
+      add :status, :string,
+        null: false,
+        default: "pending",
+        comment: "pending, processing, completed, failed, migrating"
+
       add :priority, :integer, null: false, default: 5, comment: "1-10 scale"
       add :partition_key, :string, null: false, comment: "For data locality"
       add :session_data, :jsonb, default: "{}"
-      add :processing_metadata, :jsonb, default: "{}", comment: "{started_at, checkpoints, progress_pct}"
+
+      add :processing_metadata, :jsonb,
+        default: "{}",
+        comment: "{started_at, checkpoints, progress_pct}"
+
       add :consistency_version, :integer, null: false, default: 1
       add :conflict_resolution, :string, default: "last_write_wins"
       add :ttl_seconds, :integer
@@ -83,11 +105,20 @@ defmodule Prismatic.Repo.Migrations.CreateDistributedProcessingTables do
     create table(:performance_metrics, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
       add :node_id, references(:cluster_nodes, type: :uuid, on_delete: :cascade)
-      add :metric_type, :string, null: false, comment: "cpu, memory, latency, throughput, error_rate"
+
+      add :metric_type, :string,
+        null: false,
+        comment: "cpu, memory, latency, throughput, error_rate"
+
       add :metric_name, :string, null: false
       add :value, :float, null: false
       add :unit, :string, null: false, comment: "percent, bytes, ms, ops/sec, errors/min"
-      add :aggregation, :string, null: false, default: "gauge", comment: "gauge, counter, histogram"
+
+      add :aggregation, :string,
+        null: false,
+        default: "gauge",
+        comment: "gauge, counter, histogram"
+
       add :tags, :jsonb, default: "{}"
       add :timestamp, :utc_datetime, null: false
 
@@ -105,7 +136,11 @@ defmodule Prismatic.Repo.Migrations.CreateDistributedProcessingTables do
     # Scaling Events - Auto-scaling event log
     create table(:scaling_events, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :event_type, :string, null: false, comment: "scale_up, scale_down, node_add, node_remove, migrate_session"
+
+      add :event_type, :string,
+        null: false,
+        comment: "scale_up, scale_down, node_add, node_remove, migrate_session"
+
       add :trigger, :string, null: false, comment: "manual, threshold, predictive, scheduled"
       add :source_node_id, references(:cluster_nodes, type: :uuid, on_delete: :nilify_all)
       add :target_node_id, references(:cluster_nodes, type: :uuid, on_delete: :nilify_all)
@@ -113,7 +148,12 @@ defmodule Prismatic.Repo.Migrations.CreateDistributedProcessingTables do
       add :reason, :text, null: false
       add :metrics_snapshot, :jsonb, default: "{}", comment: "Metrics at time of event"
       add :action_taken, :jsonb, default: "{}", comment: "Specific actions performed"
-      add :result, :string, null: false, default: "pending", comment: "pending, success, failed, partial"
+
+      add :result, :string,
+        null: false,
+        default: "pending",
+        comment: "pending, success, failed, partial"
+
       add :duration_ms, :integer
       add :error_message, :text
       add :triggered_at, :utc_datetime, null: false
@@ -139,11 +179,21 @@ defmodule Prismatic.Repo.Migrations.CreateDistributedProcessingTables do
       add :primary_node_id, references(:cluster_nodes, type: :uuid, on_delete: :restrict)
       add :replica_node_ids, {:array, :uuid}, default: []
       add :replication_factor, :integer, null: false, default: 3
-      add :consistency_level, :string, null: false, default: "eventual", comment: "strong, eventual, causal"
+
+      add :consistency_level, :string,
+        null: false,
+        default: "eventual",
+        comment: "strong, eventual, causal"
+
       add :data_size_bytes, :bigint, default: 0
       add :record_count, :bigint, default: 0
       add :last_sync_at, :utc_datetime
-      add :sync_status, :string, null: false, default: "synced", comment: "synced, syncing, conflict, error"
+
+      add :sync_status, :string,
+        null: false,
+        default: "synced",
+        comment: "synced, syncing, conflict, error"
+
       add :conflict_count, :integer, default: 0
       add :metadata, :jsonb, default: "{}"
 

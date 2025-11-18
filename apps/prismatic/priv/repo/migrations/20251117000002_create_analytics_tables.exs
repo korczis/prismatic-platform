@@ -21,17 +21,21 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
       add :id, :uuid, primary_key: true
       add :session_id, :string, null: false
       add :agent_id, :string, null: false
-      add :status, :string, null: false # completed, failed, processing, timeout
+      # completed, failed, processing, timeout
+      add :status, :string, null: false
       add :started_at, :utc_datetime, null: false
       add :completed_at, :utc_datetime
-      add :duration_ms, :bigint # Milliseconds
+      # Milliseconds
+      add :duration_ms, :bigint
       add :success, :boolean, default: false, null: false
 
       # Session metadata
       add :user_id, :string
-      add :platform, :string # web, cli, api
+      # web, cli, api
+      add :platform, :string
       add :version, :string
-      add :context_type, :string # steroid, regular, emergency
+      # steroid, regular, emergency
+      add :context_type, :string
 
       # Performance metrics
       add :cpu_time_ms, :bigint
@@ -42,7 +46,8 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
       add :code_lines_changed, :integer
       add :files_modified, :integer
       add :tests_added, :integer
-      add :quality_score, :integer # 0-100
+      # 0-100
+      add :quality_score, :integer
 
       # Error tracking
       add :error_type, :string
@@ -92,19 +97,24 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
       add :p99_duration_ms, :bigint
 
       # Performance metrics
-      add :success_rate, :float # 0.0 - 1.0
+      # 0.0 - 1.0
+      add :success_rate, :float
       add :avg_cpu_time_ms, :bigint
       add :avg_memory_mb, :integer
-      add :performance_score, :integer # 0-100
+      # 0-100
+      add :performance_score, :integer
 
       # Utilization metrics
-      add :utilization_rate, :float # 0.0 - 1.0
+      # 0.0 - 1.0
+      add :utilization_rate, :float
       add :concurrent_peak, :integer
       add :queue_time_avg_ms, :bigint
 
       # Quality metrics
-      add :avg_quality_score, :integer # 0-100
-      add :quality_improvement, :float # percentage change
+      # 0-100
+      add :avg_quality_score, :integer
+      # percentage change
+      add :quality_improvement, :float
 
       # Cost metrics
       add :estimated_cost, :decimal, precision: 10, scale: 2
@@ -145,18 +155,21 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
       add :category_breakdown, :jsonb, default: "{}", null: false
 
       # Trend metrics
-      add :velocity_1d, :float # Points change per day
+      # Points change per day
+      add :velocity_1d, :float
       add :velocity_7d, :float
       add :velocity_30d, :float
 
       # Projections
       add :projected_zero_date, :date
-      add :projected_100_date, :date # If increasing
+      # If increasing
+      add :projected_100_date, :date
 
       # Code metrics
       add :total_files_scanned, :integer
       add :total_lines_of_code, :bigint
-      add :debt_density, :float # Debt points per 1000 LOC
+      # Debt points per 1000 LOC
+      add :debt_density, :float
 
       # Violations by severity
       add :critical_violations, :integer, default: 0
@@ -177,6 +190,7 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
 
     # GIN indexes
     execute "CREATE INDEX quality_debt_category_breakdown_gin_idx ON quality_debt_metrics USING gin (category_breakdown)"
+
     execute "CREATE INDEX quality_debt_metadata_gin_idx ON quality_debt_metrics USING gin (metadata)"
 
     # ============================================================================
@@ -189,7 +203,8 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
 
       # Health score (0-100)
       add :health_score, :integer, null: false
-      add :health_status, :string, null: false # healthy, degraded, critical
+      # healthy, degraded, critical
+      add :health_status, :string, null: false
 
       # Active resources
       add :active_sessions, :integer, default: 0, null: false
@@ -203,8 +218,10 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
       add :network_utilization, :float
 
       # Agent metrics
-      add :agent_utilization, :float # 0.0 - 1.0
-      add :avg_agent_performance, :integer # 0-100
+      # 0.0 - 1.0
+      add :agent_utilization, :float
+      # 0-100
+      add :avg_agent_performance, :integer
 
       # Session metrics
       add :session_success_rate_1h, :float
@@ -220,7 +237,8 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
       add :critical_anomalies, :integer, default: 0
 
       # Trend indicators
-      add :trend_health, :string # improving, stable, declining
+      # improving, stable, declining
+      add :trend_health, :string
       add :trend_performance, :string
       add :trend_quality, :string
 
@@ -250,9 +268,12 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
       add :generated_at, :utc_datetime, null: false
 
       # Insight metadata
-      add :insight_type, :string, null: false # trend, anomaly, recommendation, prediction
-      add :severity, :string, null: false # low, medium, high, critical
-      add :category, :string, null: false # platform, sessions, agents, quality, performance
+      # trend, anomaly, recommendation, prediction
+      add :insight_type, :string, null: false
+      # low, medium, high, critical
+      add :severity, :string, null: false
+      # platform, sessions, agents, quality, performance
+      add :category, :string, null: false
 
       # Insight content
       add :title, :string, null: false
@@ -260,14 +281,19 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
       add :recommendation, :text
 
       # Supporting data
-      add :confidence_score, :float # 0.0 - 1.0 (AI confidence)
-      add :impact_score, :integer # 0-100 (estimated business impact)
-      add :urgency, :string # low, medium, high, immediate
+      # 0.0 - 1.0 (AI confidence)
+      add :confidence_score, :float
+      # 0-100 (estimated business impact)
+      add :impact_score, :integer
+      # low, medium, high, immediate
+      add :urgency, :string
 
       # Context
-      add :related_entity_type, :string # session, agent, cluster, etc.
+      # session, agent, cluster, etc.
+      add :related_entity_type, :string
       add :related_entity_id, :string
-      add :time_period, :string # last_1h, last_24h, last_7d, etc.
+      # last_1h, last_24h, last_7d, etc.
+      add :time_period, :string
 
       # Action tracking
       add :actionable, :boolean, default: true, null: false
@@ -303,6 +329,7 @@ defmodule Prismatic.Repo.Migrations.CreateAnalyticsTables do
 
     # GIN indexes
     execute "CREATE INDEX analytics_insights_data_gin_idx ON analytics_insights USING gin (data)"
+
     execute "CREATE INDEX analytics_insights_metadata_gin_idx ON analytics_insights USING gin (metadata)"
 
     # ============================================================================

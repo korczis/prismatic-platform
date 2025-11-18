@@ -43,9 +43,11 @@ defmodule PrismaticWeb.SessionCollaborationLive do
   """
 
   use PrismaticWeb, :live_view
+
   alias Phoenix.PubSub
+  alias PrismaticClaude.SessionContext.CollaborativeDecisions
+  alias PrismaticClaude.SessionContext.SyncEngine
   alias PrismaticIrPvm.Schemas.SessionCollaboration
-  alias PrismaticClaude.SessionContext.{SyncEngine, CollaborativeDecisions}
 
   @impl true
   def mount(%{"session_id" => session_id}, _session, socket) do
@@ -60,29 +62,34 @@ defmodule PrismaticWeb.SessionCollaborationLive do
     # Load or create collaboration state
     collaboration =
       case SessionCollaboration.get_by_session_id(session_id) do
-        {:ok, collab} -> collab
+        {:ok, collab} ->
+          collab
+
         {:error, :not_found} ->
-          {:ok, collab} = SessionCollaboration.create_collaboration(%{
-            session_id: session_id,
-            status: :active,
-            participants: [],
-            content: load_session_content(session_id),
-            decisions: [],
-            annotations: [],
-            locks: [],
-            events: []
-          })
+          {:ok, collab} =
+            SessionCollaboration.create_collaboration(%{
+              session_id: session_id,
+              status: :active,
+              participants: [],
+              content: load_session_content(session_id),
+              decisions: [],
+              annotations: [],
+              locks: [],
+              events: []
+            })
+
           collab
       end
 
     user_id = generate_user_id()
 
     # Add user to collaboration
-    {:ok, _} = SessionCollaboration.add_participant(session_id, %{
-      user_id: user_id,
-      name: "User #{String.slice(user_id, 0, 8)}",
-      joined_at: DateTime.utc_now()
-    })
+    {:ok, _} =
+      SessionCollaboration.add_participant(session_id, %{
+        user_id: user_id,
+        name: "User #{String.slice(user_id, 0, 8)}",
+        joined_at: DateTime.utc_now()
+      })
 
     socket =
       socket
@@ -104,8 +111,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
   end
 
   defp apply_action(socket, :show, %{"session_id" => session_id}) do
-    socket
-    |> assign(:page_title, "Session Collaboration - #{session_id}")
+    assign(socket, :page_title, "Session Collaboration - #{session_id}")
   end
 
   @impl true
@@ -116,135 +122,149 @@ defmodule PrismaticWeb.SessionCollaborationLive do
       <div class="collaboration-header flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
         <div class="flex items-center space-x-4">
           <h1 class="text-lg font-semibold text-gray-900 dark:text-white">
-            Session <%= @session_id %>
+            Session {@session_id}
           </h1>
           <div class="flex items-center space-x-2">
             <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
             <span class="text-sm text-gray-600 dark:text-gray-400">Live Collaboration</span>
           </div>
         </div>
-
-        <!-- Participants -->
+        
+    <!-- Participants -->
         <div class="flex items-center space-x-2">
           <span class="text-sm text-gray-600 dark:text-gray-400">Participants:</span>
           <div class="flex -space-x-2">
             <%= for participant <- @collaboration.participants do %>
-              <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-medium border-2 border-white dark:border-gray-800"
-                   title={participant["name"]}>
-                <%= String.first(participant["name"]) %>
+              <div
+                class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-medium border-2 border-white dark:border-gray-800"
+                title={participant["name"]}
+              >
+                {String.first(participant["name"])}
               </div>
             <% end %>
           </div>
           <span class="text-sm text-gray-500">
-            (<%= length(@collaboration.participants) %> active)
+            ({length(@collaboration.participants)} active)
           </span>
         </div>
       </div>
-
-      <!-- Main collaboration area -->
+      
+    <!-- Main collaboration area -->
       <div class="collaboration-main flex-1 flex">
         <!-- Session content editor -->
         <div class="collaboration-editor flex-1 p-4 relative">
           <!-- Cursor overlays -->
           <div class="cursor-overlays absolute inset-0 pointer-events-none z-10">
             <%= for {user_id, position} <- @cursor_positions, user_id != @user_id do %>
-              <div class="cursor-indicator absolute"
-                   style={"top: #{position.y}px; left: #{position.x}px;"}>
+              <div
+                class="cursor-indicator absolute"
+                style={"top: #{position.y}px; left: #{position.x}px;"}
+              >
                 <div class="w-0.5 h-5 bg-blue-500"></div>
                 <div class="bg-blue-500 text-white text-xs px-1 py-0.5 rounded mt-1 whitespace-nowrap">
-                  <%= position.user_name %>
+                  {position.user_name}
                 </div>
               </div>
             <% end %>
           </div>
-
-          <!-- Session content textarea -->
+          
+    <!-- Session content textarea -->
           <textarea
             id="session-content"
             class="session-textarea w-full h-full p-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white font-mono text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
             phx-hook="SessionEditor"
-            phx-debounce="300"><%= @collaboration.content %></textarea>
-
-          <!-- Section locks overlay -->
+            phx-debounce="300"
+          ><%= @collaboration.content %></textarea>
+          
+    <!-- Section locks overlay -->
           <div class="section-locks-overlay absolute inset-0 pointer-events-none z-20">
             <%= for lock <- @collaboration.locks do %>
-              <div class="section-lock absolute bg-yellow-200 dark:bg-yellow-800 opacity-50 border-2 border-yellow-500"
-                   style={"top: #{lock["start_line"] * 20}px; height: #{(lock["end_line"] - lock["start_line"]) * 20}px; left: 0; right: 0;"}>
+              <div
+                class="section-lock absolute bg-yellow-200 dark:bg-yellow-800 opacity-50 border-2 border-yellow-500"
+                style={"top: #{lock["start_line"] * 20}px; height: #{(lock["end_line"] - lock["start_line"]) * 20}px; left: 0; right: 0;"}
+              >
                 <div class="lock-info absolute top-0 right-0 bg-yellow-500 text-white text-xs px-2 py-1 rounded-bl">
-                  🔒 <%= lock["user_name"] %>
+                  🔒 {lock["user_name"]}
                 </div>
               </div>
             <% end %>
           </div>
         </div>
-
-        <!-- Sidebar with decisions and annotations -->
+        
+    <!-- Sidebar with decisions and annotations -->
         <div class="collaboration-sidebar w-80 border-l border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex flex-col">
           <!-- Decisions section -->
           <div class="decisions-section flex-1 p-4">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
               <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               Decisions
             </h3>
-
-            <!-- Decision list -->
+            
+    <!-- Decision list -->
             <div class="decisions-list space-y-3 max-h-60 overflow-y-auto">
               <%= for decision <- @collaboration.decisions do %>
                 <div class="decision-card bg-white dark:bg-gray-700 rounded-lg p-3 border border-gray-200 dark:border-gray-600">
                   <div class="decision-header flex items-center justify-between mb-2">
                     <span class="decision-type text-xs font-medium px-2 py-1 rounded bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-200">
-                      <%= decision["type"] %>
+                      {decision["type"]}
                     </span>
                     <span class={"decision-status text-xs font-medium px-2 py-1 rounded #{decision_status_class(decision["status"])}"}>
-                      <%= decision["status"] %>
+                      {decision["status"]}
                     </span>
                   </div>
 
                   <div class="decision-content">
                     <p class="text-sm text-gray-900 dark:text-white mb-2">
-                      <%= decision["title"] %>
+                      {decision["title"]}
                     </p>
-
-                    <!-- Voting interface -->
+                    
+    <!-- Voting interface -->
                     <%= if decision["status"] in ["proposed", "voting"] do %>
                       <div class="voting-interface flex items-center space-x-2">
                         <button
                           phx-click="vote_decision"
                           phx-value-decision-id={decision["id"]}
                           phx-value-vote="approve"
-                          class="vote-btn bg-green-500 hover:bg-green-600 text-white text-xs px-3 py-1 rounded flex items-center space-x-1">
+                          class="vote-btn bg-green-500 hover:bg-green-600 text-white text-xs px-3 py-1 rounded flex items-center space-x-1"
+                        >
                           <span>👍</span>
-                          <span><%= length(decision["votes"]["approve"] || []) %></span>
+                          <span>{length(decision["votes"]["approve"] || [])}</span>
                         </button>
 
                         <button
                           phx-click="vote_decision"
                           phx-value-decision-id={decision["id"]}
                           phx-value-vote="reject"
-                          class="vote-btn bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1 rounded flex items-center space-x-1">
+                          class="vote-btn bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1 rounded flex items-center space-x-1"
+                        >
                           <span>👎</span>
-                          <span><%= length(decision["votes"]["reject"] || []) %></span>
+                          <span>{length(decision["votes"]["reject"] || [])}</span>
                         </button>
 
                         <button
                           phx-click="vote_decision"
                           phx-value-decision-id={decision["id"]}
                           phx-value-vote="abstain"
-                          class="vote-btn bg-gray-500 hover:bg-gray-600 text-white text-xs px-3 py-1 rounded flex items-center space-x-1">
+                          class="vote-btn bg-gray-500 hover:bg-gray-600 text-white text-xs px-3 py-1 rounded flex items-center space-x-1"
+                        >
                           <span>🤷</span>
-                          <span><%= length(decision["votes"]["abstain"] || []) %></span>
+                          <span>{length(decision["votes"]["abstain"] || [])}</span>
                         </button>
                       </div>
-
-                      <!-- Consensus meter -->
+                      
+    <!-- Consensus meter -->
                       <div class="consensus-meter mt-2">
                         <div class="text-xs text-gray-600 dark:text-gray-400 mb-1">
-                          Consensus: <%= consensus_percentage(decision["votes"]) %>%
+                          Consensus: {consensus_percentage(decision["votes"])}%
                         </div>
                         <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
-                          <div class="bg-blue-600 h-2 rounded-full" style={"width: #{consensus_percentage(decision["votes"])}%"}></div>
+                          <div
+                            class="bg-blue-600 h-2 rounded-full"
+                            style={"width: #{consensus_percentage(decision["votes"])}%"}
+                          >
+                          </div>
                         </div>
                       </div>
                     <% end %>
@@ -252,38 +272,43 @@ defmodule PrismaticWeb.SessionCollaborationLive do
                 </div>
               <% end %>
             </div>
-
-            <!-- New decision button -->
+            
+    <!-- New decision button -->
             <button
               phx-click="propose_decision"
-              class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 rounded-lg">
+              class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 rounded-lg"
+            >
               + Propose Decision
             </button>
           </div>
-
-          <!-- Annotations section -->
+          
+    <!-- Annotations section -->
           <div class="annotations-section border-t border-gray-200 dark:border-gray-700 p-4">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
               <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z" clip-rule="evenodd"/>
+                <path
+                  fill-rule="evenodd"
+                  d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z"
+                  clip-rule="evenodd"
+                />
               </svg>
               Annotations
             </h3>
-
-            <!-- Annotations list -->
+            
+    <!-- Annotations list -->
             <div class="annotations-list space-y-2 max-h-40 overflow-y-auto">
               <%= for annotation <- @collaboration.annotations do %>
                 <div class="annotation bg-yellow-50 dark:bg-yellow-900 border border-yellow-200 dark:border-yellow-700 rounded p-2">
                   <div class="annotation-header flex items-center justify-between text-xs mb-1">
                     <span class="font-medium text-yellow-800 dark:text-yellow-200">
-                      <%= annotation["user_name"] %>
+                      {annotation["user_name"]}
                     </span>
                     <span class="text-yellow-600 dark:text-yellow-400">
-                      Line <%= annotation["line"] %>
+                      Line {annotation["line"]}
                     </span>
                   </div>
                   <p class="text-sm text-yellow-900 dark:text-yellow-100">
-                    <%= annotation["content"] %>
+                    {annotation["content"]}
                   </p>
                 </div>
               <% end %>
@@ -291,8 +316,8 @@ defmodule PrismaticWeb.SessionCollaborationLive do
           </div>
         </div>
       </div>
-
-      <!-- Conflicts modal -->
+      
+    <!-- Conflicts modal -->
       <%= if @show_conflict_modal do %>
         <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div class="conflict-modal bg-white dark:bg-gray-800 rounded-lg p-6 max-w-2xl w-full mx-4 max-h-96 overflow-y-auto">
@@ -302,9 +327,10 @@ defmodule PrismaticWeb.SessionCollaborationLive do
               </h3>
               <button
                 phx-click="close_conflict_modal"
-                class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              >
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
@@ -314,8 +340,8 @@ defmodule PrismaticWeb.SessionCollaborationLive do
                 <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
                   Multiple users edited the same section. Choose how to resolve:
                 </p>
-
-                <!-- Conflict options -->
+                
+    <!-- Conflict options -->
                 <div class="conflict-options space-y-4">
                   <div class="option-card border border-gray-200 dark:border-gray-600 rounded p-4">
                     <div class="flex items-center justify-between mb-2">
@@ -323,7 +349,8 @@ defmodule PrismaticWeb.SessionCollaborationLive do
                       <button
                         phx-click="resolve_conflict"
                         phx-value-strategy="ours"
-                        class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-3 py-1 rounded">
+                        class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-3 py-1 rounded"
+                      >
                         Use This
                       </button>
                     </div>
@@ -336,7 +363,8 @@ defmodule PrismaticWeb.SessionCollaborationLive do
                       <button
                         phx-click="resolve_conflict"
                         phx-value-strategy="theirs"
-                        class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-3 py-1 rounded">
+                        class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-3 py-1 rounded"
+                      >
                         Use This
                       </button>
                     </div>
@@ -349,7 +377,8 @@ defmodule PrismaticWeb.SessionCollaborationLive do
                       <button
                         phx-click="resolve_conflict"
                         phx-value-strategy="auto"
-                        class="bg-green-600 hover:bg-green-700 text-white text-sm px-3 py-1 rounded">
+                        class="bg-green-600 hover:bg-green-700 text-white text-sm px-3 py-1 rounded"
+                      >
                         Auto Merge
                       </button>
                     </div>
@@ -427,33 +456,24 @@ defmodule PrismaticWeb.SessionCollaborationLive do
   end
 
   @impl true
-  def handle_info(
-        %{event: "session:edit", payload: %{content: content, user_id: user_id}},
-        socket
-      ) do
-    if user_id != socket.assigns.user_id do
-      # Update collaboration content from other user
+  def handle_info(%{event: "session:edit", payload: %{content: content, user_id: user_id}}, socket) do
+    # Update collaboration content from other user
+    if user_id == socket.assigns.user_id do
+      {:noreply, socket}
+    else
       collaboration = %{socket.assigns.collaboration | content: content}
       {:noreply, assign(socket, :collaboration, collaboration)}
-    else
-      {:noreply, socket}
     end
   end
 
   @impl true
-  def handle_info(
-        %{event: "cursor:move", payload: %{user_id: user_id, position: position}},
-        socket
-      ) do
+  def handle_info(%{event: "cursor:move", payload: %{user_id: user_id, position: position}}, socket) do
     cursor_positions = Map.put(socket.assigns.cursor_positions, user_id, position)
     {:noreply, assign(socket, :cursor_positions, cursor_positions)}
   end
 
   @impl true
-  def handle_info(
-        %{event: "conflict:detected", payload: conflict},
-        socket
-      ) do
+  def handle_info(%{event: "conflict:detected", payload: conflict}, socket) do
     pending_conflicts = [conflict | socket.assigns.pending_conflicts]
 
     socket =
@@ -481,7 +501,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
   end
 
   defp generate_user_id do
-    :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
+    16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
   end
 
   defp decision_status_class(status) do
@@ -511,8 +531,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
 
   defp update_decision_in_collaboration(collaboration, updated_decision) do
     updated_decisions =
-      collaboration.decisions
-      |> Enum.map(fn decision ->
+      Enum.map(collaboration.decisions, fn decision ->
         if decision["id"] == updated_decision.id do
           Map.from_struct(updated_decision)
         else

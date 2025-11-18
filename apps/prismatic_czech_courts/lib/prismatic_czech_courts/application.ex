@@ -38,7 +38,8 @@ defmodule PrismaticCzechCourts.Application do
   # ARCHER SUPREME FIX: Ensure Prismatic.Repo is ready before Oban starts
   # Prevents "could not lookup Ecto repo Prismatic.Repo" errors during startup
   defp wait_for_repo_ready do
-    max_attempts = 100  # 10 seconds max wait
+    # 10 seconds max wait
+    max_attempts = 100
     attempt = 1
 
     wait_for_repo_ready(attempt, max_attempts)
@@ -71,9 +72,11 @@ defmodule PrismaticCzechCourts.Application do
   defp wait_for_repo_ready(attempt, max_attempts) when attempt > max_attempts do
     # Timeout - log warning and proceed (graceful degradation)
     require Logger
+
     Logger.warning(
       "[PrismaticCzechCourts] Repo readiness timeout after #{max_attempts * 100}ms, proceeding anyway"
     )
+
     :ok
   end
 

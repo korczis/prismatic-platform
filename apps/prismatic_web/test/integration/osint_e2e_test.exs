@@ -21,11 +21,11 @@ defmodule PrismaticWeb.Integration.OsintE2ETest do
 
   use PrismaticWeb.ConnCase, async: false
 
+  import Phoenix.LiveViewTest
+
   alias Prismatic.Investigations
   alias Prismatic.Investigations.RunCoordinator
   alias Prismatic.Repo
-
-  import Phoenix.LiveViewTest
 
   # Test data
   @test_email "osint-e2e-test@example.com"
@@ -49,6 +49,7 @@ defmodule PrismaticWeb.Integration.OsintE2ETest do
 
       # Verify page rendered correctly
       assert html =~ "Investigation Cases" or html =~ "Cases"
+
       assert has_element?(view, "button", "New Investigation") or
                has_element?(view, "button", "Create") or
                has_element?(view, "a", "New")
@@ -245,11 +246,11 @@ defmodule PrismaticWeb.Integration.OsintE2ETest do
         # Should show results data
         # (Implementation may vary - check for common patterns)
         shows_results =
-          (results_html =~ "email_validation" or
-             results_html =~ "breach" or
-             results_html =~ @test_email or
-             results_html =~ "LinkedIn" or
-             results_html =~ "confidence")
+          results_html =~ "email_validation" or
+            results_html =~ "breach" or
+            results_html =~ @test_email or
+            results_html =~ "LinkedIn" or
+            results_html =~ "confidence"
 
         assert shows_results, "Results page should display investigation findings"
 
@@ -341,8 +342,8 @@ defmodule PrismaticWeb.Integration.OsintE2ETest do
           case_id: case.id,
           status: :completed,
           progress: %{completion_pct: 100},
-          started_at: DateTime.utc_now() |> DateTime.add(-3600, :second),
-          completed_at: DateTime.utc_now() |> DateTime.add(-3500, :second)
+          started_at: DateTime.add(DateTime.utc_now(), -3600, :second),
+          completed_at: DateTime.add(DateTime.utc_now(), -3500, :second)
         })
 
       {:ok, run2} =
@@ -350,7 +351,7 @@ defmodule PrismaticWeb.Integration.OsintE2ETest do
           case_id: case.id,
           status: :running,
           progress: %{completion_pct: 50},
-          started_at: DateTime.utc_now() |> DateTime.add(-60, :second)
+          started_at: DateTime.add(DateTime.utc_now(), -60, :second)
         })
 
       # Navigate to case detail
@@ -359,11 +360,11 @@ defmodule PrismaticWeb.Integration.OsintE2ETest do
       # Verify runs are shown
       # Note: Implementation may vary - check for run IDs, statuses, or progress
       shows_runs =
-        (html =~ run1.id or
-           html =~ run2.id or
-           html =~ "completed" or
-           html =~ "running" or
-           html =~ "50%")
+        html =~ run1.id or
+          html =~ run2.id or
+          html =~ "completed" or
+          html =~ "running" or
+          html =~ "50%"
 
       assert shows_runs, "Case detail should show run history"
 

@@ -64,10 +64,11 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
 
   use PrismaticWeb, :channel
 
-  alias Phoenix.PubSub
   alias Phoenix.Presence
+  alias Phoenix.PubSub
+  alias PrismaticClaude.SessionContext.CollaborativeDecisions
+  alias PrismaticClaude.SessionContext.SyncEngine
   alias PrismaticIrPvm.Schemas.SessionCollaboration
-  alias PrismaticClaude.SessionContext.{SyncEngine, CollaborativeDecisions}
 
   require Logger
 
@@ -84,11 +85,12 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     case SessionCollaboration.get_by_session_id(session_id) do
       {:ok, collaboration} ->
         # Add user to collaboration
-        {:ok, updated_collaboration} = SessionCollaboration.add_participant(session_id, %{
-          user_id: user_id,
-          name: user_name,
-          joined_at: DateTime.utc_now()
-        })
+        {:ok, updated_collaboration} =
+          SessionCollaboration.add_participant(session_id, %{
+            user_id: user_id,
+            name: user_name,
+            joined_at: DateTime.utc_now()
+          })
 
         # Track presence
         presence_data = %{
@@ -128,20 +130,23 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
 
       {:error, :not_found} ->
         # Create new collaboration
-        {:ok, collaboration} = SessionCollaboration.create_collaboration(%{
-          session_id: session_id,
-          status: :active,
-          participants: [%{
-            user_id: user_id,
-            name: user_name,
-            joined_at: DateTime.utc_now()
-          }],
-          content: load_session_content(session_id),
-          decisions: [],
-          annotations: [],
-          locks: [],
-          events: []
-        })
+        {:ok, collaboration} =
+          SessionCollaboration.create_collaboration(%{
+            session_id: session_id,
+            status: :active,
+            participants: [
+              %{
+                user_id: user_id,
+                name: user_name,
+                joined_at: DateTime.utc_now()
+              }
+            ],
+            content: load_session_content(session_id),
+            decisions: [],
+            annotations: [],
+            locks: [],
+            events: []
+          })
 
         # Track presence
         presence_data = %{
@@ -293,11 +298,12 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     session_id = socket.assigns.session_id
     user_id = socket.assigns.user_id
 
-    proposal = Map.merge(decision_data, %{
-      "proposed_by" => user_id,
-      "proposed_at" => DateTime.utc_now(),
-      "session_id" => session_id
-    })
+    proposal =
+      Map.merge(decision_data, %{
+        "proposed_by" => user_id,
+        "proposed_at" => DateTime.utc_now(),
+        "session_id" => session_id
+      })
 
     case CollaborativeDecisions.create_decision(session_id, proposal) do
       {:ok, decision} ->
@@ -366,11 +372,12 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     session_id = socket.assigns.session_id
     user_id = socket.assigns.user_id
 
-    annotation = Map.merge(annotation_data, %{
-      "user_id" => user_id,
-      "user_name" => socket.assigns.user_name,
-      "created_at" => DateTime.utc_now()
-    })
+    annotation =
+      Map.merge(annotation_data, %{
+        "user_id" => user_id,
+        "user_name" => socket.assigns.user_name,
+        "created_at" => DateTime.utc_now()
+      })
 
     case SessionCollaboration.add_annotation(session_id, annotation) do
       {:ok, _collaboration} ->
@@ -393,12 +400,14 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     session_id = socket.assigns.session_id
     user_id = socket.assigns.user_id
 
-    lock_request = Map.merge(section_data, %{
-      "user_id" => user_id,
-      "user_name" => socket.assigns.user_name,
-      "requested_at" => DateTime.utc_now(),
-      "expires_at" => DateTime.add(DateTime.utc_now(), 300, :second)  # 5 minute lock
-    })
+    lock_request =
+      Map.merge(section_data, %{
+        "user_id" => user_id,
+        "user_name" => socket.assigns.user_name,
+        "requested_at" => DateTime.utc_now(),
+        # 5 minute lock
+        "expires_at" => DateTime.add(DateTime.utc_now(), 300, :second)
+      })
 
     case SyncEngine.lock_session_section(session_id, lock_request) do
       {:ok, lock} ->
@@ -542,7 +551,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
   end
 
   defp generate_user_id do
-    :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
+    16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
   end
 
   defp should_broadcast_cursor?(socket) do

@@ -35,11 +35,14 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   """
 
   use PrismaticWeb, :live_view
+
+  alias PrismaticClaude.SessionContext.AnalyticsEngine
+  alias PrismaticClaude.SessionContext.DataAggregator
+
   require Logger
 
-  alias PrismaticClaude.SessionContext.{AnalyticsEngine, DataAggregator}
-
-  @update_interval 30_000 # 30 seconds
+  # 30 seconds
+  @update_interval 30_000
 
   @impl true
   def mount(_params, _session, socket) do
@@ -68,7 +71,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   @impl true
   def handle_params(params, _url, socket) do
     tab = Map.get(params, "tab", "overview")
-    time_range = Map.get(params, "range", "last_24h") |> String.to_existing_atom()
+    time_range = params |> Map.get("range", "last_24h") |> String.to_existing_atom()
 
     socket =
       socket
@@ -288,8 +291,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
                 <option value="last_7d" selected={@time_range == :last_7d}>Last 7 Days</option>
                 <option value="last_30d" selected={@time_range == :last_30d}>Last 30 Days</option>
               </select>
-
-              <!-- Refresh Button -->
+              
+    <!-- Refresh Button -->
               <button
                 phx-click="refresh"
                 class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
@@ -308,8 +311,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Loading State -->
+      
+    <!-- Loading State -->
       <%= if @loading do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div class="flex items-center justify-center">
@@ -318,8 +321,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Error State -->
+      
+    <!-- Error State -->
       <%= if @error do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div class="bg-red-50 dark:bg-red-900 border border-red-200 dark:border-red-700 rounded-lg p-4">
@@ -341,14 +344,14 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
                 <h3 class="text-sm font-medium text-red-800 dark:text-red-200">
                   Error Loading Dashboard
                 </h3>
-                <p class="mt-1 text-sm text-red-700 dark:text-red-300"><%= @error %></p>
+                <p class="mt-1 text-sm text-red-700 dark:text-red-300">{@error}</p>
               </div>
             </div>
           </div>
         </div>
       <% end %>
-
-      <!-- Dashboard Content -->
+      
+    <!-- Dashboard Content -->
       <%= if not @loading and not @error do %>
         <!-- Tabs -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
@@ -368,35 +371,34 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
                   class={[
                     "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm",
                     if(@active_tab == tab_id,
-                      do:
-                        "border-blue-500 text-blue-600 dark:text-blue-400",
+                      do: "border-blue-500 text-blue-600 dark:text-blue-400",
                       else:
                         "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                     )
                   ]}
                 >
-                  <%= tab_name %>
+                  {tab_name}
                 </button>
               <% end %>
             </nav>
           </div>
         </div>
-
-        <!-- Tab Content -->
+        
+    <!-- Tab Content -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <%= case @active_tab do %>
             <% "overview" -> %>
-              <%= render_overview_tab(assigns) %>
+              {render_overview_tab(assigns)}
             <% "sessions" -> %>
-              <%= render_sessions_tab(assigns) %>
+              {render_sessions_tab(assigns)}
             <% "agents" -> %>
-              <%= render_agents_tab(assigns) %>
+              {render_agents_tab(assigns)}
             <% "quality" -> %>
-              <%= render_quality_tab(assigns) %>
+              {render_quality_tab(assigns)}
             <% "forecasts" -> %>
-              <%= render_forecasts_tab(assigns) %>
+              {render_forecasts_tab(assigns)}
             <% "insights" -> %>
-              <%= render_insights_tab(assigns) %>
+              {render_insights_tab(assigns)}
             <% _ -> %>
               <div class="text-center text-gray-500 dark:text-gray-400">
                 Invalid tab
@@ -424,7 +426,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
               "red" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
             end
           ]}>
-            <%= health_status_text(@platform_health.status) %>
+            {health_status_text(@platform_health.status)}
           </span>
         </div>
 
@@ -432,38 +434,38 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
           <!-- Health Score -->
           <div class="text-center">
             <div class="text-4xl font-bold text-gray-900 dark:text-white">
-              <%= @platform_health.score %>
+              {@platform_health.score}
             </div>
             <div class="text-sm text-gray-500 dark:text-gray-400">Health Score</div>
           </div>
-
-          <!-- Active Sessions -->
+          
+    <!-- Active Sessions -->
           <div class="text-center">
             <div class="text-4xl font-bold text-blue-600 dark:text-blue-400">
-              <%= @platform_health.active_sessions %>
+              {@platform_health.active_sessions}
             </div>
             <div class="text-sm text-gray-500 dark:text-gray-400">Active Sessions</div>
           </div>
-
-          <!-- Quality Debt -->
+          
+    <!-- Quality Debt -->
           <div class="text-center">
             <div class="text-4xl font-bold text-orange-600 dark:text-orange-400">
-              <%= @platform_health.quality_debt_points %>
+              {@platform_health.quality_debt_points}
             </div>
             <div class="text-sm text-gray-500 dark:text-gray-400">Quality Debt Points</div>
           </div>
-
-          <!-- Agent Utilization -->
+          
+    <!-- Agent Utilization -->
           <div class="text-center">
             <div class="text-4xl font-bold text-green-600 dark:text-green-400">
-              <%= Float.round(@platform_health.agent_utilization * 100, 1) %>%
+              {Float.round(@platform_health.agent_utilization * 100, 1)}%
             </div>
             <div class="text-sm text-gray-500 dark:text-gray-400">Agent Utilization</div>
           </div>
         </div>
       </div>
-
-      <!-- Resource Usage -->
+      
+    <!-- Resource Usage -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Resource Usage</h2>
 
@@ -472,10 +474,10 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             <div>
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm font-medium text-gray-700 dark:text-gray-300 capitalize">
-                  <%= resource %>
+                  {resource}
                 </span>
                 <span class="text-sm text-gray-500 dark:text-gray-400">
-                  <%= Float.round(value, 1) %>%
+                  {Float.round(value, 1)}%
                 </span>
               </div>
               <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
@@ -492,50 +494,53 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Quick Stats Grid -->
+      
+    <!-- Quick Stats Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- Session Stats -->
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Sessions</div>
           <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
-            <%= @sessions.total_sessions %>
+            {@sessions.total_sessions}
           </div>
           <div class="mt-2 text-sm text-green-600 dark:text-green-400">
-            <%= format_percentage(@sessions.success_rate) %> success rate
+            {format_percentage(@sessions.success_rate)} success rate
           </div>
         </div>
-
-        <!-- Agent Performance -->
+        
+    <!-- Agent Performance -->
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Active Agents</div>
           <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
-            <%= length(@agents) %>
+            {length(@agents)}
           </div>
           <div class="mt-2 text-sm text-blue-600 dark:text-blue-400">
-            Avg performance: <%= if(length(@agents) > 0, do: Float.round(Enum.reduce(@agents, 0, fn a, acc -> acc + a.performance_score end) / length(@agents), 1), else: 0) %>
+            Avg performance: {if(length(@agents) > 0,
+              do: Float.round(Enum.reduce(@agents, 0, fn a, acc -> acc + a.performance_score end) / length(@agents), 1),
+              else: 0
+            )}
           </div>
         </div>
-
-        <!-- Quality Debt Velocity -->
+        
+    <!-- Quality Debt Velocity -->
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Debt Velocity</div>
           <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
-            <%= @quality_debt.velocity_daily %>
+            {@quality_debt.velocity_daily}
           </div>
           <div class="mt-2 text-sm text-orange-600 dark:text-orange-400">
             points/day
           </div>
         </div>
-
-        <!-- Anomalies -->
+        
+    <!-- Anomalies -->
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Anomalies</div>
           <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
-            <%= length(@anomalies) %>
+            {length(@anomalies)}
           </div>
           <div class="mt-2 text-sm text-red-600 dark:text-red-400">
-            <%= if(length(@anomalies) > 0, do: "Action required", else: "All clear") %>
+            {if(length(@anomalies) > 0, do: "Action required", else: "All clear")}
           </div>
         </div>
       </div>
@@ -548,8 +553,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     <div class="space-y-6">
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Session Analytics</h2>
-
-        <!-- TODO(PLAT-STEROID5-022): Add Chart.js session charts [priority:high] -->
+        
+    <!-- TODO(PLAT-STEROID5-022): Add Chart.js session charts [priority:high] -->
         <div class="text-center text-gray-500 dark:text-gray-400 py-12">
           Session charts will be rendered here
         </div>
@@ -563,8 +568,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     <div class="space-y-6">
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Agent Performance</h2>
-
-        <!-- Agent Performance Table -->
+        
+    <!-- Agent Performance Table -->
         <div class="overflow-x-auto">
           <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead class="bg-gray-50 dark:bg-gray-900">
@@ -590,20 +595,20 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
               <%= for agent <- @agents do %>
                 <tr>
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                    <%= agent.agent_id %>
+                    {agent.agent_id}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    <%= agent.invocations %>
+                    {agent.invocations}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    <%= format_percentage(agent.success_rate) %>
+                    {format_percentage(agent.success_rate)}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    <%= format_duration(agent.avg_duration_ms) %>
+                    {format_duration(agent.avg_duration_ms)}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                     <div class="flex items-center">
-                      <span class="mr-2"><%= agent.performance_score %></span>
+                      <span class="mr-2">{agent.performance_score}</span>
                       <div class="w-24 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
                         <div
                           class="bg-blue-600 h-2 rounded-full"
@@ -628,8 +633,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     <div class="space-y-6">
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Quality Debt Tracking</h2>
-
-        <!-- TODO(PLAT-STEROID5-023): Add quality debt charts [priority:high] -->
+        
+    <!-- TODO(PLAT-STEROID5-023): Add quality debt charts [priority:high] -->
         <div class="text-center text-gray-500 dark:text-gray-400 py-12">
           Quality debt charts will be rendered here
         </div>
@@ -645,8 +650,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">
           Predictive Forecasts
         </h2>
-
-        <!-- TODO(PLAT-STEROID5-024): Add forecast charts [priority:medium] -->
+        
+    <!-- TODO(PLAT-STEROID5-024): Add forecast charts [priority:medium] -->
         <div class="text-center text-gray-500 dark:text-gray-400 py-12">
           Forecast charts will be rendered here
         </div>
@@ -662,8 +667,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">
           Intelligence Insights
         </h2>
-
-        <!-- TODO(PLAT-STEROID5-025): Add insights visualization [priority:medium] -->
+        
+    <!-- TODO(PLAT-STEROID5-025): Add insights visualization [priority:medium] -->
         <div class="text-center text-gray-500 dark:text-gray-400 py-12">
           Intelligence insights will be rendered here
         </div>
