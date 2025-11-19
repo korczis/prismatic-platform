@@ -67,24 +67,30 @@ defmodule PVM.Scheduler.PriorityQueue do
   """
   @spec dequeue(t()) :: {{:value, PVM.Instruction.t()}, t()} | {:empty, t()}
   def dequeue(pq) do
-    case find_highest_priority_item(pq) do
-      {priority, {instruction, _enqueued_at}} ->
-        queue = Map.get(pq.queues, priority)
-        {{:value, _}, updated_queue} = :queue.out(queue)
-        updated_queues = Map.put(pq.queues, priority, updated_queue)
+    if is_nil(pq) do
+      require Logger
+      Logger.error("BUG: pq is nil in PriorityQueue.dequeue")
+      {:empty, nil}
+    else
+      case find_highest_priority_item(pq) do
+        {priority, {instruction, _enqueued_at}} ->
+          queue = Map.get(pq.queues, priority)
+          {{:value, _}, updated_queue} = :queue.out(queue)
+          updated_queues = Map.put(pq.queues, priority, updated_queue)
 
-        updated_waiting_times = Map.delete(pq.waiting_times, instruction.id)
+          updated_waiting_times = Map.delete(pq.waiting_times, instruction.id)
 
-        updated_pq = %{pq |
-          queues: updated_queues,
-          total_size: pq.total_size - 1,
-          waiting_times: updated_waiting_times
-        }
+          updated_pq = %{pq |
+            queues: updated_queues,
+            total_size: pq.total_size - 1,
+            waiting_times: updated_waiting_times
+          }
 
-        {{:value, instruction}, updated_pq}
+          {{:value, instruction}, updated_pq}
 
-      nil ->
-        {:empty, pq}
+        nil ->
+          {:empty, pq}
+      end
     end
   end
 
@@ -129,15 +135,21 @@ defmodule PVM.Scheduler.PriorityQueue do
   # Private Implementation
 
   defp find_highest_priority_item(pq) do
-    pq.priority_levels
-    |> Enum.find_value(fn priority ->
-      queue = Map.get(pq.queues, priority)
+    if is_nil(pq.priority_levels) do
+      require Logger
+      Logger.error("BUG: pq.priority_levels is nil in find_highest_priority_item. pq = #{inspect(pq)}")
+      nil
+    else
+      pq.priority_levels
+      |> Enum.find_value(fn priority ->
+        queue = Map.get(pq.queues, priority)
 
-      case :queue.peek(queue) do
-        {:value, item} -> {priority, item}
-        :empty -> nil
-      end
-    end)
+        case :queue.peek(queue) do
+          {:value, item} -> {priority, item}
+          :empty -> nil
+        end
+      end)
+    end
   end
 
   defp boost_task_priorities(pq, aged_task_ids) do

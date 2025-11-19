@@ -127,6 +127,12 @@ defmodule PVM.Runtime do
   end
 
   @doc """
+  Gets all registers as a map.
+  """
+  @spec get_registers(t()) :: map()
+  def get_registers(%__MODULE__{registers: registers}), do: registers
+
+  @doc """
   Sets value in register.
   """
   @spec set_register(t(), String.t(), term()) :: t()
@@ -257,6 +263,10 @@ defmodule PVM.Runtime do
 
   defp initialize_registers(%Program{registers: registers}) do
     # Initialize all registers to nil
-    Map.new(registers, fn {_artifact, register_name} -> {register_name, nil} end)
+    # Handle case where registers might be nil (e.g., in test programs)
+    case registers do
+      nil -> %{}
+      map when is_map(map) -> Map.new(map, fn {_artifact, register_name} -> {register_name, nil} end)
+    end
   end
 end

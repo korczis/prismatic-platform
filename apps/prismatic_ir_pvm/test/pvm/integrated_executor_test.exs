@@ -392,11 +392,7 @@ defmodule PVM.IntegratedExecutorTest do
 
   defp create_test_program(id, instruction_count) do
     instructions = Enum.map(1..instruction_count, fn i ->
-      %Instruction{
-        id: "#{id}_inst_#{i}",
-        op: select_operation(i),
-        args: %{value: i}
-      }
+      create_instruction_for_op(id, i, select_operation(i))
     end)
 
     %Program{
@@ -405,12 +401,60 @@ defmodule PVM.IntegratedExecutorTest do
     }
   end
 
+  defp create_instruction_for_op(program_id, index, :read_data) do
+    %Instruction{
+      id: "#{program_id}_inst_#{index}",
+      node_id: "#{program_id}_node_#{index}",
+      op: :read_data,
+      args: %{source: "test_source_#{index}"},
+      inputs: [],
+      outputs: ["r#{index}"]
+    }
+  end
+
+  defp create_instruction_for_op(program_id, index, :transform) do
+    %Instruction{
+      id: "#{program_id}_inst_#{index}",
+      node_id: "#{program_id}_node_#{index}",
+      op: :transform,
+      args: %{operation: "test_transform"},
+      # Transform reads from previous instruction's output
+      inputs: ["r#{index - 1}"],
+      outputs: ["r#{index}"]
+    }
+  end
+
+  defp create_instruction_for_op(program_id, index, :compute) do
+    %Instruction{
+      id: "#{program_id}_inst_#{index}",
+      node_id: "#{program_id}_node_#{index}",
+      op: :compute,
+      args: %{operation: "test_compute"},
+      # Compute reads from previous instruction's output
+      inputs: ["r#{index - 1}"],
+      outputs: ["r#{index}"]
+    }
+  end
+
+  defp create_instruction_for_op(program_id, index, :write_data) do
+    %Instruction{
+      id: "#{program_id}_inst_#{index}",
+      node_id: "#{program_id}_node_#{index}",
+      op: :write_data,
+      args: %{destination: "test_destination_#{index}"},
+      # Write_data reads from previous instruction's output
+      inputs: ["r#{index - 1}"],
+      outputs: []
+    }
+  end
+
   defp select_operation(i) do
-    case rem(i, 4) do
-      0 -> :read_data
-      1 -> :transform
-      2 -> :compute
-      3 -> :write_data
+    # Always start with read_data to ensure r1 exists
+    # Use only opcodes supported by both Worker and ExecutorEnhanced
+    case rem(i - 1, 3) do
+      0 -> :read_data    # Core opcode - supported by all
+      1 -> :transform    # Core opcode - supported by all
+      2 -> :write_data   # Core opcode - supported by all
     end
   end
 

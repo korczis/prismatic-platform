@@ -48,6 +48,7 @@ defmodule PVM.IntegratedExecutor do
       :genserver_executor,
       :state_manager,
       :process_pool,
+      :process_pool_name,
       :scheduler,
       :config,
       :stats,
@@ -59,6 +60,7 @@ defmodule PVM.IntegratedExecutor do
       genserver_executor: pid() | nil,
       state_manager: pid(),
       process_pool: pid() | nil,
+      process_pool_name: atom() | nil,
       scheduler: pid() | nil,
       config: map(),
       stats: map(),
@@ -153,15 +155,16 @@ defmodule PVM.IntegratedExecutor do
     )
 
     # Initialize process pool if enabled
-    process_pool = if config.enable_process_pool do
+    {process_pool, process_pool_name} = if config.enable_process_pool do
+      pool_name = :"IntegratedExecutor.ProcessPool.#{execution_id}"
       {:ok, pool} = ProcessPool.start_link([
-        name: :"IntegratedExecutor.ProcessPool.#{execution_id}",
+        name: pool_name,
         pool_size: config.pool_size,
         max_overflow: config.max_overflow
       ])
-      pool
+      {pool, pool_name}
     else
-      nil
+      {nil, nil}
     end
 
     # Initialize scheduler if enabled
@@ -185,6 +188,7 @@ defmodule PVM.IntegratedExecutor do
       genserver_executor: nil,  # Created on-demand
       state_manager: state_manager,
       process_pool: process_pool,
+      process_pool_name: process_pool_name,
       scheduler: scheduler,
       config: config,
       stats: initial_stats(),
@@ -290,10 +294,11 @@ defmodule PVM.IntegratedExecutor do
   end
 
   defp execute_full_with_instructions(state, program, instructions) do
-    # Create runtime for this program execution
-    runtime = Runtime.new(program) |> Runtime.start()
+    try do
+      # Create runtime for this program execution
+      runtime = Runtime.new(program) |> Runtime.start()
 
-    Logger.debug("execute_full_with_instructions: instructions count = #{length(instructions)}")
+      Logger.debug("execute_full_with_instructions: instructions count = #{length(instructions)}")
 
     # Register workers with scheduler
     worker_count = state.config.pool_size
@@ -314,30 +319,34 @@ defmodule PVM.IntegratedExecutor do
 
     Logger.debug("All instructions scheduled")
 
-    # Execute instructions using scheduler + pool
-    results = Enum.map(1..length(instructions), fn _i ->
+    # Execute instructions sequentially, threading runtime state through each execution
+    result = Enum.reduce_while(1..length(instructions), {:ok, runtime}, fn _i, {:ok, current_runtime} ->
       # Get next instruction from scheduler
       worker_id = select_available_worker(state)
       {:ok, instruction} = Scheduler.next(state.scheduler, worker_id)
 
-      # Execute with process pool
-      result = ProcessPool.execute(state.process_pool, runtime, instruction)
+      # Execute with process pool, using current runtime state
+      case ProcessPool.execute(state.process_pool_name, current_runtime, instruction) do
+        {:ok, updated_runtime} ->
+          # Mark complete in scheduler
+          Scheduler.complete(state.scheduler, worker_id, instruction)
+          # Continue with updated runtime
+          {:cont, {:ok, updated_runtime}}
 
-      # Mark complete in scheduler
-      Scheduler.complete(state.scheduler, worker_id, instruction)
-
-      result
+        {:error, reason} ->
+          # Mark complete but halt execution
+          Scheduler.complete(state.scheduler, worker_id, instruction)
+          {:halt, {:error, reason}}
+      end
     end)
 
-    # Combine results
-    case Enum.all?(results, &match?({:ok, _}, &1)) do
-      true ->
-        final_runtime = List.last(results) |> elem(1)
-        {:ok, final_runtime}
-
-      false ->
-        errors = Enum.filter(results, &match?({:error, _}, &1))
-        {:error, {:execution_failed, errors}}
+    # Return final result
+    result
+    rescue
+      error ->
+        Logger.error("Exception in execute_full_with_instructions: #{inspect(error)}")
+        Logger.error("Stacktrace: #{inspect(__STACKTRACE__)}")
+        {:error, error}
     end
   end
 
@@ -353,8 +362,8 @@ defmodule PVM.IntegratedExecutor do
       # Create runtime for this program execution
       runtime = Runtime.new(program) |> Runtime.start()
 
-      # Execute with process pool and optimized state manager
-      case ProcessPool.execute_batch(state.process_pool, runtime, instructions) do
+      # Execute with process pool and optimized state manager (use pool_name, not PID)
+      case ProcessPool.execute_batch(state.process_pool_name, runtime, instructions) do
         {:ok, results} ->
           # Get final runtime from last result
           final_runtime = List.last(results) |> elem(1)
@@ -367,47 +376,16 @@ defmodule PVM.IntegratedExecutor do
   end
 
   defp execute_with_genserver_and_state(_state, program) do
-    # Guard against nil or empty instructions
-    instructions = program.instructions || []
-
-    if Enum.empty?(instructions) do
-      Logger.warning("Program #{program.id} has no instructions")
-      runtime = Runtime.new(program) |> Runtime.start()
-      {:ok, runtime}
-    else
-      execute_genserver_with_instructions(program, instructions)
-    end
-  end
-
-  defp execute_genserver_with_instructions(program, instructions) do
-    # Create runtime for this program execution
-    runtime = Runtime.new(program) |> Runtime.start()
-
-    # Fallback to simple sequential execution
-    # In real implementation, would use GenServerExecutor
-    final_runtime = Enum.reduce(instructions, runtime, fn instruction, acc_runtime ->
-      case PVM.Executor.execute_instruction(acc_runtime, instruction, []) do
-        {:ok, updated_runtime} -> updated_runtime
-        {:error, _reason} -> acc_runtime
-      end
-    end)
-
-    {:ok, final_runtime}
+    # For minimal integration, use the standard PVM executor
+    # This provides basic execution without pool or scheduler optimization
+    PVM.ExecutorEnhanced.execute(program, trace: false)
   end
 
   defp assign_instruction_priorities(instructions) do
-    # Simple heuristic: assign priorities based on instruction type
+    # For now, assign all instructions normal priority to maintain dependency order
+    # TODO: Implement dependency-aware priority assignment
     Enum.map(instructions, fn instruction ->
-      priority = case instruction.op do
-        :read_data -> :high        # I/O operations get high priority
-        :write_data -> :high
-        :transform -> :normal      # CPU operations get normal priority
-        :compute -> :normal
-        :control_flow -> :critical # Control flow gets critical priority
-        _ -> :normal
-      end
-
-      {instruction, priority}
+      {instruction, :normal}
     end)
   end
 
@@ -472,7 +450,7 @@ defmodule PVM.IntegratedExecutor do
   defp get_component_performance(state) do
     %{
       state_manager: if(state.state_manager, do: StateManager.get_metrics(state.state_manager), else: nil),
-      process_pool: if(state.process_pool, do: ProcessPool.get_stats(state.process_pool), else: nil),
+      process_pool: if(state.process_pool_name, do: ProcessPool.get_stats(state.process_pool_name), else: nil),
       scheduler: if(state.scheduler, do: Scheduler.get_stats(state.scheduler), else: nil)
     }
   end

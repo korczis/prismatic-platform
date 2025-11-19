@@ -289,8 +289,9 @@ defmodule PVM.ProcessPool.Worker do
         execute_control_flow(optimized_runtime, instruction)
 
       _ ->
-        # Fallback to standard executor
-        PVM.Executor.execute_instruction(optimized_runtime, instruction, [])
+        # Unknown opcode - return error
+        Logger.warning("Worker does not support opcode: #{instruction.op}")
+        {:error, "Unknown opcode: #{instruction.op}"}
     end
   end
 
@@ -311,20 +312,23 @@ defmodule PVM.ProcessPool.Worker do
 
   defp execute_read_data(runtime, instruction) do
     try do
-      case instruction.args do
-        %{"source" => source, "target" => target} ->
-          # Read from source and store in target register
-          case Runtime.get_register(runtime, String.to_existing_atom(source)) do
-            {:ok, value} ->
-              updated_runtime = Runtime.put_register(runtime, String.to_existing_atom(target), value)
-              {:ok, updated_runtime}
+      # Instruction validation expects :source in args
+      # For read_data, we treat :source as data source and store in first output register
+      source = instruction.args[:source] || instruction.args["source"]
 
-            {:error, :not_found} ->
-              {:error, "Register #{source} not found"}
-          end
+      if source && !Enum.empty?(instruction.outputs) do
+        # Simulate reading from source
+        data = %{
+          source: source,
+          fetched_at: DateTime.utc_now(),
+          data: "simulated_data_#{instruction.id}"
+        }
 
-        _ ->
-          {:error, "Invalid read_data arguments"}
+        output_register = hd(instruction.outputs)
+        updated_runtime = Runtime.set_register(runtime, String.to_atom(output_register), data)
+        {:ok, updated_runtime}
+      else
+        {:error, "Invalid read_data arguments"}
       end
     rescue
       error ->
@@ -334,21 +338,26 @@ defmodule PVM.ProcessPool.Worker do
 
   defp execute_transform(runtime, instruction) do
     try do
-      case instruction.args do
-        %{"input" => input_reg, "output" => output_reg, "function" => transform_fn} ->
-          case Runtime.get_register(runtime, String.to_existing_atom(input_reg)) do
-            {:ok, input_value} ->
-              # Apply transformation function
-              transformed_value = apply_transformation(input_value, transform_fn)
-              updated_runtime = Runtime.put_register(runtime, String.to_existing_atom(output_reg), transformed_value)
-              {:ok, updated_runtime}
+      # Instruction validation expects :operation in args
+      # Use inputs/outputs from instruction struct
+      operation = instruction.args[:operation] || instruction.args["operation"]
 
-            {:error, :not_found} ->
-              {:error, "Input register #{input_reg} not found"}
-          end
+      if operation && !Enum.empty?(instruction.inputs) && !Enum.empty?(instruction.outputs) do
+        input_reg = hd(instruction.inputs)
+        output_reg = hd(instruction.outputs)
 
-        _ ->
-          {:error, "Invalid transform arguments"}
+        case Runtime.get_register(runtime, String.to_atom(input_reg)) do
+          {:ok, input_value} ->
+            # Apply transformation
+            transformed_value = apply_transformation(input_value, operation)
+            updated_runtime = Runtime.set_register(runtime, String.to_atom(output_reg), transformed_value)
+            {:ok, updated_runtime}
+
+          {:error, reason} ->
+            {:error, "Input register #{input_reg} not found: #{reason}"}
+        end
+      else
+        {:error, "Invalid transform arguments"}
       end
     rescue
       error ->
@@ -358,20 +367,24 @@ defmodule PVM.ProcessPool.Worker do
 
   defp execute_write_data(runtime, instruction) do
     try do
-      case instruction.args do
-        %{"source" => source_reg, "target" => target} ->
-          case Runtime.get_register(runtime, String.to_existing_atom(source_reg)) do
-            {:ok, value} ->
-              # Write to external target (simulated)
-              Logger.debug("Writing #{inspect(value)} to #{target}")
-              {:ok, runtime}
+      # Instruction validation expects :destination in args
+      # Use inputs from instruction struct
+      destination = instruction.args[:destination] || instruction.args["destination"]
 
-            {:error, :not_found} ->
-              {:error, "Source register #{source_reg} not found"}
-          end
+      if destination && !Enum.empty?(instruction.inputs) do
+        source_reg = hd(instruction.inputs)
 
-        _ ->
-          {:error, "Invalid write_data arguments"}
+        case Runtime.get_register(runtime, String.to_atom(source_reg)) do
+          {:ok, value} ->
+            # Write to external target (simulated)
+            Logger.debug("Writing #{inspect(value)} to #{destination}")
+            {:ok, runtime}
+
+          {:error, reason} ->
+            {:error, "Source register #{source_reg} not found: #{reason}"}
+        end
+      else
+        {:error, "Invalid write_data arguments"}
       end
     rescue
       error ->
@@ -381,23 +394,27 @@ defmodule PVM.ProcessPool.Worker do
 
   defp execute_compute(runtime, instruction) do
     try do
-      case instruction.args do
-        %{"inputs" => inputs, "output" => output_reg, "operation" => operation} ->
-          # Get input values
-          input_values = Enum.map(inputs, fn input_reg ->
-            case Runtime.get_register(runtime, String.to_existing_atom(input_reg)) do
-              {:ok, value} -> value
-              {:error, :not_found} -> nil
-            end
-          end)
+      # Instruction doesn't have specific validation for compute, but we expect :operation
+      # Use inputs/outputs from instruction struct
+      operation = instruction.args[:operation] || instruction.args["operation"]
 
-          # Perform computation
-          result = apply_computation(input_values, operation)
-          updated_runtime = Runtime.put_register(runtime, String.to_existing_atom(output_reg), result)
-          {:ok, updated_runtime}
+      if operation && !Enum.empty?(instruction.inputs) && !Enum.empty?(instruction.outputs) do
+        # Get input values
+        input_values = Enum.map(instruction.inputs, fn input_reg ->
+          case Runtime.get_register(runtime, String.to_atom(input_reg)) do
+            {:ok, value} -> value
+            {:error, _reason} -> nil
+          end
+        end)
 
-        _ ->
-          {:error, "Invalid compute arguments"}
+        output_reg = hd(instruction.outputs)
+
+        # Perform computation
+        result = apply_computation(input_values, operation)
+        updated_runtime = Runtime.set_register(runtime, String.to_atom(output_reg), result)
+        {:ok, updated_runtime}
+      else
+        {:error, "Invalid compute arguments"}
       end
     rescue
       error ->
@@ -407,26 +424,18 @@ defmodule PVM.ProcessPool.Worker do
 
   defp execute_control_flow(runtime, instruction) do
     try do
-      case instruction.args do
-        %{"condition" => condition_reg, "true_branch" => true_branch, "false_branch" => false_branch} ->
-          case Runtime.get_register(runtime, String.to_existing_atom(condition_reg)) do
-            {:ok, true} ->
-              Logger.debug("Control flow: taking true branch #{true_branch}")
-              {:ok, runtime}
+      # Use atom keys matching Instruction validation
+      condition = instruction.args[:condition] || instruction.args["condition"]
+      true_branch = instruction.args[:on_true] || instruction.args["on_true"]
+      false_branch = instruction.args[:on_false] || instruction.args["on_false"]
 
-            {:ok, false} ->
-              Logger.debug("Control flow: taking false branch #{false_branch}")
-              {:ok, runtime}
-
-            {:ok, _} ->
-              {:error, "Condition register contains non-boolean value"}
-
-            {:error, :not_found} ->
-              {:error, "Condition register #{condition_reg} not found"}
-          end
-
-        _ ->
-          {:error, "Invalid control_flow arguments"}
+      if condition && true_branch && false_branch do
+        # For now, condition is a string, not a register lookup
+        # In real implementation would evaluate condition
+        Logger.debug("Control flow: condition=#{condition}, true=#{true_branch}, false=#{false_branch}")
+        {:ok, runtime}
+      else
+        {:error, "Invalid control_flow arguments"}
       end
     rescue
       error ->

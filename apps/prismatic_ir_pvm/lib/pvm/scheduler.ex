@@ -491,12 +491,17 @@ defmodule PVM.Scheduler do
   # Private Implementation - Dequeuing Strategies
 
   defp dequeue_fifo(state) do
-    case PriorityQueue.dequeue(state.priority_queue) do
-      {{:value, instruction}, updated_queue} ->
-        {:ok, instruction, %{state | priority_queue: updated_queue}}
+    if is_nil(state.priority_queue) do
+      Logger.error("BUG: priority_queue is nil in dequeue_fifo")
+      {:error, :no_queue, state}
+    else
+      case PriorityQueue.dequeue(state.priority_queue) do
+        {{:value, instruction}, updated_queue} ->
+          {:ok, instruction, %{state | priority_queue: updated_queue}}
 
-      {:empty, _} ->
-        {:error, :empty, state}
+        {:empty, _} ->
+          {:error, :empty, state}
+      end
     end
   end
 
