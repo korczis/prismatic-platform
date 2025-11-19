@@ -449,6 +449,424 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
     :ok
   end
 
+  @doc """
+  Propagate signals to mycelial network.
+
+  Broadcasts signal detection events and updates blackboard state.
+  """
+  @spec propagate_signals(SessionContext.t(), [Prismatic.Detection.Signal.t()]) ::
+          :ok | {:error, term()}
+  def propagate_signals(%SessionContext{} = ctx, signals) when is_list(signals) do
+    # Emit signal for each detection signal
+    Enum.each(signals, fn signal ->
+      signal_detected(ctx, Prismatic.Detection.Signal.to_map(signal))
+    end)
+
+    # Update blackboard with signals
+    blackboard_key = "investigation:#{ctx.id}"
+
+    case MCPClient.patch(blackboard_key, %{
+           signals_detected: length(signals),
+           latest_signal_at: DateTime.utc_now()
+         }) do
+      {:ok, _} ->
+        Logger.debug("Propagated #{length(signals)} signals to mycelial network",
+          session_id: ctx.id
+        )
+
+        :ok
+
+      {:error, reason} ->
+        Logger.warning("Failed to propagate signals: #{inspect(reason)}",
+          session_id: ctx.id
+        )
+
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Append data to blackboard key.
+
+  Appends value to specified blackboard key for investigation.
+  """
+  @spec append_to_blackboard(String.t(), any()) :: :ok | {:error, term()}
+  def append_to_blackboard(key, value) when is_binary(key) do
+    case MCPClient.append(key, "values", value) do
+      {:ok, _} ->
+        Logger.debug("Appended value to blackboard", key: key)
+        :ok
+
+      {:error, reason} ->
+        Logger.warning("Failed to append to blackboard: #{inspect(reason)}", key: key)
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Persist signals to blackboard with indexing for fast retrieval.
+
+  Creates indexed signal entries in blackboard memory for:
+  - Fast retrieval by category, severity, source
+  - Cross-investigation correlation
+  - Real-time signal querying
+  - Long-term signal storage
+
+  ## Signal Blackboard Schema
+
+  ```
+  # Primary signal storage
+  osint:signals:{session_id}:{signal_id} → signal_data
+
+  # Category index
+  osint:signals:index:category:{category} → [signal_ids]
+
+  # Severity index
+  osint:signals:index:severity:{severity} → [signal_ids]
+
+  # Source index
+  osint:signals:index:source:{source} → [signal_ids]
+
+  # Session index
+  osint:signals:index:session:{session_id} → [signal_ids]
+  ```
+
+  ## Parameters
+
+  - `ctx` - SessionContext instance
+  - `signals` - List of Signal structs to persist
+
+  ## Returns
+
+  - `{:ok, persisted_count}` - Number of signals successfully persisted
+  - `{:error, term()}` - Persistence error
+
+  ## Examples
+
+      signals = SessionContext.get_signals(ctx)
+      {:ok, count} = MycelialCoordinator.persist_signals_to_blackboard(ctx, signals)
+      # => {:ok, 15}  # 15 signals persisted with indexes
+
+  """
+  @spec persist_signals_to_blackboard(SessionContext.t(), [Prismatic.Detection.Signal.t()]) ::
+          {:ok, non_neg_integer()} | {:error, term()}
+  def persist_signals_to_blackboard(%SessionContext{} = ctx, signals) when is_list(signals) do
+    start_time = System.monotonic_time(:millisecond)
+
+    Logger.info("[MycelialCoordinator] Persisting signals to blackboard",
+      session_id: ctx.id,
+      signal_count: length(signals)
+    )
+
+    # Persist each signal with indexing
+    results =
+      signals
+      |> Enum.map(fn signal ->
+        persist_single_signal_with_indexes(ctx, signal)
+      end)
+
+    # Count successes
+    persisted_count =
+      results
+      |> Enum.count(fn
+        {:ok, _} -> true
+        _ -> false
+      end)
+
+    # Check for errors
+    errors =
+      results
+      |> Enum.filter(fn
+        {:error, _} -> true
+        _ -> false
+      end)
+
+    if Enum.empty?(errors) do
+      duration_ms = System.monotonic_time(:millisecond) - start_time
+
+      Logger.info("[MycelialCoordinator] Signal persistence completed",
+        session_id: ctx.id,
+        persisted_count: persisted_count,
+        duration_ms: duration_ms
+      )
+
+      emit_telemetry(
+        [:signals, :persisted],
+        %{
+          persisted_count: persisted_count,
+          duration_ms: duration_ms
+        },
+        %{session_id: ctx.id}
+      )
+
+      {:ok, persisted_count}
+    else
+      Logger.error("[MycelialCoordinator] Signal persistence had errors",
+        session_id: ctx.id,
+        error_count: length(errors),
+        errors: Enum.map(errors, fn {:error, reason} -> reason end)
+      )
+
+      {:error, :partial_persistence}
+    end
+  end
+
+  @doc """
+  Retrieve signals from blackboard by session ID.
+
+  Loads all signals for a given investigation from blackboard storage.
+
+  ## Parameters
+
+  - `session_id` - SessionContext ID
+
+  ## Returns
+
+  - `{:ok, [signal_map]}` - List of signal maps
+  - `{:error, term()}` - Retrieval error
+
+  ## Examples
+
+      {:ok, signals} = MycelialCoordinator.retrieve_signals_from_blackboard(session_id)
+
+  """
+  @spec retrieve_signals_from_blackboard(String.t()) :: {:ok, [map()]} | {:error, term()}
+  def retrieve_signals_from_blackboard(session_id) when is_binary(session_id) do
+    index_key = "osint:signals:index:session:#{session_id}"
+
+    case MCPClient.retrieve(index_key) do
+      {:ok, %{"signal_ids" => signal_ids}} when is_list(signal_ids) ->
+        # Retrieve each signal
+        signals =
+          signal_ids
+          |> Enum.map(fn signal_id ->
+            signal_key = "osint:signals:#{session_id}:#{signal_id}"
+
+            case MCPClient.retrieve(signal_key) do
+              {:ok, signal_data} -> {:ok, signal_data}
+              {:error, reason} -> {:error, reason}
+            end
+          end)
+          |> Enum.filter(fn
+            {:ok, _} -> true
+            _ -> false
+          end)
+          |> Enum.map(fn {:ok, signal} -> signal end)
+
+        {:ok, signals}
+
+      {:ok, _other} ->
+        # No signals found
+        {:ok, []}
+
+      {:error, :not_found} ->
+        {:ok, []}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Query signals by category from blackboard.
+
+  Fast retrieval of signals by category using blackboard indexes.
+
+  ## Parameters
+
+  - `category` - Signal category (:threat, :anomaly, :pattern, :correlation, :indicator)
+
+  ## Returns
+
+  - `{:ok, [signal_map]}` - List of matching signals
+  - `{:error, term()}` - Query error
+
+  """
+  @spec query_signals_by_category(Prismatic.Detection.Signal.category()) ::
+          {:ok, [map()]} | {:error, term()}
+  def query_signals_by_category(category) when is_atom(category) do
+    index_key = "osint:signals:index:category:#{category}"
+
+    case MCPClient.retrieve(index_key) do
+      {:ok, %{"signal_refs" => signal_refs}} when is_list(signal_refs) ->
+        # Retrieve each signal
+        signals =
+          signal_refs
+          |> Enum.map(fn %{"session_id" => session_id, "signal_id" => signal_id} ->
+            signal_key = "osint:signals:#{session_id}:#{signal_id}"
+
+            case MCPClient.retrieve(signal_key) do
+              {:ok, signal_data} -> {:ok, signal_data}
+              {:error, _} -> nil
+            end
+          end)
+          |> Enum.filter(& &1)
+          |> Enum.map(fn {:ok, signal} -> signal end)
+
+        {:ok, signals}
+
+      {:ok, _other} ->
+        {:ok, []}
+
+      {:error, :not_found} ->
+        {:ok, []}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  ## Private Helpers - Signal Persistence
+
+  @spec persist_single_signal_with_indexes(SessionContext.t(), Prismatic.Detection.Signal.t()) ::
+          {:ok, String.t()} | {:error, term()}
+  defp persist_single_signal_with_indexes(%SessionContext{} = ctx, signal) do
+    signal_map = Prismatic.Detection.Signal.to_map(signal)
+    signal_key = "osint:signals:#{ctx.id}:#{signal.id}"
+
+    # Persist signal data
+    with {:ok, _} <- MCPClient.store(signal_key, signal_map),
+         :ok <- update_session_index(ctx.id, signal.id),
+         :ok <- update_category_index(ctx.id, signal.id, signal.category),
+         :ok <- update_severity_index(ctx.id, signal.id, signal.severity),
+         :ok <- update_source_index(ctx.id, signal.id, signal.source) do
+      {:ok, signal.id}
+    else
+      {:error, reason} = error ->
+        Logger.warning("[MycelialCoordinator] Failed to persist signal with indexes",
+          session_id: ctx.id,
+          signal_id: signal.id,
+          error: inspect(reason)
+        )
+
+        error
+    end
+  end
+
+  @spec update_session_index(String.t(), String.t()) :: :ok | {:error, term()}
+  defp update_session_index(session_id, signal_id) do
+    index_key = "osint:signals:index:session:#{session_id}"
+
+    case MCPClient.retrieve(index_key) do
+      {:ok, %{"signal_ids" => signal_ids}} when is_list(signal_ids) ->
+        updated_ids = [signal_id | signal_ids] |> Enum.uniq()
+        MCPClient.store(index_key, %{"signal_ids" => updated_ids})
+        :ok
+
+      {:ok, _other} ->
+        MCPClient.store(index_key, %{"signal_ids" => [signal_id]})
+        :ok
+
+      {:error, :not_found} ->
+        MCPClient.store(index_key, %{"signal_ids" => [signal_id]})
+        :ok
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @spec update_category_index(String.t(), String.t(), atom()) :: :ok | {:error, term()}
+  defp update_category_index(session_id, signal_id, category) do
+    index_key = "osint:signals:index:category:#{category}"
+
+    signal_ref = %{"session_id" => session_id, "signal_id" => signal_id}
+
+    case MCPClient.retrieve(index_key) do
+      {:ok, %{"signal_refs" => signal_refs}} when is_list(signal_refs) ->
+        updated_refs = [signal_ref | signal_refs] |> Enum.uniq()
+        MCPClient.store(index_key, %{"signal_refs" => updated_refs})
+        :ok
+
+      {:ok, _other} ->
+        MCPClient.store(index_key, %{"signal_refs" => [signal_ref]})
+        :ok
+
+      {:error, :not_found} ->
+        MCPClient.store(index_key, %{"signal_refs" => [signal_ref]})
+        :ok
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @spec update_severity_index(String.t(), String.t(), atom()) :: :ok | {:error, term()}
+  defp update_severity_index(session_id, signal_id, severity) do
+    index_key = "osint:signals:index:severity:#{severity}"
+
+    signal_ref = %{"session_id" => session_id, "signal_id" => signal_id}
+
+    case MCPClient.retrieve(index_key) do
+      {:ok, %{"signal_refs" => signal_refs}} when is_list(signal_refs) ->
+        updated_refs = [signal_ref | signal_refs] |> Enum.uniq()
+        MCPClient.store(index_key, %{"signal_refs" => updated_refs})
+        :ok
+
+      {:ok, _other} ->
+        MCPClient.store(index_key, %{"signal_refs" => [signal_ref]})
+        :ok
+
+      {:error, :not_found} ->
+        MCPClient.store(index_key, %{"signal_refs" => [signal_ref]})
+        :ok
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @spec update_source_index(String.t(), String.t(), String.t()) :: :ok | {:error, term()}
+  defp update_source_index(session_id, signal_id, source) do
+    # Sanitize source for key usage (remove special characters)
+    sanitized_source = source |> String.replace(~r/[^a-zA-Z0-9_-]/, "_")
+    index_key = "osint:signals:index:source:#{sanitized_source}"
+
+    signal_ref = %{"session_id" => session_id, "signal_id" => signal_id}
+
+    case MCPClient.retrieve(index_key) do
+      {:ok, %{"signal_refs" => signal_refs}} when is_list(signal_refs) ->
+        updated_refs = [signal_ref | signal_refs] |> Enum.uniq()
+        MCPClient.store(index_key, %{"signal_refs" => updated_refs})
+        :ok
+
+      {:ok, _other} ->
+        MCPClient.store(index_key, %{"signal_refs" => [signal_ref]})
+        :ok
+
+      {:error, :not_found} ->
+        MCPClient.store(index_key, %{"signal_refs" => [signal_ref]})
+        :ok
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Subscribe to signal updates for investigation.
+
+  Registers the calling process to receive signal updates via Phoenix.PubSub.
+  """
+  @spec subscribe_to_signals(String.t()) :: :ok | {:error, term()}
+  def subscribe_to_signals(session_id) when is_binary(session_id) do
+    topic = "investigation:signals:#{session_id}"
+
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
+  end
+
+  @doc """
+  Unsubscribe from signal updates for investigation.
+
+  Unregisters the calling process from signal updates.
+  """
+  @spec unsubscribe_from_signals(String.t()) :: :ok
+  def unsubscribe_from_signals(session_id) when is_binary(session_id) do
+    topic = "investigation:signals:#{session_id}"
+
+    Phoenix.PubSub.unsubscribe(Prismatic.PubSub, topic)
+  end
+
   ## MCP Blackboard Operations
 
   @doc """
