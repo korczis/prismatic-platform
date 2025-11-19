@@ -218,9 +218,10 @@ defmodule PrismaticOsintCzechLegal.Domain do
       executors: safe_search(Executors, query)
     }
 
-    with {:ok, correlated} <- Correlation.correlate_all(results) do
-      {:ok, Map.put(results, :correlated, correlated)}
-    else
+    case Correlation.correlate_all(results) do
+      {:ok, correlated} ->
+        {:ok, Map.put(results, :correlated, correlated)}
+
       {:error, reason} ->
         Logger.error("Failed to correlate results for query #{query}: #{inspect(reason)}")
         # Return results without correlation
