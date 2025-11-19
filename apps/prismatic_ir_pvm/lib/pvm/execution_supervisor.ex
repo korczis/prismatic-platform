@@ -32,9 +32,10 @@ defmodule PVM.ExecutionSupervisor do
   ## Supervised Processes
 
   1. **PVM.RuntimeRegistry** - Process registry for execution tracking
-  2. **PVM.ExecutionCoordinator** - Central execution coordination (future)
-  3. **Task.Supervisor** - Parallel execution management (future)
-  4. **PVM.CircuitBreaker** - External service protection (future)
+  2. **Dynamic RuntimeETS Supervisor** - ETS runtime processes for ultra-fast execution
+  3. **PVM.ExecutionCoordinator** - Central execution coordination (future)
+  4. **Task.Supervisor** - Parallel execution management (future)
+  5. **PVM.CircuitBreaker** - External service protection (future)
   """
 
   use Supervisor
@@ -103,6 +104,10 @@ defmodule PVM.ExecutionSupervisor do
       # Critical: Runtime registry for execution tracking
       # Must start first - other components depend on it
       {PVM.RuntimeRegistry, []},
+
+      # Dynamic supervisor for RuntimeETS processes (ultra-fast execution)
+      # Manages individual ETS runtime instances per execution
+      {DynamicSupervisor, name: PVM.RuntimeETSSupervisor, strategy: :one_for_one},
 
       # Future: Execution coordinator for central coordination
       # {PVM.ExecutionCoordinator, []},
@@ -324,5 +329,181 @@ defmodule PVM.ExecutionSupervisor do
         uptime_seconds: 0
       }
     end
+  end
+
+  @doc """
+  Starts a new RuntimeETS process under the dynamic supervisor.
+
+  ## Parameters
+
+  - `execution_id` - Unique identifier for the execution
+  - `opts` - Options passed to RuntimeETS.start_link/2
+
+  ## Examples
+
+      {:ok, pid} = PVM.ExecutionSupervisor.start_runtime_ets("exec-123")
+
+      {:ok, pid} = PVM.ExecutionSupervisor.start_runtime_ets("exec-456", [
+        initial_registers: %{r1: 42},
+        enable_checkpoints: true
+      ])
+  """
+  @spec start_runtime_ets(String.t(), keyword()) :: DynamicSupervisor.on_start_child()
+  def start_runtime_ets(execution_id, opts \\ []) do
+    child_spec = %{
+      id: {:runtime_ets, execution_id},
+      start: {PVM.RuntimeETS, :start_link, [execution_id, opts]},
+      restart: :transient
+    }
+
+    case DynamicSupervisor.start_child(PVM.RuntimeETSSupervisor, child_spec) do
+      {:ok, pid} = success ->
+        Logger.info("Started PVM RuntimeETS process",
+          execution_id: execution_id,
+          pid: pid,
+          opts: opts
+        )
+
+        :telemetry.execute(@child_start_event, %{system_time: System.system_time()}, %{
+          child_id: {:runtime_ets, execution_id},
+          restart_type: :dynamic
+        })
+
+        success
+
+      {:error, reason} = error ->
+        Logger.error("Failed to start PVM RuntimeETS process",
+          execution_id: execution_id,
+          reason: reason
+        )
+        error
+    end
+  end
+
+  @doc """
+  Stops a RuntimeETS process by execution ID.
+
+  ## Examples
+
+      :ok = PVM.ExecutionSupervisor.stop_runtime_ets("exec-123")
+  """
+  @spec stop_runtime_ets(String.t()) :: :ok | {:error, term()}
+  def stop_runtime_ets(execution_id) do
+    case Registry.lookup(PVM.ExecutionRegistry, {:runtime_ets, execution_id}) do
+      [{pid, _}] when is_pid(pid) ->
+        case DynamicSupervisor.terminate_child(PVM.RuntimeETSSupervisor, pid) do
+          :ok ->
+            Logger.info("Stopped PVM RuntimeETS process",
+              execution_id: execution_id,
+              pid: pid
+            )
+
+            :telemetry.execute(@child_terminate_event, %{system_time: System.system_time()}, %{
+              child_id: {:runtime_ets, execution_id},
+              reason: :manual_stop
+            })
+
+            :ok
+
+          {:error, reason} = error ->
+            Logger.error("Failed to stop PVM RuntimeETS process",
+              execution_id: execution_id,
+              pid: pid,
+              reason: reason
+            )
+            error
+        end
+
+      [] ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Lists all running RuntimeETS processes.
+
+  ## Examples
+
+      runtime_processes = PVM.ExecutionSupervisor.list_runtime_ets()
+      # [
+      #   %{execution_id: "exec-123", pid: #PID<0.456.0>, stats: %{...}},
+      #   %{execution_id: "exec-456", pid: #PID<0.789.0>, stats: %{...}}
+      # ]
+  """
+  @spec list_runtime_ets() :: [%{execution_id: String.t(), pid: pid(), stats: map()}]
+  def list_runtime_ets do
+    # Get all RuntimeETS registrations
+    Registry.select(PVM.ExecutionRegistry, [{{:runtime_ets, :"$1"}, :"$2", :_}, [], [{{:"$1", :"$2"}}]])
+    |> Enum.map(fn {execution_id, pid} ->
+      stats = try do
+        PVM.RuntimeETS.get_stats(execution_id)
+      catch
+        :exit, _ -> %{error: :process_not_responding}
+      end
+
+      %{
+        execution_id: execution_id,
+        pid: pid,
+        stats: stats
+      }
+    end)
+  end
+
+  @doc """
+  Gets comprehensive health status including RuntimeETS processes.
+
+  ## Examples
+
+      health = PVM.ExecutionSupervisor.detailed_health_check()
+      # %{
+      #   supervisor_health: %{status: :healthy, ...},
+      #   runtime_ets_health: %{
+      #     total_processes: 3,
+      #     healthy_processes: 3,
+      #     total_operations: 15000,
+      #     avg_operations_per_process: 5000
+      #   }
+      # }
+  """
+  @spec detailed_health_check() :: map()
+  def detailed_health_check do
+    supervisor_health = health_check()
+    runtime_ets_processes = list_runtime_ets()
+
+    healthy_runtime_processes = Enum.count(runtime_ets_processes, fn proc ->
+      case proc.stats do
+        %{error: _} -> false
+        stats when is_map(stats) -> true
+        _ -> false
+      end
+    end)
+
+    total_operations = runtime_ets_processes
+      |> Enum.map(fn proc ->
+        case proc.stats do
+          %{operation_count: count} -> count
+          _ -> 0
+        end
+      end)
+      |> Enum.sum()
+
+    avg_operations = if length(runtime_ets_processes) > 0 do
+      div(total_operations, length(runtime_ets_processes))
+    else
+      0
+    end
+
+    runtime_ets_health = %{
+      total_processes: length(runtime_ets_processes),
+      healthy_processes: healthy_runtime_processes,
+      total_operations: total_operations,
+      avg_operations_per_process: avg_operations
+    }
+
+    %{
+      supervisor_health: supervisor_health,
+      runtime_ets_health: runtime_ets_health,
+      detailed_processes: runtime_ets_processes
+    }
   end
 end

@@ -91,6 +91,9 @@ defmodule PVM.SupervisionSmokeTest do
     assert is_pid(runtime_pid)
     assert Process.alive?(runtime_pid)
 
+    # Give process time to fully initialize
+    :timer.sleep(100)
+
     # Test basic RuntimeETS functionality
     assert :ok = RuntimeETS.put_register(execution_id, :test_reg, "smoke_value")
     assert {:ok, "smoke_value"} = RuntimeETS.get_register(execution_id, :test_reg)
