@@ -571,7 +571,12 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
           end
 
         :three_way ->
-          merged_content = three_way_merge_content(conflict.ancestor_content, conflict.local_content, conflict.remote_content)
+          merged_content =
+            three_way_merge_content(
+              conflict.ancestor_content,
+              conflict.local_content,
+              conflict.remote_content
+            )
 
           {:ok,
            %{
