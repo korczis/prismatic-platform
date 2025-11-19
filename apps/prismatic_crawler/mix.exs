@@ -48,6 +48,12 @@ defmodule PrismaticCrawler.MixProject do
       # GenStage for backpressure
       {:gen_stage, "~> 1.2"},
 
+      # Flow for parallel processing
+      {:flow, "~> 1.2"},
+
+      # Oban for background jobs
+      {:oban, "~> 2.17"},
+
       # Telemetry
       {:telemetry, "~> 1.2"},
       {:telemetry_metrics, "~> 1.0"},

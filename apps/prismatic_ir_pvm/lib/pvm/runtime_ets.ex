@@ -54,6 +54,7 @@ defmodule PVM.RuntimeETS do
   @default_table_opts [
     :set,
     :public,
+    :named_table,
     {:read_concurrency, true},
     {:write_concurrency, true},
     :compressed
@@ -360,43 +361,75 @@ defmodule PVM.RuntimeETS do
   def init({execution_id, opts}) do
     Logger.info("Starting PVM ETS runtime", execution_id: execution_id)
 
-    # Create ETS tables with aggressive concurrency settings
-    registers_table = :ets.new(registers_table_name(execution_id), @default_table_opts)
-    metadata_table = :ets.new(metadata_table_name(execution_id), @default_table_opts)
-    checkpoints_table = if Keyword.get(opts, :enable_checkpoints, true) do
-      :ets.new(checkpoints_table_name(execution_id), @default_table_opts)
-    else
-      nil
+    try do
+      # Create ETS tables with aggressive concurrency settings
+      Logger.debug("Creating registers table", table_name: registers_table_name(execution_id))
+      registers_table = :ets.new(registers_table_name(execution_id), @default_table_opts)
+      Logger.debug("Created registers table", table_id: registers_table)
+
+      Logger.debug("Creating metadata table", table_name: metadata_table_name(execution_id))
+      metadata_table = :ets.new(metadata_table_name(execution_id), @default_table_opts)
+      Logger.debug("Created metadata table", table_id: metadata_table)
+
+      checkpoints_table = if Keyword.get(opts, :enable_checkpoints, true) do
+        Logger.debug("Creating checkpoints table", table_name: checkpoints_table_name(execution_id))
+        table = :ets.new(checkpoints_table_name(execution_id), @default_table_opts)
+        Logger.debug("Created checkpoints table", table_id: table)
+        table
+      else
+        Logger.debug("Checkpoints disabled")
+        nil
+      end
+
+      # Initialize with any provided registers
+      initial_registers = Keyword.get(opts, :initial_registers, %{})
+      if map_size(initial_registers) > 0 do
+        Logger.debug("Inserting initial registers", count: map_size(initial_registers))
+        register_list = Map.to_list(initial_registers)
+        :ets.insert(registers_table, register_list)
+        Logger.debug("Initial registers inserted successfully")
+      end
+
+      # Initialize metadata
+      now = DateTime.utc_now()
+      Logger.debug("Inserting initial metadata")
+      :ets.insert(metadata_table, [
+        {:created_at, now},
+        {:last_access, now},
+        {:operation_count, 0},
+        {:register_count, map_size(initial_registers)}
+      ])
+      Logger.debug("Initial metadata inserted successfully")
+
+      state = %__MODULE__{
+        execution_id: execution_id,
+        registers_table: registers_table,
+        metadata_table: metadata_table,
+        checkpoints_table: checkpoints_table,
+        created_at: now,
+        last_access: now,
+        register_count: map_size(initial_registers),
+        operation_count: 0
+      }
+
+      Logger.info("PVM ETS runtime initialization complete",
+        execution_id: execution_id,
+        registers_table: registers_table,
+        metadata_table: metadata_table,
+        checkpoints_table: checkpoints_table
+      )
+
+      {:ok, state}
+    catch
+      kind, error ->
+        Logger.error("PVM ETS runtime initialization failed",
+          execution_id: execution_id,
+          kind: kind,
+          error: inspect(error),
+          stacktrace: __STACKTRACE__
+        )
+        {:error, {kind, error}}
     end
-
-    # Initialize with any provided registers
-    initial_registers = Keyword.get(opts, :initial_registers, %{})
-    if map_size(initial_registers) > 0 do
-      register_list = Map.to_list(initial_registers)
-      :ets.insert(registers_table, register_list)
-    end
-
-    # Initialize metadata
-    now = DateTime.utc_now()
-    :ets.insert(metadata_table, [
-      {:created_at, now},
-      {:last_access, now},
-      {:operation_count, 0},
-      {:register_count, map_size(initial_registers)}
-    ])
-
-    state = %__MODULE__{
-      execution_id: execution_id,
-      registers_table: registers_table,
-      metadata_table: metadata_table,
-      checkpoints_table: checkpoints_table,
-      created_at: now,
-      last_access: now,
-      register_count: map_size(initial_registers),
-      operation_count: 0
-    }
-
-    {:ok, state}
   end
 
   @impl GenServer
@@ -483,17 +516,26 @@ defmodule PVM.RuntimeETS do
   end
 
   @impl GenServer
-  def terminate(_reason, state) do
-    Logger.info("Terminating PVM ETS runtime", execution_id: state.execution_id)
+  def terminate(reason, state) do
+    Logger.error("Terminating PVM ETS runtime",
+      execution_id: state.execution_id,
+      reason: inspect(reason),
+      registers_table: state.registers_table,
+      metadata_table: state.metadata_table,
+      checkpoints_table: state.checkpoints_table
+    )
 
     # Cleanup ETS tables
     if :ets.info(state.registers_table) != :undefined do
+      Logger.debug("Deleting registers table", table: state.registers_table)
       :ets.delete(state.registers_table)
     end
     if :ets.info(state.metadata_table) != :undefined do
+      Logger.debug("Deleting metadata table", table: state.metadata_table)
       :ets.delete(state.metadata_table)
     end
     if state.checkpoints_table && :ets.info(state.checkpoints_table) != :undefined do
+      Logger.debug("Deleting checkpoints table", table: state.checkpoints_table)
       :ets.delete(state.checkpoints_table)
     end
 
@@ -516,13 +558,26 @@ defmodule PVM.RuntimeETS do
         registers_table = registers_table_name(execution_id)
         metadata_table = metadata_table_name(execution_id)
 
-        if :ets.info(registers_table) != :undefined and :ets.info(metadata_table) != :undefined do
+        registers_exists = :ets.info(registers_table) != :undefined
+        metadata_exists = :ets.info(metadata_table) != :undefined
+
+        Logger.debug("RuntimeETS table check",
+          execution_id: execution_id,
+          registers_table: registers_table,
+          metadata_table: metadata_table,
+          registers_exists: registers_exists,
+          metadata_exists: metadata_exists,
+          pid: pid
+        )
+
+        if registers_exists and metadata_exists do
           {:ok, {registers_table, metadata_table}}
         else
           {:error, :not_found}
         end
 
       [] ->
+        Logger.debug("RuntimeETS Registry lookup failed", execution_id: execution_id)
         {:error, :not_found}
     end
   end

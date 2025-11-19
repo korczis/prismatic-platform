@@ -34,7 +34,10 @@ defmodule Prismatic.Application do
       [
         # Core Infrastructure
         Prismatic.Repo,
-        {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore}
+        {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore},
+
+        # HTTP client pool for Req library (used by Meilisearch adapter)
+        {Finch, name: Req.Finch, pools: req_finch_pools()}
       ] ++
         pubsub_spec ++
         [
@@ -431,5 +434,18 @@ defmodule Prismatic.Application do
     )
 
     :ok
+  end
+
+  defp req_finch_pools do
+    %{
+      :default => [
+        size: 32,
+        count: 8,
+        conn_opts: [
+          timeout: 30_000,
+          receive_timeout: 30_000
+        ]
+      ]
+    }
   end
 end

@@ -40,6 +40,26 @@ defmodule PVM.RuntimeETSDebugTest do
     metadata_table = :"pvm_runtime_meta_#{execution_id}"
     checkpoints_table = :"pvm_checkpoints_#{execution_id}"
 
+    # First, let's see all ETS tables and their owners
+    all_tables = :ets.all()
+    Logger.info("Total ETS tables: #{length(all_tables)}")
+
+    pvm_tables = Enum.filter(all_tables, fn table ->
+      table_name = case table do
+        atom when is_atom(atom) -> Atom.to_string(atom)
+        ref when is_reference(ref) ->
+          # Try to get table info to see if it has a name
+          case :ets.info(table, :name) do
+            atom when is_atom(atom) -> Atom.to_string(atom)
+            _ -> ""
+          end
+        _ -> ""
+      end
+      String.contains?(table_name, "pvm")
+    end)
+
+    Logger.info("Found PVM-related tables: #{inspect(pvm_tables)}")
+
     registers_info = :ets.info(registers_table)
     metadata_info = :ets.info(metadata_table)
     checkpoints_info = :ets.info(checkpoints_table)
@@ -47,6 +67,18 @@ defmodule PVM.RuntimeETSDebugTest do
     Logger.info("Registers table (#{registers_table}) info: #{inspect(registers_info)}")
     Logger.info("Metadata table (#{metadata_table}) info: #{inspect(metadata_info)}")
     Logger.info("Checkpoints table (#{checkpoints_table}) info: #{inspect(checkpoints_info)}")
+
+    # Check if the RuntimeETS process is actually the owner of any tables
+    if length(pvm_tables) > 0 do
+      Enum.each(pvm_tables, fn table ->
+        info = :ets.info(table)
+        if info != :undefined do
+          owner = :ets.info(table, :owner)
+          name = :ets.info(table, :name)
+          Logger.info("Table #{inspect(table)}: name=#{inspect(name)}, owner=#{inspect(owner)}, runtime_pid=#{inspect(runtime_pid)}")
+        end
+      end)
+    end
 
     # Step 5: Try direct register operation
     Logger.info("Step 5: Attempting register operation")

@@ -433,7 +433,10 @@ defmodule PVM.ExecutionSupervisor do
   @spec list_runtime_ets() :: [%{execution_id: String.t(), pid: pid(), stats: map()}]
   def list_runtime_ets do
     # Get all RuntimeETS registrations
-    Registry.select(PVM.ExecutionRegistry, [{{:runtime_ets, :"$1"}, :"$2", :_}, [], [{{:"$1", :"$2"}}]])
+    # Match pattern: {key, pid, value} where key is {:runtime_ets, execution_id}
+    Registry.select(PVM.ExecutionRegistry, [
+      {{{:runtime_ets, :"$1"}, :"$2", :_}, [], [{{:"$1", :"$2"}}]}
+    ])
     |> Enum.map(fn {execution_id, pid} ->
       stats = try do
         PVM.RuntimeETS.get_stats(execution_id)

@@ -88,7 +88,7 @@ defmodule PVM.RuntimeETSTest do
       ref = make_ref()
 
       :telemetry.attach_many(
-        "test-runtime-ets-#{ref}",
+        "test-runtime-ets-#{:erlang.ref_to_list(ref)}",
         [
           [:pvm, :runtime_ets, :register_put],
           [:pvm, :runtime_ets, :register_get],

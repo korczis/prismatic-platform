@@ -15,16 +15,30 @@ defmodule PrismaticCrawler.Application do
     Logger.info("Starting PrismaticCrawler Application")
 
     children = [
-      # HTTP client pool
+      # HTTP client pool for crawler
       {Finch, name: PrismaticCrawler.Finch, pools: finch_pools()},
+
+      # HTTP client pool for Req library (used by Meilisearch adapter)
+      {Finch, name: Req.Finch, pools: req_finch_pools()},
+
+      # Session registry for modern crawler
+      {Registry, keys: :unique, name: PrismaticCrawler.SessionRegistry},
 
       # Rate limiter registry
       {Registry, keys: :unique, name: PrismaticCrawler.RateLimiterRegistry},
 
-      # State manager
-      PrismaticCrawler.StateManager
+      # State manager (legacy support)
+      PrismaticCrawler.StateManager,
+
+      # Dynamic supervisor for crawler sessions
+      {DynamicSupervisor,
+        name: PrismaticCrawler.SessionSupervisor,
+        strategy: :one_for_one,
+        max_restarts: 10,
+        max_seconds: 60}
 
       # Note: Rate limiters are started dynamically as needed per registry
+      # Note: Broadway pipelines and Oban workers are started per session
     ]
 
     opts = [strategy: :one_for_one, name: PrismaticCrawler.Supervisor]
@@ -40,6 +54,19 @@ defmodule PrismaticCrawler.Application do
         # Respect rate limits
         conn_opts: [
           # Conservative connection settings
+          timeout: 30_000,
+          receive_timeout: 30_000
+        ]
+      ]
+    }
+  end
+
+  defp req_finch_pools do
+    %{
+      :default => [
+        size: 32,
+        count: 8,
+        conn_opts: [
           timeout: 30_000,
           receive_timeout: 30_000
         ]

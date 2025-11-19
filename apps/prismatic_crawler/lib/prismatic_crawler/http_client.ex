@@ -17,6 +17,9 @@ defmodule PrismaticCrawler.HttpClient do
     timeout = Keyword.get(opts, :timeout, @default_timeout)
     retries = Keyword.get(opts, :retries, @max_retries)
 
+    # Ensure ExRated is properly initialized
+    ensure_ex_rated_initialized()
+
     # Rate limiting check
     case ExRated.check_rate(:crawler_rate_limit, 60_000, 30) do
       {:ok, _count} ->
@@ -66,6 +69,38 @@ defmodule PrismaticCrawler.HttpClient do
     end
   end
 
+  @doc """
+  Perform DELETE request with intelligent retry and rate limiting.
+  """
+  @spec delete(term(), term()) :: term()
+  def delete(url, headers \\ [], opts \\ []) do
+    timeout = Keyword.get(opts, :timeout, @default_timeout)
+    retries = Keyword.get(opts, :retries, @max_retries)
+
+    # Ensure ExRated is properly initialized
+    ensure_ex_rated_initialized()
+
+    # Rate limiting check
+    case ExRated.check_rate(:crawler_rate_limit, 60_000, 30) do
+      {:ok, _count} ->
+        perform_request(:delete, url, "", headers, timeout, retries)
+
+      {:error, _limit} ->
+        Logger.warning("Rate limit exceeded, waiting...")
+        # Non-blocking delay
+        ref = make_ref()
+        Process.send_after(self(), {__MODULE__, :rate_limit_delay_complete, ref}, 2000)
+
+        receive do
+          {__MODULE__, :rate_limit_delay_complete, ^ref} -> :ok
+        after
+          2100 -> :ok
+        end
+
+        delete(url, headers, opts)
+    end
+  end
+
   defp perform_request(method, url, body, headers, timeout, retries) do
     request = build_request(method, url, body, headers)
 
@@ -109,11 +144,22 @@ defmodule PrismaticCrawler.HttpClient do
     Finch.build(method, url, all_headers, body)
   end
 
-  defp handle_response(%{status: status} = _response, method, url, body, headers, timeout, retries)
+  defp handle_response(%{status: status, headers: response_headers} = _response, method, url, body, headers, timeout, retries)
        when status in [429, 503, 502, 504] and retries > 0 do
 
-    delay = calculate_exponential_backoff(retries)
-    Logger.warning("Received #{status}, retrying in #{delay}ms")
+    # Check for Retry-After header (RFC 7231)
+    delay = case find_retry_after_header(response_headers) do
+      nil ->
+        # No Retry-After header, use exponential backoff
+        calculate_exponential_backoff(retries)
+
+      retry_after_value ->
+        # Parse Retry-After header (seconds or HTTP date)
+        parse_retry_after(retry_after_value, retries)
+    end
+
+    Logger.warning("Received #{status}, retrying in #{delay}ms (#{if find_retry_after_header(response_headers), do: "server-specified", else: "exponential backoff"})")
+
     # Non-blocking delay
     ref = make_ref()
     Process.send_after(self(), {__MODULE__, :backoff_delay_complete, ref}, delay)
@@ -163,6 +209,49 @@ defmodule PrismaticCrawler.HttpClient do
 
   defp calculate_exponential_backoff(retries_left) do
     base = @max_retries - retries_left + 1
-    @base_delay * :math.pow(2, base) |> round()
+    base_delay = @base_delay * :math.pow(2, base) |> round()
+
+    # Add jitter (0-50% of base delay) to prevent thundering herd
+    jitter = :rand.uniform(div(base_delay, 2))
+
+    base_delay + jitter
+  end
+
+  defp find_retry_after_header(headers) do
+    Enum.find_value(headers, fn
+      {"retry-after", value} -> value
+      {"Retry-After", value} -> value
+      _ -> nil
+    end)
+  end
+
+  defp parse_retry_after(retry_after_value, retries_left) do
+    case Integer.parse(retry_after_value) do
+      {seconds, _} when seconds > 0 ->
+        # Retry-After is in seconds
+        # Cap at reasonable maximum (5 minutes)
+        min(seconds * 1000, 300_000)
+
+      _ ->
+        # Retry-After is HTTP date format or invalid
+        # Fall back to exponential backoff
+        Logger.warning("Could not parse Retry-After header: #{retry_after_value}, using exponential backoff")
+        calculate_exponential_backoff(retries_left)
+    end
+  end
+
+  # Ensure ExRated is properly initialized
+  defp ensure_ex_rated_initialized do
+    try do
+      # Try a dummy call to see if ExRated is working
+      ExRated.check_rate(:test_bucket, 1000, 1)
+    rescue
+      ArgumentError ->
+        # ExRated not properly initialized, start it
+        Logger.debug("Initializing ExRated...")
+        Application.ensure_all_started(:ex_rated)
+        # Give it a moment to initialize
+        Process.sleep(100)
+    end
   end
 end

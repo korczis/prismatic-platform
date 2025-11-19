@@ -136,6 +136,75 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
   @spec index_document(WebDocument.t(), index_options()) ::
           {:ok, String.t() | integer()} | {:error, term()}
   @spec index_document(term(), term()) :: term()
+
+  @doc """
+  Index a plain document map into Meilisearch (for crawlers that don't use WebDocument schema).
+
+  ## Parameters
+
+  - `document_map` - Plain map with document data
+  - `opts` - Indexing options including :index_name
+
+  ## Returns
+
+  - `{:ok, task_uid}` - Meilisearch task UID for tracking indexing progress
+  - `{:error, reason}` - Error details
+  """
+  def index_document(document_map, opts)
+      when is_map(document_map) and is_list(opts) and not is_struct(document_map) do
+    start_time = System.monotonic_time()
+    metadata = %{operation: :index_document, document_id: document_map[:id] || "unknown"}
+
+    :telemetry.execute(
+      [:prismatic, :meilisearch, :index, :start],
+      %{system_time: System.system_time()},
+      metadata
+    )
+
+    result =
+      try do
+        # Use the document map directly since it's already in the right format
+        meilisearch_doc = document_map
+        index_name = get_index_name(opts)
+
+        case add_documents(index_name, [meilisearch_doc], opts) do
+          {:ok, task} ->
+            {:ok, task["taskUid"] || task["uid"]}
+
+          {:error, reason} = error ->
+            Logger.error(
+              "Failed to index document #{document_map[:id] || "unknown"}: #{inspect(reason)}"
+            )
+
+            error
+        end
+      rescue
+        e ->
+          Logger.error("Exception indexing document: #{inspect(e)}")
+          {:error, e}
+      end
+
+    duration = System.monotonic_time() - start_time
+
+    case result do
+      {:ok, task_uid} ->
+        :telemetry.execute(
+          [:prismatic, :meilisearch, :index, :stop],
+          %{duration: duration},
+          Map.put(metadata, :task_uid, task_uid)
+        )
+
+      {:error, reason} ->
+        :telemetry.execute(
+          [:prismatic, :meilisearch, :index, :exception],
+          %{duration: duration},
+          Map.put(metadata, :reason, reason)
+        )
+    end
+
+    result
+  end
+
   def index_document(%WebDocument{} = document, opts \\ []) do
     start_time = System.monotonic_time()
     metadata = %{operation: :index_document, document_id: document.id}
@@ -520,11 +589,8 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
           {:ok, term()} | {:error, term()}
   defp do_call_with_retry(function, args, timeout, max_attempts, attempt) do
     try do
-      # Call PrismaticStorage with Meilisearch adapter
-      result =
-        apply(PrismaticStorage, function, [
-          :meilisearch | args ++ [[timeout: timeout]]
-        ])
+      # Call Meilisearch adapter directly
+      result = apply(Prismatic.Storage.Meilisearch.Adapter, function, args)
 
       case result do
         {:ok, _response} = success ->

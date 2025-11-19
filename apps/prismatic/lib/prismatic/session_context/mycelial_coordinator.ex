@@ -38,6 +38,13 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
   - `:artifact_collected` - New artifact added to detection state
   - `:signal_detected` - New signal detected by Detection Engine
 
+  LLM coordination signals:
+  - `:llm_request_initiated` - LLM request started
+  - `:llm_provider_selected` - RouterV2 selected provider
+  - `:llm_response_received` - LLM response completed
+  - `:llm_learning_extracted` - Learned routing pattern identified
+  - `:llm_failure` - LLM request failed (circuit breaker coordination)
+
   ## Usage
 
       # Initialize investigation coordination
@@ -865,6 +872,273 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
     topic = "investigation:signals:#{session_id}"
 
     Phoenix.PubSub.unsubscribe(Prismatic.PubSub, topic)
+  end
+
+  ## LLM Coordination
+
+  @doc """
+  Propagate LLM request initiation to mycelial network.
+
+  Broadcasts request start event for network-wide load tracking and monitoring.
+
+  ## Parameters
+  - `request_metadata` - Request metadata map with keys:
+    - `:request_id` - Unique request identifier (required)
+    - `:task_id` - Optional task identifier for hysteresis tracking
+    - `:complexity` - Request complexity (`:simple` | `:moderate` | `:complex`)
+    - `:estimated_tokens` - Estimated token count
+    - `:strategy` - Routing strategy
+    - `:required_capabilities` - List of required capabilities
+    - `:timestamp` - Request timestamp
+
+  ## Returns
+  - `:ok` - Event successfully propagated
+
+  ## Examples
+
+      MycelialCoordinator.propagate_llm_request(%{
+        request_id: "req-123",
+        complexity: :moderate,
+        estimated_tokens: 1500,
+        strategy: :cost_optimized,
+        timestamp: DateTime.utc_now()
+      })
+      # => :ok
+  """
+  @spec propagate_llm_request(map()) :: :ok
+  def propagate_llm_request(request_metadata) when is_map(request_metadata) do
+    Signals.emit(:llm_request_initiated, :subtle, request_metadata)
+
+    emit_telemetry(
+      [:llm, :request, :initiated],
+      %{estimated_tokens: Map.get(request_metadata, :estimated_tokens, 0)},
+      %{
+        request_id: Map.get(request_metadata, :request_id),
+        complexity: Map.get(request_metadata, :complexity)
+      }
+    )
+
+    :ok
+  end
+
+  @doc """
+  Propagate LLM provider selection decision to mycelial network.
+
+  Broadcasts routing decision for learning propagation and optimization.
+
+  ## Parameters
+  - `selection_metadata` - Provider selection metadata with keys:
+    - `:request_id` - Request identifier
+    - `:task_id` - Optional task identifier
+    - `:provider` - Selected provider atom
+    - `:strategy` - Routing strategy used
+    - `:selection_reason` - Reason for selection (`:handoff_executed`, `:sticky_lease`, etc.)
+    - `:previous_provider` - Previous provider if handoff occurred
+    - `:affinity_score` - Provider affinity score
+    - `:estimated_cost` - Estimated request cost
+    - `:timestamp` - Selection timestamp
+
+  ## Returns
+  - `:ok` - Event successfully propagated
+
+  ## Examples
+
+      MycelialCoordinator.propagate_llm_selection(%{
+        request_id: "req-123",
+        provider: :anthropic,
+        strategy: :cost_optimized,
+        selection_reason: :handoff_executed,
+        affinity_score: 0.85,
+        timestamp: DateTime.utc_now()
+      })
+      # => :ok
+  """
+  @spec propagate_llm_selection(map()) :: :ok
+  def propagate_llm_selection(selection_metadata) when is_map(selection_metadata) do
+    Signals.emit(:llm_provider_selected, :moderate, selection_metadata)
+
+    emit_telemetry(
+      [:llm, :provider, :selected],
+      %{count: 1},
+      %{
+        provider: Map.get(selection_metadata, :provider),
+        strategy: Map.get(selection_metadata, :strategy),
+        reason: Map.get(selection_metadata, :selection_reason)
+      }
+    )
+
+    :ok
+  end
+
+  @doc """
+  Propagate LLM response completion to mycelial network.
+
+  Broadcasts performance metrics for aggregate analysis and optimization.
+
+  ## Parameters
+  - `response_metadata` - Response metadata with keys:
+    - `:request_id` - Request identifier
+    - `:task_id` - Optional task identifier
+    - `:provider` - Provider atom
+    - `:success` - Boolean indicating success/failure
+    - `:performance` - Performance metrics map:
+      - `:latency_ms` - Request latency in milliseconds
+      - `:tokens_input` - Input token count
+      - `:tokens_output` - Output token count
+      - `:actual_cost` - Actual cost in USD
+      - `:throughput_tokens_per_sec` - Throughput rate
+    - `:quality` - Optional quality metrics
+    - `:timestamp` - Response timestamp
+
+  ## Returns
+  - `:ok` - Event successfully propagated
+
+  ## Examples
+
+      MycelialCoordinator.propagate_llm_response(%{
+        request_id: "req-123",
+        provider: :anthropic,
+        success: true,
+        performance: %{
+          latency_ms: 1234,
+          tokens_input: 1500,
+          tokens_output: 800,
+          actual_cost: 0.023
+        },
+        timestamp: DateTime.utc_now()
+      })
+      # => :ok
+  """
+  @spec propagate_llm_response(map()) :: :ok
+  def propagate_llm_response(response_metadata) when is_map(response_metadata) do
+    priority = if Map.get(response_metadata, :success, false), do: :moderate, else: :strong
+
+    Signals.emit(:llm_response_received, priority, response_metadata)
+
+    emit_telemetry(
+      [:llm, :response, :received],
+      %{
+        latency_ms: get_in(response_metadata, [:performance, :latency_ms]) || 0,
+        tokens_total:
+          (get_in(response_metadata, [:performance, :tokens_input]) || 0) +
+            (get_in(response_metadata, [:performance, :tokens_output]) || 0)
+      },
+      %{
+        request_id: Map.get(response_metadata, :request_id),
+        provider: Map.get(response_metadata, :provider),
+        success: Map.get(response_metadata, :success, false)
+      }
+    )
+
+    :ok
+  end
+
+  @doc """
+  Propagate learned LLM routing pattern to mycelial network.
+
+  Broadcasts learned optimization patterns for network-wide intelligence.
+
+  ## Parameters
+  - `learning_metadata` - Learned pattern metadata with keys:
+    - `:pattern_type` - Type of pattern learned
+    - `:learning` - Learning data map:
+      - `:complexity` - Request complexity level
+      - `:optimal_provider` - Identified optimal provider
+      - `:confidence` - Confidence score (0.0-1.0)
+      - `:sample_size` - Number of samples analyzed
+      - `:avg_latency_ms` - Average latency
+      - `:avg_cost` - Average cost
+      - `:success_rate` - Success rate (0.0-1.0)
+    - `:timestamp` - Learning timestamp
+
+  ## Returns
+  - `:ok` - Event successfully propagated
+
+  ## Examples
+
+      MycelialCoordinator.propagate_llm_learning(%{
+        pattern_type: :optimal_provider_for_complexity,
+        learning: %{
+          complexity: :moderate,
+          optimal_provider: :anthropic,
+          confidence: 0.92,
+          sample_size: 150
+        },
+        timestamp: DateTime.utc_now()
+      })
+      # => :ok
+  """
+  @spec propagate_llm_learning(map()) :: :ok
+  def propagate_llm_learning(learning_metadata) when is_map(learning_metadata) do
+    Signals.emit(:llm_learning_extracted, :moderate, learning_metadata)
+
+    emit_telemetry(
+      [:llm, :learning, :extracted],
+      %{confidence: get_in(learning_metadata, [:learning, :confidence]) || 0.0},
+      %{
+        pattern_type: Map.get(learning_metadata, :pattern_type),
+        sample_size: get_in(learning_metadata, [:learning, :sample_size]) || 0
+      }
+    )
+
+    :ok
+  end
+
+  @doc """
+  Propagate LLM failure to mycelial network for rapid circuit breaker coordination.
+
+  Broadcasts critical failure events for network-wide circuit breaker synchronization.
+
+  ## Parameters
+  - `failure_metadata` - Failure metadata with keys:
+    - `:request_id` - Request identifier (may be nil)
+    - `:task_id` - Optional task identifier
+    - `:provider` - Provider atom that failed
+    - `:error_type` - Error type (`:circuit_breaker_open`, `:timeout`, `:api_error`, `:rate_limit`)
+    - `:error_message` - Human-readable error message
+    - `:failure_count` - Number of consecutive failures
+    - `:latency_ms` - Request latency (including timeout duration)
+    - `:circuit_breaker_status` - Circuit breaker status (`:open`, `:half_open`, `:closed`)
+    - `:timestamp` - Failure timestamp
+
+  ## Returns
+  - `:ok` - Event successfully propagated
+
+  ## Examples
+
+      MycelialCoordinator.propagate_llm_failure(%{
+        request_id: "req-123",
+        provider: :openai,
+        error_type: :circuit_breaker_open,
+        error_message: "Circuit breaker open after 5 consecutive failures",
+        failure_count: 5,
+        circuit_breaker_status: :open,
+        timestamp: DateTime.utc_now()
+      })
+      # => :ok
+  """
+  @spec propagate_llm_failure(map()) :: :ok
+  def propagate_llm_failure(failure_metadata) when is_map(failure_metadata) do
+    Signals.emit(:llm_failure, :critical, failure_metadata)
+
+    emit_telemetry(
+      [:llm, :failure],
+      %{failure_count: Map.get(failure_metadata, :failure_count, 1)},
+      %{
+        request_id: Map.get(failure_metadata, :request_id),
+        provider: Map.get(failure_metadata, :provider),
+        error_type: Map.get(failure_metadata, :error_type)
+      }
+    )
+
+    Logger.error(
+      "[MycelialCoordinator] LLM failure propagated",
+      provider: Map.get(failure_metadata, :provider),
+      error_type: Map.get(failure_metadata, :error_type),
+      failure_count: Map.get(failure_metadata, :failure_count, 1)
+    )
+
+    :ok
   end
 
   ## MCP Blackboard Operations
