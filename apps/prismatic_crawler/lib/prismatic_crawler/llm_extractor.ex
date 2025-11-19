@@ -98,7 +98,16 @@ defmodule PrismaticCrawler.LLMExtractor do
 
   require Logger
 
-  alias PrismaticWeb.LLM.Providers.AnthropicAdapter
+  # Conditional compilation: Use AnthropicAdapter if available, otherwise stub
+  if Code.ensure_loaded?(PrismaticWeb.LLM.Providers.AnthropicAdapter) do
+    alias PrismaticWeb.LLM.Providers.AnthropicAdapter
+  else
+    # Stub module when prismatic_web is not available
+    defmodule AnthropicAdapter do
+      @moduledoc false
+      def chat(_messages, _opts), do: {:error, :not_available}
+    end
+  end
 
   @type extraction_mode :: :semantic | :hybrid | :fallback
   @type extraction_schema :: %{required(atom()) => String.t()}
@@ -297,7 +306,7 @@ defmodule PrismaticCrawler.LLMExtractor do
 
   # Call LLM for extraction
   defp call_llm_for_extraction(html_content, schema, opts) do
-    timeout = Keyword.get(opts, :timeout, 30_000)
+    _timeout = Keyword.get(opts, :timeout, 30_000)
     temperature = Keyword.get(opts, :temperature, 0.1)
     max_tokens = Keyword.get(opts, :max_tokens, 4096)
 
@@ -341,7 +350,7 @@ defmodule PrismaticCrawler.LLMExtractor do
 
   # Call LLM for validation and enrichment
   defp call_llm_for_validation(html_content, schema, css_data, opts) do
-    timeout = Keyword.get(opts, :timeout, 30_000)
+    _timeout = Keyword.get(opts, :timeout, 30_000)
     temperature = Keyword.get(opts, :temperature, 0.1)
     max_tokens = Keyword.get(opts, :max_tokens, 2048)
 

@@ -277,4 +277,3 @@ defmodule PrismaticClaude.SessionContext.Compressor.Parser do
     end
   end
 end
-

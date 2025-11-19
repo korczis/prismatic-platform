@@ -701,7 +701,9 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
       method: method,
       url: url,
       headers: headers,
-      receive_timeout: timeout()
+      receive_timeout: timeout(),
+      # Use explicit Finch pool (checks both Req.Finch and PrismaticCrawler.Finch)
+      finch: get_finch_pool()
     ]
 
     req_opts = if body, do: Keyword.put(req_opts, :json, body), else: req_opts
@@ -785,5 +787,20 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
     |> Enum.map(fn x -> x * x end)
     |> Enum.sum()
     |> :math.sqrt()
+  end
+
+  defp get_finch_pool do
+    # Try Req.Finch first, fall back to PrismaticCrawler.Finch
+    cond do
+      Process.whereis(Req.Finch) != nil ->
+        Req.Finch
+
+      Process.whereis(PrismaticCrawler.Finch) != nil ->
+        PrismaticCrawler.Finch
+
+      true ->
+        # Default to Req.Finch (will be started on demand by Req)
+        Req.Finch
+    end
   end
 end

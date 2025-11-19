@@ -71,6 +71,7 @@ defmodule Mix.Tasks.Tickets do
 end
 
 defmodule Mix.Tasks.Tickets.InstallHooks do
+  @moduledoc "Install git hooks for automatic ticket tracking"
   @shortdoc "Install git hooks for automatic ticket updates"
 
   use Mix.Task
@@ -90,6 +91,7 @@ defmodule Mix.Tasks.Tickets.InstallHooks do
 end
 
 defmodule Mix.Tasks.Tickets.UpdateFromCommit do
+  @moduledoc "Update ticket status from git commit messages"
   @shortdoc "Update tickets from git commit message"
 
   use Mix.Task
@@ -111,6 +113,7 @@ defmodule Mix.Tasks.Tickets.UpdateFromCommit do
 end
 
 defmodule Mix.Tasks.Tickets.Status do
+  @moduledoc "Display status of tickets (all or specific ticket ID)"
   @shortdoc "Show ticket status"
 
   use Mix.Task
@@ -242,6 +245,7 @@ defmodule Mix.Tasks.Tickets.Status do
 end
 
 defmodule Mix.Tasks.Tickets.Complete do
+  @moduledoc "Mark a ticket as completed with manual verification"
   @shortdoc "Mark ticket as complete"
 
   use Mix.Task
@@ -265,6 +269,7 @@ defmodule Mix.Tasks.Tickets.Complete do
 end
 
 defmodule Mix.Tasks.Tickets.HealthCheck do
+  @moduledoc "Run ticket system health check and validation"
   @shortdoc "Run ticket health check"
 
   use Mix.Task
@@ -283,6 +288,7 @@ defmodule Mix.Tasks.Tickets.HealthCheck do
 end
 
 defmodule Mix.Tasks.Tickets.ScheduleCompression do
+  @moduledoc "Schedule automatic session context compression jobs"
   @shortdoc "Schedule session compression jobs"
 
   use Mix.Task

@@ -225,7 +225,7 @@ defmodule IR.IntegrationTest do
       {:ok, issues} = Linter.lint(ir_case)
 
       # Should pass all checks for valid case
-      assert length(issues) == 0
+      assert Enum.empty?(issues)
     end
 
     test "BRAVO → CHARLIE: Serialization for flow analysis" do
@@ -318,7 +318,7 @@ defmodule IR.IntegrationTest do
 
       # Should have no linting errors for well-formed case
       errors = Enum.filter(issues, fn issue -> issue.severity == :error end)
-      assert length(errors) == 0
+      assert Enum.empty?(errors)
 
       # Should have valid flow
       assert length(topo_order) == 5

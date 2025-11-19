@@ -127,10 +127,35 @@ defmodule PVM.Runtime do
   end
 
   @doc """
+  Gets all registers as a map.
+  """
+  @spec get_registers(t()) :: map()
+  def get_registers(%__MODULE__{registers: registers}), do: registers
+
+  @doc """
   Sets value in register.
   """
   @spec set_register(t(), String.t(), term()) :: t()
   def set_register(%__MODULE__{} = runtime, register_name, value) do
+    %{runtime | registers: Map.put(runtime.registers, register_name, value)}
+  end
+
+  @doc """
+  Optimized register retrieval for high-performance scenarios.
+  """
+  @spec get_register_optimized(t(), String.t()) :: {:ok, term()} | {:error, :not_found}
+  def get_register_optimized(%__MODULE__{registers: registers}, register_name) do
+    case Map.fetch(registers, register_name) do
+      {:ok, value} -> {:ok, value}
+      :error -> {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Optimized register update for high-performance scenarios.
+  """
+  @spec set_register_optimized(t(), String.t(), term()) :: t()
+  def set_register_optimized(%__MODULE__{} = runtime, register_name, value) do
     %{runtime | registers: Map.put(runtime.registers, register_name, value)}
   end
 
@@ -238,6 +263,10 @@ defmodule PVM.Runtime do
 
   defp initialize_registers(%Program{registers: registers}) do
     # Initialize all registers to nil
-    Map.new(registers, fn {_artifact, register_name} -> {register_name, nil} end)
+    # Handle case where registers might be nil (e.g., in test programs)
+    case registers do
+      nil -> %{}
+      map when is_map(map) -> Map.new(map, fn {_artifact, register_name} -> {register_name, nil} end)
+    end
   end
 end

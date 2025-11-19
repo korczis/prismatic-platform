@@ -174,9 +174,9 @@ error.log
 # Crashdump files
 crashdump_*
 
-# Core dumps
-core
-core.*
+# Core dumps (Unix) - exclude root directory only to avoid blocking core.ex files
+/core
+/core.*
 
 # ------------------------------------------------------------------------------
 # TESTING & CI/CD

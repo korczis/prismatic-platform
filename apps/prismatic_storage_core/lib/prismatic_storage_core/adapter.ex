@@ -84,9 +84,6 @@ defmodule PrismaticStorageCore.Adapter do
         end
       )
 
-      # The using module should define its own defstruct
-      # This is just a placeholder for documentation
-
       # Verify traits at compile time if requested
       if unquote(verify_at_compile_time) do
         @after_compile {PrismaticStorageCore.Adapter, :verify_implementation}
@@ -96,13 +93,58 @@ defmodule PrismaticStorageCore.Adapter do
       def __adapter_traits__, do: unquote(traits)
       def __adapter_config__, do: unquote(opts)
 
-      # Default new function - the using module should implement this
+      # ALWAYS inject all default implementations unconditionally
+      # Modules can override what they need via defoverridable
 
-      # Provide default implementations for optional trait callbacks
-      unquote(generate_default_implementations(traits))
+      # Default Storable batch implementations
+      def get_batch(adapter, keys, _opts \\ []) do
+        results =
+          keys
+          |> Enum.map(fn key ->
+            case get(adapter, key, []) do
+              {:ok, value} -> {key, value}
+              {:error, :not_found} -> nil
+              {:error, error} -> throw({:error, error})
+            end
+          end)
+          |> Enum.reject(&is_nil/1)
 
-      # Generate protocol implementations
-      unquote(generate_protocol_implementations(traits))
+        {:ok, results}
+      catch
+        {:error, error} -> {:error, error}
+      end
+
+      def put_batch(adapter, items, _opts \\ []) do
+        Enum.reduce_while(items, :ok, fn {key, value}, _acc ->
+          case put(adapter, key, value, []) do
+            :ok -> {:cont, :ok}
+            error -> {:halt, error}
+          end
+        end)
+      end
+
+      def delete_batch(adapter, keys, _opts \\ []) do
+        Enum.reduce_while(keys, :ok, fn key, _acc ->
+          case delete(adapter, key, []) do
+            :ok -> {:cont, :ok}
+            error -> {:halt, error}
+          end
+        end)
+      end
+
+      # Default Identifiable implementation
+      def generate_key do
+        UUID.uuid4()
+      end
+
+      # Mark ALL default implementations as overridable
+      defoverridable get_batch: 2,
+                     get_batch: 3,
+                     put_batch: 2,
+                     put_batch: 3,
+                     delete_batch: 2,
+                     delete_batch: 3,
+                     generate_key: 0
     end
   end
 
@@ -122,54 +164,55 @@ defmodule PrismaticStorageCore.Adapter do
     PrismaticStorageCore.Traits.Storable =>
       quote do
         # Default batch implementations using single operations
-        unless Module.defines?(__MODULE__, {:get_batch, 2}) do
-          def get_batch(adapter, keys) do
-            results =
-              keys
-              |> Enum.map(fn key ->
-                case get(adapter, key) do
-                  {:ok, value} -> {key, value}
-                  {:error, :not_found} -> nil
-                  {:error, error} -> throw({:error, error})
-                end
-              end)
-              |> Enum.reject(&is_nil/1)
-
-            {:ok, results}
-          catch
-            {:error, error} -> {:error, error}
-          end
-        end
-
-        unless Module.defines?(__MODULE__, {:put_batch, 2}) do
-          def put_batch(adapter, items) do
-            Enum.reduce_while(items, :ok, fn {key, value}, _acc ->
-              case put(adapter, key, value) do
-                :ok -> {:cont, :ok}
-                error -> {:halt, error}
+        def get_batch(adapter, keys, _opts \\ []) do
+          results =
+            keys
+            |> Enum.map(fn key ->
+              case get(adapter, key, []) do
+                {:ok, value} -> {key, value}
+                {:error, :not_found} -> nil
+                {:error, error} -> throw({:error, error})
               end
             end)
-          end
+            |> Enum.reject(&is_nil/1)
+
+          {:ok, results}
+        catch
+          {:error, error} -> {:error, error}
         end
 
-        unless Module.defines?(__MODULE__, {:delete_batch, 2}) do
-          def delete_batch(adapter, keys) do
-            Enum.reduce_while(keys, :ok, fn key, _acc ->
-              case delete(adapter, key) do
-                :ok -> {:cont, :ok}
-                error -> {:halt, error}
-              end
-            end)
-          end
+        def put_batch(adapter, items, _opts \\ []) do
+          Enum.reduce_while(items, :ok, fn {key, value}, _acc ->
+            case put(adapter, key, value, []) do
+              :ok -> {:cont, :ok}
+              error -> {:halt, error}
+            end
+          end)
         end
+
+        def delete_batch(adapter, keys, _opts \\ []) do
+          Enum.reduce_while(keys, :ok, fn key, _acc ->
+            case delete(adapter, key, []) do
+              :ok -> {:cont, :ok}
+              error -> {:halt, error}
+            end
+          end)
+        end
+
+        defoverridable get_batch: 2,
+                       get_batch: 3,
+                       put_batch: 2,
+                       put_batch: 3,
+                       delete_batch: 2,
+                       delete_batch: 3
       end,
     PrismaticStorageCore.Traits.Identifiable =>
       quote do
-        unless Module.defines?(__MODULE__, {:generate_key, 0}) do
-          def generate_key do
-            UUID.uuid4()
-          end
+        def generate_key do
+          UUID.uuid4()
         end
+
+        defoverridable generate_key: 0
       end,
     PrismaticStorageCore.Traits.Streamable =>
       quote do
@@ -211,16 +254,13 @@ defmodule PrismaticStorageCore.Adapter do
   }
 
   # Generate default implementations for optional callbacks
-  @spec generate_default_implementations([module()]) :: Macro.t()
+  @spec generate_default_implementations([module()]) :: [Macro.t()]
   defp generate_default_implementations(traits) do
-    Enum.map(traits, fn trait ->
-      Map.get(
-        @trait_generators,
-        trait,
-        quote do
-        end
-      )
+    traits
+    |> Enum.map(fn trait ->
+      Map.get(@trait_generators, trait, quote(do: nil))
     end)
+    |> Enum.reject(&is_nil/1)
   end
 
   # Generate protocol implementations (placeholder for future use)

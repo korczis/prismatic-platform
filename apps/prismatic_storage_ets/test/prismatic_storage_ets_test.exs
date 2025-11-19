@@ -17,6 +17,40 @@ defmodule PrismaticStorageEtsTest do
     {:ok, adapter: adapter}
   end
 
+  describe "adapter creation" do
+    test "creates adapter with default config" do
+      adapter = PrismaticStorageEts.new()
+
+      assert is_struct(adapter, PrismaticStorageEts)
+      assert is_map(adapter.config)
+      assert is_binary(adapter.adapter_id)
+      assert is_pid(adapter.cleanup_pid)
+      assert is_map(adapter.metrics)
+    end
+
+    test "creates adapter with custom config" do
+      custom_opts = [
+        table_name: :custom_cache,
+        max_size: 500_000,
+        default_ttl: :timer.hours(2)
+      ]
+
+      adapter = PrismaticStorageEts.new(custom_opts)
+
+      assert adapter.config.table_name == :custom_cache
+      assert adapter.config.max_size == 500_000
+      assert adapter.config.default_ttl == :timer.hours(2)
+    end
+
+    test "adapter has unique table name" do
+      adapter1 = PrismaticStorageEts.new()
+      adapter2 = PrismaticStorageEts.new()
+
+      refute adapter1.table == adapter2.table
+      refute adapter1.adapter_id == adapter2.adapter_id
+    end
+  end
+
   describe "basic operations" do
     test "put and get operations", %{adapter: adapter} do
       assert :ok = PrismaticStorageEts.put(adapter, "key1", "value1")
@@ -32,6 +66,24 @@ defmodule PrismaticStorageEtsTest do
       assert {:ok, "value1"} = PrismaticStorageEts.get(adapter, "key1")
       assert :ok = PrismaticStorageEts.delete(adapter, "key1")
       assert {:error, :not_found} = PrismaticStorageEts.get(adapter, "key1")
+    end
+
+    test "delete non-existent key", %{adapter: adapter} do
+      # Should succeed even if key doesn't exist
+      assert :ok = PrismaticStorageEts.delete(adapter, "nonexistent")
+    end
+
+    test "put with custom TTL", %{adapter: adapter} do
+      assert :ok = PrismaticStorageEts.put(adapter, "key1", "value1", ttl: :timer.seconds(5))
+      assert {:ok, "value1"} = PrismaticStorageEts.get(adapter, "key1")
+    end
+
+    test "put overwrites existing value", %{adapter: adapter} do
+      assert :ok = PrismaticStorageEts.put(adapter, "key1", "value1")
+      assert {:ok, "value1"} = PrismaticStorageEts.get(adapter, "key1")
+
+      assert :ok = PrismaticStorageEts.put(adapter, "key1", "value2")
+      assert {:ok, "value2"} = PrismaticStorageEts.get(adapter, "key1")
     end
   end
 
@@ -92,6 +144,121 @@ defmodule PrismaticStorageEtsTest do
     end
   end
 
+  describe "batch operations" do
+    test "get_batch retrieves multiple values", %{adapter: adapter} do
+      # Setup test data
+      PrismaticStorageEts.put(adapter, "key1", "value1")
+      PrismaticStorageEts.put(adapter, "key2", "value2")
+      PrismaticStorageEts.put(adapter, "key3", "value3")
+
+      # Get batch with mix of existing and non-existing keys
+      {:ok, results} =
+        PrismaticStorageEts.get_batch(adapter, ["key1", "key2", "nonexistent", "key3"])
+
+      # Should only return existing keys
+      assert length(results) == 3
+      assert {"key1", "value1"} in results
+      assert {"key2", "value2"} in results
+      assert {"key3", "value3"} in results
+    end
+
+    test "get_batch with empty keys list", %{adapter: adapter} do
+      {:ok, results} = PrismaticStorageEts.get_batch(adapter, [])
+      assert results == []
+    end
+
+    test "get_batch filters expired entries", %{adapter: adapter} do
+      # Put some entries with very short TTL
+      PrismaticStorageEts.put(adapter, "key1", "value1", ttl: 10)
+      PrismaticStorageEts.put(adapter, "key2", "value2")
+
+      # Wait for first key to expire
+      Process.sleep(15)
+
+      {:ok, results} = PrismaticStorageEts.get_batch(adapter, ["key1", "key2"])
+
+      # Should only return non-expired key
+      assert length(results) == 1
+      assert {"key2", "value2"} in results
+    end
+
+    test "put_batch stores multiple values", %{adapter: adapter} do
+      batch_data = [
+        {"batch_key1", "batch_value1"},
+        {"batch_key2", "batch_value2"},
+        {"batch_key3", "batch_value3"}
+      ]
+
+      assert :ok = PrismaticStorageEts.put_batch(adapter, batch_data)
+
+      # Verify all were stored
+      assert {:ok, "batch_value1"} = PrismaticStorageEts.get(adapter, "batch_key1")
+      assert {:ok, "batch_value2"} = PrismaticStorageEts.get(adapter, "batch_key2")
+      assert {:ok, "batch_value3"} = PrismaticStorageEts.get(adapter, "batch_key3")
+    end
+
+    test "put_batch with custom TTL", %{adapter: adapter} do
+      batch_data = [
+        {"ttl_key1", "ttl_value1"},
+        {"ttl_key2", "ttl_value2"}
+      ]
+
+      assert :ok = PrismaticStorageEts.put_batch(adapter, batch_data, ttl: :timer.seconds(10))
+
+      # Verify values exist
+      assert {:ok, "ttl_value1"} = PrismaticStorageEts.get(adapter, "ttl_key1")
+      assert {:ok, "ttl_value2"} = PrismaticStorageEts.get(adapter, "ttl_key2")
+    end
+
+    test "put_batch with empty list", %{adapter: adapter} do
+      assert :ok = PrismaticStorageEts.put_batch(adapter, [])
+    end
+
+    test "delete_batch removes multiple keys", %{adapter: adapter} do
+      # Setup test data
+      PrismaticStorageEts.put(adapter, "del_key1", "del_value1")
+      PrismaticStorageEts.put(adapter, "del_key2", "del_value2")
+      PrismaticStorageEts.put(adapter, "del_key3", "del_value3")
+
+      # Delete batch
+      assert :ok = PrismaticStorageEts.delete_batch(adapter, ["del_key1", "del_key2"])
+
+      # Verify deletions
+      assert {:error, :not_found} = PrismaticStorageEts.get(adapter, "del_key1")
+      assert {:error, :not_found} = PrismaticStorageEts.get(adapter, "del_key2")
+      assert {:ok, "del_value3"} = PrismaticStorageEts.get(adapter, "del_key3")
+    end
+
+    test "delete_batch with non-existent keys", %{adapter: adapter} do
+      # Should succeed even if keys don't exist
+      assert :ok = PrismaticStorageEts.delete_batch(adapter, ["nonexistent1", "nonexistent2"])
+    end
+
+    test "delete_batch with empty list", %{adapter: adapter} do
+      assert :ok = PrismaticStorageEts.delete_batch(adapter, [])
+    end
+
+    test "batch operations maintain data integrity", %{adapter: adapter} do
+      # Create large batch
+      large_batch = for i <- 1..1000, do: {"batch_#{i}", %{id: i, data: "value_#{i}"}}
+
+      # Put batch
+      assert :ok = PrismaticStorageEts.put_batch(adapter, large_batch)
+
+      # Get batch
+      keys = Enum.map(large_batch, fn {k, _v} -> k end)
+      {:ok, results} = PrismaticStorageEts.get_batch(adapter, keys)
+
+      # Verify count
+      assert length(results) == 1000
+
+      # Spot check values
+      assert {"batch_1", %{id: 1, data: "value_1"}} in results
+      assert {"batch_500", %{id: 500, data: "value_500"}} in results
+      assert {"batch_1000", %{id: 1000, data: "value_1000"}} in results
+    end
+  end
+
   describe "query operations" do
     test "query all entries", %{adapter: adapter} do
       PrismaticStorageEts.put(adapter, "key1", "value1")
@@ -103,9 +270,85 @@ defmodule PrismaticStorageEtsTest do
       assert {"key2", "value2"} in results
     end
 
+    test "query with filter match specification", %{adapter: adapter} do
+      # Store test data
+      PrismaticStorageEts.put(adapter, "user:1", %{name: "Alice", age: 25})
+      PrismaticStorageEts.put(adapter, "user:2", %{name: "Bob", age: 30})
+      PrismaticStorageEts.put(adapter, "user:3", %{name: "Charlie", age: 35})
+
+      # Create match spec to find all user keys
+      # Format: [{match_pattern, guards, result}]
+      match_spec = [
+        {{:"$1", :"$2", :"$3"},
+         [{:andalso, {:is_binary, :"$1"}, {:>, :"$3", System.system_time(:millisecond)}}],
+         [{{:"$1", :"$2"}}]}
+      ]
+
+      {:ok, results} = PrismaticStorageEts.query(adapter, {:filter, match_spec})
+
+      assert length(results) == 3
+    end
+
+    test "query returns empty list when no matches", %{adapter: adapter} do
+      {:ok, results} = PrismaticStorageEts.query(adapter, :all)
+      assert results == []
+    end
+
+    test "query filters expired entries", %{adapter: adapter} do
+      # Add entry with short TTL
+      PrismaticStorageEts.put(adapter, "expire_soon", "value1", ttl: 10)
+      PrismaticStorageEts.put(adapter, "keep_alive", "value2")
+
+      # Wait for expiration
+      Process.sleep(15)
+
+      {:ok, results} = PrismaticStorageEts.query(adapter, :all)
+
+      # Should only return non-expired entry
+      assert length(results) == 1
+      assert {"keep_alive", "value2"} in results
+    end
+
+    test "query with unsupported query type returns error", %{adapter: adapter} do
+      assert {:error, :unsupported_query} =
+               PrismaticStorageEts.query(adapter, {:unsupported, :type})
+    end
+
     test "count all entries", %{adapter: adapter} do
       PrismaticStorageEts.put(adapter, "key1", "value1")
       PrismaticStorageEts.put(adapter, "key2", "value2")
+
+      {:ok, count} = PrismaticStorageEts.count(adapter, :all)
+      assert count == 2
+    end
+
+    test "count with filter match specification", %{adapter: adapter} do
+      # Store test data with different TTLs
+      PrismaticStorageEts.put(adapter, "key1", "value1")
+      PrismaticStorageEts.put(adapter, "key2", "value2")
+      PrismaticStorageEts.put(adapter, "key3", "value3")
+
+      # Count all non-expired entries
+      match_spec = [
+        {{:_, :_, :"$1"}, [{:>, :"$1", System.system_time(:millisecond)}], [true]}
+      ]
+
+      {:ok, count} = PrismaticStorageEts.count(adapter, {:filter, match_spec})
+      assert count == 3
+    end
+
+    test "count returns 0 for empty table", %{adapter: adapter} do
+      {:ok, count} = PrismaticStorageEts.count(adapter, :all)
+      assert count == 0
+    end
+
+    test "count excludes expired entries", %{adapter: adapter} do
+      PrismaticStorageEts.put(adapter, "expire1", "value1", ttl: 10)
+      PrismaticStorageEts.put(adapter, "keep1", "value2")
+      PrismaticStorageEts.put(adapter, "keep2", "value3")
+
+      # Wait for expiration
+      Process.sleep(15)
 
       {:ok, count} = PrismaticStorageEts.count(adapter, :all)
       assert count == 2
@@ -372,6 +615,112 @@ defmodule PrismaticStorageEtsTest do
       assert {:ok, "batch_value_51"} = PrismaticStorageEts.get(adapter, "batch_key_51")
       assert {:ok, "batch_value_100"} = PrismaticStorageEts.get(adapter, "batch_key_100")
       assert {:ok, "batch_value_250"} = PrismaticStorageEts.get(adapter, "batch_key_250")
+    end
+  end
+
+  describe "health_check/1" do
+    test "successful health check on healthy adapter", %{adapter: adapter} do
+      assert :ok = PrismaticStorageEts.health_check(adapter)
+    end
+
+    test "health check performs write operation", %{adapter: adapter} do
+      # Health check should succeed
+      assert :ok = PrismaticStorageEts.health_check(adapter)
+
+      # The test key should be cleaned up (deleted after check)
+      # We can't directly verify this since the key name is dynamic,
+      # but we can verify the adapter is still functional
+      assert :ok = PrismaticStorageEts.put(adapter, "test_after_health", "value")
+      assert {:ok, "value"} = PrismaticStorageEts.get(adapter, "test_after_health")
+    end
+
+    test "health check performs read operation", %{adapter: adapter} do
+      # Pre-populate with data
+      PrismaticStorageEts.put(adapter, "existing_key", "existing_value")
+
+      # Health check should succeed
+      assert :ok = PrismaticStorageEts.health_check(adapter)
+
+      # Existing data should still be intact
+      assert {:ok, "existing_value"} = PrismaticStorageEts.get(adapter, "existing_key")
+    end
+
+    test "health check verifies table exists", %{adapter: adapter} do
+      # Normal adapter should pass
+      assert :ok = PrismaticStorageEts.health_check(adapter)
+
+      # Verify table actually exists
+      assert :ets.info(adapter.table) != :undefined
+    end
+
+    test "health check with deleted table fails", %{adapter: adapter} do
+      # Delete the ETS table
+      :ets.delete(adapter.table)
+
+      # Health check should fail
+      assert {:error, :table_not_found} = PrismaticStorageEts.health_check(adapter)
+    end
+
+    test "health check verifies memory availability" do
+      # Create adapter with very low memory limit
+      adapter = PrismaticStorageEts.new(memory_limit: 1)
+
+      # Health check might fail due to memory limit
+      # (depends on ETS table overhead)
+      result = PrismaticStorageEts.health_check(adapter)
+
+      # Should either succeed or fail with memory error
+      assert result == :ok or match?({:error, {:memory_limit_exceeded, _, _}}, result)
+
+      # Cleanup
+      :ets.delete(adapter.table)
+    end
+
+    test "health check is idempotent", %{adapter: adapter} do
+      # Multiple health checks should all succeed
+      assert :ok = PrismaticStorageEts.health_check(adapter)
+      assert :ok = PrismaticStorageEts.health_check(adapter)
+      assert :ok = PrismaticStorageEts.health_check(adapter)
+
+      # Adapter should still be functional
+      assert :ok = PrismaticStorageEts.put(adapter, "test", "value")
+      assert {:ok, "value"} = PrismaticStorageEts.get(adapter, "test")
+    end
+
+    test "health check works with populated adapter", %{adapter: adapter} do
+      # Add significant amount of data
+      for i <- 1..100 do
+        PrismaticStorageEts.put(adapter, "health_key_#{i}", "health_value_#{i}")
+      end
+
+      # Health check should still pass
+      assert :ok = PrismaticStorageEts.health_check(adapter)
+
+      # Verify data integrity after health check
+      assert {:ok, "health_value_1"} = PrismaticStorageEts.get(adapter, "health_key_1")
+      assert {:ok, "health_value_50"} = PrismaticStorageEts.get(adapter, "health_key_50")
+      assert {:ok, "health_value_100"} = PrismaticStorageEts.get(adapter, "health_key_100")
+    end
+
+    test "concurrent health checks succeed", %{adapter: adapter} do
+      # Run health checks concurrently
+      # Note: We use a smaller number to reduce race conditions with timestamp-based keys
+      tasks =
+        for _ <- 1..5 do
+          Task.async(fn ->
+            # Add small delay to reduce timestamp collisions
+            Process.sleep(:rand.uniform(5))
+            PrismaticStorageEts.health_check(adapter)
+          end)
+        end
+
+      results = Enum.map(tasks, &Task.await/1)
+
+      # Most should succeed (allow for some race conditions in concurrent testing)
+      success_count = Enum.count(results, &(&1 == :ok))
+
+      assert success_count >= 3,
+             "Expected at least 3/5 health checks to succeed, got #{success_count}"
     end
   end
 end

@@ -38,6 +38,13 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
   - `:artifact_collected` - New artifact added to detection state
   - `:signal_detected` - New signal detected by Detection Engine
 
+  LLM coordination signals:
+  - `:llm_request_initiated` - LLM request started
+  - `:llm_provider_selected` - RouterV2 selected provider
+  - `:llm_response_received` - LLM response completed
+  - `:llm_learning_extracted` - Learned routing pattern identified
+  - `:llm_failure` - LLM request failed (circuit breaker coordination)
+
   ## Usage
 
       # Initialize investigation coordination
@@ -444,6 +451,691 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
         session_id: ctx.id,
         signal_type: Map.get(signal, :type, :unknown)
       }
+    )
+
+    :ok
+  end
+
+  @doc """
+  Propagate signals to mycelial network.
+
+  Broadcasts signal detection events and updates blackboard state.
+  """
+  @spec propagate_signals(SessionContext.t(), [Prismatic.Detection.Signal.t()]) ::
+          :ok | {:error, term()}
+  def propagate_signals(%SessionContext{} = ctx, signals) when is_list(signals) do
+    # Emit signal for each detection signal
+    Enum.each(signals, fn signal ->
+      signal_detected(ctx, Prismatic.Detection.Signal.to_map(signal))
+    end)
+
+    # Update blackboard with signals
+    blackboard_key = "investigation:#{ctx.id}"
+
+    case MCPClient.patch(blackboard_key, %{
+           signals_detected: length(signals),
+           latest_signal_at: DateTime.utc_now()
+         }) do
+      {:ok, _} ->
+        Logger.debug("Propagated #{length(signals)} signals to mycelial network",
+          session_id: ctx.id
+        )
+
+        :ok
+
+      {:error, reason} ->
+        Logger.warning("Failed to propagate signals: #{inspect(reason)}",
+          session_id: ctx.id
+        )
+
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Append data to blackboard key.
+
+  Appends value to specified blackboard key for investigation.
+  """
+  @spec append_to_blackboard(String.t(), any()) :: :ok | {:error, term()}
+  def append_to_blackboard(key, value) when is_binary(key) do
+    case MCPClient.append(key, "values", value) do
+      {:ok, _} ->
+        Logger.debug("Appended value to blackboard", key: key)
+        :ok
+
+      {:error, reason} ->
+        Logger.warning("Failed to append to blackboard: #{inspect(reason)}", key: key)
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Persist signals to blackboard with indexing for fast retrieval.
+
+  Creates indexed signal entries in blackboard memory for:
+  - Fast retrieval by category, severity, source
+  - Cross-investigation correlation
+  - Real-time signal querying
+  - Long-term signal storage
+
+  ## Signal Blackboard Schema
+
+  ```
+  # Primary signal storage
+  osint:signals:{session_id}:{signal_id} → signal_data
+
+  # Category index
+  osint:signals:index:category:{category} → [signal_ids]
+
+  # Severity index
+  osint:signals:index:severity:{severity} → [signal_ids]
+
+  # Source index
+  osint:signals:index:source:{source} → [signal_ids]
+
+  # Session index
+  osint:signals:index:session:{session_id} → [signal_ids]
+  ```
+
+  ## Parameters
+
+  - `ctx` - SessionContext instance
+  - `signals` - List of Signal structs to persist
+
+  ## Returns
+
+  - `{:ok, persisted_count}` - Number of signals successfully persisted
+  - `{:error, term()}` - Persistence error
+
+  ## Examples
+
+      signals = SessionContext.get_signals(ctx)
+      {:ok, count} = MycelialCoordinator.persist_signals_to_blackboard(ctx, signals)
+      # => {:ok, 15}  # 15 signals persisted with indexes
+
+  """
+  @spec persist_signals_to_blackboard(SessionContext.t(), [Prismatic.Detection.Signal.t()]) ::
+          {:ok, non_neg_integer()} | {:error, term()}
+  def persist_signals_to_blackboard(%SessionContext{} = ctx, signals) when is_list(signals) do
+    start_time = System.monotonic_time(:millisecond)
+
+    Logger.info("[MycelialCoordinator] Persisting signals to blackboard",
+      session_id: ctx.id,
+      signal_count: length(signals)
+    )
+
+    # Persist each signal with indexing
+    results =
+      signals
+      |> Enum.map(fn signal ->
+        persist_single_signal_with_indexes(ctx, signal)
+      end)
+
+    # Count successes
+    persisted_count =
+      results
+      |> Enum.count(fn
+        {:ok, _} -> true
+        _ -> false
+      end)
+
+    # Check for errors
+    errors =
+      results
+      |> Enum.filter(fn
+        {:error, _} -> true
+        _ -> false
+      end)
+
+    if Enum.empty?(errors) do
+      duration_ms = System.monotonic_time(:millisecond) - start_time
+
+      Logger.info("[MycelialCoordinator] Signal persistence completed",
+        session_id: ctx.id,
+        persisted_count: persisted_count,
+        duration_ms: duration_ms
+      )
+
+      emit_telemetry(
+        [:signals, :persisted],
+        %{
+          persisted_count: persisted_count,
+          duration_ms: duration_ms
+        },
+        %{session_id: ctx.id}
+      )
+
+      {:ok, persisted_count}
+    else
+      Logger.error("[MycelialCoordinator] Signal persistence had errors",
+        session_id: ctx.id,
+        error_count: length(errors),
+        errors: Enum.map(errors, fn {:error, reason} -> reason end)
+      )
+
+      {:error, :partial_persistence}
+    end
+  end
+
+  @doc """
+  Retrieve signals from blackboard by session ID.
+
+  Loads all signals for a given investigation from blackboard storage.
+
+  ## Parameters
+
+  - `session_id` - SessionContext ID
+
+  ## Returns
+
+  - `{:ok, [signal_map]}` - List of signal maps
+  - `{:error, term()}` - Retrieval error
+
+  ## Examples
+
+      {:ok, signals} = MycelialCoordinator.retrieve_signals_from_blackboard(session_id)
+
+  """
+  @spec retrieve_signals_from_blackboard(String.t()) :: {:ok, [map()]} | {:error, term()}
+  def retrieve_signals_from_blackboard(session_id) when is_binary(session_id) do
+    index_key = "osint:signals:index:session:#{session_id}"
+
+    case MCPClient.retrieve(index_key) do
+      {:ok, %{"signal_ids" => signal_ids}} when is_list(signal_ids) ->
+        # Retrieve each signal
+        signals =
+          signal_ids
+          |> Enum.map(fn signal_id ->
+            signal_key = "osint:signals:#{session_id}:#{signal_id}"
+
+            case MCPClient.retrieve(signal_key) do
+              {:ok, signal_data} -> {:ok, signal_data}
+              {:error, reason} -> {:error, reason}
+            end
+          end)
+          |> Enum.filter(fn
+            {:ok, _} -> true
+            _ -> false
+          end)
+          |> Enum.map(fn {:ok, signal} -> signal end)
+
+        {:ok, signals}
+
+      {:ok, _other} ->
+        # No signals found
+        {:ok, []}
+
+      {:error, :not_found} ->
+        {:ok, []}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Query signals by category from blackboard.
+
+  Fast retrieval of signals by category using blackboard indexes.
+
+  ## Parameters
+
+  - `category` - Signal category (:threat, :anomaly, :pattern, :correlation, :indicator)
+
+  ## Returns
+
+  - `{:ok, [signal_map]}` - List of matching signals
+  - `{:error, term()}` - Query error
+
+  """
+  @spec query_signals_by_category(Prismatic.Detection.Signal.category()) ::
+          {:ok, [map()]} | {:error, term()}
+  def query_signals_by_category(category) when is_atom(category) do
+    index_key = "osint:signals:index:category:#{category}"
+
+    case MCPClient.retrieve(index_key) do
+      {:ok, %{"signal_refs" => signal_refs}} when is_list(signal_refs) ->
+        # Retrieve each signal
+        signals =
+          signal_refs
+          |> Enum.map(fn %{"session_id" => session_id, "signal_id" => signal_id} ->
+            signal_key = "osint:signals:#{session_id}:#{signal_id}"
+
+            case MCPClient.retrieve(signal_key) do
+              {:ok, signal_data} -> {:ok, signal_data}
+              {:error, _} -> nil
+            end
+          end)
+          |> Enum.filter(& &1)
+          |> Enum.map(fn {:ok, signal} -> signal end)
+
+        {:ok, signals}
+
+      {:ok, _other} ->
+        {:ok, []}
+
+      {:error, :not_found} ->
+        {:ok, []}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  ## Private Helpers - Signal Persistence
+
+  @spec persist_single_signal_with_indexes(SessionContext.t(), Prismatic.Detection.Signal.t()) ::
+          {:ok, String.t()} | {:error, term()}
+  defp persist_single_signal_with_indexes(%SessionContext{} = ctx, signal) do
+    signal_map = Prismatic.Detection.Signal.to_map(signal)
+    signal_key = "osint:signals:#{ctx.id}:#{signal.id}"
+
+    # Persist signal data
+    with {:ok, _} <- MCPClient.store(signal_key, signal_map),
+         :ok <- update_session_index(ctx.id, signal.id),
+         :ok <- update_category_index(ctx.id, signal.id, signal.category),
+         :ok <- update_severity_index(ctx.id, signal.id, signal.severity),
+         :ok <- update_source_index(ctx.id, signal.id, signal.source) do
+      {:ok, signal.id}
+    else
+      {:error, reason} = error ->
+        Logger.warning("[MycelialCoordinator] Failed to persist signal with indexes",
+          session_id: ctx.id,
+          signal_id: signal.id,
+          error: inspect(reason)
+        )
+
+        error
+    end
+  end
+
+  @spec update_session_index(String.t(), String.t()) :: :ok | {:error, term()}
+  defp update_session_index(session_id, signal_id) do
+    index_key = "osint:signals:index:session:#{session_id}"
+
+    case MCPClient.retrieve(index_key) do
+      {:ok, %{"signal_ids" => signal_ids}} when is_list(signal_ids) ->
+        updated_ids = [signal_id | signal_ids] |> Enum.uniq()
+        MCPClient.store(index_key, %{"signal_ids" => updated_ids})
+        :ok
+
+      {:ok, _other} ->
+        MCPClient.store(index_key, %{"signal_ids" => [signal_id]})
+        :ok
+
+      {:error, :not_found} ->
+        MCPClient.store(index_key, %{"signal_ids" => [signal_id]})
+        :ok
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @spec update_category_index(String.t(), String.t(), atom()) :: :ok | {:error, term()}
+  defp update_category_index(session_id, signal_id, category) do
+    index_key = "osint:signals:index:category:#{category}"
+
+    signal_ref = %{"session_id" => session_id, "signal_id" => signal_id}
+
+    case MCPClient.retrieve(index_key) do
+      {:ok, %{"signal_refs" => signal_refs}} when is_list(signal_refs) ->
+        updated_refs = [signal_ref | signal_refs] |> Enum.uniq()
+        MCPClient.store(index_key, %{"signal_refs" => updated_refs})
+        :ok
+
+      {:ok, _other} ->
+        MCPClient.store(index_key, %{"signal_refs" => [signal_ref]})
+        :ok
+
+      {:error, :not_found} ->
+        MCPClient.store(index_key, %{"signal_refs" => [signal_ref]})
+        :ok
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @spec update_severity_index(String.t(), String.t(), atom()) :: :ok | {:error, term()}
+  defp update_severity_index(session_id, signal_id, severity) do
+    index_key = "osint:signals:index:severity:#{severity}"
+
+    signal_ref = %{"session_id" => session_id, "signal_id" => signal_id}
+
+    case MCPClient.retrieve(index_key) do
+      {:ok, %{"signal_refs" => signal_refs}} when is_list(signal_refs) ->
+        updated_refs = [signal_ref | signal_refs] |> Enum.uniq()
+        MCPClient.store(index_key, %{"signal_refs" => updated_refs})
+        :ok
+
+      {:ok, _other} ->
+        MCPClient.store(index_key, %{"signal_refs" => [signal_ref]})
+        :ok
+
+      {:error, :not_found} ->
+        MCPClient.store(index_key, %{"signal_refs" => [signal_ref]})
+        :ok
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @spec update_source_index(String.t(), String.t(), String.t()) :: :ok | {:error, term()}
+  defp update_source_index(session_id, signal_id, source) do
+    # Sanitize source for key usage (remove special characters)
+    sanitized_source = source |> String.replace(~r/[^a-zA-Z0-9_-]/, "_")
+    index_key = "osint:signals:index:source:#{sanitized_source}"
+
+    signal_ref = %{"session_id" => session_id, "signal_id" => signal_id}
+
+    case MCPClient.retrieve(index_key) do
+      {:ok, %{"signal_refs" => signal_refs}} when is_list(signal_refs) ->
+        updated_refs = [signal_ref | signal_refs] |> Enum.uniq()
+        MCPClient.store(index_key, %{"signal_refs" => updated_refs})
+        :ok
+
+      {:ok, _other} ->
+        MCPClient.store(index_key, %{"signal_refs" => [signal_ref]})
+        :ok
+
+      {:error, :not_found} ->
+        MCPClient.store(index_key, %{"signal_refs" => [signal_ref]})
+        :ok
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Subscribe to signal updates for investigation.
+
+  Registers the calling process to receive signal updates via Phoenix.PubSub.
+  """
+  @spec subscribe_to_signals(String.t()) :: :ok | {:error, term()}
+  def subscribe_to_signals(session_id) when is_binary(session_id) do
+    topic = "investigation:signals:#{session_id}"
+
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
+  end
+
+  @doc """
+  Unsubscribe from signal updates for investigation.
+
+  Unregisters the calling process from signal updates.
+  """
+  @spec unsubscribe_from_signals(String.t()) :: :ok
+  def unsubscribe_from_signals(session_id) when is_binary(session_id) do
+    topic = "investigation:signals:#{session_id}"
+
+    Phoenix.PubSub.unsubscribe(Prismatic.PubSub, topic)
+  end
+
+  ## LLM Coordination
+
+  @doc """
+  Propagate LLM request initiation to mycelial network.
+
+  Broadcasts request start event for network-wide load tracking and monitoring.
+
+  ## Parameters
+  - `request_metadata` - Request metadata map with keys:
+    - `:request_id` - Unique request identifier (required)
+    - `:task_id` - Optional task identifier for hysteresis tracking
+    - `:complexity` - Request complexity (`:simple` | `:moderate` | `:complex`)
+    - `:estimated_tokens` - Estimated token count
+    - `:strategy` - Routing strategy
+    - `:required_capabilities` - List of required capabilities
+    - `:timestamp` - Request timestamp
+
+  ## Returns
+  - `:ok` - Event successfully propagated
+
+  ## Examples
+
+      MycelialCoordinator.propagate_llm_request(%{
+        request_id: "req-123",
+        complexity: :moderate,
+        estimated_tokens: 1500,
+        strategy: :cost_optimized,
+        timestamp: DateTime.utc_now()
+      })
+      # => :ok
+  """
+  @spec propagate_llm_request(map()) :: :ok
+  def propagate_llm_request(request_metadata) when is_map(request_metadata) do
+    Signals.emit(:llm_request_initiated, :subtle, request_metadata)
+
+    emit_telemetry(
+      [:llm, :request, :initiated],
+      %{estimated_tokens: Map.get(request_metadata, :estimated_tokens, 0)},
+      %{
+        request_id: Map.get(request_metadata, :request_id),
+        complexity: Map.get(request_metadata, :complexity)
+      }
+    )
+
+    :ok
+  end
+
+  @doc """
+  Propagate LLM provider selection decision to mycelial network.
+
+  Broadcasts routing decision for learning propagation and optimization.
+
+  ## Parameters
+  - `selection_metadata` - Provider selection metadata with keys:
+    - `:request_id` - Request identifier
+    - `:task_id` - Optional task identifier
+    - `:provider` - Selected provider atom
+    - `:strategy` - Routing strategy used
+    - `:selection_reason` - Reason for selection (`:handoff_executed`, `:sticky_lease`, etc.)
+    - `:previous_provider` - Previous provider if handoff occurred
+    - `:affinity_score` - Provider affinity score
+    - `:estimated_cost` - Estimated request cost
+    - `:timestamp` - Selection timestamp
+
+  ## Returns
+  - `:ok` - Event successfully propagated
+
+  ## Examples
+
+      MycelialCoordinator.propagate_llm_selection(%{
+        request_id: "req-123",
+        provider: :anthropic,
+        strategy: :cost_optimized,
+        selection_reason: :handoff_executed,
+        affinity_score: 0.85,
+        timestamp: DateTime.utc_now()
+      })
+      # => :ok
+  """
+  @spec propagate_llm_selection(map()) :: :ok
+  def propagate_llm_selection(selection_metadata) when is_map(selection_metadata) do
+    Signals.emit(:llm_provider_selected, :moderate, selection_metadata)
+
+    emit_telemetry(
+      [:llm, :provider, :selected],
+      %{count: 1},
+      %{
+        provider: Map.get(selection_metadata, :provider),
+        strategy: Map.get(selection_metadata, :strategy),
+        reason: Map.get(selection_metadata, :selection_reason)
+      }
+    )
+
+    :ok
+  end
+
+  @doc """
+  Propagate LLM response completion to mycelial network.
+
+  Broadcasts performance metrics for aggregate analysis and optimization.
+
+  ## Parameters
+  - `response_metadata` - Response metadata with keys:
+    - `:request_id` - Request identifier
+    - `:task_id` - Optional task identifier
+    - `:provider` - Provider atom
+    - `:success` - Boolean indicating success/failure
+    - `:performance` - Performance metrics map:
+      - `:latency_ms` - Request latency in milliseconds
+      - `:tokens_input` - Input token count
+      - `:tokens_output` - Output token count
+      - `:actual_cost` - Actual cost in USD
+      - `:throughput_tokens_per_sec` - Throughput rate
+    - `:quality` - Optional quality metrics
+    - `:timestamp` - Response timestamp
+
+  ## Returns
+  - `:ok` - Event successfully propagated
+
+  ## Examples
+
+      MycelialCoordinator.propagate_llm_response(%{
+        request_id: "req-123",
+        provider: :anthropic,
+        success: true,
+        performance: %{
+          latency_ms: 1234,
+          tokens_input: 1500,
+          tokens_output: 800,
+          actual_cost: 0.023
+        },
+        timestamp: DateTime.utc_now()
+      })
+      # => :ok
+  """
+  @spec propagate_llm_response(map()) :: :ok
+  def propagate_llm_response(response_metadata) when is_map(response_metadata) do
+    priority = if Map.get(response_metadata, :success, false), do: :moderate, else: :strong
+
+    Signals.emit(:llm_response_received, priority, response_metadata)
+
+    emit_telemetry(
+      [:llm, :response, :received],
+      %{
+        latency_ms: get_in(response_metadata, [:performance, :latency_ms]) || 0,
+        tokens_total:
+          (get_in(response_metadata, [:performance, :tokens_input]) || 0) +
+            (get_in(response_metadata, [:performance, :tokens_output]) || 0)
+      },
+      %{
+        request_id: Map.get(response_metadata, :request_id),
+        provider: Map.get(response_metadata, :provider),
+        success: Map.get(response_metadata, :success, false)
+      }
+    )
+
+    :ok
+  end
+
+  @doc """
+  Propagate learned LLM routing pattern to mycelial network.
+
+  Broadcasts learned optimization patterns for network-wide intelligence.
+
+  ## Parameters
+  - `learning_metadata` - Learned pattern metadata with keys:
+    - `:pattern_type` - Type of pattern learned
+    - `:learning` - Learning data map:
+      - `:complexity` - Request complexity level
+      - `:optimal_provider` - Identified optimal provider
+      - `:confidence` - Confidence score (0.0-1.0)
+      - `:sample_size` - Number of samples analyzed
+      - `:avg_latency_ms` - Average latency
+      - `:avg_cost` - Average cost
+      - `:success_rate` - Success rate (0.0-1.0)
+    - `:timestamp` - Learning timestamp
+
+  ## Returns
+  - `:ok` - Event successfully propagated
+
+  ## Examples
+
+      MycelialCoordinator.propagate_llm_learning(%{
+        pattern_type: :optimal_provider_for_complexity,
+        learning: %{
+          complexity: :moderate,
+          optimal_provider: :anthropic,
+          confidence: 0.92,
+          sample_size: 150
+        },
+        timestamp: DateTime.utc_now()
+      })
+      # => :ok
+  """
+  @spec propagate_llm_learning(map()) :: :ok
+  def propagate_llm_learning(learning_metadata) when is_map(learning_metadata) do
+    Signals.emit(:llm_learning_extracted, :moderate, learning_metadata)
+
+    emit_telemetry(
+      [:llm, :learning, :extracted],
+      %{confidence: get_in(learning_metadata, [:learning, :confidence]) || 0.0},
+      %{
+        pattern_type: Map.get(learning_metadata, :pattern_type),
+        sample_size: get_in(learning_metadata, [:learning, :sample_size]) || 0
+      }
+    )
+
+    :ok
+  end
+
+  @doc """
+  Propagate LLM failure to mycelial network for rapid circuit breaker coordination.
+
+  Broadcasts critical failure events for network-wide circuit breaker synchronization.
+
+  ## Parameters
+  - `failure_metadata` - Failure metadata with keys:
+    - `:request_id` - Request identifier (may be nil)
+    - `:task_id` - Optional task identifier
+    - `:provider` - Provider atom that failed
+    - `:error_type` - Error type (`:circuit_breaker_open`, `:timeout`, `:api_error`, `:rate_limit`)
+    - `:error_message` - Human-readable error message
+    - `:failure_count` - Number of consecutive failures
+    - `:latency_ms` - Request latency (including timeout duration)
+    - `:circuit_breaker_status` - Circuit breaker status (`:open`, `:half_open`, `:closed`)
+    - `:timestamp` - Failure timestamp
+
+  ## Returns
+  - `:ok` - Event successfully propagated
+
+  ## Examples
+
+      MycelialCoordinator.propagate_llm_failure(%{
+        request_id: "req-123",
+        provider: :openai,
+        error_type: :circuit_breaker_open,
+        error_message: "Circuit breaker open after 5 consecutive failures",
+        failure_count: 5,
+        circuit_breaker_status: :open,
+        timestamp: DateTime.utc_now()
+      })
+      # => :ok
+  """
+  @spec propagate_llm_failure(map()) :: :ok
+  def propagate_llm_failure(failure_metadata) when is_map(failure_metadata) do
+    Signals.emit(:llm_failure, :critical, failure_metadata)
+
+    emit_telemetry(
+      [:llm, :failure],
+      %{failure_count: Map.get(failure_metadata, :failure_count, 1)},
+      %{
+        request_id: Map.get(failure_metadata, :request_id),
+        provider: Map.get(failure_metadata, :provider),
+        error_type: Map.get(failure_metadata, :error_type)
+      }
+    )
+
+    Logger.error(
+      "[MycelialCoordinator] LLM failure propagated",
+      provider: Map.get(failure_metadata, :provider),
+      error_type: Map.get(failure_metadata, :error_type),
+      failure_count: Map.get(failure_metadata, :failure_count, 1)
     )
 
     :ok

@@ -205,30 +205,32 @@ defmodule Prismatic.OsintMvp do
       priority: Map.get(target.context || %{}, :priority, :normal)
     }
 
-    with {:ok, investigation_case} <- Case.create_case(case_params) do
-      # Start investigation in background
-      Task.start(fn ->
-        result = execute_investigation_pipeline(target, full_config)
+    case Case.create_case(case_params) do
+      {:ok, investigation_case} ->
+        # Start investigation in background
+        Task.start(fn ->
+          result = execute_investigation_pipeline(target, full_config)
 
-        # Update case with results
-        Case.update_case_results(investigation_case.id, result)
+          # Update case with results
+          Case.update_case_results(investigation_case.id, result)
 
-        # Send callback if provided
-        if callback_pid do
-          send(callback_pid, {:investigation_complete, investigation_case.id, result})
-        end
+          # Send callback if provided
+          if callback_pid do
+            send(callback_pid, {:investigation_complete, investigation_case.id, result})
+          end
 
-        # Emit telemetry event
-        Prismatic.Telemetry.execute(
-          [:osint_mvp, :investigation, :completed],
-          %{case_id: investigation_case.id, status: elem(result, 0)},
-          %{target_type: target.type}
-        )
-      end)
+          # Emit telemetry event
+          Prismatic.Telemetry.execute(
+            [:osint_mvp, :investigation, :completed],
+            %{case_id: investigation_case.id, status: elem(result, 0)},
+            %{target_type: target.type}
+          )
+        end)
 
-      {:ok, investigation_case.id}
-    else
-      {:error, reason} -> {:error, reason}
+        {:ok, investigation_case.id}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -256,17 +258,19 @@ defmodule Prismatic.OsintMvp do
   """
   @spec health_check() :: {:ok, map()} | {:error, term()}
   def health_check do
-    with {:ok, status, report} <- ProductionHardening.system_health() do
-      enhanced_report = Map.merge(report, %{
-        mvp_version: @version,
-        protocol_version: @protocol_version,
-        components_status: check_components_health(),
-        last_check: DateTime.utc_now()
-      })
+    case ProductionHardening.system_health() do
+      {:ok, _status, report} ->
+        enhanced_report = Map.merge(report, %{
+          mvp_version: @version,
+          protocol_version: @protocol_version,
+          components_status: check_components_health(),
+          last_check: DateTime.utc_now()
+        })
 
-      {:ok, enhanced_report}
-    else
-      {:error, reason} -> {:error, reason}
+        {:ok, enhanced_report}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 

@@ -86,7 +86,16 @@ defmodule PrismaticCrawler.LLMValidator do
 
   require Logger
 
-  alias PrismaticWeb.LLM.Providers.AnthropicAdapter
+  # Conditional compilation: Use AnthropicAdapter if available, otherwise stub
+  if Code.ensure_loaded?(PrismaticWeb.LLM.Providers.AnthropicAdapter) do
+    alias PrismaticWeb.LLM.Providers.AnthropicAdapter
+  else
+    # Stub module when prismatic_web is not available
+    defmodule AnthropicAdapter do
+      @moduledoc false
+      def chat(_messages, _opts), do: {:error, :not_available}
+    end
+  end
 
   @type validation_result :: %{
           validated_data: map(),
@@ -236,7 +245,7 @@ defmodule PrismaticCrawler.LLMValidator do
 
   # Call LLM for validation and enrichment
   defp call_llm_for_validation(data, schema, completeness_report, opts) do
-    timeout = Keyword.get(opts, :timeout, 30_000)
+    _timeout = Keyword.get(opts, :timeout, 30_000)
     confidence_threshold = Keyword.get(opts, :confidence_threshold, 0.7)
 
     # Build validation prompt
