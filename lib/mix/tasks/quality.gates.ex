@@ -839,7 +839,8 @@ defmodule Mix.Tasks.Quality.Gates do
   defp calculate_quality_score(results) do
     # Base score: 100
     # Deductions:
-    # - Critical violations (memory_safety, compilation, dialyzer, typespec_coverage, lean4_adapter, ir_linting): -20 each
+    # - Critical violations (memory_safety, compilation, dialyzer,
+    #   typespec_coverage, lean4_adapter, ir_linting): -20 each
     # - High violations (timing_patterns, credo): -10 each
     # - Medium violations (todo_triage, formatting): -5 each
     # - Low violations (tests): -3
@@ -875,7 +876,8 @@ defmodule Mix.Tasks.Quality.Gates do
           {:formatting, :fail} -> acc + 5
           # Low violations
           {:tests, :fail} -> acc + 3
-          # Warnings (including Dialyzer timeouts, low typespec coverage, lean4_adapter warnings, and ir_linting warnings)
+          # Warnings (including Dialyzer timeouts, low typespec coverage,
+          # lean4_adapter warnings, and ir_linting warnings)
           {_, :warning} -> acc + 2
           # Pass, track, or skipped (including disabled guard_functions)
           _ -> acc
