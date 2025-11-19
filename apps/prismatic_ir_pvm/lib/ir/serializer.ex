@@ -541,7 +541,7 @@ defmodule IR.Serializer do
       if atom in valid_atoms do
         atom
       else
-        raise ArgumentError, "Invalid atom: #{value}"
+        reraise ArgumentError, [message: "Invalid atom: #{value}"], __STACKTRACE__
       end
   end
 

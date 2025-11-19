@@ -215,4 +215,3 @@ defmodule Prismatic.Deployment do
     end
   end
 end
-
