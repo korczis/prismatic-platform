@@ -178,3 +178,178 @@ specialists = [
 enabled = true
 command_file = ".claude/commands/adr.md"
 integration = "unified-orchestrator"
+
+# Compression Integration (Context Management)
+[tools.compression]
+name = "Document Compression"
+version = "1.0.0"
+description = "Multi-level document compression with guaranteed information retention"
+category = "documentation"
+enabled = true
+
+# Compression Capabilities
+capabilities = [
+  "compress.light",      # 2:1 compression ratio, ~95% retention
+  "compress.medium",     # 5:1 compression ratio, ~90% retention
+  "compress.heavy",      # 10:1 compression ratio, ~85% retention
+  "compress.extreme",    # 20:1 compression ratio, ~80% retention
+  "compress.batch",      # Batch compression with parallel processing
+  "compress.estimate",   # Pre-compression size and retention estimation
+  "compress.self"        # Self-referential compression (dogfooding)
+]
+
+# Compression Quality Gates
+[tools.compression.quality]
+enabled = true
+minimum_retention = 80.0              # Minimum information retention percentage
+max_processing_time_ms = 500          # Maximum processing time for 50KB documents
+compression_ratio_tolerance = 10.0    # Acceptable deviation from target ratio (%)
+enforce_validation = true             # Fail if quality gates not met
+
+# Compression Storage Configuration
+[tools.compression.storage]
+output_path = ".claude/compressed/"   # Default output location
+preserve_metadata = true              # Include compression metadata
+track_history = true                  # Track compression history
+
+# Compression Performance
+[tools.compression.performance]
+parallel_batch = true                 # Enable parallel batch processing
+max_concurrency = 4                   # Maximum parallel compression tasks
+streaming_threshold_mb = 10           # Use streaming for files >10MB
+
+# Compression Levels Configuration
+[tools.compression.levels]
+light = { ratio = 2.0, retention = 95.0, speed = "fast" }
+medium = { ratio = 5.0, retention = 90.0, speed = "moderate" }
+heavy = { ratio = 10.0, retention = 85.0, speed = "moderate" }
+extreme = { ratio = 20.0, retention = 80.0, speed = "slow" }
+
+# Compression CLI Integration
+[tools.compression.cli]
+tasks = [
+  "mix compress",
+  "mix compress.batch",
+  "mix compress.estimate",
+  "mix compress.validate"
+]
+
+# Compression Agents
+[tools.compression.agents]
+specialists = [
+  "compressor.agent.md"
+]
+
+# Compression Slash Command
+[tools.compression.commands]
+enabled = true
+command_file = ".aiad/commands/compress.cmd.md"
+integration = "unified-orchestrator"
+self_referential = true
+
+# IR/PVM Integration (Information Retrieval/Platform Virtual Machine)
+[tools.ir_pvm]
+name = "IR/PVM Engine"
+version = "1.0.0"
+description = "Information Retrieval and Platform Virtual Machine for DAG-based workflow execution with LLM integration"
+category = "execution"
+enabled = true
+
+# IR/PVM Core Capabilities
+capabilities = [
+  "ir.generate",         # Generate IR from natural language descriptions
+  "ir.validate",         # Validate IR syntax, semantics, and optimization
+  "ir.lint",             # Advanced linting with performance suggestions
+  "pvm.compile",         # Compile IR to PVM bytecode with optimization
+  "pvm.execute",         # Execute PVM programs with fault tolerance
+  "pvm.trace",           # Real-time execution tracing and debugging
+  "ir.benchmark",        # Performance benchmarking and profiling
+  "mycelium.orchestrate" # Multi-agent workflow orchestration
+]
+
+# IR/PVM Performance Configuration
+[tools.ir_pvm.performance]
+enabled = true
+instruction_dispatch_optimization = true    # Enable optimized dispatch table
+fault_classification_cache = true           # Pre-compile fault patterns
+custom_json_encoder = true                  # Use optimized serialization
+single_pass_validation = true               # Combine validation passes
+parallel_execution_threshold = 10           # Enable parallel execution for 10+ instructions
+
+# IR/PVM Quality Gates
+[tools.ir_pvm.quality]
+enabled = true
+enforce_dag_validation = true               # Ensure DAG properties (no cycles)
+require_type_safety = true                  # Enforce type checking on all operations
+memory_safety_checks = true                 # Prevent memory leaks and unsafe operations
+performance_benchmarks = true               # Fail if performance regression detected
+test_coverage_minimum = 90.0                # Minimum test coverage percentage
+
+# IR/PVM Storage Configuration
+[tools.ir_pvm.storage]
+compiled_cache_enabled = true               # Cache compiled PVM programs
+cache_ttl_hours = 24                        # Cache time-to-live
+persistence_adapter = "ETS"                 # Primary storage adapter
+blackboard_integration = true               # Enable MCP blackboard coordination
+
+# IR/PVM LLM Integration
+[tools.ir_pvm.llm]
+enabled = true
+providers = ["claude", "gpt4", "ollama", "lm_studio"]
+default_provider = "claude"
+generation_timeout_ms = 30000               # 30 second timeout for IR generation
+validation_enabled = true                   # Validate LLM-generated IR
+optimization_level = "aggressive"           # IR optimization level
+
+# IR/PVM CLI Integration
+[tools.ir_pvm.cli]
+tasks = [
+  "mix ir.generate",
+  "mix ir.validate",
+  "mix ir.lint",
+  "mix pvm.compile",
+  "mix pvm.execute",
+  "mix pvm.trace",
+  "mix ir.benchmark"
+]
+
+# IR/PVM Agents
+[tools.ir_pvm.agents]
+specialists = [
+  "ir-generator.agent.md",
+  "ir-validator.agent.md",
+  "ir-linter.agent.md",
+  "pvm-compiler.agent.md",
+  "pvm-executor.agent.md",
+  "pvm-tracer.agent.md",
+  "ir-pvm-profiler.agent.md"
+]
+
+# IR/PVM Slash Commands
+[tools.ir_pvm.commands]
+enabled = true
+commands = [
+  "ir-generate.cmd.md",
+  "ir-validate.cmd.md",
+  "ir-lint.cmd.md",
+  "pvm-compile.cmd.md",
+  "pvm-execute.cmd.md",
+  "pvm-trace.cmd.md",
+  "ir-benchmark.cmd.md",
+  "ir-examples.cmd.md"
+]
+integration = "unified-orchestrator"
+
+# IR/PVM Mycelium Integration
+[tools.ir_pvm.mycelium]
+enabled = true
+orchestration_patterns = [
+  "sequential_execution",
+  "parallel_execution",
+  "conditional_branching",
+  "loop_execution",
+  "error_recovery"
+]
+agent_coordination = true                    # Enable multi-agent coordination
+blackboard_state_sharing = true             # Share execution state via MCP blackboard
+distributed_execution = false               # Disabled for v1.0, planned for v2.0

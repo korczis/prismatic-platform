@@ -849,7 +849,7 @@ defmodule Prismatic.SignalBlackboardTest do
       # Clear specific memory
       :ok = SignalBlackboard.clear_memory(key1)
 
-      assert length(SignalBlackboard.query_signals(key1)) == 0
+      assert Enum.empty?(SignalBlackboard.query_signals(key1))
       assert length(SignalBlackboard.query_signals(key2)) == 1
 
       # Clear all memory
@@ -1012,7 +1012,7 @@ defmodule Prismatic.SignalBlackboardTest do
         :ok ->
           # If successful, invalid signal should be filtered out
           signals = SignalBlackboard.query_signals(memory_key)
-          assert length(signals) == 0
+          assert Enum.empty?(signals)
 
         {:error, _reason} ->
           # If error returned, that's also acceptable
