@@ -1,4 +1,4 @@
-defmodule LLM.IRGeneratorTestTest
+defmodule LLM.IRGeneratorTestTest do
   use ExUnit.Case, async: true
 
   alias IR.Validator

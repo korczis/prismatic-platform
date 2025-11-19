@@ -366,7 +366,12 @@ defmodule IR.SerializerBench do
 
     test "benchmark: deserialization throughput" do
       cases = for _ <- 1..100, do: generate_case(5)
-      jsons = Enum.map(cases, fn case -> {:ok, json} = Serializer.to_json(case); json end)
+
+      jsons =
+        Enum.map(cases, fn case ->
+          {:ok, json} = Serializer.to_json(case)
+          json
+        end)
 
       {time_us, _} =
         :timer.tc(fn ->

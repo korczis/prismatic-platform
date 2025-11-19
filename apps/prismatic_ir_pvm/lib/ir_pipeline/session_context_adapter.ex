@@ -304,8 +304,16 @@ defmodule IRPipeline.SessionContextAdapter do
       audit_trail: runtime_state[:audit_trail] || runtime_state["audit_trail"] || [],
       errors: runtime_state[:errors] || runtime_state["errors"] || [],
       metadata: ir_context.metadata || %{},
-      started_at: parse_datetime(get_in(ir_context, [:metadata, :started_at]) || get_in(ir_context, [:metadata, "started_at"])),
-      completed_at: parse_datetime(get_in(ir_context, [:metadata, :completed_at]) || get_in(ir_context, [:metadata, "completed_at"])),
+      started_at:
+        parse_datetime(
+          get_in(ir_context, [:metadata, :started_at]) ||
+            get_in(ir_context, [:metadata, "started_at"])
+        ),
+      completed_at:
+        parse_datetime(
+          get_in(ir_context, [:metadata, :completed_at]) ||
+            get_in(ir_context, [:metadata, "completed_at"])
+        ),
       status: parse_status(runtime_state[:status] || runtime_state["status"])
     }
 

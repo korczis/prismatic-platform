@@ -135,6 +135,25 @@ defmodule PVM.Runtime do
   end
 
   @doc """
+  Optimized register retrieval for high-performance scenarios.
+  """
+  @spec get_register_optimized(t(), String.t()) :: {:ok, term()} | {:error, :not_found}
+  def get_register_optimized(%__MODULE__{registers: registers}, register_name) do
+    case Map.fetch(registers, register_name) do
+      {:ok, value} -> {:ok, value}
+      :error -> {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Optimized register update for high-performance scenarios.
+  """
+  @spec set_register_optimized(t(), String.t(), term()) :: t()
+  def set_register_optimized(%__MODULE__{} = runtime, register_name, value) do
+    %{runtime | registers: Map.put(runtime.registers, register_name, value)}
+  end
+
+  @doc """
   Increments instruction pointer.
   """
   @spec advance_pointer(t()) :: t()

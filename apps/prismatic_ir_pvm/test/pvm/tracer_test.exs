@@ -431,7 +431,13 @@ defmodule PVM.TracerTest do
       completed_at: DateTime.utc_now(),
       steps: steps,
       final_registers: %{},
-      metadata: %{total_steps: length(steps), status: :completed, errors: [], degraded_instructions: [], skipped_instructions: []}
+      metadata: %{
+        total_steps: length(steps),
+        status: :completed,
+        errors: [],
+        degraded_instructions: [],
+        skipped_instructions: []
+      }
     }
   end
 end
