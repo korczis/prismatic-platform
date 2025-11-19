@@ -358,22 +358,22 @@ defmodule PrismaticTest.MeilisearchHelpers do
     # if filterable = Keyword.get(opts, :filterable_attributes) do
     #       update_settings(client, "#{base_url}/settings/filterable-attributes", filterable)
     #     end
-    # 
+    #
     #     # Set sortable attributes
     #     if sortable = Keyword.get(opts, :sortable_attributes) do
     #       update_settings(client, "#{base_url}/settings/sortable-attributes", sortable)
     #     end
-    # 
+    #
     #     # Set searchable attributes
     #     if searchable = Keyword.get(opts, :searchable_attributes) do
     #       update_settings(client, "#{base_url}/settings/searchable-attributes", searchable)
     #     end
-    # 
+    #
     #     # Wait for settings to be applied
     #     Process.sleep(500)
     #     :ok
     #   end
-    # 
+    #
     #   defp update_settings(client, url, value) do
     #     request_opts = [
     #       method: :put,
@@ -392,14 +392,14 @@ defmodule PrismaticTest.MeilisearchHelpers do
     {:ok, :not_implemented}
     #
     #     url = "#{client.base_url}/indexes/#{config.index_name}/documents"
-    # 
+    #
     #     request_opts = [
     #       method: :delete,
     #       url: url,
     #       headers: client.headers,
     #       receive_timeout: client.timeout
     #     ]
-    # 
+    #
     #     case Req.request(request_opts) do
     #       {:ok, %{status: status}} when status in [200, 202, 204] ->
     #         :ok
@@ -413,18 +413,18 @@ defmodule PrismaticTest.MeilisearchHelpers do
   #
   #   defp delete_index(%PrismaticStorageMeilisearch{client: client, config: config}) do
   #     url = "#{client.base_url}/indexes/#{config.index_name}"
-  # 
+  #
   #     request_opts = [
   #       method: :delete,
   #       url: url,
   #       headers: client.headers,
   #       receive_timeout: client.timeout
   #     ]
-  # 
+  #
   #     case Req.request(request_opts) do
   #       {:ok, %{status: status}} when status in [200, 202, 204] ->
   #         :ok
-  # 
+  #
   #       _ ->
   #         :ok
   #     end
