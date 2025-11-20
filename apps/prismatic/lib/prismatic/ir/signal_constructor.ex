@@ -246,7 +246,7 @@ defmodule Prismatic.IR.SignalConstructor do
 
   """
   @spec construct_from_context(SessionContext.t()) :: {:ok, ir_graph()} | {:error, term()}
-  def construct_from_context(%SessionContext{} = ctx) do
+  def construct_from_context(ctx) when is_map(ctx) do
     signals = DetectionBridge.get_signals(ctx)
 
     if Enum.empty?(signals) do
@@ -281,7 +281,7 @@ defmodule Prismatic.IR.SignalConstructor do
 
   """
   @spec construct_from_context(SessionContext.t(), map()) :: {:ok, ir_graph()} | {:error, term()}
-  def construct_from_context(%SessionContext{} = ctx, filters) when is_map(filters) do
+  def construct_from_context(ctx, filters) when is_map(filters) do
     signals = DetectionBridge.filter_signals(ctx, filters)
 
     if Enum.empty?(signals) do

@@ -172,7 +172,7 @@ defmodule Prismatic.Intelligence.PatternExtractor do
   """
   @spec extract_investigation_workflow(SessionContext.t(), keyword()) ::
           {:ok, map()} | {:error, term()}
-  def extract_investigation_workflow(%SessionContext{} = session_ctx, opts \\ []) do
+  def extract_investigation_workflow(session_ctx, opts \\ []) do
     include_timing = Keyword.get(opts, :include_timing, true)
     include_sources = Keyword.get(opts, :include_sources, true)
 
@@ -398,7 +398,7 @@ defmodule Prismatic.Intelligence.PatternExtractor do
   defp normalize_session_inputs(inputs) do
     normalized =
       Enum.flat_map(inputs, fn
-        %SessionContext{} = ctx -> [ctx]
+        ctx -> [ctx]
         path when is_binary(path) -> load_session_from_file(path)
       end)
 
@@ -501,7 +501,7 @@ defmodule Prismatic.Intelligence.PatternExtractor do
   ## ============================================================================
 
   @spec extract_entities_from_investigation(SessionContext.t()) :: [map()]
-  defp extract_entities_from_investigation(%SessionContext{} = ctx) do
+  defp extract_entities_from_investigation(ctx) do
     # Extract primary entity (investigation target)
     primary_entity = %{
       id: "#{ctx.investigation_type}:#{ctx.identifier}",
@@ -841,7 +841,7 @@ defmodule Prismatic.Intelligence.PatternExtractor do
   ## ============================================================================
 
   @spec extract_execution_phases(SessionContext.t()) :: [String.t()]
-  defp extract_execution_phases(%SessionContext{} = ctx) do
+  defp extract_execution_phases(ctx) do
     # Extract phases from pipeline_state or infer from progress
     pipeline_phases = get_in(ctx.pipeline_state, ["phases"]) || []
 
@@ -860,7 +860,7 @@ defmodule Prismatic.Intelligence.PatternExtractor do
   end
 
   @spec extract_sources_from_artifacts(SessionContext.t()) :: [String.t()]
-  defp extract_sources_from_artifacts(%SessionContext{} = ctx) do
+  defp extract_sources_from_artifacts(ctx) do
     ctx.detection_state
     |> Map.get("artifacts", [])
     |> Enum.map(fn artifact -> Map.get(artifact, "source") end)
@@ -876,7 +876,7 @@ defmodule Prismatic.Intelligence.PatternExtractor do
   end
 
   @spec extract_source_order(SessionContext.t()) :: [{String.t(), non_neg_integer()}]
-  defp extract_source_order(%SessionContext{} = ctx) do
+  defp extract_source_order(ctx) do
     ctx.detection_state
     |> Map.get("artifacts", [])
     |> Enum.with_index()

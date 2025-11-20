@@ -290,9 +290,9 @@ defmodule Prismatic.OSINT.Orchestrator do
   end
 
   @spec get_signals_from_context(SessionContext.t()) :: [map()]
-  defp get_signals_from_context(%SessionContext{detection_state: nil}), do: []
+  defp get_signals_from_context(%{detection_state: nil}), do: []
 
-  defp get_signals_from_context(%SessionContext{detection_state: state}) do
+  defp get_signals_from_context(%{detection_state: state}) do
     Map.get(state, "signals", [])
   end
 

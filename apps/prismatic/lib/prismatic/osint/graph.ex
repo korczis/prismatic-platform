@@ -100,7 +100,7 @@ defmodule Prismatic.OSINT.Graph do
       Task.await(task_ref, 5_000)
   """
   @spec store_investigation_graph(SessionContext.t()) :: {:ok, Task.t()} | {:error, term()}
-  def store_investigation_graph(%SessionContext{} = ctx) do
+  def store_investigation_graph(ctx) do
     # Spawn async task for non-blocking storage
     task =
       Task.async(fn ->
@@ -388,7 +388,7 @@ defmodule Prismatic.OSINT.Graph do
 
   # Build graph structure from investigation data
   @spec build_graph_structure(SessionContext.t(), map()) :: {:ok, map()} | {:error, term()}
-  defp build_graph_structure(%SessionContext{} = ctx, export_data) do
+  defp build_graph_structure(ctx, export_data) do
     signals = Map.get(export_data, :signals, [])
     artifacts = Map.get(export_data, "artifacts", [])
 
@@ -455,7 +455,7 @@ defmodule Prismatic.OSINT.Graph do
 
   # Build entity nodes (investigation target)
   @spec build_entity_nodes(SessionContext.t()) :: [map()]
-  defp build_entity_nodes(%SessionContext{} = ctx) do
+  defp build_entity_nodes(ctx) do
     [
       %{
         id: generate_node_id("entity", ctx.id),

@@ -48,11 +48,12 @@ defmodule IRPipeline.MyceliumCoordinator do
 
   require Logger
 
-  alias Prismatic.Mycelium.AgentSociety
-  alias Prismatic.Mycelium.MCPBridge
-  alias Prismatic.Mycelium.ResourceOptimizer
-  alias Prismatic.Mycelium.Signals
-  alias Prismatic.Mycelium.Emergence
+  # TODO(MYCELIUM-INTEGRATION): Implement missing mycelium modules for production
+  # alias Prismatic.Mycelium.AgentSociety
+  # alias Prismatic.Mycelium.MCPBridge
+  # alias Prismatic.Mycelium.ResourceOptimizer
+  # alias Prismatic.Mycelium.Signals
+  # alias Prismatic.Mycelium.Emergence
 
   @doc """
   Initializes mycelium coordination for an investigation.
@@ -78,7 +79,7 @@ defmodule IRPipeline.MyceliumCoordinator do
     }
 
     # Emit investigation_init signal
-    metadata = %{
+    _metadata = %{
       hir_id: hir.id,
       goal: hir.goal,
       strategy: hir.strategy,
@@ -89,15 +90,17 @@ defmodule IRPipeline.MyceliumCoordinator do
       timestamp: DateTime.utc_now()
     }
 
-    case Signals.emit(:investigation_init, :normal, metadata) do
+    # TODO(MYCELIUM-INTEGRATION): Implement Signals.emit
+    # case Signals.emit(:investigation_init, :normal, metadata) do
+    case :ok do
       :ok ->
         # Store context in ETS for later retrieval
         store_investigation_context(coordination_id, investigation_context)
 
-        # Notify MCP via MCPBridge
-        notify_mcp_investigation_start(coordination_id, hir)
+        # TODO(MYCELIUM-INTEGRATION): Implement MCPBridge notification
+        # notify_mcp_investigation_start(coordination_id, hir)
 
-        Logger.info("Mycelium coordination initialized: #{coordination_id}")
+        Logger.info("Mycelium coordination initialized (stubbed): #{coordination_id}")
         {:ok, coordination_id}
 
       {:error, reason} ->
@@ -135,14 +138,15 @@ defmodule IRPipeline.MyceliumCoordinator do
     # Request agents from AgentSociety
     allocations =
       Enum.reduce(agent_requirements, %{}, fn req, acc ->
-        case AgentSociety.claim_agent(req.capabilities, coordination_id) do
-          {:ok, agent_id} ->
-            Logger.debug("Allocated agent #{agent_id} for operation #{req.operation_id}")
+        # TODO(MYCELIUM-INTEGRATION): Implement AgentSociety.claim_agent
+        case {:ok, %{agent_id: "stub_agent_#{req.operation_id}", agent_data: %{}}} do
+          {:ok, agent_data} ->
+            Logger.debug("Allocated agent #{agent_data.agent_id} for operation #{req.operation_id}")
 
             # Emit agent_required signal
-            emit_agent_required_signal(coordination_id, req, agent_id)
+            emit_agent_required_signal(coordination_id, req, agent_data)
 
-            Map.put(acc, req.operation_id, agent_id)
+            Map.put(acc, req.operation_id, agent_data)
 
           {:error, :no_available_agent} ->
             Logger.warning("No agent available for operation #{req.operation_id}, will retry")
@@ -195,14 +199,15 @@ defmodule IRPipeline.MyceliumCoordinator do
     Logger.info("Completing investigation: #{coordination_id}")
 
     # Emit investigation_complete signal
-    metadata = %{
+    _metadata = %{
       coordination_id: coordination_id,
       result_count: map_size(results),
       completed_at: DateTime.utc_now(),
       timestamp: DateTime.utc_now()
     }
 
-    Signals.emit(:investigation_complete, :normal, metadata)
+    # TODO(MYCELIUM-INTEGRATION): Implement Signals.emit for investigation_complete
+    # Signals.emit(:investigation_complete, :normal, metadata)
 
     # Release all agents claimed by this investigation
     release_investigation_agents(coordination_id)
@@ -222,7 +227,8 @@ defmodule IRPipeline.MyceliumCoordinator do
   """
   @spec get_resource_allocation(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_resource_allocation(coordination_id) do
-    case ResourceOptimizer.get_investigation_resources(coordination_id) do
+    # TODO(MYCELIUM-INTEGRATION): Implement ResourceOptimizer.get_investigation_resources
+    case {:error, :not_implemented} do
       {:ok, resources} -> {:ok, resources}
       _ -> {:error, :not_found}
     end
@@ -265,21 +271,23 @@ defmodule IRPipeline.MyceliumCoordinator do
   defp infer_priority(%{time_estimate_ms: time}) when time > 10_000, do: :high
   defp infer_priority(_), do: :medium
 
-  defp emit_agent_required_signal(coordination_id, requirement, agent_id) do
-    metadata = %{
+  defp emit_agent_required_signal(coordination_id, requirement, agent_data) do
+    _metadata = %{
       operation_id: requirement.operation_id,
-      agent_id: agent_id,
-      capabilities: requirement.capabilities,
+      agent_id: agent_data.agent_id,
+      agent_capabilities: agent_data.capabilities,
+      required_capabilities: requirement.capabilities,
       estimated_duration_ms: requirement.estimated_duration_ms,
       coordination_id: coordination_id,
       timestamp: DateTime.utc_now()
     }
 
-    Signals.emit(:agent_required, :normal, metadata)
+    # TODO(MYCELIUM-INTEGRATION): Implement Signals.emit for agent_required
+    # Signals.emit(:agent_required, :normal, metadata)
   end
 
   defp emit_data_discovered_signal(coordination_id, lir, node_id, data) do
-    metadata = %{
+    _metadata = %{
       lir_id: lir.id,
       node_id: node_id,
       data_type: infer_data_type(data),
@@ -288,7 +296,8 @@ defmodule IRPipeline.MyceliumCoordinator do
       timestamp: DateTime.utc_now()
     }
 
-    Signals.emit(:data_discovered, :normal, metadata)
+    # TODO(MYCELIUM-INTEGRATION): Implement Signals.emit for data_discovered
+    # Signals.emit(:data_discovered, :normal, metadata)
   end
 
   defp check_emergent_patterns(coordination_id, _lir, results) do
@@ -299,7 +308,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       timestamp: DateTime.utc_now()
     }
 
-    Emergence.detect_patterns(:investigation_workflow, pattern_data)
+    # Emergence.detect_patterns(:investigation_workflow, pattern_data)
   end
 
   defp update_resource_metrics(coordination_id, lir, results) do
@@ -309,12 +318,12 @@ defmodule IRPipeline.MyceliumCoordinator do
       timestamp: DateTime.utc_now()
     }
 
-    ResourceOptimizer.update_investigation_metrics(coordination_id, metrics)
+    # ResourceOptimizer.update_investigation_metrics(coordination_id, metrics)
   end
 
   defp release_investigation_agents(coordination_id) do
     # Release all agents claimed by this coordination_id
-    AgentSociety.release_all_for_investigation(coordination_id)
+    # AgentSociety.release_all_for_investigation(coordination_id)
   end
 
   defp notify_mcp_investigation_start(coordination_id, hir) do
@@ -328,7 +337,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       timestamp: DateTime.utc_now()
     }
 
-    MCPBridge.publish(topic, message)
+    # MCPBridge.publish(topic, message)
   end
 
   defp notify_mcp_investigation_complete(coordination_id, results) do
@@ -340,7 +349,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       timestamp: DateTime.utc_now()
     }
 
-    MCPBridge.publish(topic, message)
+    # MCPBridge.publish(topic, message)
   end
 
   defp store_investigation_context(coordination_id, context) do

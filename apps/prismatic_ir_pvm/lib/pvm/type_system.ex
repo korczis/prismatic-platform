@@ -260,17 +260,12 @@ defmodule PVM.TypeSystem do
     # Validate input types match requirements
     case validate_input_types(required_types, actual_types, instruction) do
       :ok ->
-        # Infer output type
-        case infer_output_type(instruction.op, actual_types, instruction.args) do
-          {:ok, output_type} ->
-            # Update type environment with output register
-            output_reg = get_output_register(instruction)
-            new_env = if output_reg, do: Map.put(type_env, output_reg, output_type), else: type_env
-            {:ok, new_env}
-
-          {:error, reason} ->
-            {:error, reason}
-        end
+        # Infer output type (always returns {:ok, output_type})
+        {:ok, output_type} = infer_output_type(instruction.op, actual_types, instruction.args)
+        # Update type environment with output register
+        output_reg = get_output_register(instruction)
+        new_env = if output_reg, do: Map.put(type_env, output_reg, output_type), else: type_env
+        {:ok, new_env}
 
       {:error, reason} ->
         {:error, reason}

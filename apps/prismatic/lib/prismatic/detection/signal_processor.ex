@@ -289,7 +289,7 @@ defmodule Prismatic.Detection.SignalProcessor do
       :ok = SignalProcessor.ingest_to_blackboard(session_context, signals)
   """
   @spec ingest_to_blackboard(SessionContext.t(), [Signal.t()]) :: :ok | {:error, term()}
-  def ingest_to_blackboard(%SessionContext{} = ctx, signals) when is_list(signals) do
+  def ingest_to_blackboard(ctx, signals) when is_list(signals) do
     memory_key = generate_blackboard_key(ctx)
 
     case SignalBlackboard.ingest_signals(ctx, memory_key) do
@@ -430,7 +430,7 @@ defmodule Prismatic.Detection.SignalProcessor do
   end
 
   @spec generate_blackboard_key(SessionContext.t()) :: String.t()
-  defp generate_blackboard_key(%SessionContext{
+  defp generate_blackboard_key(%{
          investigation_type: inv_type,
          identifier: identifier
        }) do

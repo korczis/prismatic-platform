@@ -58,7 +58,8 @@ defmodule PrismaticCzechCourts.Application do
         # Repo process exists, double-check it's actually available for queries
         try do
           # Try a simple repo query to verify it's ready
-          Prismatic.Repo.__adapter__()
+          # Use apply/3 to avoid compile-time warnings about undefined module
+          apply(Prismatic.Repo, :__adapter__, [])
           # Repo is ready!
           :ok
         rescue

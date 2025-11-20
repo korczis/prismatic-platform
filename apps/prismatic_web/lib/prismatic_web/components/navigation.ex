@@ -212,6 +212,11 @@ defmodule PrismaticWeb.Components.Navigation do
                 label: "Knowledge Graph",
                 href: "/osint/graph",
                 description: "Interactive OSINT entity visualization"
+              },
+              %{
+                label: "OSINT Analytics",
+                href: "/admin/osint-analytics",
+                description: "Real-time operational metrics dashboard"
               }
             ]}
           />

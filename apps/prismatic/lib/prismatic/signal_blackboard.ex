@@ -75,7 +75,7 @@ defmodule Prismatic.SignalBlackboard do
   """
   @spec ingest_signals(SessionContext.t(), memory_key() | nil) ::
           {:ok, map()} | {:error, term()}
-  def ingest_signals(%SessionContext{} = ctx, memory_key \\ nil) do
+  def ingest_signals(ctx, memory_key \\ nil) do
     GenServer.call(__MODULE__, {:ingest_signals, ctx, memory_key})
   end
 
@@ -395,13 +395,13 @@ defmodule Prismatic.SignalBlackboard do
   # Helper Functions
   # ============================================================================
 
-  defp generate_memory_key(%SessionContext{investigation_type: inv_type, identifier: identifier}) do
+  defp generate_memory_key(%{investigation_type: inv_type, identifier: identifier}) do
     "investigation:#{inv_type}:#{identifier}"
   end
 
-  defp extract_signals_from_context(%SessionContext{detection_state: nil}), do: []
+  defp extract_signals_from_context(%{detection_state: nil}), do: []
 
-  defp extract_signals_from_context(%SessionContext{detection_state: state}) do
+  defp extract_signals_from_context(%{detection_state: state}) do
     case Map.get(state, "signals", []) do
       signals when is_list(signals) ->
         Enum.map(signals, fn signal_map ->

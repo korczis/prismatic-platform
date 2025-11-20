@@ -82,7 +82,7 @@ defmodule Prismatic.OSINT.Fulltext do
       Task.await(task_ref, 5_000)
   """
   @spec index_investigation(SessionContext.t()) :: {:ok, Task.t()} | {:error, term()}
-  def index_investigation(%SessionContext{} = ctx) do
+  def index_investigation(ctx) do
     # Spawn async task for non-blocking indexing
     task =
       Task.async(fn ->
@@ -365,7 +365,7 @@ defmodule Prismatic.OSINT.Fulltext do
 
   # Transform SessionContext to Meilisearch document
   @spec transform_to_meilisearch_document(SessionContext.t(), map()) :: map()
-  defp transform_to_meilisearch_document(%SessionContext{} = ctx, export_data) do
+  defp transform_to_meilisearch_document(ctx, export_data) do
     signals = Map.get(export_data, :signals, [])
     artifacts = Map.get(export_data, "artifacts", [])
 

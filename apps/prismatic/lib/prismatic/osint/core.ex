@@ -208,7 +208,7 @@ defmodule Prismatic.OSINT.Core do
       }
   """
   @spec get_investigation_status(SessionContext.t()) :: map()
-  def get_investigation_status(%SessionContext{} = ctx) do
+  def get_investigation_status(ctx) do
     SessionContext.get_investigation_status(ctx)
   end
 
@@ -248,7 +248,7 @@ defmodule Prismatic.OSINT.Core do
       # }
   """
   @spec synthesize_results(SessionContext.t()) :: {:ok, map()} | {:error, term()}
-  def synthesize_results(%SessionContext{} = ctx) do
+  def synthesize_results(ctx) do
     if ctx.status in [:completed, :failed] do
       # Export investigation data
       export_data = SessionContext.export_investigation_data(ctx)
@@ -349,7 +349,7 @@ defmodule Prismatic.OSINT.Core do
   """
   @spec execute_osint_phase(SessionContext.t(), investigation_options()) ::
           {:ok, SessionContext.t()} | {:error, term()}
-  def execute_osint_phase(%SessionContext{} = ctx, opts) do
+  def execute_osint_phase(ctx, opts) do
     start_time = System.monotonic_time(:millisecond)
 
     Logger.info("[OSINT.Core] Starting OSINT collection phase", session_id: ctx.id)
@@ -404,7 +404,7 @@ defmodule Prismatic.OSINT.Core do
   """
   @spec execute_detection_phase(SessionContext.t(), investigation_options()) ::
           {:ok, SessionContext.t()} | {:error, term()}
-  def execute_detection_phase(%SessionContext{} = ctx, opts) do
+  def execute_detection_phase(ctx, opts) do
     start_time = System.monotonic_time(:millisecond)
 
     # Check if detection is enabled
@@ -467,7 +467,7 @@ defmodule Prismatic.OSINT.Core do
   """
   @spec execute_reasoning_phase(SessionContext.t(), investigation_options()) ::
           {:ok, SessionContext.t()} | {:error, term()}
-  def execute_reasoning_phase(%SessionContext{} = ctx, opts) do
+  def execute_reasoning_phase(ctx, opts) do
     start_time = System.monotonic_time(:millisecond)
 
     # Check if IR reasoning is enabled
@@ -539,7 +539,7 @@ defmodule Prismatic.OSINT.Core do
   """
   @spec complete_investigation(SessionContext.t()) ::
           {:ok, SessionContext.t()} | {:error, term()}
-  def complete_investigation(%SessionContext{} = ctx) do
+  def complete_investigation(ctx) do
     Logger.info("[OSINT.Core] Completing investigation", session_id: ctx.id)
 
     with {:ok, ctx} <- track_progress(ctx, "synthesis", 95),
@@ -574,7 +574,7 @@ defmodule Prismatic.OSINT.Core do
   - `{:error, error_map}` - Structured error with investigation state
   """
   @spec handle_investigation_error(SessionContext.t(), term()) :: {:error, map()}
-  def handle_investigation_error(%SessionContext{} = ctx, error) do
+  def handle_investigation_error(ctx, error) do
     error_message = format_error(error)
 
     Logger.error("[OSINT.Core] Investigation error",
@@ -620,7 +620,7 @@ defmodule Prismatic.OSINT.Core do
   """
   @spec track_progress(SessionContext.t(), String.t(), integer()) ::
           {:ok, SessionContext.t()} | {:error, term()}
-  def track_progress(%SessionContext{} = ctx, phase, progress_pct) do
+  def track_progress(ctx, phase, progress_pct) do
     with {:ok, updated_ctx} <- SessionContext.update_progress(ctx, progress_pct, phase),
          :ok <- MycelialCoordinator.update_progress(updated_ctx, progress_pct, phase) do
       {:ok, updated_ctx}
@@ -752,7 +752,7 @@ defmodule Prismatic.OSINT.Core do
 
   # Build detection input from SessionContext
   @spec build_detection_input(SessionContext.t()) :: map()
-  defp build_detection_input(%SessionContext{} = ctx) do
+  defp build_detection_input(ctx) do
     case ctx.investigation_type do
       :email -> %{type: :email, value: ctx.identifier}
       :url -> %{type: :url, value: ctx.identifier}
@@ -899,7 +899,7 @@ defmodule Prismatic.OSINT.Core do
 
   # Trigger async storage integration (Meilisearch + KuzuDB)
   @spec trigger_storage_integration(SessionContext.t()) :: map()
-  defp trigger_storage_integration(%SessionContext{} = ctx) do
+  defp trigger_storage_integration(ctx) do
     Logger.info("[OSINT.Core] Triggering storage integration", session_id: ctx.id)
 
     # Trigger fulltext indexing (async)

@@ -895,6 +895,9 @@ defmodule PrismaticWeb.Router do
     live "/intelligence-export", IntelligenceExportLive, :index
     live "/intelligence-export/history", IntelligenceExportLive, :history
     live "/intelligence-export/preview/:export_id", IntelligenceExportLive, :preview
+
+    # OSINT Analytics Dashboard - Real-time operational metrics
+    live "/osint-analytics", PrismaticWeb.OsintAnalyticsLive, :index
   end
 
   # OpenAPI Documentation routes

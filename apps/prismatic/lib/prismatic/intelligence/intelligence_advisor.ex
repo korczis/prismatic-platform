@@ -342,7 +342,7 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
   """
   @spec optimize_investigation(SessionContext.t(), map()) ::
           {:ok, map()} | {:error, term()}
-  def optimize_investigation(%SessionContext{} = current_ctx, patterns) when is_map(patterns) do
+  def optimize_investigation(current_ctx, patterns) when is_map(patterns) do
     Logger.info("[IntelligenceAdvisor] Optimizing investigation",
       investigation_id: current_ctx.id,
       progress: current_ctx.progress_percentage

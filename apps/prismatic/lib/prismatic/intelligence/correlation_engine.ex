@@ -108,8 +108,8 @@ defmodule Prismatic.Intelligence.CorrelationEngine do
   """
   @spec find_correlations(SessionContext.t(), [SessionContext.t()], keyword()) ::
           {:ok, [correlation()]} | {:error, term()}
-  def find_correlations(%SessionContext{} = current_ctx, historical_contexts, opts \\ [])
-      when is_list(historical_contexts) do
+  def find_correlations(current_ctx, historical_contexts, opts \\ [])
+      when is_map(current_ctx) and is_list(historical_contexts) do
     start_time = System.monotonic_time(:millisecond)
 
     Logger.info("[CorrelationEngine] Finding correlations",

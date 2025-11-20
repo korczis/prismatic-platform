@@ -108,7 +108,7 @@ defmodule Prismatic.OSINT.SignalProcessor do
   """
   @spec process_detection_signals(SessionContext.t(), [map()]) ::
           {:ok, SessionContext.t()} | {:error, term()}
-  def process_detection_signals(%SessionContext{} = ctx, raw_detection_data)
+  def process_detection_signals(ctx, raw_detection_data)
       when is_list(raw_detection_data) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -250,7 +250,7 @@ defmodule Prismatic.OSINT.SignalProcessor do
   """
   @spec ingest_signals_to_blackboard(SessionContext.t(), [Signal.t()]) ::
           {:ok, non_neg_integer()} | {:error, term()}
-  def ingest_signals_to_blackboard(%SessionContext{} = ctx, signals)
+  def ingest_signals_to_blackboard(ctx, signals)
       when is_list(signals) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -335,7 +335,7 @@ defmodule Prismatic.OSINT.SignalProcessor do
       # ]
   """
   @spec correlate_signals(SessionContext.t()) :: {:ok, [map()]} | {:error, term()}
-  def correlate_signals(%SessionContext{} = ctx) do
+  def correlate_signals(ctx) do
     start_time = System.monotonic_time(:millisecond)
 
     Logger.info("[SignalProcessor] Starting signal correlation", session_id: ctx.id)
@@ -505,7 +505,7 @@ defmodule Prismatic.OSINT.SignalProcessor do
   """
   @spec correlate_cross_investigation(SessionContext.t(), [Signal.t()]) ::
           {:ok, [map()]} | {:error, term()}
-  def correlate_cross_investigation(%SessionContext{} = ctx, signals) when is_list(signals) do
+  def correlate_cross_investigation(ctx, signals) when is_list(signals) do
     start_time = System.monotonic_time(:millisecond)
 
     Logger.info("[SignalProcessor] Starting cross-investigation correlation",
@@ -586,7 +586,7 @@ defmodule Prismatic.OSINT.SignalProcessor do
   """
   @spec process_signal_batch(SessionContext.t(), [map()], signal_batch_options()) ::
           {:ok, SessionContext.t()} | {:error, term()}
-  def process_signal_batch(%SessionContext{} = ctx, signal_batch, opts \\ [])
+  def process_signal_batch(ctx, signal_batch, opts \\ [])
       when is_list(signal_batch) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -832,7 +832,7 @@ defmodule Prismatic.OSINT.SignalProcessor do
   ## ============================================================================
 
   @spec correlate_signal_across_investigations(SessionContext.t(), Signal.t()) :: [map()]
-  defp correlate_signal_across_investigations(%SessionContext{} = ctx, signal) do
+  defp correlate_signal_across_investigations(ctx, signal) do
     # Query signals from other investigations with same category
     {:ok, candidate_signals} = MycelialCoordinator.query_signals_by_category(signal.category)
 

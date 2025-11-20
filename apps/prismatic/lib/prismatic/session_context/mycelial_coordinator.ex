@@ -90,7 +90,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
   Emits `:investigation_started` signal and initializes MCP blackboard frame.
   """
   @spec start_investigation(SessionContext.t()) :: :ok | {:error, term()}
-  def start_investigation(%SessionContext{} = ctx) do
+  def start_investigation(ctx) do
     # Create blackboard frame for investigation
     blackboard_key = "investigation:#{ctx.id}"
 
@@ -141,7 +141,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
   Broadcasts progress to mycelial network and updates blackboard state.
   """
   @spec update_progress(SessionContext.t(), integer(), String.t()) :: :ok | {:error, term()}
-  def update_progress(%SessionContext{} = ctx, percentage, phase)
+  def update_progress(ctx, percentage, phase)
       when is_integer(percentage) and is_binary(phase) do
     blackboard_key = "investigation:#{ctx.id}"
 
@@ -187,7 +187,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
   Emits completion signal and archives blackboard state.
   """
   @spec complete_investigation(SessionContext.t()) :: :ok | {:error, term()}
-  def complete_investigation(%SessionContext{} = ctx) do
+  def complete_investigation(ctx) do
     blackboard_key = "investigation:#{ctx.id}"
 
     # Update final status
@@ -237,7 +237,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
   Emits failure signal and records error in blackboard.
   """
   @spec fail_investigation(SessionContext.t(), String.t()) :: :ok | {:error, term()}
-  def fail_investigation(%SessionContext{} = ctx, error_message) do
+  def fail_investigation(ctx, error_message) do
     blackboard_key = "investigation:#{ctx.id}"
 
     # Update error status
@@ -288,7 +288,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
   """
   @spec request_agents(SessionContext.t(), [atom()]) ::
           {:ok, [String.t()]} | {:error, term()}
-  def request_agents(%SessionContext{} = ctx, capabilities) when is_list(capabilities) do
+  def request_agents(ctx, capabilities) when is_list(capabilities) do
     # Emit agent request signal
     Signals.emit(:agents_requested, :moderate, %{
       session_id: ctx.id,
@@ -358,7 +358,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
   Stores agent result in blackboard and emits signal for aggregation.
   """
   @spec agent_completed(SessionContext.t(), String.t(), map()) :: :ok | {:error, term()}
-  def agent_completed(%SessionContext{} = ctx, agent_id, result)
+  def agent_completed(ctx, agent_id, result)
       when is_binary(agent_id) and is_map(result) do
     blackboard_key = "investigation:#{ctx.id}"
 
@@ -408,7 +408,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
   Emits signal for new artifact added to detection state.
   """
   @spec artifact_collected(SessionContext.t(), map()) :: :ok
-  def artifact_collected(%SessionContext{} = ctx, artifact) when is_map(artifact) do
+  def artifact_collected(ctx, artifact) when is_map(artifact) do
     # Emit artifact signal
     Signals.emit(:artifact_collected, :subtle, %{
       session_id: ctx.id,
@@ -435,7 +435,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
   Emits signal for new detection engine signal.
   """
   @spec signal_detected(SessionContext.t(), map()) :: :ok
-  def signal_detected(%SessionContext{} = ctx, signal) when is_map(signal) do
+  def signal_detected(ctx, signal) when is_map(signal) do
     # Emit detection signal
     Signals.emit(:signal_detected, :subtle, %{
       session_id: ctx.id,
@@ -463,7 +463,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
   """
   @spec propagate_signals(SessionContext.t(), [Prismatic.Detection.Signal.t()]) ::
           :ok | {:error, term()}
-  def propagate_signals(%SessionContext{} = ctx, signals) when is_list(signals) do
+  def propagate_signals(ctx, signals) when is_list(signals) do
     # Emit signal for each detection signal
     Enum.each(signals, fn signal ->
       signal_detected(ctx, Prismatic.Detection.Signal.to_map(signal))
@@ -557,7 +557,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
   """
   @spec persist_signals_to_blackboard(SessionContext.t(), [Prismatic.Detection.Signal.t()]) ::
           {:ok, non_neg_integer()} | {:error, term()}
-  def persist_signals_to_blackboard(%SessionContext{} = ctx, signals) when is_list(signals) do
+  def persist_signals_to_blackboard(ctx, signals) when is_list(signals) do
     start_time = System.monotonic_time(:millisecond)
 
     Logger.info("[MycelialCoordinator] Persisting signals to blackboard",
@@ -727,7 +727,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
 
   @spec persist_single_signal_with_indexes(SessionContext.t(), Prismatic.Detection.Signal.t()) ::
           {:ok, String.t()} | {:error, term()}
-  defp persist_single_signal_with_indexes(%SessionContext{} = ctx, signal) do
+  defp persist_single_signal_with_indexes(ctx, signal) do
     signal_map = Prismatic.Detection.Signal.to_map(signal)
     signal_key = "osint:signals:#{ctx.id}:#{signal.id}"
 
@@ -1149,7 +1149,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
   Returns current coordination state including agents and results.
   """
   @spec get_blackboard_state(SessionContext.t()) :: {:ok, map()} | {:error, term()}
-  def get_blackboard_state(%SessionContext{} = ctx) do
+  def get_blackboard_state(ctx) do
     blackboard_key = "investigation:#{ctx.id}"
     MCPClient.retrieve(blackboard_key)
   end
@@ -1158,7 +1158,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
   Clear investigation blackboard (cleanup after completion).
   """
   @spec clear_blackboard(SessionContext.t()) :: :ok | {:error, term()}
-  def clear_blackboard(%SessionContext{} = ctx) do
+  def clear_blackboard(ctx) do
     blackboard_key = "investigation:#{ctx.id}"
 
     case MCPClient.delete(blackboard_key) do

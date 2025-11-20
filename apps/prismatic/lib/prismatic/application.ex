@@ -14,6 +14,10 @@ defmodule Prismatic.Application do
     # Root cause: stdout/stderr disconnected during tests/compilation
     configure_safe_io()
 
+    # GOLF SQUAD: Initialize feature flags table for deployment control
+    # Mycelial intelligence deployment controlled via :mycelial_intelligence flag
+    Prismatic.FeatureFlags.init_table()
+
     # CONDITIONAL WORKERS: Skip in test mode to prevent DBConnection.OwnershipError crashes
     # These workers crash during test startup and take down Phoenix.PubSub
     # See: .claude/session-context/2025-11-01-final-session-summary-updated.md

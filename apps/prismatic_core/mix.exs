@@ -37,6 +37,7 @@ defmodule PrismaticCore.MixProject do
   defp deps do
     [
       # Database and persistence
+      {:ecto, "~> 3.13"},
       {:ecto_sql, "~> 3.13"},
       {:postgrex, ">= 0.0.0"},
 
@@ -45,6 +46,10 @@ defmodule PrismaticCore.MixProject do
 
       # Web and HTTP support
       {:plug, "~> 1.15"},
+      {:plug_crypto, "~> 2.0"},
+
+      # JWT support
+      {:joken, "~> 2.6"},
 
       # Distributed systems support
       {:phoenix_pubsub, "~> 2.1"},
