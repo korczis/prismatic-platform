@@ -440,7 +440,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     {:ok, result}
   end
 
-  defp perform_optimization_for_type(:database_pool, state) do
+  defp perform_optimization_for_type(:database_pool, _state) do
     # TODO(PLAT-STEROID6-011): Implement database pool optimization [priority:high]
     # - Analyze connection pool usage
     # - Adjust pool size dynamically
@@ -452,7 +452,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     ]
   end
 
-  defp perform_optimization_for_type(:cache, state) do
+  defp perform_optimization_for_type(:cache, _state) do
     # TODO(PLAT-STEROID6-012): Implement cache optimization [priority:high]
     # - Monitor cache hit rates
     # - Warm frequently accessed data
@@ -465,7 +465,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     ]
   end
 
-  defp perform_optimization_for_type(:memory, state) do
+  defp perform_optimization_for_type(:memory, _state) do
     # TODO(PLAT-STEROID6-013): Implement memory optimization [priority:high]
     # - Force garbage collection on high memory
     # - Detect memory leaks
@@ -477,7 +477,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     ]
   end
 
-  defp perform_optimization_for_type(:cpu, state) do
+  defp perform_optimization_for_type(:cpu, _state) do
     # TODO(PLAT-STEROID6-014): Implement CPU optimization [priority:medium]
     # - Balance load across schedulers
     # - Identify CPU-bound processes
@@ -489,7 +489,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     ]
   end
 
-  defp perform_optimization_for_type(:query, state) do
+  defp perform_optimization_for_type(:query, _state) do
     # TODO(PLAT-STEROID6-015): Implement query optimization [priority:high]
     # - Detect slow queries (>threshold)
     # - Suggest indexes
@@ -501,7 +501,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     ]
   end
 
-  defp perform_optimization_for_type(:cost, state) do
+  defp perform_optimization_for_type(:cost, _state) do
     # TODO(PLAT-STEROID6-016): Implement cost optimization [priority:medium]
     # - Track resource costs
     # - Identify expensive operations
@@ -579,7 +579,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     end
   end
 
-  defp generate_recommendations(state) do
+  defp generate_recommendations(_state) do
     # TODO(PLAT-STEROID6-018): Implement recommendation generation [priority:medium]
 
     recommendations = [

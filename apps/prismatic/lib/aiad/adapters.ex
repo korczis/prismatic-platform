@@ -615,7 +615,7 @@ defmodule AIAD.Adapters.Generic do
       (plan.agents ++ plan.commands ++ plan.pipelines)
       |> Enum.with_index()
       |> Enum.map(fn {id, idx} ->
-        entity = context.agents[id] || context.commands[id] || context.pipelines[id]
+        _entity = context.agents[id] || context.commands[id] || context.pipelines[id]
 
         type =
           cond do

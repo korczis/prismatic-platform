@@ -178,7 +178,7 @@ defmodule PrismaticWeb.OsintCasesLive do
     {:noreply, load_cases(socket)}
   end
 
-  def handle_info({:run_completed, run_id}, socket) do
+  def handle_info({:run_completed, _run_id}, socket) do
     # Reload cases to update run counts
     {:noreply, load_cases(socket)}
   end

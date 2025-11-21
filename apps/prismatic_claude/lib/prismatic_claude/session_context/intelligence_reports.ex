@@ -237,7 +237,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   Generate quality-focused report.
   """
   @spec generate_quality_report(keyword()) :: {:ok, report()} | {:error, term()}
-  def generate_quality_report(opts \\ []) do
+  def generate_quality_report(_opts \\ []) do
     with {:ok, debt} <- DataAggregator.aggregate_quality_debt() do
       report = %{
         type: :quality,

@@ -464,7 +464,7 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   end
 
   @spec process_session_at_edge(map(), state()) :: {:ok, term()} | {:error, term()}
-  defp process_session_at_edge(session_data, state) do
+  defp process_session_at_edge(_session_data, state) do
     Logger.debug("[EdgeProcessor] Processing session at edge: #{state.region}/#{state.zone}")
 
     # TODO(PLAT-STEROID4-007): Implement edge-specific session processing [priority:high]

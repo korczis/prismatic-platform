@@ -312,7 +312,14 @@ defmodule PVM.GenServerExecutorTest do
       %Instruction{id: "parallel_transform_4", op: :transform, args: %{operation: "process_4"}, inputs: ["reg_4"], outputs: ["reg_8"], metadata: %{}},
 
       # Final aggregation (depends on all transforms)
-      %Instruction{id: "final_aggregate", op: :aggregate, args: %{operation: "combine_all"}, inputs: ["reg_5", "reg_6", "reg_7", "reg_8"], outputs: ["reg_final"], metadata: %{}},
+      %Instruction{
+        id: "final_aggregate",
+        op: :aggregate,
+        args: %{operation: "combine_all"},
+        inputs: ["reg_5", "reg_6", "reg_7", "reg_8"],
+        outputs: ["reg_final"],
+        metadata: %{}
+      },
 
       # Output
       %Instruction{id: "final_output", op: :write_output, args: %{destination: "parallel_result"}, inputs: ["reg_final"], outputs: ["reg_output"], metadata: %{}}

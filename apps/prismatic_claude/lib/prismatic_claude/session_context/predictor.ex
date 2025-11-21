@@ -313,7 +313,7 @@ defmodule PrismaticClaude.SessionContext.Predictor do
     {:ok, model_data}
   end
 
-  defp validate_model(model, dataset) do
+  defp validate_model(model, _dataset) do
     # Simple validation - calculate accuracy on a holdout set
     # In production, use proper train/validation split
 

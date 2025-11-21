@@ -152,7 +152,7 @@ defmodule PVM.Scheduler.PriorityQueue do
     end
   end
 
-  defp boost_task_priorities(pq, aged_task_ids) do
+  defp boost_task_priorities(pq, _aged_task_ids) do
     # For now, just return unchanged
     # In real implementation, would move tasks to higher priority queues
     pq

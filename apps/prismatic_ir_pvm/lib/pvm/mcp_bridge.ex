@@ -474,7 +474,7 @@ defmodule PVM.MCPBridge do
   - `:strict` - Strict validation (default: true)
   - `:on_error` - Error handling: :reject or :report (default: :reject)
   """
-  def execute_validate_format(data, opts \\ []) do
+  def execute_validate_format(_data, opts \\ []) do
     format = Keyword.fetch!(opts, :format)
     exec_id = Keyword.get(opts, :execution_id)
 
@@ -495,7 +495,7 @@ defmodule PVM.MCPBridge do
   - `:format` - Schema format (json_schema, xml_schema, etc.)
   - `:strict` - Strict validation (default: true)
   """
-  def execute_schema_validate(data, opts \\ []) do
+  def execute_schema_validate(_data, opts \\ []) do
     schema = Keyword.fetch!(opts, :schema)
     exec_id = Keyword.get(opts, :execution_id)
 

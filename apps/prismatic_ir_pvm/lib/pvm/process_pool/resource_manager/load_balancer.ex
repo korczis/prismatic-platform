@@ -171,7 +171,7 @@ defmodule PVM.ProcessPool.ResourceManager.LoadBalancer do
     }
   end
 
-  defp select_resource_by_strategy(state, available_resources) when length(available_resources) == 0 do
+  defp select_resource_by_strategy(state, available_resources) when available_resources == [] do
     {nil, state}
   end
 

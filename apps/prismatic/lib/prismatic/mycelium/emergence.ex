@@ -171,7 +171,7 @@ defmodule Prismatic.Mycelium.Emergence do
   ## GenServer Implementation
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     emergence_id = "emergence_#{:rand.uniform(100_000)}"
 
     state = %{

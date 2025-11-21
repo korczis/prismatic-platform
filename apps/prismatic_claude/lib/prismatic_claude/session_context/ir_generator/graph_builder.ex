@@ -90,7 +90,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilder do
       true
   """
   @spec build(session_sections(), keyword()) :: build_result()
-  def build(sections, opts \\ []) when is_map(sections) do
+  def build(sections, _opts \\ []) when is_map(sections) do
     with {:ok, node_contexts} <- extract_node_contexts(sections),
          {:ok, nodes} <- create_nodes(node_contexts),
          {:ok, edges} <- create_edges(nodes, node_contexts),

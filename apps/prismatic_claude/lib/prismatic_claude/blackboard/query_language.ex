@@ -200,7 +200,7 @@ defmodule PrismaticClaude.Blackboard.QueryLanguage do
   - `{:ok, stats}` - Query performance statistics
   """
   @spec get_query_stats(pid(), keyword()) :: {:ok, map()}
-  def get_query_stats(blackboard_pid, opts \\ []) do
+  def get_query_stats(_blackboard_pid, opts \\ []) do
     timeframe = Keyword.get(opts, :timeframe, [hours: 24])
 
     stats = %{

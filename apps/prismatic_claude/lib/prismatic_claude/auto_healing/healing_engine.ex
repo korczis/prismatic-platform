@@ -320,7 +320,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   def handle_call(:get_system_health, _from, state) do
     case compute_system_health(state) do
       {:ok, health} -> {:reply, {:ok, health}, state}
-      {:error, reason} = error -> {:reply, error, state}
+      {:error, _reason} = error -> {:reply, error, state}
     end
   end
 
@@ -531,7 +531,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     {:ok, health}
   end
 
-  defp execute_healing(component, opts, state) do
+  defp execute_healing(component, opts, _state) do
     # TODO(PLAT-STEROID6-003): Implement healing execution [priority:high]
     # Use RecoveryProtocols to execute appropriate healing procedure
 
@@ -614,7 +614,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     end)
   end
 
-  defp update_circuit_breaker_on_failure(service, error, state) do
+  defp update_circuit_breaker_on_failure(service, _error, state) do
     circuit_breakers =
       Map.update(state.circuit_breakers, service, nil, fn breaker ->
         if breaker do

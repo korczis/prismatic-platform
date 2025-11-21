@@ -224,7 +224,7 @@ defmodule Prismatic.Telemetry.IntelligenceFusion do
 
   # Private functions
 
-  defp get_telemetry_metrics(event, window_start) do
+  defp get_telemetry_metrics(_event, _window_start) do
     # This would integrate with actual telemetry storage
     # For now, return mock data based on ETS or other storage
     %{

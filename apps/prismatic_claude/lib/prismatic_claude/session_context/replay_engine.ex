@@ -335,7 +335,7 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
   end
 
   @impl true
-  def handle_call({:wait_completion, timeout}, from, state) do
+  def handle_call({:wait_completion, _timeout}, from, state) do
     if state.status in [:completed, :error] do
       {:reply, {:ok, state}, state}
     else
@@ -349,7 +349,7 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
   def handle_info(:continue_execution, state) do
     case execute_program(state) do
       {:ok, new_state} -> {:noreply, new_state}
-      {:error, reason} -> {:noreply, %{state | status: :error}}
+      {:error, _reason} -> {:noreply, %{state | status: :error}}
     end
   end
 

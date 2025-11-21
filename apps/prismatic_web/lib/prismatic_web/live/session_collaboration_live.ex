@@ -430,7 +430,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
     conflict = socket.assigns.selected_conflict
 
     case SyncEngine.resolve_conflicts(session_id, conflict, strategy) do
-      {:ok, resolution} ->
+      {:ok, _resolution} ->
         # Apply resolution and close modal
         socket =
           socket

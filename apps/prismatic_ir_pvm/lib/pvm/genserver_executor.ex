@@ -180,7 +180,7 @@ defmodule PVM.GenServerExecutor do
   end
 
   @impl GenServer
-  def handle_call({:execute, program, opts}, _from, state) do
+  def handle_call({:execute, program, _opts}, _from, state) do
     Logger.info("Starting GenServer-based PVM execution for program: #{program.source_ir_id}")
 
     # Initialize runtime with optimizations
@@ -350,7 +350,7 @@ defmodule PVM.GenServerExecutor do
         nil ->
           # Instruction timed out
           Task.shutdown(task, :brutal_kill)
-          Logger.warn("Instruction timed out in parallel execution")
+          Logger.warning("Instruction timed out in parallel execution")
           acc_state
       end
     end)
@@ -382,7 +382,7 @@ defmodule PVM.GenServerExecutor do
         cache_instruction_result(state, instruction, updated_runtime)
 
         # Update execution stats
-        state = update_execution_stats(state, instruction, duration, true)
+        _state = update_execution_stats(state, instruction, duration, true)
 
         {:ok, updated_runtime}
 
@@ -654,7 +654,7 @@ defmodule PVM.GenServerExecutor do
     end)
   end
 
-  defp completed_instruction?(instruction_id, _state) do
+  defp completed_instruction?(_instruction_id, _state) do
     # Check if instruction has completed
     # In full implementation, track completed instructions
     true
@@ -714,7 +714,7 @@ defmodule PVM.GenServerExecutor do
     %State{state | stats: stats}
   end
 
-  defp update_execution_stats(state, instruction, duration, success) do
+  defp update_execution_stats(state, instruction, duration, _success) do
     stats = state.stats
     |> Map.update!(:instructions_executed, &(&1 + 1))
     |> Map.update!(:execution_duration, &(&1 + duration))

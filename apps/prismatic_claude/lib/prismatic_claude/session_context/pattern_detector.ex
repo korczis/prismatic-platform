@@ -288,9 +288,9 @@ defmodule PrismaticClaude.SessionContext.PatternDetector do
   @spec recommend_next_action(map()) :: {:ok, map()} | {:error, term()}
   def recommend_next_action(context) do
     previous_actions = Map.get(context, :previous_actions, [])
-    files_touched = Map.get(context, :files_touched, [])
-    agent = Map.get(context, :agent)
-    quality_metrics = Map.get(context, :quality_metrics, %{})
+    _files_touched = Map.get(context, :files_touched, [])
+    _agent = Map.get(context, :agent)
+    _quality_metrics = Map.get(context, :quality_metrics, %{})
 
     with {:ok, patterns} <- load_workflow_patterns(),
          {:ok, matching_patterns} <- find_matching_patterns(patterns, context),
@@ -383,7 +383,7 @@ defmodule PrismaticClaude.SessionContext.PatternDetector do
       ]
   """
   @spec get_pattern_evolution(pattern_id()) :: {:ok, [map()]} | {:error, term()}
-  def get_pattern_evolution(pattern_id) do
+  def get_pattern_evolution(_pattern_id) do
     # Query historical pattern data
     # In production, this would query a time-series database
     {:ok, []}

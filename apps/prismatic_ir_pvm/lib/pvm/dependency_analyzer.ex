@@ -27,7 +27,7 @@ defmodule PVM.DependencyAnalyzer do
 
   """
 
-  alias PVM.{Instruction}
+  alias PVM.Instruction
 
   require Logger
 
@@ -86,7 +86,7 @@ defmodule PVM.DependencyAnalyzer do
   @spec analyze(list(map()), keyword()) :: {:ok, execution_dag()} | {:error, term()}
   def analyze(instructions, opts \\ []) do
     # Handle empty instruction list
-    if length(instructions) == 0 do
+    if instructions == [] do
       {:ok, %{
         nodes: %{},
         dependencies: [],
@@ -256,7 +256,11 @@ defmodule PVM.DependencyAnalyzer do
   @doc """
   Adds Read-After-Write (RAW) dependencies.
   """
-  @spec add_raw_dependencies([dependency()], list({map(), instruction_id()}), %{register() => [instruction_id()]}) :: [dependency()]
+  @spec add_raw_dependencies(
+          [dependency()],
+          list({map(), instruction_id()}),
+          %{register() => [instruction_id()]}
+        ) :: [dependency()]
   defp add_raw_dependencies(dependencies, indexed_instructions, register_writes) do
     Enum.reduce(indexed_instructions, dependencies, fn {instruction, index}, acc ->
       reads = extract_register_reads(instruction)
@@ -285,7 +289,12 @@ defmodule PVM.DependencyAnalyzer do
   @doc """
   Adds Write-After-Read (WAR) and Write-After-Write (WAW) dependencies.
   """
-  @spec add_war_dependencies([dependency()], list({map(), instruction_id()}), %{register() => [instruction_id()]}, %{register() => [instruction_id()]}) :: [dependency()]
+  @spec add_war_dependencies(
+          [dependency()],
+          list({map(), instruction_id()}),
+          %{register() => [instruction_id()]},
+          %{register() => [instruction_id()]}
+        ) :: [dependency()]
   defp add_war_dependencies(dependencies, indexed_instructions, register_reads, register_writes) do
     Enum.reduce(indexed_instructions, dependencies, fn {instruction, index}, acc ->
       writes = extract_register_writes(instruction)
@@ -307,7 +316,11 @@ defmodule PVM.DependencyAnalyzer do
   @doc """
   Adds Write-After-Write (WAW) dependencies.
   """
-  @spec add_waw_dependencies([dependency()], list({map(), instruction_id()}), %{register() => [instruction_id()]}) :: [dependency()]
+  @spec add_waw_dependencies(
+          [dependency()],
+          list({map(), instruction_id()}),
+          %{register() => [instruction_id()]}
+        ) :: [dependency()]
   defp add_waw_dependencies(dependencies, indexed_instructions, register_writes) do
     Enum.reduce(indexed_instructions, dependencies, fn {instruction, index}, acc ->
       writes = extract_register_writes(instruction)
@@ -425,7 +438,10 @@ defmodule PVM.DependencyAnalyzer do
   @doc """
   Calculates execution levels using topological sorting.
   """
-  @spec calculate_execution_levels(%{instruction_id() => dag_node()}, [dependency()]) :: %{instruction_id() => dag_node()}
+  @spec calculate_execution_levels(
+          %{instruction_id() => dag_node()},
+          [dependency()]
+        ) :: %{instruction_id() => dag_node()}
   defp calculate_execution_levels(nodes, _dependencies) do
     # Topological sort to assign levels
     {sorted_nodes, _} = topological_sort(nodes)
@@ -459,7 +475,12 @@ defmodule PVM.DependencyAnalyzer do
     topological_sort_helper(queue, [], in_degree, nodes)
   end
 
-  @spec topological_sort_helper([instruction_id()], [instruction_id()], %{instruction_id() => non_neg_integer()}, %{instruction_id() => dag_node()}) :: {[instruction_id()], %{instruction_id() => dag_node()}}
+  @spec topological_sort_helper(
+          [instruction_id()],
+          [instruction_id()],
+          %{instruction_id() => non_neg_integer()},
+          %{instruction_id() => dag_node()}
+        ) :: {[instruction_id()], %{instruction_id() => dag_node()}}
   defp topological_sort_helper([], result, _in_degree, nodes) do
     {Enum.reverse(result), nodes}
   end

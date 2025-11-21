@@ -464,7 +464,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
     end
   end
 
-  defp calculate_progress(content, metrics) do
+  defp calculate_progress(content, _metrics) do
     # Calculate progress percentage based on metrics
     # This is a simplified version
     content

@@ -350,7 +350,7 @@ defmodule Prismatic.OSINT.Core do
   @spec execute_osint_phase(SessionContext.t(), investigation_options()) ::
           {:ok, SessionContext.t()} | {:error, term()}
   def execute_osint_phase(ctx, opts) do
-    start_time = System.monotonic_time(:millisecond)
+    _start_time = System.monotonic_time(:millisecond)
 
     Logger.info("[OSINT.Core] Starting OSINT collection phase", session_id: ctx.id)
 

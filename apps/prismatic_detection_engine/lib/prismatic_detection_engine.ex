@@ -164,7 +164,7 @@ defmodule PrismaticDetectionEngine do
     {:ok, patterns}
   end
 
-  defp analyze_threats(findings, patterns) do
+  defp analyze_threats(_findings, patterns) do
     # Call ThreatAnalyzer
     # For now, return basic threat assessment
     risk_score =
@@ -177,7 +177,7 @@ defmodule PrismaticDetectionEngine do
     {:ok, %{overall_risk: risk_score, factors: patterns, level: risk_level(risk_score)}}
   end
 
-  defp correlate_entities(findings) do
+  defp correlate_entities(_findings) do
     # Call EntityCorrelator
     # For now, return empty correlations
     {:ok, []}
@@ -225,7 +225,7 @@ defmodule PrismaticDetectionEngine do
     Enum.filter(patterns, &String.contains?(data_str, to_string(&1)))
   end
 
-  defp find_threat_indicators(finding, threat_assessment) do
+  defp find_threat_indicators(_finding, threat_assessment) do
     # Extract threat indicators relevant to this finding
     threat_assessment.factors
   end

@@ -198,8 +198,8 @@ defmodule Mix.Tasks.Osint.MvpSmoke do
   defp test_load_save_patch(ctx) do
     Logger.info("Step 2: Testing Load/Save/Patch API...")
 
-    with {:ok, load_result, load_time} <- test_load(ctx.id),
-         {:ok, save_result, save_time} <- test_save(ctx),
+    with {:ok, _load_result, load_time} <- test_load(ctx.id),
+         {:ok, _save_result, save_time} <- test_save(ctx),
          {:ok, patch_result, patch_time} <- test_patch(ctx.id) do
       Logger.info(
         "✅ Step 2 PASSED: Load (#{load_time}μs), Save (#{save_time}μs), Patch (#{patch_time}μs)"

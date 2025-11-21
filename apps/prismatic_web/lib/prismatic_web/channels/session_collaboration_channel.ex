@@ -83,7 +83,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     user_name = payload["user_name"] || "User #{String.slice(user_id, 0, 8)}"
 
     case SessionCollaboration.get_by_session_id(session_id) do
-      {:ok, collaboration} ->
+      {:ok, _collaboration} ->
         # Add user to collaboration
         {:ok, updated_collaboration} =
           SessionCollaboration.add_participant(session_id, %{
@@ -554,7 +554,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
   end
 
-  defp should_broadcast_cursor?(socket) do
+  defp should_broadcast_cursor?(_socket) do
     last_broadcast = Process.get(:last_cursor_broadcast, 0)
     current_time = System.monotonic_time(:millisecond)
 

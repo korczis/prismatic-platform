@@ -138,7 +138,7 @@ defmodule PrismaticWeb.OsintCaseDetailLive do
 
         {:noreply, socket}
 
-      {:error, changeset} ->
+      {:error, _changeset} ->
         {:noreply, put_flash(socket, :error, "Failed to cancel run")}
     end
   end
@@ -152,12 +152,12 @@ defmodule PrismaticWeb.OsintCaseDetailLive do
     end
   end
 
-  def handle_info({:run_completed, run_id}, socket) do
+  def handle_info({:run_completed, _run_id}, socket) do
     runs = Investigations.list_runs_for_case(socket.assigns.case.id)
     {:noreply, assign(socket, :runs, runs)}
   end
 
-  def handle_info({:phase_change, %{run_id: run_id}}, socket) do
+  def handle_info({:phase_change, %{_run_id: run_id}}, socket) do
     # Reload runs to show updated status
     runs = Investigations.list_runs_for_case(socket.assigns.case.id)
     {:noreply, assign(socket, :runs, runs)}

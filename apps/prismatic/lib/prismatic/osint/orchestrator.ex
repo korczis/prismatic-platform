@@ -281,7 +281,7 @@ defmodule Prismatic.OSINT.Orchestrator do
   end
 
   @spec extract_detection_data(map()) :: {:ok, [map()]} | {:error, term()}
-  defp extract_detection_data(osint_data) do
+  defp extract_detection_data(_osint_data) do
     # Transform OSINT findings into detection results
     # For now, return empty list (placeholder)
     detection_results = []

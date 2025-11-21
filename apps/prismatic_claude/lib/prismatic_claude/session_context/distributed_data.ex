@@ -279,7 +279,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
       {:ok, partition_config} ->
         case write_with_consistency(partition_config, key, value, consistency) do
           :ok -> {:reply, :ok, state}
-          {:error, reason} = error -> {:reply, error, state}
+          {:error, _reason} = error -> {:reply, error, state}
         end
 
       {:error, :partition_not_found} = error ->
@@ -295,7 +295,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
       {:ok, partition_config} ->
         case read_with_consistency(partition_config, key, consistency) do
           {:ok, value} -> {:reply, {:ok, value}, state}
-          {:error, reason} = error -> {:reply, error, state}
+          {:error, _reason} = error -> {:reply, error, state}
         end
 
       {:error, :partition_not_found} = error ->
@@ -309,7 +309,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
       {:ok, partition_config} ->
         case delete_from_partition(partition_config, key) do
           :ok -> {:reply, :ok, state}
-          {:error, reason} = error -> {:reply, error, state}
+          {:error, _reason} = error -> {:reply, error, state}
         end
 
       {:error, :partition_not_found} = error ->
@@ -323,7 +323,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
 
     case perform_replication(partition_key, region) do
       :ok -> {:reply, :ok, state}
-      {:error, reason} = error -> {:reply, error, state}
+      {:error, _reason} = error -> {:reply, error, state}
     end
   end
 
@@ -333,7 +333,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
 
     case perform_partition_sync(source_partition, target_partition) do
       :ok -> {:reply, :ok, state}
-      {:error, reason} = error -> {:reply, error, state}
+      {:error, _reason} = error -> {:reply, error, state}
     end
   end
 
@@ -341,7 +341,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   def handle_call({:get_sync_status, partition_key}, _from, state) do
     case fetch_sync_status(partition_key) do
       {:ok, status} -> {:reply, {:ok, status}, state}
-      {:error, reason} = error -> {:reply, error, state}
+      {:error, _reason} = error -> {:reply, error, state}
     end
   end
 
@@ -351,7 +351,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
       {:ok, partition_config} ->
         case perform_conflict_resolution(partition_config) do
           :ok -> {:reply, :ok, state}
-          {:error, reason} = error -> {:reply, error, state}
+          {:error, _reason} = error -> {:reply, error, state}
         end
 
       {:error, :partition_not_found} = error ->
@@ -363,7 +363,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   def handle_call({:get_partition_stats, partition_key}, _from, state) do
     case fetch_partition_stats(partition_key) do
       {:ok, stats} -> {:reply, {:ok, stats}, state}
-      {:error, reason} = error -> {:reply, error, state}
+      {:error, _reason} = error -> {:reply, error, state}
     end
   end
 
@@ -572,7 +572,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   end
 
   @spec perform_all_syncs(state()) :: :ok
-  defp perform_all_syncs(state) do
+  defp perform_all_syncs(_state) do
     # Sync all partitions that need syncing
     import Ecto.Query
 

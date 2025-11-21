@@ -406,7 +406,7 @@ defmodule Prismatic.Intelligence.PatternExtractor do
   end
 
   @spec load_session_from_file(String.t()) :: [SessionContext.t()]
-  defp load_session_from_file(path) do
+  defp load_session_from_file(_path) do
     # For now, return empty list. In production, this would parse
     # session markdown files and extract SessionContext data
     []

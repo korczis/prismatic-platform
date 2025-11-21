@@ -378,7 +378,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
 
   ## Private Functions
 
-  defp assign_chart_config(assigns, chart_type) do
+  defp assign_chart_config(assigns, _chart_type) do
     default_options = %{
       responsive: true,
       maintainAspectRatio: false,

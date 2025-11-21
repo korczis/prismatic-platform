@@ -276,7 +276,7 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   def handle_call({:get_historical_metrics, start_time, end_time}, _from, state) do
     case fetch_historical_metrics(start_time, end_time) do
       {:ok, metrics} -> {:reply, {:ok, metrics}, state}
-      {:error, reason} = error -> {:reply, error, state}
+      {:error, _reason} = error -> {:reply, error, state}
     end
   end
 
@@ -667,7 +667,7 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   end
 
   @spec generate_recommendations(state()) :: [scaling_recommendation()]
-  defp generate_recommendations(state) do
+  defp generate_recommendations(_state) do
     # TODO(PLAT-STEROID4-016): Implement ML-based recommendations [priority:medium]
     []
   end

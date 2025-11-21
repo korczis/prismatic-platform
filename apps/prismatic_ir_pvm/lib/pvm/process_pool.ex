@@ -106,7 +106,8 @@ defmodule PVM.ProcessPool do
   @doc """
   Executes multiple instructions in parallel using pooled workers.
   """
-  @spec execute_batch(atom() | pid(), PVM.Runtime.t(), [PVM.Instruction.t()]) :: {:ok, [execution_result()]} | {:error, term()}
+  @spec execute_batch(atom() | pid(), PVM.Runtime.t(), [PVM.Instruction.t()]) ::
+          {:ok, [execution_result()]} | {:error, term()}
   def execute_batch(pool_name, runtime, instructions) when is_list(instructions) do
     start_time = System.monotonic_time(:microsecond)
 

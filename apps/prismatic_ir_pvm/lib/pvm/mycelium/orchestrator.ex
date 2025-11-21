@@ -626,7 +626,7 @@ defmodule PVM.Mycelium.Orchestrator do
   # Private - Execution Strategy
   # ============================================================================
 
-  defp determine_execution_strategy(program, analysis, opts) do
+  defp determine_execution_strategy(_program, analysis, opts) do
     user_strategy = Keyword.get(opts, :strategy)
 
     cond do

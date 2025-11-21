@@ -353,7 +353,7 @@ defmodule Prismatic.PVM.ProgramGenerator do
   @spec generate_analysis_instructions(map(), String.t(), map(), ir_graph()) :: [
           pvm_instruction()
         ]
-  defp generate_analysis_instructions(node, target_register, register_allocation, ir_graph) do
+  defp generate_analysis_instructions(node, target_register, register_allocation, _ir_graph) do
     # Find input node register
     input_node_id = node["params"]["input_node"]
     input_register = Map.get(register_allocation, input_node_id, "r0")

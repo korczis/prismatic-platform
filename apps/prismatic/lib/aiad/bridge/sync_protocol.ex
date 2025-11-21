@@ -73,7 +73,7 @@ defmodule AIAD.Bridge.SyncProtocol do
   @spec sync(ToolDetector.tool_name(), keyword()) :: {:ok, sync_result()} | {:error, term()}
   def sync(tool, opts \\ []) do
     trigger = Keyword.get(opts, :trigger, :manual)
-    resolve_strategy = Keyword.get(opts, :resolve_strategy, :fail_on_conflict)
+    _resolve_strategy = Keyword.get(opts, :resolve_strategy, :fail_on_conflict)
     auto_resolve = Keyword.get(opts, :auto_resolve, false)
     dry_run = Keyword.get(opts, :dry_run, false)
     verbose = Keyword.get(opts, :verbose, false)

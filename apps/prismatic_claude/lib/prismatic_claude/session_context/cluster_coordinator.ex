@@ -350,7 +350,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
           new_queue = :queue.in(work_item, state.work_queue)
           {:reply, {:ok, :queued}, %{state | work_queue: new_queue}}
 
-        {:error, reason} = error ->
+        {:error, _reason} = error ->
           {:reply, error, state}
       end
     else
@@ -375,7 +375,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
     if state.role == :leader do
       case perform_work_rebalancing(state) do
         :ok -> {:reply, :ok, state}
-        {:error, reason} = error -> {:reply, error, state}
+        {:error, _reason} = error -> {:reply, error, state}
       end
     else
       {:reply, {:error, :not_leader}, state}
@@ -568,7 +568,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   end
 
   @spec broadcast_heartbeat(state()) :: :ok
-  defp broadcast_heartbeat(state) do
+  defp broadcast_heartbeat(_state) do
     # In full implementation, would send heartbeat to all followers
     Logger.debug("[ClusterCoordinator] Broadcasting heartbeat from leader")
 

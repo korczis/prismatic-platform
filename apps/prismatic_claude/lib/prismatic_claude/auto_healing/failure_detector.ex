@@ -408,7 +408,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
     {:ok, anomalies}
   end
 
-  defp detect_patterns(state) do
+  defp detect_patterns(_state) do
     # TODO(PLAT-STEROID6-023): Implement pattern detection [priority:medium]
     # Analyze failure history for recurring patterns
 
@@ -426,7 +426,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
     {:ok, patterns}
   end
 
-  defp check_cascading_failure(failure_id, state) do
+  defp check_cascading_failure(_failure_id, state) do
     # TODO(PLAT-STEROID6-024): Implement cascade detection [priority:medium]
     # Check if failure is causing cascade effects
 

@@ -197,7 +197,7 @@ defmodule AIAD.Bridge.ToolDetector do
 
   defp detect_zed(base_path) do
     zed_dir = Path.join(base_path, ".zed")
-    aiad_index = Path.join(zed_dir, "aiad-index.json")
+    _aiad_index = Path.join(zed_dir, "aiad-index.json")
     config_path = Path.join([base_path, ".aiad", "adapters", "zed.yaml"])
 
     status =

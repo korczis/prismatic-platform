@@ -226,7 +226,7 @@ defmodule IRPipeline.MyceliumCoordinator do
   Gets current resource allocation for investigation.
   """
   @spec get_resource_allocation(String.t()) :: {:ok, map()} | {:error, :not_found}
-  def get_resource_allocation(coordination_id) do
+  def get_resource_allocation(_coordination_id) do
     # TODO(MYCELIUM-INTEGRATION): Implement ResourceOptimizer.get_investigation_resources
     case {:error, :not_implemented} do
       {:ok, resources} -> {:ok, resources}
@@ -302,7 +302,7 @@ defmodule IRPipeline.MyceliumCoordinator do
 
   defp check_emergent_patterns(coordination_id, _lir, results) do
     # Use Emergence module to detect patterns
-    pattern_data = %{
+    _pattern_data = %{
       coordination_id: coordination_id,
       node_count: map_size(results),
       timestamp: DateTime.utc_now()
@@ -311,8 +311,8 @@ defmodule IRPipeline.MyceliumCoordinator do
     # Emergence.detect_patterns(:investigation_workflow, pattern_data)
   end
 
-  defp update_resource_metrics(coordination_id, lir, results) do
-    metrics = %{
+  defp update_resource_metrics(_coordination_id, lir, results) do
+    _metrics = %{
       node_count: length(lir.nodes),
       completed_nodes: map_size(results),
       timestamp: DateTime.utc_now()
@@ -321,15 +321,15 @@ defmodule IRPipeline.MyceliumCoordinator do
     # ResourceOptimizer.update_investigation_metrics(coordination_id, metrics)
   end
 
-  defp release_investigation_agents(coordination_id) do
+  defp release_investigation_agents(_coordination_id) do
     # Release all agents claimed by this coordination_id
     # AgentSociety.release_all_for_investigation(coordination_id)
   end
 
   defp notify_mcp_investigation_start(coordination_id, hir) do
-    topic = "investigation.started"
+    _topic = "investigation.started"
 
-    message = %{
+    _message = %{
       coordination_id: coordination_id,
       hir_id: hir.id,
       goal: hir.goal,
@@ -341,9 +341,9 @@ defmodule IRPipeline.MyceliumCoordinator do
   end
 
   defp notify_mcp_investigation_complete(coordination_id, results) do
-    topic = "investigation.completed"
+    _topic = "investigation.completed"
 
-    message = %{
+    _message = %{
       coordination_id: coordination_id,
       result_count: map_size(results),
       timestamp: DateTime.utc_now()

@@ -142,7 +142,7 @@ defmodule PrismaticClaude.SessionContext.AIAnalyzer do
          {:ok, response, _usage} <- LLMClient.run(provider, analysis_prompt, model: model),
          {:ok, parsed_analysis} <- parse_llm_response(response),
          {:ok, enriched_analysis} <- enrich_analysis(parsed_analysis, session_markdown),
-         {:ok, stored_analysis} <- maybe_store_analysis(enriched_analysis, session_id, model, store) do
+         {:ok, _stored_analysis} <- maybe_store_analysis(enriched_analysis, session_id, model, store) do
       Logger.info("AI session analysis completed",
         quality_score: enriched_analysis.quality_score,
         insights_count: length(enriched_analysis.insights)

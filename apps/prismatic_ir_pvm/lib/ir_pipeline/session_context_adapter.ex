@@ -67,7 +67,7 @@ defmodule IRPipeline.SessionContextAdapter do
   def persist_state(%Runtime{} = runtime, session_id) when is_binary(session_id) do
     # Load SessionContext
     case load_session_context(session_id) do
-      {:ok, ctx} ->
+      {:ok, _ctx} ->
         # Convert Runtime to IR context
         _ir_context = runtime_to_ir_context(runtime)
 

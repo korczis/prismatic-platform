@@ -232,7 +232,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   # Server Callbacks
 
   @impl GenServer
-  def init(opts) do
+  def init(_opts) do
     Logger.info("[DistributedProcessor] Initializing distributed session processor")
 
     state = %__MODULE__{
@@ -325,7 +325,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   def handle_call(:cluster_status, _from, state) do
     case fetch_cluster_status() do
       {:ok, status} -> {:reply, {:ok, status}, state}
-      {:error, reason} = error -> {:reply, error, state}
+      {:error, _reason} = error -> {:reply, error, state}
     end
   end
 
@@ -339,7 +339,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   def handle_call({:get_node_load, node_id}, _from, state) do
     case fetch_node_load(node_id) do
       {:ok, load} -> {:reply, {:ok, load}, state}
-      {:error, reason} = error -> {:reply, error, state}
+      {:error, _reason} = error -> {:reply, error, state}
     end
   end
 
@@ -349,7 +349,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
 
     case perform_rebalance(state) do
       :ok -> {:reply, :ok, state}
-      {:error, reason} = error -> {:reply, error, state}
+      {:error, _reason} = error -> {:reply, error, state}
     end
   end
 
@@ -553,7 +553,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   end
 
   @spec route_to_node(node_id(), session_data()) :: {:ok, term()} | {:error, term()}
-  defp route_to_node(target_node, session_data) do
+  defp route_to_node(_target_node, _session_data) do
     # TODO(PLAT-STEROID4-001): Implement RPC routing to remote node [priority:high]
     Logger.warning("[DistributedProcessor] Remote routing not yet implemented, processing locally")
     {:error, :not_implemented}
@@ -588,7 +588,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   end
 
   @spec perform_migration(session_id(), node_id(), state()) :: :ok | {:error, term()}
-  defp perform_migration(session_id, target_node, _state) do
+  defp perform_migration(_session_id, _target_node, _state) do
     # TODO(PLAT-STEROID4-003): Implement session migration [priority:high]
     Logger.warning("[DistributedProcessor] Session migration not yet implemented")
     {:error, :not_implemented}

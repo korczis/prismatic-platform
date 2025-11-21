@@ -90,7 +90,7 @@ defmodule Mix.Tasks.Infodeska.Sync do
     documents = scan_storage_documents(category_filter)
     IO.puts("   Found #{length(documents)} documents in storage")
 
-    if length(documents) == 0 do
+    if documents == [] do
       IO.puts("   No documents found. Run crawler first with `mix infodeska.test`")
       :ok
     else

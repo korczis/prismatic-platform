@@ -91,7 +91,7 @@ defmodule Mix.Tasks.Prismatic.Seed.Mendel do
     # Check that Mendel is running
     case Process.whereis(Prismatic.Agents.Mendel) do
       nil ->
-        Logger.warn("⚠️ Mendel meta-agent not running - learning disabled")
+        Logger.warning("⚠️ Mendel meta-agent not running - learning disabled")
 
       _pid ->
         Logger.info("✅ Mendel meta-agent is running")
@@ -265,13 +265,13 @@ defmodule Mix.Tasks.Prismatic.Seed.Mendel do
         Logger.info("      - Success Rate: #{Float.round(health_metrics.success_rate * 100, 1)}%")
 
       error ->
-        Logger.warn("   🫀 Orchestrator: Unable to get metrics - #{inspect(error)}")
+        Logger.warning("   🫀 Orchestrator: Unable to get metrics - #{inspect(error)}")
     end
 
     # Check Mendel state
     case Process.whereis(Prismatic.Agents.Mendel) do
       nil ->
-        Logger.warn("   🧬 Mendel: Not running")
+        Logger.warning("   🧬 Mendel: Not running")
 
       _pid ->
         try do
@@ -286,7 +286,7 @@ defmodule Mix.Tasks.Prismatic.Seed.Mendel do
           Logger.info("      - Temperature: #{current_config.temperature}")
           Logger.info("      - Concurrency: #{current_config.concurrency_per_society}")
         catch
-          _, _ -> Logger.warn("   🧬 Mendel: Running but not responding")
+          _, _ -> Logger.warning("   🧬 Mendel: Running but not responding")
         end
     end
 

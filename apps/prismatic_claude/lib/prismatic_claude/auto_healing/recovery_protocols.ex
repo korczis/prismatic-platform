@@ -187,7 +187,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
   Get recovery success rate for a component.
   """
   @spec get_success_rate(component()) :: {:ok, float()} | {:error, term()}
-  def get_success_rate(component) do
+  def get_success_rate(_component) do
     # TODO(PLAT-STEROID6-028): Query success rate from database [priority:low]
     {:ok, 0.85}
   end
@@ -257,7 +257,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     Keyword.get(opts, :protocol) || component
   end
 
-  defp execute_protocol(component, protocol, opts) do
+  defp execute_protocol(_component, protocol, opts) do
     case protocol do
       :database -> recover_database(opts)
       :redis -> recover_redis(opts)
@@ -275,7 +275,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     end
   end
 
-  defp recover_database(opts) do
+  defp recover_database(_opts) do
     # TODO(PLAT-STEROID6-030): Implement database recovery [priority:high]
     # - Check connection pool health
     # - Kill stuck connections
@@ -293,7 +293,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     {:ok, %{actions_taken: actions}}
   end
 
-  defp recover_redis(opts) do
+  defp recover_redis(_opts) do
     # TODO(PLAT-STEROID6-031): Implement Redis recovery [priority:high]
     # - Check Redis connection
     # - Reconnect if disconnected
@@ -309,7 +309,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     {:ok, %{actions_taken: actions}}
   end
 
-  defp recover_meilisearch(opts) do
+  defp recover_meilisearch(_opts) do
     # TODO(PLAT-STEROID6-032): Implement Meilisearch recovery [priority:medium]
     # - Check Meilisearch service
     # - Verify indexes exist
@@ -325,7 +325,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     {:ok, %{actions_taken: actions}}
   end
 
-  defp recover_mcp_server(opts) do
+  defp recover_mcp_server(_opts) do
     # TODO(PLAT-STEROID6-033): Implement MCP server recovery [priority:high]
     # - Check MCP server process
     # - Restart if crashed
@@ -341,7 +341,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     {:ok, %{actions_taken: actions}}
   end
 
-  defp recover_blackboard(opts) do
+  defp recover_blackboard(_opts) do
     # TODO(PLAT-STEROID6-034): Implement Blackboard recovery [priority:high]
     # - Check ETS tables
     # - Verify read/write operations
@@ -357,7 +357,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     {:ok, %{actions_taken: actions}}
   end
 
-  defp recover_oban(opts) do
+  defp recover_oban(_opts) do
     # TODO(PLAT-STEROID6-035): Implement Oban recovery [priority:medium]
     # - Check Oban supervisor
     # - Verify queue processing
@@ -373,7 +373,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     {:ok, %{actions_taken: actions}}
   end
 
-  defp recover_phoenix_pubsub(opts) do
+  defp recover_phoenix_pubsub(_opts) do
     # TODO(PLAT-STEROID6-036): Implement Phoenix PubSub recovery [priority:medium]
     # - Check PubSub process
     # - Verify subscriptions
@@ -389,7 +389,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     {:ok, %{actions_taken: actions}}
   end
 
-  defp recover_ets(opts) do
+  defp recover_ets(_opts) do
     # TODO(PLAT-STEROID6-037): Implement ETS recovery [priority:medium]
     # - Check table existence
     # - Verify table access
@@ -405,7 +405,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     {:ok, %{actions_taken: actions}}
   end
 
-  defp recover_memory(opts) do
+  defp recover_memory(_opts) do
     # TODO(PLAT-STEROID6-038): Implement memory recovery [priority:high]
     # - Force garbage collection
     # - Hibernate idle processes
@@ -424,7 +424,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     {:ok, %{actions_taken: actions}}
   end
 
-  defp recover_network(opts) do
+  defp recover_network(_opts) do
     # TODO(PLAT-STEROID6-039): Implement network recovery [priority:medium]
     # - Check network connectivity
     # - Re-establish connections
@@ -440,7 +440,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     {:ok, %{actions_taken: actions}}
   end
 
-  defp recover_cache(opts) do
+  defp recover_cache(_opts) do
     # TODO(PLAT-STEROID6-040): Implement cache recovery [priority:medium]
     # - Invalidate stale entries
     # - Warm frequently accessed data
@@ -456,7 +456,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     {:ok, %{actions_taken: actions}}
   end
 
-  defp recover_process(opts) do
+  defp recover_process(_opts) do
     # TODO(PLAT-STEROID6-041): Implement process recovery [priority:high]
     # - Detect deadlocks
     # - Clear message queues

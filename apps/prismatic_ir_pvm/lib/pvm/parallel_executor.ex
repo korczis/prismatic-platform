@@ -416,7 +416,12 @@ defmodule PVM.ParallelExecutor do
   @doc """
   Executes a single parallel group.
   """
-  @spec execute_parallel_group(execution_state(), [instruction_index()], [map()], keyword()) :: {:ok, execution_state()} | {:error, term()}
+  @spec execute_parallel_group(
+          execution_state(),
+          [instruction_index()],
+          [map()],
+          keyword()
+        ) :: {:ok, execution_state()} | {:error, term()}
   defp execute_parallel_group(state, group, instructions, opts) do
     # Launch tasks for all instructions in the group
     task_results = group
@@ -456,7 +461,8 @@ defmodule PVM.ParallelExecutor do
   @doc """
   Launches a task for a single instruction.
   """
-  @spec launch_instruction_task(execution_state(), instruction_index(), map(), keyword()) :: {instruction_index(), Task.t()}
+  @spec launch_instruction_task(execution_state(), instruction_index(), map(), keyword()) ::
+          {instruction_index(), Task.t()}
   defp launch_instruction_task(state, instruction_index, instruction, _opts) do
     task = Task.Supervisor.async(state.task_supervisor, fn ->
       task_start_time = System.monotonic_time(:microsecond)
@@ -686,7 +692,8 @@ defmodule PVM.ParallelExecutor do
   @doc """
   Awaits completion of all tasks in a group.
   """
-  @spec await_task_completion(execution_state(), [{instruction_index(), Task.t()}]) :: {:ok, [{instruction_index(), term()}]} | {:error, term()}
+  @spec await_task_completion(execution_state(), [{instruction_index(), Task.t()}]) ::
+          {:ok, [{instruction_index(), term()}]} | {:error, term()}
   defp await_task_completion(state, task_list) do
     timeout = state.task_timeout
 

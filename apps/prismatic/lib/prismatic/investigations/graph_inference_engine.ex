@@ -476,7 +476,7 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
     (incoming ++ outgoing) |> Enum.uniq()
   end
 
-  defp calculate_modularity_gain(_graph, _node_id, community_id, _communities, _resolution) do
+  defp calculate_modularity_gain(_graph, _node_id, _community_id, _communities, _resolution) do
     # Simplified modularity calculation
     # In production, would implement proper modularity computation
     # Placeholder
@@ -877,13 +877,13 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
     end)
   end
 
-  defp detect_chain_patterns(graph) do
+  defp detect_chain_patterns(_graph) do
     # Simple chain detection - nodes with degree 2 that form linear sequences
     # This is a simplified implementation
     []
   end
 
-  defp detect_clique_patterns(graph) do
+  defp detect_clique_patterns(_graph) do
     # Clique detection would require more sophisticated algorithms
     # This is a placeholder for future implementation
     []
@@ -965,7 +965,7 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
     end)
   end
 
-  defp detect_isolation_anomalies(graph, threshold) do
+  defp detect_isolation_anomalies(_graph, _threshold) do
     # Find entities that are isolated from main graph components
     # This is a simplified implementation
     []
@@ -980,7 +980,7 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
 
     total_edges = length(graph.edges)
 
-    Enum.filter(relationship_counts, fn {rel_type, count} ->
+    Enum.filter(relationship_counts, fn {_rel_type, count} ->
       ratio = count / total_edges
       # More than 80% of relationships are the same type
       ratio > 0.8
@@ -997,7 +997,7 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
     end)
   end
 
-  defp detect_temporal_anomalies(graph) do
+  defp detect_temporal_anomalies(_graph) do
     # Temporal anomaly detection based on relationship timestamps
     # This would analyze timing patterns in relationship formation
     []

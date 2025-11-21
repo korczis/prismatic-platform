@@ -89,7 +89,7 @@ defmodule Mix.Tasks.Ir.Lint do
       )
 
     # Parse rules option
-    rules =
+    _rules =
       try do
         case opts[:rules] do
           nil ->

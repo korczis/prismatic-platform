@@ -135,7 +135,7 @@ defmodule Prismatic.Mycelium.Signals do
   ## GenServer Implementation
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     signal_network_id = "signals_#{:rand.uniform(100_000)}"
 
     state = %{
@@ -374,7 +374,7 @@ defmodule Prismatic.Mycelium.Signals do
     }
   end
 
-  defp propagate_from_location(signal, location, concentrations, propagation_paths) do
+  defp propagate_from_location(_signal, location, concentrations, propagation_paths) do
     current_concentration = Map.get(concentrations, location, 0.0)
     connected_locations = get_connected_locations(location, propagation_paths)
 

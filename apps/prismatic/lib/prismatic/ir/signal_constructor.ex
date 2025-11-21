@@ -379,7 +379,7 @@ defmodule Prismatic.IR.SignalConstructor do
     nodes = graph["nodes"]
     edges = graph["edges"]
 
-    node_ids = MapSet.new(nodes, & &1["id"])
+    _node_ids = MapSet.new(nodes, & &1["id"])
     referenced_ids = MapSet.new(Enum.flat_map(edges, &[&1["from"], &1["to"]]))
 
     # Keep only nodes that are referenced in edges or are fetch nodes (entry points)

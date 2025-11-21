@@ -37,7 +37,7 @@ defmodule PVM.StateManager.Cache do
   """
   @spec start_link(keyword()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts) do
-    execution_id = Keyword.fetch!(opts, :execution_id)
+    _execution_id = Keyword.fetch!(opts, :execution_id)
     GenServer.start_link(__MODULE__, opts)
   end
 

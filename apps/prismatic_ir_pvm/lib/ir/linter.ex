@@ -273,7 +273,7 @@ defmodule IR.Linter do
 
   # === Naming Rules (3 rules) ===
 
-  defp check_naming_rules(acc, %Case{nodes: nodes} = ir_case) do
+  defp check_naming_rules(acc, %Case{nodes: nodes} = _ir_case) do
     acc
     |> check_node_id_convention(nodes)
     |> check_artifact_naming(nodes)

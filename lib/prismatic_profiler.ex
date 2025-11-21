@@ -362,7 +362,7 @@ defmodule Prismatic.Profiler do
 
     case result do
       {:ok, _} -> Logger.info("✅ Query successful in #{format_time(time_us)}")
-      {:error, reason} -> Logger.warn("❌ Query failed: #{inspect(reason)}")
+      {:error, reason} -> Logger.warning("❌ Query failed: #{inspect(reason)}")
       _ -> Logger.info("✅ Query completed in #{format_time(time_us)}")
     end
 

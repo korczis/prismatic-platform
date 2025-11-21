@@ -112,7 +112,7 @@ defmodule AIAD.Bridge.RegistryParser do
           {:ok, map()} | {:error, term()}
   def detect_registry_changes(registry_agents, aiad_agents) do
     # Build lookup maps by agent ID
-    registry_by_id =
+    _registry_by_id =
       Map.new(registry_agents, fn agent ->
         {get_agent_id(agent), agent}
       end)

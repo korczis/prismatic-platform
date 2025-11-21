@@ -100,7 +100,7 @@ defmodule Prismatic.Investigations.AgentTaskQueue do
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
-    agent_type = Keyword.fetch!(opts, :agent_type)
+    _agent_type = Keyword.fetch!(opts, :agent_type)
     name = Keyword.get(opts, :name)
 
     if name do
@@ -424,7 +424,7 @@ defmodule Prismatic.Investigations.AgentTaskQueue do
 
   ## Private Functions
 
-  defp try_dequeue_from_priority(state, []), do: {:empty}
+  defp try_dequeue_from_priority(_state, []), do: {:empty}
 
   defp try_dequeue_from_priority(state, [queue_key | rest_keys]) do
     queue = Map.get(state, queue_key)

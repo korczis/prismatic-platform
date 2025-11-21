@@ -142,7 +142,7 @@ defmodule Prismatic.Mycelium.Coordinator do
   ## GenServer Implementation
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     mycelium_id = "mycelium-coordinator-#{:rand.uniform(100_000)}"
 
     state = %{
@@ -503,7 +503,7 @@ defmodule Prismatic.Mycelium.Coordinator do
   defp process_active_signals(state) do
     # Process each active signal and determine its effects
     state.active_signals
-    |> Enum.reduce(state, fn {signal_id, signal}, acc_state ->
+    |> Enum.reduce(state, fn {_signal_id, signal}, acc_state ->
       process_signal_effects(acc_state, signal)
     end)
   end

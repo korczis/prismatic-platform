@@ -89,7 +89,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
 
   @impl true
   def handle_event("change_time_range", %{"range" => range}, socket) do
-    time_range = String.to_existing_atom(range)
+    _time_range = String.to_existing_atom(range)
     tab = socket.assigns.active_tab
 
     {:noreply, push_patch(socket, to: ~p"/analytics/dashboard?tab=#{tab}&range=#{range}")}

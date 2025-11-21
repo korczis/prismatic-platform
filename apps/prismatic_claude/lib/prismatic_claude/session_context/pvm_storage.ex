@@ -368,7 +368,7 @@ defmodule PrismaticClaude.SessionContext.PVMStorage do
 
   # === Header Operations ===
 
-  defp build_header(program, metadata_binary, payload, compression_level, opts) do
+  defp build_header(_program, metadata_binary, payload, compression_level, opts) do
     checksum =
       if Keyword.get(opts, :checksum, true) do
         :crypto.hash(:sha256, payload)

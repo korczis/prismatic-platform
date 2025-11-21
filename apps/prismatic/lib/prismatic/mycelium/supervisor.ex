@@ -130,7 +130,7 @@ defmodule Prismatic.Mycelium.Supervisor do
   ## Supervisor Callbacks
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     Logger.info("🧬 Starting Prismatic Mycelial Network Infrastructure...")
 
     # Verify integration prerequisites

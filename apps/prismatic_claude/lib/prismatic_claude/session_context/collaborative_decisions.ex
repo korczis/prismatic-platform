@@ -228,7 +228,7 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
             {:error, :decision_already_finalized}
           else
             # Record vote with metadata
-            vote_data = %{
+            _vote_data = %{
               vote: vote,
               comment: comment,
               weight: weight,

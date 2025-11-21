@@ -459,7 +459,7 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
     end
   end
 
-  defp do_retry_with_backoff(fun, config, attempt, last_error) when attempt < config.max_retries do
+  defp do_retry_with_backoff(fun, config, attempt, _last_error) when attempt < config.max_retries do
     try do
       result = fun.()
       {:ok, result}

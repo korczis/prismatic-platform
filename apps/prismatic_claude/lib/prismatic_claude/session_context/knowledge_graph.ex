@@ -235,7 +235,7 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraph do
       iex> {:ok, results} = KnowledgeGraph.query_graph(cypher)
   """
   @spec query_graph(String.t(), map()) :: {:ok, [map()]} | {:error, term()}
-  def query_graph(cypher, params \\ %{}) do
+  def query_graph(cypher, _params \\ %{}) do
     adapter = get_default_adapter()
     KuzuDBAdapter.query(adapter, %{cypher: cypher})
   end
@@ -712,7 +712,7 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraph do
 
   defp build_cross_session_relationships(_graph_id) do
     # Build FOLLOWS relationships between sessions
-    cypher = """
+    _cypher = """
     MATCH (s1:Session), (s2:Session)
     WHERE s1.date < s2.date
       AND NOT EXISTS((s1)-[:FOLLOWS]->(s2))

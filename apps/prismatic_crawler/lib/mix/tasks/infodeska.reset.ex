@@ -40,7 +40,7 @@ defmodule Mix.Tasks.Infodeska.Reset do
   use Mix.Task
   require Logger
 
-  alias PrismaticCrawler.{InfodeskaJusticeCrawler, InfodeskaJusticeCrawlerV2, HttpClient}
+  alias PrismaticCrawler.{InfodeskaJusticeCrawlerV2, HttpClient}
 
   @shortdoc "Reset crawler data and indexes"
 
@@ -103,7 +103,7 @@ defmodule Mix.Tasks.Infodeska.Reset do
     # Determine reset operations
     operations = determine_reset_operations(config, current_state)
 
-    if length(operations) == 0 do
+    if operations == [] do
       IO.puts("\n✨ Nothing to reset - all clean!")
       :ok
     else

@@ -128,8 +128,8 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
     title = Keyword.get(opts, :title, "Technical Documentation")
     focus = Keyword.get(opts, :focus, :implementation)
     format = Keyword.get(opts, :format, :markdown)
-    include_code = Keyword.get(opts, :include_code, true)
-    include_diagrams = Keyword.get(opts, :include_diagrams, true)
+    _include_code = Keyword.get(opts, :include_code, true)
+    _include_diagrams = Keyword.get(opts, :include_diagrams, true)
 
     Logger.info("Generating technical documentation",
       sessions_count: length(session_ids),
@@ -251,9 +251,9 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
   @spec build_knowledge_base([String.t()], keyword()) :: {:ok, String.t()} | {:error, term()}
   def build_knowledge_base(session_ids, opts \\ []) do
     topic = Keyword.get(opts, :topic, "General Development")
-    include_code = Keyword.get(opts, :include_code_examples, true)
-    include_patterns = Keyword.get(opts, :include_patterns, true)
-    include_troubleshooting = Keyword.get(opts, :include_troubleshooting, true)
+    _include_code = Keyword.get(opts, :include_code_examples, true)
+    _include_patterns = Keyword.get(opts, :include_patterns, true)
+    _include_troubleshooting = Keyword.get(opts, :include_troubleshooting, true)
 
     Logger.info("Building knowledge base",
       sessions_count: length(session_ids),
@@ -359,7 +359,7 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
 
   @spec generate_doc_with_llm(map(), String.t(), atom(), keyword()) ::
           {:ok, String.t()} | {:error, term()}
-  defp generate_doc_with_llm(content, title, focus, opts) do
+  defp generate_doc_with_llm(content, title, focus, _opts) do
     prompt = """
     Generate comprehensive technical documentation based on the following aggregated session data.
 
@@ -499,7 +499,7 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
 
   @spec generate_kb_with_llm(String.t(), [map()], [map()], [map()], keyword()) ::
           {:ok, String.t()} | {:error, term()}
-  defp generate_kb_with_llm(topic, patterns, solutions, troubleshooting, opts) do
+  defp generate_kb_with_llm(topic, patterns, solutions, troubleshooting, _opts) do
     prompt = """
     Generate a comprehensive knowledge base article for the following topic.
 
@@ -549,7 +549,7 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
 
   @spec generate_runbook_with_llm(String.t(), atom(), [map()], keyword()) ::
           {:ok, String.t()} | {:error, term()}
-  defp generate_runbook_with_llm(title, runbook_type, procedures, opts) do
+  defp generate_runbook_with_llm(title, runbook_type, procedures, _opts) do
     prompt = """
     Generate an operational runbook for the following.
 

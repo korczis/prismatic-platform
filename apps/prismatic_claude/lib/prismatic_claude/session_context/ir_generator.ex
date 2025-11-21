@@ -289,7 +289,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator do
   end
 
   @spec extract_outputs(map(), [IR.Node.t()]) :: {:ok, [map()]} | {:error, term()}
-  defp extract_outputs(sections, nodes) do
+  defp extract_outputs(_sections, nodes) do
     # Session outputs are deliverables from the session_end node
     session_end = Enum.find(nodes, fn n -> n.id == "session_end" end)
 

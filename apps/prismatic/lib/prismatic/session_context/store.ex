@@ -383,7 +383,7 @@ defmodule Prismatic.SessionContext.Store do
         new_stats = Map.update!(state.stats, :writes, &(&1 + 1))
         {:reply, {:ok, ctx}, %{state | stats: new_stats}}
 
-      {:error, changeset} = error ->
+      {:error, _changeset} = error ->
         {:reply, error, state}
     end
   end
@@ -402,7 +402,7 @@ defmodule Prismatic.SessionContext.Store do
         new_stats = Map.update!(state.stats, :writes, &(&1 + 1))
         {:reply, {:ok, ctx}, %{state | stats: new_stats}}
 
-      {:error, changeset} = error ->
+      {:error, _changeset} = error ->
         {:reply, error, state}
     end
   end
@@ -422,7 +422,7 @@ defmodule Prismatic.SessionContext.Store do
             new_stats = Map.update!(state.stats, :writes, &(&1 + 1))
             {:reply, {:ok, updated_ctx}, %{state | stats: new_stats}}
 
-          {:error, changeset} = error ->
+          {:error, _changeset} = error ->
             {:reply, error, state}
         end
 

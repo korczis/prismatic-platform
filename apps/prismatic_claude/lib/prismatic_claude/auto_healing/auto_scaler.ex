@@ -470,17 +470,17 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     end
   end
 
-  defp check_worker_pool_scaling(state) do
+  defp check_worker_pool_scaling(_state) do
     # TODO(PLAT-STEROID6-067): Check worker pool metrics [priority:high]
     []
   end
 
-  defp check_memory_scaling(state) do
+  defp check_memory_scaling(_state) do
     # TODO(PLAT-STEROID6-068): Check memory usage [priority:high]
     []
   end
 
-  defp predictive_scaling_decisions(state) do
+  defp predictive_scaling_decisions(_state) do
     # TODO(PLAT-STEROID6-069): Use ML for predictive scaling [priority:medium]
     # Use Predictor from STEROID 3 to forecast load and scale proactively
     []
@@ -548,7 +548,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     {:ok, event}
   end
 
-  defp generate_scaling_recommendations(state) do
+  defp generate_scaling_recommendations(_state) do
     # TODO(PLAT-STEROID6-071): Generate recommendations [priority:medium]
 
     recommendations = [

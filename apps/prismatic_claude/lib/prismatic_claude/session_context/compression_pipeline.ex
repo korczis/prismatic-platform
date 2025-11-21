@@ -597,7 +597,7 @@ defmodule PrismaticClaude.SessionContext.CompressionPipeline do
   # ============================================================================
 
   @spec schedule_recurring_job(String.t(), map(), String.t()) :: :ok
-  defp schedule_recurring_job(job_name, args, cron_expression) do
+  defp schedule_recurring_job(job_name, _args, cron_expression) do
     # Use Oban.insert to schedule recurring job
     # Note: This requires Oban Pro or a cron plugin
     # For basic Oban, you would schedule via application startup

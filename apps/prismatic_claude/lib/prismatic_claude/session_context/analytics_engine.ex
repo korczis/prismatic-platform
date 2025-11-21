@@ -463,7 +463,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
     end
   end
 
-  defp compute_platform_health(state) do
+  defp compute_platform_health(_state) do
     # TODO(PLAT-STEROID5-001): Implement real platform health calculation [priority:high]
     # This should aggregate data from:
     # - Active sessions (from distributed_sessions table)
@@ -604,7 +604,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
     {:ok, forecast}
   end
 
-  defp detect_platform_anomalies(threshold, _state) do
+  defp detect_platform_anomalies(_threshold, _state) do
     # TODO(PLAT-STEROID5-006): Implement anomaly detection [priority:high]
     # Statistical analysis + pattern detection
 

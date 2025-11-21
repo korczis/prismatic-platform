@@ -330,7 +330,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.TacticalPlanner do
     end
   end
 
-  defp define_quality_gates(sequence, risk_level) do
+  defp define_quality_gates(_sequence, risk_level) do
     base_gates = [
       %{
         name: "Phase 1 Complete",

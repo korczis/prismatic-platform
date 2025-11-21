@@ -193,7 +193,7 @@ defmodule AIAD.IntelligenceSelector do
   end
 
   # Score framework match (0.0 to 1.0)
-  defp score_framework_match(agent, framework) when framework == :unknown, do: 0.5
+  defp score_framework_match(_agent, framework) when framework == :unknown, do: 0.5
 
   defp score_framework_match(agent, framework) do
     agent_domains = agent["primary_domains"] || []
