@@ -23,7 +23,6 @@ defmodule Prismatic.OSINT.Analytics.UsageExample do
 
   require Logger
   alias Prismatic.OSINT.Analytics.{TelemetryCollector, MetricsStore}
-  alias Prismatic.OSINT.Core
 
   @doc """
   Run complete analytics demo.

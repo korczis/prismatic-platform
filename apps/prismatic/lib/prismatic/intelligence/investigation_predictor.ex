@@ -35,7 +35,6 @@ defmodule Prismatic.Intelligence.InvestigationPredictor do
 
   require Logger
 
-  alias Prismatic.Intelligence.PatternExtractor
 
   @type investigation_type :: :email | :url | :domain | :ip | :phone | :generic
   @type prediction :: %{

@@ -10,7 +10,6 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.AgentDiscovery do
   """
 
   require Logger
-  alias PrismaticAgents.Registry
 
   @type agent_teams :: %{
           strategic_team: map() | nil,

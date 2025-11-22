@@ -10,7 +10,6 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
   """
 
   require Logger
-  alias PrismaticAgents.Orchestrator, as: AgentOrchestrator
 
   @type execution_result :: %{
           phases: [map()],

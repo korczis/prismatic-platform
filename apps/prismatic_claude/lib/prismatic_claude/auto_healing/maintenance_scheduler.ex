@@ -129,7 +129,6 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   require Logger
 
   alias PrismaticClaude.AutoHealing.{Optimizer, Diagnostics}
-  alias Prismatic.Repo
 
   @type task_type ::
           :vacuum_database

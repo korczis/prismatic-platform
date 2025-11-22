@@ -74,7 +74,6 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
     DashboardManager
   }
 
-  alias PrismaticAgents.Registry
 
   @typedoc "Mission scope classification"
   @type mission_scope :: :single_domain | :cross_domain | :platform_wide

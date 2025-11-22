@@ -62,7 +62,6 @@ defmodule PrismaticClaude.SessionContext.Predictor do
   require Logger
   alias PrismaticIrPvm.Repo
   alias PrismaticIrPvm.Schemas.{PredictionModel, PredictionResult, TrainingDataset, SessionMetadata, SessionAnalysis}
-  alias PrismaticClaude.SessionContext.Storage
 
   @type prediction_result :: %{
           success_probability: float(),

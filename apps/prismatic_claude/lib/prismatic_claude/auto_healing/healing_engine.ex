@@ -118,7 +118,6 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   require Logger
 
   alias PrismaticClaude.AutoHealing.{FailureDetector, RecoveryProtocols, Diagnostics}
-  alias PrismaticClaude.SessionContext.Predictor
   alias Prismatic.Repo
 
   @type health_status :: :healthy | :degraded | :critical | :down

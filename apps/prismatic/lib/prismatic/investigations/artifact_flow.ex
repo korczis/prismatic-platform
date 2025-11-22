@@ -46,7 +46,6 @@ defmodule Prismatic.Investigations.ArtifactFlow do
   require Logger
 
   alias Prismatic.Investigations.IRResult
-  alias Prismatic.Investigations.DAGExecutor
 
   @type run_id :: Ecto.UUID.t()
   @type node_id :: String.t()

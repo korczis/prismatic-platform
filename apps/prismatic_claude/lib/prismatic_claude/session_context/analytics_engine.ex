@@ -127,7 +127,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   require Logger
 
   alias PrismaticClaude.SessionContext.{DataAggregator, Predictor, TrendAnalyzer}
-  alias Prismatic.Repo
 
   @type health_score :: 0..100
   @type time_range :: :last_1h | :last_24h | :last_7d | :last_30d | :last_90d

@@ -20,7 +20,6 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
   """
 
   require Logger
-  alias Prismatic.Investigations.EntityUnificationLayer
 
   @type entity_id :: String.t()
   @type relationship_type :: atom()

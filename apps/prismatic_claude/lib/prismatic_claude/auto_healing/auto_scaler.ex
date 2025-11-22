@@ -143,7 +143,6 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   use GenServer
   require Logger
 
-  alias PrismaticClaude.SessionContext.Predictor
   alias PrismaticClaude.AutoHealing.{Diagnostics, Optimizer}
 
   @type resource_type ::

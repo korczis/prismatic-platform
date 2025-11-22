@@ -45,7 +45,6 @@ defmodule AIAD.Bridge.WriteBackEngine do
   """
 
   require Logger
-  alias AIAD.Bridge.RegistryParser
 
   @backup_dir ".aiad/.sync/write_back_backups"
 

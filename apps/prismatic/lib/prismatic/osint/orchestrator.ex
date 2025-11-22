@@ -63,7 +63,6 @@ defmodule Prismatic.OSINT.Orchestrator do
 
   require Logger
   alias Prismatic.{SessionContext, Detection.SignalProcessor}
-  alias Prismatic.OSINT.InvestigationOrchestrator
 
   @type investigation_type :: :email | :domain | :ip | :phone | :ico
   @type investigation_options :: %{

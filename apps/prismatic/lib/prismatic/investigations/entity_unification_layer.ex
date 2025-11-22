@@ -16,7 +16,6 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
   """
 
   require Logger
-  alias Prismatic.Investigations.IRResult
 
   @type entity_id :: String.t()
   @type source_id :: String.t()

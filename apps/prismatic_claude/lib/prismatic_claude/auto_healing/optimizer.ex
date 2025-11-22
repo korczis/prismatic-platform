@@ -131,7 +131,6 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
   use GenServer
   require Logger
 
-  alias PrismaticClaude.AutoHealing.Diagnostics
   alias PrismaticClaude.SessionContext.PerformanceOptimizer
   alias Prismatic.Repo
 

@@ -30,7 +30,6 @@ defmodule LLM.OsintIRGenerator do
   require Logger
 
   alias IR.{Case, Node, Edge, Validator}
-  alias LLM.IRGenerator
 
   @osint_node_kinds ~w(osint_fetch osint_analyze osint_correlate osint_risk osint_report)a
 

@@ -47,8 +47,6 @@ defmodule Prismatic.Investigations.ReplayManager do
   require Logger
 
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.DAGExecutor
-  alias Prismatic.Investigations.ArtifactFlow
 
   @type checkpoint_id :: String.t()
   @type run_id :: Ecto.UUID.t()

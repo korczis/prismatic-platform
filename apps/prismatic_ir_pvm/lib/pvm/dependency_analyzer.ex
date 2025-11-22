@@ -27,7 +27,6 @@ defmodule PVM.DependencyAnalyzer do
 
   """
 
-  alias PVM.Instruction
 
   require Logger
 
