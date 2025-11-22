@@ -139,7 +139,10 @@ defmodule IRPipeline.MyceliumCoordinator do
     allocations =
       Enum.reduce(agent_requirements, %{}, fn req, acc ->
         # TODO(MYCELIUM-INTEGRATION): Implement AgentSociety.claim_agent
-        case {:ok, %{agent_id: "stub_agent_#{req.operation_id}", agent_data: %{}}} do
+        # For now, return stub data - in future this will call AgentSociety.claim_agent(req)
+        result = {:ok, %{agent_id: "stub_agent_#{req.operation_id}", agent_data: %{}}}
+
+        case result do
           {:ok, agent_data} ->
             Logger.debug("Allocated agent #{agent_data.agent_id} for operation #{req.operation_id}")
 
