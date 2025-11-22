@@ -46,7 +46,6 @@ defmodule Prismatic.Investigations.DAGExecutor do
 
   require Logger
 
-
   @type node_id :: String.t()
   @type artifact_name :: String.t()
   @type ir_case :: %{

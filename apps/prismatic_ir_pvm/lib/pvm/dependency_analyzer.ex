@@ -27,7 +27,6 @@ defmodule PVM.DependencyAnalyzer do
 
   """
 
-
   require Logger
 
   @type instruction_id :: non_neg_integer()
