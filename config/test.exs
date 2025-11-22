@@ -99,6 +99,8 @@ config :prismatic, :chaos,
 # Set environment to :test for conditional worker supervision
 config :prismatic, :env, :test
 
+# 1 second for overall health check in tests
+
 # MCP (Model Context Protocol) configuration for testing
 config :prismatic, :mcp,
   # Enable MCP endpoints in test environment
@@ -182,6 +184,11 @@ config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
 config :prismatic_storage, PrismaticStorage.Telemetry.SystemCollector,
   enabled: false,
   os_mon_enabled: false
+
+# PrismaticTooling test configuration
+config :prismatic_tooling,
+  env: :test,
+  health_timeout: 1_000
 
 # We don't run a server during test. If one is required,
 # you can enable the server option below.

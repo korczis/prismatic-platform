@@ -337,7 +337,7 @@ defmodule PrismaticTooling.Mcp do
     end
   end
 
-  defp build_server_metadata(name, config, health) do
+  defp build_server_metadata(_name, config, health) do
     %{
       enabled: Map.get(config, "enabled", false),
       auto_load: Map.get(config, "autoLoad", false),

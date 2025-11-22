@@ -102,7 +102,7 @@ defmodule Archer.Safety do
 
       {:error, reason} ->
         Logger.error("Compilation failed after change: #{reason}")
-        Logger.warn("Rolling back change to: #{file_path}")
+        Logger.warning("Rolling back change to: #{file_path}")
 
         # Restore from git
         restore_file(file_path)
@@ -183,7 +183,7 @@ defmodule Archer.Safety do
         :ok
 
       current_count == initial_count ->
-        Logger.warn("⚠️  Warning count unchanged")
+        Logger.warning("⚠️  Warning count unchanged")
         {:error, "No warnings eliminated"}
 
       current_count > initial_count ->

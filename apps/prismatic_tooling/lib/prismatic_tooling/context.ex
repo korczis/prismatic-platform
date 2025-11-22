@@ -400,7 +400,7 @@ defmodule PrismaticTooling.Context do
 
   defp validate_session_data(data) do
     case validate_context(data) do
-      {:ok, %{valid: true} = result} ->
+      {:ok, %{valid: true} = _result} ->
         {:ok, data}
 
       {:ok, %{valid: false, issues: issues}} ->
