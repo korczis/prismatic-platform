@@ -528,7 +528,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeCrawler do
     cond do
       # Method 1: PdfText library (if available)
       Code.ensure_loaded?(PdfText) ->
-        case PdfText.extract_text(file_path) do
+        case apply(PdfText, :extract_text, [file_path]) do
           {:ok, text} when is_binary(text) and byte_size(text) > 0 ->
             {:ok, String.trim(text)}
 

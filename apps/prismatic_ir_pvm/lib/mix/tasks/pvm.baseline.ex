@@ -42,7 +42,7 @@ defmodule Mix.Tasks.Pvm.Baseline do
 
   use Mix.Task
 
-  alias PVM.{Benchmark, MemoryAnalyzer, Profiler}
+  alias PVM.{Benchmark, MemoryAnalyzer}
 
   require Logger
 

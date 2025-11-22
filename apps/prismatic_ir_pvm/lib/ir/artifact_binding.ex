@@ -65,7 +65,7 @@ defmodule IR.ArtifactBinding do
       :ok = IR.ArtifactBinding.check_type_compatibility(binding, ir_case)
   """
 
-  alias IR.{Case, Node, Edge}
+  alias IR.{Case, Node}
 
   # === Type Specifications ===
 

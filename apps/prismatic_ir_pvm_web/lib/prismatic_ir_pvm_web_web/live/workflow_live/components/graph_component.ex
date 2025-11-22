@@ -123,7 +123,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.GraphComponent do
   end
 
   @impl true
-  @spec handle_event(term(), term(), term(), term(), term()) :: term()
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("node_dragged", %{"node_id" => _node_id, "x" => _x, "y" => _y}, socket) do
     # Could store node positions in metadata for persistence
     {:noreply, socket}

@@ -89,7 +89,7 @@ defmodule Prismatic.Mycelium.MCPBridge do
   use GenServer
   require Logger
 
-  alias Prismatic.Mycelium.{Signals, AgentSociety}
+  alias Prismatic.Mycelium.Signals
 
   @mcp_topics [
     "mcp:epistemic:init",

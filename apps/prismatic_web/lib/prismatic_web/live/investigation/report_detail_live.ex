@@ -267,8 +267,19 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
                   <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
                     Risk Level
                   </span>
-                  <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{risk_level_bg(String.to_atom(Map.get(@report.risk_assessment, "level", "low")))}"}>
-                    {String.upcase(Map.get(@report.risk_assessment, "level", "unknown"))}
+                  <% # Valid risk levels whitelist for memory safety
+                  risk_level_str = Map.get(@report.risk_assessment, "level", "low")
+
+                  risk_level =
+                    case risk_level_str do
+                      "low" -> :low
+                      "medium" -> :medium
+                      "high" -> :high
+                      "critical" -> :critical
+                      _ -> :low
+                    end %>
+                  <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{risk_level_bg(risk_level)}"}>
+                    {String.upcase(risk_level_str)}
                   </span>
                 </div>
 
@@ -278,7 +289,16 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
                       <span class="text-sm text-gray-600 dark:text-gray-400">
                         Risk Score
                       </span>
-                      <span class={"text-sm font-semibold #{risk_level_color(String.to_atom(Map.get(@report.risk_assessment, "level", "low")))}"}>
+                      <% # Valid risk levels whitelist for memory safety
+                      risk_level =
+                        case Map.get(@report.risk_assessment, "level", "low") do
+                          "low" -> :low
+                          "medium" -> :medium
+                          "high" -> :high
+                          "critical" -> :critical
+                          _ -> :low
+                        end %>
+                      <span class={"text-sm font-semibold #{risk_level_color(risk_level)}"}>
                         {Float.round(Map.get(@report.risk_assessment, "score") * 100, 1)}/100
                       </span>
                     </div>

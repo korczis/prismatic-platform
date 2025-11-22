@@ -66,8 +66,6 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
 
   alias Prismatic.Orchestration.UnifiedOrchestrator.{
     MissionAnalyzer,
-    CommandSelector,
-    AgentDiscovery,
     StrategicPlanner,
     TacticalPlanner,
     ExecutionEngine,

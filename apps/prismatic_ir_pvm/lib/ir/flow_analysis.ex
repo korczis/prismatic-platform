@@ -55,7 +55,7 @@ defmodule IR.FlowAnalysis do
       end
   """
 
-  alias IR.{Case, Node, Edge}
+  alias IR.Case
 
   # === Type Specifications ===
 

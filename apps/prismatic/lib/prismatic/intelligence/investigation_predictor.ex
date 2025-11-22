@@ -547,10 +547,52 @@ defmodule Prismatic.Intelligence.InvestigationPredictor do
   end
 
   @spec calculate_pattern_consistency(map()) :: float()
-  defp calculate_pattern_consistency(_patterns) do
-    # TODO: Calculate actual pattern consistency
-    # For now, return conservative estimate
-    0.75
+  defp calculate_pattern_consistency(patterns) when map_size(patterns) == 0, do: 0.5
+
+  defp calculate_pattern_consistency(patterns) do
+    # Calculate pattern consistency based on:
+    # 1. Number of patterns (more patterns = higher consistency)
+    # 2. Variance in pattern attributes (lower variance = higher consistency)
+    # 3. Clustering of similar patterns
+
+    pattern_count = map_size(patterns)
+
+    # Base consistency from pattern count
+    count_factor =
+      cond do
+        pattern_count >= 50 -> 0.95
+        pattern_count >= 20 -> 0.85
+        pattern_count >= 10 -> 0.75
+        pattern_count >= 5 -> 0.65
+        true -> 0.55
+      end
+
+    # Calculate variance in pattern frequencies (if available)
+    frequencies =
+      patterns
+      |> Map.values()
+      |> Enum.flat_map(fn pattern ->
+        if is_map(pattern) and Map.has_key?(pattern, :frequency),
+          do: [pattern.frequency],
+          else: []
+      end)
+
+    variance_factor =
+      if length(frequencies) > 1 do
+        mean = Enum.sum(frequencies) / length(frequencies)
+
+        variance =
+          Enum.reduce(frequencies, 0.0, fn f, acc -> acc + :math.pow(f - mean, 2) end) /
+            length(frequencies)
+
+        # Lower variance = higher consistency (invert and normalize)
+        max(0.5, 1.0 - min(0.5, variance / mean))
+      else
+        0.75
+      end
+
+    # Weighted average of factors
+    0.7 * count_factor + 0.3 * variance_factor
   end
 
   ## ============================================================================

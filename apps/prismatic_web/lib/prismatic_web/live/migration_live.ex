@@ -94,7 +94,23 @@ defmodule PrismaticWeb.MigrationLive do
   @impl true
   @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("update_migration_field", %{"field" => field, "value" => value}, socket) do
-    new_migration = Map.put(socket.assigns.new_migration, String.to_atom(field), value)
+    # Valid migration fields whitelist for memory safety
+    parsed_field =
+      case field do
+        "source" -> :source
+        "target" -> :target
+        "filter" -> :filter
+        "batch_size" -> :batch_size
+        _ -> nil
+      end
+
+    new_migration =
+      if parsed_field do
+        Map.put(socket.assigns.new_migration, parsed_field, value)
+      else
+        socket.assigns.new_migration
+      end
+
     {:noreply, assign(socket, :new_migration, new_migration)}
   end
 

@@ -50,7 +50,7 @@ defmodule Mix.Tasks.Pvm.Benchmark do
 
   use Mix.Task
 
-  alias PVM.{RuntimeETS, ExecutionSupervisor}
+  alias PVM.RuntimeETS
 
   @shortdoc "Run comprehensive PVM runtime benchmarks"
 

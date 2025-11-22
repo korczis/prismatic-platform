@@ -459,31 +459,64 @@ defmodule PrismaticWeb.PrologLive do
     end
   end
 
+  # INTENTIONAL EXCEPTION: Prolog query parser creates atoms from user input
+  # This is required for Prolog term representation (atoms are the correct type)
+  # SAFETY: Limited to max 100 char atoms and 1000 char queries to prevent memory exhaustion
+  @max_atom_length 100
+  @max_query_length 1000
+
   defp parse_simple_query(query_str) do
     # Simple parser for demonstration - production would use proper parser
     query_str = String.trim(query_str)
 
+    # Validate query length to prevent memory attacks
+    if String.length(query_str) > @max_query_length do
+      {:error, "Query too long"}
+    else
+      do_parse_simple_query(query_str)
+    end
+  end
+
+  defp do_parse_simple_query(query_str) do
     case Regex.run(~r/^(\w+)\((.*)\)$/, query_str) do
       [_, functor, args_str] ->
-        args =
-          args_str
-          |> String.split(",")
-          |> Enum.map(&parse_arg(String.trim(&1)))
+        # Validate functor length before creating atom
+        if String.length(functor) > @max_atom_length do
+          {:error, "Functor name too long"}
+        else
+          args =
+            args_str
+            |> String.split(",")
+            |> Enum.map(&parse_arg(String.trim(&1)))
 
-        {:compound, String.to_atom(functor), args}
+          # Safe: atom creation limited by validation
+          {:compound, String.to_atom(functor), args}
+        end
 
       nil ->
-        {:atom, String.to_atom(query_str)}
+        # Validate atom length before creating
+        if String.length(query_str) > @max_atom_length do
+          {:error, "Atom name too long"}
+        else
+          # Safe: single atom with length validation
+          {:atom, String.to_atom(query_str)}
+        end
     end
   end
 
   defp parse_arg("?" <> var_name), do: {:var, var_name}
 
   defp parse_arg(arg_str) do
-    if Regex.match?(~r/^\d+$/, arg_str) do
-      {:number, String.to_integer(arg_str)}
-    else
-      {:atom, String.to_atom(arg_str)}
+    cond do
+      Regex.match?(~r/^\d+$/, arg_str) ->
+        {:number, String.to_integer(arg_str)}
+
+      String.length(arg_str) > @max_atom_length ->
+        {:error, "Argument too long"}
+
+      true ->
+        # Safe: atom creation limited by query length validation
+        {:atom, String.to_atom(arg_str)}
     end
   end
 

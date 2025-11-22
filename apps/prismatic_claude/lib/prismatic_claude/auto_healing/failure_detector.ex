@@ -125,7 +125,6 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   require Logger
 
   alias PrismaticClaude.AutoHealing.HealingEngine
-  alias PrismaticClaude.SessionContext.{Predictor, TrendAnalyzer}
 
   @type component :: atom()
   @type failure_severity :: :low | :medium | :high | :critical

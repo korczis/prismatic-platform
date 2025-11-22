@@ -59,7 +59,18 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   @impl true
   @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
-    view = params |> Map.get("view", "overview") |> String.to_atom()
+    # Valid views whitelist for memory safety
+    view =
+      case Map.get(params, "view", "overview") do
+        "reasoning" -> :reasoning
+        "blackboard" -> :blackboard
+        "agents" -> :agents
+        "storage" -> :storage
+        "quality" -> :quality
+        "config" -> :config
+        "overview" -> :overview
+        _ -> :overview
+      end
 
     socket =
       socket

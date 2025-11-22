@@ -65,7 +65,7 @@ defmodule PVM.Mycelium.Orchestrator do
   require Logger
 
   alias PVM.{Blackboard, MCPBridge, Program, Instruction}
-  alias PVM.Mycelium.{ExecutionPlanner, AgentCoordinator, ResourceManager, SignalRouter}
+  # Mycelium submodules would be aliased here when implemented
 
   @max_parallel_instructions 10
   @signal_propagation_delay 100

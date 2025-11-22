@@ -18,13 +18,18 @@ defmodule PrismaticLogicProlog.MixProject do
       deps: deps(),
       docs: docs(),
       test_coverage: [tool: ExCoveralls],
-      preferred_cli_env: [
+      dialyzer: dialyzer()
+    ]
+  end
+
+  def cli do
+    [
+      preferred_envs: [
         coveralls: :test,
         "coveralls.detail": :test,
         "coveralls.post": :test,
         "coveralls.html": :test
-      ],
-      dialyzer: dialyzer()
+      ]
     ]
   end
 
@@ -46,9 +51,13 @@ defmodule PrismaticLogicProlog.MixProject do
       # Core platform dependencies
       {:prismatic_storage_core, in_umbrella: true},
 
+      # Runtime dependencies
+      {:jason, "~> 1.4"},
+      {:telemetry, "~> 1.0"},
+
       # Testing
       {:propcheck, "~> 1.4", only: [:test, :dev]},
-      {:stream_data, "~> 1.1", only: [:test]},
+      {:stream_data, "~> 1.1", only: [:test, :dev]},
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},
 
       # Code quality

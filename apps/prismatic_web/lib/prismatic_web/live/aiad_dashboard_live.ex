@@ -31,9 +31,19 @@ defmodule PrismaticWeb.AiadDashboardLive do
     {:ok, assign_initial_data(socket)}
   end
 
+  # Valid tabs whitelist for memory safety
+  @valid_tabs ~w(overview agents sync performance settings)a
+
   @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"tab" => tab}, _url, socket) do
-    {:noreply, assign(socket, :active_tab, String.to_atom(tab))}
+    parsed_tab =
+      if tab in ["overview", "agents", "sync", "performance", "settings"] do
+        String.to_existing_atom(tab)
+      else
+        :overview
+      end
+
+    {:noreply, assign(socket, :active_tab, parsed_tab)}
   end
 
   @spec handle_params(term(), term(), term()) :: term()
@@ -95,9 +105,16 @@ defmodule PrismaticWeb.AiadDashboardLive do
 
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
+    parsed_tab =
+      if tab in ["overview", "agents", "sync", "performance", "settings"] do
+        String.to_existing_atom(tab)
+      else
+        :overview
+      end
+
     {:noreply,
      socket
-     |> assign(:active_tab, String.to_atom(tab))
+     |> assign(:active_tab, parsed_tab)
      |> push_patch(to: ~p"/aiad/dashboard/#{tab}")}
   end
 
@@ -982,9 +999,19 @@ defmodule PrismaticWeb.AiadDashboardLive do
       {:ok, entries} ->
         entries
         |> Enum.map(fn entry ->
+          # Valid status values: :pending, :in_progress, :completed, :failed
+          parsed_status =
+            case entry.value.status do
+              "pending" -> :pending
+              "in_progress" -> :in_progress
+              "completed" -> :completed
+              "failed" -> :failed
+              _ -> :pending
+            end
+
           %{
             operation: entry.value.operation || "Unknown operation",
-            status: String.to_atom(entry.value.status || "pending"),
+            status: parsed_status,
             details: entry.value.details || "",
             timestamp: parse_timestamp(entry.value.timestamp),
             sync_id: entry.value.sync_id

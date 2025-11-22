@@ -52,7 +52,7 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
   require Logger
 
   alias PrismaticClaude.SessionContext.{PVMStorage, IRGenerator, PVMCompiler}
-  alias PVM.{Program, Runtime, Instruction}
+  alias PVM.Instruction
 
   @type replay_mode :: :fast_forward | :realtime | :step_by_step | :breakpoint
 

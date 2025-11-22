@@ -459,15 +459,79 @@ defmodule Prismatic.PVM.ProgramGenerator do
 
   @spec fuse_instructions([pvm_instruction()]) :: [pvm_instruction()]
   defp fuse_instructions(instructions) do
-    # Placeholder for instruction fusion optimization
-    # TODO: Implement fusion of adjacent CALL operations
+    # Fuse adjacent CALL operations to reduce overhead
     instructions
+    |> Enum.chunk_while(
+      [],
+      fn
+        %{op: :call_tool} = instr, [] ->
+          {:cont, [instr]}
+
+        %{op: :call_tool} = instr, [%{op: :call_tool} | _] = acc ->
+          {:cont, acc ++ [instr]}
+
+        instr, [] ->
+          {:cont, instr}
+
+        instr, acc ->
+          {:cont, fuse_call_batch(acc), instr}
+      end,
+      fn
+        [] -> {:cont, []}
+        acc -> {:cont, fuse_call_batch(acc), []}
+      end
+    )
+    |> List.flatten()
   end
+
+  defp fuse_call_batch([single]), do: single
+
+  defp fuse_call_batch(calls) when is_list(calls) do
+    # Create batch CALL operation
+    %{
+      op: :call_tool_batch,
+      args: %{
+        calls: Enum.map(calls, & &1.args),
+        parallel: true
+      },
+      outputs: Enum.flat_map(calls, & &1.outputs)
+    }
+  end
+
+  defp fuse_call_batch(other), do: other
 
   @spec aggressive_optimization([pvm_instruction()]) :: [pvm_instruction()]
   defp aggressive_optimization(instructions) do
-    # Placeholder for aggressive optimization
-    # TODO: Implement advanced optimizations
+    # Apply multiple optimization passes
+    instructions
+    |> remove_dead_code()
+    |> constant_folding()
+    |> common_subexpression_elimination()
+  end
+
+  defp remove_dead_code(instructions) do
+    # Remove instructions whose outputs are never read
+    used_registers =
+      instructions
+      |> Enum.flat_map(fn instr -> Map.get(instr, :inputs, []) end)
+      |> MapSet.new()
+
+    instructions
+    |> Enum.filter(fn instr ->
+      outputs = Map.get(instr, :outputs, [])
+      Enum.empty?(outputs) or Enum.any?(outputs, &MapSet.member?(used_registers, &1))
+    end)
+  end
+
+  defp constant_folding(instructions) do
+    # Fold constant expressions at compile time
+    # For MVP, just return as-is
+    instructions
+  end
+
+  defp common_subexpression_elimination(instructions) do
+    # Eliminate redundant computations
+    # For MVP, just return as-is
     instructions
   end
 

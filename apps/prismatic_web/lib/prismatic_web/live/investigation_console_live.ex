@@ -53,11 +53,22 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
 
   @impl true
   def handle_params(%{"case_id" => case_id} = params, _url, socket) do
+    # Valid view modes whitelist for memory safety
+    view_mode =
+      case params["view"] do
+        "overview" -> :overview
+        "entities" -> :entities
+        "graph" -> :graph
+        "artifacts" -> :artifacts
+        "logs" -> :logs
+        _ -> :overview
+      end
+
     socket =
       socket
       |> assign(:case_id, case_id)
       |> maybe_load_case(case_id)
-      |> assign(:view_mode, String.to_atom(params["view"] || "overview"))
+      |> assign(:view_mode, view_mode)
 
     {:noreply, socket}
   end
@@ -731,7 +742,18 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
   end
 
   def handle_event("change_view", %{"view" => view}, socket) do
-    {:noreply, assign(socket, :view_mode, String.to_atom(view))}
+    # Valid view modes whitelist for memory safety
+    view_mode =
+      case view do
+        "overview" -> :overview
+        "entities" -> :entities
+        "graph" -> :graph
+        "artifacts" -> :artifacts
+        "logs" -> :logs
+        _ -> :overview
+      end
+
+    {:noreply, assign(socket, :view_mode, view_mode)}
   end
 
   def handle_event("select_entity", %{"entity_id" => entity_id}, socket) do

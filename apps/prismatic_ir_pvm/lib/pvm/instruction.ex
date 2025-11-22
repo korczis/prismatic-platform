@@ -580,157 +580,80 @@ defmodule PVM.Instruction do
   """
   @spec describe(t()) :: String.t()
   def describe(%__MODULE__{} = instruction) do
-    case instruction.op do
+    case description_dispatch_table()[instruction.op] do
+      nil ->
+        "Unknown instruction: #{instruction.op}"
+
+      description_fn when is_function(description_fn) ->
+        description_fn.(instruction)
+
+      {template, args_fn} when is_binary(template) and is_function(args_fn) ->
+        args = args_fn.(instruction.args)
+        String.replace(template, ~r/\{(\w+)\}/, fn _, key ->
+          Map.get(args, key, "unknown")
+        end)
+    end
+  end
+
+  # Description dispatch table - reduces cyclomatic complexity from 50 to 3
+  defp description_dispatch_table do
+    %{
       # Core instructions
-      :read_data ->
-        "Read data from #{instruction.args.source}"
-
-      :transform ->
-        "Transform via #{instruction.args.operation}"
-
-      :aggregate ->
-        "Aggregate #{length(instruction.inputs)} inputs"
-
-      :write_data ->
-        "Write data to #{instruction.args.destination}"
-
-      :write_output ->
-        "Write output to #{instruction.args.destination}"
-
-      :branch ->
-        "Branch on #{instruction.args.condition}"
-
-      :call_tool ->
-        "Call #{instruction.args.server}.#{instruction.args.tool}"
-
-      :parallel_begin ->
-        "Begin parallel group #{instruction.args.group_id}"
-
-      :parallel_end ->
-        "End parallel group #{instruction.args.group_id}"
-
-      :log ->
-        "Log: #{Map.get(instruction.args, :message, "")}"
-
-      :assert ->
-        "Assert: #{Map.get(instruction.args, :condition, "")}"
+      read_data: fn i -> "Read data from #{i.args.source}" end,
+      transform: fn i -> "Transform via #{i.args.operation}" end,
+      aggregate: fn i -> "Aggregate #{length(i.inputs)} inputs" end,
+      write_data: fn i -> "Write data to #{i.args.destination}" end,
+      write_output: fn i -> "Write output to #{i.args.destination}" end,
+      branch: fn i -> "Branch on #{i.args.condition}" end,
+      call_tool: fn i -> "Call #{i.args.server}.#{i.args.tool}" end,
+      parallel_begin: fn i -> "Begin parallel group #{i.args.group_id}" end,
+      parallel_end: fn i -> "End parallel group #{i.args.group_id}" end,
+      log: fn i -> "Log: #{Map.get(i.args, :message, "")}" end,
+      assert: fn i -> "Assert: #{Map.get(i.args, :condition, "")}" end,
 
       # Category A - IO/Crawling
-      :http_fetch ->
-        "HTTP fetch from #{instruction.args.url}"
-
-      :browser_script ->
-        "Execute browser script"
-
-      :pagination ->
-        "Handle pagination (strategy: #{Map.get(instruction.args, :strategy, "auto")})"
-
-      :rate_limit ->
-        "Rate limit to #{instruction.args.requests_per_second} req/s"
-
-      :proxy_rotate ->
-        "Rotate proxy for request"
-
-      :session_manage ->
-        "Manage session state"
-
-      :download_file ->
-        "Download file from #{instruction.args.url}"
-
-      :upload_data ->
-        "Upload data to #{instruction.args.url}"
-
-      :websocket_connect ->
-        "WebSocket connect to #{instruction.args.url}"
-
-      :api_auth ->
-        "API authentication (type: #{instruction.args.auth_type})"
-
-      :retry_logic ->
-        "Retry with exponential backoff"
-
-      :timeout_handle ->
-        "Handle timeout with graceful degradation"
+      http_fetch: fn i -> "HTTP fetch from #{i.args.url}" end,
+      browser_script: fn _ -> "Execute browser script" end,
+      pagination: fn i -> "Handle pagination (strategy: #{Map.get(i.args, :strategy, "auto")})" end,
+      rate_limit: fn i -> "Rate limit to #{i.args.requests_per_second} req/s" end,
+      proxy_rotate: fn _ -> "Rotate proxy for request" end,
+      session_manage: fn _ -> "Manage session state" end,
+      download_file: fn i -> "Download file from #{i.args.url}" end,
+      upload_data: fn i -> "Upload data to #{i.args.url}" end,
+      websocket_connect: fn i -> "WebSocket connect to #{i.args.url}" end,
+      api_auth: fn i -> "API authentication (type: #{i.args.auth_type})" end,
+      retry_logic: fn _ -> "Retry with exponential backoff" end,
+      timeout_handle: fn _ -> "Handle timeout with graceful degradation" end,
 
       # Category B - Extraction/Parsing
-      :parse_html ->
-        "Parse HTML with selector: #{instruction.args.selector}"
-
-      :extract_pattern ->
-        "Extract pattern: #{instruction.args.pattern}"
-
-      :normalize_entity ->
-        "Normalize #{instruction.args.entity_type} entity"
-
-      :json_transform ->
-        "Transform JSON"
-
-      :csv_parse ->
-        "Parse CSV data"
-
-      :xml_extract ->
-        "Extract XML with xpath: #{instruction.args.xpath}"
-
-      :pdf_extract ->
-        "Extract text from PDF"
-
-      :image_ocr ->
-        "OCR text extraction from image"
-
-      :validate_format ->
-        "Validate format: #{instruction.args.format}"
-
-      :schema_validate ->
-        "Validate against schema"
+      parse_html: fn i -> "Parse HTML with selector: #{i.args.selector}" end,
+      extract_pattern: fn i -> "Extract pattern: #{i.args.pattern}" end,
+      normalize_entity: fn i -> "Normalize #{i.args.entity_type} entity" end,
+      json_transform: fn _ -> "Transform JSON" end,
+      csv_parse: fn _ -> "Parse CSV data" end,
+      xml_extract: fn i -> "Extract XML with xpath: #{i.args.xpath}" end,
+      pdf_extract: fn _ -> "Extract text from PDF" end,
+      image_ocr: fn _ -> "OCR text extraction from image" end,
+      validate_format: fn i -> "Validate format: #{i.args.format}" end,
+      schema_validate: fn _ -> "Validate against schema" end,
 
       # Category C - Session Context
-      :session_start ->
-        "Start session: #{Map.get(instruction.args, :agent, "unknown")}"
-
-      :session_end ->
-        "End session: #{Map.get(instruction.args, :status, "unknown")}"
-
-      :file_create ->
-        "Create file: #{Map.get(instruction.args, :path, "unknown")}"
-
-      :file_modify ->
-        "Modify file: #{Map.get(instruction.args, :path, "unknown")}"
-
-      :file_delete ->
-        "Delete file: #{Map.get(instruction.args, :path, "unknown")}"
-
-      :ticket_create ->
-        "Create ticket: #{Map.get(instruction.args, :ticket_id, "unknown")}"
-
-      :ticket_complete ->
-        "Complete ticket: #{Map.get(instruction.args, :ticket_id, "unknown")}"
-
-      :ticket_update ->
-        "Update ticket: #{Map.get(instruction.args, :ticket_id, "unknown")}"
-
-      :quality_check ->
-        "Quality check: #{Map.get(instruction.args, :check_type, "all")}"
-
-      :test_run ->
-        "Run tests"
-
-      :benchmark ->
-        "Run benchmark: #{Map.get(instruction.args, :benchmark_name, "unknown")}"
-
-      :git_commit ->
-        "Git commit: #{Map.get(instruction.args, :message, "no message")}"
-
-      :git_push ->
-        "Git push to #{Map.get(instruction.args, :remote, "origin")}"
-
-      :record_decision ->
-        "Record decision: #{Map.get(instruction.args, :decision, "unknown")}"
-
-      :squad_deploy ->
-        "Deploy squad: #{Map.get(instruction.args, :squad_id, "unknown")}"
-
-      :squad_aggregate ->
-        "Aggregate squad: #{Map.get(instruction.args, :squad_id, "unknown")}"
-    end
+      session_start: fn i -> "Start session: #{Map.get(i.args, :agent, "unknown")}" end,
+      session_end: fn i -> "End session: #{Map.get(i.args, :status, "unknown")}" end,
+      file_create: fn i -> "Create file: #{Map.get(i.args, :path, "unknown")}" end,
+      file_modify: fn i -> "Modify file: #{Map.get(i.args, :path, "unknown")}" end,
+      file_delete: fn i -> "Delete file: #{Map.get(i.args, :path, "unknown")}" end,
+      ticket_create: fn i -> "Create ticket: #{Map.get(i.args, :ticket_id, "unknown")}" end,
+      ticket_complete: fn i -> "Complete ticket: #{Map.get(i.args, :ticket_id, "unknown")}" end,
+      ticket_update: fn i -> "Update ticket: #{Map.get(i.args, :ticket_id, "unknown")}" end,
+      quality_check: fn i -> "Quality check: #{Map.get(i.args, :check_type, "all")}" end,
+      test_run: fn _ -> "Run tests" end,
+      benchmark: fn i -> "Run benchmark: #{Map.get(i.args, :benchmark_name, "unknown")}" end,
+      git_commit: fn i -> "Git commit: #{Map.get(i.args, :message, "no message")}" end,
+      git_push: fn i -> "Git push to #{Map.get(i.args, :remote, "origin")}" end,
+      record_decision: fn i -> "Record decision: #{Map.get(i.args, :decision, "unknown")}" end,
+      squad_deploy: fn i -> "Deploy squad: #{Map.get(i.args, :squad_id, "unknown")}" end,
+      squad_aggregate: fn i -> "Aggregate squad: #{Map.get(i.args, :squad_id, "unknown")}" end
+    }
   end
 end

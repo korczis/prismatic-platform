@@ -74,7 +74,7 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraph do
 
   require Logger
 
-  alias PrismaticClaude.SessionContext.{IRGenerator, Compressor}
+  alias PrismaticClaude.SessionContext.Compressor
   alias PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter
 
   @type graph_id :: String.t()

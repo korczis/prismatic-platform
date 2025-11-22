@@ -51,7 +51,7 @@ defmodule PVM.GenServerExecutor do
 
   use GenServer
 
-  alias PVM.{Program, Instruction, Runtime}
+  alias PVM.{Program, Runtime}
   alias PVM.ExecutorPool
 
   require Logger

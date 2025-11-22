@@ -869,10 +869,30 @@ defmodule Prismatic.Intelligence.PatternExtractor do
   end
 
   @spec extract_phase_timing(SessionContext.t(), [String.t()]) :: %{String.t() => integer()}
-  defp extract_phase_timing(_ctx, _phases) do
-    # TODO: Extract actual phase timing from pipeline_state
-    # For now, return empty map
-    %{}
+  defp extract_phase_timing(ctx, phases) do
+    # Extract phase timing from context pipeline state or events
+    pipeline_state = Map.get(ctx, :pipeline_state, %{})
+    events = Map.get(ctx, :events, [])
+
+    # Build timing map from pipeline state
+    timing_from_state =
+      pipeline_state
+      |> Map.get(:phase_durations, %{})
+      |> Map.take(phases)
+
+    # Build timing map from events (fallback)
+    timing_from_events =
+      events
+      |> Enum.filter(fn event ->
+        Map.has_key?(event, :phase) and Map.has_key?(event, :duration_ms)
+      end)
+      |> Enum.filter(fn event -> event.phase in phases end)
+      |> Enum.reduce(%{}, fn event, acc ->
+        Map.update(acc, event.phase, event.duration_ms, &(&1 + event.duration_ms))
+      end)
+
+    # Merge with priority to pipeline state
+    Map.merge(timing_from_events, timing_from_state)
   end
 
   @spec extract_source_order(SessionContext.t()) :: [{String.t(), non_neg_integer()}]

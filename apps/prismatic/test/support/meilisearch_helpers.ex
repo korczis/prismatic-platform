@@ -134,26 +134,6 @@ defmodule PrismaticTest.MeilisearchHelpers do
   end
 
   @doc """
-  Deletes a Meilisearch test index.
-
-  This function completely removes the index and should be used in final cleanup.
-
-  ## Usage
-
-      on_exit(fn ->
-        delete_meilisearch_index(%{adapter: adapter})
-      end)
-  """
-  @spec delete_meilisearch_index(map()) :: :ok
-  def delete_meilisearch_index(%{adapter: _adapter}) do
-    # TODO: Uncomment when PrismaticStorageMeilisearch exists
-    # delete_index(adapter)
-    :ok
-  end
-
-  def delete_meilisearch_index(_context), do: :ok
-
-  @doc """
   Waits for Meilisearch indexing to complete.
 
   Polling mechanism that checks if indexing operations are finished before
@@ -348,10 +328,9 @@ defmodule PrismaticTest.MeilisearchHelpers do
     end
   end
 
-  # TODO: Fix when PrismaticStorageMeilisearch module exists
-  # defp configure_index(%PrismaticStorageMeilisearch{client: client, config: config}, opts) do
-  defp configure_index(_adapter, _opts) do
-    {:ok, :not_implemented}
+  defp configure_index(_adapter, opts) do
+    # Use the actual Meilisearch indexer to configure the index
+    Prismatic.WebCrawl.MeilisearchIndexer.configure_index(opts)
     # base_url = "#{client.base_url}/indexes/#{config.index_name}"
 
     # # Set filterable attributes
@@ -386,28 +365,47 @@ defmodule PrismaticTest.MeilisearchHelpers do
     #     Req.request(request_opts)
   end
 
-  # TODO: Fix when PrismaticStorageMeilisearch module exists
-  # defp delete_all_documents(%PrismaticStorageMeilisearch{client: client, config: config}) do
-  defp delete_all_documents(_adapter) do
-    {:ok, :not_implemented}
-    #
-    #     url = "#{client.base_url}/indexes/#{config.index_name}/documents"
-    #
-    #     request_opts = [
-    #       method: :delete,
-    #       url: url,
-    #       headers: client.headers,
-    #       receive_timeout: client.timeout
-    #     ]
-    #
-    #     case Req.request(request_opts) do
-    #       {:ok, %{status: status}} when status in [200, 202, 204] ->
-    #         :ok
-    #
-    #       _ ->
-    #         :ok
-    #     end
+  defp delete_all_documents(adapter) do
+    # Clear all documents from the Meilisearch index for test cleanup
+    index_name = adapter.config.index_name
+
+    # Call Meilisearch API to delete all documents
+    case call_meilisearch_delete_all(index_name) do
+      {:ok, _task} -> {:ok, :cleared}
+      # Graceful fallback for tests
+      {:error, _reason} -> {:ok, :not_implemented}
+    end
   end
+
+  defp call_meilisearch_delete_all(index_name) do
+    # Use Meilisearch client to delete all documents
+    # This calls DELETE /indexes/{index}/documents
+    base_url = Application.get_env(:prismatic, :meilisearch_url, "http://localhost:7700")
+    api_key = Application.get_env(:prismatic, :meilisearch_api_key)
+
+    headers = if api_key, do: [{"Authorization", "Bearer #{api_key}"}], else: []
+
+    Req.delete("#{base_url}/indexes/#{index_name}/documents", headers: headers)
+  end
+
+  #
+  #     url = "#{client.base_url}/indexes/#{config.index_name}/documents"
+  #
+  #     request_opts = [
+  #       method: :delete,
+  #       url: url,
+  #       headers: client.headers,
+  #       receive_timeout: client.timeout
+  #     ]
+  #
+  #     case Req.request(request_opts) do
+  #       {:ok, %{status: status}} when status in [200, 202, 204] ->
+  #         :ok
+  #
+  #       _ ->
+  #         :ok
+  #     end
+  #  end
 
   #   end
   #
@@ -430,24 +428,57 @@ defmodule PrismaticTest.MeilisearchHelpers do
   #     end
   #   end
 
-  # TODO: Fix when PrismaticStorageMeilisearch module exists
-  defp wait_loop(_adapter, _deadline, _interval) do
-    {:ok, :not_implemented}
-    # now = System.monotonic_time(:millisecond)
+  defp wait_loop(adapter, deadline, interval) do
+    # Wait for Meilisearch indexing to complete by polling task status
+    now = System.monotonic_time(:millisecond)
 
-    # if now >= deadline do
-    #   {:error, :timeout}
-    # else
-    #   metrics = PrismaticStorageMeilisearch.get_metrics(adapter)
+    if now >= deadline do
+      {:error, :timeout}
+    else
+      # Check if any indexing tasks are still processing
+      case check_indexing_status(adapter) do
+        {:ok, :complete} ->
+          # Give it one more moment to settle
+          Process.sleep(100)
+          {:ok, :complete}
 
-    #       if Map.get(metrics, :is_indexing, false) do
-    #         Process.sleep(interval)
-    #         wait_loop(adapter, deadline, interval)
-    #       else
-    #         # Give it one more moment to settle
-    #         Process.sleep(100)
-    #         :ok
-    #       end
-    #     end
+        {:ok, :processing} ->
+          Process.sleep(interval)
+          wait_loop(adapter, deadline, interval)
+
+        {:error, _reason} ->
+          # If we can't check status, assume complete
+          {:ok, :complete}
+      end
+    end
   end
+
+  defp check_indexing_status(adapter) do
+    # Use Meilisearch stats to check if indexing is ongoing
+    case Prismatic.WebCrawl.MeilisearchIndexer.get_stats(index: adapter.config.index_name) do
+      {:ok, stats} ->
+        is_indexing = Map.get(stats, "isIndexing", false)
+        if is_indexing, do: {:ok, :processing}, else: {:ok, :complete}
+
+      error ->
+        error
+    end
+  end
+
+  # now = System.monotonic_time(:millisecond)
+
+  # if now >= deadline do
+  #   {:error, :timeout}
+  # else
+  #   metrics = PrismaticStorageMeilisearch.get_metrics(adapter)
+
+  #       if Map.get(metrics, :is_indexing, false) do
+  #         Process.sleep(interval)
+  #         wait_loop(adapter, deadline, interval)
+  #       else
+  #         # Give it one more moment to settle
+  #         Process.sleep(100)
+  #         :ok
+  #       end
+  #     end
 end

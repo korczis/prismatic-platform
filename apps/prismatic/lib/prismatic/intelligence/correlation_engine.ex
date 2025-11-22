@@ -671,10 +671,110 @@ defmodule Prismatic.Intelligence.CorrelationEngine do
   end
 
   @spec discover_indirect_relationships(map(), non_neg_integer(), float()) :: [relationship()]
-  defp discover_indirect_relationships(_entity_network, _max_distance, _min_confidence) do
-    # TODO: Implement graph traversal for indirect relationships
-    # For now, return empty list
-    []
+  defp discover_indirect_relationships(entity_network, max_distance, min_confidence) do
+    # Use BFS to discover indirect relationships up to max_distance hops
+    entities = Map.get(entity_network, :entities, %{})
+    direct_rels = Map.get(entity_network, :relationships, [])
+
+    # Build adjacency map for faster lookup
+    adjacency = build_adjacency_map(direct_rels)
+
+    # Find all indirect paths between entities
+    entities
+    |> Map.keys()
+    |> Enum.flat_map(fn source_id ->
+      find_indirect_paths(source_id, adjacency, max_distance, min_confidence)
+    end)
+    |> Enum.uniq_by(fn rel -> {rel.source_entity, rel.target_entity, rel.relationship_type} end)
+  end
+
+  defp build_adjacency_map(relationships) do
+    Enum.reduce(relationships, %{}, fn rel, acc ->
+      Map.update(acc, rel.source_entity, [rel], fn existing -> [rel | existing] end)
+    end)
+  end
+
+  defp find_indirect_paths(source_id, adjacency, max_distance, min_confidence) do
+    # BFS to find paths up to max_distance hops
+    # {current_entity, path, distance}
+    queue = [{source_id, [], 0}]
+    visited = MapSet.new([source_id])
+
+    do_bfs(queue, visited, adjacency, max_distance, min_confidence, [])
+  end
+
+  defp do_bfs([], _visited, _adjacency, _max_distance, _min_confidence, indirect_rels) do
+    indirect_rels
+  end
+
+  defp do_bfs(
+         [{current_id, path, distance} | rest],
+         visited,
+         adjacency,
+         max_distance,
+         min_confidence,
+         indirect_rels
+       ) do
+    if distance >= max_distance do
+      # Reached max distance, process remaining queue
+      do_bfs(rest, visited, adjacency, max_distance, min_confidence, indirect_rels)
+    else
+      # Get neighbors
+      neighbors = Map.get(adjacency, current_id, [])
+
+      # Process each neighbor
+      {new_queue, new_visited, new_indirect_rels} =
+        Enum.reduce(neighbors, {rest, visited, indirect_rels}, fn neighbor_rel,
+                                                                  {queue_acc, visited_acc,
+                                                                   rels_acc} ->
+          target_id = neighbor_rel.target_entity
+
+          if MapSet.member?(visited_acc, target_id) do
+            # Already visited
+            {queue_acc, visited_acc, rels_acc}
+          else
+            new_path = path ++ [neighbor_rel]
+            new_distance = distance + 1
+
+            # Add to queue
+            new_queue_acc = queue_acc ++ [{target_id, new_path, new_distance}]
+            new_visited_acc = MapSet.put(visited_acc, target_id)
+
+            # If this is an indirect relationship (distance >= 2), create relationship
+            new_rels_acc =
+              if new_distance >= 2 do
+                # Calculate confidence as product of path confidences
+                path_confidence =
+                  Enum.reduce(new_path, 1.0, fn rel, acc ->
+                    acc * Map.get(rel, :confidence, 1.0)
+                  end)
+
+                if path_confidence >= min_confidence do
+                  # Create indirect relationship
+                  indirect_rel = %{
+                    source_entity: List.first(new_path).source_entity,
+                    target_entity: target_id,
+                    relationship_type: :indirect,
+                    confidence: path_confidence,
+                    path_length: new_distance,
+                    intermediate_entities: Enum.map(new_path, & &1.target_entity)
+                  }
+
+                  [indirect_rel | rels_acc]
+                else
+                  rels_acc
+                end
+              else
+                rels_acc
+              end
+
+            {new_queue_acc, new_visited_acc, new_rels_acc}
+          end
+        end)
+
+      # Continue BFS
+      do_bfs(new_queue, new_visited, adjacency, max_distance, min_confidence, new_indirect_rels)
+    end
   end
 
   ## ============================================================================

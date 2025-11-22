@@ -126,8 +126,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   use GenServer
   require Logger
 
-  alias PrismaticClaude.SessionContext.{DataAggregator, Predictor, TrendAnalyzer}
-
   @type health_score :: 0..100
   @type time_range :: :last_1h | :last_24h | :last_7d | :last_30d | :last_90d
   @type forecast_horizon :: :next_1h | :next_24h | :next_7d | :next_30d

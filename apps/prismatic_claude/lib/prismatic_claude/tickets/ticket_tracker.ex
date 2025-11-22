@@ -31,8 +31,6 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
   use GenServer
   require Logger
 
-  alias PrismaticClaude.Tickets.{TicketRegistry, TicketUpdater}
-
   @ticket_dir ".claude/tickets/session-context-ir-pvm"
 
   # Client API

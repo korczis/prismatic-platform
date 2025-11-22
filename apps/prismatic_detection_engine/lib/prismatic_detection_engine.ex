@@ -12,13 +12,6 @@ defmodule PrismaticDetectionEngine do
   all detection modules and returns enhanced findings with intelligence.
   """
 
-  alias PrismaticDetectionEngine.{
-    UniversalDetector,
-    ThreatAnalyzer,
-    EntityCorrelator,
-    QualityValidator
-  }
-
   require Logger
 
   @doc """

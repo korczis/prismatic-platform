@@ -113,7 +113,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   require Logger
 
   alias Prismatic.Repo
-  alias PrismaticClaude.SessionContext.{DistributedProcessor, PerformanceOptimizer}
+  alias PrismaticClaude.SessionContext.DistributedProcessor
 
   # Types
 

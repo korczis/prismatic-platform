@@ -1,4 +1,15 @@
 defmodule PrismaticCrawler.LLMValidator do
+  # Conditional module alias - must be at top to avoid warnings
+  if Code.ensure_loaded?(PrismaticWeb.LLM.Providers.AnthropicAdapter) do
+    alias PrismaticWeb.LLM.Providers.AnthropicAdapter
+  else
+    # Stub module when prismatic_web is not available
+    defmodule AnthropicAdapter do
+      @moduledoc false
+      def chat(_messages, _opts), do: {:error, :not_available}
+    end
+  end
+
   @moduledoc """
   LLM-powered validation and enrichment for extracted data.
 

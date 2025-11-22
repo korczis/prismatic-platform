@@ -507,7 +507,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
   @doc """
   Translates an error message using gettext.
   """
-  @spec translate_error(term(), term()) :: term()
+  @spec translate_error({term(), term()}) :: term()
   def translate_error({msg, opts}) do
     if count = opts[:count] do
       Gettext.dngettext(PrismaticIrPvmWebWeb.Gettext, "errors", msg, msg, count, opts)

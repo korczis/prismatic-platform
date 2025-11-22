@@ -131,9 +131,6 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
   use GenServer
   require Logger
 
-  alias PrismaticClaude.SessionContext.PerformanceOptimizer
-  alias Prismatic.Repo
-
   @type optimization_type ::
           :database_pool
           | :cache

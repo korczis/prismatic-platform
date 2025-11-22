@@ -75,7 +75,7 @@ defmodule Prismatic.OSINT.InvestigationPlanner do
 
   alias Prismatic.OSINT.Core
   alias LLM.IRGenerator
-  alias IR.{Case, Node, Edge}
+  alias IR.Case
 
   @type investigation_request :: String.t()
   @type investigation_type :: :email | :domain | :name | :phone | :ip | :generic

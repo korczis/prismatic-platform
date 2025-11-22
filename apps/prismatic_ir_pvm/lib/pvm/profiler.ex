@@ -68,7 +68,7 @@ defmodule PVM.Profiler do
 
   require Logger
 
-  alias PVM.Profiler.{FunctionTracker, ProcessMonitor, ETSMonitor, TelemetryAggregator}
+  # Profiler submodules would be aliased here when implemented
 
   @type profiler_config :: %{
           function_tracking: boolean(),

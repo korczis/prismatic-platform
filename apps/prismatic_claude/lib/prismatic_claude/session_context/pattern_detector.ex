@@ -102,7 +102,7 @@ defmodule PrismaticClaude.SessionContext.PatternDetector do
 
   require Logger
 
-  alias PrismaticClaude.SessionContext.{KnowledgeGraph, IRGenerator}
+  alias PrismaticClaude.SessionContext.KnowledgeGraph
 
   @type pattern_id :: String.t()
   @type pattern_type :: :workflow | :anti_pattern | :success | :agent_effectiveness

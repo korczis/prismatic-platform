@@ -48,7 +48,18 @@ defmodule PrismaticWeb.CzechEntitiesLive do
   @spec handle_params(term(), term(), term()) :: term()
   def handle_params(params, _url, socket) do
     query = params["q"] || ""
-    type = String.to_atom(params["type"] || "all")
+
+    # Valid entity types whitelist for memory safety
+    type =
+      case params["type"] do
+        "legal" -> :legal
+        "corporate" -> :corporate
+        "financial" -> :financial
+        "real_estate" -> :real_estate
+        "all" -> :all
+        _ -> :all
+      end
+
     page = String.to_integer(params["page"] || "1")
 
     {:noreply,

@@ -97,17 +97,14 @@ defmodule PrismaticLogicProlog.Resolution do
 
                   # Create choice points for each matching clause
                   new_stack =
-                    clauses
-                    |> Enum.reverse()
-                    |> Enum.reduce(rest, fn clause, acc ->
-                      case try_clause(clause, resolved_goal, remaining_goals, sub, depth) do
-                        {:ok, new_goals, new_sub} ->
-                          [{new_goals, new_sub, depth + 1} | acc]
-
-                        :fail ->
-                          acc
-                      end
-                    end)
+                    process_matching_clauses(
+                      clauses,
+                      rest,
+                      resolved_goal,
+                      remaining_goals,
+                      sub,
+                      depth
+                    )
 
                   {[], {new_stack, solution_count, start_time}}
                 end
@@ -116,6 +113,21 @@ defmodule PrismaticLogicProlog.Resolution do
       end,
       fn _acc -> :ok end
     )
+  end
+
+  # Process matching clauses and create choice points
+  defp process_matching_clauses(clauses, rest, resolved_goal, remaining_goals, sub, depth) do
+    clauses
+    |> Enum.reverse()
+    |> Enum.reduce(rest, fn clause, acc ->
+      case try_clause(clause, resolved_goal, remaining_goals, sub, depth) do
+        {:ok, new_goals, new_sub} ->
+          [{new_goals, new_sub, depth + 1} | acc]
+
+        :fail ->
+          acc
+      end
+    end)
   end
 
   # Try to match a clause with a goal

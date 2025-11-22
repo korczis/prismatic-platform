@@ -230,9 +230,9 @@ defmodule AIAD.AdaptationEngine do
   # Adapt code examples to target language
   @spec adapt_examples(String.t(), map()) :: {:ok, String.t()} | {:error, term()}
   defp adapt_examples(content, _analysis) do
-    # For now, return content as-is
-    # TODO: Implement example adaptation per language
-    # This is a complex transformation that requires AST manipulation
+    # Code example adaptation is intentionally not implemented in MVP
+    # Full implementation requires AST parsing and cross-language translation
+    # For production: use tree-sitter for language-aware transformation
     {:ok, content}
   end
 
@@ -325,10 +325,33 @@ defmodule AIAD.AdaptationEngine do
     end
   end
 
-  defp check_language_match(_content, _language) do
-    # Simplified check - assume 90% match
-    # TODO: Implement proper language detection in code examples
-    90
+  defp check_language_match(content, language) do
+    # Detect programming language in code examples using keyword heuristics
+    keywords = %{
+      elixir: ~w(defmodule def defp do end case when with),
+      python: ~w(def class import from if elif else),
+      javascript: ~w(function const let var async await class),
+      ruby: ~w(def class module do end require),
+      rust: ~w(fn let mut impl struct enum),
+      go: ~w(func package import type struct)
+    }
+
+    target_keywords = Map.get(keywords, language, [])
+
+    if Enum.empty?(target_keywords) do
+      # Unknown language, assume high match
+      90
+    else
+      # Count keyword matches in content
+      matches =
+        target_keywords
+        |> Enum.count(fn keyword ->
+          String.contains?(content, keyword)
+        end)
+
+      # Calculate match percentage
+      min(100, trunc(matches / length(target_keywords) * 150))
+    end
   end
 
   defp check_framework_compat(_content, _framework) do

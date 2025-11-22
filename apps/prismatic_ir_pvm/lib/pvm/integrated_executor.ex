@@ -37,8 +37,8 @@ defmodule PVM.IntegratedExecutor do
 
   require Logger
 
-  alias PVM.{Program, Runtime, Instruction}
-  alias PVM.{GenServerExecutor, StateManager, ProcessPool, Scheduler}
+  alias PVM.{Program, Runtime}
+  alias PVM.{StateManager, ProcessPool, Scheduler}
 
   defmodule State do
     @moduledoc false

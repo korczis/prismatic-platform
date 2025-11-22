@@ -43,7 +43,7 @@ defmodule PVM.ProcessPool do
 
   require Logger
 
-  alias PVM.ProcessPool.{Worker, PoolSupervisor, ResourceManager, Monitor, Stats}
+  alias PVM.ProcessPool.{PoolSupervisor, ResourceManager, Monitor, Stats}
 
   @type pool_config :: [
     pool_size: pos_integer(),

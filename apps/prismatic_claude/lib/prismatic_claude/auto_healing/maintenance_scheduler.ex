@@ -128,8 +128,6 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   use GenServer
   require Logger
 
-  alias PrismaticClaude.AutoHealing.{Optimizer, Diagnostics}
-
   @type task_type ::
           :vacuum_database
           | :reindex_database

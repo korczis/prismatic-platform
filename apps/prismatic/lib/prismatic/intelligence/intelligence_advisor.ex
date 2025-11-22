@@ -43,8 +43,7 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
 
   alias Prismatic.Intelligence.{
     PatternExtractor,
-    InvestigationPredictor,
-    CorrelationEngine
+    InvestigationPredictor
   }
 
   alias Prismatic.SessionContext
@@ -662,15 +661,78 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
   end
 
   @spec detect_temporal_anomalies(String.t(), map()) :: [alert()]
-  defp detect_temporal_anomalies(_entity_id, _knowledge_graph) do
-    # TODO: Implement temporal anomaly detection
-    []
+  defp detect_temporal_anomalies(entity_id, knowledge_graph) do
+    # Detect temporal anomalies in entity activity patterns
+    events = get_in(knowledge_graph, [:entities, entity_id, :events]) || []
+
+    # Calculate event frequency over time windows
+    now = DateTime.utc_now()
+    last_24h = DateTime.add(now, -24 * 3600, :second)
+    last_7d = DateTime.add(now, -7 * 24 * 3600, :second)
+
+    recent_events =
+      events
+      |> Enum.filter(fn event ->
+        event_time = Map.get(event, :timestamp, now)
+        DateTime.compare(event_time, last_24h) == :gt
+      end)
+      |> length()
+
+    historical_avg =
+      events
+      |> Enum.filter(fn event ->
+        event_time = Map.get(event, :timestamp, now)
+        DateTime.compare(event_time, last_7d) == :gt
+      end)
+      |> length()
+      |> Kernel./(7)
+
+    # Anomaly if recent activity is 3x historical average
+    if recent_events > historical_avg * 3 do
+      [
+        %{
+          type: :temporal_anomaly,
+          severity: :high,
+          message:
+            "Unusual activity spike: #{recent_events} events in 24h (avg: #{trunc(historical_avg)})",
+          entity_id: entity_id,
+          metadata: %{recent: recent_events, historical_avg: historical_avg}
+        }
+      ]
+    else
+      []
+    end
   end
 
   @spec detect_new_connections(String.t(), map()) :: [alert()]
-  defp detect_new_connections(_entity_id, _knowledge_graph) do
-    # TODO: Implement new connection detection
-    []
+  defp detect_new_connections(entity_id, knowledge_graph) do
+    # Detect new entity connections that may indicate emerging relationships
+    connections = get_in(knowledge_graph, [:entities, entity_id, :connections]) || []
+    now = DateTime.utc_now()
+    last_7d = DateTime.add(now, -7 * 24 * 3600, :second)
+
+    # Find connections established in last 7 days
+    new_connections =
+      connections
+      |> Enum.filter(fn conn ->
+        created_at = Map.get(conn, :created_at, now)
+        DateTime.compare(created_at, last_7d) == :gt
+      end)
+
+    # Alert if more than 5 new connections
+    if length(new_connections) > 5 do
+      [
+        %{
+          type: :new_connections,
+          severity: :medium,
+          message: "#{length(new_connections)} new connections detected in past week",
+          entity_id: entity_id,
+          metadata: %{count: length(new_connections), connections: Enum.take(new_connections, 5)}
+        }
+      ]
+    else
+      []
+    end
   end
 
   @spec filter_alerts_by_severity([alert()], atom()) :: [alert()]

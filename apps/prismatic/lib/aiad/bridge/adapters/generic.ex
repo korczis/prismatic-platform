@@ -27,7 +27,7 @@ defmodule AIAD.Bridge.Adapters.Generic do
   """
 
   require Logger
-  alias AIAD.Bridge.{SyncProtocol, ToolDetector}
+  alias AIAD.Bridge.SyncProtocol
 
   @behaviour AIAD.Bridge.Adapters.Behaviour
 

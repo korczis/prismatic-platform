@@ -284,10 +284,31 @@ defmodule AIAD.IntelligenceSelector do
   # Resolve agent dependencies
   @spec resolve_dependencies([{map(), score(), priority()}], [map()]) ::
           [{map(), score(), priority()}]
-  defp resolve_dependencies(selected, _all_agents) do
-    # For now, return selected as-is
-    # TODO: Implement dependency resolution using agent metadata
-    selected
+  defp resolve_dependencies(selected, all_agents) do
+    # Resolve agent dependencies by checking metadata and adding required agents
+    selected_ids = MapSet.new(selected, fn {agent, _, _} -> agent["id"] end)
+
+    # Find missing dependencies
+    missing_deps =
+      selected
+      |> Enum.flat_map(fn {agent, _, _} ->
+        agent
+        |> get_in(["metadata", "dependencies"])
+        |> case do
+          deps when is_list(deps) -> deps
+          _ -> []
+        end
+      end)
+      |> Enum.uniq()
+      |> Enum.reject(&MapSet.member?(selected_ids, &1))
+
+    # Add missing dependency agents with lower priority
+    additional =
+      all_agents
+      |> Enum.filter(fn agent -> agent["id"] in missing_deps end)
+      |> Enum.map(fn agent -> {agent, 0.5, :low} end)
+
+    selected ++ additional
   end
 
   # Select commands based on analysis and selected agents

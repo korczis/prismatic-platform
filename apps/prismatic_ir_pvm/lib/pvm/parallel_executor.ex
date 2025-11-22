@@ -40,7 +40,7 @@ defmodule PVM.ParallelExecutor do
 
   use GenServer
 
-  alias PVM.{DependencyAnalyzer, RuntimeETS, Program, Instruction}
+  alias PVM.{DependencyAnalyzer, RuntimeETS}
 
   require Logger
 

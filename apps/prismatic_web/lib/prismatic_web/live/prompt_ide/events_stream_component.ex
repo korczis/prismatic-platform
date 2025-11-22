@@ -36,9 +36,19 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("filter_events", %{"filter" => filter}, socket) do
+    # Valid filters whitelist for memory safety
+    parsed_filter =
+      case filter do
+        "all" -> :all
+        "info" -> :info
+        "warning" -> :warning
+        "error" -> :error
+        _ -> :all
+      end
+
     {:noreply,
      socket
-     |> assign(:filter, String.to_atom(filter))
+     |> assign(:filter, parsed_filter)
      |> stream_events()}
   end
 

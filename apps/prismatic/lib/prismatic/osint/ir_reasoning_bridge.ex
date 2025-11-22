@@ -57,7 +57,7 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
   require Logger
 
   alias Prismatic.Detection.Signal
-  alias Prismatic.OSINT.{FeedbackLoopControls, SignalProcessor}
+  alias Prismatic.OSINT.FeedbackLoopControls
   alias Prismatic.SessionContext.MycelialCoordinator
 
   @type reasoning_task :: %{

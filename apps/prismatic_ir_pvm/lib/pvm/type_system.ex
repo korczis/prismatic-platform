@@ -348,46 +348,49 @@ defmodule PVM.TypeSystem do
   # ============================================================================
 
   defp instruction_type_signature(op) do
-    case op do
+    Map.get(type_signature_table(), op, %{inputs: [:any], output: :any})
+  end
+
+  # Type signature dispatch table - reduces cyclomatic complexity from 33 to 1
+  defp type_signature_table do
+    %{
       # Core Instructions
-      :read_data -> %{inputs: [:any], output: :any}
-      :transform -> %{inputs: [:any], output: {:infer, &infer_transform_type/2}}
-      :aggregate -> %{inputs: [{:list, :any}], output: :any}
-      :write_data -> %{inputs: [:any], output: :any}
-      :write_output -> %{inputs: [:any], output: :any}
-      :branch -> %{inputs: [:boolean], output: :any}
-      :call_tool -> %{inputs: [:any], output: :any}
-      :log -> %{inputs: [:any], output: :any}
-      :assert -> %{inputs: [:boolean], output: :boolean}
+      read_data: %{inputs: [:any], output: :any},
+      transform: %{inputs: [:any], output: {:infer, &infer_transform_type/2}},
+      aggregate: %{inputs: [{:list, :any}], output: :any},
+      write_data: %{inputs: [:any], output: :any},
+      write_output: %{inputs: [:any], output: :any},
+      branch: %{inputs: [:boolean], output: :any},
+      call_tool: %{inputs: [:any], output: :any},
+      log: %{inputs: [:any], output: :any},
+      assert: %{inputs: [:boolean], output: :boolean},
 
       # Category A: IO/Crawling
-      :http_fetch -> %{inputs: [:url], output: :http_response}
-      :browser_script -> %{inputs: [:string], output: :any}
-      :pagination -> %{inputs: [:any], output: {:list, :any}}
-      :rate_limit -> %{inputs: [], output: :any}
-      :proxy_rotate -> %{inputs: [], output: :any}
-      :session_manage -> %{inputs: [:atom], output: :any}
-      :download_file -> %{inputs: [:url], output: :file_handle}
-      :upload_data -> %{inputs: [:any], output: :any}
-      :websocket_connect -> %{inputs: [:url], output: :websocket_connection}
-      :api_auth -> %{inputs: [:string], output: :map}
-      :retry_logic -> %{inputs: [], output: :any}
-      :timeout_handle -> %{inputs: [], output: :any}
+      http_fetch: %{inputs: [:url], output: :http_response},
+      browser_script: %{inputs: [:string], output: :any},
+      pagination: %{inputs: [:any], output: {:list, :any}},
+      rate_limit: %{inputs: [], output: :any},
+      proxy_rotate: %{inputs: [], output: :any},
+      session_manage: %{inputs: [:atom], output: :any},
+      download_file: %{inputs: [:url], output: :file_handle},
+      upload_data: %{inputs: [:any], output: :any},
+      websocket_connect: %{inputs: [:url], output: :websocket_connection},
+      api_auth: %{inputs: [:string], output: :map},
+      retry_logic: %{inputs: [], output: :any},
+      timeout_handle: %{inputs: [], output: :any},
 
       # Category B: Extraction/Parsing
-      :parse_html -> %{inputs: [:string], output: :html_document}
-      :extract_pattern -> %{inputs: [:string], output: {:map, :atom, {:list, :string}}}
-      :normalize_entity -> %{inputs: [:map], output: :entity}
-      :json_transform -> %{inputs: [:json_object], output: :json_object}
-      :csv_parse -> %{inputs: [:string], output: :csv_data}
-      :xml_extract -> %{inputs: [:string], output: :xml_document}
-      :pdf_extract -> %{inputs: [:file_handle], output: :map}
-      :image_ocr -> %{inputs: [:file_handle], output: :string}
-      :validate_format -> %{inputs: [:any], output: :boolean}
-      :schema_validate -> %{inputs: [:any], output: :boolean}
-
-      _ -> %{inputs: [:any], output: :any}
-    end
+      parse_html: %{inputs: [:string], output: :html_document},
+      extract_pattern: %{inputs: [:string], output: {:map, :atom, {:list, :string}}},
+      normalize_entity: %{inputs: [:map], output: :entity},
+      json_transform: %{inputs: [:json_object], output: :json_object},
+      csv_parse: %{inputs: [:string], output: :csv_data},
+      xml_extract: %{inputs: [:string], output: :xml_document},
+      pdf_extract: %{inputs: [:file_handle], output: :map},
+      image_ocr: %{inputs: [:file_handle], output: :string},
+      validate_format: %{inputs: [:any], output: :boolean},
+      schema_validate: %{inputs: [:any], output: :boolean}
+    }
   end
 
   defp infer_transform_type(input_types, args) do

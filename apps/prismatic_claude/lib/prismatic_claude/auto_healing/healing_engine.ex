@@ -117,8 +117,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   use GenServer
   require Logger
 
-  alias PrismaticClaude.AutoHealing.{FailureDetector, RecoveryProtocols, Diagnostics}
-  alias Prismatic.Repo
+  alias PrismaticClaude.AutoHealing.RecoveryProtocols
 
   @type health_status :: :healthy | :degraded | :critical | :down
   @type check_result :: %{

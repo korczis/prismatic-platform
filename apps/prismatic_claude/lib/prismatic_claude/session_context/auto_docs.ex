@@ -69,7 +69,7 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
 
   require Logger
   alias Prismatic.LLM.Client, as: LLMClient
-  alias PrismaticIrPvm.Schemas.{SessionAnalysis, SessionMetadata}
+  alias PrismaticIrPvm.Schemas.SessionAnalysis
   alias PrismaticIrPvm.Repo
   import Ecto.Query
 

@@ -79,7 +79,6 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   require Logger
 
   alias Prismatic.Repo
-  alias PrismaticClaude.SessionContext.{DistributedProcessor, DistributedData}
 
   # Types
 

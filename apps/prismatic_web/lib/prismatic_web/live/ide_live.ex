@@ -78,9 +78,20 @@ defmodule PrismaticWeb.IdeLive do
   @impl true
   @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("pane:new", %{"type" => type, "data" => data}, socket) do
+    # Valid IDE pane types whitelist for memory safety
+    pane_type =
+      case type do
+        "browser" -> :browser
+        "editor" -> :editor
+        "terminal" -> :terminal
+        "preview" -> :preview
+        "output" -> :output
+        _ -> :browser
+      end
+
     new_pane = %{
       id: "pane-#{System.unique_integer([:positive])}",
-      type: String.to_atom(type),
+      type: pane_type,
       selected: data
     }
 

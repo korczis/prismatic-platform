@@ -76,6 +76,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                "psychological_ops",
                "black_ops"
              ] ->
+          # Safe: guard validates against whitelist
           String.to_atom(cat)
 
         _ ->
@@ -189,7 +190,22 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_category", %{"category" => category}, socket) do
-    category_atom = String.to_atom(category)
+    # Valid categories whitelist for memory safety
+    category_atom =
+      case category do
+        "navigation" -> :navigation
+        "dashboard" -> :dashboard
+        "white_ops" -> :white_ops
+        "gray_ops" -> :gray_ops
+        "tactical_ops" -> :tactical_ops
+        "strategic_ops" -> :strategic_ops
+        "cognitive_ops" -> :cognitive_ops
+        "psychological_ops" -> :psychological_ops
+        "black_ops" -> :black_ops
+        "all" -> :all
+        _ -> :all
+      end
+
     {:noreply, assign(socket, :selected_category, category_atom)}
   end
 

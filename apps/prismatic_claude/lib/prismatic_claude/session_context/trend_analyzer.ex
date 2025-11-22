@@ -71,7 +71,6 @@ defmodule PrismaticClaude.SessionContext.TrendAnalyzer do
   require Logger
   import Ecto.Query
   alias PrismaticIrPvm.Repo
-  alias PrismaticIrPvm.Schemas.{SessionMetadata, SessionAnalysis, ModelPerformance}
 
   @type platform_trend :: %{
           health_trend: :improving | :stable | :degrading | :critical,

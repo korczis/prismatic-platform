@@ -112,7 +112,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
 
   require Logger
 
-  alias PrismaticClaude.SessionContext.{AnalyticsEngine, DataAggregator, Predictor, TrendAnalyzer}
+  alias PrismaticClaude.SessionContext.{AnalyticsEngine, DataAggregator}
 
   @type report_type :: :executive_summary | :detailed_analytics | :predictive | :quality
   @type export_format :: :html | :pdf | :json | :csv

@@ -36,7 +36,7 @@ defmodule Mix.Tasks.Infodeska.Incremental do
   use Mix.Task
   require Logger
 
-  alias PrismaticCrawler.{InfodeskaJusticeCrawler, InfodeskaJusticeCrawlerV2, HttpClient}
+  alias PrismaticCrawler.{InfodeskaJusticeCrawler, HttpClient}
 
   @shortdoc "Incremental crawl for new/updated documents"
 
@@ -359,8 +359,9 @@ defmodule Mix.Tasks.Infodeska.Incremental do
 
     # For incremental, we'll use a modified version that can accept court list
     session_result = if config.use_broadway do
-      # TODO: Implement Broadway incremental mode
-      IO.puts("   Broadway incremental mode not yet implemented, using GenServer")
+      # Broadway incremental mode: Falls back to GenServer for better control
+      # GenServer provides sequential processing needed for pagination and state tracking
+      IO.puts("   Using GenServer mode (Broadway not optimal for incremental pagination)")
       InfodeskaJusticeCrawler.start_crawl(crawler_opts)
     else
       start_incremental_genserver_crawl(courts_to_check, since_date, crawler_opts)

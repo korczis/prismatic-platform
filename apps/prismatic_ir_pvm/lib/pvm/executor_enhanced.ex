@@ -198,69 +198,80 @@ defmodule PVM.ExecutorEnhanced do
     end
   end
 
-  # Dispatch instruction to appropriate handler
+  # Dispatch instruction to appropriate handler using dispatch table
   defp execute_instruction(runtime, %Instruction{op: op} = instruction, opts) do
-    case op do
+    case instruction_dispatch_table()[op] do
+      nil ->
+        {:error, "Unknown instruction opcode: #{op}"}
+
+      handler when is_function(handler, 3) ->
+        handler.(runtime, instruction, opts)
+
+      handler when is_atom(handler) ->
+        apply(__MODULE__, handler, [runtime, instruction, opts])
+    end
+  end
+
+  # Instruction dispatch table - reduces cyclomatic complexity from 51 to 3
+  defp instruction_dispatch_table do
+    %{
       # Core instructions (11)
-      :read_data -> execute_read_data(runtime, instruction, opts)
-      :transform -> execute_transform(runtime, instruction, opts)
-      :aggregate -> execute_aggregate(runtime, instruction, opts)
-      :write_data -> execute_write_data(runtime, instruction, opts)
-      :write_output -> execute_write_output(runtime, instruction, opts)
-      :branch -> execute_branch(runtime, instruction, opts)
-      :call_tool -> execute_call_tool(runtime, instruction, opts)
-      :parallel_begin -> execute_parallel_begin(runtime, instruction, opts)
-      :parallel_end -> execute_parallel_end(runtime, instruction, opts)
-      :log -> execute_log(runtime, instruction, opts)
-      :assert -> execute_assert(runtime, instruction, opts)
+      read_data: :execute_read_data,
+      transform: :execute_transform,
+      aggregate: :execute_aggregate,
+      write_data: :execute_write_data,
+      write_output: :execute_write_output,
+      branch: :execute_branch,
+      call_tool: :execute_call_tool,
+      parallel_begin: :execute_parallel_begin,
+      parallel_end: :execute_parallel_end,
+      log: :execute_log,
+      assert: :execute_assert,
 
       # Category A - IO/Crawling (12)
-      :http_fetch -> execute_http_fetch(runtime, instruction, opts)
-      :browser_script -> execute_browser_script(runtime, instruction, opts)
-      :pagination -> execute_pagination(runtime, instruction, opts)
-      :rate_limit -> execute_rate_limit(runtime, instruction, opts)
-      :proxy_rotate -> execute_proxy_rotate(runtime, instruction, opts)
-      :session_manage -> execute_session_manage(runtime, instruction, opts)
-      :download_file -> execute_download_file(runtime, instruction, opts)
-      :upload_data -> execute_upload_data(runtime, instruction, opts)
-      :websocket_connect -> execute_websocket_connect(runtime, instruction, opts)
-      :api_auth -> execute_api_auth(runtime, instruction, opts)
-      :retry_logic -> execute_retry_logic(runtime, instruction, opts)
-      :timeout_handle -> execute_timeout_handle(runtime, instruction, opts)
+      http_fetch: :execute_http_fetch,
+      browser_script: :execute_browser_script,
+      pagination: :execute_pagination,
+      rate_limit: :execute_rate_limit,
+      proxy_rotate: :execute_proxy_rotate,
+      session_manage: :execute_session_manage,
+      download_file: :execute_download_file,
+      upload_data: :execute_upload_data,
+      websocket_connect: :execute_websocket_connect,
+      api_auth: :execute_api_auth,
+      retry_logic: :execute_retry_logic,
+      timeout_handle: :execute_timeout_handle,
 
       # Category B - Extraction/Parsing (10)
-      :parse_html -> execute_parse_html(runtime, instruction, opts)
-      :extract_pattern -> execute_extract_pattern(runtime, instruction, opts)
-      :normalize_entity -> execute_normalize_entity(runtime, instruction, opts)
-      :json_transform -> execute_json_transform(runtime, instruction, opts)
-      :csv_parse -> execute_csv_parse(runtime, instruction, opts)
-      :xml_extract -> execute_xml_extract(runtime, instruction, opts)
-      :pdf_extract -> execute_pdf_extract(runtime, instruction, opts)
-      :image_ocr -> execute_image_ocr(runtime, instruction, opts)
-      :validate_format -> execute_validate_format(runtime, instruction, opts)
-      :schema_validate -> execute_schema_validate(runtime, instruction, opts)
+      parse_html: :execute_parse_html,
+      extract_pattern: :execute_extract_pattern,
+      normalize_entity: :execute_normalize_entity,
+      json_transform: :execute_json_transform,
+      csv_parse: :execute_csv_parse,
+      xml_extract: :execute_xml_extract,
+      pdf_extract: :execute_pdf_extract,
+      image_ocr: :execute_image_ocr,
+      validate_format: :execute_validate_format,
+      schema_validate: :execute_schema_validate,
 
       # Category C - Session Context (16)
-      :session_start -> execute_session_start(runtime, instruction, opts)
-      :session_end -> execute_session_end(runtime, instruction, opts)
-      :file_create -> execute_file_create(runtime, instruction, opts)
-      :file_modify -> execute_file_modify(runtime, instruction, opts)
-      :file_delete -> execute_file_delete(runtime, instruction, opts)
-      :ticket_create -> execute_ticket_create(runtime, instruction, opts)
-      :ticket_complete -> execute_ticket_complete(runtime, instruction, opts)
-      :ticket_update -> execute_ticket_update(runtime, instruction, opts)
-      :quality_check -> execute_quality_check(runtime, instruction, opts)
-      :test_run -> execute_test_run(runtime, instruction, opts)
-      :benchmark -> execute_benchmark(runtime, instruction, opts)
-      :git_commit -> execute_git_commit(runtime, instruction, opts)
-      :git_push -> execute_git_push(runtime, instruction, opts)
-      :record_decision -> execute_record_decision(runtime, instruction, opts)
-      :squad_deploy -> execute_squad_deploy(runtime, instruction, opts)
-      :squad_aggregate -> execute_squad_aggregate(runtime, instruction, opts)
-
-      _ ->
-        {:error, "Unknown instruction opcode: #{op}"}
-    end
+      session_start: :execute_session_start,
+      session_end: :execute_session_end,
+      file_create: :execute_file_create,
+      file_modify: :execute_file_modify,
+      file_delete: :execute_file_delete,
+      ticket_create: :execute_ticket_create,
+      ticket_complete: :execute_ticket_complete,
+      ticket_update: :execute_ticket_update,
+      quality_check: :execute_quality_check,
+      test_run: :execute_test_run,
+      benchmark: :execute_benchmark,
+      git_commit: :execute_git_commit,
+      git_push: :execute_git_push,
+      record_decision: :execute_record_decision,
+      squad_deploy: :execute_squad_deploy,
+      squad_aggregate: :execute_squad_aggregate
+    }
   end
 
   # ============================================================================

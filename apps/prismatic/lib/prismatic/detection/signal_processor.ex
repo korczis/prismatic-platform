@@ -58,7 +58,7 @@ defmodule Prismatic.Detection.SignalProcessor do
   """
 
   require Logger
-  alias Prismatic.{SessionContext, Detection.Signal, Detection.Universal}
+  alias Prismatic.{SessionContext, Detection.Signal}
   alias Prismatic.SessionContext.DetectionBridge
   alias Prismatic.SignalBlackboard
 
