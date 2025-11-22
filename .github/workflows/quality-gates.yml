@@ -215,6 +215,35 @@ jobs:
         name: hygiene-baseline-report
         path: apps/prismatic/HygieneBaseline.json
 
+    - name: UNIFIED TOOLING - PrismaticTooling.verdict/0
+      run: |
+        echo "🔍 UNIFIED TOOLING SPINE: Running comprehensive health check"
+        mix run -e "
+          case PrismaticTooling.verdict() do
+            :ok ->
+              IO.puts(\"✅ VERDICT: :ok - All quality gates passed\")
+              {:ok, health} = PrismaticTooling.health()
+              IO.puts(\"📊 Overall Status: #{health.overall_status}\")
+              IO.puts(\"📊 Quality Score: #{health.quality_score}/100\")
+              IO.puts(\"📊 MCP Status: #{health.mcp_status}\")
+              IO.puts(\"📊 Context Health: #{health.context_health}\")
+              System.halt(0)
+
+            :error ->
+              IO.puts(\"❌ VERDICT: :error - Quality gates FAILED\")
+              {:ok, health} = PrismaticTooling.health()
+              IO.puts(\"📊 Overall Status: #{health.overall_status}\")
+              IO.puts(\"📊 Quality Score: #{health.quality_score}/100\")
+              IO.puts(\"\")
+              IO.puts(\"Failed subsystems:\")
+              if health.quality_verdict == :error, do: IO.puts(\"  ❌ Quality gates\")
+              if health.mcp_status not in [:healthy, :degraded], do: IO.puts(\"  ❌ MCP infrastructure\")
+              if health.context_health not in [:healthy, :degraded], do: IO.puts(\"  ❌ Context management\")
+              System.halt(1)
+          end
+        "
+        echo "✅ Unified tooling spine verdict passed"
+
     - name: Quality Gates Summary
       run: |
         echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -228,6 +257,7 @@ jobs:
         echo "✅ TODO format & limits"
         echo "✅ All tests passing"
         echo "✅ Phoenix server operational"
+        echo "✅ PrismaticTooling.verdict/0 - Unified quality spine"
         echo ""
         echo "🎯 PRODUCTION SAFETY + LEGENDARY CODE QUALITY: ACHIEVED"
         echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
