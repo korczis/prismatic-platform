@@ -328,14 +328,30 @@ defmodule PrismaticWeb.Transcendental.MendelizedConsciousness do
         :dimensional_coordination, :quantum_intelligence
       ]
       _ ->
-        # Generate generic trait names for traditional categories
-        Enum.map(1..count, fn i ->
-          String.to_atom("#{category}_trait_#{i}")
-        end)
+        # Use pre-generated trait names for traditional categories
+        # This avoids unbounded atom creation from String.to_atom/1
+        generic_trait_names()
     end
 
     # Take exactly the number we need
     Enum.take(base_traits, count)
+  end
+
+  # Pre-generated generic trait names (up to 50 traits)
+  # Avoids unbounded atom creation via String.to_atom/1
+  defp generic_trait_names do
+    [
+      :trait_1, :trait_2, :trait_3, :trait_4, :trait_5,
+      :trait_6, :trait_7, :trait_8, :trait_9, :trait_10,
+      :trait_11, :trait_12, :trait_13, :trait_14, :trait_15,
+      :trait_16, :trait_17, :trait_18, :trait_19, :trait_20,
+      :trait_21, :trait_22, :trait_23, :trait_24, :trait_25,
+      :trait_26, :trait_27, :trait_28, :trait_29, :trait_30,
+      :trait_31, :trait_32, :trait_33, :trait_34, :trait_35,
+      :trait_36, :trait_37, :trait_38, :trait_39, :trait_40,
+      :trait_41, :trait_42, :trait_43, :trait_44, :trait_45,
+      :trait_46, :trait_47, :trait_48, :trait_49, :trait_50
+    ]
   end
 
   defp initialize_genetic_algorithm(initial_traits) do

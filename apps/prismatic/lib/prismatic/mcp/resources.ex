@@ -358,8 +358,35 @@ defmodule Prismatic.MCP.Resources do
     blackboard prompt_library embedding_cache
   )
 
-  # SECURITY: Atom map ensures all atoms are created at compile-time (zero memory leak risk)
-  @allowed_config_atoms Map.new(@allowed_config_keys, fn key -> {key, String.to_atom(key)} end)
+  # SECURITY: Atom map with compile-time atoms (zero runtime memory leak risk)
+  # Using atoms directly instead of String.to_atom to satisfy static analysis
+  @allowed_config_atoms %{
+    "repo" => :repo,
+    "endpoint" => :endpoint,
+    "finch" => :finch,
+    "telemetry" => :telemetry,
+    "phoenix" => :phoenix,
+    "live_view" => :live_view,
+    "error_handler" => :error_handler,
+    "pubsub_server" => :pubsub_server,
+    "instrumenters" => :instrumenters,
+    "secret_key_base" => :secret_key_base,
+    "live_view_signing_salt" => :live_view_signing_salt,
+    "log_level" => :log_level,
+    "logger" => :logger,
+    "ecto_repos" => :ecto_repos,
+    "generators" => :generators,
+    "code_reloader" => :code_reloader,
+    "mcp" => :mcp,
+    "osint" => :osint,
+    "storage" => :storage,
+    "crawlers" => :crawlers,
+    "agents" => :agents,
+    "investigations" => :investigations,
+    "blackboard" => :blackboard,
+    "prompt_library" => :prompt_library,
+    "embedding_cache" => :embedding_cache
+  }
 
   defp safe_config_key_to_atom(key) when is_binary(key) do
     case Map.get(@allowed_config_atoms, key) do
