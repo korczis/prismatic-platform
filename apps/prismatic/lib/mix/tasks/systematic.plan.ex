@@ -133,7 +133,10 @@ defmodule Mix.Tasks.Systematic.Plan do
       {:error, :no_targets}
     else
       # Form squads based on strategy
-      squad_names = parse_squad_names(opts[:squads]) || Map.get(@squad_names, strategy, ["Alpha", "Bravo", "Charlie"])
+      squad_names =
+        parse_squad_names(opts[:squads]) ||
+          Map.get(@squad_names, strategy, ["Alpha", "Bravo", "Charlie"])
+
       squads = form_squads(targets, strategy, squad_names)
 
       # Generate TODO content
@@ -156,7 +159,9 @@ defmodule Mix.Tasks.Systematic.Plan do
     test_dirs = Path.wildcard("apps/*/test")
 
     Enum.flat_map(test_dirs, fn test_dir ->
-      case System.cmd("grep", ["-r", pattern, test_dir, "--include=*.exs"], stderr_to_stdout: true) do
+      case System.cmd("grep", ["-r", pattern, test_dir, "--include=*.exs"],
+             stderr_to_stdout: true
+           ) do
         {output, 0} ->
           parse_grep_output(output, pattern)
 
@@ -257,7 +262,7 @@ defmodule Mix.Tasks.Systematic.Plan do
         total_violations: Enum.sum(Enum.map(squad_files, & &1.count))
       }
     end)
-    |> Enum.reject(&(Enum.empty?(&1.files)))
+    |> Enum.reject(&Enum.empty?(&1.files))
   end
 
   defp form_squads(targets, :medium_density, squad_names) do
@@ -275,7 +280,7 @@ defmodule Mix.Tasks.Systematic.Plan do
         total_violations: Enum.sum(Enum.map(squad_files, & &1.count))
       }
     end)
-    |> Enum.reject(&(Enum.empty?(&1.files)))
+    |> Enum.reject(&Enum.empty?(&1.files))
   end
 
   defp form_squads(targets, :high_density, squad_names) do
@@ -293,7 +298,7 @@ defmodule Mix.Tasks.Systematic.Plan do
         total_violations: Enum.sum(Enum.map(squad_files, & &1.count))
       }
     end)
-    |> Enum.reject(&(Enum.empty?(&1.files)))
+    |> Enum.reject(&Enum.empty?(&1.files))
   end
 
   defp form_squads(targets, :balanced, squad_names) do
@@ -314,7 +319,7 @@ defmodule Mix.Tasks.Systematic.Plan do
         {squads ++ [squad], rest}
       end)
 
-    Enum.reject(squads, &(Enum.empty?(&1.files)))
+    Enum.reject(squads, &Enum.empty?(&1.files))
   end
 
   # Take files to reach target violation count
@@ -396,9 +401,10 @@ defmodule Mix.Tasks.Systematic.Plan do
 
   # Format squad tasks with granular sub-items
   defp format_squad_tasks(wave, squad) do
-    file_list = Enum.map_join(squad.files, "\n     ", fn file ->
-      "- #{file.file} (#{file.count} violations)"
-    end)
+    file_list =
+      Enum.map_join(squad.files, "\n     ", fn file ->
+        "- #{file.file} (#{file.count} violations)"
+      end)
 
     """
     ### Wave #{wave} #{squad.name} Squad: #{squad.total_violations} violations

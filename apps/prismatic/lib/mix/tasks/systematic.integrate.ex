@@ -117,7 +117,11 @@ defmodule Mix.Tasks.Systematic.Integrate do
 
     if exit_code == 0 do
       Mix.shell().info("")
-      Mix.shell().info("✅ INTEGRATION SUCCESSFUL - #{format_squad_context(opts)} ready for commit")
+
+      Mix.shell().info(
+        "✅ INTEGRATION SUCCESSFUL - #{format_squad_context(opts)} ready for commit"
+      )
+
       Mix.shell().info("")
     else
       Mix.shell().info("")
@@ -286,9 +290,7 @@ defmodule Mix.Tasks.Systematic.Integrate do
       Mix.shell().info("   ✅ Credo Strict: PASSED (0 violations in #{length(files)} files)")
       :ok
     else
-      Mix.shell().info(
-        "   ❌ Credo Strict: FAILED (#{length(failed)} files with violations)"
-      )
+      Mix.shell().info("   ❌ Credo Strict: FAILED (#{length(failed)} files with violations)")
 
       Enum.each(failed, fn {file, {:error, output}} ->
         Mix.shell().info("      File: #{file}")
