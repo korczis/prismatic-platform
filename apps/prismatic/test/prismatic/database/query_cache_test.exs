@@ -148,7 +148,11 @@ defmodule Prismatic.Database.QueryCacheTest do
       assert cached == "original"
 
       # Wait for expiration
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       # Should execute query again
       {:ok, new_result} =
@@ -162,7 +166,11 @@ defmodule Prismatic.Database.QueryCacheTest do
       {:ok, _} = QueryCache.fetch_or_query("short:ttl", [ttl: 50], fn -> "value" end)
 
       # Should expire quickly
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, result} = QueryCache.fetch_or_query("short:ttl", fn -> "expired" end)
       assert result == "expired"
@@ -289,7 +297,11 @@ defmodule Prismatic.Database.QueryCacheTest do
       :ok = QueryCache.warm_cache(entries)
 
       # Allow async warming to complete
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Verify all entries cached
       {:ok, v1} =
@@ -316,7 +328,11 @@ defmodule Prismatic.Database.QueryCacheTest do
       :ok = QueryCache.warm_cache(entries)
 
       # Allow warming to complete
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Successful entries should be cached
       {:ok, v1} =
@@ -349,7 +365,11 @@ defmodule Prismatic.Database.QueryCacheTest do
       {:ok, _} = QueryCache.fetch_or_query("stat:2", fn -> "v2" end)
 
       # Wait for stats to update
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       stats = QueryCache.stats()
       assert stats.hits == 1
@@ -371,7 +391,11 @@ defmodule Prismatic.Database.QueryCacheTest do
         {:ok, _} = QueryCache.fetch_or_query("rate:3", fn -> "x" end)
       end)
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       stats = QueryCache.stats()
       assert stats.hit_rate == 0.67
@@ -430,7 +454,12 @@ defmodule Prismatic.Database.QueryCacheTest do
         for i <- 1..20 do
           Task.async(fn ->
             QueryCache.fetch_or_query("concurrent:key", fn ->
-              Process.sleep(:rand.uniform(10))
+              receive do
+                {:cancel_operation} -> {:error, :operation_cancelled}
+              after
+                :rand.uniform(10) -> :ok
+              end
+
               "value_#{i}"
             end)
           end)
