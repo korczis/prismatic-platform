@@ -739,7 +739,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   # Calculate weighted health score for a priority group
   defp calculate_priority_score(results, weight) when is_list(results) and is_number(weight) do
-    if length(results) == 0 do
+    if Enum.empty?(results) do
       0.0
     else
       # Score calculation: ok = 100%, warning = 60%, error = 0%
@@ -967,7 +967,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
         recommendations
       end
 
-    if length(recommendations) == 0 do
+    if Enum.empty?(recommendations) do
       ["System operating normally", "Continue monitoring"]
     else
       recommendations
@@ -991,7 +991,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   # Calculate availability percentage
   defp calculate_availability_percentage(incident_history, uptime_seconds) do
-    if length(incident_history) == 0 do
+    if Enum.empty?(incident_history) do
       100.0
     else
       # Simple calculation: assume each incident caused 5 minutes downtime
