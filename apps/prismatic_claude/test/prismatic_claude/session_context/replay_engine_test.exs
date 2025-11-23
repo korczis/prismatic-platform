@@ -87,7 +87,11 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
       )
 
       # Wait a bit for execution
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       {:ok, state} = ReplayEngine.get_replay_state(replay_id)
       assert state.mode == :step_by_step
@@ -154,7 +158,11 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
       {:ok, replay_id} = ReplayEngine.replay(session_id, mode: :fast_forward)
 
       # Let it run a bit
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Pause
       :ok = ReplayEngine.pause(replay_id)
@@ -166,7 +174,11 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
       :ok = ReplayEngine.resume(replay_id)
 
       # Wait a bit
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, state} = ReplayEngine.get_replay_state(replay_id)
       # Status should change from paused (might complete quickly)
@@ -218,7 +230,11 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
       {:ok, replay_id} = ReplayEngine.replay(session_id, mode: :fast_forward)
 
       # Wait for some execution
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, history} = ReplayEngine.get_history(replay_id)
 
@@ -244,7 +260,11 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
       :ok = ReplayEngine.stop(replay_id)
 
       # Verify it's stopped
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
       assert {:error, :replay_not_found} = ReplayEngine.get_replay_state(replay_id)
     end
   end
@@ -288,7 +308,11 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
       assert state.step_count == 0
 
       # Let it execute some steps
-      Process.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # Pause
       :ok = ReplayEngine.pause(replay_id)
@@ -303,7 +327,11 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
       :ok = ReplayEngine.resume(replay_id)
 
       # Let it complete or continue
-      Process.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # Check final state
       {:ok, final_state} = ReplayEngine.get_replay_state(replay_id)

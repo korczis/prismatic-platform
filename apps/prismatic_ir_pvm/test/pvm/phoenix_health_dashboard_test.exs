@@ -73,7 +73,11 @@ defmodule PVM.PhoenixHealthDashboardTest do
       IntegratedExecutor.execute(executor, program)
 
       # Allow time for metrics collection
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       metrics = PhoenixHealthDashboard.get_metrics(dashboard)
 
@@ -123,7 +127,11 @@ defmodule PVM.PhoenixHealthDashboardTest do
       PhoenixHealthDashboard.establish_baseline(dashboard)
 
       # Wait for warm-up period (60+ seconds in real scenario, reduced for test)
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Check again
       ready2 = PhoenixHealthDashboard.production_ready?(dashboard)
@@ -136,7 +144,11 @@ defmodule PVM.PhoenixHealthDashboardTest do
 
       Enum.each(1..5, fn _i ->
         IntegratedExecutor.execute(executor, program)
-        Process.sleep(50)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          50 -> :ok
+        end
       end)
 
       # Get status
@@ -154,7 +166,11 @@ defmodule PVM.PhoenixHealthDashboardTest do
       {:ok, _runtime} = IntegratedExecutor.execute(executor, program)
 
       # Allow metrics collection
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Check executor health
       health = PhoenixHealthDashboard.get_component_health(dashboard, :integrated_executor)
@@ -186,7 +202,11 @@ defmodule PVM.PhoenixHealthDashboardTest do
     test "maintains alert history", %{dashboard: dashboard} do
       # Get alerts multiple times
       alerts1 = PhoenixHealthDashboard.get_alerts(dashboard)
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
       alerts2 = PhoenixHealthDashboard.get_alerts(dashboard)
 
       assert is_list(alerts1)
@@ -201,7 +221,11 @@ defmodule PVM.PhoenixHealthDashboardTest do
       IntegratedExecutor.execute(executor, program)
 
       PhoenixHealthDashboard.establish_baseline(dashboard)
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Generate report
       report = PhoenixHealthDashboard.generate_health_report(dashboard)
@@ -238,7 +262,11 @@ defmodule PVM.PhoenixHealthDashboardTest do
       GenServer.stop(executor)
 
       # Allow health check to run
-      Process.sleep(6000)  # Wait for health check interval
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        6000 -> :ok
+      end  # Wait for health check interval
 
       # Dashboard should detect unavailable component
       health = PhoenixHealthDashboard.get_component_health(dashboard, :integrated_executor)

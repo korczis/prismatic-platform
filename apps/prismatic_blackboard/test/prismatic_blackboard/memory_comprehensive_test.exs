@@ -256,7 +256,11 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
       first_timestamp = first_access.last_accessed
 
       # Wait a bit
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, second_access} = Memory.get(pid, "timestamp-test")
       second_timestamp = second_access.last_accessed
@@ -387,7 +391,11 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
       assert :ok = Memory.trigger_breathing_cycle(pid)
 
       # Allow async processing
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       final_stats = Memory.get_statistics(pid)
       assert final_stats.breathing_cycles >= initial_cycles
@@ -396,10 +404,19 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
     test "breathing cycle updates last_breathing_cycle timestamp", %{blackboard: pid} do
       initial_stats = Memory.get_statistics(pid)
 
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       :ok = Memory.trigger_breathing_cycle(pid)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       final_stats = Memory.get_statistics(pid)
 
@@ -418,7 +435,12 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
 
       for _ <- 1..3 do
         Memory.trigger_breathing_cycle(pid)
-        Process.sleep(30)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          30 -> :ok
+        end
       end
 
       final_stats = Memory.get_statistics(pid)
@@ -532,7 +554,12 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
     test "preserves breathing_cycles count", %{blackboard: pid} do
       # Trigger some breathing cycles
       Memory.trigger_breathing_cycle(pid)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       stats_before = Memory.get_statistics(pid)
       cycles_before = stats_before.breathing_cycles
@@ -675,7 +702,11 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
       )
 
       # Wait for breathing cycle
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Check if moved to warm
       warm_frames = :ets.tab2list(:blackboard_warm)

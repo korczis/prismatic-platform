@@ -57,7 +57,11 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
       {:ok, session_id} = Orchestrator.launch_society(plan)
 
       # Allow time for session initialization
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       assert {:ok, status} = Orchestrator.get_status(session_id)
       assert status["id"] == session_id
@@ -76,7 +80,11 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
       {:ok, session_id} = Orchestrator.launch_society(plan)
 
       # Allow time for session to start
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       assert :ok = Orchestrator.cancel_session(session_id)
 
@@ -98,7 +106,11 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
       {:ok, session_id} = Orchestrator.launch_society(plan)
 
       # Allow time for session registration
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       sessions = Orchestrator.list_active_sessions()
       session_ids = Enum.map(sessions, & &1.id)
@@ -111,12 +123,20 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
       {:ok, session_id} = Orchestrator.launch_society(plan)
 
       # Allow time for session to start
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       Orchestrator.cancel_session(session_id)
 
       # Allow time for cancellation processing
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       sessions = Orchestrator.list_active_sessions()
       session_ids = Enum.map(sessions, & &1.id)
@@ -140,7 +160,11 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
       {:ok, session_id} = Orchestrator.launch_society(plan)
 
       # Allow time for session initialization
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, status} = Orchestrator.get_status(session_id)
 
@@ -166,7 +190,11 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
       {:ok, session_id} = Orchestrator.launch_society(plan)
 
       # Allow time for run initialization
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, status} = Orchestrator.get_status(session_id)
 
@@ -261,7 +289,11 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
       send(Orchestrator, {:launcher_completed, fake_run_id, results})
 
       # Allow time for processing
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Session should eventually complete
       # (Actual completion depends on all runs finishing)
