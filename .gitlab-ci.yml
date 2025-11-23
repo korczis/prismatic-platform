@@ -185,15 +185,11 @@ default:
 
 .test_database: &test_database
   services:
-<<<<<<< HEAD
-    - postgres:17-alpine
-=======
     - name: timescale/timescaledb:latest-pg17
       alias: postgres
     - name: getmeili/meilisearch:v1.5
       alias: meilisearch
       command: ["meilisearch", "--master-key=test-master-key", "--no-analytics"]
->>>>>>> origin/feat/rc1-siege-G1toG3
   variables:
     POSTGRES_DB: prismatic_test
     POSTGRES_USER: postgres
@@ -209,7 +205,6 @@ warmup:deps:
   <<: *elixir_job
   <<: *elixir_cache
   script:
-<<<<<<< HEAD
     - mix deps.get --only $MIX_ENV
     - mix deps.compile
   rules:
