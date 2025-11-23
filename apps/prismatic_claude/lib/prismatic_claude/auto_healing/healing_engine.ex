@@ -465,49 +465,158 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     Process.send_after(self(), :perform_health_check, interval)
   end
 
-  defp execute_health_checks(_state) do
-    # TODO(PLAT-STEROID6-001): Implement comprehensive health checks [priority:high]
-    # This should execute 50+ health checks in parallel:
-    # - Database connectivity and pool health
-    # - ETS table availability
-    # - GenServer responsiveness
-    # - Memory usage thresholds
-    # - CPU usage thresholds
-    # - Disk space availability
-    # - Network connectivity
-    # - MCP server health
-    # - Blackboard operations
-    # - Oban job queue health
-    # - Phoenix PubSub connectivity
-    # - LiveView socket health
-    # - File system permissions
-    # - Process supervision tree health
+  defp execute_health_checks(state) do
+    start_time = System.monotonic_time(:millisecond)
 
-    checks = [
-      %{
-        name: "database_connection",
-        status: :ok,
-        message: "Database connection healthy",
-        duration_ms: 5,
-        timestamp: DateTime.utc_now()
-      },
-      %{
-        name: "ets_tables",
-        status: :ok,
-        message: "All ETS tables accessible",
-        duration_ms: 2,
-        timestamp: DateTime.utc_now()
-      },
-      %{
-        name: "memory_usage",
-        status: :warning,
-        message: "Memory usage at 75%",
-        duration_ms: 1,
-        timestamp: DateTime.utc_now()
-      }
+    # Define all health checks with their priorities and timeouts
+    health_checks = [
+      # Critical infrastructure checks (timeout: 5000ms)
+      {:database_connectivity, &check_database_connectivity/0, :critical, 5000},
+      {:database_pool_health, &check_database_pool_health/0, :critical, 3000},
+      {:ets_table_availability, &check_ets_tables/0, :critical, 2000},
+      {:supervision_tree_health, &check_supervision_tree/0, :critical, 3000},
+      {:genserver_responsiveness, &check_genserver_responsiveness/0, :critical, 5000},
+
+      # High priority infrastructure (timeout: 3000ms)
+      {:memory_usage, &check_memory_usage/0, :high, 2000},
+      {:cpu_usage, &check_cpu_usage/0, :high, 2000},
+      {:disk_space, &check_disk_space/0, :high, 3000},
+      {:network_connectivity, &check_network_connectivity/0, :high, 5000},
+      {:file_system_permissions, &check_file_permissions/0, :high, 2000},
+
+      # Application services (timeout: 5000ms)
+      {:mcp_server_health, &check_mcp_server/0, :high, 5000},
+      {:blackboard_operations, &check_blackboard/0, :high, 3000},
+      {:oban_queue_health, &check_oban_health/0, :high, 3000},
+      {:phoenix_pubsub, &check_phoenix_pubsub/0, :high, 2000},
+      {:redis_connectivity, &check_redis/0, :medium, 3000},
+      {:meilisearch_health, &check_meilisearch/0, :medium, 3000},
+
+      # Medium priority checks (timeout: 3000ms)
+      {:process_count, &check_process_count/0, :medium, 2000},
+      {:port_usage, &check_port_usage/0, :medium, 1000},
+      {:atom_table_usage, &check_atom_table/0, :medium, 1000},
+      {:binary_memory, &check_binary_memory/0, :medium, 1000},
+      {:gc_metrics, &check_gc_metrics/0, :medium, 1000},
+
+      # Application specific checks (timeout: 2000ms)
+      {:llm_orchestrator, &check_llm_orchestrator/0, :medium, 2000},
+      {:agent_registry, &check_agent_registry/0, :medium, 2000},
+      {:session_manager, &check_session_manager/0, :medium, 2000},
+      {:telemetry_system, &check_telemetry_system/0, :medium, 1000},
+      {:circuit_breakers, fn -> check_circuit_breakers(state) end, :medium, 1000},
+
+      # Low priority monitoring checks (timeout: 1000ms)
+      {:log_file_sizes, &check_log_files/0, :low, 1000},
+      {:temp_directory, &check_temp_directory/0, :low, 500},
+      {:environment_vars, &check_environment_variables/0, :low, 500},
+      {:code_loading, &check_code_loading/0, :low, 1000},
+      {:distribution_health, &check_distribution/0, :low, 2000}
     ]
 
-    {:ok, checks}
+    # Execute all checks in parallel with individual timeouts
+    tasks =
+      Enum.map(health_checks, fn {name, check_fn, priority, timeout} ->
+        Task.async(fn ->
+          check_start = System.monotonic_time(:millisecond)
+
+          try do
+            # Execute check with timeout
+            case Task.yield(Task.async(check_fn), timeout) do
+              {:ok, result} ->
+                check_end = System.monotonic_time(:millisecond)
+                duration = check_end - check_start
+
+                %{
+                  name: to_string(name),
+                  status: result.status,
+                  message: result.message,
+                  duration_ms: duration,
+                  priority: priority,
+                  timestamp: DateTime.utc_now(),
+                  metadata: Map.get(result, :metadata, %{})
+                }
+
+              nil ->
+                # Check timed out
+                check_end = System.monotonic_time(:millisecond)
+                duration = check_end - check_start
+
+                %{
+                  name: to_string(name),
+                  status: :error,
+                  message: "Health check timed out after #{timeout}ms",
+                  duration_ms: duration,
+                  priority: priority,
+                  timestamp: DateTime.utc_now(),
+                  metadata: %{timeout: timeout}
+                }
+            end
+          rescue
+            error ->
+              check_end = System.monotonic_time(:millisecond)
+              duration = check_end - check_start
+
+              %{
+                name: to_string(name),
+                status: :error,
+                message: "Health check failed: #{inspect(error)}",
+                duration_ms: duration,
+                priority: priority,
+                timestamp: DateTime.utc_now(),
+                metadata: %{error: error}
+              }
+          end
+        end)
+      end)
+
+    # Collect all results with overall timeout
+    results =
+      tasks
+      |> Task.yield_many(15_000)  # 15 second overall timeout
+      |> Enum.map(fn {task, result} ->
+        case result do
+          {:ok, check_result} -> check_result
+          nil ->
+            # Task didn't complete in time
+            Task.shutdown(task, :brutal_kill)
+            %{
+              name: "unknown_check",
+              status: :error,
+              message: "Health check task failed to complete",
+              duration_ms: 15_000,
+              priority: :unknown,
+              timestamp: DateTime.utc_now(),
+              metadata: %{reason: :task_timeout}
+            }
+        end
+      end)
+
+    total_duration = System.monotonic_time(:millisecond) - start_time
+
+    # Add summary metadata
+    summary_stats = %{
+      total_checks: length(results),
+      passed: Enum.count(results, &(&1.status == :ok)),
+      warnings: Enum.count(results, &(&1.status == :warning)),
+      errors: Enum.count(results, &(&1.status in [:error, :critical])),
+      total_duration_ms: total_duration,
+      parallel_execution: true
+    }
+
+    Logger.info(
+      "[HealingEngine] Health checks completed: #{summary_stats.passed}/#{summary_stats.total_checks} passed, " <>
+      "#{summary_stats.warnings} warnings, #{summary_stats.errors} errors (#{total_duration}ms)"
+    )
+
+    # Emit telemetry
+    :telemetry.execute(
+      [:prismatic_claude, :auto_healing, :health_check, :completed],
+      summary_stats,
+      %{state: state}
+    )
+
+    {:ok, results}
   end
 
   defp compute_system_health(state) do
@@ -741,5 +850,720 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   defp broadcast_circuit_breaker_opened(service, failure_count) do
     # TODO(PLAT-STEROID6-009): Broadcast circuit breaker events [priority:medium]
     Logger.warning("[HealingEngine] Circuit breaker opened: #{service} (#{failure_count} failures)")
+  end
+
+  ## Health Check Implementations
+
+  # Critical Infrastructure Checks
+
+  defp check_database_connectivity do
+    try do
+      case Ecto.Adapters.SQL.query(Prismatic.Repo, "SELECT 1", []) do
+        {:ok, _} ->
+          %{status: :ok, message: "Database connection healthy"}
+
+        {:error, reason} ->
+          %{status: :critical, message: "Database connection failed: #{inspect(reason)}"}
+      end
+    rescue
+      error ->
+        %{status: :critical, message: "Database connectivity check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_database_pool_health do
+    try do
+      pool_status = Ecto.Adapters.SQL.Sandbox.pool_status(Prismatic.Repo)
+      %{size: size, overflow: overflow, waiting: waiting} = pool_status
+
+      cond do
+        waiting > size ->
+          %{status: :critical, message: "Database pool overloaded: #{waiting} waiting, #{size} pool size",
+            metadata: pool_status}
+
+        waiting > (size * 0.7) ->
+          %{status: :warning, message: "Database pool high usage: #{waiting} waiting",
+            metadata: pool_status}
+
+        true ->
+          %{status: :ok, message: "Database pool healthy: #{size - waiting}/#{size} available",
+            metadata: pool_status}
+      end
+    rescue
+      error ->
+        %{status: :warning, message: "Pool health check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_ets_tables do
+    try do
+      # Check critical ETS tables existence and accessibility
+      critical_tables = [
+        :agent_memory,
+        :mcp_blackboard,
+        :session_cache,
+        :circuit_breakers
+      ]
+
+      {accessible, total} =
+        Enum.reduce(critical_tables, {0, 0}, fn table, {acc_ok, acc_total} ->
+          exists = :ets.info(table) != :undefined
+          {if(exists, do: acc_ok + 1, else: acc_ok), acc_total + 1}
+        end)
+
+      case accessible do
+        ^total ->
+          %{status: :ok, message: "All #{total} critical ETS tables accessible"}
+
+        _ when accessible > (total * 0.8) ->
+          %{status: :warning, message: "#{accessible}/#{total} ETS tables accessible"}
+
+        _ ->
+          %{status: :error, message: "Only #{accessible}/#{total} ETS tables accessible"}
+      end
+    rescue
+      error ->
+        %{status: :error, message: "ETS tables check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_supervision_tree do
+    try do
+      # Check main application supervisors
+      supervisors = [
+        Prismatic.Application,
+        PrismaticWeb.Supervisor,
+        PrismaticClaude.Supervisor,
+        PrismaticAgents.Supervisor
+      ]
+
+      {running, total} =
+        Enum.reduce(supervisors, {0, 0}, fn supervisor, {acc_running, acc_total} ->
+          running = Process.whereis(supervisor) != nil
+          {if(running, do: acc_running + 1, else: acc_running), acc_total + 1}
+        end)
+
+      case running do
+        ^total ->
+          %{status: :ok, message: "All #{total} main supervisors running"}
+
+        _ when running > (total * 0.8) ->
+          %{status: :warning, message: "#{running}/#{total} supervisors running"}
+
+        _ ->
+          %{status: :critical, message: "Only #{running}/#{total} supervisors running"}
+      end
+    rescue
+      error ->
+        %{status: :critical, message: "Supervision tree check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_genserver_responsiveness do
+    try do
+      # Test key GenServers responsiveness
+      genservers = [
+        {PrismaticWeb.LLM.Orchestrator, :ping},
+        {PrismaticClaude.AutoHealing.HealingEngine, :get_circuit_breakers},
+        {Phoenix.PubSub, {:get_subscribers, PrismaticWeb.PubSub, "test"}}
+      ]
+
+      start_time = System.monotonic_time(:millisecond)
+
+      {responsive, total} =
+        Enum.reduce(genservers, {0, 0}, fn {server, call}, {acc_ok, acc_total} ->
+          try do
+            case GenServer.call(server, call, 1000) do
+              _ -> {acc_ok + 1, acc_total + 1}
+            end
+          rescue
+            _ -> {acc_ok, acc_total + 1}
+          catch
+            _ -> {acc_ok, acc_total + 1}
+          end
+        end)
+
+      response_time = System.monotonic_time(:millisecond) - start_time
+
+      cond do
+        responsive == total and response_time < 500 ->
+          %{status: :ok, message: "All #{total} GenServers responsive (#{response_time}ms)"}
+
+        responsive == total ->
+          %{status: :warning, message: "All GenServers responsive but slow (#{response_time}ms)"}
+
+        responsive > (total * 0.8) ->
+          %{status: :warning, message: "#{responsive}/#{total} GenServers responsive"}
+
+        true ->
+          %{status: :error, message: "Only #{responsive}/#{total} GenServers responsive"}
+      end
+    rescue
+      error ->
+        %{status: :error, message: "GenServer responsiveness check failed: #{inspect(error)}"}
+    end
+  end
+
+  # High Priority Infrastructure Checks
+
+  defp check_memory_usage do
+    try do
+      memory_info = :erlang.memory()
+      total_kb = memory_info[:total] / 1024
+      processes_kb = memory_info[:processes] / 1024
+      system_kb = memory_info[:system] / 1024
+
+      # Get system memory if available (Linux/Mac)
+      {status, message} =
+        cond do
+          total_kb > 2_000_000 ->  # > 2GB
+            {:critical, "Memory usage critical: #{trunc(total_kb/1024)}MB total"}
+
+          total_kb > 1_000_000 ->  # > 1GB
+            {:warning, "Memory usage high: #{trunc(total_kb/1024)}MB total"}
+
+          true ->
+            {:ok, "Memory usage normal: #{trunc(total_kb/1024)}MB total"}
+        end
+
+      %{
+        status: status,
+        message: message,
+        metadata: %{
+          total_mb: trunc(total_kb / 1024),
+          processes_mb: trunc(processes_kb / 1024),
+          system_mb: trunc(system_kb / 1024)
+        }
+      }
+    rescue
+      error ->
+        %{status: :error, message: "Memory check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_cpu_usage do
+    try do
+      # Approximate CPU usage using scheduler utilization
+      {_, schedstats} = :scheduler.sample_all()
+
+      # Simple CPU approximation - not perfectly accurate but useful
+      avg_utilization =
+        schedstats
+        |> Enum.map(fn {_id, active, total} -> active / max(total, 1) end)
+        |> Enum.sum()
+        |> then(&(&1 / length(schedstats)))
+        |> then(&(&1 * 100))
+
+      {status, message} =
+        cond do
+          avg_utilization > 90 ->
+            {:critical, "CPU usage critical: #{trunc(avg_utilization)}%"}
+
+          avg_utilization > 75 ->
+            {:warning, "CPU usage high: #{trunc(avg_utilization)}%"}
+
+          true ->
+            {:ok, "CPU usage normal: #{trunc(avg_utilization)}%"}
+        end
+
+      %{status: status, message: message, metadata: %{utilization_pct: avg_utilization}}
+    rescue
+      error ->
+        %{status: :warning, message: "CPU check approximation failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_disk_space do
+    try do
+      # Check disk space for current working directory
+      cwd = File.cwd!()
+      {space_info, _} = System.cmd("df", ["-h", cwd])
+
+      # Parse df output (simplified)
+      lines = String.split(space_info, "\n")
+      data_line = Enum.at(lines, 1, "")
+      usage_match = Regex.run(~r/(\d+)%/, data_line)
+
+      case usage_match do
+        [_, usage_str] ->
+          usage = String.to_integer(usage_str)
+
+          {status, message} =
+            cond do
+              usage > 95 ->
+                {:critical, "Disk space critical: #{usage}% used"}
+
+              usage > 85 ->
+                {:warning, "Disk space high: #{usage}% used"}
+
+              true ->
+                {:ok, "Disk space normal: #{usage}% used"}
+            end
+
+          %{status: status, message: message, metadata: %{usage_pct: usage}}
+
+        _ ->
+          %{status: :warning, message: "Could not parse disk usage"}
+      end
+    rescue
+      error ->
+        %{status: :warning, message: "Disk space check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_network_connectivity do
+    try do
+      # Test basic network connectivity
+      case :gen_tcp.connect('google.com', 80, [], 3000) do
+        {:ok, socket} ->
+          :gen_tcp.close(socket)
+          %{status: :ok, message: "Network connectivity healthy"}
+
+        {:error, reason} ->
+          %{status: :warning, message: "Network connectivity issue: #{reason}"}
+      end
+    rescue
+      error ->
+        %{status: :warning, message: "Network check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_file_permissions do
+    try do
+      # Test file system permissions in temp directory
+      temp_file = "/tmp/prismatic_health_check_#{System.unique_integer([:positive])}"
+
+      case File.write(temp_file, "health_check") do
+        :ok ->
+          File.rm(temp_file)
+          %{status: :ok, message: "File system permissions healthy"}
+
+        {:error, reason} ->
+          %{status: :error, message: "File permissions issue: #{reason}"}
+      end
+    rescue
+      error ->
+        %{status: :error, message: "File permissions check failed: #{inspect(error)}"}
+    end
+  end
+
+  # Application Services Checks
+
+  defp check_mcp_server do
+    try do
+      # Check if MCP server is responding
+      case GenServer.call(PrismaticMCP.Server, :ping, 3000) do
+        :pong ->
+          %{status: :ok, message: "MCP server responsive"}
+
+        _ ->
+          %{status: :warning, message: "MCP server not responding to ping"}
+      end
+    rescue
+      error ->
+        %{status: :error, message: "MCP server check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_blackboard do
+    try do
+      # Test basic blackboard operations
+      test_key = "health_check_#{System.unique_integer([:positive])}"
+      test_value = %{timestamp: DateTime.utc_now()}
+
+      # Try to write and read from blackboard
+      case PrismaticMCP.Blackboard.put(test_key, test_value) do
+        :ok ->
+          case PrismaticMCP.Blackboard.get(test_key) do
+            {:ok, ^test_value} ->
+              PrismaticMCP.Blackboard.delete(test_key)
+              %{status: :ok, message: "Blackboard operations healthy"}
+
+            _ ->
+              %{status: :warning, message: "Blackboard read operation failed"}
+          end
+
+        {:error, reason} ->
+          %{status: :error, message: "Blackboard write failed: #{inspect(reason)}"}
+      end
+    rescue
+      error ->
+        %{status: :error, message: "Blackboard check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_oban_health do
+    try do
+      # Check Oban job queue health
+      case Oban.check_queue(Prismatic.Oban, queue: :default) do
+        {:ok, queue_state} ->
+          case queue_state.state do
+            :available ->
+              %{status: :ok, message: "Oban job queue healthy"}
+
+            state ->
+              %{status: :warning, message: "Oban queue state: #{state}"}
+          end
+
+        {:error, reason} ->
+          %{status: :error, message: "Oban check failed: #{inspect(reason)}"}
+      end
+    rescue
+      error ->
+        %{status: :warning, message: "Oban health check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_phoenix_pubsub do
+    try do
+      # Test Phoenix PubSub subscription/broadcast
+      test_topic = "health_check_#{System.unique_integer([:positive])}"
+
+      # Simple check - verify PubSub server is running
+      case Process.whereis(PrismaticWeb.PubSub) do
+        nil ->
+          %{status: :error, message: "Phoenix PubSub server not running"}
+
+        _pid ->
+          %{status: :ok, message: "Phoenix PubSub server running"}
+      end
+    rescue
+      error ->
+        %{status: :error, message: "PubSub check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_redis do
+    try do
+      case Redix.command(:redix, ["PING"]) do
+        {:ok, "PONG"} ->
+          %{status: :ok, message: "Redis connection healthy"}
+
+        {:error, reason} ->
+          %{status: :warning, message: "Redis connection issue: #{inspect(reason)}"}
+      end
+    rescue
+      error ->
+        %{status: :warning, message: "Redis check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_meilisearch do
+    try do
+      # Simple HTTP health check to Meilisearch
+      case HTTPoison.get("http://localhost:7700/health", [], timeout: 2000) do
+        {:ok, %{status_code: 200}} ->
+          %{status: :ok, message: "Meilisearch healthy"}
+
+        {:ok, %{status_code: code}} ->
+          %{status: :warning, message: "Meilisearch responding with status: #{code}"}
+
+        {:error, reason} ->
+          %{status: :warning, message: "Meilisearch unreachable: #{inspect(reason)}"}
+      end
+    rescue
+      error ->
+        %{status: :warning, message: "Meilisearch check failed: #{inspect(error)}"}
+    end
+  end
+
+  # Medium Priority Checks
+
+  defp check_process_count do
+    try do
+      process_count = length(Process.list())
+      process_limit = :erlang.system_info(:process_limit)
+      usage_pct = (process_count / process_limit) * 100
+
+      {status, message} =
+        cond do
+          usage_pct > 90 ->
+            {:warning, "Process count high: #{process_count}/#{process_limit} (#{trunc(usage_pct)}%)"}
+
+          usage_pct > 95 ->
+            {:error, "Process count critical: #{process_count}/#{process_limit} (#{trunc(usage_pct)}%)"}
+
+          true ->
+            {:ok, "Process count normal: #{process_count}/#{process_limit} (#{trunc(usage_pct)}%)"}
+        end
+
+      %{status: status, message: message, metadata: %{count: process_count, limit: process_limit}}
+    rescue
+      error ->
+        %{status: :warning, message: "Process count check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_port_usage do
+    try do
+      port_count = length(Port.list())
+      port_limit = :erlang.system_info(:port_limit)
+      usage_pct = (port_count / port_limit) * 100
+
+      {status, message} =
+        cond do
+          usage_pct > 80 ->
+            {:warning, "Port usage high: #{port_count}/#{port_limit} (#{trunc(usage_pct)}%)"}
+
+          true ->
+            {:ok, "Port usage normal: #{port_count}/#{port_limit} (#{trunc(usage_pct)}%)"}
+        end
+
+      %{status: status, message: message}
+    rescue
+      error ->
+        %{status: :warning, message: "Port check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_atom_table do
+    try do
+      atom_count = :erlang.system_info(:atom_count)
+      atom_limit = :erlang.system_info(:atom_limit)
+      usage_pct = (atom_count / atom_limit) * 100
+
+      {status, message} =
+        cond do
+          usage_pct > 90 ->
+            {:error, "Atom table usage critical: #{usage_pct}%"}
+
+          usage_pct > 75 ->
+            {:warning, "Atom table usage high: #{usage_pct}%"}
+
+          true ->
+            {:ok, "Atom table usage normal: #{usage_pct}%"}
+        end
+
+      %{status: status, message: message}
+    rescue
+      error ->
+        %{status: :warning, message: "Atom table check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_binary_memory do
+    try do
+      memory_info = :erlang.memory()
+      binary_mem = memory_info[:binary]
+      total_mem = memory_info[:total]
+      binary_pct = (binary_mem / total_mem) * 100
+
+      {status, message} =
+        cond do
+          binary_pct > 50 ->
+            {:warning, "Binary memory high: #{trunc(binary_pct)}%"}
+
+          true ->
+            {:ok, "Binary memory normal: #{trunc(binary_pct)}%"}
+        end
+
+      %{status: status, message: message}
+    rescue
+      error ->
+        %{status: :warning, message: "Binary memory check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_gc_metrics do
+    try do
+      # Get garbage collection statistics
+      gc_info = :erlang.statistics(:garbage_collection)
+      {num_gcs, words_reclaimed, _} = gc_info
+
+      %{status: :ok, message: "GC stats: #{num_gcs} collections, #{words_reclaimed} words reclaimed"}
+    rescue
+      error ->
+        %{status: :warning, message: "GC metrics check failed: #{inspect(error)}"}
+    end
+  end
+
+  # Application Specific Checks
+
+  defp check_llm_orchestrator do
+    try do
+      case Process.whereis(PrismaticWeb.LLM.Orchestrator) do
+        nil ->
+          %{status: :error, message: "LLM Orchestrator not running"}
+
+        _pid ->
+          %{status: :ok, message: "LLM Orchestrator running"}
+      end
+    rescue
+      error ->
+        %{status: :error, message: "LLM Orchestrator check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_agent_registry do
+    try do
+      # Check if agent registry ETS table exists and has agents
+      case :ets.info(:agent_registry) do
+        :undefined ->
+          %{status: :warning, message: "Agent registry ETS table not found"}
+
+        info ->
+          size = Keyword.get(info, :size, 0)
+          %{status: :ok, message: "Agent registry healthy: #{size} agents registered"}
+      end
+    rescue
+      error ->
+        %{status: :warning, message: "Agent registry check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_session_manager do
+    try do
+      case Process.whereis(PrismaticWeb.SessionManager) do
+        nil ->
+          %{status: :warning, message: "Session Manager not running"}
+
+        _pid ->
+          %{status: :ok, message: "Session Manager running"}
+      end
+    rescue
+      error ->
+        %{status: :warning, message: "Session Manager check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_telemetry_system do
+    try do
+      # Check if telemetry handlers are attached
+      handlers = :telemetry.list_handlers([])
+      handler_count = length(handlers)
+
+      case handler_count do
+        0 ->
+          %{status: :warning, message: "No telemetry handlers attached"}
+
+        count ->
+          %{status: :ok, message: "Telemetry system healthy: #{count} handlers"}
+      end
+    rescue
+      error ->
+        %{status: :warning, message: "Telemetry check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_circuit_breakers(state) do
+    try do
+      total_breakers = map_size(state.circuit_breakers)
+      open_breakers = Enum.count(state.circuit_breakers, fn {_, breaker} -> breaker.state == :open end)
+
+      {status, message} =
+        cond do
+          open_breakers > (total_breakers / 2) ->
+            {:error, "Many circuit breakers open: #{open_breakers}/#{total_breakers}"}
+
+          open_breakers > 0 ->
+            {:warning, "Some circuit breakers open: #{open_breakers}/#{total_breakers}"}
+
+          true ->
+            {:ok, "All circuit breakers healthy: #{total_breakers} closed"}
+        end
+
+      %{status: status, message: message}
+    rescue
+      error ->
+        %{status: :warning, message: "Circuit breakers check failed: #{inspect(error)}"}
+    end
+  end
+
+  # Low Priority Monitoring Checks
+
+  defp check_log_files do
+    try do
+      log_dir = "logs"
+
+      if File.dir?(log_dir) do
+        log_files = File.ls!(log_dir)
+        total_size = Enum.reduce(log_files, 0, fn file, acc ->
+          case File.stat(Path.join(log_dir, file)) do
+            {:ok, %{size: size}} -> acc + size
+            _ -> acc
+          end
+        end)
+
+        size_mb = total_size / (1024 * 1024)
+
+        {status, message} =
+          cond do
+            size_mb > 1000 ->  # > 1GB
+              {:warning, "Log files large: #{trunc(size_mb)}MB"}
+
+            true ->
+              {:ok, "Log files normal: #{trunc(size_mb)}MB"}
+          end
+
+        %{status: status, message: message}
+      else
+        %{status: :ok, message: "No logs directory found"}
+      end
+    rescue
+      error ->
+        %{status: :warning, message: "Log files check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_temp_directory do
+    try do
+      case File.stat("/tmp") do
+        {:ok, %{access: access}} when access in [:read_write, :write] ->
+          %{status: :ok, message: "Temp directory accessible"}
+
+        {:ok, _} ->
+          %{status: :warning, message: "Temp directory permissions issue"}
+
+        {:error, reason} ->
+          %{status: :warning, message: "Temp directory check failed: #{reason}"}
+      end
+    rescue
+      error ->
+        %{status: :warning, message: "Temp directory check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_environment_variables do
+    try do
+      required_env_vars = ["MIX_ENV", "DATABASE_URL"]
+      missing_vars = Enum.filter(required_env_vars, &(System.get_env(&1) == nil))
+
+      case missing_vars do
+        [] ->
+          %{status: :ok, message: "All required environment variables present"}
+
+        vars ->
+          %{status: :warning, message: "Missing environment variables: #{Enum.join(vars, ", ")}"}
+      end
+    rescue
+      error ->
+        %{status: :warning, message: "Environment check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_code_loading do
+    try do
+      loaded_modules = :code.all_loaded() |> length()
+      %{status: :ok, message: "Code loading healthy: #{loaded_modules} modules loaded"}
+    rescue
+      error ->
+        %{status: :warning, message: "Code loading check failed: #{inspect(error)}"}
+    end
+  end
+
+  defp check_distribution do
+    try do
+      case Node.self() do
+        :nonode@nohost ->
+          %{status: :ok, message: "Running in non-distributed mode"}
+
+        _node ->
+          connected_nodes = Node.list() |> length()
+          %{status: :ok, message: "Distribution healthy: #{connected_nodes} connected nodes"}
+      end
+    rescue
+      error ->
+        %{status: :warning, message: "Distribution check failed: #{inspect(error)}"}
+    end
   end
 end
