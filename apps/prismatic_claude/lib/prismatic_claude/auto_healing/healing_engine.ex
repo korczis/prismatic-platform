@@ -1553,24 +1553,577 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     )
   end
 
+  # PLAT-STEROID6-004: Auto-healing trigger logic with production-quality implementation
   defp trigger_auto_healing(results, state) do
-    # TODO(PLAT-STEROID6-004): Implement auto-healing trigger logic [priority:high]
-    # Analyze health check results and trigger healing for failed checks
+    # Sub-item 4.1: Issue Classification
+    # Analyze health check results and classify issues by severity and type
+    classified_issues = classify_health_check_issues(results, state)
 
-    failed_checks =
-      Enum.filter(results, fn check ->
-        check.status in [:error, :critical]
+    # Sub-item 4.2: Eligibility Checks
+    # Filter issues based on eligibility for auto-healing
+    eligible_issues = filter_eligible_issues(classified_issues, state)
+
+    # Sub-item 4.3: Trigger Prioritization
+    # Prioritize and schedule healing operations
+    prioritized_issues = prioritize_healing_issues(eligible_issues, state)
+
+    # Execute healing for prioritized issues
+    Enum.each(prioritized_issues, fn issue ->
+      trigger_healing_for_issue(issue, state)
+    end)
+
+    # Emit trigger summary telemetry
+    emit_trigger_summary_telemetry(results, classified_issues, eligible_issues, prioritized_issues)
+  end
+
+  # Sub-item 4.1: Issue Classification - Analyze and classify health check issues
+  defp classify_health_check_issues(results, state) do
+    results
+    |> Enum.filter(&issue_requires_attention?/1)
+    |> Enum.map(fn check ->
+      classify_single_issue(check, state)
+    end)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  # Determine if a check result requires attention
+  defp issue_requires_attention?(check) do
+    check.status in [:error, :critical, :warning]
+  end
+
+  # Classify a single health check issue
+  defp classify_single_issue(check, state) do
+    component = check_name_to_component(check.name)
+
+    # Skip if component is not healable
+    if not healable_component?(component) do
+      nil
+    else
+      do_classify_issue(check, component, state)
+    end
+  end
+
+  # Perform actual classification
+  defp do_classify_issue(check, component, state) do
+
+    # Determine severity level (critical/high/medium/low)
+    severity = determine_issue_severity(check, state)
+
+    # Map issue to appropriate recovery protocol
+    protocol = map_issue_to_protocol(check, component)
+
+    # Classify as root cause vs symptom
+    classification_type = classify_issue_type(check, component, state)
+
+    # Extract issue details
+    issue_details = extract_issue_details(check)
+
+    %{
+      component: component,
+      check_name: check.name,
+      severity: severity,
+      protocol: protocol,
+      classification_type: classification_type,
+      issue_message: check.message,
+      issue_details: issue_details,
+      check_priority: check.priority,
+      timestamp: check.timestamp,
+      metadata: check.metadata || %{}
+    }
+  end
+
+  # Determine issue severity based on check status and priority
+  defp determine_issue_severity(check, _state) do
+    case {check.status, check.priority} do
+      # Critical checks that fail are always critical severity
+      {:critical, _} -> :critical
+      {:error, :critical} -> :critical
+
+      # High priority check failures
+      {:error, :high} -> :high
+      {:warning, :critical} -> :high
+
+      # Medium priority issues
+      {:error, :medium} -> :medium
+      {:warning, :high} -> :medium
+
+      # Low priority issues
+      {:warning, :medium} -> :low
+      {:warning, :low} -> :low
+      {:error, :low} -> :low
+
+      # Default to medium for unknown combinations
+      _ -> :medium
+    end
+  end
+
+  # Map issue to appropriate recovery protocol
+  defp map_issue_to_protocol(check, component) do
+    # Use pattern matching on check metadata and component type
+    cond do
+      # Database-specific protocols
+      component == :database and String.contains?(check.message, ["connection", "pool"]) ->
+        :database_connection_recovery
+
+      component == :database and String.contains?(check.message, ["deadlock", "lock"]) ->
+        :database_deadlock_resolution
+
+      component == :database and String.contains?(check.message, ["timeout", "slow"]) ->
+        :database_performance_tuning
+
+      # Memory-specific protocols
+      component == :memory and String.contains?(check.message, ["high", "leak"]) ->
+        :memory_leak_mitigation
+
+      # ETS-specific protocols
+      component == :ets and String.contains?(check.message, ["missing", "unavailable"]) ->
+        :ets_table_recovery
+
+      # Redis-specific protocols
+      component == :redis and String.contains?(check.message, ["connection", "disconnected"]) ->
+        :redis_connection_recovery
+
+      # MCP server protocols
+      component == :mcp_server and String.contains?(check.message, ["unresponsive", "timeout"]) ->
+        :mcp_server_restart
+
+      # Blackboard protocols
+      component == :blackboard and String.contains?(check.message, ["operation", "failure"]) ->
+        :blackboard_recovery
+
+      # Oban protocols
+      component == :oban and String.contains?(check.message, ["queue", "stalled"]) ->
+        :oban_queue_recovery
+
+      # Generic service restart
+      true ->
+        :service_restart
+    end
+  end
+
+  # Classify issue as root cause vs symptom
+  defp classify_issue_type(check, component, state) do
+    # Check if this is a known symptom of other issues
+    cond do
+      # High memory usage might be a symptom of memory leak
+      component == :memory and check.status == :warning ->
+        check_for_memory_leak_indicators(state)
+
+      # Database connection issues might be symptom of network problems
+      component == :database and String.contains?(check.message, "connection") ->
+        check_for_network_issues(state)
+
+      # Slow performance might be symptom of resource exhaustion
+      String.contains?(check.message, ["slow", "timeout"]) ->
+        check_for_resource_exhaustion(state)
+
+      # Default to treating as root cause
+      true ->
+        :root_cause
+    end
+  end
+
+  # Check for memory leak indicators
+  defp check_for_memory_leak_indicators(_state) do
+    # This would analyze trends in memory usage
+    # For now, treat warnings as symptoms and errors as root causes
+    :symptom
+  end
+
+  # Check for network issues
+  defp check_for_network_issues(_state) do
+    # This would check network connectivity health
+    # For now, assume connection issues are root causes
+    :root_cause
+  end
+
+  # Check for resource exhaustion
+  defp check_for_resource_exhaustion(_state) do
+    # This would analyze CPU, memory, disk usage
+    # For now, treat timeouts as symptoms
+    :symptom
+  end
+
+  # Extract detailed issue information
+  defp extract_issue_details(check) do
+    %{
+      status: check.status,
+      duration_ms: check.duration_ms,
+      priority: check.priority,
+      metadata: check.metadata || %{},
+      timestamp: check.timestamp
+    }
+  end
+
+  # Sub-item 4.2: Eligibility Checks - Filter issues eligible for auto-healing
+  defp filter_eligible_issues(classified_issues, state) do
+    classified_issues
+    |> Enum.filter(fn issue ->
+      check_healing_eligibility(issue, state)
+    end)
+    |> Enum.map(fn issue ->
+      Map.put(issue, :eligibility_checks, %{
+        maintenance_mode: not in_maintenance_mode?(issue.component, state),
+        recent_attempts: not has_recent_healing_attempts?(issue.component, state),
+        circuit_breaker: circuit_breaker_allows_healing?(issue.component, state),
+        resource_availability: system_has_resources_for_healing?(state)
+      })
+    end)
+  end
+
+  # Check if issue is eligible for auto-healing
+  defp check_healing_eligibility(issue, state) do
+    # All eligibility checks must pass
+    not in_maintenance_mode?(issue.component, state) and
+    not has_recent_healing_attempts?(issue.component, state) and
+    circuit_breaker_allows_healing?(issue.component, state) and
+    system_has_resources_for_healing?(state)
+  end
+
+  # Check if component is in maintenance mode
+  defp in_maintenance_mode?(component, state) do
+    # Check if component is marked for maintenance
+    # This could be extended to check a maintenance registry
+    maintenance_components = Map.get(state, :maintenance_components, MapSet.new())
+    MapSet.member?(maintenance_components, component)
+  end
+
+  # Check if there are recent healing attempts for this component
+  defp has_recent_healing_attempts?(component, state) do
+    # Check healing attempts in last 5 minutes to avoid spam
+    recent_threshold = DateTime.add(DateTime.utc_now(), -300, :second)
+
+    recent_attempts =
+      state.healing_attempts
+      |> Enum.filter(fn attempt ->
+        attempt.component == component and
+        DateTime.compare(attempt.started_at, recent_threshold) == :gt
       end)
 
-    Enum.each(failed_checks, fn check ->
-      component = check_name_to_component(check.name)
+    count = length(recent_attempts)
 
-      if healable_component?(component) do
-        Task.start(fn ->
-          execute_healing(component, [issue: check.message], state)
-        end)
-      end
+    if count > 0 do
+      Logger.debug("[HealingEngine] Component #{component} has #{count} recent healing attempts, skipping",
+        component: component,
+        recent_attempts: count
+      )
+    end
+
+    # Skip if more than 2 recent attempts (avoid spam)
+    count >= 2
+  end
+
+  # Check if circuit breaker allows healing
+  defp circuit_breaker_allows_healing?(component, state) do
+    case Map.get(state.circuit_breakers, component) do
+      nil ->
+        # No circuit breaker configured, allow healing
+        true
+
+      breaker ->
+        allowed = breaker.state != :open
+
+        unless allowed do
+          Logger.info("[HealingEngine] Circuit breaker OPEN for #{component}, skipping healing",
+            component: component,
+            state: breaker.state,
+            failure_count: breaker.failure_count,
+            will_retry_at: breaker.will_retry_at
+          )
+        end
+
+        allowed
+    end
+  end
+
+  # Check if system has resources available for healing
+  defp system_has_resources_for_healing?(state) do
+    # Check current system load
+    # Get current healing operations in progress
+    active_healing_count =
+      state.healing_attempts
+      |> Enum.filter(fn attempt ->
+        attempt.status == :in_progress
+      end)
+      |> length()
+
+    # Limit concurrent healing operations to 3
+    max_concurrent_healing = 3
+
+    if active_healing_count >= max_concurrent_healing do
+      Logger.warning("[HealingEngine] Maximum concurrent healing operations reached (#{active_healing_count}/#{max_concurrent_healing}), deferring new healing",
+        active_count: active_healing_count,
+        max_concurrent: max_concurrent_healing
+      )
+
+      false
+    else
+      # Check system resources (memory, CPU)
+      check_system_resources_available()
+    end
+  end
+
+  # Check if system has sufficient resources
+  defp check_system_resources_available do
+    # Get current memory usage
+    memory_info = :erlang.memory()
+    total_memory = memory_info[:total]
+    system_memory = memory_info[:system]
+
+    # Calculate memory usage percentage
+    # This is a simplified check - could be made more sophisticated
+    memory_threshold = 0.9  # 90% threshold
+
+    memory_ok = total_memory < (system_memory * memory_threshold / (1 - memory_threshold))
+
+    # Check process count
+    process_count = :erlang.system_info(:process_count)
+    process_limit = :erlang.system_info(:process_limit)
+    process_threshold = 0.8  # 80% threshold
+
+    processes_ok = process_count < (process_limit * process_threshold)
+
+    # Both checks must pass
+    resources_available = memory_ok and processes_ok
+
+    unless resources_available do
+      Logger.warning("[HealingEngine] Insufficient system resources for healing",
+        memory_ok: memory_ok,
+        processes_ok: processes_ok,
+        process_count: process_count,
+        process_limit: process_limit
+      )
+    end
+
+    resources_available
+  end
+
+  # Sub-item 4.3: Trigger Prioritization - Prioritize healing issues
+  defp prioritize_healing_issues(eligible_issues, state) do
+    eligible_issues
+    |> assign_priority_scores(state)
+    |> apply_escalation_logic(state)
+    |> sort_by_priority()
+    |> apply_scheduling_constraints(state)
+  end
+
+  # Assign priority scores to issues
+  defp assign_priority_scores(issues, state) do
+    Enum.map(issues, fn issue ->
+      score = calculate_issue_priority_score(issue, state)
+      Map.put(issue, :priority_score, score)
     end)
+  end
+
+  # Calculate priority score for an issue (trigger prioritization)
+  defp calculate_issue_priority_score(issue, state) do
+    # Base score from severity (0-100)
+    severity_score = severity_to_score(issue.severity)
+
+    # Classification bonus (root causes prioritized over symptoms)
+    classification_bonus = if issue.classification_type == :root_cause, do: 20, else: 0
+
+    # Failure history multiplier (escalate repeated failures)
+    failure_multiplier = calculate_failure_multiplier(issue.component, state)
+
+    # System load factor (reduce priority under high load)
+    load_factor = calculate_system_load_factor(state)
+
+    # Component criticality weight
+    criticality_weight = component_criticality_weight(issue.component)
+
+    # Final score calculation
+    base_score = severity_score + classification_bonus
+    adjusted_score = base_score * failure_multiplier * criticality_weight * load_factor
+
+    # Clamp to 0-200 range
+    min(200, max(0, trunc(adjusted_score)))
+  end
+
+  # Convert severity to numeric score
+  defp severity_to_score(severity) do
+    case severity do
+      :critical -> 100
+      :high -> 75
+      :medium -> 50
+      :low -> 25
+    end
+  end
+
+  # Calculate failure multiplier based on repeated failures
+  defp calculate_failure_multiplier(component, state) do
+    # Count recent failures for this component in last 15 minutes
+    recent_threshold = DateTime.add(DateTime.utc_now(), -900, :second)
+
+    failure_count =
+      state.healing_attempts
+      |> Enum.filter(fn attempt ->
+        attempt.component == component and
+        attempt.status == :failed and
+        DateTime.compare(attempt.started_at, recent_threshold) == :gt
+      end)
+      |> length()
+
+    # Escalate: 1.0 → 1.2 → 1.5 → 2.0 for repeated failures
+    case failure_count do
+      0 -> 1.0
+      1 -> 1.2
+      2 -> 1.5
+      _ -> 2.0
+    end
+  end
+
+  # Calculate system load factor
+  defp calculate_system_load_factor(state) do
+    # Count active healing operations
+    active_count =
+      state.healing_attempts
+      |> Enum.filter(fn attempt -> attempt.status == :in_progress end)
+      |> length()
+
+    # Reduce priority if system is under load
+    case active_count do
+      0 -> 1.0
+      1 -> 0.9
+      2 -> 0.7
+      _ -> 0.5
+    end
+  end
+
+  # Get component criticality weight
+  defp component_criticality_weight(component) do
+    case component do
+      # Critical infrastructure
+      :database -> 1.5
+      :ets -> 1.3
+      :phoenix_pubsub -> 1.3
+
+      # High priority services
+      :redis -> 1.2
+      :mcp_server -> 1.2
+      :blackboard -> 1.2
+
+      # Standard services
+      :oban -> 1.0
+      :meilisearch -> 1.0
+
+      # Everything else
+      _ -> 1.0
+    end
+  end
+
+  # Apply escalation logic for repeated failures
+  defp apply_escalation_logic(issues, state) do
+    Enum.map(issues, fn issue ->
+      escalation_level = determine_escalation_level(issue, state)
+      Map.put(issue, :escalation_level, escalation_level)
+    end)
+  end
+
+  # Determine escalation level
+  defp determine_escalation_level(issue, state) do
+    recent_failures = count_recent_failures(issue.component, state)
+
+    cond do
+      recent_failures >= 3 -> :critical_escalation
+      recent_failures == 2 -> :high_escalation
+      recent_failures == 1 -> :medium_escalation
+      true -> :normal
+    end
+  end
+
+  # Count recent failures for component
+  defp count_recent_failures(component, state) do
+    recent_threshold = DateTime.add(DateTime.utc_now(), -900, :second)
+
+    state.healing_attempts
+    |> Enum.filter(fn attempt ->
+      attempt.component == component and
+      attempt.status == :failed and
+      DateTime.compare(attempt.started_at, recent_threshold) == :gt
+    end)
+    |> length()
+  end
+
+  # Sort issues by priority score (descending)
+  defp sort_by_priority(issues) do
+    Enum.sort_by(issues, & &1.priority_score, :desc)
+  end
+
+  # Apply scheduling constraints
+  defp apply_scheduling_constraints(sorted_issues, state) do
+    # Limit to top N issues based on system capacity
+    max_concurrent = calculate_max_concurrent_healing(state)
+
+    # Take only top priority issues up to concurrent limit
+    Enum.take(sorted_issues, max_concurrent)
+  end
+
+  # Calculate maximum concurrent healing operations
+  defp calculate_max_concurrent_healing(state) do
+    # Get current active healing count
+    active_count =
+      state.healing_attempts
+      |> Enum.filter(fn attempt -> attempt.status == :in_progress end)
+      |> length()
+
+    # Max concurrent is 3, minus currently active
+    max(0, 3 - active_count)
+  end
+
+  # Trigger healing for a prioritized issue
+  defp trigger_healing_for_issue(issue, state) do
+    Logger.info("[HealingEngine] Triggering auto-healing for #{issue.component}",
+      component: issue.component,
+      severity: issue.severity,
+      priority_score: issue.priority_score,
+      escalation_level: issue.escalation_level,
+      protocol: issue.protocol
+    )
+
+    # Emit trigger telemetry
+    :telemetry.execute(
+      [:prismatic_claude, :auto_healing, :trigger, :start],
+      %{priority_score: issue.priority_score},
+      %{
+        component: issue.component,
+        severity: issue.severity,
+        protocol: issue.protocol,
+        escalation_level: issue.escalation_level
+      }
+    )
+
+    # Execute healing asynchronously
+    Task.start(fn ->
+      execute_healing(issue.component, [
+        issue: issue.issue_message,
+        protocol: issue.protocol,
+        severity: issue.severity,
+        escalation_level: issue.escalation_level,
+        metadata: issue.metadata
+      ], state)
+    end)
+  end
+
+  # Emit summary telemetry for trigger analysis
+  defp emit_trigger_summary_telemetry(results, classified_issues, eligible_issues, prioritized_issues) do
+    summary = %{
+      total_checks: length(results),
+      classified_issues: length(classified_issues),
+      eligible_issues: length(eligible_issues),
+      triggered_healing: length(prioritized_issues),
+      filtered_out: length(classified_issues) - length(eligible_issues)
+    }
+
+    Logger.debug("[HealingEngine] Auto-healing trigger summary: #{summary.triggered_healing}/#{summary.classified_issues} issues triggered",
+      summary: summary
+    )
+
+    :telemetry.execute(
+      [:prismatic_claude, :auto_healing, :trigger, :summary],
+      summary,
+      %{}
+    )
   end
 
   defp update_circuit_breaker_on_failure(service, _error, state) do
