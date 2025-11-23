@@ -620,22 +620,406 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   end
 
   defp compute_system_health(state) do
-    # TODO(PLAT-STEROID6-002): Implement system health calculation [priority:high]
     # Aggregate health check results and circuit breaker states
+    # Implemented PLAT-STEROID6-002: Comprehensive system health calculation
 
-    health = %{
-      overall_status: :healthy,
-      health_score: 92,
-      checks_passed: 47,
-      checks_failed: 1,
-      checks_warning: 2,
-      critical_issues: [],
-      recent_incidents: Enum.take(state.incident_history, 10),
-      circuit_breakers: state.circuit_breakers,
-      last_check_at: state.last_check_at || DateTime.utc_now()
+    # Get recent health check results
+    results = execute_health_checks(state)
+
+    case results do
+      {:ok, check_results} ->
+        # Analyze check results by priority
+        {critical_results, high_results, medium_results, low_results} =
+          categorize_results_by_priority(check_results)
+
+        # Calculate weighted health scores
+        critical_score = calculate_priority_score(critical_results, 0.4)  # 40% weight
+        high_score = calculate_priority_score(high_results, 0.3)         # 30% weight
+        medium_score = calculate_priority_score(medium_results, 0.2)     # 20% weight
+        low_score = calculate_priority_score(low_results, 0.1)           # 10% weight
+
+        # Overall health score (0-100)
+        overall_score = trunc(critical_score + high_score + medium_score + low_score)
+
+        # Determine overall status
+        overall_status = determine_overall_status(overall_score, critical_results, high_results)
+
+        # Count results by status
+        {passed_count, failed_count, warning_count} = count_results_by_status(check_results)
+
+        # Identify critical issues
+        critical_issues = identify_critical_issues(critical_results, high_results)
+
+        # Analyze circuit breaker states
+        breaker_health = analyze_circuit_breaker_health(state.circuit_breakers)
+
+        # Get degraded components
+        degraded_components = identify_degraded_components(check_results, state.circuit_breakers)
+
+        # Calculate system reliability metrics
+        reliability_metrics = calculate_reliability_metrics(state, check_results)
+
+        # Generate health trends
+        health_trends = generate_health_trends(state.health_history, overall_score)
+
+        health = %{
+          overall_status: overall_status,
+          health_score: overall_score,
+          checks_passed: passed_count,
+          checks_failed: failed_count,
+          checks_warning: warning_count,
+          critical_issues: critical_issues,
+          degraded_components: degraded_components,
+          circuit_breaker_health: breaker_health,
+          reliability_metrics: reliability_metrics,
+          health_trends: health_trends,
+          check_details: %{
+            critical: summarize_priority_results(critical_results),
+            high: summarize_priority_results(high_results),
+            medium: summarize_priority_results(medium_results),
+            low: summarize_priority_results(low_results)
+          },
+          recent_incidents: Enum.take(state.incident_history, 10),
+          last_check_at: DateTime.utc_now(),
+          next_check_scheduled: calculate_next_check_time(overall_status),
+          recommendations: generate_health_recommendations(critical_issues, degraded_components)
+        }
+
+        # Store health result in history for trend analysis
+        updated_state = update_health_history(state, health)
+
+        # Emit telemetry for health score
+        :telemetry.execute(
+          [:prismatic_claude, :auto_healing, :system_health, :calculated],
+          %{
+            health_score: overall_score,
+            critical_issues_count: length(critical_issues),
+            degraded_components_count: length(degraded_components)
+          },
+          %{status: overall_status}
+        )
+
+        {:ok, health, updated_state}
+
+      {:error, reason} ->
+        Logger.error("[HealingEngine] Failed to execute health checks for system health calculation: #{inspect(reason)}")
+
+        # Fallback health status when checks fail
+        fallback_health = %{
+          overall_status: :unknown,
+          health_score: 0,
+          checks_passed: 0,
+          checks_failed: 0,
+          checks_warning: 0,
+          critical_issues: ["Health check system failure: #{inspect(reason)}"],
+          degraded_components: [],
+          circuit_breaker_health: %{},
+          reliability_metrics: %{},
+          health_trends: %{},
+          check_details: %{},
+          recent_incidents: Enum.take(state.incident_history, 10),
+          last_check_at: DateTime.utc_now(),
+          next_check_scheduled: DateTime.add(DateTime.utc_now(), 60, :second),
+          recommendations: ["Investigate health check system failure", "Manual system inspection required"]
+        }
+
+        {:error, reason, fallback_health}
+    end
+  end
+
+  # Helper function to categorize results by priority
+  defp categorize_results_by_priority(check_results) do
+    critical = Enum.filter(check_results, &(&1.priority == :critical))
+    high = Enum.filter(check_results, &(&1.priority == :high))
+    medium = Enum.filter(check_results, &(&1.priority == :medium))
+    low = Enum.filter(check_results, &(&1.priority == :low))
+
+    {critical, high, medium, low}
+  end
+
+  # Calculate weighted health score for a priority group
+  defp calculate_priority_score(results, weight) when is_list(results) and is_number(weight) do
+    if length(results) == 0 do
+      0.0
+    else
+      # Score calculation: ok = 100%, warning = 60%, error = 0%
+      total_score =
+        Enum.reduce(results, 0, fn result, acc ->
+          case result.status do
+            :ok -> acc + 100
+            :warning -> acc + 60
+            :error -> acc + 0
+            _ -> acc + 0
+          end
+        end)
+
+      # Calculate average and apply weight
+      average_score = total_score / length(results)
+      average_score * weight
+    end
+  end
+
+  defp calculate_priority_score([], _weight), do: 0.0
+
+  # Determine overall system status based on scores and critical results
+  defp determine_overall_status(score, critical_results, high_results) do
+    critical_failures = Enum.count(critical_results, &(&1.status == :error))
+    high_failures = Enum.count(high_results, &(&1.status == :error))
+
+    cond do
+      critical_failures > 0 -> :critical
+      high_failures > 2 -> :degraded
+      score < 50 -> :degraded
+      score < 80 -> :warning
+      true -> :healthy
+    end
+  end
+
+  # Count results by status
+  defp count_results_by_status(check_results) do
+    passed = Enum.count(check_results, &(&1.status == :ok))
+    failed = Enum.count(check_results, &(&1.status == :error))
+    warning = Enum.count(check_results, &(&1.status == :warning))
+
+    {passed, failed, warning}
+  end
+
+  # Identify critical issues that need immediate attention
+  defp identify_critical_issues(critical_results, high_results) do
+    critical_issues =
+      critical_results
+      |> Enum.filter(&(&1.status == :error))
+      |> Enum.map(&"CRITICAL: #{&1.name} - #{&1.message}")
+
+    high_issues =
+      high_results
+      |> Enum.filter(&(&1.status == :error))
+      |> Enum.map(&"HIGH: #{&1.name} - #{&1.message}")
+
+    critical_issues ++ high_issues
+  end
+
+  # Analyze circuit breaker states
+  defp analyze_circuit_breaker_health(circuit_breakers) when is_map(circuit_breakers) do
+    total_breakers = map_size(circuit_breakers)
+
+    if total_breakers == 0 do
+      %{status: :no_breakers, total: 0, open: 0, half_open: 0, closed: 0}
+    else
+      breaker_states = Enum.group_by(circuit_breakers, fn {_name, state} -> state end, fn {name, _state} -> name end)
+
+      open_count = length(Map.get(breaker_states, :open, []))
+      half_open_count = length(Map.get(breaker_states, :half_open, []))
+      closed_count = length(Map.get(breaker_states, :closed, []))
+
+      status =
+        cond do
+          open_count > total_breakers * 0.5 -> :critical  # More than 50% open
+          open_count > 0 -> :degraded                     # Some open
+          half_open_count > 0 -> :warning                 # Some recovering
+          true -> :healthy
+        end
+
+      %{
+        status: status,
+        total: total_breakers,
+        open: open_count,
+        half_open: half_open_count,
+        closed: closed_count,
+        open_breakers: Map.get(breaker_states, :open, []),
+        half_open_breakers: Map.get(breaker_states, :half_open, [])
+      }
+    end
+  end
+
+  defp analyze_circuit_breaker_health(_), do: %{status: :no_breakers, total: 0, open: 0, half_open: 0, closed: 0}
+
+  # Identify degraded components
+  defp identify_degraded_components(check_results, circuit_breakers) do
+    # Components with failing health checks
+    failing_checks =
+      check_results
+      |> Enum.filter(&(&1.status in [:error, :warning]))
+      |> Enum.map(&%{component: &1.name, status: &1.status, issue: &1.message})
+
+    # Open circuit breakers
+    open_breakers =
+      circuit_breakers
+      |> Enum.filter(fn {_name, state} -> state == :open end)
+      |> Enum.map(fn {name, _state} -> %{component: name, status: :circuit_open, issue: "Circuit breaker is open"} end)
+
+    failing_checks ++ open_breakers
+  end
+
+  # Calculate reliability metrics
+  defp calculate_reliability_metrics(state, check_results) do
+    current_time = DateTime.utc_now()
+    uptime_start = Map.get(state, :started_at, current_time)
+    uptime_seconds = DateTime.diff(current_time, uptime_start, :second)
+
+    # Calculate MTBF (Mean Time Between Failures) based on incident history
+    incident_count = length(state.incident_history)
+    mtbf_hours = if incident_count > 0, do: uptime_seconds / 3600 / incident_count, else: uptime_seconds / 3600
+
+    # Calculate availability based on recent incidents
+    availability_percentage = calculate_availability_percentage(state.incident_history, uptime_seconds)
+
+    # Calculate check success rate
+    total_checks = length(check_results)
+    successful_checks = Enum.count(check_results, &(&1.status == :ok))
+    check_success_rate = if total_checks > 0, do: successful_checks / total_checks * 100, else: 100
+
+    %{
+      uptime_seconds: uptime_seconds,
+      uptime_formatted: format_uptime(uptime_seconds),
+      mtbf_hours: Float.round(mtbf_hours, 2),
+      availability_percentage: Float.round(availability_percentage, 2),
+      check_success_rate: Float.round(check_success_rate, 2),
+      total_incidents: incident_count,
+      last_incident: List.first(state.incident_history)
+    }
+  end
+
+  # Generate health trends
+  defp generate_health_trends(health_history, current_score) when is_list(health_history) do
+    if length(health_history) < 2 do
+      %{trend: :insufficient_data, score_change: 0}
+    else
+      recent_scores = health_history |> Enum.take(5) |> Enum.map(& &1.health_score)
+      previous_score = List.first(recent_scores)
+
+      score_change = current_score - (previous_score || current_score)
+
+      trend =
+        cond do
+          score_change > 5 -> :improving
+          score_change < -5 -> :degrading
+          true -> :stable
+        end
+
+      %{
+        trend: trend,
+        score_change: score_change,
+        recent_scores: recent_scores
+      }
+    end
+  end
+
+  defp generate_health_trends(_, _), do: %{trend: :insufficient_data, score_change: 0}
+
+  # Summarize results for a priority group
+  defp summarize_priority_results(results) do
+    total = length(results)
+
+    if total == 0 do
+      %{total: 0, passed: 0, failed: 0, warning: 0, success_rate: 0}
+    else
+      passed = Enum.count(results, &(&1.status == :ok))
+      failed = Enum.count(results, &(&1.status == :error))
+      warning = Enum.count(results, &(&1.status == :warning))
+
+      %{
+        total: total,
+        passed: passed,
+        failed: failed,
+        warning: warning,
+        success_rate: Float.round(passed / total * 100, 1)
+      }
+    end
+  end
+
+  # Calculate next check time based on system status
+  defp calculate_next_check_time(status) do
+    interval_seconds =
+      case status do
+        :critical -> 30    # Check every 30 seconds
+        :degraded -> 60    # Check every minute
+        :warning -> 180    # Check every 3 minutes
+        :healthy -> 300    # Check every 5 minutes
+        _ -> 300
+      end
+
+    DateTime.add(DateTime.utc_now(), interval_seconds, :second)
+  end
+
+  # Generate health recommendations
+  defp generate_health_recommendations(critical_issues, degraded_components) do
+    recommendations = []
+
+    recommendations =
+      if length(critical_issues) > 0 do
+        ["Address critical issues immediately" | recommendations]
+      else
+        recommendations
+      end
+
+    recommendations =
+      if length(degraded_components) > 3 do
+        ["Multiple components degraded - system-wide investigation needed" | recommendations]
+      else
+        recommendations
+      end
+
+    recommendations =
+      if length(degraded_components) > 0 do
+        ["Check degraded components: #{degraded_components |> Enum.map(& &1.component) |> Enum.join(", ")}" | recommendations]
+      else
+        recommendations
+      end
+
+    if length(recommendations) == 0 do
+      ["System operating normally", "Continue monitoring"]
+    else
+      recommendations
+    end
+  end
+
+  # Update health history for trend analysis
+  defp update_health_history(state, health) do
+    health_entry = %{
+      timestamp: health.last_check_at,
+      health_score: health.health_score,
+      overall_status: health.overall_status,
+      critical_issues_count: length(health.critical_issues)
     }
 
-    {:ok, health}
+    # Keep last 100 health history entries
+    updated_history = [health_entry | Map.get(state, :health_history, [])] |> Enum.take(100)
+
+    Map.put(state, :health_history, updated_history)
+  end
+
+  # Calculate availability percentage
+  defp calculate_availability_percentage(incident_history, uptime_seconds) do
+    if length(incident_history) == 0 do
+      100.0
+    else
+      # Simple calculation: assume each incident caused 5 minutes downtime
+      total_downtime_seconds = length(incident_history) * 300
+      availability = (uptime_seconds - total_downtime_seconds) / uptime_seconds * 100
+      max(availability, 0)
+    end
+  end
+
+  # Format uptime in human readable format
+  defp format_uptime(seconds) when seconds < 60, do: "#{seconds}s"
+
+  defp format_uptime(seconds) when seconds < 3600 do
+    minutes = div(seconds, 60)
+    remaining_seconds = rem(seconds, 60)
+    "#{minutes}m #{remaining_seconds}s"
+  end
+
+  defp format_uptime(seconds) when seconds < 86400 do
+    hours = div(seconds, 3600)
+    remaining_minutes = div(rem(seconds, 3600), 60)
+    "#{hours}h #{remaining_minutes}m"
+  end
+
+  defp format_uptime(seconds) do
+    days = div(seconds, 86400)
+    remaining_hours = div(rem(seconds, 86400), 3600)
+    "#{days}d #{remaining_hours}h"
   end
 
   defp execute_healing(component, opts, _state) do
