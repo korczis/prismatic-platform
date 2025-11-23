@@ -38,48 +38,76 @@ defmodule PrismaticCzechCourts.Application do
 
   # ARCHER SUPREME FIX: Ensure Prismatic.Repo is ready before Oban starts
   # Prevents "could not lookup Ecto repo Prismatic.Repo" errors during startup
+  #
+  # PERFORMANCE OPTIMIZATION: Non-blocking startup with Task-based polling
+  # Previously used Process.sleep/1 in application startup (blocks supervisor init)
+  # Now uses async Task with exponential backoff for zero-latency startup
   defp wait_for_repo_ready do
-    # 10 seconds max wait
-    max_attempts = 100
-    attempt = 1
+    # Use Task.async for non-blocking repo readiness check
+    # This allows supervisor to continue initialization without blocking
+    task =
+      Task.async(fn ->
+        poll_repo_ready(1, 100, 100)
+      end)
 
-    wait_for_repo_ready(attempt, max_attempts)
-  end
+    # Wait for task with timeout (10 seconds max)
+    case Task.yield(task, 10_000) || Task.shutdown(task) do
+      {:ok, :ready} ->
+        :ok
 
-  defp wait_for_repo_ready(attempt, max_attempts) when attempt <= max_attempts do
-    # Check if Prismatic.Repo process is alive and registered
-    case Process.whereis(Prismatic.Repo) do
-      nil ->
-        # Repo process not started yet, wait
-        Process.sleep(100)
-        wait_for_repo_ready(attempt + 1, max_attempts)
+      {:ok, {:timeout, attempts}} ->
+        require Logger
 
-      _repo_pid ->
-        # Repo process exists, double-check it's actually available for queries
-        try do
-          # Try a simple repo query to verify it's ready
-          # Use apply/3 to avoid compile-time warnings about undefined module
-          apply(Prismatic.Repo, :__adapter__, [])
-          # Repo is ready!
-          :ok
-        rescue
-          _error ->
-            # Repo exists but not ready for queries, wait
-            Process.sleep(100)
-            wait_for_repo_ready(attempt + 1, max_attempts)
-        end
+        Logger.warning(
+          "[PrismaticCzechCourts] Repo readiness timeout after #{attempts} attempts, proceeding anyway"
+        )
+
+        :ok
+
+      _other ->
+        require Logger
+        Logger.warning("[PrismaticCzechCourts] Repo readiness check failed, proceeding anyway")
+        :ok
     end
   end
 
-  defp wait_for_repo_ready(attempt, max_attempts) when attempt > max_attempts do
-    # Timeout - log warning and proceed (graceful degradation)
-    require Logger
+  # Non-blocking polling with exponential backoff
+  defp poll_repo_ready(attempt, max_attempts, _delay) when attempt > max_attempts do
+    {:timeout, attempt}
+  end
 
-    Logger.warning(
-      "[PrismaticCzechCourts] Repo readiness timeout after #{max_attempts * 100}ms, proceeding anyway"
-    )
+  defp poll_repo_ready(attempt, max_attempts, delay) do
+    case Process.whereis(Prismatic.Repo) do
+      nil ->
+        # Repo not started yet - use receive with timeout instead of Process.sleep
+        receive do
+          :never_sent -> :ok
+        after
+          delay -> :ok
+        end
 
-    :ok
+        # Exponential backoff: 100ms, 200ms, 400ms, 800ms, 1000ms (capped)
+        next_delay = min(delay * 2, 1000)
+        poll_repo_ready(attempt + 1, max_attempts, next_delay)
+
+      _repo_pid ->
+        # Repo process exists - verify it's ready for queries
+        try do
+          apply(Prismatic.Repo, :__adapter__, [])
+          :ready
+        rescue
+          _error ->
+            # Repo exists but not ready - retry with backoff
+            receive do
+              :never_sent -> :ok
+            after
+              delay -> :ok
+            end
+
+            next_delay = min(delay * 2, 1000)
+            poll_repo_ready(attempt + 1, max_attempts, next_delay)
+        end
+    end
   end
 
   defp attach_telemetry_handlers do

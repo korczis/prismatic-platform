@@ -310,9 +310,22 @@ defmodule PrismaticMcp.Examples.MCPIntegrationExample do
       status = Client.status(client)
       Logger.info("💓 Client status: #{inspect(status)}")
 
-      # Check every 5 seconds
-      Process.sleep(5000)
-      monitor_loop(client, end_time)
+      # FOFR-SUPREME MCP SQUAD: Non-blocking MCP health monitoring
+      # Uses receive/after pattern for interruptible monitoring loop
+      # Enables immediate status checks and graceful shutdown
+      receive do
+        :immediate_check ->
+          # Immediate health check override
+          Logger.info("💓 Immediate health check requested")
+          monitor_loop(client, end_time)
+
+        :stop_monitoring ->
+          Logger.info("💓 Health monitoring stopped")
+          :ok
+      after
+        5000 ->
+          monitor_loop(client, end_time)
+      end
     end
   end
 

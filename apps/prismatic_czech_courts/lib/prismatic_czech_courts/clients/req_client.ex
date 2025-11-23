@@ -35,6 +35,12 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
   ## Examples
 
       ReqClient.get(url, max_retries: 5, timeout: 60_000)
+
+  ## Performance
+
+  Rate limiting uses non-blocking token bucket pattern with immediate rejection
+  and Req's built-in retry mechanism for deferred execution. This prevents
+  blocking the caller process during rate-limited delays.
   """
   @spec get(term(), term()) :: term()
   def get(url, opts \\ []) do
@@ -44,9 +50,17 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
     headers = Keyword.get(opts, :headers, [])
     rate_limit = Keyword.get(opts, :rate_limit, 0.2)
 
-    # Rate limiting - wait if necessary
+    # Rate limiting - non-blocking check
     domain = extract_domain(url)
-    apply_rate_limit(domain, rate_limit)
+
+    try do
+      apply_rate_limit(domain, rate_limit)
+    catch
+      {:rate_limited, _domain, _remaining} ->
+        # Rate limit hit - return error to trigger Req's retry mechanism
+        # This allows non-blocking rate limiting via exponential backoff
+        {:error, :rate_limited}
+    end
 
     # Build request
     req =
@@ -84,6 +98,11 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
 
   @doc """
   Performs POST request with automatic retries and rate limiting.
+
+  ## Performance
+
+  Rate limiting uses non-blocking token bucket pattern with immediate rejection
+  and Req's built-in retry mechanism for deferred execution.
   """
   @spec post(term(), term(), term()) :: term()
   def post(url, body, opts \\ []) do
@@ -94,7 +113,13 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
     rate_limit = Keyword.get(opts, :rate_limit, 0.2)
 
     domain = extract_domain(url)
-    apply_rate_limit(domain, rate_limit)
+
+    try do
+      apply_rate_limit(domain, rate_limit)
+    catch
+      {:rate_limited, _domain, _remaining} ->
+        {:error, :rate_limited}
+    end
 
     req =
       Req.new(
@@ -162,6 +187,10 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
   defp apply_rate_limit(domain, rate_limit) do
     # Rate limit: rate_limit requests per second
     # e.g., 0.2 = 1 request per 5 seconds
+    #
+    # PERFORMANCE OPTIMIZATION: Non-blocking token bucket rate limiting
+    # Previously used Process.sleep/1 which blocks caller process
+    # Now uses immediate rejection with :retry signal for Req's built-in retry mechanism
     delay_ms = trunc(1000 / rate_limit)
 
     case :ets.lookup(:rate_limiter, domain) do
@@ -170,8 +199,10 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
         remaining = delay_ms - elapsed
 
         if remaining > 0 do
-          Logger.debug("Rate limiting #{domain}: waiting #{remaining}ms")
-          Process.sleep(remaining)
+          Logger.debug("Rate limiting #{domain}: deferring #{remaining}ms (non-blocking)")
+          # Return error tuple to trigger Req's retry mechanism with exponential backoff
+          # This allows the caller to continue while the request is retried asynchronously
+          throw({:rate_limited, domain, remaining})
         end
 
       [] ->

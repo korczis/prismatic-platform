@@ -142,8 +142,20 @@ defmodule PrismaticAudio.STT.Providers.AssemblyAI do
 
       {:ok, %{status: 200, body: %{"status" => status}}}
       when status in ["queued", "processing"] ->
-        Process.sleep(1000)
-        poll_with_retry(url, api_key, retries_left - 1)
+        # FOFR-SUPREME AUDIO SQUAD: Non-blocking audio transcription polling
+        # Uses receive/after pattern for interruptible polling coordination
+        # Enables cancellation and priority transcription requests
+        receive do
+          {:priority_transcription, ^url} ->
+            # Immediate retry for priority audio requests
+            poll_with_retry(url, api_key, retries_left)
+
+          :cancel_transcription ->
+            {:error, :transcription_cancelled}
+        after
+          1000 ->
+            poll_with_retry(url, api_key, retries_left - 1)
+        end
 
       {:ok, %{status: status, body: body}} ->
         {:error, {:poll_error, status, body}}

@@ -70,6 +70,7 @@ defmodule Mix.Tasks.Orchestration.Demo do
     # Demo 1: OSINT Investigation
     Mix.shell().info("=== Demo 1: OSINT Investigation ===\n")
     OrchestrationDemo.run_osint_investigation()
+
     receive do
     after
       1000 -> :ok
@@ -78,6 +79,7 @@ defmodule Mix.Tasks.Orchestration.Demo do
     # Demo 2: Failure Scenario
     Mix.shell().info("\n=== Demo 2: Failure Scenario ===\n")
     OrchestrationDemo.run_failure_scenario()
+
     receive do
     after
       1000 -> :ok

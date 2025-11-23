@@ -8,6 +8,7 @@ defmodule Prismatic.DemoAgent.Fast do
   def call(input, opts \\ []) do
     # Simulate quick processing with non-blocking delay
     processing_time = Enum.random(20..100)
+
     receive do
     after
       processing_time -> :ok
@@ -38,6 +39,7 @@ defmodule Prismatic.DemoAgent.Slow do
   def call(input, opts \\ []) do
     # Simulate slow processing with variability (non-blocking)
     processing_time = Enum.random(200..800)
+
     receive do
     after
       processing_time -> :ok
@@ -82,6 +84,7 @@ defmodule Prismatic.DemoAgent.Timeout do
 
     # Delay longer than typical timeout (non-blocking)
     timeout_sleep = round(ttl_ms * 1.5)
+
     receive do
     after
       timeout_sleep -> :ok
@@ -133,6 +136,7 @@ defmodule Prismatic.DemoAgent.Variable do
 
       %{"mode" => "random"} ->
         latency = Enum.random(50..1000)
+
         receive do
         after
           latency -> :ok

@@ -315,7 +315,7 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
     cool_down_ms = config.cool_down_duration * 1000
     chunk_size = 5_000  # 5-second chunks for progress updates
 
-    Enum.reduce_while(0..div(cool_down_ms, chunk_size), 0, fn chunk, elapsed ->
+    _cool_down_elapsed = Enum.reduce_while(0..div(cool_down_ms, chunk_size), 0, fn chunk, elapsed ->
       remaining = cool_down_ms - elapsed
       wait_time = min(chunk_size, remaining)
 
