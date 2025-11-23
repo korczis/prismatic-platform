@@ -281,6 +281,82 @@ dialyzer:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 
 # =============================================================================
+# Stage 2.5: Quality Debt Prevention (QDP Campaign Phase 1)
+# =============================================================================
+
+quality:gates:summary:
+  stage: quality-debt-prevention
+  <<: *elixir_job
+  <<: *elixir_cache
+  variables:
+    QDP_ENFORCEMENT_MODE: "strict"
+  script:
+    - echo "🎯 ARCHER SUPREME QDP Quality Gates - Campaign Phase 1"
+    - echo "=================================================="
+    - mix deps.get --only dev
+
+    # Calculate current QDP impact
+    - echo "📊 Calculating Quality Debt Points (QDP)..."
+
+    # Count Process.sleep violations (2 QDP each)
+    - PROCESS_SLEEP_COUNT=$(find lib/ apps/*/lib/ -name "*.ex" -o -name "*.exs" | xargs grep -l "Process\.sleep\|:timer\.sleep" 2>/dev/null | wc -l || echo "0")
+    - PROCESS_SLEEP_QDP=$((PROCESS_SLEEP_COUNT * 2))
+    - echo "🔄 Process.sleep violations: $PROCESS_SLEEP_COUNT → $PROCESS_SLEEP_QDP QDP"
+
+    # Count TODO violations (2 QDP each for unticketed)
+    - TODO_COUNT=$(find lib/ apps/*/lib/ -name "*.ex" -o -name "*.exs" | xargs grep -c "# TODO" 2>/dev/null | paste -sd+ - | bc 2>/dev/null || echo "0")
+    - TODO_QDP=$((TODO_COUNT * 2))
+    - echo "📝 TODO comments: $TODO_COUNT → $TODO_QDP QDP"
+
+    # Count Credo violations (variable QDP based on severity)
+    - CREDO_OUTPUT=$(mix credo --strict --format=json 2>/dev/null || echo '{"issues":[]}')
+    - CREDO_COUNT=$(echo "$CREDO_OUTPUT" | jq '.issues | length' 2>/dev/null || echo "0")
+    - CREDO_QDP=$((CREDO_COUNT * 1)) # Simplified: 1 QDP per violation average
+    - echo "🔍 Credo violations: $CREDO_COUNT → $CREDO_QDP QDP"
+
+    # Calculate total QDP
+    - TOTAL_QDP=$((PROCESS_SLEEP_QDP + TODO_QDP + CREDO_QDP))
+    - echo "📊 TOTAL QDP: $TOTAL_QDP"
+    - echo "🎯 CAMPAIGN TARGET: ${QDP_TARGET_TOTAL}"
+    - echo "📈 BASELINE QDP: ${QDP_CURRENT_BASELINE}"
+
+    # QDP Campaign Enforcement
+    - echo "🚨 QDP Campaign Phase 1 Enforcement:"
+    - echo "   Goal: PREVENT new QDP accumulation"
+    - echo "   Status: Prevention systems ACTIVE"
+    - echo ""
+
+    # Check if QDP increased from baseline (strict enforcement)
+    - QDP_INCREASE=$((TOTAL_QDP - QDP_CURRENT_BASELINE))
+    - if [ "$QDP_INCREASE" -gt 0 ]; then
+        echo "❌ QDP VIOLATION: Quality debt increased by $QDP_INCREASE points";
+        echo "   Campaign requirement: Zero new QDP accumulation";
+        echo "   Fix violations or eliminate existing QDP to proceed";
+        exit 1;
+      fi
+
+    - echo "✅ QDP Campaign Status: No new quality debt detected"
+    - echo "📊 Campaign Progress: Prevention systems operational"
+
+    # Export QDP metrics for downstream jobs
+    - echo "QDP_TOTAL=$TOTAL_QDP" > qdp-metrics.env
+    - echo "QDP_PROCESS_SLEEP=$PROCESS_SLEEP_QDP" >> qdp-metrics.env
+    - echo "QDP_TODO=$TODO_QDP" >> qdp-metrics.env
+    - echo "QDP_CREDO=$CREDO_QDP" >> qdp-metrics.env
+    - echo "QDP_CAMPAIGN_STATUS=prevention_active" >> qdp-metrics.env
+
+  artifacts:
+    reports:
+      dotenv: qdp-metrics.env
+    paths:
+      - qdp-metrics.env
+    expire_in: 2 hours
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: false  # Block pipeline if QDP increases
+
+# =============================================================================
 # Stage 3: Parallel Test Execution
 # =============================================================================
 
