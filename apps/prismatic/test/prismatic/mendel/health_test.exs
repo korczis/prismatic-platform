@@ -29,7 +29,12 @@ defmodule Prismatic.Mendel.HealthTest do
   setup do
     {:ok, health} = start_supervised(Health)
     # Allow initialization to complete
-    Process.sleep(100)
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      100 -> :ok
+    end
+
     %{health: health}
   end
 
@@ -183,7 +188,11 @@ defmodule Prismatic.Mendel.HealthTest do
       Health.register_failure("mcp_dispatcher", :test_error)
       Health.register_failure("mcp_dispatcher", :test_error)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       level = Health.get_health_level()
       # Should be degraded or unhealthy with multiple circuit breakers open
@@ -203,7 +212,12 @@ defmodule Prismatic.Mendel.HealthTest do
 
       # Open a circuit breaker
       Health.set_circuit_breaker_state("mendel_engine", :open)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       degraded_score = Health.get_health_score()
 
@@ -217,7 +231,11 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_failure("mcp_registry", :connection_error)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       score = Health.get_health_score()
       assert is_float(score)
@@ -293,7 +311,12 @@ defmodule Prismatic.Mendel.HealthTest do
 
     test "registers circuit breaker failures", %{health: _health} do
       Health.register_failure("mendel_engine", :connection_timeout)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, breaker} = Health.get_circuit_breaker_status("mendel_engine")
       assert breaker.failure_count >= 1
@@ -302,7 +325,12 @@ defmodule Prismatic.Mendel.HealthTest do
 
     test "registers circuit breaker successes", %{health: _health} do
       Health.register_success("mendel_engine")
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, breaker} = Health.get_circuit_breaker_status("mendel_engine")
       assert breaker.success_count >= 1
@@ -314,7 +342,11 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_failure("mcp_dispatcher", :error)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, breaker} = Health.get_circuit_breaker_status("mcp_dispatcher")
       assert breaker.state == :open
@@ -325,14 +357,24 @@ defmodule Prismatic.Mendel.HealthTest do
       # Register some failures
       Health.register_failure("mcp_registry", :error)
       Health.register_failure("mcp_registry", :error)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, breaker_before} = Health.get_circuit_breaker_status("mcp_registry")
       failures_before = breaker_before.failure_count
 
       # Register success
       Health.register_success("mcp_registry")
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, breaker_after} = Health.get_circuit_breaker_status("mcp_registry")
 
@@ -342,7 +384,12 @@ defmodule Prismatic.Mendel.HealthTest do
 
     test "manually sets circuit breaker state", %{health: _health} do
       Health.set_circuit_breaker_state("llm_gateway", :open)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, breaker} = Health.get_circuit_breaker_status("llm_gateway")
       assert breaker.state == :open
@@ -350,7 +397,12 @@ defmodule Prismatic.Mendel.HealthTest do
 
     test "tracks last failure time", %{health: _health} do
       Health.register_failure("blackboard", :disk_full)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, breaker} = Health.get_circuit_breaker_status("blackboard")
       assert %DateTime{} = breaker.last_failure_time
@@ -383,7 +435,11 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_failure(component, :error)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, tripped} = Health.get_circuit_breaker_status(component)
       assert tripped.state == :open
@@ -397,14 +453,23 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_failure(component, :error)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, open_breaker} = Health.get_circuit_breaker_status(component)
       assert open_breaker.state == :open
 
       # Manually set to half-open (simulating timeout)
       Health.set_circuit_breaker_state(component, :half_open)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, half_open_breaker} = Health.get_circuit_breaker_status(component)
       assert half_open_breaker.state == :half_open
@@ -415,14 +480,23 @@ defmodule Prismatic.Mendel.HealthTest do
 
       # Set to half-open
       Health.set_circuit_breaker_state(component, :half_open)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Register successful calls
       Enum.each(1..3, fn _ ->
         Health.register_success(component)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, breaker} = Health.get_circuit_breaker_status(component)
       assert breaker.state == :closed
@@ -432,12 +506,22 @@ defmodule Prismatic.Mendel.HealthTest do
       component = "llm_gateway"
 
       Health.set_circuit_breaker_state(component, :half_open)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Register only 2 successes (threshold is 3)
       Health.register_success(component)
       Health.register_success(component)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, breaker} = Health.get_circuit_breaker_status(component)
       assert breaker.state == :half_open
@@ -452,7 +536,11 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_failure(component, :error)
       end)
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       Health.set_circuit_breaker_state(component, :half_open)
 
@@ -460,7 +548,11 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_success(component)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, breaker} = Health.get_circuit_breaker_status(component)
 
@@ -478,7 +570,11 @@ defmodule Prismatic.Mendel.HealthTest do
   describe "Performance monitoring" do
     test "tracks CPU usage samples", %{health: _health} do
       # Wait for system health check to run
-      Process.sleep(250)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        250 -> :ok
+      end
 
       assessment = Health.get_health_assessment()
       metrics = assessment.performance_metrics
@@ -488,7 +584,11 @@ defmodule Prismatic.Mendel.HealthTest do
     end
 
     test "tracks memory usage samples", %{health: _health} do
-      Process.sleep(250)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        250 -> :ok
+      end
 
       assessment = Health.get_health_assessment()
       metrics = assessment.performance_metrics
@@ -506,7 +606,11 @@ defmodule Prismatic.Mendel.HealthTest do
 
     test "limits sample queue to window size", %{health: _health} do
       # After multiple health checks, samples should not exceed window
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       assessment = Health.get_health_assessment()
       metrics = assessment.performance_metrics
@@ -520,7 +624,11 @@ defmodule Prismatic.Mendel.HealthTest do
       first_cpu_count = first_assessment.performance_metrics.cpu_samples_count
 
       # Wait for periodic update
-      Process.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       second_assessment = Health.get_health_assessment()
       second_cpu_count = second_assessment.performance_metrics.cpu_samples_count
@@ -543,7 +651,11 @@ defmodule Prismatic.Mendel.HealthTest do
 
   describe "System resource tracking" do
     test "reports CPU usage percentage", %{health: _health} do
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       assessment = Health.get_health_assessment()
       system_health = assessment.system_health
@@ -554,7 +666,11 @@ defmodule Prismatic.Mendel.HealthTest do
     end
 
     test "reports memory usage percentage", %{health: _health} do
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       assessment = Health.get_health_assessment()
       system_health = assessment.system_health
@@ -582,7 +698,11 @@ defmodule Prismatic.Mendel.HealthTest do
     end
 
     test "records last check timestamp", %{health: _health} do
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       assessment = Health.get_health_assessment()
       system_health = assessment.system_health
@@ -591,7 +711,11 @@ defmodule Prismatic.Mendel.HealthTest do
     end
 
     test "determines system status from resource usage", %{health: _health} do
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       assessment = Health.get_health_assessment()
       system_health = assessment.system_health
@@ -607,7 +731,12 @@ defmodule Prismatic.Mendel.HealthTest do
   describe "Emergency protocols" do
     test "triggers emergency protocols with reason", %{health: _health} do
       Health.trigger_emergency_protocols("test_emergency")
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Should not crash system
       assert Process.alive?(Process.whereis(Health))
@@ -615,7 +744,12 @@ defmodule Prismatic.Mendel.HealthTest do
 
     test "executes graceful degradation protocol", %{health: _health} do
       Health.trigger_emergency_protocols("graceful_degradation_test")
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # System should remain operational
       score = Health.get_health_score()
@@ -624,7 +758,12 @@ defmodule Prismatic.Mendel.HealthTest do
 
     test "executes load shedding protocol", %{health: _health} do
       Health.trigger_emergency_protocols("load_shedding_test")
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       assessment = Health.get_health_assessment()
       assert assessment.overall_score >= 0.0
@@ -632,7 +771,12 @@ defmodule Prismatic.Mendel.HealthTest do
 
     test "executes circuit breaking protocol", %{health: _health} do
       Health.trigger_emergency_protocols("mass_circuit_break")
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # All circuit breakers should be open
       assessment = Health.get_health_assessment()
@@ -649,7 +793,12 @@ defmodule Prismatic.Mendel.HealthTest do
 
     test "executes cache clearing protocol", %{health: _health} do
       Health.trigger_emergency_protocols("cache_clear_emergency")
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Should complete without error
       assert Process.alive?(Process.whereis(Health))
@@ -657,7 +806,12 @@ defmodule Prismatic.Mendel.HealthTest do
 
     test "executes worker restart protocol", %{health: _health} do
       Health.trigger_emergency_protocols("worker_restart")
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # System should remain stable
       level = Health.get_health_level()
@@ -666,7 +820,12 @@ defmodule Prismatic.Mendel.HealthTest do
 
     test "logs emergency shutdown protocol", %{health: _health} do
       Health.trigger_emergency_protocols("emergency_shutdown_test")
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Health monitor should remain running for monitoring
       assert Process.alive?(Process.whereis(Health))
@@ -710,7 +869,11 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_failure("test_component_#{i}", :high_error_rate)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # System should remain operational
       assert Process.alive?(Process.whereis(Health))
@@ -719,7 +882,12 @@ defmodule Prismatic.Mendel.HealthTest do
     test "tracks active recovery attempts", %{health: _health} do
       # Trigger recovery scenario
       Health.trigger_emergency_protocols("recovery_test")
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Should track recovery state
       assessment = Health.get_health_assessment()
@@ -753,7 +921,11 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_failure("test_degradation", :error)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       new_level = Health.get_health_level()
 
@@ -764,7 +936,12 @@ defmodule Prismatic.Mendel.HealthTest do
     test "records health events", %{health: _health} do
       # Register health events
       Health.register_failure("event_test", :test_event)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Events should be tracked
       {:ok, breaker} = Health.get_circuit_breaker_status("event_test")
@@ -773,7 +950,11 @@ defmodule Prismatic.Mendel.HealthTest do
 
     test "provides historical context for trends", %{health: _health} do
       # Multiple health checks should build history
-      Process.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       assessment = Health.get_health_assessment()
       assert %DateTime{} = assessment.timestamp
@@ -797,7 +978,11 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_failure("telemetry_test", :error)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Telemetry event should be emitted
       {:ok, breaker} = Health.get_circuit_breaker_status("telemetry_test")
@@ -812,7 +997,11 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_failure(component, :error)
       end)
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       Health.set_circuit_breaker_state(component, :half_open)
 
@@ -820,7 +1009,11 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_success(component)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, breaker} = Health.get_circuit_breaker_status(component)
       assert breaker.state == :closed
@@ -828,7 +1021,12 @@ defmodule Prismatic.Mendel.HealthTest do
 
     test "emits emergency protocol telemetry", %{health: _health} do
       Health.trigger_emergency_protocols("telemetry_emergency")
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Telemetry should be emitted
       assert Process.alive?(Process.whereis(Health))
@@ -836,7 +1034,11 @@ defmodule Prismatic.Mendel.HealthTest do
 
     test "emits system health check telemetry", %{health: _health} do
       # Wait for periodic health check
-      Process.sleep(250)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        250 -> :ok
+      end
 
       # Telemetry should be emitted on each check
       assessment = Health.get_health_assessment()
@@ -850,7 +1052,11 @@ defmodule Prismatic.Mendel.HealthTest do
 
   describe "Threshold monitoring" do
     test "monitors CPU threshold", %{health: _health} do
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       assessment = Health.get_health_assessment()
       cpu_usage = assessment.system_health.cpu_usage_percent
@@ -860,7 +1066,11 @@ defmodule Prismatic.Mendel.HealthTest do
     end
 
     test "monitors memory threshold", %{health: _health} do
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       assessment = Health.get_health_assessment()
       memory_usage = assessment.system_health.memory_usage_percent
@@ -874,7 +1084,11 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_failure("error_rate_test", :error)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # System should track error rate
       {:ok, breaker} = Health.get_circuit_breaker_status("error_rate_test")

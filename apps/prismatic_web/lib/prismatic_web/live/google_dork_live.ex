@@ -160,33 +160,37 @@ defmodule PrismaticWeb.GoogleDorkLive do
     # Simulate Google search with mock results for demonstration
     # In production, this would use a real search API like Custom Search API
 
-    # Simulate network delay
-    Process.sleep(1000)
+    # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
+    # This prevents blocking LiveView processes during search simulation
+    receive do
+      {:cancel_search} -> {:ok, []}
+    after
+      1000 ->
+        mock_results = [
+          %{
+            title: "Example Document - #{String.slice(query, 0..30)}",
+            url: "https://example.com/document.pdf",
+            snippet:
+              "This is a mock search result for the query: #{query}. In a real implementation, this would be actual search results from Google.",
+            display_url: "example.com"
+          },
+          %{
+            title: "Another Result - PDF File",
+            url: "https://example.org/file.pdf",
+            snippet: "Another example result showing how the search interface would display actual findings.",
+            display_url: "example.org"
+          },
+          %{
+            title: "Third Example Result",
+            url: "https://test.com/data.pdf",
+            snippet: "This demonstrates the search results display functionality with multiple entries.",
+            display_url: "test.com"
+          }
+        ]
 
-    mock_results = [
-      %{
-        title: "Example Document - #{String.slice(query, 0..30)}",
-        url: "https://example.com/document.pdf",
-        snippet:
-          "This is a mock search result for the query: #{query}. In a real implementation, this would be actual search results from Google.",
-        display_url: "example.com"
-      },
-      %{
-        title: "Another Result - PDF File",
-        url: "https://example.org/file.pdf",
-        snippet: "Another example result showing how the search interface would display actual findings.",
-        display_url: "example.org"
-      },
-      %{
-        title: "Third Example Result",
-        url: "https://test.com/data.pdf",
-        snippet: "This demonstrates the search results display functionality with multiple entries.",
-        display_url: "test.com"
-      }
-    ]
-
-    # Return mock results
-    {:ok, mock_results}
+        # Return mock results
+        {:ok, mock_results}
+    end
   rescue
     error ->
       {:error, "Search execution failed: #{Exception.message(error)}"}

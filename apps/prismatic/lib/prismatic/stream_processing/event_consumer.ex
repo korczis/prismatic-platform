@@ -188,9 +188,12 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
             "[EventConsumer] Event #{event.id} failed (attempt #{attempt}), retrying in #{delay}ms: #{inspect(error)}"
           )
 
-          # Non-blocking delay using Process.sleep (acceptable in async task)
-          Process.sleep(delay)
-          execute_event_with_retry(event, retry_config, attempt + 1)
+          # Non-blocking async delay with cancellation support
+          receive do
+            {:cancel_retry} -> {:error, {:retry_cancelled, error}}
+          after
+            delay -> execute_event_with_retry(event, retry_config, attempt + 1)
+          end
         else
           Logger.error(
             "[EventConsumer] Event #{event.id} failed after #{retry_config.max_retries} attempts: #{inspect(error)}"
@@ -516,70 +519,144 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
       "[EventConsumer] Simulating coordination action: #{action} for society #{society_id}"
     )
 
-    # Simulate work
-    Process.sleep(Enum.random(10..50))
+    # Async delay with cancellation support
+    delay = Enum.random(10..50)
+
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      delay -> :ok
+    end
   end
 
   defp simulate_integration_step(step, society_id, _member) do
     Logger.debug("[EventConsumer] Simulating integration step: #{step} for society #{society_id}")
-    # Simulate work
-    Process.sleep(Enum.random(5..25))
+
+    # Async delay with cancellation support
+    delay = Enum.random(5..25)
+
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      delay -> :ok
+    end
   end
 
   defp simulate_cleanup_step(step, society_id, _member_id) do
     Logger.debug("[EventConsumer] Simulating cleanup step: #{step} for society #{society_id}")
-    # Simulate work
-    Process.sleep(Enum.random(5..25))
+
+    # Async delay with cancellation support
+    delay = Enum.random(5..25)
+
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      delay -> :ok
+    end
   end
 
   defp simulate_task_retry(task_info) do
     Logger.debug("[EventConsumer] Simulating task retry: #{inspect(task_info)}")
-    # Simulate work
-    Process.sleep(Enum.random(10..30))
-    :success
+
+    # Async delay with cancellation support
+    delay = Enum.random(10..30)
+
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      delay -> :success
+    end
   end
 
   defp simulate_failure_analysis(task_info) do
     Logger.debug("[EventConsumer] Simulating failure analysis: #{inspect(task_info)}")
-    # Simulate work
-    Process.sleep(Enum.random(5..20))
-    :alternative_assigned
+
+    # Async delay with cancellation support
+    delay = Enum.random(5..20)
+
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      delay -> :alternative_assigned
+    end
   end
 
   defp simulate_optimization_step(step, _metrics) do
     Logger.debug("[EventConsumer] Simulating optimization step: #{step}")
-    # Simulate work
-    Process.sleep(Enum.random(10..40))
+
+    # Async delay with cancellation support
+    delay = Enum.random(10..40)
+
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      delay -> :ok
+    end
   end
 
   defp simulate_restructuring_step(step, _analysis) do
     Logger.debug("[EventConsumer] Simulating restructuring step: #{step}")
-    # Simulate work
-    Process.sleep(Enum.random(15..50))
+
+    # Async delay with cancellation support
+    delay = Enum.random(15..50)
+
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      delay -> :ok
+    end
   end
 
   defp simulate_agent_restart(_metrics) do
     Logger.debug("[EventConsumer] Simulating agent restart")
-    # Simulate work
-    Process.sleep(Enum.random(20..60))
+
+    # Async delay with cancellation support
+    delay = Enum.random(20..60)
+
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      delay -> :ok
+    end
   end
 
   defp simulate_resource_reallocation(_metrics) do
     Logger.debug("[EventConsumer] Simulating resource reallocation")
-    # Simulate work
-    Process.sleep(Enum.random(10..30))
+
+    # Async delay with cancellation support
+    delay = Enum.random(10..30)
+
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      delay -> :ok
+    end
   end
 
   defp simulate_capacity_scaling(_metrics) do
     Logger.debug("[EventConsumer] Simulating capacity scaling")
-    # Simulate work
-    Process.sleep(Enum.random(30..80))
+
+    # Async delay with cancellation support
+    delay = Enum.random(30..80)
+
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      delay -> :ok
+    end
   end
 
   defp simulate_cpu_optimization_step(step, _allocation) do
     Logger.debug("[EventConsumer] Simulating CPU optimization step: #{step}")
-    # Simulate work
-    Process.sleep(Enum.random(5..20))
+
+    # Async delay with cancellation support
+    delay = Enum.random(5..20)
+
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      delay -> :ok
+    end
   end
 
   # Utility functions

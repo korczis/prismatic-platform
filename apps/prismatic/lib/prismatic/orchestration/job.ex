@@ -49,6 +49,9 @@ defmodule Prismatic.Orchestration.Job do
 
   require Logger
 
+  # Required for session validation
+  alias Prismatic.Orchestration.Session
+
   @enforce_keys [:id, :session_id, :kind, :spec, :status]
   defstruct [
     :id,
@@ -299,10 +302,13 @@ defmodule Prismatic.Orchestration.Job do
   end
 
   @spec session_exists?(String.t()) :: boolean()
-  defp session_exists?(_session_id) do
-    # Simplified validation - in real implementation would check Session module
-    # For now, assume session exists to avoid circular dependency
-    true
+  defp session_exists?(session_id) do
+    # STRICT VALIDATION: Check Session module for actual existence
+    # This prevents Jobs from being created with invalid session_ids
+    case Session.load(session_id) do
+      {:ok, _session} -> true
+      {:error, :not_found} -> false
+    end
   end
 
   @spec store_job(t()) :: :ok

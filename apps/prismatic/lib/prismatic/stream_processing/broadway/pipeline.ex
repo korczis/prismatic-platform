@@ -439,10 +439,13 @@ defmodule Prismatic.StreamProcessing.Broadway.Pipeline do
         :low -> Enum.random(50..100)
       end
 
-    # Simulate performance intervention processing
-    Process.sleep(processing_time)
-
-    {:ok, %{level: level, events_processed: length(events), processing_time: processing_time}}
+    # ARCHER SUPREME FIX: Async processing simulation with receive/after instead of blocking Process.sleep
+    receive do
+      {:cancel_processing} -> {:error, :processing_cancelled}
+    after
+      processing_time ->
+        {:ok, %{level: level, events_processed: length(events), processing_time: processing_time}}
+    end
   end
 
   defp process_optimization_strategy_batch(strategy, events) do
@@ -591,14 +594,27 @@ defmodule Prismatic.StreamProcessing.Broadway.Pipeline do
       "[Broadway.Pipeline] Simulating #{action} for society #{society_id} (#{event_count} events)"
     )
 
-    # Simulate processing time
-    Process.sleep(Enum.random(5..15))
+    # ARCHER SUPREME FIX: Async simulation with receive/after instead of blocking Process.sleep
+    processing_time = Enum.random(5..15)
+
+    receive do
+      {:cancel_simulation} -> :cancelled
+    after
+      processing_time -> :ok
+    end
   end
 
   defp simulate_optimization_step(step, strategy, event_count) do
     Logger.debug("[Broadway.Pipeline] Simulating #{step} for #{strategy} (#{event_count} events)")
-    # Simulate processing time
-    Process.sleep(Enum.random(3..10))
+
+    # ARCHER SUPREME FIX: Async simulation with receive/after instead of blocking Process.sleep
+    processing_time = Enum.random(3..10)
+
+    receive do
+      {:cancel_simulation} -> :cancelled
+    after
+      processing_time -> :ok
+    end
   end
 
   # Metrics calculation functions

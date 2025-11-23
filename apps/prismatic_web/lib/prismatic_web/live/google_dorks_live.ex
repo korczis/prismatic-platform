@@ -603,46 +603,51 @@ defmodule PrismaticWeb.GoogleDorksLive do
 
   defp simulate_google_search(query) do
     # Simulate search results (replace with actual Google Custom Search API)
-    Process.sleep(1000 + :rand.uniform(2000))
-
-    [
-      %{
-        title: "Example Result 1 - #{query}",
-        url: "https://example.com/page1",
-        snippet:
-          "This is a simulated search result for the query: #{query}. In a real implementation, this would be actual Google search results.",
-        relevance: 95,
-        type: "webpage"
-      },
-      %{
-        title: "Configuration File Found",
-        url: "https://target.com/config.ini",
-        snippet: "Database configuration file with potential credentials exposed.",
-        relevance: 88,
-        type: "file"
-      },
-      %{
-        title: "Admin Panel Discovery",
-        url: "https://target.com/admin/login",
-        snippet: "Administrative login page discovered through dork search.",
-        relevance: 92,
-        type: "admin"
-      },
-      %{
-        title: "Social Media Profile",
-        url: "https://linkedin.com/in/target-user",
-        snippet: "Professional profile found matching search criteria.",
-        relevance: 78,
-        type: "social"
-      },
-      %{
-        title: "Document Leak",
-        url: "https://pastebin.com/leaked-doc",
-        snippet: "Potentially sensitive document found in public paste.",
-        relevance: 85,
-        type: "document"
-      }
-    ]
+    # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
+    # This prevents blocking HTTP threads during OSINT search simulation
+    receive do
+      {:cancel_search} -> []
+    after
+      1000 + :rand.uniform(2000) ->
+        [
+          %{
+            title: "Example Result 1 - #{query}",
+            url: "https://example.com/page1",
+            snippet:
+              "This is a simulated search result for the query: #{query}. In a real implementation, this would be actual Google search results.",
+            relevance: 95,
+            type: "webpage"
+          },
+          %{
+            title: "Configuration File Found",
+            url: "https://target.com/config.ini",
+            snippet: "Database configuration file with potential credentials exposed.",
+            relevance: 88,
+            type: "file"
+          },
+          %{
+            title: "Admin Panel Discovery",
+            url: "https://target.com/admin/login",
+            snippet: "Administrative login page discovered through dork search.",
+            relevance: 92,
+            type: "admin"
+          },
+          %{
+            title: "Social Media Profile",
+            url: "https://linkedin.com/in/target-user",
+            snippet: "Professional profile found matching search criteria.",
+            relevance: 78,
+            type: "social"
+          },
+          %{
+            title: "Document Leak",
+            url: "https://pastebin.com/leaked-doc",
+            snippet: "Potentially sensitive document found in public paste.",
+            relevance: 85,
+            type: "document"
+          }
+        ]
+    end
   end
 
   defp result_type_color("webpage"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"

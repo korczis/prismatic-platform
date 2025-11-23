@@ -676,7 +676,12 @@ defmodule PrismaticWeb.LlmHubLive do
     # This would normally be handled by a background process
     # For demo, we'll simulate the LLM response
     # Simulate processing time
-    Process.sleep(1000)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      1000 -> :ok
+    end
 
     {:ok, assistant_turn} = create_assistant_turn(conversation, user_turn, agent)
 

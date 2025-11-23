@@ -116,6 +116,13 @@ defmodule Prismatic.Application do
           # <1ms ETS cache, persistent PostgreSQL storage for OSINT investigations
           Prismatic.SessionContext.Store,
 
+          # CANONICAL ORCHESTRATION STORAGE: Initialize ETS tables for Session→Job→Artifact backbone
+          # CRITICAL: Must initialize before any orchestration operations or runtime crashes occur
+          # Job.init_storage/0 creates :orchestration_jobs and :orchestration_jobs_by_session tables
+          # Artifact.init_storage/0 creates :orchestration_artifacts, session index, job index tables
+          {Task, fn -> Prismatic.Orchestration.Job.init_storage() end},
+          {Task, fn -> Prismatic.Orchestration.Artifact.init_storage() end},
+
           # MYCELIUM: Epistemic Graph & Coherence System - The Memory Substrate
           Prismatic.Societies.RepairQueue,
           Prismatic.Societies.RepairSociety,

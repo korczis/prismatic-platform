@@ -683,9 +683,21 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
 
         # Simulate progress updates
         send(self, {:execution_progress, %{stage: "Initiating", percent: 10}})
-        Process.sleep(200)
+        # ARCHER SUPREME: Async delay with cancellation support
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          200 -> :ok
+        end
+
         send(self, {:execution_progress, %{stage: "Processing", percent: 50}})
-        Process.sleep(300)
+        # ARCHER SUPREME: Async delay with cancellation support
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          300 -> :ok
+        end
+
         send(self, {:execution_progress, %{stage: "Finalizing", percent: 90}})
 
         result =

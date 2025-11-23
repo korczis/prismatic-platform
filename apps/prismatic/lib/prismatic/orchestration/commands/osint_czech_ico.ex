@@ -35,6 +35,7 @@ defmodule Prismatic.Orchestration.Commands.OSINTCzechICO do
 
   alias Prismatic.Investigations
   alias Prismatic.Investigations.RunCoordinator
+  alias Prismatic.Orchestration.OSINTOrchestrationAdapter
 
   require Logger
 
@@ -42,9 +43,74 @@ defmodule Prismatic.Orchestration.Commands.OSINTCzechICO do
   Execute Czech IČO network investigation.
 
   Returns `{:ok, job_details}` with job_id for status tracking.
+
+  ## Execution Modes
+
+  - `:canonical` (default) - Uses canonical Session→Job→Artifact orchestration
+  - `:investigations` - Uses Investigations domain (Case→EpistemicRun→IRResult)
+
   """
   @spec execute(term()) :: term()
   def execute(params) do
+    execution_mode = params[:execution_mode] || params["execution_mode"] || :canonical
+
+    case execution_mode do
+      :canonical ->
+        execute_canonical_orchestration(params)
+
+      :investigations ->
+        execute_investigations_workflow(params)
+
+      _ ->
+        {:error, {:invalid_execution_mode, execution_mode}}
+    end
+  end
+
+  @doc """
+  Execute using canonical Session→Job→Artifact orchestration.
+
+  This is the preferred execution path using the unified orchestration backbone.
+  """
+  @spec execute_canonical_orchestration(term()) :: term()
+  def execute_canonical_orchestration(params) do
+    Logger.info("[OSINTCzechICO] Executing via canonical orchestration")
+
+    with {:ok, validated_params} <- validate_params(params),
+         {:ok, investigation_spec} <- build_canonical_investigation_spec(validated_params),
+         {:ok, session, artifacts} <-
+           OSINTOrchestrationAdapter.execute_osint_workflow(investigation_spec) do
+      Logger.info("[OSINTCzechICO] Canonical execution successful")
+      Logger.info("   Session: #{session.id}")
+      Logger.info("   Artifacts: #{length(artifacts)}")
+
+      {:ok,
+       %{
+         session_id: session.id,
+         # Use session ID as job ID for compatibility
+         job_id: session.id,
+         status: "completed",
+         execution_mode: "canonical",
+         command: "osint_czech_ico_network",
+         parameters: validated_params,
+         artifacts_created: length(artifacts),
+         canonical_orchestration: true
+       }}
+    else
+      {:error, reason} = error ->
+        Logger.error("[OSINTCzechICO] Canonical execution failed: #{inspect(reason)}")
+        error
+    end
+  end
+
+  @doc """
+  Execute using Investigations domain workflow (legacy).
+
+  Maintains backward compatibility with existing Investigations UI and workflows.
+  """
+  @spec execute_investigations_workflow(term()) :: term()
+  def execute_investigations_workflow(params) do
+    Logger.info("[OSINTCzechICO] Executing via Investigations domain workflow")
+
     with {:ok, validated_params} <- validate_params(params),
          {:ok, case_record} <- create_investigation_case(validated_params),
          {:ok, run} <- start_epistemic_run(case_record),
@@ -54,6 +120,7 @@ defmodule Prismatic.Orchestration.Commands.OSINTCzechICO do
          job_id: run.id,
          session_id: case_record.id,
          status: "pending",
+         execution_mode: "investigations",
          command: "osint_czech_ico_network",
          parameters: validated_params
        }}
@@ -87,6 +154,33 @@ defmodule Prismatic.Orchestration.Commands.OSINTCzechICO do
   end
 
   ## Private Functions
+
+  # Build canonical investigation specification from validated parameters
+  defp build_canonical_investigation_spec(validated_params) do
+    investigation_spec = %{
+      target: validated_params.ico,
+      investigation_type: :ico,
+      priority: validated_params.priority,
+      depth: validated_params.depth,
+      agents: [
+        "czech-business-intelligence-specialist",
+        "risk-intelligence-commander",
+        "identity-intelligence-commander"
+      ],
+      tags: ["osint", "czech-ico", "business-intelligence", "canonical"],
+      metadata: %{
+        command: "osint_czech_ico_network",
+        api_version: "canonical-v1.0.0",
+        execution_mode: :canonical
+      }
+    }
+
+    Logger.debug(
+      "[OSINTCzechICO] Built canonical investigation spec: #{inspect(investigation_spec)}"
+    )
+
+    {:ok, investigation_spec}
+  end
 
   # Validate Czech IČO format (8 digits)
   defp valid_ico?(ico) when is_binary(ico) do

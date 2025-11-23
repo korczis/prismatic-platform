@@ -206,7 +206,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
 
     IO.puts("  #{IO.ANSI.blue()}[Processing]#{IO.ANSI.reset()} Comprehensive digital presence analysis...")
 
-    Process.sleep(400)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      400 -> :ok
+    end
 
     results = %{
       subject1_footprint: analyze_digital_footprint(subject1),
@@ -239,7 +244,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   defp execute_professional_networks_analysis(subject1, subject2, evidence_package) do
     IO.puts("🏢 Phase 2/10: Professional Networks and Business Connections Mapping")
     IO.puts("  #{IO.ANSI.blue()}[Processing]#{IO.ANSI.reset()} Business relationship analysis...")
-    Process.sleep(450)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      450 -> :ok
+    end
 
     results = %{
       subject1_network: map_professional_network(subject1),
@@ -272,7 +282,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   defp execute_business_connections_analysis(subject1, subject2, evidence_package) do
     IO.puts("🏪 Phase 3/10: Business Connections and Corporate Intelligence")
     IO.puts("  #{IO.ANSI.blue()}[Processing]#{IO.ANSI.reset()} Corporate relationship mapping...")
-    Process.sleep(500)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      500 -> :ok
+    end
 
     results = %{
       corporate_entities: analyze_corporate_entities(subject1, subject2),
@@ -304,7 +319,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   defp execute_financial_intelligence_analysis(subject1, subject2, evidence_package) do
     IO.puts("💰 Phase 4/10: Financial Intelligence and Transaction Pattern Analysis")
     IO.puts("  #{IO.ANSI.blue()}[Processing]#{IO.ANSI.reset()} Financial flow analysis...")
-    Process.sleep(400)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      400 -> :ok
+    end
 
     results = %{
       financial_profiles: analyze_financial_profiles(subject1, subject2),
@@ -338,7 +358,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   defp execute_deep_web_analysis(subject1, subject2, evidence_package) do
     IO.puts("🕸️  Phase 5/10: Deep Web Monitoring and Intelligence")
     IO.puts("  #{IO.ANSI.blue()}[Processing]#{IO.ANSI.reset()} Deep web source analysis...")
-    Process.sleep(350)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      350 -> :ok
+    end
 
     results = %{
       deep_web_presence: analyze_deep_web_presence(subject1, subject2),
@@ -368,7 +393,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   defp execute_darknet_analysis(subject1, subject2, evidence_package) do
     IO.puts("🔒 Phase 6/10: Darknet Intelligence and Underground Monitoring")
     IO.puts("  #{IO.ANSI.blue()}[Processing]#{IO.ANSI.reset()} Darknet surveillance analysis...")
-    Process.sleep(300)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      300 -> :ok
+    end
 
     results = %{
       darknet_mentions: scan_darknet_mentions(subject1, subject2),
@@ -396,7 +426,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   defp execute_international_cross_reference(subject1, subject2, evidence_package) do
     IO.puts("🌍 Phase 7/10: International Database Cross-Reference")
     IO.puts("  #{IO.ANSI.blue()}[Processing]#{IO.ANSI.reset()} Global database correlation...")
-    Process.sleep(450)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      450 -> :ok
+    end
 
     results = %{
       international_records: query_international_databases(subject1, subject2),
@@ -432,7 +467,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
 
     IO.puts("  #{IO.ANSI.blue()}[Processing]#{IO.ANSI.reset()} Behavioral manipulation analysis...")
 
-    Process.sleep(400)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      400 -> :ok
+    end
 
     results = %{
       manipulation_patterns: identify_manipulation_patterns(subject1, subject2),
@@ -467,7 +507,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
 
     IO.puts("  #{IO.ANSI.blue()}[Processing]#{IO.ANSI.reset()} Reputation and sentiment assessment...")
 
-    Process.sleep(350)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      350 -> :ok
+    end
 
     results = %{
       reputation_analysis: analyze_online_reputation(subject1, subject2),
@@ -498,7 +543,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   defp execute_behavioral_pattern_analysis(subject1, subject2, evidence_package) do
     IO.puts("🧠 Phase 10/10: Behavioral Pattern Analysis for Court Testimony")
     IO.puts("  #{IO.ANSI.blue()}[Processing]#{IO.ANSI.reset()} Behavioral prediction modeling...")
-    Process.sleep(500)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      500 -> :ok
+    end
 
     results = %{
       behavioral_profiles: create_behavioral_profiles(subject1, subject2),

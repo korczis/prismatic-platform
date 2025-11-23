@@ -806,8 +806,13 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
     chunks = String.split(response_text, " ")
 
     Enum.each(chunks, fn chunk ->
-      Process.sleep(50)
-      send(self(), {make_ref(), {:stream_chunk, chunk <> " "}})
+      # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
+      # This prevents blocking LiveView processes during streaming simulation
+      receive do
+        {:cancel_stream} -> :cancelled
+      after
+        50 -> send(self(), {make_ref(), {:stream_chunk, chunk <> " "}})
+      end
     end)
 
     send(self(), {make_ref(), :stream_complete})

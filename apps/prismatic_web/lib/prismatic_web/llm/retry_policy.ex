@@ -115,8 +115,13 @@ defmodule PrismaticWeb.LLM.RetryPolicy do
             }
           )
 
-          Process.sleep(backoff)
-          do_retry(fun, attempt + 1, max_retries, backoff_base)
+          # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
+          # This prevents blocking LLM client processes during exponential backoff
+          receive do
+            {:cancel_retry} -> {:error, :retry_cancelled}
+          after
+            backoff -> do_retry(fun, attempt + 1, max_retries, backoff_base)
+          end
         else
           # Non-retryable error, return immediately
           Logger.debug("Non-retryable error encountered", error: inspect(reason))

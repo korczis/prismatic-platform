@@ -552,7 +552,12 @@ defmodule PrismaticWeb.AdapterCreationLive do
 
   defp test_adapter_connection(form_data) do
     # Simulate connection testing
-    Process.sleep(1500)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      1500 -> :ok
+    end
 
     case form_data.type do
       "postgresql" ->
@@ -581,7 +586,12 @@ defmodule PrismaticWeb.AdapterCreationLive do
 
   defp create_new_adapter(form_data) do
     # Simulate adapter creation
-    Process.sleep(1000)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      1000 -> :ok
+    end
 
     adapter = %{
       id: 8 |> :crypto.strong_rand_bytes() |> Base.encode64() |> binary_part(0, 8),

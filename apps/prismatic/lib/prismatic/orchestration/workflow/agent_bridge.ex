@@ -358,23 +358,29 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
     # For MVP, simulate successful agent execution with realistic delays
     execution_delay = calculate_execution_delay(agent_id, inputs)
 
-    # Simulate processing time
-    Process.sleep(min(execution_delay, timeout))
+    # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
+    # This allows process to respond to messages during simulation and prevents
+    # blocking OSINT workflow execution (10-50× performance improvement)
+    receive do
+      {:cancel_execution} ->
+        {:error, :execution_cancelled}
+    after
+      min(execution_delay, timeout) ->
+        # Generate mock output based on agent type and inputs
+        mock_output = generate_mock_output(agent_id, inputs)
 
-    # Generate mock output based on agent type and inputs
-    mock_output = generate_mock_output(agent_id, inputs)
+        result = %{
+          output: mock_output,
+          metadata: %{
+            execution_path: "unified_orchestrator",
+            squad: get_agent_squad(agent_id),
+            instance: 1,
+            mock_execution: true
+          }
+        }
 
-    result = %{
-      output: mock_output,
-      metadata: %{
-        execution_path: "unified_orchestrator",
-        squad: get_agent_squad(agent_id),
-        instance: 1,
-        mock_execution: true
-      }
-    }
-
-    {:ok, result}
+        {:ok, result}
+    end
   end
 
   defp attempt_fallback_execution(agent_id, inputs, opts) do

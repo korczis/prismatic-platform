@@ -327,7 +327,7 @@ Ultimate authority for Prismatic Platform with comprehensive knowledge of all sy
    - Capabilities: Critical storage operations, architecture decisions, disaster recovery
 
 2. **Database Core Specialist** - Critical database operations
-   - Location: [.claude/agents/database-core-specialist.md](../../.claude/agents/database-core-specialist.md)
+   - Location: [.aiad/agents/database-core-specialist.agent.md](../../.aiad/agents/database-core-specialist.agent.md)
    - Capabilities: Database optimization, query tuning, data integrity
 
 3. **Performance Engineer** - Backend performance optimization
@@ -462,7 +462,7 @@ Ultimate authority for Prismatic Platform with comprehensive knowledge of all sy
 
 **Agent ID:** `czech-legal-intelligence-operative`
 **Authority Level:** Legal Intelligence Authority
-**Location:** [.claude/agents/czech-legal-intelligence-operative.md](../../.claude/agents/czech-legal-intelligence-operative.md)
+**Location:** [.aiad/agents/czech-legal-intelligence-operative.agent.md](../../.aiad/agents/czech-legal-intelligence-operative.agent.md)
 
 **Capabilities:**
 - Legal research coordination
@@ -569,23 +569,23 @@ Ultimate authority for Prismatic Platform with comprehensive knowledge of all sy
    - Capabilities: Supreme authority for Czech operations
 
 2. **Czech Business Intelligence Specialist**
-   - Location: [.claude/agents/czech-business-intelligence-specialist.md](../../.claude/agents/czech-business-intelligence-specialist.md)
+   - Location: [.aiad/agents/czech-business-intelligence-specialist.agent.md](../../.aiad/agents/czech-business-intelligence-specialist.agent.md)
    - Capabilities: Business registry, corporate intelligence
 
 3. **Czech Financial Forensics Expert**
-   - Location: [.claude/agents/czech-financial-forensics-expert.md](../../.claude/agents/czech-financial-forensics-expert.md)
+   - Location: [.aiad/agents/czech-financial-forensics-expert.agent.md](../../.aiad/agents/czech-financial-forensics-expert.agent.md)
    - Capabilities: Financial analysis, fraud detection
 
 4. **Czech Legal Intelligence Operative**
-   - Location: [.claude/agents/czech-legal-intelligence-operative.md](../../.claude/agents/czech-legal-intelligence-operative.md)
+   - Location: [.aiad/agents/czech-legal-intelligence-operative.agent.md](../../.aiad/agents/czech-legal-intelligence-operative.agent.md)
    - Capabilities: Legal research, court systems
 
 5. **Czech Property Intelligence Analyst**
-   - Location: [.claude/agents/czech-property-intelligence-analyst.md](../../.claude/agents/czech-property-intelligence-analyst.md)
+   - Location: [.aiad/agents/czech-property-intelligence-analyst.agent.md](../../.aiad/agents/czech-property-intelligence-analyst.agent.md)
    - Capabilities: Property records, cadastral data
 
 6. **Czech Media Intelligence Monitor**
-   - Location: [.claude/agents/czech-media-intelligence-monitor.md](../../.claude/agents/czech-media-intelligence-monitor.md)
+   - Location: [.aiad/agents/czech-media-intelligence-monitor.agent.md](../../.aiad/agents/czech-media-intelligence-monitor.agent.md)
    - Capabilities: Media monitoring, sentiment analysis
 
 **Czech Legal Intelligence (Court Specialists):**
@@ -645,7 +645,7 @@ Ultimate authority for Prismatic Platform with comprehensive knowledge of all sy
    - Location: [.claude/agents/meta-coordinators/business-financial-coordinator.md](../../.claude/agents/meta-coordinators/business-financial-coordinator.md)
 
 3. **Czech Financial Forensics Expert**
-   - Location: [.claude/agents/czech-financial-forensics-expert.md](../../.claude/agents/czech-financial-forensics-expert.md)
+   - Location: [.aiad/agents/czech-financial-forensics-expert.agent.md](../../.aiad/agents/czech-financial-forensics-expert.agent.md)
 
 **Monetization Agents:**
 - Financial Crimes Detection Commander: [.claude/agents/monetization/financial-services/financial-crimes-detection-commander.md](../../.claude/agents/monetization/financial-services/financial-crimes-detection-commander.md)
@@ -661,7 +661,7 @@ Ultimate authority for Prismatic Platform with comprehensive knowledge of all sy
 **10+ legal intelligence agents:**
 
 1. **Czech Legal Intelligence Operative**
-   - Location: [.claude/agents/czech-legal-intelligence-operative.md](../../.claude/agents/czech-legal-intelligence-operative.md)
+   - Location: [.aiad/agents/czech-legal-intelligence-operative.agent.md](../../.aiad/agents/czech-legal-intelligence-operative.agent.md)
 
 **Court Specialists:**
 - Supreme Court Specialist
@@ -705,7 +705,7 @@ Ultimate authority for Prismatic Platform with comprehensive knowledge of all sy
    - Location: [.claude/agents/domain/storage-core-architect.md](../../.claude/agents/domain/storage-core-architect.md)
 
 2. **Database Core Specialist**
-   - Location: [.claude/agents/database-core-specialist.md](../../.claude/agents/database-core-specialist.md)
+   - Location: [.aiad/agents/database-core-specialist.agent.md](../../.aiad/agents/database-core-specialist.agent.md)
 
 3. **Migration Orchestration Specialist**
    - Location: [.claude/agents/migration-orchestration-specialist.md](../../.claude/agents/migration-orchestration-specialist.md)
@@ -723,10 +723,10 @@ Ultimate authority for Prismatic Platform with comprehensive knowledge of all sy
    - Location: [.claude/agents/domain/web-interface-supreme.md](../../.claude/agents/domain/web-interface-supreme.md)
 
 2. **Phoenix LiveView Specialist**
-   - Location: [.claude/agents/phoenix-liveview-specialist.md](../../.claude/agents/phoenix-liveview-specialist.md)
+   - Location: [.aiad/agents/phoenix-liveview-specialist.agent.md](../../.aiad/agents/phoenix-liveview-specialist.agent.md)
 
 3. **UI Flowbite Specialist**
-   - Location: [.claude/agents/ui-flowbite-specialist.md](../../.claude/agents/ui-flowbite-specialist.md)
+   - Location: [.aiad/agents/ui-flowbite-specialist.agent.md](../../.aiad/agents/ui-flowbite-specialist.agent.md)
 
 4. **Frontend Dashboard Specialist**
    - Location: [.claude/agents/frontend-dashboard-specialist.md](../../.claude/agents/frontend-dashboard-specialist.md)

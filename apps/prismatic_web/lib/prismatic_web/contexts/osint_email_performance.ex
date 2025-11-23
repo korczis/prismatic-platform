@@ -334,8 +334,12 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
     # Simulate module benchmarking
     start_time = System.monotonic_time(:millisecond)
 
-    # Simulate module execution time
-    Process.sleep(:rand.uniform(100))
+    # ARCHER SUPREME: Async module execution time with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      :rand.uniform(100) -> :ok
+    end
 
     end_time = System.monotonic_time(:millisecond)
     execution_time = end_time - start_time

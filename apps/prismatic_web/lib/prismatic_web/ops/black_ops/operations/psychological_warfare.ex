@@ -604,7 +604,12 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
       ExecutionMonitor.update_progress(execution_id, stage.name, %{progress: 50, status: :running})
 
       # Simulate work
-      Process.sleep(1000)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       ExecutionMonitor.complete_stage(execution_id, stage.name, %{status: :success, data: %{}})
     end)

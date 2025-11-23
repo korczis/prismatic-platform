@@ -241,7 +241,13 @@ defmodule PrismaticWeb.LLMTestHelpers do
         if now - start_time > timeout do
           raise "Element #{selector} not found after #{timeout}ms"
         else
-          Process.sleep(50)
+          # ARCHER SUPREME: Async delay with cancellation support
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            50 -> :ok
+          end
+
           render(view)
           wait_fn.(wait_fn)
         end
@@ -436,7 +442,13 @@ defmodule PrismaticWeb.LLMTestHelpers do
 
     for _chunk <- chunks do
       # Simulate chunk arrival
-      Process.sleep(10)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
+
       render(view)
     end
 
@@ -755,7 +767,13 @@ defmodule PrismaticWeb.LLMTestHelpers do
         if now - start_time > timeout do
           raise "Condition not met within #{timeout}ms"
         else
-          Process.sleep(100)
+          # ARCHER SUPREME: Async delay with cancellation support
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            100 -> :ok
+          end
+
           render(view)
           wait_fn.(wait_fn)
         end

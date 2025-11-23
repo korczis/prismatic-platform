@@ -23,15 +23,25 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
 
   **Agent Integration**:
   - Uses OrchestrationAdapter for Investigations domain integration
+  - Uses OSINTOrchestrationAdapter for OSINT workflow canonical conversion
   - Supports :ir_eval jobs for IR/PVM execution
+  - Supports :osint_collection, :risk_analysis, :email_intelligence, :business_intelligence jobs
   - Enables real agent execution via AgentBridge pattern
   - Maintains full audit trail through artifacts
+  - Converts YAML OSINT workflows to canonical Session→Job→Artifact format
 
   """
 
   require Logger
 
-  alias Prismatic.Orchestration.{Session, Job, Artifact, OrchestrationAdapter}
+  alias Prismatic.Orchestration.{
+    Session,
+    Job,
+    Artifact,
+    OrchestrationAdapter,
+    OSINTOrchestrationAdapter,
+    IRExecutor
+  }
 
   @type execution_result :: %{
           session: Session.t(),
@@ -87,14 +97,16 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
       phase_results = compile_phase_results(tactical_plan.sequence, executed_jobs)
 
       # Step 5: Verify quality gates using artifact data
-      gate_results = verify_quality_gates_canonical(tactical_plan.qa_gates, artifacts, executed_jobs)
+      gate_results =
+        verify_quality_gates_canonical(tactical_plan.qa_gates, artifacts, executed_jobs)
 
       # Step 6: Complete session with results
       end_time = System.monotonic_time(:millisecond)
       total_duration = end_time - start_time
 
-      success = Enum.all?(executed_jobs, &(&1.status == :completed)) and
-                Enum.all?(gate_results, & &1.passed)
+      success =
+        Enum.all?(executed_jobs, &(&1.status == :completed)) and
+          Enum.all?(gate_results, & &1.passed)
 
       completion_metadata = %{
         jobs_completed: length(executed_jobs),
@@ -118,9 +130,16 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
 
       Logger.info("✅ Canonical orchestration execution complete (#{total_duration}ms)")
       Logger.info("   Session: #{session.id}")
-      Logger.info("   Jobs: #{length(executed_jobs)} (#{Enum.count(executed_jobs, &(&1.status == :completed))} completed)")
+
+      Logger.info(
+        "   Jobs: #{length(executed_jobs)} (#{Enum.count(executed_jobs, &(&1.status == :completed))} completed)"
+      )
+
       Logger.info("   Artifacts: #{length(artifacts)}")
-      Logger.info("   Quality gates: #{Enum.count(gate_results, & &1.passed)}/#{length(gate_results)} passed")
+
+      Logger.info(
+        "   Quality gates: #{Enum.count(gate_results, & &1.passed)}/#{length(gate_results)} passed"
+      )
 
       {:ok, result}
     rescue
@@ -133,7 +152,8 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
   ## Private Functions - Canonical Orchestration Implementation
 
   defp create_mission_session(strategic_plan, tactical_plan) do
-    session_id = "mission-session-" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+    session_id =
+      "mission-session-" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
 
     session_struct = %Session{
       id: session_id,
@@ -177,7 +197,9 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
   end
 
   defp create_jobs_for_phase(phase, phase_num, session_id) do
-    Logger.info("Creating jobs for Phase #{phase_num}: #{phase.name} (#{length(phase.tasks)} tasks)")
+    Logger.info(
+      "Creating jobs for Phase #{phase_num}: #{phase.name} (#{length(phase.tasks)} tasks)"
+    )
 
     phase.tasks
     |> Enum.map(fn task ->
@@ -226,7 +248,10 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
         {acc_jobs ++ phase_executed_jobs, acc_artifacts ++ phase_artifacts}
       end)
 
-    Logger.info("Executed #{length(executed_jobs)} jobs, created #{length(all_artifacts)} artifacts")
+    Logger.info(
+      "Executed #{length(executed_jobs)} jobs, created #{length(all_artifacts)} artifacts"
+    )
+
     {:ok, executed_jobs, all_artifacts}
   end
 
@@ -237,10 +262,13 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
       |> Task.async_stream(
         fn job -> execute_single_job(job, session) end,
         max_concurrency: 4,
-        timeout: 300_000  # 5 minutes per job
+        # 5 minutes per job
+        timeout: 300_000
       )
       |> Enum.map(fn
-        {:ok, {job, artifacts}} -> {job, artifacts}
+        {:ok, {job, artifacts}} ->
+          {job, artifacts}
+
         {:exit, reason} ->
           Logger.error("Job execution failed: #{inspect(reason)}")
           {nil, []}
@@ -306,11 +334,16 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
   defp execute_job_by_kind(job, session) do
     case job.kind do
       :ir_eval ->
-        # Use OrchestrationAdapter for IR/PVM execution
-        case OrchestrationAdapter.execute_ir_job(job) do
-          {:ok, completed_job} ->
-            artifacts = Artifact.list_for_job(job.id)
-            {%{status: :completed, job: completed_job}, artifacts}
+        # CANONICAL IR/PVM EXECUTION: Use IRExecutor (ONLY path for IR/PVM)
+        # This enforces all invariants and ensures proper integration
+        case IRExecutor.execute_ir_job(job, %{session: session}) do
+          {:ok, _completed_job, artifacts} ->
+            # IRExecutor already updated job status and created artifacts
+            {%{status: :completed, canonical_execution: true}, artifacts}
+
+          {:error, failed_job} when is_struct(failed_job, Job) ->
+            # Job already marked as failed by IRExecutor
+            {%{status: :failed, error: failed_job.error}, []}
 
           {:error, reason} ->
             {%{status: :failed, error: reason}, []}
@@ -342,8 +375,10 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
       agent_id: agent_id,
       task: task_name,
       status: :completed,
-      duration_ms: :rand.uniform(5000) + 1000,  # 1-6 seconds
-      confidence: 0.8 + (:rand.uniform() * 0.15)  # 0.8-0.95
+      # 1-6 seconds
+      duration_ms: :rand.uniform(5000) + 1000,
+      # 0.8-0.95
+      confidence: 0.8 + :rand.uniform() * 0.15
     }
 
     # Create artifact from agent result
@@ -354,41 +389,65 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
       job_spec: job.spec
     }
 
-    {:ok, artifact} = Artifact.emit(
-      session.id,
-      job.id,
-      :agent_result,
-      artifact_payload,
-      ["agent-execution", "completed"]
-    )
+    {:ok, artifact} =
+      Artifact.emit(
+        session.id,
+        job.id,
+        :agent_result,
+        artifact_payload,
+        ["agent-execution", "completed"]
+      )
 
     {execution_result, [artifact]}
   end
 
   defp execute_osint_job(job, session) do
-    identifier = get_in(job.spec, ["identifier"]) || "unknown"
+    Logger.info("🎯 Executing OSINT job #{job.id} using canonical OSINT orchestration")
 
-    execution_result = %{
-      identifier: identifier,
-      sources_checked: :rand.uniform(5) + 2,  # 2-7 sources
-      findings_count: :rand.uniform(10),
-      status: :completed
-    }
+    # Use OSINTOrchestrationAdapter for real OSINT execution
+    case OSINTOrchestrationAdapter.execute_osint_job(job, session) do
+      {:ok, executed_job, artifacts} ->
+        execution_result = %{
+          job_id: executed_job.id,
+          status: executed_job.status,
+          artifacts_created: length(artifacts),
+          osint_execution: true,
+          canonical_orchestration: true
+        }
 
-    artifact_payload = %{
-      osint_data: execution_result,
-      job_spec: job.spec
-    }
+        Logger.info("✅ OSINT job #{job.id} executed successfully via canonical orchestration")
+        Logger.debug("   Artifacts created: #{length(artifacts)}")
 
-    {:ok, artifact} = Artifact.emit(
-      session.id,
-      job.id,
-      :osint_data,
-      artifact_payload,
-      ["osint", "collection"]
-    )
+        {execution_result, artifacts}
 
-    {execution_result, [artifact]}
+      {:error, failed_job} ->
+        Logger.error("❌ OSINT job #{job.id} failed in canonical orchestration")
+
+        execution_result = %{
+          job_id: failed_job.id,
+          status: failed_job.status,
+          osint_execution: false,
+          error: "OSINT job execution failed"
+        }
+
+        # Create error artifact
+        error_artifact_payload = %{
+          error_message: "OSINT job execution failed",
+          failed_job: failed_job,
+          job_spec: job.spec
+        }
+
+        {:ok, error_artifact} =
+          Artifact.emit(
+            session.id,
+            job.id,
+            :execution_error,
+            error_artifact_payload,
+            ["osint", "failed"]
+          )
+
+        {execution_result, [error_artifact]}
+    end
   end
 
   defp execute_report_job(job, session) do
@@ -407,13 +466,14 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
       job_spec: job.spec
     }
 
-    {:ok, artifact} = Artifact.emit(
-      session.id,
-      job.id,
-      :final_report,
-      artifact_payload,
-      ["report", "final"]
-    )
+    {:ok, artifact} =
+      Artifact.emit(
+        session.id,
+        job.id,
+        :final_report,
+        artifact_payload,
+        ["report", "final"]
+      )
 
     {execution_result, [artifact]}
   end
@@ -423,7 +483,8 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
     execution_result = %{
       job_kind: job.kind,
       status: :completed,
-      duration_ms: :rand.uniform(2000) + 500  # 0.5-2.5 seconds
+      # 0.5-2.5 seconds
+      duration_ms: :rand.uniform(2000) + 500
     }
 
     artifact_payload = %{
@@ -431,13 +492,14 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
       job_spec: job.spec
     }
 
-    {:ok, artifact} = Artifact.emit(
-      session.id,
-      job.id,
-      :generic_output,
-      artifact_payload,
-      ["generic", "completed"]
-    )
+    {:ok, artifact} =
+      Artifact.emit(
+        session.id,
+        job.id,
+        :generic_output,
+        artifact_payload,
+        ["generic", "completed"]
+      )
 
     {execution_result, [artifact]}
   end
@@ -448,7 +510,8 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
     |> Enum.map(fn {phase, phase_num} ->
       phase_jobs = Enum.filter(executed_jobs, &(get_in(&1.spec, ["phase"]) == phase_num))
 
-      duration_ms = phase_jobs
+      duration_ms =
+        phase_jobs
         |> Enum.map(&calculate_job_duration/1)
         |> Enum.sum()
 
@@ -510,6 +573,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
   defp verify_check_canonical("Code compiles", artifacts, _executed_jobs) do
     # Check for compilation artifacts or assume true if no compilation artifacts
     compilation_artifacts = Enum.filter(artifacts, &(&1.kind == :compilation_result))
+
     if Enum.empty?(compilation_artifacts) do
       true
     else
@@ -521,6 +585,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
 
   defp verify_check_canonical("Unit tests pass", artifacts, _executed_jobs) do
     test_artifacts = Enum.filter(artifacts, &(&1.kind == :test_result))
+
     if Enum.empty?(test_artifacts) do
       true
     else
@@ -532,10 +597,11 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
 
   defp verify_check_canonical("No critical issues", _artifacts, executed_jobs) do
     # Check for any critical job failures
-    critical_failures = Enum.filter(executed_jobs, fn job ->
-      job.status == :failed and
-      get_in(job.spec, ["domain"]) in [:storage, :backend, :security]
-    end)
+    critical_failures =
+      Enum.filter(executed_jobs, fn job ->
+        job.status == :failed and
+          get_in(job.spec, ["domain"]) in [:storage, :backend, :security]
+      end)
 
     Enum.empty?(critical_failures)
   end
@@ -575,6 +641,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
   defp get_phase_execution_strategy(phase_jobs) do
     # Get execution strategy from first job's spec
     first_job = List.first(phase_jobs)
+
     if first_job do
       get_in(first_job.spec, ["execution_strategy"]) || :sequential
     else
@@ -583,9 +650,11 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
   end
 
   defp calculate_job_duration(%Job{started_at: nil}), do: 0
+
   defp calculate_job_duration(%Job{started_at: started_at, finished_at: nil}) do
     DateTime.diff(DateTime.utc_now(), started_at, :millisecond)
   end
+
   defp calculate_job_duration(%Job{started_at: started_at, finished_at: finished_at}) do
     DateTime.diff(finished_at, started_at, :millisecond)
   end

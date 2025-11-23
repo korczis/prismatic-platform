@@ -257,8 +257,12 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
 
       assert is_binary(workflow_id)
 
-      # Wait for workflow to start
-      Process.sleep(100)
+      # Wait for workflow to start (async with cancellation)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert status.workflow_id == workflow_id
@@ -301,7 +305,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(parallel_workflow, "session_concurrent", [], %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status, :step_states)
@@ -318,7 +326,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"prolog_validation" => true}
         )
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status, :progress)
@@ -339,7 +351,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(timeout_workflow, "session_timeout", [], %{})
 
-      Process.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       # Workflow should complete (timeout or success)
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
@@ -361,7 +377,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           }
         )
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status, :step_results)
@@ -393,7 +413,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(mixed_workflow, "session_mixed", [], %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       # Should continue execution despite optional step failures
@@ -417,7 +441,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"prolog_validation" => true, "lean4_proofs" => true, "nabla_confidence" => true}
         )
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert status.execution_state in [:running, :pending, :completed]
@@ -459,7 +487,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(dependent_workflow, "session_deps", [], %{})
 
-      Process.sleep(250)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        250 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       # All dependencies should be respected
@@ -477,7 +509,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"prolog_validation" => true, "lean4_proofs" => true, "nabla_confidence" => true}
         )
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status, :step_results)
@@ -503,7 +539,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(sequential_workflow, "session_stop_fail", [], %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       # Workflow state should reflect execution
@@ -536,7 +576,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(optional_workflow, "session_optional", [], %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       # Optional steps can be skipped
@@ -564,7 +608,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(ordered_workflow, "session_order", [], %{})
 
-      Process.sleep(250)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        250 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       # Steps should be in tracked order
@@ -593,7 +641,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           }
         )
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert status.execution_state in [:running, :pending, :completed]
@@ -631,7 +683,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"min_confidence" => 0.85}
         )
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status, :progress)
@@ -669,7 +725,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"min_confidence" => 0.7}
         )
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       # May terminate early if confidence met
@@ -709,7 +769,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(selective_workflow, "session_selective", [], %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status, :step_states)
@@ -741,7 +805,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"min_confidence" => 0.9}
         )
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert status.execution_state in [:running, :completed, :failed]
@@ -766,7 +834,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(critical_fail_workflow, "session_crit_fail", [], %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       # Should handle critical failures
@@ -807,7 +879,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(dependency_workflow, "session_deps_order", [], %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status, :step_states)
@@ -841,7 +917,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(wait_workflow, "session_wait_deps", [], %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       # Dependent step should wait
@@ -884,7 +964,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(multi_dep_workflow, "session_multi_deps", [], %{})
 
-      Process.sleep(250)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        250 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status, :step_states)
@@ -918,7 +1002,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(skip_workflow, "session_skip_deps", [], %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       # Dependent may be skipped if prereq fails
@@ -953,7 +1041,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(result_passing_workflow, "session_result_pass", [], %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status, :step_results)
@@ -989,7 +1081,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(no_circular_workflow, "session_no_circular", [], %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert status.execution_state in [:running, :completed, :failed]
@@ -1039,7 +1135,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(complex_workflow, "session_complex_deps", [], %{})
 
-      Process.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status, :step_states)
@@ -1076,7 +1176,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"prolog_validation" => true}
         )
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert status.execution_state in [:running, :completed]
@@ -1107,7 +1211,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"lean4_proofs" => false}
         )
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       # Step should be skipped
@@ -1141,7 +1249,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"consciousness_level" => "l8_epistemic_resonance"}
         )
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert status.execution_state in [:running, :completed]
@@ -1172,7 +1284,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"prolog_validation" => true, "enable_advanced" => true}
         )
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert status.execution_state in [:running, :completed]
@@ -1203,7 +1319,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"condition_a" => true, "condition_b" => false}
         )
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       # Step should be skipped due to failed condition
@@ -1243,7 +1363,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"enable_prolog" => true, "enable_nabla" => true}
         )
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status, :step_states)
@@ -1274,7 +1398,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(single_step_workflow, "session_prolog", [], %{})
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status.step_states, "prolog_step")
@@ -1299,7 +1427,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(lean4_workflow, "session_lean4", [], %{})
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status.step_states, "lean4_step")
@@ -1324,7 +1456,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(nabla_workflow, "session_nabla", [], %{})
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status.step_states, "nabla_step")
@@ -1349,7 +1485,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(result_workflow, "session_results", [], %{})
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status, :step_results)
@@ -1375,7 +1515,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(timeout_step_workflow, "session_step_timeout", [], %{})
 
-      Process.sleep(250)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        250 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       # Should handle timeout
@@ -1401,7 +1545,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(timing_workflow, "session_timing", [], %{})
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status, :started_at)
@@ -1428,7 +1576,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(event_workflow, "session_events", [], %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Check for workflow/step events in blackboard
       frames = Blackboard.get_frames()
@@ -1462,7 +1614,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(progress_workflow, "session_progress_calc", [], %{})
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       progress = status.progress
@@ -1493,7 +1649,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(count_workflow, "session_count", [], %{})
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status.progress, :completed_steps)
@@ -1512,7 +1672,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(fail_count_workflow, "session_fail_count", [], %{})
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status.progress, :failed_steps)
@@ -1550,7 +1714,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"skip_me" => false}
         )
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status.progress, :skipped_steps)
@@ -1571,10 +1739,20 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
         WorkflowEngine.execute_workflow(realtime_workflow, "session_realtime", [], %{})
 
       # Check progress at different points
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
+
       {:ok, status1} = WorkflowEngine.get_workflow_status(workflow_id)
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
+
       {:ok, status2} = WorkflowEngine.get_workflow_status(workflow_id)
 
       # Progress should change over time
@@ -1595,7 +1773,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(complete_workflow, "session_complete_prog", [], %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
 
@@ -1632,7 +1814,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(error_workflow, "session_error", [], %{})
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       # Should handle errors without crashing
@@ -1658,7 +1844,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(fail_workflow, "session_fail_info", [], %{})
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       # Error info may be nil or contain error details
@@ -1686,7 +1876,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(fail_event_workflow, "session_fail_evt", [], %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Blackboard may contain failure events
       frames = Blackboard.get_frames()
@@ -1729,7 +1923,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{}
         )
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       # Should handle unsupported agent gracefully
@@ -1754,7 +1952,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{}
         )
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       # Should fail due to unsupported strategy
@@ -1780,7 +1982,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, _workflow_id} =
         WorkflowEngine.execute_workflow(stat_fail_workflow, "session_stat_fail", [], %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Stats should be tracked
       {:ok, active} = WorkflowEngine.list_active_workflows()
@@ -1840,7 +2046,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(cancel_workflow, "session_cancel", [], %{})
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       assert :ok = WorkflowEngine.cancel_workflow(workflow_id, "test_cancellation")
 
@@ -1872,7 +2082,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(reason_workflow, "session_reason", [], %{})
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       WorkflowEngine.cancel_workflow(workflow_id, "user_requested_cancellation")
 
@@ -1904,7 +2118,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{}
         )
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert %DateTime{} = status.started_at
@@ -1930,7 +2148,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, workflow_id} =
         WorkflowEngine.execute_workflow(metadata_workflow, "session_metadata", [], %{})
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, active_workflows} = WorkflowEngine.list_active_workflows()
       workflow_info = Enum.find(active_workflows, fn w -> w.workflow_id == workflow_id end)
@@ -1966,7 +2188,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, _workflow_id} =
         WorkflowEngine.execute_workflow(start_event_workflow, "session_start_evt", [], %{})
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       frames = Blackboard.get_frames()
       assert is_list(frames)
@@ -1993,7 +2219,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, _workflow_id} =
         WorkflowEngine.execute_workflow(complete_event_workflow, "session_complete_evt", [], %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       frames = Blackboard.get_frames()
       # May contain completion event
@@ -2016,7 +2246,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, _workflow_id} =
         WorkflowEngine.execute_workflow(step_event_workflow, "session_step_evts", [], %{})
 
-      Process.sleep(250)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        250 -> :ok
+      end
 
       frames = Blackboard.get_frames()
       assert is_list(frames)
@@ -2075,7 +2309,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       {:ok, _workflow_id} =
         WorkflowEngine.execute_workflow(metadata_event_workflow, "session_meta_evt", [], %{})
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       frames = Blackboard.get_frames()
       assert is_list(frames)
@@ -2198,7 +2436,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"prolog_validation" => true, "nabla_confidence" => true, "lean4_proofs" => true}
         )
 
-      Process.sleep(250)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        250 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert status.workflow_id == workflow_id
@@ -2217,7 +2459,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"prolog_validation" => true, "lean4_proofs" => true, "nabla_confidence" => true}
         )
 
-      Process.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert status.execution_state in [:running, :completed, :failed]
@@ -2234,7 +2480,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"prolog_validation" => true, "lean4_proofs" => true, "nabla_confidence" => true}
         )
 
-      Process.sleep(350)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        350 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status, :progress)
@@ -2258,7 +2508,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           }
         )
 
-      Process.sleep(400)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        400 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert status.workflow_id == workflow_id
@@ -2279,7 +2533,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           }
         )
 
-      Process.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
       assert Map.has_key?(status, :step_states)
@@ -2296,7 +2554,11 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
           %{"prolog_validation" => true, "lean4_proofs" => true}
         )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       :ok = WorkflowEngine.cancel_workflow(workflow_id, "user_cancellation_mid_flight")
 
@@ -2319,7 +2581,12 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
       # Monitor progress at multiple points
       progress_snapshots =
         Enum.map([50, 100, 150, 200], fn delay ->
-          Process.sleep(delay)
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            delay -> :ok
+          end
+
           {:ok, status} = WorkflowEngine.get_workflow_status(workflow_id)
           status.progress
         end)

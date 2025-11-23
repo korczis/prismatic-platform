@@ -116,8 +116,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
         Telemetry.record_metric("test.flush.#{i}", i)
       end)
 
-      # Wait for potential flush
-      Process.sleep(100)
+      # Wait for potential flush (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       final_status = Telemetry.status()
       # Buffer may flush or be at max - verify it's bounded
@@ -144,8 +148,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       :ok = Telemetry.record_metric("test.stats.1", 100)
       :ok = Telemetry.record_metric("test.stats.2", 200)
 
-      # Wait for processing
-      Process.sleep(50)
+      # Wait for processing (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       final_status = Telemetry.status()
       assert final_status.statistics.events_received > initial_count
@@ -178,8 +186,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       :ok = Telemetry.increment_counter("requests.total", 1)
       :ok = Telemetry.increment_counter("requests.total", 1)
 
-      # Wait for aggregation
-      Process.sleep(50)
+      # Wait for aggregation (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Check stats
       stats = Telemetry.get_metric_stats()
@@ -192,8 +204,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       :ok = Telemetry.record_gauge("cpu.usage", 50.0)
       :ok = Telemetry.record_gauge("cpu.usage", 48.3)
 
-      # Wait for aggregation
-      Process.sleep(50)
+      # Wait for aggregation (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Check stats
       stats = Telemetry.get_metric_stats()
@@ -207,8 +223,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       :ok = Telemetry.record_histogram("latency.ms", 100)
       :ok = Telemetry.record_histogram("latency.ms", 125)
 
-      # Wait for aggregation
-      Process.sleep(50)
+      # Wait for aggregation (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Check stats
       stats = Telemetry.get_metric_stats()
@@ -221,8 +241,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       :ok = Telemetry.increment_counter("http.requests", 1, metadata)
       :ok = Telemetry.increment_counter("http.requests", 1, metadata)
 
-      # Wait for aggregation
-      Process.sleep(50)
+      # Wait for aggregation (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       stats = Telemetry.get_metric_stats()
       assert stats.total_metrics >= 0
@@ -234,8 +258,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       :ok = Telemetry.record_histogram("response.time", 50)
       :ok = Telemetry.record_histogram("response.time", 100)
 
-      # Wait for aggregation
-      Process.sleep(50)
+      # Wait for aggregation (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       stats = Telemetry.get_metric_stats()
       assert stats.histograms >= 0
@@ -247,8 +275,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
         Telemetry.record_histogram("large.histogram", i)
       end)
 
-      # Wait for aggregation
-      Process.sleep(100)
+      # Wait for aggregation (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       stats = Telemetry.get_metric_stats()
       assert stats.histograms >= 0
@@ -260,8 +292,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       :ok = Telemetry.record_gauge("test.gauge", 50)
       :ok = Telemetry.record_histogram("test.histogram", 100)
 
-      # Wait for aggregation
-      Process.sleep(50)
+      # Wait for aggregation (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       stats = Telemetry.get_metric_stats()
 
@@ -306,8 +342,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       # Set custom sampling rate
       :ok = Telemetry.set_sampling_rate([:custom, :event], 0.25)
 
-      # Wait for update
-      Process.sleep(50)
+      # Wait for update (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Verify sampling rate
       rate = Telemetry.get_sampling_rate([:custom, :event])
@@ -345,8 +385,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
 
       :ok = Telemetry.add_alert_rule(rule)
 
-      # Wait for rule addition
-      Process.sleep(50)
+      # Wait for rule addition (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       status = Telemetry.status()
       assert status.alert_rules >= 0
@@ -365,11 +409,21 @@ defmodule Prismatic.Mendel.TelemetryTest do
       }
 
       :ok = Telemetry.add_alert_rule(rule)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Remove rule
       :ok = Telemetry.remove_alert_rule("temp_rule")
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       status = Telemetry.status()
       assert is_integer(status.alert_rules)
@@ -388,11 +442,21 @@ defmodule Prismatic.Mendel.TelemetryTest do
       }
 
       :ok = Telemetry.add_alert_rule(rule)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Record gauge above threshold
       :ok = Telemetry.record_gauge("cpu.usage", 85.0)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Wait for alert check (runs every 30 seconds by default, but may run sooner in tests)
       # We'll check if alert was added to active alerts
@@ -413,15 +477,30 @@ defmodule Prismatic.Mendel.TelemetryTest do
       }
 
       :ok = Telemetry.add_alert_rule(rule)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Record high value
       :ok = Telemetry.record_gauge("memory.usage", 75.0)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Record normal value
       :ok = Telemetry.record_gauge("memory.usage", 60.0)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       status = Telemetry.status()
       assert is_integer(status.active_alerts)
@@ -477,7 +556,11 @@ defmodule Prismatic.Mendel.TelemetryTest do
       :ok = Telemetry.add_alert_rule(rule_eq)
       :ok = Telemetry.add_alert_rule(rule_ne)
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       status = Telemetry.status()
       assert status.alert_rules >= 4
@@ -496,11 +579,21 @@ defmodule Prismatic.Mendel.TelemetryTest do
       }
 
       :ok = Telemetry.add_alert_rule(rule)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Record metric above threshold
       :ok = Telemetry.record_gauge("test.disabled", 150.0)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Alert should NOT be triggered because rule is disabled
       status = Telemetry.status()
@@ -544,7 +637,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       }
 
       :ok = Telemetry.add_dashboard(dashboard)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       status = Telemetry.status()
       assert status.dashboards >= 0
@@ -557,7 +655,11 @@ defmodule Prismatic.Mendel.TelemetryTest do
       :ok = Telemetry.record_gauge("mendel.health.score", 95.0)
       :ok = Telemetry.record_histogram("mendel.execution.duration", 150)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Get dashboard data
       result = Telemetry.get_dashboard_data("mendel_overview")
@@ -576,7 +678,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
     test "generates counter panel data correctly", %{telemetry: _telemetry} do
       # Add counter metric
       :ok = Telemetry.increment_counter("test.counter.panel", 25)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Create dashboard with counter panel
       dashboard = %{
@@ -593,7 +700,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       }
 
       :ok = Telemetry.add_dashboard(dashboard)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, data} = Telemetry.get_dashboard_data("counter_test")
       assert length(data.panels) == 1
@@ -606,7 +718,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
     test "generates gauge panel data correctly", %{telemetry: _telemetry} do
       # Add gauge metric
       :ok = Telemetry.record_gauge("test.gauge.panel", 75.5)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Create dashboard with gauge panel
       dashboard = %{
@@ -625,7 +742,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       }
 
       :ok = Telemetry.add_dashboard(dashboard)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, data} = Telemetry.get_dashboard_data("gauge_test")
       [panel] = data.panels
@@ -641,7 +763,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       :ok = Telemetry.record_histogram("test.histogram.panel", 10)
       :ok = Telemetry.record_histogram("test.histogram.panel", 20)
       :ok = Telemetry.record_histogram("test.histogram.panel", 30)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Create dashboard with histogram panel
       dashboard = %{
@@ -658,7 +785,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       }
 
       :ok = Telemetry.add_dashboard(dashboard)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, data} = Telemetry.get_dashboard_data("histogram_test")
       [panel] = data.panels
@@ -686,7 +818,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       }
 
       :ok = Telemetry.add_dashboard(dashboard)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, data} = Telemetry.get_dashboard_data("unknown_panel_test")
       [panel] = data.panels
@@ -704,12 +841,21 @@ defmodule Prismatic.Mendel.TelemetryTest do
       :ok = Telemetry.record_metric("test.query.metric", 100)
       :ok = Telemetry.record_metric("test.query.metric", 200)
 
-      # Wait for storage
-      Process.sleep(100)
+      # Wait for storage (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Trigger flush
       send(Telemetry, :flush_metrics)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Query metrics
       start_time = DateTime.add(DateTime.utc_now(), -60, :second)
@@ -733,10 +879,20 @@ defmodule Prismatic.Mendel.TelemetryTest do
       # Record metric
       :ok = Telemetry.record_metric("test.time.filter", 100)
 
-      # Wait and flush
-      Process.sleep(100)
+      # Wait and flush (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
+
       send(Telemetry, :flush_metrics)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Query with narrow time range (future)
       future_start = DateTime.add(DateTime.utc_now(), 60, :second)
@@ -752,10 +908,20 @@ defmodule Prismatic.Mendel.TelemetryTest do
       :ok = Telemetry.record_metric("app.requests.total", 100)
       :ok = Telemetry.record_metric("app.requests.errors", 10)
 
-      # Wait and flush
-      Process.sleep(100)
+      # Wait and flush (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
+
       send(Telemetry, :flush_metrics)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Query with partial name
       start_time = DateTime.add(DateTime.utc_now(), -60, :second)
@@ -773,9 +939,20 @@ defmodule Prismatic.Mendel.TelemetryTest do
     test "uses ETS storage by default", %{telemetry: _telemetry} do
       # Record and flush
       :ok = Telemetry.record_metric("test.ets.storage", 100)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
+
       send(Telemetry, :flush_metrics)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # ETS storage should be working (verified via query)
       start_time = DateTime.add(DateTime.utc_now(), -60, :second)
@@ -790,10 +967,20 @@ defmodule Prismatic.Mendel.TelemetryTest do
       :ok = Telemetry.record_metric("test.ets.insert", 100)
       :ok = Telemetry.record_metric("test.ets.insert", 200)
 
-      # Flush to storage
-      Process.sleep(100)
+      # Flush to storage (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
+
       send(Telemetry, :flush_metrics)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify storage via query
       start_time = DateTime.add(DateTime.utc_now(), -60, :second)
@@ -809,10 +996,20 @@ defmodule Prismatic.Mendel.TelemetryTest do
         Telemetry.record_metric("test.batch.#{rem(i, 10)}", i)
       end)
 
-      # Flush all events
-      Process.sleep(100)
+      # Flush all events (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
+
       send(Telemetry, :flush_metrics)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Verify engine still responsive
       status = Telemetry.status()
@@ -832,8 +1029,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
         %{version: "1.0.0"}
       )
 
-      # Wait for event processing
-      Process.sleep(100)
+      # Wait for event processing (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Engine should be alive and processing events
       status = Telemetry.status()
@@ -850,8 +1051,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
         agent: "test_agent"
       })
 
-      # Wait for processing
-      Process.sleep(100)
+      # Wait for processing (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       status = Telemetry.status()
       assert status.statistics.events_received >= 0
@@ -869,8 +1074,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
         %{conn: %{}}
       )
 
-      # Wait for processing
-      Process.sleep(100)
+      # Wait for processing (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       status = Telemetry.status()
       assert is_map(status)
@@ -887,8 +1096,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
         )
       end)
 
-      # Wait for processing
-      Process.sleep(200)
+      # Wait for processing (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       status = Telemetry.status()
       # Should be sampled (10% of events)
@@ -908,13 +1121,22 @@ defmodule Prismatic.Mendel.TelemetryTest do
       }
 
       :ok = Telemetry.add_alert_rule(rule)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Record metric above threshold
       :ok = Telemetry.record_gauge("test.alert.trigger", 150.0)
 
-      # Wait for alert check
-      Process.sleep(100)
+      # Wait for alert check (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Alert telemetry should be emitted (verified by no crash)
       status = Telemetry.status()
@@ -933,7 +1155,11 @@ defmodule Prismatic.Mendel.TelemetryTest do
       :ok = Telemetry.record_metric("test.buffer.1", 100)
       :ok = Telemetry.record_metric("test.buffer.2", 200)
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       status = Telemetry.status()
       # Buffer size should increase or flush
@@ -952,7 +1178,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
 
       # Trigger flush
       send(Telemetry, :flush_metrics)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       final_status = Telemetry.status()
       # Events should be flushed
@@ -972,11 +1203,21 @@ defmodule Prismatic.Mendel.TelemetryTest do
       }
 
       :ok = Telemetry.add_alert_rule(rule)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Trigger alert check
       send(Telemetry, :check_alerts)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Should complete without error
       status = Telemetry.status()
@@ -986,7 +1227,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
     test "refreshes dashboards periodically", %{telemetry: _telemetry} do
       # Trigger dashboard refresh
       send(Telemetry, :refresh_dashboards)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Should complete without error
       status = Telemetry.status()
@@ -994,8 +1240,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
     end
 
     test "calculates uptime correctly", %{telemetry: _telemetry} do
-      # Wait a bit
-      Process.sleep(100)
+      # Wait a bit (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       status = Telemetry.status()
       assert status.uptime_seconds >= 0
@@ -1006,11 +1256,22 @@ defmodule Prismatic.Mendel.TelemetryTest do
       initial_status = Telemetry.status()
       initial_stored = initial_status.statistics.events_stored
 
-      # Record and flush events
+      # Record and flush events (async pattern)
       :ok = Telemetry.record_metric("test.stored.count", 100)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
+
       send(Telemetry, :flush_metrics)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       final_status = Telemetry.status()
       assert final_status.statistics.events_stored >= initial_stored
@@ -1022,8 +1283,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
         Telemetry.record_metric("test.max.buffer.#{i}", i)
       end)
 
-      # Wait for processing
-      Process.sleep(100)
+      # Wait for processing (async pattern)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       status = Telemetry.status()
       assert status.buffer_size <= status.max_buffer_size
@@ -1054,7 +1319,11 @@ defmodule Prismatic.Mendel.TelemetryTest do
       :ok = Telemetry.record_gauge("status.gauge", 50)
       :ok = Telemetry.record_histogram("status.histogram", 100)
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       status = Telemetry.status()
       assert status.metric_count >= 0
@@ -1076,7 +1345,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       }
 
       :ok = Telemetry.add_alert_rule(rule)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       final_status = Telemetry.status()
       assert final_status.alert_rules >= initial_count
@@ -1144,7 +1418,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       # Record some data
       :ok = Telemetry.increment_counter("hot.swap.counter", 10)
       :ok = Telemetry.record_gauge("hot.swap.gauge", 75.0)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Get state before upgrade
       state_before = :sys.get_state(Telemetry)
@@ -1170,7 +1449,11 @@ defmodule Prismatic.Mendel.TelemetryTest do
       :ok = Telemetry.record_gauge("e2e.cpu.usage", 65.5)
       :ok = Telemetry.record_histogram("e2e.latency.ms", 250)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # 2. Set up monitoring
       alert_rule = %{
@@ -1184,7 +1467,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
       }
 
       :ok = Telemetry.add_alert_rule(alert_rule)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # 3. Create dashboard
       dashboard = %{
@@ -1205,11 +1493,21 @@ defmodule Prismatic.Mendel.TelemetryTest do
       }
 
       :ok = Telemetry.add_dashboard(dashboard)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # 4. Query metrics
       send(Telemetry, :flush_metrics)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       start_time = DateTime.add(DateTime.utc_now(), -60, :second)
       end_time = DateTime.add(DateTime.utc_now(), 60, :second)
@@ -1232,10 +1530,19 @@ defmodule Prismatic.Mendel.TelemetryTest do
         :ok = Telemetry.increment_counter("realtime.events", 1)
         :ok = Telemetry.record_gauge("realtime.memory", 50 + i * 2)
         :ok = Telemetry.record_histogram("realtime.processing_time", 100 + i * 5)
-        Process.sleep(10)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          10 -> :ok
+        end
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Check accumulated metrics
       stats = Telemetry.get_metric_stats()
@@ -1260,11 +1567,21 @@ defmodule Prismatic.Mendel.TelemetryTest do
       }
 
       :ok = Telemetry.add_alert_rule(rule)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # 2. Trigger alert (metric above threshold)
       :ok = Telemetry.record_gauge("lifecycle.metric", 90.0)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # 3. Check active alerts
       alerts_before = Telemetry.get_active_alerts()
@@ -1272,7 +1589,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
 
       # 4. Clear alert (metric below threshold)
       :ok = Telemetry.record_gauge("lifecycle.metric", 70.0)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # 5. Verify alert cleared
       alerts_after = Telemetry.get_active_alerts()
@@ -1280,7 +1602,12 @@ defmodule Prismatic.Mendel.TelemetryTest do
 
       # 6. Remove alert rule
       :ok = Telemetry.remove_alert_rule("lifecycle_alert")
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       status = Telemetry.status()
       assert is_integer(status.alert_rules)
@@ -1298,11 +1625,21 @@ defmodule Prismatic.Mendel.TelemetryTest do
       }
 
       :ok = Telemetry.add_dashboard(dashboard)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # 2. Record initial metrics
       :ok = Telemetry.increment_counter("dynamic.counter", 50)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # 3. Get dashboard (initial)
       {:ok, data1} = Telemetry.get_dashboard_data("dynamic_dashboard")
@@ -1310,11 +1647,21 @@ defmodule Prismatic.Mendel.TelemetryTest do
 
       # 4. Update metrics
       :ok = Telemetry.increment_counter("dynamic.counter", 25)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # 5. Refresh dashboard
       send(Telemetry, :refresh_dashboards)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # 6. Get updated dashboard
       {:ok, data2} = Telemetry.get_dashboard_data("dynamic_dashboard")
@@ -1329,14 +1676,28 @@ defmodule Prismatic.Mendel.TelemetryTest do
       # 1. Record time-series data
       Enum.each(1..10, fn i ->
         :ok = Telemetry.record_histogram("workflow.latency", i * 10)
-        Process.sleep(20)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          20 -> :ok
+        end
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # 2. Flush to storage
       send(Telemetry, :flush_metrics)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # 3. Query recent data
       start_time = DateTime.add(DateTime.utc_now(), -60, :second)

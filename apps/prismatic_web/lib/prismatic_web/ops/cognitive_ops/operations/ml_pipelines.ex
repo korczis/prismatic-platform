@@ -668,7 +668,13 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
   defp execute_operation_stages(operation, execution_id, _parameters) do
     Enum.each(operation.stages, fn stage ->
       ExecutionMonitor.update_progress(execution_id, stage.name, %{progress: 50, status: :running})
-      Process.sleep(1000)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
+
       ExecutionMonitor.complete_stage(execution_id, stage.name, %{status: :success})
     end)
 

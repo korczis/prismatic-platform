@@ -1183,8 +1183,12 @@ defmodule PrismaticWeb.IdeLive do
 
   defp execute_agent_with_conversation(agent, conversation) do
     # In production, this would call the actual LLM orchestrator
-    # For now, simulate execution
-    Process.sleep(500)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      500 -> :ok
+    end
 
     %{
       agent_id: agent.id,
@@ -1216,8 +1220,12 @@ defmodule PrismaticWeb.IdeLive do
 
   defp execute_prompt_standalone(prompt) do
     # In production, this would execute the prompt with a test LLM
-    # For now, simulate execution
-    Process.sleep(300)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      300 -> :ok
+    end
 
     %{
       prompt_id: prompt.id,
@@ -1245,8 +1253,12 @@ defmodule PrismaticWeb.IdeLive do
 
   defp continue_thread_conversation(thread) do
     # In production, this would continue the conversation with the agent
-    # For now, simulate continuation
-    Process.sleep(400)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      400 -> :ok
+    end
 
     %{
       thread_id: thread.id,

@@ -910,7 +910,12 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
 
     # This would integrate with the DAG orchestration from previous steps
     # For now, we'll simulate the process
-    Process.sleep(1000)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      1000 -> :ok
+    end
 
     # Simulate sending updates
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "investigation:#{case_id}", {

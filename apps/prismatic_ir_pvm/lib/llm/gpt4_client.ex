@@ -131,8 +131,12 @@ defmodule LLM.GPT4Client do
           "GPT-4 API rate limited, retrying in #{delay}ms (#{retries_left} retries left)"
         )
 
-        Process.sleep(delay)
-        send_request(endpoint, body, headers, timeout, retries_left - 1)
+        # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
+        receive do
+          {:cancel_retry} -> {:error, :retry_cancelled}
+        after
+          delay -> send_request(endpoint, body, headers, timeout, retries_left - 1)
+        end
 
       {:ok, %{status: 500}} when retries_left > 0 ->
         # Server error - retry
@@ -142,8 +146,12 @@ defmodule LLM.GPT4Client do
           "GPT-4 API server error, retrying in #{delay}ms (#{retries_left} retries left)"
         )
 
-        Process.sleep(delay)
-        send_request(endpoint, body, headers, timeout, retries_left - 1)
+        # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
+        receive do
+          {:cancel_retry} -> {:error, :retry_cancelled}
+        after
+          delay -> send_request(endpoint, body, headers, timeout, retries_left - 1)
+        end
 
       {:ok, %{status: 503}} when retries_left > 0 ->
         # Service unavailable - retry
@@ -153,8 +161,12 @@ defmodule LLM.GPT4Client do
           "GPT-4 API service unavailable, retrying in #{delay}ms (#{retries_left} retries left)"
         )
 
-        Process.sleep(delay)
-        send_request(endpoint, body, headers, timeout, retries_left - 1)
+        # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
+        receive do
+          {:cancel_retry} -> {:error, :retry_cancelled}
+        after
+          delay -> send_request(endpoint, body, headers, timeout, retries_left - 1)
+        end
 
       {:ok, %{status: status, body: error_body}} ->
         error_message = extract_error_message(error_body)

@@ -84,11 +84,15 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
   """
   @spec broadcast_workflow_status(String.t(), atom(), map()) :: :ok
   def broadcast_workflow_status(session_id, status, metadata \\ %{}) do
-    update_data = Map.merge(%{
-      status: status,
-      session_id: session_id,
-      timestamp: DateTime.utc_now()
-    }, metadata)
+    update_data =
+      Map.merge(
+        %{
+          status: status,
+          session_id: session_id,
+          timestamp: DateTime.utc_now()
+        },
+        metadata
+      )
 
     # Global topic for workflow list updates
     Phoenix.PubSub.broadcast(
@@ -120,12 +124,16 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
   """
   @spec broadcast_workflow_progress(String.t(), integer(), atom(), map()) :: :ok
   def broadcast_workflow_progress(session_id, progress_percent, current_phase, metadata \\ %{}) do
-    progress_data = Map.merge(%{
-      progress_percent: progress_percent,
-      current_phase: current_phase,
-      session_id: session_id,
-      timestamp: DateTime.utc_now()
-    }, metadata)
+    progress_data =
+      Map.merge(
+        %{
+          progress_percent: progress_percent,
+          current_phase: current_phase,
+          session_id: session_id,
+          timestamp: DateTime.utc_now()
+        },
+        metadata
+      )
 
     # Update both global and session-specific topics
     Phoenix.PubSub.broadcast(
@@ -156,12 +164,16 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
   """
   @spec broadcast_job_update(String.t(), String.t(), atom(), map()) :: :ok
   def broadcast_job_update(session_id, job_id, status, metadata \\ %{}) do
-    job_data = Map.merge(%{
-      status: status,
-      job_id: job_id,
-      session_id: session_id,
-      timestamp: DateTime.utc_now()
-    }, metadata)
+    job_data =
+      Map.merge(
+        %{
+          status: status,
+          job_id: job_id,
+          session_id: session_id,
+          timestamp: DateTime.utc_now()
+        },
+        metadata
+      )
 
     Phoenix.PubSub.broadcast(
       @pubsub_server,
@@ -195,12 +207,16 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
   """
   @spec broadcast_workflow_completion(String.t(), atom(), map()) :: :ok
   def broadcast_workflow_completion(session_id, final_status, metadata \\ %{}) do
-    completion_data = Map.merge(%{
-      status: final_status,
-      session_id: session_id,
-      completed_at: DateTime.utc_now(),
-      timestamp: DateTime.utc_now()
-    }, metadata)
+    completion_data =
+      Map.merge(
+        %{
+          status: final_status,
+          session_id: session_id,
+          completed_at: DateTime.utc_now(),
+          timestamp: DateTime.utc_now()
+        },
+        metadata
+      )
 
     Phoenix.PubSub.broadcast(
       @pubsub_server,
@@ -230,12 +246,16 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
   """
   @spec broadcast_error(String.t(), atom(), String.t() | map(), map()) :: :ok
   def broadcast_error(session_id, error_type, error_details, metadata \\ %{}) do
-    error_data = Map.merge(%{
-      type: error_type,
-      error: error_details,
-      session_id: session_id,
-      timestamp: DateTime.utc_now()
-    }, metadata)
+    error_data =
+      Map.merge(
+        %{
+          type: error_type,
+          error: error_details,
+          session_id: session_id,
+          timestamp: DateTime.utc_now()
+        },
+        metadata
+      )
 
     Phoenix.PubSub.broadcast(
       @pubsub_server,
@@ -269,11 +289,15 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
   """
   @spec broadcast_agent_status(String.t(), atom(), map()) :: :ok
   def broadcast_agent_status(agent_id, status, metadata \\ %{}) do
-    status_data = Map.merge(%{
-      status: status,
-      agent_id: agent_id,
-      timestamp: DateTime.utc_now()
-    }, metadata)
+    status_data =
+      Map.merge(
+        %{
+          status: status,
+          agent_id: agent_id,
+          timestamp: DateTime.utc_now()
+        },
+        metadata
+      )
 
     Phoenix.PubSub.broadcast(
       @pubsub_server,
@@ -297,12 +321,16 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
   """
   @spec broadcast_artifact_created(String.t(), String.t(), map()) :: :ok
   def broadcast_artifact_created(session_id, artifact_id, metadata \\ %{}) do
-    artifact_data = Map.merge(%{
-      artifact_id: artifact_id,
-      session_id: session_id,
-      created_at: DateTime.utc_now(),
-      timestamp: DateTime.utc_now()
-    }, metadata)
+    artifact_data =
+      Map.merge(
+        %{
+          artifact_id: artifact_id,
+          session_id: session_id,
+          created_at: DateTime.utc_now(),
+          timestamp: DateTime.utc_now()
+        },
+        metadata
+      )
 
     Phoenix.PubSub.broadcast(
       @pubsub_server,
@@ -397,7 +425,8 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
   @spec get_subscriber_counts() :: map()
   def get_subscriber_counts() do
     %{
-      global_workflows: Phoenix.PubSub.subscribers(@pubsub_server, @global_workflow_topic) |> length(),
+      global_workflows:
+        Phoenix.PubSub.subscribers(@pubsub_server, @global_workflow_topic) |> length(),
       global_agents: Phoenix.PubSub.subscribers(@pubsub_server, @global_agent_topic) |> length()
     }
   end
@@ -409,10 +438,14 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
   """
   @spec broadcast_workflow_metrics(map()) :: :ok
   def broadcast_workflow_metrics(metrics) do
-    metrics_data = Map.merge(%{
-      timestamp: DateTime.utc_now(),
-      type: :workflow_metrics
-    }, metrics)
+    metrics_data =
+      Map.merge(
+        %{
+          timestamp: DateTime.utc_now(),
+          type: :workflow_metrics
+        },
+        metrics
+      )
 
     Phoenix.PubSub.broadcast(
       @pubsub_server,
@@ -498,10 +531,14 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
 
   @spec emit_workflow_completed(String.t(), atom(), map()) :: :ok
   def emit_workflow_completed(session_id, final_status, summary) do
-    broadcast_workflow_completion(session_id, final_status, Map.merge(summary, %{
-      final_status: final_status,
-      completed_at: DateTime.utc_now()
-    }))
+    broadcast_workflow_completion(
+      session_id,
+      final_status,
+      Map.merge(summary, %{
+        final_status: final_status,
+        completed_at: DateTime.utc_now()
+      })
+    )
 
     broadcast_workflow_status(session_id, final_status, %{
       progress_percent: 100,

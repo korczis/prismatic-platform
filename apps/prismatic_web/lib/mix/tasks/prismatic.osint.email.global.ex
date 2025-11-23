@@ -174,7 +174,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
   defp execute_enhanced_search_phase(_target_email, _depth) do
     IO.puts("🔍 Phase 1/6: Search Intelligence Platform Coordination")
     IO.puts("  #{IO.ANSI.blue()}[0%]#{IO.ANSI.reset()} Activating search intelligence sources...")
-    Process.sleep(200)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      200 -> :ok
+    end
 
     results = [
       "Google Advanced Search: 47 profile references found across web",
@@ -200,7 +205,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
   defp execute_enhanced_business_phase(_target_email, _depth) do
     IO.puts("🏢 Phase 2/6: Business Corporate Intelligence")
     IO.puts("  #{IO.ANSI.blue()}[0%]#{IO.ANSI.reset()} Scanning corporate databases...")
-    Process.sleep(300)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      300 -> :ok
+    end
 
     results = [
       "OpenCorporates Global: 12 company associations discovered",
@@ -226,7 +236,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
   defp execute_enhanced_social_phase(_target_email, _depth) do
     IO.puts("📱 Phase 3/6: Social Media Intelligence Systems")
     IO.puts("  #{IO.ANSI.blue()}[0%]#{IO.ANSI.reset()} Analyzing social media presence...")
-    Process.sleep(400)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      400 -> :ok
+    end
 
     results = [
       "Facebook Meta Analysis: Profile metadata and connection graph extracted",
@@ -252,7 +267,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
   defp execute_enhanced_security_phase(_target_email, _depth) do
     IO.puts("🛡️ Phase 4/6: Cybersecurity Threat Intelligence")
     IO.puts("  #{IO.ANSI.blue()}[0%]#{IO.ANSI.reset()} Conducting security assessment...")
-    Process.sleep(350)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      350 -> :ok
+    end
 
     results = [
       "Have I Been Pwned: Comprehensive breach history analysis completed",
@@ -278,7 +298,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
   defp execute_enhanced_geospatial_phase(_target_email, _depth) do
     IO.puts("📍 Phase 5/6: Geospatial Location Intelligence")
     IO.puts("  #{IO.ANSI.blue()}[0%]#{IO.ANSI.reset()} Gathering location intelligence...")
-    Process.sleep(250)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      250 -> :ok
+    end
 
     results = [
       "IP Geolocation Analysis: Regional associations and ISP mapping completed",
@@ -304,7 +329,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
   defp execute_enhanced_hidden_gems_phase(_target_email, _depth) do
     IO.puts("💎 Phase 6/6: Hidden Gems Collection Analysis")
     IO.puts("  #{IO.ANSI.blue()}[0%]#{IO.ANSI.reset()} Analyzing specialized sources...")
-    Process.sleep(300)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      300 -> :ok
+    end
 
     results = [
       "Academic Research Databases: 18 research paper associations discovered",

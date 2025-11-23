@@ -735,7 +735,12 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     # Broadcast test progress
     broadcast_provider_update(provider.id, :test_running)
 
-    Process.sleep(test_duration)
+    # ARCHER SUPREME: Async test duration with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      test_duration -> :ok
+    end
 
     # Simulate test result based on provider success rate
     success = :rand.uniform(100) <= provider.success_rate
@@ -928,7 +933,13 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
              }) do
           {:ok, _task} ->
             # Wait for index creation to complete
-            Process.sleep(1000)
+            # ARCHER SUPREME: Async delay with cancellation support
+            receive do
+              {:cancel_operation} -> {:error, :operation_cancelled}
+            after
+              1000 -> :ok
+            end
+
             http_get(client, "/indexes/#{@index_name}")
 
           error ->

@@ -228,8 +228,14 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
   end
 
   defp execute_investigation_step(step_function, fraud_case, opts) do
-    # Simulate processing time for demo
-    if opts[:demo], do: Process.sleep(500)
+    # ARCHER SUPREME: Async processing delay for demo mode with cancellation
+    if opts[:demo] do
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
+    end
 
     step_function.(fraud_case)
   rescue

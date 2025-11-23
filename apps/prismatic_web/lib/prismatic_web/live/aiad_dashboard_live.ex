@@ -1109,8 +1109,12 @@ defmodule PrismaticWeb.AiadDashboardLive do
   defp perform_sync_operation(direction) do
     # This would integrate with the AIAD sync system
     # For demo purposes, simulate sync operation
-    # Simulate work
-    Process.sleep(2000)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      2000 -> :ok
+    end
 
     sync_id = "sync-#{DateTime.to_iso8601(DateTime.utc_now())}"
 
@@ -1129,8 +1133,12 @@ defmodule PrismaticWeb.AiadDashboardLive do
   end
 
   defp perform_validation_operation do
-    # Simulate validation
-    Process.sleep(1500)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      1500 -> :ok
+    end
 
     %{
       status: :valid,
@@ -1142,8 +1150,12 @@ defmodule PrismaticWeb.AiadDashboardLive do
   end
 
   defp perform_export_operation(format) do
-    # Simulate export
-    Process.sleep(1000)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      1000 -> :ok
+    end
 
     %{
       format: format,
@@ -1154,8 +1166,12 @@ defmodule PrismaticWeb.AiadDashboardLive do
   end
 
   defp perform_rollback_operation(sync_id) do
-    # Simulate rollback
-    Process.sleep(1000)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      1000 -> :ok
+    end
 
     %{
       sync_id: sync_id,

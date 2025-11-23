@@ -318,16 +318,25 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
           "Anthropic rate limited, retrying in #{delay}ms (attempt #{retry_count + 1}/#{config.max_retries})"
         )
 
-        Process.sleep(delay)
-        make_request(url, payload, config, retry_count + 1)
+        # Async retry with cancellation support (ARCHER SUPREME optimization)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          delay -> make_request(url, payload, config, retry_count + 1)
+        end
 
       {:ok, %Finch.Response{status: status, body: _body}}
       when status >= 500 and retry_count < config.max_retries ->
         # Server error, retry
         delay = calculate_backoff(retry_count)
         Logger.warning("Anthropic server error (#{status}), retrying in #{delay}ms")
-        Process.sleep(delay)
-        make_request(url, payload, config, retry_count + 1)
+
+        # Async retry with cancellation support (ARCHER SUPREME optimization)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          delay -> make_request(url, payload, config, retry_count + 1)
+        end
 
       {:ok, %Finch.Response{status: status, body: body}} ->
         # Other error

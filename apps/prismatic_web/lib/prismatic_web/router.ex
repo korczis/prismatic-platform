@@ -423,6 +423,9 @@ defmodule PrismaticWeb.Router do
     live "/workflows/monitor", WorkflowMonitorLive, :index
     live "/workflows/:session_id/monitor", WorkflowMonitorLive, :show
 
+    # Canonical Orchestration - Session monitoring for canonical Session→Job→Artifact execution
+    live "/orchestration/:session_id", OrchestrationSessionLive, :show
+
     # Investigation Export - Report downloads in multiple formats
     get "/investigations/export/case/:id", InvestigationExportController, :export_case
     get "/investigations/export/report/:id", InvestigationExportController, :export_report

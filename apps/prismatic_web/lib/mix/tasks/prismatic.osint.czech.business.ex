@@ -290,32 +290,57 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
     progress_bar(0, "Accessing ARES business registry...")
     ares_data = investigate_ares_registry(business)
     update_investigation_progress(report.analysis_id, 15, %{ares_registry: ares_data})
-    Process.sleep(400)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      400 -> :ok
+    end
 
     progress_bar(20, "Checking commercial register...")
     commercial_data = investigate_commercial_register(business, ares_data)
     update_investigation_progress(report.analysis_id, 35, %{commercial_register: commercial_data})
-    Process.sleep(500)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      500 -> :ok
+    end
 
     if opts[:include_financials] do
       progress_bar(40, "Analyzing financial statements...")
       financial_data = investigate_financial_statements(business)
       update_investigation_progress(report.analysis_id, 55, %{financial_analysis: financial_data})
-      Process.sleep(400)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        400 -> :ok
+      end
     end
 
     if opts[:include_directors] do
       progress_bar(60, "Analyzing directors and shareholders...")
       director_data = investigate_directors_shareholders(business)
       update_investigation_progress(report.analysis_id, 70, %{director_analysis: director_data})
-      Process.sleep(300)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
     end
 
     if opts[:include_licenses] do
       progress_bar(75, "Verifying business licenses...")
       license_data = investigate_business_licenses(business)
       update_investigation_progress(report.analysis_id, 85, %{license_verification: license_data})
-      Process.sleep(300)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
     end
 
     if opts[:include_compliance] do
@@ -326,14 +351,24 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
         compliance_assessment: compliance_data
       })
 
-      Process.sleep(200)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
     end
 
     if opts[:include_network] do
       progress_bar(95, "Mapping business network...")
       network_data = investigate_business_network(business)
       update_investigation_progress(report.analysis_id, 98, %{network_mapping: network_data})
-      Process.sleep(200)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
     end
 
     progress_bar(100, "Business investigation complete")

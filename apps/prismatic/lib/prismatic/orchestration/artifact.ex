@@ -40,6 +40,9 @@ defmodule Prismatic.Orchestration.Artifact do
 
   require Logger
 
+  # Required for invariant validation
+  alias Prismatic.Orchestration.{Session, Job}
+
   @enforce_keys [:id, :session_id, :kind, :payload, :timestamp]
   defstruct [
     :id,
@@ -108,11 +111,48 @@ defmodule Prismatic.Orchestration.Artifact do
   Emit a new artifact.
 
   Creates artifact with timestamp and stores in ETS with appropriate indexes.
+
+  ## Invariants Enforced
+
+  - Session MUST exist (validated via Session.load/1)
+  - Job MUST exist if job_id is provided (validated via Job.get/1)
+  - Payload MUST be a map
+  - Tags MUST be a list of strings
+
+  ## Examples
+
+      {:ok, artifact} = Artifact.emit("sess-123", "job-456", :agent_result, %{data: "..."}, ["important"])
+
+  ## Raises
+
+  - `ArgumentError` if session_id is invalid
+  - `ArgumentError` if job_id is invalid
+
   """
   @spec emit(String.t(), String.t() | nil, kind(), map(), [String.t()]) :: {:ok, t()}
   def emit(session_id, job_id, kind, payload, tags \\ [])
       when is_binary(session_id) and (is_binary(job_id) or is_nil(job_id)) and
              is_atom(kind) and is_map(payload) and is_list(tags) do
+    # INVARIANT: Session MUST exist
+    case validate_session_exists(session_id) do
+      :ok ->
+        :ok
+
+      {:error, :session_not_found} ->
+        raise ArgumentError, "Cannot create artifact: session_id '#{session_id}' does not exist"
+    end
+
+    # INVARIANT: Job MUST exist if job_id provided
+    if job_id do
+      case validate_job_exists(job_id) do
+        :ok ->
+          :ok
+
+        {:error, :job_not_found} ->
+          raise ArgumentError, "Cannot create artifact: job_id '#{job_id}' does not exist"
+      end
+    end
+
     artifact_id = generate_artifact_id()
     now = DateTime.utc_now()
 
@@ -336,5 +376,23 @@ defmodule Prismatic.Orchestration.Artifact do
   defp apply_filters(artifacts, [_unknown_filter | rest]) do
     # Ignore unknown filters
     apply_filters(artifacts, rest)
+  end
+
+  # INVARIANT VALIDATION FUNCTIONS
+
+  @spec validate_session_exists(String.t()) :: :ok | {:error, :session_not_found}
+  defp validate_session_exists(session_id) do
+    case Session.load(session_id) do
+      {:ok, _session} -> :ok
+      {:error, :not_found} -> {:error, :session_not_found}
+    end
+  end
+
+  @spec validate_job_exists(String.t()) :: :ok | {:error, :job_not_found}
+  defp validate_job_exists(job_id) do
+    case Job.get(job_id) do
+      {:ok, _job} -> :ok
+      {:error, :not_found} -> {:error, :job_not_found}
+    end
   end
 end

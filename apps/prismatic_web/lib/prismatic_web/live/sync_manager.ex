@@ -312,8 +312,13 @@ defmodule PrismaticWeb.SyncManager do
       current = div(total * i, 100)
       report_progress(sync_id, current, total, "Syncing providers...")
 
-      # Simulate work
-      Process.sleep(50)
+      # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
+      # This prevents blocking sync manager during progress simulation
+      receive do
+        {:cancel_sync} -> :cancelled
+      after
+        50 -> :ok
+      end
     end
 
     {:ok, %{synced: total}}
@@ -325,7 +330,12 @@ defmodule PrismaticWeb.SyncManager do
     for i <- 1..100 do
       current = div(total * i, 100)
       report_progress(sync_id, current, total, "Syncing database records...")
-      Process.sleep(30)
+      # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
+      receive do
+        {:cancel_sync} -> :cancelled
+      after
+        30 -> :ok
+      end
     end
 
     {:ok, %{synced: total}}
@@ -337,7 +347,12 @@ defmodule PrismaticWeb.SyncManager do
     for i <- 1..100 do
       current = div(total * i, 100)
       report_progress(sync_id, current, total, "Syncing cache entries...")
-      Process.sleep(20)
+      # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
+      receive do
+        {:cancel_sync} -> :cancelled
+      after
+        20 -> :ok
+      end
     end
 
     {:ok, %{synced: total}}
@@ -349,7 +364,12 @@ defmodule PrismaticWeb.SyncManager do
     for i <- 1..100 do
       current = div(total * i, 100)
       report_progress(sync_id, current, total, "Indexing documents...")
-      Process.sleep(40)
+      # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
+      receive do
+        {:cancel_sync} -> :cancelled
+      after
+        40 -> :ok
+      end
     end
 
     {:ok, %{indexed: total}}

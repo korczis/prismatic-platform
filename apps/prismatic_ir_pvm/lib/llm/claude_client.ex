@@ -115,8 +115,12 @@ defmodule LLM.ClaudeClient do
         # Rate limited - retry with exponential backoff
         delay = calculate_retry_delay(retries_left)
         Logger.warning("Claude API rate limited, retrying in #{delay}ms (#{retries_left} retries left)")
-        Process.sleep(delay)
-        send_request(endpoint, body, headers, timeout, retries_left - 1)
+        # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
+        receive do
+          {:cancel_retry} -> {:error, :retry_cancelled}
+        after
+          delay -> send_request(endpoint, body, headers, timeout, retries_left - 1)
+        end
 
       {:ok, %{status: 500}} when retries_left > 0 ->
         # Server error - retry
@@ -126,8 +130,12 @@ defmodule LLM.ClaudeClient do
           "Claude API server error, retrying in #{delay}ms (#{retries_left} retries left)"
         )
 
-        Process.sleep(delay)
-        send_request(endpoint, body, headers, timeout, retries_left - 1)
+        # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
+        receive do
+          {:cancel_retry} -> {:error, :retry_cancelled}
+        after
+          delay -> send_request(endpoint, body, headers, timeout, retries_left - 1)
+        end
 
       {:ok, %{status: status, body: error_body}} ->
         error_message = extract_error_message(error_body)

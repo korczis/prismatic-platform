@@ -298,7 +298,12 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
   defp mock_society_execute(rendered_text, opts, _society_info, agent_list) do
     # Mock implementation for testing - replace with actual society integration
     # Simulate multi-agent coordination time
-    Process.sleep(500)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      500 -> :ok
+    end
 
     strategy = Map.get(opts, :strategy, :consensus)
     coordination_mode = Map.get(opts, :coordination_mode, :collaborative)
@@ -405,7 +410,13 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
 
     Enum.each(chunks, fn chunk ->
       # Simulate society coordination delay
-      Process.sleep(400)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        400 -> :ok
+      end
+
       Executor.publish_event(run_id, :chunk, %{content: chunk, stream_ref: stream_ref})
     end)
 

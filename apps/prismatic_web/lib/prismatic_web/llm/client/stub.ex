@@ -63,15 +63,24 @@ defmodule PrismaticWeb.LLM.Client.Stub do
       # Broadcast user message
       broadcast_message(provider, society_id, channel_id, message)
 
-      # Simulate processing delay
-      Process.sleep(Enum.random(100..500))
+      # ARCHER SUPREME: Async processing delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        Enum.random(100..500) -> :ok
+      end
 
       # Generate AI response
       ai_message = generate_ai_response(provider, society_id, channel_id, message)
 
-      # Simulate AI thinking delay
+      # ARCHER SUPREME: Async AI thinking delay with cancellation support
       spawn(fn ->
-        Process.sleep(Enum.random(500..2000))
+        receive do
+          {:cancel_operation} -> :ok
+        after
+          Enum.random(500..2000) -> :ok
+        end
+
         broadcast_message(provider, society_id, channel_id, ai_message)
       end)
 

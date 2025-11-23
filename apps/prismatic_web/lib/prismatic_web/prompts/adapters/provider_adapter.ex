@@ -244,7 +244,12 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
   defp mock_provider_execute(rendered_text, opts, _provider_config) do
     # Mock implementation for testing - replace with actual provider integration
     # Simulate API call latency
-    Process.sleep(100)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      100 -> :ok
+    end
 
     case opts.provider do
       :openai ->
@@ -304,7 +309,13 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
 
     Enum.each(chunks, fn chunk ->
       # Simulate streaming delay
-      Process.sleep(200)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
+
       Executor.publish_event(run_id, :chunk, %{content: chunk, stream_ref: stream_ref})
     end)
 

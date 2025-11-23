@@ -407,8 +407,12 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
           "Ollama server error (#{status}), retrying in #{delay}ms (attempt #{retry_count + 1}/#{config.max_retries})"
         )
 
-        Process.sleep(delay)
-        make_request(url, payload, config, retry_count + 1)
+        # Async retry with cancellation support (ARCHER SUPREME optimization)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          delay -> make_request(url, payload, config, retry_count + 1)
+        end
 
       {:ok, %Finch.Response{status: status, body: body}} ->
         # Other client error - don't retry
@@ -427,8 +431,12 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
           "Ollama request timeout, retrying in #{delay}ms (attempt #{retry_count + 1}/#{config.max_retries})"
         )
 
-        Process.sleep(delay)
-        make_request(url, payload, config, retry_count + 1)
+        # Async retry with cancellation support (ARCHER SUPREME optimization)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          delay -> make_request(url, payload, config, retry_count + 1)
+        end
 
       {:error, %Mint.TransportError{reason: :timeout}} ->
         Behaviour.error_response(:timeout, "Request timed out after #{config.timeout}ms")
@@ -442,8 +450,12 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
           "Cannot connect to Ollama, retrying in #{delay}ms (attempt #{retry_count + 1}/#{config.max_retries})"
         )
 
-        Process.sleep(delay)
-        make_request(url, payload, config, retry_count + 1)
+        # Async retry with cancellation support (ARCHER SUPREME optimization)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          delay -> make_request(url, payload, config, retry_count + 1)
+        end
 
       {:error, %Mint.TransportError{reason: :econnrefused}} ->
         Behaviour.error_response(
@@ -459,8 +471,12 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
           "Network error: #{inspect(reason)}, retrying in #{delay}ms (attempt #{retry_count + 1}/#{config.max_retries})"
         )
 
-        Process.sleep(delay)
-        make_request(url, payload, config, retry_count + 1)
+        # Async retry with cancellation support (ARCHER SUPREME optimization)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          delay -> make_request(url, payload, config, retry_count + 1)
+        end
 
       {:error, reason} ->
         Logger.error("Network error: #{inspect(reason)}")

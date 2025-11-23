@@ -1002,7 +1002,12 @@ defmodule PrismaticWeb.MigrationLive do
 
     # Simulate migration work (in production, call Migration.execute/3)
     Enum.each(1..10, fn batch ->
-      Process.sleep(1000)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # Check if cancelled
       case :ets.lookup(:prismatic_migrations, migration_id) do

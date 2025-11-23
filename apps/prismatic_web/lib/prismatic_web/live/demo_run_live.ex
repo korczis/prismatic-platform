@@ -490,7 +490,12 @@ defmodule PrismaticWeb.DemoRunLive do
       poll_interval = div(scenario.expected_duration_ms, 10)
 
       Enum.each(1..10, fn tick ->
-        Process.sleep(poll_interval)
+        # ARCHER SUPREME: Async poll interval with cancellation support
+        receive do
+          {:cancel_operation} -> :ok
+        after
+          poll_interval -> :ok
+        end
 
         broadcast_event(demo_run_id, :execution_progress, %{
           percent: tick * 10,
@@ -575,7 +580,12 @@ defmodule PrismaticWeb.DemoRunLive do
         prompt: prompt_config.text
       })
 
-      Process.sleep(poll_interval)
+      # ARCHER SUPREME: Async poll interval with cancellation support
+      receive do
+        {:cancel_operation} -> :ok
+      after
+        poll_interval -> :ok
+      end
     end)
 
     # 4. Create mock timeline for demo

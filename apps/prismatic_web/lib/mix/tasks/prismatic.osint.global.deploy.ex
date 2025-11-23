@@ -151,19 +151,39 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
     IO.puts("#{IO.ANSI.cyan()}[#{index}/#{total}] Deploying #{name}...#{IO.ANSI.reset()}")
 
     progress_bar(0, "Initializing global deployment...")
-    Process.sleep(300)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      300 -> :ok
+    end
 
     progress_bar(20, "Establishing worldwide connections...")
     establish_global_connections(key)
-    Process.sleep(400)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      400 -> :ok
+    end
 
     progress_bar(50, "Activating intelligence sources...")
     deploy_coordinator_sources(key, sources, domains)
-    Process.sleep(400)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      400 -> :ok
+    end
 
     progress_bar(80, "Synchronizing coordination protocols...")
     synchronize_global_protocols(key, name)
-    Process.sleep(300)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      300 -> :ok
+    end
 
     progress_bar(100, "#{name} OPERATIONAL")
 
@@ -310,16 +330,36 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
 
     if monitor do
       progress_bar(0, "Discovering hidden intelligence sources...")
-      Process.sleep(500)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       progress_bar(25, "Activating specialized databases...")
-      Process.sleep(400)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        400 -> :ok
+      end
 
       progress_bar(50, "Connecting niche intelligence platforms...")
-      Process.sleep(400)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        400 -> :ok
+      end
 
       progress_bar(75, "Establishing advanced coordination...")
-      Process.sleep(300)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       progress_bar(100, "Hidden Gems Collection OPERATIONAL")
     end

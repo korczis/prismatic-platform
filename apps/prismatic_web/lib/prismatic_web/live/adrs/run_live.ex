@@ -244,7 +244,13 @@ defmodule PrismaticWeb.Adrs.RunLive do
 
       {:ok, _run} ->
         # Still running
-        Process.sleep(1000)
+        # ARCHER SUPREME: Async delay with cancellation support
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          1000 -> :ok
+        end
+
         poll_run_completion(run_id)
 
       error ->

@@ -168,15 +168,30 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
     IO.puts("#{IO.ANSI.cyan()}[#{index}/#{total}] Deploying #{name}...#{IO.ANSI.reset()}")
 
     progress_bar(0, "Initializing deployment...")
-    Process.sleep(300)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      300 -> :ok
+    end
 
     progress_bar(25, "Activating intelligence sources...")
     deploy_coordinator_sources(key, sources, countries)
-    Process.sleep(400)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      400 -> :ok
+    end
 
     progress_bar(75, "Establishing coordination protocols...")
     establish_coordination_protocols(key, name)
-    Process.sleep(300)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      300 -> :ok
+    end
 
     progress_bar(100, "#{name} OPERATIONAL")
 

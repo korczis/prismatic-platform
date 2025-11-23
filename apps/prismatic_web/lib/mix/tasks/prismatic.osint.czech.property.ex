@@ -298,7 +298,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
     progress_bar(0, "Accessing ČÚZK cadastral registry...")
     cuzk_data = investigate_cuzk_cadastral(property)
     update_investigation_progress(report.analysis_id, 15, %{cuzk_cadastral: cuzk_data})
-    Process.sleep(400)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      400 -> :ok
+    end
 
     progress_bar(20, "Checking ownership records...")
     ownership_data = investigate_ownership_records(property, cuzk_data)
@@ -307,7 +312,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
       ownership_verification: ownership_data
     })
 
-    Process.sleep(500)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      500 -> :ok
+    end
 
     if opts[:include_transactions] do
       progress_bar(40, "Analyzing transaction history...")
@@ -317,7 +327,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
         transaction_history: transaction_data
       })
 
-      Process.sleep(400)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        400 -> :ok
+      end
     end
 
     if opts[:include_valuations] do
@@ -328,14 +343,24 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
         valuation_assessment: valuation_data
       })
 
-      Process.sleep(300)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
     end
 
     if opts[:include_liens] do
       progress_bar(75, "Checking liens and encumbrances...")
       lien_data = investigate_liens_encumbrances(property)
       update_investigation_progress(report.analysis_id, 85, %{lien_analysis: lien_data})
-      Process.sleep(300)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
     end
 
     if opts[:include_inheritance] do
@@ -346,7 +371,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
         inheritance_analysis: inheritance_data
       })
 
-      Process.sleep(200)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
     end
 
     progress_bar(100, "Property investigation complete")

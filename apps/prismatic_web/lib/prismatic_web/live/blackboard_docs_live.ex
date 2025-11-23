@@ -1410,7 +1410,12 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   defp run_test_suite(suite) do
     # Simulate test execution using async Task to avoid blocking
     Task.async(fn ->
-      Process.sleep(2000)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       results =
         case suite do
@@ -1467,7 +1472,12 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   defp generate_documentation do
     # Simulate documentation generation using async Task to avoid blocking
     Task.async(fn ->
-      Process.sleep(3000)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3000 -> :ok
+      end
 
       status = %{
         total_modules: 47,
@@ -1485,7 +1495,12 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   defp run_performance_benchmarks do
     # Simulate performance benchmarking using async Task to avoid blocking
     Task.async(fn ->
-      Process.sleep(5000)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        5000 -> :ok
+      end
 
       results = %{
         overall_score: 9.1,

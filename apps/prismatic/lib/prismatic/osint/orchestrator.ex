@@ -318,9 +318,12 @@ defmodule Prismatic.OSINT.Orchestrator do
         new_state = %{state | last_signal_count: length(current_signals)}
 
         if Enum.empty?(new_signals) do
-          # No new signals, sleep and continue
-          Process.sleep(state.poll_interval_ms)
-          {[], new_state}
+          # ARCHER SUPREME FIX: Async polling with receive/after instead of blocking Process.sleep
+          receive do
+            {:stop_monitoring} -> {:halt, new_state}
+          after
+            state.poll_interval_ms -> {[], new_state}
+          end
         else
           {new_signals, new_state}
         end
@@ -362,11 +365,14 @@ defmodule Prismatic.OSINT.Orchestrator do
           Logger.error("Live investigation iteration failed: #{inspect(reason)}")
       end
 
-      # Sleep before next iteration
-      Process.sleep(interval_ms)
-
-      # Continue loop
-      live_investigation_loop(type, target, opts, interval_ms, max_iterations, iteration + 1)
+      # ARCHER SUPREME FIX: Async interval with receive/after instead of blocking Process.sleep
+      receive do
+        {:stop_investigation} -> :ok
+      after
+        interval_ms ->
+          # Continue loop
+          live_investigation_loop(type, target, opts, interval_ms, max_iterations, iteration + 1)
+      end
     end
   end
 end

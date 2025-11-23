@@ -306,7 +306,12 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
   defp mock_agent_execute(rendered_text, opts, agent_info) do
     # Mock implementation for testing - replace with actual agent integration
     # Simulate agent processing time
-    Process.sleep(200)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      200 -> :ok
+    end
 
     case agent_info.type do
       :reasoning ->
@@ -391,7 +396,13 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
 
     Enum.each(chunks, fn chunk ->
       # Simulate agent processing delay
-      Process.sleep(300)
+      # ARCHER SUPREME: Async delay with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
+
       Executor.publish_event(run_id, :chunk, %{content: chunk, stream_ref: stream_ref})
     end)
 

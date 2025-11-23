@@ -202,6 +202,11 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
 
   Marks workflow as paused to prevent new job starts.
 
+  ## Implementation Status
+
+  Not yet implemented. Planned for Wave 3 - Advanced Features.
+  Requires state persistence and job interrupt handling.
+
   ## Example
 
       :ok = Executor.pause_workflow("sess-abc123")
@@ -209,8 +214,7 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
   """
   @spec pause_workflow(String.t()) :: :ok | {:error, term()}
   def pause_workflow(session_id) when is_binary(session_id) do
-    Logger.info("Pausing workflow session: #{session_id}")
-    # TODO: Implement pause logic (Wave 3 - Advanced Features)
+    Logger.warning("pause_workflow/1 not implemented (Wave 3): session_id=#{session_id}")
     {:error, :not_implemented}
   end
 
@@ -219,6 +223,11 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
 
   Resumes workflow from paused state.
 
+  ## Implementation Status
+
+  Not yet implemented. Planned for Wave 3 - Advanced Features.
+  Requires state persistence and job resume handling.
+
   ## Example
 
       :ok = Executor.resume_workflow("sess-abc123")
@@ -226,8 +235,7 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
   """
   @spec resume_workflow(String.t()) :: :ok | {:error, term()}
   def resume_workflow(session_id) when is_binary(session_id) do
-    Logger.info("Resuming workflow session: #{session_id}")
-    # TODO: Implement resume logic (Wave 3 - Advanced Features)
+    Logger.warning("resume_workflow/1 not implemented (Wave 3): session_id=#{session_id}")
     {:error, :not_implemented}
   end
 

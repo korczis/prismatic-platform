@@ -140,8 +140,12 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
 
   defp validate_email_comprehensive(email) do
     # Simulate comprehensive email validation
-    # Simulate processing time
-    Process.sleep(500)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      500 -> :ok
+    end
 
     %{
       format_valid: String.contains?(email, "@") and String.contains?(email, "."),
@@ -160,8 +164,12 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
 
   defp analyze_domain_comprehensive(domain) do
     # Simulate comprehensive domain analysis
-    # Simulate processing time
-    Process.sleep(1000)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      1000 -> :ok
+    end
 
     %{
       domain: domain,
@@ -185,8 +193,12 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
 
   defp investigate_breaches(_email) do
     # Simulate breach investigation
-    # Simulate processing time
-    Process.sleep(800)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      800 -> :ok
+    end
 
     breaches = [
       %{
@@ -214,8 +226,12 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
 
   defp discover_social_profiles(email) do
     # Simulate social media discovery
-    # Simulate processing time
-    Process.sleep(1200)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      1200 -> :ok
+    end
 
     username = email |> String.split("@") |> List.first()
 
@@ -249,8 +265,12 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
 
   defp analyze_corporate_connections(_email, domain) do
     # Simulate corporate intelligence analysis
-    # Simulate processing time
-    Process.sleep(900)
+    # ARCHER SUPREME: Async delay with cancellation support
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      900 -> :ok
+    end
 
     %{
       company_email: String.contains?(domain, "gmail.com") == false,

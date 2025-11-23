@@ -280,13 +280,22 @@ defmodule Prismatic.Mycelium.DirectChannel do
     Kernel.send(target_pid, {:confirmed_delivery, ref, message})
 
     receive do
-      {:delivery_confirmed, ^ref} -> {:ok, {:ok, :delivered}}
+      {:delivery_confirmed, ^ref} ->
+        {:ok, {:ok, :delivered}}
+
+      {:cancel_delivery} ->
+        {:error, :delivery_cancelled}
     after
       timeout ->
-        # Retry with exponential backoff
+        # ARCHER SUPREME FIX: Async retry with exponential backoff using receive/after
         backoff = (@default_retry_attempts - attempts_left + 1) * 100
-        Process.sleep(backoff)
-        deliver_with_confirmation(target_pid, message, ref, attempts_left - 1, timeout)
+
+        receive do
+          {:cancel_retry} -> {:error, :retry_cancelled}
+        after
+          backoff ->
+            deliver_with_confirmation(target_pid, message, ref, attempts_left - 1, timeout)
+        end
     end
   end
 
