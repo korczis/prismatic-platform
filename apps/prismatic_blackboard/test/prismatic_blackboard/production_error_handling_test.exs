@@ -101,7 +101,11 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
 
       # Wait for recovery time to pass
       # Slightly longer than recovery_time_ms
-      :timer.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       # Should transition to half-open
       assert GenServer.call(pid, :check_state) == :half_open
@@ -115,7 +119,13 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       # Force to half-open state
       GenServer.call(pid, {:record_failure})
       GenServer.call(pid, {:record_failure})
-      :timer.sleep(150)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
+
       assert GenServer.call(pid, :check_state) == :half_open
 
       # Record success - should close circuit
@@ -131,7 +141,13 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       # Force to half-open state
       GenServer.call(pid, {:record_failure})
       GenServer.call(pid, {:record_failure})
-      :timer.sleep(150)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
+
       assert GenServer.call(pid, :check_state) == :half_open
 
       # Record failure - should open circuit again
@@ -176,7 +192,12 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       assert GenServer.call(pid, :check_state) == :open
 
       # Check again after short time - should still be open
-      :timer.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
+
       assert GenServer.call(pid, :check_state) == :open
 
       GenServer.stop(pid)
@@ -202,7 +223,12 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       # Force to half-open state
       GenServer.call(pid, {:record_failure})
       GenServer.call(pid, {:record_failure})
-      :timer.sleep(150)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       result =
         ErrorHandling.call_with_circuit_breaker(pid, fn ->
@@ -252,7 +278,12 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
           pid,
           fn ->
             # Sleep longer than timeout
-            :timer.sleep(300)
+            receive do
+              {:cancel_operation} -> {:error, :operation_cancelled}
+            after
+              300 -> :ok
+            end
+
             "should timeout"
           end,
           timeout: 100
@@ -305,7 +336,12 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
         ErrorHandling.call_with_circuit_breaker(
           pid,
           fn ->
-            :timer.sleep(300)
+            receive do
+              {:cancel_operation} -> {:error, :operation_cancelled}
+            after
+              300 -> :ok
+            end
+
             "completed"
           end,
           timeout: 600
@@ -874,7 +910,12 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       GenServer.call(pid, {:record_failure})
 
       # Wait for half-open transition
-      :timer.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
+
       # Trigger half-open
       GenServer.call(pid, :check_state)
 

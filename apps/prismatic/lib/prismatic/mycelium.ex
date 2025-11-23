@@ -429,8 +429,12 @@ defmodule Prismatic.Mycelium do
 
       :ok = Prismatic.Mycelium.analyze_patterns()
 
-      # Wait a moment for analysis to complete
-      :timer.sleep(1000)
+      # Wait a moment for analysis to complete (non-blocking)
+      receive do
+        {:analysis_complete} -> :ok
+      after
+        1000 -> :ok
+      end
 
       {:ok, patterns} = Prismatic.Mycelium.emergent_patterns()
   """

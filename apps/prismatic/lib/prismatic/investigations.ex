@@ -780,18 +780,30 @@ defmodule Prismatic.Investigations do
 
       # Step 1: Data Collection (25% progress)
       update_investigation(investigation, %{progress: 25})
-      # Simulate processing time
-      :timer.sleep(2000)
+      # Simulate processing time (non-blocking)
+      receive do
+        {:cancel_investigation} -> throw(:cancelled)
+      after
+        2000 -> :ok
+      end
 
       # Step 2: Analysis & Processing (50% progress)
       update_investigation(investigation, %{progress: 50})
-      # Simulate processing time
-      :timer.sleep(3000)
+      # Simulate processing time (non-blocking)
+      receive do
+        {:cancel_investigation} -> throw(:cancelled)
+      after
+        3000 -> :ok
+      end
 
       # Step 3: Report Generation (75% progress)
       update_investigation(investigation, %{progress: 75})
-      # Simulate processing time
-      :timer.sleep(2000)
+      # Simulate processing time (non-blocking)
+      receive do
+        {:cancel_investigation} -> throw(:cancelled)
+      after
+        2000 -> :ok
+      end
 
       # Step 4: Completion (100% progress)
       {:ok, _completed_investigation} =

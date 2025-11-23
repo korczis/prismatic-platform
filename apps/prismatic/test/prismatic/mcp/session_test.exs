@@ -147,7 +147,12 @@ defmodule Prismatic.MCP.SessionTest do
       {:ok, session_id} = Session.create("test-client")
 
       {:ok, before} = Session.get(session_id)
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       Session.update_context(session_id, %{test: true})
 
@@ -162,7 +167,11 @@ defmodule Prismatic.MCP.SessionTest do
 
       Session.add_execution(session_id, "exec_123", "system.health", {:ok, %{status: "healthy"}})
       # Give time for cast to process
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, session} = Session.get(session_id)
       assert length(session.executions) == 1
@@ -182,7 +191,11 @@ defmodule Prismatic.MCP.SessionTest do
       Session.add_execution(session_id, "exec_2", "tool_2", {:ok, 2})
       Session.add_execution(session_id, "exec_3", "tool_3", {:ok, 3})
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, session} = Session.get(session_id)
       assert length(session.executions) == 3
@@ -201,7 +214,11 @@ defmodule Prismatic.MCP.SessionTest do
         Session.add_execution(session_id, "exec_#{n}", "tool", {:ok, n})
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, session} = Session.get(session_id)
       assert length(session.executions) == 100
@@ -219,7 +236,12 @@ defmodule Prismatic.MCP.SessionTest do
       {:ok, session_id} = Session.create("test-client")
 
       Session.add_execution(session_id, "exec_err", "failing_tool", {:error, :timeout})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, session} = Session.get(session_id)
       [execution] = session.executions
@@ -232,10 +254,20 @@ defmodule Prismatic.MCP.SessionTest do
       {:ok, session_id} = Session.create("test-client")
 
       {:ok, before} = Session.get(session_id)
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       Session.touch(session_id)
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       {:ok, after_touch} = Session.get(session_id)
       assert DateTime.compare(after_touch.last_activity, before.last_activity) == :gt
@@ -341,7 +373,13 @@ defmodule Prismatic.MCP.SessionTest do
 
       # Add executions
       Session.add_execution(session_id, "exec_1", "tool_1", {:ok, "result"})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
+
       {:ok, session} = Session.get(session_id)
       assert session.execution_count == 1
 

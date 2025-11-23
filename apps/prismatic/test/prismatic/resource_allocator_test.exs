@@ -82,7 +82,11 @@ defmodule Prismatic.ResourceAllocatorTest do
       ResourceAllocator.scale(:email_agents, target_capacity: 15)
 
       # Wait for state update
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       assert {:error, :not_found} = ResourceAllocator.get_capacity(:email_agents)
 
@@ -145,7 +149,11 @@ defmodule Prismatic.ResourceAllocatorTest do
       initial_count = initial_status.scaling_count
 
       # Wait for auto-scaling to run (1 second interval)
-      Process.sleep(1500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1500 -> :ok
+      end
 
       {:ok, updated_status} = ResourceAllocator.get_status()
 
@@ -158,7 +166,11 @@ defmodule Prismatic.ResourceAllocatorTest do
       initial_time = initial_status.last_scaling
 
       # Wait for auto-scaling
-      Process.sleep(1500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1500 -> :ok
+      end
 
       {:ok, updated_status} = ResourceAllocator.get_status()
 
@@ -173,7 +185,11 @@ defmodule Prismatic.ResourceAllocatorTest do
       {:ok, initial_status} = ResourceAllocator.get_status()
       initial_capacity = initial_status.current_capacity
 
-      Process.sleep(1500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1500 -> :ok
+      end
 
       {:ok, updated_status} = ResourceAllocator.get_status()
 
@@ -258,7 +274,12 @@ defmodule Prismatic.ResourceAllocatorTest do
 
       # Trigger auto-scaling
       send(Process.whereis(ResourceAllocator), :auto_scale)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = ResourceAllocator.get_status()
 
@@ -338,7 +359,11 @@ defmodule Prismatic.ResourceAllocatorTest do
       send(Process.whereis(ResourceAllocator), :auto_scale)
 
       # Should not crash, just log warning
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = ResourceAllocator.get_status()
       assert is_map(status)
@@ -368,7 +393,12 @@ defmodule Prismatic.ResourceAllocatorTest do
       Repo.insert_all(ResourceMetric, Enum.map(metrics, &Map.from_struct/1))
 
       send(Process.whereis(ResourceAllocator), :auto_scale)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = ResourceAllocator.get_status()
 

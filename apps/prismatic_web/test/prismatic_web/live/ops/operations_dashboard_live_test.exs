@@ -385,7 +385,12 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLiveTest do
       send(view.pid, {:system_health_updated, health_data})
 
       # Should handle update without crashing
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
+
       assert Process.alive?(view.pid)
 
       if Process.alive?(view.pid) do
@@ -407,7 +412,12 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLiveTest do
       send(view.pid, {:incident_created, incident})
 
       # Should handle update
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
+
       assert Process.alive?(view.pid)
     end
 
@@ -422,7 +432,12 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLiveTest do
       send(view.pid, {:metrics_updated, metrics})
 
       # Should handle update
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
+
       assert Process.alive?(view.pid)
     end
 
@@ -437,7 +452,12 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLiveTest do
       send(view.pid, {:queue_updated, queue})
 
       # Should handle update
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
+
       assert Process.alive?(view.pid)
     end
 
@@ -454,7 +474,12 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLiveTest do
       send(view.pid, {:resources_updated, resources})
 
       # Should handle update
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
+
       assert Process.alive?(view.pid)
     end
 
@@ -471,7 +496,12 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLiveTest do
       send(view.pid, {:audit_event, event})
 
       # Should handle update
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
+
       assert Process.alive?(view.pid)
     end
 
@@ -482,7 +512,12 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLiveTest do
       send(view.pid, :refresh_dashboard)
 
       # Should handle gracefully
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
+
       assert Process.alive?(view.pid)
     end
   end
@@ -618,7 +653,11 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLiveTest do
         send(view.pid, {:metrics_updated, [%{id: "metric_#{i}", value: i}]})
       end)
 
-      :timer.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Should handle gracefully
       assert Process.alive?(view.pid)

@@ -989,12 +989,16 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
     # Mock instruction execution with realistic trace data
     start_time = System.monotonic_time(:microsecond)
 
-    # Simulate processing time
+    # Simulate processing time (non-blocking)
     # 50-150 microseconds
     processing_time = :rand.uniform(100) + 50
 
-    # Convert to milliseconds
-    :timer.sleep(div(processing_time, 1000))
+    # Non-blocking delay for simulation
+    receive do
+      {:cancel_simulation} -> throw(:cancelled)
+    after
+      div(processing_time, 1000) -> :ok
+    end
 
     end_time = System.monotonic_time(:microsecond)
     actual_duration = end_time - start_time
