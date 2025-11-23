@@ -38,6 +38,64 @@ defmodule PVM.ExecutorEnhanced do
       :ok = PVM.Tracer.verify_determinism(trace, replay_trace)
   """
 
+  # Suppress warnings for instruction handlers called via dispatch table
+  @compile {:nowarn_unused_function,
+            [
+              # Core instructions (11)
+              execute_read_data: 3,
+              execute_transform: 3,
+              execute_aggregate: 3,
+              execute_write_data: 3,
+              execute_write_output: 3,
+              execute_branch: 3,
+              execute_call_tool: 3,
+              execute_parallel_begin: 3,
+              execute_parallel_end: 3,
+              execute_log: 3,
+              execute_assert: 3,
+              # Category A - IO/Crawling (12)
+              execute_http_fetch: 3,
+              execute_browser_script: 3,
+              execute_pagination: 3,
+              execute_rate_limit: 3,
+              execute_proxy_rotate: 3,
+              execute_session_manage: 3,
+              execute_download_file: 3,
+              execute_upload_data: 3,
+              execute_websocket_connect: 3,
+              execute_api_auth: 3,
+              execute_retry_logic: 3,
+              execute_timeout_handle: 3,
+              # Category B - Extraction/Parsing (10)
+              execute_parse_html: 3,
+              execute_extract_pattern: 3,
+              execute_normalize_entity: 3,
+              execute_json_transform: 3,
+              execute_csv_parse: 3,
+              execute_xml_extract: 3,
+              execute_pdf_extract: 3,
+              execute_image_ocr: 3,
+              execute_validate_format: 3,
+              execute_schema_validate: 3,
+              # Category C - Session Context (16)
+              execute_session_start: 3,
+              execute_session_end: 3,
+              execute_file_create: 3,
+              execute_file_modify: 3,
+              execute_file_delete: 3,
+              execute_ticket_create: 3,
+              execute_ticket_complete: 3,
+              execute_ticket_update: 3,
+              execute_quality_check: 3,
+              execute_test_run: 3,
+              execute_benchmark: 3,
+              execute_git_commit: 3,
+              execute_git_push: 3,
+              execute_record_decision: 3,
+              execute_squad_deploy: 3,
+              execute_squad_aggregate: 3
+            ]}
+
   alias PVM.{Program, Instruction, Runtime, FaultModel, Tracer}
 
   require Logger
@@ -743,9 +801,11 @@ defmodule PVM.ExecutorEnhanced do
       created_at: DateTime.utc_now()
     }
 
-    if instruction.outputs != [] do
+    runtime = if instruction.outputs != [] do
       output_register = hd(instruction.outputs)
-      runtime = Runtime.set_register(runtime, output_register, result)
+      Runtime.set_register(runtime, output_register, result)
+    else
+      runtime
     end
 
     {:ok, runtime}
@@ -759,9 +819,11 @@ defmodule PVM.ExecutorEnhanced do
       modified_at: DateTime.utc_now()
     }
 
-    if instruction.outputs != [] do
+    runtime = if instruction.outputs != [] do
       output_register = hd(instruction.outputs)
-      runtime = Runtime.set_register(runtime, output_register, result)
+      Runtime.set_register(runtime, output_register, result)
+    else
+      runtime
     end
 
     {:ok, runtime}
@@ -775,9 +837,11 @@ defmodule PVM.ExecutorEnhanced do
       deleted_at: DateTime.utc_now()
     }
 
-    if instruction.outputs != [] do
+    runtime = if instruction.outputs != [] do
       output_register = hd(instruction.outputs)
-      runtime = Runtime.set_register(runtime, output_register, result)
+      Runtime.set_register(runtime, output_register, result)
+    else
+      runtime
     end
 
     {:ok, runtime}
@@ -791,9 +855,11 @@ defmodule PVM.ExecutorEnhanced do
       created_at: DateTime.utc_now()
     }
 
-    if instruction.outputs != [] do
+    runtime = if instruction.outputs != [] do
       output_register = hd(instruction.outputs)
-      runtime = Runtime.set_register(runtime, output_register, result)
+      Runtime.set_register(runtime, output_register, result)
+    else
+      runtime
     end
 
     {:ok, runtime}
@@ -818,9 +884,11 @@ defmodule PVM.ExecutorEnhanced do
       checked_at: DateTime.utc_now()
     }
 
-    if instruction.outputs != [] do
+    runtime = if instruction.outputs != [] do
       output_register = hd(instruction.outputs)
-      runtime = Runtime.set_register(runtime, output_register, result)
+      Runtime.set_register(runtime, output_register, result)
+    else
+      runtime
     end
 
     {:ok, runtime}
@@ -836,9 +904,11 @@ defmodule PVM.ExecutorEnhanced do
       run_at: DateTime.utc_now()
     }
 
-    if instruction.outputs != [] do
+    runtime = if instruction.outputs != [] do
       output_register = hd(instruction.outputs)
-      runtime = Runtime.set_register(runtime, output_register, result)
+      Runtime.set_register(runtime, output_register, result)
+    else
+      runtime
     end
 
     {:ok, runtime}
@@ -853,9 +923,11 @@ defmodule PVM.ExecutorEnhanced do
       run_at: DateTime.utc_now()
     }
 
-    if instruction.outputs != [] do
+    runtime = if instruction.outputs != [] do
       output_register = hd(instruction.outputs)
-      runtime = Runtime.set_register(runtime, output_register, result)
+      Runtime.set_register(runtime, output_register, result)
+    else
+      runtime
     end
 
     {:ok, runtime}
@@ -870,9 +942,11 @@ defmodule PVM.ExecutorEnhanced do
       committed_at: DateTime.utc_now()
     }
 
-    if instruction.outputs != [] do
+    runtime = if instruction.outputs != [] do
       output_register = hd(instruction.outputs)
-      runtime = Runtime.set_register(runtime, output_register, result)
+      Runtime.set_register(runtime, output_register, result)
+    else
+      runtime
     end
 
     {:ok, runtime}
@@ -886,9 +960,11 @@ defmodule PVM.ExecutorEnhanced do
       pushed_at: DateTime.utc_now()
     }
 
-    if instruction.outputs != [] do
+    runtime = if instruction.outputs != [] do
       output_register = hd(instruction.outputs)
-      runtime = Runtime.set_register(runtime, output_register, result)
+      Runtime.set_register(runtime, output_register, result)
+    else
+      runtime
     end
 
     {:ok, runtime}
@@ -907,9 +983,11 @@ defmodule PVM.ExecutorEnhanced do
       deployed_at: DateTime.utc_now()
     }
 
-    if instruction.outputs != [] do
+    runtime = if instruction.outputs != [] do
       output_register = hd(instruction.outputs)
-      runtime = Runtime.set_register(runtime, output_register, result)
+      Runtime.set_register(runtime, output_register, result)
+    else
+      runtime
     end
 
     {:ok, runtime}
@@ -924,9 +1002,11 @@ defmodule PVM.ExecutorEnhanced do
       results: []
     }
 
-    if instruction.outputs != [] do
+    runtime = if instruction.outputs != [] do
       output_register = hd(instruction.outputs)
-      runtime = Runtime.set_register(runtime, output_register, result)
+      Runtime.set_register(runtime, output_register, result)
+    else
+      runtime
     end
 
     {:ok, runtime}

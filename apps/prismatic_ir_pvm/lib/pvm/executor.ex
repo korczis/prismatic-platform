@@ -36,6 +36,23 @@ defmodule PVM.Executor do
       # - audit trail
   """
 
+  # Suppress warnings for instruction handlers called via case dispatch
+  @compile {:nowarn_unused_function,
+            [
+              execute_read_data: 3,
+              execute_transform: 3,
+              execute_aggregate: 3,
+              execute_write_data: 3,
+              execute_write_output: 3,
+              execute_branch: 3,
+              execute_call_tool: 3,
+              execute_mcp_call: 3,
+              execute_parallel_begin: 3,
+              execute_parallel_end: 3,
+              execute_log: 3,
+              execute_assert: 3
+            ]}
+
   alias PVM.{Program, Instruction, Runtime}
 
   require Logger

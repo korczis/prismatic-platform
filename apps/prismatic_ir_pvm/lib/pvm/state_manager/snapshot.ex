@@ -212,7 +212,7 @@ defmodule PVM.StateManager.Snapshot do
     |> Base.encode64()
   end
 
-  defp validate_structure(%__MODULE__{id: id, execution_id: exec_id, timestamp: %DateTime{} = timestamp})
+  defp validate_structure(%__MODULE__{id: id, execution_id: exec_id, timestamp: %DateTime{} = _timestamp})
        when is_binary(id) and is_binary(exec_id) do
     :ok
   end

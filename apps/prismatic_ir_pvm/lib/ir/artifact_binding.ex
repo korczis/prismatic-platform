@@ -264,7 +264,7 @@ defmodule IR.ArtifactBinding do
   - `{:error, [String.t()]}` - List of type mismatches
   """
   @spec check_type_compatibility(binding(), Case.t()) :: :ok | {:error, [String.t()]}
-  def check_type_compatibility(%{input_bindings: input_bindings} = binding, %Case{} = ir_case) do
+  def check_type_compatibility(%{input_bindings: input_bindings} = _binding, %Case{} = ir_case) do
     # Build map of node outputs for type lookup
     output_types = build_output_type_map(ir_case)
 

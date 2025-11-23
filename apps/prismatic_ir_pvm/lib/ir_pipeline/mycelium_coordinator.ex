@@ -97,9 +97,6 @@ defmodule IRPipeline.MyceliumCoordinator do
         # Store context in ETS for later retrieval
         store_investigation_context(coordination_id, investigation_context)
 
-        # TODO(MYCELIUM-INTEGRATION): Implement MCPBridge notification
-        # notify_mcp_investigation_start(coordination_id, hir)
-
         Logger.info("Mycelium coordination initialized (stubbed): #{coordination_id}")
         {:ok, coordination_id}
 
@@ -140,25 +137,15 @@ defmodule IRPipeline.MyceliumCoordinator do
       Enum.reduce(agent_requirements, %{}, fn req, acc ->
         # TODO(MYCELIUM-INTEGRATION): Implement AgentSociety.claim_agent
         # For now, return stub data - in future this will call AgentSociety.claim_agent(req)
-        result = {:ok, %{agent_id: "stub_agent_#{req.operation_id}", agent_data: %{}}}
+        # Note: Stub always returns {:ok, ...}, error cases will be handled in production
+        {:ok, agent_data} = {:ok, %{agent_id: "stub_agent_#{req.operation_id}", agent_data: %{}}}
 
-        case result do
-          {:ok, agent_data} ->
-            Logger.debug("Allocated agent #{agent_data.agent_id} for operation #{req.operation_id}")
+        Logger.debug("Allocated agent #{agent_data.agent_id} for operation #{req.operation_id}")
 
-            # Emit agent_required signal
-            emit_agent_required_signal(coordination_id, req, agent_data)
+        # Emit agent_required signal
+        emit_agent_required_signal(coordination_id, req, agent_data)
 
-            Map.put(acc, req.operation_id, agent_data)
-
-          {:error, :no_available_agent} ->
-            Logger.warning("No agent available for operation #{req.operation_id}, will retry")
-            acc
-
-          {:error, reason} ->
-            Logger.error("Agent allocation failed for #{req.operation_id}: #{inspect(reason)}")
-            acc
-        end
+        Map.put(acc, req.operation_id, agent_data)
       end)
 
     if map_size(allocations) > 0 do
@@ -327,20 +314,6 @@ defmodule IRPipeline.MyceliumCoordinator do
   defp release_investigation_agents(_coordination_id) do
     # Release all agents claimed by this coordination_id
     # AgentSociety.release_all_for_investigation(coordination_id)
-  end
-
-  defp notify_mcp_investigation_start(coordination_id, hir) do
-    _topic = "investigation.started"
-
-    _message = %{
-      coordination_id: coordination_id,
-      hir_id: hir.id,
-      goal: hir.goal,
-      strategy: hir.strategy,
-      timestamp: DateTime.utc_now()
-    }
-
-    # MCPBridge.publish(topic, message)
   end
 
   defp notify_mcp_investigation_complete(coordination_id, results) do

@@ -43,6 +43,7 @@ defmodule PrismaticAgents.MixProject do
     [
       {:prismatic_core, in_umbrella: true},
       {:prismatic_mcp, in_umbrella: true},
+      {:prismatic_logic_prolog, in_umbrella: true},
       # {:prismatic, in_umbrella: true},  # Circular dependency - events handled via PubSub directly
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.0"},

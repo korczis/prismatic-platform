@@ -55,7 +55,7 @@ defmodule PVM.Blackboard do
 
   @blackboard_namespace "pvm:execution"
   @default_ttl 3600
-  @progress_update_interval 1000
+  # @progress_update_interval 1000  # Reserved for future progress tracking feature
 
   # ============================================================================
   # Public API - Execution Management
@@ -467,6 +467,7 @@ defmodule PVM.Blackboard do
     ttl = Keyword.get(opts, :ttl, @default_ttl)
 
     # Use MCP blackboard_create or blackboard_update
+    # Note: MCP stub currently returns {:ok, result} or {:error, :stub_not_configured}
     case MCPClient.call_tool("mcp__prismatic_mcp__blackboard_create", %{
            key: key,
            value: Jason.encode!(value),
@@ -475,13 +476,6 @@ defmodule PVM.Blackboard do
       {:ok, result} ->
         {:ok, result}
 
-      {:error, :key_exists} ->
-        # Update existing key
-        MCPClient.call_tool("mcp__prismatic_mcp__blackboard_update", %{
-          key: key,
-          value: Jason.encode!(value)
-        })
-
       {:error, reason} ->
         Logger.error("[PVM.Blackboard] Write failed: #{inspect(reason)}")
         {:error, reason}
@@ -489,11 +483,13 @@ defmodule PVM.Blackboard do
   end
 
   defp read_from_blackboard(key) do
+    # Note: MCP stub currently returns {:ok, %{result: "stub"}} or {:error, :stub_not_configured}
     case MCPClient.call_tool("mcp__prismatic_mcp__blackboard_read", %{key: key}) do
       {:ok, %{"value" => value_json}} ->
         {:ok, Jason.decode!(value_json, keys: :atoms)}
 
-      {:error, :not_found} ->
+      {:ok, %{result: "stub"}} ->
+        # Stub response - treat as not found for testing
         {:error, :not_found}
 
       {:error, reason} ->

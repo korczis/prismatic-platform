@@ -419,6 +419,10 @@ defmodule PrismaticWeb.Router do
     live "/investigations/runs/:id", RunProgressLive, :show
     live "/investigations/reports/:id", Investigation.ReportDetailLive, :show
 
+    # Workflow Orchestration - Real-time workflow monitoring and control
+    live "/workflows/monitor", WorkflowMonitorLive, :index
+    live "/workflows/:session_id/monitor", WorkflowMonitorLive, :show
+
     # Investigation Export - Report downloads in multiple formats
     get "/investigations/export/case/:id", InvestigationExportController, :export_case
     get "/investigations/export/report/:id", InvestigationExportController, :export_report

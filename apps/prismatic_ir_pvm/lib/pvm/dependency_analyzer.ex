@@ -52,35 +52,23 @@ defmodule PVM.DependencyAnalyzer do
     max_parallelism: non_neg_integer()
   }
 
-  @doc """
-  Analyzes instruction dependencies and builds execution DAG.
-
-  ## Parameters
-
-  - `instructions` - List of PVM instructions to analyze
-  - `opts` - Analysis options
-
-  ## Options
-
-  - `:strict_ordering` - Enforce strict sequential ordering (default: false)
-  - `:resource_tracking` - Track resource dependencies (default: true)
-  - `:memory_aliasing` - Consider memory aliasing effects (default: true)
-
-  ## Returns
-
-  `{:ok, execution_dag}` or `{:error, reason}`
-
-  ## Examples
-
-      instructions = [
-        %{op: :load, register: :r1, value: 42},
-        %{op: :load, register: :r2, value: 24},
-        %{op: :add, inputs: [:r1, :r2], output: :r3}
-      ]
-
-      {:ok, dag} = PVM.DependencyAnalyzer.analyze(instructions)
-
-  """
+  # Analyzes instruction dependencies and builds execution DAG.
+  # ## Parameters
+  # - `instructions` - List of PVM instructions to analyze
+  # - `opts` - Analysis options
+  # ## Options
+  # - `:strict_ordering` - Enforce strict sequential ordering (default: false)
+  # - `:resource_tracking` - Track resource dependencies (default: true)
+  # - `:memory_aliasing` - Consider memory aliasing effects (default: true)
+  # ## Returns
+  # `{:ok, execution_dag}` or `{:error, reason}`
+  # ## Examples
+  # instructions = [
+  # %{op: :load, register: :r1, value: 42},
+  # %{op: :load, register: :r2, value: 24},
+  # %{op: :add, inputs: [:r1, :r2], output: :r3}
+  # ]
+  # {:ok, dag} = PVM.DependencyAnalyzer.analyze(instructions)
   @spec analyze(list(map()), keyword()) :: {:ok, execution_dag()} | {:error, term()}
   def analyze(instructions, opts \\ []) do
     # Handle empty instruction list
@@ -147,9 +135,7 @@ defmodule PVM.DependencyAnalyzer do
     end
   end
 
-  @doc """
-  Builds dependency relationships between instructions.
-  """
+  # Builds dependency relationships between instructions.
   @spec build_dependencies(list(map()), keyword()) :: [dependency()]
   defp build_dependencies(instructions, opts) do
     Logger.debug("Building instruction dependencies")
@@ -183,9 +169,7 @@ defmodule PVM.DependencyAnalyzer do
     dependencies
   end
 
-  @doc """
-  Adds sequential ordering dependencies between all instructions.
-  """
+  # Adds sequential ordering dependencies between all instructions.
   @spec add_sequential_dependencies([dependency()], list(map())) :: [dependency()]
   defp add_sequential_dependencies(dependencies, instructions) do
     instructions
@@ -199,14 +183,12 @@ defmodule PVM.DependencyAnalyzer do
     end)
   end
 
-  @doc """
-  Adds register read/write dependencies.
-
-  Tracks:
-  - Read-after-Write (RAW): True dependencies
-  - Write-after-Read (WAR): Anti-dependencies
-  - Write-after-Write (WAW): Output dependencies
-  """
+  # Adds register read/write dependencies.
+  #
+  # Tracks:
+  # - Read-after-Write (RAW): True dependencies
+  # - Write-after-Read (WAR): Anti-dependencies
+  # - Write-after-Write (WAW): Output dependencies
   @spec add_register_dependencies([dependency()], list(map())) :: [dependency()]
   defp add_register_dependencies(dependencies, instructions) do
     indexed_instructions = Enum.with_index(instructions)
@@ -221,9 +203,7 @@ defmodule PVM.DependencyAnalyzer do
     |> add_waw_dependencies(indexed_instructions, register_writes)
   end
 
-  @doc """
-  Builds map of which instructions write to each register.
-  """
+  # Builds map of which instructions write to each register.
   @spec build_register_write_map(list({map(), instruction_id()})) :: %{register() => [instruction_id()]}
   defp build_register_write_map(indexed_instructions) do
     Enum.reduce(indexed_instructions, %{}, fn {instruction, index}, acc ->
@@ -236,9 +216,7 @@ defmodule PVM.DependencyAnalyzer do
     end)
   end
 
-  @doc """
-  Builds map of which instructions read from each register.
-  """
+  # Builds map of which instructions read from each register.
   @spec build_register_read_map(list({map(), instruction_id()})) :: %{register() => [instruction_id()]}
   defp build_register_read_map(indexed_instructions) do
     Enum.reduce(indexed_instructions, %{}, fn {instruction, index}, acc ->
@@ -251,9 +229,7 @@ defmodule PVM.DependencyAnalyzer do
     end)
   end
 
-  @doc """
-  Adds Read-After-Write (RAW) dependencies.
-  """
+  # Adds Read-After-Write (RAW) dependencies.
   @spec add_raw_dependencies(
           [dependency()],
           list({map(), instruction_id()}),
@@ -284,16 +260,14 @@ defmodule PVM.DependencyAnalyzer do
     end)
   end
 
-  @doc """
-  Adds Write-After-Read (WAR) and Write-After-Write (WAW) dependencies.
-  """
+  # Adds Write-After-Read (WAR) and Write-After-Write (WAW) dependencies.
   @spec add_war_dependencies(
           [dependency()],
           list({map(), instruction_id()}),
           %{register() => [instruction_id()]},
           %{register() => [instruction_id()]}
         ) :: [dependency()]
-  defp add_war_dependencies(dependencies, indexed_instructions, register_reads, register_writes) do
+  defp add_war_dependencies(dependencies, indexed_instructions, register_reads, _register_writes) do
     Enum.reduce(indexed_instructions, dependencies, fn {instruction, index}, acc ->
       writes = extract_register_writes(instruction)
 
@@ -311,9 +285,7 @@ defmodule PVM.DependencyAnalyzer do
     end)
   end
 
-  @doc """
-  Adds Write-After-Write (WAW) dependencies.
-  """
+  # Adds Write-After-Write (WAW) dependencies.
   @spec add_waw_dependencies(
           [dependency()],
           list({map(), instruction_id()}),
@@ -344,27 +316,21 @@ defmodule PVM.DependencyAnalyzer do
     end)
   end
 
-  @doc """
-  Adds resource conflict dependencies (memory, I/O, etc.).
-  """
+  # Adds resource conflict dependencies (memory, I/O, etc.).
   @spec add_resource_dependencies([dependency()], list(map())) :: [dependency()]
-  defp add_resource_dependencies(dependencies, instructions) do
+  defp add_resource_dependencies(dependencies, _instructions) do
     # For now, simple implementation - can be extended for specific resource types
     dependencies
   end
 
-  @doc """
-  Adds instruction-specific dependencies based on operation type.
-  """
+  # Adds instruction-specific dependencies based on operation type.
   @spec add_instruction_dependencies([dependency()], list(map())) :: [dependency()]
-  defp add_instruction_dependencies(dependencies, instructions) do
+  defp add_instruction_dependencies(dependencies, _instructions) do
     # Can be extended for operation-specific constraints
     dependencies
   end
 
-  @doc """
-  Extracts registers that an instruction writes to.
-  """
+  # Extracts registers that an instruction writes to.
   @spec extract_register_writes(map()) :: [register()]
   defp extract_register_writes(instruction) do
     case instruction do
@@ -376,9 +342,7 @@ defmodule PVM.DependencyAnalyzer do
     end
   end
 
-  @doc """
-  Extracts registers that an instruction reads from.
-  """
+  # Extracts registers that an instruction reads from.
   @spec extract_register_reads(map()) :: [register()]
   defp extract_register_reads(instruction) do
     reads = []
@@ -407,9 +371,7 @@ defmodule PVM.DependencyAnalyzer do
     Enum.uniq(reads)
   end
 
-  @doc """
-  Builds DAG nodes from instructions and dependencies.
-  """
+  # Builds DAG nodes from instructions and dependencies.
   @spec build_dag_nodes(list(map()), [dependency()]) :: %{instruction_id() => dag_node()}
   defp build_dag_nodes(instructions, dependencies) do
     # Initialize nodes
@@ -433,9 +395,7 @@ defmodule PVM.DependencyAnalyzer do
     end)
   end
 
-  @doc """
-  Calculates execution levels using topological sorting.
-  """
+  # Calculates execution levels using topological sorting.
   @spec calculate_execution_levels(
           %{instruction_id() => dag_node()},
           [dependency()]
@@ -457,9 +417,7 @@ defmodule PVM.DependencyAnalyzer do
     end)
   end
 
-  @doc """
-  Performs topological sort on DAG nodes.
-  """
+  # Performs topological sort on DAG nodes.
   @spec topological_sort(%{instruction_id() => dag_node()}) :: {[instruction_id()], %{instruction_id() => dag_node()}}
   defp topological_sort(nodes) do
     # Kahn's algorithm
@@ -503,9 +461,7 @@ defmodule PVM.DependencyAnalyzer do
     topological_sort_helper(new_queue, new_result, new_in_degree, nodes)
   end
 
-  @doc """
-  Finds parallel execution groups by level.
-  """
+  # Finds parallel execution groups by level.
   @spec find_parallel_groups(%{instruction_id() => dag_node()}) :: [[instruction_id()]]
   def find_parallel_groups(nodes) do
     nodes
@@ -517,9 +473,7 @@ defmodule PVM.DependencyAnalyzer do
     end)
   end
 
-  @doc """
-  Finds the critical path through the DAG.
-  """
+  # Finds the critical path through the DAG.
   @spec find_critical_path(%{instruction_id() => dag_node()}, [dependency()]) :: [instruction_id()]
   defp find_critical_path(nodes, _dependencies) do
     # Find path with maximum total execution time
@@ -541,9 +495,7 @@ defmodule PVM.DependencyAnalyzer do
     end)
   end
 
-  @doc """
-  Calculates maximum parallelism from parallel groups.
-  """
+  # Calculates maximum parallelism from parallel groups.
   @spec calculate_max_parallelism([[instruction_id()]]) :: non_neg_integer()
   defp calculate_max_parallelism(parallel_groups) do
     parallel_groups
@@ -554,9 +506,7 @@ defmodule PVM.DependencyAnalyzer do
     end
   end
 
-  @doc """
-  Validates DAG for cycles and correctness.
-  """
+  # Validates DAG for cycles and correctness.
   @spec validate_dag(execution_dag()) :: :ok | {:error, term()}
   def validate_dag(dag) do
     # Check for cycles
@@ -566,9 +516,7 @@ defmodule PVM.DependencyAnalyzer do
     end
   end
 
-  @doc """
-  Checks if DAG has cycles using DFS.
-  """
+  # Checks if DAG has cycles using DFS.
   @spec has_cycles?(execution_dag()) :: boolean()
   defp has_cycles?(dag) do
     visited = MapSet.new()
@@ -597,9 +545,7 @@ defmodule PVM.DependencyAnalyzer do
     cycle_found
   end
 
-  @doc """
-  Gets execution statistics for the DAG.
-  """
+  # Gets execution statistics for the DAG.
   @spec get_stats(execution_dag()) :: map()
   def get_stats(dag) do
     %{

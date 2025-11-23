@@ -757,7 +757,7 @@ defmodule PVM.ParallelExecutor do
 
     completed_count = MapSet.size(state.completed_instructions)
     failed_count = map_size(state.failed_instructions)
-    total_instructions = completed_count + failed_count
+    _total_instructions = completed_count + failed_count
 
     # Calculate parallel efficiency (actual parallelism vs potential)
     parallel_efficiency = calculate_parallel_efficiency(state)

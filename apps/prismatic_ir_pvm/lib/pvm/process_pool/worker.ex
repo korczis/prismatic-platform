@@ -22,6 +22,17 @@ defmodule PVM.ProcessPool.Worker do
 
   """
 
+  # Suppress warnings for instruction handlers called via case dispatch
+  @compile {:nowarn_unused_function,
+            [
+              execute_read_data: 2,
+              execute_transform: 2,
+              execute_write_data: 2,
+              execute_compute: 2,
+              execute_control_flow: 2,
+              generate_runtime_key: 1
+            ]}
+
   use GenServer
 
   require Logger

@@ -16,10 +16,12 @@ defmodule PrismaticAgents.Application do
   ├── Registry (PrismaticAgents.Registry)
   ├── DynamicSupervisor (PrismaticAgents.DynamicSupervisor)
   ├── Phoenix.PubSub (PrismaticAgents.PubSub)
+  ├── Mycelium (Mycelial network coordination)
   ├── Health.Monitor
   ├── Coordination.Orchestrator
   ├── SupremeCoordination.TacticalCommand
-  └── Coordination.TaskRouter
+  ├── Coordination.TaskRouter
+  └── McpCoordinator
   ```
   """
 
@@ -41,6 +43,9 @@ defmodule PrismaticAgents.Application do
 
       # PubSub for agent coordination with UNIQUE name to avoid conflicts
       {Phoenix.PubSub, name: PrismaticAgents.PubSub},
+
+      # Mycelial network coordination
+      PrismaticAgents.Mycelium,
 
       # Health monitoring system
       PrismaticAgents.Health.Monitor,

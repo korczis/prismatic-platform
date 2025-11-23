@@ -380,7 +380,9 @@ defmodule Mix.Tasks.Pvm.Benchmark do
     times
   end
 
-  defp analyze_times(times, opts \\ []) do
+  defp analyze_times(times, opts \\ [])
+
+  defp analyze_times(times, opts) do
     target_microseconds = opts[:target_microseconds] || 10
 
     sorted_times = Enum.sort(times)

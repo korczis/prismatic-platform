@@ -56,7 +56,8 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
     Scheduler,
     State,
     AgentBridge,
-    ErrorHandler
+    ErrorHandler,
+    PubSubEvents
   }
 
   require Logger
@@ -133,23 +134,39 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
 
       Logger.info("Starting workflow execution: #{name} (session: #{session.id})")
 
+      # Broadcast workflow started event
+      PubSubEvents.emit_workflow_started(session.id, workflow)
+
       # Execute workflow loop
       run = execute_workflow_loop(run)
 
       # Complete or fail session based on run status
       case run.status do
         :completed ->
+          summary = State.get_summary(run)
+
           {:ok, _session} =
             Session.complete(session, %{
               workflow_run: run.id,
-              summary: State.get_summary(run)
+              summary: summary
             })
+
+          # Broadcast completion event
+          PubSubEvents.emit_workflow_completed(session.id, :completed, summary)
 
           {:ok, run}
 
         :failed ->
-          {:ok, _session} = Session.fail(session, run.error || "Workflow execution failed")
-          {:error, run.error || "Unknown error"}
+          error_message = run.error || "Workflow execution failed"
+          {:ok, _session} = Session.fail(session, error_message)
+
+          # Broadcast failure event
+          PubSubEvents.emit_workflow_completed(session.id, :failed, %{
+            error: error_message,
+            summary: State.get_summary(run)
+          })
+
+          {:error, error_message}
 
         _ ->
           {:error, "Unexpected workflow status: #{run.status}"}
@@ -274,6 +291,9 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
   defp execute_job(%State{} = run, %{id: job_id, agent: agent_id} = job_def) do
     Logger.info("Executing job: #{job_id} (agent: #{agent_id})")
 
+    # Broadcast job started event
+    PubSubEvents.emit_job_started(run.session_id, job_id, agent_id)
+
     # Update job state to running
     run = State.update_job_state(run, job_id, :running)
 
@@ -300,6 +320,12 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
             updated_plan = Scheduler.mark_job_complete(run.execution_plan, job_id)
             run = %{run | execution_plan: updated_plan}
 
+            # Calculate job duration (approximate)
+            duration_ms = Map.get(output, :duration_ms, 0)
+
+            # Broadcast job completion event
+            PubSubEvents.emit_job_completed(run.session_id, job_id, agent_id, output, duration_ms)
+
             # Emit artifact
             Artifact.emit(run.session_id, job.id, :agent_result, output, ["workflow", job_id])
 
@@ -317,6 +343,9 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
                  ) do
               {:ok, :retry} ->
                 Logger.info("ErrorHandler recommends retry for job: #{job_id}")
+                # Broadcast job failure with retry recovery action
+                PubSubEvents.emit_job_failed(run.session_id, job_id, agent_id, reason, :retry)
+
                 # Reset job state for retry (ErrorHandler handles backoff)
                 run = State.update_job_state(run, job_id, :pending)
                 run = State.increment_job_retry_count(run, job_id)
@@ -324,6 +353,9 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
 
               {:ok, :fallback} ->
                 Logger.info("ErrorHandler recommends fallback for job: #{job_id}")
+                # Broadcast job failure with fallback recovery action
+                PubSubEvents.emit_job_failed(run.session_id, job_id, agent_id, reason, :fallback)
+
                 # Attempt fallback execution (simplified for MVP)
                 run =
                   State.record_job_error(run, job_id, "Failed, attempting fallback: #{reason}")
@@ -336,6 +368,9 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
 
               {:ok, :skip} ->
                 Logger.info("ErrorHandler recommends skipping job: #{job_id}")
+                # Broadcast job failure with skip recovery action
+                PubSubEvents.emit_job_failed(run.session_id, job_id, agent_id, reason, :skip)
+
                 # Skip job but continue workflow
                 run = State.record_job_error(run, job_id, "Skipped: #{reason}")
                 updated_plan = Scheduler.mark_job_skipped(run.execution_plan, job_id)

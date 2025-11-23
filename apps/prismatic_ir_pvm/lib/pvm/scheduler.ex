@@ -253,11 +253,10 @@ defmodule PVM.Scheduler do
     start_time = System.monotonic_time(:microsecond)
 
     # Schedule all instructions with same priority
+    # Note: schedule_priority_fair/4 always returns {:ok, updated_state}
     new_state = Enum.reduce(instructions, state, fn instruction, acc_state ->
-      case schedule_priority_fair(acc_state, instruction, priority, nil) do
-        {:ok, updated_state} -> updated_state
-        {:error, _} -> acc_state
-      end
+      {:ok, updated_state} = schedule_priority_fair(acc_state, instruction, priority, nil)
+      updated_state
     end)
 
     duration = System.monotonic_time(:microsecond) - start_time

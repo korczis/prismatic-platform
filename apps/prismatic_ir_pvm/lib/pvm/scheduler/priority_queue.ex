@@ -21,13 +21,13 @@ defmodule PVM.Scheduler.PriorityQueue do
   }
 
   @priority_levels [:critical, :high, :normal, :low, :background]
-  @priority_weights %{
-    critical: 1000,
-    high: 100,
-    normal: 10,
-    low: 1,
-    background: 0
-  }
+  # @priority_weights %{  # Reserved for future weighted priority scheduling
+  #   critical: 1000,
+  #   high: 100,
+  #   normal: 10,
+  #   low: 1,
+  #   background: 0
+  # }
 
   @doc """
   Creates a new priority queue.

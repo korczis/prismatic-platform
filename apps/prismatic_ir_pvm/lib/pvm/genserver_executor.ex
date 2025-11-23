@@ -49,6 +49,23 @@ defmodule PVM.GenServerExecutor do
   - `:execution_timeout` - Per-instruction timeout (default: 30_000ms)
   """
 
+  # Suppress warnings for instruction handlers called via case dispatch
+  @compile {:nowarn_unused_function,
+            [
+              execute_read_data: 3,
+              execute_transform: 3,
+              execute_aggregate: 3,
+              execute_write_data: 3,
+              execute_write_output: 3,
+              execute_branch: 3,
+              execute_call_tool: 3,
+              execute_mcp_call: 3,
+              execute_parallel_begin: 3,
+              execute_parallel_end: 3,
+              execute_log: 3,
+              execute_assert: 3
+            ]}
+
   use GenServer
 
   alias PVM.{Program, Runtime}
@@ -260,138 +277,6 @@ defmodule PVM.GenServerExecutor do
     end
   end
 
-  # Optimized execution with pipeline and parallelization (future enhancement)
-  defp execute_optimized(state, dependency_graph, _opts) do
-    # Initialize execution pipeline
-    state = initialize_pipeline(state)
-
-    # Main execution loop with optimizations
-    execute_pipeline_loop(state, dependency_graph)
-  end
-
-  # Initialize instruction pipeline
-  defp initialize_pipeline(state) do
-    # Pre-fetch initial instructions into pipeline
-    pipeline = prefetch_instructions(state.program, state.config.pipeline_depth)
-    %State{state | pipeline: pipeline}
-  end
-
-  # Main pipeline execution loop
-  defp execute_pipeline_loop(state, dependency_graph) do
-    case get_next_executable_instructions(state, dependency_graph) do
-      [] ->
-        # No more executable instructions
-        if pipeline_empty?(state) && :queue.is_empty(state.instruction_queue) do
-          {:ok, state.runtime}
-        else
-          # Wait for pending instructions
-          wait_for_pipeline_completion(state, dependency_graph)
-        end
-
-      executable_instructions ->
-        # Execute instructions in parallel where possible
-        state = execute_parallel_batch(state, executable_instructions)
-
-        # Continue pipeline loop
-        execute_pipeline_loop(state, dependency_graph)
-    end
-  end
-
-  # Get instructions that can be executed (no pending dependencies)
-  defp get_next_executable_instructions(state, dependency_graph) do
-    case Runtime.current_instruction(state.runtime) do
-      {:ok, instruction} ->
-        # Check if instruction dependencies are satisfied
-        if dependencies_satisfied?(instruction, dependency_graph, state) do
-          [instruction]
-        else
-          []
-        end
-
-      {:error, :end_of_program} ->
-        []
-    end
-  end
-
-  # Execute batch of instructions in parallel
-  defp execute_parallel_batch(state, instructions) do
-    # Group instructions by type for optimal execution
-    grouped = group_instructions_by_type(instructions)
-
-    # Execute groups in parallel using execution pool
-    Enum.reduce(grouped, state, fn {_type, instruction_group}, acc_state ->
-      execute_instruction_group_parallel(acc_state, instruction_group)
-    end)
-  end
-
-  # Execute group of similar instructions in parallel
-  defp execute_instruction_group_parallel(state, instructions) do
-    # Dispatch instructions to worker pool
-    tasks = Enum.map(instructions, fn instruction ->
-      Task.Supervisor.async_nolink(state.execution_pool, fn ->
-        execute_instruction_optimized(state, instruction)
-      end)
-    end)
-
-    # Wait for completion and collect results
-    results = Task.yield_many(tasks, state.config.instruction_timeout)
-
-    # Process results and update state
-    Enum.reduce(results, state, fn {task, result}, acc_state ->
-      case result do
-        {:ok, {:ok, updated_runtime}} ->
-          # Update runtime state
-          %State{acc_state | runtime: updated_runtime}
-
-        {:ok, {:error, reason}} ->
-          Logger.error("Instruction failed in parallel execution: #{reason}")
-          acc_state
-
-        nil ->
-          # Instruction timed out
-          Task.shutdown(task, :brutal_kill)
-          Logger.warning("Instruction timed out in parallel execution")
-          acc_state
-      end
-    end)
-  end
-
-  # Execute single instruction with optimizations
-  defp execute_instruction_optimized(state, instruction) do
-    start_time = System.monotonic_time(:millisecond)
-
-    # Check register cache first
-    cached_result = check_instruction_cache(state, instruction)
-
-    result = case cached_result do
-      {:hit, cached_runtime} ->
-        # Cache hit - use cached result
-        update_stats(state, :cache_hit)
-        {:ok, cached_runtime}
-
-      :miss ->
-        # Cache miss - execute instruction
-        execute_instruction_with_runtime(state.runtime, instruction)
-    end
-
-    duration = System.monotonic_time(:millisecond) - start_time
-
-    case result do
-      {:ok, updated_runtime} ->
-        # Cache successful execution
-        cache_instruction_result(state, instruction, updated_runtime)
-
-        # Update execution stats
-        _state = update_execution_stats(state, instruction, duration, true)
-
-        {:ok, updated_runtime}
-
-      {:error, reason} ->
-        Logger.error("Optimized instruction failed: #{instruction.id} - #{reason}")
-        {:error, reason}
-    end
-  end
-
   # Execute instruction with runtime (implements instruction logic)
   defp execute_instruction_with_runtime(runtime, instruction) do
     # Implement instruction execution logic optimized for GenServer context
@@ -595,137 +480,12 @@ defmodule PVM.GenServerExecutor do
     :ets.insert(state.register_cache, {"__cache_initialized", true})
   end
 
-  defp check_instruction_cache(state, instruction) do
-    # Simple cache check - in production this would be more sophisticated
-    cache_key = generate_cache_key(instruction)
-
-    case :ets.lookup(state.register_cache, cache_key) do
-      [{^cache_key, cached_runtime}] ->
-        {:hit, cached_runtime}
-      [] ->
-        :miss
-    end
-  end
-
-  defp cache_instruction_result(state, instruction, runtime) do
-    cache_key = generate_cache_key(instruction)
-    :ets.insert(state.register_cache, {cache_key, runtime})
-  end
-
-  defp generate_cache_key(instruction) do
-    # Generate cache key based on instruction and input state
-    # This is simplified - production would use input register values
-    "instr_#{instruction.id}_#{instruction.op}"
-  end
-
-  # Dependency graph management
-
-  defp build_dependency_graph(program) do
-    # Build instruction dependency graph for parallel execution
-    # This analyzes register dependencies between instructions
-    instructions = program.instructions || []
-
-    Enum.reduce(instructions, %{}, fn instruction, graph ->
-      dependencies = find_instruction_dependencies(instruction, instructions)
-      Map.put(graph, instruction.id, dependencies)
-    end)
-  end
-
-  defp find_instruction_dependencies(instruction, all_instructions) do
-    # Find instructions that this instruction depends on
-    # (instructions that write to registers this instruction reads)
-    input_registers = instruction.inputs
-
-    Enum.filter(all_instructions, fn other_instruction ->
-      other_instruction.id != instruction.id &&
-      Enum.any?(other_instruction.outputs, fn output_reg ->
-        Enum.member?(input_registers, output_reg)
-      end)
-    end)
-    |> Enum.map(& &1.id)
-  end
-
-  defp dependencies_satisfied?(instruction, dependency_graph, state) do
-    dependencies = Map.get(dependency_graph, instruction.id, [])
-
-    # Check if all dependencies have completed
-    Enum.all?(dependencies, fn dep_id ->
-      completed_instruction?(dep_id, state)
-    end)
-  end
-
-  defp completed_instruction?(_instruction_id, _state) do
-    # Check if instruction has completed
-    # In full implementation, track completed instructions
-    true
-  end
-
-  # Instruction grouping and optimization
-
-  defp group_instructions_by_type(instructions) do
-    Enum.group_by(instructions, fn instruction ->
-      case instruction.op do
-        op when op in [:read_data, :call_tool, :mcp_call] -> :io_bound
-        op when op in [:transform, :aggregate] -> :cpu_bound
-        op when op in [:write_data, :write_output] -> :write_bound
-        _ -> :control_flow
-      end
-    end)
-  end
-
-  defp prefetch_instructions(program, depth) do
-    # Pre-fetch next instructions for pipeline optimization
-    (program.instructions || [])
-    |> Enum.take(depth)
-  end
-
-  # Pipeline management
-
-  defp pipeline_empty?(state) do
-    state.pipeline == []
-  end
-
-  defp wait_for_pipeline_completion(state, dependency_graph) do
-    # Wait for pending instructions to complete
-    receive do
-      {:instruction_completed, _id, _result} ->
-        execute_pipeline_loop(state, dependency_graph)
-    after
-      1000 ->
-        # Timeout - check for deadlock
-        {:error, "Pipeline execution timeout"}
-    end
-  end
+  # Statistics and monitoring
 
   defp handle_instruction_result(state, _instruction_id, _result) do
     # Handle completed instruction result
     # Update runtime state and continue pipeline
     state
-  end
-
-  # Statistics and monitoring
-
-  defp update_stats(state, stat_type) do
-    stats = case stat_type do
-      :cache_hit -> Map.update!(state.stats, :cache_hits, &(&1 + 1))
-      _ -> state.stats
-    end
-
-    %State{state | stats: stats}
-  end
-
-  defp update_execution_stats(state, instruction, duration, _success) do
-    stats = state.stats
-    |> Map.update!(:instructions_executed, &(&1 + 1))
-    |> Map.update!(:execution_duration, &(&1 + duration))
-
-    stats = if instruction.op in [:parallel_begin, :parallel_end] do
-      Map.update!(stats, :instructions_parallel, &(&1 + 1))
-    else
-      stats
-    end
-
-    %State{state | stats: stats}
   end
 
   defp calculate_final_stats(state, final_runtime) do

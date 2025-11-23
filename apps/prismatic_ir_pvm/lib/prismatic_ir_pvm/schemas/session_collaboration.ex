@@ -552,15 +552,14 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
         end
       end)
 
-    collaboration
-    |> changeset(%{
-      decisions: updated_decisions,
-      last_activity_at: now
-    })
-    |> calculate_consensus_score()
-    |> case do
-      {:ok, updated_collab} -> {:ok, updated_collab}
-      {:error, changeset} -> {:error, changeset}
+    # First update the collaboration
+    with changeset <- changeset(collaboration, %{
+           decisions: updated_decisions,
+           last_activity_at: now
+         }),
+         {:ok, updated_collab} <- Repo.update(changeset) do
+      # Then recalculate consensus score on the updated struct
+      calculate_consensus_score(updated_collab)
     end
   end
 

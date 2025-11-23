@@ -50,7 +50,7 @@ defmodule PVM.RuntimeETS do
 
   require Logger
 
-  @name __MODULE__
+  # @name __MODULE__
   @default_table_opts [
     :set,
     :public,

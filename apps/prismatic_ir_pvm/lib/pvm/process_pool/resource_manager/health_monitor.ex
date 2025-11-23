@@ -280,7 +280,8 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
 
     try do
       # Perform recovery actions based on resource type
-      recovery_result = perform_recovery_actions(resource_type, state.pool_name)
+      # Note: perform_recovery_actions/2 always returns :ok
+      :ok = perform_recovery_actions(resource_type, state.pool_name)
 
       new_recovery_attempts = Map.put(state.recovery_attempts, resource_type, new_attempts)
       new_state = %{state | recovery_attempts: new_recovery_attempts}
@@ -288,15 +289,8 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
       # Schedule recovery timeout
       Process.send_after(self(), {:recovery_timeout, resource_type}, 60_000)
 
-      case recovery_result do
-        :ok ->
-          Logger.info("Recovery successful for #{resource_type}")
-          {:ok, new_state}
-
-        {:error, reason} ->
-          Logger.error("Recovery failed for #{resource_type}: #{inspect(reason)}")
-          {:error, reason, new_state}
-      end
+      Logger.info("Recovery successful for #{resource_type}")
+      {:ok, new_state}
     rescue
       error ->
         Logger.error("Recovery attempt failed with exception: #{inspect(error)}")

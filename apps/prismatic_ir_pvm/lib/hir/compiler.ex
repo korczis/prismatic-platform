@@ -113,7 +113,7 @@ defmodule HIR.Compiler do
 
   # Phase Generation - Strategy-specific
 
-  defp generate_phases(%Workflow{strategy: :comprehensive} = workflow) do
+  defp generate_phases(%Workflow{strategy: :comprehensive} = _workflow) do
     phases = [
       %{
         id: "p1_collection",
@@ -286,7 +286,7 @@ defmodule HIR.Compiler do
   end
 
   defp generate_operations_for_input(
-         %{type: :email_address, name: input_name} = input,
+         %{type: :email_address, name: input_name} = _input,
          %Workflow{strategy: strategy},
          phases
        ) do
@@ -398,7 +398,7 @@ defmodule HIR.Compiler do
     end
   end
 
-  defp generate_operations_for_input(%{type: type, name: input_name}, _workflow, phases) do
+  defp generate_operations_for_input(%{type: _type, name: input_name}, _workflow, phases) do
     # Generic operation for other input types
     collection_phase = Enum.find(phases, &String.contains?(&1.id, "collection"))
 

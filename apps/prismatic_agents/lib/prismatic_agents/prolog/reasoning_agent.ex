@@ -173,7 +173,7 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
     end
   end
 
-  def handle_task(%{type: :list_facts} = task, state) do
+  def handle_task(%{type: :list_facts} = _task, state) do
     try do
       stats = Prolog.stats(state.kb)
 
