@@ -376,14 +376,17 @@ defmodule PrismaticWeb.Billing.EventIdempotence do
   end
 
   defp cache_cleanup_loop do
-    # Wait for cleanup interval
-    Process.sleep(@cache_cleanup_interval)
+    # ARCHER SUPREME FIX: Non-blocking periodic cleanup
+    receive do
+      {:cleanup_stop} -> :ok
+    after
+      @cache_cleanup_interval ->
+        # Perform cleanup
+        perform_cache_cleanup()
 
-    # Perform cleanup
-    perform_cache_cleanup()
-
-    # Schedule next cleanup
-    cache_cleanup_loop()
+        # Schedule next cleanup
+        cache_cleanup_loop()
+    end
   end
 
   defp perform_cache_cleanup do

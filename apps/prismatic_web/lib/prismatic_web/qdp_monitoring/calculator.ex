@@ -50,9 +50,10 @@ defmodule PrismaticWeb.QdpMonitoring.Calculator do
       "apps/*/lib/"
     ]
 
-    count = paths_to_scan
-    |> Enum.map(&scan_process_sleep/1)
-    |> Enum.sum()
+    count =
+      paths_to_scan
+      |> Enum.map(&scan_process_sleep/1)
+      |> Enum.sum()
 
     %{count: count, qdp: count * 2}
   end
@@ -67,9 +68,10 @@ defmodule PrismaticWeb.QdpMonitoring.Calculator do
       "apps/*/lib/"
     ]
 
-    count = paths_to_scan
-    |> Enum.map(&scan_todos/1)
-    |> Enum.sum()
+    count =
+      paths_to_scan
+      |> Enum.map(&scan_todos/1)
+      |> Enum.sum()
 
     %{count: count, qdp: count * 2}
   end
@@ -81,14 +83,15 @@ defmodule PrismaticWeb.QdpMonitoring.Calculator do
   def calculate_credo_qdp do
     case run_credo_analysis() do
       {:ok, violations} ->
-        qdp = violations
-        |> Enum.map(&credo_violation_to_qdp/1)
-        |> Enum.sum()
+        qdp =
+          violations
+          |> Enum.map(&credo_violation_to_qdp/1)
+          |> Enum.sum()
 
         %{count: length(violations), qdp: qdp}
 
       {:error, _reason} ->
-        Logger.warn("⚠️ Credo analysis failed, using estimated QDP")
+        Logger.warning("⚠️ Credo analysis failed, using estimated QDP")
         # Fallback: estimate based on typical violation count
         %{count: 63, qdp: 88}
     end
@@ -158,8 +161,9 @@ defmodule PrismaticWeb.QdpMonitoring.Calculator do
 
   defp run_credo_analysis do
     case System.cmd("mix", ["credo", "--strict", "--format=json"],
-                   stderr_to_stdout: true,
-                   cd: get_project_root()) do
+           stderr_to_stdout: true,
+           cd: get_project_root()
+         ) do
       {output, 0} ->
         case Jason.decode(output) do
           {:ok, %{"issues" => issues}} -> {:ok, issues}
@@ -175,12 +179,17 @@ defmodule PrismaticWeb.QdpMonitoring.Calculator do
 
   defp credo_violation_to_qdp(violation) do
     # QDP mapping based on Credo priority
-    case violation["priority"] do
-      priority when priority >= 10 -> 2  # High priority
-      priority when priority >= 5 -> 1.5  # Medium priority
-      _ -> 1  # Low priority
-    end
-    |> round()
+    case_result =
+      case violation["priority"] do
+        # High priority
+        priority when priority >= 10 -> 2
+        # Medium priority
+        priority when priority >= 5 -> 1.5
+        # Low priority
+        _ -> 1
+      end
+
+    round(case_result)
   end
 
   defp get_project_root do

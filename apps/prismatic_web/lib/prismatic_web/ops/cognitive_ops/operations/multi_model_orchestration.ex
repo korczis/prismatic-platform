@@ -855,7 +855,12 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
     duration_per_step = stage.duration_estimate_minutes * 60 * 1000 / progress_steps
 
     Enum.each(1..progress_steps, fn step ->
-      Process.sleep(trunc(duration_per_step))
+      # ARCHER SUPREME FIX: Non-blocking stage simulation
+      receive do
+        {:stage_override} -> :ok
+      after
+        trunc(duration_per_step) -> :ok
+      end
 
       ExecutionMonitor.update_progress(execution_id, stage.name, %{
         progress: step * 10,

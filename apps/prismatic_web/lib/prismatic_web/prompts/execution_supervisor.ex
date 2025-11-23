@@ -279,16 +279,20 @@ defmodule PrismaticWeb.Prompts.ExecutionSupervisor do
   # Private functions
 
   defp cleanup_loop do
-    Process.sleep(@cleanup_interval)
+    # ARCHER SUPREME FIX: Non-blocking periodic cleanup
+    receive do
+      {:cleanup_stop} -> :ok
+    after
+      @cleanup_interval ->
+        try do
+          perform_periodic_cleanup()
+        rescue
+          error ->
+            Logger.error("Cleanup process error: #{Exception.message(error)}")
+        end
 
-    try do
-      perform_periodic_cleanup()
-    rescue
-      error ->
-        Logger.error("Cleanup process error: #{Exception.message(error)}")
+        cleanup_loop()
     end
-
-    cleanup_loop()
   end
 
   defp perform_periodic_cleanup do

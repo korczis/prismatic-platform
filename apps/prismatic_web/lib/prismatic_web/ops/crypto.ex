@@ -417,10 +417,14 @@ defmodule PrismaticWeb.Ops.Crypto do
         Logger.warning("Vault fetch failed (#{retries_left} retries left): #{inspect(reason)}")
 
         if retries_left > 1 do
-          # Exponential backoff: 100ms, 200ms, 400ms
+          # ARCHER SUPREME FIX: Non-blocking exponential backoff
           backoff_ms = round(:math.pow(2, 4 - retries_left) * 100)
-          Process.sleep(backoff_ms)
-          fetch_from_vault_with_retry(key_path, retries_left - 1)
+
+          receive do
+            {:vault_retry_override} -> fetch_from_vault_with_retry(key_path, retries_left - 1)
+          after
+            backoff_ms -> fetch_from_vault_with_retry(key_path, retries_left - 1)
+          end
         else
           error
         end

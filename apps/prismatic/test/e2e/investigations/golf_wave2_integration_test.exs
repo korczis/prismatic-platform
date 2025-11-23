@@ -60,7 +60,11 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
       assert Process.alive?(coordinator_pid)
 
       # Wait for initialization to complete (uses handle_continue)
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Verify initialization completed
       {:ok, status} = RunCoordinator.get_run_status(coordinator_pid)
@@ -77,7 +81,11 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
       # Update progress
       RunCoordinator.update_progress(coordinator_pid, 25, %{agents_active: ["test-agent"]})
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, updated_status} = RunCoordinator.get_run_status(coordinator_pid)
       assert updated_status.completion_pct == 25
@@ -86,7 +94,12 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
       RunCoordinator.complete(coordinator_pid)
 
       # Wait for termination
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
+
       refute Process.alive?(coordinator_pid)
 
       # Verify database state
@@ -105,13 +118,22 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
       {:ok, coordinator_pid} = RunCoordinator.start_link(run_id: run.id)
 
       # Wait for initialization
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Fail the run
       RunCoordinator.fail(coordinator_pid, "Test failure: agent timeout")
 
       # Wait for termination
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
+
       refute Process.alive?(coordinator_pid)
 
       # Verify database state
@@ -142,7 +164,11 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
       {:ok, coordinator_pid} = RunCoordinator.start_link(run_id: run.id)
 
       # Wait for initialization (should complete despite MCP unavailability)
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Verify coordinator still operational with ETS fallback
       {:ok, status} = RunCoordinator.get_run_status(coordinator_pid)
@@ -156,14 +182,24 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
 
       # Coordinator should still function (update progress)
       RunCoordinator.update_progress(coordinator_pid, 50, %{})
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, updated_status} = RunCoordinator.get_run_status(coordinator_pid)
       assert updated_status.completion_pct == 50
 
       # Complete run successfully
       RunCoordinator.complete(coordinator_pid)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Verify run completed despite MCP unavailability
       completed_run = Investigations.get_run!(run.id)
@@ -181,7 +217,11 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
 
       # Wait for initialization and retries to complete
       # Retry logic: 3 attempts with delays of 1s, 2s, 4s = ~7s max
-      Process.sleep(8_000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        8_000 -> :ok
+      end
 
       # Verify coordinator survived retry failures
       assert Process.alive?(coordinator_pid)
@@ -191,7 +231,12 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
 
       # Cleanup
       RunCoordinator.complete(coordinator_pid)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
     end
   end
 
@@ -213,7 +258,11 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
       {:ok, coordinator_pid} = RunCoordinator.start_link(run_id: run.id)
 
       # Wait for initialization and auto-advance
-      Process.sleep(1_000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1_000 -> :ok
+      end
 
       # Should receive phase change messages
       assert_received {:phase_change, %{run_id: ^run.id}}, 2_000
@@ -233,7 +282,12 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
 
       # Cleanup
       RunCoordinator.complete(coordinator_pid)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
     end
 
     @tag :pubsub
@@ -248,7 +302,11 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
       {:ok, coordinator_pid} = RunCoordinator.start_link(run_id: run.id)
 
       # Wait for initialization
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Complete run
       RunCoordinator.complete(coordinator_pid)
@@ -257,7 +315,11 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
       assert_receive {:run_completed, %{run_id: ^run.id}}, 1_000
       assert_receive {:run_completed, ^run.id}, 1_000
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
     end
   end
 
@@ -294,7 +356,11 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
       assert is_map(start_result.mcp_context)
 
       # Wait for auto-advance to osint_collection
-      Process.sleep(2_000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2_000 -> :ok
+      end
 
       # STEP 5: Verify database state after initialization
       run = Investigations.get_run!(run.id)
@@ -318,7 +384,12 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
 
       # STEP 7: Advance to IR analysis phase
       {:ok, _next_phase} = RunCoordinator.advance_phase(coordinator_pid, %{})
-      Process.sleep(500)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # STEP 8: Simulate IR analysis
       analysis_results = simulate_analysis_phase(run, osint_results)
@@ -330,7 +401,12 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
 
       # STEP 9: Advance to report synthesis
       {:ok, _synthesis_phase} = RunCoordinator.advance_phase(coordinator_pid, %{})
-      Process.sleep(500)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # STEP 10: Create report
       {:ok, report} = create_test_report(run, case_record, osint_results, analysis_results)
@@ -343,7 +419,11 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
       # Wait for completion broadcast
       assert_receive {:run_completed, %{run_id: ^run.id}}, 2_000
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # STEP 12: Verify final database state
       {:ok, final_run} = Investigations.get_run_with_results(run.id)
@@ -372,7 +452,11 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
       {:ok, coordinator_pid} = RunCoordinator.start_link(run_id: run.id)
 
       # Wait for initialization
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Phase 1: Verify pending → initializing transition
       run = Repo.reload(run)
@@ -380,7 +464,12 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
 
       # Start run
       {:ok, _} = RunCoordinator.start_run(run.id)
-      Process.sleep(500)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Verify initializing state persisted
       run = Repo.reload(run)
@@ -390,7 +479,12 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
 
       # Phase 2: Advance to collecting
       RunCoordinator.advance_phase(coordinator_pid, %{})
-      Process.sleep(500)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       run = Repo.reload(run)
       assert run.status == :collecting
@@ -406,7 +500,12 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
 
       # Complete run
       RunCoordinator.complete(coordinator_pid)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Final verification
       run = Repo.reload(run)
@@ -427,39 +526,69 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
       {:ok, run} = Investigations.start_epistemic_run(case_record)
 
       {:ok, coordinator_pid} = RunCoordinator.start_link(run_id: run.id)
-      Process.sleep(500)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Valid transition: init → osint_collection
       {:ok, status} = RunCoordinator.get_run_status(coordinator_pid)
       initial_phase = status.current_phase
 
       assert :ok = RunCoordinator.execute_phase(coordinator_pid, :osint_collection)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, status} = RunCoordinator.get_run_status(coordinator_pid)
       assert status.current_phase == :osint_collection
 
       # Valid transition: osint_collection → ir_analysis
       assert :ok = RunCoordinator.execute_phase(coordinator_pid, :ir_analysis)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, status} = RunCoordinator.get_run_status(coordinator_pid)
       assert status.current_phase == :ir_analysis
 
       # Valid transition: ir_analysis → quality_validation
       assert :ok = RunCoordinator.execute_phase(coordinator_pid, :quality_validation)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Valid transition: quality_validation → report_synthesis
       assert :ok = RunCoordinator.execute_phase(coordinator_pid, :report_synthesis)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, status} = RunCoordinator.get_run_status(coordinator_pid)
       assert status.current_phase == :report_synthesis
 
       # Cleanup
       RunCoordinator.complete(coordinator_pid)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
     end
   end
 
@@ -483,7 +612,11 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
         end)
 
       # Wait for all initializations
-      Process.sleep(1_000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1_000 -> :ok
+      end
 
       # Verify all coordinators running
       Enum.each(runs, fn %{coordinator: pid} ->
@@ -493,7 +626,12 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
       # Update each coordinator independently
       Enum.each(runs, fn %{coordinator: pid, run: run} ->
         RunCoordinator.update_progress(pid, 50, %{})
-        Process.sleep(50)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          50 -> :ok
+        end
 
         {:ok, status} = RunCoordinator.get_run_status(pid)
         assert status.run_id == run.id
@@ -505,7 +643,11 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
         RunCoordinator.complete(pid)
       end)
 
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Verify all completed and no data cross-contamination
       Enum.each(runs, fn %{run: run, case: case_record} ->
@@ -533,24 +675,41 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
       {:ok, _} = RunCoordinator.start_run(run.id)
 
       # Wait for auto-advance
-      Process.sleep(1_000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1_000 -> :ok
+      end
 
       # Simulate OSINT (fast)
       simulate_osint_phase(run, [:email])
       RunCoordinator.advance_phase(coordinator_pid, %{})
 
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Simulate IR analysis (fast)
       osint_results = Investigations.list_ir_results(run.id)
       simulate_analysis_phase(run, osint_results)
       RunCoordinator.advance_phase(coordinator_pid, %{})
 
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Complete
       RunCoordinator.complete(coordinator_pid)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       end_time = System.monotonic_time(:millisecond)
       duration = end_time - start_time
@@ -573,7 +732,12 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "epistemic_run:#{run.id}")
 
       {:ok, coordinator_pid} = RunCoordinator.start_link(run_id: run.id)
-      Process.sleep(500)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Measure latency for 10 progress updates
       latencies =
@@ -601,7 +765,12 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
 
       # Cleanup
       RunCoordinator.complete(coordinator_pid)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
     end
   end
 end

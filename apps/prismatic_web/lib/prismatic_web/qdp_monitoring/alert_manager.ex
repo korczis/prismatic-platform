@@ -95,23 +95,24 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
     new_process_sleep = current_qdp.process_sleep_count - previous_qdp.process_sleep_count
     new_todos = current_qdp.todo_count - previous_qdp.todo_count
 
-    alerts = if new_process_sleep > 0 do
-      alert = %{
-        id: generate_alert_id(),
-        type: "prevention_failure",
-        severity: "high",
-        message: "Prevention failure: #{new_process_sleep} new Process.sleep violations added",
-        timestamp: DateTime.utc_now(),
-        data: %{
-          new_violations: new_process_sleep,
-          category: "process_sleep"
+    alerts =
+      if new_process_sleep > 0 do
+        alert = %{
+          id: generate_alert_id(),
+          type: "prevention_failure",
+          severity: "high",
+          message: "Prevention failure: #{new_process_sleep} new Process.sleep violations added",
+          timestamp: DateTime.utc_now(),
+          data: %{
+            new_violations: new_process_sleep,
+            category: "process_sleep"
+          }
         }
-      }
 
-      [alert | alerts]
-    else
-      alerts
-    end
+        [alert | alerts]
+      else
+        alerts
+      end
 
     if new_todos > 0 do
       alert = %{
@@ -137,7 +138,8 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
   defp check_process_sleep_spike(alerts, previous_qdp, current_qdp) do
     increase = current_qdp.process_sleep - previous_qdp.process_sleep
 
-    if increase >= 10 do  # Significant spike threshold
+    # Significant spike threshold
+    if increase >= 10 do
       alert = %{
         id: generate_alert_id(),
         type: "category_spike",
@@ -160,7 +162,8 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
   defp check_todo_spike(alerts, previous_qdp, current_qdp) do
     increase = current_qdp.todo - previous_qdp.todo
 
-    if increase >= 10 do  # Significant spike threshold
+    # Significant spike threshold
+    if increase >= 10 do
       alert = %{
         id: generate_alert_id(),
         type: "category_spike",
@@ -183,7 +186,8 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
   defp check_credo_spike(alerts, previous_qdp, current_qdp) do
     increase = current_qdp.credo - previous_qdp.credo
 
-    if increase >= 5 do  # Significant spike threshold
+    # Significant spike threshold
+    if increase >= 5 do
       alert = %{
         id: generate_alert_id(),
         type: "category_spike",
@@ -206,7 +210,7 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
   # Helper functions
 
   defp generate_alert_id do
-    :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+    8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
   end
 
   defp determine_increase_severity(increase) do
@@ -267,8 +271,10 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
     case alert.severity do
       "critical" -> true
       "high" -> true
-      "medium" -> false  # Only dashboard display
-      "low" -> false     # Only dashboard display
+      # Only dashboard display
+      "medium" -> false
+      # Only dashboard display
+      "low" -> false
     end
   end
 
@@ -283,19 +289,20 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
   Create campaign milestone alert
   """
   def create_milestone_alert(milestone_type, data) do
-    {message, severity} = case milestone_type do
-      :phase_complete ->
-        {"Campaign Phase #{data.phase} completed successfully", "info"}
+    {message, severity} =
+      case milestone_type do
+        :phase_complete ->
+          {"Campaign Phase #{data.phase} completed successfully", "info"}
 
-      :target_achieved ->
-        {"Campaign target achieved: 0 QDP reached!", "success"}
+        :target_achieved ->
+          {"Campaign target achieved: 0 QDP reached!", "success"}
 
-      :major_progress ->
-        {"Major progress: #{data.reduction} QDP eliminated", "success"}
+        :major_progress ->
+          {"Major progress: #{data.reduction} QDP eliminated", "success"}
 
-      :phase_delayed ->
-        {"Campaign Phase #{data.phase} delayed due to #{data.reason}", "warning"}
-    end
+        :phase_delayed ->
+          {"Campaign Phase #{data.phase} delayed due to #{data.reason}", "warning"}
+      end
 
     %{
       id: generate_alert_id(),

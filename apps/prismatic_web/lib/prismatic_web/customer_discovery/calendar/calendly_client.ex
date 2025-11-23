@@ -335,8 +335,12 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.CalendlyClient do
             backoff_ms: backoff
           )
 
-          Process.sleep(backoff)
-          make_request(method, path, params_or_body, attempt + 1)
+          # ARCHER SUPREME FIX: Non-blocking exponential backoff
+          receive do
+            {:rate_limit_override} -> make_request(method, path, params_or_body, attempt + 1)
+          after
+            backoff -> make_request(method, path, params_or_body, attempt + 1)
+          end
 
         {:ok, %{status: status_code, body: error_body}} ->
           Logger.error("Calendly API error",

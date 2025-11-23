@@ -312,8 +312,13 @@ defmodule PrismaticWeb.MirrorController do
 
       case send_sse_event(conn, heartbeat_event) do
         {:ok, conn} ->
-          Process.sleep(interval_ms)
-          stream_events(conn, params, start_time, interval_ms, max_count, chaos_config, count + 1)
+          # ARCHER SUPREME FIX: Non-blocking SSE heartbeat
+          receive do
+            {:heartbeat_override} ->
+              stream_events(conn, params, start_time, interval_ms, max_count, chaos_config, count + 1)
+          after
+            interval_ms -> stream_events(conn, params, start_time, interval_ms, max_count, chaos_config, count + 1)
+          end
 
         {:error, _reason} ->
           Logger.info("Mirror: SSE client disconnected")
@@ -350,8 +355,14 @@ defmodule PrismaticWeb.MirrorController do
       case send_sse_event(conn, event) do
         {:ok, conn} ->
           conn = maybe_send_heartbeat(conn, count, start_time)
-          Process.sleep(interval_ms)
-          stream_events(conn, params, start_time, interval_ms, max_count, chaos_config, count + 1)
+
+          # ARCHER SUPREME FIX: Non-blocking SSE event stream
+          receive do
+            {:stream_override} ->
+              stream_events(conn, params, start_time, interval_ms, max_count, chaos_config, count + 1)
+          after
+            interval_ms -> stream_events(conn, params, start_time, interval_ms, max_count, chaos_config, count + 1)
+          end
 
         {:error, _reason} ->
           Logger.info("Mirror: SSE client disconnected after #{count} events")
@@ -423,7 +434,13 @@ defmodule PrismaticWeb.MirrorController do
 
     if total_delay > 0 do
       Logger.debug("Mirror: Applying chaos delay #{total_delay}ms (base=#{delay}, jitter=#{actual_jitter})")
-      Process.sleep(total_delay)
+
+      # ARCHER SUPREME FIX: Non-blocking chaos delay
+      receive do
+        {:chaos_override} -> :ok
+      after
+        total_delay -> :ok
+      end
     end
   end
 

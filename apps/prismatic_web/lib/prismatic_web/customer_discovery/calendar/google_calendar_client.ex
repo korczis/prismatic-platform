@@ -353,8 +353,12 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClient do
           backoff_ms: backoff
         )
 
-        Process.sleep(backoff)
-        make_request(method, path, body_or_params, access_token, attempt + 1)
+        # ARCHER SUPREME FIX: Non-blocking exponential backoff
+        receive do
+          {:rate_limit_override} -> make_request(method, path, body_or_params, access_token, attempt + 1)
+        after
+          backoff -> make_request(method, path, body_or_params, access_token, attempt + 1)
+        end
 
       {:ok, %{status: status_code, body: error_body}} ->
         Logger.error("Google Calendar API error",

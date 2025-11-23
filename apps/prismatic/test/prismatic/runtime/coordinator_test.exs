@@ -39,7 +39,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
     )
 
     # Give it time to process
-    Process.sleep(50)
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      50 -> :ok
+    end
 
     %{coordinator_pid: coordinator_pid}
   end
@@ -72,7 +76,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
       })
 
       # Give time to process
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Metrics should reflect the event
       metrics = Coordinator.get_metrics()
@@ -88,7 +96,12 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "run_id" => "run-123"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
+
       metrics1 = Coordinator.get_metrics()
       assert metrics1.inflight == 1
 
@@ -98,7 +111,12 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "run_id" => "run-456"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
+
       metrics2 = Coordinator.get_metrics()
       assert metrics2.inflight == 2
 
@@ -109,7 +127,12 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "status" => "ok"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
+
       metrics3 = Coordinator.get_metrics()
       assert metrics3.inflight == 1
     end
@@ -121,7 +144,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "run_id" => "run-123"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       Phoenix.PubSub.broadcast(Prismatic.PubSub, "mycelial:run:test", %{
         "type" => "run:finished",
@@ -129,7 +156,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "status" => "ok"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics = Coordinator.get_metrics()
       assert metrics.ok == 1
@@ -143,7 +174,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "run_id" => "run-123"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       Phoenix.PubSub.broadcast(Prismatic.PubSub, "mycelial:run:test", %{
         "type" => "run:finished",
@@ -151,7 +186,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "status" => "error"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics = Coordinator.get_metrics()
       assert metrics.ok == 0
@@ -166,7 +205,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "step_id" => "step-1"
       })
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Finish step with explicit latency
       Phoenix.PubSub.broadcast(Prismatic.PubSub, "mycelial:step:test", %{
@@ -176,7 +219,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "latency_ms" => 100
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics = Coordinator.get_metrics()
       # Average latency should be around 100ms
@@ -192,7 +239,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "run_id" => "run-123"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics = Coordinator.get_metrics()
       assert metrics.inflight == 1
@@ -204,7 +255,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "run_id" => "run-123"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       Phoenix.PubSub.broadcast(Prismatic.PubSub, "mycelial:run:test", %{
         "type" => "run:finished",
@@ -212,7 +267,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "status" => "ok"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics = Coordinator.get_metrics()
       assert metrics.inflight == 0
@@ -225,7 +284,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "run_id" => "run-123"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       Phoenix.PubSub.broadcast(Prismatic.PubSub, "mycelial:run:test", %{
         "type" => "run:finished",
@@ -233,7 +296,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "status" => "error"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics = Coordinator.get_metrics()
       assert metrics.inflight == 0
@@ -247,7 +314,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "step_id" => "step-1"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Step events don't directly affect top-level metrics
       # But should be tracked internally
@@ -262,7 +333,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "step_id" => "step-1"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       Phoenix.PubSub.broadcast(Prismatic.PubSub, "mycelial:step:test", %{
         "type" => "step:finished",
@@ -271,7 +346,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "latency_ms" => 50
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics = Coordinator.get_metrics()
       assert is_map(metrics)
@@ -284,7 +363,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "step_id" => "step-1"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics = Coordinator.get_metrics()
       assert metrics.timeout >= 0
@@ -346,7 +429,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
           "step_id" => "step-#{i}"
         })
 
-        Process.sleep(10)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          10 -> :ok
+        end
 
         Phoenix.PubSub.broadcast(Prismatic.PubSub, "mycelial:step:test", %{
           "type" => "step:finished",
@@ -355,7 +442,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
           "latency_ms" => i * 10
         })
 
-        Process.sleep(10)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          10 -> :ok
+        end
       end)
 
       assert_receive {:heartbeat, heartbeat_data}, 2000
@@ -376,7 +467,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
           "latency_ms" => i * 10
         })
 
-        Process.sleep(10)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          10 -> :ok
+        end
       end)
 
       assert_receive {:heartbeat, heartbeat_data}, 2000
@@ -400,7 +495,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
           "status" => "ok"
         })
 
-        Process.sleep(5)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          5 -> :ok
+        end
       end)
 
       assert_receive {:heartbeat, heartbeat_data}, 2000
@@ -419,7 +518,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "latency_ms" => 1000
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Performance window should eventually prune this
       # (Would need to wait 60+ seconds in real scenario)
@@ -444,7 +547,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
           "status" => "ok"
         })
 
-        Process.sleep(10)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          10 -> :ok
+        end
       end)
 
       status = Coordinator.health_status()
@@ -467,7 +574,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
           "status" => status
         })
 
-        Process.sleep(10)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          10 -> :ok
+        end
       end)
 
       # With 50% failure rate, should be degraded or critical
@@ -489,7 +600,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
           "status" => "error"
         })
 
-        Process.sleep(10)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          10 -> :ok
+        end
       end)
 
       # With 100% failure rate, should be critical
@@ -513,7 +628,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "agent_id" => "agent-2"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       assert_receive {:heartbeat, heartbeat_data}, 2000
 
@@ -540,7 +659,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
           "status" => "ok"
         })
 
-        Process.sleep(10)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          10 -> :ok
+        end
       end)
 
       assert_receive {:heartbeat, heartbeat_data}, 2000
@@ -589,7 +712,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "status" => "ok"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics_before = Coordinator.get_metrics()
       assert metrics_before.ok > 0
@@ -600,7 +727,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "command" => "reset_metrics"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics_after = Coordinator.get_metrics()
       assert metrics_after.ok == 0
@@ -636,7 +767,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "run_id" => "run-123"
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Should not crash - coordinator should still be alive
       assert Process.alive?(Process.whereis(Coordinator))
@@ -649,7 +784,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         # Missing run_id
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Should not crash
       assert Process.alive?(Process.whereis(Coordinator))
@@ -664,7 +803,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         "latency_ms" => 100
       })
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Should not crash
       assert Process.alive?(Process.whereis(Coordinator))
@@ -684,7 +827,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
               "run_id" => "run-#{i}"
             })
 
-            Process.sleep(10)
+            receive do
+              {:cancel_operation} -> {:error, :operation_cancelled}
+            after
+              10 -> :ok
+            end
 
             Phoenix.PubSub.broadcast(Prismatic.PubSub, "mycelial:run:concurrent", %{
               "type" => "run:finished",
@@ -699,7 +846,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
       results = Task.await_many(tasks)
       assert Enum.all?(results, &(&1 == :ok))
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Coordinator should have processed all events
       metrics = Coordinator.get_metrics()
@@ -715,7 +866,11 @@ defmodule Prismatic.Runtime.CoordinatorTest do
         })
       end)
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Spawn multiple processes reading metrics concurrently
       tasks =

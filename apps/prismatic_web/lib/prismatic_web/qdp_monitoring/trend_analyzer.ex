@@ -70,7 +70,7 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzer do
     qdp_change = last.qdp.total - first.qdp.total
 
     # Rate per day
-    (qdp_change / time_diff_days) |> Float.round(2)
+    Float.round(qdp_change / time_diff_days, 2)
   end
 
   def calculate_change_rate(_history), do: 0.0
@@ -84,7 +84,8 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzer do
 
     (current_qdp + seven_day_change)
     |> round()
-    |> max(0)  # QDP cannot be negative
+    # QDP cannot be negative
+    |> max(0)
   end
 
   @doc """
@@ -98,13 +99,11 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzer do
       nil
     else
       # Calculate days to reach target
-      days_to_target = (current_qdp - target) / (-rate)
+      days_to_target = (current_qdp - target) / -rate
 
       if days_to_target > 0 and days_to_target < 365 do
-        target_date = DateTime.utc_now() |> DateTime.add(round(days_to_target), :day)
+        target_date = DateTime.add(DateTime.utc_now(), round(days_to_target), :day)
         Calendar.strftime(target_date, "%Y-%m-%d")
-      else
-        nil
       end
     end
   end
@@ -141,7 +140,8 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzer do
 
       # Calculate slope using least squares
       numerator =
-        Enum.zip(x_values, y_values)
+        x_values
+        |> Enum.zip(y_values)
         |> Enum.map(fn {x, y} -> (x - x_mean) * (y - y_mean) end)
         |> Enum.sum()
 
@@ -150,10 +150,10 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzer do
         |> Enum.map(fn x -> (x - x_mean) * (x - x_mean) end)
         |> Enum.sum()
 
-      if denominator != 0 do
-        numerator / denominator
-      else
+      if denominator == 0 do
         0.0
+      else
+        numerator / denominator
       end
     end
   end
@@ -183,12 +183,12 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzer do
       |> Enum.sum()
       |> Kernel./(length(qdp_values))
 
-    :math.sqrt(variance) |> Float.round(2)
+    variance |> :math.sqrt() |> Float.round(2)
   end
 
   defp calculate_trend_strength(history) do
     slope = linear_regression_slope(history)
-    abs(slope) |> Float.round(2)
+    slope |> abs() |> Float.round(2)
   end
 
   defp detect_acceleration(history) do
@@ -210,7 +210,8 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzer do
   """
   def generate_trend_summary(analysis) do
     case analysis do
-      nil -> "Insufficient data for trend analysis"
+      nil ->
+        "Insufficient data for trend analysis"
 
       %{direction: direction, rate: rate, confidence: confidence} ->
         direction_text =

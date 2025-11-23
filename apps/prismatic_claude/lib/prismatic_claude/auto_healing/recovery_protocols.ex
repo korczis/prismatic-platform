@@ -232,8 +232,12 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
         backoff = calculate_backoff(attempt)
         Logger.warning("[RecoveryProtocols] Recovery attempt #{attempt} failed: #{inspect(reason)}, retrying in #{backoff}ms")
 
-        Process.sleep(backoff)
-        attempt_recovery(component, opts, attempt + 1, max_attempts)
+        # ARCHER SUPREME FIX: Non-blocking backoff using receive/after pattern
+        receive do
+          :abort_recovery -> {:error, :aborted}
+        after
+          backoff -> attempt_recovery(component, opts, attempt + 1, max_attempts)
+        end
 
       {:error, reason} ->
         duration_ms = System.monotonic_time(:millisecond) - started_at

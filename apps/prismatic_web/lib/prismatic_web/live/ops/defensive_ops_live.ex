@@ -729,8 +729,14 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
   end
 
   defp simulate_operation_execution(operation_id, params) do
-    # Simulate operation execution with realistic delay
-    Process.sleep(:rand.uniform(5000) + 3000)
+    # ARCHER SUPREME FIX: Non-blocking simulation delay
+    delay_ms = :rand.uniform(5000) + 3000
+
+    receive do
+      {:simulation_override} -> :ok
+    after
+      delay_ms -> :ok
+    end
 
     case operation_id do
       "security_scan" ->

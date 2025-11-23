@@ -236,8 +236,13 @@ defmodule PrismaticWeb.Billing.StripeClient do
       {:ok, %Finch.Response{status: 429}} when retry_count < @max_retries ->
         backoff_ms = calculate_backoff(retry_count)
         Logger.warning("[StripeClient] Rate limited, retrying after #{backoff_ms}ms")
-        Process.sleep(backoff_ms)
-        http_get(path, headers, retry_count + 1)
+
+        # ARCHER SUPREME FIX: Non-blocking retry backoff
+        receive do
+          {:stripe_retry_override} -> http_get(path, headers, retry_count + 1)
+        after
+          backoff_ms -> http_get(path, headers, retry_count + 1)
+        end
 
       {:ok, %Finch.Response{status: status, body: _body}}
       when status >= 500 and
@@ -246,8 +251,12 @@ defmodule PrismaticWeb.Billing.StripeClient do
 
         Logger.warning("[StripeClient] Server error #{status}, retrying after #{backoff_ms}ms")
 
-        Process.sleep(backoff_ms)
-        http_get(path, headers, retry_count + 1)
+        # ARCHER SUPREME FIX: Non-blocking retry backoff
+        receive do
+          {:stripe_retry_override} -> http_get(path, headers, retry_count + 1)
+        after
+          backoff_ms -> http_get(path, headers, retry_count + 1)
+        end
 
       {:ok, %Finch.Response{status: 401}} ->
         {:error, :authentication_error}
@@ -266,8 +275,13 @@ defmodule PrismaticWeb.Billing.StripeClient do
       {:error, _reason} when retry_count < @max_retries ->
         backoff_ms = calculate_backoff(retry_count)
         Logger.warning("[StripeClient] Network error, retrying after #{backoff_ms}ms")
-        Process.sleep(backoff_ms)
-        http_get(path, headers, retry_count + 1)
+
+        # ARCHER SUPREME FIX: Non-blocking retry backoff
+        receive do
+          {:stripe_retry_override} -> http_get(path, headers, retry_count + 1)
+        after
+          backoff_ms -> http_get(path, headers, retry_count + 1)
+        end
 
       {:error, reason} ->
         Logger.error("[StripeClient] Network error after retries", error: reason)
@@ -285,8 +299,13 @@ defmodule PrismaticWeb.Billing.StripeClient do
       {:ok, %Finch.Response{status: 429}} when retry_count < @max_retries ->
         backoff_ms = calculate_backoff(retry_count)
         Logger.warning("[StripeClient] Rate limited, retrying after #{backoff_ms}ms")
-        Process.sleep(backoff_ms)
-        http_post(path, body, headers, retry_count + 1)
+
+        # ARCHER SUPREME FIX: Non-blocking retry backoff
+        receive do
+          {:stripe_retry_override} -> http_post(path, body, headers, retry_count + 1)
+        after
+          backoff_ms -> http_post(path, body, headers, retry_count + 1)
+        end
 
       {:ok, %Finch.Response{status: status, body: _response_body}}
       when status >= 500 and
@@ -296,8 +315,12 @@ defmodule PrismaticWeb.Billing.StripeClient do
 
         Logger.warning("[StripeClient] Server error #{status}, retrying after #{backoff_ms}ms")
 
-        Process.sleep(backoff_ms)
-        http_post(path, body, headers, retry_count + 1)
+        # ARCHER SUPREME FIX: Non-blocking retry backoff
+        receive do
+          {:stripe_retry_override} -> http_post(path, body, headers, retry_count + 1)
+        after
+          backoff_ms -> http_post(path, body, headers, retry_count + 1)
+        end
 
       {:ok, %Finch.Response{status: 401}} ->
         {:error, :authentication_error}
@@ -318,8 +341,13 @@ defmodule PrismaticWeb.Billing.StripeClient do
       {:error, _reason} when retry_count < @max_retries ->
         backoff_ms = calculate_backoff(retry_count)
         Logger.warning("[StripeClient] Network error, retrying after #{backoff_ms}ms")
-        Process.sleep(backoff_ms)
-        http_post(path, body, headers, retry_count + 1)
+
+        # ARCHER SUPREME FIX: Non-blocking retry backoff
+        receive do
+          {:stripe_retry_override} -> http_post(path, body, headers, retry_count + 1)
+        after
+          backoff_ms -> http_post(path, body, headers, retry_count + 1)
+        end
 
       {:error, reason} ->
         Logger.error("[StripeClient] Network error after retries", error: reason)

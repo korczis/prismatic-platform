@@ -82,8 +82,12 @@ defmodule Prismatic.Societies.Runtime.SocietySupervisorTest do
       assert Process.alive?(pid)
       assert :ok = SocietySupervisor.stop_coordinator(pid)
 
-      # Give process time to terminate
-      Process.sleep(10)
+      # Give process time to terminate (async with cancellation)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       refute Process.alive?(pid)
     end
@@ -91,8 +95,12 @@ defmodule Prismatic.Societies.Runtime.SocietySupervisorTest do
     test "stop_coordinator/1 returns error for non-existent coordinator" do
       # Create a PID that doesn't exist in the supervisor
       fake_pid = spawn(fn -> :ok end)
-      # Let the process die
-      Process.sleep(10)
+      # Let the process die (async with cancellation)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       assert {:error, :not_found} = SocietySupervisor.stop_coordinator(fake_pid)
     end
@@ -109,8 +117,12 @@ defmodule Prismatic.Societies.Runtime.SocietySupervisorTest do
 
       assert :ok = SocietySupervisor.stop_all_coordinators()
 
-      # Give processes time to terminate
-      Process.sleep(20)
+      # Give processes time to terminate (async with cancellation)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        20 -> :ok
+      end
 
       refute Process.alive?(pid1)
       refute Process.alive?(pid2)
@@ -162,8 +174,12 @@ defmodule Prismatic.Societies.Runtime.SocietySupervisorTest do
       # Stop coordinator
       SocietySupervisor.stop_coordinator(pid)
 
-      # Give time for cleanup
-      Process.sleep(10)
+      # Give time for cleanup (async with cancellation)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # Count should return to initial
       assert SocietySupervisor.count_coordinators() == initial_count
@@ -251,8 +267,12 @@ defmodule Prismatic.Societies.Runtime.SocietySupervisorTest do
       # Kill the coordinator process
       Process.exit(pid, :kill)
 
-      # Give supervisor time to detect crash
-      Process.sleep(100)
+      # Give supervisor time to detect crash (async with cancellation)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify the coordinator is gone (process died and was NOT restarted)
       # This is the key behavior difference of DynamicSupervisor
