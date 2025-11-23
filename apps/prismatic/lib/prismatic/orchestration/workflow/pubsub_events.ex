@@ -380,8 +380,8 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
 
   Used by workflow list views and monitoring dashboards.
   """
-  @spec subscribe_to_global_events() :: :ok
-  def subscribe_to_global_events() do
+  @spec subscribe_to_global_events :: :ok
+  def subscribe_to_global_events do
     Phoenix.PubSub.subscribe(@pubsub_server, @global_workflow_topic)
     Phoenix.PubSub.subscribe(@pubsub_server, @global_agent_topic)
 
@@ -422,8 +422,8 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
 
   Returns subscriber counts for debugging and monitoring.
   """
-  @spec get_subscriber_counts() :: map()
-  def get_subscriber_counts() do
+  @spec get_subscriber_counts :: map()
+  def get_subscriber_counts do
     %{
       global_workflows:
         Phoenix.PubSub.subscribers(@pubsub_server, @global_workflow_topic) |> length(),
