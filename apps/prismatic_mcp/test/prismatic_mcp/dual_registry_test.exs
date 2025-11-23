@@ -201,7 +201,12 @@ defmodule PrismaticMcp.DualRegistryTest do
 
       # Simulate successful health check
       send(Discovery, {:health_check_result, instance_id, :ok})
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify status remains :online
       {:ok, instance} = Discovery.get_instance(instance_id)
@@ -239,7 +244,12 @@ defmodule PrismaticMcp.DualRegistryTest do
 
       # Simulate failed health check
       send(Discovery, {:health_check_result, instance_id, {:error, "connection refused"}})
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, instance} = Discovery.get_instance(instance_id)
       assert instance.status == :offline
@@ -264,7 +274,12 @@ defmodule PrismaticMcp.DualRegistryTest do
 
       # Mark second instance as unhealthy
       send(Discovery, {:health_check_result, unhealthy_id, {:error, "timeout"}})
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # next_instance should only return healthy instance
       for _ <- 1..5 do
@@ -312,7 +327,12 @@ defmodule PrismaticMcp.DualRegistryTest do
       # Mark both as offline
       send(Discovery, {:health_check_result, id1, {:error, "down"}})
       send(Discovery, {:health_check_result, id2, {:error, "down"}})
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Should return error
       assert {:error, :no_instances} = Discovery.next_instance()
@@ -345,7 +365,12 @@ defmodule PrismaticMcp.DualRegistryTest do
 
       # Primary goes down
       send(Discovery, {:health_check_result, primary_id, {:error, "crashed"}})
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Only secondary should be returned now
       for _ <- 1..5 do
@@ -363,14 +388,24 @@ defmodule PrismaticMcp.DualRegistryTest do
 
       # Instance goes offline
       send(Discovery, {:health_check_result, instance_id, {:error, "network error"}})
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, inst_offline} = Discovery.get_instance(instance_id)
       assert inst_offline.status == :offline
 
       # Instance recovers
       send(Discovery, {:health_check_result, instance_id, :ok})
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, inst_online} = Discovery.get_instance(instance_id)
       assert inst_online.status == :online
@@ -390,7 +425,12 @@ defmodule PrismaticMcp.DualRegistryTest do
 
       # Simulate health failure
       send(Discovery, {:health_check_result, instance_id, {:error, "timeout"}})
-      Process.sleep(150)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       # Check Blackboard for health status update
       # The HealthChecker should have updated the Blackboard

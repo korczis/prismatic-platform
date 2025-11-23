@@ -137,7 +137,11 @@ defmodule Prismatic.MCP.TelemetryTest do
       )
 
       # Small delay for counter update
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # Verify metrics updated
       updated_metrics = Telemetry.metrics()
@@ -160,7 +164,11 @@ defmodule Prismatic.MCP.TelemetryTest do
         %{result: :success}
       )
 
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       metrics = Telemetry.metrics()
 
@@ -209,7 +217,11 @@ defmodule Prismatic.MCP.TelemetryTest do
         %{fuse: :test_fuse}
       )
 
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       updated_metrics = Telemetry.metrics()
       assert updated_metrics.worker.circuit_breaker.success >= initial_cb_success
@@ -256,7 +268,11 @@ defmodule Prismatic.MCP.TelemetryTest do
         %{instance_id: "test-instance", status: :online}
       )
 
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       updated_metrics = Telemetry.metrics()
       assert updated_metrics.discovery.health_checks.success >= initial_success
@@ -329,7 +345,11 @@ defmodule Prismatic.MCP.TelemetryTest do
         :telemetry.execute([:mcp, :cache, :miss], %{}, %{type: :tool_execution})
       end
 
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       metrics = Telemetry.metrics()
 
@@ -353,7 +373,11 @@ defmodule Prismatic.MCP.TelemetryTest do
         )
       end
 
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       updated_metrics = Telemetry.metrics()
       assert updated_metrics.client.execute_tool.success >= initial_count + 5
@@ -369,7 +393,11 @@ defmodule Prismatic.MCP.TelemetryTest do
         )
       end
 
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       metrics = Telemetry.metrics()
 

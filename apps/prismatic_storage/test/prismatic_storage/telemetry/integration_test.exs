@@ -45,7 +45,11 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
         )
 
       # Wait for all collectors to complete at least one cycle
-      Process.sleep(400)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        400 -> :ok
+      end
 
       # Verify all collectors are alive
       assert Process.alive?(system_pid)
@@ -92,7 +96,11 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
           interval: 100
         )
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       # Pause system collector
       SystemCollector.pause(system_pid)
@@ -102,7 +110,11 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
       system_count1 = system_metrics1.collection_count
 
       # Wait while health collector continues
-      Process.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       # System collector should not have collected
       system_metrics2 = SystemCollector.get_metrics(system_pid)
@@ -115,7 +127,12 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
 
       # Resume system collector
       SystemCollector.resume(system_pid)
-      Process.sleep(300)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       # System collector should have collected again
       system_metrics3 = SystemCollector.get_metrics(system_pid)
@@ -225,7 +242,11 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
         )
 
       # Wait for multiple rapid cycles
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Collectors should still be alive and functional
       assert Process.alive?(system_pid)
@@ -256,7 +277,11 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
           interval: 100
         )
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Get metrics from both collectors
       system_metrics = SystemCollector.get_metrics(system_pid)
@@ -291,7 +316,12 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
             interval: 100
           )
 
-        Process.sleep(50)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          50 -> :ok
+        end
+
         assert Process.alive?(pid)
 
         GenServer.stop(pid)
@@ -372,7 +402,12 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
       assert_receive :handler_called, 500
 
       # Collector should still be alive despite handler crash
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
+
       assert Process.alive?(pid)
 
       # Should still be able to get metrics

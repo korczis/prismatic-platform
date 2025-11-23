@@ -37,7 +37,11 @@ defmodule Prismatic.Storage.Telemetry.OperationCollectorTest do
       OperationCollector.record_operation(:read, 15.2, :success)
 
       # Small delay to allow async processing
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Get metrics via the named process
       metrics = GenServer.call(name, :get_metrics)
@@ -53,7 +57,11 @@ defmodule Prismatic.Storage.Telemetry.OperationCollectorTest do
       OperationCollector.record_operation(:read, 10.0, :success)
       OperationCollector.record_operation(:delete, 30.0, {:error, :not_found})
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics = GenServer.call(name, :get_metrics)
 
@@ -68,7 +76,11 @@ defmodule Prismatic.Storage.Telemetry.OperationCollectorTest do
       OperationCollector.record_operation(:read, 12.0, :success)
       OperationCollector.record_operation(:write, 25.0, :success)
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics = GenServer.call(name, :get_metrics)
 
@@ -81,7 +93,11 @@ defmodule Prismatic.Storage.Telemetry.OperationCollectorTest do
       OperationCollector.record_operation(:write, 45.0, {:error, :timeout})
       OperationCollector.record_operation(:read, 30.0, {:error, :not_found})
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics = GenServer.call(name, :get_metrics)
 
@@ -97,7 +113,11 @@ defmodule Prismatic.Storage.Telemetry.OperationCollectorTest do
         OperationCollector.record_operation(:read, i * 10.0, :success)
       end)
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics = GenServer.call(name, :get_metrics)
 
@@ -109,7 +129,11 @@ defmodule Prismatic.Storage.Telemetry.OperationCollectorTest do
     end
 
     test "returns uptime in seconds", %{name: name} do
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       metrics = GenServer.call(name, :get_metrics)
 
@@ -134,7 +158,11 @@ defmodule Prismatic.Storage.Telemetry.OperationCollectorTest do
         OperationCollector.record_operation(:read, Float.round(i * 0.1, 2), :success)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       metrics = GenServer.call(name, :get_metrics)
 
