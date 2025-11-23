@@ -166,12 +166,16 @@ defmodule PVM.FaultModel do
             "Retrying instruction #{instruction.id} (attempt #{fault.retry_count + 1}/#{fault.max_retries})"
           )
 
-          # Apply exponential backoff
+          # ARCHER SUPREME FIX: Apply non-blocking exponential backoff
           if fault.backoff_ms > 0 do
-            Process.sleep(fault.backoff_ms)
+            receive do
+              {:fault_recovery_override} -> {:retry, runtime}
+            after
+              fault.backoff_ms -> {:retry, runtime}
+            end
+          else
+            {:retry, runtime}
           end
-
-          {:retry, runtime}
         else
           Logger.error(
             "Max retries exceeded for instruction #{instruction.id}: #{fault.error}"

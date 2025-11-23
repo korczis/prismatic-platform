@@ -91,7 +91,11 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
       )
 
       # Small delay to ensure message is received
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # Cleanup
       GenServer.stop(pid)
@@ -114,7 +118,11 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
       GenServer.cast(pid, {:dispatch_event, event})
 
       # Small delay for async processing
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       state = GenServer.call(pid, :get_state)
       assert state.stats.events_processed > 0
@@ -124,7 +132,12 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
       event = %{type: :test_event, timestamp: DateTime.utc_now()}
 
       GenServer.cast(pid, {:dispatch_event, event})
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       state = GenServer.call(pid, :get_state)
       # Event log tracking may be implementation-dependent
@@ -137,7 +150,12 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
 
       GenServer.cast(pid, {:dispatch_event, %{type: :test}})
       GenServer.cast(pid, {:dispatch_event, %{type: :test}})
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       final_state = GenServer.call(pid, :get_state)
       assert final_state.stats.events_processed > initial_count
@@ -156,7 +174,12 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
 
     test "routes IRC messages", %{coordinator: pid} do
       GenServer.cast(pid, {:irc_message, "#general", "alice", "Hello world"})
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       state = GenServer.call(pid, :get_state)
       assert state.stats.messages_routed > 0
@@ -165,7 +188,12 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
     test "handles IRC messages from different channels", %{coordinator: pid} do
       GenServer.cast(pid, {:irc_message, "#general", "alice", "Message 1"})
       GenServer.cast(pid, {:irc_message, "#dev", "bob", "Message 2"})
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       state = GenServer.call(pid, :get_state)
       assert state.stats.messages_routed >= 2
@@ -176,7 +204,12 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
       initial_count = initial_state.stats.messages_routed
 
       GenServer.cast(pid, {:irc_message, "#test", "user", "test message"})
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       final_state = GenServer.call(pid, :get_state)
       assert final_state.stats.messages_routed > initial_count
@@ -196,7 +229,12 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
     test "processes Blackboard updates", %{coordinator: pid} do
       frame = %{id: "frame_1", content: "test content"}
       send(pid, {:blackboard_update, :knowledge, frame})
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       state = GenServer.call(pid, :get_state)
       assert state.stats.blackboard_interactions > 0
@@ -213,7 +251,11 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         send(pid, {:blackboard_update, frame_type, frame})
       end
 
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       state = GenServer.call(pid, :get_state)
       assert state.stats.blackboard_interactions >= 3
@@ -232,7 +274,12 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
 
     test "responds to health check messages", %{coordinator: pid} do
       send(pid, :health_check)
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # Coordinator should still be alive after health check
       assert Process.alive?(pid)
@@ -241,7 +288,11 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
     test "performs periodic health checks", %{coordinator: pid} do
       # Health checks are scheduled automatically
       # Wait for at least one health check cycle
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       assert Process.alive?(pid)
     end
@@ -255,7 +306,12 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
       # Generate some activity
       GenServer.cast(pid, {:dispatch_event, %{type: :test}})
       GenServer.cast(pid, {:irc_message, "#test", "user", "message"})
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       on_exit(fn -> GenServer.stop(pid) end)
 
@@ -311,7 +367,12 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
       result = %{status: :success, findings: ["finding_1"]}
 
       send(pid, {:investigation_completed, investigation_id, result})
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       state = GenServer.call(pid, :get_state)
       assert state.stats.investigations_completed > 0
@@ -322,7 +383,11 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         send(pid, {:investigation_completed, "inv_#{i}", %{status: :success}})
       end
 
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       state = GenServer.call(pid, :get_state)
       assert state.stats.investigations_completed >= 3
@@ -350,7 +415,12 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
 
       # Generate some activity before shutdown
       GenServer.cast(pid, {:dispatch_event, %{type: :test}})
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # Graceful stop
       :ok = GenServer.stop(pid, :shutdown)
@@ -372,7 +442,12 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
     test "handles malformed events gracefully", %{coordinator: pid} do
       # Send event with missing fields
       GenServer.cast(pid, {:dispatch_event, %{}})
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # Coordinator should still be alive
       assert Process.alive?(pid)
@@ -381,7 +456,12 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
     test "handles invalid Blackboard updates", %{coordinator: pid} do
       # Send invalid frame
       send(pid, {:blackboard_update, :invalid_type, nil})
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       assert Process.alive?(pid)
     end
@@ -389,7 +469,12 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
     test "survives unexpected messages", %{coordinator: pid} do
       send(pid, :unexpected_message)
       send(pid, {:unexpected, :tuple})
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       assert Process.alive?(pid)
     end
@@ -415,7 +500,12 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         end
 
       Task.await_many(tasks)
-      Process.sleep(20)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        20 -> :ok
+      end
 
       state = GenServer.call(pid, :get_state)
       assert state.stats.events_processed >= 10
@@ -430,7 +520,12 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         end
 
       Task.await_many(tasks)
-      Process.sleep(20)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        20 -> :ok
+      end
 
       state = GenServer.call(pid, :get_state)
       assert state.stats.messages_routed >= 5

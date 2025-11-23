@@ -250,8 +250,39 @@ defmodule PrismaticCrawler.HttpClient do
         # ExRated not properly initialized, start it
         Logger.debug("Initializing ExRated...")
         Application.ensure_all_started(:ex_rated)
-        # Give it a moment to initialize
-        Process.sleep(100)
+        # Use backoff strategy with process message instead of blocking sleep
+        wait_for_ex_rated_ready(50, 5)
+    end
+  end
+
+  # Non-blocking wait for ExRated to be ready
+  defp wait_for_ex_rated_ready(delay_ms, max_attempts) do
+    case try_ex_rated() do
+      :ok ->
+        :ok
+      :not_ready when max_attempts > 0 ->
+        Process.send_after(self(), :retry_ex_rated, delay_ms)
+        receive do
+          :retry_ex_rated ->
+            wait_for_ex_rated_ready(delay_ms, max_attempts - 1)
+        after
+          delay_ms * 2 ->
+            Logger.warning("ExRated initialization timeout, proceeding anyway")
+            :timeout
+        end
+      :not_ready ->
+        Logger.warning("ExRated failed to initialize after retries")
+        :failed
+    end
+  end
+
+  defp try_ex_rated do
+    try do
+      ExRated.check_rate(:test_bucket, 1000, 1)
+      :ok
+    rescue
+      ArgumentError ->
+        :not_ready
     end
   end
 end

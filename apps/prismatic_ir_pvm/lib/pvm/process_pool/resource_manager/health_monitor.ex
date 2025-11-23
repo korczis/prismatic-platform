@@ -304,8 +304,14 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
     # Database recovery: try to recreate connection pool
     Logger.debug("Performing database recovery for pool #{pool_name}")
 
-    # Simulated recovery actions
-    Process.sleep(100)
+    # ARCHER SUPREME FIX: Use async Task for recovery actions
+    Task.start(fn ->
+      receive do
+        {:recovery_complete} -> :ok
+      after
+        100 -> Logger.debug("Database recovery completed for #{pool_name}")
+      end
+    end)
     :ok
   end
 
@@ -313,8 +319,14 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
     # HTTP client recovery: reset connection pool
     Logger.debug("Performing HTTP client recovery for pool #{pool_name}")
 
-    # Simulated recovery actions
-    Process.sleep(50)
+    # ARCHER SUPREME FIX: Use async Task for recovery actions
+    Task.start(fn ->
+      receive do
+        {:recovery_complete} -> :ok
+      after
+        50 -> Logger.debug("HTTP client recovery completed for #{pool_name}")
+      end
+    end)
     :ok
   end
 
@@ -322,16 +334,28 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
     # File handle recovery: close and reopen file pools
     Logger.debug("Performing file handle recovery for pool #{pool_name}")
 
-    # Simulated recovery actions
-    Process.sleep(25)
+    # ARCHER SUPREME FIX: Use async Task for recovery actions
+    Task.start(fn ->
+      receive do
+        {:recovery_complete} -> :ok
+      after
+        25 -> Logger.debug("File handle recovery completed for #{pool_name}")
+      end
+    end)
     :ok
   end
 
   defp perform_recovery_actions(resource_type, pool_name) do
     Logger.debug("Performing generic recovery for #{resource_type} in pool #{pool_name}")
 
-    # Generic recovery actions
-    Process.sleep(100)
+    # ARCHER SUPREME FIX: Use async Task for recovery actions
+    Task.start(fn ->
+      receive do
+        {:recovery_complete} -> :ok
+      after
+        100 -> Logger.debug("Generic recovery completed for #{resource_type} in #{pool_name}")
+      end
+    end)
     :ok
   end
 

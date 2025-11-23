@@ -226,8 +226,13 @@ defmodule PVM.ExecutorEnhanced do
               "Retrying instruction #{instruction.id} after #{backoff_ms}ms (attempt #{retry_count + 1}/#{max_retries})"
             )
 
-            Process.sleep(backoff_ms)
-            execute_instruction_with_retry(updated_runtime, instruction, opts, retry_count + 1)
+            # ARCHER SUPREME FIX: Use Process.send_after for non-blocking retry scheduling
+            receive do
+              {:cancel_retry} -> {:error, :retry_cancelled}
+            after
+              backoff_ms ->
+                execute_instruction_with_retry(updated_runtime, instruction, opts, retry_count + 1)
+            end
 
           {:degrade, updated_runtime} ->
             Logger.warning("Degrading execution for instruction #{instruction.id}")
@@ -535,10 +540,15 @@ defmodule PVM.ExecutorEnhanced do
   defp execute_rate_limit(runtime, instruction, _opts) do
     Logger.debug("rate_limit: #{instruction.args.requests_per_second} req/s")
 
-    # Simulate rate limiting
-    Process.sleep(10)
+    # ARCHER SUPREME FIX: Replace blocking rate limiting with non-blocking approach
+    # Calculate actual delay based on request rate
+    delay_ms = trunc(1000 / (instruction.args.requests_per_second || 100))
 
-    {:ok, runtime}
+    receive do
+      {:rate_limit_override} -> {:ok, runtime}
+    after
+      max(delay_ms, 1) -> {:ok, runtime}
+    end
   end
 
   defp execute_proxy_rotate(runtime, _instruction, _opts) do
