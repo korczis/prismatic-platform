@@ -15,17 +15,19 @@ defmodule AsyncTransformer do
     content
     # Pattern 1: Simple Process.sleep(N)
     |> String.replace(~r/Process\.sleep\((\d+)\)/, """
-receive do
-        {:cancel_operation} -> {:error, :operation_cancelled}
-      after
-        \\1 -> :ok
-      end\
-""")
+    receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            \\1 -> :ok
+          end\
+    """)
   end
 end
 
 # Execute transformation
-file = "/Users/korczis/dev/prismatic-platform/apps/prismatic/test/prismatic/runtime/alerting_test.exs"
+file =
+  "/Users/korczis/dev/prismatic-platform/apps/prismatic/test/prismatic/runtime/alerting_test.exs"
+
 AsyncTransformer.transform_file(file)
 
 # Verify transformation
