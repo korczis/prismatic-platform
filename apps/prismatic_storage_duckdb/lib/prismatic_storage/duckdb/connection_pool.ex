@@ -12,7 +12,15 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
   use GenServer
   require Logger
 
-  @db_path ".claude/prismatic-knowledge.duckdb"
+  alias PrismaticStorage.DuckDB.Telemetry
+
+  # Use absolute path to project root to ensure consistent database location
+  # __DIR__ = /path/to/apps/prismatic_storage_duckdb/lib/prismatic_storage/duckdb
+  # ../../../../../ = project root (5 levels up)
+  @db_path Path.expand("../../../../../.claude/prismatic-knowledge.duckdb", __DIR__)
+
+  # Health check interval (30 seconds)
+  @health_check_interval 30_000
 
   ## Client API
 
@@ -21,17 +29,28 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
   end
 
   @doc """
-  Execute a query against the knowledge base.
+  Execute a query against the knowledge base with telemetry instrumentation.
   """
   def query(sql, params \\ []) do
-    GenServer.call(__MODULE__, {:query, sql, params})
+    Telemetry.instrument_query(sql, params, fn ->
+      GenServer.call(__MODULE__, {:query, sql, params}, 30_000)
+    end)
   end
 
   @doc """
-  Get database statistics.
+  Get database statistics and emit telemetry.
   """
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    stats = GenServer.call(__MODULE__, :stats)
+    Telemetry.emit_pool_stats(stats)
+    stats
+  end
+
+  @doc """
+  Perform health check and emit telemetry.
+  """
+  def health_check do
+    GenServer.call(__MODULE__, :health_check)
   end
 
   ## Server Callbacks
@@ -49,8 +68,13 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
         db: db,
         conn: conn,
         query_count: 0,
-        start_time: System.monotonic_time(:millisecond)
+        error_count: 0,
+        start_time: System.monotonic_time(:millisecond),
+        last_query_time: nil
       }
+
+      # Schedule periodic health checks
+      schedule_health_check()
 
       {:ok, state}
     else
@@ -62,23 +86,109 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
 
   @impl true
   def handle_call({:query, sql, params}, _from, state) do
-    result = Duckdbex.query(state.conn, sql, params)
-    new_state = %{state | query_count: state.query_count + 1}
-    {:reply, result, new_state}
+    start_time = System.monotonic_time(:microsecond)
+
+    case Duckdbex.query(state.conn, sql, params) do
+      {:ok, ref} ->
+        # Fetch all results from the query reference
+        rows = Duckdbex.fetch_all(ref)
+        columns = Duckdbex.columns(ref)
+        result = {:ok, %{rows: rows, columns: columns}}
+
+        new_state = %{
+          state
+          | query_count: state.query_count + 1,
+            last_query_time: System.monotonic_time(:microsecond) - start_time
+        }
+
+        {:reply, result, new_state}
+
+      {:error, _reason} = error ->
+        new_state = %{
+          state
+          | query_count: state.query_count + 1,
+            error_count: state.error_count + 1
+        }
+
+        {:reply, error, new_state}
+    end
   end
 
   @impl true
   def handle_call(:stats, _from, state) do
     uptime = System.monotonic_time(:millisecond) - state.start_time
+    error_rate = if state.query_count > 0, do: state.error_count / state.query_count, else: 0.0
 
     stats = %{
       query_count: state.query_count,
+      error_count: state.error_count,
+      error_rate: error_rate,
       uptime_ms: uptime,
       queries_per_second: state.query_count / (uptime / 1000.0),
+      last_query_time_us: state.last_query_time,
       db_path: @db_path
     }
 
     {:reply, stats, state}
+  end
+
+  @impl true
+  def handle_call(:health_check, _from, state) do
+    uptime = System.monotonic_time(:millisecond) - state.start_time
+    error_rate = if state.query_count > 0, do: state.error_count / state.query_count, else: 0.0
+
+    # Determine health status
+    status =
+      cond do
+        error_rate > 0.1 -> :unhealthy
+        error_rate > 0.05 -> :degraded
+        true -> :healthy
+      end
+
+    details = %{
+      query_count: state.query_count,
+      error_count: state.error_count,
+      error_rate: error_rate,
+      uptime_ms: uptime,
+      queries_per_second: state.query_count / (uptime / 1000.0),
+      avg_latency_ms: if(state.last_query_time, do: state.last_query_time / 1000.0, else: 0.0)
+    }
+
+    # Emit health check telemetry
+    Telemetry.emit_health_check(status, details)
+
+    result = %{status: status, details: details}
+    {:reply, result, state}
+  end
+
+  @impl true
+  def handle_info(:health_check, state) do
+    # Perform health check
+    uptime = System.monotonic_time(:millisecond) - state.start_time
+    error_rate = if state.query_count > 0, do: state.error_count / state.query_count, else: 0.0
+
+    status =
+      cond do
+        error_rate > 0.1 -> :unhealthy
+        error_rate > 0.05 -> :degraded
+        true -> :healthy
+      end
+
+    details = %{
+      query_count: state.query_count,
+      error_count: state.error_count,
+      error_rate: error_rate,
+      uptime_ms: uptime,
+      queries_per_second: state.query_count / (uptime / 1000.0),
+      avg_latency_ms: if(state.last_query_time, do: state.last_query_time / 1000.0, else: 0.0)
+    }
+
+    Telemetry.emit_health_check(status, details)
+
+    # Schedule next health check
+    schedule_health_check()
+
+    {:noreply, state}
   end
 
   @impl true
@@ -143,7 +253,9 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
         content TEXT NOT NULL,
         category VARCHAR,
         tags JSON,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        cross_refs JSON,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     """)
 
@@ -166,5 +278,9 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
     Duckdbex.query(conn, "CREATE INDEX IF NOT EXISTS idx_documentation_category ON documentation(category)")
 
     Logger.info("DuckDB schema initialized successfully")
+  end
+
+  defp schedule_health_check do
+    Process.send_after(self(), :health_check, @health_check_interval)
   end
 end

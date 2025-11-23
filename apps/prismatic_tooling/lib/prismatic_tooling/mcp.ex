@@ -301,25 +301,33 @@ defmodule PrismaticTooling.Mcp do
   # ============================================================================
 
   defp get_loaded_servers do
-    case Process.whereis(PrismaticClaude.McpAutoLoader) do
-      nil ->
-        %{}
+    if Code.ensure_loaded?(PrismaticClaude.McpAutoLoader) do
+      case Process.whereis(PrismaticClaude.McpAutoLoader) do
+        nil ->
+          %{}
 
-      _pid ->
-        case PrismaticClaude.McpAutoLoader.get_config() do
-          config when is_map(config) ->
-            Map.get(config, "mcpServers", %{})
+        _pid ->
+          case apply(PrismaticClaude.McpAutoLoader, :get_config, []) do
+            config when is_map(config) ->
+              Map.get(config, "mcpServers", %{})
 
-          _ ->
-            %{}
-        end
+            _ ->
+              %{}
+          end
+      end
+    else
+      %{}
     end
   end
 
   defp get_health_status do
-    case Process.whereis(PrismaticClaude.McpAutoLoader) do
-      nil -> %{}
-      _pid -> PrismaticClaude.McpAutoLoader.health_status()
+    if Code.ensure_loaded?(PrismaticClaude.McpAutoLoader) do
+      case Process.whereis(PrismaticClaude.McpAutoLoader) do
+        nil -> %{}
+        _pid -> apply(PrismaticClaude.McpAutoLoader, :health_status, [])
+      end
+    else
+      %{}
     end
   end
 

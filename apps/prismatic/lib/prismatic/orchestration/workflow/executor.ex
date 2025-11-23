@@ -1,0 +1,540 @@
+defmodule Prismatic.Orchestration.Workflow.Executor do
+  @moduledoc """
+  Workflow execution engine with P0 Orchestration integration.
+
+  Executes workflows using DAG-based scheduling with dependency-aware job
+  execution, conditional branching, error recovery, and retry logic.
+  Integrates with Session, Job, and Artifact modules for state management.
+
+  ## Execution Flow
+
+  1. **Parse & Validate** - Load workflow definition, validate structure
+  2. **Create Plan** - Generate execution plan with topological sort
+  3. **Start Session** - Create orchestration session for tracking
+  4. **Execute Loop**:
+     - Get ready jobs from plan
+     - Enqueue jobs via Job.enqueue()
+     - Execute job logic (agent invocation placeholder)
+     - Collect outputs and emit artifacts
+     - Update execution plan
+     - Check conditional branches
+     - Repeat until complete
+  5. **Finalize** - Complete session, generate summary
+
+  ## Error Handling
+
+  - **Retry Logic**: Automatic retry with exponential backoff
+  - **Conditional Paths**: if/else branches for error recovery
+  - **Graceful Degradation**: Continue on non-critical failures
+  - **State Preservation**: Checkpoint state for recovery
+
+  ## Usage
+
+      # Execute workflow from YAML file
+      {:ok, run} = Executor.execute_workflow_file("workflows/osint_investigation.yml", %{
+        target: "example.com"
+      })
+
+      # Execute workflow from definition
+      {:ok, workflow} = DSL.parse_yaml(yaml_string)
+      {:ok, run} = Executor.execute_workflow(workflow, %{target: "example.com"})
+
+      # Get workflow status
+      status = Executor.get_workflow_status(run.session_id)
+
+      # Pause/resume workflow
+      :ok = Executor.pause_workflow(run.session_id)
+      :ok = Executor.resume_workflow(run.session_id)
+
+  """
+
+  alias Prismatic.Orchestration.{Session, Job, Artifact}
+
+  alias Prismatic.Orchestration.Workflow.{
+    DSL,
+    Validator,
+    Scheduler,
+    State,
+    AgentBridge,
+    ErrorHandler
+  }
+
+  require Logger
+
+  @type workflow_status :: %{
+          run: State.t(),
+          session: Session.t() | nil,
+          progress: map(),
+          summary: map()
+        }
+
+  @doc """
+  Execute workflow from YAML file.
+
+  Loads workflow definition, validates, creates execution plan,
+  and executes with provided parameters.
+
+  Returns `{:ok, workflow_run}` or `{:error, reason}`.
+
+  ## Example
+
+      {:ok, run} = Executor.execute_workflow_file(
+        "workflows/osint_investigation.yml",
+        %{target: "example.com"}
+      )
+
+  """
+  @spec execute_workflow_file(String.t(), map()) :: {:ok, State.t()} | {:error, term()}
+  def execute_workflow_file(file_path, params \\ %{}) do
+    with {:ok, workflow} <- DSL.parse_file(file_path),
+         :ok <- DSL.validate(workflow) do
+      execute_workflow(workflow, params)
+    end
+  end
+
+  @doc """
+  Execute workflow from definition.
+
+  Creates orchestration session, execution plan, and runs workflow
+  execution loop with P0 integration.
+
+  Returns `{:ok, workflow_run}` or `{:error, reason}`.
+
+  ## Example
+
+      {:ok, workflow} = DSL.parse_yaml(yaml_string)
+      {:ok, run} = Executor.execute_workflow(workflow, %{target: "example.com"})
+
+  """
+  @spec execute_workflow(DSL.workflow(), map()) :: {:ok, State.t()} | {:error, term()}
+  def execute_workflow(%{name: name} = workflow, params \\ %{}) do
+    # Create execution plan
+    with {:ok, plan} <- Scheduler.create_execution_plan(workflow) do
+      # Create orchestration session
+      session = %Session{
+        id: generate_session_id(),
+        status: :new,
+        metadata: %{
+          workflow_name: name,
+          workflow_version: Map.get(workflow, :version, "1.0.0"),
+          params: params
+        },
+        started_at: DateTime.utc_now(),
+        finished_at: nil,
+        root_job_id: nil
+      }
+
+      # Start session
+      {:ok, session} = Session.start(session)
+
+      # Create workflow run state
+      run = State.new_workflow_run(name, session.id, params)
+      run = State.start_execution(run, plan)
+
+      Logger.info("Starting workflow execution: #{name} (session: #{session.id})")
+
+      # Execute workflow loop
+      run = execute_workflow_loop(run)
+
+      # Complete or fail session based on run status
+      case run.status do
+        :completed ->
+          {:ok, _session} =
+            Session.complete(session, %{
+              workflow_run: run.id,
+              summary: State.get_summary(run)
+            })
+
+          {:ok, run}
+
+        :failed ->
+          {:ok, _session} = Session.fail(session, run.error || "Workflow execution failed")
+          {:error, run.error || "Unknown error"}
+
+        _ ->
+          {:error, "Unexpected workflow status: #{run.status}"}
+      end
+    end
+  end
+
+  @doc """
+  Get workflow status.
+
+  Returns current status including run state, progress, and summary.
+
+  ## Example
+
+      status = Executor.get_workflow_status("sess-abc123")
+      # => %{
+      #   run: %State{...},
+      #   progress: %{completion_pct: 75.0, ...},
+      #   summary: %{jobs_completed: 7, ...}
+      # }
+
+  """
+  @spec get_workflow_status(String.t()) :: workflow_status() | nil
+  def get_workflow_status(session_id) when is_binary(session_id) do
+    # In production, this would load from ETS/database
+    # For MVP, return nil (session storage not yet implemented for workflows)
+    Logger.debug("get_workflow_status called for session: #{session_id}")
+    nil
+  end
+
+  @doc """
+  Pause workflow execution.
+
+  Marks workflow as paused to prevent new job starts.
+
+  ## Example
+
+      :ok = Executor.pause_workflow("sess-abc123")
+
+  """
+  @spec pause_workflow(String.t()) :: :ok | {:error, term()}
+  def pause_workflow(session_id) when is_binary(session_id) do
+    Logger.info("Pausing workflow session: #{session_id}")
+    # TODO: Implement pause logic (Wave 3 - Advanced Features)
+    {:error, :not_implemented}
+  end
+
+  @doc """
+  Resume paused workflow execution.
+
+  Resumes workflow from paused state.
+
+  ## Example
+
+      :ok = Executor.resume_workflow("sess-abc123")
+
+  """
+  @spec resume_workflow(String.t()) :: :ok | {:error, term()}
+  def resume_workflow(session_id) when is_binary(session_id) do
+    Logger.info("Resuming workflow session: #{session_id}")
+    # TODO: Implement resume logic (Wave 3 - Advanced Features)
+    {:error, :not_implemented}
+  end
+
+  # Private Functions - Execution Loop
+
+  defp execute_workflow_loop(%State{} = run) do
+    if State.get_summary(run).status == :running do
+      # Get ready jobs
+      ready_jobs = Scheduler.get_ready_jobs(run.execution_plan)
+
+      if Enum.empty?(ready_jobs) do
+        # No jobs ready - check if complete
+        if Scheduler.is_execution_complete?(run.execution_plan) do
+          Logger.info("Workflow #{run.id} execution complete")
+          State.complete_workflow(run)
+        else
+          # Jobs still pending but none ready - possible deadlock
+          Logger.warning(
+            "Workflow #{run.id}: No jobs ready but execution not complete. Checking for errors..."
+          )
+
+          # Check if we have any failed jobs that broke the workflow
+          if State.get_summary(run).jobs_failed > 0 do
+            error_handling = get_error_handling_strategy(run)
+
+            case error_handling.strategy do
+              :continue_on_error ->
+                # Mark blocked jobs as skipped
+                run = skip_blocked_jobs(run)
+                execute_workflow_loop(run)
+
+              _ ->
+                State.fail_workflow(run, "Workflow blocked due to job failures")
+            end
+          else
+            # True deadlock - no failed jobs but nothing can run
+            State.fail_workflow(run, "Workflow deadlock detected")
+          end
+        end
+      else
+        # Execute ready jobs
+        run = execute_ready_jobs(run, ready_jobs)
+
+        # Continue loop
+        execute_workflow_loop(run)
+      end
+    else
+      # Workflow finished or failed
+      run
+    end
+  end
+
+  defp execute_ready_jobs(%State{} = run, ready_jobs) do
+    Logger.debug("Executing #{length(ready_jobs)} ready jobs")
+
+    Enum.reduce(ready_jobs, run, fn job, run_acc ->
+      execute_job(run_acc, job)
+    end)
+  end
+
+  defp execute_job(%State{} = run, %{id: job_id, agent: agent_id} = job_def) do
+    Logger.info("Executing job: #{job_id} (agent: #{agent_id})")
+
+    # Update job state to running
+    run = State.update_job_state(run, job_id, :running)
+
+    # Update execution plan
+    updated_plan = Scheduler.mark_job_running(run.execution_plan, job_id)
+    run = %{run | execution_plan: updated_plan}
+
+    # Enqueue job via P0 Orchestration
+    job_spec = %{
+      agent_id: agent_id,
+      inputs: resolve_job_inputs(job_def, run),
+      timeout_ms: Map.get(job_def, :timeout_ms, 30_000)
+    }
+
+    case Job.enqueue(run.session_id, :agent_execution, job_spec) do
+      {:ok, job} ->
+        # Execute job logic (MVP: mock execution)
+        case execute_job_logic(job_id, job_spec, run) do
+          {:ok, output} ->
+            # Job succeeded
+            run = State.record_job_output(run, job_id, output)
+
+            # Update execution plan
+            updated_plan = Scheduler.mark_job_complete(run.execution_plan, job_id)
+            run = %{run | execution_plan: updated_plan}
+
+            # Emit artifact
+            Artifact.emit(run.session_id, job.id, :agent_result, output, ["workflow", job_id])
+
+            # Complete job
+            {:ok, _job} = Job.complete(job, %{output: output})
+
+            run
+
+          {:error, reason} ->
+            # Job failed - use ErrorHandler for intelligent recovery
+            retry_attempt = State.get_job_retry_count(run, job_id)
+
+            case ErrorHandler.handle_job_failure(job_id, reason, run,
+                   retry_attempt: retry_attempt
+                 ) do
+              {:ok, :retry} ->
+                Logger.info("ErrorHandler recommends retry for job: #{job_id}")
+                # Reset job state for retry (ErrorHandler handles backoff)
+                run = State.update_job_state(run, job_id, :pending)
+                run = State.increment_job_retry_count(run, job_id)
+                execute_job(run, job_def)
+
+              {:ok, :fallback} ->
+                Logger.info("ErrorHandler recommends fallback for job: #{job_id}")
+                # Attempt fallback execution (simplified for MVP)
+                run =
+                  State.record_job_error(run, job_id, "Failed, attempting fallback: #{reason}")
+
+                # Mark as failed for now - full fallback implementation in future iteration
+                updated_plan = Scheduler.mark_job_failed(run.execution_plan, job_id, reason)
+                run = %{run | execution_plan: updated_plan}
+                {:ok, _job} = Job.fail(job, reason)
+                run
+
+              {:ok, :skip} ->
+                Logger.info("ErrorHandler recommends skipping job: #{job_id}")
+                # Skip job but continue workflow
+                run = State.record_job_error(run, job_id, "Skipped: #{reason}")
+                updated_plan = Scheduler.mark_job_skipped(run.execution_plan, job_id)
+                run = %{run | execution_plan: updated_plan}
+                {:ok, _job} = Job.complete(job, %{skipped: true, reason: reason})
+                run
+
+              {:ok, :fail_workflow} ->
+                Logger.error(
+                  "ErrorHandler recommends failing workflow due to critical job: #{job_id}"
+                )
+
+                run = State.record_job_error(run, job_id, reason)
+                updated_plan = Scheduler.mark_job_failed(run.execution_plan, job_id, reason)
+                run = %{run | execution_plan: updated_plan}
+                {:ok, _job} = Job.fail(job, reason)
+                State.fail_workflow(run, "Critical job failed: #{job_id} - #{reason}")
+
+              {:ok, :circuit_open} ->
+                Logger.warning("Circuit breaker open for job agent: #{job_id}")
+                run = State.record_job_error(run, job_id, "Circuit breaker open: #{reason}")
+                updated_plan = Scheduler.mark_job_failed(run.execution_plan, job_id, reason)
+                run = %{run | execution_plan: updated_plan}
+                {:ok, _job} = Job.fail(job, "Circuit breaker open")
+                run
+
+              {:error, handler_error} ->
+                Logger.error("ErrorHandler failed for job #{job_id}: #{inspect(handler_error)}")
+                # Fallback to original behavior
+                run = State.record_job_error(run, job_id, reason)
+                updated_plan = Scheduler.mark_job_failed(run.execution_plan, job_id, reason)
+                run = %{run | execution_plan: updated_plan}
+                {:ok, _job} = Job.fail(job, reason)
+                State.fail_workflow(run, "Job #{job_id} failed and error handler failed")
+            end
+        end
+
+      {:error, reason} ->
+        Logger.error("Failed to enqueue job #{job_id}: #{inspect(reason)}")
+        State.record_job_error(run, job_id, "Failed to enqueue: #{inspect(reason)}")
+    end
+  end
+
+  defp execute_job_logic(job_id, job_spec, run) do
+    # STAGE 3: Live agent execution via AgentBridge
+    Logger.info("Executing job: #{job_id} with agent: #{job_spec.agent_id} via AgentBridge")
+
+    # Execute agent via unified orchestration bridge
+    case AgentBridge.execute_agent(
+           job_spec.agent_id,
+           job_spec.inputs,
+           timeout: Map.get(job_spec, :timeout_ms, 30_000),
+           session_id: run.session_id,
+           priority: :normal
+         ) do
+      {:ok, result} ->
+        Logger.info("Agent execution successful: #{job_id}", %{
+          agent_id: job_spec.agent_id,
+          duration_ms: result.duration_ms
+        })
+
+        # Record success for circuit breaker and monitoring
+        ErrorHandler.record_success(job_spec.agent_id, %{
+          job_id: job_id,
+          session_id: run.session_id,
+          duration_ms: result.duration_ms
+        })
+
+        # Transform AgentBridge result to workflow output format
+        workflow_output = %{
+          agent_id: result.agent_id,
+          output: result.output,
+          duration_ms: result.duration_ms,
+          metadata: result.metadata,
+          timestamp: DateTime.utc_now(),
+          execution_path: "agent_bridge"
+        }
+
+        {:ok, workflow_output}
+
+      {:error, :agent_unavailable_queued} ->
+        # Agent unavailable but queued for retry - return temporary result
+        Logger.warning("Agent unavailable, queued for retry: #{job_id}")
+        {:error, "Agent #{job_spec.agent_id} temporarily unavailable"}
+
+      {:error, reason} = error ->
+        Logger.error("Agent execution failed: #{job_id}, reason: #{inspect(reason)}")
+        error
+    end
+  end
+
+  # generate_mock_output/2 removed - replaced with AgentBridge.execute_agent/3
+
+  defp resolve_job_inputs(%{inputs: inputs}, run) when is_map(inputs) do
+    # Resolve template variables in inputs
+    # {{ workflow.params.key }} -> run.params.key
+    # {{ jobs.job_id.output }} -> run.job_states["job_id"].output
+
+    Enum.into(inputs, %{}, fn {key, value} ->
+      resolved_value = resolve_template_value(value, run)
+      {key, resolved_value}
+    end)
+  end
+
+  defp resolve_job_inputs(_job_def, _run), do: %{}
+
+  defp resolve_template_value(value, run) when is_binary(value) do
+    # Simple template resolution (improved version would use DSL.interpolate_inputs/3)
+    cond do
+      String.contains?(value, "{{ workflow.params.") ->
+        # Extract param key
+        key =
+          value
+          |> String.replace("{{ workflow.params.", "")
+          |> String.replace(" }}", "")
+          |> String.trim()
+
+        Map.get(run.params, key, value)
+
+      String.contains?(value, "{{ jobs.") ->
+        # Extract job ID and field
+        [job_id, field] =
+          value
+          |> String.replace("{{ jobs.", "")
+          |> String.replace(" }}", "")
+          |> String.trim()
+          |> String.split(".")
+
+        job_output = State.get_job_output(run, job_id)
+
+        if field == "output" do
+          job_output
+        else
+          value
+        end
+
+      true ->
+        value
+    end
+  end
+
+  defp resolve_template_value(value, _run), do: value
+
+  defp calculate_backoff(run, job_id, retry_policy) do
+    job_state = Map.get(run.job_states, job_id)
+    retry_count = if job_state, do: job_state.retry_count, else: 0
+
+    base_backoff = Map.get(retry_policy, :backoff_ms, 1000)
+
+    # Exponential backoff: base * 2^(retry_count)
+    backoff = (base_backoff * :math.pow(2, retry_count)) |> round()
+
+    # Cap at 30 seconds
+    min(backoff, 30_000)
+  end
+
+  defp get_error_handling_strategy(run) do
+    error_handling = Map.get(run.execution_plan.workflow, :error_handling, %{})
+
+    %{
+      strategy: Map.get(error_handling, :strategy, :fail_fast),
+      max_failures: Map.get(error_handling, :max_failures, 0)
+    }
+  end
+
+  defp skip_blocked_jobs(run) do
+    # Find jobs that are pending but can't run due to failed dependencies
+    pending_job_ids =
+      run.execution_plan.execution_order
+      |> Enum.filter(fn job_id ->
+        state = Map.get(run.execution_plan.job_states, job_id)
+        state == :pending
+      end)
+
+    Enum.reduce(pending_job_ids, run, fn job_id, run_acc ->
+      # Check if any dependency failed
+      job = Enum.find(run.execution_plan.workflow.jobs, fn j -> j.id == job_id end)
+      deps = Map.get(job, :depends_on, [])
+
+      has_failed_dep =
+        Enum.any?(deps, fn dep_id ->
+          MapSet.member?(run.execution_plan.failed_jobs, dep_id)
+        end)
+
+      if has_failed_dep do
+        Logger.info("Skipping job #{job_id} due to failed dependency")
+
+        # Mark as skipped
+        run_acc = State.update_job_state(run_acc, job_id, :skipped)
+
+        updated_plan = Scheduler.mark_job_skipped(run_acc.execution_plan, job_id)
+        %{run_acc | execution_plan: updated_plan}
+      else
+        run_acc
+      end
+    end)
+  end
+
+  defp generate_session_id do
+    "sess-wf-" <> Base.encode16(:crypto.strong_rand_bytes(8), case: :lower)
+  end
+end

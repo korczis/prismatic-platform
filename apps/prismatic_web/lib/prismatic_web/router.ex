@@ -298,6 +298,9 @@ defmodule PrismaticWeb.Router do
     # Generic tab route (must be last)
     live "/blackboard/:tab", BlackboardLive, :tab
 
+    # Knowledge Search - DuckDB-powered unified search interface
+    live "/knowledge/search", KnowledgeSearchLive, :index
+
     # LLM - Comprehensive LLM management and chat interface
     live "/llm", LlmPromptLibraryLive, :index
     live "/llm/dashboard", LLM.DashboardLive, :index
@@ -1079,6 +1082,26 @@ defmodule PrismaticWeb.Router do
     scope "/queue" do
       get "/export.json", PromptQueueExportController, :export_json
       get "/export.csv", PromptQueueExportController, :export_csv
+    end
+
+    # Knowledge Base API - DuckDB-powered knowledge queries (2,544 records)
+    scope "/knowledge" do
+      # Agent search and retrieval
+      get "/agents/search", KnowledgeApiController, :search_agents
+      get "/agents/:name", KnowledgeApiController, :get_agent
+
+      # Command search and retrieval
+      get "/commands/search", KnowledgeApiController, :search_commands
+      get "/commands/:name", KnowledgeApiController, :get_command
+
+      # Documentation search
+      get "/docs/search", KnowledgeApiController, :search_docs
+
+      # Global search across all types
+      get "/search", KnowledgeApiController, :global_search
+
+      # Analytics and statistics
+      get "/analytics", KnowledgeApiController, :analytics
     end
   end
 

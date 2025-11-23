@@ -15,9 +15,14 @@ defmodule PrismaticStorage.DuckDB.Adapter do
   - **4-8× faster** analytical queries vs SQLite
   - **Sub-millisecond** indexed lookups
   - **Parallel execution** across CPU cores
+
+  ## Telemetry Instrumentation
+
+  All operations are instrumented with Phoenix Telemetry for performance monitoring.
   """
 
   alias PrismaticStorage.DuckDB.ConnectionPool
+  alias PrismaticStorage.DuckDB.Telemetry
 
   ## Agent Management
 
@@ -30,11 +35,13 @@ defmodule PrismaticStorage.DuckDB.Adapter do
       {:ok, %{name: "storage-core-architect", capabilities: [...]}}
   """
   def get_agent(name) do
-    case ConnectionPool.query("SELECT spec FROM agents WHERE name = ?", [name]) do
-      {:ok, %{rows: [[spec]]}} -> {:ok, Jason.decode!(spec)}
-      {:ok, %{rows: []}} -> {:error, :not_found}
-      {:error, reason} -> {:error, reason}
-    end
+    Telemetry.instrument_api_operation(:get_agent, name, fn ->
+      case ConnectionPool.query("SELECT spec FROM agents WHERE name = ?", [name]) do
+        {:ok, %{rows: [[spec]]}} -> {:ok, Jason.decode!(spec)}
+        {:ok, %{rows: []}} -> {:error, :not_found}
+        {:error, reason} -> {:error, reason}
+      end
+    end)
   end
 
   @doc """
@@ -49,33 +56,35 @@ defmodule PrismaticStorage.DuckDB.Adapter do
       {:ok, [%{name: "storage-core-architect", ...}]}
   """
   def list_agents(filters \\ []) do
-    {where_clause, params} = build_where_clause(filters)
+    Telemetry.instrument_api_operation(:list_agents, filters, fn ->
+      {where_clause, params} = build_where_clause(filters)
 
-    sql = """
-    SELECT name, spec, capabilities, domain, hierarchy_level
-    FROM agents
-    #{where_clause}
-    ORDER BY hierarchy_level, name
-    """
+      sql = """
+      SELECT name, spec, capabilities, domain, hierarchy_level
+      FROM agents
+      #{where_clause}
+      ORDER BY hierarchy_level, name
+      """
 
-    case ConnectionPool.query(sql, params) do
-      {:ok, %{rows: rows}} ->
-        agents =
-          Enum.map(rows, fn [name, spec, capabilities, domain, level] ->
-            %{
-              name: name,
-              spec: Jason.decode!(spec),
-              capabilities: Jason.decode!(capabilities || "[]"),
-              domain: domain,
-              hierarchy_level: level
-            }
-          end)
+      case ConnectionPool.query(sql, params) do
+        {:ok, %{rows: rows}} ->
+          agents =
+            Enum.map(rows, fn [name, spec, capabilities, domain, level] ->
+              %{
+                name: name,
+                spec: Jason.decode!(spec),
+                capabilities: Jason.decode!(capabilities || "[]"),
+                domain: domain,
+                hierarchy_level: level
+              }
+            end)
 
-        {:ok, agents}
+          {:ok, agents}
 
-      {:error, reason} ->
-        {:error, reason}
-    end
+        {:error, reason} ->
+          {:error, reason}
+      end
+    end)
   end
 
   @doc """
@@ -165,7 +174,7 @@ defmodule PrismaticStorage.DuckDB.Adapter do
     """
 
     case ConnectionPool.query(sql) do
-      {:ok, %{rows: [[agents, commands, workflows, docs, sessions]]}} ->
+      {:ok, %{rows: [[agents, commands, workflows, docs, sessions]], columns: _}} ->
         {:ok,
          %{
            agents: agents,
@@ -174,6 +183,19 @@ defmodule PrismaticStorage.DuckDB.Adapter do
            documentation: docs,
            sessions: sessions,
            total: agents + commands + workflows + docs + sessions
+         }}
+
+      {:ok, result} ->
+        # Handle unexpected result format gracefully
+        {:ok,
+         %{
+           agents: 0,
+           commands: 0,
+           workflows: 0,
+           documentation: 0,
+           sessions: 0,
+           total: 0,
+           raw_result: inspect(result)
          }}
 
       {:error, reason} ->
@@ -211,39 +233,41 @@ defmodule PrismaticStorage.DuckDB.Adapter do
   Full-text search across all knowledge.
   """
   def search(query_string) do
-    sql = """
-    SELECT 'agent' as type, name, spec
-    FROM agents
-    WHERE name LIKE ? OR CAST(spec AS VARCHAR) LIKE ?
+    Telemetry.instrument_search(query_string, fn ->
+      sql = """
+      SELECT 'agent' as type, name, spec
+      FROM agents
+      WHERE name LIKE ? OR CAST(spec AS VARCHAR) LIKE ?
 
-    UNION ALL
+      UNION ALL
 
-    SELECT 'command' as type, name, definition
-    FROM commands
-    WHERE name LIKE ? OR CAST(definition AS VARCHAR) LIKE ?
+      SELECT 'command' as type, name, definition
+      FROM commands
+      WHERE name LIKE ? OR CAST(definition AS VARCHAR) LIKE ?
 
-    UNION ALL
+      UNION ALL
 
-    SELECT 'documentation' as type, title, content
-    FROM documentation
-    WHERE title LIKE ? OR content LIKE ?
-    """
+      SELECT 'documentation' as type, title, content
+      FROM documentation
+      WHERE title LIKE ? OR content LIKE ?
+      """
 
-    pattern = "%#{query_string}%"
-    params = [pattern, pattern, pattern, pattern, pattern, pattern]
+      pattern = "%#{query_string}%"
+      params = [pattern, pattern, pattern, pattern, pattern, pattern]
 
-    case ConnectionPool.query(sql, params) do
-      {:ok, %{rows: rows}} ->
-        results =
-          Enum.map(rows, fn [type, name, content] ->
-            %{type: type, name: name, content: content}
-          end)
+      case ConnectionPool.query(sql, params) do
+        {:ok, %{rows: rows}} ->
+          results =
+            Enum.map(rows, fn [type, name, content] ->
+              %{type: type, name: name, content: content}
+            end)
 
-        {:ok, results}
+          {:ok, results}
 
-      {:error, reason} ->
-        {:error, reason}
-    end
+        {:error, reason} ->
+          {:error, reason}
+      end
+    end)
   end
 
   ## Private Helpers

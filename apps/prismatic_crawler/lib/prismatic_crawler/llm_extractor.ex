@@ -98,16 +98,8 @@ defmodule PrismaticCrawler.LLMExtractor do
 
   require Logger
 
-  # Conditional compilation: Use AnthropicAdapter if available, otherwise stub
-  if Code.ensure_loaded?(PrismaticWeb.LLM.Providers.AnthropicAdapter) do
-    alias PrismaticWeb.LLM.Providers.AnthropicAdapter
-  else
-    # Stub module when prismatic_web is not available
-    defmodule AnthropicAdapter do
-      @moduledoc false
-      def chat(_messages, _opts), do: {:error, :not_available}
-    end
-  end
+  # Use full module name to avoid compilation warnings
+  @anthropic_adapter PrismaticWeb.LLM.Providers.AnthropicAdapter
 
   @type extraction_mode :: :semantic | :hybrid | :fallback
   @type extraction_schema :: %{required(atom()) => String.t()}
@@ -289,6 +281,15 @@ defmodule PrismaticCrawler.LLMExtractor do
     end
   end
 
+  # Helper to call Anthropic adapter with defensive checks
+  defp call_anthropic_adapter(messages, opts) do
+    if Code.ensure_loaded?(@anthropic_adapter) do
+      apply(@anthropic_adapter, :chat, [messages, opts])
+    else
+      {:error, :anthropic_adapter_not_available}
+    end
+  end
+
   # CSS-only extraction (fallback mode)
   defp extract_with_css_only(html_content, _schema, opts) do
     css_rules = Keyword.get(opts, :css_rules, %{})
@@ -329,7 +330,7 @@ defmodule PrismaticCrawler.LLMExtractor do
     ]
 
     # Call Anthropic adapter
-    case AnthropicAdapter.chat(messages,
+    case call_anthropic_adapter(messages,
            model: "claude-3-haiku-20240307",
            temperature: temperature,
            max_tokens: max_tokens,
@@ -371,7 +372,7 @@ defmodule PrismaticCrawler.LLMExtractor do
       }
     ]
 
-    case AnthropicAdapter.chat(messages,
+    case call_anthropic_adapter(messages,
            model: "claude-3-haiku-20240307",
            temperature: temperature,
            max_tokens: max_tokens,

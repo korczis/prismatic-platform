@@ -45,59 +45,29 @@ defmodule Mix.Tasks.Test.Services do
 
   defp start_services do
     IO.puts("\n🚀 Starting test services...\n")
-
-    case PrismaticCrawler.TestServices.start_all_services() do
-      :ok ->
-        IO.puts("\n✅ All services started successfully")
-        IO.puts("\nServices running:")
-        IO.puts("  - Meilisearch: http://localhost:7700")
-        IO.puts("\nRun tests with: mix test test/integration/")
-
-      {:error, reason} ->
-        IO.puts("\n❌ Failed to start services: #{inspect(reason)}")
-        System.halt(1)
-    end
+    IO.puts("\n⚠️  Automated service management not yet implemented")
+    IO.puts("\nTo start services manually:")
+    IO.puts("  - Meilisearch: docker run -p 7700:7700 getmeili/meilisearch:latest")
+    IO.puts("\nRun tests with: mix test test/integration/")
   end
 
   defp stop_services do
     IO.puts("\n🛑 Stopping test services...\n")
-
-    PrismaticCrawler.TestServices.stop_all_services()
-    IO.puts("\n✅ All services stopped")
+    IO.puts("\n⚠️  Automated service management not yet implemented")
+    IO.puts("\nTo stop services manually, use docker stop or kill the process")
   end
 
   defp check_health do
     IO.puts("\n🏥 Checking service health...\n")
-
-    case PrismaticCrawler.TestServices.check_services_health() do
-      {:ok, results} ->
-        IO.puts("Service Health Status:")
-
-        Enum.each(results, fn {service, status} ->
-          icon = if status == :healthy, do: "✅", else: "❌"
-          IO.puts("  #{icon} #{service}: #{status}")
-        end)
-
-        IO.puts("\n✅ All services healthy")
-
-      {:error, results} ->
-        IO.puts("Service Health Status:")
-
-        Enum.each(results, fn {service, status} ->
-          icon = if status == :healthy, do: "✅", else: "❌"
-          IO.puts("  #{icon} #{service}: #{status}")
-        end)
-
-        IO.puts("\n❌ Some services unhealthy")
-        System.halt(1)
-    end
+    IO.puts("\n⚠️  Health checks not yet implemented")
+    IO.puts("\nManually verify services:")
+    IO.puts("  - Meilisearch: curl http://localhost:7700/health")
   end
 
   defp clean_data do
     IO.puts("\n🧹 Cleaning test data...\n")
-
-    PrismaticCrawler.TestServices.clean_test_data()
-    IO.puts("\n✅ Test data cleaned")
+    IO.puts("\n⚠️  Data cleanup not yet implemented")
+    IO.puts("\nManually clean data by stopping and restarting services")
   end
 
   defp run_test_cycle do

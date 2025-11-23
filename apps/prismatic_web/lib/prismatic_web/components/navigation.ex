@@ -260,7 +260,12 @@ defmodule PrismaticWeb.Components.Navigation do
                 href: "/validation",
                 description: "Tri-modal validation system"
               },
-              %{label: "Blackboard System", href: "/blackboard", description: "Knowledge system"}
+              %{label: "Blackboard System", href: "/blackboard", description: "Knowledge system"},
+              %{
+                label: "Knowledge Search",
+                href: "/knowledge/search",
+                description: "Unified DuckDB search (2,544 records)"
+              }
             ]}
           />
           
