@@ -2,7 +2,7 @@
 
 **Version**: 3.0.0 (Unified & Compressed with AIAD Integration)
 **Last Updated**: 2025-11-23
-**Platform Statistics**: 187 agents | 69 commands | 39 workflows | 24 apps | 8,089 Elixir files | 940K+ LOC | 1,733+ docs
+**Platform Statistics**: 185 agents | 69 commands | 39 workflows | 24 apps | 8,089 Elixir files | 940K+ LOC | 1,733+ docs
 **Recent Evolution**: Quality debt increased to 5,412 QDP (+18.8%), DuckDB integration complete, 23 ARCHER SUPREME sessions in 72h
 
 ---
@@ -12,7 +12,7 @@
 ### 🎯 Essential Documentation
 - **[AIAD Standard](.aiad/README.md)** - AI-Assisted Development standard (vendor-neutral, polyglot)
 - **[AIAD Specification](.aiad/SPEC.md)** - Complete technical specification
-- **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 187 agents (185 AIAD-compatible)
+- **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 185 agents (185 AIAD-compatible, 100% coverage)
 - **[Command Registry](.claude/COMMAND_REGISTRY.md)** - 69 slash commands
 - **[Workflows](.claude/workflows/)** - 39 standard workflows and SOPs
 - **[Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** - 1,733+ document cross-reference
@@ -147,9 +147,9 @@ SESSION_NAME=".claude/session-context/$(date +%Y-%m-%d)-${AGENT_NAME}-${UNIQUE_I
 **ALWAYS use agents for ALL tasks via Supreme Coordinators → Specialized Agents**
 
 - **Supreme**: `/orchestrate` (unified orchestrator - 10× efficiency), `/archer-supreme`, `/supreme-coordinator`, `/strategic-command`, `/tactical-command`
-- **Specialists**: 192 specialized agents across 12 domains
+- **Specialists**: 185 specialized agents across 12 domains
 
-**Agent Ecosystem**: See [AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md) for complete 191-agent catalog (152 AIAD-compatible)
+**Agent Ecosystem**: See [AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md) for complete 185-agent catalog (185 AIAD-compatible, 100% coverage)
 
 **Context Requirement**: ALL agents MUST load context before starting and save context after completing
 
@@ -167,7 +167,7 @@ SESSION_NAME=".claude/session-context/$(date +%Y-%m-%d)-${AGENT_NAME}-${UNIQUE_I
 - **Status**: Production Ready (Foundation Complete - W9)
 - **Components**: Agents, Commands, Pipelines, Policies, Adapters, Bootstrap
 - **Benefits**: One manifest, many tools | Non-intrusive | Deterministic | Human & machine readable
-- **Coverage**: 152 agents (79.6%), 56 commands (100%), 39 workflows
+- **Coverage**: 185 agents (100%), 69 commands (100%), 39 workflows
 
 #### Quick Start
 
@@ -621,7 +621,7 @@ apps/
 ├── prismatic_storage_core/      # Traits, protocols, behaviors
 ├── prismatic/                   # Main API, coordination
 ├── prismatic_web/               # LiveView dashboards, navigation
-├── prismatic_agents/            # 192 agents runtime
+├── prismatic_agents/            # 185 agents runtime
 ├── prismatic_storage_ets/       # In-memory adapter
 ├── prismatic_storage_ecto/      # PostgreSQL adapter
 ├── prismatic_storage_meilisearch/ # Full-text search
@@ -771,8 +771,8 @@ fly deploy --config fly.production.toml
 | Document | Description |
 |----------|-------------|
 | **[KNOWLEDGE_INDEX.md](.claude/KNOWLEDGE_INDEX.md)** | 1,733+ document cross-reference index |
-| **[AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md)** | 192 agents catalog |
-| **[COMMAND_REGISTRY.md](.claude/COMMAND_REGISTRY.md)** | 52+ slash commands |
+| **[AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md)** | 185 agents catalog |
+| **[COMMAND_REGISTRY.md](.claude/COMMAND_REGISTRY.md)** | 69 slash commands |
 | **[AIAD README](.aiad/README.md)** | AIAD standard overview |
 | **[AIAD Specification](.aiad/SPEC.md)** | Complete AIAD technical specification |
 
@@ -875,7 +875,7 @@ Built-in benchmarks for throughput/latency
 - **Total Files**: 8,089 Elixir files (.ex, .exs)
 - **Total LOC**: ~940,704 lines of code
 - **Apps**: 24 umbrella applications
-- **Agents**: 187 total (185 AIAD-compatible, 98.9% coverage)
+- **Agents**: 185 total (185 AIAD-compatible, 100% coverage)
 - **Commands**: 69 slash commands (100% AIAD-compatible)
 - **Workflows**: 39 standard workflows and SOPs
 - **Documentation**: 1,733+ markdown files
