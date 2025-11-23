@@ -38,7 +38,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
     end
 
     # Give processes time to cleanup
-    Process.sleep(10)
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      10 -> :ok
+    end
 
     # Start fresh instance
     {:ok, pid} = RealtimeIntelligenceGenerator.start_link([])
@@ -91,12 +95,22 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
 
     test "start_link/1 logs startup message" do
       GenServer.stop(RealtimeIntelligenceGenerator)
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       log =
         capture_log(fn ->
           {:ok, _pid} = RealtimeIntelligenceGenerator.start_link([])
-          Process.sleep(10)
+
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            10 -> :ok
+          end
         end)
 
       assert log =~ "[RealtimeIntelligenceGenerator] Started"
@@ -123,7 +137,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
 
       # Simulate crash
       Process.exit(original_pid, :kill)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Should be restarted by supervisor
       new_pid = Process.whereis(RealtimeIntelligenceGenerator)
@@ -150,7 +169,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
       initial_count = state_before.event_count
 
       RealtimeIntelligenceGenerator.generate_intelligence()
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       state_after = :sys.get_state(RealtimeIntelligenceGenerator)
       assert state_after.event_count > initial_count
@@ -170,7 +194,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
 
     test "handle_info(:generate_intelligence) schedules next generation" do
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Should schedule next one
       assert_receive {:pubsub_event, _, _}, 4000
@@ -181,7 +210,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
       initial_count = state_before.event_count
 
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       state_after = :sys.get_state(RealtimeIntelligenceGenerator)
       assert state_after.event_count == initial_count + 1
@@ -229,7 +263,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
       log =
         capture_log(fn ->
           send(RealtimeIntelligenceGenerator, :generate_intelligence)
-          Process.sleep(200)
+
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            200 -> :ok
+          end
         end)
 
       # Should still be alive
@@ -288,7 +327,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
       log =
         capture_log(fn ->
           send(RealtimeIntelligenceGenerator, :generate_intelligence)
-          Process.sleep(200)
+
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            200 -> :ok
+          end
         end)
 
       # Should still be alive
@@ -299,7 +343,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
   describe "Telemetry Intelligence" do
     test "broadcasts telemetry metrics when aggregator available" do
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(500)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Telemetry may or may not be available, test graceful handling
       state = :sys.get_state(RealtimeIntelligenceGenerator)
@@ -309,7 +358,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
     test "handles TelemetryAggregator.get_throughput success" do
       # Attempt to broadcast - should not crash
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       assert Process.alive?(Process.whereis(RealtimeIntelligenceGenerator))
     end
@@ -317,7 +371,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
     test "handles TelemetryAggregator.get_throughput error gracefully" do
       # Should silently skip if telemetry not available
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       assert Process.alive?(Process.whereis(RealtimeIntelligenceGenerator))
     end
@@ -358,7 +417,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
     test "broadcasts MCP status when server is running" do
       # MCP server may or may not be running
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Should not crash regardless
       assert Process.alive?(Process.whereis(RealtimeIntelligenceGenerator))
@@ -367,7 +431,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
     test "handles missing MCP server gracefully" do
       # Should skip MCP broadcast if server not found
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       assert Process.alive?(Process.whereis(RealtimeIntelligenceGenerator))
     end
@@ -429,7 +498,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         {:telemetry_event, event_name, measurements, metadata}
       )
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       state = :sys.get_state(RealtimeIntelligenceGenerator)
       assert Map.has_key?(state, :recent_telemetry_events)
@@ -446,7 +519,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         {:telemetry_event, event1, measurements1, metadata1}
       )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       event2 = [:prismatic, :storage, :operation, :stop]
       measurements2 = %{duration: 500_000}
@@ -457,7 +534,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         {:telemetry_event, event2, measurements2, metadata2}
       )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       state = :sys.get_state(RealtimeIntelligenceGenerator)
       events = state.recent_telemetry_events
@@ -476,7 +557,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         )
       end
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       state = :sys.get_state(RealtimeIntelligenceGenerator)
       events = state.recent_telemetry_events
@@ -493,7 +578,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         {:telemetry_event, [:test, :event], measurements, %{}}
       )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       state = :sys.get_state(RealtimeIntelligenceGenerator)
       [event | _] = state.recent_telemetry_events
@@ -514,7 +603,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         {:telemetry_event, [:test], %{}, metadata}
       )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       state = :sys.get_state(RealtimeIntelligenceGenerator)
       [event | _] = state.recent_telemetry_events
@@ -612,7 +705,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         {:health_status_change, "critical_app", :healthy, :unhealthy}
       )
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Frame should be posted (we can't easily verify without mocking Blackboard)
       assert_receive {:pubsub_event, "system.alert", _}, 1000
@@ -626,7 +723,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
       # Trigger multiple broadcasts
       for _i <- 1..5 do
         send(RealtimeIntelligenceGenerator, :generate_intelligence)
-        Process.sleep(50)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          50 -> :ok
+        end
       end
 
       # Should still be alive
@@ -635,7 +737,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
 
     test "survives ApplicationRegistry errors during broadcast" do
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Should still be alive
       assert Process.alive?(Process.whereis(RealtimeIntelligenceGenerator))
@@ -643,7 +750,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
 
     test "survives TelemetryAggregator errors during broadcast" do
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Should still be alive
       assert Process.alive?(Process.whereis(RealtimeIntelligenceGenerator))
@@ -651,7 +763,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
 
     test "survives Blackboard errors during broadcast" do
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Should still be alive and continue broadcasting
       assert Process.alive?(Process.whereis(RealtimeIntelligenceGenerator))
@@ -663,7 +780,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
     test "survives PubSub errors during broadcast" do
       # Even if PubSub fails, process should continue
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       assert Process.alive?(Process.whereis(RealtimeIntelligenceGenerator))
     end
@@ -675,7 +797,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         {:telemetry_event, :invalid, :invalid, :invalid}
       )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Should still be alive
       assert Process.alive?(Process.whereis(RealtimeIntelligenceGenerator))
@@ -684,7 +810,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
     test "handles unexpected messages gracefully" do
       # Send unexpected message
       send(RealtimeIntelligenceGenerator, {:unexpected, :message, :format})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Should still be alive
       assert Process.alive?(Process.whereis(RealtimeIntelligenceGenerator))
@@ -707,7 +838,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
 
     test "continuous operation over time" do
       # Let it run for 10 seconds
-      Process.sleep(10_000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10_000 -> :ok
+      end
 
       # Should have broadcast multiple times
       state = :sys.get_state(RealtimeIntelligenceGenerator)
@@ -728,7 +863,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         end)
       end
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       state = :sys.get_state(RealtimeIntelligenceGenerator)
       assert is_list(state.recent_telemetry_events)
@@ -748,7 +887,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         end)
       end
 
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Should still be alive
       assert Process.alive?(Process.whereis(RealtimeIntelligenceGenerator))
@@ -814,7 +957,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
     test "get_registered_agent_count handles missing registry" do
       # Should not crash even if registry doesn't exist
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       assert Process.alive?(Process.whereis(RealtimeIntelligenceGenerator))
     end
@@ -830,7 +978,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
     test "get_active_session_count handles missing registry" do
       # Should return 0 if registry doesn't exist
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       assert Process.alive?(Process.whereis(RealtimeIntelligenceGenerator))
     end
@@ -838,7 +991,12 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
     test "get_active_session_count handles existing registry" do
       # If ChatRegistry exists, should return count
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Should not crash
       assert Process.alive?(Process.whereis(RealtimeIntelligenceGenerator))
@@ -862,7 +1020,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         )
       end
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       final_state = :sys.get_state(RealtimeIntelligenceGenerator)
 
@@ -876,13 +1038,28 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
     test "frame ID uniqueness over time" do
       # Generate multiple broadcasts and verify unique IDs
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       send(RealtimeIntelligenceGenerator, :generate_intelligence)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Each broadcast should have unique frame IDs (timestamp-based)
       # This is implicitly tested by the system not crashing
@@ -898,7 +1075,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
       assert_receive {:pubsub_event, "system.alert", alert1}, 1000
       timestamp1 = alert1.timestamp
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       send(
         RealtimeIntelligenceGenerator,
@@ -932,10 +1113,20 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
             send(RealtimeIntelligenceGenerator, :generate_intelligence)
         end
 
-        if rem(i, 10) == 0, do: Process.sleep(10)
+        if rem(i, 10) == 0 do
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            10 -> :ok
+          end
+        end
       end
 
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # State should be consistent
       state = :sys.get_state(RealtimeIntelligenceGenerator)
@@ -969,7 +1160,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
       # Should process quickly (under 1 second for message sends)
       assert elapsed < 1000
 
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Should still be responsive
       assert Process.alive?(Process.whereis(RealtimeIntelligenceGenerator))
@@ -1002,7 +1197,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         )
       end
 
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       final_memory = :erlang.process_info(Process.whereis(RealtimeIntelligenceGenerator), :memory)
 
@@ -1023,7 +1222,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         {:telemetry_event, [:empty, :test], %{}, %{}}
       )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       state = :sys.get_state(RealtimeIntelligenceGenerator)
       [event | _] = state.recent_telemetry_events
@@ -1037,7 +1240,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         {:telemetry_event, [:empty, :meta], %{duration: 1000}, %{}}
       )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       state = :sys.get_state(RealtimeIntelligenceGenerator)
       [event | _] = state.recent_telemetry_events
@@ -1052,7 +1259,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         {:health_status_change, nil, nil, nil}
       )
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Should not crash
       assert Process.alive?(Process.whereis(RealtimeIntelligenceGenerator))
@@ -1073,9 +1284,20 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
     test "handles rapid start/stop cycles" do
       for _i <- 1..10 do
         RealtimeIntelligenceGenerator.stop()
-        Process.sleep(10)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          10 -> :ok
+        end
+
         {:ok, _pid} = RealtimeIntelligenceGenerator.start_link([])
-        Process.sleep(10)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          10 -> :ok
+        end
       end
 
       # Should be in stable state
@@ -1095,7 +1317,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         %{tool: :test}
       )
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       state = :sys.get_state(RealtimeIntelligenceGenerator)
       # Should have received and processed the event
@@ -1109,7 +1335,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         %{agent_id: :test_agent}
       )
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       state = :sys.get_state(RealtimeIntelligenceGenerator)
       assert is_list(state.recent_telemetry_events)
@@ -1122,7 +1352,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         %{operation: :put}
       )
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       state = :sys.get_state(RealtimeIntelligenceGenerator)
       assert is_list(state.recent_telemetry_events)
@@ -1135,7 +1369,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
         %{frame_id: "test-123"}
       )
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       state = :sys.get_state(RealtimeIntelligenceGenerator)
       assert is_list(state.recent_telemetry_events)

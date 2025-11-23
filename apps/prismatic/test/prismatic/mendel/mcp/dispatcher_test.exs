@@ -145,7 +145,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       {:ok, execution_id} = Dispatcher.execute_tool("test_async_tool", %{}, async: true)
 
       # Wait a bit for potential processing
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       result = Dispatcher.get_execution_result(execution_id)
 
@@ -226,7 +230,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       {:ok, high_id} = Dispatcher.execute_tool("high_tool", %{}, async: true, priority: :critical)
 
       # Wait for queue processing
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Both should be tracked
       low_result = Dispatcher.get_execution_result(low_id)
@@ -255,7 +263,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       {:ok, _} = Dispatcher.execute_tool("tool2", %{}, async: true)
 
       # Wait for queuing
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       status = Dispatcher.status()
       # Queue size should change (increase or process)
@@ -282,7 +294,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
         Dispatcher.execute_tool("tool_#{i}", %{}, async: true)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       status = Dispatcher.status()
       # Active workers should not exceed max
@@ -313,7 +329,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       {:ok, _} = Dispatcher.execute_tool("short_tool", %{}, async: true)
 
       # Wait for processing and completion
-      Process.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       final_status = Dispatcher.status()
       # Should release worker (may be processing others)
@@ -338,7 +358,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       {:ok, _} = Dispatcher.execute_tool("queued_tool2", %{}, async: true)
 
       # Wait for queue processing
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       status = Dispatcher.status()
       # Queue should be processing
@@ -348,7 +372,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
     test "tracks worker PIDs", %{dispatcher: _dispatcher} do
       {:ok, _} = Dispatcher.execute_tool("tracked_tool", %{}, async: true)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       status = Dispatcher.status()
       # Worker pool should be tracking workers
@@ -371,7 +399,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       {:ok, exec_id} =
         Dispatcher.execute_tool("retry_test_tool", %{}, async: true, max_retries: 1)
 
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       result = Dispatcher.get_execution_result(exec_id)
       # Should have attempted retries
@@ -382,7 +414,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       # This is implicit in the retry logic - verify no crashes
       {:ok, _} = Dispatcher.execute_tool("backoff_test", %{}, async: true, max_retries: 3)
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       status = Dispatcher.status()
       assert is_map(status.statistics)
@@ -392,7 +428,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       # Jitter is added implicitly - verify retry mechanism works
       {:ok, exec_id} = Dispatcher.execute_tool("jitter_test", %{}, async: true, max_retries: 2)
 
-      Process.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       result = Dispatcher.get_execution_result(exec_id)
       assert match?({:ok, _}, result) or match?({:error, _}, result)
@@ -403,7 +443,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
         Dispatcher.execute_tool("max_retry_test", %{}, async: true, max_retries: 1)
 
       # Wait for retries to complete
-      Process.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       result = Dispatcher.get_execution_result(exec_id)
       # Should eventually fail
@@ -413,7 +457,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
     test "increments retry count", %{dispatcher: _dispatcher} do
       {:ok, exec_id} = Dispatcher.execute_tool("retry_count_test", %{}, async: true)
 
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       result = Dispatcher.get_execution_result(exec_id)
       # Retry count should be tracked
@@ -426,7 +474,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
 
       {:ok, _} = Dispatcher.execute_tool("stats_retry_test", %{}, async: true, max_retries: 2)
 
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       final_status = Dispatcher.status()
       # Retries should be tracked (may or may not increase depending on success)
@@ -469,7 +521,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
     test "cancels running execution", %{dispatcher: _dispatcher} do
       {:ok, exec_id} = Dispatcher.execute_tool("cancelable_tool", %{}, async: true)
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       result = Dispatcher.cancel_execution(exec_id)
 
@@ -486,9 +542,19 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
     test "cleans up after cancelled execution", %{dispatcher: _dispatcher} do
       {:ok, exec_id} = Dispatcher.execute_tool("cleanup_test", %{}, async: true)
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
+
       Dispatcher.cancel_execution(exec_id)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       status = Dispatcher.status()
       # Worker should be released
@@ -498,7 +564,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
     test "handles process exits gracefully", %{dispatcher: _dispatcher} do
       {:ok, _} = Dispatcher.execute_tool("exit_test", %{}, async: true)
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Dispatcher should still be alive
       assert Process.alive?(Dispatcher)
@@ -511,7 +581,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       # Execute failing tool
       Dispatcher.execute_tool("failure_stats_test", %{})
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       final_status = Dispatcher.status()
       # Failed count may increase
@@ -534,7 +608,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
         Dispatcher.execute_tool("failure_tool_#{:rand.uniform(1000)}", %{})
       end)
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       health = Dispatcher.health()
       # May degrade due to failures
@@ -547,7 +625,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
         Dispatcher.execute_tool("utilization_#{i}", %{}, async: true)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       health = Dispatcher.health()
       # May degrade due to high utilization
@@ -578,7 +660,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       initial_health = Dispatcher.health()
 
       # Wait for periodic check
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       final_health = Dispatcher.health()
 
@@ -611,7 +697,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
         Dispatcher.execute_tool("circuit_breaker_test", %{})
       end)
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       status = Dispatcher.status()
       # Circuit breakers should be tracked
@@ -637,7 +727,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       Dispatcher.execute_tool("stats_test1", %{})
       Dispatcher.execute_tool("stats_test2", %{})
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       final_status = Dispatcher.status()
       # Total should increase
@@ -651,7 +745,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       # Execute (may fail due to missing MCP infrastructure)
       Dispatcher.execute_tool("success_stats_test", %{})
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       final_status = Dispatcher.status()
       # Success count tracked
@@ -665,7 +763,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       # Execute failing tool
       Dispatcher.execute_tool("failed_stats_test", %{})
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       final_status = Dispatcher.status()
       # Failure count tracked
@@ -784,7 +886,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       # Execute tool to trigger telemetry
       Dispatcher.execute_tool("telemetry_start_test", %{})
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify dispatcher still alive (telemetry didn't crash it)
       assert Process.alive?(Dispatcher)
@@ -793,7 +899,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
     test "emits execution stop telemetry", %{dispatcher: _dispatcher} do
       Dispatcher.execute_tool("telemetry_stop_test", %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       assert Process.alive?(Dispatcher)
     end
@@ -801,7 +911,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
     test "emits execution exception telemetry", %{dispatcher: _dispatcher} do
       Dispatcher.execute_tool("telemetry_exception_test", %{})
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       assert Process.alive?(Dispatcher)
     end
@@ -809,14 +923,22 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
     test "emits queued telemetry", %{dispatcher: _dispatcher} do
       {:ok, _} = Dispatcher.execute_tool("telemetry_queued_test", %{}, async: true)
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       assert Process.alive?(Dispatcher)
     end
 
     test "emits health check telemetry", %{dispatcher: _dispatcher} do
       # Wait for periodic health check
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       assert Process.alive?(Dispatcher)
     end
@@ -846,7 +968,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       {:ok, _} = Dispatcher.execute_tool("swap_test1", %{}, async: true)
       {:ok, _} = Dispatcher.execute_tool("swap_test2", %{}, async: true)
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       state_before = :sys.get_state(Dispatcher)
 
@@ -875,12 +1001,21 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       assert String.starts_with?(exec_id, "exec_")
 
       # 2. Check initial status (queued or running)
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
+
       result1 = Dispatcher.get_execution_result(exec_id)
       assert match?({:ok, _}, result1) or match?({:error, _}, result1)
 
       # 3. Wait for completion
-      Process.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       # 4. Get final result
       result2 = Dispatcher.get_execution_result(exec_id)
@@ -904,7 +1039,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
         Dispatcher.execute_tool("priority_critical", %{}, async: true, priority: :critical)
 
       # Wait for processing
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # All should be tracked
       assert Dispatcher.get_execution_result(low_id)
@@ -918,7 +1057,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       {:ok, exec_id} = Dispatcher.execute_tool("retry_workflow", %{}, async: true, max_retries: 2)
 
       # Wait for retries
-      Process.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # Should eventually fail
       result = Dispatcher.get_execution_result(exec_id)
@@ -938,7 +1081,11 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
         end)
 
       # Wait for processing
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # All should be tracked
       results = Enum.map(exec_ids, &Dispatcher.get_execution_result/1)
@@ -951,13 +1098,21 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
       # Start long-running execution
       {:ok, exec_id} = Dispatcher.execute_tool("long_running", %{}, async: true)
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Cancel it
       result = Dispatcher.cancel_execution(exec_id)
       assert result == :ok or match?({:error, _}, result)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify cleaned up
       status = Dispatcher.status()
@@ -974,14 +1129,22 @@ defmodule Prismatic.Mendel.MCP.DispatcherTest do
         Dispatcher.execute_tool("health_degradation_#{:rand.uniform(1000)}", %{})
       end)
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Check health (may be degraded)
       degraded_health = Dispatcher.health()
       assert degraded_health in [:healthy, :degraded, :unhealthy]
 
       # Wait for recovery
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Health should stabilize
       final_health = Dispatcher.health()

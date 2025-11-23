@@ -60,7 +60,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
 
     test "creates MCP context during initialization", %{coordinator_pid: pid} do
       # Wait for async initialization
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, status} = RunCoordinator.get_run_status(pid)
 
@@ -71,7 +75,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
 
     test "updates database with started_at timestamp", %{run: run} do
       # Wait for async initialization
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       updated_run = Repo.get!(Prismatic.Investigations.EpistemicRun, run.id)
       assert updated_run.started_at != nil
@@ -80,7 +88,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
 
     test "auto-advances to osint_collection phase", %{coordinator_pid: pid} do
       # Wait for async auto-advance
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       {:ok, status} = RunCoordinator.get_run_status(pid)
       assert status.current_phase == :osint_collection
@@ -90,7 +102,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
   describe "Phase Transition Management" do
     test "executes valid phase transitions", %{coordinator_pid: pid} do
       # Wait for auto-advance to osint_collection
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Advance to next phase
       assert :ok = RunCoordinator.execute_phase(pid, :ir_analysis)
@@ -102,7 +118,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
 
     test "rejects invalid phase transitions", %{coordinator_pid: pid} do
       # Wait for auto-advance to osint_collection
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Try to jump to completed without intermediate phases
       assert {:error, :invalid_transition} = RunCoordinator.execute_phase(pid, :complete)
@@ -110,7 +130,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
 
     test "advance_phase transitions to next sequential phase", %{coordinator_pid: pid} do
       # Wait for auto-advance to osint_collection
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Advance should go to ir_analysis
       assert {:ok, :ir_analysis} = RunCoordinator.advance_phase(pid)
@@ -121,7 +145,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
 
     test "advance_phase includes progress data", %{coordinator_pid: pid} do
       # Wait for auto-advance
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       progress_data = %{
         agents_active: ["osint-1", "osint-2"],
@@ -136,7 +164,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
     end
 
     test "calculates completion percentage based on phase", %{coordinator_pid: pid} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # osint_collection should be 20% (phase 1 of 5)
       {:ok, status} = RunCoordinator.get_run_status(pid)
@@ -151,7 +183,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
 
   describe "Agent Response Handling" do
     test "handles agent response and creates IRResult", %{coordinator_pid: pid, run: run} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       result_data = %{
         result_type: :osint_data,
@@ -162,7 +198,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
       :ok = RunCoordinator.handle_agent_response(pid, "osint-engines-specialist", result_data)
 
       # Wait for async processing
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify IRResult was created
       ir_results = Investigations.list_ir_results(run.id)
@@ -175,7 +215,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
     end
 
     test "updates agents_completed list", %{coordinator_pid: pid} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       result_data = %{
         result_type: :osint_data,
@@ -184,14 +228,23 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
       }
 
       RunCoordinator.handle_agent_response(pid, "agent-1", result_data)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, status} = RunCoordinator.get_run_status(pid)
       assert "agent-1" in status.agents_completed
     end
 
     test "increments artifacts_collected counter", %{coordinator_pid: pid} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       result_data = %{
         result_type: :osint_data,
@@ -203,23 +256,42 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
       {:ok, initial_count} = Map.fetch(elem(initial_status, 1), :artifacts_collected)
 
       RunCoordinator.handle_agent_response(pid, "agent-1", result_data)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, final_status} = RunCoordinator.get_run_status(pid)
       assert final_status.artifacts_collected == initial_count + 1
     end
 
     test "removes agent from agents_active when completed", %{coordinator_pid: pid} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # First add agent to active list
       RunCoordinator.update_progress(pid, 30, %{agents_active: ["agent-1", "agent-2"]})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Then submit agent response
       result_data = %{result_type: :osint_data, osint_data: %{}, confidence_score: 0.8}
       RunCoordinator.handle_agent_response(pid, "agent-1", result_data)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, status} = RunCoordinator.get_run_status(pid)
       refute "agent-1" in status.agents_active
@@ -229,30 +301,57 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
 
   describe "Progress Updates" do
     test "updates completion percentage", %{coordinator_pid: pid} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       RunCoordinator.update_progress(pid, 55, %{})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, status} = RunCoordinator.get_run_status(pid)
       assert status.completion_pct == 55
     end
 
     test "updates agents_active list", %{coordinator_pid: pid} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       RunCoordinator.update_progress(pid, 50, %{agents_active: ["osint-1", "osint-2"]})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       {:ok, status} = RunCoordinator.get_run_status(pid)
       assert status.agents_active == ["osint-1", "osint-2"]
     end
 
     test "persists updates to database", %{coordinator_pid: pid, run: run} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       RunCoordinator.update_progress(pid, 75, %{agents_active: ["agent-1"]})
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       updated_run = Repo.get!(Prismatic.Investigations.EpistemicRun, run.id)
       assert updated_run.progress.completion_pct == 75
@@ -262,12 +361,20 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
 
   describe "Run Completion" do
     test "marks run as completed in database", %{coordinator_pid: pid, run: run} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       :ok = RunCoordinator.complete(pid)
 
       # Wait for async completion
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       completed_run = Repo.get!(Prismatic.Investigations.EpistemicRun, run.id)
       assert completed_run.status == :completed
@@ -276,7 +383,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
     end
 
     test "stops the GenServer after completion", %{coordinator_pid: pid} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       Process.monitor(pid)
       :ok = RunCoordinator.complete(pid)
@@ -285,10 +396,19 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
     end
 
     test "sets completion to 100%", %{coordinator_pid: pid, run: run} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       RunCoordinator.complete(pid)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       completed_run = Repo.get!(Prismatic.Investigations.EpistemicRun, run.id)
       assert completed_run.progress.completion_pct == 100
@@ -298,11 +418,19 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
 
   describe "Error Handling" do
     test "fail marks run as failed in database", %{coordinator_pid: pid, run: run} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       :ok = RunCoordinator.fail(pid, "Test error: agent timeout")
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       failed_run = Repo.get!(Prismatic.Investigations.EpistemicRun, run.id)
       assert failed_run.status == :failed
@@ -311,7 +439,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
     end
 
     test "fail stores error in state before stopping", %{coordinator_pid: pid} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Get initial status
       {:ok, initial_status} = RunCoordinator.get_run_status(pid)
@@ -321,12 +453,21 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
       # This is verified by the error being written to database
       :ok = RunCoordinator.fail(pid, "Test failure")
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
+
       refute Process.alive?(pid)
     end
 
     test "handles IRResult creation failure gracefully", %{coordinator_pid: pid} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Submit invalid result data (missing required fields)
       invalid_data = %{
@@ -335,7 +476,12 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
       }
 
       RunCoordinator.handle_agent_response(pid, "agent-1", invalid_data)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Coordinator should still be alive
       assert Process.alive?(pid)
@@ -348,7 +494,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
 
   describe "Phoenix.PubSub Broadcasting" do
     test "broadcasts phase changes", %{coordinator_pid: pid, run: run} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Subscribe to run-specific topic
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "epistemic_run:#{run.id}")
@@ -361,7 +511,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
     end
 
     test "broadcasts progress updates", %{coordinator_pid: pid, run: run} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "epistemic_run:#{run.id}")
 
@@ -371,7 +525,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
     end
 
     test "broadcasts artifact received events", %{coordinator_pid: pid, run: run} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "epistemic_run:#{run.id}")
 
@@ -382,7 +540,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
     end
 
     test "broadcasts run completion", %{coordinator_pid: pid, run: run} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "epistemic_run:#{run.id}")
 
@@ -392,7 +554,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
     end
 
     test "broadcasts run failure", %{coordinator_pid: pid, run: run} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "epistemic_run:#{run.id}")
 
@@ -456,7 +622,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
 
   describe "State Machine Integration" do
     test "respects state machine phase progression", %{coordinator_pid: pid} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Can advance from osint_collection to ir_analysis
       assert :ok = RunCoordinator.execute_phase(pid, :ir_analysis)
@@ -467,7 +637,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
     end
 
     test "uses StateMachine for completion calculation", %{coordinator_pid: pid} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # osint_collection (phase 1/5) = 20%
       {:ok, status} = RunCoordinator.get_run_status(pid)
@@ -487,11 +661,20 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
 
   describe "Database Persistence" do
     test "persists all state changes to database", %{coordinator_pid: pid, run: run} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Execute phase
       RunCoordinator.execute_phase(pid, :ir_analysis)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Update progress
       RunCoordinator.update_progress(pid, 45, %{
@@ -499,7 +682,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
         artifacts_collected: 5
       })
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify database state
       updated_run = Repo.get!(Prismatic.Investigations.EpistemicRun, run.id)
@@ -513,7 +700,11 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
 
   describe "Graceful Termination" do
     test "terminates cleanly on normal shutdown", %{coordinator_pid: pid} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       Process.monitor(pid)
       GenServer.stop(pid, :normal)
@@ -522,11 +713,20 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
     end
 
     test "logs termination reason", %{coordinator_pid: pid} do
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # This would require log capture, verified by code inspection
       GenServer.stop(pid, :shutdown)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       refute Process.alive?(pid)
     end

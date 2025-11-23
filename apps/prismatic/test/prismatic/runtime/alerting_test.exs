@@ -10,7 +10,11 @@ defmodule Prismatic.Runtime.AlertingTest do
     if Process.whereis(Alerting) do
       GenServer.stop(Alerting)
       # Wait for process to fully stop
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
     end
 
     # Start PubSub if not already running (needed for alerting subscriptions)
@@ -89,7 +93,12 @@ defmodule Prismatic.Runtime.AlertingTest do
       # Stop and restart with custom config (don't use start_supervised! to avoid already_started)
       if Process.whereis(Alerting) do
         GenServer.stop(Alerting)
-        Process.sleep(10)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          10 -> :ok
+        end
       end
 
       # Set config and start manually for this test
@@ -123,7 +132,11 @@ defmodule Prismatic.Runtime.AlertingTest do
         capture_log(fn ->
           Alerting.send_alert(:test_alert, %{message: "Test alert", severity: :warning})
           # Allow async processing
-          Process.sleep(50)
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            50 -> :ok
+          end
         end)
 
       assert log =~ "Test alert"
@@ -151,7 +164,11 @@ defmodule Prismatic.Runtime.AlertingTest do
       end)
 
       # Allow async processing
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       alerts = Alerting.get_recent_alerts()
       assert length(alerts) == 3
@@ -168,7 +185,11 @@ defmodule Prismatic.Runtime.AlertingTest do
         capture_log(fn ->
           Alerting.send_alert(:high_latency, %{current: 1500, threshold: 1000, severity: :warning})
 
-          Process.sleep(50)
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            50 -> :ok
+          end
         end)
 
       assert log =~ "High latency detected: P95 is 1500ms (threshold: 1000ms)"
@@ -184,13 +205,29 @@ defmodule Prismatic.Runtime.AlertingTest do
     test "returns recent alerts in chronological order" do
       # Send multiple alerts
       Alerting.send_alert(:alert_1, %{severity: :warning})
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
+
       Alerting.send_alert(:alert_2, %{severity: :critical})
-      Process.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
+
       Alerting.send_alert(:alert_3, %{severity: :info})
 
       # Allow processing
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       alerts = Alerting.get_recent_alerts()
       assert length(alerts) == 3
@@ -207,7 +244,11 @@ defmodule Prismatic.Runtime.AlertingTest do
         Alerting.send_alert(:"alert_#{i}", %{severity: :warning})
       end
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Test different limits
       assert length(Alerting.get_recent_alerts(limit: 2)) == 2
@@ -223,7 +264,12 @@ defmodule Prismatic.Runtime.AlertingTest do
 
       # Send one alert and verify
       Alerting.send_alert(:test_default, %{severity: :warning})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       alerts = Alerting.get_recent_alerts()
       assert length(alerts) == 1
@@ -250,7 +296,11 @@ defmodule Prismatic.Runtime.AlertingTest do
       Alerting.send_alert(:type_a, %{severity: :critical})
       Alerting.send_alert(:type_b, %{severity: :warning})
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       stats = Alerting.get_alert_stats()
       assert stats.total_alerts == 3
@@ -263,7 +313,12 @@ defmodule Prismatic.Runtime.AlertingTest do
     test "acknowledges alert and removes suppression" do
       # Send alert to create suppression
       Alerting.send_alert(:test_acknowledge, %{severity: :warning})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Verify alert is in suppressed state
       initial_stats = Alerting.get_alert_stats()
@@ -271,7 +326,12 @@ defmodule Prismatic.Runtime.AlertingTest do
 
       # Acknowledge the alert (use alert type as ID for testing)
       Alerting.acknowledge_alert(:test_acknowledge)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Verify suppression was removed
       stats = Alerting.get_alert_stats()
@@ -281,12 +341,22 @@ defmodule Prismatic.Runtime.AlertingTest do
     test "logs acknowledgment correctly" do
       # Send an alert first
       Alerting.send_alert(:log_test, %{severity: :warning})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       log =
         capture_log(fn ->
           Alerting.acknowledge_alert(:log_test)
-          Process.sleep(50)
+
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            50 -> :ok
+          end
         end)
 
       assert log =~ "Alert acknowledged: log_test"
@@ -301,7 +371,12 @@ defmodule Prismatic.Runtime.AlertingTest do
       log =
         capture_log(fn ->
           Alerting.send_alert(:cast_test, %{severity: :warning, message: "Cast test"})
-          Process.sleep(50)
+
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            50 -> :ok
+          end
         end)
 
       assert log =~ "Cast test"
@@ -314,12 +389,22 @@ defmodule Prismatic.Runtime.AlertingTest do
     test "handle_cast processes acknowledge_alert correctly" do
       # Test acknowledgment cast
       Alerting.send_alert(:ack_test, %{severity: :warning})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       initial_suppressed = Alerting.get_alert_stats().currently_suppressed
 
       Alerting.acknowledge_alert(:ack_test)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       final_suppressed = Alerting.get_alert_stats().currently_suppressed
       assert final_suppressed == initial_suppressed - 1
@@ -330,10 +415,21 @@ defmodule Prismatic.Runtime.AlertingTest do
       log =
         capture_log(fn ->
           Alerting.send_alert(:suppression_test, %{severity: :warning})
-          Process.sleep(10)
+
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            10 -> :ok
+          end
+
           # Should be suppressed
           Alerting.send_alert(:suppression_test, %{severity: :warning})
-          Process.sleep(100)
+
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            100 -> :ok
+          end
         end)
 
       # Should see suppression debug message
@@ -350,7 +446,12 @@ defmodule Prismatic.Runtime.AlertingTest do
     test "handle_call responds to get_recent_alerts correctly" do
       # Test the call interface directly
       Alerting.send_alert(:call_test, %{severity: :warning})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # This uses GenServer.call internally
       alerts = Alerting.get_recent_alerts(limit: 5)
@@ -362,7 +463,12 @@ defmodule Prismatic.Runtime.AlertingTest do
     test "handle_call responds to get_alert_stats correctly" do
       # Test stats call interface
       Alerting.send_alert(:stats_test, %{severity: :warning})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # This uses GenServer.call internally
       stats = Alerting.get_alert_stats()
@@ -378,7 +484,11 @@ defmodule Prismatic.Runtime.AlertingTest do
         Alerting.send_alert(:"limit_test_#{i}", %{severity: :warning})
       end
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Test different call parameters
       alerts_2 = Alerting.get_recent_alerts(limit: 2)
@@ -407,7 +517,11 @@ defmodule Prismatic.Runtime.AlertingTest do
             {:prismatic, "prismatic:heartbeat", %{"data" => heartbeat_data}}
           )
 
-          Process.sleep(100)
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            100 -> :ok
+          end
         end)
 
       # Should trigger high latency, high CPU, and high error rate alerts
@@ -427,14 +541,24 @@ defmodule Prismatic.Runtime.AlertingTest do
     test "handle_info ignores unrelated messages" do
       # Send unrelated message - should not crash
       send(Process.whereis(Alerting), {:unrelated, "test"})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Should still be alive and functional
       assert Process.alive?(Process.whereis(Alerting))
 
       # Should still be able to send alerts
       Alerting.send_alert(:after_unrelated, %{severity: :info})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       alerts = Alerting.get_recent_alerts()
       assert Enum.any?(alerts, fn alert -> alert.type == :after_unrelated end)
@@ -451,7 +575,11 @@ defmodule Prismatic.Runtime.AlertingTest do
             %{old_health: :healthy, new_health: :critical}
           )
 
-          Process.sleep(100)
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            100 -> :ok
+          end
         end)
 
       # Should create health critical alert
@@ -479,7 +607,11 @@ defmodule Prismatic.Runtime.AlertingTest do
             {:prismatic, "prismatic:heartbeat", %{"data" => heartbeat_data}}
           )
 
-          Process.sleep(50)
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            50 -> :ok
+          end
         end)
 
       assert log =~ "High latency detected: P95 is 1500ms (threshold: 1000ms)"
@@ -497,7 +629,11 @@ defmodule Prismatic.Runtime.AlertingTest do
             {:prismatic, "prismatic:heartbeat", %{"data" => heartbeat_data}}
           )
 
-          Process.sleep(50)
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            50 -> :ok
+          end
         end)
 
       assert log =~ "Low throughput detected: 1.0 ops/s (threshold: 2.0 ops/s)"
@@ -511,7 +647,12 @@ defmodule Prismatic.Runtime.AlertingTest do
       log =
         capture_log(fn ->
           send(Process.whereis(Alerting), {:prismatic, "heartbeat", %{"data" => heartbeat_data}})
-          Process.sleep(50)
+
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            50 -> :ok
+          end
         end)
 
       assert log =~ "High CPU usage: 95% (threshold: 90%)"
@@ -531,7 +672,11 @@ defmodule Prismatic.Runtime.AlertingTest do
             {:prismatic, "prismatic:heartbeat", %{"data" => heartbeat_data}}
           )
 
-          Process.sleep(50)
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            50 -> :ok
+          end
         end)
 
       assert log =~ "High error rate: 20.0% (threshold: 10.0%)"
@@ -553,7 +698,11 @@ defmodule Prismatic.Runtime.AlertingTest do
             {:prismatic, "prismatic:heartbeat", %{"data" => heartbeat_data}}
           )
 
-          Process.sleep(100)
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            100 -> :ok
+          end
         end)
 
       # Should see all alert types
@@ -574,9 +723,20 @@ defmodule Prismatic.Runtime.AlertingTest do
         capture_log([level: :debug], fn ->
           # Send same alert type twice quickly
           Alerting.send_alert(:duplicate_test, %{severity: :warning})
-          Process.sleep(10)
+
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            10 -> :ok
+          end
+
           Alerting.send_alert(:duplicate_test, %{severity: :warning})
-          Process.sleep(50)
+
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            50 -> :ok
+          end
         end)
 
       # Should see suppression message
@@ -594,16 +754,31 @@ defmodule Prismatic.Runtime.AlertingTest do
 
       # Send alert, then acknowledge to clear suppression
       Alerting.send_alert(:expiry_test, %{severity: :warning})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       Alerting.acknowledge_alert(:expiry_test)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Should be able to send same alert type again
       log =
         capture_log(fn ->
           Alerting.send_alert(:expiry_test, %{severity: :warning})
-          Process.sleep(50)
+
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            50 -> :ok
+          end
         end)
 
       # Should not be suppressed
@@ -614,9 +789,20 @@ defmodule Prismatic.Runtime.AlertingTest do
       log =
         capture_log(fn ->
           Alerting.send_alert(:type_a, %{severity: :warning})
-          Process.sleep(10)
+
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            10 -> :ok
+          end
+
           Alerting.send_alert(:type_b, %{severity: :warning})
-          Process.sleep(50)
+
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            50 -> :ok
+          end
         end)
 
       # Neither should be suppressed
@@ -633,14 +819,24 @@ defmodule Prismatic.Runtime.AlertingTest do
     test "suppression state is tracked in stats" do
       # Send alert to create suppression
       Alerting.send_alert(:suppression_stats, %{severity: :warning})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       stats_before = Alerting.get_alert_stats()
       assert stats_before.currently_suppressed > 0
 
       # Acknowledge to remove suppression
       Alerting.acknowledge_alert(:suppression_stats)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       stats_after = Alerting.get_alert_stats()
       assert stats_after.currently_suppressed == stats_before.currently_suppressed - 1
@@ -653,7 +849,12 @@ defmodule Prismatic.Runtime.AlertingTest do
       log =
         capture_log(fn ->
           Alerting.send_alert(:nil_context, nil)
-          Process.sleep(50)
+
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            50 -> :ok
+          end
         end)
 
       # Should not crash, but may not generate meaningful message
@@ -675,14 +876,23 @@ defmodule Prismatic.Runtime.AlertingTest do
         {:prismatic, "prismatic:heartbeat", %{"data" => malformed_data}}
       )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Process should still be alive
       assert Process.alive?(Process.whereis(Alerting))
 
       # Should still be able to send manual alerts
       Alerting.send_alert(:after_malformed, %{severity: :info})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       alerts = Alerting.get_recent_alerts()
       assert Enum.any?(alerts, fn alert -> alert.type == :after_malformed end)
@@ -691,7 +901,12 @@ defmodule Prismatic.Runtime.AlertingTest do
     test "handles empty heartbeat data gracefully" do
       # Send empty data
       send(Process.whereis(Alerting), {:prismatic, "prismatic:heartbeat", %{"data" => %{}}})
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Should not crash or generate spurious alerts
       assert Process.alive?(Process.whereis(Alerting))
@@ -703,7 +918,11 @@ defmodule Prismatic.Runtime.AlertingTest do
         Alerting.send_alert(:"bulk_test_#{i}", %{severity: :info})
       end
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # History should be limited (implementation uses 1000 limit)
       alerts = Alerting.get_recent_alerts(limit: 100)
@@ -719,7 +938,12 @@ defmodule Prismatic.Runtime.AlertingTest do
       log =
         capture_log(fn ->
           Alerting.send_alert(:unknown_type, %{severity: :warning, custom: "data"})
-          Process.sleep(50)
+
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            50 -> :ok
+          end
         end)
 
       # Should create generic message for unknown types

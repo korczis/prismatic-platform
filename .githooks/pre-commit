@@ -263,6 +263,46 @@ fi
 print_success "All tests passed"
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# QUALITY DEBT POINTS (QDP) PREVENTION - CAMPAIGN PHASE 1
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+print_status "QDP PREVENTION: Calculating Quality Debt Points (QDP) impact..."
+
+# Calculate current QDP impact of this commit
+NEW_PROCESS_SLEEP=$(git diff --cached | grep -c "^+.*Process\.sleep\|^+.*:timer\.sleep" || echo "0")
+NEW_TODOS=$(git diff --cached | grep -c "^+.*# TODO" || echo "0")
+
+# Calculate QDP impact
+PROCESS_SLEEP_QDP=$((NEW_PROCESS_SLEEP * 2))
+TODO_QDP=$((NEW_TODOS * 2))
+TOTAL_NEW_QDP=$((PROCESS_SLEEP_QDP + TODO_QDP))
+
+if [ "$TOTAL_NEW_QDP" -gt 0 ]; then
+    print_error "QDP VIOLATION: Commit would add $TOTAL_NEW_QDP Quality Debt Points"
+    echo ""
+    print_warning "Quality Debt Elimination Campaign - Phase 1 ACTIVE"
+    print_warning "Goal: ZERO new QDP accumulation during campaign"
+    echo ""
+    print_warning "This commit would add:"
+    if [ "$NEW_PROCESS_SLEEP" -gt 0 ]; then
+        print_warning "  • $NEW_PROCESS_SLEEP Process.sleep calls → $PROCESS_SLEEP_QDP QDP"
+    fi
+    if [ "$NEW_TODOS" -gt 0 ]; then
+        print_warning "  • $NEW_TODOS TODO comments → $TODO_QDP QDP"
+    fi
+    echo ""
+    print_warning "CAMPAIGN REQUIREMENT: All new code must be QDP-neutral"
+    print_warning ""
+    print_warning "Solutions:"
+    print_warning "  • Replace Process.sleep with Process.send_after"
+    print_warning "  • Complete implementation instead of adding TODOs"
+    print_warning "  • Use async patterns for delays"
+    exit 1
+fi
+
+print_success "QDP Prevention: No new Quality Debt Points (QDP-neutral commit)"
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # MANDATORY CONTEXT VALIDATION (ARCHER SUPREME PROTOCOL)
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 

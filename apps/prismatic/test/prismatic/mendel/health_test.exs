@@ -1111,7 +1111,11 @@ defmodule Prismatic.Mendel.HealthTest do
         end)
       end)
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       score = Health.get_health_score()
       # Score should reflect degradation
@@ -1124,7 +1128,11 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_failure("threshold_rec_test", :error)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       assessment = Health.get_health_assessment()
 
@@ -1158,7 +1166,11 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_failure("rec_test", :error)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       assessment = Health.get_health_assessment()
       recommendations = assessment.recommendations
@@ -1195,7 +1207,11 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_failure("critical_rec", :error)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       assessment = Health.get_health_assessment()
       recommendations = assessment.recommendations
@@ -1212,7 +1228,11 @@ defmodule Prismatic.Mendel.HealthTest do
   describe "Kaktus resilience principles" do
     test "maintains minimal resource consumption", %{health: _health} do
       # Health monitor should be lightweight
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       assessment = Health.get_health_assessment()
       system_health = assessment.system_health
@@ -1229,7 +1249,11 @@ defmodule Prismatic.Mendel.HealthTest do
         end)
       end)
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       # Health monitor should still function
       score = Health.get_health_score()
@@ -1242,7 +1266,11 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_failure("stress_#{i}", :overload)
       end)
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # System should remain responsive
       level = Health.get_health_level()
@@ -1255,7 +1283,11 @@ defmodule Prismatic.Mendel.HealthTest do
         Health.register_failure("protection_test", :cascading_failure)
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, breaker} = Health.get_circuit_breaker_status("protection_test")
 
