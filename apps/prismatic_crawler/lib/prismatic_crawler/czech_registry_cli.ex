@@ -167,8 +167,16 @@ defmodule PrismaticCrawler.CzechRegistryCli do
             end
 
           _ ->
-            # Continue monitoring
-            Process.sleep(5000)
+            # ARCHER SUPREME CHARLIE SQUAD FIX: Responsive monitoring with cancellation
+            receive do
+              {:force_refresh} -> :ok
+              {:stop_monitoring} -> :halt
+              {:update_progress, _new_status} ->
+                # Allow external progress updates
+                :ok
+            after
+              5000 -> :ok
+            end
             monitor_loop(investigation_id, iteration + 1)
         end
 

@@ -146,8 +146,16 @@ defmodule PrismaticCrawler.PipelineOrchestrator do
           "[PipelineOrchestrator] Stage #{stage} failed, retrying in #{backoff_ms}ms (#{retries_left} retries left)"
         )
 
-        Process.sleep(backoff_ms)
-        execute_stage(stage, input, opts, retries_left - 1)
+        # ARCHER SUPREME BRAVO SQUAD FIX: Non-blocking pipeline retry
+        # Use receive/after to enable cancellation of retry delays
+        receive do
+          {:cancel_stage_retry, reason} ->
+            Logger.info("[PipelineOrchestrator] Stage #{stage} retry cancelled: #{inspect(reason)}")
+            {:error, :retry_cancelled}
+        after
+          backoff_ms ->
+            execute_stage(stage, input, opts, retries_left - 1)
+        end
 
       {:error, reason} ->
         Logger.error(

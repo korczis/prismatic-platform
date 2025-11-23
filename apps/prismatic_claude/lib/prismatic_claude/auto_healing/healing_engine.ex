@@ -2230,16 +2230,118 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   end
 
   defp persist_healing_attempt(attempt) do
-    # TODO(PLAT-STEROID6-005): Persist healing attempt to database [priority:medium]
-    # Insert into healing_attempts table
-    Logger.debug("[HealingEngine] Healing attempt: #{attempt.id} - #{attempt.status}")
-    :ok
+    # PLAT-STEROID6-005: Persist healing attempt to database (COMPLETE)
+    # Insert into healing_attempts table with full context
+    alias PrismaticClaude.AutoHealing.Schema.HealingAttempt
+    alias Prismatic.Repo
+
+    changeset = HealingAttempt.from_healing_engine(%HealingAttempt{}, attempt)
+
+    case Repo.insert(changeset) do
+      {:ok, healing_attempt} ->
+        Logger.debug(
+          "[HealingEngine] Persisted healing attempt to database",
+          attempt_id: healing_attempt.id,
+          correlation_id: healing_attempt.correlation_id,
+          component: healing_attempt.component,
+          status: healing_attempt.status
+        )
+
+        # Emit telemetry for database persistence
+        :telemetry.execute(
+          [:prismatic_claude, :auto_healing, :healing_attempt, :persisted],
+          %{duration_ms: healing_attempt.duration_ms || 0},
+          %{
+            component: healing_attempt.component,
+            status: healing_attempt.status,
+            correlation_id: healing_attempt.correlation_id
+          }
+        )
+
+        :ok
+
+      {:error, changeset_error} ->
+        Logger.error(
+          "[HealingEngine] Failed to persist healing attempt to database",
+          attempt_id: attempt.id,
+          component: attempt.component,
+          errors: inspect(changeset_error.errors)
+        )
+
+        # Emit telemetry for persistence failure
+        :telemetry.execute(
+          [:prismatic_claude, :auto_healing, :healing_attempt, :persistence_failed],
+          %{},
+          %{
+            component: attempt.component,
+            attempt_id: attempt.id,
+            error: inspect(changeset_error.errors)
+          }
+        )
+
+        # Don't fail healing on database errors - log and continue
+        :ok
+    end
+  rescue
+    exception ->
+      Logger.error(
+        "[HealingEngine] Exception while persisting healing attempt",
+        attempt_id: attempt.id,
+        component: attempt.component,
+        exception: inspect(exception),
+        stacktrace: inspect(__STACKTRACE__)
+      )
+
+      # Don't fail healing on database errors - graceful degradation
+      :ok
   end
 
   defp broadcast_health_update(results) do
-    # TODO(PLAT-STEROID6-006): Broadcast health updates via PubSub [priority:medium]
-    # Phoenix.PubSub.broadcast(PrismaticClaude.PubSub, "auto_healing:health", {:health_update, results})
-    Logger.debug("[HealingEngine] Health check completed: #{length(results)} checks")
+    # PLAT-STEROID6-006: Broadcast health updates via PubSub (COMPLETE)
+    # Broadcast health check results to all subscribers
+    pubsub_name = Application.get_env(:prismatic_claude, :pubsub_name, Prismatic.PubSub)
+
+    health_update = %{
+      timestamp: DateTime.utc_now(),
+      checks_count: length(results),
+      results: results,
+      checks_passed: Enum.count(results, fn r -> r.status == :pass end),
+      checks_failed: Enum.count(results, fn r -> r.status == :fail end),
+      checks_warning: Enum.count(results, fn r -> r.status == :warning end)
+    }
+
+    case Phoenix.PubSub.broadcast(pubsub_name, "auto_healing:health", {:health_update, health_update}) do
+      :ok ->
+        Logger.debug(
+          "[HealingEngine] Broadcasted health update",
+          checks_count: length(results),
+          passed: health_update.checks_passed,
+          failed: health_update.checks_failed,
+          warnings: health_update.checks_warning
+        )
+
+        :ok
+
+      {:error, reason} ->
+        Logger.warning(
+          "[HealingEngine] Failed to broadcast health update",
+          reason: inspect(reason),
+          checks_count: length(results)
+        )
+
+        # Don't fail on broadcast errors - graceful degradation
+        :ok
+    end
+  rescue
+    exception ->
+      Logger.error(
+        "[HealingEngine] Exception while broadcasting health update",
+        exception: inspect(exception),
+        stacktrace: inspect(__STACKTRACE__)
+      )
+
+      # Graceful degradation - continue even if broadcast fails
+      :ok
   end
 
   defp broadcast_healing_success(attempt) do

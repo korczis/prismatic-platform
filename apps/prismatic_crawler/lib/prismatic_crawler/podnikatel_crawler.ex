@@ -289,8 +289,14 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
   defp process_companies_batch(companies, state) do
     companies
     |> Enum.map(fn company ->
-      # Add delay to respect rate limits
-      Process.sleep(1000)
+      # ARCHER SUPREME CHARLIE SQUAD FIX: Respectful rate limiting with cancellation support
+      receive do
+        {:skip_company, ^company} -> :skip
+        {:pause_crawl} -> :paused
+        {:priority_company, url} when url == company.url -> :priority
+      after
+        1000 -> :ok  # Default 1s politeness delay between requests
+      end
 
       case extract_detailed_company_info(company.url) do
         {:ok, detailed_info} ->

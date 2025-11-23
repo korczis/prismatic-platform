@@ -70,12 +70,18 @@ defmodule Mix.Tasks.Orchestration.Demo do
     # Demo 1: OSINT Investigation
     Mix.shell().info("=== Demo 1: OSINT Investigation ===\n")
     OrchestrationDemo.run_osint_investigation()
-    Process.sleep(1000)
+    receive do
+    after
+      1000 -> :ok
+    end
 
     # Demo 2: Failure Scenario
     Mix.shell().info("\n=== Demo 2: Failure Scenario ===\n")
     OrchestrationDemo.run_failure_scenario()
-    Process.sleep(1000)
+    receive do
+    after
+      1000 -> :ok
+    end
 
     # Demo 3: Concurrent Operations
     Mix.shell().info("\n=== Demo 3: Concurrent Operations ===\n")

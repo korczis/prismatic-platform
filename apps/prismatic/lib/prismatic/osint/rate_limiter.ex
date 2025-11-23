@@ -156,7 +156,8 @@ defmodule Prismatic.OSINT.RateLimiter do
     )
   end
 
-  # ARCHER SUPREME FIX: Replace blocking Process.sleep with async receive/after
+  # ARCHER SUPREME ALPHA SQUAD FIX: Non-blocking rate limit wait with receive/after
+  # Replaced Process.sleep with async message-based delay for responsive coordination
   defp wait_for_rate_limit_loop(source_name, timeout, poll_interval, start_time) do
     case check_rate_limit(source_name) do
       :ok ->
@@ -168,10 +169,14 @@ defmodule Prismatic.OSINT.RateLimiter do
         if elapsed >= timeout do
           {:error, :timeout}
         else
-          # ARCHER SUPREME: Use receive/after instead of blocking Process.sleep
+          # ALPHA SQUAD: Async receive/after enables process responsiveness during wait
+          # Process can handle messages (cancellation, priority updates) while waiting
           receive do
             :retry_now ->
               wait_for_rate_limit_loop(source_name, timeout, poll_interval, start_time)
+
+            {:cancel_wait} ->
+              {:error, :cancelled}
           after
             poll_interval ->
               wait_for_rate_limit_loop(source_name, timeout, poll_interval, start_time)

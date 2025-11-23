@@ -77,8 +77,13 @@ defmodule Mix.Tasks.Test.Services do
     IO.puts("1️⃣  Starting services...")
     start_services()
 
-    # Wait a moment for services to stabilize
-    Process.sleep(2000)
+    # ARCHER SUPREME CHARLIE SQUAD FIX: Non-blocking service stabilization with health check
+    receive do
+      {:service_ready} -> :ok
+      {:abort_cycle} -> System.halt(1)
+    after
+      2000 -> :ok  # Fallback to 2s timeout if no health check available
+    end
 
     # Run tests
     IO.puts("\n2️⃣  Running tests...")

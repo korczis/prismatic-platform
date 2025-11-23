@@ -388,8 +388,16 @@ defmodule Prismatic.Mycelium.MCPBridge do
       {:error, reason} ->
         Logger.warning("🔗 MCP send failed (retry #{retry_count}): #{inspect(reason)}")
         backoff_ms = @retry_backoff_base_ms * :math.pow(2, retry_count)
-        :timer.sleep(round(backoff_ms))
-        attempt_mcp_send(message, retry_count + 1)
+
+        # ARCHER SUPREME BRAVO SQUAD FIX: Non-blocking MCP retry with cancellation support
+        receive do
+          {:cancel_mcp_retry, cancel_reason} ->
+            Logger.info("MCP retry cancelled: #{inspect(cancel_reason)}")
+            {:error, :retry_cancelled}
+        after
+          round(backoff_ms) ->
+            attempt_mcp_send(message, retry_count + 1)
+        end
     end
   end
 

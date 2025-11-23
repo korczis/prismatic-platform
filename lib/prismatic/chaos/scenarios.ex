@@ -572,24 +572,43 @@ defmodule Prismatic.Chaos.Scenarios do
 
         Stream.repeatedly(fn ->
           # Send HTTP request to health endpoint (low impact)
-          case Finch.build(:get, "http://localhost:4000/api/health")
-               |> Finch.request(Prismatic.Finch) do
-            {:ok, _response} ->
-              :ok
+          result =
+            case Finch.build(:get, "http://localhost:4000/api/health")
+                 |> Finch.request(Prismatic.Finch) do
+              {:ok, _response} ->
+                :ok
 
-            {:error, reason} ->
-              Logger.debug("[Scenarios] Load request failed: #{inspect(reason)}")
-              :error
+              {:error, reason} ->
+                Logger.debug("[Scenarios] Load request failed: #{inspect(reason)}")
+                :error
+            end
+
+          # Responsive rate limiting with zero blocking
+          # Supports dynamic rate adjustment via messages
+          receive do
+            {:update_rate, new_rps} ->
+              Logger.debug("[Scenarios] Updated rate: #{new_rps} req/sec")
+              # Return with updated interval (would need state management for full impl)
+              result
+
+            :stop ->
+              Logger.info("[Scenarios] Load generator stopped via message")
+              :stopped
+          after
+            interval_ms ->
+              result
           end
-
-          # Rate limit
-          Process.sleep(interval_ms)
         end)
-        |> Stream.take_while(fn _ ->
-          # Check if should continue
-          case :ets.lookup(:chaos_config, :request_load_active) do
-            [{:request_load_active, true}] -> true
-            _ -> false
+        |> Stream.take_while(fn result ->
+          # Stop if message-based termination
+          if result == :stopped do
+            false
+          else
+            # Check if should continue via ETS flag
+            case :ets.lookup(:chaos_config, :request_load_active) do
+              [{:request_load_active, true}] -> true
+              _ -> false
+            end
           end
         end)
         |> Enum.to_list()

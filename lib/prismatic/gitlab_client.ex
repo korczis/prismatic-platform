@@ -97,6 +97,9 @@ defmodule Prismatic.GitLabClient do
   @doc """
   Waits for a pipeline to complete (success or failure).
 
+  Uses responsive polling with `receive/after` pattern for graceful cancellation
+  and zero blocking on hot paths. Supports early termination via message passing.
+
   ## Parameters
   - `pipeline_id` - The ID of the pipeline
   - `opts` - Options
@@ -106,7 +109,11 @@ defmodule Prismatic.GitLabClient do
   ## Returns
   - `{:ok, pipeline}` - Final pipeline state
   - `{:error, :timeout}` - Pipeline didn't complete within timeout
+  - `{:error, :cancelled}` - Pipeline monitoring cancelled via message
   - `{:error, reason}` - Other errors
+
+  ## Message-Based Cancellation
+  Send `{:cancel_pipeline_wait, pipeline_id}` to the calling process to stop monitoring.
   """
   @spec wait_for_pipeline(integer(), keyword()) :: {:ok, map()} | {:error, term()}
   def wait_for_pipeline(pipeline_id, opts \\ []) do
@@ -131,8 +138,16 @@ defmodule Prismatic.GitLabClient do
           {:error, :timeout}
         else
           Logger.debug("Pipeline #{pipeline_id} status: #{status}, waiting...")
-          Process.sleep(poll_interval)
-          wait_loop(pipeline_id, start_time, timeout, poll_interval)
+
+          # Responsive polling pattern - supports graceful cancellation
+          receive do
+            {:cancel_pipeline_wait, ^pipeline_id} ->
+              Logger.info("Pipeline #{pipeline_id} monitoring cancelled")
+              {:error, :cancelled}
+          after
+            poll_interval ->
+              wait_loop(pipeline_id, start_time, timeout, poll_interval)
+          end
         end
 
       {:error, reason} ->

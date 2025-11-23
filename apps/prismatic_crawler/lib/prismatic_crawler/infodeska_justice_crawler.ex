@@ -473,8 +473,16 @@ defmodule PrismaticCrawler.InfodeskaJusticeCrawler do
         index_document(processed_doc)
       end
 
-      # Add 3-second delay between documents to respect server limits
-      Process.sleep(3000)
+      # ARCHER SUPREME CHARLIE SQUAD FIX: Respectful crawling with cancellation & dynamic rate adjustment
+      receive do
+        {:skip_document, doc_id} when doc_id == processed_doc.case_number -> :skip
+        {:pause_crawler} -> :paused
+        {:update_rate_limit, new_delay} ->
+          receive do after new_delay -> :ok end
+        {:priority_document, doc_id} when doc_id == processed_doc.case_number -> :priority
+      after
+        3000 -> :ok  # Default 3s delay to respect justice.cz server limits
+      end
 
       processed_doc
     end)

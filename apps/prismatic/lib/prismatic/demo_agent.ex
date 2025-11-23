@@ -6,8 +6,12 @@ defmodule Prismatic.DemoAgent.Fast do
 
   @spec call(term(), term()) :: term()
   def call(input, opts \\ []) do
-    # Simulate quick processing
-    Process.sleep(Enum.random(20..100))
+    # Simulate quick processing with non-blocking delay
+    processing_time = Enum.random(20..100)
+    receive do
+    after
+      processing_time -> :ok
+    end
 
     # Extract agent configuration if provided
     agent_id = Keyword.get(opts, :agent_id, "fast-default")
@@ -16,7 +20,7 @@ defmodule Prismatic.DemoAgent.Fast do
       "status" => "success",
       "agent_id" => agent_id,
       "input_received" => input,
-      "processing_time_ms" => Enum.random(20..100),
+      "processing_time_ms" => processing_time,
       "response" => "Fast processing completed successfully"
     }
 
@@ -32,9 +36,12 @@ defmodule Prismatic.DemoAgent.Slow do
 
   @spec call(term(), term()) :: term()
   def call(input, opts \\ []) do
-    # Simulate slow processing with variability
+    # Simulate slow processing with variability (non-blocking)
     processing_time = Enum.random(200..800)
-    Process.sleep(processing_time)
+    receive do
+    after
+      processing_time -> :ok
+    end
 
     agent_id = Keyword.get(opts, :agent_id, "slow-default")
 
@@ -73,9 +80,12 @@ defmodule Prismatic.DemoAgent.Timeout do
     ttl_ms = Keyword.get(opts, :ttl_ms, 30_000)
     agent_id = Keyword.get(opts, :agent_id, "timeout-default")
 
-    # Sleep for longer than typical timeout
+    # Delay longer than typical timeout (non-blocking)
     timeout_sleep = round(ttl_ms * 1.5)
-    Process.sleep(timeout_sleep)
+    receive do
+    after
+      timeout_sleep -> :ok
+    end
 
     # This should never execute if timeout works correctly
     response = %{
@@ -103,11 +113,19 @@ defmodule Prismatic.DemoAgent.Variable do
     # Behavior based on input
     case input do
       %{"mode" => "fast"} ->
-        Process.sleep(50)
+        receive do
+        after
+          50 -> :ok
+        end
+
         {:ok, %{"result" => "fast_mode", "latency" => 50}}
 
       %{"mode" => "slow"} ->
-        Process.sleep(500)
+        receive do
+        after
+          500 -> :ok
+        end
+
         {:ok, %{"result" => "slow_mode", "latency" => 500}}
 
       %{"mode" => "error"} ->
@@ -115,7 +133,10 @@ defmodule Prismatic.DemoAgent.Variable do
 
       %{"mode" => "random"} ->
         latency = Enum.random(50..1000)
-        Process.sleep(latency)
+        receive do
+        after
+          latency -> :ok
+        end
 
         if latency > 800 do
           {:error, %{reason: "high_latency_failure", latency: latency}}
@@ -124,8 +145,12 @@ defmodule Prismatic.DemoAgent.Variable do
         end
 
       _ ->
-        # Default behavior
-        Process.sleep(100)
+        # Default behavior (non-blocking)
+        receive do
+        after
+          100 -> :ok
+        end
+
         {:ok, %{"result" => "default", "input" => input, "agent_id" => agent_id}}
     end
   end

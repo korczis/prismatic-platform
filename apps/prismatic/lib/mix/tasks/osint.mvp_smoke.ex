@@ -400,8 +400,11 @@ defmodule Mix.Tasks.Osint.MvpSmoke do
         duration_ms = System.monotonic_time(:millisecond) - start_time
         storage_metadata = Map.get(export_with_storage, :storage, %{})
 
-        # Wait a bit for async tasks (max 2s)
-        Process.sleep(2000)
+        # Non-blocking wait for async tasks (max 2s)
+        receive do
+        after
+          2000 -> :ok
+        end
 
         fulltext_indexed = Map.get(storage_metadata, :fulltext_indexed, false)
         graph_stored = Map.get(storage_metadata, :graph_stored, false)

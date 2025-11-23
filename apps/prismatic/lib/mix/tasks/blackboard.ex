@@ -206,15 +206,14 @@ defmodule Mix.Tasks.Blackboard.Status do
     Mix.shell().info("Watching Blackboard status (Ctrl+C to exit)...")
     Mix.shell().info("")
 
-    Stream.repeatedly(fn ->
+    Stream.interval(5000)
+    |> Stream.each(fn _ ->
       # Clear screen
       IO.write("\e[2J\e[H")
       Mix.shell().info("🧠 Blackboard Status - #{DateTime.to_string(DateTime.utc_now())}")
       Mix.shell().info(String.duplicate("=", 80))
 
       show_status(Keyword.delete(opts, :watch))
-
-      Process.sleep(5000)
     end)
     |> Stream.run()
   end
@@ -492,14 +491,13 @@ defmodule Mix.Tasks.Blackboard.Metrics do
     Mix.shell().info("📊 Live Blackboard Metrics (Ctrl+C to exit)")
     Mix.shell().info("")
 
-    Stream.repeatedly(fn ->
+    Stream.interval(3000)
+    |> Stream.each(fn _ ->
       IO.write("\e[2J\e[H")
       Mix.shell().info("📊 Live Metrics - #{DateTime.to_string(DateTime.utc_now())}")
       Mix.shell().info(String.duplicate("=", 80))
 
       show_metrics(Keyword.delete(opts, :live))
-
-      Process.sleep(3000)
     end)
     |> Stream.run()
   end

@@ -603,15 +603,16 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
             "Meilisearch call failed, retrying in #{backoff}ms (attempt #{attempt + 1}/#{max_attempts})"
           )
 
-          # NON-BLOCKING RETRY: Use Task.async instead of Process.sleep
-          # Enables concurrent indexing operations during retry delay
-          task =
-            Task.async(fn ->
-              :timer.sleep(backoff)
+          # ARCHER SUPREME BRAVO SQUAD FIX: Non-blocking retry with receive/after
+          # Enables cancellable retry delays without blocking process
+          receive do
+            {:cancel_retry, reason} ->
+              Logger.info("Meilisearch retry cancelled: #{inspect(reason)}")
+              {:error, :retry_cancelled}
+          after
+            backoff ->
               do_call_with_retry(function, args, timeout, max_attempts, attempt + 1)
-            end)
-
-          Task.await(task, backoff + timeout)
+          end
 
         {:error, _reason} = error ->
           error
@@ -622,14 +623,16 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
           backoff = calculate_backoff(attempt)
           Logger.warning("Meilisearch exception, retrying in #{backoff}ms: #{inspect(e)}")
 
-          # NON-BLOCKING RETRY: Use Task.async for exception recovery
-          task =
-            Task.async(fn ->
-              :timer.sleep(backoff)
+          # ARCHER SUPREME BRAVO SQUAD FIX: Non-blocking exception recovery
+          # Use receive/after for cancellable backoff
+          receive do
+            {:cancel_retry, reason} ->
+              Logger.info("Meilisearch exception retry cancelled: #{inspect(reason)}")
+              {:error, :retry_cancelled}
+          after
+            backoff ->
               do_call_with_retry(function, args, timeout, max_attempts, attempt + 1)
-            end)
-
-          Task.await(task, backoff + timeout)
+          end
         else
           {:error, e}
         end

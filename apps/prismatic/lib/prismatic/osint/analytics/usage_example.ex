@@ -196,7 +196,10 @@ defmodule Prismatic.OSINT.Analytics.UsageExample do
       timestamp: DateTime.utc_now()
     })
 
-    Process.sleep(100)
+    receive do
+    after
+      100 -> :ok
+    end
   end
 
   defp format_percent(value) when is_float(value) do

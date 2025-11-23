@@ -148,7 +148,6 @@ defmodule Mix.Tasks.Upgrade.Status do
     Stream.interval(2000)
     |> Enum.each(fn _ ->
       display_status(opts)
-      Process.sleep(100)
     end)
   end
 

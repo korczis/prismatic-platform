@@ -326,8 +326,13 @@ defmodule Mix.Tasks.Infodeska.Full do
       {:error, :timeout} ->
         IO.puts("\r⏳ Session busy (heavy OCR processing)... monitoring continues")
 
-        # Continue monitoring with longer interval during heavy processing
-        Process.sleep(60_000)  # Wait 60 seconds during heavy processing
+        # ARCHER SUPREME CHARLIE SQUAD FIX: Non-blocking wait with cancellation support
+        receive do
+          {:force_refresh} -> :ok  # Allow early refresh
+          {:cancel_monitoring} -> :halt
+        after
+          60_000 -> :ok  # Wait 60 seconds during heavy processing
+        end
         monitor_loop(session_id, config, start_time, iteration + 1)
 
       %{status: status} when status in [:completed, :finished] ->
@@ -341,13 +346,25 @@ defmodule Mix.Tasks.Infodeska.Full do
       %{status: status} = progress when status in [:running, :in_progress, :crawling] ->
         print_live_progress(progress, iteration, start_time)
 
-        # Continue monitoring with normal interval
-        Process.sleep(30_000)  # Every 30 seconds
+        # ARCHER SUPREME CHARLIE SQUAD FIX: Responsive monitoring with cancellation
+        receive do
+          {:force_refresh} -> :ok  # Allow immediate refresh
+          {:cancel_monitoring} -> :halt
+          {:update_interval, new_interval} ->
+            receive do after new_interval -> :ok end
+        after
+          30_000 -> :ok  # Default: every 30 seconds
+        end
         monitor_loop(session_id, config, start_time, iteration + 1)
 
       other ->
         IO.puts("\nStatus: #{inspect(other)}")
-        Process.sleep(30_000)
+        receive do
+          {:force_refresh} -> :ok
+          {:cancel_monitoring} -> :halt
+        after
+          30_000 -> :ok
+        end
         monitor_loop(session_id, config, start_time, iteration + 1)
     end
   end

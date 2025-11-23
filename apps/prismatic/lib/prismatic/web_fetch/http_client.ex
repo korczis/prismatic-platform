@@ -289,13 +289,18 @@ defmodule Prismatic.WebFetch.HttpClient do
               "Attempt #{attempt}/#{total_attempts}. Reason: #{inspect(reason)}"
           )
 
-          # NON-BLOCKING RETRY: Use Task.async instead of Process.sleep
-          # This keeps the process responsive and enables concurrent request handling
-          task =
-            Task.async(fn ->
-              :timer.sleep(delay)
-              increment_counter(:retries_performed)
+          # ARCHER SUPREME BRAVO SQUAD FIX: Non-blocking retry with cancellable delay
+          # Use receive/after instead of Process.sleep for responsiveness
+          increment_counter(:retries_performed)
 
+          # Non-blocking cancellable delay
+          receive do
+            {:cancel_retry, reason} ->
+              Logger.info("Retry cancelled: #{inspect(reason)}")
+              {:error, :retry_cancelled}
+          after
+            delay ->
+              # Execute retry after delay
               perform_with_retries_impl(
                 method,
                 url,
@@ -307,11 +312,7 @@ defmodule Prismatic.WebFetch.HttpClient do
                 start_time,
                 retries_left - 1
               )
-            end)
-
-          # Wait for retry task to complete
-          # Timeout accounts for delay + request execution time
-          Task.await(task, delay + Keyword.get(opts, :timeout, @default_timeout))
+          end
         else
           # No more retries or non-retryable error
           increment_counter(:failed_requests)

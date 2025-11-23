@@ -124,13 +124,21 @@ defmodule PrismaticCrawler.CLI do
             {:halt, :done}
           else
             IO.puts("    Progress: #{progress.completion_percentage}% (Page #{progress.current_page}/#{progress.total_pages || "?"})")
-            Process.sleep(2000)
-            {:cont, nil}
+            # ARCHER SUPREME CHARLIE SQUAD FIX: Responsive monitoring with early termination
+            receive do
+              {:stop_monitoring} -> {:halt, :stopped}
+              {:force_refresh} -> {:cont, nil}
+            after
+              2000 -> {:cont, nil}
+            end
           end
 
         _ ->
-          Process.sleep(1000)
-          {:cont, nil}
+          receive do
+            {:stop_monitoring} -> {:halt, :stopped}
+          after
+            1000 -> {:cont, nil}
+          end
       end
     end)
   end

@@ -238,9 +238,16 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
         Mix.shell().info("Progress: #{Float.round(progress, 1)}% (#{length(results)} operations completed)")
       end
 
-      # Sleep to maintain target ops/sec
+      # ARCHER SUPREME DELTA SQUAD FIX: CLI-interruptible rate control
+      # Replace Process.sleep with receive timeout for Ctrl+C responsiveness
       sleep_time = max(0, div(1_000_000, config.target_ops_per_second) - batch_duration)
-      if sleep_time > 0, do: Process.sleep(div(sleep_time, 1000))
+      if sleep_time > 0 do
+        receive do
+          {:stop_load_test} -> throw(:stopped_by_user)
+        after
+          div(sleep_time, 1000) -> :ok
+        end
+      end
 
       run_sustained_loop(executor, end_time, config, dashboard_pid, [batch_result | results])
     end
@@ -302,9 +309,30 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
 
     spike_duration = System.monotonic_time(:microsecond) - spike_start
 
-    # Cool-down
+    # ARCHER SUPREME DELTA SQUAD FIX: Interruptible cool-down with progress
+    # Replace Process.sleep with chunked receive for user feedback
     Mix.shell().info("Cool-down phase...")
-    Process.sleep(config.cool_down_duration * 1000)
+    cool_down_ms = config.cool_down_duration * 1000
+    chunk_size = 5_000  # 5-second chunks for progress updates
+
+    Enum.reduce_while(0..div(cool_down_ms, chunk_size), 0, fn chunk, elapsed ->
+      remaining = cool_down_ms - elapsed
+      wait_time = min(chunk_size, remaining)
+
+      if wait_time > 0 do
+        receive do
+          {:stop_load_test} -> {:halt, elapsed}
+        after
+          wait_time ->
+            if rem(chunk, 2) == 0 do
+              Mix.shell().info("Cool-down: #{div(elapsed + wait_time, 1000)}s / #{config.cool_down_duration}s")
+            end
+            {:cont, elapsed + wait_time}
+        end
+      else
+        {:halt, elapsed}
+      end
+    end)
 
     GenServer.stop(executor)
 
@@ -403,8 +431,14 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
       progress = ((current_time - (end_time - config.duration_seconds)) / config.duration_seconds * 100)
       Mix.shell().info("Progress: #{Float.round(progress, 1)}% - Memory: #{format_memory(snapshot.total_memory)}")
 
-      # Sleep until next check
-      Process.sleep(div(config.memory_check_interval, config.ops_per_second))
+      # ARCHER SUPREME DELTA SQUAD FIX: Interruptible memory check interval
+      # Replace Process.sleep with receive timeout for responsiveness
+      check_interval = div(config.memory_check_interval, config.ops_per_second)
+      receive do
+        {:stop_load_test} -> throw(:stopped_by_user)
+      after
+        check_interval -> :ok
+      end
 
       run_memory_monitoring_loop(executor, end_time, config, [snapshot | snapshots])
     end
@@ -473,9 +507,16 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
 
       duration = System.monotonic_time(:microsecond) - start_time
 
-      # Sleep to maintain target rate
+      # ARCHER SUPREME DELTA SQUAD FIX: CLI-responsive rate limiting
+      # Replace Process.sleep with receive timeout
       sleep_time = max(0, div(1_000_000, ops_per_second) - duration)
-      if sleep_time > 0, do: Process.sleep(div(sleep_time, 1000))
+      if sleep_time > 0 do
+        receive do
+          {:stop_load_test} -> throw(:stopped_by_user)
+        after
+          div(sleep_time, 1000) -> :ok
+        end
+      end
 
       %{
         success: match?({:ok, _}, result),

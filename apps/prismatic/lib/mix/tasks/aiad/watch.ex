@@ -65,8 +65,12 @@ defmodule Mix.Tasks.Aiad.Watch do
     Mix.shell().info("✅ Watchers started: #{length(watchers)}")
     Mix.shell().info("\nPress Ctrl+C to stop watching.\n")
 
-    # Keep process alive
-    Process.sleep(:infinity)
+    # ARCHER SUPREME DELTA SQUAD FIX: CLI-responsive daemon with interrupt handling
+    # Replace Process.sleep(:infinity) with receive block for Ctrl+C responsiveness
+    receive do
+      {:stop} -> :ok
+      {:EXIT, _, _reason} -> :ok
+    end
   rescue
     e ->
       Mix.shell().error("\n❌ Fatal error: #{Exception.message(e)}\n")

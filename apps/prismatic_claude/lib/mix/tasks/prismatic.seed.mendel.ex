@@ -98,8 +98,36 @@ defmodule Mix.Tasks.Prismatic.Seed.Mendel do
         Logger.info("✅ Mendel meta-agent is running")
     end
 
-    # Give system a moment to stabilize
-    Process.sleep(1000)
+    # ARCHER SUPREME DELTA SQUAD FIX: Poll-based readiness check
+    # Replace Process.sleep with actual system readiness polling
+    wait_for_system_ready(10)
+  end
+
+  defp wait_for_system_ready(retries_left) when retries_left > 0 do
+    # Check if Orchestrator is responsive
+    case Process.whereis(PrismaticAgents.Orchestrator) do
+      nil ->
+        receive do
+        after
+          100 -> wait_for_system_ready(retries_left - 1)
+        end
+      _pid ->
+        # Verify Orchestrator is actually responsive
+        try do
+          PrismaticAgents.Orchestrator.get_health_metrics()
+          Logger.info("✅ System ready for seeding")
+        catch
+          _, _ ->
+            receive do
+            after
+              100 -> wait_for_system_ready(retries_left - 1)
+            end
+        end
+    end
+  end
+
+  defp wait_for_system_ready(0) do
+    Logger.warning("⚠️ System may not be fully ready - proceeding anyway")
   end
 
   defp create_basic_demo_run(opts) do

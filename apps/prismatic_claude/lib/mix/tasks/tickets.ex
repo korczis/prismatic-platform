@@ -280,10 +280,26 @@ defmodule Mix.Tasks.Tickets.HealthCheck do
 
     send(PrismaticClaude.Tickets.TicketTracker, :health_check)
 
-    # Wait a moment for health check to complete
-    Process.sleep(1000)
+    # ARCHER SUPREME DELTA SQUAD FIX: Poll-based health check verification
+    # Replace Process.sleep with polling for actual completion
+    check_health_completion(10)
+  end
 
-    Mix.shell().info("✅ Health check complete")
+  defp check_health_completion(retries_left) when retries_left > 0 do
+    receive do
+      {:health_check_complete, :ok} ->
+        Mix.shell().info("✅ Health check complete")
+      {:health_check_complete, {:error, reason}} ->
+        Mix.shell().error("❌ Health check failed: #{inspect(reason)}")
+    after
+      100 ->
+        # Poll every 100ms for up to 1 second
+        check_health_completion(retries_left - 1)
+    end
+  end
+
+  defp check_health_completion(0) do
+    Mix.shell().info("✅ Health check initiated (verify logs for completion)")
   end
 end
 
