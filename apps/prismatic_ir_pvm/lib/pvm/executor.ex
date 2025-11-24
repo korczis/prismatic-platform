@@ -46,7 +46,7 @@ defmodule PVM.Executor do
               execute_write_output: 3,
               execute_branch: 3,
               execute_call_tool: 3,
-              execute_mcp_call: 3,
+              execute_mcp_call_impl: 3,
               execute_parallel_begin: 3,
               execute_parallel_end: 3,
               execute_log: 3,
@@ -96,6 +96,24 @@ defmodule PVM.Executor do
     execute(program, opts)
   end
 
+  @doc """
+  Public wrapper for dispatching an instruction (used by external modules).
+  """
+  @spec dispatch_instruction(Runtime.t(), Instruction.t(), keyword()) ::
+          {:ok, Runtime.t()} | {:error, String.t()}
+  def dispatch_instruction(runtime, instruction, opts) do
+    dispatch_instruction_impl(runtime, instruction, opts)
+  end
+
+  @doc """
+  Public wrapper for executing MCP call instruction (used by external modules).
+  """
+  @spec execute_mcp_call(Runtime.t(), Instruction.t(), keyword()) ::
+          {:ok, Runtime.t()} | {:error, String.t()}
+  def execute_mcp_call(runtime, instruction, opts) do
+    execute_mcp_call_impl(runtime, instruction, opts)
+  end
+
   # Main execution loop
   defp execute_loop(runtime, opts) do
     case Runtime.current_instruction(runtime) do
@@ -123,7 +141,7 @@ defmodule PVM.Executor do
 
     Logger.debug("Executing instruction: #{instruction.id} (#{instruction.op})")
 
-    result = dispatch_instruction(runtime, instruction, opts)
+    result = dispatch_instruction_impl(runtime, instruction, opts)
     duration = System.monotonic_time(:millisecond) - start_time
 
     case result do
@@ -150,7 +168,7 @@ defmodule PVM.Executor do
   end
 
   # Dispatch instruction to appropriate handler
-  defp dispatch_instruction(runtime, %Instruction{op: op} = instruction, opts) do
+  defp dispatch_instruction_impl(runtime, %Instruction{op: op} = instruction, opts) do
     case op do
       :read_data -> execute_read_data(runtime, instruction, opts)
       :transform -> execute_transform(runtime, instruction, opts)
@@ -313,7 +331,7 @@ defmodule PVM.Executor do
     end
   end
 
-  defp execute_mcp_call(runtime, instruction, _opts) do
+  defp execute_mcp_call_impl(runtime, instruction, _opts) do
     Logger.debug("mcp_call: #{instruction.id}")
 
     # Extract inputs from runtime registers

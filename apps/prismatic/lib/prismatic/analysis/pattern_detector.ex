@@ -454,6 +454,8 @@ defmodule Prismatic.Analysis.PatternDetector do
 
     params = %{entity_id: entity_id}
 
+    # TODO(PLAT-12001): Add error handling when KuzuDB adapter implements failure paths [priority:low]
+    # Current stub only returns {:ok, results}
     case KuzuAdapter.query(adapter, {:cypher, cypher}, params: params) do
       {:ok, [_ | _] = results} ->
         # Analyze jurisdiction patterns
@@ -516,9 +518,6 @@ defmodule Prismatic.Analysis.PatternDetector do
            description: "No significant jurisdiction hopping detected",
            analyzed_at: DateTime.utc_now()
          }}
-
-      {:error, reason} ->
-        {:error, reason}
     end
   end
 

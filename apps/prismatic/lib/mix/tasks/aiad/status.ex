@@ -319,19 +319,8 @@ defmodule Mix.Tasks.Aiad.Status do
       end
 
     # Count validation errors
-    errors =
-      if is_map(aiad_validation) and Map.has_key?(aiad_validation, :errors) do
-        aiad_validation.errors
-      else
-        []
-      end
-
-    warnings =
-      if is_map(aiad_validation) and Map.has_key?(aiad_validation, :warnings) do
-        aiad_validation.warnings
-      else
-        []
-      end
+    errors = Map.get(aiad_validation, :errors, [])
+    warnings = Map.get(aiad_validation, :warnings, [])
 
     %{
       status: determine_health_status(errors, warnings),

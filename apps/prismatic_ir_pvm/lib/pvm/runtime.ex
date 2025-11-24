@@ -116,6 +116,18 @@ defmodule PVM.Runtime do
   end
 
   @doc """
+  Executes a PVM program (convenience wrapper for PVM.Executor.execute/1).
+  """
+  @spec execute(Program.t() | t()) :: {:ok, t()} | {:error, String.t()}
+  def execute(%Program{} = program) do
+    PVM.Executor.execute(program)
+  end
+
+  def execute(%__MODULE__{} = runtime) do
+    PVM.Executor.execute(runtime.program)
+  end
+
+  @doc """
   Gets value from register.
   """
   @spec get_register(t(), String.t()) :: {:ok, term()} | {:error, String.t()}

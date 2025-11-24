@@ -64,6 +64,7 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
   """
 
   alias PrismaticIrPvm.Schemas.SessionCollaboration
+  alias Ecto.UUID
 
   require Logger
 
@@ -581,4 +582,70 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
 
   defp apply_limit(decisions, nil), do: decisions
   defp apply_limit(decisions, limit), do: Enum.take(decisions, limit)
+
+  # API Compatibility Functions
+
+  @doc """
+  Cast a vote on a decision (4-arity overload for compatibility).
+
+  ## Parameters
+
+  - `session_id` - Session UUID
+  - `decision_id` - Decision UUID
+  - `user_id` - User UUID
+  - `vote` - Vote value (:approve, :reject, :abstain)
+
+  ## Returns
+
+  - `{:ok, vote_info}` - Vote cast successfully
+  - `{:error, reason}` - Vote failed
+  """
+  @spec cast_vote(String.t(), String.t(), String.t(), atom()) :: {:ok, map()} | {:error, atom()}
+  def cast_vote(session_id, decision_id, user_id, vote) when is_atom(vote) do
+    cast_vote(session_id, decision_id, user_id: user_id, vote: vote)
+  end
+
+  @doc """
+  Create a new collaborative decision.
+
+  ## Parameters
+
+  - `session_id` - Session UUID
+  - `opts` - Decision options
+
+  ## Options
+
+  - `:title` - Decision title (required)
+  - `:description` - Description (optional)
+  - `:decision_type` - Type of decision (optional, default: :general)
+  - `:proposer_id` - User ID of proposer (required)
+
+  ## Returns
+
+  - `{:ok, decision}` - Decision created successfully
+  - `{:error, reason}` - Creation failed
+  """
+  @spec create_decision(String.t(), keyword()) :: {:ok, map()} | {:error, atom()}
+  def create_decision(session_id, opts) do
+    title = Keyword.fetch!(opts, :title)
+    proposer_id = Keyword.fetch!(opts, :proposer_id)
+    description = Keyword.get(opts, :description)
+    decision_type = Keyword.get(opts, :decision_type, :general)
+
+    # TODO(PLAT-TBD): Implement decision creation logic
+    decision = %{
+      id: UUID.uuid4(),
+      session_id: session_id,
+      title: title,
+      description: description,
+      decision_type: decision_type,
+      proposer_id: proposer_id,
+      status: :pending,
+      created_at: DateTime.utc_now(),
+      votes: []
+    }
+
+    Logger.info("Creating decision #{decision.id} in session #{session_id}")
+    {:ok, decision}
+  end
 end

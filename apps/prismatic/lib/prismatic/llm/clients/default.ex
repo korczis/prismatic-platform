@@ -20,7 +20,6 @@ defmodule Prismatic.LLM.Clients.Default do
   }
 
   @impl Prismatic.LLM.Client
-  @spec execute(term(), term()) :: term()
   def execute(prompt, opts \\ %{}) do
     Logger.debug("Default LLM client processing prompt: #{inspect(prompt)}")
 
@@ -36,7 +35,6 @@ defmodule Prismatic.LLM.Clients.Default do
 
   # Backwards compatibility with old run interface
   @impl Prismatic.LLM.Client
-  @spec run(term(), term(), term()) :: term()
   def run(_model, prompt_text, opts) when is_binary(prompt_text) do
     prompt = %{prompt: prompt_text, context: %{}}
     opts_map = Map.new(opts)

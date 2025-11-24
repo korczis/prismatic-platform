@@ -1,4 +1,7 @@
 defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
+  # Suppress warnings for optional :cpu_sup module (from os_mon application)
+  @compile {:no_warn_undefined, :cpu_sup}
+
   @moduledoc """
   STEROID 4 - COMPONENT 3: Performance Optimization Engine
 
@@ -378,6 +381,8 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
     }
   end
 
+  # Suppress dialyzer warning for optional :cpu_sup module (from os_mon)
+  @dialyzer {:nowarn_function, get_cpu_usage: 0}
   @spec get_cpu_usage() :: float()
   defp get_cpu_usage do
     # Requires os_mon application

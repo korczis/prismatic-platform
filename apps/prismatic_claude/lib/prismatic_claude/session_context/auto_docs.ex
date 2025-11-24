@@ -385,9 +385,9 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
     Return ONLY the markdown content, no JSON or additional formatting.
     """
 
+    # LLM Client returns {:ok, content, usage} - extract content only
     case LLMClient.run(:claude, prompt, model: @default_model) do
       {:ok, doc_content, _usage} -> {:ok, doc_content}
-      {:error, reason} -> {:error, {:llm_error, reason}}
     end
   end
 
@@ -528,9 +528,9 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
     Return ONLY the markdown content.
     """
 
+    # LLM Client returns {:ok, content, usage} - extract content only
     case LLMClient.run(:claude, prompt, model: @default_model) do
       {:ok, kb_content, _usage} -> {:ok, kb_content}
-      {:error, reason} -> {:error, {:llm_error, reason}}
     end
   end
 
@@ -574,9 +574,9 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
     Return ONLY the markdown content.
     """
 
+    # LLM Client returns {:ok, content, usage} - extract content only
     case LLMClient.run(:claude, prompt, model: @default_model) do
       {:ok, runbook_content, _usage} -> {:ok, runbook_content}
-      {:error, reason} -> {:error, {:llm_error, reason}}
     end
   end
 

@@ -351,9 +351,10 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   def handle_call({:analyze_sessions, opts}, _from, state) do
     time_range = Keyword.get(opts, :time_range, :last_24h)
 
+    # TODO(PLAT-12002): Add error handling when analytics computation implements failure paths [priority:low]
+    # Current stub only returns {:ok, analytics}
     case compute_session_analytics(time_range, state) do
       {:ok, analytics} -> {:reply, {:ok, analytics}, state}
-      {:error, reason} -> {:reply, {:error, reason}, state}
     end
   end
 
@@ -372,9 +373,10 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
     metric = Keyword.get(opts, :metric, :session_completion)
     horizon = Keyword.get(opts, :horizon, :next_7d)
 
+    # TODO(PLAT-12003): Add error handling when forecast computation implements failure paths [priority:low]
+    # Current stub only returns {:ok, forecast}
     case compute_forecast(metric, horizon, state) do
       {:ok, forecast} -> {:reply, {:ok, forecast}, state}
-      {:error, reason} -> {:reply, {:error, reason}, state}
     end
   end
 
@@ -382,6 +384,8 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   def handle_call({:detect_anomalies, opts}, _from, state) do
     threshold = Keyword.get(opts, :threshold, state.anomaly_threshold)
 
+    # TODO(PLAT-12004): Add error handling when anomaly detection implements failure paths [priority:low]
+    # Current stub only returns {:ok, anomalies}
     case detect_platform_anomalies(threshold, state) do
       {:ok, anomalies} ->
         # Send alerts if anomalies detected
@@ -390,9 +394,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
         end
 
         {:reply, {:ok, anomalies}, state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
     end
   end
 

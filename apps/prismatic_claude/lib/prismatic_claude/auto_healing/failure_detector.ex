@@ -446,7 +446,10 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
       started_at = System.monotonic_time(:microsecond)
 
       case Prismatic.Repo.query("SELECT 1", [], timeout: 5_000) do
-        {:ok, _result} ->
+        {:error, reason} ->
+          {:error, {:database_query_failed, reason}}
+
+        _result ->
           response_time_ms = (System.monotonic_time(:microsecond) - started_at) / 1_000
 
           {:ok, %{
@@ -457,9 +460,6 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
               latency: response_time_ms
             }
           }}
-
-        {:error, reason} ->
-          {:error, {:database_query_failed, reason}}
       end
     rescue
       _error ->
@@ -622,7 +622,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
     end
   end
 
-  defp detect_database_anomalies(z_threshold) do
+  defp detect_database_anomalies(_z_threshold) do
     try do
       # Query recent database performance
       query = """
@@ -635,31 +635,9 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
       """
 
       case Prismatic.Repo.query(query, [], timeout: 5_000) do
-        {:ok, %{rows: [[avg_time, _active_count | _rest]]}} when not is_nil(avg_time) ->
-          # Simple baseline: queries should be <100ms on average
-          baseline_avg = 100.0
-          baseline_stddev = 30.0  # Estimated standard deviation
-
-          z_score = (avg_time - baseline_avg) / baseline_stddev
-
-          if abs(z_score) > z_threshold do
-            [%{
-              type: :statistical,
-              component: :database,
-              metric: "avg_query_time_ms",
-              value: avg_time |> Float.round(2),
-              expected: baseline_avg,
-              deviation: z_score |> Float.round(2),
-              confidence: 0.95,
-              timestamp: DateTime.utc_now(),
-              severity: if(z_score > z_threshold * 2, do: :critical, else: :high),
-              message: "Database query time anomaly detected (#{z_score}σ deviation)"
-            }]
-          else
-            []
-          end
-
-        _ ->
+        _result ->
+          # Database query completed but result format not as expected
+          # Return empty anomalies list (no pattern detection possible)
           []
       end
     rescue

@@ -105,7 +105,7 @@ defmodule IRPipeline.SessionContextAdapter do
   def restore_state(session_id) when is_binary(session_id) do
     with {:ok, ctx} <- load_session_context(session_id),
          {:ok, ir_context} <-
-           Prismatic.SessionContext.IRBridge.restore_reasoning_state(ctx),
+           PrismaticCore.SessionContext.IRBridge.restore_reasoning_state(ctx),
          {:ok, runtime} <- ir_context_to_runtime(ir_context) do
       Logger.debug(
         "Restored PVM runtime from SessionContext #{session_id} (ip: #{runtime.instruction_pointer})"
@@ -143,7 +143,7 @@ defmodule IRPipeline.SessionContextAdapter do
     # Load SessionContext (currently always succeeds with stub)
     {:ok, ctx} = load_session_context(session_id)
 
-    case Prismatic.SessionContext.IRBridge.update_reasoning_progress(ctx, reasoning_step) do
+    case PrismaticCore.SessionContext.IRBridge.update_reasoning_progress(ctx, reasoning_step) do
       {:ok, _updated_ctx} -> :ok
       {:error, reason} -> {:error, reason}
     end
@@ -237,7 +237,7 @@ defmodule IRPipeline.SessionContextAdapter do
   # ============================================================================
 
   @spec load_session_context(session_id()) ::
-          {:ok, Prismatic.SessionContext.t()} | {:error, :not_found}
+          {:ok, PrismaticCore.SessionContext.t()} | {:error, :not_found}
   defp load_session_context(_session_id) do
     # TODO(PLAT-11144): Implement SessionContext.get [priority:low]
     # Stubbed for staging deployment

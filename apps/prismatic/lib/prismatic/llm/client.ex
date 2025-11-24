@@ -51,19 +51,16 @@ defmodule Prismatic.LLM.Client do
   @spec run(provider(), prompt(), options()) :: result()
   def run(provider, prompt, opts \\ [])
 
-  @spec run(term(), term(), term()) :: term()
   def run(:claude, prompt, opts) do
     model = Keyword.get(opts, :model, "claude-3-5-sonnet-20241022")
     Prismatic.LLM.Clients.Claude.run(model, prompt, opts)
   end
 
-  @spec run(term(), term(), term()) :: term()
   def run(:openrouter, prompt, opts) do
     model = Keyword.get(opts, :model, "anthropic/claude-3.5-sonnet")
     Prismatic.LLM.Clients.OpenRouter.run(model, prompt, opts)
   end
 
-  @spec run(term(), term(), term()) :: term()
   def run(:local, prompt, opts) do
     model = Keyword.get(opts, :model, "llama3.1-8b")
     Prismatic.LLM.Clients.Local.run(model, prompt, opts)
@@ -73,7 +70,6 @@ defmodule Prismatic.LLM.Client do
   def run("openrouter", prompt, opts), do: run(:openrouter, prompt, opts)
   def run("local", prompt, opts), do: run(:local, prompt, opts)
 
-  @spec run(term(), term(), term()) :: term()
   def run(unknown_provider, _prompt, _opts) do
     {:error, {:unknown_provider, unknown_provider}}
   end

@@ -160,7 +160,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
   def ir_result_to_artifact(%IRResult{} = ir_result, session_id, job_id \\ nil) do
     # Map IR result type to artifact kind
     artifact_kind =
-      case ir_result.result_type do
+      case ir_result.artifact_type do
         :osint_data -> :agent_result
         :analysis -> :ir_analysis
         :evidence -> :evidence_artifact
@@ -174,11 +174,9 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
       ir_result_id: ir_result.id,
       run_id: ir_result.run_id,
       agent_id: ir_result.agent_id,
-      result_type: ir_result.result_type,
-      osint_data: ir_result.osint_data,
-      analysis: ir_result.analysis,
-      evidence: ir_result.evidence,
-      confidence_score: ir_result.confidence_score,
+      artifact_type: ir_result.artifact_type,
+      data: ir_result.data,
+      confidence: ir_result.confidence,
       ir_timestamp: ir_result.timestamp,
       ir_metadata: ir_result.metadata
     }
@@ -186,15 +184,10 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
     # Generate tags for artifact organization
     tags = build_ir_tags(ir_result)
 
-    case Artifact.emit(session_id, job_id, artifact_kind, payload, tags) do
-      {:ok, artifact} ->
-        Logger.debug("Converted IRResult #{ir_result.id} to artifact #{artifact.id}")
-        {:ok, artifact}
-
-      {:error, reason} = error ->
-        Logger.error("Failed to convert IRResult: #{inspect(reason)}")
-        error
-    end
+    # Note: Artifact.emit always succeeds (raises on invalid invariants)
+    {:ok, artifact} = Artifact.emit(session_id, job_id, artifact_kind, payload, tags)
+    Logger.debug("Converted IRResult #{ir_result.id} to artifact #{artifact.id}")
+    {:ok, artifact}
   end
 
   @doc """
@@ -205,6 +198,10 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
   @spec report_to_artifact(EpistemicReport.t(), String.t()) ::
           {:ok, Artifact.t()} | {:error, term()}
   def report_to_artifact(%EpistemicReport{} = report, session_id) do
+    # Extract optional fields from metadata
+    recommendations = Map.get(report.metadata, "recommendations", [])
+    confidence_score = Map.get(report.metadata, "confidence_score", 0.0)
+
     payload = %{
       source: :epistemic_report,
       report_id: report.id,
@@ -213,8 +210,8 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
       sources: report.sources,
       risk_assessment: report.risk_assessment,
       evidence: report.evidence,
-      recommendations: report.recommendations,
-      confidence_score: report.confidence_score,
+      recommendations: recommendations,
+      confidence_score: confidence_score,
       generated_at: report.generated_at,
       markdown_export: export_report_markdown(report)
     }
@@ -223,18 +220,13 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
       "final-report",
       "epistemic-synthesis",
       "risk-level-#{get_risk_level(report)}",
-      "confidence-#{confidence_bucket(report.confidence_score)}"
+      "confidence-#{confidence_bucket(confidence_score)}"
     ]
 
-    case Artifact.emit(session_id, nil, :final_report, payload, tags) do
-      {:ok, artifact} ->
-        Logger.info("Created final report artifact #{artifact.id} for session #{session_id}")
-        {:ok, artifact}
-
-      {:error, reason} = error ->
-        Logger.error("Failed to create report artifact: #{inspect(reason)}")
-        error
-    end
+    # Note: Artifact.emit always succeeds (raises on invalid invariants)
+    {:ok, artifact} = Artifact.emit(session_id, nil, :final_report, payload, tags)
+    Logger.info("Created final report artifact #{artifact.id} for session #{session_id}")
+    {:ok, artifact}
   end
 
   @doc """
@@ -309,7 +301,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
 
   ## Integration Points
 
-  - Uses `Prismatic.SessionContext.IRBridge` for state persistence
+  - Uses `PrismaticCore.SessionContext.IRBridge` for state persistence
   - Integrates with existing IR graph snapshots and execution traces
   - Maintains full audit trail of reasoning steps
   - Supports rollback to previous IR states if needed
@@ -393,13 +385,13 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
     base_tags = [
       "ir-result",
       "agent-#{ir_result.agent_id}",
-      "type-#{ir_result.result_type}",
-      "confidence-#{confidence_bucket(ir_result.confidence_score)}"
+      "type-#{ir_result.artifact_type}",
+      "confidence-#{confidence_bucket(ir_result.confidence)}"
     ]
 
     # Add specific tags based on result type
     type_tags =
-      case ir_result.result_type do
+      case ir_result.artifact_type do
         :osint_data -> ["osint", "collection"]
         :analysis -> ["analysis", "reasoning"]
         :evidence -> ["evidence", "verification"]
@@ -431,11 +423,15 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
   end
 
   defp export_report_markdown(%EpistemicReport{} = report) do
+    # Extract optional fields from metadata
+    recommendations = Map.get(report.metadata, "recommendations", [])
+    confidence_score = Map.get(report.metadata, "confidence_score", 0.0)
+
     """
     # Epistemic OSINT Report
 
     **Generated**: #{format_datetime(report.generated_at)}
-    **Confidence Score**: #{report.confidence_score}
+    **Confidence Score**: #{confidence_score}
 
     ## Summary
 
@@ -451,7 +447,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
 
     ## Recommendations
 
-    #{format_recommendations(report.recommendations)}
+    #{format_recommendations(recommendations)}
 
     ## Sources
 
@@ -644,18 +640,20 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
     session_context = create_mock_session_context(session_id, job)
 
     # Load existing IR state from SessionContext via IRBridge
-    case Prismatic.SessionContext.IRBridge.restore_reasoning_state(session_context) do
-      {:ok, ir_context} ->
+    # Note: restore_reasoning_state returns {:ok, %{}} for nil state or {:ok, ir_state} for valid state
+    # Only error case is {:error, :invalid_ir_state} for malformed data
+    case PrismaticCore.SessionContext.IRBridge.restore_reasoning_state(session_context) do
+      {:ok, ir_context} when map_size(ir_context) > 0 ->
         Logger.debug("Loaded existing IR context for job #{job.id}")
         {:ok, session_context, ir_context}
 
-      {:error, :no_state} ->
-        # Create new IR context for first-time execution
+      {:ok, _empty_context} ->
+        # Empty state - create new IR context for first-time execution
         ir_context = create_initial_ir_context(job)
         Logger.debug("Created initial IR context for job #{job.id}")
         {:ok, session_context, ir_context}
 
-      {:error, :invalid_state} ->
+      {:error, :invalid_ir_state} ->
         Logger.warning("Invalid IR state found, creating new context for job #{job.id}")
         ir_context = create_initial_ir_context(job)
         {:ok, session_context, ir_context}
@@ -723,7 +721,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
 
   defp save_ir_execution_results(session_context, updated_ir_context, execution_result) do
     # Save updated IR state to SessionContext
-    case Prismatic.SessionContext.IRBridge.save_reasoning_state(
+    case PrismaticCore.SessionContext.IRBridge.save_reasoning_state(
            session_context,
            updated_ir_context
          ) do
@@ -738,25 +736,24 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
           confidence_score: execution_result.confidence_score
         }
 
-        case Prismatic.SessionContext.IRBridge.add_execution_trace(updated_context, trace_data) do
-          {:ok, final_context} ->
-            # Create graph snapshot if significant reasoning occurred
-            if execution_result.graph_snapshot_created do
-              snapshot_label = "ir_job_#{execution_result.job_id}_complete"
+        # Note: add_execution_trace always succeeds
+        {:ok, final_context} =
+          PrismaticCore.SessionContext.IRBridge.add_execution_trace(
+            updated_context,
+            trace_data
+          )
 
-              Prismatic.SessionContext.IRBridge.snapshot_graph(
-                final_context,
-                updated_ir_context.graph,
-                snapshot_label
-              )
-            else
-              {:ok, final_context}
-            end
+        # Create graph snapshot if significant reasoning occurred
+        if execution_result.graph_snapshot_created do
+          snapshot_label = "ir_job_#{execution_result.job_id}_complete"
 
-          {:error, reason} = _error ->
-            Logger.warning("Failed to add execution trace: #{inspect(reason)}")
-            # Continue anyway, trace is not critical
-            {:ok, updated_context}
+          PrismaticCore.SessionContext.IRBridge.snapshot_graph(
+            final_context,
+            updated_ir_context.graph,
+            snapshot_label
+          )
+        else
+          {:ok, final_context}
         end
 
       {:error, reason} = _error ->

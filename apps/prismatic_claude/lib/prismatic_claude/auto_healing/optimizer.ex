@@ -1,4 +1,7 @@
 defmodule PrismaticClaude.AutoHealing.Optimizer do
+  # Suppress warnings for optional :cpu_sup module (from os_mon application)
+  @compile {:no_warn_undefined, :cpu_sup}
+
   @moduledoc """
   Self-optimization engine for automatic performance tuning and resource optimization.
 
@@ -1367,6 +1370,8 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     end
   end
 
+  # Suppress dialyzer warning for optional :cpu_sup module (from os_mon)
+  @dialyzer {:nowarn_function, collect_cpu_metrics: 0}
   defp collect_cpu_metrics do
     try do
       # Try cpu_sup first (requires os_mon application)

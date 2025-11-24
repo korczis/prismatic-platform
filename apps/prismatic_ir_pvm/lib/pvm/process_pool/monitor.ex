@@ -55,6 +55,28 @@ defmodule PVM.ProcessPool.Monitor do
     {:ok, state}
   end
 
+  @doc """
+  Gets the health status of a process pool.
+  """
+  @spec get_health(pool_name :: atom()) :: {:ok, map()} | {:error, term()}
+  def get_health(pool_name) do
+    case Process.whereis(:"#{pool_name}.Monitor") do
+      nil -> {:error, :not_found}
+      pid -> GenServer.call(pid, :get_status)
+    end
+  end
+
+  @doc """
+  Adjusts the pool size dynamically.
+  """
+  @spec adjust_pool_size(pool_name :: atom(), new_size :: pos_integer()) :: :ok | {:error, term()}
+  def adjust_pool_size(pool_name, new_size) when is_atom(pool_name) and is_integer(new_size) and new_size > 0 do
+    case Process.whereis(:"#{pool_name}.Monitor") do
+      nil -> {:error, :not_found}
+      pid -> GenServer.call(pid, {:adjust_pool_size, new_size})
+    end
+  end
+
   @impl GenServer
   def handle_call(:get_status, _from, state) do
     status = %{
@@ -63,7 +85,14 @@ defmodule PVM.ProcessPool.Monitor do
       status: :healthy
     }
 
-    {:reply, status, state}
+    {:reply, {:ok, status}, state}
+  end
+
+  @impl GenServer
+  def handle_call({:adjust_pool_size, new_size}, _from, state) do
+    # Stub implementation - just log the request
+    Logger.info("Pool size adjustment requested for #{state.pool_name}: #{new_size} workers (stub)")
+    {:reply, :ok, state}
   end
 
   @impl GenServer

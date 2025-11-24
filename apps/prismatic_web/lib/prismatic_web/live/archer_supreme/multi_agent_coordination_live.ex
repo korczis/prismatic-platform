@@ -165,7 +165,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
 
   defp fetch_active_coordination do
     # Simulate active coordination
-    # TODO: Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.get_active()
+    # TODO(PLAT-12012): Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.get_active() [priority:medium]
     %{
       id: "coordination-#{System.unique_integer([:positive])}",
       mission_objective: "Quality Gate Recovery - Eliminate warnings",
@@ -181,7 +181,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
 
   defp fetch_coordination_by_id(coordination_id) do
     # Simulate coordination fetch
-    # TODO: Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.get(coordination_id)
+    # TODO(PLAT-12013): Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.get(coordination_id) [priority:medium]
     %{
       id: coordination_id,
       mission_objective: "Test coordination",
@@ -198,7 +198,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
 
   defp fetch_agent_network do
     # Simulate agent network data for visualization
-    # TODO: Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.get_agent_network()
+    # TODO(PLAT-12014): Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.get_agent_network() [priority:medium]
     %{
       nodes: [
         # Reconnaissance Agents (Phase 1)
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
 
   defp fetch_coordination_metrics do
     # Simulate coordination metrics
-    # TODO: Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.get_metrics()
+    # TODO(PLAT-12015): Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.get_metrics() [priority:medium]
     %{
       total_agents: 12,
       reconnaissance_agents: 3,
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
 
   defp fetch_communication_flows do
     # Simulate communication flows for real-time visualization
-    # TODO: Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.get_communication_flows()
+    # TODO(PLAT-12016): Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.get_communication_flows() [priority:medium]
     [
       %{
         from: "recon-001",
@@ -381,7 +381,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
 
   defp start_coordination(_mission_spec) do
     # Simulate coordination start
-    # TODO: Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.execute(mission_spec)
+    # TODO(PLAT-12017): Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.execute(mission_spec) [priority:high]
     coordination_id = "coordination-#{System.unique_integer([:positive])}"
     {:ok, coordination_id}
   end

@@ -164,6 +164,25 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
   end
 
   @doc """
+  Resolve conflicts with explicit conflict data (3-arity overload).
+
+  ## Parameters
+
+  - `session_id` - Session UUID
+  - `conflict_data` - Conflict data map
+  - `strategy` - Resolution strategy atom
+
+  ## Returns
+
+  - `{:ok, resolution}` - Conflict resolved successfully
+  - `{:error, reason}` - Resolution failed
+  """
+  @spec resolve_conflicts(String.t(), map(), atom()) :: {:ok, map()} | {:error, atom()}
+  def resolve_conflicts(session_id, conflict_data, strategy) when is_map(conflict_data) do
+    resolve_conflicts(session_id, conflict_data: conflict_data, strategy: strategy)
+  end
+
+  @doc """
   Merges parallel edits to the same section.
 
   ## Parameters
@@ -217,9 +236,21 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
   - `{:error, :already_locked}` - Section locked by another user
   - `{:error, reason}` - Lock failed
   """
+  @spec lock_session_section(String.t(), keyword()) :: {:ok, map()} | {:error, atom()}
   @spec lock_session_section(String.t(), String.t(), String.t(), integer()) ::
           {:ok, map()} | {:error, atom()}
-  def lock_session_section(session_id, section, user_id, duration_seconds \\ 300) do
+  def lock_session_section(session_id, section_or_opts, user_id \\ nil, duration_seconds \\ 300)
+
+  # 2-arity: lock_session_section(session_id, opts)
+  def lock_session_section(session_id, opts, nil, _duration) when is_list(opts) do
+    section = Keyword.fetch!(opts, :section)
+    user_id = Keyword.fetch!(opts, :user_id)
+    duration = Keyword.get(opts, :duration_seconds, 300)
+    lock_session_section(session_id, section, user_id, duration)
+  end
+
+  # 4-arity: lock_session_section(session_id, section, user_id, duration_seconds)
+  def lock_session_section(session_id, section, user_id, duration_seconds) when is_binary(section) do
     case SessionCollaboration.get_by_session_id(session_id) do
       nil ->
         {:error, :session_not_found}
@@ -667,5 +698,48 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
             {:error, reason}
         end
     end
+  end
+
+  # Lock Management Functions
+
+  @doc """
+  Release a specific lock for a session section.
+
+  ## Parameters
+
+  - `session_id` - Session UUID
+  - `section` - Section identifier
+  - `user_id` - User UUID
+
+  ## Returns
+
+  - `{:ok, lock_info}` - Lock released successfully
+  - `{:error, reason}` - Release failed
+  """
+  @spec release_lock(String.t(), String.t(), String.t()) :: {:ok, map()} | {:error, atom()}
+  def release_lock(session_id, section, user_id) do
+    # TODO(PLAT-TBD): Implement lock release logic
+    Logger.info("Releasing lock for session #{session_id}, section #{section}, user #{user_id}")
+    {:ok, %{session_id: session_id, section: section, user_id: user_id, released_at: DateTime.utc_now()}}
+  end
+
+  @doc """
+  Release all locks held by a specific user.
+
+  ## Parameters
+
+  - `session_id` - Session UUID
+  - `user_id` - User UUID
+
+  ## Returns
+
+  - `{:ok, released_count}` - Locks released successfully
+  - `{:error, reason}` - Release failed
+  """
+  @spec release_user_locks(String.t(), String.t()) :: {:ok, non_neg_integer()} | {:error, atom()}
+  def release_user_locks(session_id, user_id) do
+    # TODO(PLAT-TBD): Implement bulk lock release logic
+    Logger.info("Releasing all locks for session #{session_id}, user #{user_id}")
+    {:ok, 0}
   end
 end

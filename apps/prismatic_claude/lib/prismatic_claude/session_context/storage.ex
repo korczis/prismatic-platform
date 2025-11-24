@@ -496,4 +496,80 @@ defmodule PrismaticClaude.SessionContext.Storage do
       avg_quality_score: avg_quality_score
     }
   end
+
+  # IR Storage Operations
+
+  @doc """
+  Store an IR case to filesystem and database.
+
+  ## Parameters
+
+  - `ir_case` - IR.Case struct to store
+  - `opts` - Options (file_path, metadata, etc.)
+
+  ## Returns
+
+  - `{:ok, file_path}` on success
+  - `{:error, reason}` on failure
+  """
+  @spec store_ir(struct(), keyword()) :: {:ok, String.t()} | {:error, any()}
+  def store_ir(ir_case, opts \\ []) do
+    file_path = Keyword.get(opts, :file_path, generate_ir_file_path(ir_case))
+
+    # Ensure IR directory exists
+    File.mkdir_p!(@ir_dir)
+
+    # Serialize IR case to JSON
+    json_content = Jason.encode!(ir_case, pretty: true)
+
+    # Write to filesystem
+    case File.write(file_path, json_content) do
+      :ok ->
+        # TODO(PLAT-TBD): Update SessionMetadata with IR file path
+        {:ok, file_path}
+
+      {:error, reason} ->
+        {:error, {:file_write_failed, reason}}
+    end
+  end
+
+  @doc """
+  Load an IR case from filesystem.
+
+  ## Parameters
+
+  - `file_path` - Path to IR JSON file
+
+  ## Returns
+
+  - `{:ok, ir_case}` on success
+  - `{:error, reason}` on failure
+  """
+  @spec load_ir(String.t()) :: {:ok, map()} | {:error, any()}
+  def load_ir(file_path) do
+    case File.read(file_path) do
+      {:ok, content} ->
+        case Jason.decode(content) do
+          {:ok, data} ->
+            {:ok, data}
+
+          {:error, reason} ->
+            {:error, {:json_decode_failed, reason}}
+        end
+
+      {:error, reason} ->
+        {:error, {:file_read_failed, reason}}
+    end
+  end
+
+  # Private Helpers
+
+  defp generate_ir_file_path(%{case_id: case_id}) do
+    Path.join(@ir_dir, "#{case_id}.json")
+  end
+
+  defp generate_ir_file_path(_ir_case) do
+    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    Path.join(@ir_dir, "ir-case-#{timestamp}.json")
+  end
 end

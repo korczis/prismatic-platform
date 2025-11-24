@@ -1,4 +1,7 @@
 defmodule PrismaticClaude.MCP do
+  # Suppress warnings for optional :cpu_sup module (from os_mon application)
+  @compile {:no_warn_undefined, :cpu_sup}
+
   @moduledoc """
   🧠 MCP (Mycelial Control Protocol) - Distributed Synapse
 
@@ -867,6 +870,8 @@ defmodule PrismaticClaude.MCP do
   end
 
   # Real CPU load monitoring
+  # Suppress dialyzer warning for optional :cpu_sup module (from os_mon)
+  @dialyzer {:nowarn_function, get_cpu_load: 0}
   defp get_cpu_load do
     # Use :cpu_sup.avg1/0 if os_mon application is available
     # Note: avg1/0 returns load average (not a percentage), typically 0-100+ on modern systems

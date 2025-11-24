@@ -95,7 +95,8 @@ defmodule PrismaticWeb.CaseDetailLive do
   def handle_event("start_run", _params, socket) do
     case_obj = socket.assigns.case
 
-    case RunCoordinator.start_run(case_obj) do
+    # Use Investigations context to properly create EpistemicRun
+    case Investigations.start_epistemic_run(case_obj) do
       {:ok, run} ->
         Logger.info("Started epistemic run #{run.id} for case #{case_obj.id}")
 

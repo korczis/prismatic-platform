@@ -379,6 +379,23 @@ defmodule PVM.MemoryAnalyzer do
   end
 
   @impl GenServer
+  def handle_call(:generate_report, _from, state) do
+    report = do_generate_report(state)
+    {:reply, report, state}
+  end
+
+  @impl GenServer
+  def handle_call(:reset, _from, state) do
+    new_state = %{
+      state
+      | snapshots: [],
+        started_at: DateTime.utc_now()
+    }
+
+    {:reply, :ok, new_state}
+  end
+
+  @impl GenServer
   def handle_info(:collect_leak_detection_sample, state) do
     case Map.get(state, :leak_detection) do
       nil ->
@@ -425,23 +442,6 @@ defmodule PVM.MemoryAnalyzer do
           {:noreply, new_state}
         end
     end
-  end
-
-  @impl GenServer
-  def handle_call(:generate_report, _from, state) do
-    report = do_generate_report(state)
-    {:reply, report, state}
-  end
-
-  @impl GenServer
-  def handle_call(:reset, _from, state) do
-    new_state = %{
-      state
-      | snapshots: [],
-        started_at: DateTime.utc_now()
-    }
-
-    {:reply, :ok, new_state}
   end
 
   ## Private Functions

@@ -51,8 +51,8 @@ defmodule Mix.Tasks.Aiad.Inject.Test do
             case AIAD.AdaptationEngine.adapt_components(selection, analysis) do
               {:ok, adapted} ->
                 IO.puts("✅ Adaptation successful:")
-                IO.puts("   References removed: #{adapted.references_removed}")
-                IO.puts("   Quality score: #{adapted.quality_score}")
+                IO.puts("   References removed: #{adapted.total_references_removed}")
+                IO.puts("   Quality score: #{adapted.average_quality_score}")
 
                 # Test 4: Template Generation
                 IO.puts("\n4. Testing template generation...")

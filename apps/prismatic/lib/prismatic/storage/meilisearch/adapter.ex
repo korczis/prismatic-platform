@@ -803,4 +803,132 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
         Req.Finch
     end
   end
+
+  # Storage Adapter API Compatibility Functions
+
+  @doc """
+  Create a new adapter instance (compatibility stub).
+
+  ## Parameters
+
+  - `opts` - Configuration options
+
+  ## Returns
+
+  - `{:ok, adapter}` - Adapter instance created
+  """
+  @spec new(keyword()) :: {:ok, map()} | {:error, term()}
+  def new(opts \\ []) do
+    # TODO(PLAT-TBD): Implement proper adapter initialization
+    {:ok, %{config: opts, type: :meilisearch}}
+  end
+
+  @doc """
+  Query documents (alias for search).
+
+  ## Parameters
+
+  - `index_name` - Index to query
+  - `query` - Search query
+  - `opts` - Query options
+
+  ## Returns
+
+  - `{:ok, results}` - Query results
+  - `{:error, reason}` - Query failed
+  """
+  @spec query(index_name(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  def query(index_name, query_text, opts \\ []) when is_binary(query_text) do
+    search(index_name, query_text, opts)
+  end
+
+  @doc """
+  Get a single document by ID.
+
+  ## Parameters
+
+  - `index_name` - Index name
+  - `document_id` - Document ID
+
+  ## Returns
+
+  - `{:ok, document}` - Document found
+  - `{:error, :not_found}` - Document not found
+  """
+  @spec get(index_name(), String.t()) :: {:ok, map()} | {:error, term()}
+  def get(index_name, document_id) do
+    get_document(index_name, document_id)
+  end
+
+  @doc """
+  Put a single document (alias for index_documents).
+
+  ## Parameters
+
+  - `index_name` - Index name
+  - `document_id` - Document ID
+  - `document` - Document data
+
+  ## Returns
+
+  - `{:ok, task}` - Document indexed
+  - `{:error, reason}` - Indexing failed
+  """
+  @spec put(index_name(), String.t(), map()) :: {:ok, map()} | {:error, term()}
+  def put(index_name, document_id, document) when is_map(document) do
+    doc_with_id = Map.put(document, :id, document_id)
+    index_documents(index_name, [doc_with_id])
+  end
+
+  @doc """
+  Count documents matching query.
+
+  ## Parameters
+
+  - `index_name` - Index name
+  - `opts` - Count options (filter, etc.)
+
+  ## Returns
+
+  - `{:ok, count}` - Document count
+  - `{:error, reason}` - Count failed
+  """
+  @spec count(index_name(), keyword()) :: {:ok, non_neg_integer()} | {:error, term()}
+  def count(index_name, _opts \\ []) do
+    case get_stats(index_name) do
+      {:ok, stats} ->
+        {:ok, stats["numberOfDocuments"] || 0}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Get adapter performance metrics.
+
+  ## Parameters
+
+  - `index_name` - Index name
+
+  ## Returns
+
+  - `{:ok, metrics}` - Performance metrics
+  - `{:error, reason}` - Metrics retrieval failed
+  """
+  @spec get_metrics(index_name()) :: {:ok, map()} | {:error, term()}
+  def get_metrics(index_name) do
+    case get_stats(index_name) do
+      {:ok, stats} ->
+        {:ok,
+         %{
+           document_count: stats["numberOfDocuments"] || 0,
+           indexing: stats["isIndexing"] || false,
+           field_distribution: stats["fieldDistribution"] || %{}
+         }}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
 end

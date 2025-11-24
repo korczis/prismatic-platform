@@ -818,7 +818,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
                   actions =
                     actions ++
                       [
-                        "MCP Exec.Server healthy (#{stats.queue_size} queued, #{stats.in_flight} in-flight)"
+                        "MCP Exec.Server healthy (#{stats.queue_length} queued, #{stats.in_flight_count} in-flight)"
                       ]
 
                   # Step 4: Verify blackboard connectivity (if blackboard is configured)
@@ -954,7 +954,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
 
       {:ok,
        %{
-         queue_size: stats.queue_size,
+         queue_size: stats.queue_length,
          in_flight: stats.in_flight_count,
          max_concurrent: stats.max_concurrent
        }}

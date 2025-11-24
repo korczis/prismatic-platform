@@ -191,7 +191,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
 
   defp fetch_active_mission do
     # Simulate active mission data
-    # TODO: Replace with actual PrismaticPatterns.ArcherSupreme.get_active_mission()
+    # TODO(PLAT-12005): Replace with actual PrismaticPatterns.ArcherSupreme.get_active_mission() [priority:medium]
     %{
       id: "mission-#{System.unique_integer([:positive])}",
       objective: "Quality Gate Recovery - Eliminate 100 compilation warnings",
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
 
   defp fetch_mission_by_id(mission_id) do
     # Simulate mission fetch
-    # TODO: Replace with actual PrismaticPatterns.ArcherSupreme.get_mission(mission_id)
+    # TODO(PLAT-12006): Replace with actual PrismaticPatterns.ArcherSupreme.get_mission(mission_id) [priority:medium]
     %{
       id: mission_id,
       objective: "Test mission",
@@ -227,7 +227,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
 
   defp fetch_mission_history do
     # Simulate mission history
-    # TODO: Replace with actual PrismaticPatterns.ArcherSupreme.list_missions()
+    # TODO(PLAT-12007): Replace with actual PrismaticPatterns.ArcherSupreme.list_missions() [priority:medium]
     [
       %{
         id: "mission-001",
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
 
   defp fetch_live_metrics do
     # Simulate live metrics
-    # TODO: Replace with actual PrismaticPatterns.ArcherSupreme.get_metrics()
+    # TODO(PLAT-12008): Replace with actual PrismaticPatterns.ArcherSupreme.get_metrics() [priority:medium]
     base_agents = 15
     base_operations = 42
     base_warnings = 87
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
 
   defp fetch_phase_status do
     # Simulate phase status
-    # TODO: Replace with actual PrismaticPatterns.ArcherSupreme.get_phase_status()
+    # TODO(PLAT-12009): Replace with actual PrismaticPatterns.ArcherSupreme.get_phase_status() [priority:medium]
     [
       %{
         phase: 1,
@@ -327,14 +327,14 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
 
   defp start_mission(_mission_spec) do
     # Simulate mission start
-    # TODO: Replace with actual PrismaticPatterns.ArcherSupreme.execute_impossible_mission(mission_spec)
+    # TODO(PLAT-12010): Replace with actual PrismaticPatterns.ArcherSupreme.execute_impossible_mission(mission_spec) [priority:high]
     mission_id = "mission-#{System.unique_integer([:positive])}"
     {:ok, mission_id}
   end
 
   defp cancel_mission(_mission_id) do
     # Simulate mission cancellation
-    # TODO: Replace with actual PrismaticPatterns.ArcherSupreme.cancel_mission(mission_id)
+    # TODO(PLAT-12011): Replace with actual PrismaticPatterns.ArcherSupreme.cancel_mission(mission_id) [priority:medium]
     :ok
   end
 

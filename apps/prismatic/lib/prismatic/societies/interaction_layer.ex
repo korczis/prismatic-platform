@@ -44,6 +44,8 @@ defmodule Prismatic.Societies.InteractionLayer do
       {:ok, messages} = InteractionLayer.get_society_history("epistemic-lab", limit: 50)
   """
 
+  @compile {:no_warn_undefined, PrismaticMeilisearch.Indexer}
+
   require Logger
 
   alias Prismatic.Blackboard

@@ -11,7 +11,6 @@ defmodule Prismatic.LLM.Clients.Claude do
   require Logger
 
   @impl Prismatic.LLM.Client
-  @spec execute(term(), term()) :: term()
   def execute(prompt, opts \\ %{}) do
     Logger.info("Claude client not implemented, using Local adapter for execute/2")
     # Delegate to local for now
@@ -19,7 +18,6 @@ defmodule Prismatic.LLM.Clients.Claude do
   end
 
   @impl Prismatic.LLM.Client
-  @spec run(term(), term(), term()) :: term()
   def run(model, prompt, opts \\ []) do
     Logger.info("Claude client not implemented, using Local adapter")
     # Delegate to local for now

@@ -131,6 +131,14 @@ defmodule PrismaticClaude.SessionContext.IRGenerator do
   end
 
   @doc """
+  Alias for `from_markdown/2` to match expected API.
+  """
+  @spec generate_from_markdown(String.t()) :: ir_generation_result()
+  def generate_from_markdown(markdown) when is_binary(markdown) do
+    from_markdown(markdown, [])
+  end
+
+  @doc """
   Generate IR.Case from compressed session summary.
 
   Compressed summaries contain all critical facts (decisions, files, tickets)

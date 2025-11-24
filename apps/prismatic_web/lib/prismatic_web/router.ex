@@ -420,8 +420,9 @@ defmodule PrismaticWeb.Router do
     live "/investigations/reports/:id", Investigation.ReportDetailLive, :show
 
     # Workflow Orchestration - Real-time workflow monitoring and control
-    live "/workflows/monitor", WorkflowMonitorLive, :index
-    live "/workflows/:session_id/monitor", WorkflowMonitorLive, :show
+    # TODO(PLAT-TBD): Implement WorkflowMonitorLive module
+    # live "/workflows/monitor", WorkflowMonitorLive, :index
+    # live "/workflows/:session_id/monitor", WorkflowMonitorLive, :show
 
     # Canonical Orchestration - Session monitoring for canonical Session→Job→Artifact execution
     live "/orchestration/:session_id", OrchestrationSessionLive, :show

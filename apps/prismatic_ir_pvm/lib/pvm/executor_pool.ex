@@ -162,7 +162,7 @@ defmodule PVM.ExecutorPool.Monitor do
     {:noreply, state}
   end
 
-  def handle_info(:collect_stats, state) do
+  def handle_info(:collect_stats, %State{} = state) do
     # Collect performance statistics
     stats = collect_pool_stats()
 
@@ -252,7 +252,7 @@ defmodule PVM.ExecutorPool.Worker do
   end
 
   @impl GenServer
-  def handle_call({:execute, instruction, runtime}, _from, state) do
+  def handle_call({:execute, instruction, runtime}, _from, %State{} = state) do
     start_time = System.monotonic_time(:millisecond)
 
     result = case instruction.op do

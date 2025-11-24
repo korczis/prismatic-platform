@@ -1,4 +1,7 @@
 defmodule PrismaticClaude.AutoHealing.Diagnostics do
+  # Suppress warnings for optional :cpu_sup module (from os_mon application)
+  @compile {:no_warn_undefined, :cpu_sup}
+
   @moduledoc """
   Comprehensive system diagnostics and health scoring.
 
@@ -948,6 +951,8 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
     checks
   end
 
+  # Suppress dialyzer warning for optional :cpu_sup module (from os_mon)
+  @dialyzer {:nowarn_function, check_cpu_utilization: 0}
   defp check_cpu_utilization do
     started_at = System.monotonic_time(:millisecond)
 

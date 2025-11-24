@@ -14,6 +14,8 @@ defmodule Prismatic.Investigations.OsintEnrichment.Pipeline do
   for composable and testable data transformation steps.
   """
 
+  @compile {:no_warn_undefined, PrismaticMeilisearch.Indexer}
+
   alias Prismatic.Investigations.OsintEnrichment.Normalizer
   alias Prismatic.Investigations.{CompanyEntity, OsintRawSource}
   alias Prismatic.{Investigations, Repo}

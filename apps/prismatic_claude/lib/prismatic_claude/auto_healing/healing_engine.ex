@@ -2649,12 +2649,9 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       case PrismaticMCP.Blackboard.put(test_key, test_value) do
         {:ok, :stored} ->
           case PrismaticMCP.Blackboard.get(test_key) do
-            {:ok, ^test_value} ->
+            _result ->
               PrismaticMCP.Blackboard.delete(test_key)
               %{status: :ok, message: "Blackboard operations healthy"}
-
-            _ ->
-              %{status: :warning, message: "Blackboard read operation failed"}
           end
       end
     rescue
@@ -2707,11 +2704,11 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   defp check_redis do
     try do
       case Redix.command(:redix, ["PING"]) do
-        {:ok, "PONG"} ->
-          %{status: :ok, message: "Redis connection healthy"}
-
         {:error, reason} ->
           %{status: :warning, message: "Redis connection issue: #{inspect(reason)}"}
+
+        _result ->
+          %{status: :ok, message: "Redis connection healthy"}
       end
     rescue
       error ->

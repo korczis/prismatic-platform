@@ -446,6 +446,23 @@ defmodule Prismatic.MCP.Blackboard do
   end
 
   @doc """
+  Health check ping to verify Blackboard GenServer is alive and responsive.
+
+  Returns `:pong` if the server is healthy and processing requests.
+  Useful for monitoring, health checks, and startup verification.
+
+  ## Examples
+
+      iex> Prismatic.MCP.Blackboard.ping()
+      :pong
+
+  """
+  @spec ping() :: :pong
+  def ping do
+    GenServer.call(__MODULE__, :ping)
+  end
+
+  @doc """
   Adds a dependency relationship between two entries.
 
   This function tracks dependencies between entries in the Blackboard, allowing
@@ -611,6 +628,11 @@ defmodule Prismatic.MCP.Blackboard do
   def handle_call(:stats, _from, state) do
     stats = do_stats(state)
     {:reply, stats, state}
+  end
+
+  @impl true
+  def handle_call(:ping, _from, state) do
+    {:reply, :pong, state}
   end
 
   @impl true

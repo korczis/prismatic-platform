@@ -22,7 +22,7 @@ defmodule PrismaticIrPvmWebWeb.Router do
     # Workflow routes
     live "/workflows", WorkflowLive.Index, :index
     live "/workflows/new", WorkflowLive.New, :new
-    live "/workflows/:id", WorkflowLive, :show
+    live "/workflows/:id", WorkflowLive.Show, :show
     live "/workflows/:id/edit", WorkflowLive.Edit, :edit
 
     # Execution routes
