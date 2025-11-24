@@ -1,5 +1,15 @@
 ExUnit.start()
 
+# Load shared test support modules from umbrella root (if they exist)
+# These are only needed for integration tests with real backends
+# Unit tests will work without them
+try do
+  Code.require_file("../../../test/support/real_backends.ex", __DIR__)
+  Code.require_file("../../../test/support/storage_factory.ex", __DIR__)
+rescue
+  _ -> :ok  # Skip if dependencies not available
+end
+
 # Start required applications for testing
 Application.ensure_all_started(:postgrex)
 Application.ensure_all_started(:ecto_sql)

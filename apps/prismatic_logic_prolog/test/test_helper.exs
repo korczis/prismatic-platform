@@ -4,6 +4,7 @@ ExUnit.start(
 )
 
 # Configure PropCheck for property-based testing
+# PropCheck auto-starts when needed in newer versions, no explicit start required
 if Code.ensure_loaded?(PropCheck) do
-  PropCheck.start()
+  Application.ensure_all_started(:propcheck)
 end
