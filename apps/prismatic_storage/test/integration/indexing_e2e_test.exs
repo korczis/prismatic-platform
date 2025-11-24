@@ -129,7 +129,11 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
       end)
 
       # Step 4: Wait for indexing
-      Process.sleep(2000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       # Step 5: Query and verify
       {:ok, results, _metadata} = PrismaticStorage.search("widget")
@@ -161,12 +165,20 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
       # Store original
       assert :ok = PrismaticStorage.put(:ets_cache, "product:2001", original)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "product:2001", original)
-      Process.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # Update
       assert :ok = PrismaticStorage.put(:ets_cache, "product:2001", updated)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "product:2001", updated)
-      Process.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # Verify update in storage
       assert {:ok, stored} = PrismaticStorage.get(:ets_cache, "product:2001")
@@ -200,7 +212,11 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
       # Store and index
       assert :ok = PrismaticStorage.put(:ets_cache, "product:czech:1", document)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "product:czech:1", document)
-      Process.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # Search with Czech characters
       {:ok, results, _} = PrismaticStorage.search("Český Výrobek")
@@ -225,7 +241,11 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
 
       assert :ok = PrismaticStorage.put(:ets_cache, "product:jp:1", document)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "product:jp:1", document)
-      Process.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       {:ok, results, _} = PrismaticStorage.search("日本製品")
 
@@ -247,7 +267,11 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
 
       assert :ok = PrismaticStorage.put(:ets_cache, "product:emoji:1", document)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "product:emoji:1", document)
-      Process.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       {:ok, results, _} = PrismaticStorage.search("Premium Widget")
 
@@ -270,7 +294,11 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
 
       assert :ok = PrismaticStorage.put(:ets_cache, "product:ru:1", document)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "product:ru:1", document)
-      Process.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       {:ok, results, _} = PrismaticStorage.search("Русский")
 
@@ -292,7 +320,11 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
 
       assert :ok = PrismaticStorage.put(:ets_cache, "product:mixed:1", document)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "product:mixed:1", document)
-      Process.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # Search with English
       {:ok, results1, _} = PrismaticStorage.search("Global Product")
@@ -335,7 +367,11 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
         PrismaticStorage.put(:meilisearch_search, doc.id, doc)
       end)
 
-      Process.sleep(2000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       # Search with filter: in_stock = true AND price < 35
       {:ok, results, _} =
@@ -369,7 +405,11 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
         PrismaticStorage.put(:meilisearch_search, doc.id, doc)
       end)
 
-      Process.sleep(2000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       # Get first page (10 items)
       {:ok, page1, _} =
@@ -426,7 +466,11 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
 
       assert :ok = PrismaticStorage.put(:ets_cache, "large:doc:1", document)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "large:doc:1", document)
-      Process.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # Verify stored
       {:ok, stored} = PrismaticStorage.get(:ets_cache, "large:doc:1")
@@ -449,7 +493,11 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
 
       assert :ok = PrismaticStorage.put(:ets_cache, "special:1", document)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "special:1", document)
-      Process.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       {:ok, results, _} = PrismaticStorage.search("special characters")
       result = Enum.find(results, fn r -> r["id"] == "special:1" end)
@@ -499,7 +547,11 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
       IO.puts("  Indexing (Meili):  #{indexing_time / 1000}ms")
 
       # Wait for indexing to complete
-      Process.sleep(5000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        5000 -> :ok
+      end
 
       # Measure search time
       {search_time, {:ok, results, _}} =
@@ -588,11 +640,19 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
         {:ok, {{_, 200, _}, _, body}} ->
           case Jason.decode(to_string(body)) do
             {:ok, %{"isIndexing" => false}} ->
-              Process.sleep(100)
+              receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
               :ok
 
             {:ok, %{"isIndexing" => true}} ->
-              Process.sleep(200)
+              receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
               wait_loop_fn.(wait_loop_fn)
 
             _ ->

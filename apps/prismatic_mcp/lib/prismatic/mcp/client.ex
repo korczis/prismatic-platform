@@ -265,6 +265,130 @@ defmodule Prismatic.MCP.Client do
   end
 
   @doc """
+  Store data in MCP blackboard.
+
+  ## Options
+
+  - `:frame` - Frame identifier (required)
+  - `:metadata` - Additional metadata map (optional)
+
+  ## Examples
+
+      iex> Client.store("key", %{data: "value"}, frame: "ir_graphs")
+      {:ok, %{stored: true}}
+  """
+  @spec store(String.t(), map(), keyword()) :: {:ok, term()} | {:error, term()}
+  def store(key, value, opts) do
+    frame = Keyword.fetch!(opts, :frame)
+    metadata = Keyword.get(opts, :metadata, %{})
+
+    execute_tool(
+      "blackboard.write_event",
+      %{
+        key: key,
+        value: value,
+        frame: frame,
+        metadata: metadata
+      },
+      opts
+    )
+  end
+
+  @doc """
+  Retrieve data from MCP blackboard.
+
+  ## Options
+
+  - `:frame` - Frame identifier (required)
+
+  ## Examples
+
+      iex> Client.retrieve("key", frame: "ir_graphs")
+      {:ok, %{data: "value"}}
+  """
+  @spec retrieve(String.t(), keyword()) :: {:ok, term()} | {:error, term()}
+  def retrieve(key, opts) do
+    frame = Keyword.fetch!(opts, :frame)
+
+    execute_tool(
+      "blackboard.read_event",
+      %{
+        key: key,
+        frame: frame
+      },
+      opts
+    )
+  end
+
+  @doc """
+  Query MCP blackboard.
+
+  ## Options
+
+  - `:frame` - Frame identifier (required)
+  - `:pattern` - Query pattern (optional)
+
+  ## Examples
+
+      iex> Client.query(%{complexity: :moderate}, frame: "ir_graphs")
+      {:ok, [%{...}, ...]}
+  """
+  @spec query(map(), keyword()) :: {:ok, list()} | {:error, term()}
+  def query(query_params, opts) do
+    frame = Keyword.fetch!(opts, :frame)
+
+    execute_tool(
+      "blackboard.query",
+      %{
+        query: query_params,
+        frame: frame
+      },
+      opts
+    )
+  end
+
+  @doc """
+  Delete data from MCP blackboard.
+
+  ## Options
+
+  - `:frame` - Frame identifier (required)
+
+  ## Examples
+
+      iex> Client.delete("key", frame: "ir_graphs")
+      {:ok, %{deleted: true}}
+  """
+  @spec delete(String.t(), keyword()) :: {:ok, term()} | {:error, term()}
+  def delete(key, opts) do
+    frame = Keyword.fetch!(opts, :frame)
+
+    execute_tool(
+      "blackboard.delete",
+      %{
+        key: key,
+        frame: frame
+      },
+      opts
+    )
+  end
+
+  @doc """
+  Execute a tool (alias for execute_tool/3).
+
+  Provided for backwards compatibility with code expecting call_tool/2.
+
+  ## Examples
+
+      iex> Client.call_tool("echo", %{message: "Hello"})
+      {:ok, %{result: "Hello"}}
+  """
+  @spec call_tool(String.t(), map()) :: {:ok, term()} | {:error, term()}
+  def call_tool(tool_name, params) do
+    execute_tool(tool_name, params, [])
+  end
+
+  @doc """
   Execute raw JSON-RPC 2.0 request.
 
   ## Examples

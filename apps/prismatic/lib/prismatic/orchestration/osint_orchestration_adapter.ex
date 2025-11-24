@@ -1131,7 +1131,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     }
   end
 
-  defp synthesize_final_report(_job_spec, all_artifacts, _session, _context) do
+  defp synthesize_final_report(_job_spec, all_artifacts, session, _context) do
     # Collect findings from all artifacts
     findings =
       Enum.map(all_artifacts, fn artifact ->

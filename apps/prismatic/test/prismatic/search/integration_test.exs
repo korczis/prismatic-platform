@@ -32,7 +32,11 @@ defmodule Prismatic.Search.IntegrationTest do
     }
 
     case MeiliAdapter.create_index(@test_index, settings) do
-      {:ok, _} -> :timer.sleep(1000)
+      {:ok, _} -> receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
       {:error, _} -> :ok
     end
 
@@ -79,7 +83,11 @@ defmodule Prismatic.Search.IntegrationTest do
       Events.publish_mcp_blackboard_update(message)
 
       # Step 2: Wait for EventHandler to process and index
-      :timer.sleep(5000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        5000 -> :ok
+      end
 
       # Step 3: Search for indexed content
       {:ok, search_results} =
@@ -136,7 +144,11 @@ defmodule Prismatic.Search.IntegrationTest do
       Events.publish_mcp_execution_complete(execution)
 
       # Step 2: Wait for processing
-      :timer.sleep(5000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        5000 -> :ok
+      end
 
       # Step 3: Find similar executions (precedents)
       {:ok, precedents} =
@@ -189,7 +201,11 @@ defmodule Prismatic.Search.IntegrationTest do
       Enum.each(messages, &Events.publish_mcp_blackboard_update/1)
 
       # Wait for indexing
-      :timer.sleep(6000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        6000 -> :ok
+      end
 
       # Search for related content
       {:ok, results} = Service.search("mcp_blackboard", "neural network", user_context)
@@ -223,7 +239,11 @@ defmodule Prismatic.Search.IntegrationTest do
       ]
 
       Enum.each(messages, &Events.publish_mcp_blackboard_update/1)
-      :timer.sleep(6000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        6000 -> :ok
+      end
 
       # Vector search for similar content
       {:ok, results} =
@@ -263,7 +283,11 @@ defmodule Prismatic.Search.IntegrationTest do
       }
 
       Events.publish_society_completion(society)
-      :timer.sleep(5000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        5000 -> :ok
+      end
 
       # Search for society
       {:ok, results} = Service.search("societies", "legal compliance", user_context)
@@ -295,7 +319,11 @@ defmodule Prismatic.Search.IntegrationTest do
       ]
 
       Enum.each(societies, &Events.publish_society_completion/1)
-      :timer.sleep(6000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        6000 -> :ok
+      end
 
       # Find similar societies
       {:ok, results} =
@@ -330,7 +358,11 @@ defmodule Prismatic.Search.IntegrationTest do
       }
 
       Events.publish_llm_turn(turn)
-      :timer.sleep(5000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        5000 -> :ok
+      end
 
       # Retrieve similar conversations
       {:ok, conversations} =
@@ -367,7 +399,11 @@ defmodule Prismatic.Search.IntegrationTest do
         end
 
       Enum.each(turns, &Events.publish_llm_turn/1)
-      :timer.sleep(6000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        6000 -> :ok
+      end
 
       # Recall episodic memory
       {:ok, memories} =
@@ -397,7 +433,11 @@ defmodule Prismatic.Search.IntegrationTest do
       }
 
       Events.publish_mcp_blackboard_update(message1)
-      :timer.sleep(5000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        5000 -> :ok
+      end
 
       # User 2 context
       user2_context = %{
@@ -433,7 +473,11 @@ defmodule Prismatic.Search.IntegrationTest do
       }
 
       Events.publish_mcp_blackboard_update(message)
-      :timer.sleep(5000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        5000 -> :ok
+      end
 
       # Admin searches
       {:ok, results} = Service.search("mcp_blackboard", "admin visibility", admin_context)
@@ -545,7 +589,11 @@ defmodule Prismatic.Search.IntegrationTest do
       ]
 
       Enum.each(messages, &Events.publish_mcp_blackboard_update/1)
-      :timer.sleep(6000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        6000 -> :ok
+      end
 
       # EventHandler should still be alive
       assert Process.whereis(EventHandler) != nil
@@ -578,7 +626,11 @@ defmodule Prismatic.Search.IntegrationTest do
       # Poll for availability
       searchable =
         Enum.reduce_while(1..10, false, fn attempt, _acc ->
-          :timer.sleep(1000)
+          receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
           case Service.search("mcp_blackboard", unique_term, user_context) do
             {:ok, results} when length(results) > 0 ->
@@ -626,7 +678,11 @@ defmodule Prismatic.Search.IntegrationTest do
         org_id: user_context.org_id
       })
 
-      :timer.sleep(6000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        6000 -> :ok
+      end
 
       # Search all indexes
       {:ok, results} = Service.search_all("cross-domain search", user_context, limit: 20)

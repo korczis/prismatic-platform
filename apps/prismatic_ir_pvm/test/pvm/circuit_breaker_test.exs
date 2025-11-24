@@ -190,11 +190,19 @@ defmodule PVM.CircuitBreakerTest do
       assert CircuitBreaker.get_state(breaker) == :open
 
       # Wait for recovery timeout
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Trigger health check
       send(breaker, :health_check_timer)
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       assert CircuitBreaker.get_state(breaker) == :half_open
     end
@@ -206,9 +214,17 @@ defmodule PVM.CircuitBreakerTest do
       end)
 
       # Transition to half-open
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
       send(breaker, :health_check_timer)
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       assert CircuitBreaker.get_state(breaker) == :half_open
 
@@ -232,9 +248,17 @@ defmodule PVM.CircuitBreakerTest do
       end)
 
       # Transition to half-open
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
       send(breaker, :health_check_timer)
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       assert CircuitBreaker.get_state(breaker) == :half_open
 
@@ -313,7 +337,11 @@ defmodule PVM.CircuitBreakerTest do
 
       # Simulate healthy service via health check
       CircuitBreaker.health_check(breaker, fn -> true end)
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       assert CircuitBreaker.get_state(breaker) == :half_open
     end
@@ -325,15 +353,27 @@ defmodule PVM.CircuitBreakerTest do
       end)
 
       # Transition to half-open
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
       send(breaker, :health_check_timer)
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       assert CircuitBreaker.get_state(breaker) == :half_open
 
       # Simulate unhealthy service
       CircuitBreaker.health_check(breaker, fn -> false end)
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       assert CircuitBreaker.get_state(breaker) == :open
     end
@@ -343,7 +383,11 @@ defmodule PVM.CircuitBreakerTest do
 
       # Health check function that throws error
       CircuitBreaker.health_check(breaker, fn -> raise "health check error" end)
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # Circuit should still be functional
       assert CircuitBreaker.get_state(breaker) == :closed
@@ -407,9 +451,17 @@ defmodule PVM.CircuitBreakerTest do
       assert CircuitBreaker.get_state(breaker) == :open
 
       # Wait for recovery and transition to half-open
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
       send(breaker, :health_check_timer)
-      Process.sleep(20)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        20 -> :ok
+      end
 
       # State should be either half-open or still open but ready for transition
       state = CircuitBreaker.get_state(breaker)
@@ -497,9 +549,17 @@ defmodule PVM.CircuitBreakerTest do
       assert CircuitBreaker.get_state(breaker) == :open
 
       # Should recover quickly
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
       send(breaker, :health_check_timer)
-      Process.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       assert CircuitBreaker.get_state(breaker) == :half_open
 
