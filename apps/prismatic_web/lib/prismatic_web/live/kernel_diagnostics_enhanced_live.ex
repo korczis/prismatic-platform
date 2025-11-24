@@ -577,7 +577,11 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   end
 
   defp execute_predictive_health_analysis(parent_pid) do
-    :timer.sleep(3000)
+    receive do
+      {:cancel_analysis} -> :ok
+    after
+      3000 -> :ok
+    end
 
     insights = %{
       health_forecast: %{
@@ -616,9 +620,13 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     ]
 
     Enum.each(Enum.with_index(steps), fn {step, index} ->
-      :timer.sleep(2000)
-      progress = div((index + 1) * 100, length(steps))
+      receive do
+        {:cancel_diagnostic} -> throw(:cancelled)
+      after
+        2000 -> :ok
+      end
 
+      progress = div((index + 1) * 100, length(steps))
       send(parent_pid, {:diagnostic_progress, operation_id, step, progress})
     end)
 
@@ -626,7 +634,11 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   end
 
   defp generate_ai_health_insights(parent_pid) do
-    :timer.sleep(4000)
+    receive do
+      {:cancel_insights} -> :ok
+    after
+      4000 -> :ok
+    end
 
     insights = %{
       generated_at: DateTime.utc_now(),
@@ -660,7 +672,11 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   end
 
   defp generate_comprehensive_health_report(report_id, parent_pid) do
-    :timer.sleep(5000)
+    receive do
+      {:cancel_report} -> :ok
+    after
+      5000 -> :ok
+    end
 
     report = %{
       id: report_id,
@@ -748,7 +764,12 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   end
 
   defp execute_predictive_healing(operation_id, parent_pid) do
-    :timer.sleep(3000)
+    receive do
+      {:cancel_healing} -> :ok
+    after
+      3000 -> :ok
+    end
+
     send(parent_pid, {:self_healing_complete, operation_id, "Predictive optimizations applied"})
   end
 

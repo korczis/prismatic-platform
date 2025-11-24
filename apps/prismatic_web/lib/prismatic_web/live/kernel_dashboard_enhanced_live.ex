@@ -407,7 +407,11 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
 
   defp run_predictive_healing_analysis(parent_pid) do
     # Simulate advanced predictive analysis
-    :timer.sleep(2000)
+    receive do
+      {:cancel_analysis} -> :ok
+    after
+      2000 -> :ok
+    end
 
     insights = %{
       risk_assessment: %{
@@ -438,9 +442,13 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
     ]
 
     Enum.each(Enum.with_index(steps), fn {step, index} ->
-      :timer.sleep(1500)
-      progress = div((index + 1) * 100, length(steps))
+      receive do
+        {:cancel_healing} -> throw(:cancelled)
+      after
+        1500 -> :ok
+      end
 
+      progress = div((index + 1) * 100, length(steps))
       send(parent_pid, {:healing_progress, operation_id, step, progress})
     end)
 
@@ -448,7 +456,11 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
   end
 
   defp generate_ai_documentation(parent_pid) do
-    :timer.sleep(3000)
+    receive do
+      {:cancel_documentation} -> :ok
+    after
+      3000 -> :ok
+    end
 
     documentation = %{
       generated_at: DateTime.utc_now(),
@@ -466,7 +478,12 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
   end
 
   defp execute_system_rollback(checkpoint_id, parent_pid) do
-    :timer.sleep(5000)
+    receive do
+      {:cancel_rollback} -> :ok
+    after
+      5000 -> :ok
+    end
+
     send(parent_pid, {:rollback_complete, checkpoint_id, "success"})
   end
 

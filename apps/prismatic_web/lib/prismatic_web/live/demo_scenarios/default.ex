@@ -59,7 +59,11 @@ defmodule PrismaticWeb.Live.DemoScenarios.Default do
     case enqueue_demo_items(demo_items) do
       {:ok, uuids} ->
         # Wait for execution completion (simulated)
-        :timer.sleep(500)
+        receive do
+          {:cancel_demo} -> :ok
+        after
+          500 -> :ok
+        end
 
         # Build timeline and scores
         timeline = build_timeline(uuids)

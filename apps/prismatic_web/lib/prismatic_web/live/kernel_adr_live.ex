@@ -313,7 +313,11 @@ defmodule PrismaticWeb.KernelAdrLive do
     Logger.info("Executing deep ADR analysis for category: #{category}")
 
     try do
-      :timer.sleep(2500)
+      receive do
+        {:cancel_analysis} -> throw(:cancelled)
+      after
+        2500 -> :ok
+      end
 
       # ARCHER SUPREME SECURITY: Validate ADR category before atom conversion
       category_atom =
@@ -384,7 +388,11 @@ defmodule PrismaticWeb.KernelAdrLive do
       _prompt_content = build_adr_analysis_prompt(adr)
 
       # Simulate LLM analysis (in production, would call actual LLM)
-      :timer.sleep(3000)
+      receive do
+        {:cancel_llm_analysis} -> throw(:cancelled)
+      after
+        3000 -> :ok
+      end
 
       analysis_results = %{
         executive_summary:

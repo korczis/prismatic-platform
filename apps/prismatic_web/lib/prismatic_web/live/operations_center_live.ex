@@ -379,7 +379,14 @@ defmodule PrismaticWeb.OperationsCenterLive do
 
   defp execute_operation_simulation(operation_def, _user) do
     start_time = System.monotonic_time(:millisecond)
-    :timer.sleep(Enum.random(100..500))
+    delay = Enum.random(100..500)
+
+    receive do
+      {:cancel_operation} -> :ok
+    after
+      delay -> :ok
+    end
+
     duration = System.monotonic_time(:millisecond) - start_time
 
     %{

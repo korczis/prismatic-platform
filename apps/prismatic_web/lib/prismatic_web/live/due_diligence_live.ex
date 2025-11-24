@@ -1333,35 +1333,60 @@ defmodule PrismaticWeb.DueDiligenceLive do
     try do
       # Phase 1: Company Intelligence Gathering (0-20%)
       send(parent_pid, {:investigation_progress, investigation_id, 5, "Initializing company intelligence gathering..."})
-      :timer.sleep(1000)
+
+      receive do
+        {:cancel_investigation} -> throw(:cancelled)
+      after
+        1000 -> :ok
+      end
 
       company_data = gather_company_intelligence(subject)
       send(parent_pid, {:investigation_progress, investigation_id, 20, "Company data collected"})
 
       # Phase 2: Financial Analysis (20-40%)
       send(parent_pid, {:investigation_progress, investigation_id, 25, "Analyzing financial performance..."})
-      :timer.sleep(1500)
+
+      receive do
+        {:cancel_investigation} -> throw(:cancelled)
+      after
+        1500 -> :ok
+      end
 
       financial_analysis = analyze_financial_performance(subject, company_data)
       send(parent_pid, {:investigation_progress, investigation_id, 40, "Financial analysis complete"})
 
       # Phase 3: Market Position Assessment (40-60%)
       send(parent_pid, {:investigation_progress, investigation_id, 45, "Assessing market position..."})
-      :timer.sleep(1200)
+
+      receive do
+        {:cancel_investigation} -> throw(:cancelled)
+      after
+        1200 -> :ok
+      end
 
       market_analysis = assess_market_position(subject, company_data)
       send(parent_pid, {:investigation_progress, investigation_id, 60, "Market analysis complete"})
 
       # Phase 4: Risk Assessment (60-80%)
       send(parent_pid, {:investigation_progress, investigation_id, 65, "Conducting risk assessment..."})
-      :timer.sleep(1000)
+
+      receive do
+        {:cancel_investigation} -> throw(:cancelled)
+      after
+        1000 -> :ok
+      end
 
       risk_assessment = conduct_risk_assessment(subject, company_data, financial_analysis)
       send(parent_pid, {:investigation_progress, investigation_id, 80, "Risk assessment complete"})
 
       # Phase 5: Strategic Recommendation (80-100%)
       send(parent_pid, {:investigation_progress, investigation_id, 85, "Generating strategic recommendations..."})
-      :timer.sleep(800)
+
+      receive do
+        {:cancel_investigation} -> throw(:cancelled)
+      after
+        800 -> :ok
+      end
 
       strategic_recommendation =
         generate_strategic_recommendation(subject, company_data, financial_analysis, market_analysis, risk_assessment)
@@ -1814,7 +1839,11 @@ defmodule PrismaticWeb.DueDiligenceLive do
     try do
       # Simulate deep analysis with category-specific findings
       # 2 second analysis time
-      :timer.sleep(2000)
+      receive do
+        {:cancel_analysis} -> throw(:cancelled)
+      after
+        2000 -> :ok
+      end
 
       category_atom = parse_category(category)
       new_findings = generate_deep_analysis_findings(category_atom, investigation_id)
